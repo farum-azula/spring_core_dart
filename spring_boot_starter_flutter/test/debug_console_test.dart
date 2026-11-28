@@ -122,7 +122,7 @@ void main() {
     expect(overlay.shown, isFalse);
     expect(_view, findsNothing);
     expect(overlay.action, 'debug.console');
-    expect(overlay.keys, ['backquote', 'section', 'taps:8+hold:2s']);
+    expect(overlay.keys, ['backquote', 'section', 'taps:3+hold:2s']);
     expect(overlay.id, 'console');
     expect(overlay.corner, DebugCorner.topLeft);
     expect(overlay.opacity, 0.9);
@@ -166,11 +166,9 @@ void main() {
     expect(_view, findsNothing);
   });
 
-  testWidgets('eight taps and a ninth held two seconds show it', (
-    tester,
-  ) async {
-    final context = await _start(tester);
-    for (var i = 0; i < 8; i++) {
+  // Quick taps, then a press held two seconds.
+  Future<void> tapsThenHold(WidgetTester tester, int taps) async {
+    for (var i = 0; i < taps; i++) {
       final tap = await tester.startGesture(const Offset(400, 400));
       await tester.pump(const Duration(milliseconds: 50));
       await tap.up();
@@ -180,7 +178,22 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await hold.up();
     await tester.pump();
+  }
+
+  testWidgets('three taps and a fourth held two seconds show it', (
+    tester,
+  ) async {
+    final context = await _start(tester);
+    await tapsThenHold(tester, 3);
     expect(context.getBean<DebugConsole>().shown, isTrue);
+  });
+
+  testWidgets("the debug panel's four taps before the hold do not", (
+    tester,
+  ) async {
+    final context = await _start(tester);
+    await tapsThenHold(tester, 4);
+    expect(context.getBean<DebugConsole>().shown, isFalse);
   });
 
   testWidgets('max-lines high, the newest at the bottom, each segment in '

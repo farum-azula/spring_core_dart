@@ -121,7 +121,7 @@ final class FlutterDebugProperties {
   final FlutterDebugIsolatesProperties isolates;
 
   /// The debug console over the app, `debug.console` (the key left of `1`,
-  /// or eight quick taps and a ninth held): in the build only when enabled.
+  /// or three quick taps and a fourth held): in the build only when enabled.
   final FlutterDebugConsoleProperties console;
 
   /// Moving the debug overlays by dragging them: in the build apart from

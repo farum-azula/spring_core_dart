@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Changed:** the debug console's taps are `taps:3+hold:2s`, three quick taps and a fourth held two seconds (they were eight and a ninth held), besides the key left of `1`. They stay apart from the debug panel's four taps and the frame meter's five: the taps before the hold are counted exactly. `spring.flutter.shortcuts.debug.console` names others.
+
 ## 0.10.1
 
 - **Changed:** the debug console opens and closes with the key left of `1`, as a game's console drops down: the action `debug.console` has the keys `backquote` and `section` (the `§` there on a Mac's ISO keyboard) besides `taps:8+hold:2s`, instead of `primary+shift+o`. The keys are matched where they lie, so any layout opens it (`ё` on a Russian one), and a text field with the focus keeps them for its text. `spring.flutter.shortcuts.debug.console: primary+shift+o` brings the old keys back.

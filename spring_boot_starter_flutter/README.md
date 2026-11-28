@@ -1661,7 +1661,8 @@ is the theme's `frame-meter`. Every key:
 shown and hidden by the action `debug.console`, as a game's console: the
 key left of `1` (`backquote`, and `section` for the `§` there on a Mac's
 ISO keyboard; whatever the layout, and not while a text field has the
-focus), or `taps:8+hold:2s`. Top to bottom:
+focus), or `taps:3+hold:2s` (three quick taps and a fourth held). Top to
+bottom:
 
 - **the header**, a row of compact segments
   (`fps 60  3D 120  lost 0  logs all`): numbers in the debug theme's number
