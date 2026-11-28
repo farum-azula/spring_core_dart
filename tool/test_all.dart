@@ -429,11 +429,11 @@ final class _Options {
 const ownPipeline = {'spring_boot_starter_supabase'};
 
 /// The discontinued packages, in the workspace only until their last
-/// version is published (`spring_boot_starter_feign`: 0.10.1, then it
-/// leaves the workspace, publish.yml and tool/version.dart). Nothing
-/// depends on them and CI tests them nowhere: this script, the coverage
-/// gate and the release's test run leave them out.
-const discontinued = {'spring_boot_starter_feign'};
+/// version is published, then they leave the workspace, publish.yml and
+/// tool/version.dart (`spring_boot_starter_feign` did after 0.10.1).
+/// Nothing depends on them and CI tests them nowhere: this script, the
+/// coverage gate and the release's test run leave them out.
+const discontinued = <String>{};
 
 /// The `workspace:` entries of the root pubspec.yaml.
 List<String> workspacePackages() {

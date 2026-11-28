@@ -30,7 +30,6 @@ const family = [
   'spring_boot_starter_data',
   'spring_boot_starter_restclient',
   // Discontinued: its last version is 0.10.1; out of the family after it.
-  'spring_boot_starter_feign',
   'spring_boot_starter_websocket',
   'spring_boot_starter_supabase',
   'spring_boot_starter_web',

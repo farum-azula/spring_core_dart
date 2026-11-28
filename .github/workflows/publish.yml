@@ -8,9 +8,7 @@ name: 'Release: publish to pub.dev'
 #           spring_web_dart
 #         → spring_boot_starter_logging, spring_boot_starter_scheduling,
 #           spring_boot_starter_cache, spring_boot_starter_restclient,
-#           spring_boot_starter_feign (0.10.1 only: its last version,
-#           discontinued; remove after), spring_boot_starter_websocket,
-#           spring_boot_actuator,
+#           spring_boot_starter_websocket, spring_boot_actuator,
 #           spring_boot_starter_web, spring_boot_starter_test
 #         → spring_boot_starter_actuator (after the web starter and
 #           spring_boot_actuator)
@@ -162,7 +160,6 @@ jobs:
           - spring_boot_starter_restclient
           # Discontinued: published one last time in 0.10.1, then removed
           # from this list (and from tool/version.dart's family).
-          - spring_boot_starter_feign
           - spring_boot_starter_websocket
           - spring_boot_actuator
           - spring_boot_starter_web
