@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - The docs of `server.request-timeout`, uploads and tests name `RestClient` (and HTTP service interfaces) as the client whose calls stop at the request's deadline; the tests call their slow service through a `RestClient`, and the package has no development dependency on another HTTP client starter any more. Nothing changes for its users.
 - With `spring.resilience.enabled: true`, the `eventStreamRetryAdapter` bean (`springBootStarterWebResilienceAutoConfiguration`): a `@Retryable` method that returns an `EventStream` stays an `EventStream` when retried. Without the switch the build has none of it.

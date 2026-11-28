@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - Documentation: the dartdoc of `SearchIndexInvalidatedEvent` reads `SearchDocumentSource` instances, an inline code span no longer glued to a plural.
 

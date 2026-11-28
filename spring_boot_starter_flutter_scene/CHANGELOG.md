@@ -1,3 +1,7 @@
+## 0.10.1
+
+- No changes of its own; released with the family version 0.10.1.
+
 ## 0.10.0
 
 - A scene on the engine's canvas leaves it as soon as its route starts to leave (popped, or covered by the next page: its secondary transition runs; a dialog does not run it), not when the transition ends: the engine's canvas cannot fade with the page, so the leaving page's scene stood over the next page for the whole transition (Dota Passport's profile frame over the match page, about 300 ms with a 220 ms fade).

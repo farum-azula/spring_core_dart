@@ -22,11 +22,11 @@ sent.
 
 ```yaml
 dependencies:
-  spring_boot_starter_restclient: ^0.10.0
+  spring_boot_starter_restclient: ^0.10.1
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.10.0   # required: turns annotations into code
+  spring_core_dart_generator: ^0.10.1   # required: turns annotations into code
 ```
 
 Adding the dependency and running the generator is all the setup: the

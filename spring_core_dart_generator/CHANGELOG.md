@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - **Breaking:** the Feign part is gone (`FeignGeneration`, its placement and parameter checks of `@FeignClient`): the Feign starter is discontinued. A `@FeignClient` of the starter's last version is still built by the generic `@InterfaceProxy` generation. An interface imported by `@ImportHttpServices` that also carries an annotation marked `@InterfaceProxy` fails the build (both would implement it).
 - An `@EdgeFunctions` interface (spring_boot_starter_supabase) imported into a group other than `EdgeFunctions.group` fails the build, naming the import to write; it used to build and call that group's client, which the starter does not point at the project. The check is the Supabase part's (`SupabaseGeneration.checkModule`), over the interfaces the HTTP service part imported.

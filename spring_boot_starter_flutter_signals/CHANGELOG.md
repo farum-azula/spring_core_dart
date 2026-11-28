@@ -1,3 +1,7 @@
+## 0.10.1
+
+- No changes of its own; released with the family version 0.10.1.
+
 ## 0.10.0
 
 - Fixed: an `@Effect` whose first run threw (the bean was not made) stayed subscribed and ran again on the half-made bean; the bean's state now ends at once (its effects and watches stop) and the error goes on to the container.

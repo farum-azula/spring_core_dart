@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - The access token on `RestClient` calls and HTTP service interfaces, as Spring Security 7: `OAuth2ClientHttpRequestInterceptor` sends the token of the registration a call names (`@ClientRegistrationId('partner')` on an interface or a method, or `.attributes(ClientAttributes.clientRegistrationId('partner'))` by hand), else of `spring.security.oauth2.client.restclient.client-registration-id` (none by default); a call that names none goes without a token. Bearer, or DPoP with a fresh proof; a `DPoP-Nonce` of any answer goes into the next proof, a `401` that asks for a nonce is sent once more with it, another `401` marks the token expired so the next call refreshes it. `OAuth2RestClientHttpServiceGroupConfigurer.from(manager)` adds the interceptor to the HTTP service groups.
 - The starter depends on `spring_boot_starter_restclient` and re-exports it: the interceptor is on every `RestClientBuilder` the starter makes (`oauth2RestClientCustomizer`; `spring.security.oauth2.client.restclient.enabled=false` turns it off), and the token, discovery and user-info calls go through its transport.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - **Breaking:** `spring.cloud.openfeign.*` is no longer reported as renamed to `spring.feign.*` (the Feign starter is discontinued; HTTP clients are `spring_boot_starter_restclient`'s, `spring.http.serviceclient.*`).
 - `springBootResilienceAutoConfiguration`, in the build only with `spring.resilience.enabled: true` (`ResilienceProperties`, in the editor metadata): the `concurrencyLimitAdvisor` and the `retryAdvisor`, which put `@ConcurrencyLimit` and `@Retryable` into effect, with the placeholders filled from the environment, a `MethodRetryEvent` for each failure, every `RetryListener` bean told and the `RetryStreamAdapter` and `MethodRetryVeto` beans of the other starters. Without the switch the beans that carry the annotations get no proxy (Spring: `@EnableResilientMethods`).

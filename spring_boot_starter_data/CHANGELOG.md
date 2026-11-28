@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - The documentation of `@Json` names the `ObjectMapper` of controllers and HTTP clients.
 - `JoinedTransactionRetryVeto` (bean `joinedTransactionRetryVeto`, in `springBootStarterDataResilienceAutoConfiguration` with `spring.resilience.enabled: true`): a `@Retryable` call that runs inside a transaction it did not open is not retried (its failure has marked that transaction rollback-only); a method whose own `@Transactional` is `requiresNew`, `nested` or `notSupported` is. A debug build says so once per method.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - The `cacheAdvisor` is at `AdvisorOrder.cache` (was `Ordered.lowestPrecedence`): inside the retries and the transaction, outside method validation.
 

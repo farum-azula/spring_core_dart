@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - `AuthenticationException` and `AccessDeniedException` are `NonRetryableException`s (never retried by `@Retryable` or a `RetryTemplate`) and `NestedException`s. `methodSecurityAdvisorOrder` is `AdvisorOrder.methodSecurity` (the same value): method security comes before the retries, so a denied call is checked once and never retried, unlike Spring.
 

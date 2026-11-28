@@ -27,11 +27,11 @@ security).
 
 ```yaml
 dependencies:
-  spring_boot_starter_supabase: ^0.10.0
+  spring_boot_starter_supabase: ^0.10.1
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.10.0   # required: writes the repositories and the declared interfaces
+  spring_core_dart_generator: ^0.10.1   # required: writes the repositories and the declared interfaces
 ```
 
 ```bash

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - The README describes the HTTP service clients as built (no longer "in a later release") and the build error for an interface that another starter implements too (`@InterfaceProxy`).
 - First release: Spring Boot's `spring-boot-starter-restclient` for the family. The `RestClientBuilder` bean (a new one for each injection, prototype as in Spring Boot), set up by the `restClientBuilderConfigurer` bean from the `httpTransport` bean, the application's `ObjectMapper`, `spring.http.clients.*` (`connect-timeout`, `read-timeout`, `redirects`) and the `RestClientCustomizer` beans in their order.

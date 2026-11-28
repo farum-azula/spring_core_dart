@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - `NOTICE` names this package (it named another one); the documentation says HTTP clients where the application's clients are meant.
 - `ConcurrencyLimitEdgeWarning` (bean `concurrencyLimitEdgeWarning`): each bean with a `@ConcurrencyLimit` is among what works differently in a function, as the limit counts the calls of one instance.

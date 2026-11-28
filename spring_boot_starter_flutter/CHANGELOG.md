@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - **Changed:** the debug console opens and closes with the key left of `1`, as a game's console drops down: the action `debug.console` has the keys `backquote` and `section` (the `§` there on a Mac's ISO keyboard) besides `taps:8+hold:2s`, instead of `primary+shift+o`. The keys are matched where they lie, so any layout opens it (`ё` on a Russian one), and a text field with the focus keeps them for its text. `spring.flutter.shortcuts.debug.console: primary+shift+o` brings the old keys back.
 - The documentation of the network recorder names `RestClient` and the `RestClientBuilder`'s `sensitiveHeaders` as what it records and masks.

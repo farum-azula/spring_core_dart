@@ -1,3 +1,7 @@
+## 0.10.1
+
+- No changes of its own; released with the family version 0.10.1.
+
 ## 0.10.0
 
 - `logging.console.record-bar` (default `false`): every line of a console record, the first, the lines of a multi-line message, the stack trace and its causes, starts with `▌` and a space, in the colour `%clr` gives the level (errors red, warnings yellow, the others green) when `spring.output.ansi.enabled` allows colours, plain otherwise; so a multi-line record reads as one, as in the Flutter debug console. It is applied after `logging.pattern.console`, so it works with any pattern (`LogPattern.withBar`, `ConsoleAppender.recordBar`). Lines the terminal wraps itself are not marked. Off, it costs one bool check per record. Core's `printLogHandler`, used without this starter, has no bar.

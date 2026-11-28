@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - The documentation names `RestClient` as the client of `webEnvironment: randomPort` tests and of the fake transports.
 

@@ -34,11 +34,11 @@ calls its backend. It is the Dart counterpart of Spring Cloud OpenFeign.
 
 ```yaml
 dependencies:
-  spring_boot_starter_feign: ^0.10.0
+  spring_boot_starter_feign: ^0.10.1
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.10.0   # required: writes the client implementations
+  spring_core_dart_generator: ^0.10.1   # required: writes the client implementations
 ```
 
 ```bash

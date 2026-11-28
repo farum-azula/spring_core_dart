@@ -1,4 +1,4 @@
-## Unreleased
+## 0.10.1
 
 - The documentation compares `@WebSocketClient`, `@PhoenixChannel` and the `spring.websocket.client.config.*` keys with HTTP service interfaces and `spring.http.serviceclient.*`.
 
