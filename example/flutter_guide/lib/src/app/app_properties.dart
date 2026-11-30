@@ -15,7 +15,7 @@ enum NavigationStyle {
 @Validated()
 class AppProperties {
   /// The app bar's title.
-  @SizeConstraint(min: 1, max: 40)
+  @Length(min: 1, max: 40)
   String title = 'NEON Books';
 
   /// `bar` on phones, `rail` on wide screens.

@@ -9,43 +9,88 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i3;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i4;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i2;
-import 'package:static_site_server/src/info_controller.dart' as _i1;
+import 'package:static_site_server/src/clock.dart' as _i1;
+import 'package:static_site_server/src/info_controller.dart' as _i3;
 
-Object? _$invoke0(_i1.InfoController bean, List<Object?> arguments) =>
-    bean.info();
-const _$knownAdvisors1 = {
+/// `ClockConfig` whose `@Bean` methods return the beans of the container
+/// (full-mode `@Configuration`).
+class _$ClockConfigConfiguration extends _i1.ClockConfig {
+  _$ClockConfigConfiguration(this._$beanFactory);
+
+  final _i2.BeanFactory _$beanFactory;
+
+  @override
+  _i1.Clock clock() =>
+      (this._$beanFactory.getBeanByName(r'clock') as _i1.Clock);
+
+  _i1.Clock _$clock(_i2.DependencyResolver r) => super.clock();
+}
+
+const _$knownAdvisors0 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_logging',
   r'package:spring_boot_starter_web',
 };
+Object? _$invoke1(_i3.InfoController bean, List<Object?> arguments) =>
+    bean.info();
 
 /// Beans found by `@ComponentScan` in `lib/src`.
 _i2.BeanModule get $appBeans => _i2.BeanModule(
   r'appBeans',
   [
-    _i2.BeanDefinition<_i1.InfoController>(
+    _i2.BeanDefinition<_i1.ClockConfig>(
+      name: r'clockConfig',
+      source: r'package:static_site_server/src/clock.dart#ClockConfig',
+      create: (r) => _$ClockConfigConfiguration(r),
+      annotations: const [_i2.Configuration()],
+    ),
+    _i2.BeanDefinition<_i1.SystemClock>(
+      name: r'clock',
+      source: r'package:static_site_server/src/clock.dart#ClockConfig.clock',
+      types: const [_i1.SystemClock, _i1.Clock],
+      factoryBeanName: r'clockConfig',
+      factoryMethodName: r'clock',
+      factoryMethodReturnType: _i1.Clock,
+      conditions: [const _i4.ConditionalOnMissingBean(_i1.Clock)],
+      dependencies: const [
+        _i2.Dependency(_i1.ClockConfig, qualifier: r'clockConfig'),
+      ],
+      create: (r) => ((r.dependency<_i1.ClockConfig>(
+        qualifier: r'clockConfig',
+      ) as _$ClockConfigConfiguration)._$clock(r) as _i1.SystemClock),
+      annotations: const [_i2.Bean(), _i4.ConditionalOnMissingBean(_i1.Clock)],
+      aopProxy: const _i2.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors0,
+      ),
+    ),
+    _i2.BeanDefinition<_i3.InfoController>(
       name: r'infoController',
       source:
           r'package:static_site_server/src/info_controller.dart#InfoController',
-      dependencies: const [_i2.Dependency.value(r'${spring.application.name}')],
-      create: (r) =>
-          _i1.InfoController(r.value<String>(r'${spring.application.name}')),
+      dependencies: const [
+        _i2.Dependency.value(r'${spring.application.name}'),
+        _i2.Dependency(_i1.Clock, name: r'_clock'),
+      ],
+      create: (r) => _i3.InfoController(
+        r.value<String>(r'${spring.application.name}'),
+        r.dependency<_i1.Clock>(name: r'_clock'),
+      ),
       annotatedMethods: [
-        const _i2.IntrospectedMethod<_i1.InfoController>(
+        const _i2.IntrospectedMethod<_i3.InfoController>(
           r'info',
           returnTypeInfo: _i2.MapType<String, dynamic>(
             _i2.ClassType<String>(),
             _i2.DynamicType(),
           ),
-          invoke: _$invoke0,
-          annotations: [_i3.GetMapping(r'/info')],
+          invoke: _$invoke1,
+          annotations: [_i4.GetMapping(r'/info')],
         ),
       ],
-      annotations: const [_i3.RestController(), _i3.RequestMapping(r'/api')],
+      annotations: const [_i4.RestController(), _i4.RequestMapping(r'/api')],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
   ],
@@ -57,4 +102,6 @@ _i2.BeanModule get $appBeans => _i2.BeanModule(
       "# The site and its API on one port. The files come from the Flutter web\n# build, read at run time: Flutter's main.dart.js and canvaskit.wasm are\n# larger than what the generator embeds into the executable (1 MB a file),\n# so the build stays a folder, as Spring Boot's `file:` locations.\nspring:\n  application:\n    name: static-site\n  web:\n    resources:\n      # `flutter build web` in ../app; the prod profile reads web/.\n      static-locations: file:../app/build/web/\n      # A browser's GET of /guide (no file, no controller) gets index.html:\n      # the app's router opens the page. A fetch() of a missing path and a\n      # missing main.dart.js still get a 404.\n      spa-fallback: true\n      # /guide gets guide/index.html when the build has one: the pages\n      # spring.flutter.web.seo.* writes (example/seo_site). Before the\n      # fallback above.\n      directory-index: true\n      chain:\n        # main.dart.js.br or .gz next to main.dart.js, when the browser\n        # takes it (a build step can write them; Flutter does not).\n        compressed: true\n      cache:\n        cachecontrol:\n          # Flutter's files keep their names from build to build: ask the\n          # server each time, which answers 304 while the ETag matches.\n          no-cache: true\n\nserver:\n  port: 8081\n  shutdown: graceful\n  compression:\n    enabled: true\n",
     ),
   },
+  typeTests: {_i1.Clock: (value) => value is _i1.Clock},
+  typeDepths: {_i1.Clock: 1},
 );

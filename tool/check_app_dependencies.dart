@@ -410,6 +410,26 @@ class SecurityConfig {
   });
 ''',
   ),
+  // A provider in the build by its property (Ollama); nothing is called,
+  // so the check needs no model server.
+  _Starter(
+    'spring_boot_starter_ai',
+    properties: 'spring.ai.model.chat=ollama\n',
+    feature: '''
+@Service()
+class Librarian {
+  Librarian(this.builder);
+
+  final ChatClientBuilder builder;
+}
+''',
+    featureTest: '''
+  test('the chat model of the property and a ChatClient builder', () {
+    expect(app.getBean<ChatModel>(), isA<OllamaChatModel>());
+    expect(app.getBean<Librarian>().builder.build(), isA<ChatClient>());
+  });
+''',
+  ),
 ];
 
 /// The Flutter starters, checked with `--flutter`.
@@ -562,7 +582,7 @@ class Home extends StatelessWidget {
   _Starter(
     'spring_boot_starter_flutter_scene',
     properties:
-        'spring.flutter.scene.models.hero.source=asset:assets/hero.glb\n',
+        'spring.flutter.scene.models.crate.source=asset:assets/crate.glb\n',
     feature: '''
 class Home extends StatelessWidget {
   const Home({super.key});
@@ -570,7 +590,7 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const SpringSceneView.declarative(
     placeholder: Text('home'),
-    children: [SpringSceneModel('hero')],
+    children: [SpringSceneModel('crate')],
   );
 }
 
@@ -584,7 +604,7 @@ class Showroom {
     featureTest: '''
   test('the scenes come with the starter', () {
     final models = app.getBean<Showroom>().models.getObject();
-    expect(models['hero'].state, SceneModelState.idle);
+    expect(models['crate'].state, SceneModelState.idle);
     expect(app.getBean<SceneEngine>().state, SceneEngineState.idle);
     expect(const Home().key, isNull);
   });
@@ -622,6 +642,39 @@ class Home extends StatelessWidget {
       ),
       'report',
     );
+  });
+''',
+  ),
+  // The A2UI packages are not in the app's pubspec: they come with the
+  // starter, and a component is a bean over introspected data.
+  _Starter(
+    'spring_boot_starter_flutter_ai',
+    feature: '''
+@Introspected()
+class Note {
+  const Note({required this.text});
+
+  final String text;
+}
+
+@Configuration()
+class Components {
+  @Bean()
+  A2uiComponent<Note> note() => A2uiComponent((note, ui) => Text(note.text));
+}
+
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Text('home');
+}
+''',
+    featureTest: '''
+  test('the A2UI catalog comes with the starter', () {
+    final catalog = app.getBean<A2uiCatalog>();
+    expect(catalog.components.map(catalog.nameOf), contains('Note'));
+    expect(const Home().key, isNull);
   });
 ''',
   ),
@@ -906,8 +959,7 @@ import 'package:app/src/greeter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '${starter.library}';
 ${starter.testImports.map((library) => "import '$library';").join('\n')}
-import 'package:spring_boot_starter_test/spring_boot_starter_test.dart'
-    hide Size;
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 
 void main() {
   final app = springBootTest(

@@ -5,11 +5,11 @@
     {
       "name": "spring.http.clients.allowed-addresses",
       "type": "List<String>",
-      "description": "The hosts and addresses the clients may call; **every other one is denied**, private networks and loopback included. Each entry is a host name (`api.neon.books`), its subdomains (`*.neon.books`), an address literal (`203.0.113.7`), a CIDR block (`10.20.0.0/16`), or `*` for any host with a public address. The hosts of the `spring.http.serviceclient.<group>.base-url` values are on it by themselves. A name opens only public addresses: list the block of a private network (or `localhost`) too. Cloud metadata (`169.254.169.254`) needs its own entry. In a browser only the host of the URL is checked. Default: empty.",
+      "description": "The hosts and addresses the clients may call; **every other one is denied**, private networks and loopback included. Each entry is a host name (`api.neon.books`), its subdomains (`*.neon.books`), an address literal (`203.0.113.7`, `[2001:db8::7]`), a CIDR block (`10.20.0.0/16`), a URL (its host on its port), or `*` for any host with a public address. A host name or an address may name a port (`localhost:11434`, `[2001:db8::7]:9000`) and is then allowed on that port only; without one, on every port. The hosts of the `spring.http.serviceclient.<group>.base-url` values are on it by themselves, each on its port. A name opens only public addresses: list the block of a private network (or `localhost`) too. Cloud metadata (`169.254.169.254`) needs its own entry. In a browser only the host and port of the URL are checked (names are not resolved). Default: empty.",
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 67,
+      "line": 71,
       "class": "HttpClientsProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 149,
+      "line": 153,
       "class": "ApiversionProperties"
     },
     {
@@ -59,7 +59,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 165,
+      "line": 169,
       "class": "ApiversionInsertProperties"
     },
     {
@@ -69,7 +69,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 176,
+      "line": 180,
       "class": "ApiversionInsertProperties"
     },
     {
@@ -79,7 +79,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 172,
+      "line": 176,
       "class": "ApiversionInsertProperties"
     },
     {
@@ -89,7 +89,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 168,
+      "line": 172,
       "class": "ApiversionInsertProperties"
     },
     {
@@ -99,7 +99,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 105,
+      "line": 109,
       "class": "HttpServiceClientGroupProperties"
     },
     {
@@ -109,7 +109,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 112,
+      "line": 116,
       "class": "HttpServiceClientGroupProperties"
     },
     {
@@ -119,7 +119,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 109,
+      "line": 113,
       "class": "HttpServiceClientGroupProperties"
     },
     {
@@ -129,7 +129,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 115,
+      "line": 119,
       "class": "HttpServiceClientGroupProperties"
     },
     {
@@ -139,7 +139,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 118,
+      "line": 122,
       "class": "HttpServiceClientGroupProperties"
     }
   ],
@@ -194,6 +194,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(EventStreamRetryAdapter)"
       ],
+      "modules": [
+        "springBootStarterRestclientResilienceAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_restclient/spring_auto_configuration.dart",
       "line": 56,
       "injects": [],
@@ -229,6 +232,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(AllowedAddresses)"
       ],
+      "modules": [
+        "springBootStarterRestclientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
       "line": 41,
       "injects": [],
@@ -238,7 +244,8 @@
           "kind": "method",
           "type": "bool",
           "parameters": [
-            "String host"
+            "String host",
+            "{int? port}"
           ]
         },
         {
@@ -247,7 +254,8 @@
           "type": "List<IpAddress>",
           "parameters": [
             "String host",
-            "Iterable<IpAddress> resolved"
+            "Iterable<IpAddress> resolved",
+            "{int? port}"
           ]
         },
         {
@@ -255,7 +263,8 @@
           "kind": "method",
           "type": "bool",
           "parameters": [
-            "String host"
+            "String host",
+            "{int? port}"
           ]
         },
         {
@@ -295,6 +304,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterRestclientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
       "line": 42,
       "injects": [],
@@ -332,8 +344,11 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterRestclientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_restclient/src/config/http_client_properties.dart",
-      "line": 75,
+      "line": 79,
       "injects": [],
       "members": [
         {
@@ -355,6 +370,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(HttpServiceGroups)"
+      ],
+      "modules": [
+        "springBootStarterRestclientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
       "line": 111,
@@ -396,6 +414,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(HttpTransport)"
       ],
+      "modules": [
+        "springBootStarterRestclientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
       "line": 58,
       "injects": [],
@@ -436,6 +457,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(RestClientBuilder)"
+      ],
+      "modules": [
+        "springBootStarterRestclientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
       "line": 95,
@@ -637,6 +661,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(RestClientBuilderConfigurer)"
+      ],
+      "modules": [
+        "springBootStarterRestclientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
       "line": 77,

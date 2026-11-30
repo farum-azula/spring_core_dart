@@ -119,8 +119,8 @@ spring:
     expect(code, contains('final String customerEmail;'));
     expect(code, contains(r"@_sj.Matches(r'^ORD-[0-9]+$')"));
     expect(code, contains('@_sj.Email()'));
-    expect(code, contains('@_sj.Size(min: 1)'));
-    expect(code, contains('@_sj.Size(max: 200)'));
+    expect(code, contains('@_sj.Length(min: 1)'));
+    expect(code, contains('@_sj.Length(max: 200)'));
     expect(code, contains('@_sj.Min(1)'));
     expect(code, contains("@_sj.DecimalMin('0', inclusive: false)"));
     expect(code, contains('/// An order of the shop.'));

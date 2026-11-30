@@ -256,7 +256,7 @@ final _signupIntrospection = Introspection<Signup>(
       nullable: true,
       get: (b) => b.nick,
       set: (b, v) => b.nick = v as String?,
-      annotations: const [Size(min: 3, message: '{nick.size}')],
+      annotations: const [Length(min: 3, message: '{nick.size}')],
     ),
     IntrospectedProperty<Signup>(
       'birthday',
@@ -1009,7 +1009,7 @@ void main() {
         [NotBlank(), Email()],
         [Valid()],
       ],
-      annotations: [Size(max: 5)],
+      annotations: [Length(max: 5)],
       targetAnnotations: [Validated()],
     );
     const groupSignature = MethodSignature(
@@ -1100,7 +1100,7 @@ void main() {
               .having(
                 (e) => e.message,
                 'message',
-                'register.<return value>: size must be between 0 and 5',
+                'register.<return value>: length must be between 0 and 5',
               ),
         ),
       );

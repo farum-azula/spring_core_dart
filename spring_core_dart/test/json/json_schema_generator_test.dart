@@ -105,7 +105,7 @@ final _orderIntrospection = Introspection<Order>(
       'id',
       typeInfo: const ClassType<String>(),
       get: (b) => b.id,
-      annotations: const [Size(min: 2, max: 10)],
+      annotations: const [Length(min: 2, max: 10)],
     ),
     IntrospectedProperty<Order>(
       'items',
@@ -437,6 +437,57 @@ void main() {
     });
   });
 
+  group('a schema of a type or of properties', () {
+    test(r'a list of a class, its class in $defs', () {
+      final list = generator.schemaOfType(const ListType(ClassType<Item>()));
+      expect(list[r'$schema'], JsonSchemaGenerator.draft);
+      expect(list['type'], 'array');
+      expect(list['items'], {r'$ref': r'#/$defs/Item'});
+      expect((list[r'$defs']! as Map).keys, ['Item']);
+      expect(
+        generator.schemaOfType(const ClassType<String>())['type'],
+        'string',
+      );
+    });
+
+    test(
+      "a method's arguments: types, constraints, descriptions, required",
+      () {
+        final arguments = generator.schemaOfProperties([
+          const JsonSchemaProperty(
+            'isbn',
+            ClassType<String>(),
+            description: 'The ISBN-13',
+            annotations: [Length(min: 13, max: 13)],
+          ),
+          const JsonSchemaProperty(
+            'copies',
+            ClassType<int>(),
+            required: false,
+            annotations: [Min(1)],
+          ),
+          const JsonSchemaProperty(
+            'item',
+            ClassType<Item>(nullable: true),
+            nullable: true,
+            required: false,
+          ),
+        ]);
+        expect(arguments['type'], 'object');
+        expect(arguments['required'], ['isbn']);
+        final properties = arguments['properties']! as Map;
+        expect(properties['isbn'], {
+          'type': 'string',
+          'minLength': 13,
+          'maxLength': 13,
+          'description': 'The ISBN-13',
+        });
+        expect(properties['copies'], {'type': 'integer', 'minimum': 1});
+        expect((arguments[r'$defs']! as Map).keys, ['Item']);
+      },
+    );
+  });
+
   group('ObjectMapper with a schemaResolver', () {
     final schemas = <String, JsonSchema>{
       _schemaLocation: JsonSchema(schema),
@@ -563,5 +614,54 @@ void main() {
       );
       expect(none.readValue<Item>('{"sku": "a", "quantity": 1}').sku, 'a');
     });
+  });
+
+  test('@JsonPropertyDescription describes a property, '
+      '@JsonClassDescription the class; a tool parameter takes it too', () {
+    final introspection = Introspection<Item>(
+      annotations: const [JsonClassDescription('A line of an order')],
+      properties: [
+        IntrospectedProperty<Item>(
+          'sku',
+          typeInfo: const ClassType<String>(),
+          get: (b) => b.sku,
+          annotations: const [JsonPropertyDescription('The stock unit')],
+        ),
+        IntrospectedProperty<Item>(
+          'quantity',
+          typeInfo: const ClassType<int>(),
+          get: (b) => b.quantity,
+        ),
+      ],
+    );
+    final schema = JsonSchemaGenerator(
+      introspector: Introspector(introspections: [introspection]),
+    ).schemaOf(Item);
+    final item = switch (schema[r'$defs']) {
+      final Map<String, Object?> defs => defs['Item']! as Map,
+      _ => schema,
+    };
+    expect(item['description'], 'A line of an order');
+    expect(
+      ((item['properties']! as Map)['sku'] as Map)['description'],
+      'The stock unit',
+    );
+    expect(
+      ((item['properties']! as Map)['quantity'] as Map).containsKey(
+        'description',
+      ),
+      isFalse,
+    );
+    final parameters = JsonSchemaGenerator().schemaOfProperties([
+      const JsonSchemaProperty(
+        'isbn',
+        ClassType<String>(),
+        annotations: [JsonPropertyDescription('ISBN-13')],
+      ),
+    ]);
+    expect(
+      ((parameters['properties']! as Map)['isbn'] as Map)['description'],
+      'ISBN-13',
+    );
   });
 }

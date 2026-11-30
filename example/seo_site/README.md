@@ -19,6 +19,36 @@ Markdown files the app shows. The reference is
 | `web/` | what the generator wrote, committed: `<path>/index.html` per page, the root page in `web/index.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, the `.md` copies, `.spring-seo` (the list of what it wrote) |
 | `pubspec.yaml` | `spring_boot_starter_flutter_navigation` for the pages and their addresses; `spring_boot_starter_flutter_material` with `material_ui` for the `MaterialApp` of `spring.flutter.app.type: material` and the Material widgets of `lib/src/pages.dart` |
 
+## In code
+
+The pages for search engines are written by the build, not by the
+running app. The build reads properties, annotations and Markdown; it
+runs no code of the app. So `spring.flutter.web.seo.*` and `@RouteInfo`
+have no form in code.
+
+The screens themselves can be declared in code: a `ScreenRoutes` bean,
+merged with the annotated screens. Use it for routes built from data or
+kept in one place. `/legal`, declared that way instead of with
+`@ScreenRoute`:
+
+```dart
+@Configuration()
+class LegalRoutes {
+  @Bean()
+  ScreenRoutes legalRoutes() => ScreenRoutes.route()
+      .screen('/legal/{*path}', (_) => const LegalPage(), title: 'Legal')
+      .build();
+}
+```
+
+The app opens it like any other screen (`screen` also takes `content:`,
+and `link: false` for `@RouteInfo(link: false)`). The build cannot see
+it: `from-routes` makes no page for it, and its description, image and
+`index` have nowhere to go in code. Name its pages in the properties
+instead: a Markdown folder in `content[n]`, as this example does for
+`/legal`, or a page by hand in `pages[n]` (`path`, `title`,
+`description`, `image`, `index`).
+
 ## Build
 
 ```bash

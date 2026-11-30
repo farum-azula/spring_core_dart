@@ -844,6 +844,47 @@ These hooks change the context before it is filled; tests use them most.
 - `additionalProfiles: [...]` activates profiles on top of the
   configured ones (Boot's `setAdditionalProfiles`).
 
+A test does not call `run` itself: `spring_boot_starter_test` starts the
+application with the test's properties. As a function in `main`:
+
+```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import '../bin/spring_gen/main.spring.dart'; // the generated springApplication
+
+void main() {
+  final app = springBootTest(
+    springApplication,
+    properties: {'shop.max-basket-size': 25}, // above every other source
+  );
+
+  test('the basket size comes from the test', () {
+    expect(app.getBean<ShopProperties>().maxBasketSize, 25);
+  });
+}
+```
+
+The same as a test class; the generator turns it into the same calls:
+
+```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/shop.test.spring.dart'; // generated from test/shop_test.dart
+
+@SpringBootTest(properties: {'shop.max-basket-size': 25})
+class ShopTest {
+  @Autowired()
+  late ShopProperties shop;
+
+  @Test()
+  void theBasketSizeComesFromTheTest() => expect(shop.maxBasketSize, 25);
+}
+
+void main() => runSpringTests();
+```
+
 ## Application events
 
 Some code has to act at a precise moment of the start: once the

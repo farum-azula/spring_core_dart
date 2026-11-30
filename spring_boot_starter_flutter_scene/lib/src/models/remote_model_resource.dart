@@ -8,7 +8,7 @@ import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
         HttpTransport,
         platformHttpTransport;
 
-/// A model's file at an address (`https://cdn.example.com/hero.glb`),
+/// A model's file at an address (`https://cdn.example.com/crate.glb`),
 /// read with one GET: in a browser too, where the framework's own
 /// `UrlResource` cannot read (it needs `dart:io`).
 ///

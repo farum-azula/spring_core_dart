@@ -161,6 +161,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterCacheAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
       "line": 369,
       "injects": [],
@@ -200,6 +203,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterCacheAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
       "line": 359,
       "injects": [],
@@ -276,6 +282,9 @@
         "@ConditionalOnMissingBean(CacheManager)",
         "@ConditionalOnMissingBean.named('cacheResolver')"
       ],
+      "modules": [
+        "springBootStarterCacheAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
       "line": 336,
       "injects": [],
@@ -310,6 +319,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnBean(CacheInterceptor)"
+      ],
+      "modules": [
+        "springBootStarterCacheStartupChecksAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
       "line": 394,
@@ -359,6 +371,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterCacheAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
       "line": 24,
       "injects": [],

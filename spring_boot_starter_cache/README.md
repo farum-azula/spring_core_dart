@@ -346,7 +346,7 @@ other's, and clearing one leaves the other.
 
 ```dart
 @Cacheable('profiles')
-Future<Profile> profile(String steamId) => api.profile(steamId);
+Future<Profile> profile(String userId) => api.profile(userId);
 ```
 
 ### Several stores: memory in front of the disk
@@ -374,8 +374,8 @@ class CacheConfig {
       LayeredCacheManager([memory, disk]);
 }
 
-@Cacheable('heroes', cacheManager: 'layered')
-Future<List<Hero>> heroes() => api.heroes();
+@Cacheable('books', cacheManager: 'layered')
+Future<List<Book>> books() => api.books();
 ```
 
 `CompositeCacheManager` (Spring's) instead asks several managers for a

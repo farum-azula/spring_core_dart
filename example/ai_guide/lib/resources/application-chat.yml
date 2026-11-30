@@ -1,0 +1,6 @@
+# Chapter chat: a little warmer than the other chapters' 0.
+spring:
+  ai:
+    ollama:
+      chat:
+        temperature: 0.2

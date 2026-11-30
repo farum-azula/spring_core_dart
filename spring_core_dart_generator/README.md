@@ -361,6 +361,44 @@ and the testing guide
 ([data tests](../docs/testing.md#19-data-tests-datatest),
 [containers](../docs/testing.md#20-containers-in-tests)).
 
+```dart
+// You write test/checkout_test.dart:
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/checkout.test.spring.dart'; // written by spring_test
+
+@SpringBootTest(properties: {'shop.name': 'Test Books'})
+class CheckoutTest {
+  @Autowired()
+  late Checkout checkout;
+
+  @Test()
+  void pays() => expect(checkout.pay(3), 'paid 3.0');
+}
+
+void main() => runSpringTests();
+```
+
+The same test without a class needs no test builder. It calls
+`springBootTest` itself, as the generated `runSpringTests()` does:
+
+```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import '../bin/spring_gen/main.spring.dart'; // springApplication
+
+void main() {
+  final app = springBootTest(
+    springApplication,
+    properties: {'shop.name': 'Test Books'},
+  );
+
+  test('pays', () => expect(app.getBean<Checkout>().pay(3), 'paid 3.0'));
+}
+```
+
 **`spring_flutter_web`** writes `web_dev_config.yaml`, the file
 `flutter run` reads on the web (Flutter 3.38 and later), from the
 `spring.flutter.web.dev-server.*` properties of `lib/resources/` (see
@@ -924,9 +962,9 @@ Among the checks:
   startup. A syntax error fails the build with the aspect, the advice and
   the character position. A reference to a pointcut of a class outside
   the module is left to the runtime.
-- **Validation constraints** on a type they cannot check (`@Size` on an
+- **Validation constraints** on a type they cannot check (`@Length` on an
   `int`, `@NotBlank` on a `List`), and invalid attributes
-  (`@Size(min: -1)`, `min > max`, malformed `@DecimalMin` values and
+  (`@Length(min: -1)`, `min > max`, malformed `@DecimalMin` values and
   regular expressions).
 - **JSON:** more than one `@JsonValue` in a class, or one on a member it
   cannot work on.

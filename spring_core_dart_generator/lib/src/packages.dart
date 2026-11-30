@@ -1,4 +1,5 @@
 import 'package:spring_core_dart_generator/src/actuator/actuator_generation.dart';
+import 'package:spring_core_dart_generator/src/ai/ai_generation.dart';
 import 'package:spring_core_dart_generator/src/cache/cache_generation.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/data/data_generation.dart';
@@ -34,6 +35,9 @@ import 'package:spring_core_dart_generator/src/websocket/websocket_generation.da
 /// The RestClient starter's part writes the class of each HTTP service
 /// interface (`@ImportHttpServices`) and the beans of their groups.
 ///
+/// The AI starter's part writes nothing: `@Tool` is a bean method
+/// annotation, and the part says what its parameters and result need.
+///
 /// The web, WebSocket, scheduling, security and cache parts write nothing:
 /// they say what their annotations do with the values of a bean's methods
 /// (which classes the build describes, and for what), and the cache's
@@ -58,5 +62,6 @@ const List<PackageGeneration> packageGenerations = [
   ActuatorGeneration(),
   SupabaseGeneration(),
   HttpServiceGeneration(),
+  AiGeneration(),
   DataGeneration(),
 ];

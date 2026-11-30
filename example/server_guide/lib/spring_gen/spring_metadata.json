@@ -2152,7 +2152,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:neon_books_server/src/orders/order_listeners.dart",
-      "line": 35,
+      "line": 36,
       "injects": [
         {
           "parameter": "messages",
@@ -2821,11 +2821,16 @@
       "profiles": [],
       "conditions": [],
       "source": "package:neon_books_server/src/orders/order_listeners.dart",
-      "line": 82,
+      "line": 83,
       "injects": [
         {
           "parameter": "support",
           "type": "SupportSessions",
+          "qualifier": null
+        },
+        {
+          "parameter": "_clock",
+          "type": "Clock",
           "qualifier": null
         }
       ],
@@ -3957,7 +3962,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:neon_books_server/src/orders/order_listeners.dart",
-      "line": 19,
+      "line": 20,
       "injects": [],
       "members": [
         {
@@ -4027,5 +4032,24 @@
     "prod",
     "sso",
     "supplier-stub"
+  ],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootResilienceAutoConfiguration",
+    "springBootStarterCacheAutoConfiguration",
+    "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterOauth2ClientAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration",
+    "springBootStarterRestclientResilienceAutoConfiguration",
+    "springBootStarterSchedulingAutoConfiguration",
+    "springBootStarterSecurityAutoConfiguration",
+    "springBootStarterSecurityOAuth2ClientAutoConfiguration",
+    "springBootStarterWebAutoConfiguration",
+    "springBootStarterWebRateLimitAutoConfiguration",
+    "springBootStarterWebResilienceAutoConfiguration",
+    "springBootStarterWebsocketAutoConfiguration",
+    "springBootStarterWebsocketServerAutoConfiguration",
+    "springSecurityCoreAutoConfiguration"
   ]
 }

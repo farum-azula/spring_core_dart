@@ -65,6 +65,29 @@ void main() {
     },
   );
 
+  // The AI starter has a chat model per provider, each in a module of its
+  // own. ai_chat's build keeps Ollama's (`spring.ai.model.chat: ollama`),
+  // and its metadata lists the modules its build keeps: its `ChatModel` is
+  // not ambiguous. An experimental app CI does not resolve: the test runs
+  // where it is resolved.
+  test('ai_chat: the chat model of its build only, whole repository open', () {
+    final app = Directory('${examples.path}/ai_chat');
+    if (!File('${app.path}/.dart_tool/package_config.json').existsSync()) {
+      markTestSkipped('ai_chat is not resolved (run `flutter pub get` there)');
+      return;
+    }
+    final repository = Directory('${examples.path}/..')
+        .resolveSymbolicLinksSync();
+    final workspace = SpringWorkspace([repository])..refresh(force: true);
+    final path =
+        '${app.resolveSymbolicLinksSync()}/lib/src/generative_ui/'
+        'generative_ui.dart';
+    expect([
+      for (final problem in workspace.problems(path))
+        if (problem.message.contains('bean')) problem.message,
+    ], isEmpty);
+  });
+
   // Many packages of the repository declare a `Book` (tests, examples):
   // the data example's derived queries must be checked against its own.
   test('data example: its own entity, its repositories are beans, '

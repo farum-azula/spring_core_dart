@@ -36,13 +36,15 @@ spring:
 ```
 
 ```dart
+const log = SpringLog('search');
+
 final hits = await context.getBean<SearchService>().search(
   'bean factory',
   language: 'en',
 );
 for (final hit in hits) {
   final snippet = hit.snippet('body');
-  print('${hit.document.title} ${hit.document.link}: ${snippet.text}');
+  log.info('${hit.document.title} ${hit.document.link}: ${snippet.text}');
 }
 ```
 

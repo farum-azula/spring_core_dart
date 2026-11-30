@@ -1212,6 +1212,9 @@
         "@ConditionalOnBean.where(annotations: [EnableDataAuditing])",
         "@ConditionalOnMissingBean(AuditingHandler)"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 308,
       "injects": [],
@@ -1273,6 +1276,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataStartupChecksAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_startup_checks.dart",
       "line": 38,
       "injects": [],
@@ -1298,6 +1304,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
       "line": 23,
       "injects": [],
@@ -1340,6 +1349,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.datasource.url')",
         "@ConditionalOnMissingBean(DataSource)"
+      ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 428,
@@ -1436,6 +1448,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
       "line": 223,
       "injects": [],
@@ -1494,6 +1509,9 @@
         "@ConditionalOnMissingBean(InitializingDataSource)",
         "@ConditionalOnMissingBean(DataSourceInitialization)"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 447,
       "injects": [],
@@ -1530,6 +1548,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 475,
       "injects": [],
@@ -1570,6 +1591,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 297,
       "injects": [],
@@ -1611,6 +1635,9 @@
         "@ConditionalOnEnabledHealthIndicator('db')",
         "@ConditionalOnMissingBean.named('dbHealthContributor')"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 579,
       "injects": [],
@@ -1628,6 +1655,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(EntityConverter)"
+      ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 241,
@@ -1783,6 +1813,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(InMemoryDataSources)"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 270,
       "injects": [],
@@ -1827,6 +1860,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(InMemoryDataStore)"
+      ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 255,
@@ -2075,6 +2111,9 @@
         "@ConditionalOnSingleCandidate(JdbcTemplate)",
         "@ConditionalOnMissingBean(JdbcClient)"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 529,
       "injects": [],
@@ -2111,6 +2150,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(JdbcLogSettings)"
+      ],
+      "modules": [
+        "springBootStarterDataSqlLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 611,
@@ -2149,6 +2191,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
       "line": 181,
       "injects": [],
@@ -2174,6 +2219,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnRateLimitStore('jdbc', byDefault: ConditionalOnSingleCandidate(DataSource))"
+      ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 543,
@@ -2240,6 +2288,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 486,
       "injects": [],
@@ -2282,6 +2333,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(JdbcLogSettings)"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 417,
       "injects": [],
@@ -2321,6 +2375,9 @@
       "conditions": [
         "@ConditionalOnSingleCandidate(DataSource)",
         "@ConditionalOnMissingBean(JdbcTemplate)"
+      ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 505,
@@ -2516,6 +2573,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataResilienceAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/spring_auto_configuration.dart",
       "line": 107,
       "injects": [],
@@ -2541,6 +2601,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
       "line": 263,
       "injects": [],
@@ -2565,6 +2628,9 @@
       "conditions": [
         "@ConditionalOnSingleCandidate(JdbcTemplate)",
         "@ConditionalOnMissingBean(NamedParameterJdbcTemplate)"
+      ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 517,
@@ -2710,6 +2776,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(RelationalMappingContext)"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 220,
       "injects": [],
@@ -2794,6 +2863,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(RepositoryFactory)"
+      ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 323,
@@ -2892,6 +2964,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
       "line": 201,
       "injects": [],
@@ -2922,6 +2997,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 368,
       "injects": [],
@@ -2961,6 +3039,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 359,
       "injects": [],
@@ -3020,6 +3101,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(TransactionLifecycleRegistry)"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 206,
       "injects": [],
@@ -3054,6 +3138,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(PlatformTransactionManager)"
+      ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 284,
@@ -3206,6 +3293,9 @@
         "@ConditionalOnSingleCandidate(DataSource)",
         "@ConditionalOnMissingBean(PlatformTransactionManager)"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
       "line": 492,
       "injects": [],
@@ -3354,6 +3444,9 @@
         "@ConditionalOnSingleCandidate(PlatformTransactionManager)",
         "@ConditionalOnMissingBean(TransactionTemplate)"
       ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
       "line": 378,
       "injects": [],
@@ -3407,6 +3500,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnBean(TransactionInterceptor)"
+      ],
+      "modules": [
+        "springBootStarterDataStartupChecksAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_startup_checks.dart",
       "line": 26,

@@ -13,8 +13,8 @@ their state and services from the application context, not from their
 constructors. So a test starts the application (or the part it needs),
 replaces some beans with fakes, and shows the widget with that context.
 
-Flutter apps get a test starter of their own for this,
-`spring_boot_starter_flutter_test`. It is built on
+Flutter apps are to get a test starter of their own for this
+(planned), `spring_boot_starter_flutter_test`. It is built on
 [`spring_boot_starter_test`](testing.md) and re-exports it, so everything
 on the [Testing](testing.md) page works the same in a Flutter app:
 `@SpringBootTest` classes, `@Autowired` fields, `@TestBean` fakes,
@@ -24,7 +24,9 @@ themes, platforms and golden files. `spring_boot_starter_test` itself
 stays free of Flutter, so Dart packages and servers do not pull Flutter
 in.
 
-| Flutter | Here |
+The planned API, next to Flutter's own:
+
+| Flutter | Here (planned) |
 |---|---|
 | `testWidgets(...)` | a `@WidgetTest()` method taking a `WidgetTester` |
 | `tester.pumpWidget(MaterialApp(home: ...))` | `tester.pumpSpring(...)`: the widget with the test's context, inside the app widget of the properties |
@@ -53,7 +55,7 @@ in.
 ```yaml
 # pubspec.yaml
 dev_dependencies:
-  spring_boot_starter_flutter_test: ^0.4.0  # brings spring_boot_starter_test
+  spring_boot_starter_flutter_test: any  # planned; brings spring_boot_starter_test
   flutter_test:
     sdk: flutter
   build_runner: ^2.17.0

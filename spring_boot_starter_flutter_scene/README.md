@@ -88,7 +88,7 @@ SpringSceneView.declarative(
   name: 'showroom',                       // its name in the debug tab
   placeholder: const ShowroomPicture(),   // until it draws, or where it cannot
   children: [
-    SpringSceneModel('hero'),             // spring.flutter.scene.models.hero
+    SpringSceneModel('crate'),             // spring.flutter.scene.models.crate
     SceneMesh(geometry: floor, material: concrete),
   ],
 )
@@ -154,8 +154,8 @@ spring:
       preload: lazy          # eager: the engine starts with the splash
       engine-log: true       # the engine's messages in the app's log
       models:
-        hero:
-          source: asset:assets/models/hero.glb
+        crate:
+          source: asset:assets/models/crate.glb
           preload: eager     # not set: as `preload` above
       materials:
         glass:
@@ -266,7 +266,7 @@ class Showroom {
 
   final ObjectProvider<SceneModels> models;
 
-  Future<void> open() async => models.getIfAvailable()?['hero'].load();
+  Future<void> open() async => models.getIfAvailable()?['crate'].load();
 }
 ```
 
@@ -277,9 +277,9 @@ knows whether scenes draw here.
 
 A model is named in the properties with its file, a binary glTF (`.glb`):
 
-- an asset of the app: `asset:assets/models/hero.glb`, listed under
+- an asset of the app: `asset:assets/models/crate.glb`, listed under
   `flutter: assets:`;
-- an address: `https://cdn.example.com/hero.glb`, read with one GET
+- an address: `https://cdn.example.com/crate.glb`, read with one GET
   through the app's `HttpTransport` bean (the platform's client without
   one), in a browser too. Only `https`, and `http` with
   `spring.remote.allow-insecure: true`. In a browser the server must
@@ -290,11 +290,11 @@ Not a file of `lib/resources/`: those are embedded into the app's code,
 a megabyte at most. Another format is a `SceneModelImporter` bean of the
 app.
 
-- `SpringSceneModel('hero', position: ..., animations: [...])` shows it
+- `SpringSceneModel('crate', position: ..., animations: [...])` shows it
   in a scene: a clone of its template, so every use has its own
   transform and animation while the geometry, textures and materials
   stay shared on the GPU.
-- `SceneModels` (`sceneModels`) gives it to code: `models['hero']` is its
+- `SceneModels` (`sceneModels`) gives it to code: `models['crate']` is its
   `SceneModelHandle` (`load()`, `state`, `template`); an unknown name
   fails naming those there are.
 - An eager model is loaded while the splash shows; a lazy one when a
@@ -439,7 +439,7 @@ scene.loading.model=Loading {0}, {1} of {2}…
 
 `SceneStatus` (`sceneStatus`) is the current step for a loader: a
 `ValueListenable` whose `text` is "Compiling shaders…", then
-"Loading hero, 2 of 5…", and `null` when nothing is being loaded.
+"Loading crate, 2 of 5…", and `null` when nothing is being loaded.
 
 The splash waits for what is eager (the engine with `preload: eager`,
 the eager models, the application's scene) as for any `SplashTask`, and
@@ -569,8 +569,8 @@ changing the list.
 
 ## What a scene costs
 
-Measured on a page of [Dota Passport](https://dotapassport.com) (Chrome,
-Apple M5, a release build):
+Measured on a page of a production app (Chrome, Apple M5, a release
+build):
 
 - **The scene is not what costs.** It was about 1% of the page's thread.
   The rest is Flutter drawing the whole page again for every frame of the

@@ -107,6 +107,22 @@ void main() {
     );
   });
 
+  test('localhost on the list with a port: that port only', () async {
+    final transport = IoHttpTransport(
+      allowedAddresses: AllowedAddresses(['localhost:$port']),
+      lookup: (host) async => [io.InternetAddress.loopbackIPv4],
+    );
+    addTearDown(transport.close);
+    expect(
+      (await get(transport, 'http://localhost:$port/ok')).bodyText,
+      'ok localhost',
+    );
+    await expectLater(
+      get(transport, 'http://localhost:${port == 1 ? 2 : port - 1}/ok'),
+      throwsA(isA<FilteredHostException>()),
+    );
+  });
+
   // localhost is ::1 first on many systems, and a server on IPv4 alone
   // refuses it: the next allowed address is tried, as Socket.connect does.
   test('the allowed addresses are tried in order until one connects', () async {

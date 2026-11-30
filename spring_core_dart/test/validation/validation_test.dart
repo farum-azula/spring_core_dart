@@ -20,10 +20,10 @@ void main() {
         (const NotBlank(), '  ', false),
         (const NotBlank(), null, false),
         (const NotBlank(), 'x', true),
-        (const Size(min: 1, max: 2), 'abc', false),
-        (const Size(min: 1, max: 2), [1], true),
-        (const Size(min: 1), null, true),
-        (const Size(max: 1), 42, true),
+        (const Length(min: 1, max: 2), 'abc', false),
+        (const Length(min: 1, max: 2), [1], true),
+        (const Length(min: 1), null, true),
+        (const Length(max: 1), 42, true),
         (const Min(5), 4, false),
         (const Min(5), 5.5, true),
         (const Min(5), null, true),
@@ -81,8 +81,8 @@ void main() {
 
     test('messages and groups', () {
       expect(
-        const Size(min: 1, max: 3).interpolatedMessage(),
-        'size must be between 1 and 3',
+        const Length(min: 1, max: 3).interpolatedMessage(),
+        'length must be between 1 and 3',
       );
       expect(
         const Min(2, message: 'at least {value}!').interpolatedMessage(),
@@ -138,18 +138,18 @@ void main() {
         violations.map((v) => '${v.propertyPath}:${v.constraint.name}'),
         unorderedEquals([
           ':Adult',
-          'name:Size',
+          'name:Length',
           'address.city:NotBlank',
           'address.zip:Pattern',
           'previous[1].city:NotBlank',
           'byLabel[home].city:NotBlank',
         ]),
       );
-      final size = violations.firstWhere((v) => v.constraint is Size);
-      expect(size.message, 'size must be between 2 and 10');
-      expect(size.invalidValue, 'A');
-      expect(size.rootBean, same(person));
-      expect(size.toString(), 'name: size must be between 2 and 10');
+      final length = violations.firstWhere((v) => v.constraint is Length);
+      expect(length.message, 'length must be between 2 and 10');
+      expect(length.invalidValue, 'A');
+      expect(length.rootBean, same(person));
+      expect(length.toString(), 'name: length must be between 2 and 10');
     });
 
     test('groups', () {
@@ -167,7 +167,7 @@ void main() {
         hasLength(2),
       );
       final byValue = validator.validateValue(Person, 'name', 'x').single;
-      expect(byValue.constraint, isA<Size>());
+      expect(byValue.constraint, isA<Length>());
       expect(byValue.rootBean, isNull, reason: 'no instance, as in Spring');
       expect(
         validator.validateValue(Person, 'age', 200, groups: [Strict]),

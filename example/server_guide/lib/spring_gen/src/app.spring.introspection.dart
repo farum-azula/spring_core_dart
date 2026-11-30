@@ -504,7 +504,7 @@ List<_i4.Introspection<Object>> get $appBeansIntrospections => [
         r'title',
         typeInfo: const _i4.ClassType<String>(),
         get: _$get23,
-        annotations: const [_i4.NotBlank(), _i4.Size(max: 120)],
+        annotations: const [_i4.NotBlank(), _i4.Length(max: 120)],
       ),
       const _i4.IntrospectedProperty<_i2.NewBook>(
         r'author',

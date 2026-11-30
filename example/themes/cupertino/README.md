@@ -80,6 +80,66 @@ Markdown, `MarkdownView.code`, split by the languages of
 `application-network.yml` (profile `network`, off by default) points the
 images at https with the assets as fallback.
 
+## In code
+
+The app keeps its look in YAML on purpose. The same themes can be
+changed in code where YAML ends, or when a value is known only at run
+time.
+
+**A theme added at run time.** The `SpringThemes` bean's `load` takes
+the keys of the YAML, relative to `spring.flutter.theme`, and the app
+shows them at once (`loadYaml` takes a YAML document, from a server for
+example):
+
+```dart
+class MidnightButton extends SpringStatelessWidget<(SpringThemes, ThemeSelection)> {
+  const MidnightButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final (themes, selection) = beans;
+    return CupertinoButton(
+      onPressed: () {
+        themes.load({
+          'themes.midnight.extends': 'graphite',
+          'themes.midnight.colors.primary': '#64D2FF',
+        });
+        selection.select('midnight');
+      },
+      child: const Text('Midnight'),
+    );
+  }
+}
+```
+
+A theme loaded this way has no `AppThemes` constant and adds no
+`context.theme` getter: the build writes both from the YAML.
+
+**Cupertino where the properties end.** A `CupertinoThemeCustomizer`
+bean changes every `CupertinoThemeData` after it is made; a
+`CupertinoThemeData` bean replaces the themes made from the properties
+(the customizers still run):
+
+```dart
+@Component()
+class SurfaceBars implements CupertinoThemeCustomizer {
+  @override
+  CupertinoThemeData customize(CupertinoThemeData theme, SpringThemeData spring) =>
+      theme.copyWith(barBackgroundColor: spring.colorScheme.surface);
+}
+```
+
+**Reading the theme.** `SpringTheme.of(context)` reads by name
+(`space('m')`, `textStyle('code')`, `tokenColor('brand.accent')`);
+`SpringTheme.of(context).toCupertino()` is the shown theme as a
+`CupertinoThemeData`, and the `CupertinoThemes` bean gives any of them
+(`theme('graphite')`).
+
+**The splash.** `SpringApplicationWidget(splash: (context) => ...)`
+builds the Flutter splash in code, over the theme's `splash`. The splash
+the generator writes into `web/index.html`, shown before Flutter runs,
+comes from the YAML only.
+
 ## Tests
 
 `flutter test` runs the pages in every theme (wide and phone, and scrolled on

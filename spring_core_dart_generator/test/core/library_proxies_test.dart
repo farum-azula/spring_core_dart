@@ -418,7 +418,10 @@ class Guards {
   group("a starter's module", () {
     // A starter (a library package with an auto-configuration library)
     // with a bean in one module and, maybe, an aspect in another.
-    Future<String> settingsModule({required bool aspect}) async {
+    Future<String> settingsModule({
+      required bool aspect,
+      bool unpublished = false,
+    }) async {
       final readerWriter = TestReaderWriter(
         rootPackage: 'pkg',
         flattenOutput: true,
@@ -427,6 +430,11 @@ class Guards {
       final result = await testBuilder(
         SpringBuilder(generations: packageGenerations),
         {
+          // An experimental starter, taken by git: not an application.
+          if (unpublished)
+            'pkg|pubspec.yaml':
+                'name: pkg\npublish_to: none\n'
+                'dependencies:\n  spring_boot_dart: any\n',
           // Imports the modules, as a starter's does: the build of one
           // does not read the module being built.
           'pkg|lib/spring_auto_configuration.dart': '''
@@ -487,6 +495,13 @@ class SettingsAudit {
       final output = await settingsModule(aspect: false);
       expect(output, contains('AopProxyFactory.deferred('));
       expect(output, isNot(contains(r'class _$SettingsProxy')));
+    });
+
+    test('defers it in a starter that is not published too: the '
+        "application's advice (another starter's) must reach it", () async {
+      final output = await settingsModule(aspect: false, unpublished: true);
+      expect(output, contains('AopProxyFactory.deferred('));
+      expect(output, isNot(contains('knownAdvisors')));
     });
 
     test('keeps one an aspect of another module matches', () async {

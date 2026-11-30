@@ -133,7 +133,7 @@ final class DebugValueKind {
   /// Whether a value is of it.
   final bool Function(Object value) matches;
 
-  /// Its short text: `List(6)`, `'Dune'`, `PassportCard`.
+  /// Its short text: `List(6)`, `'Dune'`, `BookCard`.
   final String Function(Object value) short;
 
   /// Its whole text, worked out only when the row is opened.

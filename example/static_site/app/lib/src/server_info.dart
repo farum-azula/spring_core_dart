@@ -27,9 +27,14 @@ final class ServerInfo {
 /// configuration.
 @Service()
 class ServerInfoClient {
-  ServerInfoClient(this._transport);
+  ServerInfoClient(
+    this._transport, {
+    @Value(r'${site.server-info.timeout:10s}')
+    this._timeout = const Duration(seconds: 10),
+  });
 
   final HttpTransport _transport;
+  final Duration _timeout;
 
   Future<ServerInfo> fetch() async {
     final response = await _transport.send(
@@ -37,7 +42,7 @@ class ServerInfoClient {
         method: HttpMethod.get,
         url: Uri.base.resolve('/api/info'),
         headers: HttpHeaders({'Accept': 'application/json'}),
-        timeout: const Duration(seconds: 10),
+        timeout: _timeout,
       ),
     );
     if (response.statusCode != 200) {

@@ -75,8 +75,9 @@ abstract final class ClientRegistrations {
   ///
   /// The documents are read with a `RestClient` on [transport] (the
   /// `httpTransport` bean in an application); without one, on the
-  /// `RestClient`'s own, which calls only the issuer's host (its public
-  /// addresses, or `localhost`, or the address the issuer names).
+  /// `RestClient`'s own, which calls only the issuer's host on its port
+  /// (its public addresses, or `localhost`, or the address the issuer
+  /// names).
   ///
   /// Throws an [ArgumentError] when no metadata is found, it does not
   /// name [issuer], or it lacks an endpoint; a [ResourceAccessException]

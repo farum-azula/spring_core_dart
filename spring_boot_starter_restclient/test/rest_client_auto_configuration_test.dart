@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
@@ -90,6 +93,116 @@ void main() {
               throwsA(isA<FilteredHostException>()),
             );
           });
+    });
+
+    test('the allow list with ports: an entry of the property, a base URL '
+        'and a contribution open their own port only', () {
+      _runner
+          .withPropertyValues([
+            'spring.http.clients.allowed-addresses=localhost:11434,[::1]:8443',
+            'spring.http.serviceclient.local.base-url=http://127.0.0.1:8080',
+          ])
+          .withBean<AllowedAddressesContributor>(
+            () => const AllowedAddressesContributor.of([
+              'inventory.neon.books:9443',
+              'http://10.0.0.5:7000/v1',
+            ]),
+          )
+          .run((context) {
+            expect(context.startupFailure, isNull);
+            final allowed = context.getBean<AllowedAddresses>()
+              ..checkUrl(Uri.parse('http://localhost:11434/api/chat'))
+              ..checkUrl(Uri.parse('https://[::1]:8443/'))
+              ..checkUrl(Uri.parse('http://127.0.0.1:8080/x'))
+              ..checkUrl(Uri.parse('https://inventory.neon.books:9443/'))
+              ..checkUrl(Uri.parse('http://10.0.0.5:7000/stock'));
+            for (final url in [
+              'http://localhost:8080/admin',
+              'https://[::1]:9000/',
+              'http://127.0.0.1:9090/',
+              'https://inventory.neon.books/',
+              'http://10.0.0.5:7001/',
+            ]) {
+              expect(
+                () => allowed.checkUrl(Uri.parse(url)),
+                throwsA(isA<FilteredHostException>()),
+                reason: url,
+              );
+            }
+          });
+    });
+
+    test('a scheme-relative base URL: its host, on the port it writes or '
+        'on every port; the application starts', () {
+      _runner
+          .withPropertyValues([
+            'spring.http.serviceclient.catalog.base-url=//catalog.neon.books/v1',
+            'spring.http.serviceclient.stock.base-url=//stock.neon.books:8443/v1',
+            'spring.http.serviceclient.local.base-url=//[::1]:9000',
+          ])
+          .run((context) {
+            expect(context.startupFailure, isNull);
+            final allowed = context.getBean<AllowedAddresses>()
+              ..checkUrl(Uri.parse('https://catalog.neon.books/v1/books'))
+              ..checkUrl(Uri.parse('http://catalog.neon.books:8080/'))
+              ..checkUrl(Uri.parse('https://stock.neon.books:8443/v1'))
+              ..checkUrl(Uri.parse('http://[::1]:9000/'));
+            for (final url in [
+              'https://stock.neon.books/v1',
+              'http://[::1]:9001/',
+            ]) {
+              expect(
+                () => allowed.checkUrl(Uri.parse(url)),
+                throwsA(isA<FilteredHostException>()),
+                reason: url,
+              );
+            }
+          });
+    });
+
+    // dart:io keeps a used connection open for its idle timeout (15 s),
+    // on a timer: the context's close ends it, so a test (a widget test
+    // that fails on a pending timer) needs no wait for it.
+    test('the transport is closed with the context: the idle connection '
+        'and its timer end', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((request) async {
+        request.response.write('ok');
+        await request.response.close();
+      });
+      final idleTimeout = HttpClient().idleTimeout;
+      final idle = <Timer>[];
+      await runZoned(
+        () => _runner
+            .withPropertyValues([
+              'spring.http.clients.allowed-addresses=127.0.0.1',
+            ])
+            .runAsync((context) async {
+              final rest = context.getBean<RestClientBuilder>().build();
+              expect(
+                await rest
+                    .get()
+                    .uri('http://127.0.0.1:${server.port}/')
+                    .retrieve()
+                    .body<String>(),
+                'ok',
+              );
+              await Future<void>.delayed(Duration.zero);
+              expect(idle.where((timer) => timer.isActive), hasLength(1));
+            }),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            final timer = parent.createTimer(zone, duration, callback);
+            if (duration == idleTimeout) {
+              idle.add(timer);
+            }
+            return timer;
+          },
+        ),
+      );
+      expect(idle, isNotEmpty);
+      expect(idle.where((timer) => timer.isActive), isEmpty);
     });
 
     test('an application transport makes the starter back off', () async {

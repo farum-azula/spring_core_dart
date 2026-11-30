@@ -280,13 +280,20 @@ token, discovery, JWK Set and user-info calls go through too, calls only
 the addresses allowed by hand. The hosts of the providers' endpoints the
 properties name (`issuer-uri`, `authorization-uri`, `token-uri`,
 `user-info-uri`, `jwk-set-uri`, and the endpoints of `google`,
-`github`, `facebook` and `apple`) are allowed with them. When a
+`github`, `facebook` and `apple`) are allowed with them, each on its
+port (`token-uri: http://localhost:9000/oauth2/token` opens
+`localhost:9000`, no other port of `localhost`). When a
 provider is discovered from its `issuer-uri`, the hosts of the token,
 JWK Set, user-info and revocation endpoints its document names join the
 list once the document's issuer is checked (Google's
 `oauth2.googleapis.com`, Microsoft Entra ID's `graph.microsoft.com`), so
 a configured provider just works. They are taken by host name only, so
-they open public addresses only: an endpoint the document names by an
+they open public addresses only, and each on its port only (the
+scheme's when the URL writes none:
+`https://graph.microsoft.com/oidc/userinfo` opens
+`graph.microsoft.com:443`), whether the host was on the list or not, so
+a discovered endpoint never opens another port: an endpoint the
+document names by an
 address or a `localhost` name, a host that resolves to a private
 network (a provider in the same Docker network), and the APIs the
 application calls with the token go on
@@ -454,6 +461,76 @@ with its beans guarded by `ConditionalOnMissingBean`. The security
 starter does so for the `OidcIdTokenDecoder`, the Flutter security
 package for the `OAuth2AuthorizedClientService` (and, next, the
 `DPoPKey`).
+
+## Testing
+
+The token calls and the API calls go through the `httpTransport` bean.
+A test replaces it with `MockHttpTransport` (from
+`spring_boot_starter_test`), which answers as the provider and the API.
+This tests the `OrdersClient` of the first example. As functions, with
+`springBootTest`:
+
+```dart
+import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import '../bin/spring_gen/main.spring.dart'; // the generated springApplication
+
+void main() {
+  final transport = MockHttpTransport();
+  final app = springBootTest(
+    springApplication,
+    systemEnvironment: {'PARTNER_SECRET': 'test-secret'},
+    overrides: [BeanOverride<HttpTransport>(transport, name: 'httpTransport')],
+  );
+
+  test("the partner's API gets the client's token", () async {
+    transport
+      ..when(HttpMethod.post, 'https://id.partner.example/oauth2/token').respond(
+        200,
+        json: {'access_token': 'test-token', 'token_type': 'Bearer', 'expires_in': 300},
+      )
+      ..when(HttpMethod.get, 'https://api.partner.example/orders').respond(200, json: []);
+    await app.getBean<OrdersClient>().orders();
+    expect(transport.lastRequest.headers['Authorization'], 'Bearer test-token');
+  });
+}
+```
+
+The same as a test class:
+
+```dart
+import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/orders.test.spring.dart'; // generated from test/orders_test.dart
+
+@SpringBootTest()
+@TestEnvironment({'PARTNER_SECRET': 'test-secret'})
+class OrdersTest {
+  @TestBean(name: 'httpTransport')
+  final transport = MockHttpTransport();
+
+  @Autowired()
+  late OrdersClient orders;
+
+  @Test()
+  Future<void> thePartnersApiGetsTheClientsToken() async {
+    transport
+      ..when(HttpMethod.post, 'https://id.partner.example/oauth2/token').respond(
+        200,
+        json: {'access_token': 'test-token', 'token_type': 'Bearer', 'expires_in': 300},
+      )
+      ..when(HttpMethod.get, 'https://api.partner.example/orders').respond(200, json: []);
+    await orders.orders();
+    expect(transport.lastRequest.headers['Authorization'], 'Bearer test-token');
+  }
+}
+
+void main() => runSpringTests();
+```
 
 ## Differences from Spring
 

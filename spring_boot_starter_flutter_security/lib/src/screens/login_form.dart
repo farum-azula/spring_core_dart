@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 import 'package:spring_boot_starter_flutter_security/src/screens/login_design.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart'
-    hide Banner, Size;
+    hide Banner;
 
 /// Logs a user name and password in; the result is the authenticated
 /// user (`null` when the code that logged in keeps it to itself).

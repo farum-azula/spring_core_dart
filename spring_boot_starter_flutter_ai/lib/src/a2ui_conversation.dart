@@ -1,0 +1,929 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:a2ui_agent/a2ui_agent.dart' as agent;
+import 'package:a2ui_core/a2ui_core.dart';
+import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
+import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
+    show
+        AssistantMessage,
+        ChatClient,
+        Media,
+        Message,
+        ModelCapabilities,
+        SessionEvent,
+        SessionService,
+        UserMessage;
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart';
+
+/// What a conversation shows: the user's text, the model's text, a
+/// surface the model made, what was sent back to it, an error it was
+/// asked to correct, a failure.
+enum A2uiEntryKind {
+  /// The user's text.
+  user,
+
+  /// The model's text.
+  model,
+
+  /// A surface the model made.
+  surface,
+
+  /// An action or an error sent to the model: a diagnostic.
+  sent,
+
+  /// An error met in the model's reply (sent to the model to correct
+  /// it), or the details of an action handler's failure: a diagnostic.
+  error,
+
+  /// What failed: the request (the model's server unreachable, a bad
+  /// key), an empty reply, the session not read or not saved, an action
+  /// handler (its details an [error] entry). For the user.
+  failure,
+}
+
+/// One entry of an [A2uiConversation]: its [kind] and [text], or its
+/// [surface].
+final class A2uiEntry {
+  /// An entry of [text].
+  A2uiEntry(this.kind, this.text) : surface = null;
+
+  /// The entry of [surface].
+  A2uiEntry.surface(SurfaceModel<ComponentImplementation> this.surface)
+    : kind = A2uiEntryKind.surface,
+      text = '';
+
+  /// What it is.
+  final A2uiEntryKind kind;
+
+  /// Its text (the model's grows as it streams).
+  String text;
+
+  /// The surface, for [A2uiEntryKind.surface].
+  final SurfaceModel<ComponentImplementation>? surface;
+}
+
+/// How a reply ended.
+enum _Ending { complete, failed, cancelled }
+
+/// An error met while a reply streamed, and the surface it was met on
+/// (`null` when there was none of its id).
+typedef _Met = ({
+  A2uiRendererError error,
+  SurfaceModel<ComponentImplementation>? surface,
+});
+
+/// A conversation with a model that answers with the [catalog]'s
+/// surfaces: each turn the user's text (and images) and the history go
+/// to [chat] with the catalog's prompt, and the reply is read as it
+/// streams, its text and its surfaces in [entries] as they come. An
+/// action without a handler of the application goes back to the model
+/// as the next turn, with the surfaces' data; so does a surface the
+/// renderer could not take, at most [maxErrorTurns] times in a row.
+///
+/// What the renderer meets while a reply streams waits for the reply's
+/// end: a component checked half written (a card before its answers, a
+/// text not yet streamed) is checked again then, with
+/// [A2uiCatalog.validate], and only what still fails is shown and sent; a
+/// block the A2UI state refused (a value of the wrong type, an unknown
+/// component) is shown and sent then, unless the reply deleted its
+/// surface after. A surface the model sends again whole to correct it (a
+/// `createSurface` of a surface an error named) replaces it. A reply cut
+/// off ([cancel], or its request failed) shows and sends nothing it met:
+/// the surfaces it named are unfinished, and report nothing (not A2UI's
+/// own errors either, nor a component of them first built later, off
+/// screen until then) until a complete reply names them again. What the
+/// user does on them is still reported: a value refused as they changed
+/// it, an action refused as they ran it. The model's text of a reply stays
+/// in one entry, an error shown meanwhile after it.
+///
+/// Turns are queued: one runs at a time; [cancel] stops the one running.
+/// Listen to it (a `ChangeNotifier`) to rebuild the view, or show it in
+/// an `A2uiConversationView`.
+///
+/// With [sessions] and [sessionId] the history is the session's (Spring
+/// AI's session API: the turns appended to it, those before read from
+/// it); without, it is kept in memory. A turn is kept once the model
+/// replied: the user's message and the reply together (an empty reply
+/// keeps neither), also a reply cut off, as far as it came. The two are
+/// appended to the session in one append (`SessionService.appendEvents`,
+/// again at the log's new version when another writer appended
+/// meanwhile), then kept in memory, so the two hold the same: when the
+/// session did not save them, neither is kept (a failure entry says so).
+/// The surfaces' data (for those with `sendDataModel`) goes with the
+/// latest user message only, not into the history.
+///
+/// For a model with a small window (a `contextWindow` under [smallWindow]
+/// tokens in `capabilities`) the prompt is A2UI's compact Express format;
+/// `components` prunes the catalogs to the components named: the basic
+/// catalog keeps only the guidance and examples of the components kept,
+/// and is left out of the prompt when none of them is. The basic
+/// catalog's media components ([A2uiCatalog.mediaComponents]) are left out
+/// unless the catalog allows a media origin.
+///
+/// ```dart
+/// final conversation = A2uiConversation(chatClient, catalog);
+/// await conversation.send('Recommend three books for a rainy evening');
+/// ```
+final class A2uiConversation extends ChangeNotifier {
+  /// The conversation of [chat] in [catalog]'s components; [instructions]
+  /// go before the catalog's prompt.
+  A2uiConversation(
+    this.chat,
+    this.catalog, {
+    this.instructions = defaultInstructions,
+    agent.InferenceFormatFactory? format,
+    ModelCapabilities? capabilities,
+    Set<String>? components,
+    this.sessions,
+    this.sessionId,
+    this.maxErrorTurns = 2,
+  }) : _agent =
+           agent.A2uiGenerator(
+             catalogs: _catalogs(catalog, components),
+             inferenceFormatFactory:
+                 format ??
+                 (switch (capabilities?.contextWindow) {
+                   final window? when window < smallWindow =>
+                     const agent.ExpressFormatFactory(),
+                   _ => defaultFormat,
+                 }),
+           ).createProcessor(
+             A2uiRendererCapabilities.forCatalogIds([
+               catalog.basic.id,
+               catalog.implementation.id,
+             ], version: A2uiProtocolVersion.v1_0),
+           ) {
+    processor = catalog.processor(
+      outbound: _outbound,
+      unhandled: (action) =>
+          _send([ActionMessage(version: _version, action: action)]),
+      handlerFailed: (action, error) {
+        _entry(A2uiEntryKind.failure, 'The action ${action.name} failed.');
+        _entry(A2uiEntryKind.error, 'The action ${action.name} failed: $error');
+      },
+    );
+    processor.model.onSurfaceCreated.subscribe(_addSurface);
+    processor.model.onSurfaceDeleted.subscribe(_removeSurface);
+  }
+
+  /// How the model is told to answer, before the catalog's prompt.
+  static const defaultInstructions = '''
+You are the assistant of an app that renders A2UI. Answer in a sentence or
+two, and show forms, choices, lists and cards as A2UI surfaces of the app's
+catalog.
+- Give each new surface a new surfaceId, and set "sendDataModel": true on a
+  surface with inputs.
+- When the user acts on a surface, the next user turn is JSON whose "a2ui"
+  holds the renderer's messages: an action with its name and context, or an
+  error the renderer met. Answer an action by updating its surface or with a
+  new one.
+- Answer an error by correcting the surface it names, under the same
+  surfaceId: send updateComponents for that surfaceId with the corrected
+  components, or send the whole surface again, which replaces it. Do not
+  give the corrected surface a new surfaceId.
+''';
+
+  /// Direct JSON, the text and labels shown as they stream.
+  static const agent.InferenceFormatFactory defaultFormat =
+      agent.DirectJsonFormatFactory(progressiveKeys: {'text', 'label'});
+
+  static final String _version = A2uiProtocolVersion.v1_0.jsonValue;
+
+  /// The context window, in tokens, under which the prompt is Express.
+  static const smallWindow = 32000;
+
+  /// Where the history is kept, or `null` for memory.
+  final SessionService? sessions;
+
+  /// The session of the history (it must exist), with [sessions].
+  final String? sessionId;
+
+  /// The model's client.
+  final ChatClient chat;
+
+  /// The components the model may use.
+  final A2uiCatalog catalog;
+
+  /// How the model is told to answer.
+  final String instructions;
+
+  /// The most turns of errors in a row sent back to the model.
+  final int maxErrorTurns;
+
+  /// The renderer of the model's surfaces.
+  late final MessageProcessor<ComponentImplementation> processor;
+
+  final agent.A2uiRequestProcessor _agent;
+  late final agent.RendererState _state = _agent.createState();
+  late final String _system = '$instructions\n${_agent.promptSnippet}';
+
+  /// What the conversation shows, in order.
+  final List<A2uiEntry> entries = [];
+
+  final List<Message> _history = [];
+  var _loaded = false;
+  Future<void> _queue = Future.value();
+  var _queued = 0;
+  var _errorTurns = 0;
+  var _disposed = false;
+  A2uiEntry? _modelText;
+  final _reported = <String>{};
+  final _unsent = <A2uiRendererError>[];
+  // The turn running (cancel() lets it go), its request's subscription
+  // and the end of its reply.
+  Object? _running;
+  StreamSubscription<String>? _subscription;
+  Completer<_Ending>? _ending;
+  // While a reply streams: what the renderer met (the catalog's checks
+  // among it), and the blocks the state refused, held until its end, each
+  // with the surface it was met on (none when it did not exist); the
+  // surfaces the reply named, and those it created.
+  var _replying = false;
+  final _held = <_Met>[];
+  final _refused = <_Met>[];
+  final _touched = <String>{};
+  final _created = <String>{};
+  // The surfaces a cut-off reply named: what they meet is not reported
+  // (but the user's doing) until a complete reply names them again.
+  final _unfinished = Expando<bool>('A2UI unfinished surface');
+
+  /// Whether a turn is running or waiting.
+  bool get busy => _queued > 0;
+
+  /// Sends the user's [text], with [media] (such as a photo), as a turn.
+  Future<void> send(String text, {List<Media> media = const []}) {
+    if (_disposed) {
+      return Future.value();
+    }
+    entries.add(A2uiEntry(A2uiEntryKind.user, text));
+    _errorTurns = 0;
+    return _enqueue(() {
+      final dataModel = _dataModel();
+      return _turn(
+        UserMessage(
+          dataModel.isEmpty ? text : '$text\n\n${jsonEncode(dataModel)}',
+          media: media,
+        ),
+        UserMessage(text, media: media),
+      );
+    });
+  }
+
+  /// Stops the turn running: its request is cancelled, the model's text so
+  /// far stays (and goes into the history, the session's too), its
+  /// surfaces stay as drawn, and nothing the reply met is shown or sent to
+  /// the model, not even by a component of it first built later, until a
+  /// complete reply names its surface again. The turns queued behind it
+  /// run, and an error the user caused (a value refused as they changed
+  /// it, an action refused as they ran it), meanwhile or later, on any
+  /// surface, is still sent.
+  void cancel() {
+    if (_disposed) {
+      return;
+    }
+    _running = null;
+    _stop();
+  }
+
+  void _stop() {
+    _subscription?.cancel().ignore();
+    _subscription = null;
+    if (_ending case final ending? when !ending.isCompleted) {
+      ending.complete(_Ending.cancelled);
+    }
+  }
+
+  Future<void> _enqueue(Future<void> Function() turn) {
+    if (_disposed) {
+      return Future.value();
+    }
+    _queued++;
+    _notify();
+    return _queue = _queue
+        .then((_) => turn())
+        .catchError((Object error) {
+          _entry(A2uiEntryKind.failure, 'The turn failed: $error');
+        })
+        .whenComplete(() {
+          _queued--;
+          _notify();
+        });
+  }
+
+  // A turn of [sent] (the user's message with the surfaces' data), kept
+  // in the history as [kept]; [correcting] are the surfaces whose errors
+  // it sends, which the reply may send again whole.
+  Future<void> _turn(
+    UserMessage sent,
+    UserMessage kept, {
+    Set<String> correcting = const {},
+  }) async {
+    final turn = _running = Object();
+    if (_disposed) {
+      return;
+    }
+    await _load();
+    if (_disposed || !identical(_running, turn)) {
+      return;
+    }
+    final history = List.of(_history);
+    _reported.clear();
+    _modelText = null;
+    _touched.clear();
+    _created.clear();
+    _replying = true;
+    agent.ContinuingResponseStream? stream = _agent.openContinuingStream(
+      state: _state,
+    );
+    final reply = StringBuffer();
+    final ending = _ending = Completer<_Ending>();
+    void failed(Object error) {
+      if (!ending.isCompleted) {
+        _entry(A2uiEntryKind.failure, 'The request failed: $error');
+        ending.complete(_Ending.failed);
+      }
+    }
+
+    try {
+      _subscription = chat
+          .prompt()
+          .system(_system)
+          .messages(history)
+          .user(sent.text, media: sent.media)
+          .stream()
+          .content()
+          .listen(
+            (chunk) {
+              if (_disposed || ending.isCompleted) {
+                return;
+              }
+              reply.write(chunk);
+              stream = _read(stream, (s) => s.feed(chunk));
+              _notify();
+            },
+            onError: failed,
+            onDone: () {
+              if (!ending.isCompleted) {
+                ending.complete(_Ending.complete);
+              }
+            },
+            cancelOnError: true,
+          );
+    } on Object catch (error) {
+      failed(error);
+    }
+    final end = await ending.future;
+    _subscription = null;
+    _ending = null;
+    final answer = '$reply';
+    if (_disposed) {
+      // dispose() cancelled the turn, as cancel() does: the text so far
+      // goes into the session; the renderer is gone.
+      if (answer.isNotEmpty) {
+        await _keep([kept, AssistantMessage.text(answer)]);
+      }
+      return;
+    }
+    if (end == _Ending.complete) {
+      _read(stream, (s) => s.close());
+    } else {
+      try {
+        stream?.close();
+      } on Object {
+        // The stream is dropped with the failed or cancelled turn.
+      }
+    }
+    // The history first: the reply is the conversation's however it is
+    // settled.
+    if (answer.isNotEmpty) {
+      await _keep([kept, AssistantMessage.text(answer)]);
+    } else if (end == _Ending.complete) {
+      _entry(A2uiEntryKind.failure, 'The model gave no reply.');
+    }
+    if (!_disposed) {
+      _settle(answer, correcting, end);
+    }
+  }
+
+  // The session's messages, before the first turn (again after a read
+  // that failed).
+  Future<void> _load() async {
+    if (_loaded) {
+      return;
+    }
+    if ((sessions, sessionId) case (final sessions?, final id?)) {
+      _history.insertAll(0, await sessions.getActiveMessages(id));
+    }
+    _loaded = true;
+  }
+
+  // Keeps [messages] (the user's message and the reply) in the history:
+  // appended to the session in one append first, then to the memory, so
+  // the two hold the same. When the session did not save them, neither is
+  // kept, and a failure entry says so.
+  Future<void> _keep(List<Message> messages) async {
+    if ((sessions, sessionId) case (final sessions?, final id?)) {
+      try {
+        await _append(sessions, id, messages);
+      } on Object catch (error) {
+        _entry(
+          A2uiEntryKind.failure,
+          'The reply is shown, but the session did not save it, so the '
+          'model will not see it again: $error',
+        );
+        return;
+      }
+    }
+    _history.addAll(messages);
+  }
+
+  // Appends [messages] to the log of [id] at once, all or none; again at
+  // the log's new version when another writer appended meanwhile, at most
+  // [_appendAttempts] times.
+  static Future<void> _append(
+    SessionService sessions,
+    String id,
+    List<Message> messages,
+  ) async {
+    final events = [
+      for (final message in messages)
+        SessionEvent(sessionId: id, message: message),
+    ];
+    for (var attempt = 1; ; attempt++) {
+      final version = await sessions.getEventVersion(id);
+      if (await sessions.appendEvents(id, events, version)) {
+        return;
+      }
+      if (attempt == _appendAttempts) {
+        throw StateError(
+          'the session $id changed $attempt times while it was appended to',
+        );
+      }
+    }
+  }
+
+  // How many times a turn is appended to a session other writers append
+  // to meanwhile.
+  static const _appendAttempts = 3;
+
+  agent.ContinuingResponseStream? _read(
+    agent.ContinuingResponseStream? stream,
+    List<agent.StreamPart> Function(agent.ContinuingResponseStream stream) read,
+  ) {
+    if (stream == null) {
+      return null;
+    }
+    try {
+      read(stream).forEach(_part);
+      return stream;
+    } on Object catch (error) {
+      // The stream ended; what the failing chunk made ready was applied
+      // to the state, so the renderer gets it too.
+      if (error is A2uiError) {
+        error.partialResults.forEach(_part);
+      }
+      _failure(error, '');
+      return null;
+    }
+  }
+
+  void _part(agent.StreamPart part) {
+    switch (part) {
+      case agent.TextPart(:final text):
+        (_modelText ??= _entry(A2uiEntryKind.model)).text += text;
+      case agent.A2uiPart(:final a2ui):
+        a2ui.forEach(_process);
+      case agent.ErrorPart(:final error):
+        // A block the state refused: the stream goes on after it.
+        _failure(error, error.surfaceId ?? '');
+    }
+  }
+
+  void _process(AgentToRendererMessage message) {
+    _modelText = null;
+    final surfaceId = _surfaceOf(message);
+    if (surfaceId != null) {
+      _touched.add(surfaceId);
+      if (message is CreateSurfaceMessage) {
+        _created.add(surfaceId);
+      }
+    }
+    try {
+      processor.processMessages(AgentToRendererMessagePayload.of(message));
+    } on Object catch (error) {
+      _failure(error, surfaceId ?? '');
+    }
+  }
+
+  static String? _surfaceOf(AgentToRendererMessage message) =>
+      switch (message) {
+        CreateSurfaceMessage(:final surfaceId) ||
+        UpdateComponentsMessage(:final surfaceId) ||
+        UpdateDataModelMessage(:final surfaceId) ||
+        DeleteSurfaceMessage(:final surfaceId) => surfaceId,
+        _ => null,
+      };
+
+  // The reply's end. A reply cut off (cancelled, or its request failed)
+  // reports nothing it met but what the user did, and sends no error turn
+  // of its own: the surfaces it named are unfinished, and report nothing
+  // else until a complete reply names them again (not a component of them
+  // first built later either, off screen until then, nor A2UI's own
+  // errors). A complete reply: the surfaces it named are finished; a
+  // surface sent again to correct it replaces the old one; the blocks the
+  // state refused are reported, but those of a surface the reply then
+  // deleted or replaced; of what the renderer met, the catalog's checks of
+  // a component's data only as they hold now, each surface of the reply
+  // checked again, the rest as it came (but a deleted surface's).
+  void _settle(String reply, Set<String> correcting, _Ending end) {
+    final held = List.of(_held);
+    final refused = List.of(_refused);
+    _held.clear();
+    _refused.clear();
+    _replying = false;
+    for (final surfaceId in _touched) {
+      if (processor.model.getSurface(surfaceId) case final surface?) {
+        _unfinished[surface] = end == _Ending.complete ? null : true;
+      }
+    }
+    if (end != _Ending.complete) {
+      for (final met in held) {
+        if (catalog.isUsersDoing(met.error) && _stands(met)) {
+          _show(met.error);
+        }
+      }
+      return;
+    }
+    _replace(reply, correcting);
+    for (final met in refused) {
+      if (_stands(met)) {
+        _show(met.error);
+      }
+    }
+    final recheck = <String>{};
+    for (final met in held) {
+      if (catalog.isViolation(met.error)) {
+        if (met.error.surfaceId case final surfaceId?) {
+          recheck.add(surfaceId);
+        }
+      } else if (_stands(met)) {
+        _show(met.error);
+      }
+    }
+    for (final surfaceId in {..._touched, ...recheck}) {
+      if (processor.model.getSurface(surfaceId) case final surface?) {
+        catalog.validate(surface).forEach(_show);
+      }
+    }
+  }
+
+  // [error] met on the surface of its id as it is now (none when there is
+  // none): what it was met on.
+  _Met _met(A2uiRendererError error) => (
+    error: error,
+    surface: processor.model.getSurface(error.surfaceId ?? ''),
+  );
+
+  // Whether [met] still stands: the surface it was met on (if any) is
+  // still the one of its id, not deleted or made again since.
+  bool _stands(_Met met) =>
+      met.surface == null ||
+      identical(
+        processor.model.getSurface(met.error.surfaceId ?? ''),
+        met.surface,
+      );
+
+  // The surfaces of [correcting] the reply created again (the state
+  // refused it: the surface exists): each is deleted and created anew
+  // from its block of the reply.
+  void _replace(String reply, Set<String> correcting) {
+    final replaced = <String>{};
+    if (correcting.isEmpty) {
+      return;
+    }
+    for (final part in _agent.parser.unwrap(reply)) {
+      if (part is! agent.RawA2uiPart) {
+        continue;
+      }
+      final List<AgentToRendererMessage> messages;
+      try {
+        messages = _agent.parser.compile(part.a2uiRaw);
+      } on Object {
+        continue;
+      }
+      final index = messages.indexWhere(
+        (message) =>
+            message is CreateSurfaceMessage &&
+            correcting.contains(message.surfaceId) &&
+            !_created.contains(message.surfaceId) &&
+            !replaced.contains(message.surfaceId),
+      );
+      if (index < 0) {
+        continue;
+      }
+      final surfaceId = (messages[index] as CreateSurfaceMessage).surfaceId;
+      replaced.add(surfaceId);
+      final again = [
+        DeleteSurfaceMessage(version: _version, surfaceId: surfaceId),
+        ...messages.skip(index),
+      ];
+      try {
+        _state.transaction(() => _state.checkTopology(_state.apply(again)));
+      } on Object catch (error) {
+        _failure(error, surfaceId);
+        continue;
+      }
+      again.forEach(_process);
+    }
+  }
+
+  void _addSurface(SurfaceModel<ComponentImplementation> surface) {
+    surface.onError.subscribe(_report);
+    entries.add(A2uiEntry.surface(surface));
+    _modelText = null;
+    _notify();
+  }
+
+  void _removeSurface(String surfaceId) {
+    entries.removeWhere((entry) => entry.surface?.id == surfaceId);
+    _notify();
+  }
+
+  // Function calls and answers go to the model; actions come through the
+  // catalog's handlers (an unhandled one by _send, not again from here),
+  // errors by _report.
+  void _outbound(RendererToAgentMessage message) {
+    if (message is ErrorMessage || message is ActionMessage) {
+      return;
+    }
+    _send([message]);
+  }
+
+  void _send(List<RendererToAgentMessage> messages) {
+    _errorTurns = 0;
+    final (sent, kept) = _clientTurn(messages);
+    unawaited(_enqueue(() => _turn(UserMessage(sent), UserMessage(kept))));
+  }
+
+  // The turn of [messages]: as sent (with the surfaces' data), as kept.
+  (String, String) _clientTurn(List<RendererToAgentMessage> messages) {
+    _entry(
+      A2uiEntryKind.sent,
+      [
+        for (final message in messages)
+          switch (message) {
+            ActionMessage(:final action) => 'action ${action.name}',
+            ErrorMessage(:final error) => 'error ${error.code}',
+            _ => '${message.runtimeType}',
+          },
+      ].join(', '),
+    );
+    final a2ui = {'a2ui': RendererToAgentMessagePayload(messages).toJson()};
+    return (jsonEncode({...a2ui, ..._dataModel()}), jsonEncode(a2ui));
+  }
+
+  Map<String, Object?> _dataModel() => {
+    if (processor.getRendererDataModel() case final dataModel?)
+      'metadata': {'a2uiRendererDataModel': dataModel},
+  };
+
+  // A block the state refused, or a message the renderer could not take.
+  void _failure(Object error, String surfaceId) {
+    final failure = error is A2uiError ? error : A2uiError('$error');
+    final path = failure is A2uiValidationError ? failure.path : null;
+    final pathless =
+        failure.code == A2uiRendererError.validationFailedCode &&
+        (path == null || path.isEmpty);
+    final refusal = A2uiRendererError(
+      code: pathless ? 'UNKNOWN_ERROR' : failure.code,
+      surfaceId: surfaceId,
+      message: failure.message,
+      path: pathless ? null : path,
+    );
+    if (_replying) {
+      _refused.add(_met(refusal));
+    } else {
+      _show(refusal);
+    }
+  }
+
+  // An error a surface met.
+  void _report(A2uiRendererError error) {
+    // While a reply streams, its surfaces are half written: what they
+    // meet waits for the reply's end. What another surface meets (the
+    // user's doing, such as a refused binding or action) does not, so a
+    // reply cut off does not drop it.
+    if (_replying && _touched.contains(error.surfaceId)) {
+      _held.add(_met(error));
+      return;
+    }
+    // A surface a cut-off reply left unfinished reports only what the
+    // user does on it.
+    if (processor.model.getSurface(error.surfaceId ?? '') case final surface?
+        when (_unfinished[surface] ?? false) && !catalog.isUsersDoing(error)) {
+      return;
+    }
+    _show(error);
+  }
+
+  // Shows [error] and sends it to the model; the reply's text streaming
+  // meanwhile stays in its entry.
+  void _show(A2uiRendererError error) {
+    if (_disposed) {
+      return;
+    }
+    // A refusal the user caused (a value written, an action's context) is
+    // a new action each time: reported every time, and, as an action
+    // sent to the model does, it starts the count of error turns again.
+    if (catalog.isUsersDoing(error)) {
+      _errorTurns = 0;
+    } else if (!_reported.add(jsonEncode(error))) {
+      return;
+    }
+    _entry(
+      A2uiEntryKind.error,
+      '${error.code} on "${error.surfaceId}": ${error.message}',
+    );
+    _unsent.add(error);
+    unawaited(_enqueue(_sendErrors));
+  }
+
+  Future<void> _sendErrors() async {
+    if (_disposed || _unsent.isEmpty) {
+      return;
+    }
+    final errors = [
+      for (final error in _unsent)
+        ErrorMessage(version: _version, error: error),
+    ];
+    final correcting = {
+      for (final error in _unsent)
+        if (error.surfaceId case final surfaceId? when surfaceId.isNotEmpty)
+          surfaceId,
+    };
+    _unsent.clear();
+    if (_errorTurns >= maxErrorTurns) {
+      return;
+    }
+    _errorTurns++;
+    final (sent, kept) = _clientTurn(errors);
+    await _turn(UserMessage(sent), UserMessage(kept), correcting: correcting);
+  }
+
+  A2uiEntry _entry(A2uiEntryKind kind, [String text = '']) {
+    final entry = A2uiEntry(kind, text);
+    entries.add(entry);
+    _notify();
+    return entry;
+  }
+
+  void _notify() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
+  /// Cancels the turn running as [cancel] does (its text so far goes into
+  /// the session, so a conversation on it later has what the user saw),
+  /// drops the turns queued, and lets the renderer and its surfaces go;
+  /// once is enough, again does nothing.
+  @override
+  void dispose() {
+    if (_disposed) {
+      return;
+    }
+    _disposed = true;
+    _stop();
+    processor.dispose();
+    _state.dispose();
+    super.dispose();
+  }
+
+  // The catalogs the model is told of, and its replies are checked
+  // against: the application's, pruned to [components]; the basic one
+  // pruned to [components] and without its media unless the catalog
+  // allows an origin, left out with none of its components kept (its
+  // functions and guidance would mislead a model that may use none of
+  // its components).
+  static List<agent.CatalogConfig> _catalogs(
+    A2uiCatalog catalog,
+    Set<String>? components,
+  ) {
+    final media = catalog.allowedMediaOrigins.isNotEmpty;
+    final basic = {
+      for (final name in catalog.basic.components.keys)
+        if ((components?.contains(name) ?? true) &&
+            (media || !A2uiCatalog.mediaComponents.contains(name)))
+          name,
+    };
+    return [
+      if (basic.isNotEmpty)
+        agent.CatalogConfig(
+          catalog.basic,
+          transformers: [
+            if (basic.length < catalog.basic.components.length)
+              _CatalogPruning(basic),
+          ],
+        ),
+      agent.CatalogConfig(
+        catalog.implementation,
+        transformers: [?_pruning(components)],
+      ),
+    ];
+  }
+
+  // Prunes a catalog to [components], and its instructions to what the
+  // components kept use; `null` (no transformer) without [components].
+  static agent.CatalogTransformer? _pruning(Set<String>? components) =>
+      components == null ? null : _CatalogPruning(components);
+}
+
+/// A catalog pruned to [components] (A2UI's `ComponentPruningTransformer`),
+/// its instructions to the blocks that name none of the components left
+/// out: a paragraph, a list item, an example (its fenced code whole); a
+/// heading stays when a block under it does. A2UI's basic catalog says
+/// "use Row and Column" and shows forms of `TextField`s: a model that may
+/// use neither is not told so.
+final class _CatalogPruning extends agent.CatalogTransformer {
+  const _CatalogPruning(this.components);
+
+  final Set<String> components;
+
+  @override
+  Catalog<C, F> transform<C extends ComponentApi, F extends FunctionApi>(
+    Catalog<C, F> catalog,
+  ) {
+    final pruned = agent.ComponentPruningTransformer(
+      components,
+    ).transform(catalog);
+    final instructions = catalog.instructions;
+    final dropped = {
+      for (final name in catalog.components.keys)
+        if (!pruned.components.containsKey(name)) name,
+    };
+    if (instructions == null || dropped.isEmpty) {
+      return pruned;
+    }
+    return Catalog<C, F>(
+      id: pruned.id,
+      components: pruned.components.values.toList(),
+      functions: pruned.functions.values.toList(),
+      themeSchema: pruned.themeSchema,
+      schemaId: pruned.schemaId,
+      title: pruned.title,
+      description: pruned.description,
+      protocolVersion: pruned.protocolVersion,
+      instructions: _instructions(instructions, dropped),
+      schemaDialect: pruned.schemaDialect,
+      definitions: pruned.definitions,
+    );
+  }
+
+  static String? _instructions(String instructions, Set<String> dropped) {
+    final names = RegExp('\\b(${dropped.map(RegExp.escape).join('|')})\\b');
+    final blocks = <String>[];
+    final block = <String>[];
+    var fenced = false;
+    for (final line in instructions.split('\n')) {
+      if (line.trimLeft().startsWith('```')) {
+        fenced = !fenced;
+      }
+      if (!fenced && line.trim().isEmpty) {
+        if (block.isNotEmpty) {
+          blocks.add(block.join('\n'));
+          block.clear();
+        }
+        continue;
+      }
+      block.add(line);
+    }
+    if (block.isNotEmpty) {
+      blocks.add(block.join('\n'));
+    }
+    final kept = <String>[];
+    final headings = <String>[];
+    for (final text in blocks) {
+      if (_level(text) case final level?) {
+        headings
+          ..removeWhere((heading) => _level(heading)! >= level)
+          ..add(text);
+      } else if (!names.hasMatch(text)) {
+        kept
+          ..addAll(headings)
+          ..add(text);
+        headings.clear();
+      }
+    }
+    return kept.isEmpty ? null : kept.join('\n\n');
+  }
+
+  // The level of a markdown heading (a line of its own), or `null`.
+  static int? _level(String block) => switch (RegExp(
+    r'^(#+)\s',
+  ).firstMatch(block)) {
+    final match? when !block.contains('\n') => match[1]!.length,
+    _ => null,
+  };
+}

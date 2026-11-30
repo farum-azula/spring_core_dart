@@ -17,10 +17,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('hero'), findsOneWidget);
+    expect(find.text('crate'), findsOneWidget);
     final context = SpringScope.of(tester.element(find.byType(Showroom)));
-    final hero = context.getBean<SceneModels>()['hero'];
-    expect(hero.location, 'asset:assets/models/hero.glb');
+    final crate = context.getBean<SceneModels>()['crate'];
+    expect(crate.location, 'asset:assets/models/crate.glb');
     expect(context.getBean<SceneProperties>().maxFrameRate, 30);
     expect(context.getBean<LoadedModels>().names, isEmpty);
   });

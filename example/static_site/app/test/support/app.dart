@@ -3,8 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart';
-import 'package:spring_boot_starter_test/spring_boot_starter_test.dart'
-    hide Size;
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:static_site_app/spring_gen/main.spring.dart';
 import 'package:static_site_app/src/pages.dart';
 

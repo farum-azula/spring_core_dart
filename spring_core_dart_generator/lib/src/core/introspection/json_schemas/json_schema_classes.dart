@@ -67,7 +67,7 @@ typedef LoadedJsonSchema = ({
 ///   nullable; `allOf` of objects → their properties together; any other
 ///   `anyOf`/`oneOf`, and a `$ref` outside the schema not listed →
 ///   `Object?` (a warning names it);
-/// - `minLength`/`maxLength`, `minItems`/`maxItems` → `@Size`, `minimum`/
+/// - `minLength`/`maxLength`, `minItems`/`maxItems` → `@Length`, `minimum`/
 ///   `maximum` → `@Min`/`@Max` (`@DecimalMin`/`@DecimalMax` for numbers),
 ///   `pattern` → `@Matches`, `format: email` → `@Email`; `description` →
 ///   the field's or class's doc comment.
@@ -887,7 +887,7 @@ final class _Model {
         if (minSize != null) 'min: ${minSize.toInt()}',
         if (maxSize != null) 'max: ${maxSize.toInt()}',
       ];
-      result.add('Size(${bounds.join(', ')})');
+      result.add('Length(${bounds.join(', ')})');
     }
     final integer = type is _Plain && type.dart == 'int';
     for (final (key, exclusive, min) in const [
@@ -1131,7 +1131,7 @@ const _keywords = {
 const _springNames = {
   'Order', 'Component', 'Service', 'Repository', 'Value', 'Bean', //
   'Configuration', 'Resource', 'Environment', 'Profile', 'Lazy', 'Primary',
-  'Qualifier', 'Scope', 'Valid', 'Size', 'Min', 'Max', 'Email', 'Matches',
+  'Qualifier', 'Scope', 'Valid', 'Length', 'Min', 'Max', 'Email', 'Matches',
   'NotNull', 'NotBlank', 'NotEmpty', 'Positive', 'Negative', 'Past',
   'Event', 'Introspected', 'JsonProperty', 'JsonIgnore', 'JsonInclude',
   'ObjectMapper', 'JsonNode', 'Errors', 'Validator', 'Conditional',

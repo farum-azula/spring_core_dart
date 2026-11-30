@@ -1,3 +1,9 @@
+## Unreleased
+
+- **Security:** `oauth2ProviderAllowedAddresses` allows each endpoint the properties name on its port (`token-uri: http://localhost:9000/oauth2/token` opens `localhost:9000`), where it allowed every port of its host, so a local provider opened every local port.
+- **Security:** `ClientRegistrations.fromIssuerLocation` and `fromOidcIssuerLocation` without a `transport` call the issuer's host on its port only (spring_web_dart's `RestClient` without a transport), where they called every port of that host.
+- **Security:** `OAuth2ProviderAllowedAddresses.allowDiscovered` allows a discovered endpoint on its own port only (the scheme's when the URL writes none), where a host not on the list joined on every port (`https://graph.other.example:22/` was allowed after a discovery named `https://graph.other.example/me`), and never widens a host allowed on some ports (`AllowedAddresses.allowHostName(host, port:)`); still by name, its public addresses only.
+
 ## 0.10.1
 
 - The access token on `RestClient` calls and HTTP service interfaces, as Spring Security 7: `OAuth2ClientHttpRequestInterceptor` sends the token of the registration a call names (`@ClientRegistrationId('partner')` on an interface or a method, or `.attributes(ClientAttributes.clientRegistrationId('partner'))` by hand), else of `spring.security.oauth2.client.restclient.client-registration-id` (none by default); a call that names none goes without a token. Bearer, or DPoP with a fresh proof; a `DPoP-Nonce` of any answer goes into the next proof, a `401` that asks for a nonce is sent once more with it, another `401` marks the token expired so the next call refreshes it. `OAuth2RestClientHttpServiceGroupConfigurer.from(manager)` adds the interceptor to the HTTP service groups.

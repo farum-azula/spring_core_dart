@@ -74,14 +74,17 @@ final class BeanIndex {
   ///
   /// With [from] (a file), only the beans that package can see: its own and
   /// those of its dependencies. A workspace holds many packages, and their
-  /// tests and examples often declare beans of the same type.
+  /// tests and examples often declare beans of the same type. When the
+  /// package is an application whose metadata lists the auto-configuration
+  /// modules its build keeps, a dependency's bean that only modules left
+  /// out of the build bring is not one of them.
   List<BeanInfo> beansOfType(String type, {String? qualifier, String? from}) {
-    final visible = from == null ? null : _visibleRoots(from);
+    final scope = from == null ? null : _scopeOf(from);
     return [
       for (final bean in beans)
         if (bean.providedTypes.contains(type))
           if (qualifier == null || bean.matches(qualifier))
-            if (visible == null || _isVisible(bean, visible)) bean,
+            if (scope == null || scope.admits(bean)) bean,
     ]..sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
   }
 
@@ -99,35 +102,66 @@ final class BeanIndex {
       if (bean.contextGetter == name) bean,
   ];
 
-  // The package roots a file sees (its package and its dependencies),
-  // symlinks resolved, and the names of the packages.
-  ({Set<String> roots, Set<String> packages}) _visibleRoots(String path) {
+  // The beans the package of the file [path] can have.
+  _BeanScope _scopeOf(String path) {
     final root = packages.packageRootOf(path);
     final view = metadata.viewFor(root);
-    return (
+    return _BeanScope(
+      packages,
       roots: {
         for (final visible in {root, ...view.packageRoots.values})
           PackageLayout.realPath(visible),
       },
-      packages: view.packageRoots.keys.toSet(),
+      packageNames: view.packageRoots.keys.toSet(),
+      package: view.packageName,
+      autoConfigurations: view.autoConfigurations,
     );
   }
+}
 
-  bool _isVisible(
-    BeanInfo bean,
-    ({Set<String> roots, Set<String> packages}) visible,
-  ) {
+// The beans a package can have: those of its own and of its dependencies
+// (the package roots [roots], symlinks resolved, and the names
+// [packageNames]), and of a dependency's, only those the modules its build
+// keeps ([autoConfigurations]) bring, when it is an application that says.
+final class _BeanScope {
+  _BeanScope(
+    this.packages, {
+    required this.roots,
+    required this.packageNames,
+    required this.package,
+    required this.autoConfigurations,
+  });
+
+  final PackageLayout packages;
+  final Set<String> roots;
+  final Set<String> packageNames;
+  final String? package;
+  final Set<String>? autoConfigurations;
+
+  bool admits(BeanInfo bean) => _isVisible(bean) && _isInBuild(bean);
+
+  bool _isVisible(BeanInfo bean) {
     if (bean.path.isNotEmpty) {
       // The bean's own package, not just a folder above it: a package
       // nested in another (an example inside a starter) has its own root.
       final own = packages.ownPackageOf(bean.path);
-      return own == null || visible.roots.contains(own);
+      return own == null || roots.contains(own);
     }
     final origin = bean.origin;
     if (origin == null || !origin.startsWith('package:')) {
       return true;
     }
     final name = origin.substring('package:'.length).split('/').first;
-    return visible.packages.contains(name);
+    return packageNames.contains(name);
+  }
+
+  // A bean of the package itself is in its build whatever its modules
+  // (the application scans its own code).
+  bool _isInBuild(BeanInfo bean) {
+    final (modules, kept) = (bean.modules, autoConfigurations);
+    return modules == null ||
+        kept == null ||
+        modules.package == package ||
+        modules.names.any(kept.contains);
   }
 }

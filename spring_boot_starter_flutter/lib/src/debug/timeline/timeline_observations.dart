@@ -106,7 +106,9 @@ final class TimelineObservation {
 /// ([ObservationStats]), and the latest observations ([recent]).
 ///
 /// It notifies at most once per [interval], however many observations
-/// stop.
+/// stop, and only while something listens: with no view open it starts no
+/// timer (a view reads the stats when it is built). The bean is disposed
+/// with the application context, which cancels a pending notification.
 class TimelineObservations extends ObservationHandler with ChangeNotifier {
   /// Stats keeping the last [history] durations of a name and the last
   /// [capacity] observations, notifying at most once per [interval].
@@ -172,7 +174,7 @@ class TimelineObservations extends ObservationHandler with ChangeNotifier {
   }
 
   void _changed() {
-    if (_disposed) {
+    if (_disposed || !hasListeners) {
       return;
     }
     _pending ??= Timer(interval, () {

@@ -369,6 +369,48 @@ the user (`Principal`).
 - The bot answers at once, in Japanese with `Accept-Language: ja`.
 - A shipped order is announced in the customer's chat.
 
+**In code.** The same chat without the annotations is Spring's
+lower-level style: a `WebSocketHandler` object, registered for a path by
+a `WebSocketConfigurer` bean. Use it when you port Spring code, when one
+handler serves several paths, or when the handshake needs a
+`HandshakeInterceptor`.
+
+```dart
+@Configuration()
+class SupportSocketConfig implements WebSocketConfigurer {
+  SupportSocketConfig(this._mapper);
+
+  final ObjectMapper _mapper;
+
+  @override
+  void registerWebSocketHandlers(WebSocketHandlerRegistry registry) => registry
+      .addHandler(SupportHandler(_mapper), ['/ws/support'])
+      .setAllowedOriginPatterns(['http://localhost:[*]', 'http://127.0.0.1:[*]']);
+}
+
+@Log()
+final class SupportHandler extends TextWebSocketHandler {
+  SupportHandler(this._mapper);
+
+  final ObjectMapper _mapper;
+
+  @override
+  void afterConnectionEstablished(ServerWebSocketSession session) =>
+      log.info('${session.principal?.name ?? 'guest'} joined the support chat');
+
+  @override
+  void handleTextMessage(ServerWebSocketSession session, String message) {
+    final text = _mapper.readValue<ChatMessage>(message).text;
+    session.sendJson(
+      ChatMessage(from: 'shop', text: 'We read: $text', at: DateTime.now()),
+    );
+  }
+}
+```
+
+The handler parses the JSON itself (`@OnMessage` binds it for you), and
+its methods take only the session: the user is `session.principal`.
+
 Files: `lib/src/support/`. Tests: `test/websocket_test.dart`
 (`MockMvc.webSocket`), `test/server_integration_test.dart` (a real
 socket with the session cookie). More:
@@ -387,6 +429,86 @@ socket with the session cookie). More:
 
 `@EventListener(condition:)` takes a function here, not a SpEL string:
 without reflection, a string could not be evaluated on the event.
+
+**Events in code.** Publishing is code already: `OrderService` calls
+`publishEvent` on the injected `ApplicationEventPublisher` (the context
+has the same method). A listener can be added in code too, for code that
+is not a bean: a test, a tool, a Flutter widget. `addListener` returns a
+registration to remove; `order` plays the part of `@Order`, and the
+condition is an `if`:
+
+```dart
+const log = SpringLog('neon.events');
+
+@SpringBootApplication()
+void main(List<String> args) {
+  final context = runApplication(args);
+  // VipDesk.onVipOrder without the bean; remove() on the returned
+  // registration stops it.
+  context.addListener<OrderPlaced>((placed) {
+    if (isVipOrder(placed)) {
+      log.info('VIP order ${placed.order.id} of ${placed.order.customer}');
+    }
+  }, order: 2);
+}
+```
+
+`context.addApplicationListener(ApplicationListenerAdapter.of<OrderShipped>(...))`
+adds the same as an object, which `removeApplicationListener` takes
+back, and `ApplicationListenerAdapter.forListener(listener)` wraps an
+`ApplicationListener` object that is not a bean. The events published
+before any bean exists (`ApplicationStartingEvent`,
+`ApplicationEnvironmentPreparedEvent`) reach only listeners of the
+application itself:
+`(springApplication..addListener<ApplicationStartingEvent>(...)).run(args)`.
+`@Async` in code is a call to the `TaskExecutor` bean:
+`executor.execute(() => mail.send(order.customer, subject, body))`. The tests of
+`test/events_aop_test.dart` listen this way.
+
+**Aspects in code.** An advisor bean is an aspect written in code: a
+`MethodInterceptor` (the advice) and a pointcut that says where it runs.
+`handler_metrics.dart` counts the controllers' calls that way. The
+`@Timed` aspect, written as one:
+
+```dart
+@Log(topic: 'neon.timing')
+final class TimingInterceptor implements MethodInterceptor {
+  @override
+  Object? invoke(MethodInvocation invocation) {
+    final watch = Stopwatch()..start();
+    void done() => log.debug(
+      '${invocation.signature.name} took ${watch.elapsedMicroseconds / 1000} ms',
+    );
+    final result = invocation.proceed();
+    if (result is Future<Object?>) {
+      return result.whenComplete(done);
+    }
+    done();
+    return result;
+  }
+}
+
+@Configuration()
+class TimingConfig {
+  @Bean()
+  PointcutAdvisor timingAdvisor() => DefaultPointcutAdvisor(
+    const AnnotationMatchingPointcut<Timed>(),
+    TimingInterceptor(),
+    order: 2,
+  );
+}
+```
+
+Use it for advice built from values known only in code, or for a
+library that must not declare an aspect. The build reads the pointcut
+from the `@Bean` method's body (`ExpressionPointcut('...')`,
+`AnnotationMatchingPointcut<A>()`), as it reads an aspect's, so it keeps
+the proxies the advisor needs; a pointcut it cannot read keeps every
+proxy. For advice on one object, for one caller only,
+`ProxyFactory.forBean(context.beanFactory, name)` makes an extra proxy
+of a bean (`addAdvice`, `addAdvisor`, `getProxy()`). It needs the build
+option `aop_prune: false`, and refuses a bean that is its own proxy (a
+subclass proxy, such as `CatalogService` here).
 
 Tests: `test/events_aop_test.dart`. More: [the root Guide](../../README.md#events),
 [AOP](../../README.md#aop).
@@ -415,6 +537,78 @@ Files: `lib/src/catalog/book_repository.dart`,
 
 Try: `dart run bin/main.dart` and watch the restock job run after 10 s
 (`neon.stock.restock-initial-delay`), then every 20 s in dev.
+
+**Caches in code.** The `spring.cache.simple.*` lines configure the
+starter's `InMemoryCacheManager`. A `CacheManager` bean of the
+application's own replaces it, and the properties then no longer apply.
+Use it when the caches' names or limits come from code, or for a store of
+your own (the starter's README shows one):
+
+```dart
+@Configuration()
+class CacheSetup {
+  @Bean()
+  CacheManager cacheManager() => InMemoryCacheManager(
+    defaultSpec: const CacheSpec(timeToLive: Duration(minutes: 10), maxSize: 500),
+    specs: {
+      'catalog': const CacheSpec(timeToLive: Duration(minutes: 1), maxSize: 500),
+      'supplier-offers': const CacheSpec(timeToLive: Duration(minutes: 5), maxSize: 500),
+    },
+  );
+}
+```
+
+`@Cacheable` and `@CacheEvict` are calls on a `Cache`, which code can
+make itself when the key, or whether to cache at all, is known only
+while the method runs. `CatalogService.search` without the annotation:
+
+```dart
+BookPage search(String query, int page) {
+  final cache = _caches.getCache('catalog')!; // _caches: the CacheManager bean
+  final key = '$query|$page';
+  final hit = cache.get(key);
+  if (hit != null) {
+    return hit.value! as BookPage;
+  }
+  final result = _search(query, page); // the method's body as it is today
+  cache.put(key, result);
+  return result;
+}
+```
+
+`cache.evict(key)` and `cache.clear()` are `@CacheEvict` and
+`@CacheEvict(allEntries: true)`.
+
+**Schedules in code.** `@Scheduled` is a call to the `TaskScheduler`
+bean, the one `OrderService` uses. The two jobs scheduled in code, for a
+schedule decided at run time or a task to cancel (each call returns a
+`ScheduledTask`):
+
+```dart
+@Component()
+class StockSchedules implements ApplicationRunner {
+  StockSchedules(this._scheduler, this._restock, this._report);
+
+  final TaskScheduler _scheduler;
+  final RestockJob _restock;
+  final StockReport _report;
+
+  @override
+  void run(ApplicationArguments args) {
+    _scheduler.scheduleWithFixedDelay(
+      _restock.restockLowStock,
+      const Duration(seconds: 30),
+      initialDelay: const Duration(seconds: 10),
+      name: 'restock',
+    );
+    _scheduler.schedule(
+      _report.dailyReport,
+      CronTrigger('0 0 6 * * *'),
+      name: 'stock report',
+    );
+  }
+}
+```
 
 Tests: `test/cache_scheduling_test.dart`. More:
 [`spring_boot_starter_cache`](../../spring_boot_starter_cache/README.md),
@@ -459,6 +653,78 @@ other one is denied until listed in `spring.http.clients.allowed-addresses`.
 When the supplier is down, the restock job logs it and tries again on its
 next run. In dev the supplier is a stub controller of this same server,
 under `/supplier/**`, so everything runs without internet.
+
+**In code.** The generator writes plain `RestClient` calls for the two
+interfaces. Written by hand, with the group's client (its base URL,
+timeouts and the interceptor of `SupplierClientConfig` stay), and a
+`RetryTemplate` for `@Retryable`:
+
+```dart
+@Service()
+class SupplierCalls {
+  SupplierCalls(
+    HttpServiceGroups groups,
+    @Value(r'${neon.shop.name}') this._shop,
+  ) : _supplier = groups.restClient('supplier');
+
+  final RestClient _supplier;
+  final String _shop;
+  final _retry = RetryTemplate(
+    retryPolicy: RetryPolicy.builder()
+        .maxRetries(2)
+        .delay(const Duration(milliseconds: 100))
+        .include<ResourceAccessException>()
+        .build(),
+  );
+
+  Future<Offer> offer(String isbn, int copies) => _supplier
+      .get()
+      .uri('/offers/{isbn}?copies={copies}', [isbn, copies])
+      .retrieve()
+      .body<Offer>();
+
+  Future<ResponseEntity<Delivery>> order(DeliveryRequest request) =>
+      _retry.invoke(
+        () => _supplier
+            .post()
+            .uri('/deliveries')
+            .header('X-Shop', _shop)
+            .body(request)
+            .retrieve()
+            .toEntity<Delivery>(),
+      );
+}
+```
+
+Use it for a call the interface cannot say: a URL built at run time, a
+status handled with `onStatus`, a body read with `exchange`. `invoke`
+throws the last failure itself when the retries run out, as
+`@Retryable` does. A cached call in code is a `Cache`, as in chapter 8.
+
+Outside the application, in a tool or a script,
+`RestClient.create(baseUrl)` and `RestClient.builder()` make a client
+with defaults of their own: a transport that calls only the base URL's
+host, a plain `ObjectMapper`, no customizers.
+
+```dart
+const log = SpringLog('neon.tools');
+
+Future<void> main() async {
+  final supplier = RestClient.create('http://localhost:8080/supplier');
+  final offer = await supplier
+      .get()
+      .uri('/offers/{isbn}?copies={copies}', ['9780441013593', 4])
+      .header('X-Api-Key', 'dev-key')
+      .retrieve()
+      .body<String>();
+  log.info(offer);
+}
+```
+
+Inside the application, take the group's client or inject a
+`RestClientBuilder` (a new builder per injection), which has the
+configured transport and its allowed addresses, the application's
+`ObjectMapper` and the `RestClientCustomizer` beans.
 
 Files: `lib/src/supplier/`, and the job that uses them,
 `lib/src/stock/restock_job.dart`. Tests: `test/supplier_test.dart`

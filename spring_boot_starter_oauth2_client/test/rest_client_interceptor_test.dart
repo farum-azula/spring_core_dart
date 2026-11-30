@@ -588,6 +588,33 @@ void main() {
       });
     });
 
+    test("a provider's endpoints join the allow list on their own ports", () {
+      runner
+          .withPropertyValues([
+            'spring.security.oauth2.client.provider.local.token-uri=http://localhost:9000/oauth2/token',
+            'spring.security.oauth2.client.provider.local.jwk-set-uri=https://keys.p.test:8443/jwks',
+          ])
+          .run((context) {
+            expect(context.startupFailure, isNull);
+            final allowed = context.getBean<AllowedAddresses>()
+              ..checkUrl(Uri.parse('http://localhost:9000/oauth2/token'))
+              ..checkUrl(Uri.parse('https://keys.p.test:8443/jwks'))
+              ..checkUrl(Uri.parse('https://p.test/t'));
+            for (final url in [
+              'http://localhost:22/',
+              'http://localhost:5432/',
+              'https://keys.p.test/jwks',
+              'https://p.test:8443/t',
+            ]) {
+              expect(
+                () => allowed.checkUrl(Uri.parse(url)),
+                throwsA(isA<FilteredHostException>()),
+                reason: url,
+              );
+            }
+          });
+    });
+
     test('spring.security.oauth2.client.restclient.enabled=false: the '
         'builders get none', () {
       runner

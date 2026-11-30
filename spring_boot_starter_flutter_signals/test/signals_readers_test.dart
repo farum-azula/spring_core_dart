@@ -10,7 +10,7 @@ import '../example/example.dart';
 import '../example/spring_gen/example.spring.dart';
 
 // The app under the panel: a Spring widget and a Watch that read the
-// basket, as the Dota home page's header and backdrop read their beans.
+// basket, as a page's header and backdrop read their beans.
 class _Page extends StatelessWidget {
   const _Page();
 

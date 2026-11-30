@@ -17,6 +17,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'version.dart' show experimental;
+
 /// pub.dev publishers whose packages are allowed: the Dart and Google
 /// teams.
 const allowedPublishers = {
@@ -41,6 +43,7 @@ const repositoryOnly = {
   'spring_web_dart',
   'spring_search_dart',
   'spring_boot_starter_restclient',
+  'spring_boot_starter_ai',
   'spring_boot_starter_websocket',
   'spring_boot_starter_supabase',
   'spring_boot_starter_web',
@@ -56,6 +59,7 @@ const repositoryOnly = {
   'spring_boot_starter_flutter_navigation',
   'spring_boot_starter_flutter_scene',
   'spring_boot_starter_flutter_signals',
+  'spring_boot_starter_flutter_ai',
 };
 
 /// Packages outside the pub workspace, with their own resolution (Flutter:
@@ -73,6 +77,7 @@ const flutterPackages = [
   'spring_boot_starter_flutter_navigation',
   'spring_boot_starter_flutter_scene',
   'spring_boot_starter_flutter_signals',
+  'spring_boot_starter_flutter_ai',
   'example/flutter_guide',
   'example/scene',
   'example/bloc',
@@ -83,11 +88,25 @@ const flutterPackages = [
   'example/static_site/app',
   'example/seo_site',
   'example/supabase/app',
+  'example/ai_chat',
 ];
 
 /// Dart-team packages that [repositoryOnly] packages may depend on anyway,
 /// with the reason (their own dependencies must still be the Dart team's).
 const repositoryOnlyExceptions = {
+  'a2ui_core':
+      "The Flutter team's A2UI (labs.flutter.dev): the messages and the "
+      "surfaces' state of spring_boot_starter_flutter_ai "
+      '(repositoryOnlyExceptionsOnlyIn: that starter alone).',
+  'a2ui_flutter':
+      "The Flutter team's A2UI rendering and basic catalog "
+      '(labs.flutter.dev), for spring_boot_starter_flutter_ai alone.',
+  'a2ui_agent':
+      "The Flutter team's A2UI prompt and reply parsing (labs.flutter.dev), "
+      'for spring_boot_starter_flutter_ai alone.',
+  'json_schema_builder':
+      "The schemas of A2UI's components (labs.flutter.dev, A2UI's own), for "
+      'spring_boot_starter_flutter_ai alone.',
   'yaml':
       "application.yml config files out of the box, like Spring Boot's "
       "SnakeYAML; the Dart team's YAML parser (spring_core_dart).",
@@ -98,7 +117,7 @@ const repositoryOnlyExceptions = {
   'path_provider':
       "Where an app's files live (flutter.dev): the Flutter starter points "
       "the data starter's SQLite database at the app's support directory "
-      '(spring_boot_starter_flutter; the owner allowed it). Its own '
+      '(spring_boot_starter_flutter; allowed). Its own '
       "dependencies are the Flutter and Dart teams' too.",
   'path_provider_platform_interface':
       "path_provider's platform interface (flutter.dev, the same plugin): "
@@ -126,7 +145,7 @@ const repositoryOnlyExceptions = {
       "theme's seed color with it, without Material's widgets "
       '(repositoryOnlyExceptionsOnlyIn: that starter alone).',
   'flutter_scene':
-      'THIRD-PARTY, allowed by the owner for one starter: the 3D engine on '
+      'THIRD-PARTY, allowed for one starter: the 3D engine on '
       'Flutter GPU (bdero.dev, an exception of allowedPackages too); '
       'spring_boot_starter_flutter_scene is built on it '
       '(repositoryOnlyExceptionsOnlyIn: that starter alone).',
@@ -144,7 +163,7 @@ const repositoryOnlyExceptions = {
       'position, a rotation and a colour in linear light are its types '
       '(repositoryOnlyExceptionsOnlyIn: the scene starter alone).',
   'signals_core':
-      'THIRD-PARTY, allowed by the owner for one starter: reactive state '
+      'THIRD-PARTY, allowed for one starter: reactive state '
       '(rodydavis.com, an exception of allowedPackages too); '
       'spring_boot_starter_flutter_signals is built on it '
       '(repositoryOnlyExceptionsOnlyIn: that starter alone).',
@@ -169,20 +188,33 @@ const repositoryOnlyExceptionsOnlyIn = {
   'path': {'spring_boot_starter_flutter_scene'},
   'vector_math': {'spring_boot_starter_flutter_scene'},
   'signals_core': {'spring_boot_starter_flutter_signals'},
+  'a2ui_core': {'spring_boot_starter_flutter_ai'},
+  'a2ui_flutter': {'spring_boot_starter_flutter_ai'},
+  'a2ui_agent': {'spring_boot_starter_flutter_ai'},
+  'json_schema_builder': {'spring_boot_starter_flutter_ai'},
 };
 
 /// A package allowed although it is not published by the Dart team.
 final class AllowedPackage {
   /// Allows a package for [reason]; only the workspace packages in [onlyIn]
   /// may pull it (any of them when `null`). What it depends on is allowed
-  /// too, but only through it.
-  const AllowedPackage(this.reason, {this.onlyIn});
+  /// too, but only through it, unless [brings] is given: then what it
+  /// depends on is checked as usual, and only the packages [brings] names
+  /// skip the publisher check below it.
+  const AllowedPackage(this.reason, {this.onlyIn, this.brings});
 
   /// Why it is allowed.
   final String reason;
 
   /// Workspace packages that may depend on it (directly or not).
   final Set<String>? onlyIn;
+
+  /// The reviewed packages below it (at any depth) that are not published
+  /// by the [allowedPublishers]: they skip the publisher check there, and
+  /// only there. Everything else below it is checked as usual, so a new
+  /// package it brings fails until it is reviewed and listed. `null`: what
+  /// it depends on is not checked (it is allowed through it).
+  final Set<String>? brings;
 }
 
 /// Exceptions to [allowedPublishers]: the database drivers, for example:
@@ -194,9 +226,46 @@ final class AllowedPackage {
 /// ),
 /// ```
 const allowedPackages = {
+  // The Flutter team's A2UI, allowed for spring_boot_starter_flutter_ai
+  // alone. Their dependencies are checked (brings): the THIRD-PARTY ones
+  // were reviewed (docs/dependencies.md) and are listed, antlr4
+  // (lingyu.li, through a2ui_agent), decimal, email_validator and rational
+  // (no verified publisher, through json_schema_builder), preact_signals
+  // (rodydavis.com, through a2ui_core); any other must be published by
+  // the Dart and Flutter teams.
+  'a2ui_core': AllowedPackage(
+    "The Flutter team's A2UI (labs.flutter.dev) for "
+    'spring_boot_starter_flutter_ai; through it THIRD-PARTY preact_signals '
+    '(rodydavis.com) and json_schema_builder.',
+    onlyIn: {'spring_boot_starter_flutter_ai'},
+    brings: {'preact_signals'},
+  ),
+  'a2ui_flutter': AllowedPackage(
+    "The Flutter team's A2UI rendering (labs.flutter.dev) for "
+    'spring_boot_starter_flutter_ai; it brings only packages of the '
+    'Flutter and Dart teams (video_player, path_parsing).',
+    onlyIn: {'spring_boot_starter_flutter_ai'},
+    brings: {},
+  ),
+  'a2ui_agent': AllowedPackage(
+    "The Flutter team's A2UI prompt and parsing (labs.flutter.dev) for "
+    'spring_boot_starter_flutter_ai; through it THIRD-PARTY '
+    'antlr4 (lingyu.li), the parser of the Express format.',
+    onlyIn: {'spring_boot_starter_flutter_ai'},
+    brings: {'antlr4'},
+  ),
+  'json_schema_builder': AllowedPackage(
+    "A2UI's schemas (labs.flutter.dev) for "
+    'spring_boot_starter_flutter_ai; through it THIRD-PARTY decimal, '
+    'rational and email_validator, without a verified publisher, which '
+    'its validation runs in the app (number, email and format checks of a '
+    "model's reply).",
+    onlyIn: {'spring_boot_starter_flutter_ai'},
+    brings: {'decimal', 'rational', 'email_validator'},
+  ),
   'postgres': AllowedPackage(
-    'The PostgreSQL driver (agilord.com; the owner allowed database '
-    'drivers, as sqlite3): only a dev dependency of spring_boot_starter_data, '
+    'The PostgreSQL driver (agilord.com; database drivers are allowed, as '
+    'sqlite3): only a dev dependency of spring_boot_starter_data, '
     'to test the driver glue the generator writes into applications that '
     "list postgres themselves; the starter's runtime never depends on it. "
     'It is pure Dart: unlike sqlite3 it needs no entry for the workspace '
@@ -216,7 +285,7 @@ const allowedPackages = {
     },
   ),
   'sqlite3': AllowedPackage(
-    'The SQLite driver (the owner allowed database drivers): only a dev '
+    'The SQLite driver (database drivers are allowed): only a dev '
     'dependency of spring_boot_starter_data, to test the driver glue the '
     'generator writes into applications that list sqlite3 themselves; the '
     "starter's runtime never depends on it. Also a dev dependency of the "
@@ -224,9 +293,13 @@ const allowedPackages = {
     "assets of the root's dependencies. And a dependency of load_bench "
     '(tool/load_bench, not published): the application the load tests '
     'measure lists it for its database scenarios, as any application on '
-    'SQLite does.',
+    'SQLite does. And a dev dependency of spring_boot_starter_ai, for the '
+    'tests of its JDBC SessionRepository on SQLite (the generator writes '
+    "the same glue into its tests' application); its runtime never "
+    'depends on it.',
     onlyIn: {
       'spring_boot_starter_data',
+      'spring_boot_starter_ai',
       'spring_core_dart_workspace',
       'load_bench',
     },
@@ -250,6 +323,7 @@ const allowedPackages = {
     "the palette of a theme's seed color.",
     onlyIn: {
       'spring_boot_starter_flutter',
+      'spring_boot_starter_flutter_ai',
       'spring_boot_starter_flutter_material',
       'spring_boot_starter_flutter_cupertino',
       'spring_boot_starter_flutter_security',
@@ -266,6 +340,7 @@ const allowedPackages = {
       'static_site_app',
       'seo_site_app',
       'supabase_example_app',
+      'ai_chat',
     },
   ),
   'pointycastle': AllowedPackage(
@@ -284,7 +359,7 @@ const allowedPackages = {
     },
   ),
   'flutter_scene': AllowedPackage(
-    'THIRD-PARTY, allowed by the owner for one starter: the 3D engine on '
+    'THIRD-PARTY, allowed for one starter: the 3D engine on '
     'Flutter GPU (verified publisher bdero.dev), WebGL2 in a browser and '
     'Impeller elsewhere. spring_boot_starter_flutter_scene is built on '
     'it, and the scene showcase (example/scene, not published) uses its '
@@ -293,7 +368,7 @@ const allowedPackages = {
     onlyIn: {'spring_boot_starter_flutter_scene', 'scene_showcase'},
   ),
   'signals_core': AllowedPackage(
-    'THIRD-PARTY, allowed by the owner for one starter: reactive state, a '
+    'THIRD-PARTY, allowed for one starter: reactive state, a '
     'Dart port of Preact signals (verified publisher rodydavis.com). '
     'spring_boot_starter_flutter_signals is built on it; it brings '
     'preact_signals (the same publisher), allowed through it only. See '
@@ -318,6 +393,16 @@ Future<void> main(List<String> args) async {
   Directory.current = File.fromUri(Platform.script).parent.parent;
   if (args.contains('--flutter')) {
     for (final directory in flutterPackages) {
+      // An experimental package is out of CI, which does not resolve it:
+      // it is checked where it is resolved (`flutter pub get` there).
+      if (experimental.contains(directory) &&
+          !File('$directory/.dart_tool/package_config.json').existsSync()) {
+        stdout.writeln(
+          '$directory: experimental and not resolved, skipped '
+          '(flutter pub get there to check it).',
+        );
+        continue;
+      }
       await _check(directory, standalone: true);
     }
   } else {
@@ -359,9 +444,6 @@ Future<void> _check(String directory, {required bool standalone}) async {
         key,
   };
 
-  // Every package reachable from a workspace package, with one path to it;
-  // packages under an allowed exception are skipped.
-  final reached = <String, List<String>>{};
   // Exceptions only for the Flutter packages are reported by those runs.
   // By package name (the guide's folder is not its name).
   final flutterNames = {
@@ -376,33 +458,9 @@ Future<void> _check(String directory, {required bool standalone}) async {
       if (standalone == (value.onlyIn?.every(flutterNames.contains) ?? false))
         key,
   };
-  for (final root in workspace) {
-    final pending = <List<String>>[
-      for (final dependency in _dependencies(packages[root]!))
-        [root, dependency],
-    ];
-    final seen = <String>{};
-    while (pending.isNotEmpty) {
-      final path = pending.removeLast();
-      final name = path.last;
-      if (workspace.contains(name) || !seen.add(name)) {
-        continue; // workspace packages are checked as roots themselves
-      }
-      final exception = allowedPackages[name];
-      if (exception != null &&
-          (exception.onlyIn == null || exception.onlyIn!.contains(root))) {
-        unusedExceptions.remove(name);
-        continue;
-      }
-      reached.putIfAbsent(name, () => path);
-      final package = packages[name];
-      if (package != null) {
-        for (final dependency in _dependencies(package)) {
-          pending.add([...path, dependency]);
-        }
-      }
-    }
-  }
+  final walk = walkDependencies(packages, workspace);
+  unusedExceptions.removeAll(walk.exceptions);
+  final reached = walk.reached;
 
   final problems = <String>[];
   for (final name in repositoryOnly) {
@@ -431,28 +489,15 @@ Future<void> _check(String directory, {required bool standalone}) async {
       }
     }
   }
-  final hosted = <String>[];
-  for (final MapEntry(key: name, value: path) in reached.entries) {
-    final source = packages[name]?['source'];
-    if (source == 'sdk') {
-      continue;
-    }
-    if (source == 'hosted') {
-      hosted.add(name);
-    } else {
-      problems.add('$name: from $source, not pub.dev (${path.join(' → ')})');
-    }
-  }
-  final publishers = await _publishers(hosted);
-  for (final name in hosted..sort()) {
-    final publisher = publishers[name];
-    if (!allowedPublishers.contains(publisher)) {
-      problems.add(
-        '$name: published by ${publisher ?? 'nobody (no verified publisher)'}'
-        ' (${reached[name]!.join(' → ')})',
-      );
-    }
-  }
+  final hosted = hostedPackages(reached, packages);
+  problems.addAll(
+    publisherProblems(
+      reached,
+      packages,
+      await _publishers(hosted),
+      brought: walk.brought,
+    ),
+  );
 
   if (problems.isNotEmpty) {
     final scope = standalone ? '$directory: ' : '';
@@ -469,10 +514,14 @@ Future<void> _check(String directory, {required bool standalone}) async {
     exit(1);
   }
   if (standalone) {
+    final brought = (walk.brought.keys.toList()..sort()).join(', ');
     stdout.writeln(
       '$directory: dependencies ok (${hosted.length} packages from pub.dev, '
-      'all published by the Dart and Flutter teams).',
+      'all published by the Dart and Flutter teams'
+      '${brought.isEmpty ? '' : '; reviewed, through an exception: $brought'}'
+      ').',
     );
+    _reportUnbrought(walk, directory);
     return;
   }
   stdout.writeln(
@@ -487,6 +536,134 @@ Future<void> _check(String directory, {required bool standalone}) async {
       '(remove them from allowedPackages).',
     );
   }
+  _reportUnbrought(walk, directory);
+}
+
+// The names of [AllowedPackage.brings] of the exceptions the [walk] went
+// through that it did not meet below them: no longer needed.
+void _reportUnbrought(DependencyWalk walk, String directory) {
+  for (final name in walk.exceptions) {
+    final stale = {...?allowedPackages[name]!.brings}
+      ..removeAll(walk.brought.keys);
+    if (stale.isNotEmpty) {
+      stdout.writeln(
+        '$directory: $name no longer brings ${stale.join(', ')} '
+        '(remove them from its brings in allowedPackages).',
+      );
+    }
+  }
+}
+
+/// What [walkDependencies] found.
+final class DependencyWalk {
+  /// Every package reached outside the exceptions, with one path to it
+  /// from a workspace package: each one is checked.
+  final Map<String, List<String>> reached = {};
+
+  /// The packages that skipped the publisher check because an exception
+  /// above them names them in [AllowedPackage.brings], with one path to
+  /// each.
+  final Map<String, List<String>> brought = {};
+
+  /// The exceptions the walk went through.
+  final Set<String> exceptions = {};
+}
+
+/// Walks the resolution [packages] (`pub deps --json`'s, by name) from each
+/// of the [workspace] packages.
+///
+/// An exception of [allowed] that the workspace package may pull is not
+/// checked itself; without [AllowedPackage.brings] nothing below it is
+/// either. With it, the walk goes on below it: a package it names is
+/// [DependencyWalk.brought] (its own dependencies are walked as well),
+/// any other is [DependencyWalk.reached] and checked. A package named by a
+/// `brings` but reached by another path is checked there.
+DependencyWalk walkDependencies(
+  Map<String, Map<String, Object?>> packages,
+  Set<String> workspace, {
+  Map<String, AllowedPackage> allowed = allowedPackages,
+}) {
+  final walk = DependencyWalk();
+  for (final root in workspace) {
+    // A path, and the exceptions with `brings` it went through.
+    final pending = <(List<String>, Set<String>)>[
+      for (final dependency in _dependencies(packages[root]!))
+        ([root, dependency], const {}),
+    ];
+    // A package once for each set of exceptions above it: one reached
+    // below an exception may be reached outside it too.
+    final seen = <String>{};
+    void walkBelow(List<String> path, Set<String> above) {
+      final package = packages[path.last];
+      if (package != null) {
+        for (final dependency in _dependencies(package)) {
+          pending.add(([...path, dependency], above));
+        }
+      }
+    }
+
+    while (pending.isNotEmpty) {
+      final (path, above) = pending.removeLast();
+      final name = path.last;
+      if (workspace.contains(name) ||
+          !seen.add('$name ${(above.toList()..sort()).join(' ')}')) {
+        continue; // workspace packages are checked as roots themselves
+      }
+      final exception = allowed[name];
+      if (exception != null &&
+          (exception.onlyIn == null || exception.onlyIn!.contains(root))) {
+        walk.exceptions.add(name);
+        if (exception.brings != null) {
+          walkBelow(path, {...above, name});
+        }
+        continue;
+      }
+      if (above.any((owner) => allowed[owner]!.brings!.contains(name))) {
+        walk.brought.putIfAbsent(name, () => path);
+      } else {
+        walk.reached.putIfAbsent(name, () => path);
+      }
+      walkBelow(path, above);
+    }
+  }
+  return walk;
+}
+
+/// The [reached] packages ([DependencyWalk.reached]) to ask pub.dev about:
+/// those it hosts, sorted.
+List<String> hostedPackages(
+  Map<String, List<String>> reached,
+  Map<String, Map<String, Object?>> packages,
+) => [
+  for (final name in reached.keys)
+    if (packages[name]?['source'] == 'hosted') name,
+]..sort();
+
+/// What is wrong with the [reached] packages: one that is neither of the
+/// SDK nor from pub.dev, or one that none of the [allowedPublishers]
+/// publishes ([publishers]: pub.dev's answer for each hosted one, `null`
+/// for no verified publisher). The [brought] packages (reviewed, through an
+/// exception's `brings`) skip the publisher check only: one of them taken
+/// from git or a path instead of pub.dev is a problem too. Each problem
+/// shows the path to it.
+List<String> publisherProblems(
+  Map<String, List<String>> reached,
+  Map<String, Map<String, Object?>> packages,
+  Map<String, String?> publishers, {
+  Map<String, List<String>> brought = const {},
+}) {
+  String path(String name) => (reached[name] ?? brought[name])!.join(' → ');
+  const nobody = 'nobody (no verified publisher)';
+  return [
+    for (final name in [...reached.keys, ...brought.keys])
+      if (packages[name]?['source'] case final source
+          when source != 'sdk' && source != 'hosted')
+        '$name: from $source, not pub.dev (${path(name)})',
+    for (final name in hostedPackages(reached, packages))
+      if (publishers[name] case final publisher
+          when !allowedPublishers.contains(publisher))
+        '$name: published by ${publisher ?? nobody} (${path(name)})',
+  ];
 }
 
 // Whether the [repositoryOnly] package [of] may depend on [dependency]:

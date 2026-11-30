@@ -68,7 +68,7 @@ class OrderService {
       _events.publishEvent(OrderPlaced(order));
       _scheduler.scheduleAt(
         () => ship(order.id),
-        DateTime.now().add(shippingDelay),
+        _clock.now().add(shippingDelay),
       );
       return order;
     });

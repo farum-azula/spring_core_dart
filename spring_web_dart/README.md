@@ -58,7 +58,10 @@ With this package alone you can send HTTP requests from any platform.
 desktop Flutter, and the browser's `fetch` on the web:
 
 ```dart
+import 'package:spring_core_dart/core.dart' show SpringLog;
 import 'package:spring_web_dart/spring_web_dart.dart';
+
+const log = SpringLog('books');
 
 Future<void> main() async {
   final transport = platformHttpTransport();
@@ -71,7 +74,7 @@ Future<void> main() async {
     ),
   );
   // Every status is a response; only network failures throw.
-  if (response.statusCode.is2xxSuccessful) print(response.bodyText);
+  if (response.statusCode.is2xxSuccessful) log.info(response.bodyText);
   transport.close();
 }
 ```
@@ -338,8 +341,9 @@ instead of `RestClient.create`, so the configured transport, its allowed
 addresses and the `ObjectMapper` come with it.
 
 A client built without a transport (`RestClient.create(baseUrl)`,
-`RestClient.builder()...build()`) calls only the host of its base URL:
-giving the base URL is what allows that host. Any other address, and
+`RestClient.builder()...build()`) calls only the host of its base URL,
+on its port: giving the base URL is what allows that host and port. Any
+other address or port, and
 any address at all without a base URL, fails with a
 `ResourceAccessException` whose cause, a `FilteredHostException`, says
 how to allow it: give the builder a transport with the addresses it
@@ -597,13 +601,23 @@ has one.
 ```dart
 final transport = platformHttpTransport(
   allowedAddresses: AllowedAddresses([
-    'api.neon.books',     // a host name
+    'api.neon.books',     // a host name, on every port
     '*.cdn.neon.books',   // its subdomains
-    'localhost',          // may resolve to loopback
+    'localhost:11434',    // a host on one port; may resolve to loopback
+    '[2001:db8::7]:9000', // an IPv6 address on one port
     '10.20.0.0/16',       // a private network, as a CIDR block
   ]),
 );
 ```
+
+- An entry of a host name or an address may name a port (`host:port`,
+  `203.0.113.7:8080`, `[2001:db8::7]:9000`): it is then allowed on that
+  port only; without a port, on every port. A URL entry is its host on
+  its port, the scheme's when it writes none (`https://api.neon.books` is
+  `api.neon.books:443`; `ws` and `wss` default to 80 and 443 as `http`
+  and `https`). A CIDR block and `*` take no port. A call to a host or an
+  address listed on another port (`10.0.0.5:9090` with `10.0.0.5:8080`
+  on the list) is refused as `on the allow list, but not on port 9090`.
 
 - A host name on the list opens only public addresses. Loopback, private
   networks, link-local, cloud metadata (`169.254.169.254`,
@@ -620,8 +634,8 @@ final transport = platformHttpTransport(
   checked again. IPv6 forms of IPv4 addresses (`::ffff:127.0.0.1`,
   NAT64, 6to4) count as the IPv4 address.
 - In a browser and other `fetch` runtimes (`FetchHttpTransport`) names
-  cannot be resolved: only the host of the URL is checked (a name by the
-  list, a literal by address). A server runtime (Deno, workerd, Node)
+  cannot be resolved: only the host and port of the URL are checked (a
+  name by the list, a literal by address). A server runtime (Deno, workerd, Node)
   hands every redirect to the transport, which checks it; a browser
   follows redirects by itself, unseen.
 - An `InetAddressFilter` (Spring Boot 4.1's, with `of`, `and`, `or`,
@@ -722,14 +736,18 @@ any `HttpTransport`:
   a browser's `EventSource` does. `SseReconnect` sets the rules: it
   waits the delay, or the one the server sent in `retry:`, and sends
   `Last-Event-ID` so the server can resume. A `204 No Content` answer
-  stops the stream.
+  stops the stream. Only a safe method (`GET`, `HEAD`, `OPTIONS`,
+  `TRACE`) reconnects by default: a `POST` answered with events (a
+  model's streamed answer, an MCP request) ends with its first
+  connection, since sending it again would do its work again; pass
+  `reconnect:` to choose.
 - `SseDecoder` parses the body following the HTML specification.
 
 > **Differs from Spring.** Spring has no `EventStream`: `WebClient` and
 > `@HttpExchange` interfaces return `Flux<ServerSentEvent<T>>` (or
 > `Flux<T>`). Here the
 > event wrapper is folded into the stream type, and reconnection is
-> built in (in Spring it is `Flux.retryWhen`).
+> built in for safe methods (in Spring it is `Flux.retryWhen`).
 
 ## WebSocket transport
 

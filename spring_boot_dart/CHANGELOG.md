@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Breaking:** the validation constraint `Size` is `Length` (see spring_core_dart).
+
 ## 0.10.1
 
 - **Breaking:** `spring.cloud.openfeign.*` is no longer reported as renamed to `spring.feign.*` (the Feign starter is discontinued; HTTP clients are `spring_boot_starter_restclient`'s, `spring.http.serviceclient.*`).

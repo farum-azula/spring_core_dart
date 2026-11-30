@@ -712,3 +712,48 @@ class JsonTypeName {
   /// The type id written and read for the class.
   final String value;
 }
+
+/// What a property means, in the JSON schema of its class: the
+/// `description` a model reads when it writes the class (a tool's
+/// arguments, a structured answer, an A2UI component).
+///
+/// ```dart
+/// /// Zero-based index of the question.
+/// @JsonPropertyDescription('Zero-based index; shown as questionIndex + 1')
+/// final int questionIndex;
+/// ```
+///
+/// Spring (Java), Jackson:
+/// ```java
+/// @JsonPropertyDescription("Zero-based index; shown as questionIndex + 1")
+/// int questionIndex;
+/// ```
+class JsonPropertyDescription {
+  /// The property's description [value].
+  const JsonPropertyDescription(this.value);
+
+  /// The description.
+  final String value;
+}
+
+/// What a class means, in its JSON schema: the `description` a model
+/// reads when it writes the class.
+///
+/// ```dart
+/// @Introspected()
+/// @JsonClassDescription('A book of the catalog')
+/// class Book { ... }
+/// ```
+///
+/// Spring (Java), Jackson:
+/// ```java
+/// @JsonClassDescription("A book of the catalog")
+/// record Book(...) {}
+/// ```
+class JsonClassDescription {
+  /// The class's description [value].
+  const JsonClassDescription(this.value);
+
+  /// The description.
+  final String value;
+}

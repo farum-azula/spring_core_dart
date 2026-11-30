@@ -29,10 +29,9 @@
 /// `@SpringBootApplication`, events, validation, JSON, ...) and
 /// `spring_boot_starter_logging` (switched on: `SpringLog` output with
 /// levels and patterns from `logging.*`, an in-memory `LogBuffer`), so an
-/// app depends on and imports only this package. Two names would clash
-/// with Flutter's and are left out: Boot's startup `Banner` (Flutter has a
-/// `Banner` widget) and the validation constraint `Size` (`dart:ui` has
-/// `Size`), exported here as [SizeConstraint].
+/// app depends on and imports only this package. One name would clash with
+/// Flutter's and is left out: Boot's startup `Banner` (Flutter has a
+/// `Banner` widget).
 ///
 /// Logins and secrets (the Keychain, the Android Keystore, the system's
 /// login window, widgets that follow the logged-in user) come with
@@ -40,10 +39,8 @@
 /// app without a login carries none of that code.
 library;
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as boot;
-
 export 'package:spring_boot_starter_logging/spring_boot_starter_logging.dart'
-    hide Banner, Size;
+    hide Banner;
 // The HTTP model and clients: the starter's API takes an `HttpTransport`
 // (`RemoteCache`, the theme's network images), and an app sending its own
 // requests needs no other dependency.
@@ -51,6 +48,7 @@ export 'package:spring_web_dart/spring_web_dart.dart';
 
 export 'src/annotations.dart';
 export 'src/app_lifecycle.dart';
+export 'src/asset_location.dart';
 export 'src/asset_resource.dart';
 export 'src/resource_prefetch.dart';
 export 'src/debug/overlay/debug_dock.dart';
@@ -268,22 +266,3 @@ export 'src/theme/theme_states.dart';
 export 'src/theme/theme_text.dart';
 export 'src/theme/theme_styles.dart';
 export 'src/theme/theme_values.dart' show ThemePropertyException;
-
-/// The validation constraint that keeps a string's length or a
-/// collection's size between `min` and `max`.
-///
-/// It is the `@Size` of `spring_core_dart` (Jakarta's `@Size`) under
-/// another name, because Flutter's `Size` (`dart:ui`) is everywhere in
-/// widget code. Use it on validated configuration properties or on objects
-/// checked by the validator.
-///
-/// ```dart
-/// // A display name from the settings must be 2 to 40 characters long.
-/// @ConfigurationProperties('profile')
-/// @Validated()
-/// class ProfileProperties {
-///   @SizeConstraint(min: 2, max: 40)
-///   String displayName = 'Reader';
-/// }
-/// ```
-typedef SizeConstraint = boot.Size;

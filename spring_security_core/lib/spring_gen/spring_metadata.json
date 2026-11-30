@@ -38,6 +38,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(AuthenticationEventPublisher)"
       ],
+      "modules": [
+        "springSecurityCoreAutoConfiguration"
+      ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
       "line": 178,
       "injects": [],
@@ -75,6 +78,9 @@
         "@ConditionalOnMissingBean(AuthenticationManager)",
         "@_OnAuthenticationSources()"
       ],
+      "modules": [
+        "springSecurityCoreAutoConfiguration"
+      ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
       "line": 191,
       "injects": [],
@@ -103,6 +109,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springSecurityCoreAutoConfiguration"
+      ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
       "line": 168,
       "injects": [],
@@ -142,6 +151,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(MethodSecurityExpressionHandler)"
+      ],
+      "modules": [
+        "springSecurityCoreAutoConfiguration"
       ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
       "line": 119,
@@ -232,6 +244,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springSecurityCoreAutoConfiguration"
+      ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
       "line": 144,
       "injects": [],
@@ -287,6 +302,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springSecurityCoreAutoConfiguration"
+      ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
       "line": 152,
       "injects": [],
@@ -342,6 +360,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(PasswordCheckLimiter)"
       ],
+      "modules": [
+        "springSecurityCoreAutoConfiguration"
+      ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
       "line": 102,
       "injects": [],
@@ -387,6 +408,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springSecurityCoreAutoConfiguration"
+      ],
       "source": "package:spring_security_core/src/config/security_core_properties.dart",
       "line": 6,
       "injects": [],

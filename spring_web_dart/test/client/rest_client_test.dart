@@ -741,6 +741,27 @@ void main() {
       expect(server.requests.last.headers['Last-Event-ID'], '7');
     });
 
+    test(
+      'a POST answered with events is sent once: no reconnect by default',
+      () async {
+        server.when(HttpMethod.post, '/v1/answers').respondEvents([
+          const ServerSentEvent<Object?>('a', id: '1'),
+          const ServerSentEvent<Object?>('b', id: '2'),
+        ]);
+        final events = rest
+            .post()
+            .uri('/answers')
+            .body('question')
+            .retrieve()
+            .eventStream<String>();
+        expect(await events.toList(), ['a', 'b']);
+        expect(
+          server.requests.where((r) => r.method == HttpMethod.post),
+          hasLength(1),
+        );
+      },
+    );
+
     test('the bytes of the body as they arrive', () async {
       server
           .when(HttpMethod.get, '/v1/file')

@@ -180,8 +180,8 @@ final class SceneModelProperties {
   const SceneModelProperties({this.source, this.preload});
 
   /// Where the model's `.glb` file is: an asset of the app
-  /// (`asset:assets/models/hero.glb`, listed under `flutter: assets:`) or
-  /// an address (`https://cdn.example.com/hero.glb`; in a browser its
+  /// (`asset:assets/models/crate.glb`, listed under `flutter: assets:`) or
+  /// an address (`https://cdn.example.com/crate.glb`; in a browser its
   /// server must allow the page's origin). Not a file of `lib/resources/`:
   /// those are embedded into the app's code, a megabyte at most.
   final String? source;

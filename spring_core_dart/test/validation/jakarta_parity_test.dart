@@ -157,7 +157,7 @@ final _surveyIntrospection = Introspection<Survey>(
       get: (b) => b.scores,
       annotations: const [
         Each([Min(0)]),
-        EachKey([Size(max: 4)]),
+        EachKey([Length(max: 4)]),
       ],
     ),
   ],
@@ -196,17 +196,18 @@ void main() {
   });
 
   group('invalid constraint parameters (Hibernate Validator)', () {
+    // Jakarta's @Size is Length here; the messages are Hibernate's.
     final cases = <String, (Constraint, String)>{
-      'Size(min: -1)': (
-        const Size(min: -1),
+      'Length(min: -1)': (
+        const Length(min: -1),
         'The min parameter cannot be negative.',
       ),
-      'Size(max: -1)': (
-        const Size(max: -1),
+      'Length(max: -1)': (
+        const Length(max: -1),
         'The max parameter cannot be negative.',
       ),
-      'Size(min: 5, max: 2)': (
-        const Size(min: 5, max: 2),
+      'Length(min: 5, max: 2)': (
+        const Length(min: 5, max: 2),
         'The length cannot be negative.',
       ),
       'Digits(integer: -1)': (
@@ -248,7 +249,7 @@ void main() {
     }
 
     test('valid parameters pass', () {
-      expect(_validate('ab', const [Size(min: 2, max: 2)]), isEmpty);
+      expect(_validate('ab', const [Length(min: 2, max: 2)]), isEmpty);
       expect(
         _validate(1, const [Digits(integer: 0, fraction: 0)]),
         hasLength(1),
@@ -259,8 +260,11 @@ void main() {
 
   group('UnexpectedTypeException', () {
     test('a built-in constraint on a value it does not support throws', () {
+      // Hibernate names the annotation type
+      // ('jakarta.validation.constraints.Size'); here it is the
+      // constraint's name ('Length').
       final cases = <Constraint, Object>{
-        const Size(max: 3): 42,
+        const Length(max: 3): 42,
         const NotBlank(): ['a'],
         const NotEmpty(): 1,
         const Min(1): true,
@@ -286,8 +290,8 @@ void main() {
     });
 
     test('null values, supported types and custom constraints pass', () {
-      expect(_validate(null, const [Size(max: 3), Past()]), isEmpty);
-      expect(_validate([1, 2], const [Size(max: 3), NotEmpty()]), isEmpty);
+      expect(_validate(null, const [Length(max: 3), Past()]), isEmpty);
+      expect(_validate([1, 2], const [Length(max: 3), NotEmpty()]), isEmpty);
       expect(
         _validate('12', const [Min(1), Digits(integer: 2, fraction: 0)]),
         isEmpty,
@@ -591,7 +595,7 @@ void main() {
   group(r'${validatedValue} in messages', () {
     test('the expression is replaced by the invalid value', () {
       final violations = _validate('too long', const [
-        Size(max: 3, message: r'"${validatedValue}" is longer than {max}'),
+        Length(max: 3, message: r'"${validatedValue}" is longer than {max}'),
       ]);
       expect(violations.single.message, '"too long" is longer than 3');
       expect(

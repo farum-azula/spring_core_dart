@@ -7,7 +7,7 @@ import 'package:spring_boot_starter_flutter_scene/src/scene_events.dart';
 /// `null` when nothing is.
 ///
 /// ```dart
-/// // In a loader: "Compiling shaders", "Loading hero, 2 of 5".
+/// // In a loader: "Compiling shaders", "Loading crate, 2 of 5".
 /// ValueListenableBuilder(
 ///   valueListenable: status,
 ///   builder: (context, step, _) => Text(status.text ?? ''),

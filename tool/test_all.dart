@@ -40,6 +40,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'version.dart' as version;
+
 // Packages whose tests take minutes (in-memory builds), split into shards.
 const _slow = {'spring_core_dart_generator'};
 
@@ -85,10 +87,11 @@ Future<void> main(List<String> args) async {
     packages.retainWhere(wanted.contains);
   }
   // A package with a pipeline of its own is tested there, not here; a
-  // discontinued one nowhere.
+  // discontinued or experimental one nowhere.
   packages
     ..removeWhere(ownPipeline.contains)
-    ..removeWhere(discontinued.contains);
+    ..removeWhere(discontinued.contains)
+    ..removeWhere(experimental.contains);
   // The package's test folders (`--test-paths`, else test/); with
   // `--tags <tag>` only their files that mention the tag.
   final testPaths = _testPathsByPackage(options.testPaths, packages);
@@ -434,6 +437,11 @@ const ownPipeline = {'spring_boot_starter_supabase'};
 /// Nothing depends on them and CI tests them nowhere: this script, the
 /// coverage gate and the release's test run leave them out.
 const discontinued = <String>{};
+
+/// The experimental packages (tool/version.dart's `experimental`): this
+/// script, the coverage gate and the release's test run leave them out;
+/// their tests run in their own directory (`dart test`).
+const Set<String> experimental = version.experimental;
 
 /// The `workspace:` entries of the root pubspec.yaml.
 List<String> workspacePackages() {

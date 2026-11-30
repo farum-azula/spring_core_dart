@@ -4,7 +4,7 @@ import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_serv
 import 'package:spring_boot_starter_flutter_security/src/screens/login_design.dart';
 import 'package:spring_boot_starter_flutter_security/src/screens/login_form.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart'
-    hide Banner, Size;
+    hide Banner;
 
 /// Starts the login of a registration; the result is the user, or `null`
 /// (a browser leaves for the login page).

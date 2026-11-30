@@ -19,6 +19,7 @@ workspace:
   - spring_web_dart
   - spring_search_dart
   - spring_boot_starter_restclient
+  - spring_boot_starter_ai
   - spring_boot_starter_websocket
   - spring_boot_actuator
   - spring_boot_starter_web
@@ -27,6 +28,7 @@ workspace:
   - spring_boot_starter_oauth2_client
   - spring_boot_starter_security
   - example/server_guide
+  - example/ai_guide
   - example/static_site/server
   - example/supabase/server
   - example/supabase/function

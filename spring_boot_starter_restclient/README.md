@@ -170,9 +170,14 @@ The `httpTransport` bean calls only:
 
 - the entries of `spring.http.clients.allowed-addresses`: host names
   (`api.neon.books`), subdomains (`*.neon.books`), address literals
-  (`203.0.113.7`), CIDR blocks (`10.20.0.0/16`), or `*` for any host with
-  a public address;
-- the hosts of the groups' `base-url` values;
+  (`203.0.113.7`, `[2001:db8::7]`), CIDR blocks (`10.20.0.0/16`), URLs
+  (their host on their port), or `*` for any host with a public address;
+  a host name or an address may name a port (`localhost:11434`,
+  `203.0.113.7:8080`, `[2001:db8::7]:9000`), and is then allowed on that
+  port only;
+- the hosts of the groups' `base-url` values, each on its port (a
+  scheme-relative one, `//catalog.neon.books/v1`, on the port it writes,
+  else on every port);
 - what other starters were given by hand in their own properties, through
   `AllowedAddressesContributor` beans: the OAuth2 client's provider
   endpoints (`token-uri`, `issuer-uri`, ...).
@@ -191,15 +196,15 @@ spring:
         - api.neon.books
         - inventory.internal
         - 10.20.0.0/16        # where inventory.internal resolves
-        - localhost
+        - localhost:11434     # one local port, not every one
 ```
 
 On `dart:io` (servers, Flutter on mobile and desktop) the transport
 resolves the name itself, checks every address and connects to an
 address it checked, so DNS rebinding cannot swap the address after the
 check; every redirect is checked again. In a browser (Flutter web) names
-cannot be resolved: only the host of the URL is checked. A denied call
-fails with a `ResourceAccessException` whose cause, a
+cannot be resolved: only the host and port of the URL are checked. A
+denied call fails with a `ResourceAccessException` whose cause, a
 `FilteredHostException`, names the host, the reason and the property to
 set; nothing is sent.
 

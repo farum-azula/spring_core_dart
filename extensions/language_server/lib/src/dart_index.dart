@@ -277,6 +277,12 @@ final class BeanInfo {
   /// More type names the metadata says the bean can be injected as.
   Set<String> extraTypes = const {};
 
+  /// The auto-configuration modules of the metadata's `package` that bring
+  /// the bean into an application (its `modules`); `null` for a bean no
+  /// module brings, which every application of its package's dependents
+  /// sees.
+  ({String package, Set<String> names})? modules;
+
   /// `singleton` or `prototype`, from the metadata.
   final String scope;
 

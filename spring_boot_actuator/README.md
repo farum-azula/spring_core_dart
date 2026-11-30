@@ -80,9 +80,11 @@ The endpoints are plain objects, so code can ask them directly
 ([`example/`](example/)):
 
 ```dart
+const log = SpringLog('health');
+
 final health = HealthEndpoint(registry, groups);
 final report = await health.health();
-print(jsonEncode(report?.toJson())); // {"status":"UP","components":{...}}
+log.info(jsonEncode(report?.toJson())); // {"status":"UP","components":{...}}
 ```
 
 ## Differences from Spring Boot

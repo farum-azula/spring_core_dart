@@ -90,6 +90,23 @@
   "profiles": [
     "desktop"
   ],
+  "autoConfigurations": [
+    "neonUiAutoConfiguration",
+    "springBootAutoConfiguration",
+    "springBootStarterFlutterAutoConfiguration",
+    "springBootStarterFlutterDebugAutoConfiguration",
+    "springBootStarterFlutterDebugBeansGraphAutoConfiguration",
+    "springBootStarterFlutterDebugFlutterToolsAutoConfiguration",
+    "springBootStarterFlutterDebugFrameMeterAutoConfiguration",
+    "springBootStarterFlutterDebugIsolatesAutoConfiguration",
+    "springBootStarterFlutterDebugLogsExportAutoConfiguration",
+    "springBootStarterFlutterDebugMotionAutoConfiguration",
+    "springBootStarterFlutterDebugTimelineAutoConfiguration",
+    "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration",
+    "springBootStarterFlutterNavigationAutoConfiguration",
+    "springBootStarterFlutterNavigationDebugGraphAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration"
+  ],
   "routes": [
     {
       "path": "",

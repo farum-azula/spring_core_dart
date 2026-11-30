@@ -56,6 +56,56 @@ const _notProperties = <String, String>{
       '(renamed_properties.dart)',
   'spring_core_dart:spring.profiles': 'the pre-2.4 key, rejected on purpose',
   'spring_boot_starter_data:spring.jdbc.sqlite': 'a logger name',
+  'spring_boot_starter_ai:spring.ai.advisor.order':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.advisor':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.chat.client.stream':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.chat.client.advisors':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.chat.client.conversation.id':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.chat.client.tool.names':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.model.request.tool.names':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.tool.definition.name':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.tool.type':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.tool.definition.description':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.tool.definition.schema':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.tool.call.id':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.tool.call.arguments':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.tool.call.result':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.tool':
+      "an observation's key or name (Spring AI's)",
+  'spring_boot_starter_ai:spring.ai.chat.client.tool.calling.advisor.'
+          'auto-register':
+      "an advisor param's name (Spring AI's AdvisorParams)",
+  'spring_boot_starter_ai:spring.ai.chat.client.output.format':
+      "a request context key (Spring AI's ChatClientAttributes)",
+  'spring_boot_starter_ai:spring.ai.chat.client.structured.output.schema':
+      "a request context key (Spring AI's ChatClientAttributes)",
+  'spring_boot_starter_ai:spring.ai.chat.client.structured.output.native':
+      "a request context key (Spring AI's ChatClientAttributes)",
+  'spring_boot_starter_ai:spring.ai.model.call': "a retry's name",
+  'spring_boot_starter_ai:spring.ai.tool-calls-awaiting-decision':
+      "a response metadata key (Spring AI's ToolCallDecisions)",
+  'spring_boot_starter_ai:spring.ai.kind':
+      "an observation's key name (Spring AI's `spring.ai.kind`)",
+  'spring_boot_starter_ai:spring.ai.advisor.name':
+      "an observation's key name (Spring AI's `spring.ai.advisor.name`)",
+  'spring_boot_starter_ai:spring.ai.model.embedding.text':
+      "Spring AI's selector of Google's text embeddings, beside the scalar "
+      '`spring.ai.model.embedding` of the other providers: one class cannot '
+      'bind both; it is a build switch, read by the generator',
   'spring_boot_starter_web:spring.web.session': 'a request attribute name',
   'spring_boot_actuator:spring.boot.actuate.endpoint.target':
       'a request attribute name',

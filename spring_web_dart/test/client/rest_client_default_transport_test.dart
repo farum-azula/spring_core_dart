@@ -59,6 +59,24 @@ void main() {
     );
   });
 
+  test("another port of the base URL's host is denied", () async {
+    final rest = RestClient.create('http://127.0.0.1:$port');
+    await expectLater(
+      rest
+          .get()
+          .uri('http://127.0.0.1:${port == 65535 ? port - 1 : port + 1}/x')
+          .retrieve()
+          .body<String>(),
+      deniedFor('127.0.0.1'),
+    );
+    await expectLater(
+      RestClient.create(
+        'https://localhost',
+      ).get().uri('http://localhost:$port/x').retrieve().body<String>(),
+      deniedFor('localhost'),
+    );
+  });
+
   test('without a base URL every address is denied, loopback too', () async {
     final rest = RestClient.create();
     await expectLater(

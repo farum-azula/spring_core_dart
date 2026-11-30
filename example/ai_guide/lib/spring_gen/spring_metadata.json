@@ -1,0 +1,1097 @@
+{
+  "version": 1,
+  "package": "ai_guide",
+  "properties": [],
+  "hints": [],
+  "beans": [
+    {
+      "name": "assistant",
+      "type": "Assistant",
+      "types": [
+        "Assistant"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "sessions"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/sessions/assistant.dart",
+      "line": 6,
+      "injects": [
+        {
+          "parameter": "builder",
+          "type": "ChatClientBuilder",
+          "qualifier": null
+        },
+        {
+          "parameter": "sessions",
+          "type": "SessionService",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "chat",
+          "kind": "field",
+          "type": "ChatClient"
+        },
+        {
+          "name": "say",
+          "kind": "method",
+          "type": "Future<String?>",
+          "parameters": [
+            "String sessionId",
+            "String text"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "chatChapter",
+      "type": "ChatChapter",
+      "types": [
+        "ChatChapter",
+        "ApplicationRunner"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "chat"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/chat/chat_chapter.dart",
+      "line": 19,
+      "injects": [
+        {
+          "parameter": "librarian",
+          "type": "Librarian",
+          "qualifier": null
+        },
+        {
+          "parameter": "chatModel",
+          "type": "ChatModel",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "chatModel",
+          "kind": "field",
+          "type": "ChatModel"
+        },
+        {
+          "name": "librarian",
+          "kind": "field",
+          "type": "Librarian"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments args"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "contentsRunner",
+      "type": "ContentsRunner",
+      "types": [
+        "ContentsRunner",
+        "ApplicationRunner"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "default"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/contents/contents_runner.dart",
+      "line": 15,
+      "injects": [],
+      "members": [
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments args"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "handbookLoader",
+      "type": "HandbookLoader",
+      "types": [
+        "HandbookLoader"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "rag"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/rag/handbook_loader.dart",
+      "line": 8,
+      "injects": [
+        {
+          "parameter": "store",
+          "type": "VectorStore",
+          "qualifier": null
+        },
+        {
+          "parameter": "tokenizer",
+          "type": "Tokenizer",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "handbook",
+          "kind": "field",
+          "type": "Resource"
+        },
+        {
+          "name": "load",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "store",
+          "kind": "field",
+          "type": "VectorStore"
+        },
+        {
+          "name": "tokenizer",
+          "kind": "field",
+          "type": "Tokenizer"
+        }
+      ]
+    },
+    {
+      "name": "handbookStore",
+      "type": "SimpleVectorStore",
+      "types": [
+        "SimpleVectorStore",
+        "AbstractVectorStore",
+        "VectorStore",
+        "VectorStoreRetriever",
+        "DocumentWriter"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "rag"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/rag/knowledge_configuration.dart",
+      "line": 8,
+      "injects": [
+        {
+          "parameter": "embeddingModel",
+          "type": "EmbeddingModel",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "add",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<Document> documents"
+          ]
+        },
+        {
+          "name": "batchingStrategy",
+          "kind": "field",
+          "type": "BatchingStrategy"
+        },
+        {
+          "name": "contentAsJson",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
+        },
+        {
+          "name": "delete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<String> ids"
+          ]
+        },
+        {
+          "name": "deleteWhere",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "FilterExpression filter"
+          ]
+        },
+        {
+          "name": "doDelete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<String> ids"
+          ]
+        },
+        {
+          "name": "doDeleteWhere",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "FilterExpression filter"
+          ]
+        },
+        {
+          "name": "doSearch",
+          "kind": "method",
+          "type": "Future<List<Document>>",
+          "parameters": [
+            "Float32List vector",
+            "SearchRequest request"
+          ]
+        },
+        {
+          "name": "doUpsert",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<EmbeddedDocument> documents"
+          ]
+        },
+        {
+          "name": "embeddingModel",
+          "kind": "field",
+          "type": "EmbeddingModel"
+        },
+        {
+          "name": "length",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "load",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Resource resource"
+          ]
+        },
+        {
+          "name": "loadJson",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String json"
+          ]
+        },
+        {
+          "name": "name",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "observationContext",
+          "kind": "method",
+          "type": "VectorStoreObservationContext",
+          "parameters": [
+            "VectorStoreObservationOperation operation"
+          ]
+        },
+        {
+          "name": "observationConvention",
+          "kind": "field",
+          "type": "VectorStoreObservationConvention"
+        },
+        {
+          "name": "observationRegistry",
+          "kind": "field",
+          "type": "ObservationRegistry"
+        },
+        {
+          "name": "save",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "FileSystemResource file"
+          ]
+        },
+        {
+          "name": "similaritySearch",
+          "kind": "method",
+          "type": "Future<List<Document>>",
+          "parameters": [
+            "SearchRequest request"
+          ]
+        },
+        {
+          "name": "similaritySearchByVector",
+          "kind": "method",
+          "type": "Future<List<Document>>",
+          "parameters": [
+            "Float32List vector",
+            "SearchRequest request"
+          ]
+        },
+        {
+          "name": "upsert",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<EmbeddedDocument> documents"
+          ]
+        },
+        {
+          "name": "write",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<Document> documents"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "knowledgeConfiguration",
+      "type": "KnowledgeConfiguration",
+      "types": [
+        "KnowledgeConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "rag"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/rag/knowledge_configuration.dart",
+      "line": 6,
+      "injects": [],
+      "members": [
+        {
+          "name": "handbookStore",
+          "kind": "method",
+          "type": "VectorStore",
+          "parameters": [
+            "EmbeddingModel embeddingModel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "librarian",
+      "type": "Librarian",
+      "types": [
+        "Librarian"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "chat"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/chat/librarian.dart",
+      "line": 6,
+      "injects": [
+        {
+          "parameter": "builder",
+          "type": "ChatClientBuilder",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "chat",
+          "kind": "field",
+          "type": "ChatClient"
+        },
+        {
+          "name": "recommend",
+          "kind": "method",
+          "type": "Future<String?>",
+          "parameters": [
+            "String mood"
+          ]
+        },
+        {
+          "name": "recommendStreaming",
+          "kind": "method",
+          "type": "Stream<String>",
+          "parameters": [
+            "String mood"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "libraryMcp",
+      "type": "LibraryMcp",
+      "types": [
+        "LibraryMcp"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "mcp-server"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/mcp_server/library_mcp.dart",
+      "line": 20,
+      "injects": [],
+      "members": [
+        {
+          "name": "findBooks",
+          "kind": "method",
+          "type": "List<CatalogBook>",
+          "parameters": [
+            "String word"
+          ]
+        },
+        {
+          "name": "openingHours",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
+        },
+        {
+          "name": "recommend",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "String genre"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "libraryTools",
+      "type": "LibraryTools",
+      "types": [
+        "LibraryTools"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "tools"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/tools/library_tools.dart",
+      "line": 8,
+      "injects": [],
+      "members": [
+        {
+          "name": "isAvailable",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "String title"
+          ]
+        },
+        {
+          "name": "lend",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "String title",
+            "ToolContext context"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mcpClientChapter",
+      "type": "McpClientChapter",
+      "types": [
+        "McpClientChapter",
+        "ApplicationRunner"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "mcp-client"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/mcp_client/mcp_client_chapter.dart",
+      "line": 18,
+      "injects": [
+        {
+          "parameter": "builder",
+          "type": "ChatClientBuilder",
+          "qualifier": null
+        },
+        {
+          "parameter": "mcpTools",
+          "type": "McpToolCallbackProvider",
+          "qualifier": null
+        },
+        {
+          "parameter": "clients",
+          "type": "McpClients",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "ChatClientBuilder"
+        },
+        {
+          "name": "clients",
+          "kind": "field",
+          "type": "McpClients"
+        },
+        {
+          "name": "mcpTools",
+          "kind": "field",
+          "type": "McpToolCallbackProvider"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments args"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mcpConfiguration",
+      "type": "McpConfiguration",
+      "types": [
+        "McpConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "mcp-client"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/mcp_client/mcp_configuration.dart",
+      "line": 7,
+      "injects": [],
+      "members": [
+        {
+          "name": "mcpMeta",
+          "kind": "method",
+          "type": "ToolContextToMcpMetaConverter",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "mcpMeta",
+      "type": "ToolContextToMcpMetaConverter",
+      "types": [
+        "ToolContextToMcpMetaConverter"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "mcp-client"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/mcp_client/mcp_configuration.dart",
+      "line": 9,
+      "injects": [],
+      "members": [
+        {
+          "name": "convert",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": [
+            "ToolContext context"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mcpSpecifications",
+      "type": "McpSpecifications",
+      "types": [
+        "McpSpecifications"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "mcp-server"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/mcp_server/mcp_specifications.dart",
+      "line": 6,
+      "injects": [],
+      "members": [
+        {
+          "name": "readerCount",
+          "kind": "method",
+          "type": "McpToolSpecification",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "promptCacheChapter",
+      "type": "PromptCacheChapter",
+      "types": [
+        "PromptCacheChapter",
+        "ApplicationRunner"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "prompt-cache"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/prompt_cache/prompt_cache_chapter.dart",
+      "line": 32,
+      "injects": [
+        {
+          "parameter": "builder",
+          "type": "ChatClientBuilder",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "ChatClientBuilder"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments args"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ragChapter",
+      "type": "RagChapter",
+      "types": [
+        "RagChapter",
+        "ApplicationRunner"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "rag"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/rag/rag_chapter.dart",
+      "line": 19,
+      "injects": [
+        {
+          "parameter": "builder",
+          "type": "ChatClientBuilder",
+          "qualifier": null
+        },
+        {
+          "parameter": "store",
+          "type": "VectorStore",
+          "qualifier": null
+        },
+        {
+          "parameter": "loader",
+          "type": "HandbookLoader",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "ChatClientBuilder"
+        },
+        {
+          "name": "loader",
+          "kind": "field",
+          "type": "HandbookLoader"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments args"
+          ]
+        },
+        {
+          "name": "store",
+          "kind": "field",
+          "type": "VectorStore"
+        }
+      ]
+    },
+    {
+      "name": "readerCount",
+      "type": "McpToolSpecification",
+      "types": [
+        "McpToolSpecification"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "mcp-server"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/mcp_server/mcp_specifications.dart",
+      "line": 8,
+      "injects": [],
+      "members": [
+        {
+          "name": "definition",
+          "kind": "field",
+          "type": "McpToolDefinition"
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "FutureOr<McpCallToolResult> Function(McpRequestContext, Map<String, Object?>)"
+        },
+        {
+          "name": "requiredCapabilities",
+          "kind": "field",
+          "type": "List<McpClientCapability>"
+        }
+      ]
+    },
+    {
+      "name": "sessionConfiguration",
+      "type": "SessionConfiguration",
+      "types": [
+        "SessionConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "sessions"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/sessions/session_configuration.dart",
+      "line": 7,
+      "injects": [],
+      "members": [
+        {
+          "name": "sessionRepository",
+          "kind": "method",
+          "type": "SessionRepository",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "sessionRepository",
+      "type": "InMemorySessionRepository",
+      "types": [
+        "InMemorySessionRepository",
+        "SessionRepository"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "sessions"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/sessions/session_configuration.dart",
+      "line": 9,
+      "injects": [],
+      "members": [
+        {
+          "name": "appendEvent",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "SessionEvent event"
+          ]
+        },
+        {
+          "name": "appendEvents",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "String sessionId",
+            "List<SessionEvent> events",
+            "int expectedVersion"
+          ]
+        },
+        {
+          "name": "delete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String sessionId"
+          ]
+        },
+        {
+          "name": "deleteExpiredSessions",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "DateTime before"
+          ]
+        },
+        {
+          "name": "findById",
+          "kind": "method",
+          "type": "Future<Session?>",
+          "parameters": [
+            "String sessionId"
+          ]
+        },
+        {
+          "name": "findByMetadata",
+          "kind": "method",
+          "type": "Future<List<Session>>",
+          "parameters": [
+            "String name",
+            "String value"
+          ]
+        },
+        {
+          "name": "findEvents",
+          "kind": "method",
+          "type": "Future<List<SessionEvent>>",
+          "parameters": [
+            "String sessionId",
+            "EventFilter filter"
+          ]
+        },
+        {
+          "name": "getEventVersion",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "String sessionId"
+          ]
+        },
+        {
+          "name": "save",
+          "kind": "method",
+          "type": "Future<Session>",
+          "parameters": [
+            "Session session"
+          ]
+        },
+        {
+          "name": "saveIfAbsent",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "Session session"
+          ]
+        },
+        {
+          "name": "searchEvents",
+          "kind": "method",
+          "type": "Future<List<SessionEvent>>",
+          "parameters": [
+            "String sessionId",
+            "EventQuery query"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sessionsChapter",
+      "type": "SessionsChapter",
+      "types": [
+        "SessionsChapter",
+        "ApplicationRunner"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "sessions"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/sessions/sessions_chapter.dart",
+      "line": 18,
+      "injects": [
+        {
+          "parameter": "assistant",
+          "type": "Assistant",
+          "qualifier": null
+        },
+        {
+          "parameter": "sessions",
+          "type": "SessionService",
+          "qualifier": null
+        },
+        {
+          "parameter": "chatModel",
+          "type": "ChatModel",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "assistant",
+          "kind": "field",
+          "type": "Assistant"
+        },
+        {
+          "name": "chatModel",
+          "kind": "field",
+          "type": "ChatModel"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments args"
+          ]
+        },
+        {
+          "name": "sessions",
+          "kind": "field",
+          "type": "SessionService"
+        }
+      ]
+    },
+    {
+      "name": "structuredOutputChapter",
+      "type": "StructuredOutputChapter",
+      "types": [
+        "StructuredOutputChapter",
+        "ApplicationRunner"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "structured-output"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/structured_output/structured_output_chapter.dart",
+      "line": 18,
+      "injects": [
+        {
+          "parameter": "builder",
+          "type": "ChatClientBuilder",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "ChatClientBuilder"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments args"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "toolsChapter",
+      "type": "ToolsChapter",
+      "types": [
+        "ToolsChapter",
+        "ApplicationRunner"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [
+        "tools"
+      ],
+      "conditions": [],
+      "source": "package:ai_guide/src/tools/tools_chapter.dart",
+      "line": 17,
+      "injects": [
+        {
+          "parameter": "builder",
+          "type": "ChatClientBuilder",
+          "qualifier": null
+        },
+        {
+          "parameter": "library",
+          "type": "LibraryTools",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "ChatClientBuilder"
+        },
+        {
+          "name": "library",
+          "kind": "field",
+          "type": "LibraryTools"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments args"
+          ]
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    "chat",
+    "default",
+    "mcp-client",
+    "mcp-server",
+    "prompt-cache",
+    "rag",
+    "sessions",
+    "structured-output",
+    "tools"
+  ],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterAiAutoConfiguration",
+    "springBootStarterAiCl100kTokenizerAutoConfiguration",
+    "springBootStarterAiMcpClientAutoConfiguration",
+    "springBootStarterAiMcpServerAutoConfiguration",
+    "springBootStarterAiMcpServerStdioAutoConfiguration",
+    "springBootStarterAiOllamaAutoConfiguration",
+    "springBootStarterAiOllamaEmbeddingAutoConfiguration",
+    "springBootStarterAiSessionAutoConfiguration",
+    "springBootStarterDataAutoConfiguration",
+    "springBootStarterDataSqlLoggingAutoConfiguration",
+    "springBootStarterDataStartupChecksAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration"
+  ]
+}

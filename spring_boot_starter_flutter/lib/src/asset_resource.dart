@@ -1,5 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_flutter/src/asset_location.dart';
+import 'package:spring_boot_starter_flutter/src/asset_location_stub.dart'
+    if (dart.library.io) 'package:spring_boot_starter_flutter/src/asset_location_io.dart'
+    if (dart.library.js_interop) 'package:spring_boot_starter_flutter/src/asset_location_web.dart'
+    as platform;
 
 /// A Flutter asset (an image, a video, a data file of the app bundle)
 /// seen as a `Resource`.
@@ -101,6 +106,28 @@ final class AssetResource extends AbstractResource implements ContextResource {
     final data = await bundle.load(key);
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
+
+  /// Where the asset is for native code, without copying it: a file of
+  /// the installed app (iOS, macOS, Windows, Linux), an asset of the APK
+  /// (Android), or its URL on the web, the one Flutter's engine fetches it
+  /// from (below `<base href>` and the engine's `assetBase`, by its
+  /// content-hashed name when the build has one). For a native library
+  /// that only opens a path; an engine that reads assets itself is given
+  /// [key].
+  ///
+  /// ```dart
+  /// final model = switch (gemma.nativeLocation()) {
+  ///   AssetFile(:final path) => await engine.open(path),
+  ///   AndroidAsset(:final name) => await engine.openAndroidAsset(name),
+  ///   AssetUrl(:final url) => await engine.fetch(url),
+  /// };
+  /// ```
+  AssetLocation nativeLocation() => AssetLocation.of(
+    key,
+    operatingSystem: platform.operatingSystem,
+    executable: platform.executable,
+    webUrl: platform.webAssetUrl(key),
+  );
 
   @override
   Resource createRelative(String relativePath) {

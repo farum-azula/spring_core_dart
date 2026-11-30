@@ -18,11 +18,11 @@ const allowedAddressesRemedy =
 ///
 /// - `httpClientAllowedAddresses` ([AllowedAddresses]): the hosts and
 ///   addresses the transport may call, from
-///   `spring.http.clients.allowed-addresses`, the hosts of the groups'
-///   base URLs and the entries of the [AllowedAddressesContributor] beans
-///   (the OAuth2 client's providers), narrowed by an [InetAddressFilter]
-///   bean when there is one; everything else is denied. An application
-///   may declare its own.
+///   `spring.http.clients.allowed-addresses`, the hosts and ports of the
+///   groups' base URLs and the entries of the [AllowedAddressesContributor]
+///   beans (the OAuth2 client's providers), narrowed by an
+///   [InetAddressFilter] bean when there is one; everything else is
+///   denied. An application may declare its own.
 /// - `httpTransport` ([HttpTransport]): `platformHttpTransport()` with
 ///   those addresses and `spring.http.clients.connect-timeout` (the
 ///   longest of it and the groups'), unless the application declares a
@@ -132,8 +132,8 @@ final restClientAutoConfiguration = <BeanDefinition<Object>>[
 ];
 
 /// The allow list of the transport: `spring.http.clients.allowed-addresses`,
-/// the hosts of the groups' base URLs and the entries of [contributors],
-/// with [filter].
+/// the hosts and ports of the groups' base URLs and the entries of
+/// [contributors], with [filter].
 AllowedAddresses allowedAddressesOf(
   HttpClientsProperties clients,
   HttpServiceClientProperties serviceClients, {
@@ -144,13 +144,25 @@ AllowedAddresses allowedAddressesOf(
     ...clients.allowedAddresses,
     for (final contributor in contributors) ...contributor.allowedAddresses(),
     for (final group in serviceClients.serviceclient.values)
-      if (Uri.tryParse(group.baseUrl?.trim() ?? '')?.host case final host?
-          when host.isNotEmpty)
-        host,
+      if (Uri.tryParse(group.baseUrl?.trim() ?? '') case final url?
+          when url.host.isNotEmpty)
+        _originOf(url),
   ],
   filter: filter,
   remedy: allowedAddressesRemedy,
 );
+
+// The allow-list entry of a base URL: its host on its port (a URL entry,
+// the scheme's port when it writes none); without a scheme
+// (`//catalog.neon.books/v1`), its host on the port it writes, or on
+// every port.
+String _originOf(Uri url) {
+  if (url.scheme.isNotEmpty) {
+    return '${Uri(scheme: url.scheme, host: url.host, port: url.port)}';
+  }
+  final host = url.host.contains(':') ? '[${url.host}]' : url.host;
+  return url.hasPort ? '$host:${url.port}' : host;
+}
 
 /// The transport's connect timeout: the longest of
 /// `spring.http.clients.connect-timeout` and the groups' (a group's

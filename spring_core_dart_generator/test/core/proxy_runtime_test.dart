@@ -343,7 +343,7 @@ class Tracer {
         final calls = await _run(
           r'''
 abstract interface class Root {
-  String rename(@Size(min: 2) String name);
+  String rename(@Length(min: 2) String name);
 }
 
 abstract interface class Accounts implements Root {
@@ -399,7 +399,7 @@ class Tracer {
         expect(calls, [
           'register.email: must not be blank',
           'registered 1',
-          'rename.name: size must be between 2 and 2147483647',
+          'rename.name: length must be between 2 and 2147483647',
           'label.tag: must not be null',
         ]);
       },
@@ -425,7 +425,7 @@ abstract interface class Api {
 class Base {
   @Audited()
   @NotBlank()
-  String overridden(@Size(min: 2) String name) => 'base';
+  String overridden(@Length(min: 2) String name) => 'base';
 
   @Audited()
   String inherited() => 'base';
@@ -479,7 +479,7 @@ class Tracer {
         'audited declared',
         'declared',
         'child',
-        'overridden.name: size must be between 2 and 2147483647',
+        'overridden.name: length must be between 2 and 2147483647',
         'overridden.<return value>: must not be blank',
         if (proxyMode == ProxyMode.all) ...[
           'audited inherited',
@@ -517,7 +517,7 @@ class BaseCatalog {
   String find(String isbn) => 'base';
 
   @Validated([Strict])
-  String title(@Size(min: 2, groups: [Strict]) String isbn) => 'base';
+  String title(@Length(min: 2, groups: [Strict]) String isbn) => 'base';
 }
 
 @Service()
@@ -566,7 +566,7 @@ class Tracer {
         'a 1',
         'a 1',
         'b 2',
-        'title.isbn: size must be between 2 and 2147483647',
+        'title.isbn: length must be between 2 and 2147483647',
         'title xy',
       ]);
     });

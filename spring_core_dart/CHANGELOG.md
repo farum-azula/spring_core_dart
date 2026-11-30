@@ -1,3 +1,9 @@
+## Unreleased
+
+- **Breaking:** the validation constraint `Size` is `Length` (Jakarta's `@Size`; one name in Dart and Flutter apps, since Flutter's `dart:ui` has a `Size`); its codes and message key follow (`Length.<object>.<field>`, `jakarta.validation.constraints.Length.message`), and its default message is `length must be between {min} and {max}`.
+- `JsonSchemaGenerator.schemaOfType(TypeInfo)`: the schema of any type the mappers read (`List<Book>`, an enum, a scalar), and `schemaOfProperties(List<JsonSchemaProperty>)`: the schema of an object made of named properties with their types, constraints and descriptions (a method's arguments, as a tool's). The AI starter's `entity<T>()` and `@Tool` schemas use them.
+- `@JsonPropertyDescription` and `@JsonClassDescription`, as Jackson's: the `description` of a property and of a class in their JSON schema, which a model reads (structured output, tools, MCP, A2UI components); a parameter of `schemaOfProperties` takes its annotation when it has no description of its own.
+
 ## 0.10.1
 
 - The documentation of `@InterfaceProxy`, `InvocationHandler`, `InvocationHandlerFactory` and `ObjectMapper` uses the WebSocket starter's client as the example; the error for an interface proxy without a handler names `spring_boot_starter_websocket`.

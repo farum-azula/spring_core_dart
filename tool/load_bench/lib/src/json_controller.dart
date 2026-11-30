@@ -75,10 +75,10 @@ class NewProduct {
   });
 
   @NotBlank()
-  @Size(max: 80)
+  @Length(max: 80)
   final String name;
 
-  @Size(max: 400)
+  @Length(max: 400)
   final String description;
 
   @Positive()
@@ -88,6 +88,6 @@ class NewProduct {
   @Max(10000)
   final int quantity;
 
-  @Size(max: 10)
+  @Length(max: 10)
   final List<String> tags;
 }

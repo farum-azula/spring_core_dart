@@ -12,7 +12,8 @@
 // workflows. Documentation (`*.md`, roadmap/) and the Zed extension affect
 // no package. With --github-output the result goes to $GITHUB_OUTPUT:
 //
-//   packages         workspace packages to test (comma-separated)
+//   packages         workspace packages to test (comma-separated; never
+//                    an experimental one, see testedPackages)
 //   core             spring_core_dart affected (its tests on node)
 //   server_guide     example/server_guide affected (it runs, also as
 //                    minified JavaScript)
@@ -24,6 +25,8 @@
 //   flutter_security spring_boot_starter_flutter_security affected
 //   flutter_navigation spring_boot_starter_flutter_navigation affected
 //   flutter_signals  spring_boot_starter_flutter_signals affected
+//   flutter_ai       spring_boot_starter_flutter_ai or its app
+//                    (example/ai_chat) affected
 //   bloc_showcase    example/bloc affected (Bloc and Cubit as beans)
 //   flutter_scene    spring_boot_starter_flutter_scene or its showcase
 //                    (example/scene) affected
@@ -63,7 +66,9 @@ const flutterPackages = [
   'spring_boot_starter_flutter_navigation',
   'spring_boot_starter_flutter_scene',
   'spring_boot_starter_flutter_signals',
+  'spring_boot_starter_flutter_ai',
   'example/flutter_guide',
+  'example/ai_chat',
   'example/scene',
   'example/bloc',
   'example/themes/neon',
@@ -129,10 +134,7 @@ Future<void> main(List<String> args) async {
     affected = affectedPackages(changed, packages, dependencies);
     testPaths = partTestPaths(changed, packages, affected, dependencies);
   }
-  final ordered = [
-    for (final package in packages)
-      if (affected.contains(package)) package,
-  ];
+  final ordered = testedPackages(packages, affected);
 
   stdout
     ..writeln(
@@ -164,6 +166,8 @@ Future<void> main(List<String> args) async {
     final scene =
         has('spring_boot_starter_flutter_scene') || has('example/scene');
     final signals = has('spring_boot_starter_flutter_signals');
+    final flutterAi =
+        has('spring_boot_starter_flutter_ai') || has('example/ai_chat');
     final blocShowcase = has('example/bloc');
     final server = has('example/server_guide');
     // The app's end-to-end tests run against the server guide: a change of
@@ -185,6 +189,7 @@ Future<void> main(List<String> args) async {
         navigation ||
         scene ||
         signals ||
+        flutterAi ||
         blocShowcase ||
         app ||
         showcaseNeon ||
@@ -211,6 +216,7 @@ Future<void> main(List<String> args) async {
         'flutter_scene=$scene',
         'bloc_showcase=$blocShowcase',
         'flutter_signals=$signals',
+        'flutter_ai=$flutterAi',
         'flutter_guide=$app',
         'theme_showcase_neon=$showcaseNeon',
         'theme_showcase_material=$showcaseMaterial',
@@ -228,11 +234,25 @@ Future<void> main(List<String> args) async {
   }
 }
 
+/// The [affected] packages CI tests, in the order of [packages]: all but
+/// the experimental ones (tool/version.dart's `experimental`, the
+/// unpublished starters and their examples), which CI leaves out even when
+/// a change reaches them.
+List<String> testedPackages(List<String> packages, Set<String> affected) => [
+  for (final package in packages)
+    if (affected.contains(package) && !version.experimental.contains(package))
+      package,
+];
+
 /// Whether [affected] holds a published Dart package of the family: the
 /// applications of tool/check_app_dependencies.dart use them all (by path).
-/// The Flutter packages are checked in the `flutter` job instead.
+/// The Flutter packages are checked in the `flutter` job instead, the
+/// experimental ones nowhere.
 bool familyAffected(Set<String> affected) => version.family.any(
-  (package) => !flutterPackages.contains(package) && affected.contains(package),
+  (package) =>
+      !flutterPackages.contains(package) &&
+      !version.experimental.contains(package) &&
+      affected.contains(package),
 );
 
 /// The packages [changed] affects, given each package's local

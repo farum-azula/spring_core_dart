@@ -74,8 +74,7 @@
 /// (the registrations, the authorized clients, the RestClient starter) and
 /// `spring_security_core` (`SecurityContextHolder`, `@PreAuthorize`), so
 /// an app lists and imports only this package. As in the Flutter starter,
-/// Boot's `Banner` and the constraint `Size` are left out (they clash
-/// with Flutter's); `SizeConstraint` is the constraint.
+/// Boot's `Banner` is left out (it clashes with Flutter's).
 ///
 /// Spring has no Flutter; the package is the app side of Spring Security,
 /// on Spring Boot's `spring-boot-starter-oauth2-client`.
@@ -84,7 +83,7 @@ library;
 export 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 export 'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart';
 export 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart'
-    hide Banner, Size;
+    hide Banner;
 // The secret store and the login window are interfaces of the security
 // core (any provider's login uses them); the implementations are here.
 export 'package:spring_security_core/spring_security_core.dart'

@@ -258,19 +258,19 @@ abstract class AbstractMessageSource implements HierarchicalMessageSource {
 /// expected.
 ///
 /// ```dart
-/// // A base text and a Russian one; ru_RU falls back to ru.
+/// // A base text and a Portuguese one; pt_PT falls back to pt.
 /// final messages = StaticMessageSource()
 ///   ..addMessage('greeting', '', 'Hello {0}')
-///   ..addMessages({'greeting': 'Привет {0}'}, 'ru');
-/// messages.getMessage('greeting', args: ['Ada'], locale: 'ru_RU');
-/// // Привет Ada
+///   ..addMessages({'greeting': 'Olá {0}'}, 'pt');
+/// messages.getMessage('greeting', args: ['Ada'], locale: 'pt_PT');
+/// // Olá Ada
 /// ```
 ///
 /// Spring (Java):
 /// ```java
 /// var messages = new StaticMessageSource();
 /// messages.addMessage("greeting", Locale.ROOT, "Hello {0}");
-/// messages.addMessage("greeting", Locale.of("ru"), "Привет {0}");
+/// messages.addMessage("greeting", Locale.of("pt"), "Olá {0}");
 /// ```
 class StaticMessageSource extends AbstractMessageSource {
   final _messages = <String, String>{};

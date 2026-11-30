@@ -108,8 +108,8 @@ void main() {
           'spring.flutter.scene.pixel-ratio=1.5',
           'spring.flutter.scene.pause-off-screen=false',
           'spring.flutter.scene.preload=eager',
-          'spring.flutter.scene.models.hero.source=resources:models/hero.glb',
-          'spring.flutter.scene.models.hero.preload=lazy',
+          'spring.flutter.scene.models.crate.source=resources:models/crate.glb',
+          'spring.flutter.scene.models.crate.preload=lazy',
           'spring.flutter.scene.materials.glass.source=assets/glass.fmat',
           'spring.flutter.scene.materials.neon.source=assets/neon.fmat',
           'spring.flutter.scene.materials.neon.preload=lazy',
@@ -126,9 +126,9 @@ void main() {
           expect(properties.preload, SceneLoad.eager);
           expect(properties.app.camera.position, [0, 1.5, -4]);
           expect(properties.app.camera.fov, 30);
-          final hero = context.getBean<SceneModels>()['hero'];
-          expect(hero.location, 'resources:models/hero.glb');
-          expect(hero.eager, isFalse);
+          final crate = context.getBean<SceneModels>()['crate'];
+          expect(crate.location, 'resources:models/crate.glb');
+          expect(crate.eager, isFalse);
           final materials = context.getBean<SceneMaterials>();
           expect(materials.names, unorderedEquals(['glass', 'neon']));
           expect(materials['glass'].location, 'assets/glass.fmat');
@@ -342,18 +342,18 @@ void main() {
     status.onApplicationEvent(
       SceneModelLoadingEvent(
         source,
-        name: 'hero',
+        name: 'crate',
         location: 'a',
         index: 2,
         count: 5,
       ),
     );
-    expect(status.text, 'Fetching hero (2/5)');
+    expect(status.text, 'Fetching crate (2/5)');
     status.onApplicationEvent(
       SceneFailedEvent(
         source,
         step: SceneStep.model,
-        name: 'hero',
+        name: 'crate',
         error: 'x',
       ),
     );

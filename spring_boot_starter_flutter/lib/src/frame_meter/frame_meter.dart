@@ -7,11 +7,6 @@ import 'package:spring_boot_starter_flutter/src/splash/splash_stage.dart';
 import 'package:spring_boot_starter_flutter/src/theme/frame_meter_theme.dart';
 import 'package:spring_boot_starter_flutter/src/theme/spring_themes.dart';
 
-/// The corner of the screen the frame meter shows in
-/// (`spring.flutter.frame-meter.position`).
-@Deprecated('Use DebugCorner')
-typedef FrameMeterPosition = DebugCorner;
-
 /// A small panel over [child] with the frames a second the app really
 /// draws (with [detailed], the time of their build and raster too), and a
 /// bar per frame: green

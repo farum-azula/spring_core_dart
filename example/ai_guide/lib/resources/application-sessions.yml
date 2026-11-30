@@ -1,0 +1,7 @@
+# Chapter sessions: how long a conversation is kept (Spring AI's default:
+# 60 days). application.yml puts the sessions in the build
+# (spring.ai.session.enabled) and switches them off in the other chapters.
+spring:
+  ai:
+    session:
+      time-to-live: 1d

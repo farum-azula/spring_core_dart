@@ -59,7 +59,7 @@ class _Server implements HttpTransport {
 }
 
 void main() {
-  final uri = Uri.parse('https://cdn.test/heroes/lina.png');
+  final uri = Uri.parse('https://cdn.test/covers/dune.png');
   late InMemoryCacheStore store;
   late _Server server;
   var now = DateTime.utc(2026, 11, 16, 12);
@@ -146,7 +146,7 @@ void main() {
               enabled: false,
             ),
             ResourceCacheLocation(
-              pattern: 'https://cdn.test/heroes/*',
+              pattern: 'https://cdn.test/covers/*',
               maxAge: Duration(days: 30),
             ),
           ],
@@ -182,7 +182,7 @@ void main() {
 
     test('past max-size the least recently used go; what another cache '
         'keeps in the store does not count', () async {
-      final axe = Uri.parse('https://cdn.test/heroes/axe1.png');
+      final solaris = Uri.parse('https://cdn.test/covers/solaris.png');
       await cache().resource(uri).readAsBytes();
       final one = await cache().size();
       await store.delete(ResourceCache.root);
@@ -194,11 +194,11 @@ void main() {
         ),
       );
       await limited.resource(uri).readAsBytes();
-      await limited.resource(axe).readAsBytes();
+      await limited.resource(solaris).readAsBytes();
       await limited.close();
       expect(await store.read(profiles), hasLength(one * 4));
       server.requests.clear();
-      await cache().resource(axe).readAsBytes();
+      await cache().resource(solaris).readAsBytes();
       expect(server.requests, isEmpty, reason: 'the last one is kept');
       await cache().resource(uri).readAsBytes();
       expect(server.requests, hasLength(1), reason: 'the first one went');
@@ -348,7 +348,7 @@ void main() {
             width: 20,
             height: 20,
             placeholder: Text('loading'),
-            semanticLabel: 'Lina',
+            semanticLabel: 'Dune cover',
           ),
         ),
       );
@@ -359,7 +359,7 @@ void main() {
       expect(find.text('loading'), findsNothing);
       expect(
         tester.widget<Image>(find.byType(Image)).semanticLabel,
-        'Lina',
+        'Dune cover',
       );
     });
 
@@ -379,7 +379,7 @@ void main() {
     });
 
     test('media types by extension', () {
-      expect(ResourceView.mediaTypeOf('lina.PNG'), 'image/png');
+      expect(ResourceView.mediaTypeOf('dune.PNG'), 'image/png');
       expect(ResourceView.mediaTypeOf('clip.mp4'), 'video/mp4');
       expect(ResourceView.mediaTypeOf('noext'), isNull);
     });

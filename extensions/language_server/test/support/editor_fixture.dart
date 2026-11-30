@@ -16,8 +16,14 @@ import 'package:dart_spring_language_server/src/workspace.dart';
 final class EditorFixture {
   EditorFixture._(this.root, this.workspace);
 
-  /// Builds the packages and a workspace over `app`.
-  factory EditorFixture.create({bool withAppMetadata = true}) {
+  /// Builds the packages and a workspace over `app`. [starterBeans] are
+  /// more beans of `starter`'s metadata, [appMetadata] more keys of
+  /// `app`'s.
+  factory EditorFixture.create({
+    bool withAppMetadata = true,
+    List<Map<String, Object?>> starterBeans = const [],
+    Map<String, Object?> appMetadata = const {},
+  }) {
     final root = Directory.systemTemp.createTempSync('editor_fixture');
     void write(String path, String content) => File('${root.path}/$path')
       ..createSync(recursive: true)
@@ -152,6 +158,7 @@ final class EditorFixture {
             'injects': <Object?>[],
             'members': <Object?>[],
           },
+        ...starterBeans,
       ],
       'profiles': ['dev'],
       // The real theme keys, as the Flutter starter publishes them.
@@ -182,6 +189,7 @@ final class EditorFixture {
         ],
         'profiles': ['dev', 'prod'],
         'beans': <Object?>[],
+        ...appMetadata,
       });
     }
     write(

@@ -26,7 +26,7 @@ import 'package:spring_boot_starter_flutter_scene/src/widgets/scene_view_observe
 /// SpringSceneView.declarative(
 ///   name: 'showroom',
 ///   placeholder: const ColoredBox(color: Color(0xFF101418)),
-///   children: [SpringSceneModel('hero')],
+///   children: [SpringSceneModel('crate')],
 /// )
 ///
 /// // The application's scene (spring.flutter.scene.app.enabled).

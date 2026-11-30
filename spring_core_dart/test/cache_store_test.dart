@@ -7,8 +7,8 @@ import 'package:spring_core_dart/beans.dart';
 import 'package:spring_core_dart/core.dart';
 import 'package:test/test.dart';
 
-final class _Hero {
-  _Hero(this.name);
+final class _Book {
+  _Book(this.name);
 
   final String name;
 }
@@ -34,20 +34,20 @@ void main() {
   test('a class found by its qualified name, here or in the parent', () {
     final parent = Introspector()
       ..register(
-        const Introspection<_Hero>(
-          className: 'Hero',
-          library: 'package:game/hero.dart',
+        const Introspection<_Book>(
+          className: 'Book',
+          library: 'package:shop/book.dart',
         ),
       );
     final child = Introspector(parent: parent);
-    final hero = child.byQualifiedName('package:game/hero.dart#Hero')!;
-    expect(hero.type, _Hero);
-    expect(hero.classType, isA<ClassType<_Hero>>());
-    expect(hero.listOf([_Hero('Lina')]), isA<List<_Hero>>());
-    expect(hero.setOf([_Hero('Doom')]), isA<Set<_Hero>>());
-    expect(hero.mapOf({'mid': _Hero('Lina')}), isA<Map<String, _Hero>>());
-    expect(hero.qualifiedName, 'package:game/hero.dart#Hero');
-    expect(child.byQualifiedName('Hero'), isNull);
-    expect(child.byQualifiedName('Villain'), isNull);
+    final book = child.byQualifiedName('package:shop/book.dart#Book')!;
+    expect(book.type, _Book);
+    expect(book.classType, isA<ClassType<_Book>>());
+    expect(book.listOf([_Book('Dune')]), isA<List<_Book>>());
+    expect(book.setOf([_Book('Solaris')]), isA<Set<_Book>>());
+    expect(book.mapOf({'novel': _Book('Dune')}), isA<Map<String, _Book>>());
+    expect(book.qualifiedName, 'package:shop/book.dart#Book');
+    expect(child.byQualifiedName('Book'), isNull);
+    expect(child.byQualifiedName('Magazine'), isNull);
   });
 }

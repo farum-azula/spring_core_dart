@@ -1,10 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:spring_boot_starter_flutter/src/debug/debug_layout.dart';
 
-/// The corner a debug overlay shows in (`top-right`, `bottom-left`, …).
-@Deprecated('Use DebugCorner')
-typedef DebugOverlayCorner = DebugCorner;
-
 /// A debug feature that can show a small widget over the app: the frame
 /// meter, the timeline. The `debugDock` puts the overlays shown of one
 /// corner together, in a stack or as pages to swipe ([DebugOverlayLayout]),
@@ -22,7 +18,7 @@ abstract interface class DebugOverlay implements Listenable {
   String get title;
 
   /// The corner it shows in, until it is moved.
-  DebugOverlayCorner get corner;
+  DebugCorner get corner;
 
   /// Its place among the overlays of a corner: lower nearer the edge.
   int get order;
@@ -57,7 +53,7 @@ enum DebugOverlayLayout {
 /// `drag` provides it; without it, an overlay stays in its corner.
 abstract interface class DebugOverlayPlacement implements Listenable {
   /// The corner [overlay] was moved to, or its own.
-  DebugOverlayCorner cornerOf(DebugOverlay overlay);
+  DebugCorner cornerOf(DebugOverlay overlay);
 
   /// Where [overlay] was left when it was moved freely (from the top left,
   /// a fraction of the screen each way); `null` when it is in a corner.

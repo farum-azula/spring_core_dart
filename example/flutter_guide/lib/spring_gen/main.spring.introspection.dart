@@ -274,7 +274,7 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
         initialValue: r'',
         get: _$get14,
         set: _$set15,
-        annotations: [_i2.NotBlank(), _i2.Size(max: 120)],
+        annotations: [_i2.NotBlank(), _i2.Length(max: 120)],
       ),
       _i2.IntrospectedProperty<_i1.NewBook>(
         r'author',
@@ -283,7 +283,7 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
         initialValue: r'',
         get: _$get16,
         set: _$set17,
-        annotations: [_i2.NotBlank(), _i2.Size(max: 80)],
+        annotations: [_i2.NotBlank(), _i2.Length(max: 80)],
       ),
       _i2.IntrospectedProperty<_i1.NewBook>(
         r'price',

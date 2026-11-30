@@ -238,11 +238,17 @@ targets:
         // The application of its edge cases (test/cases/) is generated:
         // the proxies that follow state are the generator's.
         'spring_boot_starter_flutter_signals',
+        // Its providers' modules (HTTP service clients, typed properties)
+        // and its test applications are generated.
+        'spring_boot_starter_ai',
+        // The application of its tests (test/app/) is generated, and it
+        // depends on the AI starter.
+        'spring_boot_starter_flutter_ai',
       });
     });
 
     test('the Flutter starter reaches the design starters and the Flutter '
-        'security, navigation, scene and signals packages', () {
+        'security, navigation, scene, signals and AI packages', () {
       expect(affected('spring_boot_starter_flutter/lib/x.dart'), {
         'spring_boot_starter_flutter',
         'spring_boot_starter_flutter_material',
@@ -251,6 +257,7 @@ targets:
         'spring_boot_starter_flutter_navigation',
         'spring_boot_starter_flutter_scene',
         'spring_boot_starter_flutter_signals',
+        'spring_boot_starter_flutter_ai',
       });
       expect(affected('spring_boot_starter_oauth2_client/lib/x.dart'), {
         'spring_boot_starter_oauth2_client',
@@ -295,6 +302,43 @@ targets:
           part == 'core' ? isEmpty : ['spring_core_dart_generator/test/$part'],
         );
       }
+    });
+
+    test('CI tests the AI starters a change reaches, and no experimental '
+        'package', () {
+      final all = [...packages, 'example/ai_guide'];
+      final reached = affectedPackages(
+        ['spring_boot_dart/lib/x.dart'],
+        all,
+        localDependencies(all, root: root),
+      );
+      expect(
+        reached,
+        containsAll([
+          'spring_boot_starter_ai',
+          'spring_boot_starter_flutter_ai',
+          'example/ai_guide',
+        ]),
+      );
+      final tested = testedPackages(all, reached);
+      expect(
+        tested,
+        containsAll([
+          'spring_boot_dart',
+          'example/server_guide',
+          'spring_boot_starter_ai',
+          'spring_boot_starter_flutter_ai',
+          'example/ai_guide',
+        ]),
+      );
+      expect(tested.where(family.experimental.contains), isEmpty);
+      expect(
+        testedPackages(all, affected('spring_boot_starter_ai/lib/x.dart')),
+        containsAll([
+          'spring_boot_starter_ai',
+          'spring_boot_starter_flutter_ai',
+        ]),
+      );
     });
 
     test('the ZAP rules reach the server guide they scan', () {

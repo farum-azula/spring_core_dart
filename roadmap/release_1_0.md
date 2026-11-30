@@ -33,12 +33,15 @@ Items 1 and 2 are release 0.10.1 (the owner, 27 November 2026), not
    feature-complete and Spring points to HTTP service clients, so 0.10.1
    is its last version and everything moves to `RestClient` and
    `@HttpExchange`.
-3. **Redis in the data starter**
-   ([spring_boot_starter_data.md](spring_boot_starter_data.md)): designed
-   first (Spring Data Redis's templates and repositories, caching on
-   Redis, the drivers on each platform), then built.
+3. ~~Redis in the data starter~~: taken out of 1.0 (the owner, 28
+   November 2026: no point releasing it in 1.0); postponed, see
+   [spring_boot_starter_data.md](spring_boot_starter_data.md).
 4. **Spring AI** ([spring_ai.md](spring_ai.md), [spring_ai_mcp.md](spring_ai_mcp.md)),
-   on the new HTTP client.
+   on the new HTTP client: the API of Spring AI 2.1, one starter
+   (`spring_boot_starter_ai`), released first in **0.11.0** (the owner,
+   28 November 2026). Its Flutter tools (A2UI generative UI) are an
+   experimental starter not published for now
+   ([spring_boot_starter_flutter_ai.md](spring_boot_starter_flutter_ai.md)).
 5. **A full security check and code review** of the whole family, with
    every document brought up to date.
 6. **The site** (farum-azula.org): its performance checked against what

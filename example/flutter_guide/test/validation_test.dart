@@ -50,7 +50,7 @@ void main() {
       'Pattern',
     ]);
     expect(errors.fieldError('title')!.code, 'NotBlank');
-    expect(errors.fieldError('author')!.code, 'Size');
+    expect(errors.fieldError('author')!.code, 'Length');
     // "twelve" is no double: a binding failure, not a constraint.
     expect(errors.fieldError('price')!.code, 'typeMismatch');
     expect(errors.fieldError('price')!.bindingFailure, isTrue);

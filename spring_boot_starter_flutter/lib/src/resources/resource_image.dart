@@ -11,7 +11,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 /// the app.
 ///
 /// ```dart
-/// CircleAvatar(backgroundImage: ResourceImage(player.avatarUrl))
+/// CircleAvatar(backgroundImage: ResourceImage(book.coverUrl))
 /// ```
 ///
 /// It reads with the running application's `ResourceLoader`, as

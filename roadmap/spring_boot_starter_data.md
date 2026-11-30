@@ -322,7 +322,9 @@ the application adds the driver it wants, the generator sees it.
      `postgresServerSkip` of `test/postgres/support.dart`).
    Left: `COPY` and other bulk paths; a `LISTEN` / `NOTIFY` bridge; Unix sockets
    and several hosts in one URL; client certificates (`sslcert`, `sslkey`).
-5. **Postponed indefinitely, not in 0.6.0** (the owner, November 2026).
+5. **Postponed indefinitely, not in 0.6.0** (the owner, November 2026;
+   put in the 1.0 list on 26 November 2026 and taken out again on
+   28 November: no point releasing it in 1.0).
    Until it comes, an application that needs Redis wires a client of its
    choice by hand, e.g. as its own `CacheManager` bean for the cache
    starter. The plan, kept for when it comes back:

@@ -95,6 +95,7 @@ chapter 7 (single sign-on with Keycloak).
 - [Secrets of the app: `SecretTemplate`](#secrets-of-the-app-secrettemplate)
 - [Widgets that follow the user](#widgets-that-follow-the-user)
 - [Login screens](#login-screens)
+- [Testing](#testing)
 - [Platforms](#platforms)
 - [What security costs](#what-security-costs)
 
@@ -379,8 +380,9 @@ answering `Access-Control-Allow-Origin: *` keeps working and never sees
 the user's cookies. The login service sends its own requests through it
 too, with a `RestClient`. The transport keeps the RestClient starter's
 allow list (`spring.http.clients.allowed-addresses`; in a browser the
-hosts of the URLs are checked) and connect timeout, and the package adds
-the server's host to that list (`webServerAllowedAddresses`). An
+hosts and ports of the URLs are checked) and connect timeout, and the
+package adds the server's host on its port to that list
+(`webServerAllowedAddresses`). An
 application that declares its own `HttpTransport` keeps it (as in Spring
 Boot, the auto-configuration backs off); it then builds the same with
 `ServerCredentialsHttpTransport.forPage(page: page, server: server,
@@ -1485,6 +1487,75 @@ trademarks, used as their guidelines allow (see `NOTICE`):
 Spring has no widgets for this; the nearest is the default login page of
 Spring Security (`formLogin()` and `oauth2Login()`), a server page with
 a form and one link per registration, labelled with its client name.
+
+## Testing
+
+A test has no Keychain or Keystore: replace the `SecretStore` bean with
+an `InMemorySecretStore`, and whatever keeps secrets (the login's
+tokens, `SecretTemplate`) keeps them in memory. This tests the `Pin`
+service of
+[Secrets of the app](#secrets-of-the-app-secrettemplate). As functions,
+with `springBootTest` (from `spring_boot_starter_test`):
+
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_app/spring_gen/main.spring.dart';
+import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter_security.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+
+void main() {
+  // No testWidgets in the file: set up Flutter's binding for the beans.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final store = InMemorySecretStore();
+  final app = springBootTest(
+    springApplication,
+    overrides: [BeanOverride<SecretStore>(store)],
+  );
+
+  test('the PIN is kept in the secret store', () async {
+    await app.getBean<Pin>().save('hash-1');
+    expect((await app.getBean<Pin>().current())?.attempts, 0);
+    expect(await store.read('app.pin'), isNotNull); // the template's namespace
+  });
+}
+```
+
+The same as a test class:
+
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter_security.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+
+import 'spring_gen/pin.test.spring.dart'; // generated from test/pin_test.dart
+
+@SpringBootTest()
+class PinTest {
+  @TestBean()
+  final SecretStore store = InMemorySecretStore();
+
+  @Autowired()
+  late Pin pin;
+
+  @Test()
+  Future<void> thePinIsKeptInTheSecretStore() async {
+    await pin.save('hash-1');
+    expect((await pin.current())?.attempts, 0);
+    expect(await store.read('app.pin'), isNotNull);
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  runSpringTests();
+}
+```
+
+`package:spring_boot_starter_flutter_security/testing.dart` runs a call
+as a given user (`withMockUser`, `withAuthentication`,
+`withAnonymousUser`), for the `@PreAuthorize` methods of the app's
+services. Widget tests, with `SpringScope` and `SpringApp`, are in the
+[Flutter starter's README](https://pub.dev/packages/spring_boot_starter_flutter#tests).
 
 ## Platforms
 

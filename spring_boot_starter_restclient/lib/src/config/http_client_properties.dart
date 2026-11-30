@@ -57,13 +57,17 @@ class HttpClientsProperties {
   /// The hosts and addresses the clients may call; **every other one is
   /// denied**, private networks and loopback included. Each entry is a
   /// host name (`api.neon.books`), its subdomains (`*.neon.books`), an
-  /// address literal (`203.0.113.7`), a CIDR block (`10.20.0.0/16`), or
-  /// `*` for any host with a public address. The hosts of the
+  /// address literal (`203.0.113.7`, `[2001:db8::7]`), a CIDR block
+  /// (`10.20.0.0/16`), a URL (its host on its port), or `*` for any host
+  /// with a public address. A host name or an address may name a port
+  /// (`localhost:11434`, `[2001:db8::7]:9000`) and is then allowed on that
+  /// port only; without one, on every port. The hosts of the
   /// `spring.http.serviceclient.<group>.base-url` values are on it by
-  /// themselves. A name opens only public addresses: list the block of a
-  /// private network (or `localhost`) too. Cloud metadata
-  /// (`169.254.169.254`) needs its own entry. In a browser only the host
-  /// of the URL is checked. Default: empty.
+  /// themselves, each on its port. A name opens only public addresses:
+  /// list the block of a private network (or `localhost`) too. Cloud
+  /// metadata (`169.254.169.254`) needs its own entry. In a browser only
+  /// the host and port of the URL are checked (names are not resolved).
+  /// Default: empty.
   List<String> allowedAddresses = [];
 }
 

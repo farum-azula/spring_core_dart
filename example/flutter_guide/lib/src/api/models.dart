@@ -67,11 +67,11 @@ class NewBook {
   String isbn = '';
 
   @NotBlank()
-  @SizeConstraint(max: 120)
+  @Length(max: 120)
   String title = '';
 
   @NotBlank()
-  @SizeConstraint(max: 80)
+  @Length(max: 80)
   String author = '';
 
   @Positive()

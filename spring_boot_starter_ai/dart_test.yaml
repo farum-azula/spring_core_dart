@@ -1,0 +1,4 @@
+tags:
+  # Against a real service (test/live/): skipped unless its variable is set
+  # (OLLAMA_LIVE for a local Ollama).
+  live:

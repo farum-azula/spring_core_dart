@@ -35,6 +35,18 @@ dev_dependencies:
     test('every snippet of this repository has the current version', () {
       expect(family.check(), isEmpty);
     });
+
+    test('an experimental package is unpublished, of the family or one of '
+        'its dependents', () {
+      for (final package in family.experimental) {
+        expect([...family.family, ...family.dependents], contains(package));
+        expect(
+          File(p.join(package, 'pubspec.yaml')).readAsStringSync(),
+          matches(RegExp(r'^publish_to: none\s*$', multiLine: true)),
+          reason: package,
+        );
+      }
+    });
   });
 
   group('release.dart changelogs', () {

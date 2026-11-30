@@ -2,9 +2,11 @@
 // (test/core/, test/data/, test/flutter/): the metadata builder with every
 // starter's part, and the configuration properties most of them read.
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
+import 'package:package_config/package_config.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata_builder.dart';
 import 'package:spring_core_dart_generator/src/packages.dart';
@@ -24,9 +26,14 @@ typedef MetadataRun = ({
   List<String> logs,
 });
 
+///
+/// [dependencies] are more packages, by name, with their files (paths
+/// below the package); the package config lists them with the
+/// workspace's.
 Future<MetadataRun> runMetadataBuilder(
   Map<String, Object> sources, {
   String package = 'pkg',
+  Map<String, Map<String, String>> dependencies = const {},
 }) async {
   final logs = <String>[];
   final readerWriter = TestReaderWriter(
@@ -34,6 +41,11 @@ Future<MetadataRun> runMetadataBuilder(
     flattenOutput: true,
   );
   await readerWriter.testing.loadIsolateSources();
+  for (final MapEntry(key: name, value: files) in dependencies.entries) {
+    for (final MapEntry(key: path, value: text) in files.entries) {
+      readerWriter.testing.writeString(AssetId(name, path), text);
+    }
+  }
   final result = await testBuilder(
     SpringMetadataBuilder(
       generations: packageGenerations,
@@ -44,6 +56,16 @@ Future<MetadataRun> runMetadataBuilder(
     readerWriter: readerWriter,
     flattenOutput: true,
     onLog: (r) => logs.add('${r.level.name}: ${r.message}'),
+    packageConfig: dependencies.isEmpty
+        ? null
+        : PackageConfig([
+            ...(await loadPackageConfigUri(
+              (await Isolate.packageConfig)!,
+            )).packages,
+            Package(package, Uri.parse('file:///$package/')),
+            for (final name in dependencies.keys)
+              Package(name, Uri.parse('file:///$name/')),
+          ]),
   );
   expect(result.errors, isEmpty);
   final id = AssetId(package, 'lib/spring_gen/spring_metadata.json');

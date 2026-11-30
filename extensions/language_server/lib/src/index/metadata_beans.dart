@@ -9,8 +9,9 @@ import 'package:dart_spring_language_server/src/metadata.dart';
 /// found in the source.
 ///
 /// A bean declared in a file of the workspace is taken from the source,
-/// the live truth; the metadata then only adds the supertypes and the
-/// members SpEL can reach.
+/// the live truth; the metadata then only adds the supertypes, the
+/// members SpEL can reach and, for a bean of the package the metadata is
+/// of, the auto-configuration modules that bring it.
 final class MetadataBeans {
   /// Joins the metadata of [metadata] for the packages of [files].
   MetadataBeans(this.files, this.packages, this.classes, this.metadata);
@@ -31,8 +32,15 @@ final class MetadataBeans {
   /// sets the types every bean provides.
   void join(List<BeanInfo> beans) {
     final local = <String, BeanInfo>{};
+    // By package root and name: the source beans a package's metadata
+    // tells the modules of.
+    final byPackage = <(String?, String), BeanInfo>{};
     for (final bean in beans) {
       local.putIfAbsent(bean.name, () => bean);
+      byPackage.putIfAbsent(
+        (packages.ownPackageOf(bean.path), bean.name),
+        () => bean,
+      );
     }
     final seen = <SpringMetadata>{};
     final roots = {
@@ -45,15 +53,17 @@ final class MetadataBeans {
         if (!seen.add(meta)) {
           continue;
         }
+        final metaRoot = PackageLayout.realPath(meta.root);
         for (final bean in meta.beans) {
           if (local[bean.name] case final declared?) {
             declared
               ..members = bean.members
               ..extraTypes = bean.types;
+            byPackage[(metaRoot, bean.name)]?.modules = _modules(bean);
             continue;
           }
           if (_bean(view, bean) case final found?) {
-            fromMetadata.add(found);
+            fromMetadata.add(found..modules = _modules(bean));
           }
         }
       }
@@ -103,4 +113,10 @@ final class MetadataBeans {
       ),
     )..extraTypes = bean.types;
   }
+
+  // The modules of [bean] with its package; `null` without any.
+  static ({String package, Set<String> names})? _modules(MetaBean bean) =>
+      bean.modules.isEmpty
+      ? null
+      : (package: bean.package, names: bean.modules.toSet());
 }

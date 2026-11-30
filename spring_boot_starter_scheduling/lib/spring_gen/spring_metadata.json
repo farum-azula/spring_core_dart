@@ -72,6 +72,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(TaskExecutor)"
       ],
+      "modules": [
+        "springBootStarterSchedulingAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_scheduling/src/scheduling_auto_configuration.dart",
       "line": 43,
       "injects": [],
@@ -105,6 +108,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.task.scheduling.enabled', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterSchedulingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_scheduling/src/scheduling_auto_configuration.dart",
       "line": 82,
@@ -220,6 +226,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSchedulingAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart",
       "line": 7,
       "injects": [],
@@ -254,6 +263,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.task.scheduling.enabled', matchIfMissing: true)",
         "@ConditionalOnMissingBean(TaskScheduler)"
+      ],
+      "modules": [
+        "springBootStarterSchedulingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_scheduling/src/scheduling_auto_configuration.dart",
       "line": 59,

@@ -29,7 +29,6 @@ const family = [
   'spring_boot_starter_cache',
   'spring_boot_starter_data',
   'spring_boot_starter_restclient',
-  // Discontinued: its last version is 0.10.1; out of the family after it.
   'spring_boot_starter_websocket',
   'spring_boot_starter_supabase',
   'spring_boot_starter_web',
@@ -46,12 +45,28 @@ const family = [
   'spring_boot_starter_flutter_navigation',
   'spring_boot_starter_flutter_scene',
   'spring_boot_starter_flutter_signals',
+  // The AI starters, published with the family (publish.yml; the Flutter
+  // one with `flutter pub`, after the AI starter).
+  'spring_boot_starter_ai',
+  'spring_boot_starter_flutter_ai',
 ];
+
+/// The experimental packages, by directory: those of the [family], not
+/// published (`publish_to: none`) and taken from the repository by git
+/// until they are tested against the real services, and the [dependents]
+/// that show them (their examples). All are out of CI (tool/affected.dart
+/// lists none of them, tool/test_all.dart and tool/coverage.dart test
+/// none, no job of .github/workflows/ci.yml analyzes, generates or runs
+/// them) and of the release's tests; versioned with the family all the
+/// same. None today.
+const Set<String> experimental = {};
 
 /// Packages that only depend on the family (not published).
 const dependents = [
   'example/server_guide',
+  'example/ai_guide',
   'example/flutter_guide',
+  'example/ai_chat',
   'example/themes/neon',
   'example/themes/material',
   'example/themes/cupertino',

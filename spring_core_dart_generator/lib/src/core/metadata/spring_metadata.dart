@@ -36,14 +36,20 @@ abstract final class SpringMetadata {
     'qualifiers',
     'profiles',
     'conditions',
+    'modules',
     'source',
     'line',
     'injects',
     'members',
   ];
 
+  // The keys of a bean written only when it has them.
+  static const _optionalBeanKeys = {'modules'};
+
   /// The metadata of [package] as a JSON-ready map.
   ///
+  /// [autoConfigurations] are an application's: the modules of its
+  /// dependencies its build keeps; `null` leaves the key out.
   /// [starters] are the entries of the packages' parts
   /// (`PackageGeneration.metadata`), written after the core's in their
   /// order, each already sorted by its part.
@@ -53,6 +59,7 @@ abstract final class SpringMetadata {
     required List<Map<String, Object?>> hints,
     required List<Map<String, Object?>> beans,
     required Iterable<String> profiles,
+    List<String>? autoConfigurations,
     Map<String, Object?> starters = const {},
   }) {
     // The first entry of a name wins (a class beats a read key).
@@ -74,9 +81,16 @@ abstract final class SpringMetadata {
       ],
       'beans': [
         for (final bean in _sortBeans(beans))
-          ordered(bean, _beanKeys, nullable: true),
+          ordered(
+            bean,
+            _beanKeys,
+            nullable: true,
+            optional: _optionalBeanKeys,
+          ),
       ],
       'profiles': profiles.toSet().toList()..sort(),
+      if (autoConfigurations != null)
+        'autoConfigurations': autoConfigurations.toSet().toList()..sort(),
       ...starters,
     };
   }
@@ -141,14 +155,17 @@ abstract final class SpringMetadata {
 
   /// [entry] with the known [keys] first, in their order, then the others
   /// sorted; a `null` stays when [nullable] (the format lists `default`,
-  /// `deprecated`... as `null`), else it is left out.
+  /// `deprecated`... as `null`), else it is left out. A key of [optional]
+  /// is written only when [entry] has it.
   static Map<String, Object?> ordered(
     Map<String, Object?> entry,
     List<String> keys, {
     required bool nullable,
+    Set<String> optional = const {},
   }) => {
     for (final key in keys)
-      if (entry.containsKey(key) || nullable) key: entry[key],
+      if (entry.containsKey(key) || (nullable && !optional.contains(key)))
+        key: entry[key],
     for (final key in entry.keys.toList()..sort())
       if (!keys.contains(key)) key: entry[key],
   };

@@ -1,0 +1,192 @@
+## Unreleased
+
+- **Breaking:** `A2uiComponent.componentName` is removed: a component's
+  name came from `Type.toString()`, which a release web build minifies
+  (`minified:cb`, dart2wasm `ClassNNN`). The name is now the `name:`
+  given or the data class's name from the generated introspection;
+  `A2uiCatalog.nameOf(component)` gives it. Action events are named
+  after the context class's introspected name too, and handlers are
+  found by their context's `Type`.
+- **Breaking:** the basic catalog's media components (`Image`, `Video`,
+  `AudioPlayer`), which load their URL as soon as they are drawn, are off
+  by default: left out of the model's prompt and refused in its replies,
+  and drawn as an empty placeholder for any URL. The new property
+  `spring.ai.a2ui.media.allowed-origins` (`allowedMediaOrigins:` in code;
+  https origins only, empty by default) lets them load the URLs of the
+  origins listed (`A2uiCatalog.mediaComponents`,
+  `A2uiCatalog.allowedMediaOrigins`).
+- **Breaking:** an action reaches an `A2uiActionHandler<C>` only from an
+  application component's `@A2uiAction` field of class `C`, run by
+  `ui.run`; the same event from any other component (a basic `Button`
+  the model wrote) goes to the model. The context is validated first: a
+  violation, or a context that cannot be read as `C`, is refused as
+  `VALIDATION_FAILED` at `/components/<id>/<field>/event/context`. A
+  handler that throws is reported to `FlutterError.reportError` and to
+  `processor(handlerFailed: ...)`, which the conversation shows the user
+  as a `failure` entry ("The action ReserveEdition failed."), its details
+  in an `error` entry, a diagnostic (it was lost before).
+- **Breaking:** `A2uiEntryKind.failure`, a new kind: a failure (the
+  request failed, an empty reply, the session not read or not saved, an
+  action handler that threw), shown by
+  `A2uiConversationView` whatever `showDiagnostics` says. Before, it was
+  an `error` entry, hidden in release builds.
+- **Breaking:** the AI starter's `Image` and `TextInput` are no longer
+  re-exported: they clashed with Flutter's `Image` widget
+  (`package:flutter/widgets.dart`) and `TextInput` service
+  (`package:flutter/services.dart`). Reach them with an import prefix
+  (`import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart' as ai;`).
+- **Breaking:** `A2uiComponentContext`'s constructor is internal (the
+  catalog makes it) and takes a runner of actions instead of an
+  `Expando` of them.
+- **Breaking:** `A2uiCatalog.processor(outbound: ...)` no longer turns on
+  A2UI's unified outbound, which sent `outbound` every action, those an
+  app handler had handled too, with the catalog's dispatch token in their
+  metadata. `outbound` gets an `ActionMessage` only for the actions no
+  handler handled, without the token (as `unhandled` gets them), besides
+  each error its surfaces meet and the renderer's function calls.
+- **Breaking:** an `@A2uiAction` field's schema takes no key it does not
+  name (`additionalProperties: false` on the action and on its event):
+  `metadata` the model writes is refused with its reply. A2UI threw on it
+  at the tap before, the handler not running, with only a `FlutterError`
+  report. An action A2UI still refuses at the tap is `INVALID_ACTION` on
+  its surface (the conversation sends it to the model), no longer a
+  `FlutterError` report.
+- **Breaking:** a component's name (its `name:` or its data class's) that
+  is no A2UI identifier (UAX #31) fails the catalog's constructor with a
+  `StateError`, and so does a property name of a component that is none
+  (a field `amount$`, a `@JsonProperty('display-label')`, a kebab-case
+  naming strategy), the message naming the property and its field;
+  `Catalog.fromJson(catalog.document())` threw on them later.
+- **Breaking:** a component's properties, and an action context's, are
+  named as the `ObjectMapper` names them (`@JsonProperty`, then
+  `@JsonNaming`, then `spring.json.property-naming-strategy`), in the
+  schema and as read. The catalog read a component's properties by
+  their Dart names while the schema gave the JSON names: a model writing
+  the schema's `display_label` got "label must not be null", and the
+  error turns after it. The schema of an action's context ignored the
+  mapper's naming strategy, which reads the context: under `SNAKE_CASE`
+  the model wrote `extraDays` and the handler got `null`. The errors are
+  at the JSON names too (`/components/<id>/display_label`).
+- **Fixed:** a reply cut off by a failed request showed the blocks the
+  state had refused and at once sent them as an error turn, a second
+  request right after a network failure. A reply cut off (cancelled, or
+  its request failed) shows and sends nothing it met: the surfaces it
+  named are unfinished and report nothing (A2UI's own errors neither,
+  such as an expression that fails, nor a component of them first built
+  later, off screen in a lazy list) until a complete reply names them
+  again; what the user does on them is still reported.
+- **Fixed:** `cancel()` dropped the errors waiting to be sent, which were
+  never the cancelled reply's own: a value the user had refused on
+  another surface while the reply streamed was lost. While a reply
+  streams, only what its own surfaces meet waits for its end, and of
+  that, what the user did (a value refused as they changed it, an action
+  refused as they ran it) is still sent when the reply is cut off.
+- **Fixed:** a value of an `@A2uiBinding` field refused as the user
+  changed it was reported once per surface: once dropped with a reply
+  cut off, the same change was never reported again. Each refused write
+  goes to the surface, as each refused tap does, and the conversation
+  sends each one to the model: a refusal the user caused is a new action,
+  so it starts the count of error turns (`maxErrorTurns`) again.
+- **Fixed:** `processor(outbound: ...)` gave an agent elsewhere only the
+  blocks the renderer refused: a constraint broken, a refused value or
+  action context, `INVALID_ACTION` and A2UI's expression errors reached
+  only the surface's `onError`. Each error a surface meets goes to
+  `outbound` as an `ErrorMessage`, once (a refused block, which A2UI
+  gives both, too); the conversation sends them in its own error turns,
+  not twice.
+- **Fixed:** an error shown while a reply streamed (the user's, on
+  another surface) split the model's text into two entries; the text
+  stays in one entry, the error after it.
+- **Fixed:** a refusal of a surface that a later block of the same reply
+  deleted (or deleted and made again) was still shown and sent.
+- Re-exported, so an app lists this package alone:
+  `InferenceFormatFactory`, `ExpressFormatFactory`,
+  `DirectJsonFormatFactory`, `A2uiRendererError`, `CatalogImplementation`,
+  `OpenUrlCallback`.
+- `A2uiConversation.cancel()` stops the turn running: its request is
+  cancelled, the text so far stays (in the session too), nothing it met
+  is shown or sent to the model, not even by a component of it first
+  built later, until a complete reply names its surface again; the turns
+  queued behind it run, and an error the user caused, meanwhile or
+  later, is still sent.
+- **Fixed:** the handler of an action in a template list (a `ChildList`
+  bound to a data path) got the data of the last item built, not of the
+  item tapped: the source and parent data are kept per node instance.
+- **Fixed:** a block the A2UI state refused (a value of the wrong type,
+  an unknown component or property) was lost when an earlier block of
+  the same reply had touched its surface; it is reported at the reply's
+  end (unless the surface was replaced). Only the catalog's own checks of
+  a component's data are checked again then.
+- **Fixed:** data that cannot be made into a component's class (a binding
+  to `"nineteen"` for an `int`, a required value missing) threw in the
+  widget's build and lost the reply from the history. The component is
+  an empty placeholder, each failure is `VALIDATION_FAILED` at
+  `/components/<id>/<property>` (in `validate(surface)` too), and the
+  reply is in the history before the reply is checked. A component whose
+  required child is still on its way waits for it.
+- **Fixed:** the catalog, a singleton, kept the errors it had reported
+  and the data of the latest components by surface id for good, shared
+  between conversations: a second conversation with a surface of the
+  same id did not get its errors. That state is each surface's own now,
+  held weakly and dropped with the surface.
+- **Fixed:** `dispose()` did not cancel the request in flight; it does,
+  as `cancel()` does (the text so far goes into the session, which it
+  did not before), and may be called twice. (The AI starter's tool loop, in every
+  `ChatClient` by default, passes the cancel on to the model's stream at
+  its next chunk; the turn itself ends at once.)
+- **Fixed:** the history in memory and the session went out of step: an
+  empty reply took the user's message out of memory but not out of the
+  session (a turn is kept once the model replied, the user's message
+  with the reply); a session read that failed was never tried again; a
+  session append that failed left the turn in memory but not in the
+  session, and said "The turn failed" though the reply was shown. The
+  user's message and the reply are appended to the session in one
+  `SessionService.appendEvents` (again at the log's new version when
+  another writer appended meanwhile), then kept in memory: when the
+  session did not save them, neither is kept (no user message left
+  without its reply, two in a row in the next prompt), and a `failure`
+  entry says "The reply is shown, but the session did not save it ...".
+- **Fixed:** the surfaces' data model went into every user message kept
+  in the history, which grew without bound; it goes with the latest user
+  message only.
+- README: the server endpoint that keeps a provider's key must
+  authenticate its users and limit their use, or it is an open relay; a
+  media origin allowed must have no open redirect and serve no content
+  its users upload, since the media players follow redirects.
+- `Size` is `dart:ui`'s in a file importing this package; the validation constraint on a length is the core's `Length`, so nothing is hidden for it.
+- First version: A2UI components as beans
+  (`A2uiComponent<T>` over an `@Introspected` class), the application's
+  catalog (`A2uiCatalog`: the components and the basic catalog, the
+  schema from the class, `@JsonPropertyDescription` its descriptions),
+  surfaces rendered with the typed data of their components; actions
+  (`@A2uiAction`, `A2uiActionHandler<C>` with the tapped component's and
+  its parent's typed data); bindings (`@A2uiBinding`, `ui.write`) and
+  validation of the components' data; `A2uiConversation`, a `ChatClient`
+  answering in the catalog's components, its reply streamed (the history
+  in a session, Express for a small window, a pruned catalog);
+  `A2uiConversationView`; `catalog.document()`.
+- **Fixed:** no false `VALIDATION_FAILED` while a reply streams. A
+  component whose children have not arrived (a card before its answers)
+  is drawn unchecked; what the renderer meets while the reply streams is
+  held until the reply is complete, then the reply's surfaces are
+  checked again (`A2uiCatalog.validate(surface)`: a surface's components
+  as built now) and only what still fails is shown and sent to the model.
+- **Fixed:** a correction no longer loops on `INTEGRITY_ERROR` "Surface …
+  already exists": a `createSurface` of a surface the conversation sent an
+  error about replaces it (the old one deleted, the new one created), and
+  `defaultInstructions` say how to correct (`updateComponents` for the same
+  surfaceId, or the whole surface again). A block the state refuses no
+  longer ends the reply: the blocks after it are read.
+- **Fixed:** `components:` prunes the basic catalog's prompt too: the
+  guidance and examples that name a component left out go (its "use Row
+  and Column", its forms of `TextField`s), and with none of its
+  components kept the basic catalog is out of the prompt (no functions,
+  no examples).
+- **Changed:** `A2uiConversationView` follows the conversation, scrolling
+  to the newest entry as entries come and the model's text grows, unless
+  the user scrolled up; it shows the entries of what was sent to the model
+  and the errors (`sent`, `error`) in debug builds only, or as
+  `showDiagnostics` says.
+- The example app is the repository's `example/ai_chat` (package
+  `ai_chat`); `example/example.dart` is the smallest app, a weather card
+  on Ollama, its README showing the catalog built in code.

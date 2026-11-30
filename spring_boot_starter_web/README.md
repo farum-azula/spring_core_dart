@@ -74,7 +74,7 @@ class NewBook {                           // introspected for JSON: the controll
   const NewBook({required this.isbn, required this.title});
 
   @NotBlank()
-  @Size(min: 10, max: 13)
+  @Length(min: 10, max: 13)
   final String isbn;
 
   @NotBlank()

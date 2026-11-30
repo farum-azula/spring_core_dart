@@ -2891,5 +2891,31 @@
       ]
     }
   ],
-  "profiles": []
+  "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterCacheAutoConfiguration",
+    "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterDataAutoConfiguration",
+    "springBootStarterDataSqlLoggingAutoConfiguration",
+    "springBootStarterDataStartupChecksAutoConfiguration",
+    "springBootStarterFlutterAutoConfiguration",
+    "springBootStarterFlutterDebugAutoConfiguration",
+    "springBootStarterFlutterDebugBeansGraphAutoConfiguration",
+    "springBootStarterFlutterDebugFlutterToolsAutoConfiguration",
+    "springBootStarterFlutterDebugFrameMeterAutoConfiguration",
+    "springBootStarterFlutterDebugIsolatesAutoConfiguration",
+    "springBootStarterFlutterDebugLogsExportAutoConfiguration",
+    "springBootStarterFlutterDebugMotionAutoConfiguration",
+    "springBootStarterFlutterDebugTimelineAutoConfiguration",
+    "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration",
+    "springBootStarterFlutterNavigationAutoConfiguration",
+    "springBootStarterFlutterNavigationDebugGraphAutoConfiguration",
+    "springBootStarterFlutterSignalsAutoConfiguration",
+    "springBootStarterFlutterSignalsDebugAutoConfiguration",
+    "springBootStarterFlutterSignalsDebugGraphAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterSchedulingAutoConfiguration",
+    "springSecurityCoreAutoConfiguration"
+  ]
 }

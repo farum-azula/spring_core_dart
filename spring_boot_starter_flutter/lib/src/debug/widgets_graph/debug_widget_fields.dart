@@ -29,7 +29,7 @@ typedef DebugFieldReader = (String name, Object? Function(Object instance));
 ///     name: r'debugWidgetFields',
 ///     lazy: true,
 ///     create: (r) => DebugWidgetFields({
-///       PassportCard: [(r'player', (o) => (o as PassportCard).player)],
+///       BookCard: [(r'book', (o) => (o as BookCard).book)],
 ///     }),
 ///   ),
 /// ];

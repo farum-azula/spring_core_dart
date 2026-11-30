@@ -115,8 +115,11 @@
         "@_OnClientRegistrations()",
         "@ConditionalOnMissingBean(AppleIdSignIn)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 473,
+      "line": 474,
       "injects": [],
       "members": [
         {
@@ -145,8 +148,11 @@
         "@_OnClientRegistrations()",
         "@ConditionalOnMissingBean(OAuth2AuthorizedClientService)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 453,
+      "line": 454,
       "injects": [],
       "members": [
         {
@@ -193,8 +199,11 @@
         "@_OnServerMode()",
         "@ConditionalOnMissingBean(BrowserPage)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 547,
+      "line": 548,
       "injects": [],
       "members": [
         {
@@ -231,6 +240,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/src/properties/flutter_security_properties.dart",
       "line": 215,
       "injects": [],
@@ -261,6 +273,9 @@
         "web"
       ],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/src/properties/flutter_security_properties.dart",
       "line": 48,
       "injects": [],
@@ -346,8 +361,11 @@
         "@_OnServerMode()",
         "@ConditionalOnMissingBean(HttpTransport)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 560,
+      "line": 561,
       "injects": [],
       "members": [
         {
@@ -421,8 +439,11 @@
       "conditions": [
         "@ConditionalOnMissingBean(SecretStore)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 280,
+      "line": 281,
       "injects": [],
       "members": [
         {
@@ -479,8 +500,11 @@
         "@_OnLoopbackWindow()",
         "@ConditionalOnMissingBean(AuthorizationWindow)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 332,
+      "line": 333,
       "injects": [],
       "members": [
         {
@@ -515,8 +539,11 @@
         "@_OnClientRegistrations()",
         "@ConditionalOnMissingBean(OAuth2LoginService)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 487,
+      "line": 488,
       "injects": [],
       "members": [
         {
@@ -670,8 +697,11 @@
         "@_OnPlatformWindow()",
         "@ConditionalOnMissingBean(AuthorizationWindow)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 312,
+      "line": 313,
       "injects": [],
       "members": [
         {
@@ -708,8 +738,11 @@
         "@_OnClientRegistrations()",
         "@ConditionalOnMissingBean(DPoPKey)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 399,
+      "line": 400,
       "injects": [],
       "members": [
         {
@@ -775,8 +808,11 @@
         "@_OnSecureStorage()",
         "@ConditionalOnMissingBean(SecretStore)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 263,
+      "line": 264,
       "injects": [],
       "members": [
         {
@@ -841,8 +877,11 @@
       "conditions": [
         "@ConditionalOnMissingBean(PrincipalNotifier)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 380,
+      "line": 381,
       "injects": [],
       "members": [
         {
@@ -946,8 +985,11 @@
       "conditions": [
         "@ConditionalOnMissingBean(RouteRequestCache)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 345,
+      "line": 346,
       "injects": [],
       "members": [
         {
@@ -984,8 +1026,11 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 355,
+      "line": 356,
       "injects": [],
       "members": [
         {
@@ -1026,8 +1071,11 @@
       "conditions": [
         "@ConditionalOnBean(RouteTemplate)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 365,
+      "line": 366,
       "injects": [],
       "members": [
         {
@@ -1066,8 +1114,11 @@
       "conditions": [
         "@ConditionalOnMissingBean(SecretTemplate)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 298,
+      "line": 299,
       "injects": [],
       "members": [
         {
@@ -1141,8 +1192,11 @@
         "@_OnServerMode()",
         "@ConditionalOnMissingBean(OAuth2LoginService)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 626,
+      "line": 639,
       "injects": [],
       "members": [
         {
@@ -1237,8 +1291,11 @@
         "@_OnSpaMode()",
         "@ConditionalOnMissingBean(SpaBrowserPage)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 533,
+      "line": 534,
       "injects": [],
       "members": [
         {
@@ -1303,8 +1360,11 @@
         "@_OnSpaMode()",
         "@ConditionalOnMissingBean(OAuth2LoginService)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 645,
+      "line": 658,
       "injects": [],
       "members": [
         {
@@ -1440,8 +1500,11 @@
         "@_OnClientRegistrations()",
         "@ConditionalOnMissingBean(OAuth2AuthorizedClientService)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 433,
+      "line": 434,
       "injects": [],
       "members": [
         {
@@ -1491,8 +1554,11 @@
         "@_OnClientRegistrations()",
         "@ConditionalOnMissingBean(DPoPKey)"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 416,
+      "line": 417,
       "injects": [],
       "members": [
         {
@@ -1567,8 +1633,11 @@
         "@_OnWeb()",
         "@_OnServerMode()"
       ],
+      "modules": [
+        "springBootStarterFlutterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_security/spring_auto_configuration.dart",
-      "line": 605,
+      "line": 606,
       "injects": [],
       "members": [
         {

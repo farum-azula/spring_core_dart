@@ -35,7 +35,7 @@ checkedConnectionFactory(
   final allowedAddresses = allowed.allowedAddressesOf(host, [
     for (final candidate in candidates)
       IpAddress.fromBytes(candidate.rawAddress),
-  ]);
+  ], port: port);
   final targets = [
     for (final address in allowedAddresses)
       candidates.firstWhere(

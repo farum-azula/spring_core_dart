@@ -153,7 +153,7 @@
     {
       "name": "spring.flutter.scene.models.*.source",
       "type": "String?",
-      "description": "Where the model's `.glb` file is: an asset of the app (`asset:assets/models/hero.glb`, listed under `flutter: assets:`) or an address (`https://cdn.example.com/hero.glb`; in a browser its server must allow the page's origin). Not a file of `lib/resources/`: those are embedded into the app's code, a megabyte at most.",
+      "description": "Where the model's `.glb` file is: an asset of the app (`asset:assets/models/crate.glb`, listed under `flutter: assets:`) or an address (`https://cdn.example.com/crate.glb`; in a browser its server must allow the page's origin). Not a file of `lib/resources/`: those are embedded into the app's code, a megabyte at most.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter_scene/src/properties/scene_properties.dart",
@@ -363,6 +363,9 @@
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnProperty('spring.flutter.scene.app.enabled', havingValue: 'true')"
       ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 261,
       "injects": [],
@@ -455,6 +458,9 @@
         "@ConditionalOnProperty('spring.flutter.scene.app.enabled', havingValue: 'true')",
         "@ConditionalOnProperty('spring.flutter.scene.app.placement', havingValue: 'background', matchIfMissing: true)"
       ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 274,
       "injects": [],
@@ -488,6 +494,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 156,
@@ -600,6 +609,9 @@
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnMissingBean(SceneBackend)"
       ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 124,
       "injects": [],
@@ -633,6 +645,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnProperty('spring.flutter.scene.debug.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 326,
@@ -703,6 +718,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnProperty('spring.flutter.scene.debug.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 339,
@@ -777,6 +795,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 145,
@@ -872,6 +893,9 @@
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnProperty('spring.flutter.scene.engine-log', havingValue: 'true', matchIfMissing: true)"
       ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 138,
       "injects": [],
@@ -910,6 +934,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnProperty('spring.flutter.debug.console.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 383,
@@ -959,6 +986,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 195,
@@ -1046,6 +1076,9 @@
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnMissingBean(SceneMaterialLoader)"
       ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 230,
       "injects": [],
@@ -1072,6 +1105,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 241,
@@ -1138,6 +1174,9 @@
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnMissingBean(SceneModelImporter)"
       ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 202,
       "injects": [],
@@ -1165,6 +1204,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 213,
@@ -1228,6 +1270,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_scene/src/properties/scene_properties.dart",
       "line": 9,
       "injects": [],
@@ -1324,6 +1369,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 175,
@@ -1442,6 +1490,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)"
       ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 285,
       "injects": [],
@@ -1513,6 +1564,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 253,
@@ -1610,6 +1664,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.scene.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
       "line": 168,

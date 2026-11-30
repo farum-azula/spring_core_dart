@@ -16,7 +16,7 @@ const _log = SpringLog('spring.security.oauth2.client.registration');
 /// the registration id. With the provider's `issuer-uri`, the endpoints
 /// come from its metadata ([ClientRegistrations.fromIssuerLocation]), and
 /// the hosts of the token, JWK Set, user-info and revocation endpoints it
-/// names join [allowedAddresses]
+/// names join [allowedAddresses], each on its port
 /// ([OAuth2ProviderAllowedAddresses.allowDiscovered]);
 /// else a common provider (google, github, facebook, okta) gives them;
 /// else the provider's properties must. The provider's properties then
@@ -55,7 +55,8 @@ final class OAuth2ClientPropertiesMapper {
   final OAuth2ClientProperties properties;
 
   /// The transport of issuer discovery; when `null`, a client that calls
-  /// only the issuer's host (see [ClientRegistrations.fromIssuerLocation]).
+  /// only the issuer's host on its port (see
+  /// [ClientRegistrations.fromIssuerLocation]).
   final HttpTransport? transport;
 
   /// The allow list of [transport], which the hosts of the discovered

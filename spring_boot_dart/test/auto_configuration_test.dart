@@ -83,7 +83,7 @@ final _orderIntrospection = Introspection<Order>(
 void main() {
   Resources.registerAll(const {
     'i18n/messages.properties': EmbeddedResource.text('hello=Hello {0}'),
-    'i18n/messages_ru.properties': EmbeddedResource.text('hello=Привет {0}'),
+    'i18n/messages_pt.properties': EmbeddedResource.text('hello=Olá {0}'),
   });
 
   ConfigurableApplicationContext run(
@@ -99,8 +99,8 @@ void main() {
     final context = run([], ['--spring.messages.basename=i18n/messages']);
     expect(context.getMessage('hello', args: ['Ada']), 'Hello Ada');
     expect(
-      context.getMessage('hello', args: ['Ada'], locale: 'ru'),
-      'Привет Ada',
+      context.getMessage('hello', args: ['Ada'], locale: 'pt'),
+      'Olá Ada',
     );
     expect(
       context.getBean<MessageSource>(),

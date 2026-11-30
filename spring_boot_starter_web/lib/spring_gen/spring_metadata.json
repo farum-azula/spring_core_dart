@@ -904,6 +904,9 @@
       "conditions": [
         "@ConditionalOnRateLimiting()"
       ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 237,
       "injects": [],
@@ -947,6 +950,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 310,
       "injects": [],
@@ -1017,6 +1023,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 426,
       "injects": [],
@@ -1052,6 +1061,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(EventStreamRetryAdapter)"
+      ],
+      "modules": [
+        "springBootStarterWebResilienceAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/spring_auto_configuration.dart",
       "line": 77,
@@ -1089,6 +1101,9 @@
       "profiles": [],
       "conditions": [
         "@_OnForwardHeaders()"
+      ],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 285,
@@ -1132,6 +1147,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 304,
       "injects": [],
@@ -1169,6 +1187,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 274,
       "injects": [],
@@ -1206,6 +1227,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(HttpSessionRepository)"
+      ],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 255,
@@ -1257,6 +1281,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnRateLimitStore('memory')"
+      ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 116,
@@ -1310,6 +1337,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
       "line": 560,
       "injects": [],
@@ -1333,6 +1363,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(MultipartResolver)"
+      ],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 154,
@@ -1380,6 +1413,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
       "line": 328,
       "injects": [],
@@ -1427,6 +1463,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
       "line": 360,
       "injects": [],
@@ -1465,6 +1504,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 420,
       "injects": [],
@@ -1492,6 +1534,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnRateLimitStore('primary-isolate', byDefault: OnServerIsolates())"
+      ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 97,
@@ -1528,6 +1573,9 @@
         "@ConditionalOnRateLimiting()",
         "@ConditionalOnMissingBean(ClientAddressResolver)"
       ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 130,
       "injects": [],
@@ -1556,6 +1604,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnRateLimiting()"
+      ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 224,
@@ -1603,6 +1654,9 @@
         "@ConditionalOnRateLimiting()",
         "@ConditionalOnPrimaryIsolate()"
       ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 81,
       "injects": [],
@@ -1643,6 +1697,9 @@
         "@ConditionalOnProperty('spring.web.rate-limit.verify-store', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnMissingBean(RateLimitStoreVerifier)"
       ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 164,
       "injects": [],
@@ -1675,6 +1732,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnRateLimiting()"
+      ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 267,
@@ -1733,6 +1793,9 @@
       "conditions": [
         "@_OnRateLimitingNeverSet()"
       ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 279,
       "injects": [],
@@ -1764,6 +1827,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnRateLimiting()"
+      ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 252,
@@ -1839,6 +1905,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 168,
       "injects": [],
@@ -1973,6 +2042,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebDebugQpsAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/spring_auto_configuration.dart",
       "line": 113,
       "injects": [],
@@ -2023,6 +2095,9 @@
       "conditions": [
         "@ConditionalOnRateLimiting()",
         "@ConditionalOnMissingBean(RequestRateLimiter)"
+      ],
+      "modules": [
+        "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
       "line": 183,
@@ -2109,6 +2184,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnPrimaryIsolate()"
+      ],
+      "modules": [
+        "springBootStarterWebDebugQpsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/spring_auto_configuration.dart",
       "line": 119,
@@ -2209,6 +2287,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 206,
       "injects": [],
@@ -2280,6 +2361,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 139,
       "injects": [],
@@ -2392,6 +2476,9 @@
       "profiles": [],
       "conditions": [
         "@_OnIsolatePool()"
+      ],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 360,
@@ -2519,6 +2606,9 @@
       "conditions": [
         "@_OnServerIsolate()"
       ],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 398,
       "injects": [],
@@ -2609,6 +2699,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
       "line": 32,
       "injects": [],
@@ -2716,6 +2809,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
       "line": 520,
       "injects": [],
@@ -2738,6 +2834,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
       "line": 539,
       "injects": [],
@@ -2760,6 +2859,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
       "line": 401,
       "injects": [],
@@ -2809,6 +2911,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(WebServerFactory)"
       ],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 117,
       "injects": [],
@@ -2835,6 +2940,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 353,
       "injects": [],
@@ -2868,6 +2976,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
       "line": 331,
       "injects": [],
@@ -2989,6 +3100,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
       "line": 548,
       "injects": [],

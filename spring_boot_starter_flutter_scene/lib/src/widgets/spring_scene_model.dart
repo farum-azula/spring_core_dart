@@ -18,7 +18,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 /// ```dart
 /// SpringSceneView.declarative(
 ///   children: [
-///     SpringSceneModel('hero', position: Vector3(0, 1, 0)),
+///     SpringSceneModel('crate', position: Vector3(0, 1, 0)),
 ///   ],
 /// )
 /// ```

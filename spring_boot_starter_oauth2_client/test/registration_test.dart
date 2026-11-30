@@ -449,6 +449,40 @@ void main() {
       }
     });
 
+    test('a discovered endpoint joins on its own port only, its host listed '
+        'on another port or not at all', () {
+      final allowed = AllowedAddresses([
+        'https://sso.test:8443/realms/shop',
+      ]);
+      OAuth2ProviderAllowedAddresses.allowDiscovered(allowed, [
+        'https://sso.test/realms/shop/token',
+        'https://keys.test/jwks',
+        'https://graph.books.test:9443/me',
+        'http://revoke.test/revoke',
+      ]);
+      allowed
+        ..checkUrl(Uri.parse('https://sso.test:8443/realms/shop'))
+        ..checkUrl(Uri.parse('https://sso.test/realms/shop/token'))
+        ..checkUrl(Uri.parse('https://keys.test/jwks'))
+        ..checkUrl(Uri.parse('https://graph.books.test:9443/me'))
+        ..checkUrl(Uri.parse('http://revoke.test/revoke'));
+      for (final refused in [
+        'https://sso.test:22/',
+        'http://sso.test:8080/',
+        'https://keys.test:22/',
+        'http://keys.test/jwks',
+        'https://graph.books.test/me',
+        'https://graph.books.test:22/',
+        'https://revoke.test/revoke',
+      ]) {
+        expect(
+          () => allowed.checkUrl(Uri.parse(refused)),
+          throwsA(isA<FilteredHostException>()),
+          reason: refused,
+        );
+      }
+    });
+
     test('a missing client id fails the start', () {
       expect(
         () => mapped({'$_r.google.client-secret': 's'}),

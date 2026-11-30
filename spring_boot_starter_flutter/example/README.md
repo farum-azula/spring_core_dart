@@ -246,6 +246,40 @@ void main() {
 }
 ```
 
+The same settings in a `@SpringBootTest` class. A class has no widget
+tests yet (`@WidgetTest` is planned), so its `@Test()` methods check the
+bean behind the widgets. Run the generator again; it writes
+`test/spring_gen/counter_class.test.spring.dart`:
+
+```dart
+// test/counter_class_test.dart
+import 'package:counter/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+
+import 'spring_gen/counter_class.test.spring.dart'; // generated
+
+@SpringBootTest(properties: {'counter.step': 2})
+@DirtiesContext() // a fresh Counter for every test
+class CounterTest {
+  @Autowired()
+  late Counter counter;
+
+  @Test()
+  void incrementAddsCounterStep() {
+    counter.increment();
+    expect(counter.value, 2);
+  }
+}
+
+void main() {
+  // No testWidgets in the file: set up Flutter's binding for the beans.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  runSpringTests();
+}
+```
+
 ```bash
+dart run build_runner build
 flutter test
 ```

@@ -56,7 +56,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
   ],
   resources: const {
     r'application.properties': _i1.EmbeddedResource.text(
-      "# The example app. A scene draws at most 30 frames a second; the model\n# `hero` is loaded when a scene first shows it (the app's own pubspec\n# lists the file under flutter: assets:).\nspring.flutter.app.title=Showroom\nspring.flutter.scene.max-frame-rate=30\nspring.flutter.scene.models.hero.source=asset:assets/models/hero.glb\n",
+      "# The example app. A scene draws at most 30 frames a second; the model\n# `crate` is loaded when a scene first shows it (the app's own pubspec\n# lists the file under flutter: assets:).\nspring.flutter.app.title=Showroom\nspring.flutter.scene.max-frame-rate=30\nspring.flutter.scene.models.crate.source=asset:assets/models/crate.glb\n",
     ),
   },
 );

@@ -8,12 +8,12 @@ import 'package:source_gen/source_gen.dart';
 /// for [target] (a name such as `Form.age`), or `null` when it fits.
 ///
 /// A built-in constraint of `package:spring_core_dart` on a type it cannot
-/// validate would pass silently at runtime: `@Size` on an `int`,
+/// validate would pass silently at runtime: `@Length` on an `int`,
 /// `@NotBlank` on a `List`. The scanner calls this for every constraint it
 /// meets and fails the build with the message. Hibernate Validator reports
 /// the same mistake at runtime with an `UnexpectedTypeException`.
 ///
-/// It also reports invalid attributes (`@Size(min: -1)`, `min > max`,
+/// It also reports invalid attributes (`@Length(min: -1)`, `min > max`,
 /// negative `@Digits`, malformed `@DecimalMin` values and regular
 /// expressions), and `@Each` / `@EachKey` on a type that is not a
 /// collection or with element constraints that do not fit the element
@@ -74,7 +74,7 @@ const _supported = <String, List<String>>{
   'Matches': ['String'],
   'Email': ['String'],
   'NotEmpty': ['String', 'Iterable', 'Map'],
-  'Size': ['String', 'Iterable', 'Map'],
+  'Length': ['String', 'Iterable', 'Map'],
   'Min': _numeric,
   'Max': _numeric,
   'DecimalMin': _numeric,
@@ -165,13 +165,13 @@ String? _elementConstraints(
 }
 
 // Hibernate Validator's checks of constraint attributes (done there when
-// the validator is initialized): `@Size(min: -1)`, `min > max`, negative
+// the validator is initialized): `@Length(min: -1)`, `min > max`, negative
 // `@Digits`, malformed `@DecimalMin` values and regular expressions.
 String? _invalidParameters(String kind, DartObject annotation, String target) {
   int? integer(String name) => _field(annotation, name)?.toIntValue();
   String? text(String name) => _field(annotation, name)?.toStringValue();
   final problem = switch (kind) {
-    'Size' => switch ((integer('min'), integer('max'))) {
+    'Length' => switch ((integer('min'), integer('max'))) {
       (final min?, _) when min < 0 => 'the min parameter cannot be negative',
       (_, final max?) when max < 0 => 'the max parameter cannot be negative',
       (final min?, final max?) when max < min =>

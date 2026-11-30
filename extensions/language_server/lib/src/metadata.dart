@@ -144,6 +144,7 @@ final class MetaBean {
     required this.injects,
     required this.members,
     required this.package,
+    this.modules = const [],
   });
 
   factory MetaBean.fromJson(Map<String, Object?> json, String package) {
@@ -176,6 +177,7 @@ final class MetaBean {
           if (m is Map) MetaMember.fromJson(m.cast<String, Object?>()),
       ],
       package: package,
+      modules: strings(json['modules']),
     );
   }
 
@@ -192,6 +194,10 @@ final class MetaBean {
   final List<MetaInject> injects;
   final List<MetaMember> members;
   final String package;
+
+  /// The auto-configuration modules of [package] that bring the bean into
+  /// an application (`modules`); empty for a bean no module brings.
+  final List<String> modules;
 }
 
 /// A property of an entity of the metadata (`entities[].properties`).
@@ -495,6 +501,7 @@ final class SpringMetadata {
     required this.loaderKinds,
     this.routes = const [],
     this.shellBranches = const [],
+    this.autoConfigurations,
   });
 
   /// Parses [json] read from the package at [root]. Throws on a document
@@ -550,6 +557,10 @@ final class SpringMetadata {
         for (final p in (theme?['properties'] as List?) ?? const [])
           if (p is Map) MetaThemeProperty.fromJson(p.cast<String, Object?>()),
       ],
+      autoConfigurations: switch (json['autoConfigurations']) {
+        final List<Object?> names => {for (final name in names) '$name'},
+        _ => null,
+      },
     );
   }
 
@@ -580,6 +591,11 @@ final class SpringMetadata {
 
   /// The branches of the package's `@RouteShell`s (`/catalog`, `/more`).
   final List<String> shellBranches;
+
+  /// An application's: the auto-configuration modules of its dependencies
+  /// that its build keeps (`autoConfigurations`); `null` for a package
+  /// that is no application, or a file written before the key existed.
+  final Set<String>? autoConfigurations;
 }
 
 /// The metadata that applies to one package: its own and that of all its
@@ -640,6 +656,15 @@ final class MetadataView {
   }
 
   Iterable<MetaBean> get beans => metadata.expand((m) => m.beans);
+
+  /// The auto-configuration modules of the dependencies in the package's
+  /// build, from its own metadata; `null` when it does not say (no
+  /// application, or not built since the key exists).
+  Set<String>? get autoConfigurations => metadata
+      .where((m) => m.package == packageName)
+      .firstOrNull
+      ?.autoConfigurations;
+
   Iterable<MetaEntity> get entities => metadata.expand((m) => m.entities);
   Iterable<MetaRepository> get repositories =>
       metadata.expand((m) => m.repositories);

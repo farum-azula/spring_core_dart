@@ -1,0 +1,5 @@
+# actionlint's list of GitHub-hosted runners lags behind GitHub's: the
+# labels it does not know yet, which this repository's workflows use.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

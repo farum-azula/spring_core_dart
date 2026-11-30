@@ -7,6 +7,23 @@
   "profiles": [
     "web"
   ],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterFlutterAutoConfiguration",
+    "springBootStarterFlutterDebugAutoConfiguration",
+    "springBootStarterFlutterDebugBeansGraphAutoConfiguration",
+    "springBootStarterFlutterDebugFlutterToolsAutoConfiguration",
+    "springBootStarterFlutterDebugFrameMeterAutoConfiguration",
+    "springBootStarterFlutterDebugIsolatesAutoConfiguration",
+    "springBootStarterFlutterDebugLogsExportAutoConfiguration",
+    "springBootStarterFlutterDebugMotionAutoConfiguration",
+    "springBootStarterFlutterDebugTimelineAutoConfiguration",
+    "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration",
+    "springBootStarterFlutterMaterialAutoConfiguration",
+    "springBootStarterFlutterNavigationAutoConfiguration",
+    "springBootStarterFlutterNavigationDebugGraphAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration"
+  ],
   "routes": [
     {
       "path": "",

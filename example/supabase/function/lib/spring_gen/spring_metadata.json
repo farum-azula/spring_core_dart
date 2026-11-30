@@ -357,6 +357,30 @@
     }
   ],
   "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterCacheAutoConfiguration",
+    "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterDataAutoConfiguration",
+    "springBootStarterDataSqlLoggingAutoConfiguration",
+    "springBootStarterDataStartupChecksAutoConfiguration",
+    "springBootStarterEdgeAutoConfiguration",
+    "springBootStarterEdgeStartupChecksAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterOauth2ClientAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration",
+    "springBootStarterSecurityAutoConfiguration",
+    "springBootStarterSecurityOAuth2ClientAutoConfiguration",
+    "springBootStarterSupabaseAdminAutoConfiguration",
+    "springBootStarterSupabaseAutoConfiguration",
+    "springBootStarterSupabaseDataAutoConfiguration",
+    "springBootStarterSupabaseServerAutoConfiguration",
+    "springBootStarterWebAutoConfiguration",
+    "springBootStarterWebRateLimitAutoConfiguration",
+    "springBootStarterWebsocketAutoConfiguration",
+    "springBootStarterWebsocketServerAutoConfiguration",
+    "springSecurityCoreAutoConfiguration"
+  ],
   "entities": [
     {
       "class": "Todo",

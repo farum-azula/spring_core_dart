@@ -106,7 +106,7 @@ abstract class Constraint {
   String get name;
 
   /// The text of a violation when [message] is not set, with the same
-  /// placeholders, such as `size must be between {min} and {max}`.
+  /// placeholders, such as `length must be between {min} and {max}`.
   String get defaultMessage;
 
   /// The settings of the constraint by name, such as `{'max': 20, 'min':
@@ -155,8 +155,8 @@ abstract class Constraint {
   /// validator can resolve them.
   ///
   /// ```dart
-  /// const Size(max: 20).interpolatedMessage();
-  /// // 'size must be between 0 and 20'
+  /// const Length(max: 20).interpolatedMessage();
+  /// // 'length must be between 0 and 20'
   /// ```
   String interpolatedMessage() => interpolate(message ?? defaultMessage);
 
@@ -165,15 +165,15 @@ abstract class Constraint {
   /// the escapes `\{`, `\}`, `\$`, `\\` become the literal characters.
   ///
   /// ```dart
-  /// const Size(max: 20).interpolate('at most {max}'); // 'at most 20'
-  /// const Size(max: 20).interpolate(r'\{max} is {max}'); // '{max} is 20'
+  /// const Length(max: 20).interpolate('at most {max}'); // 'at most 20'
+  /// const Length(max: 20).interpolate(r'\{max} is {max}'); // '{max} is 20'
   /// ```
   String interpolate(String template) => revealMessageEscapes(
     interpolateAttributes(hideMessageEscapes(template), attributes),
   );
 
   /// Whether the constraint can check a value of this type at all; [value]
-  /// is never `null`. `@Size` supports strings, collections and maps, not
+  /// is never `null`. `@Length` supports strings, collections and maps, not
   /// an `int`.
   ///
   /// When it returns `false`, `BeanValidator` throws an
@@ -185,7 +185,7 @@ abstract class Constraint {
   bool supports(Object value) => true;
 
   /// Throws a [ConstraintDeclarationException] when the constraint's own
-  /// settings are invalid: `Size(min: -1)`, `min > max`, a malformed
+  /// settings are invalid: `Length(min: -1)`, `min > max`, a malformed
   /// regular expression. Does nothing by default.
   ///
   /// `BeanValidator` calls it once, before the first use of each
@@ -193,7 +193,7 @@ abstract class Constraint {
   /// validator. Override it when a custom constraint has settings.
   ///
   /// ```dart
-  /// const Size(min: 5, max: 2).checkParameters(); // throws
+  /// const Length(min: 5, max: 2).checkParameters(); // throws
   /// ```
   void checkParameters() {}
 
@@ -397,12 +397,12 @@ class ValidationException implements Exception, NonRetryableException {
 }
 
 /// Thrown when a constraint is declared wrongly: invalid settings
-/// (`Size(min: -1)`, `min > max`, a malformed regular expression),
+/// (`Length(min: -1)`, `min > max`, a malformed regular expression),
 /// `@ConvertGroup` without `@Valid()`, or `@Each` on a value that is not a
 /// collection. Jakarta's `ConstraintDeclarationException`.
 ///
 /// ```dart
-/// // @Size(min: 5, max: 2) String name = '';
+/// // @Length(min: 5, max: 2) String name = '';
 /// validator.validateObject(form); // throws ConstraintDeclarationException
 /// ```
 ///
@@ -416,7 +416,7 @@ class ConstraintDeclarationException extends ValidationException {
 }
 
 /// Thrown when a constraint meets a value of a type it cannot check:
-/// `@Size` on an `int`, `@NotBlank` on a `List`. Jakarta's
+/// `@Length` on an `int`, `@NotBlank` on a `List`. Jakarta's
 /// `UnexpectedTypeException`.
 ///
 /// The generator already rejects such declarations at build time when the
@@ -424,7 +424,7 @@ class ConstraintDeclarationException extends ValidationException {
 /// and hand-written metadata at run time.
 ///
 /// ```dart
-/// // @Size(max: 3) Object age = 42;
+/// // @Length(max: 3) Object age = 42;
 /// validator.validateObject(form); // throws UnexpectedTypeException
 /// ```
 ///
@@ -561,7 +561,7 @@ class ConvertGroup {
 /// // Short, non-blank answers, and no negative scores.
 /// @Introspected()
 /// class Survey {
-///   @Each([NotBlank(), Size(max: 20)])
+///   @Each([NotBlank(), Length(max: 20)])
 ///   List<String> answers = [];
 ///
 ///   @Each([Min(0)])
@@ -581,7 +581,7 @@ class Each {
   const Each(this.constraints);
 
   /// The constraints each element must meet, such as
-  /// `[NotBlank(), Size(max: 20)]`.
+  /// `[NotBlank(), Length(max: 20)]`.
   final List<Constraint> constraints;
 }
 
@@ -598,7 +598,7 @@ class Each {
 /// // Subject names of at most 10 characters.
 /// @Introspected()
 /// class Survey {
-///   @EachKey([Size(max: 10)])
+///   @EachKey([Length(max: 10)])
 ///   Map<String, int> scores = {};
 /// }
 /// ```
@@ -665,7 +665,7 @@ bool _isSized(Object value) =>
 bool _isNumeric(Object value) =>
     value is num || value is BigInt || value is String;
 
-// Hibernate Validator's checks of the `@Size` bounds.
+// Hibernate Validator's checks of the `@Size` (here `Length`) bounds.
 void _checkBounds(int min, int max) {
   if (min < 0) {
     throw const ConstraintDeclarationException(
@@ -872,22 +872,24 @@ class NotBlank extends Constraint {
 ///
 /// Use it for limits such as a name of 2 to 20 characters or at most 5
 /// tags; the limits often mirror a database column. `null` passes (add
-/// [NotNull] to require a value), and `Size(min: 1)` does not reject
+/// [NotNull] to require a value), and `Length(min: 1)` does not reject
 /// `'  '` (use [NotBlank]). The arguments of a field error are
-/// `[field, max, min]`, so a message such as `Size={0} has {2} to {1}
+/// `[field, max, min]`, so a message such as `Length={0} has {2} to {1}
 /// characters` can show the limits. On a value of another type the
 /// generator fails the build and the validator throws an
 /// [UnexpectedTypeException]; invalid limits throw a
 /// [ConstraintDeclarationException].
 ///
-/// In Flutter apps the class is exported as `SizeConstraint`, since
-/// Flutter has a `Size` class of its own.
+/// Jakarta's `@Size` is `Length` here (Flutter's `dart:ui` has a `Size`).
+/// Its error codes are `Length.<object>.<field>`, `Length.<field>` and
+/// `Length`, and its message key is
+/// `jakarta.validation.constraints.Length.message`.
 ///
 /// ```dart
 /// // A display name of 2 to 20 characters.
 /// @Introspected()
 /// class Signup {
-///   @Size(min: 2, max: 20)
+///   @Length(min: 2, max: 20)
 ///   String name = '';
 /// }
 /// ```
@@ -899,11 +901,11 @@ class NotBlank extends Constraint {
 ///   private String name;
 /// }
 /// ```
-class Size extends Constraint {
+class Length extends Constraint {
   /// The constraint for a length from [min] to [max], both included; at
-  /// least one of them is usually given. [message] replaces `size must be
-  /// between {min} and {max}`, and [groups] limits it to those groups.
-  const Size({
+  /// least one of them is usually given. [message] replaces `length must
+  /// be between {min} and {max}`, and [groups] limits it to those groups.
+  const Length({
     this.min = 0,
     this.max = 0x7FFFFFFF,
     super.message,
@@ -919,7 +921,7 @@ class Size extends Constraint {
   final int max;
 
   @override
-  String get name => 'Size';
+  String get name => 'Length';
 
   @override
   bool supports(Object value) => _isSized(value);
@@ -930,7 +932,7 @@ class Size extends Constraint {
   }
 
   @override
-  String get defaultMessage => 'size must be between {min} and {max}';
+  String get defaultMessage => 'length must be between {min} and {max}';
 
   @override
   Map<String, Object?> get attributes => {'max': max, 'min': min};

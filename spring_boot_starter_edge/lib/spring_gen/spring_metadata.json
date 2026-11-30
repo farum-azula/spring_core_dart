@@ -69,6 +69,9 @@
         "@ConditionalOnProperty('spring.edge.runtime', havingValue: 'cloudflare')",
         "@ConditionalOnMissingBean(CloudflareBindings)"
       ],
+      "modules": [
+        "springBootStarterEdgeAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
       "line": 87,
       "injects": [],
@@ -115,6 +118,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterEdgeAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_edge/src/config/edge_properties.dart",
       "line": 12,
       "injects": [],
@@ -152,6 +158,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterEdgeAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
       "line": 52,
       "injects": [],
@@ -192,6 +201,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.edge.runtime')",
         "@ConditionalOnProperty('spring.edge.warnings', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterEdgeStartupChecksAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
       "line": 195,
@@ -242,6 +254,9 @@
         "@ConditionalOnProperty('spring.edge.runtime', havingValue: 'cloudflare')",
         "@ConditionalOnRateLimitStore('d1', byDefault: OnD1RateLimitDatabase())"
       ],
+      "modules": [
+        "springBootStarterEdgeAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
       "line": 99,
       "injects": [],
@@ -274,6 +289,9 @@
         "@ConditionalOnProperty('spring.edge.runtime', havingValue: 'supabase')",
         "@ConditionalOnProperty('spring.supabase.anon-key')",
         "@ConditionalOnProperty('spring.edge.supabase.anon-key-as-anonymous', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
       "line": 128,
@@ -309,6 +327,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.edge.runtime')",
         "@ConditionalOnMissingBean(WebServerFactory)"
+      ],
+      "modules": [
+        "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
       "line": 60,

@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Security:** `webServerAllowedAddresses` allows the app's server on its port only (`http://localhost:5050` opens `localhost:5050`), where it allowed every port of its host. The documentation says that a browser checks the host and the port of a URL.
+
 ## 0.10.1
 
 - **Breaking: no Feign.** The package no longer depends on `spring_boot_starter_feign`: Spring Cloud OpenFeign is feature-complete and Spring points to its HTTP service clients, so the family no longer supports Feign. An app declares its APIs as HTTP service interfaces (`@HttpExchange`, `@ClientRegistrationId` for the access token) or calls them with a `RestClient`, both re-exported through the OAuth2 client and the RestClient starter.

@@ -97,9 +97,16 @@ _i4.BeanModule get $application => _i4.BeanModule(
       source: r'package:static_site_app/src/server_info.dart#ServerInfoClient',
       dependencies: const [
         _i4.Dependency(_i8.HttpTransport, name: r'_transport'),
+        _i4.Dependency.value(
+          r'${site.server-info.timeout:10s}',
+          optional: true,
+        ),
       ],
       create: (r) => _i7.ServerInfoClient(
         r.dependency<_i8.HttpTransport>(name: r'_transport'),
+        timeout:
+            r.optionalValue<Duration>(r'${site.server-info.timeout:10s}') ??
+            const Duration(seconds: 10),
       ),
       annotations: const [_i4.Service()],
       aopProxy: const _i4.AopProxyFactory.pruned(
@@ -160,7 +167,7 @@ _i4.BeanModule get $application => _i4.BeanModule(
   ],
   resources: const {
     r'application.yml': _i4.EmbeddedResource.text(
-      '# The site: the app widget, its theme and the dev server of `flutter run`.\nspring:\n  application:\n    name: static-site\n  flutter:\n    app:\n      type: material\n      title: Static site\n      description: A Flutter web site served by its Spring server.\n      debug-banner: false\n    theme:\n      seed-color: \'#2E7D6B\'\n      styles:\n        code:\n          background: \$colors.surface-container-high\n          radius: 8\n    web:\n      # `flutter run -d chrome`: the app on 5090, the API of the running\n      # server (../server, port 8081) through the dev server, so /api/info\n      # is on the page\'s origin there too.\n      dev-server:\n        port: 5090\n        proxy:\n          - prefix: /api/\n            target: http://localhost:8081\n',
+      '# The site: the app widget, its theme and the dev server of `flutter run`.\nsite:\n  server-info:\n    timeout: 10s\nspring:\n  application:\n    name: static-site\n  flutter:\n    app:\n      type: material\n      title: Static site\n      description: A Flutter web site served by its Spring server.\n      debug-banner: false\n    theme:\n      seed-color: \'#2E7D6B\'\n      styles:\n        code:\n          background: \$colors.surface-container-high\n          radius: 8\n    web:\n      # `flutter run -d chrome`: the app on 5090, the API of the running\n      # server (../server, port 8081) through the dev server, so /api/info\n      # is on the page\'s origin there too.\n      dev-server:\n        port: 5090\n        proxy:\n          - prefix: /api/\n            target: http://localhost:8081\n',
     ),
     r'content/guide.md': _i4.EmbeddedResource.text(
       "# How it is served\n\nBuild the site, then start the server next to it:\n\n```shell\ncd app && flutter build web\ncd ../server && dart run bin/main.dart\n```\n\nThe server reads the build from a folder at run time:\n\n```yaml\nspring:\n  web:\n    resources:\n      static-locations: file:../app/build/web/\n      spa-fallback: true        # /guide gets index.html\n      chain:\n        compressed: true        # main.dart.js.br when the browser takes it\n```\n\nA controller always wins over a file, so `/api/info` is the API's. The\nfiles get an `ETag`, `Last-Modified` and `Cache-Control`; a reload answers\n`304 Not Modified` for what did not change.\n\nBack to [the start](home.md).\n",

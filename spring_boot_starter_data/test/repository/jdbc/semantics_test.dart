@@ -410,31 +410,37 @@ void _suite(String store) {
     );
 
     test(
-      'case folding: Cyrillic and German, whole words and parts',
+      'case folding: German, whole words and parts',
       () => run(() async {
         await books.saveAll([
-          Book(title: 'Дюна', year: 3101),
-          Book(title: 'Мастер и Маргарита', year: 3102),
+          Book(title: 'Müller und Söhne', year: 3101),
+          Book(title: 'Ärger im Paradies', year: 3102),
           Book(title: 'Über die Brücke', year: 3103),
           Book(title: 'Straße', year: 3104),
         ]);
-        expect(titles(await books.findByTitleIgnoreCase('ДЮНА')), ['Дюна']);
-        expect(titles(await books.findByTitleIgnoreCase('дюна')), ['Дюна']);
         expect(
-          titles(await books.findByTitleContainingIgnoreCase('МАРГАРИТ')),
-          ['Мастер и Маргарита'],
+          titles(await books.findByTitleIgnoreCase('MÜLLER UND SÖHNE')),
+          ['Müller und Söhne'],
         );
         expect(
-          titles(await books.findByTitleStartingWithIgnoreCase('МАСТЕР')),
-          ['Мастер и Маргарита'],
+          titles(await books.findByTitleIgnoreCase('müller und söhne')),
+          ['Müller und Söhne'],
         );
         expect(
-          titles(await books.findByTitleEndingWithIgnoreCase('МАРГАРИТА')),
-          ['Мастер и Маргарита'],
+          titles(await books.findByTitleContainingIgnoreCase('IM PARADIE')),
+          ['Ärger im Paradies'],
         );
         expect(
-          titles(await books.findByTitleLikeIgnoreCase('дю%')),
-          ['Дюна'],
+          titles(await books.findByTitleStartingWithIgnoreCase('ÄRGER')),
+          ['Ärger im Paradies'],
+        );
+        expect(
+          titles(await books.findByTitleEndingWithIgnoreCase('PARADIES')),
+          ['Ärger im Paradies'],
+        );
+        expect(
+          titles(await books.findByTitleLikeIgnoreCase('mü%')),
+          ['Müller und Söhne'],
         );
         expect(
           titles(await books.findByTitleStartingWithIgnoreCase('ÜBER')),
@@ -445,17 +451,22 @@ void _suite(String store) {
           ['Über die Brücke'],
         );
         expect(
-          titles(await books.findByTitleInIgnoreCase(['ДЮНА', 'STRASSE'])),
+          titles(
+            await books.findByTitleInIgnoreCase([
+              'MÜLLER UND SÖHNE',
+              'STRASSE',
+            ]),
+          ),
           // ß has no one-letter upper case: lower('STRASSE') is not
           // 'straße' anywhere.
-          ['Дюна'],
+          ['Müller und Söhne'],
         );
         expect(titles(await books.findByTitleContainingIgnoreCase('ß')), [
           'Straße',
         ]);
         // Case sensitive, they stay different.
-        expect(titles(await books.findByTitle('ДЮНА')), isEmpty);
-        expect(titles(await books.findByTitleContaining('ДЮ')), isEmpty);
+        expect(titles(await books.findByTitle('MÜLLER UND SÖHNE')), isEmpty);
+        expect(titles(await books.findByTitleContaining('MÜ')), isEmpty);
       }),
     );
   });

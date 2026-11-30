@@ -103,7 +103,7 @@ class NewBook {
   final String isbn;
 
   @NotBlank()
-  @Size(max: 120)
+  @Length(max: 120)
   final String title;
 
   @NotBlank()

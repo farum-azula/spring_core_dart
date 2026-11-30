@@ -145,10 +145,17 @@ BuildInclusion widestInclusion(Iterable<BuildInclusion> inclusions) =>
 final class BuildKeys {
   /// The keys read from the configuration files [files] gives (their text
   /// by path below `lib/resources/`), when a key is first asked for: the
-  /// files the application has by then.
-  BuildKeys(Map<String, String> Function() files) : _files = files;
+  /// files the application has by then. Without [warn] the warnings about
+  /// a key are left out: another builder that decides the same keys (the
+  /// metadata's) leaves them to the main one.
+  BuildKeys(Map<String, String> Function() files, {this.warn = true})
+    : _files = files;
 
   final Map<String, String> Function() _files;
+
+  /// Whether a key set only in a profile's file, or to a value other than
+  /// `true` or `false`, is warned about.
+  final bool warn;
 
   /// The configuration files, by path below `lib/resources/`.
   late final Map<String, String> configuration = _files();
@@ -249,7 +256,7 @@ final class BuildKeys {
       case 'false' || 'no' || 'off' || '0':
         return BuildInclusion.never;
       case null || '':
-        if (profileSetting(configuration, key) case final file?) {
+        if (_profileOnly(key) case final file?) {
           // Not set, a debug build only: what the profile's file sets has
           // nothing to act on in a profile-mode or a release build.
           final release = whenMissing == BuildInclusion.debugOnly
@@ -266,10 +273,12 @@ final class BuildKeys {
         }
         return whenMissing;
       default:
-        log.warning(
-          "$subject: $key is '$value', not true or false; the $noun is "
-          'built as when it is not set.',
-        );
+        if (warn) {
+          log.warning(
+            "$subject: $key is '$value', not true or false; the $noun is "
+            'built as when it is not set.',
+          );
+        }
         return whenMissing;
     }
   }
@@ -331,7 +340,7 @@ final class BuildKeys {
       );
     }
     if (items == null) {
-      if (profileSetting(configuration, key) case final file?) {
+      if (_profileOnly(key) case final file?) {
         log.warning(
           '$subject: $key is set only in $file, which the build does not '
           'read: it decides by application.yml or application.properties '
@@ -344,6 +353,11 @@ final class BuildKeys {
         ? BuildInclusion.always
         : BuildInclusion.never;
   }
+
+  // The profile's file that alone sets [key], to warn about; `null` when
+  // none does or the keys do not [warn].
+  String? _profileOnly(String key) =>
+      warn ? profileSetting(configuration, key) : null;
 
   /// The list [key] in the configuration without a profile, its items
   /// trimmed: a YAML list (`key[0]`, `key[1]`...) or one value split at

@@ -268,13 +268,13 @@ spring:
     // Its own theme shown: not the built-in pair, its widgets may read
     // tokens only that theme has.
     final own = SpringThemes({
-      'themes.passport.tokens.passport.wide': '900',
-      'active': 'passport',
+      'themes.forest.tokens.forest.wide': '900',
+      'active': 'forest',
     });
-    expect(own.ownNames, ['passport']);
+    expect(own.ownNames, ['forest']);
     expect(own.offersSystem, isFalse);
     expect(
-      [own.offers('passport'), own.offers('dark'), own.offers('system')],
+      [own.offers('forest'), own.offers('dark'), own.offers('system')],
       [
         true,
         false,
@@ -283,8 +283,8 @@ spring:
     );
     // `dark` tried once and kept: not shown at the next start.
     final selection = ThemeSelection(own)..restore('dark');
-    expect(selection.active, 'passport');
+    expect(selection.active, 'forest');
     selection.restore('system');
-    expect(selection.active, 'passport');
+    expect(selection.active, 'forest');
   });
 }

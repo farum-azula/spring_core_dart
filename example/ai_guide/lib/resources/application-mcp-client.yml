@@ -1,0 +1,15 @@
+# Chapter mcp-client: an MCP client whose server is this same application
+# with the mcp-server profile, started as a process (run the guide from
+# example/ai_guide, where `bin/main.dart` is). application.yml puts the
+# client in the build (spring.ai.mcp.client.enabled) and switches it off
+# in the other chapters, the server's too: it starts no server of its own.
+spring:
+  ai:
+    mcp:
+      client:
+        name: lantern-assistant
+        stdio:
+          connections:
+            library:
+              command: dart
+              args: [run, bin/main.dart, --spring.profiles.active=mcp-server]

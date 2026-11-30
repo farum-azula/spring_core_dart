@@ -592,6 +592,7 @@ final securityOAuth2ClientAutoConfiguration = <BeanDefinition<Object>>[
 ];
 
 // The fetcher of the keys on the application's transport; without one,
-// the default, which calls only the host of each URL it is given.
+// the default, which calls only the host of each URL it is given, on its
+// port.
 JwkFetcher? _jwkFetcher(HttpTransport? transport) =>
     transport == null ? null : transportJwkFetcher(transport);

@@ -1,3 +1,9 @@
+## Unreleased
+
+- **Security:** `spring.http.clients.allowed-addresses` and `AllowedAddressesContributor` entries may name a port (`localhost:11434`, `*.neon.books:8443`, `203.0.113.7:8080`, `[2001:db8::7]:9000`), allowed on that port only (spring_web_dart's `AllowedAddresses`); an entry without a port is allowed on every port, as before.
+- **Breaking:** the base URL of a `spring.http.serviceclient.<group>` is on the allow list as its host on its port (`http://127.0.0.1:8080` opens `127.0.0.1:8080`, `https://catalog.neon.books` opens `catalog.neon.books:443`), where it opened every port of its host; so is a URL a contributor gives. A scheme-relative base URL (`//catalog.neon.books/v1`) is its host on the port it writes, or on every port without one, instead of failing the start with an `ArgumentError`.
+- The documentation of `spring.http.clients.allowed-addresses` and the README say that a browser checks the host and the port of a URL, not the host only.
+
 ## 0.10.1
 
 - The README describes the HTTP service clients as built (no longer "in a later release") and the build error for an interface that another starter implements too (`@InterfaceProxy`).

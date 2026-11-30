@@ -201,10 +201,20 @@ void main() {
     test('entries that are no host, address or block are refused', () {
       for (final entry in [
         '',
-        'api.neon.books:8443',
         'a/b',
         'a*.b',
         '1.2.3.4/40',
+        'api.neon.books:',
+        'api.neon.books:0',
+        'api.neon.books:65536',
+        'api.neon.books:http',
+        '*:443',
+        '10.0.0.0/8:80',
+        '[2001:db8::7',
+        '[api.neon.books]:80',
+        '[2001:db8::7]x',
+        'https://api.neon.books:99999',
+        'https://api.neon.books:65536/v1',
       ]) {
         expect(
           () => AllowedAddresses([entry]),
@@ -212,6 +222,153 @@ void main() {
           reason: entry,
         );
       }
+    });
+  });
+
+  group('AllowedAddresses: ports', () {
+    final allowed = AllowedAddresses([
+      'localhost:11434',
+      'api.neon.books',
+      'books.test:8443',
+      '*.cdn.neon.books:443',
+      '203.0.113.7:8080',
+      '[2001:db8::7]:9000',
+      'http://catalog.test:8081/v1',
+      'https://auth.neon.books/realms/shop',
+    ]);
+
+    test('an entry with a port opens that port, one without every port, '
+        "a URL its own (the scheme's when it writes none)", () {
+      allowed
+        ..checkUrl(Uri.parse('http://localhost:11434/api/chat'))
+        ..checkUrl(Uri.parse('https://api.neon.books:9443/books'))
+        ..checkUrl(Uri.parse('https://books.test:8443/'))
+        ..checkUrl(Uri.parse('https://eu.cdn.neon.books/a.png'))
+        ..checkUrl(Uri.parse('http://203.0.113.7:8080/'))
+        ..checkUrl(Uri.parse('http://[2001:db8::7]:9000/'))
+        ..checkUrl(Uri.parse('http://catalog.test:8081/other'))
+        ..checkUrl(Uri.parse('https://auth.neon.books/token'));
+      for (final url in [
+        'http://localhost:8080/admin',
+        'https://books.test/',
+        'https://eu.cdn.neon.books:8443/a.png',
+        'http://203.0.113.7/',
+        'http://[2001:db8::7]/',
+        'http://catalog.test:8082/',
+        'http://auth.neon.books/token',
+      ]) {
+        expect(
+          () => allowed.checkUrl(Uri.parse(url)),
+          throwsA(isA<FilteredHostException>()),
+          reason: url,
+        );
+      }
+      expect(
+        () => allowed.checkUrl(Uri.parse('http://localhost:8080/')),
+        _denied('the host is on the allow list, but not on port 8080'),
+      );
+      expect(allowed.allowsHostName('books.test', port: 8443), isTrue);
+      expect(allowed.allowsHostName('books.test', port: 443), isFalse);
+      expect(allowed.allowsHostName('api.neon.books', port: 1), isTrue);
+      expect(allowed.allowsHostName('books.test'), isTrue);
+      expect(allowed.allowsHostName('other.test'), isFalse);
+      expect('$allowed', contains('localhost:11434'));
+      expect('$allowed', contains('[2001:db8::7]:9000'));
+    });
+
+    test('ws and wss are on the ports of http and https: 80 and 443', () {
+      final list =
+          AllowedAddresses([
+              'chat.neon.books:443',
+              'feed.neon.books:80',
+              'wss://live.neon.books/socket',
+            ])
+            ..checkUrl(Uri.parse('wss://chat.neon.books/socket'))
+            ..checkUrl(Uri.parse('ws://feed.neon.books/socket'))
+            ..checkUrl(Uri.parse('https://live.neon.books/'));
+      expect(
+        () => list.checkUrl(Uri.parse('ws://chat.neon.books/socket')),
+        _denied('the host is on the allow list, but not on port 80'),
+      );
+      expect(
+        () => list.checkUrl(Uri.parse('http://live.neon.books/')),
+        _denied('not on port 80'),
+      );
+      expect('$list', contains('live.neon.books:443'));
+    });
+
+    test('the resolved addresses on a port: localhost:11434 is loopback on '
+        'that port, a private address of its own on its port', () {
+      final list = AllowedAddresses(['localhost:11434', '10.0.0.5:8080']);
+      expect(
+        list.allowedAddressesOf('localhost', [_ip('127.0.0.1')], port: 11434),
+        [_ip('127.0.0.1')],
+      );
+      expect(
+        () => list.allowedAddressesOf('localhost', [
+          _ip('127.0.0.1'),
+        ], port: 8080),
+        _denied('loopback'),
+      );
+      list.checkUrl(Uri.parse('http://10.0.0.5:8080/'));
+      expect(
+        () => list.checkUrl(Uri.parse('http://10.0.0.5:9090/')),
+        _denied('private'),
+      );
+      expect(
+        list.allowedAddressesOf('inventory.test', [
+          _ip('10.0.0.5'),
+        ], port: 8080),
+        [_ip('10.0.0.5')],
+      );
+      expect(
+        () => list.allowedAddressesOf('inventory.test', [
+          _ip('10.0.0.5'),
+        ], port: 9090),
+        _denied('private'),
+      );
+    });
+
+    test('a loopback or private address listed on another port is refused '
+        'as listed on another port, not as missing from the list', () {
+      final list = AllowedAddresses(['10.0.0.5:8080', '127.0.0.1:11434']);
+      Matcher onAnotherPort(String reason) => throwsA(
+        isA<FilteredHostException>().having(
+          (error) => error.reason,
+          'reason',
+          allOf(equals(reason), isNot(contains('denied unless'))),
+        ),
+      );
+      expect(
+        () => list.checkUrl(Uri.parse('http://10.0.0.5:9090/')),
+        onAnotherPort(
+          'the address 10.0.0.5 (private) is on the allow list, but not on '
+          'port 9090',
+        ),
+      );
+      expect(
+        () => list.checkUrl(Uri.parse('http://127.0.0.1:8080/')),
+        onAnotherPort(
+          'the address 127.0.0.1 (loopback) is on the allow list, but not on '
+          'port 8080',
+        ),
+      );
+      expect(
+        () => list.allowedAddressesOf('inventory.test', [
+          _ip('10.0.0.5'),
+        ], port: 9090),
+        onAnotherPort(
+          'it resolves to 10.0.0.5 (private), which is on the allow list, '
+          'but not on port 9090',
+        ),
+      );
+      expect(
+        () => list.checkUrl(Uri.parse('http://10.0.0.6:8080/')),
+        _denied(
+          'the address 10.0.0.6 (private), which is denied unless the '
+          'address or a block within 10.0.0.0/8 is on the allow list',
+        ),
+      );
     });
   });
 
@@ -347,6 +504,20 @@ void main() {
         () => list.checkUrl(Uri.parse('http://169.254.169.254/')),
         _denied('cloud metadata'),
       );
+    });
+
+    test('with a port, only on that port', () {
+      final list = AllowedAddresses(['sso.neon.books:8443']);
+      expect(list.allowHostName('sso.neon.books', port: 9443), isTrue);
+      list
+        ..checkUrl(Uri.parse('https://sso.neon.books:8443/'))
+        ..checkUrl(Uri.parse('https://sso.neon.books:9443/jwks'));
+      expect(
+        () => list.checkUrl(Uri.parse('https://sso.neon.books/')),
+        _denied('not on port 443'),
+      );
+      expect(list.allowHostName('sso.neon.books', port: 0), isFalse);
+      expect(list.allowHostName('sso.neon.books', port: 65536), isFalse);
     });
   });
 }

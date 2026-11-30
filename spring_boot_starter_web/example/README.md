@@ -56,7 +56,7 @@ curl localhost:8085/api/books -H 'Content-Type: application/json' \
     -d '{"isbn": "", "title": "Emma"}'
 # {"type":"about:blank","title":"Bad Request","status":400,"detail":"Invalid request content.",
 #  "instance":"/api/books","errors":[{"field":"isbn","message":"must not be blank","rejectedValue":""},
-#  {"field":"isbn","message":"size must be between 4 and 13","rejectedValue":""}]}
+#  {"field":"isbn","message":"length must be between 4 and 13","rejectedValue":""}]}
 ```
 
 ## What to look at
@@ -64,7 +64,7 @@ curl localhost:8085/api/books -H 'Content-Type: application/json' \
 - `BookController` gets its `BookService` through the constructor, like
   any bean. The class-level `@RequestMapping('/api/books')` is the
   prefix of every method's path.
-- `NewBook` carries the constraints (`@NotBlank()`, `@Size`) that
+- `NewBook` carries the constraints (`@NotBlank()`, `@Length`) that
   `@Valid()` checks before `create` runs. `Book` and `NewBook` are read
   and written as JSON without any code of yours: the generator
   introspects the types the controller uses.

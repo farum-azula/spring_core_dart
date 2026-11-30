@@ -70,6 +70,142 @@ No transactions there: a function has no sockets, so no
 No `@Json` column: the project has no `json` column to show it on (see
 [the starter's README](../../spring_boot_starter_supabase/README.md#data)).
 
+## In code
+
+Each annotation above is a short form of a bean the starters have. The
+same calls in code are for a name, a path or a rule known only at run
+time, or for code that is not a method of a bean. In the snippets,
+`storage` is the `StorageTemplate` bean, `auth` the `SupabaseAuth` bean,
+`groups` the `HttpServiceGroups` bean, `realtime` the `SupabaseRealtime`
+bean.
+
+**Sign-in.** `LoginForm` and `PrincipalView` are widgets over
+`SupabaseAuth`; the same in code:
+
+```dart
+await auth.signInWithPassword(email: 'ada@example.com', password: 'correct horse');
+log.info('signed in: ${auth.user?.id}');
+auth.authenticationChanges.listen(
+  (authentication) => log.info('now: ${authentication?.name ?? 'nobody'}'),
+);
+```
+
+**Storage** (`@StorageBucket` with `@Upload`, `@Download`, `@SignedUrl`):
+
+```dart
+final path = '${auth.user!.id}/avatar.png';
+await storage.upload('avatars', path, png, contentType: 'image/png', upsert: true);
+final bytes = await storage.downloadBytes('avatars', path);
+final link = await storage.signedUrl('avatars', path, expiresIn: const Duration(minutes: 5));
+```
+
+`downloadBytes` throws a `StorageObjectNotFoundException` where
+`@Download` returning `Future<Uint8List?>` gives `null`. The path is
+checked the same way (no empty, `.` or `..` segment).
+
+**Edge Functions** (`@EdgeFunctions`). The interface's calls go through
+the client of the group `supabase-functions`, which carries the key and
+the token of `SupabaseCredentials`; the same client in code:
+
+```dart
+final result = await groups
+    .restClient(EdgeFunctions.group)
+    .post()
+    .uri('/api/send-invite')
+    .body(const Invite(email: 'grace@example.com'))
+    .retrieve()
+    .body<InviteResult>();
+```
+
+**A live list** (`watchByListIdOrderByIdAsc`). The repository method
+listens to the table's changes and runs its query again; the changes
+themselves, in code:
+
+```dart
+final changes = realtime
+    .postgresChanges(table: 'todos')
+    .listen((change) => log.info('${change.kind.wire} on ${change.table}'));
+// ...
+await changes.cancel();
+```
+
+**Two writes, or none** (`@Transactional`): the `TransactionTemplate`
+bean, `transactions` here.
+
+```dart
+final pair = await transactions.execute((status) async {
+  final one = await todos.save(Todo(title: first, listId: listId, createdAt: now));
+  if (second.trim().isEmpty) {
+    throw ArgumentError.value(second, 'second', 'The title is empty');
+  }
+  final two = await todos.save(Todo(title: second, listId: listId, createdAt: now));
+  return [one, two];
+});
+```
+
+**A database function** (`@Procedure('close_all')`). On the server, the
+`JdbcClient` bean, `jdbc` here, as the caller (`db.rls: user` applies to
+it too). On the REST store of the function and the app,
+`callFunction` of the `supabaseDataStore` bean (a `PostgrestDataStore`).
+
+```dart
+final closed = await jdbc
+    .sql('select close_all(:list_id)')
+    .param('list_id', listId)
+    .query<int>()
+    .single();
+
+final rows = await supabaseDataStore.callFunction('close_all', {'list_id': listId});
+```
+
+**A role** (`@PreAuthorize("hasRole('ADMIN')")`):
+
+```dart
+await verifyAuthorization<Object?>(
+  AuthorityAuthorizationManager<Object?>.hasRole('ADMIN'),
+  () => SecurityContextHolder.getContext().authentication,
+  null,
+);
+```
+
+It throws the `AuthorizationDeniedException` the annotation throws, and
+the request is answered 403 the same way.
+
+**Ten todos a minute** (`@RateLimiter`): the `RateLimitStore` bean,
+`limits` here, the same buckets in the project's database.
+
+```dart
+final decision = await limits.tryAcquire(
+  'add-todo:${caller.name}',
+  RateLimit.parse('10/1m'),
+);
+if (!decision.allowed) {
+  throw ResponseStatusException(HttpStatus.tooManyRequests);
+}
+```
+
+The annotation also sends `Retry-After` and the `RateLimit-*` headers;
+in code they are yours to set (`decision.retryAfter`).
+
+**The pre-flight of the app** (`@CrossOrigin`): `addCorsMappings` of a
+`WebMvcConfigurer`.
+
+```dart
+@Configuration()
+class Cors with WebMvcConfigurer {
+  @override
+  void addCorsMappings(CorsRegistry registry) => registry
+      .addMapping('/**')
+      .allowedOrigins(['*'])
+      .allowedHeaders(['authorization', 'apikey', 'content-type', 'accept', 'x-client-info', 'x-region']);
+}
+```
+
+The service role (`credentials.asServiceRole(...)`) and the security
+chain (`oauth2ResourceServer().jwt()` in a `SecurityFilterChain` bean)
+are code already. `spring.supabase.db.rls: user` stays a property: it
+turns on the starter's bean `supabaseRlsSessionHook`.
+
 ## The project
 
 Docker must run, and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)

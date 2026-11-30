@@ -1,0 +1,69 @@
+# The AI guide: what every chapter shares. One application, a chapter per
+# profile (`dart run bin/main.dart --spring.profiles.active=rag`); a
+# chapter's own settings are in application-<chapter>.yml.
+#
+# What is in the build: the generator decides which of the starter's
+# modules are compiled in by this file without a profile. It never reads
+# application-<chapter>.yml nor the documents below that name a profile,
+# so every module a chapter uses is named here, in the first document.
+# The documents after it switch off, at run time, the modules that act on
+# their own in the chapters that are not theirs.
+spring:
+  main:
+    banner-mode: off
+  ai:
+    model:
+      chat: ollama             # Ollama's chat model: no other provider's code
+      embedding: ollama        # its embedding model (rag)
+    tokenizer:
+      encoding: cl100k_base    # counts the tokens of the chunks (rag)
+    session:
+      enabled: true            # the sessions (sessions)
+    mcp:
+      server:
+        enabled: true          # the MCP server (mcp-server)
+        stdio: true            #   on stdin and stdout, not HTTP
+      client:
+        enabled: true          # the MCP client (mcp-client)
+    # A local Ollama (`ollama serve`) with its models (`ollama pull
+    # qwen3:1.7b`, `ollama pull nomic-embed-text`).
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: qwen3:1.7b
+        think: false           # a small model answers faster without thinking first
+        temperature: 0
+
+logging:
+  level:
+    root: warn                 # the framework's own lines off
+    ai_guide: info             # what the chapters log (`@Log()`)
+---
+# The MCP server serves on stdin and stdout: only in its own chapter.
+spring:
+  config:
+    activate:
+      on-profile: '!mcp-server'
+  ai:
+    mcp:
+      server:
+        enabled: false
+---
+# The MCP client starts its servers' processes: only in its own chapter.
+spring:
+  config:
+    activate:
+      on-profile: '!mcp-client'
+  ai:
+    mcp:
+      client:
+        enabled: false
+---
+# The SessionService: only in the sessions chapter.
+spring:
+  config:
+    activate:
+      on-profile: '!sessions'
+  ai:
+    session:
+      enabled: false

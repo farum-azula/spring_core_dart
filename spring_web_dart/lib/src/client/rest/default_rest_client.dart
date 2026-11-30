@@ -872,11 +872,9 @@ final class _ResponseSpec implements ResponseSpec {
   }
 
   @override
-  EventStream<T> eventStream<T>({
-    TypeInfo<T>? type,
-    SseReconnect reconnect = const SseReconnect(),
-  }) {
+  EventStream<T> eventStream<T>({TypeInfo<T>? type, SseReconnect? reconnect}) {
     final target = type ?? ClassType<T>(nullable: null is T);
+    final rules = reconnect ?? _defaultReconnect(spec.method);
     return EventStream<T>(() {
       final cancellation = _Cancellation();
       final events = connectServerSentEvents(
@@ -889,10 +887,10 @@ final class _ResponseSpec implements ResponseSpec {
           },
         ),
         reconnect: SseReconnect(
-          enabled: reconnect.enabled,
-          delay: reconnect.delay,
-          maxAttempts: reconnect.maxAttempts,
-          retryIf: (error) => reconnect.retryIf(
+          enabled: rules.enabled,
+          delay: rules.delay,
+          maxAttempts: rules.maxAttempts,
+          retryIf: (error) => rules.retryIf(
             error is ResourceAccessException && error.cause != null
                 ? error.cause!
                 : error,
@@ -927,6 +925,16 @@ final class _ResponseSpec implements ResponseSpec {
       );
     });
   }
+
+  // Only a safe method reconnects by itself: another one would do its work
+  // again (a model's answer generated twice).
+  static SseReconnect _defaultReconnect(HttpMethod method) => switch (method) {
+    HttpMethod.get ||
+    HttpMethod.head ||
+    HttpMethod.options ||
+    HttpMethod.trace => const SseReconnect(),
+    _ => SseReconnect.never,
+  };
 
   @override
   Stream<List<int>> bodyStream() {

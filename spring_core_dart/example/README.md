@@ -133,7 +133,7 @@ shows four things working together:
   class knowing the other.
 
 `Tour` implements `CommandLineRunner`, so Spring Boot calls its `run` once
-the application has started. [`spring_gen/main.spring.dart`](main.spring.dart) is
+the application has started. [`spring_gen/main.spring.dart`](spring_gen/main.spring.dart) is
 the code the generator wrote from the annotations.
 
 Run it from the package folder of the
@@ -441,8 +441,8 @@ Messages can be translated with `messages.properties` (next section).
 ```properties
 # lib/resources/messages.properties
 greeting=Welcome to {0}!
-# lib/resources/messages_ru.properties
-greeting=Добро пожаловать в {0}!
+# lib/resources/messages_pt.properties
+greeting=Bem-vindo ao {0}!
 ```
 
 ```dart
@@ -453,8 +453,8 @@ class MessagesConfig {
       ReloadableResourceBundleMessageSource(basenames: ['resources:messages']);
 }
 
-context.getMessage('greeting', args: ['NEON'], locale: 'ru');
-// Добро пожаловать в NEON!
+context.getMessage('greeting', args: ['NEON'], locale: 'pt');
+// Bem-vindo ao NEON!
 ```
 
 ### 12. Expressions in settings (SpEL)

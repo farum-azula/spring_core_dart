@@ -33,7 +33,7 @@ its `build` read. It is on
 - [One change for a method](#one-change-for-a-method)
 - [The lifetime of state](#the-lifetime-of-state)
 - [What the build checks](#what-the-build-checks)
-- [The debug tab and the log](#the-debug-tab-and-the-log)
+- [The debug tools](#the-debug-tools)
 - [Tests](#tests)
 - [Things to know](#things-to-know)
 

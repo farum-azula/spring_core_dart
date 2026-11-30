@@ -71,7 +71,7 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
         r'isbn',
         typeInfo: _i2.ClassType<String>(),
         get: _$get3,
-        annotations: [_i2.NotBlank(), _i2.Size(min: 4, max: 13)],
+        annotations: [_i2.NotBlank(), _i2.Length(min: 4, max: 13)],
       ),
       _i2.IntrospectedProperty<_i1.NewBook>(
         r'title',

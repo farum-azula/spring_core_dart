@@ -1,0 +1,7 @@
+# Chapter prompt-cache: Ollama keeps what it read of a prompt while the
+# model is loaded; it stays loaded ten minutes after the last question.
+spring:
+  ai:
+    ollama:
+      chat:
+        keep-alive: 10m

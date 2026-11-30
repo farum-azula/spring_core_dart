@@ -500,6 +500,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterLoggingAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
       "line": 212,
       "injects": [],
@@ -522,6 +525,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterLoggingAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
       "line": 204,
       "injects": [],
@@ -546,6 +552,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('logging.enabled', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/logging_auto_configuration.dart",
       "line": 48,
@@ -673,6 +682,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterLoggingAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
       "line": 54,
       "injects": [],
@@ -751,6 +763,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('logging.enabled', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/logging_auto_configuration.dart",
       "line": 42,
@@ -885,6 +900,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('logging.enabled', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/logging_auto_configuration.dart",
       "line": 28,

@@ -6,7 +6,8 @@
 ///
 /// Declare one as a bean; every one is asked when the allow list is made.
 /// An entry has a form of `AllowedAddresses` (a host, `*.domain`, an
-/// address, a CIDR block, a URL whose host is taken). Contribute only what
+/// address, each with or without a port, a CIDR block, a URL whose host
+/// and port are taken). Contribute only what
 /// the application wrote itself: an address read from the network (a
 /// discovery document) is not allowed by hand.
 ///

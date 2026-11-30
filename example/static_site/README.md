@@ -85,6 +85,90 @@ spring:
   `text/javascript`; `server.mime-mappings.<extension>` adds or changes
   one.
 
+## In code
+
+**The files.** The same mapping, made by a `WebMvcConfigurer`. A mapping
+with the pattern `/**` replaces the one of `static-locations`. Use it for
+a location computed at run time, or for more mappings with caching of
+their own (fingerprinted assets kept for a year):
+
+```dart
+@Configuration()
+class SiteResources with WebMvcConfigurer {
+  @override
+  void addResourceHandlers(ResourceHandlerRegistry registry) => registry
+      .addResourceHandler(['/**'])
+      .addResourceLocations(['file:../app/build/web/'])
+      .setCompressed(true)
+      .setCacheControl(CacheControl.noCache());
+}
+```
+
+`spa-fallback`, `directory-index` and `server.mime-mappings` have no
+form in code: they stay properties, and apply to the mappings made in
+code too.
+
+**The API.** There is no functional router here (Spring's
+`RouterFunction`). The nearest code form of the controller is a
+`HandlerMapping` bean, asked after the controllers:
+
+```dart
+@Component()
+@Order(10)
+class InfoMapping implements HandlerMapping {
+  InfoMapping(
+    this._mapper,
+    this._clock,
+    @Value(r'${spring.application.name}') this._name,
+  );
+
+  final ObjectMapper _mapper;
+  final Clock _clock;
+  final String _name;
+
+  @override
+  HttpHandler? getHandler(ServerHttpRequest request) =>
+      request.path == '/api/info'
+      ? FunctionHttpHandler(
+          (request, response) => response.send(
+            200,
+            _mapper.writeValueAsString({
+              'name': _name,
+              'time': _clock.now().toIso8601String(),
+            }),
+            contentType: 'application/json',
+          ),
+        )
+      : null;
+}
+```
+
+A controller is shorter and checks more (methods, parameters, errors);
+a mapping is for paths only known at run time.
+
+**The app's pages.** The three screens, declared in a `ScreenRoutes`
+bean instead of with `@ScreenRoute` (the annotated screens and the bean
+are merged):
+
+```dart
+@Configuration()
+class SiteRoutes {
+  @Bean()
+  ScreenRoutes siteRoutes() => ScreenRoutes.route()
+      .screen('/', (_) => const HomePage(),
+          title: 'Home', content: 'resources:content/home.md')
+      .screen('/guide', (_) => const GuidePage(),
+          title: 'Guide', content: 'resources:content/guide.md')
+      .screen('/server', (_) => const ServerPage(), title: 'Server')
+      .notFound((_) => const NotFoundPage())
+      .build();
+}
+```
+
+`spring.flutter.web.dev-server.*` has no form in code: the generator
+writes it into `web_dev_config.yaml` for `flutter run`, before the app
+runs.
+
 ## Deploy
 
 ```bash

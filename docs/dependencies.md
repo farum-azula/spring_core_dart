@@ -61,8 +61,9 @@ an application's `dependencies` (`spring_core_dart`, `spring_boot_dart`,
 `spring_web_dart`, `spring_security_core` and every runtime starter:
 logging, scheduling, cache, RestClient, WebSocket, web, OAuth2 client,
 security, Flutter, Flutter Material, Flutter Cupertino, Flutter security,
-Flutter navigation, actuator) depend only on packages of this repository.
-Not even other Dart team packages are allowed there. Eight exceptions:
+Flutter navigation, Flutter scene, Flutter signals, actuator, AI, Flutter
+AI) depend only on packages of this repository. Not even other Dart team
+packages are allowed there. The exceptions:
 
 - the Dart team's `yaml`, which parses `application.yml` (Spring Boot uses
   SnakeYAML for this);
@@ -90,13 +91,18 @@ Not even other Dart team packages are allowed there. Eight exceptions:
   packages and the OAuth2 client only, **until it can be removed**
   ([section 2](#pointycastle-third-party-to-be-removed));
 - ⚠️ `signals_core`, a **third-party** package (reactive state), for
-  `spring_boot_starter_flutter_signals` alone: the owner allowed it for
-  that starter ([section 2](#2-exceptions));
+  `spring_boot_starter_flutter_signals` alone: allowed for that starter
+  ([section 2](#2-exceptions));
 - ⚠️ `flutter_scene`, a **third-party** package (the 3D engine on Flutter
   GPU), for `spring_boot_starter_flutter_scene` alone, with the `hooks`,
   `path` and `vector_math` of the Dart and Flutter teams it needs beside
-  it: the owner allowed it for that starter, and an app without the
-  starter gets none of it ([section 2](#2-exceptions)).
+  it: allowed for that starter, and an app without the starter gets
+  none of it ([section 2](#2-exceptions));
+- the Flutter team's A2UI packages (`a2ui_core`, `a2ui_flutter`,
+  `a2ui_agent`, `json_schema_builder`, from labs.flutter.dev), for
+  `spring_boot_starter_flutter_ai` alone, with ⚠️ the **third-party**
+  packages they bring, each listed and reviewed (`brings`:
+  [A2UI's third-party packages](#a2uis-third-party-packages)).
 
 **WebAssembly: every package an app can run in a browser compiles to
 it.** A Flutter web app built with `flutter build web --wasm` runs its
@@ -105,8 +111,9 @@ draws with Skwasm. One library that cannot be compiled to Wasm makes the
 whole app fall back to JavaScript, so the rule holds for every package an
 app can use there: `spring_core_dart`, `spring_boot_dart`, the logging,
 scheduling, cache, RestClient, WebSocket, data and Supabase starters,
-`spring_security_core`, `spring_search_dart` and the five Flutter
-starters, and for every dependency they bring (a new one is checked the
+`spring_security_core`, `spring_search_dart`, the AI starter and the
+Flutter starters (the scene and generative UI ones included), and for
+every dependency they bring (a new one is checked the
 same way before it is added). The server's packages (the web, actuator,
 OAuth2 client and security starters, `spring_boot_actuator`) compile to
 it too: a browser build has none of their modules
@@ -165,27 +172,40 @@ A package outside the rule is allowed only when it cannot be avoided.
 Each exception has a reason and, where possible, the packages of the
 repository that may pull it in (`allowedPackages` in
 `tool/check_dependencies.dart`). What an exception depends on is allowed
-too, but only through it.
+too, but only through it, unless the exception lists what it brings
+(`brings:`): then everything below it is checked as usual, and only the
+reviewed packages it names skip the publisher check, there and nowhere
+else. A new package below it from outside the Dart and Flutter teams
+fails the check until it is reviewed and added. The four A2UI exceptions
+are checked this way ([below](#a2uis-third-party-packages)).
 
 | Package | Publisher | Why it is allowed | Who may pull it |
 |---|---|---|---|
 | `very_good_analysis` | `verygood.ventures` (Very Good Ventures) | The lint rules of `analysis_options.yaml`, which CI's `quality` job enforces. Only rules (a YAML file), no code; a dev dependency of the workspace root, never of a package. | `spring_core_dart_workspace` only |
 | `melos` | `invertase.io` | Workspace scripts (`dart run melos run check`). It is a dev tool of the workspace root and is never a dependency of a package. | `spring_core_dart_workspace` only |
-| `postgres` | ⚠️ `agilord.com` (Istvan Soos) | The PostgreSQL driver; the owner allowed database drivers, as `sqlite3`. Only a dev dependency of `spring_boot_starter_data`, to test the driver glue the generator writes into applications that list `postgres` themselves; the starter's runtime never depends on it. Also a dependency of `load_bench` (not published), whose database scenarios run on PostgreSQL too, and of `supabase_example_server` (`example/supabase/server`, not published), which shows the Supabase starter's SQL path. Pure Dart: no entry for the workspace root. Its own dependencies (`buffer`, `charcode`, `pool`...) come only through it. | `spring_boot_starter_data` (dev) |
-| `sqlite3` | ⚠️ `simonbinder.eu` (Simon Binder) | The SQLite driver; the owner allowed database drivers. Only a dev dependency of `spring_boot_starter_data`, to test the driver glue the generator writes into applications that list `sqlite3` themselves; the starter's runtime never depends on it (pub has no optional dependencies, and `sqlite3` bundles a native library). | `spring_boot_starter_data` (dev); the workspace root (dev), so tests run from the root build SQLite too; `load_bench` (`tool/load_bench`, not published), the server the load tests measure, for its database scenarios |
+| `postgres` | ⚠️ `agilord.com` (Istvan Soos) | The PostgreSQL driver; database drivers are allowed, as `sqlite3`. Only a dev dependency of `spring_boot_starter_data`, to test the driver glue the generator writes into applications that list `postgres` themselves; the starter's runtime never depends on it. Also a dependency of `load_bench` (not published), whose database scenarios run on PostgreSQL too, and of `supabase_example_server` (`example/supabase/server`, not published), which shows the Supabase starter's SQL path. Pure Dart: no entry for the workspace root. Its own dependencies (`buffer`, `charcode`, `pool`...) come only through it. | `spring_boot_starter_data` (dev) |
+| `sqlite3` | ⚠️ `simonbinder.eu` (Simon Binder) | The SQLite driver; database drivers are allowed. Only a dev dependency of `spring_boot_starter_data`, to test the driver glue the generator writes into applications that list `sqlite3` themselves; the starter's runtime never depends on it (pub has no optional dependencies, and `sqlite3` bundles a native library). | `spring_boot_starter_data` (dev); the workspace root (dev), so tests run from the root build SQLite too; `load_bench` (`tool/load_bench`, not published), the server the load tests measure, for its database scenarios |
 | `material_color_utilities` | `material.io` (Google's Material team) | The Material 3 color math (pure Dart). `package:flutter` still depends on it in Flutter 3.50 and the Flutter SDK pins its version, so no Flutter package can avoid it. `material_ui` depends on it too, and `spring_boot_starter_flutter_cupertino` lists it itself, for the palette of a theme's seed color. | the Flutter packages only |
 | `pointycastle` | ⚠️ `bouncycastle.org` (Legion of the Bouncy Castle) | **Third-party, temporary.** The JWT signatures and the password hashes of the security packages, and the SHA-256 of PKCE and the ES256 DPoP proofs in the OAuth2 client, until a Dart team package covers them: [below](#pointycastle-third-party-to-be-removed). | `spring_security_core`, `spring_boot_starter_oauth2_client`, `spring_boot_starter_security`; the Flutter guide as a dev dependency (its integration test verifies the DPoP proofs of the platform keys) |
-| `flutter_scene` | ⚠️ `bdero.dev` (Brandon DeRosier) | **Third-party, allowed by the owner for one starter.** The 3D engine on Flutter GPU: WebGL2 in a browser, Impeller elsewhere. `spring_boot_starter_flutter_scene` is built on it; nothing else of the family depends on it, and an app without that starter does not get it. It brings packages of its own, allowed through it only: `scene` and `flutter_gpu_shaders` (`bdero.dev`), `image` and `archive` (`taosengine.com`), `posix` (`onepub.dev`), `flat_buffers` (no publisher on pub.dev), and the Dart team's `data_assets`, `web`, `yaml_edit`; `flutter_gpu` is the Flutter SDK's. | `spring_boot_starter_flutter_scene`; the scene showcase (`example/scene`, not published) |
-| `signals_core` | ⚠️ `rodydavis.com` (Rody Davis) | **Third-party, allowed by the owner for one starter.** Reactive state: a Dart port of Preact signals. `spring_boot_starter_flutter_signals` is built on its signals, computed values and effects; nothing else of the family depends on it. It brings `preact_signals` (the same publisher), allowed through it only. | `spring_boot_starter_flutter_signals` |
+| `flutter_scene` | ⚠️ `bdero.dev` (Brandon DeRosier) | **Third-party, allowed for one starter.** The 3D engine on Flutter GPU: WebGL2 in a browser, Impeller elsewhere. `spring_boot_starter_flutter_scene` is built on it; nothing else of the family depends on it, and an app without that starter does not get it. It brings packages of its own, allowed through it only: `scene` and `flutter_gpu_shaders` (`bdero.dev`), `image` and `archive` (`taosengine.com`), `posix` (`onepub.dev`), `flat_buffers` (no publisher on pub.dev), and the Dart team's `data_assets`, `web`, `yaml_edit`; `flutter_gpu` is the Flutter SDK's. | `spring_boot_starter_flutter_scene`; the scene showcase (`example/scene`, not published) |
+| `signals_core` | ⚠️ `rodydavis.com` (Rody Davis) | **Third-party, allowed for one starter.** Reactive state: a Dart port of Preact signals. `spring_boot_starter_flutter_signals` is built on its signals, computed values and effects; nothing else of the family depends on it. It brings `preact_signals` (the same publisher), allowed through it only. | `spring_boot_starter_flutter_signals` |
+| `a2ui_core` | `labs.flutter.dev` (the Flutter team's labs) | **For `spring_boot_starter_flutter_ai` alone.** A2UI's messages and surfaces. ⚠️ Through it **third-party** `preact_signals` (`rodydavis.com`), allowed with the starter's release (`brings`); the rest below it is checked. | `spring_boot_starter_flutter_ai` |
+| `a2ui_flutter` | `labs.flutter.dev` | For `spring_boot_starter_flutter_ai` alone: A2UI's rendering and basic catalog. It brings only packages of the Flutter and Dart teams (`video_player`, `path_parsing`), checked below it (an empty `brings`). | `spring_boot_starter_flutter_ai` |
+| `a2ui_agent` | `labs.flutter.dev` | For `spring_boot_starter_flutter_ai` alone: the model's prompt and the parsing of its reply. ⚠️ Through it **third-party** `antlr4` (`lingyu.li`), the parser of the Express format (`brings`); the rest below it is checked. | `spring_boot_starter_flutter_ai` |
+| `json_schema_builder` | `labs.flutter.dev` | For `spring_boot_starter_flutter_ai` alone: A2UI's component schemas. ⚠️ Through it **third-party** `decimal`, `rational` and `email_validator`, without a verified publisher, which run in the app when A2UI validates a model's reply (`brings`; [below](#a2uis-third-party-packages)); the rest below it is checked. | `spring_boot_starter_flutter_ai` |
 | `flutter_bloc` | ⚠️ `bloclibrary.dev` (Felix Angelov) | **Third-party, in one example only.** Bloc and Cubit. The Bloc showcase (`example/bloc`, not published) shows them as beans of an app, with no starter for them; no package of the family depends on it, and it brings `bloc`, `provider` and `nested`, allowed through it only. | the Bloc showcase (`example/bloc`) only |
 | `node_preamble` | none | `package:test` (Dart team) pulls it for browser tests. It has no publisher on pub.dev. | any package (through `test`) |
 
 ### pointycastle: third-party, to be removed
 
-`pointycastle` is the only third-party package an application of the
-family can get, and only with the security packages and the OAuth2
-client (which depends on `spring_security_core` anyway). It stays until it can
-be replaced, and the code is arranged so that replacing it is easy.
+`pointycastle` is the third-party package an application of the family
+gets with the security packages and the OAuth2 client (which depends on
+`spring_security_core` anyway). The other third-party packages come only
+with their own starter: `signals_core` (the signals starter),
+`flutter_scene` (the scene starter) and the packages A2UI brings
+(`spring_boot_starter_flutter_ai`, [below](#a2uis-third-party-packages)).
+`pointycastle` stays until it can be replaced, and the code is arranged so
+that replacing it is easy.
 
 **What it is.** The Dart port of Bouncy Castle (the cryptography library
 Spring Security's Argon2 and scrypt encoders use in Java), published by
@@ -253,6 +273,46 @@ What comes **only** through `melos`: `ansi_styles`, `conventional_commit`
 application. Dropping `melos` (its scripts can run as `tool/*.dart`) would
 remove it and the eight third-party packages it brings.
 
+### A2UI's third-party packages
+
+The Flutter team's A2UI packages (`a2ui_core`, `a2ui_flutter`,
+`a2ui_agent`, `json_schema_builder`, all `labs.flutter.dev`) are allowed
+for `spring_boot_starter_flutter_ai` alone, and what they bring is
+checked: each lists the reviewed third-party packages below it in
+`brings`, and every other package below them must be published by the
+Dart and Flutter teams. Reviewed on 2026-11-30 against the resolution of
+`spring_boot_starter_flutter_ai/pubspec.lock` and pub.dev's publishers:
+
+| Package | Version | Publisher | Through | What runs in the app |
+|---|---|---|---|---|
+| `preact_signals` | 7.0.0 | ⚠️ `rodydavis.com` (Rody Davis) | `a2ui_core` | The surfaces' reactive state; the same package `signals_core` brings. |
+| `antlr4` | 4.13.2 | ⚠️ `lingyu.li` | `a2ui_agent` | The ANTLR runtime: the parser of the Express format of a model's reply. |
+| `decimal` | 3.2.7 | ⚠️ none (no verified publisher) | `json_schema_builder` | The `multipleOf` check of a number when A2UI validates a model's reply against a component schema (`validateSync`). |
+| `rational` | 2.2.3 | ⚠️ none (no verified publisher) | `json_schema_builder` → `decimal` | `decimal`'s arithmetic. |
+| `email_validator` | 3.0.0 | ⚠️ none (no verified publisher) | `json_schema_builder` | The `format: email` check of the same validation. |
+
+Everything else below them is the Dart and Flutter teams': `video_player`
+(and its platform packages), `path_parsing`, `plugin_platform_interface`
+and `vector_math` (`flutter.dev`), `http`, `intl`, `args`, `logging` and
+the rest of their tree (`dart.dev`, `tools.dart.dev`), and
+`material_color_utilities` (`material.io`, an exception of its own).
+
+**Why `decimal`, `rational` and `email_validator` are noted.** They have
+no verified publisher: nothing on pub.dev ties them to an organisation,
+and whoever holds an uploader account can publish a new version. They
+are not test or build tools: A2UI's validator (`a2ui_core`) checks every
+reply of the model against the catalog's schemas with
+`json_schema_builder`, so their code runs in an app with
+`spring_boot_starter_flutter_ai`, on text a model wrote. What keeps the
+risk small: an application's lock file pins their versions, CI looks
+them up in the OSV database (`tool/check_vulnerabilities.dart --flutter`,
+which reads `spring_boot_starter_flutter_ai/pubspec.lock`), they are
+small pure Dart packages without dependencies of their own outside the
+Dart team (`decimal` needs `intl` and `rational`), and a new package
+below them fails `tool/check_dependencies.dart --flutter`. Review them
+again when A2UI's versions change; drop them from `brings` when A2UI no
+longer brings them (the check prints the names it no longer meets).
+
 ## 3. The packages of this repository
 
 Published packages go to pub.dev with one version for the whole family.
@@ -272,6 +332,7 @@ in its `pubspec.yaml`.
 | `spring_boot_starter_cache` | `@Cacheable`, `@CachePut`, `@CacheEvict`, `CacheManager` | yes | `spring_boot_dart`, `spring_boot_starter_logging` | same as logging |
 | `spring_boot_starter_data` | Spring Data: entities, repositories, derived queries, transactions, locks, SQL databases (the driver is the application's), migrations | yes | `spring_boot_actuator` (the `db` health indicator), `spring_boot_dart`, `spring_boot_starter_logging` | same as logging, plus `spring_boot_starter_cache`, `postgres`, `sqlite3` |
 | `spring_boot_starter_restclient` | `RestClient` from `spring.http.*`: the `RestClientBuilder` bean, HTTP service clients (`@HttpExchange`, `@ImportHttpServices`) in groups, the `httpTransport` bean with its allowed addresses | yes (from 0.10.1) | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_web_dart` | same as logging |
+| `spring_boot_starter_ai` | Spring AI 2.1: `ChatClient`, tools, every provider's models (HTTP service clients), embeddings, RAG, sessions, the MCP server and client | yes (from its first release, the one after 0.10.1) | `spring_boot_dart`, `spring_boot_starter_data` (the JDBC sessions), `spring_boot_starter_logging`, `spring_boot_starter_restclient` | same as logging, plus `sqlite3` |
 | `spring_boot_starter_websocket` | `@WebSocketClient` clients, the Phoenix Channels client (`@PhoenixChannel`); `@WebSocketEndpoint` server endpoints (served by the web starter) | yes | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_web_dart` | same as logging |
 | `spring_boot_actuator` | Spring Boot Actuator's endpoints and their model: `@Endpoint` beans, health with indicators and groups, info contributors, mappings; no HTTP (the data and security starters depend on it for the `db` health indicator, `EndpointRequest` and the roles of `when-authorized`) | yes | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_web_dart` | `build_runner`, `spring_core_dart_generator`, `spring_boot_starter_test`, `test` |
 | `spring_boot_starter_web` | Spring MVC: `@RestController`, the `dart:io` server, `ProblemDetail`, SSE, filters, CORS | yes | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_web_dart` | `build_runner`, `spring_core_dart_generator`, `spring_boot_starter_test`, `spring_boot_starter_websocket`, `test` |
@@ -286,11 +347,13 @@ in its `pubspec.yaml`.
 | `spring_boot_starter_flutter_navigation` | Navigation of Flutter apps: `@ScreenRoute` screens, shells with a stack per branch, `RouteTemplate` and `context.route`, the browser's addresses, route and branch scopes, `RouteContentView` | yes | `flutter`, `flutter_web_plugins` (SDK), `spring_boot_dart`, `spring_boot_starter_flutter`, `spring_web_dart` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
 | `spring_boot_starter_flutter_scene` | 3D scenes of Flutter apps on `flutter_scene`: `SpringSceneView` and `SceneBackdrop` (plain widgets where scenes do not draw), the engine's one start with the splash, the models of `spring.flutter.scene.models.*`, the application's scene, the scenes' tab of the debug panel | yes (from its first release, the one after 0.8.0) | `flutter` (SDK), `flutter_scene` (⚠️ third-party, [an exception](#2-exceptions)), `hooks` and `path` (for `build_hooks.dart`), `vector_math`, `clock` (a scene's time without its pauses), `spring_boot_dart`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
 | `spring_boot_starter_flutter_signals` | Reactive state in the beans of Flutter apps: `@Signal` fields, `@Computed` values (also from a `Future` or a `Stream`), `@Effect` methods, widgets built again for the fields they read, the Signals tab of the debug panel | yes (from its first release, the one after 0.8.0) | `flutter` (SDK), `signals_core` (⚠️ third-party, [an exception](#2-exceptions)), `spring_boot_dart`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
+| `spring_boot_starter_flutter_ai` | Generative UI on A2UI: components as beans over introspected data, their catalog | yes (from its first release, the one after 0.10.1) | `a2ui_agent`, `a2ui_core`, `a2ui_flutter`, `json_schema_builder` (⚠️ [exceptions](#2-exceptions), with third-party packages through them), `flutter` (SDK), `spring_boot_dart`, `spring_boot_starter_ai`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
 | `spring_boot_starter_supabase` | Supabase: its database through Spring Data (the REST API, or SQL), its Auth through Spring Security, Realtime as streams, Storage as a template and as declared buckets, Edge Functions as declared interfaces; its own client, no third-party package | not yet (after its tests against the whole of Supabase; a git dependency until then) | `spring_boot_dart`, `spring_boot_starter_cache`, `spring_boot_starter_data`, `spring_boot_starter_logging`, `spring_boot_starter_restclient`, `spring_boot_starter_websocket`, `spring_security_core`, `spring_web_dart` | same as logging |
 | `spring_boot_starter_edge` | The application as a function behind the fetch API: Supabase Edge Functions, Cloudflare Workers, AWS Lambda, Deno Deploy, Netlify, Vercel; the build to JavaScript or WebAssembly and the platforms' entry files | not yet (its first release is to be decided) | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_boot_starter_web`, `spring_web_dart` | `build_runner`, `spring_boot_starter_security`, `spring_boot_starter_test`, `spring_core_dart_generator`, `test` |
 | `spring_boot_starter_test` | Tests (`springBootTest`, `@SpringBootTest`) | yes | `spring_boot_dart`, `spring_web_dart`, `matcher`, `test_api` | `test` |
 | `dart_spring_language_server` (`extensions/language_server`) | Language server for the editor extensions | no | `spring_boot_dart`, `spring_core_dart`, `analyzer`, `yaml` | `test` |
 | `neon_books_server` (`example/server_guide`) | The server guide: a bookstore's server using every feature | no | the web, security, RestClient, WebSocket, cache and scheduling starters (which bring the rest) | `build_runner`, `spring_boot_starter_test`, `spring_core_dart_generator`, `test` |
+| `ai_guide` (`example/ai_guide`) | The AI guide: Spring AI on a local Ollama, a chapter per Spring profile | no | `spring_boot_starter_ai` (which brings the rest) | `build_runner`, `spring_core_dart_generator` |
 | `neon_books_app` (`example/flutter_guide`) | The Flutter guide: the bookstore's app, a client of the server guide | no | `flutter` (SDK), `spring_boot_starter_flutter_security` (which brings the Flutter starter, the OAuth2 client and `spring_security_core`), the RestClient, WebSocket, cache and scheduling starters | `build_runner`, `flutter_lints`, `flutter_test`, `integration_test` (SDK), `spring_boot_starter_test`, `spring_core_dart_generator` |
 | `neon_ui` (`example/themes/neon_ui`) | The NEON design system: widgets and a YAML theme for apps of type `widgets` | no | `flutter` (SDK), `spring_boot_starter_flutter` | `build_runner`, `flutter_lints`, `flutter_test` (SDK), `spring_core_dart_generator` |
 | `theme_showcase_neon` (`example/themes/neon`) | The NEON theme showcase: an app of type `widgets` on `neon_ui` | no | `flutter` (SDK), `neon_ui`, `spring_boot_starter_flutter` | `build_runner`, `flutter_lints`, `flutter_test` (SDK), `spring_core_dart_generator` |
@@ -315,7 +378,7 @@ stays in the repository, outside CI; no package depends on it.
 
 **One resolution per Flutter package.** Everything except the Flutter
 packages is one pub workspace, with one `pubspec.lock` at the root. Each
-Flutter package (the five Flutter starters and the Flutter apps under
+Flutter package (the Flutter starters and the Flutter apps under
 `example/`) resolves on its own, with its own `pubspec.lock`, and reaches
 the repository's packages by path. The reason:
 `flutter_test` pins `test_api`, which would hold the workspace's `test`
@@ -855,15 +918,19 @@ repository use other ecosystems:
   extension needs. It talks to the Dart language server above.
 - **CI** (`.github/workflows`). Uses `actions/*` (GitHub),
   `dart-lang/setup-dart` (Dart team) and Node.js, which runs the SpEL and
-  JSON tests compiled to JavaScript. The `quality` job adds
-  `VeryGoodOpenSource/very_good_coverage` (Very Good Ventures: reads
+  JSON tests compiled to JavaScript. The `quality` job's coverage gate is
+  the repository's own `tool/coverage.dart --min-coverage` (it reads
   `coverage/lcov.info` and fails below the minimum), the `vulnerabilities`
-  job Google's `osv-scanner` (Go, built from source in the job), the
+  job adds Google's `osv-scanner` (Go, built from source in the job), the
   `differential` job a JDK and Maven (Spring Boot). The nightly `Load`
   workflow downloads [oha](https://github.com/hatoo/oha) (Rust, a release
   binary of a fixed version checked by its SHA-256), the load generator of
-  `tool/load.dart` ([Load testing](load-testing.md)). Dependabot updates the
-  pub dependencies and the actions weekly.
+  `tool/load.dart` ([Load testing](load-testing.md)). The workflows that
+  hold more than a read-only token pin their actions by commit SHA, the
+  version in a comment: `publish.yml` (pub.dev's OIDC token),
+  `release.yml` (it pushes the release commit and tag) and
+  `language-server.yml` (it uploads to the release). Dependabot updates
+  the pub dependencies and the actions weekly, the pinned ones included.
 
 ## 11. Adding a dependency
 

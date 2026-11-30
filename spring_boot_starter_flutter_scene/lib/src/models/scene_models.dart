@@ -14,8 +14,8 @@ import 'package:spring_boot_starter_flutter_scene/src/properties/scene_propertie
 ///   flutter:
 ///     scene:
 ///       models:
-///         hero:
-///           source: asset:assets/models/hero.glb
+///         crate:
+///           source: asset:assets/models/crate.glb
 ///           preload: eager
 /// ```
 ///
@@ -27,7 +27,7 @@ import 'package:spring_boot_starter_flutter_scene/src/properties/scene_propertie
 ///   final ObjectProvider<SceneModels> models;
 ///
 ///   // No bean when the app runs with scenes turned off.
-///   Future<void> open() async => models.getIfAvailable()?['hero'].load();
+///   Future<void> open() async => models.getIfAvailable()?['crate'].load();
 /// }
 /// ```
 ///

@@ -1,0 +1,21 @@
+# Chapter mcp-server: an MCP server on stdin and stdout. A client (the
+# mcp-client chapter, an IDE, Claude Desktop) starts it as a process:
+#
+#   dart run bin/main.dart --spring.profiles.active=mcp-server
+#
+# No model is needed. application.yml puts the server in the build
+# (spring.ai.mcp.server.enabled, stdio) and switches it off in the other
+# chapters.
+spring:
+  main:
+    banner-mode: off           # stdout is the protocol's: nothing else on it
+  ai:
+    mcp:
+      server:
+        name: lantern-library
+        version: 1.0.0
+        instructions: The Lantern Library's catalog and opening hours.
+
+logging:
+  console:
+    target: stderr             # the logs off stdout

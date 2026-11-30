@@ -1,4 +1,7 @@
 # The site: the app widget, its theme and the dev server of `flutter run`.
+site:
+  server-info:
+    timeout: 10s
 spring:
   application:
     name: static-site

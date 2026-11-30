@@ -181,6 +181,9 @@
         "@ConditionalOnProperty('enabled', prefix: 'spring.search', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnProperty('indexing', prefix: 'spring.search')"
       ],
+      "modules": [
+        "springSearchDartAutoConfiguration"
+      ],
       "source": "package:spring_search_dart/src/search_auto_configuration.dart",
       "line": 20,
       "injects": [],
@@ -216,6 +219,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springSearchDartAutoConfiguration"
+      ],
       "source": "package:spring_search_dart/src/config/search_properties.dart",
       "line": 20,
       "injects": [],
@@ -290,6 +296,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('enabled', prefix: 'spring.search', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springSearchDartAutoConfiguration"
       ],
       "source": "package:spring_search_dart/src/search_auto_configuration.dart",
       "line": 40,

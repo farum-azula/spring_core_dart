@@ -69,6 +69,7 @@ const builtInConstraintMessages = {
   'Email': 'must be a well-formed email address',
   'Future': 'must be a future date',
   'FutureOrPresent': 'must be a date in the present or in the future',
+  'Length': 'length must be between {min} and {max}',
   'Max': 'must be less than or equal to {value}',
   'Min': 'must be greater than or equal to {value}',
   'Negative': 'must be less than 0',
@@ -82,5 +83,4 @@ const builtInConstraintMessages = {
   'Pattern': 'must match "{regexp}"',
   'Positive': 'must be greater than 0',
   'PositiveOrZero': 'must be greater than or equal to 0',
-  'Size': 'size must be between {min} and {max}',
 };

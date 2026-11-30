@@ -37,6 +37,10 @@ concurrency:
   group: supabase-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The jobs only read the repository: the GITHUB_TOKEN gets nothing else.
+permissions:
+  contents: read
+
 jobs:
   changes:
     # At night there is nothing to compare, and only `hosted` runs.
@@ -45,11 +49,12 @@ jobs:
     outputs:
       affected: ${{ github.event_name == 'workflow_dispatch' || contains(steps.affected.outputs.packages, 'spring_boot_starter_supabase') || contains(steps.affected.outputs.packages, 'example/supabase/server') || contains(steps.affected.outputs.packages, 'spring_boot_starter_edge') || contains(steps.affected.outputs.packages, 'example/supabase/function') }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -68,9 +73,11 @@ jobs:
     if: needs.changes.outputs.affected == 'true'
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -92,9 +99,11 @@ jobs:
     if: needs.changes.outputs.affected == 'true'
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -120,13 +129,15 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
-      - uses: supabase/setup-cli@v3
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 3.1.0
 
@@ -265,10 +276,12 @@ jobs:
             echo "::notice::No hosted project: the secrets SUPABASE_STACK_URL, SUPABASE_STACK_ANON_KEY and SUPABASE_STACK_SERVICE_ROLE_KEY are not set. Nothing ran."
           fi
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
         if: steps.project.outputs.given == 'true'
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         if: steps.project.outputs.given == 'true'
         with:
           sdk: stable

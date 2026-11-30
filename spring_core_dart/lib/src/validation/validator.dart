@@ -3,7 +3,7 @@ import 'package:spring_core_dart/src/validation/errors.dart';
 /// A check of an object written in code: it looks at the object and
 /// records each problem in an [Errors].
 ///
-/// Most rules fit the constraint annotations (`@NotBlank()`, `@Size`), which
+/// Most rules fit the constraint annotations (`@NotBlank()`, `@Length`), which
 /// `BeanValidator`, the validator the framework uses, checks for you. Write
 /// a [Validator] for the rules that do not: two fields that must agree, a
 /// value that depends on another one, a lookup. Add it to

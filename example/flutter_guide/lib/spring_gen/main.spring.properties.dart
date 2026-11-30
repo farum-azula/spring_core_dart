@@ -141,7 +141,7 @@ List<_i4.Introspection<Object>> get $applicationPropertiesIntrospections => [
         initialValue: r'NEON Books',
         get: _$get14,
         set: _$set15,
-        annotations: [_i4.Size(min: 1, max: 40)],
+        annotations: [_i4.Length(min: 1, max: 40)],
       ),
       _i4.IntrospectedProperty<_i3.AppProperties>(
         r'navigation',

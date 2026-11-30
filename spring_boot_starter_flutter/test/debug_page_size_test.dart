@@ -41,7 +41,7 @@ void main() {
     expect(kind(_resource('https://a.b/', initiator: 'navigation')), 'code');
     expect(kind(_resource('https://a.b/f/inter.WOFF2?v=1')), 'fonts');
     expect(
-      kind(_resource('https://a.b/heroes/74', initiator: 'img')),
+      kind(_resource('https://a.b/covers/74', initiator: 'img')),
       'images',
     );
     expect(kind(_resource('https://a.b/api/user')), 'other');

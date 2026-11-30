@@ -98,6 +98,10 @@ const Map<String, String> _$dartDefines = {
     ),
   if (bool.hasEnvironment('LOGGING_THRESHOLD_FILE'))
     'LOGGING_THRESHOLD_FILE': String.fromEnvironment('LOGGING_THRESHOLD_FILE'),
+  if (bool.hasEnvironment('SITE_SERVERINFO_TIMEOUT'))
+    'SITE_SERVERINFO_TIMEOUT': String.fromEnvironment(
+      'SITE_SERVERINFO_TIMEOUT',
+    ),
   if (bool.hasEnvironment('SPRING_APPLICATION_GROUP'))
     'SPRING_APPLICATION_GROUP': String.fromEnvironment(
       'SPRING_APPLICATION_GROUP',
@@ -1051,6 +1055,10 @@ const Map<String, String> _$dartDefines = {
     ),
   if (bool.hasEnvironment('logging.threshold.file'))
     'logging.threshold.file': String.fromEnvironment('logging.threshold.file'),
+  if (bool.hasEnvironment('site.server-info.timeout'))
+    'site.server-info.timeout': String.fromEnvironment(
+      'site.server-info.timeout',
+    ),
   if (bool.hasEnvironment('spring.application.group'))
     'spring.application.group': String.fromEnvironment(
       'spring.application.group',

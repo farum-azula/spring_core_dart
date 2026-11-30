@@ -29,6 +29,48 @@ service locator and no `close()` of its own.
   `SpringBlocObserver` is a `BeanFactoryPostProcessor`, which the
   container runs before it makes any other bean.
 
+## In code
+
+**Blocs made by `@Bean` methods.** The blocs here are components. The
+same beans can come from `@Bean` methods of a configuration class, for a
+bloc of a package you cannot annotate, or one whose arguments are chosen
+in code. A `@Bean` method's object gets its `close()` called when its
+bean is destroyed (the inferred destroy method), so these blocs need
+neither `@Component()` nor `ClosedWithBean`:
+
+```dart
+@Configuration()
+class BlocConfig {
+  @Bean()
+  CounterCubit counterCubit() => CounterCubit();
+
+  @Bean()
+  BooksBloc booksBloc(BookRepository repository) => BooksBloc(repository);
+
+  @Bean()
+  @Scope(NavigationScopes.route)
+  DraftCubit draftCubit() => DraftCubit();
+}
+```
+
+**A bloc taken in code.** `context.bean<CounterCubit>()` is the widget's
+way; elsewhere it is the context's `getBean`:
+`app.getBean<CounterCubit>()` in a test, or
+`SpringScope.of(context).getBean<CounterCubit>()`.
+
+**The blocs heard in code.** Instead of the journal's `@EventListener`
+methods, code that is not a bean (a widget's `State`) adds a listener to
+the context and removes it when it goes away:
+
+```dart
+final registration = SpringScope.of(context, listen: false)
+    .addListener<BlocStateChanged>(
+      (change) => log.info('${change.bloc}: ${change.current} → ${change.next}'),
+    );
+// in dispose():
+registration.remove();
+```
+
 ## Run
 
 ```bash

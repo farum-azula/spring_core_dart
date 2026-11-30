@@ -48,13 +48,13 @@ void main() {
         );
         expect(
           _messages('abc', const [
-            Size(
+            Length(
               max: 2,
               message:
-                  'Too long: {jakarta.validation.constraints.Size.message}',
+                  'Too long: {jakarta.validation.constraints.Length.message}',
             ),
           ]),
-          ['Too long: size must be between 0 and 2'],
+          ['Too long: length must be between 0 and 2'],
         );
         expect(
           _messages(1, const [
@@ -105,7 +105,7 @@ void main() {
     test('in BeanValidator messages', () {
       expect(
         _messages('abc', const [
-          Size(
+          Length(
             max: 2,
             message: r'\{max\} is {max}, \$\{max\} or \${max}, \$5 \\ ok',
           ),
@@ -133,10 +133,10 @@ void main() {
 
     test('in Constraint.interpolate', () {
       expect(
-        const Size(max: 20).interpolate(r'\{max} is {max}'),
+        const Length(max: 20).interpolate(r'\{max} is {max}'),
         '{max} is 20',
       );
-      expect(const Size(max: 20).interpolate(r'a \\{max}'), r'a \20');
+      expect(const Length(max: 20).interpolate(r'a \\{max}'), r'a \20');
     });
   });
 }

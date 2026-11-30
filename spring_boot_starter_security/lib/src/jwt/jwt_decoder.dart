@@ -205,8 +205,9 @@ VerificationKey? parseJwk(Map<String, Object?> jwk) {
 typedef JwkFetcher = Future<String> Function(Uri uri);
 
 /// The default [JwkFetcher]: a `GET` of [uri] with a `RestClient` of its
-/// own, which calls only the host of [uri] (its public addresses, or
-/// `localhost`, or the address [uri] names), with 10-second timeouts.
+/// own, which calls only the host of [uri] on its port (its public
+/// addresses, or `localhost`, or the address [uri] names), with 10-second
+/// timeouts.
 /// Every decoder the starter builds uses the application's transport
 /// instead ([transportJwkFetcher]).
 ///
@@ -620,7 +621,8 @@ abstract final class JwtDecoders {
   ///
   /// With [allowedAddresses] (the allow list of the transport [fetcher]
   /// sends through), the host of the `jwks_uri` the metadata names joins
-  /// it, by host name only (`OAuth2ProviderAllowedAddresses.allowDiscovered`).
+  /// it, by host name only and on its port only
+  /// (`OAuth2ProviderAllowedAddresses.allowDiscovered`).
   ///
   /// The metadata is fetched at the first token, not at startup, so the
   /// provider may start later. While it cannot be fetched, tokens fail

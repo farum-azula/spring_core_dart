@@ -34,7 +34,7 @@ import 'package:spring_core_dart/src/validation/constraints.dart';
 /// `required` lists the constructor parameters the mapper needs (required,
 /// not nullable, not read-only) and the properties marked `@NotNull`.
 /// Constraints become keywords whatever their groups: `@NotEmpty`,
-/// `@NotBlank` (also the pattern `\S`), `@Size`, `@Min`, `@Max`,
+/// `@NotBlank` (also the pattern `\S`), `@Length`, `@Min`, `@Max`,
 /// `@DecimalMin`, `@DecimalMax`, `@Positive`, `@PositiveOrZero`,
 /// `@Negative`, `@NegativeOrZero`, `@Matches` (anchored, without its
 /// flags), `@Email` and `@Each` (for the elements).
@@ -105,7 +105,64 @@ final class JsonSchemaGenerator {
     return result;
   }
 
+  /// The schema of any [type] the mappers read: a class, a list or map
+  /// of them (`ListType(ClassType<Book>())`), an enum, a scalar; the
+  /// classes it uses in its `$defs`. For a value that is not a class of
+  /// its own, such as the `List<Book>` a model is asked to answer with.
+  Map<String, Object?> schemaOfType(TypeInfo<Object?> type) =>
+      _Run(this, null).rootOfType(type);
+
+  /// The schema of an object made of [properties]: the arguments of a
+  /// method (a tool's), each with its type, its constraints and its
+  /// description; the classes they use in its `$defs`.
+  ///
+  /// ```dart
+  /// JsonSchemaGenerator().schemaOfProperties([
+  ///   JsonSchemaProperty('isbn', const ClassType<String>(),
+  ///       description: 'The ISBN-13',
+  ///       annotations: [Length(min: 13, max: 13)]),
+  ///   JsonSchemaProperty('copies', const ClassType<int>(), required: false),
+  /// ]);
+  /// ```
+  Map<String, Object?> schemaOfProperties(
+    List<JsonSchemaProperty> properties,
+  ) => _Run(this, null).rootOfProperties(properties);
+
   String _nameOf(Type type) => introspector.forType(type)?.className ?? '$type';
+}
+
+/// One property of [JsonSchemaGenerator.schemaOfProperties]: its JSON
+/// [name], its [type], whether the object must have it, its constraints
+/// ([annotations], the validation constraints and `@JsonFormat`) and a
+/// [description].
+final class JsonSchemaProperty {
+  /// The property [name] of [type].
+  const JsonSchemaProperty(
+    this.name,
+    this.type, {
+    this.required = true,
+    this.nullable = false,
+    this.annotations = const [],
+    this.description,
+  });
+
+  /// The JSON name.
+  final String name;
+
+  /// The type of its value.
+  final TypeInfo<Object?> type;
+
+  /// Whether the object must have it.
+  final bool required;
+
+  /// Whether its value may be `null`.
+  final bool nullable;
+
+  /// Its constraints, as on a class's property.
+  final List<Object> annotations;
+
+  /// What it is, for a reader of the schema (a model).
+  final String? description;
 }
 
 enum _Kind { string, number, array, object, other }
@@ -114,18 +171,63 @@ final class _Run {
   _Run(this.generator, this.rootIntrospection);
 
   final JsonSchemaGenerator generator;
-  final Introspection<Object> rootIntrospection;
+
+  /// The class the schema is of, `#`; `null` for the schema of a type or
+  /// of a list of properties.
+  final Introspection<Object>? rootIntrospection;
   final _names = <Introspection<Object>, String>{};
   final _defs = <String, Map<String, Object?>>{};
 
   Introspector get introspector => generator.introspector;
 
   Map<String, Object?> root() {
-    final body = objectSchema(rootIntrospection);
+    final root = rootIntrospection!;
+    final body = objectSchema(root);
     return {
       r'$schema': JsonSchemaGenerator.draft,
-      'title': rootIntrospection.className,
+      'title': root.className,
       ...body,
+      if (_defs.isNotEmpty) r'$defs': _defs,
+    };
+  }
+
+  Map<String, Object?> rootOfType(TypeInfo<Object?> type) {
+    final body = propertySchema(type, type.type, false, const []);
+    return {
+      r'$schema': JsonSchemaGenerator.draft,
+      ...body,
+      if (_defs.isNotEmpty) r'$defs': _defs,
+    };
+  }
+
+  Map<String, Object?> rootOfProperties(List<JsonSchemaProperty> properties) {
+    final schemas = <String, Object?>{};
+    final required = <String>[];
+    for (final property in properties) {
+      final schema = propertySchema(
+        property.type,
+        property.type.type,
+        property.nullable,
+        property.annotations,
+      );
+      schemas[property.name] = {
+        ...schema,
+        'description':
+            ?(property.description ??
+            property.annotations
+                .whereType<JsonPropertyDescription>()
+                .firstOrNull
+                ?.value),
+      };
+      if (property.required) {
+        required.add(property.name);
+      }
+    }
+    return {
+      r'$schema': JsonSchemaGenerator.draft,
+      'type': 'object',
+      'properties': schemas,
+      if (required.isNotEmpty) 'required': required,
       if (_defs.isNotEmpty) r'$defs': _defs,
     };
   }
@@ -243,6 +345,9 @@ final class _Run {
       } else if (writeOnly) {
         schema['writeOnly'] = true;
       }
+      if (find<JsonPropertyDescription>() case final description?) {
+        schema['description'] = description.value;
+      }
       properties[jsonName] = schema;
       final requiredByConstructor =
           parameter != null &&
@@ -256,6 +361,9 @@ final class _Run {
     }
     return {
       'type': 'object',
+      if (classAnnotations.whereType<JsonClassDescription>().firstOrNull
+          case final description?)
+        'description': description.value,
       'properties': properties,
       if (required.isNotEmpty) 'required': required,
     };
@@ -428,7 +536,7 @@ final class _Run {
         case NotBlank():
           length(1, null);
           pattern(r'\S');
-        case Size(:final min, :final max):
+        case Length(:final min, :final max):
           length(min, max == 0x7FFFFFFF ? null : max);
         case Min(:final value) when kind == _Kind.number:
           schema['minimum'] = value;

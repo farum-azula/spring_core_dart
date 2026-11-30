@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 
 ObservationContext _stopped(String name, int ms, {Object? error}) =>
@@ -114,6 +115,68 @@ void main() {
       expect(notified, 1);
       await tester.pump(observations.interval);
       expect(notified, 2);
+    });
+
+    // A widget test fails on a timer left pending: none starts here, so
+    // the test ends without pumping past the interval.
+    testWidgets('starts no timer while nothing listens', (tester) async {
+      final observations = TimelineObservations();
+      addTearDown(observations.dispose);
+      for (var i = 0; i < 5; i++) {
+        observations.onStop(_stopped('a', i));
+      }
+      expect(observations.stats['a']!.count, 5);
+      var notified = 0;
+      observations.addListener(() => notified++);
+      await tester.pump(observations.interval);
+      expect(notified, 0);
+      observations.onStop(_stopped('a', 1));
+      await tester.pump(observations.interval);
+      expect(notified, 1);
+    });
+
+    testWidgets('the bean is disposed with the application context: a '
+        'pending notification ends with it', (tester) async {
+      await tester.pumpWidget(
+        SpringApplicationWidget(
+          application: () => SpringApplication(
+            [
+              BeanModule(
+                'test',
+                const [],
+                resources: {
+                  'application.properties': EmbeddedResource.text(
+                    'spring.flutter.app.type=widgets\n',
+                  ),
+                },
+              ),
+            ],
+            autoConfigurations: [
+              springBootAutoConfiguration,
+              springBootStarterFlutterAutoConfiguration,
+              springBootStarterFlutterDebugTimelineAutoConfiguration,
+            ],
+            bannerMode: BannerMode.off,
+          ),
+          home: const SizedBox(key: Key('home')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final context = SpringScope.of(
+        tester.element(find.byKey(const Key('home'))),
+      );
+      final observations = context.getBean<TimelineObservations>();
+      observations
+        ..addListener(() {})
+        ..onStop(_stopped('a', 1));
+
+      // The widget goes, its context closes: the timer of the pending
+      // notification is cancelled, and the bean is disposed.
+      await tester.pumpWidget(const SizedBox());
+      expect(
+        () => ChangeNotifier.debugAssertNotDisposed(observations),
+        throwsFlutterError,
+      );
     });
   });
 

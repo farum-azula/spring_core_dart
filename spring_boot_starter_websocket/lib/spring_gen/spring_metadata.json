@@ -177,6 +177,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebsocketAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_websocket/src/web_socket_auto_configuration.dart",
       "line": 99,
       "injects": [],
@@ -232,6 +235,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(PhoenixSocketFactory)"
+      ],
+      "modules": [
+        "springBootStarterWebsocketAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_websocket/src/web_socket_auto_configuration.dart",
       "line": 76,
@@ -310,6 +316,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebsocketAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_websocket/src/web_socket_auto_configuration.dart",
       "line": 60,
       "injects": [],
@@ -377,6 +386,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebsocketServerAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_websocket/src/web_socket_auto_configuration.dart",
       "line": 132,
       "injects": [],
@@ -444,6 +456,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebsocketAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_websocket/src/config/web_socket_properties.dart",
       "line": 9,
       "injects": [],
@@ -477,6 +492,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterWebsocketServerAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_websocket/src/web_socket_auto_configuration.dart",
       "line": 127,
       "injects": [],
@@ -535,6 +553,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(WebSocketTransport)"
+      ],
+      "modules": [
+        "springBootStarterWebsocketAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_websocket/src/web_socket_auto_configuration.dart",
       "line": 44,

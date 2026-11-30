@@ -7,14 +7,14 @@ import 'package:test/test.dart';
 void main() {
   group('Locales', () {
     test('normalize and candidates', () {
-      expect(Locales.normalize('ru-ru'), 'ru_RU');
+      expect(Locales.normalize('pt-pt'), 'pt_PT');
       expect(Locales.normalize('EN'), 'en');
       // A four-letter second part is a script (Java's resource bundle
       // names: messages_sr_Latn_RS.properties).
       expect(Locales.normalize('sr_latn_RS'), 'sr_Latn_RS');
       expect(Locales.normalize(null), '');
       expect(Locales.normalize(' '), '');
-      expect(Locales.candidates('ru_RU'), ['ru_RU', 'ru']);
+      expect(Locales.candidates('pt_PT'), ['pt_PT', 'pt']);
       expect(Locales.candidates(''), isEmpty);
     });
   });
@@ -24,20 +24,20 @@ void main() {
     setUp(() {
       source = StaticMessageSource()
         ..addMessages({'greeting': 'Hello {0}', 'plain': "It's raw"}, '')
-        ..addMessage('greeting', 'ru', 'Привет {0}')
-        ..addMessage('greeting', 'ru_UA', 'Вітаю {0}')
+        ..addMessage('greeting', 'pt', 'Olá {0}')
+        ..addMessage('greeting', 'pt_BR', 'Oi {0}')
         ..addMessage('only.de', 'de', 'Hallo');
     });
 
     test('locale fallback chain', () {
       expect(source.getMessage('greeting', args: ['Ada']), 'Hello Ada');
       expect(
-        source.getMessage('greeting', args: ['Ada'], locale: 'ru-RU'),
-        'Привет Ada',
+        source.getMessage('greeting', args: ['Ada'], locale: 'pt-PT'),
+        'Olá Ada',
       );
       expect(
-        source.getMessage('greeting', args: ['Ada'], locale: 'ru_UA'),
-        'Вітаю Ada',
+        source.getMessage('greeting', args: ['Ada'], locale: 'pt_BR'),
+        'Oi Ada',
       );
       expect(
         source.getMessage('greeting', args: ['Ada'], locale: 'fr'),
@@ -73,12 +73,12 @@ void main() {
         'Default 1',
       );
       expect(
-        () => source.getMessage('missing', locale: 'ru'),
+        () => source.getMessage('missing', locale: 'pt'),
         throwsA(
           isA<NoSuchMessageException>().having(
             (e) => e.toString(),
             'text',
-            allOf(contains("'missing'"), contains("'ru'")),
+            allOf(contains("'missing'"), contains("'pt'")),
           ),
         ),
       );
@@ -160,8 +160,8 @@ void main() {
       File('${temp.path}/i18n/messages.properties')
         ..createSync(recursive: true)
         ..writeAsStringSync('hello=Hello {0}\nonly.base=base');
-      File('${temp.path}/i18n/messages_ru.properties')
-          .writeAsStringSync('hello=Привет {0}');
+      File('${temp.path}/i18n/messages_pt.properties')
+          .writeAsStringSync('hello=Olá {0}');
       File('${temp.path}/i18n/errors.properties')
           .writeAsStringSync('hello=from errors\nerror=Error');
     });
@@ -173,12 +173,12 @@ void main() {
       )..addBasenames(['file:${temp.path}/i18n/errors']);
       expect(source.basenames, hasLength(2));
       expect(
-        source.getMessage('hello', args: ['Ada'], locale: 'ru_RU'),
-        'Привет Ada',
+        source.getMessage('hello', args: ['Ada'], locale: 'pt_PT'),
+        'Olá Ada',
       );
       expect(source.getMessage('hello', args: ['Ada']), 'Hello Ada');
       expect(source.getMessage('error'), 'Error');
-      expect(source.getMessage('only.base', locale: 'ru'), 'base');
+      expect(source.getMessage('only.base', locale: 'pt'), 'base');
       File('${temp.path}/i18n/messages.properties')
           .writeAsStringSync('hello=Changed {0}');
       expect(
@@ -253,17 +253,17 @@ void main() {
       source.defaultLocale = 'de';
       expect(source.getMessage('only.base', locale: 'fr'), 'Basis');
       source
-        ..defaultLocale = 'ru'
+        ..defaultLocale = 'pt'
         ..fallbackToSystemLocale = true;
-      expect(source.fallbackLocale, 'ru');
+      expect(source.fallbackLocale, 'pt');
     });
 
     test('MessageSourceAccessor uses its default locale', () {
       final source = ReloadableResourceBundleMessageSource(
         basenames: ['file:${temp.path}/i18n/messages'],
       );
-      final accessor = MessageSourceAccessor(source, defaultLocale: 'ru');
-      expect(accessor.getMessage('hello', args: ['Ada']), 'Привет Ada');
+      final accessor = MessageSourceAccessor(source, defaultLocale: 'pt');
+      expect(accessor.getMessage('hello', args: ['Ada']), 'Olá Ada');
       expect(
         accessor.getMessage('hello', args: ['Ada'], locale: 'en'),
         'Hello Ada',
@@ -273,7 +273,7 @@ void main() {
         accessor.getMessageFromResolvable(
           const DefaultMessageSourceResolvable(['hello'], arguments: ['x']),
         ),
-        'Привет x',
+        'Olá x',
       );
       expect(
         MessageSourceAccessor(source).getMessage('hello', args: ['x']),

@@ -348,6 +348,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterSignalsAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 70,
       "injects": [],
@@ -436,6 +439,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterSignalsAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 100,
       "injects": [],
@@ -480,6 +486,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterSignalsAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 84,
       "injects": [],
@@ -555,6 +564,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterSignalsAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 77,
       "injects": [],
@@ -641,6 +653,12 @@
       "conditions": [
         "@ConditionalOnMissingBean(SignalWidgetNames)"
       ],
+      "modules": [
+        "springBootStarterFlutterSignalsDebugAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugGraphAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugGraphPaneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 240,
       "injects": [],
@@ -723,6 +741,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.signals.debug.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnProperty('spring.flutter.signals.debug.log.enabled', havingValue: 'true')"
+      ],
+      "modules": [
+        "springBootStarterFlutterSignalsDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 330,
@@ -836,6 +857,13 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(SignalsDebugRecorder)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSignalsDebugAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugConsoleAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugGraphAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugGraphPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 214,
@@ -1110,6 +1138,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.signals.debug.enabled', havingValue: 'true', matchIfMissing: true)"
       ],
+      "modules": [
+        "springBootStarterFlutterSignalsDebugAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 315,
       "injects": [],
@@ -1172,6 +1203,12 @@
       "conditions": [
         "@ConditionalOnMissingBean(DebugGraphBuilders)"
       ],
+      "modules": [
+        "springBootStarterFlutterSignalsDebugAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugGraphAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugGraphPaneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 259,
       "injects": [],
@@ -1196,6 +1233,11 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(SignalsGraphLayer)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugGraphAutoConfiguration",
+        "springBootStarterFlutterSignalsDebugGraphPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 278,
@@ -1398,6 +1440,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.debug.console.enabled', havingValue: 'true', matchIfMissing: true)"
       ],
+      "modules": [
+        "springBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 405,
       "injects": [],
@@ -1484,6 +1529,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterSignalsAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_signals/src/properties/signals_properties.dart",
       "line": 8,
       "injects": [],
@@ -1554,6 +1602,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnProperty('spring.flutter.debug.console.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterSignalsDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
       "line": 370,

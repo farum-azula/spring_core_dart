@@ -367,6 +367,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/properties/oauth2_client_properties.dart",
       "line": 205,
       "injects": [],
@@ -400,6 +403,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/properties/oauth2_rest_client_properties.dart",
       "line": 6,
       "injects": [],
@@ -430,6 +436,9 @@
         "@ConditionalOnBean(ClientRegistrationRepository)",
         "@ConditionalOnMissingBean(OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest>)"
       ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 207,
       "injects": [],
@@ -458,6 +467,9 @@
         "@ConditionalOnBean(ClientRegistrationRepository)",
         "@ConditionalOnMissingBean(OAuth2AuthorizedClientManager)"
       ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 312,
       "injects": [],
@@ -485,6 +497,9 @@
       "conditions": [
         "@ConditionalOnBean(ClientRegistrationRepository)",
         "@ConditionalOnMissingBean(OAuth2AuthorizedClientService)"
+      ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 159,
@@ -533,6 +548,9 @@
         "@ConditionalOnBean(ClientRegistrationRepository)",
         "@ConditionalOnMissingBean(OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest>)"
       ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 247,
       "injects": [],
@@ -560,6 +578,9 @@
       "conditions": [
         "@_OnClientsConfigured()",
         "@ConditionalOnMissingBean(ClientRegistrationRepository)"
+      ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 130,
@@ -590,6 +611,9 @@
         "@_OnClientSecretJwt()",
         "@ConditionalOnMissingBean(OAuth2ClientSecretResolver)"
       ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 190,
       "injects": [],
@@ -617,6 +641,9 @@
       "conditions": [
         "@ConditionalOnBean(ClientRegistrationRepository)",
         "@ConditionalOnMissingBean(DPoPKey)"
+      ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 177,
@@ -662,6 +689,9 @@
       "conditions": [
         "@ConditionalOnBean(OAuth2AuthorizedClientManager)",
         "@ConditionalOnMissingBean(OAuth2ClientHttpRequestInterceptor)"
+      ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 364,
@@ -727,6 +757,9 @@
       "conditions": [
         "@_OnClientsConfigured()"
       ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 351,
       "injects": [],
@@ -758,6 +791,9 @@
         "@ConditionalOnBooleanProperty('spring.security.oauth2.client.restclient.enabled', matchIfMissing: true)",
         "@ConditionalOnBean(OAuth2ClientHttpRequestInterceptor)"
       ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 385,
       "injects": [],
@@ -786,6 +822,9 @@
         "@ConditionalOnBean(ClientRegistrationRepository)",
         "@ConditionalOnMissingBean(OAuth2UserService<OAuth2UserRequest, OAuth2User>)"
       ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 280,
       "injects": [],
@@ -813,6 +852,9 @@
       "conditions": [
         "@ConditionalOnBean(ClientRegistrationRepository)",
         "@ConditionalOnMissingBean(OidcIdTokenDecoder)"
+      ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 267,
@@ -843,6 +885,9 @@
         "@ConditionalOnBean(ClientRegistrationRepository)",
         "@ConditionalOnMissingBean(OAuth2UserService<OidcUserRequest, OidcUser>)"
       ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 297,
       "injects": [],
@@ -870,6 +915,9 @@
       "conditions": [
         "@ConditionalOnBean(ClientRegistrationRepository)",
         "@ConditionalOnMissingBean(OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest>)"
+      ],
+      "modules": [
+        "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
       "line": 227,

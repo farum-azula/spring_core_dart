@@ -477,5 +477,21 @@
       ]
     }
   ],
-  "profiles": []
+  "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterCacheAutoConfiguration",
+    "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterEdgeAutoConfiguration",
+    "springBootStarterEdgeStartupChecksAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterOauth2ClientAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration",
+    "springBootStarterSchedulingAutoConfiguration",
+    "springBootStarterSecurityAutoConfiguration",
+    "springBootStarterSecurityOAuth2ClientAutoConfiguration",
+    "springBootStarterWebAutoConfiguration",
+    "springBootStarterWebRateLimitAutoConfiguration",
+    "springSecurityCoreAutoConfiguration"
+  ]
 }

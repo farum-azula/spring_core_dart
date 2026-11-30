@@ -40,8 +40,17 @@ Rules every plan follows:
 `RestTemplate`), `@Retryable` and `RetryTemplate` in core, and the
 discontinued Feign starter replaced by them everywhere.
 
+**Release 0.11.0 (the owner, 28 November 2026):** Spring AI
+([spring_ai.md](spring_ai.md)) — `spring_boot_starter_ai` on the API of
+Spring AI 2.1, every provider an `@HttpExchange` client, MCP
+([spring_ai_mcp.md](spring_ai_mcp.md)); its Flutter tools in another starter
+([spring_boot_starter_flutter_ai.md](spring_boot_starter_flutter_ai.md));
+both released with the family's next version, tested live on Ollama only,
+so far.
+
 **Release 1.0.0 (the owner, 26 November 2026)**, after 0.10 ships with
-its full review: [release_1_0.md](release_1_0.md) — Redis in the data starter, Spring AI,
+its full review: [release_1_0.md](release_1_0.md) — Spring AI (first in
+0.11.0; Redis was taken out on 28 November 2026),
 a full security check and code review with the docs brought up to date,
 the site's performance and its move to the released framework, a
 database explorer in the Flutter debug tools, and last Flutter tests

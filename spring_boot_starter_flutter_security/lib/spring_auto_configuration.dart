@@ -37,7 +37,7 @@ import 'package:spring_boot_starter_flutter_security/src/web/web_crypto_dpop_key
 import 'package:spring_boot_starter_flutter_security/src/window/loopback_authorization_window.dart';
 import 'package:spring_boot_starter_flutter_security/src/window/platform_authorization_window.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart'
-    hide Banner, Size;
+    hide Banner;
 
 // The auto-configurations this package builds on (the Flutter starter's,
 // the OAuth2 client's and, through them, logging, the RestClient starter,
@@ -223,7 +223,8 @@ final class _OnClientRegistrations implements Condition {
 ///   starter's allow list (`httpClientAllowedAddresses`) and its
 ///   `spring.http.clients.connect-timeout`; it comes before that
 ///   starter's `httpTransport`, which then backs off;
-/// - `webServerAllowedAddresses`, the server's host on that allow list;
+/// - `webServerAllowedAddresses`, the server's host on its port on that
+///   allow list;
 /// - `serverOAuth2LoginService`, the [ServerOAuth2LoginService] of the
 ///   app;
 ///
@@ -613,14 +614,26 @@ final BeanModule springBootStarterFlutterSecurityAutoConfiguration = BeanModule(
           _OnServerMode(),
         ]),
       ],
-      // The app's server (server-url, or the page's own origin): the web
-      // login and the app's calls go there.
+      // The app's server (server-url, or the page's own origin), its host
+      // on its port: the web login and the app's calls go there.
       create: (r) {
-        final host = r
-            .dependency<FlutterWebSecurityProperties>()
-            .server(r.dependency<BrowserPage>().location)
-            .host;
-        return AllowedAddressesContributor.of([if (host.isNotEmpty) host]);
+        final server = r.dependency<FlutterWebSecurityProperties>().server(
+          r.dependency<BrowserPage>().location,
+        );
+        if (server.host.isEmpty) {
+          return const AllowedAddressesContributor.of([]);
+        }
+        if (server.scheme.isNotEmpty) {
+          return AllowedAddressesContributor.of([
+            '${Uri(scheme: server.scheme, host: server.host, port: server.port)}',
+          ]);
+        }
+        final host = server.host.contains(':')
+            ? '[${server.host}]'
+            : server.host;
+        return AllowedAddressesContributor.of([
+          if (server.hasPort) '$host:${server.port}' else host,
+        ]);
       },
     ),
     BeanDefinition<ServerOAuth2LoginService>(

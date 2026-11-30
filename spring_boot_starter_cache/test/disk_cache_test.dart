@@ -9,25 +9,25 @@ import 'package:test/test.dart';
 
 import 'books.dart';
 
-final class Hero {
-  Hero(this.name, this.level);
+final class Author {
+  Author(this.name, this.born);
 
-  factory Hero.fromJson(Object? json) {
+  factory Author.fromJson(Object? json) {
     final map = json! as Map<String, Object?>;
-    return Hero(map['name']! as String, map['level']! as int);
+    return Author(map['name']! as String, map['born']! as int);
   }
 
   final String name;
-  final int level;
+  final int born;
 
-  Map<String, Object?> toJson() => {'name': name, 'level': level};
+  Map<String, Object?> toJson() => {'name': name, 'born': born};
 
   @override
   bool operator ==(Object other) =>
-      other is Hero && other.name == name && other.level == level;
+      other is Author && other.name == name && other.born == born;
 
   @override
-  int get hashCode => Object.hash(name, level);
+  int get hashCode => Object.hash(name, born);
 }
 
 final class _Resources implements ResourceLoader {
@@ -38,10 +38,10 @@ final class _Resources implements ResourceLoader {
 void main() {
   final introspector = Introspector()
     ..register(
-      Introspection<Hero>(
-        fromJson: Hero.fromJson,
-        toJson: (hero) => hero.toJson(),
-        className: 'Hero',
+      Introspection<Author>(
+        fromJson: Author.fromJson,
+        toJson: (author) => author.toJson(),
+        className: 'Author',
       ),
     );
   final mapper = ObjectMapper(introspector: introspector);
@@ -67,7 +67,7 @@ void main() {
     clock: () => now,
   );
 
-  DiskCache cache(DiskCacheManager manager, [String name = 'heroes']) =>
+  DiskCache cache(DiskCacheManager manager, [String name = 'authors']) =>
       manager.getCache(name)! as DiskCache;
 
   setUp(() {
@@ -78,17 +78,20 @@ void main() {
   test('what is put comes back as what it was, after a restart too', () async {
     final first = cache(manager());
     final values = <Object, Object?>{
-      'name': 'Lina',
-      'level': 25,
-      'kda': 3.5,
-      'won': true,
+      'name': 'Frank Herbert',
+      'born': 1920,
+      'rating': 4.5,
+      'translated': true,
       'none': null,
-      'hero': Hero('Lina', 25),
-      'team': [Hero('Lina', 25), Hero('Doom', 21)],
-      'tags': {'carry', 'mid'},
-      'by role': {'mid': Hero('Lina', 25)},
-      'levels': [25, 21],
-      'portrait': UrlResource(Uri.parse('https://cdn.example.com/lina.png')),
+      'author': Author('Frank Herbert', 1920),
+      'authors': [
+        Author('Frank Herbert', 1920),
+        Author('Ursula K. Le Guin', 1929),
+      ],
+      'tags': {'novel', 'classic'},
+      'by genre': {'novel': Author('Frank Herbert', 1920)},
+      'years': [1920, 1929],
+      'portrait': UrlResource(Uri.parse('https://cdn.example.com/herbert.png')),
     };
     for (final MapEntry(:key, :value) in values.entries) {
       first.put(key, value);
@@ -102,8 +105,8 @@ void main() {
       expect(hit!.value, value, reason: '$key');
       expect(hit.value.runtimeType, value.runtimeType, reason: '$key');
     }
-    final team = (await second.retrieve('team'))!.value;
-    expect(team, isA<List<Hero>>());
+    final authors = (await second.retrieve('authors'))!.value;
+    expect(authors, isA<List<Author>>());
     expect(await second.retrieve('missing'), isNull);
   });
 
@@ -152,7 +155,7 @@ void main() {
   test('a value it cannot keep is not kept: the method runs again', () async {
     final first = cache(manager())
       ..put('stream', Object())
-      ..put('empty', <Hero>[])
+      ..put('empty', <Author>[])
       ..put('mixed', ['a', 1]);
     await first.flush();
     expect(await store.list(DiskCacheManager.root), isEmpty);
@@ -205,17 +208,20 @@ void main() {
   });
 
   test('fixed names: another cache is none', () {
-    final fixed = manager(cacheNames: ['heroes']);
-    expect(fixed.getCache('heroes'), isNotNull);
+    final fixed = manager(cacheNames: ['authors']);
+    expect(fixed.getCache('authors'), isNotNull);
     expect(fixed.getCache('items'), isNull);
-    expect(fixed.cacheNames, ['heroes']);
+    expect(fixed.cacheNames, ['authors']);
   });
 
   test('keys: the same text in every run, told apart by kind', () {
     String key(Object? k) => canonicalCacheKey(k, mapper, introspector);
     expect(key('1'), isNot(key(1)));
     expect(key(1), isNot(key(1.0)));
-    expect(key(Hero('Lina', 25)), key(Hero('Lina', 25)));
+    expect(
+      key(Author('Frank Herbert', 1920)),
+      key(Author('Frank Herbert', 1920)),
+    );
     expect(key(SimpleKey(['a', 1])), '["k",["a",["i","1"]]]');
     expect(
       key(UrlResource(Uri.parse('https://x.test/a.png'))),

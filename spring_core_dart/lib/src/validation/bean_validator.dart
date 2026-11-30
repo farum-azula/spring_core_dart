@@ -58,11 +58,11 @@ final class ConstraintViolation {
   /// class-level constraint.
   final Object? invalidValue;
 
-  /// The finished message, placeholders filled in, such as `size must be
-  /// between 0 and 20`.
+  /// The finished message, placeholders filled in, such as `length must
+  /// be between 0 and 20`.
   final String message;
 
-  /// The message before interpolation, such as `size must be between
+  /// The message before interpolation, such as `length must be between
   /// {min} and {max}`.
   final String? messageTemplate;
 
@@ -209,7 +209,7 @@ final class ResolvableAttribute implements MessageSourceResolvable {
 /// @Introspected()
 /// class SignupForm {
 ///   @NotBlank()
-///   @Size(max: 20)
+///   @Length(max: 20)
 ///   String name = '';
 ///
 ///   @Min(18)

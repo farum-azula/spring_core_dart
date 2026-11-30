@@ -164,17 +164,17 @@ Then:
 also gives `@Component`, `@Value`, `@ConfigurationProperties`,
 `@SpringBootApplication`, events, validation and JSON.
 
-Two names are left out because Flutter has its own: Boot's startup
-`Banner` (Flutter has a `Banner` widget) and the validation constraint
-`Size` (`dart:ui` has `Size`). The constraint is exported as
-`SizeConstraint`:
+One name is left out because Flutter has its own: Boot's startup
+`Banner` (Flutter has a `Banner` widget). The validation constraint on a
+length is the core's `Length` (Jakarta's `@Size`; `dart:ui` has a
+`Size`):
 
 ```dart
 // A title from the configuration must be 1 to 60 characters long.
 @ConfigurationProperties('shop')
 @Validated()
 class ShopProperties {
-  @SizeConstraint(min: 1, max: 60)
+  @Length(min: 1, max: 60)
   String title = 'Books';
 }
 ```
@@ -1350,7 +1350,7 @@ spring:
         max-age: 7d              # past it: used, and asked again
         max-entry-size: 50MB     # larger: read from the network each time
         locations:               # the first rule that matches
-          - pattern: https://avatars.steamstatic.com/**
+          - pattern: https://images.example.com/**
             max-age: 1d
           - pattern: https://api.example.com/**
             enabled: false
@@ -1360,11 +1360,11 @@ spring:
 
 ```dart
 // Any resource; an image now, a type of the app's own by a renderer bean.
-ResourceView(player.avatarUrl, width: 40, height: 40, fit: BoxFit.cover,
+ResourceView(book.coverUrl, width: 40, height: 40, fit: BoxFit.cover,
     shape: const CircleBorder(), placeholder: const AvatarPlaceholder())
 
 // For Flutter's widgets that take an ImageProvider.
-CircleAvatar(backgroundImage: ResourceImage(player.avatarUrl))
+CircleAvatar(backgroundImage: ResourceImage(book.coverUrl))
 ```
 
 A `ResourceRenderer` bean shows a media type of the app's own in a
@@ -2133,6 +2133,42 @@ void main() {
     await tester.pump();
     expect(find.text('2'), findsOneWidget);
   });
+}
+```
+
+The same as a `@SpringBootTest` class. A class has no widget tests yet:
+`@WidgetTest` methods, which get a `WidgetTester`, are planned. Its
+`@Test()` methods check the beans behind the widgets, with the same
+properties and fakes:
+
+```dart
+// test/counter_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_app/main.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+
+import 'spring_gen/counter.test.spring.dart'; // generated
+
+@SpringBootTest(properties: {'counter.step': 2})
+@DirtiesContext() // a fresh Counter for every test
+class CounterTest {
+  @TestBean()
+  final Clock clock = FixedClock();
+
+  @Autowired()
+  late Counter counter;
+
+  @Test()
+  void incrementAddsTheStep() {
+    counter.increment();
+    expect(counter.value, 2);
+  }
+}
+
+void main() {
+  // No testWidgets in the file: set up Flutter's binding for the beans.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  runSpringTests();
 }
 ```
 

@@ -245,7 +245,7 @@ void main() {
       expect(metadata.getProperty('score').toString(), contains('double?'));
       expect(metadata.toString(), 'Introspection<Person>');
       expect(
-        metadata.getProperty('name')!.annotationsOf<Size>().single.max,
+        metadata.getProperty('name')!.annotationsOf<Length>().single.max,
         10,
       );
       expect(registry.forType(Address), same(addressIntrospection));

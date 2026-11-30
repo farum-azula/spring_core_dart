@@ -1268,7 +1268,7 @@ class ShopLimits {
   @NotBlank()
   String title = 'Shop';
 
-  @SizeConstraint(min: 1)        // @Size; named SizeConstraint in Flutter apps
+  @Length(min: 1)                // Jakarta's @Size
   List<String> currencies = ['EUR'];
 }
 ```
@@ -1876,6 +1876,7 @@ spring:
       allowed-addresses:
         - api.neon.books
         - 10.20.0.0/16
+        - localhost:11434   # one local port
     serviceclient:
       catalog:
         base-url: https://catalog.neon.books
@@ -1893,7 +1894,7 @@ spring:
 ```properties
 spring.http.clients.connect-timeout=2s
 spring.http.clients.read-timeout=10s
-spring.http.clients.allowed-addresses=api.neon.books,10.20.0.0/16
+spring.http.clients.allowed-addresses=api.neon.books,10.20.0.0/16,localhost:11434
 spring.http.serviceclient.catalog.base-url=https://catalog.neon.books
 spring.http.serviceclient.catalog.default-header.X-Tenant=neon
 spring.http.serviceclient.catalog.apiversion.default=2
@@ -1906,11 +1907,11 @@ spring.http.serviceclient.catalog.read-timeout=5s
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `spring.http.clients.allowed-addresses` | list | empty | The hosts and addresses the transport may call; **every other one is denied**, private networks and loopback included. An entry is a host (`api.neon.books`), its subdomains (`*.neon.books`), an address (`203.0.113.7`), a CIDR block (`10.20.0.0/16`), a URL whose host is taken, or `*` for any host with a public address. The groups' `base-url` hosts and the OAuth2 providers' configured endpoints are on it by themselves. A name opens only public addresses: list the block of a private network (or `localhost`) too; cloud metadata (`169.254.169.254`) needs its own entry. In a browser only the URL's host is checked. Not in Spring Boot |
+| `spring.http.clients.allowed-addresses` | list | empty | The hosts and addresses the transport may call; **every other one is denied**, private networks and loopback included. An entry is a host (`api.neon.books`), its subdomains (`*.neon.books`), an address (`203.0.113.7`, `[2001:db8::7]`), a CIDR block (`10.20.0.0/16`), a URL (its host on its port, the scheme's when it writes none), or `*` for any host with a public address; a host or an address may name a port (`localhost:11434`, `203.0.113.7:8080`, `[2001:db8::7]:9000`) and is then allowed on that port only, without one on every port. The groups' `base-url` hosts (each on its port) and the OAuth2 providers' configured endpoints are on it by themselves. A name opens only public addresses: list the block of a private network (or `localhost`) too; cloud metadata (`169.254.169.254`) needs its own entry. In a browser only the URL's host is checked. Not in Spring Boot |
 | `spring.http.clients.connect-timeout` | duration | `10s` | The longest wait for a connection; `0`: none |
 | `spring.http.clients.read-timeout` | duration | `60s` | The longest wait for data (the response, then between two chunks of the body); `0`: none |
 | `spring.http.clients.redirects` | `follow-when-possible`, `follow`, `dont-follow` | `follow-when-possible` | Whether redirects are followed |
-| `spring.http.serviceclient.<group>.base-url` | URL | none | The base of the group's calls; its host is allowed |
+| `spring.http.serviceclient.<group>.base-url` | URL | none | The base of the group's calls; its host is allowed on its port |
 | `spring.http.serviceclient.<group>.default-header.<name>` | list | none | Headers sent with every call of the group |
 | `spring.http.serviceclient.<group>.apiversion.default` | string | none | The API version of the group's calls whose exchange annotation gives no `version:`. It needs an inserter (`apiversion.insert.*`, or one a `RestClientCustomizer` sets): without one the start fails |
 | `spring.http.serviceclient.<group>.apiversion.insert.header` | string | none | The header that holds the version (`API-Version`) |
@@ -4699,7 +4700,7 @@ application's widgets as a tree from top to bottom
   value is short: a string quoted and cut at 60 characters, a list, set
   or map by its length (`List(6)`, `Map(2)`), another iterable as
   `Iterable` (counting it would run it), a function as `Function`, an
-  object by its type (`PassportPlayer`, never `Instance of …`); a row
+  object by its type (`Book`, never `Instance of …`); a row
   marked `▸` opens on a tap into the whole value (a list's first 20
   items, the whole string, an object's `toString()`, called only then).
   A name that looks secret (`SecretNames.looksSecret`: `password`,
@@ -5502,8 +5503,8 @@ spring:
       canvas: engine
       preload: eager
       models:
-        hero:
-          source: asset:assets/models/hero.glb
+        crate:
+          source: asset:assets/models/crate.glb
           preload: lazy
       materials:
         glass:
@@ -5526,8 +5527,8 @@ spring.flutter.scene.max-frame-rate=30
 spring.flutter.scene.pixel-ratio=1.5
 spring.flutter.scene.canvas=engine
 spring.flutter.scene.preload=eager
-spring.flutter.scene.models.hero.source=asset:assets/models/hero.glb
-spring.flutter.scene.models.hero.preload=lazy
+spring.flutter.scene.models.crate.source=asset:assets/models/crate.glb
+spring.flutter.scene.models.crate.preload=lazy
 spring.flutter.scene.materials.glass.source=assets/materials/glass.fmat
 spring.flutter.scene.materials.glass.preload=eager
 spring.flutter.scene.app.enabled=true
@@ -5555,7 +5556,7 @@ spring.flutter.scene.app.camera.fov=45
 | `spring.flutter.scene.pause-off-screen` | `true` / `false` | `true` | Whether a scene scrolled off the screen stops drawing |
 | `spring.flutter.scene.preload` | `eager` / `lazy` | `lazy` | When the engine starts: with the splash, or when the first scene shows. The default of a model's own `preload` |
 | `spring.flutter.scene.engine-log` | `true` / `false` | `true` | Whether the engine's own messages (it writes them with `debugPrint`) are records of the application's log, under the logger `flutter_scene` (`logging.level.flutter_scene`) |
-| `spring.flutter.scene.models.<name>.source` | asset or address | none (required) | The model's `.glb` file: an asset (`asset:assets/models/hero.glb`) or an `https` address (`http` with `spring.remote.allow-insecure`; in a browser its server must allow the page's origin). Not a file of `lib/resources/`, which is embedded into the code |
+| `spring.flutter.scene.models.<name>.source` | asset or address | none (required) | The model's `.glb` file: an asset (`asset:assets/models/crate.glb`) or an `https` address (`http` with `spring.remote.allow-insecure`; in a browser its server must allow the page's origin). Not a file of `lib/resources/`, which is embedded into the code |
 | `spring.flutter.scene.models.<name>.preload` | `eager` / `lazy` | as `spring.flutter.scene.preload` | When the model is loaded: with the splash, or when a scene first shows it |
 | `spring.flutter.scene.materials.<name>.source` | path | none (required) | The material's `.fmat` file by its path from the app's root (`assets/materials/glass.fmat`, no `asset:`). The app's build hook (`buildSceneAssets`) compiles it and fails when a material named here is not there; at run time the compiled material is loaded, not this file. `SpringSceneMesh(material: 'glass')` and `SceneMaterials` take it by its name |
 | `spring.flutter.scene.materials.<name>.preload` | `eager` / `lazy` | as `spring.flutter.scene.preload` | When its programs are loaded: with the splash, or when a scene first shows it (the first frame of that scene waits for it) |
@@ -6696,7 +6697,7 @@ spring.datasource.password=s3cret
   with `en_US.UTF-8` puts `a_b` before `Cryptonomicon`, where the in-memory
   store and SQLite compare code units. `ignoreCase` is `lower()`, which folds
   the letters the locale knows (`C`: ASCII only); on SQLite it is a `lower` the
-  driver registers (Dart's `toLowerCase`), so `findByTitleIgnoreCase('ДЮНА')`
+  driver registers (Dart's `toLowerCase`), so `findByTitleIgnoreCase('ÜBER DIE BRÜCKE')`
   and `ä`/`Ä` match as in the in-memory store. `ON DELETE RESTRICT` is
   looked at when the statement ends, not row by row as in SQLite, so deleting a
   parent and its child in one statement works.

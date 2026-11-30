@@ -1269,6 +1269,7 @@ final BeanModule springBootStarterFlutterDebugTimelineAutoConfiguration =
         source: _debugSource,
         conditions: [_debugFeatureOn('timeline')],
         create: (_) => TimelineObservations(),
+        preDestroy: (observations) => observations.dispose(),
       ),
       BeanDefinition<DebugTimeline>(
         name: 'debugTimeline',

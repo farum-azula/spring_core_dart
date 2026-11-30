@@ -8,7 +8,7 @@ its README is the reference; `example/scene` shows it). The owner decided
 to release it: it goes to pub.dev with the family's next version (a new
 package's first version is published by a person, `tool/publish.dart`);
 until then an app takes it by git. It grew out of a prototype in the Dota
-Passport site (`~/dev/dota2passport`, `app/packages/neon_scene`): a neon
+Passport site (its `neon_scene` package): a neon
 frame with a hologram glass around ordinary widgets, on `flutter_scene`
 0.24.3 as published. Everything under
 [What the prototype showed](#what-the-prototype-showed) was measured there

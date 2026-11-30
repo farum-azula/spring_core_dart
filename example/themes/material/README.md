@@ -114,6 +114,66 @@ the not-found page.
 - `lib/src/widgets/styled_widgets.dart`: the widgets of our own, built with
   `ThemeStates` and `ThemeAnimation`.
 
+## In code
+
+The app keeps its look in YAML on purpose. The same themes can be
+changed in code where YAML ends, or when a value is known only at run
+time.
+
+**A theme added at run time.** The `SpringThemes` bean's `load` takes
+the keys of the YAML, relative to `spring.flutter.theme`, and the app
+shows them at once (`loadYaml` takes a YAML document, from a server for
+example). Every key of the pages works there: colors, typography,
+components, styles, motion, loaders, background.
+
+```dart
+class DuskButton extends SpringStatelessWidget<(SpringThemes, ThemeSelection)> {
+  const DuskButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final (themes, selection) = beans;
+    return TextButton(
+      onPressed: () {
+        themes.load({
+          'themes.ocean-dusk.extends': 'ocean',
+          'themes.ocean-dusk.brightness': 'dark',
+        });
+        selection.select('ocean-dusk');
+      },
+      child: const Text('Ocean at dusk'),
+    );
+  }
+}
+```
+
+A theme loaded this way has no `AppThemes` constant and adds no
+`context.theme` getter: the build writes both from the YAML.
+
+**Material where the properties end.** A `ThemeCustomizer` bean changes
+every `ThemeData` made from the properties; a `ThemeData` bean named
+`theme` replaces `light`, one named `darkTheme` replaces `dark`:
+
+```dart
+@Component()
+class RoundedChips implements ThemeCustomizer {
+  @override
+  ThemeData customize(ThemeData theme, SpringThemeData spring) => theme.copyWith(
+    chipTheme: theme.chipTheme.copyWith(shape: const StadiumBorder()),
+  );
+}
+```
+
+**Reading the theme.** `SpringTheme.of(context)` reads by name
+(`space('m')`, `textStyle('code')`, `tokenColor('brand.accent')`), and the
+`MaterialThemes` bean gives any theme as a `ThemeData`
+(`themes.theme('ocean')`).
+
+**The splash.** `SpringApplicationWidget(splash: (context) => ...)`
+builds the Flutter splash in code, over the theme's `splash`. The splash
+the generator writes into `web/index.html`, shown before Flutter runs,
+comes from the YAML only.
+
 ## Tests
 
 ```bash

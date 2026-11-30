@@ -1,0 +1,4 @@
+tags:
+  # test/live/: the app against a real Ollama, skipped unless OLLAMA_LIVE
+  # is set.
+  live:

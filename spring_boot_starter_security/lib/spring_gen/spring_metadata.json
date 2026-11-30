@@ -252,6 +252,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(PrincipalRoleChecker)"
       ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 516,
       "injects": [],
@@ -280,6 +283,9 @@
       "conditions": [
         "@ConditionalOnBean(OAuth2AuthorizedClientService)",
         "@ConditionalOnMissingBean(OAuth2AuthorizedClientRepository)"
+      ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 430,
@@ -333,6 +339,9 @@
         "@ConditionalOnProperty('spring.security.cookie.secret')",
         "@ConditionalOnMissingBean(CookieSigner)"
       ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 249,
       "injects": [],
@@ -373,6 +382,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(SecurityFilterChain)"
       ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 403,
       "injects": [],
@@ -403,6 +415,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 234,
       "injects": [],
@@ -617,6 +632,9 @@
         "@_OnNoResourceServerProperties()",
         "@_OnNoClientRegistrationsOrUserProperties()"
       ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 354,
       "injects": [],
@@ -685,6 +703,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(JwtAuthenticationConverter)"
       ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 342,
       "injects": [],
@@ -723,6 +744,9 @@
         "@ConditionalOnMissingBean(JwtDecoder)",
         "@_OnResourceServerProperties()"
       ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 263,
       "injects": [],
@@ -749,6 +773,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 508,
       "injects": [],
@@ -776,6 +803,9 @@
       "conditions": [
         "@_OnClientRegistrations()",
         "@ConditionalOnMissingBean(OidcIdTokenDecoder)"
+      ],
+      "modules": [
+        "springBootStarterSecurityOAuth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 577,
@@ -805,6 +835,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(ProgramWideAuthenticationMonitor)"
+      ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 466,
@@ -841,6 +874,9 @@
       "conditions": [
         "@_OnResourceServerProperties()"
       ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 323,
       "injects": [],
@@ -868,6 +904,9 @@
       "conditions": [
         "@ConditionalOnProperty('management.health.securityContext.enabled', havingValue: 'true')",
         "@ConditionalOnMissingBean(SecurityContextHealthIndicator)"
+      ],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 478,
@@ -899,6 +938,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 448,
       "injects": [],
@@ -946,6 +988,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
       "line": 49,
       "injects": [],
@@ -988,6 +1033,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSecurityAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
       "line": 502,
       "injects": [],

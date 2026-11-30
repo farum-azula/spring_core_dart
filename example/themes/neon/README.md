@@ -97,6 +97,56 @@ checks that every quoted line is in the resources.
   `TileGrid`: tiles in as many columns as the width holds, a row as tall
   as its tallest tile (the Overview's pieces).
 
+## In code
+
+The app keeps its look in YAML on purpose. The same themes can be
+changed in code when a value is known only at run time.
+
+**A theme added at run time.** The `SpringThemes` bean's `load` takes
+the keys of the YAML, relative to `spring.flutter.theme`, and the app
+shows them at once (`loadYaml` takes a YAML document, from a server for
+example). `neon-ice`, made in code instead of in `application.yml`:
+
+```dart
+class IceChip extends SpringStatelessWidget<(SpringThemes, ThemeSelection)> {
+  const IceChip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final (themes, selection) = beans;
+    return NeonChip(
+      label: 'neon-ice',
+      selected: selection.active == 'neon-ice',
+      onPressed: () {
+        themes.load({
+          'themes.neon-ice.extends': 'neon',
+          'themes.neon-ice.colors.primary': r'$neon.cyan',
+          'themes.neon-ice.colors.secondary': r'$neon.yellow',
+        });
+        selection.select('neon-ice');
+      },
+    );
+  }
+}
+```
+
+A theme loaded this way has no `AppThemes` constant and adds no
+`context.theme` getter: the build writes both from the YAML. It must
+still `extends: neon`, since `neon_ui`'s widgets read its keys.
+
+An app of type `widgets` has no design library, so there is no
+`ThemeData` or `CupertinoThemeData` to customize: what the widgets show
+is the theme itself. Code reads it by name with `SpringTheme.of(context)`
+(`space('m')`, `textStyle('code')`, `tokenColor('neon.cyan')`; a typo
+gives `null` there, where a `context.theme` getter fails the build), and a loader
+kind of your own is a class with `@ThemeLoaderKind('name')`, as
+`NeonGateLoader` is.
+
+**The splash.** `SpringApplicationWidget(splash: (context) => ...)`
+builds the Flutter splash in code, over the theme's `splash`. The page
+the generator writes into `web/index.html`, shown before Flutter runs,
+comes from the YAML and `neon_ui`'s `neon-gate.html` only.
+
 ## Tests
 
 ```bash

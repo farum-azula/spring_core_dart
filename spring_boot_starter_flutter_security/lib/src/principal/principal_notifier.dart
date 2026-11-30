@@ -4,7 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart'
-    hide Banner, Size;
+    hide Banner;
 
 /// For display only: the server checks access. The logged-in user of the
 /// app (the current `Authentication`) as a [Listenable], which notifies

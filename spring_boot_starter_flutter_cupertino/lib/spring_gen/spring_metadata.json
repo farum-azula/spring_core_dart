@@ -16,6 +16,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterCupertinoAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_cupertino/spring_auto_configuration.dart",
       "line": 71,
       "injects": [],
@@ -53,6 +56,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterCupertinoAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_cupertino/spring_auto_configuration.dart",
       "line": 77,
       "injects": [],
@@ -114,6 +120,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterCupertinoAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_cupertino/spring_auto_configuration.dart",
       "line": 83,
       "injects": [],
@@ -149,6 +158,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterCupertinoAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_cupertino/spring_auto_configuration.dart",
       "line": 60,
       "injects": [],

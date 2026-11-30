@@ -27,9 +27,9 @@ import 'package:flutter/widgets.dart';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'spring_gen/main.spring.dart';
 
-class PassportCard extends Widget {
-  PassportCard(this.player);
-  final String player;
+class BookCard extends Widget {
+  BookCard(this.book);
+  final String book;
 }
 
 @SpringBootApplication()
@@ -98,7 +98,7 @@ void main() {
   test('the layer not set: the readers, in the debug part', () async {
     final code = await _output();
     expect(code, contains("r'debugWidgetFields'"));
-    expect(code, contains("PassportCard:[(r'player',"));
+    expect(code, contains("BookCard:[(r'book',"));
   });
 
   test('the layers without widgets and no console: no readers', () async {

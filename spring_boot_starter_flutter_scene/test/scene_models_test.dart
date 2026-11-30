@@ -35,12 +35,12 @@ void main() {
 
   test('by name; an unknown name lists the known', () {
     final scene = models({
-      'hero': const SceneModelProperties(source: 'resources:hero.glb'),
+      'crate': const SceneModelProperties(source: 'resources:crate.glb'),
       'shop': const SceneModelProperties(source: 'resources:shop.glb'),
     });
 
-    expect(scene.names, ['hero', 'shop']);
-    expect(scene['hero'].location, 'resources:hero.glb');
+    expect(scene.names, ['crate', 'shop']);
+    expect(scene['crate'].location, 'resources:crate.glb');
     expect(scene.contains('boss'), isFalse);
     expect(
       () => scene['boss'],
@@ -48,7 +48,7 @@ void main() {
         isA<StateError>().having(
           (e) => e.message,
           'message',
-          allOf(contains('"boss"'), contains('hero, shop')),
+          allOf(contains('"boss"'), contains('crate, shop')),
         ),
       ),
     );
@@ -56,30 +56,30 @@ void main() {
 
   test('a model without a source names its key', () {
     expect(
-      () => models({'hero': const SceneModelProperties()}),
+      () => models({'crate': const SceneModelProperties()}),
       throwsA(
         isA<StateError>().having(
           (e) => e.message,
           'message',
-          contains('spring.flutter.scene.models.hero.source'),
+          contains('spring.flutter.scene.models.crate.source'),
         ),
       ),
     );
   });
 
   test('loads once and starts the engine for it', () async {
-    final hero = models({
-      'hero': const SceneModelProperties(source: 'resources:hero.glb'),
-    })['hero'];
+    final crate = models({
+      'crate': const SceneModelProperties(source: 'resources:crate.glb'),
+    })['crate'];
     final states = <SceneModelState>[];
-    hero.addListener(() => states.add(hero.state));
+    crate.addListener(() => states.add(crate.state));
 
-    final loads = await Future.wait([hero.load(), hero.load()]);
+    final loads = await Future.wait([crate.load(), crate.load()]);
 
     expect(identical(loads[0], loads[1]), isTrue);
-    expect(hero.template, same(loads[0]));
-    expect(hero.bytes, 3);
-    expect(importer.imported, ['hero']);
+    expect(crate.template, same(loads[0]));
+    expect(crate.bytes, 3);
+    expect(importer.imported, ['crate']);
     expect(backend.starts, 1);
     expect(states, [SceneModelState.loading, SceneModelState.ready]);
     expect(events.names, [
@@ -92,26 +92,26 @@ void main() {
 
   test('eager by its own key, else by the common one', () {
     final scene = models({
-      'hero': const SceneModelProperties(
+      'crate': const SceneModelProperties(
         source: 'a',
         preload: SceneLoad.eager,
       ),
       'shop': const SceneModelProperties(source: 'b'),
     });
-    expect(scene.eager.map((model) => model.name), ['hero']);
+    expect(scene.eager.map((model) => model.name), ['crate']);
 
     final all = models({
-      'hero': const SceneModelProperties(source: 'a'),
+      'crate': const SceneModelProperties(source: 'a'),
       'shop': const SceneModelProperties(source: 'b', preload: SceneLoad.lazy),
     }, preload: SceneLoad.eager);
-    expect(all.eager.map((model) => model.name), ['hero']);
+    expect(all.eager.map((model) => model.name), ['crate']);
   });
 
   test(
     'preload: the eager ones in a row, with their place and progress',
     () async {
       final scene = models({
-        'hero': const SceneModelProperties(
+        'crate': const SceneModelProperties(
           source: 'a',
           preload: SceneLoad.eager,
         ),
@@ -125,7 +125,7 @@ void main() {
 
       await scene.preload(progress: progress.add);
 
-      expect(importer.imported, ['hero', 'shop']);
+      expect(importer.imported, ['crate', 'shop']);
       expect(progress, [0.5, 1.0]);
       expect(scene['lazy'].state, SceneModelState.idle);
       final loading = events.events
@@ -134,7 +134,7 @@ void main() {
       expect(
         [for (final event in loading) event.arguments],
         [
-          ['hero', 1, 2],
+          ['crate', 1, 2],
           ['shop', 2, 2],
         ],
       );
@@ -144,7 +144,7 @@ void main() {
   test('a model that fails is published and the rest load', () async {
     final scene = models(
       {
-        'hero': const SceneModelProperties(
+        'crate': const SceneModelProperties(
           source: 'missing',
           preload: SceneLoad.eager,
         ),
@@ -160,24 +160,24 @@ void main() {
 
     await scene.preload();
 
-    expect(scene['hero'].state, SceneModelState.failed);
-    expect(scene['hero'].failure, isStateError);
+    expect(scene['crate'].state, SceneModelState.failed);
+    expect(scene['crate'].failure, isStateError);
     expect(scene['shop'].state, SceneModelState.ready);
     final failed = events.events.whereType<SceneFailedEvent>().single;
     expect(failed.step, SceneStep.model);
-    expect(failed.name, 'hero');
-    await expectLater(scene['hero'].load(), throwsStateError);
+    expect(failed.name, 'crate');
+    await expectLater(scene['crate'].load(), throwsStateError);
   });
 
   test('no model without an engine', () async {
     backend = FakeBackend(fails: true);
-    final hero = models({
-      'hero': const SceneModelProperties(source: 'a'),
-    })['hero'];
+    final crate = models({
+      'crate': const SceneModelProperties(source: 'a'),
+    })['crate'];
 
-    await expectLater(hero.load(), throwsStateError);
+    await expectLater(crate.load(), throwsStateError);
     expect(importer.imported, isEmpty);
-    expect(hero.state, SceneModelState.failed);
+    expect(crate.state, SceneModelState.failed);
   });
 
   group('a model at an address', () {
@@ -187,7 +187,7 @@ void main() {
       bool allowInsecure = false,
     }) => SceneModels(
       properties: SceneProperties(
-        models: {'hero': SceneModelProperties(source: source)},
+        models: {'crate': SceneModelProperties(source: source)},
       ),
       resources: FakeResources(const {}),
       engine: SceneEngine(backend: backend, events: events),
@@ -199,20 +199,20 @@ void main() {
 
     test('is read with one GET through the app\'s transport', () async {
       final transport = FakeTransport();
-      final hero = remote(
-        'https://cdn.example.com/hero.glb',
+      final crate = remote(
+        'https://cdn.example.com/crate.glb',
         transport: transport,
-      )['hero'];
+      )['crate'];
 
-      await hero.load();
+      await crate.load();
 
-      expect(hero.resource, isA<RemoteModelResource>());
+      expect(crate.resource, isA<RemoteModelResource>());
       expect(transport.requests.single.method, HttpMethod.get);
       expect(
         transport.requests.single.url,
-        Uri.parse('https://cdn.example.com/hero.glb'),
+        Uri.parse('https://cdn.example.com/crate.glb'),
       );
-      expect(hero.bytes, 2);
+      expect(crate.bytes, 2);
       // The app's transport is the app's to close.
       expect(transport.closed, isFalse);
     });
@@ -220,9 +220,9 @@ void main() {
     test('http is refused unless allowed', () async {
       final transport = FakeTransport();
       final refused = remote(
-        'http://cdn.example.com/hero.glb',
+        'http://cdn.example.com/crate.glb',
         transport: transport,
-      )['hero'];
+      )['crate'];
       await expectLater(
         refused.load(),
         throwsA(
@@ -236,21 +236,21 @@ void main() {
       expect(transport.requests, isEmpty);
 
       final allowed = remote(
-        'http://cdn.example.com/hero.glb',
+        'http://cdn.example.com/crate.glb',
         transport: transport,
         allowInsecure: true,
-      )['hero'];
+      )['crate'];
       await allowed.load();
       expect(transport.requests, hasLength(1));
     });
 
     test('a status that is not a success fails the load', () async {
-      final hero = remote(
-        'https://cdn.example.com/hero.glb',
+      final crate = remote(
+        'https://cdn.example.com/crate.glb',
         transport: FakeTransport(status: 404),
-      )['hero'];
+      )['crate'];
       await expectLater(
-        hero.load(),
+        crate.load(),
         throwsA(
           isA<StateError>().having(
             (e) => e.message,
@@ -259,21 +259,21 @@ void main() {
           ),
         ),
       );
-      expect(hero.state, SceneModelState.failed);
+      expect(crate.state, SceneModelState.failed);
     });
   });
 
   test('hidden: the debug switch notifies', () {
-    final hero = models({
-      'hero': const SceneModelProperties(source: 'a'),
-    })['hero'];
+    final crate = models({
+      'crate': const SceneModelProperties(source: 'a'),
+    })['crate'];
     var notified = 0;
-    hero.addListener(() => notified++);
+    crate.addListener(() => notified++);
 
-    hero.hidden = true;
-    hero.hidden = true;
+    crate.hidden = true;
+    crate.hidden = true;
 
-    expect(hero.hidden, isTrue);
+    expect(crate.hidden, isTrue);
     expect(notified, 1);
   });
 }

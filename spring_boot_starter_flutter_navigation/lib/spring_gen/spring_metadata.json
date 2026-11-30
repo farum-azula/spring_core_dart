@@ -154,6 +154,9 @@
       "conditions": [
         "@ConditionalOnBean(ScreenRoutes)"
       ],
+      "modules": [
+        "springBootStarterFlutterNavigationAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart",
       "line": 82,
       "injects": [],
@@ -385,6 +388,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterNavigationAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_navigation/src/properties/navigation_properties.dart",
       "line": 9,
       "injects": [],
@@ -433,6 +439,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterNavigationAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart",
       "line": 76,
       "injects": [],
@@ -460,6 +469,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnBean(ScreenRoutes)"
+      ],
+      "modules": [
+        "springBootStarterFlutterNavigationAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart",
       "line": 116,
@@ -495,6 +507,10 @@
         "@ConditionalOnProperty('spring.flutter.debug.graph.enabled', havingValue: 'true', matchIfMissing: true)",
         "@ConditionalOnMissingBean(RouteScopesGraphBeans)"
       ],
+      "modules": [
+        "springBootStarterFlutterNavigationDebugConsoleGraphAutoConfiguration",
+        "springBootStarterFlutterNavigationDebugGraphAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart",
       "line": 225,
       "injects": [],
@@ -524,6 +540,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnBean(ScreenRoutes)"
+      ],
+      "modules": [
+        "springBootStarterFlutterNavigationAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart",
       "line": 127,
@@ -694,6 +713,9 @@
       "conditions": [
         "@ConditionalOnBean(ScreenRoutes)"
       ],
+      "modules": [
+        "springBootStarterFlutterNavigationAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart",
       "line": 137,
       "injects": [],
@@ -729,6 +751,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnBean(ScreenRoutes)"
+      ],
+      "modules": [
+        "springBootStarterFlutterNavigationAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart",
       "line": 151,

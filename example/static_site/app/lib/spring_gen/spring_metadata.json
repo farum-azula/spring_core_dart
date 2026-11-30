@@ -1,7 +1,18 @@
 {
   "version": 1,
   "package": "static_site_app",
-  "properties": [],
+  "properties": [
+    {
+      "name": "site.server-info.timeout",
+      "type": "String",
+      "description": null,
+      "default": "10s",
+      "deprecated": null,
+      "source": "package:static_site_app/src/server_info.dart",
+      "line": 33,
+      "class": "new"
+    }
+  ],
   "hints": [],
   "beans": [
     {
@@ -97,6 +108,23 @@
     }
   ],
   "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterFlutterAutoConfiguration",
+    "springBootStarterFlutterDebugAutoConfiguration",
+    "springBootStarterFlutterDebugBeansGraphAutoConfiguration",
+    "springBootStarterFlutterDebugFlutterToolsAutoConfiguration",
+    "springBootStarterFlutterDebugFrameMeterAutoConfiguration",
+    "springBootStarterFlutterDebugIsolatesAutoConfiguration",
+    "springBootStarterFlutterDebugLogsExportAutoConfiguration",
+    "springBootStarterFlutterDebugMotionAutoConfiguration",
+    "springBootStarterFlutterDebugTimelineAutoConfiguration",
+    "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration",
+    "springBootStarterFlutterMaterialAutoConfiguration",
+    "springBootStarterFlutterNavigationAutoConfiguration",
+    "springBootStarterFlutterNavigationDebugGraphAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration"
+  ],
   "routes": [
     {
       "path": "",

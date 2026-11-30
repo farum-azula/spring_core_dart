@@ -71,6 +71,9 @@
         "@ConditionalOnBean(BuildProperties)",
         "@ConditionalOnMissingBean(BuildInfoContributor)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 336,
       "injects": [],
@@ -105,6 +108,9 @@
       "conditions": [
         "@ConditionalOnResource([_buildLocation])",
         "@ConditionalOnMissingBean(BuildProperties)"
+      ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 268,
@@ -390,6 +396,9 @@
       "conditions": [
         "@ConditionalOnEnabledInfoContributor('dart', enabledByDefault: false)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 364,
       "injects": [],
@@ -420,6 +429,9 @@
       "conditions": [
         "@ConditionalOnEnabledHealthIndicator('diskspace')",
         "@ConditionalOnMissingBean.named('diskSpaceHealthIndicator')"
+      ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 85,
@@ -475,6 +487,9 @@
       "conditions": [
         "@ConditionalOnEnabledInfoContributor('env', enabledByDefault: false)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 304,
       "injects": [],
@@ -509,6 +524,9 @@
         "@ConditionalOnEnabledInfoContributor('git')",
         "@ConditionalOnBean(GitProperties)",
         "@ConditionalOnMissingBean(GitInfoContributor)"
+      ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 318,
@@ -549,6 +567,9 @@
       "conditions": [
         "@ConditionalOnResource([_gitLocation])",
         "@ConditionalOnMissingBean(GitProperties)"
+      ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 286,
@@ -830,6 +851,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(HealthContributorRegistry)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 146,
       "injects": [],
@@ -879,6 +903,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(HealthEndpoint)"
+      ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 185,
@@ -939,6 +966,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(HealthEndpointGroups)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 170,
       "injects": [],
@@ -977,6 +1007,9 @@
       "conditions": [
         "@ConditionalOnBean(HealthEndpoint)",
         "@ConditionalOnMissingBean(HealthEndpointWebExtension)"
+      ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 220,
@@ -1042,6 +1075,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(InfoEndpoint)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 377,
       "injects": [],
@@ -1073,6 +1109,9 @@
         "@ConditionalOnBean(PrimaryIsolate)",
         "@ConditionalOnMissingBean(IsolatesEndpoint)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 464,
       "injects": [],
@@ -1102,6 +1141,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(JsonSchemasEndpoint)"
+      ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 428,
@@ -1150,6 +1192,9 @@
         "@_OnAvailabilityState('livenessstate')",
         "@ConditionalOnMissingBean(LivenessStateHealthIndicator)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 109,
       "injects": [],
@@ -1190,6 +1235,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(MappingsEndpoint)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 400,
       "injects": [],
@@ -1226,6 +1274,9 @@
       "conditions": [
         "@ConditionalOnEnabledInfoContributor('os', enabledByDefault: false)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 351,
       "injects": [],
@@ -1255,6 +1306,9 @@
       "conditions": [
         "@ConditionalOnEnabledHealthIndicator('ping')"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 73,
       "injects": [],
@@ -1280,6 +1334,9 @@
       "conditions": [
         "@ConditionalOnBean(RequestRateFilter)",
         "@ConditionalOnMissingBean(QpsEndpoint)"
+      ],
+      "modules": [
+        "springBootStarterActuatorQpsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_actuator/spring_auto_configuration.dart",
       "line": 51,
@@ -1365,6 +1422,9 @@
         "@_OnAvailabilityState('readinessstate')",
         "@ConditionalOnMissingBean(ReadinessStateHealthIndicator)"
       ],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 127,
       "injects": [],
@@ -1403,6 +1463,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 485,
       "injects": [],
@@ -1439,6 +1502,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 495,
       "injects": [],
@@ -1529,6 +1595,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/config/web_endpoint_properties.dart",
       "line": 8,
       "injects": [],
@@ -1573,6 +1642,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterActuatorAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_actuator/src/actuator_auto_configuration.dart",
       "line": 506,
       "injects": [],

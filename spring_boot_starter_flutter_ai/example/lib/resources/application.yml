@@ -1,0 +1,14 @@
+# A local Ollama (`ollama serve`) with its model (`ollama pull qwen3:1.7b`).
+spring:
+  application:
+    # Names the catalog the model is told of: weather:a2ui/v1.
+    name: weather
+  ai:
+    model:
+      chat: ollama             # the provider in the build: no other one's code
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: qwen3:1.7b
+        think: false           # a small model answers faster without thinking first
+        num-ctx: 8192          # room for the catalog's prompt

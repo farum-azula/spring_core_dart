@@ -1,7 +1,7 @@
 # spring_boot_starter_feign
 
-> **Feature-complete, to be discontinued.** As Spring Cloud OpenFeign
-> does since Spring Cloud 2022.0.0, this starter gets no new features:
+> **Discontinued after 0.10.1.** As Spring Cloud OpenFeign does since
+> Spring Cloud 2022.0.0, this starter gets no new features:
 > Spring now has its own declared clients, the
 > [HTTP service clients](https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-http-service-client)
 > on `RestClient`. The family follows: `RestClient` and `@HttpExchange`

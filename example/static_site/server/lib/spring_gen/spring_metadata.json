@@ -9,12 +9,61 @@
       "default": null,
       "deprecated": null,
       "source": "package:static_site_server/src/info_controller.dart",
-      "line": 9,
+      "line": 11,
       "class": "new"
     }
   ],
   "hints": [],
   "beans": [
+    {
+      "name": "clock",
+      "type": "SystemClock",
+      "types": [
+        "SystemClock",
+        "Clock"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(Clock)"
+      ],
+      "source": "package:static_site_server/src/clock.dart",
+      "line": 20,
+      "injects": [],
+      "members": [
+        {
+          "name": "now",
+          "kind": "method",
+          "type": "DateTime",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "clockConfig",
+      "type": "ClockConfig",
+      "types": [
+        "ClockConfig"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:static_site_server/src/clock.dart",
+      "line": 16,
+      "injects": [],
+      "members": [
+        {
+          "name": "clock",
+          "kind": "method",
+          "type": "Clock",
+          "parameters": []
+        }
+      ]
+    },
     {
       "name": "infoController",
       "type": "InfoController",
@@ -27,8 +76,14 @@
       "profiles": [],
       "conditions": [],
       "source": "package:static_site_server/src/info_controller.dart",
-      "line": 8,
-      "injects": [],
+      "line": 9,
+      "injects": [
+        {
+          "parameter": "_clock",
+          "type": "Clock",
+          "qualifier": null
+        }
+      ],
       "members": [
         {
           "name": "info",
@@ -46,5 +101,11 @@
   ],
   "profiles": [
     "prod"
+  ],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterWebAutoConfiguration",
+    "springBootStarterWebRateLimitAutoConfiguration"
   ]
 }

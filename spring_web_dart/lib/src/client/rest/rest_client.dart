@@ -72,9 +72,10 @@ import 'package:spring_web_dart/src/sse/sse_connection.dart';
 abstract interface class RestClient {
   /// A client for [baseUrl] (`null`: every call gives a whole URL) with
   /// the defaults: a `platformHttpTransport()` that calls only the host of
-  /// [baseUrl], and a plain `ObjectMapper`. Every other address is denied
-  /// with a [FilteredHostException] (in a [ResourceAccessException]):
-  /// giving the base URL is what allows its host, as the base URL of a
+  /// [baseUrl] on its port, and a plain `ObjectMapper`. Every other
+  /// address, another port of that host included, is denied with a
+  /// [FilteredHostException] (in a [ResourceAccessException]): giving the
+  /// base URL is what allows its host on its port, as the base URL of a
   /// `spring.http.serviceclient` group does. A host name that resolves to
   /// loopback or a private network is denied too, unless it is
   /// `localhost` or the base URL gives the address itself
@@ -350,18 +351,23 @@ abstract interface class ResponseSpec {
 
   /// The server-sent events (`text/event-stream`) of the response, each
   /// event's data read as [T] (a `String` as it is, anything else as
-  /// JSON). It is cold: each listener sends its own request, and a lost
-  /// connection is opened again by [reconnect] with `Last-Event-ID`. An
-  /// error status fails the stream with the status handlers' exception.
-  /// Each connection waits for the headers within the deadline of the
-  /// code that listens; the stream itself is not limited.
+  /// JSON). It is cold: each listener sends its own request. An error
+  /// status fails the stream with the status handlers' exception. Each
+  /// connection waits for the headers within the deadline of the code
+  /// that listens; the stream itself is not limited.
+  ///
+  /// A connection that ends or is lost is opened again by [reconnect]
+  /// with `Last-Event-ID`. Without [reconnect] that is the default
+  /// `SseReconnect()` for a safe method (`GET`, `HEAD`, `OPTIONS`,
+  /// `TRACE`) and [SseReconnect.never] for any other: a `POST` whose
+  /// answer is an event stream (a model's answer, an MCP request) is
+  /// never sent twice by itself, since sending it again does its work
+  /// again.
   ///
   /// Spring (Java): no `RestClient` counterpart; `WebClient` reads
-  /// `bodyToFlux(ServerSentEvent.class)`.
-  EventStream<T> eventStream<T>({
-    TypeInfo<T>? type,
-    SseReconnect reconnect = const SseReconnect(),
-  });
+  /// `bodyToFlux(ServerSentEvent.class)`, which does not reconnect unless
+  /// told (`retryWhen`).
+  EventStream<T> eventStream<T>({TypeInfo<T>? type, SseReconnect? reconnect});
 
   /// The bytes of the body as they arrive, for a large download: one
   /// request per listener, never reconnected; an error status fails the
@@ -434,9 +440,9 @@ final class ConvertibleClientHttpResponse {
 /// Spring (Java): `RestClient.Builder`.
 final class RestClientBuilder {
   /// A builder with the defaults: no base URL, a `platformHttpTransport()`
-  /// that calls only the base URL's host (see [RestClient.create]), a
-  /// plain `ObjectMapper`, redirects followed, no timeouts beyond the
-  /// transport's.
+  /// that calls only the base URL's host on its port (see
+  /// [RestClient.create]), a plain `ObjectMapper`, redirects followed, no
+  /// timeouts beyond the transport's.
   RestClientBuilder();
 
   RestClientBuilder._copy(RestClientBuilder other)
@@ -613,7 +619,7 @@ final class RestClientBuilder {
   /// Sends the requests through [transport] (a mock in a test, the
   /// application's `httpTransport` bean, a `platformHttpTransport` with
   /// the [AllowedAddresses] to call). Without one, the client calls only
-  /// the host of its base URL.
+  /// the host of its base URL, on its port.
   ///
   /// Spring (Java): `requestFactory(ClientHttpRequestFactory)`.
   RestClientBuilder transport(HttpTransport transport) {
@@ -721,43 +727,52 @@ final class RestClientBuilder {
   /// What a denied call of a client built without a transport says to do.
   static const defaultTransportRemedy =
       'the RestClient was built without a transport, so it calls only the '
-      'host of its base URL: give RestClient.builder() a transport with '
-      'the AllowedAddresses it may call (transport: '
+      'host of its base URL, on its port: give RestClient.builder() a '
+      'transport with the AllowedAddresses it may call (transport: '
       'platformHttpTransport(allowedAddresses: AllowedAddresses([...]))), '
       'or inject the RestClientBuilder of spring_boot_starter_restclient '
       'and add it to spring.http.clients.allowed-addresses';
 
   // The transport of a client built without one: allows the base URL's
-  // host and nothing else. One per host, shared by the clients of that
-  // host and never closed (as the JDK HttpClient a RestClient.create()
-  // makes); a few hosts at most in practice, the cache starts again past
-  // [_defaultTransportLimit].
+  // host on its port and nothing else. One per origin, shared by the
+  // clients of that origin and never closed (as the JDK HttpClient a
+  // RestClient.create() makes); a few at most in practice, the cache
+  // starts again past [_defaultTransportLimit].
   HttpTransport _defaultTransport() {
-    final host = _baseHost() ?? '';
-    final shared = _defaultTransports[host];
+    final origin = _baseOrigin() ?? '';
+    final shared = _defaultTransports[origin];
     if (shared != null) {
       return shared;
     }
     if (_defaultTransports.length >= _defaultTransportLimit) {
       _defaultTransports.clear();
     }
-    return _defaultTransports[host] = platformHttpTransport(
+    return _defaultTransports[origin] = platformHttpTransport(
       allowedAddresses: AllowedAddresses([
-        if (host.isNotEmpty) host,
+        if (origin.isNotEmpty) origin,
       ], remedy: defaultTransportRemedy),
     );
   }
 
-  // The host of the base URL, its default URI variables filled; null when
-  // there is none or it cannot be told.
-  String? _baseHost() {
+  // The allow-list entry of the base URL, its default URI variables
+  // filled: its host on its port (a URL entry, the scheme's port when it
+  // writes none; without a scheme, the port it writes or every port);
+  // null when there is none or it cannot be told.
+  String? _baseOrigin() {
     final base = _baseUrl?.trim();
     if (base == null || base.isEmpty) {
       return null;
     }
     try {
-      final host = UriTemplate(base).expand(null, _defaultUriVariables).host;
-      return host.isEmpty ? null : host;
+      final url = UriTemplate(base).expand(null, _defaultUriVariables);
+      if (url.host.isEmpty) {
+        return null;
+      }
+      if (url.scheme.isNotEmpty) {
+        return '${Uri(scheme: url.scheme, host: url.host, port: url.port)}';
+      }
+      final host = url.host.contains(':') ? '[${url.host}]' : url.host;
+      return url.hasPort ? '$host:${url.port}' : host;
     } on Object {
       return null;
     }

@@ -272,6 +272,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(CallTemplates)"
       ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 172,
       "injects": [],
@@ -322,6 +325,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(EdgeFunctionsGroupConfigurer)"
       ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 213,
       "injects": [],
@@ -363,6 +369,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/realtime/realtime_auto_configuration.dart",
       "line": 46,
       "injects": [],
@@ -417,6 +426,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 200,
       "injects": [],
@@ -471,6 +483,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(StorageTemplate)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 188,
@@ -711,6 +726,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 97,
       "injects": [],
@@ -744,6 +762,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.supabase.auth.enabled', matchIfMissing: true)",
         "@ConditionalOnMissingBean(SupabaseAuth)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/auth/auth_auto_configuration.dart",
       "line": 48,
@@ -966,6 +987,9 @@
         "@ConditionalOnProperty('spring.supabase.auth.enabled', matchIfMissing: true)",
         "@ConditionalOnMissingBean(SupabaseAuthAdmin)"
       ],
+      "modules": [
+        "springBootStarterSupabaseAdminAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/auth/auth_auto_configuration.dart",
       "line": 81,
       "injects": [],
@@ -1052,6 +1076,9 @@
         "@ConditionalOnProperty('spring.supabase.auth.enabled', matchIfMissing: true)",
         "@ConditionalOnMissingBean(SupabaseAuthErrors)"
       ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/auth/auth_auto_configuration.dart",
       "line": 33,
       "injects": [],
@@ -1092,6 +1119,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 237,
       "injects": [],
@@ -1134,6 +1164,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(CachingConfigurer)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 247,
@@ -1188,6 +1221,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(SupabaseCredentials)"
       ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 65,
       "injects": [],
@@ -1234,6 +1270,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.supabase.url')",
         "@ConditionalOnMissingBean(PostgrestDataStore)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 103,
@@ -1413,6 +1452,9 @@
       "conditions": [
         "@ConditionalOnMissingBean(SupabaseHttp)"
       ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 80,
       "injects": [],
@@ -1503,6 +1545,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 231,
       "injects": [],
@@ -1535,6 +1580,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
       "line": 15,
       "injects": [],
@@ -1616,6 +1664,9 @@
       "conditions": [
         "@ConditionalOnRateLimitStore('procedure', byDefault: _OnRestPath())"
       ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 122,
       "injects": [],
@@ -1666,6 +1717,9 @@
       "profiles": [],
       "conditions": [
         "@ConditionalOnMissingBean(SupabaseRealtime)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/realtime/realtime_auto_configuration.dart",
       "line": 23,
@@ -1763,6 +1817,9 @@
       "conditions": [
         "@ConditionalOnProperty('spring.supabase.db.rls', havingValue: 'user')"
       ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 157,
       "injects": [],
@@ -1816,6 +1873,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
       "line": 55,
       "injects": [],

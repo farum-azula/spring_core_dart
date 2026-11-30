@@ -355,6 +355,63 @@ per-logger levels (`logging.level.*`, `logging.group.*`) are applied by
 `SpringApplication.applyLoggingLevels(environment)`, or set them with
 `setLogLevel`.
 
+## Testing
+
+`spring_boot_starter_test` records what the code logs through `SpringLog`
+during each test, so a test can check a log line instead of reading the
+console. The application starts with the starter as it does outside the
+tests, and its levels and handler are put back after the last test. This
+tests the `Checkout` of [A first log line](#a-first-log-line). As
+functions, with `springBootTest` and `captureLogs`:
+
+```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import '../bin/spring_gen/main.spring.dart'; // the generated springApplication
+
+void main() {
+  final logs = captureLogs(); // emptied before every test
+  final app = springBootTest(springApplication);
+
+  test('a payment is logged with its order', () {
+    app.getBean<Checkout>().pay(7, 12.5);
+    expect(logs.messages, contains('paid 12.5'));
+    expect(logs.ofLogger('neon.checkout').single.fields, {'order': 7});
+  });
+}
+```
+
+The same as a test class, with a `@CapturedOutput()` field:
+
+```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/checkout.test.spring.dart'; // generated from test/checkout_test.dart
+
+@SpringBootTest()
+class CheckoutTest {
+  @CapturedOutput()
+  late CapturedLogs logs; // emptied before every test
+
+  @Autowired()
+  late Checkout checkout;
+
+  @Test()
+  void aPaymentIsLoggedWithItsOrder() {
+    checkout.pay(7, 12.5);
+    expect(logs.messages, contains('paid 12.5'));
+    expect(logs.ofLogger('neon.checkout').single.fields, {'order': 7});
+  }
+}
+
+void main() => runSpringTests();
+```
+
+`captureLogs(level: SpringLogLevel.debug)` sets `SpringLog.level` during
+each test and puts the old level back afterwards.
+
 ## Differences from Spring
 
 - The rolling policy keys are `logging.file.rolling-policy.*`, not

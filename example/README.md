@@ -18,6 +18,8 @@ The documentation links to their chapters.
 | [`seo_site/`](seo_site/README.md) | A Flutter web site that search engines, link previews and language models can read: a page per route and Markdown file, `sitemap.xml`, `robots.txt`, `llms.txt` (`spring.flutter.web.seo.*`, `@RouteInfo`) | `dart run build_runner build`, then `flutter build web` |
 | [`scene/`](scene/README.md) | 3D scenes among Flutter widgets (`spring_boot_starter_flutter_scene`): a model named in the properties, the application's scene under the page, a scene behind a widget, the scenes' tab of the debug panel; every platform set up | `flutter run` |
 | [`bloc/`](bloc/README.md) | Bloc and Cubit as beans, with no starter for them: a Cubit for the app, a Bloc with an injected service, a Cubit that lives as long as one screen, their events and state changes heard with `@EventListener` | `flutter run` |
+| [`ai_guide/`](ai_guide/README.md) | Spring AI in Dart on a local Ollama (`spring_boot_starter_ai`), one application with a chapter per Spring profile: chat, tools, structured output, RAG, sessions, an MCP server and client, the prompt cache; each written both declaratively and in code | `dart run bin/main.dart --spring.profiles.active=<chapter>` |
+| [`ai_chat/`](ai_chat/README.md) | A Flutter chat with a local Ollama model (`spring_boot_starter_flutter_ai`): every option set at run time, the conversation remembered in a session, and a generative UI mode in which the model answers with the app's own components through A2UI | `flutter run -d macos` |
 
 The three designs together are explained in [`themes/`](themes/README.md).
 
@@ -25,6 +27,10 @@ The three designs together are explained in [`themes/`](themes/README.md).
 single sign-on (`docker compose up`): a realm with the same users, a
 client for the server and one for the app.
 
-Both are kept working by CI: their tests, the generated code, the app's
-end-to-end tests against the running server, the server as minified
-JavaScript and the app's golden screenshots.
+CI keeps the server and Flutter guides working (their tests, the
+generated code, the app's end-to-end tests against the running server,
+the server as minified JavaScript and the app's golden screenshots), and
+the other examples above with their generated code, analysis and tests.
+`ai_guide/` and `ai_chat/` need a model server to run: CI checks their
+code (format, analysis, generated code, `ai_chat`'s tests with a scripted
+model); their live runs are by hand against a local Ollama.

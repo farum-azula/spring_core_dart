@@ -1,0 +1,8 @@
+# Chapter rag: the embedding model's name. Its module and the tokenizer's
+# are switched in by application.yml (spring.ai.model.embedding,
+# spring.ai.tokenizer.encoding): the build reads only that file.
+spring:
+  ai:
+    ollama:
+      embedding:
+        model: nomic-embed-text

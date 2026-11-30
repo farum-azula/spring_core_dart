@@ -147,7 +147,7 @@ List<_i7.Introspection<Object>> get $webTestBeansIntrospections => [
         r'isbn',
         typeInfo: _i7.ClassType<String>(),
         get: _$get5,
-        annotations: [_i7.NotBlank(), _i7.Size(min: 4, max: 13)],
+        annotations: [_i7.NotBlank(), _i7.Length(min: 4, max: 13)],
       ),
       _i7.IntrospectedProperty<_i1.NewBook>(
         r'title',

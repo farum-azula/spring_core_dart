@@ -13,6 +13,7 @@ name: 'Release: publish to pub.dev'
 #         → spring_boot_starter_actuator (after the web starter and
 #           spring_boot_actuator)
 #         → spring_boot_starter_data (after spring_boot_actuator)
+#         → spring_boot_starter_ai (after the data starter)
 #         → spring_security_core → spring_boot_starter_oauth2_client
 #         → spring_boot_starter_security
 #         → spring_boot_starter_supabase (after the data and the security
@@ -29,6 +30,8 @@ name: 'Release: publish to pub.dev'
 #           starter)
 #         → spring_boot_starter_flutter_security (after the security
 #           packages, the Flutter starter and the navigation)
+#         → spring_boot_starter_flutter_ai (after the AI and the Flutter
+#           starters)
 #
 # (tests: not run again when the "Release" workflow tested the tagged
 # commit.)
@@ -64,9 +67,10 @@ jobs:
       contents: read
       actions: read # the Release workflow's runs
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
+          persist-credentials: false
 
       - name: Tested by the Release workflow?
         id: released
@@ -82,7 +86,10 @@ jobs:
               # All four test parts passed and this run pushed (its push
               # step succeeded; it may still be finishing as the tag that
               # started this workflow arrives, so wait for it a little).
-              for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+              for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+                # The jq program is in single quotes on purpose: $tests and
+                # $push are jq's variables, not the shell's.
+                # shellcheck disable=SC2016
                 verdict=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '
                   [.jobs[] | select(.name | startswith("Tests with the new version"))] as $tests
                   | [.jobs[] | select(.name == "Commit, tag and push") | .steps[]?
@@ -103,7 +110,7 @@ jobs:
             echo "Tested by the Release workflow: the tests are not run again." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         if: steps.released.outputs.tested != 'true'
         with:
           sdk: stable
@@ -119,8 +126,10 @@ jobs:
     permissions:
       id-token: write # the OIDC token pub.dev accepts
     steps:
-      - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - run: dart pub get
@@ -137,8 +146,10 @@ jobs:
       matrix:
         package: [spring_core_dart_generator, spring_boot_dart, spring_web_dart]
     steps:
-      - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - run: dart pub get
@@ -158,15 +169,15 @@ jobs:
           - spring_boot_starter_scheduling
           - spring_boot_starter_cache
           - spring_boot_starter_restclient
-          # Discontinued: published one last time in 0.10.1, then removed
-          # from this list (and from tool/version.dart's family).
           - spring_boot_starter_websocket
           - spring_boot_actuator
           - spring_boot_starter_web
           - spring_boot_starter_test
     steps:
-      - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - run: dart pub get
@@ -182,8 +193,10 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - run: dart pub get
@@ -200,12 +213,32 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - run: dart pub get
       - run: dart run tool/publish.dart --package spring_boot_starter_data
+
+  # spring_boot_starter_ai needs Boot, the logging and RestClient starters
+  # and the data starter (its JDBC sessions): after the data job.
+  ai:
+    name: Publish spring_boot_starter_ai
+    needs: data
+    runs-on: ubuntu-26.04
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+      - run: dart pub get
+      - run: dart run tool/publish.dart --package spring_boot_starter_ai
 
   # spring_security_core needs the logging starter,
   # spring_boot_starter_oauth2_client the RestClient starter and
@@ -219,8 +252,10 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - run: dart pub get
@@ -237,8 +272,10 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - run: dart pub get
@@ -252,8 +289,10 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - run: dart pub get
@@ -269,9 +308,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - name: Flutter SDK (stable)
@@ -313,9 +354,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - name: Flutter SDK (stable)
@@ -346,9 +389,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - name: Flutter SDK (stable)
@@ -380,9 +425,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - name: Flutter SDK (stable)
@@ -413,9 +460,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - name: Flutter SDK (stable)
@@ -446,9 +495,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - name: Flutter SDK (stable)
@@ -480,9 +531,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - name: Flutter SDK (stable)
@@ -502,3 +555,47 @@ jobs:
           done
           flutter test
       - run: dart run tool/publish.dart --package spring_boot_starter_flutter_signals
+
+  # spring_boot_starter_flutter_ai needs the AI starter and the Flutter
+  # starter: after both, tested against the versions just published. Until
+  # the AI starter's first version is on pub.dev (a person publishes it,
+  # see tool/publish.dart), it stays a path override.
+  flutter_ai:
+    name: Publish spring_boot_starter_flutter_ai
+    needs: [ai, flutter]
+    runs-on: ubuntu-26.04
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+      - name: Flutter SDK (stable)
+        run: |
+          git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: dart pub get
+      - name: Tests against the published family
+        working-directory: spring_boot_starter_flutter_ai
+        run: |
+          if curl -sf -o /dev/null https://pub.dev/api/packages/spring_boot_starter_ai; then
+            rm pubspec_overrides.yaml
+          else
+            printf '%s\n' \
+              'dependency_overrides:' \
+              '  spring_boot_starter_ai:' \
+              '    path: ../spring_boot_starter_ai' \
+              > pubspec_overrides.yaml
+          fi
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            flutter pub get && break
+            if [ "$attempt" = 10 ]; then exit 1; fi
+            echo "The new versions are not on pub.dev yet; retrying in 30 s ($attempt/10)"
+            sleep 30
+          done
+          flutter test
+      - run: dart run tool/publish.dart --package spring_boot_starter_flutter_ai

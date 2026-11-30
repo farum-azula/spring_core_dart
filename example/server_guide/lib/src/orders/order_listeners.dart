@@ -4,6 +4,7 @@
 import 'package:neon_books_server/spring_gen/src/app.spring.dart';
 import 'package:neon_books_server/src/orders/mail.dart';
 import 'package:neon_books_server/src/orders/order.dart';
+import 'package:neon_books_server/src/shop/clock.dart';
 import 'package:neon_books_server/src/shop/receipt.dart';
 import 'package:neon_books_server/src/shop/shop_properties.dart';
 import 'package:neon_books_server/src/support/chat_message.dart';
@@ -80,9 +81,10 @@ abstract class OrderMailer {
 /// chat (if connected) that the order left.
 @Component()
 class ShippingNotifier implements ApplicationListener<OrderShipped> {
-  ShippingNotifier(this.support);
+  ShippingNotifier(this.support, this._clock);
 
   final SupportSessions support;
+  final Clock _clock;
 
   @override
   void onApplicationEvent(OrderShipped event) => support.sendTo(
@@ -90,7 +92,7 @@ class ShippingNotifier implements ApplicationListener<OrderShipped> {
     ChatMessage(
       from: 'NEON Books',
       text: 'Your order ${event.order.id} has shipped.',
-      at: DateTime.now().toUtc(),
+      at: _clock.now(),
     ),
   );
 }

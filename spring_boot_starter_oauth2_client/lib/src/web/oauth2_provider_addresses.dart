@@ -6,20 +6,23 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 const _log = SpringLog('spring.security.oauth2.client.registration');
 
 /// The hosts of the providers' endpoints the application configured by
-/// hand: every `spring.security.oauth2.client.provider.<id>.*-uri`
-/// (`issuer-uri`, `authorization-uri`, `token-uri`, `user-info-uri`,
-/// `jwk-set-uri`) and the built-in endpoints of the known providers its
-/// registrations name (`google`, `github`, `facebook`, `apple`). The
-/// RestClient starter's transport allows them, as it allows a group's
-/// base URL.
+/// hand, each on its port: every
+/// `spring.security.oauth2.client.provider.<id>.*-uri` (`issuer-uri`,
+/// `authorization-uri`, `token-uri`, `user-info-uri`, `jwk-set-uri`) and
+/// the built-in endpoints of the known providers its registrations name
+/// (`google`, `github`, `facebook`, `apple`). The RestClient starter's
+/// transport allows them, as it allows a group's base URL:
+/// `token-uri: http://localhost:9000/oauth2/token` opens `localhost:9000`,
+/// no other port of `localhost`.
 ///
 /// The endpoints a discovery document names on another host than its
 /// issuer (Google's token endpoint on `oauth2.googleapis.com`, Microsoft
 /// Entra ID's user info on `graph.microsoft.com`) join the list when the
 /// document is read and its issuer checked ([allowDiscovered]): by host
-/// name only, so they open public addresses only. An endpoint the
-/// document names by an address literal or a `localhost` name still goes
-/// on `spring.http.clients.allowed-addresses` by hand.
+/// name only, so they open public addresses only, and each on its port
+/// only. An endpoint the document names by an address literal or a
+/// `localhost` name still goes on `spring.http.clients.allowed-addresses`
+/// by hand.
 final class OAuth2ProviderAllowedAddresses
     implements AllowedAddressesContributor {
   /// The endpoints of [properties].
@@ -30,11 +33,21 @@ final class OAuth2ProviderAllowedAddresses
 
   @override
   Iterable<String> allowedAddresses() {
-    final hosts = <String>{};
+    final entries = <String>{};
+    // The endpoint's origin: a URL entry, its host on its port (the
+    // scheme's when it writes none).
     void add(String? uri) {
-      final host = Uri.tryParse(uri?.trim() ?? '')?.host ?? '';
-      if (host.isNotEmpty) {
-        hosts.add(host);
+      final url = Uri.tryParse(uri?.trim() ?? '');
+      if (url == null || url.host.isEmpty) {
+        return;
+      }
+      if (url.scheme.isNotEmpty) {
+        entries.add(
+          '${Uri(scheme: url.scheme, host: url.host, port: url.port)}',
+        );
+      } else {
+        final host = url.host.contains(':') ? '[${url.host}]' : url.host;
+        entries.add(url.hasPort ? '$host:${url.port}' : host);
       }
     }
 
@@ -61,14 +74,18 @@ final class OAuth2ProviderAllowedAddresses
       add(details.userInfoEndpoint.uri);
       add(details.jwkSetUri);
     }
-    return hosts;
+    return entries;
   }
 
   /// Adds to [allowed] the hosts of [endpoints] (URLs a discovery document
   /// named, after its issuer was checked), by host name only
-  /// ([AllowedAddresses.allowHostName]). An endpoint named by an address
-  /// literal or a `localhost` name is left out and logged: it needs an
-  /// entry of `spring.http.clients.allowed-addresses`.
+  /// ([AllowedAddresses.allowHostName]) and on the endpoint's port only
+  /// (the scheme's when it writes none: `https://graph.books.test/me`
+  /// opens `graph.books.test:443`), whether its host is on the list
+  /// already or not: a discovered endpoint never opens another port. An
+  /// endpoint named by an address literal or a `localhost` name is left
+  /// out and logged: it needs an entry of
+  /// `spring.http.clients.allowed-addresses`.
   ///
   /// The OAuth2 client calls it for the token, JWK Set, user-info and
   /// revocation endpoints of a registration it discovered
@@ -90,15 +107,18 @@ final class OAuth2ProviderAllowedAddresses
         // not yet
       }
       final host = url.host;
-      if (allowed.allowHostName(host)) {
+      // Always on the endpoint's port (the scheme's when it writes none):
+      // the host keeps the ports it is listed on, and no other opens.
+      final port = url.port;
+      if (port != 0 && allowed.allowHostName(host, port: port)) {
         _log.debug(
-          () => 'Allowing $host, an endpoint host of the discovery document',
+          () => 'Allowing $host:$port, an endpoint of the discovery document',
         );
       } else {
         _log.debug(
           () =>
               'Not allowing $host of the discovery document by itself (an '
-              'address or a localhost name): add it to '
+              'address, a localhost name or no port): add it to '
               'spring.http.clients.allowed-addresses',
         );
       }

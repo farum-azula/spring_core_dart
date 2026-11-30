@@ -18,6 +18,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 import 'package:spring_boot_starter_websocket/spring_boot_starter_websocket.dart';
 import 'package:spring_boot_actuator/spring_boot_actuator.dart';
 import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 ''';
 
 /// Builds [source] (after [starterImports]) in `pkg`'s scanned directory.

@@ -1234,7 +1234,7 @@ final class ResourceCacheLocation {
     this.enabled = true,
   });
 
-  /// The addresses it is for: `https://avatars.steamstatic.com/**`.
+  /// The addresses it is for: `https://images.example.com/**`.
   final String pattern;
 
   /// Their age; not set: `spring.flutter.resources.cache.max-age`.

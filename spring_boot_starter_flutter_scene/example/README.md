@@ -4,13 +4,13 @@ A Flutter app with a 3D scene among its widgets.
 [`example.dart`](example.dart) is the whole app; the generator writes
 `spring_gen/example.spring.dart` (`dart run build_runner build`).
 
-- `Showroom` shows the model `hero` in a scene of its own
-  (`SpringSceneView.declarative` with `SpringSceneModel('hero')`), and
+- `Showroom` shows the model `crate` in a scene of its own
+  (`SpringSceneView.declarative` with `SpringSceneModel('crate')`), and
   under it what the scenes are doing, in words (`SceneStatus`).
 - `LoadedModels` hears each model that finished loading: every step of
   the scenes' start is an application event (`@EventListener`).
 - `lib/resources/application.properties` names the model
-  (`spring.flutter.scene.models.hero.source`) and sets the ceiling on
+  (`spring.flutter.scene.models.crate.source`) and sets the ceiling on
   frames.
 
 The model's file is an asset of the app:

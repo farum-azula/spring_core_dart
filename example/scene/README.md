@@ -18,6 +18,66 @@ everything is set up in `lib/resources/application.yml`.
 | `android/`, `ios/`, `macos/`, `linux/`, `windows/` | Flutter GPU turned on for the platform (the one line the engine needs there; the starter's README has the table) |
 | `integration_test/scenes_test.dart` | on a device, where there is a GPU: the engine starts, the model loads, each scene draws frames with draw calls |
 
+## In code
+
+The properties say what exists: the models, the render mode, the frame
+ceiling, the application's scene. Code uses what they make. A model is
+declared in the properties only: the `sceneModels` bean is made from
+`spring.flutter.scene.models.*`, and no API adds a model in code. The
+render mode, `preload`, `enabled` and the debug tab are properties only
+too.
+
+**A view, set up on the widget.** `SpringSceneView.declarative` takes
+the camera and a frame rate of its own, under the properties'
+`max-frame-rate` (it can ask for fewer frames, never more).
+`SpringSceneModel('crate')` puts the model of the properties into it:
+
+```dart
+SpringSceneView.declarative(
+  name: 'showroom',
+  camera: PerspectiveCamera(
+    position: Vector3(0, 1.1, -2.6),
+    target: Vector3.zero(),
+  ),
+  maxFrameRate: 15,
+  placeholder: const Text('The crate (no 3D here)'),
+  children: [
+    SpringSceneModel('crate', components: [Spin(turnsPerSecond: 0.15)]),
+  ],
+)
+```
+
+`SpringSceneView(camera: ...)` shows the application's scene through a
+camera of its own, instead of `spring.flutter.scene.app.camera`.
+
+**A model from a bean.** `SceneModels` gives a model by name to code that
+is not a scene widget: to load it at a moment of your choosing, or to put
+clones of it into a scene yourself, as `Backdrop` does. Take it through
+an `ObjectProvider`, since no scene bean exists with `enabled: false`:
+
+```dart
+@Component()
+@Log()
+class Crates {
+  Crates(this.models);
+
+  final ObjectProvider<SceneModels> models;
+
+  Future<void> load() async {
+    final crate = models.getIfAvailable()?['crate'];
+    if (crate == null) {
+      log.info('scenes are turned off');
+      return;
+    }
+    await crate.load();
+    log.info('crate: ${crate.state.name}');
+  }
+}
+```
+
+`load()` loads the model once and gives the template; `clone()` of it is
+a node to add to a scene (`Scene.add`).
+
 ## Run
 
 ```bash

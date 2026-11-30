@@ -1,0 +1,913 @@
+{
+  "version": 1,
+  "package": "ai_chat",
+  "properties": [],
+  "hints": [],
+  "beans": [
+    {
+      "name": "bookCard",
+      "type": "A2uiComponent<BookCard>",
+      "types": [
+        "A2uiComponent<BookCard>",
+        "A2uiComponent<Object>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/components/component_beans.dart",
+      "line": 34,
+      "injects": [],
+      "members": [
+        {
+          "name": "accepts",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object? data"
+          ]
+        },
+        {
+          "name": "build",
+          "kind": "method",
+          "type": "Widget",
+          "parameters": [
+            "Object data",
+            "A2uiComponentContext ui"
+          ]
+        },
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "Widget Function(T, A2uiComponentContext)"
+        },
+        {
+          "name": "dataType",
+          "kind": "getter",
+          "type": "Type"
+        },
+        {
+          "name": "description",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "name",
+          "kind": "field",
+          "type": "String?"
+        }
+      ]
+    },
+    {
+      "name": "bookEdition",
+      "type": "A2uiComponent<BookEdition>",
+      "types": [
+        "A2uiComponent<BookEdition>",
+        "A2uiComponent<Object>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/components/component_beans.dart",
+      "line": 41,
+      "injects": [],
+      "members": [
+        {
+          "name": "accepts",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object? data"
+          ]
+        },
+        {
+          "name": "build",
+          "kind": "method",
+          "type": "Widget",
+          "parameters": [
+            "Object data",
+            "A2uiComponentContext ui"
+          ]
+        },
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "Widget Function(T, A2uiComponentContext)"
+        },
+        {
+          "name": "dataType",
+          "kind": "getter",
+          "type": "Type"
+        },
+        {
+          "name": "description",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "name",
+          "kind": "field",
+          "type": "String?"
+        }
+      ]
+    },
+    {
+      "name": "chatConversation",
+      "type": "ChatConversation",
+      "types": [
+        "ChatConversation",
+        "ChangeNotifier",
+        "Listenable"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/chat/chat_conversation.dart",
+      "line": 19,
+      "injects": [
+        {
+          "parameter": "_chat",
+          "type": "ChatService",
+          "qualifier": null
+        },
+        {
+          "parameter": "_settings",
+          "type": "ChatSettings",
+          "qualifier": null
+        },
+        {
+          "parameter": "_sessions",
+          "type": "SessionService",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "addListener",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "void Function() listener"
+          ]
+        },
+        {
+          "name": "busy",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "clear",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "dispose",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "hasListeners",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "messages",
+          "kind": "getter",
+          "type": "List<ChatMessage>"
+        },
+        {
+          "name": "notifyListeners",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "removeListener",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "void Function() listener"
+          ]
+        },
+        {
+          "name": "send",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String text"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "chatService",
+      "type": "ChatService",
+      "types": [
+        "ChatService"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/chat/chat_service.dart",
+      "line": 13,
+      "injects": [
+        {
+          "parameter": "builder",
+          "type": "ChatClientBuilder",
+          "qualifier": null
+        },
+        {
+          "parameter": "sessions",
+          "type": "SessionService",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "call",
+          "kind": "method",
+          "type": "Future<String?>",
+          "parameters": [
+            "String text",
+            "{String sessionId}",
+            "{ChatSettings settings}"
+          ]
+        },
+        {
+          "name": "stream",
+          "kind": "method",
+          "type": "Stream<String>",
+          "parameters": [
+            "String text",
+            "{String sessionId}",
+            "{ChatSettings settings}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "chatSettings",
+      "type": "ChatSettings",
+      "types": [
+        "ChatSettings"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/settings/chat_settings.dart",
+      "line": 13,
+      "injects": [
+        {
+          "parameter": "chatModel",
+          "type": "ChatModel",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "maxTokens",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "mode",
+          "kind": "field",
+          "type": "ChatMode"
+        },
+        {
+          "name": "model",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "options",
+          "kind": "getter",
+          "type": "OllamaChatOptions"
+        },
+        {
+          "name": "streaming",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "systemPrompt",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "temperature",
+          "kind": "field",
+          "type": "double"
+        },
+        {
+          "name": "think",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "topP",
+          "kind": "field",
+          "type": "double"
+        }
+      ]
+    },
+    {
+      "name": "componentBeans",
+      "type": "ComponentBeans",
+      "types": [
+        "ComponentBeans"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/components/component_beans.dart",
+      "line": 21,
+      "injects": [],
+      "members": [
+        {
+          "name": "bookCard",
+          "kind": "method",
+          "type": "A2uiComponent<BookCard>",
+          "parameters": []
+        },
+        {
+          "name": "bookEdition",
+          "kind": "method",
+          "type": "A2uiComponent<BookEdition>",
+          "parameters": []
+        },
+        {
+          "name": "infoList",
+          "kind": "method",
+          "type": "A2uiComponent<InfoList>",
+          "parameters": []
+        },
+        {
+          "name": "rating",
+          "kind": "method",
+          "type": "A2uiComponent<Rating>",
+          "parameters": []
+        },
+        {
+          "name": "reserveEdition",
+          "kind": "method",
+          "type": "A2uiActionHandler<ReserveEdition>",
+          "parameters": [
+            "Reservations reservations"
+          ]
+        },
+        {
+          "name": "weatherCard",
+          "kind": "method",
+          "type": "A2uiComponent<WeatherCard>",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "generativeUi",
+      "type": "GenerativeUi",
+      "types": [
+        "GenerativeUi"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/generative_ui.dart",
+      "line": 19,
+      "injects": [
+        {
+          "parameter": "chatModel",
+          "type": "ChatModel",
+          "qualifier": null
+        },
+        {
+          "parameter": "_catalog",
+          "type": "A2uiCatalog",
+          "qualifier": null
+        },
+        {
+          "parameter": "_reservations",
+          "type": "Reservations",
+          "qualifier": null
+        },
+        {
+          "parameter": "settings",
+          "type": "SettingsAdvisor",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "close",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "conversation",
+          "kind": "getter",
+          "type": "A2uiConversation"
+        },
+        {
+          "name": "restart",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "infoList",
+      "type": "A2uiComponent<InfoList>",
+      "types": [
+        "A2uiComponent<InfoList>",
+        "A2uiComponent<Object>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/components/component_beans.dart",
+      "line": 29,
+      "injects": [],
+      "members": [
+        {
+          "name": "accepts",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object? data"
+          ]
+        },
+        {
+          "name": "build",
+          "kind": "method",
+          "type": "Widget",
+          "parameters": [
+            "Object data",
+            "A2uiComponentContext ui"
+          ]
+        },
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "Widget Function(T, A2uiComponentContext)"
+        },
+        {
+          "name": "dataType",
+          "kind": "getter",
+          "type": "Type"
+        },
+        {
+          "name": "description",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "name",
+          "kind": "field",
+          "type": "String?"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "A2uiComponent<Rating>",
+      "types": [
+        "A2uiComponent<Rating>",
+        "A2uiComponent<Object>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/components/component_beans.dart",
+      "line": 52,
+      "injects": [],
+      "members": [
+        {
+          "name": "accepts",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object? data"
+          ]
+        },
+        {
+          "name": "build",
+          "kind": "method",
+          "type": "Widget",
+          "parameters": [
+            "Object data",
+            "A2uiComponentContext ui"
+          ]
+        },
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "Widget Function(T, A2uiComponentContext)"
+        },
+        {
+          "name": "dataType",
+          "kind": "getter",
+          "type": "Type"
+        },
+        {
+          "name": "description",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "name",
+          "kind": "field",
+          "type": "String?"
+        }
+      ]
+    },
+    {
+      "name": "reservations",
+      "type": "Reservations",
+      "types": [
+        "Reservations"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/reservations.dart",
+      "line": 9,
+      "injects": [],
+      "members": [
+        {
+          "name": "clear",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "reserve",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "BookCard card",
+            "BookEdition edition"
+          ]
+        },
+        {
+          "name": "reserved",
+          "kind": "getter",
+          "type": "Map<String, String>"
+        }
+      ]
+    },
+    {
+      "name": "reserveEdition",
+      "type": "A2uiActionHandler<ReserveEdition>",
+      "types": [
+        "A2uiActionHandler<ReserveEdition>",
+        "A2uiActionHandler<Object>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/components/component_beans.dart",
+      "line": 64,
+      "injects": [
+        {
+          "parameter": "reservations",
+          "type": "Reservations",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "contextType",
+          "kind": "getter",
+          "type": "Type"
+        },
+        {
+          "name": "handle",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": [
+            "Object context",
+            "A2uiActionEvent event"
+          ]
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "FutureOr<void> Function(C, A2uiActionEvent)"
+        }
+      ]
+    },
+    {
+      "name": "sessionConfiguration",
+      "type": "SessionConfiguration",
+      "types": [
+        "SessionConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/chat/session_configuration.dart",
+      "line": 8,
+      "injects": [],
+      "members": [
+        {
+          "name": "sessionRepository",
+          "kind": "method",
+          "type": "SessionRepository",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "sessionRepository",
+      "type": "InMemorySessionRepository",
+      "types": [
+        "InMemorySessionRepository",
+        "SessionRepository"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/chat/session_configuration.dart",
+      "line": 11,
+      "injects": [],
+      "members": [
+        {
+          "name": "appendEvent",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "SessionEvent event"
+          ]
+        },
+        {
+          "name": "appendEvents",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "String sessionId",
+            "List<SessionEvent> events",
+            "int expectedVersion"
+          ]
+        },
+        {
+          "name": "delete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String sessionId"
+          ]
+        },
+        {
+          "name": "deleteExpiredSessions",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "DateTime before"
+          ]
+        },
+        {
+          "name": "findById",
+          "kind": "method",
+          "type": "Future<Session?>",
+          "parameters": [
+            "String sessionId"
+          ]
+        },
+        {
+          "name": "findByMetadata",
+          "kind": "method",
+          "type": "Future<List<Session>>",
+          "parameters": [
+            "String name",
+            "String value"
+          ]
+        },
+        {
+          "name": "findEvents",
+          "kind": "method",
+          "type": "Future<List<SessionEvent>>",
+          "parameters": [
+            "String sessionId",
+            "EventFilter filter"
+          ]
+        },
+        {
+          "name": "getEventVersion",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "String sessionId"
+          ]
+        },
+        {
+          "name": "save",
+          "kind": "method",
+          "type": "Future<Session>",
+          "parameters": [
+            "Session session"
+          ]
+        },
+        {
+          "name": "saveIfAbsent",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "Session session"
+          ]
+        },
+        {
+          "name": "searchEvents",
+          "kind": "method",
+          "type": "Future<List<SessionEvent>>",
+          "parameters": [
+            "String sessionId",
+            "EventQuery query"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "settingsAdvisor",
+      "type": "SettingsAdvisor",
+      "types": [
+        "SettingsAdvisor",
+        "BaseAdvisor",
+        "CallAdvisor",
+        "Advisor",
+        "Ordered",
+        "StreamAdvisor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/settings_advisor.dart",
+      "line": 12,
+      "injects": [
+        {
+          "parameter": "_settings",
+          "type": "ChatSettings",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "adviseCall",
+          "kind": "method",
+          "type": "Future<ChatClientResponse>",
+          "parameters": [
+            "ChatClientRequest request",
+            "CallAdvisorChain chain"
+          ]
+        },
+        {
+          "name": "adviseStream",
+          "kind": "method",
+          "type": "Stream<ChatClientResponse>",
+          "parameters": [
+            "ChatClientRequest request",
+            "StreamAdvisorChain chain"
+          ]
+        },
+        {
+          "name": "after",
+          "kind": "method",
+          "type": "ChatClientResponse",
+          "parameters": [
+            "ChatClientResponse response",
+            "AdvisorChain chain"
+          ]
+        },
+        {
+          "name": "before",
+          "kind": "method",
+          "type": "ChatClientRequest",
+          "parameters": [
+            "ChatClientRequest request",
+            "AdvisorChain chain"
+          ]
+        },
+        {
+          "name": "name",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "name": "weatherCard",
+      "type": "A2uiComponent<WeatherCard>",
+      "types": [
+        "A2uiComponent<WeatherCard>",
+        "A2uiComponent<Object>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/components/component_beans.dart",
+      "line": 24,
+      "injects": [],
+      "members": [
+        {
+          "name": "accepts",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object? data"
+          ]
+        },
+        {
+          "name": "build",
+          "kind": "method",
+          "type": "Widget",
+          "parameters": [
+            "Object data",
+            "A2uiComponentContext ui"
+          ]
+        },
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "Widget Function(T, A2uiComponentContext)"
+        },
+        {
+          "name": "dataType",
+          "kind": "getter",
+          "type": "Type"
+        },
+        {
+          "name": "description",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "name",
+          "kind": "field",
+          "type": "String?"
+        }
+      ]
+    }
+  ],
+  "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterAiAutoConfiguration",
+    "springBootStarterAiOllamaAutoConfiguration",
+    "springBootStarterAiSessionAutoConfiguration",
+    "springBootStarterDataAutoConfiguration",
+    "springBootStarterDataSqlLoggingAutoConfiguration",
+    "springBootStarterDataStartupChecksAutoConfiguration",
+    "springBootStarterFlutterAiAutoConfiguration",
+    "springBootStarterFlutterAutoConfiguration",
+    "springBootStarterFlutterDebugAutoConfiguration",
+    "springBootStarterFlutterDebugBeansGraphAutoConfiguration",
+    "springBootStarterFlutterDebugFlutterToolsAutoConfiguration",
+    "springBootStarterFlutterDebugFrameMeterAutoConfiguration",
+    "springBootStarterFlutterDebugIsolatesAutoConfiguration",
+    "springBootStarterFlutterDebugLogsExportAutoConfiguration",
+    "springBootStarterFlutterDebugMotionAutoConfiguration",
+    "springBootStarterFlutterDebugTimelineAutoConfiguration",
+    "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration",
+    "springBootStarterFlutterMaterialAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration"
+  ]
+}

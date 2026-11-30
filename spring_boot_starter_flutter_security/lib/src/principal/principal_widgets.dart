@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 import 'package:spring_boot_starter_flutter_security/src/principal/principal_notifier.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart'
-    hide Banner, Size;
+    hide Banner;
 
 /// Builds the UI of the logged-in user's kind.
 typedef PrincipalWidgetBuilder = Widget Function(

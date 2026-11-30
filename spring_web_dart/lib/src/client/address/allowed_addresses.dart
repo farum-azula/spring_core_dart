@@ -13,16 +13,25 @@ import 'package:spring_web_dart/src/client/http_transport.dart';
 /// - a host name, `api.neon.books` (any case, a trailing dot ignored);
 ///   `*.neon.books` for its subdomains (not `neon.books` itself); `*` for
 ///   any host name and any public address;
-/// - an address literal, `203.0.113.7` or `2001:db8::7`;
+/// - an address literal, `203.0.113.7` or `2001:db8::7` (`[2001:db8::7]`);
 /// - a CIDR block, `10.0.0.0/8` or `fd00::/8`;
-/// - a URL, whose host is taken (`https://api.neon.books`).
+/// - a URL, whose host and port are taken (`https://api.neon.books` is
+///   `api.neon.books:443`, `http://localhost:11434` is `localhost:11434`;
+///   `ws` and `wss` default to the ports of `http` and `https`).
+///
+/// A host name or an address literal may name a port: `localhost:11434`,
+/// `*.neon.books:8443`, `203.0.113.7:8080`, `[2001:db8::7]:9000`. It is
+/// then allowed on that port only; without one, on every port. A CIDR
+/// block and `*` take no port.
 ///
 /// The rules:
 ///
-/// 1. The host of the URL must be on the list: by name, or, for an
-///    address literal, by an address or block that holds it (or `*` for a
-///    public one). A relative URL (no host: in a browser, the page's own
-///    origin) is allowed.
+/// 1. The host of the URL must be on the list, on the URL's port (the
+///    scheme's when it writes none, 80 for `http` and `ws`, 443 for
+///    `https` and `wss`): by name, or, for an address literal,
+///    by an address or block that holds it (or `*` for a public one). A
+///    relative URL (no host: in a browser, the page's own origin) is
+///    allowed.
 /// 2. On `dart:io` the transport resolves a host name itself, checks every
 ///    address it gets and connects to an address it checked, never to
 ///    what a second lookup might return (DNS rebinding). Each redirect is
@@ -54,7 +63,7 @@ import 'package:spring_web_dart/src/client/http_transport.dart';
 /// ```dart
 /// final allowed = AllowedAddresses([
 ///   'api.neon.books',
-///   'localhost',
+///   'localhost:11434', // a local model server, no other local port
 ///   '10.20.0.0/16', // the inventory service's network
 /// ]);
 /// final transport = IoHttpTransport(allowedAddresses: allowed);
@@ -68,7 +77,8 @@ final class AllowedAddresses {
   /// The allow list of [entries] (see the class), and [filter] that every
   /// address must also match. [remedy] ends the message of a denied call:
   /// what to change to allow it. Throws an [ArgumentError] for an entry
-  /// that is none of the forms above (a port, a path, a blank).
+  /// that is none of the forms above (a path, a port that is no number
+  /// from 1 to 65535, a blank).
   AllowedAddresses(
     Iterable<String> entries, {
     this.filter,
@@ -90,9 +100,13 @@ final class AllowedAddresses {
   /// (`add it to spring.http.clients.allowed-addresses`).
   final String remedy;
 
+  // Host names on every port, and on some ports.
   final _hosts = <String>{};
-  final _suffixes = <String>[];
-  final _ranges = <IpAddressRange>[];
+  final _hostPorts = <String, Set<int>>{};
+  // Subdomain suffixes (`.neon.books`), on every port or on one.
+  final _suffixes = <({String suffix, int? port})>[];
+  // Address literals and blocks, on every port or on one.
+  final _ranges = <({IpAddressRange range, int? port})>[];
   var _anyHost = false;
 
   /// The blocks an address is denied in unless an entry opens it (rule 3),
@@ -133,24 +147,29 @@ final class AllowedAddresses {
   ];
 
   void _add(String raw) {
-    var entry = raw.trim();
-    if (entry.isEmpty) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
       throw ArgumentError.value(raw, 'entries', 'A blank allow-list entry');
     }
-    if (entry.contains('://')) {
-      final host = Uri.tryParse(entry)?.host ?? '';
-      if (host.isEmpty) {
-        throw ArgumentError.value(raw, 'entries', 'A URL without a host');
-      }
-      entry = host;
-    }
+    final (entry, port) = trimmed.contains('://')
+        ? _hostOfUrl(raw, trimmed)
+        : _hostAndPort(raw, trimmed);
     if (entry == '*') {
+      if (port != null) {
+        throw ArgumentError.value(raw, 'entries', '"*" takes no port');
+      }
       _anyHost = true;
       return;
     }
     if (IpAddress.tryParse(entry) != null || entry.contains('/')) {
+      if (port != null && entry.contains('/')) {
+        throw ArgumentError.value(raw, 'entries', 'A CIDR block takes no port');
+      }
       try {
-        _ranges.add(_canonical(IpAddressRange.parse(entry)));
+        _ranges.add((
+          range: _canonical(IpAddressRange.parse(entry)),
+          port: port,
+        ));
       } on FormatException {
         throw ArgumentError.value(
           raw,
@@ -165,20 +184,88 @@ final class AllowedAddresses {
       throw ArgumentError.value(
         raw,
         'entries',
-        'Not a host name (no port, path or user is allowed)',
+        'Not a host name (no path or user is allowed)',
       );
     }
     if (name.startsWith('*.')) {
-      _suffixes.add(name.substring(1));
+      _suffixes.add((suffix: name.substring(1), port: port));
     } else if (name.contains('*')) {
       throw ArgumentError.value(
         raw,
         'entries',
         'Only a leading "*." is allowed',
       );
-    } else {
+    } else if (port == null) {
       _hosts.add(name);
+    } else {
+      (_hostPorts[name] ??= {}).add(port);
     }
+  }
+
+  // The host and port of a URL entry: its port, else its scheme's (none
+  // for a scheme without one).
+  static (String, int?) _hostOfUrl(String raw, String entry) {
+    final url = Uri.tryParse(entry);
+    final host = url?.host ?? '';
+    if (url == null || host.isEmpty) {
+      throw ArgumentError.value(raw, 'entries', 'A URL without a host');
+    }
+    final port = _portOf(url);
+    if (port != null && (port < 1 || port > 65535)) {
+      throw ArgumentError.value(
+        raw,
+        'entries',
+        'A port is a number from 1 to 65535',
+      );
+    }
+    return (host, port);
+  }
+
+  // The port of [url]: the one it writes, else its scheme's (ws and wss
+  // those of http and https); null for a scheme without one.
+  static int? _portOf(Uri url) {
+    if (url.hasPort) {
+      return url.port;
+    }
+    return switch (url.scheme.toLowerCase()) {
+      'http' || 'ws' => 80,
+      'https' || 'wss' => 443,
+      _ => null,
+    };
+  }
+
+  // An entry split into its host and its port: `host:port`, `[v6]:port`,
+  // `[v6]`; an IPv6 literal without brackets has no port.
+  static (String, int?) _hostAndPort(String raw, String entry) {
+    if (entry.startsWith('[')) {
+      final end = entry.indexOf(']');
+      final address = end < 0 ? '' : entry.substring(1, end);
+      final rest = end < 0 ? '' : entry.substring(end + 1);
+      if (end < 0 ||
+          !address.contains(':') ||
+          IpAddress.tryParse(address) == null ||
+          (rest.isNotEmpty && !rest.startsWith(':'))) {
+        throw ArgumentError.value(raw, 'entries', 'Not an IPv6 address');
+      }
+      return (address, rest.isEmpty ? null : _port(raw, rest.substring(1)));
+    }
+    final colon = entry.indexOf(':');
+    if (colon < 0 || entry.indexOf(':', colon + 1) >= 0) {
+      return (entry, null);
+    }
+    return (entry.substring(0, colon), _port(raw, entry.substring(colon + 1)));
+  }
+
+  static int _port(String raw, String text) {
+    final port = RegExp(r'^\d{1,5}$').hasMatch(text) ? int.parse(text) : 0;
+    if (port < 1 || port > 65535) {
+      throw ArgumentError.value(
+        raw,
+        'entries',
+        'A port is a number from 1 to 65535',
+      );
+    }
+    return port;
   }
 
   static String _normalize(String host) {
@@ -209,48 +296,70 @@ final class AllowedAddresses {
   /// Only a plain host name is taken: never an address literal, a block, a
   /// wildcard or a `localhost` name, so what it opens is the public
   /// addresses of that name (rule 3 still denies the restricted ones, and
-  /// [filter] still applies). Returns whether [host] is allowed now;
-  /// `false` for what it does not take.
-  bool allowHostName(String host) {
+  /// [filter] still applies). With a [port] it is allowed on that port
+  /// only; without one, on every port. Returns whether [host] is allowed
+  /// now; `false` for what it does not take (a [port] out of 1–65535
+  /// too).
+  bool allowHostName(String host, {int? port}) {
     final name = _normalize(host.trim());
     if (name.isEmpty ||
         IpAddress.tryParse(name) != null ||
         _isLocalhost(name) ||
-        name.contains(RegExp(r'[\s:/?#@\[\]*%]'))) {
+        name.contains(RegExp(r'[\s:/?#@\[\]*%]')) ||
+        (port != null && (port < 1 || port > 65535))) {
       return false;
     }
-    _hosts.add(name);
+    if (port == null) {
+      _hosts.add(name);
+    } else {
+      (_hostPorts[name] ??= {}).add(port);
+    }
     return true;
   }
 
-  /// Whether the host name [host] (not an address literal) is on the list.
-  bool allowsHostName(String host) {
-    final name = _normalize(host);
+  /// Whether the host name [host] (not an address literal) is on the list
+  /// on [port]; without a [port], on any port.
+  bool allowsHostName(String host, {int? port}) =>
+      _listsHostName(_normalize(host), port, anyPort: port == null);
+
+  bool _listsHostName(String name, int? port, {bool anyPort = false}) {
+    bool on(int? entryPort) =>
+        entryPort == null || anyPort || entryPort == port;
     return _anyHost ||
         _hosts.contains(name) ||
-        _suffixes.any((suffix) => name.endsWith(suffix));
+        (anyPort
+            ? _hostPorts.containsKey(name)
+            : (_hostPorts[name]?.contains(port) ?? false)) ||
+        _suffixes.any(
+          (entry) => name.endsWith(entry.suffix) && on(entry.port),
+        );
   }
 
-  /// Checks the host of [url] (rule 1), on every platform; throws a
-  /// [FilteredHostException] when it is denied. A URL without a host (a
-  /// relative one, resolved by a browser against the page) passes.
+  /// Checks the host of [url] on its port (rule 1), on every platform;
+  /// throws a [FilteredHostException] when it is denied. A URL without a
+  /// host (a relative one, resolved by a browser against the page)
+  /// passes.
   void checkUrl(Uri url) {
     final host = url.host;
     if (host.isEmpty) {
       return;
     }
+    final port = _portOf(url);
     final literal = IpAddress.tryParse(host);
     if (literal == null) {
-      if (!allowsHostName(host)) {
+      final name = _normalize(host);
+      if (!_listsHostName(name, port)) {
         throw FilteredHostException(
           host,
-          'the host is not on the allow list',
+          _listsHostName(name, port, anyPort: true)
+              ? 'the host is on the allow list, but not on port $port'
+              : 'the host is not on the allow list',
           remedy: remedy,
         );
       }
       return;
     }
-    final reason = _denial(literal, host: null);
+    final reason = _denial(literal, host: null, port: port);
     if (reason != null) {
       throw FilteredHostException(
         host,
@@ -262,19 +371,21 @@ final class AllowedAddresses {
   }
 
   /// The addresses of [resolved] (what the host name [host] resolved to,
-  /// or its literal) that may be called, in their order (rules 3 and 4).
-  /// Throws a [FilteredHostException] naming the first one denied when
-  /// none may.
+  /// or its literal) that may be called on [port], in their order (rules
+  /// 3 and 4). Throws a [FilteredHostException] naming the first one
+  /// denied when none may. Without a [port], only the entries without a
+  /// port open an address.
   List<IpAddress> allowedAddressesOf(
     String host,
-    Iterable<IpAddress> resolved,
-  ) {
+    Iterable<IpAddress> resolved, {
+    int? port,
+  }) {
     final allowed = <IpAddress>[];
     String? firstReason;
     IpAddress? firstDenied;
     final name = IpAddress.tryParse(host) == null ? _normalize(host) : null;
     for (final address in resolved) {
-      final reason = _denial(address, host: name);
+      final reason = _denial(address, host: name, port: port);
       if (reason == null) {
         allowed.add(address);
       } else if (firstReason == null) {
@@ -293,36 +404,65 @@ final class AllowedAddresses {
     return allowed;
   }
 
-  // Why [address] is denied (null: allowed); [host] is the allowed host
-  // name it was resolved from, or null for an address literal.
-  String? _denial(IpAddress address, {required String? host}) {
+  // Why [address] is denied on [port] (null: allowed); [host] is the
+  // allowed host name it was resolved from, or null for an address
+  // literal.
+  String? _denial(
+    IpAddress address, {
+    required String? host,
+    required int? port,
+  }) {
     final canonical = _canonicalAddress(address);
     final restricted = [
       for (final entry in restrictedBlocks)
         if (entry.block.contains(canonical)) entry,
     ];
+    final ranges = [
+      for (final entry in _ranges)
+        if (entry.port == null || entry.port == port) entry.range,
+    ];
     if (restricted.isEmpty) {
       final listed =
           host != null ||
           _anyHost ||
-          _ranges.any((range) => range.contains(canonical));
+          ranges.any((range) => range.contains(canonical));
       if (!listed) {
-        return 'the address $address is not on the allow list';
+        return port != null &&
+                _ranges.any((entry) => entry.range.contains(canonical))
+            ? 'the address $address is on the allow list, but not on port '
+                  '$port'
+            : 'the address $address is not on the allow list';
       }
     } else {
       final loopbackOfLocalhost =
           host != null &&
           _isLocalhost(host) &&
+          _listsHostName(host, port) &&
           restricted.every((entry) => entry.kind == 'loopback');
       final opened =
           loopbackOfLocalhost ||
-          _ranges.any(
+          ranges.any(
             (range) =>
                 range.contains(canonical) &&
                 restricted.every((entry) => entry.block.covers(range)),
           );
       if (!opened) {
         final kinds = {for (final entry in restricted) entry.kind}.join(', ');
+        // Opened by an entry of another port: the list has it, not here.
+        final onAnotherPort =
+            port != null &&
+            _ranges.any(
+              (entry) =>
+                  entry.range.contains(canonical) &&
+                  restricted.every((r) => r.block.covers(entry.range)),
+            );
+        if (onAnotherPort) {
+          return host == null
+              ? 'the address $address ($kinds) is on the allow list, but '
+                    'not on port $port'
+              : 'it resolves to $address ($kinds), which is on the allow '
+                    'list, but not on port $port';
+        }
         return '${host == null ? 'the address' : 'it resolves to'} '
             '$address ($kinds), which is denied unless the address or a '
             'block within ${restricted.last.block} is on the allow list';
@@ -336,11 +476,24 @@ final class AllowedAddresses {
 
   @override
   String toString() {
+    String onPort(String host, int? port) =>
+        port == null ? host : '$host:$port';
+    // An address with a port is written as one, in brackets for IPv6.
+    String rangeOnPort(IpAddressRange range, int? port) {
+      if (port == null) {
+        return '$range';
+      }
+      final text = '${range.address}';
+      return onPort(text.contains(':') ? '[$text]' : text, port);
+    }
+
     final entries = [
       if (_anyHost) '*',
       ..._hosts,
-      for (final suffix in _suffixes) '*$suffix',
-      for (final range in _ranges) '$range',
+      for (final MapEntry(key: host, value: ports) in _hostPorts.entries)
+        for (final port in ports) '$host:$port',
+      for (final entry in _suffixes) onPort('*${entry.suffix}', entry.port),
+      for (final entry in _ranges) rangeOnPort(entry.range, entry.port),
     ];
     return 'AllowedAddresses(${entries.join(', ')})';
   }

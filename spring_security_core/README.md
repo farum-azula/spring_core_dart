@@ -252,21 +252,63 @@ attempts themselves.
 
 `package:spring_security_core/testing.dart` runs code as a given user, in
 a scope of its own, so tests running at the same time do not see each
-other's user:
+other's user. The checks run in the bean's proxy, so the tests call the
+`OrderService` bean of the application. As functions, with
+`springBootTest`:
 
 ```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:spring_security_core/spring_security_core.dart';
 import 'package:spring_security_core/testing.dart';
+import 'package:test/test.dart';
 
-test('admins cancel any order', () async {
-  await withMockUser(() => orders.cancel(order), roles: ['ADMIN']);
-});
+import '../bin/spring_gen/main.spring.dart'; // the generated springApplication
 
-test('users cannot cancel orders of others', () async {
-  await expectLater(
+void main() {
+  final app = springBootTest(springApplication);
+
+  test('admins cancel any order', () async {
+    final orders = app.getBean<OrderService>();
+    await withMockUser(() => orders.cancel(order), roles: ['ADMIN']);
+  });
+
+  test('users cannot cancel orders of others', () async {
+    final orders = app.getBean<OrderService>();
+    await expectLater(
+      withMockUser(() => orders.cancel(othersOrder)), // user, ROLE_USER
+      throwsA(isA<AccessDeniedException>()),
+    );
+  });
+}
+```
+
+The same as a test class:
+
+```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:spring_security_core/spring_security_core.dart';
+import 'package:spring_security_core/testing.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/orders.test.spring.dart'; // generated from test/orders_test.dart
+
+@SpringBootTest()
+class OrdersTest {
+  @Autowired()
+  late OrderService orders;
+
+  @Test()
+  Future<void> adminsCancelAnyOrder() =>
+      withMockUser(() => orders.cancel(order), roles: ['ADMIN']);
+
+  @Test()
+  Future<void> usersCannotCancelOrdersOfOthers() => expectLater(
     withMockUser(() => orders.cancel(othersOrder)), // user, ROLE_USER
     throwsA(isA<AccessDeniedException>()),
   );
-});
+}
+
+void main() => runSpringTests();
 ```
 
 `withMockUser` takes `username`, `roles` or `authorities`;

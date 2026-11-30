@@ -162,10 +162,11 @@ Two more places take settings of the starter's parts:
 - `spring.http.clients.*` (the RestClient starter) applies to every call:
   `connect-timeout`, `read-timeout`. Its transport calls only the
   addresses allowed by hand, and the host of `spring.supabase.url` is
-  allowed by the starter itself (the bean `supabaseAllowedAddresses`, an
-  `AllowedAddressesContributor`), so a configured project needs nothing in
-  `spring.http.clients.allowed-addresses`; any other host the application
-  calls does.
+  allowed on its port by the starter itself (the bean
+  `supabaseAllowedAddresses`, an `AllowedAddressesContributor`), so a
+  configured project needs nothing in
+  `spring.http.clients.allowed-addresses`; any other host or port the
+  application calls does.
 
 At startup the starter says once how the repositories reach the database,
 without any password:
@@ -601,8 +602,10 @@ and set `spring.supabase.rate-limit.function`.
 restarts, and signs them out.
 
 ```dart
+const log = SpringLog('account');
+
 await auth.signInWithPassword(email: email, password: password);
-print(auth.user?.email);
+log.info('signed in as ${auth.user?.email}');
 await auth.logout();
 ```
 
@@ -1006,6 +1009,71 @@ expect('${request.url}',
     'https://abcd.supabase.co/storage/v1/object/avatars/u1/a%20b.png');
 expect(request.headers['apikey'], 'anon-key');
 expect(request.headers['Authorization'], 'Bearer anon-key');
+```
+
+That test builds the template by hand, without a context. An
+application test starts the application and replaces its
+`httpTransport` bean with the fake. As functions, with `springBootTest`:
+
+```dart
+import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import '../bin/spring_gen/main.spring.dart'; // the generated springApplication
+
+void main() {
+  final transport = MockHttpTransport();
+  final app = springBootTest(
+    springApplication,
+    properties: {
+      'spring.supabase.url': 'https://abcd.supabase.co',
+      'spring.supabase.anon-key': 'anon-key',
+    },
+    overrides: [BeanOverride<HttpTransport>(transport, name: 'httpTransport')],
+  );
+
+  test('a cover goes to Storage with the anon key', () async {
+    transport
+        .when(HttpMethod.post, '/storage/v1/object/covers/dune.png')
+        .respond(200, json: {'Key': 'covers/dune.png'});
+    await app.getBean<StorageTemplate>().upload('covers', 'dune.png', const [1, 2, 3]);
+    expect(transport.lastRequest.headers['Authorization'], 'Bearer anon-key');
+  });
+}
+```
+
+The same as a test class; the `@TestBean` field replaces the bean:
+
+```dart
+import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/covers.test.spring.dart'; // generated from test/covers_test.dart
+
+@SpringBootTest(properties: {
+  'spring.supabase.url': 'https://abcd.supabase.co',
+  'spring.supabase.anon-key': 'anon-key',
+})
+class CoversTest {
+  @TestBean(name: 'httpTransport')
+  final transport = MockHttpTransport();
+
+  @Autowired()
+  late StorageTemplate storage;
+
+  @Test()
+  Future<void> aCoverGoesToStorageWithTheAnonKey() async {
+    transport
+        .when(HttpMethod.post, '/storage/v1/object/covers/dune.png')
+        .respond(200, json: {'Key': 'covers/dune.png'});
+    await storage.upload('covers', 'dune.png', const [1, 2, 3]);
+    expect(transport.lastRequest.headers['Authorization'], 'Bearer anon-key');
+  }
+}
+
+void main() => runSpringTests();
 ```
 
 The package's own tests have levels, by the tags of its `dart_test.yaml`:

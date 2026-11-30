@@ -1,0 +1,40 @@
+# The app, its look and its model, read when the app starts. The settings
+# sheet changes the model's options at run time, for each request; these
+# are the defaults it starts from.
+spring:
+  application:
+    # Names the A2UI catalog the model is told of: ai_chat:a2ui/v1.
+    name: ai_chat
+
+  flutter:
+    app:
+      title: AI Chat
+      debug-banner: false
+    theme:
+      active: system
+      seed-color: teal
+    desktop:
+      window:
+        title: AI Chat
+        initial-size: 1100x760
+        min-size: 720x520
+
+  ai:
+    # The provider in the build: only Ollama's code is compiled into the
+    # app. Another provider is another name here, with its own keys (see
+    # the README).
+    model:
+      chat: ollama
+    ollama:
+      base-url: http://127.0.0.1:11434
+      chat:
+        model: qwen3:1.7b
+        # A small model answers in seconds without thinking first.
+        think: false
+        # The context window: room for the generative UI's catalog prompt.
+        # Under 32k tokens the conversation uses A2UI's compact format.
+        num-ctx: 8192
+    # The memory of the conversations: a SessionService on the app's
+    # SessionRepository bean (lib/src/chat/session_configuration.dart).
+    session:
+      enabled: true

@@ -1,0 +1,16 @@
+# The generator writes each provider's module (lib/src/<provider>/: its
+# HTTP service client, its typed properties and the JSON of its messages)
+# with `spring_properties`, and the example's application; the rest of the
+# package is written by hand.
+targets:
+  $default:
+    builders:
+      spring_core_dart_generator:spring_core_dart:
+        generate_for:
+          - example/**
+          - test/app/**
+      spring_core_dart_generator:spring_properties:
+        enabled: true
+        generate_for: [lib/src/**]
+      spring_core_dart_generator:spring_test:
+        enabled: false

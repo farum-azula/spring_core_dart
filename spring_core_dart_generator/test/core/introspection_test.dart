@@ -162,9 +162,9 @@ class Holder {
     // 17 builds: about 2:35 alone, past dart_test.yaml's 3:00 under load.
     test('constraints on unsupported types fail the build', () async {
       final cases = <String, (String, String)>{
-        'Size on int': (
-          '@Introspected() class Form { @Size(max: 3) int age = 0; }',
-          '@Size on Form.age: it validates String, Iterable, Map values, not '
+        'Length on int': (
+          '@Introspected() class Form { @Length(max: 3) int age = 0; }',
+          '@Length on Form.age: it validates String, Iterable, Map values, not '
               'int',
         ),
         'NotBlank on a list': (
@@ -195,17 +195,17 @@ class Holder {
         ),
         'return value': (
           '@Service() @Validated() class Users { '
-              '@Size(max: 2) int count() => 1; }',
-          '@Size on Users.count (return value)',
+              '@Length(max: 2) int count() => 1; }',
+          '@Length on Users.count (return value)',
         ),
-        'negative Size min': (
-          '@Introspected() class Form { @Size(min: -1) String name = ""; }',
-          'Invalid @Size on Form.name: the min parameter cannot be negative',
+        'negative Length min': (
+          '@Introspected() class Form { @Length(min: -1) String name = ""; }',
+          'Invalid @Length on Form.name: the min parameter cannot be negative',
         ),
-        'Size min > max': (
-          '@Introspected() class Form { @Size(min: 5, max: 2) String name = '
+        'Length min > max': (
+          '@Introspected() class Form { @Length(min: 5, max: 2) String name = '
               '""; }',
-          'Invalid @Size on Form.name: min (5) is greater than max (2)',
+          'Invalid @Length on Form.name: min (5) is greater than max (2)',
         ),
         'negative Digits': (
           '@Introspected() class Form { '
@@ -258,8 +258,8 @@ class Holder {
 @Introspected()
 class Form {
   @NotBlank() @Matches('[a-z]+') @Email() String? name;
-  @Size(max: 3) @NotEmpty() Map<String, int> scores = {};
-  @Size(max: 3) Set<int> ids = {};
+  @Length(max: 3) @NotEmpty() Map<String, int> scores = {};
+  @Length(max: 3) Set<int> ids = {};
   @Min(1) @Digits(integer: 3, fraction: 0) int age = 1;
   @DecimalMax('9.5') double rate = 0;
   @Positive() BigInt big = BigInt.one;
@@ -267,9 +267,9 @@ class Form {
   @FutureOrPresent() DateTime? start;
   @AssertFalse() bool locked = false;
   @NotNull() Object? any;
-  @Size(max: 1) dynamic loose;
-  @Each([NotBlank(), Size(max: 3)]) List<String> names = [];
-  @Each([Min(0)]) @EachKey([Size(min: 1, max: 5)]) Map<String, int> counts = {};
+  @Length(max: 1) dynamic loose;
+  @Each([NotBlank(), Length(max: 3)]) List<String> names = [];
+  @Each([Min(0)]) @EachKey([Length(min: 1, max: 5)]) Map<String, int> counts = {};
   @Each([NotNull()]) Set<Object?> anything = {};
 }
 
@@ -313,7 +313,7 @@ abstract interface class Registration {
 @Validated()
 class DefaultRegistration implements Registration {
   @override
-  @Size(max: 20)
+  @Length(max: 20)
   String register(String email, {int age = 18}) => email;
 }
 ''',

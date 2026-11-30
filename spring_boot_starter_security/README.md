@@ -320,7 +320,8 @@ the `httpTransport` bean of `spring_boot_starter_restclient` (which the
 OAuth2 client brings), like the OAuth2 client's own calls, so its allow
 list applies: the host of `jwk-set-uri`, or of `issuer-uri`, is allowed
 by the starter, and the host of the `jwks_uri` the issuer's metadata
-names joins it once discovered (by host name, so public addresses only).
+names joins it once discovered (by host name, so public addresses only,
+and on its port only).
 A provider on a private network (`http://keycloak:8080` in a Docker
 network) needs its block on `spring.http.clients.allowed-addresses`.
 
@@ -843,23 +844,67 @@ browser).
 ## Tests
 
 `package:spring_boot_starter_security/testing.dart` makes `MockMvc`
-requests as a given user, without a real login:
+requests as a given user, without a real login. As functions, with
+`springBootTest`:
 
 ```dart
 import 'package:spring_boot_starter_security/testing.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
+import 'package:test/test.dart';
 
-// An admin may open the admin API.
-await app.mockMvc
-    .perform(MockRequestBuilder(HttpMethod.get, '/api/admin')
-      ..with_(user('ada').roles(['ADMIN'])))
-    .andExpect(status: 200);
+import '../bin/spring_gen/main.spring.dart'; // the generated springApplication
 
-// A POST needs a CSRF token as well as a user.
-await app.mockMvc
-    .perform(MockRequestBuilder(HttpMethod.post, '/api/books')
-      ..with_(user('ada'))
-      ..with_(csrf()))
-    .andExpect(status: 201);
+void main() {
+  final app = springBootTest(springApplication);
+
+  test('an admin may open the admin API', () async {
+    await app.mockMvc
+        .perform(MockRequestBuilder(HttpMethod.get, '/api/admin')
+          ..with_(user('ada').roles(['ADMIN'])))
+        .andExpect(status: 200);
+  });
+
+  test('a POST needs a CSRF token as well as a user', () async {
+    await app.mockMvc
+        .perform(MockRequestBuilder(HttpMethod.post, '/api/books')
+          ..with_(user('ada'))
+          ..with_(csrf()))
+        .andExpect(status: 201);
+  });
+}
+```
+
+The same as a test class, with the `MockMvc` injected:
+
+```dart
+import 'package:spring_boot_starter_security/testing.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/admin.test.spring.dart'; // generated from test/admin_test.dart
+
+@SpringBootTest()
+class AdminTest {
+  @Autowired()
+  late MockMvc mvc;
+
+  @Test()
+  Future<void> anAdminMayOpenTheAdminApi() => mvc
+      .perform(MockRequestBuilder(HttpMethod.get, '/api/admin')
+        ..with_(user('ada').roles(['ADMIN'])))
+      .andExpect(status: 200);
+
+  @Test()
+  Future<void> aPostNeedsACsrfTokenAsWellAsAUser() => mvc
+      .perform(MockRequestBuilder(HttpMethod.post, '/api/books')
+        ..with_(user('ada'))
+        ..with_(csrf()))
+      .andExpect(status: 201);
+}
+
+void main() => runSpringTests();
 ```
 
 `jwt()`, `httpBasic(user, password)`, `anonymous()`, `userDetails(...)`

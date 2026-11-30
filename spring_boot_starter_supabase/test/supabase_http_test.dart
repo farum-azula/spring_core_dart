@@ -167,16 +167,26 @@ void main() {
   });
 
   test('the host of spring.supabase.url is contributed to the allowed '
-      'addresses', () {
-    expect(SupabaseAllowedAddresses(properties()).allowedAddresses(), [
-      'abcd.supabase.co',
-    ]);
+      'addresses on its port', () {
+    final project = AllowedAddresses(
+      SupabaseAllowedAddresses(properties()).allowedAddresses(),
+    )..checkUrl(Uri.parse('https://abcd.supabase.co/rest/v1/books'));
     expect(
+      () => project.checkUrl(Uri.parse('https://abcd.supabase.co:8443/')),
+      throwsA(isA<FilteredHostException>()),
+    );
+    final local = AllowedAddresses(
       SupabaseAllowedAddresses(
         SupabaseProperties()..url = 'http://127.0.0.1:54321',
       ).allowedAddresses(),
-      ['127.0.0.1'],
-    );
+    )..checkUrl(Uri.parse('http://127.0.0.1:54321/auth/v1/token'));
+    for (final other in ['http://127.0.0.1:5432/', 'http://127.0.0.1:22/']) {
+      expect(
+        () => local.checkUrl(Uri.parse(other)),
+        throwsA(isA<FilteredHostException>()),
+        reason: other,
+      );
+    }
     expect(
       SupabaseAllowedAddresses(SupabaseProperties()).allowedAddresses(),
       isEmpty,

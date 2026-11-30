@@ -842,7 +842,7 @@ class _$LiveStockProxy extends _i14.LiveStock with _i3.AdvisedSubclass {
 /// call runs that advice (each member says what the build found for it). Around
 /// every member: `@NotifyListeners(exclude: ['join'])`.
 class _$SupportChatProxy extends _i15.SupportChat with _i3.AdvisedSubclass {
-  _$SupportChatProxy(super.p0);
+  _$SupportChatProxy(super.p0, super.p1);
 
   /// join: no advice of its own found by the build
   @override

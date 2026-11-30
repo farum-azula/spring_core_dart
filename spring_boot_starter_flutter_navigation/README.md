@@ -488,8 +488,39 @@ Every key, with the deep links, is in
 
 ## Tests
 
-A widget test starts the app as `flutter run` does, and navigates
-through the `RouteTemplate` bean:
+A widget test starts the application with `springBootTest` (from
+`spring_boot_starter_test`), shows `SpringApp` with the test's context,
+and navigates through the `RouteTemplate` bean. `SpringApp` without a
+`home` is the app widget on the router:
+
+```dart
+void main() {
+  final app = springBootTest(springApplication);
+
+  setUp(app.markDirty); // every test starts at the first screen
+
+  testWidgets('an unknown address shows the not-found screen', (tester) async {
+    await tester.pumpWidget(
+      SpringScope(applicationContext: app.context, child: const SpringApp()),
+    );
+    await tester.pumpAndSettle();
+    await app.getBean<RouteTemplate>().go('/nope');
+    await tester.pumpAndSettle();
+    expect(find.byType(NotFoundPage), findsOneWidget);
+  });
+}
+```
+
+A `@SpringBootTest` class has no widget tests yet: `@WidgetTest`
+methods, which get a `WidgetTester`, are planned
+([Flutter testing](../docs/flutter-testing.md)). Its `@Test()` methods
+test the beans behind the screens, as the
+[Flutter starter's README](https://pub.dev/packages/spring_boot_starter_flutter#tests)
+shows.
+
+`springBootTest` adds no platform profile. To test the start itself, as
+`flutter run` does (the splash, the platform profiles), pump
+`SpringApplicationWidget`:
 
 ```dart
 testWidgets('an unknown address shows the not-found screen', (tester) async {

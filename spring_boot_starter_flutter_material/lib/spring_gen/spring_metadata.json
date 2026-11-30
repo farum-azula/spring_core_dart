@@ -16,6 +16,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterMaterialAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_material/spring_auto_configuration.dart",
       "line": 54,
       "injects": [],
@@ -54,6 +57,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterMaterialAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_material/spring_auto_configuration.dart",
       "line": 60,
       "injects": [],
@@ -120,6 +126,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterMaterialAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_material/spring_auto_configuration.dart",
       "line": 66,
       "injects": [],
@@ -155,6 +164,9 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [],
+      "modules": [
+        "springBootStarterFlutterMaterialAutoConfiguration"
+      ],
       "source": "package:spring_boot_starter_flutter_material/spring_auto_configuration.dart",
       "line": 44,
       "injects": [],

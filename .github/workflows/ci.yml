@@ -18,6 +18,10 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The jobs only read the repository: the GITHUB_TOKEN gets nothing else.
+permissions:
+  contents: read
+
 jobs:
   # Which packages the change affects (tool/affected.dart): those with
   # changed files and their dependents; the tests below run only for them.
@@ -42,6 +46,7 @@ jobs:
       flutter_navigation: ${{ steps.affected.outputs.flutter_navigation }}
       flutter_scene: ${{ steps.affected.outputs.flutter_scene }}
       flutter_signals: ${{ steps.affected.outputs.flutter_signals }}
+      flutter_ai: ${{ steps.affected.outputs.flutter_ai }}
       bloc_showcase: ${{ steps.affected.outputs.bloc_showcase }}
       flutter_guide: ${{ steps.affected.outputs.flutter_guide }}
       theme_showcase_neon: ${{ steps.affected.outputs.theme_showcase_neon }}
@@ -53,11 +58,12 @@ jobs:
       family: ${{ steps.affected.outputs.family }}
       test_paths: ${{ steps.affected.outputs.test_paths }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -75,14 +81,16 @@ jobs:
   quality:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
       # pubspec.lock is not committed: the cache is keyed on the pubspecs.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.pub-cache
           key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml') }}
@@ -102,29 +110,27 @@ jobs:
         # `generated` job checks it is up to date instead.
         run: |
           git ls-files '*.dart' \
-            | grep -v -e '^example/flutter_guide/' -e '^example/themes/' -e '^example/static_site/app/' -e '^example/seo_site/' -e '^example/scene/' -e '^example/bloc/' -e '^example/supabase/app/' \
+            | grep -v -e '^example/flutter_guide/' -e '^example/themes/' -e '^example/static_site/app/' -e '^example/seo_site/' -e '^example/scene/' -e '^example/bloc/' -e '^example/supabase/app/' -e '^example/ai_chat/' \
                       -e '/spring_gen/' -e '\.spring\.dart$' \
             | xargs dart format --output=none --set-exit-if-changed
 
       # The workspace packages (the Flutter ones resolve outside it and are
       # analyzed by the `flutter` job).
       - name: Analyze
-        run: dart analyze --fatal-infos spring_core_dart spring_core_dart_generator spring_boot_dart spring_boot_starter_logging spring_boot_starter_scheduling spring_boot_starter_cache spring_boot_starter_data spring_web_dart spring_boot_starter_restclient spring_boot_starter_websocket spring_boot_starter_supabase spring_boot_actuator spring_boot_starter_web spring_boot_starter_edge spring_boot_starter_actuator spring_security_core spring_boot_starter_oauth2_client spring_boot_starter_security spring_boot_starter_test spring_search_dart example/server_guide example/static_site/server example/supabase/server example/supabase/function extensions/language_server tool
+        run: dart analyze --fatal-infos spring_core_dart spring_core_dart_generator spring_boot_dart spring_boot_starter_logging spring_boot_starter_scheduling spring_boot_starter_cache spring_boot_starter_data spring_web_dart spring_boot_starter_restclient spring_boot_starter_ai spring_boot_starter_websocket spring_boot_starter_supabase spring_boot_actuator spring_boot_starter_web spring_boot_starter_edge spring_boot_starter_actuator spring_security_core spring_boot_starter_oauth2_client spring_boot_starter_security spring_boot_starter_test spring_search_dart example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function extensions/language_server tool
 
       # coverage:test_with_coverage in each published Dart package, the
-      # lcov files merged into coverage/lcov.info.
+      # lcov files merged into coverage/lcov.info. The coverage does not
+      # drop: --min-coverage fails the step below the minimum, or when no
+      # line was found.
       - name: Tests with coverage
+        # The coverage of today (89.94 % of the lines on a local run, the
+        # generated code left out by tool/coverage.dart): it may rise, not
+        # drop. Raise it to CI's own figure, rounded down, once a run shows
+        # it, and whenever the coverage rises.
         run: |
           dart pub global activate coverage
-          dart run tool/coverage.dart
-
-      - name: Coverage does not drop
-        uses: VeryGoodOpenSource/very_good_coverage@v3
-        with:
-          path: coverage/lcov.info
-          # The coverage of today (88.88 % of the lines, rounded down): it may
-          # rise, not drop. Raise it when the coverage rises.
-          min_coverage: 88
+          dart run tool/coverage.dart --min-coverage 88
 
   # Known vulnerabilities of the resolved dependencies (a required status
   # check: keep the job's name), with Google's osv-scanner on the lock file
@@ -133,17 +139,19 @@ jobs:
   vulnerabilities:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: stable
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.pub-cache
           key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml') }}
@@ -161,13 +169,14 @@ jobs:
   check:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # The tags and the history since the last release, for the
           # changelog check below.
           fetch-depth: 0
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -226,13 +235,15 @@ jobs:
       matrix:
         include:
           - part: server guide and core
-            directories: example/server_guide example/static_site/server example/supabase/server example/supabase/function tool/load_bench tool/edge_checks spring_core_dart spring_boot_dart
+            directories: example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function tool/load_bench tool/edge_checks spring_core_dart spring_boot_dart
           - part: starters
-            directories: spring_boot_starter_logging spring_boot_starter_scheduling spring_boot_starter_cache spring_boot_starter_data spring_boot_starter_restclient spring_boot_starter_websocket spring_boot_starter_supabase spring_boot_actuator spring_boot_starter_web spring_boot_starter_edge spring_boot_starter_actuator spring_security_core spring_boot_starter_oauth2_client spring_boot_starter_security spring_search_dart
+            directories: spring_boot_starter_logging spring_boot_starter_scheduling spring_boot_starter_cache spring_boot_starter_data spring_boot_starter_restclient spring_boot_starter_ai spring_boot_starter_websocket spring_boot_starter_supabase spring_boot_actuator spring_boot_starter_web spring_boot_starter_edge spring_boot_starter_actuator spring_security_core spring_boot_starter_oauth2_client spring_boot_starter_security spring_search_dart
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -245,10 +256,10 @@ jobs:
         run: |
           for directory in $DIRECTORIES; do
             echo "::group::$directory"
-            (cd $directory && dart run build_runner build)
+            (cd "$directory" && dart run build_runner build)
             echo "::endgroup::"
-            git diff --exit-code -- $directory
-            test -z "$(git status --porcelain -- $directory)"
+            git diff --exit-code -- "$directory"
+            test -z "$(git status --porcelain -- "$directory")"
           done
 
   # An application per starter that lists only that starter: generator,
@@ -261,9 +272,11 @@ jobs:
     if: needs.changes.outputs.family == 'true'
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -288,9 +301,11 @@ jobs:
       matrix:
         part: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -313,13 +328,15 @@ jobs:
     if: needs.changes.outputs.packages != ''
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
 
@@ -355,9 +372,11 @@ jobs:
           --health-timeout 5s
           --health-retries 12
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -387,9 +406,11 @@ jobs:
       contains(needs.changes.outputs.packages, 'spring_boot_starter_data')
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
@@ -428,13 +449,15 @@ jobs:
           --health-timeout 5s
           --health-retries 12
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
@@ -466,13 +489,15 @@ jobs:
     if: needs.changes.outputs.security == 'true' || needs.changes.outputs.actuator == 'true'
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
@@ -530,13 +555,15 @@ jobs:
           - name: sso
             profiles: dev,sso
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.pub-cache
           key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml') }}
@@ -608,7 +635,7 @@ jobs:
 
       - name: ZAP report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zap-${{ matrix.name }}
           path: ${{ runner.temp }}/zap/report.*
@@ -626,13 +653,15 @@ jobs:
     if: needs.changes.outputs.core == 'true' || needs.changes.outputs.server_guide == 'true'
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
 
@@ -666,7 +695,8 @@ jobs:
   # spring_boot_starter_flutter_security,
   # spring_boot_starter_flutter_navigation,
   # spring_boot_starter_flutter_scene,
-  # spring_boot_starter_flutter_signals and the Flutter guide: outside
+  # spring_boot_starter_flutter_signals, spring_boot_starter_flutter_ai
+  # and the Flutter guide: outside
   # the pub workspace (flutter_test pins versions that package:test of the
   # workspace cannot use), so they get the Flutter SDK and their own
   # resolution. Only when one of them, or the server guide
@@ -676,7 +706,9 @@ jobs:
     if: needs.changes.outputs.flutter == 'true'
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Flutter SDK (stable)
         run: |
@@ -694,6 +726,7 @@ jobs:
           (cd spring_boot_starter_flutter_navigation && flutter pub get)
           (cd spring_boot_starter_flutter_scene && flutter pub get)
           (cd spring_boot_starter_flutter_signals && flutter pub get)
+          (cd spring_boot_starter_flutter_ai && flutter pub get)
           (cd tool/signals_checks && cp overrides.template.yaml pubspec_overrides.yaml && flutter pub get)
           (cd example/flutter_guide && flutter pub get)
           (cd example/themes/neon_ui && flutter pub get)
@@ -705,6 +738,7 @@ jobs:
           (cd example/scene && flutter pub get)
           (cd example/bloc && flutter pub get)
           (cd example/supabase/app && flutter pub get)
+          (cd example/ai_chat && flutter pub get)
 
       - name: Dependencies only from this repository and the Dart / Flutter teams
         run: dart run tool/check_dependencies.dart --flutter
@@ -716,7 +750,7 @@ jobs:
       # (tool/check_app_dependencies.dart --flutter; the Dart starters'
       # apps run in the `app-dependencies` job).
       - name: Each Flutter starter is an application's only dependency
-        if: needs.changes.outputs.flutter_starter == 'true' || needs.changes.outputs.flutter_material == 'true' || needs.changes.outputs.flutter_cupertino == 'true' || needs.changes.outputs.flutter_navigation == 'true' || needs.changes.outputs.flutter_security == 'true'
+        if: needs.changes.outputs.flutter_starter == 'true' || needs.changes.outputs.flutter_material == 'true' || needs.changes.outputs.flutter_cupertino == 'true' || needs.changes.outputs.flutter_navigation == 'true' || needs.changes.outputs.flutter_security == 'true' || needs.changes.outputs.flutter_ai == 'true'
         run: dart run tool/check_app_dependencies.dart --flutter
 
       - name: No known vulnerabilities in the dependencies (Flutter packages)
@@ -740,7 +774,7 @@ jobs:
 
       - name: Generated code is up to date (Flutter guide, theme examples and packages)
         run: |
-          for example in example/flutter_guide example/themes/neon_ui example/themes/neon example/themes/material example/themes/cupertino example/static_site/app example/seo_site example/scene example/bloc example/supabase/app spring_boot_starter_flutter spring_boot_starter_flutter_material spring_boot_starter_flutter_cupertino spring_boot_starter_flutter_security spring_boot_starter_flutter_navigation spring_boot_starter_flutter_scene spring_boot_starter_flutter_signals tool/signals_checks; do
+          for example in example/flutter_guide example/themes/neon_ui example/themes/neon example/themes/material example/themes/cupertino example/static_site/app example/seo_site example/scene example/bloc example/supabase/app example/ai_chat spring_boot_starter_flutter spring_boot_starter_flutter_material spring_boot_starter_flutter_cupertino spring_boot_starter_flutter_security spring_boot_starter_flutter_navigation spring_boot_starter_flutter_scene spring_boot_starter_flutter_signals spring_boot_starter_flutter_ai tool/signals_checks; do
             (cd $example && dart run build_runner build)
             git diff --exit-code -- $example
             test -z "$(git status --porcelain -- $example)"
@@ -750,7 +784,7 @@ jobs:
         # Generated code is checked by the step above, not formatted here
         # (the generator's dart_style may differ from the SDK's).
         run: |
-          git ls-files example/flutter_guide example/themes example/static_site/app example/seo_site example/scene example/bloc example/supabase/app \
+          git ls-files example/flutter_guide example/themes example/static_site/app example/seo_site example/scene example/bloc example/supabase/app example/ai_chat \
             | grep '\.dart$' | grep -v -e '/spring_gen/' -e '\.spring\.dart$' \
             | xargs dart format --output=none --set-exit-if-changed
 
@@ -763,6 +797,7 @@ jobs:
           (cd spring_boot_starter_flutter_navigation && flutter analyze --fatal-infos)
           (cd spring_boot_starter_flutter_scene && flutter analyze --fatal-infos)
           (cd spring_boot_starter_flutter_signals && flutter analyze --fatal-infos)
+          (cd spring_boot_starter_flutter_ai && flutter analyze --fatal-infos)
           (cd tool/signals_checks && flutter analyze --fatal-infos)
           (cd example/flutter_guide && flutter analyze --fatal-infos)
           (cd example/themes/neon_ui && flutter analyze --fatal-infos)
@@ -774,6 +809,7 @@ jobs:
           (cd example/scene && flutter analyze --fatal-infos)
           (cd example/bloc && flutter analyze --fatal-infos)
           (cd example/supabase/app && flutter analyze --fatal-infos)
+          (cd example/ai_chat && flutter analyze --fatal-infos)
 
       # The component pages and the table in docs/configuration.md are made
       # from tool/theme_metadata.json: regenerate them and fail on a change.
@@ -791,12 +827,14 @@ jobs:
         working-directory: spring_boot_starter_flutter
         run: flutter test
 
-      # FileTemplate's IndexedDB store in a real browser (dart:js_interop;
-      # the runner has Chrome). The run above skips it: @TestOn('browser').
+      # FileTemplate's IndexedDB store and the URLs of AssetResource's
+      # nativeLocation() (document.baseURI, the engine's asset manager) in a
+      # real browser (dart:js_interop; the runner has Chrome). The run above
+      # skips them: @TestOn('browser').
       - name: Tests of spring_boot_starter_flutter in Chrome
         if: needs.changes.outputs.flutter_starter == 'true'
         working-directory: spring_boot_starter_flutter
-        run: flutter test --platform chrome test/file_template_web_test.dart
+        run: flutter test --platform chrome test/file_template_web_test.dart test/asset_location_web_test.dart
 
       # Material's ThemeData and component themes from the theme's
       # properties, the MaterialApp of `spring.flutter.app.type: material`.
@@ -868,6 +906,20 @@ jobs:
         working-directory: example/scene
         run: flutter test
 
+      # Generative UI: the catalog of component beans, the conversation over
+      # a scripted model, the view.
+      - name: Tests of spring_boot_starter_flutter_ai
+        if: needs.changes.outputs.flutter_ai == 'true'
+        working-directory: spring_boot_starter_flutter_ai
+        run: flutter test
+
+      # The app over a scripted model; its live tests against a model server
+      # (test/live/) skip without OLLAMA_LIVE.
+      - name: Tests of the AI chat example
+        if: needs.changes.outputs.flutter_ai == 'true'
+        working-directory: example/ai_chat
+        run: flutter test
+
       # Bloc and Cubit as beans: injection, closing with the application
       # and with a screen, their changes as application events.
       - name: Tests of the Bloc showcase
@@ -889,7 +941,7 @@ jobs:
         if: needs.changes.outputs.flutter_guide == 'true'
         run: |
           (cd example/server_guide && dart run bin/main.dart > "$RUNNER_TEMP/server.log" 2>&1 &)
-          for attempt in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             curl -sf -o /dev/null http://localhost:8080/api/books && break
             sleep 1
           done
@@ -1000,7 +1052,9 @@ jobs:
     env:
       DESKTOP_SECRET_STORE_REQUIRED: 'true'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Flutter SDK (stable)
         run: |
@@ -1060,7 +1114,9 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Flutter SDK (stable)
         run: |
@@ -1094,7 +1150,9 @@ jobs:
     if: needs.changes.outputs.flutter_guide == 'true' || needs.changes.outputs.theme_showcase_neon == 'true' || needs.changes.outputs.theme_showcase_material == 'true' || needs.changes.outputs.theme_showcase_cupertino == 'true'
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Flutter SDK (stable)
         run: |
@@ -1135,7 +1193,7 @@ jobs:
       # and their difference.
       - name: Golden differences
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: golden-failures
           path: |
@@ -1151,9 +1209,11 @@ jobs:
   minimum-versions:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: stable
       - run: dart pub downgrade
-      - run: dart analyze spring_core_dart spring_core_dart_generator spring_boot_dart spring_boot_starter_logging spring_boot_starter_scheduling spring_boot_starter_cache spring_boot_starter_data spring_web_dart spring_boot_starter_restclient spring_boot_starter_websocket spring_boot_starter_supabase spring_boot_actuator spring_boot_starter_web spring_boot_starter_edge spring_boot_starter_actuator spring_security_core spring_boot_starter_oauth2_client spring_boot_starter_security spring_boot_starter_test spring_search_dart
+      - run: dart analyze spring_core_dart spring_core_dart_generator spring_boot_dart spring_boot_starter_logging spring_boot_starter_scheduling spring_boot_starter_cache spring_boot_starter_data spring_web_dart spring_boot_starter_restclient spring_boot_starter_ai spring_boot_starter_websocket spring_boot_starter_supabase spring_boot_actuator spring_boot_starter_web spring_boot_starter_edge spring_boot_starter_actuator spring_security_core spring_boot_starter_oauth2_client spring_boot_starter_security spring_boot_starter_test spring_search_dart

@@ -73,6 +73,10 @@ final class AppMessages {
   AppMessagesTypeMismatch get typeMismatch =>
       AppMessagesTypeMismatch._(_context);
 
+  /// `Length`: must be at most {1} characters
+  String length(Object? arg0, Object? arg1) =>
+      _context.message('Length', args: [arg0, arg1]);
+
   /// `Max`: must be at most {1}
   String max(Object? arg0, Object? arg1) =>
       _context.message('Max', args: [arg0, arg1]);
@@ -82,10 +86,6 @@ final class AppMessages {
 
   /// `Positive`: must be more than 0
   String get positive => _context.message('Positive');
-
-  /// `Size`: must be at most {1} characters
-  String size(Object? arg0, Object? arg1) =>
-      _context.message('Size', args: [arg0, arg1]);
 }
 
 /// The messages `about.*`.

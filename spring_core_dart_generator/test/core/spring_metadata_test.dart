@@ -260,6 +260,125 @@ final auto = <BeanDefinition<Object>>[
     });
   });
 
+  group('auto-configuration modules', () {
+    group("a starter's beans name the modules they are in", () {
+      late Map<String, Object?> json;
+
+      setUpAll(() async {
+        json = (await runMetadataBuilder(_weatherStarter('pkg'))).json!;
+      });
+
+      List<Object?>? modulesOf(String bean) =>
+          namedEntry(json, 'beans', bean)['modules'] as List<Object?>?;
+
+      test('a hand-written BeanDefinition of a module', () {
+        expect(modulesOf('forecast'), ['weatherAutoConfiguration']);
+      });
+
+      test('one a function the module calls returns', () {
+        expect(modulesOf('alert'), ['weatherAutoConfiguration']);
+      });
+
+      test('the beans of a scan the module imports, a nested scan too', () {
+        expect(modulesOf('sunnyWeather'), ['sunAutoConfiguration']);
+        expect(modulesOf('sunConfiguration'), ['sunAutoConfiguration']);
+        expect(modulesOf('uvIndex'), ['sunAutoConfiguration']);
+      });
+
+      test('a scan two modules reach, one through a variable it reads', () {
+        expect(modulesOf('rainyWeather'), [
+          'rainAutoConfiguration',
+          'stormAutoConfiguration',
+        ]);
+      });
+
+      test('a bean no module holds has no modules key', () {
+        expect(
+          namedEntry(json, 'beans', 'clock').containsKey('modules'),
+          false,
+        );
+      });
+
+      test('modules comes after conditions', () {
+        final keys = namedEntry(json, 'beans', 'sunnyWeather').keys.toList();
+        expect(keys.indexOf('modules'), keys.indexOf('conditions') + 1);
+      });
+
+      test('a package without @SpringBootApplication lists no build', () {
+        expect(json.containsKey('autoConfigurations'), false);
+      });
+    });
+
+    group("an application lists its dependencies' modules in its build", () {
+      Future<Object?> built(String? configuration) async {
+        final result = await runMetadataBuilder(
+          {
+            'pubspec.yaml': 'name: app\ndependencies:\n  weather: any\n',
+            'lib/main.dart': '''
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+
+@SpringBootApplication()
+void main() {}
+''',
+            'lib/resources/application.yml': ?configuration,
+          },
+          package: 'app',
+          dependencies: {'weather': _weatherStarter('weather')},
+        );
+        return result.json!['autoConfigurations'];
+      }
+
+      test('by the build switches of the configuration', () async {
+        expect(await built('weather:\n  kind: sun\n'), [
+          'radarAutoConfiguration',
+          'sunAutoConfiguration',
+          'weatherAutoConfiguration',
+        ]);
+      });
+
+      test('a list of names', () async {
+        expect(
+          await built(
+            'weather:\n  kind: [rain, storm]\n  radar:\n    enabled: false\n',
+          ),
+          [
+            'rainAutoConfiguration',
+            'stormAutoConfiguration',
+            'weatherAutoConfiguration',
+          ],
+        );
+      });
+
+      test(
+        'nothing set: the modules always built and those of debug builds',
+        () async {
+          expect(await built(null), [
+            'radarAutoConfiguration',
+            'weatherAutoConfiguration',
+          ]);
+        },
+      );
+
+      test('none without a starter, after the profiles', () async {
+        final result = await runMetadataBuilder({
+          'pubspec.yaml': 'name: pkg\n',
+          'lib/main.dart': '''
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+
+@SpringBootApplication()
+void main() {}
+''',
+        });
+        expect(result.json!['autoConfigurations'], isEmpty);
+        final keys = result.json!.keys.toList();
+        expect(
+          keys.indexOf('autoConfigurations'),
+          keys.indexOf('profiles') + 1,
+        );
+      });
+    });
+  });
+
   group('annotations', () {
     test('@Range, @WarnValues and @PropertyValues make hint parts', () async {
       final result = await runMetadataBuilder({
@@ -461,4 +580,140 @@ class MailProperties {
       expect(namedEntry(json, 'properties', 'shop.flags.b')['type'], 'bool');
     });
   });
+}
+
+// A weather starter [package]: a module of every build with hand-written
+// beans (one from a function), a module per kind of weather on
+// `weather.kind` importing the scan of its folder (the sun's with a nested
+// scan, the storm's reaching the rain's through a variable), a radar in
+// debug builds unless switched off, and a bean of no module. The scans'
+// generated modules are not built.
+Map<String, String> _weatherStarter(String package) {
+  String scan(String name) =>
+      '''
+import 'package:spring_core_dart/spring_core_dart.dart';
+import 'package:$package/spring_gen/src/$name.spring.dart';
+
+@ComponentScan()
+final BeanModule ${name.split('/').last}Beans = \$${name.split('/').last}Beans;
+''';
+  String kind(String name) =>
+      '''
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild.named(
+    'weather.kind',
+    '$name',
+    whenMissing: BuildInclusion.never,
+  ),
+)''';
+  return {
+    'pubspec.yaml': 'name: $package\n',
+    'lib/spring_auto_configuration.dart':
+        '''
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:$package/src/forecast.dart';
+import 'package:$package/src/radar/radar.dart';
+import 'package:$package/src/rain/rain.dart';
+import 'package:$package/src/sun/sun.dart';
+
+const _source = 'package:$package/spring_auto_configuration.dart';
+
+@AutoConfigurationModule()
+final BeanModule weatherAutoConfiguration = BeanModule(
+  'weatherAutoConfiguration',
+  [
+    BeanDefinition<Forecast>(
+      name: 'forecast',
+      source: _source,
+      create: (r) => Forecast(),
+    ),
+    ..._alerts(),
+  ],
+);
+
+List<BeanDefinition<Object>> _alerts() => [
+  BeanDefinition<Alert>(name: 'alert', source: _source, create: (r) => Alert()),
+];
+
+${kind('sun')}
+final BeanModule sunAutoConfiguration = BeanModule(
+  'sunAutoConfiguration',
+  const [],
+  imports: [sunBeans],
+);
+
+${kind('rain')}
+final BeanModule rainAutoConfiguration = BeanModule(
+  'rainAutoConfiguration',
+  const [],
+  imports: [rainBeans],
+);
+
+${kind('storm')}
+final BeanModule stormAutoConfiguration = BeanModule(
+  'stormAutoConfiguration',
+  const [],
+  imports: [_storms],
+);
+
+final BeanModule _storms = BeanModule('storms', const [], imports: [rainBeans]);
+
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild('weather.radar.enabled'),
+)
+final BeanModule radarAutoConfiguration = BeanModule(
+  'radarAutoConfiguration',
+  const [],
+  imports: [radarBeans],
+);
+''',
+    'lib/src/forecast.dart':
+        '''
+$metadataHeader
+abstract class Weather {}
+
+class Forecast {}
+
+class Alert {}
+
+@Component()
+class Clock {}
+''',
+    'lib/src/sun/sun.dart': scan('sun/sun'),
+    'lib/src/sun/sun_configuration.dart':
+        '''
+$metadataHeader
+import 'package:$package/src/forecast.dart';
+
+class SunnyWeather implements Weather {}
+
+@Configuration()
+class SunConfiguration {
+  @Bean()
+  @ConditionalOnMissingBean()
+  Weather sunnyWeather() => SunnyWeather();
+}
+''',
+    'lib/src/sun/uv/uv.dart': scan('sun/uv/uv'),
+    'lib/src/sun/uv/uv_index.dart':
+        '$metadataHeader\n@Component()\nclass UvIndex {}\n',
+    'lib/src/rain/rain.dart': scan('rain/rain'),
+    'lib/src/rain/rain_configuration.dart':
+        '''
+$metadataHeader
+import 'package:$package/src/forecast.dart';
+
+class RainyWeather implements Weather {}
+
+@Configuration()
+class RainConfiguration {
+  @Bean()
+  @ConditionalOnMissingBean()
+  Weather rainyWeather() => RainyWeather();
+}
+''',
+    'lib/src/radar/radar.dart': scan('radar/radar'),
+    'lib/src/radar/radar_map.dart':
+        '$metadataHeader\n@Component()\nclass RadarMap {}\n',
+  };
 }

@@ -61,7 +61,7 @@ final personIntrospection = Introspection<Person>(
       type: String,
       get: (b) => b.name,
       set: (b, v) => b.name = v! as String,
-      annotations: const [NotBlank(), Size(min: 2, max: 10)],
+      annotations: const [NotBlank(), Length(min: 2, max: 10)],
     ),
     IntrospectedProperty<Person>(
       'age',

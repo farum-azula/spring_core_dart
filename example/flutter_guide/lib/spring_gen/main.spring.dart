@@ -14,20 +14,20 @@ import 'dart:async' as _i4;
 import 'dart:typed_data' as _i8;
 
 import 'package:flutter/foundation.dart' as _i2;
-import 'package:flutter/src/widgets/navigator.dart' as _i51;
+import 'package:flutter/src/widgets/navigator.dart' as _i52;
 import 'package:flutter/widgets.dart';
-import 'package:flutter/widgets.dart' as _i78;
-import 'package:neon_books_app/src/about/about_page.dart' as _i60;
-import 'package:neon_books_app/src/about/app_assets.dart' as _i41;
+import 'package:flutter/widgets.dart' as _i79;
+import 'package:neon_books_app/src/about/about_page.dart' as _i61;
+import 'package:neon_books_app/src/about/app_assets.dart' as _i42;
 import 'package:neon_books_app/src/account/keycloak.dart' as _i34;
-import 'package:neon_books_app/src/account/login_page.dart' as _i61;
+import 'package:neon_books_app/src/account/login_page.dart' as _i62;
 import 'package:neon_books_app/src/account/server_authentication_provider.dart'
-    as _i42;
+    as _i43;
 import 'package:neon_books_app/src/account/session.dart' as _i1;
 import 'package:neon_books_app/src/account/sso_properties.dart' as _i36;
-import 'package:neon_books_app/src/admin/admin_page.dart' as _i54;
+import 'package:neon_books_app/src/admin/admin_page.dart' as _i55;
 import 'package:neon_books_app/src/admin/admin_service.dart' as _i6;
-import 'package:neon_books_app/src/admin/book_form.dart' as _i44;
+import 'package:neon_books_app/src/admin/book_form.dart' as _i45;
 import 'package:neon_books_app/src/api/account_client.dart' as _i29;
 import 'package:neon_books_app/src/api/admin_client.dart' as _i31;
 import 'package:neon_books_app/src/api/api_config.dart' as _i37;
@@ -35,83 +35,84 @@ import 'package:neon_books_app/src/api/api_properties.dart' as _i39;
 import 'package:neon_books_app/src/api/catalog_client.dart' as _i16;
 import 'package:neon_books_app/src/api/cookie_jar.dart' as _i38;
 import 'package:neon_books_app/src/api/models.dart' as _i7;
-import 'package:neon_books_app/src/api/session_transport.dart' as _i45;
+import 'package:neon_books_app/src/api/session_transport.dart' as _i46;
 import 'package:neon_books_app/src/api/shop_client.dart' as _i32;
 import 'package:neon_books_app/src/api/stock_client.dart' as _i33;
-import 'package:neon_books_app/src/api/support_handshake.dart' as _i46;
+import 'package:neon_books_app/src/api/support_handshake.dart' as _i47;
 import 'package:neon_books_app/src/api/support_socket.dart' as _i27;
-import 'package:neon_books_app/src/app/app_properties.dart' as _i48;
+import 'package:neon_books_app/src/app/app_properties.dart' as _i49;
 import 'package:neon_books_app/src/app/home_page.dart' as _i22;
 import 'package:neon_books_app/src/app/language.dart' as _i9;
-import 'package:neon_books_app/src/app/lifecycle_log.dart' as _i49;
-import 'package:neon_books_app/src/app/more_page.dart' as _i62;
-import 'package:neon_books_app/src/app/route_log.dart' as _i50;
+import 'package:neon_books_app/src/app/lifecycle_log.dart' as _i50;
+import 'package:neon_books_app/src/app/more_page.dart' as _i63;
+import 'package:neon_books_app/src/app/route_log.dart' as _i51;
 import 'package:neon_books_app/src/basket/basket.dart' as _i10;
-import 'package:neon_books_app/src/basket/basket_page.dart' as _i55;
+import 'package:neon_books_app/src/basket/basket_page.dart' as _i56;
 import 'package:neon_books_app/src/catalog/book_page.dart' as _i23;
 import 'package:neon_books_app/src/catalog/book_tile.dart' as _i24;
 import 'package:neon_books_app/src/catalog/catalog.dart' as _i11;
-import 'package:neon_books_app/src/catalog/catalog_page.dart' as _i63;
-import 'package:neon_books_app/src/catalog/catalog_refresh.dart' as _i40;
+import 'package:neon_books_app/src/catalog/catalog_page.dart' as _i64;
+import 'package:neon_books_app/src/catalog/catalog_refresh.dart' as _i41;
 import 'package:neon_books_app/src/catalog/catalog_service.dart' as _i12;
-import 'package:neon_books_app/src/logs/logs_page.dart' as _i64;
+import 'package:neon_books_app/src/logs/logs_page.dart' as _i65;
 import 'package:neon_books_app/src/orders/order_service.dart' as _i13;
-import 'package:neon_books_app/src/orders/orders_page.dart' as _i56;
+import 'package:neon_books_app/src/orders/orders_page.dart' as _i57;
 import 'package:neon_books_app/src/settings/loaders_preview.dart' as _i25;
-import 'package:neon_books_app/src/settings/settings_page.dart' as _i57;
+import 'package:neon_books_app/src/settings/settings_page.dart' as _i58;
 import 'package:neon_books_app/src/settings/theme_preview.dart' as _i26;
 import 'package:neon_books_app/src/stock/live_stock.dart' as _i14;
-import 'package:neon_books_app/src/stock/live_stock_page.dart' as _i65;
+import 'package:neon_books_app/src/stock/live_stock_page.dart' as _i66;
+import 'package:neon_books_app/src/support/clock.dart' as _i40;
 import 'package:neon_books_app/src/support/support_chat.dart' as _i15;
-import 'package:neon_books_app/src/support/support_page.dart' as _i58;
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i68;
+import 'package:neon_books_app/src/support/support_page.dart' as _i59;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i69;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i17;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
     as _i18;
-import 'package:spring_boot_starter_cache/src/annotations.dart' as _i53;
+import 'package:spring_boot_starter_cache/src/annotations.dart' as _i54;
 import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart'
     as _i19;
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
     as _i21;
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 import 'package:spring_boot_starter_flutter_material/spring_auto_configuration.dart'
-    as _i69;
+    as _i70;
 import 'package:spring_boot_starter_flutter_material/src/material_theme_design.dart'
-    as _i77;
+    as _i78;
 import 'package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart'
     as _i20;
 import 'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart'
-    as _i59;
+    as _i60;
 import 'package:spring_boot_starter_flutter_security/spring_auto_configuration.dart'
-    as _i70;
+    as _i71;
 import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter_security.dart'
     as _i5;
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_service.dart'
-    as _i43;
+    as _i44;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i71;
-import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
     as _i72;
-import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
+import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
     as _i73;
+import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
+    as _i74;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i30;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i35;
 import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart'
-    as _i74;
-import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i52;
-import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
     as _i75;
+import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i53;
+import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
+    as _i76;
 import 'package:spring_boot_starter_websocket/src/web_socket_client.dart'
     as _i28;
 import 'package:spring_boot_starter_websocket/src/web_socket_handshake.dart'
-    as _i47;
+    as _i48;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
-import 'package:spring_security_core/spring_auto_configuration.dart' as _i76;
+import 'package:spring_security_core/spring_auto_configuration.dart' as _i77;
 
-import 'main.spring.introspection.dart' as _i66;
-import 'main.spring.properties.dart' as _i67;
+import 'main.spring.introspection.dart' as _i67;
+import 'main.spring.properties.dart' as _i68;
 
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
@@ -476,6 +477,20 @@ class _$ApiConfigConfiguration extends _i37.ApiConfig {
   }
 }
 
+/// `ClockConfig` whose `@Bean` methods return the beans of the container
+/// (full-mode `@Configuration`).
+class _$ClockConfigConfiguration extends _i40.ClockConfig {
+  _$ClockConfigConfiguration(this._$beanFactory);
+
+  final _i3.BeanFactory _$beanFactory;
+
+  @override
+  _i40.Clock clock() =>
+      (this._$beanFactory.getBeanByName(r'clock') as _i40.Clock);
+
+  _i40.Clock _$clock(_i3.DependencyResolver r) => super.clock();
+}
+
 const _$knownAdvisors0 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
@@ -539,7 +554,7 @@ const _$target9 = _i3.AopTarget(
   annotations: [_i5.ChangeNotifierComponent(), _i5.BuildContextAccess()],
   annotationTypes: [r'ChangeNotifierComponent', r'BuildContextAccess'],
 );
-Object? _$invoke10(_i40.CatalogRefresh bean, List<Object?> arguments) =>
+Object? _$invoke10(_i41.CatalogRefresh bean, List<Object?> arguments) =>
     bean.refresh();
 const _$target11 = _i3.AopTarget(
   r'CatalogService',
@@ -605,7 +620,7 @@ Type _$typeOf<T>() => T;
 _i3.BeanModule get $application => _i3.BeanModule(
   r'application',
   [
-    _i3.BeanDefinition<_i41.AppAssets>(
+    _i3.BeanDefinition<_i42.AppAssets>(
       name: r'appAssets',
       source: r'package:neon_books_app/src/about/app_assets.dart#AppAssets',
       dependencies: const [
@@ -614,7 +629,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         _i3.Dependency.value(r'asset:assets/images/sample_cover.png'),
         _i3.Dependency.value(r'asset:assets/remote/winter.yml'),
       ],
-      create: (r) => _i41.AppAssets(
+      create: (r) => _i42.AppAssets(
         r.value<_i3.Resource>(r'asset:assets/images/leaf.png'),
         r.value<_i3.Resource>(r'asset:assets/texts/about.txt'),
         r.value<_i3.Resource>(r'asset:assets/images/sample_cover.png'),
@@ -699,18 +714,18 @@ _i3.BeanModule get $application => _i3.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i3.BeanDefinition<_i42.ServerAuthenticationProvider>(
+    _i3.BeanDefinition<_i43.ServerAuthenticationProvider>(
       name: r'serverAuthenticationProvider',
       source: r'package:neon_books_app/src/account/server_authentication_provider.dart#ServerAuthenticationProvider',
       types: const [
-        _i42.ServerAuthenticationProvider,
+        _i43.ServerAuthenticationProvider,
         _i5.AuthenticationProvider,
       ],
       dependencies: const [
         _i3.Dependency(_i29.AccountClient, name: r'_account'),
         _i3.Dependency(_i38.CookieJar, name: r'_cookies'),
       ],
-      create: (r) => _i42.ServerAuthenticationProvider(
+      create: (r) => _i43.ServerAuthenticationProvider(
         r.dependency<_i29.AccountClient>(name: r'_account'),
         r.dependency<_i38.CookieJar>(name: r'_cookies'),
       ),
@@ -735,7 +750,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         _i3.Dependency(_i3.ApplicationEventPublisher, name: r'_events'),
         _i3.Dependency(_i36.SsoProperties, name: r'_sso'),
         _i3.Dependency(
-          _i43.OAuth2LoginService,
+          _i44.OAuth2LoginService,
           optional: true,
           name: r'_login',
         ),
@@ -748,7 +763,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         r.dependency<_i38.CookieJar>(name: r'_cookies'),
         r.dependency<_i3.ApplicationEventPublisher>(name: r'_events'),
         r.dependency<_i36.SsoProperties>(name: r'_sso'),
-        r.optionalDependency<_i43.OAuth2LoginService>(name: r'_login'),
+        r.optionalDependency<_i44.OAuth2LoginService>(name: r'_login'),
       ),
       eventListeners: [
         _i3.EventListenerMethod.of<_i1.Session, _i5.ApplicationReadyEvent>(
@@ -952,14 +967,14 @@ _i3.BeanModule get $application => _i3.BeanModule(
             bean is _$AdminServiceProxy ? (bean..aopInvoker = invoker) : null,
       ),
     ),
-    _i3.BeanDefinition<_i44.BookForm>(
+    _i3.BeanDefinition<_i45.BookForm>(
       name: r'bookForm',
       source: r'package:neon_books_app/src/admin/book_form.dart#BookForm',
       dependencies: const [
         _i3.Dependency(_i3.BeanValidator, name: r'_validator'),
         _i3.Dependency(_i3.Introspector, name: r'_introspector'),
       ],
-      create: (r) => _i44.BookForm(
+      create: (r) => _i45.BookForm(
         r.dependency<_i3.BeanValidator>(name: r'_validator'),
         r.dependency<_i3.Introspector>(name: r'_introspector'),
       ),
@@ -1014,10 +1029,10 @@ _i3.BeanModule get $application => _i3.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i3.BeanDefinition<_i45.SessionTransport>(
+    _i3.BeanDefinition<_i46.SessionTransport>(
       name: r'sessionTransport',
       source: r'package:neon_books_app/src/api/api_config.dart#ApiConfig.sessionTransport',
-      types: const [_i45.SessionTransport, _i5.HttpTransport],
+      types: const [_i46.SessionTransport, _i5.HttpTransport],
       primary: true,
       factoryBeanName: r'apiConfig',
       factoryMethodName: r'sessionTransport',
@@ -1039,7 +1054,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ((r.dependency<_i37.ApiConfig>(
                 qualifier: r'apiConfig',
               ) as _$ApiConfigConfiguration)._$sessionTransport(r)
-              as _i45.SessionTransport),
+              as _i46.SessionTransport),
       destroyMethod: (bean) {
         bean.close();
       },
@@ -1075,10 +1090,10 @@ _i3.BeanModule get $application => _i3.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i3.BeanDefinition<_i46.SupportHandshake>(
+    _i3.BeanDefinition<_i47.SupportHandshake>(
       name: r'supportHandshake',
       source: r'package:neon_books_app/src/api/support_handshake.dart#SupportHandshake',
-      types: const [_i46.SupportHandshake, _i47.WebSocketHandshakeInterceptor],
+      types: const [_i47.SupportHandshake, _i48.WebSocketHandshakeInterceptor],
       conditions: [
         _i3.ConditionGroup(
           r'package:neon_books_app/src/api/support_handshake.dart#SupportHandshake',
@@ -1097,7 +1112,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
         _i3.Dependency(_i5.DPoPKey, optional: true, name: r'_dPoPKey'),
       ],
-      create: (r) => _i46.SupportHandshake(
+      create: (r) => _i47.SupportHandshake(
         r.dependency<_i38.CookieJar>(name: r'_cookies'),
         r.dependency<_i36.SsoProperties>(name: r'_sso'),
         r.optionalDependency<_i5.OAuth2AuthorizedClientManager>(
@@ -1126,11 +1141,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i3.BeanDefinition<_i48.AppProperties>(
+    _i3.BeanDefinition<_i49.AppProperties>(
       name: r'appProperties',
       source:
           r'package:neon_books_app/src/app/app_properties.dart#AppProperties',
-      create: (r) => _i48.AppProperties(),
+      create: (r) => _i49.AppProperties(),
       annotations: const [_i3.ConfigurationProperties(r'app'), _i3.Validated()],
       aopProxy: const _i3.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
@@ -1181,19 +1196,19 @@ _i3.BeanModule get $application => _i3.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i3.BeanDefinition<_i49.LifecycleLog>(
+    _i3.BeanDefinition<_i50.LifecycleLog>(
       name: r'lifecycleLog',
       source: r'package:neon_books_app/src/app/lifecycle_log.dart#LifecycleLog',
-      create: (r) => _i49.LifecycleLog(),
+      create: (r) => _i50.LifecycleLog(),
       eventListeners: [
         _i3.EventListenerMethod.of<
-          _i49.LifecycleLog,
+          _i50.LifecycleLog,
           _i5.AppLifecycleStateEvent
         >(r'LifecycleLog.onState', (bean, event) {
           bean.onState(event);
           return null;
         }),
-        _i3.EventListenerMethod.of<_i49.LifecycleLog, _i3.ContextPausedEvent>(
+        _i3.EventListenerMethod.of<_i50.LifecycleLog, _i3.ContextPausedEvent>(
           r'LifecycleLog.onPaused',
           (bean, event) {
             bean.onPaused(event);
@@ -1201,7 +1216,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           },
         ),
         _i3.EventListenerMethod.of<
-          _i49.LifecycleLog,
+          _i50.LifecycleLog,
           _i3.ContextRestartedEvent
         >(r'LifecycleLog.onRestarted', (bean, event) {
           bean.onRestarted(event);
@@ -1216,11 +1231,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i3.BeanDefinition<_i50.RouteLog>(
+    _i3.BeanDefinition<_i51.RouteLog>(
       name: r'routeLog',
       source: r'package:neon_books_app/src/app/route_log.dart#RouteLog',
-      types: const [_i50.RouteLog, _i51.NavigatorObserver],
-      create: (r) => _i50.RouteLog(),
+      types: const [_i51.RouteLog, _i52.NavigatorObserver],
+      create: (r) => _i51.RouteLog(),
       annotations: const [
         _i3.Component(),
         _i3.Log(topic: r'neon.navigation'),
@@ -1368,25 +1383,25 @@ _i3.BeanModule get $application => _i3.BeanModule(
             bean is _$CatalogProxy ? (bean..aopInvoker = invoker) : null,
       ),
     ),
-    _i3.BeanDefinition<_i40.CatalogRefresh>(
+    _i3.BeanDefinition<_i41.CatalogRefresh>(
       name: r'catalogRefresh',
       source: r'package:neon_books_app/src/catalog/catalog_refresh.dart#CatalogRefresh',
       dependencies: const [
         _i3.Dependency(_i12.CatalogService, name: r'_service'),
         _i3.Dependency(_i11.Catalog, name: r'_catalog'),
       ],
-      create: (r) => _i40.CatalogRefresh(
+      create: (r) => _i41.CatalogRefresh(
         r.dependency<_i12.CatalogService>(name: r'_service'),
         r.dependency<_i11.Catalog>(name: r'_catalog'),
       ),
       annotatedMethods: [
-        const _i3.IntrospectedMethod<_i40.CatalogRefresh>(
+        const _i3.IntrospectedMethod<_i41.CatalogRefresh>(
           r'refresh',
           isFuture: true,
           isVoid: true,
           invoke: _$invoke10,
           annotations: [
-            _i52.Scheduled(
+            _i53.Scheduled(
               fixedDelayString: r'${catalog.refresh-interval:5m}',
               initialDelayString: r'${catalog.refresh-interval:5m}',
             ),
@@ -1422,7 +1437,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'String', r'int'],
             parameterNames: [r'query', r'page'],
-            annotations: [_i53.Cacheable(r'catalog')],
+            annotations: [_i54.Cacheable(r'catalog')],
             annotationTypes: [r'Cacheable'],
           ),
           _i3.MethodSignature.of(
@@ -1431,7 +1446,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
-            annotations: [_i53.Cacheable(r'books', unless: r'#result == null')],
+            annotations: [_i54.Cacheable(r'books', unless: r'#result == null')],
             annotationTypes: [r'Cacheable'],
           ),
           _i3.MethodSignature.of(
@@ -1441,7 +1456,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
             annotations: [
-              _i53.Cacheable(r'covers', unless: r'#result == null'),
+              _i54.Cacheable(r'covers', unless: r'#result == null'),
             ],
             annotationTypes: [r'Cacheable'],
           ),
@@ -1450,7 +1465,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
             _$target11,
             returnType: r'void',
             annotations: [
-              _i53.CacheEvict.of(
+              _i54.CacheEvict.of(
                 cacheNames: [r'catalog', r'books'],
                 allEntries: true,
               ),
@@ -1463,7 +1478,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
             returnType: r'void',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
-            annotations: [_i53.CacheEvict(r'covers', key: r'#isbn')],
+            annotations: [_i54.CacheEvict(r'covers', key: r'#isbn')],
             annotationTypes: [r'CacheEvict'],
           ),
         ],
@@ -1619,6 +1634,32 @@ _i3.BeanModule get $application => _i3.BeanModule(
             bean is _$LiveStockProxy ? (bean..aopInvoker = invoker) : null,
       ),
     ),
+    _i3.BeanDefinition<_i40.ClockConfig>(
+      name: r'clockConfig',
+      source: r'package:neon_books_app/src/support/clock.dart#ClockConfig',
+      create: (r) => _$ClockConfigConfiguration(r),
+      annotations: const [_i3.Configuration()],
+    ),
+    _i3.BeanDefinition<_i40.SystemClock>(
+      name: r'clock',
+      source:
+          r'package:neon_books_app/src/support/clock.dart#ClockConfig.clock',
+      types: const [_i40.SystemClock, _i40.Clock],
+      factoryBeanName: r'clockConfig',
+      factoryMethodName: r'clock',
+      factoryMethodReturnType: _i40.Clock,
+      conditions: [const _i5.ConditionalOnMissingBean(_i40.Clock)],
+      dependencies: const [
+        _i3.Dependency(_i40.ClockConfig, qualifier: r'clockConfig'),
+      ],
+      create: (r) => ((r.dependency<_i40.ClockConfig>(
+        qualifier: r'clockConfig',
+      ) as _$ClockConfigConfiguration)._$clock(r) as _i40.SystemClock),
+      annotations: const [_i3.Bean(), _i5.ConditionalOnMissingBean(_i40.Clock)],
+      aopProxy: const _i3.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors0,
+      ),
+    ),
     _i3.BeanDefinition<_i15.SupportChat>(
       name: r'supportChat',
       source:
@@ -1626,9 +1667,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
       types: const [_i15.SupportChat, _i2.ChangeNotifier, _i2.Listenable],
       dependencies: const [
         _i3.Dependency(_i27.SupportSocket, name: r'_socket'),
+        _i3.Dependency(_i40.Clock, name: r'_clock'),
       ],
       create: (r) => _$SupportChatProxy(
         r.dependency<_i27.SupportSocket>(name: r'_socket'),
+        r.dependency<_i40.Clock>(name: r'_clock'),
       ),
       eventListeners: [
         _i3.EventListenerMethod.of<_i15.SupportChat, _i1.LoggedIn>(
@@ -1854,11 +1897,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
       create: (r) => _i21.SpringWidgetBindings([
         _i21.SpringWidgetBinding(
           widget: r'package:neon_books_app/src/about/about_page.dart#AboutPage',
-          beans: _$typeOf<(_i41.AppAssets,)>(),
-          types: const [_i41.AppAssets],
-          resolve: (f) => (_i21.SpringWidgetBinding.bean<_i41.AppAssets>(f),),
+          beans: _$typeOf<(_i42.AppAssets,)>(),
+          types: const [_i42.AppAssets],
+          resolve: (f) => (_i21.SpringWidgetBinding.bean<_i42.AppAssets>(f),),
           values: (r) {
-            final v = (r as (_i41.AppAssets,));
+            final v = (r as (_i42.AppAssets,));
             return [v.$1];
           },
         ),
@@ -1874,26 +1917,26 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
         _i21.SpringWidgetBinding(
           widget: r'package:neon_books_app/src/admin/admin_page.dart#_AdminPageState',
-          beans: _i54.AdminPageBeans,
-          types: const [_i6.AdminService, _i44.BookForm, _i41.AppAssets],
+          beans: _i55.AdminPageBeans,
+          types: const [_i6.AdminService, _i45.BookForm, _i42.AppAssets],
           resolve: (f) => (
             _i21.SpringWidgetBinding.bean<_i6.AdminService>(f),
-            _i21.SpringWidgetBinding.bean<_i44.BookForm>(f),
-            _i21.SpringWidgetBinding.bean<_i41.AppAssets>(f),
+            _i21.SpringWidgetBinding.bean<_i45.BookForm>(f),
+            _i21.SpringWidgetBinding.bean<_i42.AppAssets>(f),
           ),
           values: (r) {
-            final v = (r as (_i6.AdminService, _i44.BookForm, _i41.AppAssets));
+            final v = (r as (_i6.AdminService, _i45.BookForm, _i42.AppAssets));
             return [v.$1, v.$2, v.$3];
           },
         ),
         _i21.SpringWidgetBinding(
           widget: r'package:neon_books_app/src/app/home_page.dart#HomePage',
-          beans: _$typeOf<(_i48.AppProperties,)>(),
-          types: const [_i48.AppProperties],
+          beans: _$typeOf<(_i49.AppProperties,)>(),
+          types: const [_i49.AppProperties],
           resolve: (f) =>
-              (_i21.SpringWidgetBinding.bean<_i48.AppProperties>(f),),
+              (_i21.SpringWidgetBinding.bean<_i49.AppProperties>(f),),
           values: (r) {
-            final v = (r as (_i48.AppProperties,));
+            final v = (r as (_i49.AppProperties,));
             return [v.$1];
           },
         ),
@@ -1910,7 +1953,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         _i21.SpringWidgetBinding(
           widget:
               r'package:neon_books_app/src/basket/basket_page.dart#BasketPage',
-          beans: _i55.BasketPageBeans,
+          beans: _i56.BasketPageBeans,
           types: const [_i10.Basket, _i1.Session, _i13.OrderService],
           resolve: (f) => (
             _i21.SpringWidgetBinding.bean<_i10.Basket>(f),
@@ -1968,7 +2011,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
         _i21.SpringWidgetBinding(
           widget: r'package:neon_books_app/src/orders/orders_page.dart#_OrdersPageState',
-          beans: _i56.OrdersPageBeans,
+          beans: _i57.OrdersPageBeans,
           types: const [_i13.OrderService, _i1.Session],
           resolve: (f) => (
             _i21.SpringWidgetBinding.bean<_i13.OrderService>(f),
@@ -1981,18 +2024,18 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
         _i21.SpringWidgetBinding(
           widget: r'package:neon_books_app/src/settings/settings_page.dart#SettingsPage',
-          beans: _i57.SettingsPageBeans,
+          beans: _i58.SettingsPageBeans,
           types: const [
             _i5.ThemeSelection,
             _i5.SpringThemes,
             _i9.LanguageSelection,
-            _i41.AppAssets,
+            _i42.AppAssets,
           ],
           resolve: (f) => (
             _i21.SpringWidgetBinding.bean<_i5.ThemeSelection>(f),
             _i21.SpringWidgetBinding.bean<_i5.SpringThemes>(f),
             _i21.SpringWidgetBinding.bean<_i9.LanguageSelection>(f),
-            _i21.SpringWidgetBinding.bean<_i41.AppAssets>(f),
+            _i21.SpringWidgetBinding.bean<_i42.AppAssets>(f),
           ),
           values: (r) {
             final v =
@@ -2001,14 +2044,14 @@ _i3.BeanModule get $application => _i3.BeanModule(
                       _i5.ThemeSelection,
                       _i5.SpringThemes,
                       _i9.LanguageSelection,
-                      _i41.AppAssets,
+                      _i42.AppAssets,
                     ));
             return [v.$1, v.$2, v.$3, v.$4];
           },
         ),
         _i21.SpringWidgetBinding(
           widget: r'package:neon_books_app/src/support/support_page.dart#_ChatMessagesState',
-          beans: _i58.ChatMessagesBeans,
+          beans: _i59.ChatMessagesBeans,
           types: const [_i15.SupportChat, _i1.Session],
           resolve: (f) => (
             _i21.SpringWidgetBinding.bean<_i15.SupportChat>(f),
@@ -2031,10 +2074,10 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
       ]),
     ),
-    _i3.BeanDefinition<_i59.ScreenRoutes>(
+    _i3.BeanDefinition<_i60.ScreenRoutes>(
       name: r'screenRoutes#application',
       source: r'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart#ScreenRoutes',
-      create: (r) => _i59.ScreenRoutes.route(source: r'application')
+      create: (r) => _i60.ScreenRoutes.route(source: r'application')
           .shell(
             (s) => _i22.HomePage(s),
             (t) => t
@@ -2048,7 +2091,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           )
           .screen(
             r'/about',
-            (r) => const _i60.AboutPage(),
+            (r) => const _i61.AboutPage(),
             name: r'about-page',
             title: r'#{about.title}',
             source:
@@ -2056,7 +2099,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           )
           .screen(
             r'/login',
-            (r) => const _i61.LoginPage(),
+            (r) => const _i62.LoginPage(),
             name: r'login-page',
             title: r'#{login.title}',
             source:
@@ -2064,7 +2107,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           )
           .screen(
             r'/admin',
-            (r) => const _i54.AdminPage(),
+            (r) => const _i55.AdminPage(),
             name: r'admin-page',
             title: r'#{admin.title}',
             source:
@@ -2072,14 +2115,14 @@ _i3.BeanModule get $application => _i3.BeanModule(
           )
           .screen(
             r'/more',
-            (r) => const _i62.MorePage(),
+            (r) => const _i63.MorePage(),
             name: r'more-page',
             title: r'#{section.more}',
             source: r'package:neon_books_app/src/app/more_page.dart#MorePage',
           )
           .screen(
             r'/basket',
-            (r) => const _i55.BasketPage(),
+            (r) => const _i56.BasketPage(),
             name: r'basket-page',
             title: r'#{section.basket}',
             source: r'package:neon_books_app/src/basket/basket_page.dart#BasketPage',
@@ -2094,42 +2137,42 @@ _i3.BeanModule get $application => _i3.BeanModule(
           )
           .screen(
             r'/catalog',
-            (r) => const _i63.CatalogPage(),
+            (r) => const _i64.CatalogPage(),
             name: r'catalog-page',
             title: r'#{section.catalog}',
             source: r'package:neon_books_app/src/catalog/catalog_page.dart#CatalogPage',
           )
           .screen(
             r'/logs',
-            (r) => const _i64.LogsPage(),
+            (r) => const _i65.LogsPage(),
             name: r'logs-page',
             title: r'#{logs.title}',
             source: r'package:neon_books_app/src/logs/logs_page.dart#LogsPage',
           )
           .screen(
             r'/orders',
-            (r) => const _i56.OrdersPage(),
+            (r) => const _i57.OrdersPage(),
             name: r'orders-page',
             title: r'#{section.orders}',
             source: r'package:neon_books_app/src/orders/orders_page.dart#OrdersPage',
           )
           .screen(
             r'/settings',
-            (r) => const _i57.SettingsPage(),
+            (r) => const _i58.SettingsPage(),
             name: r'settings-page',
             title: r'#{settings.title}',
             source: r'package:neon_books_app/src/settings/settings_page.dart#SettingsPage',
           )
           .screen(
             r'/stock',
-            (r) => const _i65.LiveStockPage(),
+            (r) => const _i66.LiveStockPage(),
             name: r'live-stock-page',
             title: r'#{section.stock}',
             source: r'package:neon_books_app/src/stock/live_stock_page.dart#LiveStockPage',
           )
           .screen(
             r'/support',
-            (r) => const _i58.SupportPage(),
+            (r) => const _i59.SupportPage(),
             name: r'support-page',
             title: r'#{support.title}',
             source: r'package:neon_books_app/src/support/support_page.dart#SupportPage',
@@ -2184,10 +2227,10 @@ _i3.BeanModule get $application => _i3.BeanModule(
       "### The basket, a bean\n\n`Basket` is a **bean**: one per app, shared by every screen\n([beans](https://github.com/farum-azula/spring_core_dart)).\n\n```dart\n@Service()\nfinal class Basket {\n  final titles = <String>['Spring in Action'];\n  int get count => titles.length; // 1\n}\n```\n\n```yaml\nspring:\n  flutter:\n    theme:\n      active: neon   # neon-night, sepia, high-contrast\n      motion: { durations: { fast: 120ms } }\n```\n",
     ),
     r'messages.properties': _i3.EmbeddedResource.text(
-      "# The app's texts in English; messages_ja.properties has the Japanese ones.\n# context.message('key', args: [...]) reads them in the app's language.\n\nsection.catalog=Catalog\nsection.basket=Basket\nsection.orders=Orders\nsection.stock=Live stock\nsection.more=More\n\ncatalog.search=Search the catalog\ncatalog.empty=No books found\ncatalog.retry=Try again\ncatalog.previous=Previous page\ncatalog.next=Next page\ncatalog.page=Page {0} of {1}\n\nbook.title=Book\nbook.notFound=There is no book {0}\nbook.inStock={0} in stock\nbook.soldOut=Sold out\n\nbasket.add=Add to basket\nbasket.added={0} is in the basket\nbasket.empty=The basket is empty\nbasket.less=One less\nbasket.more=One more\nbasket.total=Total\nbasket.order=Order\nbasket.loginToOrder=Log in to order\nbasket.ordered=Order {0} placed\n\norders.login=Log in to see your orders\norders.none=No orders yet\norders.order=Order {0}\n\nstock.live=Live: changes appear as they happen\nstock.offline=Not connected\nstock.waiting=Waiting for stock changes\nstock.available={0} left\n\nsupport.title=Support\nsupport.login=Log in to chat with us\nsupport.empty=Ask us anything\nsupport.hint=Your message\nsupport.send=Send\n\nlogin.open=Log in\nlogin.title=Log in\nlogin.hint=Log in to order and chat (ada / ada-secret, or root / root-secret for the admin).\nlogin.username=User name\nlogin.password=Password\nlogin.submit=Log in\nlogin.failed=Wrong user name or password\nlogin.keycloak=Sign in with Keycloak\nlogin.keycloakHint=Log in at Keycloak, the bookstore's single sign-on (ada / ada-secret, or root / root-secret for the admin).\naccount.menu=Account\naccount.logout=Log out\n\nadmin.title=Admin\nadmin.newBook=New book\nadmin.field.isbn=ISBN\nadmin.field.title=Title\nadmin.field.author=Author\nadmin.field.price=Price\nadmin.add=Add the book\nadmin.added={0} added\nadmin.uploadCover=Upload the sample cover\nadmin.coverUploaded=Cover uploaded\nadmin.delete=Delete the book\nadmin.deleted={0} deleted\nadmin.serverLog=The server's log\nadmin.loadServerLog=Load the server's log\n\nsettings.title=Settings\nsettings.theme=Theme\nsettings.loadTheme=Load a theme from the server\nsettings.themeLoaded=Theme {0} loaded\nsettings.language=Language\nsettings.preview=Preview\nsettings.markdown=Markdown and code\nsettings.loaders=Loaders\n\ntheme.system=As on the device\ntheme.light=Light\ntheme.dark=Dark\ntheme.neon=Neon\ntheme.neon-night=Neon at night\ntheme.sepia=Sepia\ntheme.high-contrast=High contrast\ntheme.winter=Winter\n\nlanguage.system=As on the device\nlanguage.en=English\nlanguage.ja=日本語\n\nlogs.title=Logs\nlogs.clear=Clear\nlogs.empty=Nothing logged at this level\nlogs.debug=Debug\nlogs.info=Info\nlogs.warning=Warning\nlogs.error=Error\n\nabout.title=About\nabout.source=Loaded from {0} and {1}\n\nerror.offline=The server cannot be reached\nerror.denied=Not allowed\nerror.login=The login failed\nerror.status=The server answered {0}\n\n# Validation of the Admin form (BookForm): Spring's error codes, the most\n# specific first (NotBlank.newBook.title, NotBlank.title, NotBlank).\nNotBlank=must not be blank\nPattern.newBook.isbn=must be 10 or 13 digits\nSize=must be at most {1} characters\nPositive=must be more than 0\nMax=must be at most {1}\ntypeMismatch.newBook.price=must be a number\n",
+      "# The app's texts in English; messages_ja.properties has the Japanese ones.\n# context.message('key', args: [...]) reads them in the app's language.\n\nsection.catalog=Catalog\nsection.basket=Basket\nsection.orders=Orders\nsection.stock=Live stock\nsection.more=More\n\ncatalog.search=Search the catalog\ncatalog.empty=No books found\ncatalog.retry=Try again\ncatalog.previous=Previous page\ncatalog.next=Next page\ncatalog.page=Page {0} of {1}\n\nbook.title=Book\nbook.notFound=There is no book {0}\nbook.inStock={0} in stock\nbook.soldOut=Sold out\n\nbasket.add=Add to basket\nbasket.added={0} is in the basket\nbasket.empty=The basket is empty\nbasket.less=One less\nbasket.more=One more\nbasket.total=Total\nbasket.order=Order\nbasket.loginToOrder=Log in to order\nbasket.ordered=Order {0} placed\n\norders.login=Log in to see your orders\norders.none=No orders yet\norders.order=Order {0}\n\nstock.live=Live: changes appear as they happen\nstock.offline=Not connected\nstock.waiting=Waiting for stock changes\nstock.available={0} left\n\nsupport.title=Support\nsupport.login=Log in to chat with us\nsupport.empty=Ask us anything\nsupport.hint=Your message\nsupport.send=Send\n\nlogin.open=Log in\nlogin.title=Log in\nlogin.hint=Log in to order and chat (ada / ada-secret, or root / root-secret for the admin).\nlogin.username=User name\nlogin.password=Password\nlogin.submit=Log in\nlogin.failed=Wrong user name or password\nlogin.keycloak=Sign in with Keycloak\nlogin.keycloakHint=Log in at Keycloak, the bookstore's single sign-on (ada / ada-secret, or root / root-secret for the admin).\naccount.menu=Account\naccount.logout=Log out\n\nadmin.title=Admin\nadmin.newBook=New book\nadmin.field.isbn=ISBN\nadmin.field.title=Title\nadmin.field.author=Author\nadmin.field.price=Price\nadmin.add=Add the book\nadmin.added={0} added\nadmin.uploadCover=Upload the sample cover\nadmin.coverUploaded=Cover uploaded\nadmin.delete=Delete the book\nadmin.deleted={0} deleted\nadmin.serverLog=The server's log\nadmin.loadServerLog=Load the server's log\n\nsettings.title=Settings\nsettings.theme=Theme\nsettings.loadTheme=Load a theme from the server\nsettings.themeLoaded=Theme {0} loaded\nsettings.language=Language\nsettings.preview=Preview\nsettings.markdown=Markdown and code\nsettings.loaders=Loaders\n\ntheme.system=As on the device\ntheme.light=Light\ntheme.dark=Dark\ntheme.neon=Neon\ntheme.neon-night=Neon at night\ntheme.sepia=Sepia\ntheme.high-contrast=High contrast\ntheme.winter=Winter\n\nlanguage.system=As on the device\nlanguage.en=English\nlanguage.ja=日本語\n\nlogs.title=Logs\nlogs.clear=Clear\nlogs.empty=Nothing logged at this level\nlogs.debug=Debug\nlogs.info=Info\nlogs.warning=Warning\nlogs.error=Error\n\nabout.title=About\nabout.source=Loaded from {0} and {1}\n\nerror.offline=The server cannot be reached\nerror.denied=Not allowed\nerror.login=The login failed\nerror.status=The server answered {0}\n\n# Validation of the Admin form (BookForm): Spring's error codes, the most\n# specific first (NotBlank.newBook.title, NotBlank.title, NotBlank).\nNotBlank=must not be blank\nPattern.newBook.isbn=must be 10 or 13 digits\nLength=must be at most {1} characters\nPositive=must be more than 0\nMax=must be at most {1}\ntypeMismatch.newBook.price=must be a number\n",
     ),
     r'messages_ja.properties': _i3.EmbeddedResource.text(
-      'section.catalog=カタログ\nsection.basket=かご\nsection.orders=注文\nsection.stock=在庫\nsection.more=その他\n\ncatalog.search=カタログを検索\ncatalog.empty=本が見つかりません\ncatalog.retry=再試行\ncatalog.previous=前のページ\ncatalog.next=次のページ\ncatalog.page={0} / {1} ページ\n\nbook.title=本\nbook.notFound=本 {0} はありません\nbook.inStock=在庫 {0} 冊\nbook.soldOut=売り切れ\n\nbasket.add=かごに入れる\nbasket.added={0} をかごに入れました\nbasket.empty=かごは空です\nbasket.less=一冊減らす\nbasket.more=一冊増やす\nbasket.total=合計\nbasket.order=注文する\nbasket.loginToOrder=ログインして注文\nbasket.ordered=注文 {0} を受け付けました\n\norders.login=ログインして注文を表示\norders.none=注文はまだありません\norders.order=注文 {0}\n\nstock.live=ライブ：変更がすぐに表示されます\nstock.offline=未接続\nstock.waiting=在庫の変更を待っています\nstock.available=残り {0} 冊\n\nsupport.title=サポート\nsupport.login=ログインしてチャット\nsupport.empty=何でも聞いてください\nsupport.hint=メッセージ\nsupport.send=送信\n\nlogin.open=ログイン\nlogin.title=ログイン\nlogin.hint=ログインすると注文とチャットができます（ada / ada-secret、管理者は root / root-secret）。\nlogin.username=ユーザー名\nlogin.password=パスワード\nlogin.submit=ログイン\nlogin.failed=ユーザー名またはパスワードが違います\nlogin.keycloak=Keycloakでサインイン\nlogin.keycloakHint=書店のSSO、Keycloakでログインします（ada / ada-secret、管理者は root / root-secret）。\naccount.menu=アカウント\naccount.logout=ログアウト\n\nadmin.title=管理\nadmin.newBook=新しい本\nadmin.field.isbn=ISBN\nadmin.field.title=タイトル\nadmin.field.author=著者\nadmin.field.price=価格\nadmin.add=本を追加\nadmin.added={0} を追加しました\nadmin.uploadCover=サンプルの表紙をアップロード\nadmin.coverUploaded=表紙をアップロードしました\nadmin.delete=本を削除\nadmin.deleted={0} を削除しました\nadmin.serverLog=サーバーのログ\nadmin.loadServerLog=サーバーのログを読み込む\n\nsettings.title=設定\nsettings.theme=テーマ\nsettings.loadTheme=サーバーからテーマを読み込む\nsettings.themeLoaded=テーマ {0} を読み込みました\nsettings.language=言語\nsettings.preview=プレビュー\nsettings.markdown=Markdown とコード\nsettings.loaders=ローダー\n\ntheme.system=端末の設定に合わせる\ntheme.light=ライト\ntheme.dark=ダーク\ntheme.neon=ネオン\ntheme.neon-night=夜のネオン\ntheme.sepia=セピア\ntheme.high-contrast=ハイコントラスト\ntheme.winter=冬\n\nlanguage.system=端末の設定に合わせる\nlanguage.en=English\nlanguage.ja=日本語\n\nlogs.title=ログ\nlogs.clear=消去\nlogs.empty=このレベルのログはありません\nlogs.debug=デバッグ\nlogs.info=情報\nlogs.warning=警告\nlogs.error=エラー\n\nabout.title=このアプリについて\nabout.source={0} と {1} から読み込み\n\nerror.offline=サーバーに接続できません\nerror.denied=許可されていません\nerror.login=ログインに失敗しました\nerror.status=サーバーの応答：{0}\n\nNotBlank=入力してください\nPattern.newBook.isbn=10桁または13桁の数字にしてください\nSize={1} 文字以内にしてください\nPositive=0 より大きくしてください\nMax={1} 以下にしてください\ntypeMismatch.newBook.price=数字を入力してください\n',
+      'section.catalog=カタログ\nsection.basket=かご\nsection.orders=注文\nsection.stock=在庫\nsection.more=その他\n\ncatalog.search=カタログを検索\ncatalog.empty=本が見つかりません\ncatalog.retry=再試行\ncatalog.previous=前のページ\ncatalog.next=次のページ\ncatalog.page={0} / {1} ページ\n\nbook.title=本\nbook.notFound=本 {0} はありません\nbook.inStock=在庫 {0} 冊\nbook.soldOut=売り切れ\n\nbasket.add=かごに入れる\nbasket.added={0} をかごに入れました\nbasket.empty=かごは空です\nbasket.less=一冊減らす\nbasket.more=一冊増やす\nbasket.total=合計\nbasket.order=注文する\nbasket.loginToOrder=ログインして注文\nbasket.ordered=注文 {0} を受け付けました\n\norders.login=ログインして注文を表示\norders.none=注文はまだありません\norders.order=注文 {0}\n\nstock.live=ライブ：変更がすぐに表示されます\nstock.offline=未接続\nstock.waiting=在庫の変更を待っています\nstock.available=残り {0} 冊\n\nsupport.title=サポート\nsupport.login=ログインしてチャット\nsupport.empty=何でも聞いてください\nsupport.hint=メッセージ\nsupport.send=送信\n\nlogin.open=ログイン\nlogin.title=ログイン\nlogin.hint=ログインすると注文とチャットができます（ada / ada-secret、管理者は root / root-secret）。\nlogin.username=ユーザー名\nlogin.password=パスワード\nlogin.submit=ログイン\nlogin.failed=ユーザー名またはパスワードが違います\nlogin.keycloak=Keycloakでサインイン\nlogin.keycloakHint=書店のSSO、Keycloakでログインします（ada / ada-secret、管理者は root / root-secret）。\naccount.menu=アカウント\naccount.logout=ログアウト\n\nadmin.title=管理\nadmin.newBook=新しい本\nadmin.field.isbn=ISBN\nadmin.field.title=タイトル\nadmin.field.author=著者\nadmin.field.price=価格\nadmin.add=本を追加\nadmin.added={0} を追加しました\nadmin.uploadCover=サンプルの表紙をアップロード\nadmin.coverUploaded=表紙をアップロードしました\nadmin.delete=本を削除\nadmin.deleted={0} を削除しました\nadmin.serverLog=サーバーのログ\nadmin.loadServerLog=サーバーのログを読み込む\n\nsettings.title=設定\nsettings.theme=テーマ\nsettings.loadTheme=サーバーからテーマを読み込む\nsettings.themeLoaded=テーマ {0} を読み込みました\nsettings.language=言語\nsettings.preview=プレビュー\nsettings.markdown=Markdown とコード\nsettings.loaders=ローダー\n\ntheme.system=端末の設定に合わせる\ntheme.light=ライト\ntheme.dark=ダーク\ntheme.neon=ネオン\ntheme.neon-night=夜のネオン\ntheme.sepia=セピア\ntheme.high-contrast=ハイコントラスト\ntheme.winter=冬\n\nlanguage.system=端末の設定に合わせる\nlanguage.en=English\nlanguage.ja=日本語\n\nlogs.title=ログ\nlogs.clear=消去\nlogs.empty=このレベルのログはありません\nlogs.debug=デバッグ\nlogs.info=情報\nlogs.warning=警告\nlogs.error=エラー\n\nabout.title=このアプリについて\nabout.source={0} と {1} から読み込み\n\nerror.offline=サーバーに接続できません\nerror.denied=許可されていません\nerror.login=ログインに失敗しました\nerror.status=サーバーの応答：{0}\n\nNotBlank=入力してください\nPattern.newBook.isbn=10桁または13桁の数字にしてください\nLength={1} 文字以内にしてください\nPositive=0 より大きくしてください\nMax={1} 以下にしてください\ntypeMismatch.newBook.price=数字を入力してください\n',
     ),
     r'themes/code.yml': _i3.EmbeddedResource.text(
       '# The languages of the code blocks (`syntax.<language>`), a copy of\n# themes/code.yml of github.com/farum-azula/themes: the starter knows no\n# language by itself. The colors of the pieces are each theme\'s\n# `styles.code`. An app online can take the file instead:\n#   spring.flutter.theme.source: github:farum-azula/themes/themes/code.yml@<tag>\nspring:\n  flutter:\n    theme:\n      syntax:\n        dart:\n          keywords: [abstract, as, assert, async, await, base, break, case, catch, class, const, continue, covariant, default, deferred, do, dynamic, else, enum, export, extends, extension, external, factory, \'false\', final, finally, for, Function, get, hide, if, implements, import, in, interface, is, late, library, mixin, new, \'null\', of, \'on\', operator, part, required, rethrow, return, sealed, set, show, static, super, switch, sync, this, throw, \'true\', try, typedef, var, void, when, while, with, yield]\n          types: \'^(?:int|double|num|bool|_?[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*)\$\'\n          rules:\n            - { match: \'//[^\\n]*|/\\*[\\s\\S]*?\\*/\', kind: comment }\n            - { match: \'r?\'\'\'\'\'\'[\\s\\S]*?\'\'\'\'\'\'|r?"""[\\s\\S]*?"""|r?\'\'(?:\\\\.|[^\'\'\\\\\\n])*\'\'|r?"(?:\\\\.|[^"\\\\\\n])*"\', kind: string }\n            - { match: \'@[A-Za-z_][A-Za-z0-9_.]*\', kind: annotation }\n            - { match: \'\\b(?:0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b\', kind: number }\n            - { match: \'[A-Za-z_\$][A-Za-z0-9_\$]*\', kind: word }\n            - { match: \'[{}()\\[\\];,]\', kind: punctuation }\n\n        java:\n          keywords: [abstract, assert, boolean, break, byte, case, catch, char, class, const, continue, default, do, double, else, enum, extends, \'false\', final, finally, float, for, if, implements, import, instanceof, int, interface, long, native, new, \'null\', package, permits, private, protected, public, record, return, sealed, short, static, super, switch, synchronized, this, throw, throws, \'true\', try, var, void, volatile, while, yield]\n          types: \'^[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\$\'\n          rules:\n            - { match: \'//[^\\n]*|/\\*[\\s\\S]*?\\*/\', kind: comment }\n            - { match: \'"""[\\s\\S]*?"""|"(?:\\\\.|[^"\\\\\\n])*"|\'\'(?:\\\\.|[^\'\'\\\\\\n])*\'\'\', kind: string }\n            - { match: \'@[A-Za-z_][A-Za-z0-9_.]*\', kind: annotation }\n            - { match: \'\\b(?:0x[0-9a-fA-F_]+[lL]?|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?[lLfFdD]?)\\b\', kind: number }\n            - { match: \'[A-Za-z_\$][A-Za-z0-9_\$]*\', kind: word }\n            - { match: \'[{}()\\[\\];,]\', kind: punctuation }\n\n        yaml:\n          aliases: [yml]\n          rules:\n            - { match: \'(?<=^|\\s)#[^\\n]*\', kind: comment }\n            - { match: \'^(?:---|\\.\\.\\.)(?=\\s|\$)\', kind: punctuation }\n            - { match: \'(?<=^[ \\t]*(?:-[ \\t]+)*)-(?=\\s|\$)\', kind: punctuation }\n            - { match: \'(?<=^[ \\t]*(?:-[ \\t]+)*)(?:"(?:\\\\.|[^"\\\\\\n])*"|\'\'(?:\'\'\'\'|[^\'\'\\n])*\'\'|[^\\s#:,{}\\[\\]&*!|>%@`\'\'"-][^#:,{}\\[\\]\\n]*?|-[^\\s#:,{}\\[\\]][^#:,{}\\[\\]\\n]*?)(?=[ \\t]*:(?:\\s|\$))\', kind: key }\n            - { match: \'(?<=[{,][ \\t]*)[^\\s#:,{}\\[\\]\'\'"][^#:,{}\\[\\]\\n]*?(?=[ \\t]*:(?:\\s|\$|[,}\\]]))\', kind: key }\n            - { match: \':(?=\\s|\$|[,}\\]])\', kind: punctuation }\n            - { match: \'[{}\\[\\],]\', kind: punctuation }\n            - { match: \'"(?:\\\\.|[^"\\\\\\n])*"?|\'\'(?:\'\'\'\'|[^\'\'\\n])*\'\'?\', kind: string }\n            - { match: \'[|>][-+0-9]*(?=[ \\t]*\$)\', kind: punctuation }\n            - { match: \'[&*][\\w.-]+\', kind: variable }\n            - { match: \'![\\w!./:-]*\', kind: annotation }\n            - { match: \'\\\$\\{[^}\\n]*\\}|\\\$[A-Za-z_][A-Za-z0-9_]*(?:[.-][A-Za-z0-9_]+)*\', kind: variable }\n            - { match: \'(?<![\\w.\$-])[-+]?(?:0x[0-9a-fA-F]+|(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][-+]?\\d+)?(?:ms|us|ns|s|m|h|d|%|px|x)?)(?![\\w.\$-])\', kind: number }\n            - { match: \'(?<![\\w.\$-])(?:true|false|null|yes|no|on|off|True|False|Null|TRUE|FALSE|NULL|~)(?![\\w.\$-])\', kind: keyword }\n            - { match: \'[^\\s,{}\\[\\]#\$]+\', kind: string }\n\n        properties:\n          aliases: [ini]\n          rules:\n            - { match: \'^[ \\t]*[#!][^\\n]*\', kind: comment }\n            - { match: \'(?<=^[ \\t]*)[^\\s=:#!][^=:\\n]*?(?=[ \\t]*[=:]|[ \\t]+\\S|[ \\t]*\$)\', kind: key }\n            - { match: \'(?<=^[ \\t]*[^\\s=:#!][^=:\\n]*?[ \\t]*)[=:]\', kind: punctuation }\n            - { match: \',\', kind: punctuation }\n            - { match: \'\\\$\\{[^}\\n]*\\}|\\\$[A-Za-z_][A-Za-z0-9_]*(?:[.-][A-Za-z0-9_]+)*\', kind: variable }\n            - { match: \'(?<![\\w.\$-])[-+]?(?:0x[0-9a-fA-F]+|(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][-+]?\\d+)?(?:ms|us|ns|s|m|h|d|%|px|x)?)(?![\\w.\$-])\', kind: number }\n            - { match: \'(?<![\\w.\$-])(?:true|false|null|yes|no|on|off)(?![\\w.\$-])\', kind: keyword }\n            - { match: \'[^\\s,\$]+\', kind: string }\n\n        shell:\n          aliases: [sh, bash, zsh, console]\n          keywords: [if, then, else, elif, fi, for, in, do, done, while, case, esac, function, export, cd, echo, return]\n          rules:\n            - { match: \'#[^\\n]*\', kind: comment }\n            - { match: \'\'\'[^\'\']*\'\'|"(?:\\\\.|[^"\\\\])*"\', kind: string }\n            - { match: \'\\s--?[A-Za-z][\\w-]*\', kind: key }\n            - { match: \'\\\$\\{[^}\\n]*\\}|\\\$[A-Za-z_][A-Za-z0-9_]*(?:[.-][A-Za-z0-9_]+)*\', kind: variable }\n            - { match: \'\\|\\||&&|[|;<>]\', kind: punctuation }\n            - { match: \'[A-Za-z_][A-Za-z0-9_-]*\', kind: word }\n\n        json:\n          rules:\n            - { match: \'"(?:\\\\.|[^"\\\\])*"(?=\\s*:)\', kind: key }\n            - { match: \'"(?:\\\\.|[^"\\\\])*"\', kind: string }\n            - { match: \'-?\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b\', kind: number }\n            - { match: \'\\b(?:true|false|null)\\b\', kind: keyword }\n            - { match: \'[{}\\[\\],:]\', kind: punctuation }\n',
@@ -2206,8 +2249,8 @@ _i3.BeanModule get $application => _i3.BeanModule(
     ),
   },
   introspections: [
-    ..._i66.$applicationIntrospections,
-    ..._i67.$applicationPropertiesIntrospections,
+    ..._i67.$applicationIntrospections,
+    ..._i68.$applicationPropertiesIntrospections,
   ],
   typeTests: {
     _i29.AccountClient: (value) => value is _i29.AccountClient,
@@ -2215,6 +2258,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
     _i16.CatalogClient: (value) => value is _i16.CatalogClient,
     _i32.ShopClient: (value) => value is _i32.ShopClient,
     _i33.StockClient: (value) => value is _i33.StockClient,
+    _i40.Clock: (value) => value is _i40.Clock,
     _i5.ResourceAccessException: (value) =>
         value is _i5.ResourceAccessException,
   },
@@ -2224,6 +2268,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
     _i16.CatalogClient: 1,
     _i32.ShopClient: 1,
     _i33.StockClient: 1,
+    _i40.Clock: 1,
     _i5.ResourceAccessException: 3,
   },
 );
@@ -2233,33 +2278,33 @@ _i3.BeanModule get $application => _i3.BeanModule(
 _i17.SpringApplication get springApplication => _i17.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i68.springBootAutoConfiguration,
-    _i68.springBootResilienceAutoConfiguration,
+    _i69.springBootAutoConfiguration,
+    _i69.springBootResilienceAutoConfiguration,
     _i18.springBootStarterCacheAutoConfiguration,
     _i19.springBootStarterFlutterAutoConfiguration,
-    _i69.springBootStarterFlutterMaterialAutoConfiguration,
+    _i70.springBootStarterFlutterMaterialAutoConfiguration,
     _i20.springBootStarterFlutterNavigationAutoConfiguration,
-    _i70.springBootStarterFlutterSecurityAutoConfiguration,
-    _i71.springBootStarterLoggingAutoConfiguration,
-    _i72.springBootStarterOauth2ClientAutoConfiguration,
-    _i73.springBootStarterRestclientAutoConfiguration,
-    _i73.springBootStarterRestclientResilienceAutoConfiguration,
-    _i74.springBootStarterSchedulingAutoConfiguration,
-    _i75.springBootStarterWebsocketAutoConfiguration,
+    _i71.springBootStarterFlutterSecurityAutoConfiguration,
+    _i72.springBootStarterLoggingAutoConfiguration,
+    _i73.springBootStarterOauth2ClientAutoConfiguration,
+    _i74.springBootStarterRestclientAutoConfiguration,
+    _i74.springBootStarterRestclientResilienceAutoConfiguration,
+    _i75.springBootStarterSchedulingAutoConfiguration,
+    _i76.springBootStarterWebsocketAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i75.springBootStarterWebsocketServerAutoConfiguration,
-    _i76.springSecurityCoreAutoConfiguration,
+      _i76.springBootStarterWebsocketServerAutoConfiguration,
+    _i77.springSecurityCoreAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i69.springBootStarterFlutterMaterialAutoConfiguration:
+    _i70.springBootStarterFlutterMaterialAutoConfiguration:
         const _i17.AutoConfigurationModule(
-          factories: [_i77.MaterialThemeDesign()],
+          factories: [_i78.MaterialThemeDesign()],
         ),
-    _i70.springBootStarterFlutterSecurityAutoConfiguration:
+    _i71.springBootStarterFlutterSecurityAutoConfiguration:
         const _i17.AutoConfigurationModule(
           before: [
             r'springBootStarterOauth2ClientAutoConfiguration',
@@ -2267,7 +2312,7 @@ _i17.SpringApplication get springApplication => _i17.SpringApplication(
           ],
           after: [r'springBootStarterFlutterNavigationAutoConfiguration'],
         ),
-    _i73.springBootStarterRestclientAutoConfiguration:
+    _i74.springBootStarterRestclientAutoConfiguration:
         const _i17.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
@@ -2298,7 +2343,7 @@ Future<_i17.ConfigurableApplicationContext> runApplicationAsync(
 
 /// Getters for the `@BuildContextAccess` beans, for widgets below
 /// `SpringApplicationWidget`.
-extension SpringBeans on _i78.BuildContext {
+extension SpringBeans on _i79.BuildContext {
   /// The bean 'session'.
   _i1.Session get session =>
       _i21.SpringScope.beanOf<_i1.Session>(this, qualifier: r'session');
@@ -2320,7 +2365,7 @@ extension SpringBeans on _i78.BuildContext {
 }
 
 /// The route of [AboutPage]: its path, name, values and `to`.
-extension AboutPageRoute on _i60.AboutPage {
+extension AboutPageRoute on _i61.AboutPage {
   /// The path pattern.
   static const pattern = r'/about';
 
@@ -2328,11 +2373,11 @@ extension AboutPageRoute on _i60.AboutPage {
   static const routeName = r'about-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [LoginPage]: its path, name, values and `to`.
-extension LoginPageRoute on _i61.LoginPage {
+extension LoginPageRoute on _i62.LoginPage {
   /// The path pattern.
   static const pattern = r'/login';
 
@@ -2340,11 +2385,11 @@ extension LoginPageRoute on _i61.LoginPage {
   static const routeName = r'login-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [AdminPage]: its path, name, values and `to`.
-extension AdminPageRoute on _i54.AdminPage {
+extension AdminPageRoute on _i55.AdminPage {
   /// The path pattern.
   static const pattern = r'/admin';
 
@@ -2352,11 +2397,11 @@ extension AdminPageRoute on _i54.AdminPage {
   static const routeName = r'admin-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [MorePage]: its path, name, values and `to`.
-extension MorePageRoute on _i62.MorePage {
+extension MorePageRoute on _i63.MorePage {
   /// The path pattern.
   static const pattern = r'/more';
 
@@ -2364,11 +2409,11 @@ extension MorePageRoute on _i62.MorePage {
   static const routeName = r'more-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [BasketPage]: its path, name, values and `to`.
-extension BasketPageRoute on _i55.BasketPage {
+extension BasketPageRoute on _i56.BasketPage {
   /// The path pattern.
   static const pattern = r'/basket';
 
@@ -2376,7 +2421,7 @@ extension BasketPageRoute on _i55.BasketPage {
   static const routeName = r'basket-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [BookPage]: its path, name, values and `to`.
@@ -2388,15 +2433,15 @@ extension BookPageRoute on _i23.BookPage {
   static const routeName = r'book-page';
 
   /// The path variable `isbn`.
-  static const isbn = _i59.RouteVar<String>(r'isbn');
+  static const isbn = _i60.RouteVar<String>(r'isbn');
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to({required String isbn}) =>
-      _i59.RouteLocation.expand(pattern, pathVariables: {r'isbn': isbn});
+  static _i60.RouteLocation to({required String isbn}) =>
+      _i60.RouteLocation.expand(pattern, pathVariables: {r'isbn': isbn});
 }
 
 /// The route of [CatalogPage]: its path, name, values and `to`.
-extension CatalogPageRoute on _i63.CatalogPage {
+extension CatalogPageRoute on _i64.CatalogPage {
   /// The path pattern.
   static const pattern = r'/catalog';
 
@@ -2404,11 +2449,11 @@ extension CatalogPageRoute on _i63.CatalogPage {
   static const routeName = r'catalog-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [LogsPage]: its path, name, values and `to`.
-extension LogsPageRoute on _i64.LogsPage {
+extension LogsPageRoute on _i65.LogsPage {
   /// The path pattern.
   static const pattern = r'/logs';
 
@@ -2416,11 +2461,11 @@ extension LogsPageRoute on _i64.LogsPage {
   static const routeName = r'logs-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [OrdersPage]: its path, name, values and `to`.
-extension OrdersPageRoute on _i56.OrdersPage {
+extension OrdersPageRoute on _i57.OrdersPage {
   /// The path pattern.
   static const pattern = r'/orders';
 
@@ -2428,11 +2473,11 @@ extension OrdersPageRoute on _i56.OrdersPage {
   static const routeName = r'orders-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [SettingsPage]: its path, name, values and `to`.
-extension SettingsPageRoute on _i57.SettingsPage {
+extension SettingsPageRoute on _i58.SettingsPage {
   /// The path pattern.
   static const pattern = r'/settings';
 
@@ -2440,11 +2485,11 @@ extension SettingsPageRoute on _i57.SettingsPage {
   static const routeName = r'settings-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [LiveStockPage]: its path, name, values and `to`.
-extension LiveStockPageRoute on _i65.LiveStockPage {
+extension LiveStockPageRoute on _i66.LiveStockPage {
   /// The path pattern.
   static const pattern = r'/stock';
 
@@ -2452,11 +2497,11 @@ extension LiveStockPageRoute on _i65.LiveStockPage {
   static const routeName = r'live-stock-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// The route of [SupportPage]: its path, name, values and `to`.
-extension SupportPageRoute on _i58.SupportPage {
+extension SupportPageRoute on _i59.SupportPage {
   /// The path pattern.
   static const pattern = r'/support';
 
@@ -2464,12 +2509,12 @@ extension SupportPageRoute on _i58.SupportPage {
   static const routeName = r'support-page';
 
   /// The location of this screen with these values.
-  static _i59.RouteLocation to() => _i59.RouteLocation.expand(pattern);
+  static _i60.RouteLocation to() => _i60.RouteLocation.expand(pattern);
 }
 
 /// `@Log` of [ServerAuthenticationProvider]: the logger 'neon.account'.
 extension $ServerAuthenticationProviderLog
-    on _i42.ServerAuthenticationProvider {
+    on _i43.ServerAuthenticationProvider {
   _i3.SpringLog get log => const _i3.SpringLog(r'neon.account');
 }
 
@@ -2489,12 +2534,12 @@ extension $CookieJarLog on _i38.CookieJar {
 }
 
 /// `@Log` of [LifecycleLog]: the logger 'neon.lifecycle'.
-extension $LifecycleLogLog on _i49.LifecycleLog {
+extension $LifecycleLogLog on _i50.LifecycleLog {
   _i3.SpringLog get log => const _i3.SpringLog(r'neon.lifecycle');
 }
 
 /// `@Log` of [RouteLog]: the logger 'neon.navigation'.
-extension $RouteLogLog on _i50.RouteLog {
+extension $RouteLogLog on _i51.RouteLog {
   _i3.SpringLog get log => const _i3.SpringLog(r'neon.navigation');
 }
 
@@ -2504,7 +2549,7 @@ extension $BasketLog on _i10.Basket {
 }
 
 /// `@Log` of [CatalogRefresh]: the logger 'neon.catalog'.
-extension $CatalogRefreshLog on _i40.CatalogRefresh {
+extension $CatalogRefreshLog on _i41.CatalogRefresh {
   _i3.SpringLog get log => const _i3.SpringLog(r'neon.catalog');
 }
 

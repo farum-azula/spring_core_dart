@@ -1,4 +1,5 @@
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:build/build.dart' hide Resource;
 import 'package:glob/glob.dart';
 import 'package:path/path.dart' as p;
@@ -9,15 +10,18 @@ import 'package:spring_core_dart_generator/src/core/builder/package_directory.da
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/metadata_beans.dart';
+import 'package:spring_core_dart_generator/src/core/metadata/metadata_modules.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/metadata_properties.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/metadata_read_keys.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata.dart';
 
 /// Writes `lib/spring_gen/spring_metadata.json`, what editors and tools
 /// need to know about the Spring side of a package: its configuration
-/// properties, beans, profiles, value hints and what the packages' parts
-/// ([generations]) add (the loader kinds, the routes, the theme). See
-/// `roadmap/spring_metadata.md` for the format.
+/// properties, beans (with the auto-configuration modules they are in),
+/// profiles, value hints, for an application the modules of its
+/// dependencies its build keeps ([MetadataModules]), and what the
+/// packages' parts ([generations]) add (the loader kinds, the routes, the
+/// theme). See `roadmap/spring_metadata.md` for the format.
 ///
 /// It runs for a package with Spring code: a `@ComponentScan`,
 /// `@SpringBootApplication`, `@AutoConfigurationModule`,
@@ -135,6 +139,7 @@ final class SpringMetadataBuilder implements Builder {
     final profiles = <String>{};
     final defined = <Map<String, Object?>>[];
     final libraries = <AssetId, String>{};
+    final mains = <TopLevelFunctionElement>[];
     scanner.checkAnnotationValues([
       for (final asset in assets)
         if (await resolver.isLibrary(asset)) await resolver.libraryFor(asset),
@@ -151,6 +156,11 @@ final class SpringMetadataBuilder implements Builder {
       scanner.scanLibrary(library);
       await properties.scanLibrary(library);
       readKeys.scanLibrary(library);
+      mains.addAll(
+        library.topLevelFunctions.where(
+          springBootApplicationChecker.hasAnnotationOf,
+        ),
+      );
       final text = libraries[asset] = await buildStep.readAsString(asset);
       if (text.contains('BeanDefinition<')) {
         final unit = await resolver.astNodeFor(
@@ -177,18 +187,20 @@ final class SpringMetadataBuilder implements Builder {
     final starters = <String, Object?>{
       for (final generation in started) ...await generation.metadata(metadata),
     };
+    final beans = [
+      for (final bean in module.beans) MetadataBeans.fromModel(bean, profiles),
+      ...defined,
+    ];
+    await MetadataModules.addModules(buildStep, beans);
     return SpringMetadata.encode(
       SpringMetadata.assemble(
         package: package,
         // Keys bound by a class first: they have the better description.
         properties: [...properties.properties, ...readKeys.properties],
         hints: properties.hints.values.toList(),
-        beans: [
-          for (final bean in module.beans)
-            MetadataBeans.fromModel(bean, profiles),
-          ...defined,
-        ],
+        beans: beans,
         profiles: profiles,
+        autoConfigurations: await MetadataModules.inBuild(buildStep, mains),
         starters: starters,
       ),
     );

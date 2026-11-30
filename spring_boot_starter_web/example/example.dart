@@ -24,7 +24,7 @@ class NewBook {
   const NewBook({required this.isbn, required this.title});
 
   @NotBlank()
-  @Size(min: 4, max: 13)
+  @Length(min: 4, max: 13)
   final String isbn;
 
   @NotBlank()

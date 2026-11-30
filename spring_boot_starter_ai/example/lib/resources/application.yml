@@ -1,0 +1,19 @@
+# A local Ollama (`ollama serve`) with its model (`ollama pull qwen3:1.7b`).
+spring:
+  main:
+    banner-mode: off
+  ai:
+    model:
+      chat: ollama             # the provider in the build: no other one's code
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: qwen3:1.7b
+        think: false           # a small model answers faster without thinking first
+        temperature: 0
+
+logging:
+  level:
+    root: warn             # the framework's own lines off
+    example: info          # example.dart's classes (`@Log()`): the answers
+    example.Shelf: debug   # and the model's calls of the tool

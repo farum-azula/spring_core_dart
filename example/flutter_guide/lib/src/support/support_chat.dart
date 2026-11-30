@@ -5,6 +5,7 @@ import 'package:neon_books_app/spring_gen/main.spring.dart';
 import 'package:neon_books_app/src/account/session.dart';
 import 'package:neon_books_app/src/api/models.dart';
 import 'package:neon_books_app/src/api/support_socket.dart';
+import 'package:neon_books_app/src/support/clock.dart';
 import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter_security.dart';
 
 /// The support chat: the messages so far and sending. Opens the socket on
@@ -13,9 +14,10 @@ import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter
 @NotifyListeners(exclude: ['join'])
 @Log(topic: 'neon.support')
 class SupportChat extends ChangeNotifier {
-  SupportChat(this._socket);
+  SupportChat(this._socket, this._clock);
 
   final SupportSocket _socket;
+  final Clock _clock;
   StreamSubscription<ChatMessage>? _subscription;
   final _messages = <ChatMessage>[];
   String? _user;
@@ -36,7 +38,7 @@ class SupportChat extends ChangeNotifier {
     final message = ChatMessage(
       from: _user ?? '',
       text: text,
-      at: DateTime.now().toUtc(),
+      at: _clock.now(),
     );
     _messages.add(message);
     await _socket.send(message);

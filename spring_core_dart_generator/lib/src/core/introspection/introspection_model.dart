@@ -103,7 +103,7 @@ final class IntrospectionNeed {
 /// // Input:
 /// @Introspected()
 /// class Form {
-///   @Size(max: 3)
+///   @Length(max: 3)
 ///   String? nick;
 /// }
 /// // Output:
@@ -113,7 +113,7 @@ final class IntrospectionNeed {
 ///   nullable: true,
 ///   get: (object) => object.nick,
 ///   set: (object, value) => object.nick = (value as String?),
-///   annotations: const [Size(max: 3)],
+///   annotations: const [Length(max: 3)],
 /// ),
 /// ```
 ///

@@ -232,10 +232,17 @@ void main() {
         // Its allow list is the RestClient starter's, with the server.
         final allowed = context.getBean<AllowedAddresses>()
           ..checkUrl(Uri.parse('http://localhost:5050/user'));
-        expect(
-          () => allowed.checkUrl(Uri.parse('https://elsewhere.test/')),
-          throwsA(isA<FilteredHostException>()),
-        );
+        for (final denied in [
+          'https://elsewhere.test/',
+          'http://localhost:22/',
+          'http://localhost:5432/',
+        ]) {
+          expect(
+            () => allowed.checkUrl(Uri.parse(denied)),
+            throwsA(isA<FilteredHostException>()),
+            reason: denied,
+          );
+        }
         final login = context.getBean<ServerOAuth2LoginService>();
         expect(login.transport, same(transport));
         expect(login.properties.userEndpoint, '/user');

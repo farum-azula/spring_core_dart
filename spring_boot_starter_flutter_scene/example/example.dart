@@ -30,15 +30,15 @@ class Showroom extends StatelessWidget {
           // built.
           child: SpringSceneView.declarative(
             name: 'showroom',
-            placeholder: Center(child: Text('hero')),
-            // spring.flutter.scene.models.hero: loaded once, a clone here.
-            children: [SpringSceneModel('hero')],
+            placeholder: Center(child: Text('crate')),
+            // spring.flutter.scene.models.crate: loaded once, a clone here.
+            children: [SpringSceneModel('crate')],
           ),
         ),
         if (status != null)
           ValueListenableBuilder(
             valueListenable: status,
-            // "Compiling shaders", "Loading hero, 1 of 1", then nothing.
+            // "Compiling shaders", "Loading crate, 1 of 1", then nothing.
             builder: (context, step, _) => Text(status.text ?? ''),
           ),
       ],

@@ -98,7 +98,7 @@ final class _BytesLoader implements ResourceLoader {
 /// app's own ([ResourceRenderer]).
 ///
 /// ```dart
-/// ResourceView(player.avatarUrl, width: 40, height: 40, fit: BoxFit.cover,
+/// ResourceView(book.coverUrl, width: 40, height: 40, fit: BoxFit.cover,
 ///     shape: const CircleBorder(), placeholder: const AvatarPlaceholder())
 /// ```
 ///

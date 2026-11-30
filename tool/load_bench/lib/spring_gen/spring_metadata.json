@@ -789,6 +789,20 @@
     }
   ],
   "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterDataAutoConfiguration",
+    "springBootStarterDataSqlLoggingAutoConfiguration",
+    "springBootStarterDataStartupChecksAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterOauth2ClientAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration",
+    "springBootStarterSecurityAutoConfiguration",
+    "springBootStarterSecurityOAuth2ClientAutoConfiguration",
+    "springBootStarterWebAutoConfiguration",
+    "springBootStarterWebRateLimitAutoConfiguration",
+    "springSecurityCoreAutoConfiguration"
+  ],
   "entities": [
     {
       "class": "Item",

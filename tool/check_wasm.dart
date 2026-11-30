@@ -26,6 +26,7 @@ const wasmPackages = [
   'spring_boot_starter_scheduling',
   'spring_boot_starter_cache',
   'spring_boot_starter_restclient',
+  'spring_boot_starter_ai',
   'spring_boot_starter_websocket',
   'spring_boot_starter_supabase',
   'spring_boot_starter_data',
@@ -66,6 +67,9 @@ const flutterApps = {
   'example/themes/cupertino': ['spring_boot_starter_flutter_cupertino'],
   // The scene starter, with flutter_scene under it.
   'example/scene': ['spring_boot_starter_flutter_scene'],
+  // The generative UI starter, with the AI starter and A2UI (antlr4,
+  // video_player) under it.
+  'example/ai_chat': ['spring_boot_starter_flutter_ai'],
 };
 
 Future<void> main(List<String> args) async {

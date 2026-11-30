@@ -803,7 +803,7 @@ class Base {
 @Introspected()
 @Marker()
 class Form extends Base {
-  @Size(max: 3)
+  @Length(max: 3)
   @Value('nick')
   String? nick;
 
@@ -839,7 +839,7 @@ class NoCtor {
           RegExp(
             r"IntrospectedProperty<Form>\(r'nick',nullable:true,"
             r'typeInfo:ClassType<String>\(nullable:true\),get:_\$get\d+,'
-            r'set:_\$set\d+,annotations:\[Size\(max:3\)\]\)',
+            r'set:_\$set\d+,annotations:\[Length\(max:3\)\]\)',
           ),
         ),
       );

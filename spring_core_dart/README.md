@@ -1441,7 +1441,7 @@ from text input, such as form fields or query parameters, and records a
 @Introspected()
 @PasswordsMatch()                   // a class-level constraint of your own
 class SignupForm {
-  @NotBlank() @Size(max: 20) String name = '';
+  @NotBlank() @Length(max: 20) String name = '';
   @NotNull() @Email() String? email;
   @Min(18) int age = 0;
   @Valid() Address address = Address(); // validated too
@@ -1457,11 +1457,12 @@ final error = binder.bindingResult.fieldError('age'); // Min, with Spring's code
 final message = context.getMessageFromResolvable(error!); // must be greater than or equal to 18
 ```
 
-**Constraints:** `NotNull`, `MustBeNull`, `NotEmpty`, `NotBlank`, `Size`,
-`Min`, `Max`, `DecimalMin`, `DecimalMax`, `Positive`, `PositiveOrZero`,
-`Negative`, `NegativeOrZero`, `Matches` (`@Pattern`), `Email`, `Digits`,
-`AssertTrue`, `AssertFalse`, `Past`, `PastOrPresent`, `FutureDate`
-(`@Future`), `FutureOrPresent`, and your own `Constraint` subclasses.
+**Constraints:** `NotNull`, `MustBeNull`, `NotEmpty`, `NotBlank`, `Length`
+(`@Size`), `Min`, `Max`, `DecimalMin`, `DecimalMax`, `Positive`,
+`PositiveOrZero`, `Negative`, `NegativeOrZero`, `Matches` (`@Pattern`),
+`Email`, `Digits`, `AssertTrue`, `AssertFalse`, `Past`, `PastOrPresent`,
+`FutureDate` (`@Future`), `FutureOrPresent`, and your own `Constraint`
+subclasses.
 
 Also supported:
 
@@ -1472,8 +1473,8 @@ Also supported:
 - `${validatedValue}` in messages;
 - the `@Valid` cascade into nested objects.
 
-**Mistakes are caught.** A constraint on a type it cannot check (`@Size`
-on an `int`) or with invalid attributes (`Size(min: -1)`) fails the build.
+**Mistakes are caught.** A constraint on a type it cannot check (`@Length`
+on an `int`) or with invalid attributes (`Length(min: -1)`) fails the build.
 At runtime the same mistake throws `UnexpectedTypeException` or
 `ConstraintDeclarationException`, as in Hibernate Validator.
 

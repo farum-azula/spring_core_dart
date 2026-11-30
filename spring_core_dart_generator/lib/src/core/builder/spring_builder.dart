@@ -4,6 +4,7 @@ import 'dart:io' as io;
 import 'package:analyzer/dart/ast/ast.dart'
     show
         Comment,
+        CompilationUnit,
         InstanceCreationExpression,
         ListLiteral,
         NamedArgument,
@@ -61,6 +62,15 @@ const autoConfigurationModuleChecker = TypeChecker.fromUrl(
 /// passed to its `SpringApplication`. Spring Boot reads
 /// `META-INF/spring/...AutoConfiguration.imports` for the same purpose.
 const autoConfigurationLibrary = 'lib/spring_auto_configuration.dart';
+
+/// An auto-configuration module: the top-level `variable` marked
+/// `@AutoConfigurationModule` (its `annotation`) in the
+/// [autoConfigurationLibrary] of `package`. Its name is the variable's.
+typedef AutoConfigurationModuleVariable = ({
+  String package,
+  TopLevelVariableElement variable,
+  ConstantReader annotation,
+});
 
 /// The build switch of each auto-configuration module of [package] that
 /// has one (`@AutoConfigurationModule(build: ...)` in its
@@ -457,7 +467,7 @@ class SpringBuilder implements Builder {
     final resources = await SpringBuilder.resources(buildStep);
     final (built: started, :conditions) = await _startedGenerations(
       buildStep,
-      BuildKeys(() => _texts(resources)),
+      BuildKeys(() => textsOf(resources)),
     );
     final packageParts = await _moduleParts(buildStep, started);
     final coreParts = await _coreParts(buildStep);
@@ -493,20 +503,23 @@ class SpringBuilder implements Builder {
     // package's other libraries and of the auto-configurations, as the
     // @SpringBootApplication output.
     final dependencies = build.dependencies;
-    final application = await _isApplication(buildStep);
+    // A starter (a package with an auto-configuration library) is a
+    // library even when it is not published (`publish_to: none`, an
+    // experimental starter taken by git): applications import its modules.
+    final starter = await buildStep.canRead(
+      AssetId(output.package, autoConfigurationLibrary),
+    );
+    final application = !starter && await _isApplication(buildStep);
     final prune = pruneProxies && application;
-    // A starter's `lib/` modules (a package with an auto-configuration
-    // library), and those of a library that says a starter imports them
-    // ([deferProxies]): the application's build finds them through the
-    // auto-configurations and its own imports ([_deferredProxies]).
+    // A starter's `lib/` modules, and those of a library that says a
+    // starter imports them ([deferProxies]): the application's build finds
+    // them through the auto-configurations and its own imports
+    // ([_deferredProxies]).
     final defer =
         pruneProxies &&
         !application &&
         output.path.startsWith('lib/') &&
-        (deferProxies ||
-            await buildStep.canRead(
-              AssetId(output.package, autoConfigurationLibrary),
-            ));
+        (deferProxies || starter);
     return ModuleEmitter(
       output,
       dependencies: dependencies,
@@ -586,7 +599,7 @@ class SpringBuilder implements Builder {
       scanner,
       buildStep: buildStep,
       packageDirectories: _packageDirectories,
-      resources: _texts(resources),
+      resources: textsOf(resources),
       dependencies: await _dependencies(buildStep),
       // A starter the package only reaches (the data starter, through the
       // Supabase starter) is imported all the same. Not in the `lib/` of a
@@ -635,7 +648,7 @@ class SpringBuilder implements Builder {
     Map<String, ({String? text, String? base64})> resources,
   ) async {
     final withoutSecrets = _withoutSecrets(resources);
-    final patterns = embedExclusions(_texts(withoutSecrets));
+    final patterns = embedExclusions(textsOf(withoutSecrets));
     if (patterns.isEmpty) {
       return withoutSecrets;
     }
@@ -688,7 +701,7 @@ class SpringBuilder implements Builder {
     }
     final allowed = [
       for (final pattern in embedExclusions(
-        _texts(resources),
+        textsOf(resources),
         key: 'spring.resources.embed.secrets',
       ))
         Glob(pattern),
@@ -796,8 +809,9 @@ class SpringBuilder implements Builder {
     }..remove('');
   }
 
-  // The text files among [resources], by path.
-  static Map<String, String> _texts(
+  /// The text files among [resources] (as [SpringBuilder.resources] reads
+  /// them), by path: what [BuildKeys] decides by.
+  static Map<String, String> textsOf(
     Map<String, ({String? text, String? base64})> resources,
   ) => {
     for (final MapEntry(:key, :value) in resources.entries)
@@ -953,7 +967,7 @@ class SpringBuilder implements Builder {
       buildStep,
       entryDirectory: directory,
     );
-    final keys = BuildKeys(() => _texts(resources));
+    final keys = BuildKeys(() => textsOf(resources));
     final (built: started, :conditions) = await _startedGenerations(
       buildStep,
       keys,
@@ -1758,17 +1772,73 @@ class SpringBuilder implements Builder {
     );
   }
 
-  // Auto-configuration modules of every dependency (direct or transitive):
-  // top-level variables annotated `@AutoConfigurationModule` in
-  // `lib/spring_auto_configuration.dart`, with an expression for their
-  // `order` / `before` / `after` when set. `SpringApplication` sorts them
-  // (Boot's AutoConfigurationSorter); here they are by package, then name.
-  // With [includeOwn] (an example), the package's own too.
+  /// The auto-configuration modules of every package the application of
+  /// [buildStep]'s input depends on, directly or not
+  /// ([reachablePackages]): the top-level variables marked
+  /// `@AutoConfigurationModule` in each one's [autoConfigurationLibrary],
+  /// in the order of the package config, then of the library. With
+  /// [includeOwn] (an example), the package's own too.
+  ///
+  /// The application's build decides each by [moduleInclusion]; the
+  /// metadata of an application lists those it keeps.
+  static Future<List<AutoConfigurationModuleVariable>> autoConfigurationModules(
+    BuildStep buildStep, {
+    bool includeOwn = false,
+  }) async {
+    final root = buildStep.inputId.package;
+    final config = await buildStep.packageConfig;
+    final reachable = await reachablePackages(buildStep);
+    final modules = <AutoConfigurationModuleVariable>[];
+    for (final package in config.packages) {
+      if (package.name == root && !includeOwn) {
+        continue;
+      }
+      if (reachable != null && !reachable.contains(package.name)) {
+        continue; // a sibling of a pub workspace, not a dependency
+      }
+      final id = AssetId(package.name, autoConfigurationLibrary);
+      if (!await buildStep.canRead(id) ||
+          !await buildStep.resolver.isLibrary(id)) {
+        continue;
+      }
+      final library = await buildStep.resolver.libraryFor(id);
+      for (final variable in library.topLevelVariables) {
+        if (autoConfigurationModuleChecker.firstAnnotationOf(variable)
+            case final annotation?) {
+          modules.add((
+            package: package.name,
+            variable: variable,
+            annotation: ConstantReader(annotation),
+          ));
+        }
+      }
+    }
+    return modules;
+  }
+
+  /// Where the build puts [module]: by its `AutoConfigurationBuild`
+  /// against the application's configuration ([keys]), its parents'
+  /// switches included; a module without one is in every build.
+  static BuildInclusion moduleInclusion(
+    AutoConfigurationModuleVariable module,
+    BuildKeys keys,
+  ) => _buildChoice(
+    module.annotation.peek('build'),
+    keys,
+    '${module.package}.${module.variable.name}',
+  );
+
+  // Auto-configuration modules of every dependency (direct or transitive,
+  // [autoConfigurationModules]), with an expression for their `order` /
+  // `before` / `after` when set. `SpringApplication` sorts them (Boot's
+  // AutoConfigurationSorter); here they are by package, then name. With
+  // [includeOwn] (an example), the package's own too.
   //
   // A module with `build: AutoConfigurationBuild(property)` is decided by
-  // that property of the application's configuration ([keys]): in, out (no
-  // code at all), or in under [debugOnlyCondition], which a profile or a
-  // release build compiles away with everything only the module reaches.
+  // that property of the application's configuration ([keys],
+  // [moduleInclusion]): in, out (no code at all), or in under
+  // [debugOnlyCondition], which a profile or a release build compiles away
+  // with everything only the module reaches.
   // A module with a `platform` is in under that platform's constant the
   // same way.
   // [proxies]: the build of the beans (by source) with a deferred proxy
@@ -1786,60 +1856,38 @@ class SpringBuilder implements Builder {
     required BuildKeys keys,
     bool includeOwn = false,
   }) async {
-    final root = buildStep.inputId.package;
     final found = <(Expression?, String, String, String, List<String>)>[];
     // Each module with the conditions it is in the build under: `null`
     // when it is left out, none when it is always in.
     final decided = <(TopLevelVariableElement, List<String>?)>[];
-    final config = await buildStep.packageConfig;
-    final reachable = await reachablePackages(buildStep);
-    for (final package in config.packages) {
-      if (package.name == root && !includeOwn) {
+    for (final module in await autoConfigurationModules(
+      buildStep,
+      includeOwn: includeOwn,
+    )) {
+      final (:package, :variable, :annotation) = module;
+      await _checkCompatibility(
+        buildStep,
+        package,
+        annotation.peek('requires')?.stringValue,
+        variable,
+      );
+      final choice = moduleInclusion(module, keys);
+      if (choice == BuildInclusion.never) {
+        decided.add((variable, null));
         continue;
       }
-      if (reachable != null && !reachable.contains(package.name)) {
-        continue; // a sibling of a pub workspace, not a dependency
-      }
-      final id = AssetId(package.name, autoConfigurationLibrary);
-      if (!await buildStep.canRead(id) ||
-          !await buildStep.resolver.isLibrary(id)) {
-        continue;
-      }
-      final library = await buildStep.resolver.libraryFor(id);
-      for (final variable in library.topLevelVariables) {
-        final annotation = autoConfigurationModuleChecker.firstAnnotationOf(
-          variable,
-        );
-        if (annotation != null) {
-          await _checkCompatibility(
-            buildStep,
-            package.name,
-            ConstantReader(annotation).peek('requires')?.stringValue,
-            variable,
-          );
-          final choice = _buildChoice(
-            ConstantReader(annotation).peek('build'),
-            keys,
-            '${package.name}.${variable.name}',
-          );
-          if (choice == BuildInclusion.never) {
-            decided.add((variable, null));
-            continue;
-          }
-          final conditions = [
-            if (choice == BuildInclusion.debugOnly) debugOnlyCondition,
-            ?_platformCondition(ConstantReader(annotation).peek('platform')),
-          ];
-          decided.add((variable, conditions));
-          found.add((
-            _orderingOf(ConstantReader(annotation)),
-            package.name,
-            variable.name!,
-            'package:${package.name}/spring_auto_configuration.dart',
-            conditions,
-          ));
-        }
-      }
+      final conditions = [
+        if (choice == BuildInclusion.debugOnly) debugOnlyCondition,
+        ?_platformCondition(annotation.peek('platform')),
+      ];
+      decided.add((variable, conditions));
+      found.add((
+        _orderingOf(annotation),
+        package,
+        variable.name!,
+        'package:$package/spring_auto_configuration.dart',
+        conditions,
+      ));
     }
     found.sort((a, b) {
       final byPackage = a.$2.compareTo(b.$2);
@@ -1896,11 +1944,11 @@ class SpringBuilder implements Builder {
     if (decided.every((entry) => entry.$2?.isEmpty ?? false)) {
       return const {};
     }
-    final walker = _ModuleProxies(resolver);
+    final reach = ModuleReach(resolver);
     // By source: the conditions of each module that defines the bean.
     final builds = <String, List<List<String>?>>{};
     for (final (module, conditions) in decided) {
-      for (final source in await walker.of(module)) {
+      for (final source in (await reach.of(module)).proxies) {
         (builds[source] ??= []).add(conditions);
       }
     }
@@ -2798,21 +2846,38 @@ final class _ProxyBuild {
   final String? condition;
 }
 
-// The sources of the beans with a deferred proxy a module defines: those
-// of its initializer and of the top-level getters and variables it reads,
-// through every package library.
-final class _ModuleProxies {
-  _ModuleProxies(this.resolver);
+/// What a module brings into an application, as far as the build can
+/// resolve its code: what its initializer holds, and what the top-level
+/// getters and variables it reads and the top-level functions returning
+/// bean definitions or modules it calls hold, in turn, through every
+/// package library.
+///
+/// The application's build reads the deferred proxies of the modules it
+/// decides: a proxy leaves the build with the only modules that define its
+/// bean. The metadata of a starter names the modules each of its beans is
+/// in (`MetadataModules`).
+///
+/// ```dart
+/// final reach = ModuleReach(buildStep.resolver);
+/// final contents = await reach.of(variable); // a weather module
+/// contents.scans; // {weatherBeans}, the scan of lib/src/weather/
+/// ```
+final class ModuleReach {
+  /// Reads the code with [resolver].
+  ModuleReach(this.resolver);
 
+  /// Resolves the declarations read.
   final Resolver resolver;
 
   // What each declaration has itself; what it reaches is put together at
   // every call, so declarations that read each other give the same set
   // whichever is asked first.
-  final _own = <Element, ({Set<String> proxies, Set<Element> reads})>{};
+  final _own = <Element, ModuleContents>{};
 
-  Future<Set<String>> of(Element element) async {
-    final found = <String>{};
+  /// What the module [element] (a top-level variable, getter or function)
+  /// holds.
+  Future<ModuleContents> of(Element element) async {
+    final found = ModuleContents();
     final seen = <Element>{};
     final pending = [element];
     while (pending.isNotEmpty) {
@@ -2820,52 +2885,128 @@ final class _ModuleProxies {
       if (!seen.add(next)) {
         continue;
       }
-      final (:proxies, :reads) = _own[next] ??= await _read(next);
-      found.addAll(proxies);
-      pending.addAll(reads);
+      final own = _own[next] ??= await _read(next);
+      found
+        ..proxies.addAll(own.proxies)
+        ..definitions.addAll(own.definitions)
+        ..scans.addAll(own.scans);
+      pending.addAll(own._reads);
     }
     return found;
   }
 
-  Future<({Set<String> proxies, Set<Element> reads})> _read(
-    Element element,
-  ) async {
-    const none = (proxies: <String>{}, reads: <Element>{});
-    final fragment = switch (element) {
-      GetterElement(isOriginDeclaration: true) => element.firstFragment,
-      GetterElement(:final variable) => variable.firstFragment,
-      TopLevelVariableElement() => element.firstFragment,
+  Future<ModuleContents> _read(Element element) async {
+    final contents = ModuleContents();
+    final variable = switch (element) {
+      GetterElement(isOriginDeclaration: false, :final variable) => variable,
+      TopLevelVariableElement() => element,
       _ => null,
     };
+    if (variable is TopLevelVariableElement &&
+        componentScanChecker.hasAnnotationOf(variable)) {
+      contents.scans.add(variable);
+    }
+    final fragment = switch (element) {
+      GetterElement(isOriginDeclaration: true) => element.firstFragment,
+      TopLevelFunctionElement() => element.firstFragment,
+      _ => variable?.firstFragment,
+    };
     if (fragment == null || element.library?.uri.scheme != 'package') {
-      return none;
+      return contents;
     }
     final node = await resolver.astNodeFor(fragment, resolve: true);
     if (node == null) {
-      return none;
+      return contents;
     }
     final visitor = _ModuleReferences();
     node.accept(visitor);
-    return (
-      proxies: {for (final proxy in visitor.found) proxy.source},
-      reads: visitor.reads,
-    );
+    contents
+      ..proxies.addAll([for (final proxy in visitor.found) proxy.source])
+      ..definitions.addAll(visitor.definitions)
+      .._reads.addAll(visitor.reads);
+    return contents;
   }
 }
 
-// The deferred proxies of a declaration, and the top-level getters and
-// variables it reads.
+/// What [ModuleReach] finds in the code of a module.
+final class ModuleContents {
+  /// The `source` of each bean whose proxy class the module leaves to the
+  /// application (`AopProxyFactory.deferred`).
+  final proxies = <String>{};
+
+  /// The bean definitions written out (`BeanDefinition<T>(name: ...)`): a
+  /// starter's own, and those of a generated module the build can read.
+  /// Each by its name and a file: the one its `source` names (before the
+  /// `#`), and the one it is written in, as URIs.
+  final definitions = <({String name, String file})>{};
+
+  /// The `@ComponentScan` variables read. Each one's generated module
+  /// holds the beans of the files below its directory, those of a nested
+  /// scan through its import.
+  final scans = <TopLevelVariableElement>{};
+
+  final _reads = <Element>{};
+}
+
+// The deferred proxies and the bean definitions of a declaration, and the
+// top-level getters and variables it reads and the functions making beans
+// it calls.
 class _ModuleReferences extends _DeferredProxies {
   final reads = <Element>{};
+  final definitions = <({String name, String file})>{};
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
     super.visitSimpleIdentifier(node);
     final element = node.element;
-    if ((element is GetterElement || element is TopLevelVariableElement) &&
+    if ((element is GetterElement ||
+            element is TopLevelVariableElement ||
+            (element is TopLevelFunctionElement &&
+                _makesBeans(element.returnType))) &&
         element!.enclosingElement is LibraryElement) {
       reads.add(element);
     }
+  }
+
+  // Whether [type] holds bean definitions: a `BeanDefinition`, a
+  // `BeanModule`, or a type of them (`List<BeanDefinition<Object>>`), what
+  // a function returns that makes a module's beans. Other functions are
+  // not followed.
+  static bool _makesBeans(DartType type) =>
+      type is InterfaceType &&
+      (const {'BeanDefinition', 'BeanModule'}.contains(type.element.name) ||
+          type.typeArguments.any(_makesBeans));
+
+  @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    super.visitInstanceCreationExpression(node);
+    final type = node.staticType;
+    if (type is! InterfaceType || type.element.name != 'BeanDefinition') {
+      return;
+    }
+    final arguments = {
+      for (final argument in node.argumentList.arguments)
+        if (argument is NamedArgument)
+          argument.name.lexeme: argument.argumentExpression,
+    };
+    final name = switch (arguments['name']) {
+      StringLiteral(:final stringValue?) => stringValue,
+      _ => null,
+    };
+    if (name == null) {
+      return;
+    }
+    final files = {
+      if (arguments['source'] case StringLiteral(:final stringValue?))
+        stringValue.split('#').first,
+      ?node
+          .thisOrAncestorOfType<CompilationUnit>()
+          ?.declaredFragment
+          ?.source
+          .uri
+          .toString(),
+    };
+    definitions.addAll([for (final file in files) (name: name, file: file)]);
   }
 }
 

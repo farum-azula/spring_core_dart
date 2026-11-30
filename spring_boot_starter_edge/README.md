@@ -378,6 +378,46 @@ await function.close();
 `function.scheduled(EdgeScheduledEvent(time: ...))` runs the scheduled
 handlers the same way.
 
+`FetchApplication` tests the entry a platform calls. The controllers
+behind it are those of a server, and without `spring.edge.runtime` the
+application is one, so the web starter's tests work as they are. As
+functions, with `springBootTest` and `MockMvc`:
+
+```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import '../bin/spring_gen/main.spring.dart'; // the generated springApplication
+
+void main() {
+  final app = springBootTest(springApplication);
+
+  test('lists the books', () async {
+    await app.mockMvc.get('/books').andExpect(status: 200);
+  });
+}
+```
+
+The same as a test class:
+
+```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/books.test.spring.dart'; // generated from test/books_test.dart
+
+@SpringBootTest()
+class BooksTest {
+  @Autowired()
+  late MockMvc mvc;
+
+  @Test()
+  Future<void> listsTheBooks() => mvc.get('/books').andExpect(status: 200);
+}
+
+void main() => runSpringTests();
+```
+
 The starter's own tests run a test function (`tool/edge_checks` of the
 repository; [`example/`](example) is the example)
 with one set of checks ([`test/platform_checks.dart`](test/platform_checks.dart))

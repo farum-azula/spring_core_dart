@@ -134,6 +134,38 @@ compares the class with the reader.
   auto-configurations) with types, scope, primary, qualifiers, profiles,
   conditions, source location, injection points, and the members SpEL
   can reach (public getters, fields, methods of the bean's type).
+- `beans[].modules` (optional): only in a package with auto-configuration
+  modules (`lib/spring_auto_configuration.dart`), the names of the modules
+  that bring the bean into an application, sorted. A module brings a
+  `BeanDefinition` written in it, in a top-level variable or getter it
+  reads, or in a top-level function it calls that returns bean
+  definitions or modules, and the beans of a `@ComponentScan` it imports
+  (the files below the scan's folder, a nested scan's too). A module's
+  name is its variable's. Left out for a bean no module brings.
+- `autoConfigurations` (optional): only in an application (a
+  `@SpringBootApplication` `main` in `lib/` or `bin/`), the modules of
+  its dependencies that its build keeps, sorted. The generator decides
+  them as for the application's `main.spring.dart`: each module's
+  `AutoConfigurationBuild` against `application.yml` and
+  `application.properties` without a profile. A module of debug builds
+  only is kept. Left out when the build cannot read a switch (the
+  application's build then fails and says why).
+
+  A weather starter's bean, and an application with the sun's module in
+  its build:
+
+  ```json
+  { "name": "rainyWeather", "conditions": ["@ConditionalOnMissingBean()"],
+    "modules": ["weatherRainAutoConfiguration"], "…": "…" }
+  ```
+
+  ```json
+  "autoConfigurations": ["weatherAutoConfiguration",
+                         "weatherSunAutoConfiguration"]
+  ```
+
+  Both keys are optional and the format stays version 1: a reader that
+  does not know them reads the file as before.
 - `entities` and `repositories`: only for a package with a data layer
   (`spring_boot_starter_data`), from the same models the data generator
   writes its code from. An entity (`@Table` class) has its `table` (the
@@ -201,6 +233,15 @@ completion, hovers and errors, injection points → candidate beans (none:
 error, several without `@Primary`/`@Qualifier`: warning), `@Profile` with
 an unknown profile, theme `$colors.primary` → its declaration (also in a
 library's theme).
+
+The candidates of an injection point in an application whose file has
+`autoConfigurations` leave out a dependency's bean whose `modules` are all
+missing from that list: the AI starter has a `ChatModel` per provider,
+and an app with one provider in its build sees that one. A bean without
+`modules`, the application's own beans, and every bean of a package whose
+file has no `autoConfigurations` (a library, an app not built since) stay
+candidates. The beans of a dependency whose sources are open in the
+workspace (the repository) take their modules from its file too.
 
 Dart repositories (`spring_boot_starter_data`), from `entities` and the
 source: the SQL of `@Query` is coloured (keywords, names, numbers, strings,
