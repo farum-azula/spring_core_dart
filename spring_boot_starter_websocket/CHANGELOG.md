@@ -1,3 +1,7 @@
+## 0.11.0
+
+- No changes of its own: its generated code (`lib/spring_gen/`) is regenerated with spring_core_dart_generator 0.11.0.
+
 ## 0.10.1
 
 - The documentation compares `@WebSocketClient`, `@PhoenixChannel` and the `spring.websocket.client.config.*` keys with HTTP service interfaces and `spring.http.serviceclient.*`.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - **Security:** `webServerAllowedAddresses` allows the app's server on its port only (`http://localhost:5050` opens `localhost:5050`), where it allowed every port of its host. The documentation says that a browser checks the host and the port of a URL.
 

@@ -1,3 +1,7 @@
+## 0.11.0
+
+- No changes of its own: its generated code (`lib/spring_gen/`) is regenerated with spring_core_dart_generator 0.11.0.
+
 ## 0.10.1
 
 - Documentation: the dartdoc of `@Scheduled` reads `Duration` values, an inline code span no longer glued to a plural.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - **Breaking:** the validation constraint `Size` is `Length` (Jakarta's `@Size`; one name in Dart and Flutter apps, since Flutter's `dart:ui` has a `Size`); its codes and message key follow (`Length.<object>.<field>`, `jakarta.validation.constraints.Length.message`), and its default message is `length must be between {min} and {max}`.
 - `JsonSchemaGenerator.schemaOfType(TypeInfo)`: the schema of any type the mappers read (`List<Book>`, an enum, a scalar), and `schemaOfProperties(List<JsonSchemaProperty>)`: the schema of an object made of named properties with their types, constraints and descriptions (a method's arguments, as a tool's). The AI starter's `entity<T>()` and `@Tool` schemas use them.

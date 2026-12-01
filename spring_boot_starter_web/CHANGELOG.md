@@ -1,3 +1,7 @@
+## 0.11.0
+
+- No changes of its own: its generated code (`lib/spring_gen/`) is regenerated with spring_core_dart_generator 0.11.0.
+
 ## 0.10.1
 
 - The docs of `server.request-timeout`, uploads and tests name `RestClient` (and HTTP service interfaces) as the client whose calls stop at the request's deadline; the tests call their slow service through a `RestClient`, and the package has no development dependency on another HTTP client starter any more. Nothing changes for its users.

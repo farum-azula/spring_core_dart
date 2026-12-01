@@ -1,3 +1,7 @@
+## 0.11.0
+
+- No changes of its own: its generated code (`lib/spring_gen/`) is regenerated with spring_core_dart_generator 0.11.0.
+
 ## 0.10.1
 
 - The `cacheAdvisor` is at `AdvisorOrder.cache` (was `Ordered.lowestPrecedence`): inside the retries and the transaction, outside method validation.

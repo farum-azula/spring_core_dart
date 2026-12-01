@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - **Security:** `oauth2ProviderAllowedAddresses` allows each endpoint the properties name on its port (`token-uri: http://localhost:9000/oauth2/token` opens `localhost:9000`), where it allowed every port of its host, so a local provider opened every local port.
 - **Security:** `ClientRegistrations.fromIssuerLocation` and `fromOidcIssuerLocation` without a `transport` call the issuer's host on its port only (spring_web_dart's `RestClient` without a transport), where they called every port of that host.

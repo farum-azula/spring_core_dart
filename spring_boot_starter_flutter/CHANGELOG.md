@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - **Breaking:** `Length` comes from the core; `SizeConstraint`, `DebugOverlayCorner` and `FrameMeterPosition` are removed (`DebugCorner` is the one name).
 - **Added:** `AssetResource.nativeLocation()`: where a bundled asset is for native code, without copying it. An `AssetFile` path inside the installed app on iOS, macOS, Windows and Linux, an `AndroidAsset` name inside the APK (opened with `AssetManager.openFd`; the asset must be stored uncompressed), an `AssetUrl` on the web: the URL Flutter's engine fetches the asset from (`ui_web.assetManager.getAssetUrl` of the encoded key, resolved against `document.baseURI`), so it follows `<base href>` on a deep link of path URLs, the engine's `assetBase`, content-hashed names and the percent-encoded file names. For a native library that only opens a path: a model engine, a bundled SQLite database, PDFium.

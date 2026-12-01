@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - First release: Spring AI 2.1 for the family (tested live on Ollama
   only, so far): chat models,

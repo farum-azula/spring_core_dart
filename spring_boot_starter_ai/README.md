@@ -15,11 +15,11 @@
 ```yaml
 # pubspec.yaml
 dependencies:
-  spring_boot_starter_ai: ^0.10.1
+  spring_boot_starter_ai: ^0.11.0
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.10.1
+  spring_core_dart_generator: ^0.11.0
 ```
 
 Spring AI for [`spring_boot_dart`](https://pub.dev/packages/spring_boot_dart):

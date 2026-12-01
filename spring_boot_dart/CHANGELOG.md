@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - **Breaking:** the validation constraint `Size` is `Length` (see spring_core_dart).
 

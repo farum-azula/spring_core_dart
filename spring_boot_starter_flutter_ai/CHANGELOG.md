@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - The application's own `A2uiCatalog` bean replaces the starter's
   `a2uiCatalog` (`openUrl:`, `locale:`). `A2uiError`,

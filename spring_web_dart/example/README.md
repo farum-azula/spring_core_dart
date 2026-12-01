@@ -15,7 +15,7 @@ clients and controllers, which read the annotations, need
 
 ```yaml
 dependencies:
-  spring_web_dart: ^0.10.1
+  spring_web_dart: ^0.11.0
 ```
 
 ## Run it

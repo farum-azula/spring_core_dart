@@ -1,3 +1,7 @@
+## 0.11.0
+
+- No changes of its own: its generated code (`lib/spring_gen/`) is regenerated with spring_core_dart_generator 0.11.0.
+
 ## 0.10.1
 
 - `NOTICE` names this package (it named another one); the documentation says HTTP clients where the application's clients are meant.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - **Security:** `defaultJwkFetcher` (a decoder built by hand without a fetcher, the `oidcIdTokenDecoder` bean and `oauth2Login()` without a transport bean) calls the host of the URL it is given on its port only, where it called every port of that host (spring_web_dart's `RestClient` without a transport). `resourceServerAllowedAddresses` already gives the URL of `jwk-set-uri` or `issuer-uri`, now its host on its port (a URL entry of `AllowedAddresses`).
 - **Security:** the `jwks_uri` an issuer's metadata names joins the allow list on its own port only (the scheme's when it writes none), where a host not on the list joined on every port (spring_boot_starter_oauth2_client's `OAuth2ProviderAllowedAddresses.allowDiscovered`).

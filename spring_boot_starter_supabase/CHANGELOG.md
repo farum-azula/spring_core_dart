@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - **Security:** `supabaseAllowedAddresses` allows the host of `spring.supabase.url` on its port only (`https://abcd.supabase.co` opens `abcd.supabase.co:443`, a local stack's `http://127.0.0.1:54321` opens `127.0.0.1:54321`), where it allowed every port of that host, every local port for a local stack.
 
