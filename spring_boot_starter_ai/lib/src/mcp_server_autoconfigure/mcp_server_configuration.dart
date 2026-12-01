@@ -98,7 +98,7 @@ class McpServerConfiguration {
           ..toolChangeNotification = properties.toolChangeNotification
           ..resourceChangeNotification = properties.resourceChangeNotification
           ..promptChangeNotification = properties.promptChangeNotification
-          ..resourceSubscribe = modern.resourceSubscribe
+          ..resourceSubscribe = capabilities.resourceSubscribe
           ..maxResourceSubscriptions = properties.maxResourceSubscriptions
           ..supportedVersions = modern.supportedVersions
           ..discoverTtl = modern.discoverTtl
@@ -142,7 +142,7 @@ class McpServerConfiguration {
         allowedOrigins: properties.allowedOrigins,
         allowedOriginPatterns: properties.allowedOriginPatterns,
       ),
-      maxRequestSize: modern.maxRequestSize,
+      maxRequestSize: properties.maxRequestSize,
       maxSessions: properties.maxSessions,
       maxSessionsPerClient: properties.maxSessionsPerClient,
       maxStreamsPerSession: streamable.maxStreamsPerSession,

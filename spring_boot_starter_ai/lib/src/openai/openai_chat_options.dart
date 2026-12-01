@@ -158,9 +158,10 @@ class OpenAiChatOptions extends ChatOptions
   /// [safetyIdentifier] and [promptCacheKey].
   final String? user;
 
-  /// Whether OpenAI keeps the answer. The Responses model sends `false`
-  /// when it is not set (nothing kept on OpenAI's servers unless asked);
-  /// the Chat Completions model sends it only when set.
+  /// Whether OpenAI keeps the answer, sent by the Chat Completions model
+  /// only when set. The Responses model is stateless and always sends
+  /// `false`, whatever this says: nothing is kept on OpenAI's servers, and
+  /// each call sends the whole conversation.
   final bool? store;
 
   /// Up to 16 key-value pairs kept with a stored answer, to find it in

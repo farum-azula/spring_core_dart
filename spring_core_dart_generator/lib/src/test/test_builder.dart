@@ -2110,8 +2110,9 @@ final class _Members {
         throw file.error(
           node,
           '@$annotationName method ${method.name} has parameters: test '
-          'methods take none (widget tests with a WidgetTester come with '
-          'spring_boot_starter_flutter_test).',
+          'methods take none (a widget test with a WidgetTester is '
+          "Flutter's testWidgets around a SpringScope; see "
+          'docs/flutter-testing.md).',
         );
       }
       return method.name;

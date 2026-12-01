@@ -176,7 +176,8 @@ void main() {
             .chatResponse();
 
         final request = server.lastRequest;
-        expect(request.headers['authorization'], 'Bearer sk-test');
+        expect(request.headers['x-api-key'], 'sk-test');
+        expect(request.headers['authorization'], isNull);
         expect(request.headers['anthropic-version'], '2026-10-21');
         expect(request.headers['accept'], 'application/json');
         final json = _json(request);

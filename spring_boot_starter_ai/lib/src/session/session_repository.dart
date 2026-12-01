@@ -24,7 +24,10 @@ abstract class SessionRepository {
   /// The session of [sessionId], or `null`.
   Future<Session?> findById(String sessionId);
 
-  /// The sessions whose metadata [name] is [value], oldest first.
+  /// The sessions whose metadata [name] is [value], oldest first. A
+  /// repository may find only the metadata it indexes: the JDBC one, the
+  /// principal and `spring.ai.session.repository.jdbc.indexed-attributes`
+  /// (another name finds none); the in-memory one, every name.
   Future<List<Session>> findByMetadata(String name, String value);
 
   /// Removes the session of [sessionId] with its log.

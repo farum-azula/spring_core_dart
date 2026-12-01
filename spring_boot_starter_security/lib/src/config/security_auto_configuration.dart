@@ -208,7 +208,7 @@ String _generatedPassword() {
 ///   starter's, with its allowed addresses), as the OAuth2 client's
 ///   calls do; `resourceServerAllowedAddresses` allows the host of
 ///   `jwk-set-uri`, or of `issuer-uri` and then of the `jwks_uri` its
-///   metadata names (by host name only). Beside the type, the
+///   metadata names (by host name, on its port only). Beside the type, the
 ///   lifetime, the issuer and the audiences, every token must pass the
 ///   `required-claims` and every `OAuth2TokenValidator<Jwt>` bean of the
 ///   application. With `secret-key` the tokens are verified with that

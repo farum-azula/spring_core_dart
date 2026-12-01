@@ -245,6 +245,11 @@ final class IntrospectionScanner implements IntrospectionRequests {
         binding = false;
       }
     }
+    // An abstract @ConfigurationProperties class describes keys for the
+    // editors only: no bean, nothing binds it.
+    if (binding && element.isAbstract) {
+      return;
+    }
     _request(binding, () => _scanIntrospected(element, need));
   }
 

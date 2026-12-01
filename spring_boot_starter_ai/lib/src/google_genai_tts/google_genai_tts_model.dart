@@ -99,7 +99,8 @@ final class GoogleGenAiTextToSpeechModel extends TextToSpeechModel {
       Stream.fromFuture(call(prompt));
 
   /// The request of [prompt], the default options under its own. A
-  /// [StateError] without a model, an [ArgumentError] for an empty text.
+  /// [StateError] without a model, an [ArgumentError] for an empty text
+  /// without speakers' turns (the turns are said instead of the text).
   GeminiGenerateContentRequest request(TextToSpeechPrompt prompt) {
     final options = defaultOptions.mergedWith(prompt.options);
     final model = options.model;
@@ -109,7 +110,8 @@ final class GoogleGenAiTextToSpeechModel extends TextToSpeechModel {
         "(such as gemini-2.5-flash-tts) or the prompt's model option",
       );
     }
-    if (prompt.text.trim().isEmpty) {
+    final turns = options.multiSpeakerTurns ?? const [];
+    if (turns.isEmpty && prompt.text.trim().isEmpty) {
       throw ArgumentError.value(prompt.text, 'text', 'is empty');
     }
     return GeminiGenerateContentRequest(

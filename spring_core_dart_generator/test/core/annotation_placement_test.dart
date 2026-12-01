@@ -282,6 +282,21 @@ class Form {
       test(name, () => expectBuildError(source, message));
     }
 
+    test('an abstract @ConfigurationProperties class is no bean and no '
+        'error: it describes keys for the editors only', () async {
+      final output = await generateModule('''
+@ConfigurationProperties('app.model.embedding')
+abstract final class TextEmbeddingProperties {
+  String? text;
+}
+
+@Component()
+class Shelf {}
+''');
+      expect(output, contains('Shelf'));
+      expect(output, isNot(contains('TextEmbeddingProperties')));
+    });
+
     test('@Order on the class a @Bean method returns orders the bean, as '
         "Spring's AnnotationAwareOrderComparator does", () async {
       final output = await generateModule('''

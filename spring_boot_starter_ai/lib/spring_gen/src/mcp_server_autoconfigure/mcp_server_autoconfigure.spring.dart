@@ -787,6 +787,12 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
             returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
+            r'maxRequestSize',
+            _$target2,
+            kind: _i1.MemberKind.getter,
+            returnType: r'int',
+          ),
+          _i1.MethodSignature.of(
             r'enabled',
             _$target2,
             kind: _i1.MemberKind.setter,
@@ -911,6 +917,12 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
             _$target2,
             kind: _i1.MemberKind.setter,
             returnType: r'Duration',
+          ),
+          _i1.MethodSignature.of(
+            r'maxRequestSize',
+            _$target2,
+            kind: _i1.MemberKind.setter,
+            returnType: r'int',
           ),
         ],
         create: (target, invoker) => _$McpServerPropertiesProxy(
@@ -1079,18 +1091,6 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
             returnType: r'int',
           ),
           _i1.MethodSignature.of(
-            r'maxRequestSize',
-            _$target5,
-            kind: _i1.MemberKind.getter,
-            returnType: r'int',
-          ),
-          _i1.MethodSignature.of(
-            r'resourceSubscribe',
-            _$target5,
-            kind: _i1.MemberKind.getter,
-            returnType: r'bool',
-          ),
-          _i1.MethodSignature.of(
             r'keepAliveInterval',
             _$target5,
             kind: _i1.MemberKind.getter,
@@ -1155,18 +1155,6 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
             _$target5,
             kind: _i1.MemberKind.setter,
             returnType: r'int',
-          ),
-          _i1.MethodSignature.of(
-            r'maxRequestSize',
-            _$target5,
-            kind: _i1.MemberKind.setter,
-            returnType: r'int',
-          ),
-          _i1.MethodSignature.of(
-            r'resourceSubscribe',
-            _$target5,
-            kind: _i1.MemberKind.setter,
-            returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'keepAliveInterval',

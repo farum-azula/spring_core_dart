@@ -15,7 +15,7 @@ an `@Introspected` class, and its builder gets that class, not JSON.
 > 1.0 and bring a few third-party packages
 > ([docs/dependencies.md](../docs/dependencies.md#2-exceptions)).
 
-**Documentation:** [farum-azula.org/components](https://farum-azula.org/components)
+**Documentation:** [farum-azula.org/components/spring-boot-starter-flutter-ai](https://farum-azula.org/components/spring-boot-starter-flutter-ai)
 
 ```yaml
 # pubspec.yaml
@@ -96,7 +96,9 @@ final processor = catalog.processor();
   `@JsonClassDescription` and `@JsonPropertyDescription`, the constraints
   added to them; its id `spring.ai.a2ui.catalog-id` (default
   `<spring.application.name>:a2ui/v1`). `catalog.processor()` renders
-  surfaces with `A2uiSurface`.
+  surfaces with `A2uiSurface`. The application's own `A2uiCatalog` bean
+  replaces the starter's, for what the constructor takes and the
+  properties do not (`openUrl:`, `locale:`).
 - **Property names:** a property is named as the `ObjectMapper` names it:
   its `@JsonProperty` name, or else its field's name in the class's
   `@JsonNaming`, or else in `spring.json.property-naming-strategy`. The

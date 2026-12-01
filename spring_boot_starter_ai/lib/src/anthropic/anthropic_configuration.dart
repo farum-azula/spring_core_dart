@@ -9,12 +9,17 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
 
 /// Anthropic's beans: the `AnthropicApi` client of the group `anthropic`,
-/// set from `spring.ai.anthropic.*` (the key not set, the environment
-/// variable `ANTHROPIC_API_KEY`, else `ANTHROPIC_AUTH_TOKEN`, but only for
-/// Anthropic's own `https://api.anthropic.com`; the address not set,
-/// `ANTHROPIC_BASE_URL`, as Spring AI's `AnthropicSetup`), and the chat
-/// model on it. Another base URL gets the key of `api-key` only (Spring
-/// AI sends the variables' key to any).
+/// set from `spring.ai.anthropic.*`, and the chat model on it.
+///
+/// The key goes in `x-api-key`, Anthropic's header for an API key: the
+/// `anthropicApiKey` bean's, else `api-key`, else the environment variable
+/// `ANTHROPIC_API_KEY`. Without a key, the variable `ANTHROPIC_AUTH_TOKEN`
+/// (an OAuth access token) goes in `Authorization: Bearer`, with the
+/// `anthropic-beta` OAuth needs (`oauth-2025-04-20`) added to every
+/// request's. The variables are read only for Anthropic's own
+/// `https://api.anthropic.com`: another base URL gets the key of `api-key`
+/// or of the bean only (Spring AI sends the variables' key to any). The
+/// address not set, `ANTHROPIC_BASE_URL`, as Spring AI's `AnthropicSetup`.
 ///
 /// Spring AI (Java): `AnthropicChatAutoConfiguration`.
 @Configuration()
@@ -42,7 +47,23 @@ class AnthropicConfiguration {
         builder
           ..baseUrl(_baseUrl(properties, environment))
           ..defaultHeader('anthropic-version', anthropicApiVersionInUse);
-        ApiKeys.applyTo(builder, apiKey, _apiKey(properties, environment));
+        final key = _apiKey(properties, environment);
+        final token = apiKey == null && key == null
+            ? _authToken(properties, environment)
+            : null;
+        if (token != null) {
+          builder
+            ..defaultHeader('authorization', 'Bearer $token')
+            ..requestInterceptor(_oauthBeta);
+        } else {
+          ApiKeys.applyTo(
+            builder,
+            apiKey,
+            key,
+            header: 'x-api-key',
+            prefix: '',
+          );
+        }
         for (final MapEntry(:key, :value) in properties.customHeaders.entries) {
           builder.defaultHeader(key, value);
         }
@@ -79,18 +100,31 @@ class AnthropicConfiguration {
       environment.getProperty('ANTHROPIC_BASE_URL') ??
       properties.baseUrl;
 
-  // The property's key, else the environment's for Anthropic's own host.
+  // The property's key, else ANTHROPIC_API_KEY for Anthropic's own host.
   static String? _apiKey(
     AnthropicProperties properties,
     Environment environment,
-  ) =>
-      properties.apiKey ??
-      ApiKeys.fromEnvironment(
-        environment,
-        const ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN'],
-        baseUrl: _baseUrl(properties, environment),
-        hosts: const ['api.anthropic.com'],
-      );
+  ) => switch (properties.apiKey) {
+    final key? when key.trim().isNotEmpty => key,
+    _ => _fromEnvironment('ANTHROPIC_API_KEY', properties, environment),
+  };
+
+  // ANTHROPIC_AUTH_TOKEN, an OAuth access token, for Anthropic's own host.
+  static String? _authToken(
+    AnthropicProperties properties,
+    Environment environment,
+  ) => _fromEnvironment('ANTHROPIC_AUTH_TOKEN', properties, environment);
+
+  static String? _fromEnvironment(
+    String variable,
+    AnthropicProperties properties,
+    Environment environment,
+  ) => ApiKeys.fromEnvironment(
+    environment,
+    [variable],
+    baseUrl: _baseUrl(properties, environment),
+    hosts: const ['api.anthropic.com'],
+  );
 
   /// The chat model, its default options those of
   /// `spring.ai.anthropic.chat.*`, its calls retried by [retryTemplate]
@@ -114,6 +148,25 @@ class AnthropicConfiguration {
     observationConvention: observationConvention,
   );
 }
+
+// The `anthropic-beta` an OAuth access token needs, added to the request's
+// own (Agent Skills set theirs on the request).
+final _oauthBeta = StreamingClientHttpRequestInterceptor.of((
+  request,
+  body,
+  execution,
+) {
+  const oauth = 'oauth-2025-04-20';
+  final betas = [
+    for (final value in request.headers.getAll('anthropic-beta'))
+      for (final beta in value.split(','))
+        if (beta.trim().isNotEmpty) beta.trim(),
+  ];
+  if (!betas.contains(oauth)) {
+    request.headers.set('anthropic-beta', [...betas, oauth].join(','));
+  }
+  return execution.execute(request, body);
+});
 
 const _keyConsequence =
     "whoever has the app can call Anthropic's API on your account: every "

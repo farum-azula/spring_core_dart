@@ -10,7 +10,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 ///
 /// ```dart
 /// chat.prompt()
-///     .user((u) => u.text('What is on this cover?').media(Media.png(cover)))
+///     .user('What is on this cover?', media: [Media.png(cover)])
 ///     .call()
 ///     .content();
 /// ```

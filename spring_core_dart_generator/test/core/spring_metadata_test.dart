@@ -39,6 +39,25 @@ void main() {
       expect(default_('tags'), <Object?>[]);
     });
 
+    test('defaults of named constants and of a product of integers; an '
+        "enum constant's trailing _ left out", () {
+      Object? default_(String name) =>
+          namedEntry(json, 'properties', 'app.shop.$name')['default'];
+      expect(default_('batch'), 25);
+      expect(default_('calls'), 40);
+      expect(default_('own-limit'), 7);
+      expect(default_('wait'), '2m');
+      expect(default_('idle'), '0s');
+      expect(default_('catalog'), 'books');
+      expect(default_('max-request-size'), 16777216);
+      expect(default_('unknown'), isNull);
+      expect(default_('on-limit'), 'throw');
+      expect(namedEntry(json, 'hints', 'app.shop.on-limit')['values'], [
+        {'value': 'throw', 'description': 'Ends the loop.'},
+        {'value': 'return-error', 'description': null},
+      ]);
+    });
+
     test('@Deprecated gives the message', () {
       expect(
         namedEntry(json, 'properties', 'app.shop.title')['deprecated'],

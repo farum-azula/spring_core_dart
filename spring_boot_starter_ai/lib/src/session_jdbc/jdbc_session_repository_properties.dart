@@ -24,8 +24,8 @@ import 'package:spring_boot_starter_data/spring_boot_starter_data.dart'
 @ConfigurationProperties('spring.ai.session.repository.jdbc')
 class JdbcSessionRepositoryProperties {
   /// Whether the JDBC session repository's module is in the build and
-  /// makes the `jdbcSessionRepository` bean (with `spring.ai.session.
-  /// enabled`). Default: `false`.
+  /// makes the `jdbcSessionRepository` bean (with
+  /// `spring.ai.session.enabled`). Default: `false`.
   bool enabled = false;
 
   /// When the schema is created: `embedded` (an in-memory database only),

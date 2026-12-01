@@ -37,7 +37,8 @@ class AnthropicProperties {
   /// Where the Messages API is. Default: `https://api.anthropic.com`.
   String baseUrl = 'https://api.anthropic.com';
 
-  /// The API key, sent as `Authorization: Bearer`. Default: none.
+  /// The API key, sent as `x-api-key`. Default: none (the environment
+  /// variable `ANTHROPIC_API_KEY` for `https://api.anthropic.com`).
   String? apiKey;
 
   /// How long a call waits for the server without a byte. Default: 60

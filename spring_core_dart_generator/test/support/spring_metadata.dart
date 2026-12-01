@@ -112,6 +112,20 @@ class Route {
   String path = '/';
 }
 
+enum OnLimit {
+  /// Ends the loop.
+  throw_,
+  returnError,
+}
+
+const defaultBatch = 25;
+
+abstract final class Limits {
+  static const calls = 40;
+  static const wait = Duration(minutes: 2);
+  static const name = 'books';
+}
+
 /// Settings of the shop.
 @ConfigurationProperties('app.shop')
 class ShopProperties {
@@ -136,6 +150,18 @@ class ShopProperties {
   Map<String, Route> byHost = {};
 
   final String fixed = 'x';
+
+  static const _ownLimit = 7;
+
+  OnLimit onLimit = OnLimit.throw_;
+  int batch = defaultBatch;
+  int calls = Limits.calls;
+  int ownLimit = _ownLimit;
+  Duration wait = Limits.wait;
+  Duration idle = Duration.zero;
+  String catalog = Limits.name;
+  int maxRequestSize = 16 * 1024 * 1024;
+  int unknown = DateTime.now().year;
 }
 
 @ConfigurationProperties('db')

@@ -588,8 +588,8 @@ void main() {
     });
 
     test('two speakers from the properties: their voices and their turns '
-        'instead of the text; a replicated voice; no audio, no model or an '
-        'empty text fails', () async {
+        'instead of the text, which may then be empty; a replicated voice; '
+        'no audio, no model or an empty text without turns fails', () async {
       final server = MockHttpTransport()
         ..when(HttpMethod.post, url).respond(200, json: audio)
         ..when(HttpMethod.post, url).respond(200, json: audio)
@@ -617,7 +617,7 @@ void main() {
       ).runAsync((context) async {
         expect(context.startupFailure, isNull);
         final model = context.getBean<GoogleGenAiTextToSpeechModel>();
-        expect(await model.speak('ignored'), pcm);
+        expect(await model.speak(''), pcm);
         expect(jsonBody(server.lastRequest), {
           'contents': [
             {
@@ -691,7 +691,13 @@ void main() {
             ),
           ),
         );
-        expect(() => model.speak('  '), throwsArgumentError);
+        expect(
+          () => model.speak(
+            '  ',
+            const GoogleGenAiAudioSpeechOptions(multiSpeakerTurns: []),
+          ),
+          throwsArgumentError,
+        );
         expect(
           () => model.speak('Hi', const TextToSpeechOptions(model: '')),
           throwsA(

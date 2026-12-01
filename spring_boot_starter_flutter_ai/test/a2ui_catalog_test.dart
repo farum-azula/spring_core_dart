@@ -198,6 +198,21 @@ void main() {
     processor.dispose();
   });
 
+  test(
+    "the application's own A2uiCatalog bean replaces the starter's",
+    () async {
+      final own = A2uiCatalog(const [], ObjectMapper(), id: 'own:a2ui/v1');
+      await const ApplicationContextRunner()
+          .withAutoConfiguration(springBootAutoConfiguration)
+          .withAutoConfiguration(springBootStarterFlutterAiAutoConfiguration)
+          .withBean<A2uiCatalog>(() => own)
+          .runAsync((context) async {
+            expect(context.startupFailure, isNull);
+            expect(identical(context.getBean<A2uiCatalog>(), own), isTrue);
+          });
+    },
+  );
+
   test('two components of one name fail the catalog', () async {
     final catalog = await _catalog();
     expect(

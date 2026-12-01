@@ -32,7 +32,10 @@ final class ModelCapabilities {
   /// Whether it calls tools.
   final bool tools;
 
-  /// Whether it answers in the JSON of a schema.
+  /// Whether it answers in the JSON of a schema. It describes the
+  /// adapter: `entity<T>()` hands the schema to options that take one
+  /// (`StructuredOutputChatOptions`, with `useProviderStructuredOutput()`)
+  /// and puts the format in the prompt otherwise.
   final bool jsonSchema;
 }
 
@@ -100,7 +103,7 @@ final class ModelUnavailable extends ModelReadiness {
 ///
 ///   @override
 ///   Stream<ChatResponse> generate(Prompt prompt) => _engine
-///       .snapshots(prompt.text)
+///       .snapshots(prompt.userMessage?.text ?? '')
 ///       .transform(const SnapshotsToDeltas())
 ///       .map(
 ///         (delta) => ChatResponse([Generation(AssistantMessage.text(delta))]),

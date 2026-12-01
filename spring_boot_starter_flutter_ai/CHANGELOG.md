@@ -1,5 +1,9 @@
 ## Unreleased
 
+- The application's own `A2uiCatalog` bean replaces the starter's
+  `a2uiCatalog` (`openUrl:`, `locale:`). `A2uiError`,
+  `A2uiValidationError` and `A2uiErrorDetail`, the failures a
+  conversation reports, are exported.
 - **Breaking:** `A2uiComponent.componentName` is removed: a component's
   name came from `Type.toString()`, which a release web build minifies
   (`minified:cb`, dart2wasm `ClassNNN`). The name is now the `name:`

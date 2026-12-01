@@ -359,6 +359,31 @@ void main() {
     });
   });
 
+  test('resource subscriptions are a capability and the largest body a '
+      'limit of every protocol, not of modern only', () async {
+    for (final protocol in ['streamable', 'modern']) {
+      await _runner([
+        'spring.ai.mcp.server.protocol=$protocol',
+        'spring.ai.mcp.server.capabilities.resource-subscribe=true',
+        'spring.ai.mcp.server.max-request-size=1024',
+      ]).runAsync((context) async {
+        expect(context.startupFailure, isNull);
+        expect(context.getBean<McpServer>().resourceSubscribe, isTrue);
+        expect(
+          context.getBean<McpHttpServerTransport>().maxRequestSize,
+          1024,
+        );
+      });
+    }
+    await _runner().runAsync((context) async {
+      expect(context.getBean<McpServer>().resourceSubscribe, isFalse);
+      expect(
+        context.getBean<McpHttpServerTransport>().maxRequestSize,
+        16 * 1024 * 1024,
+      );
+    });
+  });
+
   test('a size or a limit of 0 or less stops the start, naming the '
       'property', () async {
     for (final property in [
@@ -368,7 +393,7 @@ void main() {
       'spring.ai.mcp.server.streamable-http.max-streams-per-session=0',
       'spring.ai.mcp.server.modern.max-listen-streams-per-client=0',
       'spring.ai.mcp.server.modern.max-listen-streams=-5',
-      'spring.ai.mcp.server.modern.max-request-size=0',
+      'spring.ai.mcp.server.max-request-size=0',
       'spring.ai.mcp.server.modern.page-size=0',
     ]) {
       await _runner([property]).runAsync((context) async {

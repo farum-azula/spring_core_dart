@@ -201,7 +201,7 @@ final class PropertyScanner {
   static Object? _constant(DartObject value) {
     final type = value.type;
     if (type is InterfaceType && type.element is EnumElement) {
-      return kebabCase(value.getField('_name')?.toStringValue() ?? '');
+      return enumValueName(value.getField('_name')?.toStringValue() ?? '');
     }
     return value.toBoolValue() ??
         value.toIntValue() ??
@@ -216,7 +216,7 @@ final class PropertyScanner {
     'values': [
       for (final constant in (enumElement as EnumElement).constants)
         {
-          'value': kebabCase(constant.name!),
+          'value': enumValueName(constant.name!),
           'description': documentation(constant),
         },
     ],
@@ -319,7 +319,89 @@ final class PropertyScanner {
   Future<Object?> _initializer(FieldElement field) async {
     final node = await _astNodeFor(field.firstFragment);
     if (node is VariableDeclaration && node.initializer != null) {
-      return literalOf(node.initializer!.toSource(), field.type);
+      final source = node.initializer!.toSource();
+      return literalOf(source, field.type) ??
+          _product(source) ??
+          _namedConstant(source, field);
+    }
+    return null;
+  }
+
+  // The product of integer literals (`16 * 1024 * 1024`).
+  static int? _product(String source) {
+    final factors = source.split('*').map((f) => int.tryParse(f.trim()));
+    if (factors.length < 2 || factors.contains(null)) {
+      return null;
+    }
+    return factors.fold<int>(1, (product, factor) => product * factor!);
+  }
+
+  // The value of the constant [source] names: a static constant of the
+  // field's class (`limit`), a constant of its library or of what it
+  // imports (`maxCalls`, `Limits.maxCalls`, `Duration.zero`).
+  static Object? _namedConstant(String source, FieldElement field) {
+    final text = source.trim();
+    final parts = text.split('.');
+    if (parts.length > 2 ||
+        parts.any((p) => !RegExp(r'^[A-Za-z_$][\w$]*$').hasMatch(p))) {
+      return null;
+    }
+    Element? lookup(String name) =>
+        field.library.firstFragment.scope.lookup(name).getter;
+    final VariableElement? variable;
+    if (parts.length == 1) {
+      final owner = field.enclosingElement;
+      variable =
+          switch (owner) {
+            InterfaceElement(:final fields) =>
+              fields.where((f) => f.isStatic && f.name == text).firstOrNull,
+            _ => null,
+          } ??
+          switch (lookup(text)) {
+            GetterElement(:final variable) => variable,
+            _ => null,
+          };
+    } else {
+      variable = switch (lookup(parts.first)) {
+        InterfaceElement(:final fields) =>
+          fields.where((f) => f.isStatic && f.name == parts.last).firstOrNull,
+        _ => null,
+      };
+    }
+    if (variable == null || !variable.isConst) {
+      return null;
+    }
+    final value = variable.computeConstantValue();
+    if (value == null) {
+      return null;
+    }
+    if (value.type case InterfaceType(:final element)
+        when element.name == 'Duration' && element.library.isDartCore) {
+      return _durationText(value.getField('inMicroseconds')?.toIntValue());
+    }
+    return _constant(value);
+  }
+
+  // A duration of [microseconds] the way a property value is written, in
+  // its largest exact unit (`90s`, `2m`, `0s`).
+  static String? _durationText(int? microseconds) {
+    if (microseconds == null || microseconds < 0) {
+      return null;
+    }
+    if (microseconds == 0) {
+      return '0s';
+    }
+    const units = [
+      ('d', Duration.microsecondsPerDay),
+      ('h', Duration.microsecondsPerHour),
+      ('m', Duration.microsecondsPerMinute),
+      ('s', Duration.microsecondsPerSecond),
+      ('ms', Duration.microsecondsPerMillisecond),
+    ];
+    for (final (unit, size) in units) {
+      if (microseconds % size == 0) {
+        return '${microseconds ~/ size}$unit';
+      }
     }
     return null;
   }
@@ -407,7 +489,7 @@ final class PropertyScanner {
       final enumName = type.element.name;
       final match = RegExp('^$enumName\\.(\\w+)\$').firstMatch(text);
       if (match != null) {
-        return kebabCase(match[1]!);
+        return enumValueName(match[1]!);
       }
     }
     if (text.startsWith('[') && text.endsWith(']')) {

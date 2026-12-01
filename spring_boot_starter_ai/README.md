@@ -10,7 +10,7 @@
 > services. The plan, section by section:
 > [roadmap/spring_ai.md](../roadmap/spring_ai.md).
 
-**Documentation:** [farum-azula.org/components](https://farum-azula.org/components)
+**Documentation:** [farum-azula.org/components/spring-boot-starter-ai](https://farum-azula.org/components/spring-boot-starter-ai)
 
 ```yaml
 # pubspec.yaml
@@ -102,7 +102,11 @@ class Librarian {
   call's headers (`AnthropicRateLimit`), streaming; a block of an
   unknown kind goes back as it came. `spring.ai.anthropic.*` as Spring
   AI's (`timeout`, `custom-headers`, `chat.*`); retries are
-  `spring.ai.retry.*`.
+  `spring.ai.retry.*`. The key goes in `x-api-key` (`api-key`, the
+  `anthropicApiKey` bean, `ANTHROPIC_API_KEY`); without one, an OAuth
+  access token in `ANTHROPIC_AUTH_TOKEN` goes in `Authorization: Bearer`
+  with the `anthropic-beta` OAuth needs (`oauth-2025-04-20`), as
+  Anthropic's SDKs send them.
 - **OpenAI:** Chat Completions (`OpenAiChatModel`,
   `spring.ai.openai.chat.*`) and the Responses API
   (`OpenAiResponsesChatModel`, `spring.ai.openai.chat.api: responses`,
@@ -558,7 +562,7 @@ OLLAMA_LIVE=1 dart test test/live/ollama_live_test.dart
   `*.cognitiveservices.azure.com`; `models.github.ai`;
   `api.anthropic.com`); another base URL (a proxy, Groq, a server of a
   test) gets the key of its `api-key` property only, such as
-  `api-key: ${ANTHROPIC_AUTH_TOKEN}`. Spring AI sends the environment's
+  `api-key: ${ANTHROPIC_API_KEY}`. Spring AI sends the environment's
   key to any base URL, and an `OPENAI_API_KEY` to Microsoft Foundry too.
   A deliberate difference: secure defaults.
 - The tool loop has a ceiling with `on-limit-exceeded:

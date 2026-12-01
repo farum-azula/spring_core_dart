@@ -100,6 +100,11 @@
   `OPENAI_API_KEY` (`ApiKeys.fromEnvironment`,
   `OpenAiModelProvider.keyHosts`). A deliberate difference from Spring
   AI.
+- Anthropic's key goes in `x-api-key` (`api-key`, the `anthropicApiKey`
+  bean, `ANTHROPIC_API_KEY`); without one, `ANTHROPIC_AUTH_TOKEN`, an
+  OAuth access token, goes in `Authorization: Bearer` with the
+  `anthropic-beta` OAuth needs (`oauth-2025-04-20`) added to each
+  request's, as Anthropic's SDKs send them.
 - **Security:** a tool that requires confirmation is not offered by the
   MCP server (with a warning) unless
   `spring.ai.mcp.server.expose-tools-requiring-confirmation: true` (new),
@@ -127,7 +132,7 @@
   all new, as `max-sessions` (1000, then `503`). A client is its
   address, an IPv6 one its `/64` (whose addresses one host may rotate
   through), an IPv4-mapped one its IPv4 address. These sizes and limits,
-  `modern.max-request-size`, `modern.page-size` and
+  `max-request-size`, `modern.page-size` and
   `spring.ai.mcp.client.max-message-size` are checked when they are
   bound: 0 or less stops the start, naming the property.
 - **Security:** an MCP resource template's variable is one path segment:
@@ -164,3 +169,18 @@
 - The tokenizer merges a piece over 500 bytes with a heap (jtokkit's
   `TokenEncoderLarge`), the same tokens in time in proportion to the
   piece's length: 320,000 letters in 86 ms instead of 23 s.
+- A provider's chat options merged over portable ones (a client's
+  default `ChatOptions` under a request's `AnthropicChatOptions` with
+  `thinking`) keep their own settings, the portable ones filling what
+  they leave unset (`ChatOptions.mergedWith`).
+- The MCP server's `capabilities.resource-subscribe` (default `false`)
+  lets a client subscribe to a resource's changes whatever the protocol
+  (`resources/subscribe`, a resource named by `subscriptions/listen`),
+  and `max-request-size` (16 MB, then `413`) is the largest body of
+  every HTTP protocol.
+- `spring.ai.model.embedding.text` (Google GenAI's text embedding model,
+  Spring AI's key) is described for the editors; a YAML file holds it or
+  `spring.ai.model.embedding`, not both, so with both providers they go
+  in `application.properties`.
+- Google GenAI's speech model takes an empty text when speakers' turns
+  are said instead.

@@ -77,12 +77,15 @@ class ChatOptions {
   /// replace the defaults: a value of [over] wins, `null` keeps this one;
   /// the tools of both, [over]'s winning by name; the tool contexts merged.
   ///
-  /// A provider's options override it to keep their own settings too.
+  /// A provider's options override it to keep their own settings too;
+  /// a provider's [over] on portable options here keeps its settings
+  /// (`thinking` of `AnthropicChatOptions` over a client's default
+  /// `ChatOptions`), these filling what it leaves unset.
   ChatOptions mergedWith(ChatOptions? over) {
     if (over == null) {
       return this;
     }
-    return ChatOptions(
+    final merged = ChatOptions(
       model: over.model ?? model,
       maxTokens: over.maxTokens ?? maxTokens,
       temperature: over.temperature ?? temperature,
@@ -94,6 +97,13 @@ class ChatOptions {
       toolCallbacks: mergeToolCallbacks(toolCallbacks, over.toolCallbacks),
       toolContext: {...toolContext, ...over.toolContext},
     );
+    // Portable options under a provider's: its own merge, with the
+    // portable values merged here, keeps its settings. (A provider's
+    // options here call this for their portable part: plain then.)
+    if (runtimeType != ChatOptions || over.runtimeType == ChatOptions) {
+      return merged;
+    }
+    return over.mergedWith(merged);
   }
 
   /// These options with other [toolCallbacks] (only those); a provider's

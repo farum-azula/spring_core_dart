@@ -238,13 +238,23 @@ class _$McpServerPropertiesProxy
     original: (_) => this._target.sessionIdleTimeout,
   ) as Duration);
 
+  /// maxRequestSize: no advice of its own found by the build
+  @override
+  int get maxRequestSize => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 21,
+    arguments: const [],
+    original: (_) => this._target.maxRequestSize,
+  ) as int);
+
   /// enabled: no advice of its own found by the build
   @override
   set enabled(bool value) {
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 21,
+      methodIndex: 22,
       arguments: [value],
       original: (args) {
         this._target.enabled = (args[0] as bool);
@@ -259,7 +269,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 22,
+      methodIndex: 23,
       arguments: [value],
       original: (args) {
         this._target.stdio = (args[0] as bool);
@@ -274,7 +284,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 23,
+      methodIndex: 24,
       arguments: [value],
       original: (args) {
         this._target.name = (args[0] as String);
@@ -289,7 +299,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 24,
+      methodIndex: 25,
       arguments: [value],
       original: (args) {
         this._target.version = (args[0] as String);
@@ -304,7 +314,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 25,
+      methodIndex: 26,
       arguments: [value],
       original: (args) {
         this._target.instructions = (args[0] as String?);
@@ -319,7 +329,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 26,
+      methodIndex: 27,
       arguments: [value],
       original: (args) {
         this._target.protocol = (args[0] as _i3.McpHttpProtocol);
@@ -334,7 +344,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 27,
+      methodIndex: 28,
       arguments: [value],
       original: (args) {
         this._target.capabilities =
@@ -350,7 +360,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 28,
+      methodIndex: 29,
       arguments: [value],
       original: (args) {
         this._target.toolChangeNotification = (args[0] as bool);
@@ -365,7 +375,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 29,
+      methodIndex: 30,
       arguments: [value],
       original: (args) {
         this._target.resourceChangeNotification = (args[0] as bool);
@@ -380,7 +390,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 30,
+      methodIndex: 31,
       arguments: [value],
       original: (args) {
         this._target.promptChangeNotification = (args[0] as bool);
@@ -395,7 +405,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 31,
+      methodIndex: 32,
       arguments: [value],
       original: (args) {
         this._target.toolCallbackConverter = (args[0] as bool);
@@ -410,7 +420,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 32,
+      methodIndex: 33,
       arguments: [value],
       original: (args) {
         this._target.exposeMcpClientTools = (args[0] as bool);
@@ -425,7 +435,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 33,
+      methodIndex: 34,
       arguments: [value],
       original: (args) {
         this._target.exposeToolsRequiringConfirmation = (args[0] as bool);
@@ -440,7 +450,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 34,
+      methodIndex: 35,
       arguments: [value],
       original: (args) {
         this._target.requestTimeout = (args[0] as Duration);
@@ -455,7 +465,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 35,
+      methodIndex: 36,
       arguments: [value],
       original: (args) {
         this._target.toolResponseMimeType = (args[0] as Map<String, String>);
@@ -470,7 +480,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 36,
+      methodIndex: 37,
       arguments: [value],
       original: (args) {
         this._target.allowedOrigins = (args[0] as List<String>);
@@ -485,7 +495,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 37,
+      methodIndex: 38,
       arguments: [value],
       original: (args) {
         this._target.allowedOriginPatterns = (args[0] as List<String>);
@@ -500,7 +510,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 38,
+      methodIndex: 39,
       arguments: [value],
       original: (args) {
         this._target.maxSessions = (args[0] as int);
@@ -515,7 +525,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 39,
+      methodIndex: 40,
       arguments: [value],
       original: (args) {
         this._target.maxSessionsPerClient = (args[0] as int);
@@ -530,7 +540,7 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 40,
+      methodIndex: 41,
       arguments: [value],
       original: (args) {
         this._target.maxResourceSubscriptions = (args[0] as int);
@@ -545,10 +555,25 @@ class _$McpServerPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 41,
+      methodIndex: 42,
       arguments: [value],
       original: (args) {
         this._target.sessionIdleTimeout = (args[0] as Duration);
+        return null;
+      },
+    );
+  }
+
+  /// maxRequestSize: no advice of its own found by the build
+  @override
+  set maxRequestSize(int value) {
+    this.aopInvoker.invoke(
+      proxy: this,
+      target: this._target,
+      methodIndex: 43,
+      arguments: [value],
+      original: (args) {
+        this._target.maxRequestSize = (args[0] as int);
         return null;
       },
     );
@@ -794,32 +819,12 @@ class _$McpServerModernPropertiesProxy
     original: (_) => this._target.maxListenStreams,
   ) as int);
 
-  /// maxRequestSize: no advice of its own found by the build
-  @override
-  int get maxRequestSize => (this.aopInvoker.invoke(
-    proxy: this,
-    target: this._target,
-    methodIndex: 10,
-    arguments: const [],
-    original: (_) => this._target.maxRequestSize,
-  ) as int);
-
-  /// resourceSubscribe: no advice of its own found by the build
-  @override
-  bool get resourceSubscribe => (this.aopInvoker.invoke(
-    proxy: this,
-    target: this._target,
-    methodIndex: 11,
-    arguments: const [],
-    original: (_) => this._target.resourceSubscribe,
-  ) as bool);
-
   /// keepAliveInterval: no advice of its own found by the build
   @override
   Duration? get keepAliveInterval => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 12,
+    methodIndex: 10,
     arguments: const [],
     original: (_) => this._target.keepAliveInterval,
   ) as Duration?);
@@ -830,7 +835,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 13,
+      methodIndex: 11,
       arguments: [value],
       original: (args) {
         this._target.mcpEndpoint = (args[0] as String);
@@ -845,7 +850,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 14,
+      methodIndex: 12,
       arguments: [value],
       original: (args) {
         this._target.supportedVersions = (args[0] as List<String>);
@@ -860,7 +865,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 15,
+      methodIndex: 13,
       arguments: [value],
       original: (args) {
         this._target.discoverTtl = (args[0] as Duration);
@@ -875,7 +880,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 16,
+      methodIndex: 14,
       arguments: [value],
       original: (args) {
         this._target.discoverCacheScope = (args[0] as _i4.McpCacheScope);
@@ -890,7 +895,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 17,
+      methodIndex: 15,
       arguments: [value],
       original: (args) {
         this._target.listTtl = (args[0] as Duration);
@@ -905,7 +910,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 18,
+      methodIndex: 16,
       arguments: [value],
       original: (args) {
         this._target.listCacheScope = (args[0] as _i4.McpCacheScope);
@@ -920,7 +925,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 19,
+      methodIndex: 17,
       arguments: [value],
       original: (args) {
         this._target.pageSize = (args[0] as int?);
@@ -935,7 +940,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 20,
+      methodIndex: 18,
       arguments: [value],
       original: (args) {
         this._target.subscriptions = (args[0] as bool);
@@ -950,7 +955,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 21,
+      methodIndex: 19,
       arguments: [value],
       original: (args) {
         this._target.maxListenStreamsPerClient = (args[0] as int);
@@ -965,40 +970,10 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 22,
+      methodIndex: 20,
       arguments: [value],
       original: (args) {
         this._target.maxListenStreams = (args[0] as int);
-        return null;
-      },
-    );
-  }
-
-  /// maxRequestSize: no advice of its own found by the build
-  @override
-  set maxRequestSize(int value) {
-    this.aopInvoker.invoke(
-      proxy: this,
-      target: this._target,
-      methodIndex: 23,
-      arguments: [value],
-      original: (args) {
-        this._target.maxRequestSize = (args[0] as int);
-        return null;
-      },
-    );
-  }
-
-  /// resourceSubscribe: no advice of its own found by the build
-  @override
-  set resourceSubscribe(bool value) {
-    this.aopInvoker.invoke(
-      proxy: this,
-      target: this._target,
-      methodIndex: 24,
-      arguments: [value],
-      original: (args) {
-        this._target.resourceSubscribe = (args[0] as bool);
         return null;
       },
     );
@@ -1010,7 +985,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 25,
+      methodIndex: 21,
       arguments: [value],
       original: (args) {
         this._target.keepAliveInterval = (args[0] as Duration?);

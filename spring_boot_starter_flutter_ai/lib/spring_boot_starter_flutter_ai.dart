@@ -9,8 +9,11 @@ export 'package:a2ui_agent/a2ui_agent.dart'
     show DirectJsonFormatFactory, ExpressFormatFactory, InferenceFormatFactory;
 export 'package:a2ui_core/a2ui_core.dart'
     show
+        A2uiError,
+        A2uiErrorDetail,
         A2uiRendererAction,
         A2uiRendererError,
+        A2uiValidationError,
         MessageProcessor,
         OpenUrlCallback,
         RendererToAgentMessage,

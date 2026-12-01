@@ -60,16 +60,11 @@ void main() {
           expect(context.startupFailure, isNull);
           final model = context.getBean<ChatModel>();
           await model.call(Prompt.text('A book'));
-          expect(
-            server.lastRequest.headers['authorization'],
-            'Bearer sk-first',
-          );
+          expect(server.lastRequest.headers['x-api-key'], 'sk-first');
           current = 'sk-second';
           await model.stream(Prompt.text('A book')).toList();
-          expect(
-            server.lastRequest.headers['authorization'],
-            'Bearer sk-second',
-          );
+          expect(server.lastRequest.headers['x-api-key'], 'sk-second');
+          expect(server.lastRequest.headers['authorization'], isNull);
         });
   });
 
@@ -81,14 +76,13 @@ void main() {
         .withBean<ApiKey>(() => const NoopApiKey(), name: 'anthropicApiKey')
         .runAsync((context) async {
           await context.getBean<ChatModel>().call(Prompt.text('x'));
+          expect(server.lastRequest.headers['x-api-key'], isNull);
           expect(server.lastRequest.headers['authorization'], isNull);
         });
     await _anthropicRunner(server).runAsync((context) async {
       await context.getBean<ChatModel>().call(Prompt.text('x'));
-      expect(
-        server.lastRequest.headers['authorization'],
-        'Bearer sk-properties',
-      );
+      expect(server.lastRequest.headers['x-api-key'], 'sk-properties');
+      expect(server.lastRequest.headers['authorization'], isNull);
     });
   });
 
@@ -131,9 +125,10 @@ void main() {
         });
   });
 
-  test('without a key property, the environment variables: '
-      'ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, OPENAI_API_KEY to their '
-      "provider's own host", () async {
+  test('without a key property, the environment variables to their '
+      "provider's own host: ANTHROPIC_API_KEY in x-api-key, else "
+      'ANTHROPIC_AUTH_TOKEN as a Bearer token with the OAuth beta; '
+      'OPENAI_API_KEY', () async {
     final server = MockHttpTransport()
       ..when(HttpMethod.post, _anthropic).respond(200, json: _message)
       ..when(
@@ -141,12 +136,36 @@ void main() {
         'https://api.openai.com/v1/embeddings',
       ).respond(200, json: _embeddings);
     await _anthropicFromEnvironment(server, {
+      'ANTHROPIC_API_KEY': 'sk-ant-env',
       'ANTHROPIC_AUTH_TOKEN': 'sk-token',
     }).runAsync((context) async {
       expect(context.startupFailure, isNull);
       await context.getBean<ChatModel>().call(Prompt.text('x'));
       expect(server.lastRequest.url.toString(), _anthropic);
+      expect(server.lastRequest.headers['x-api-key'], 'sk-ant-env');
+      expect(server.lastRequest.headers['authorization'], isNull);
+      expect(server.lastRequest.headers['anthropic-beta'], isNull);
+    });
+    await _anthropicFromEnvironment(server, {
+      'ANTHROPIC_AUTH_TOKEN': 'sk-token',
+    }).runAsync((context) async {
+      expect(context.startupFailure, isNull);
+      await context.getBean<ChatModel>().call(Prompt.text('x'));
       expect(server.lastRequest.headers['authorization'], 'Bearer sk-token');
+      expect(server.lastRequest.headers['anthropic-beta'], 'oauth-2025-04-20');
+      expect(server.lastRequest.headers['x-api-key'], isNull);
+    });
+    // A request with betas of its own keeps them, the OAuth one added.
+    await _anthropicFromEnvironment(
+      server,
+      {'ANTHROPIC_AUTH_TOKEN': 'sk-token'},
+      ['spring.ai.anthropic.chat.http-headers.anthropic-beta=files-api'],
+    ).runAsync((context) async {
+      await context.getBean<ChatModel>().call(Prompt.text('x'));
+      expect(
+        server.lastRequest.headers['anthropic-beta'],
+        'files-api,oauth-2025-04-20',
+      );
     });
     await _openAiEmbeddingFromEnvironment(server, const [], {
       'OPENAI_API_KEY': 'sk-env',
@@ -176,14 +195,15 @@ void main() {
       expect(context.startupFailure, isNull);
       await context.getBean<ChatModel>().call(Prompt.text('x'));
       expect(server.lastRequest.url.toString(), proxy);
+      expect(server.lastRequest.headers['x-api-key'], isNull);
       expect(server.lastRequest.headers['authorization'], isNull);
     });
     await _anthropicFromEnvironment(server, environment, [
-      r'spring.ai.anthropic.api-key=${ANTHROPIC_AUTH_TOKEN}',
+      r'spring.ai.anthropic.api-key=${ANTHROPIC_API_KEY}',
     ]).runAsync((context) async {
       await context.getBean<ChatModel>().call(Prompt.text('x'));
       expect(server.lastRequest.url.toString(), proxy);
-      expect(server.lastRequest.headers['authorization'], 'Bearer sk-token');
+      expect(server.lastRequest.headers['x-api-key'], 'sk-ant-env');
     });
     await _openAiEmbeddingFromEnvironment(server, [
       'spring.ai.openai.base-url=https://api.groq.test/openai/v1',

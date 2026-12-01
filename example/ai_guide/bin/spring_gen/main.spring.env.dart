@@ -958,6 +958,13 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_MCP_SERVER_CAPABILITIES_RESOURCE': String.fromEnvironment(
       'SPRING_AI_MCP_SERVER_CAPABILITIES_RESOURCE',
     ),
+  if (bool.hasEnvironment(
+    'SPRING_AI_MCP_SERVER_CAPABILITIES_RESOURCESUBSCRIBE',
+  ))
+    'SPRING_AI_MCP_SERVER_CAPABILITIES_RESOURCESUBSCRIBE':
+        String.fromEnvironment(
+          'SPRING_AI_MCP_SERVER_CAPABILITIES_RESOURCESUBSCRIBE',
+        ),
   if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_CAPABILITIES_TOOL'))
     'SPRING_AI_MCP_SERVER_CAPABILITIES_TOOL': String.fromEnvironment(
       'SPRING_AI_MCP_SERVER_CAPABILITIES_TOOL',
@@ -980,6 +987,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_INSTRUCTIONS'))
     'SPRING_AI_MCP_SERVER_INSTRUCTIONS': String.fromEnvironment(
       'SPRING_AI_MCP_SERVER_INSTRUCTIONS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MAXREQUESTSIZE'))
+    'SPRING_AI_MCP_SERVER_MAXREQUESTSIZE': String.fromEnvironment(
+      'SPRING_AI_MCP_SERVER_MAXREQUESTSIZE',
     ),
   if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MAXRESOURCESUBSCRIPTIONS'))
     'SPRING_AI_MCP_SERVER_MAXRESOURCESUBSCRIPTIONS': String.fromEnvironment(
@@ -1024,10 +1035,6 @@ const Map<String, String> _$dartDefines = {
         String.fromEnvironment(
           'SPRING_AI_MCP_SERVER_MODERN_MAXLISTENSTREAMSPERCLIENT',
         ),
-  if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MODERN_MAXREQUESTSIZE'))
-    'SPRING_AI_MCP_SERVER_MODERN_MAXREQUESTSIZE': String.fromEnvironment(
-      'SPRING_AI_MCP_SERVER_MODERN_MAXREQUESTSIZE',
-    ),
   if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MODERN_MCPENDPOINT'))
     'SPRING_AI_MCP_SERVER_MODERN_MCPENDPOINT': String.fromEnvironment(
       'SPRING_AI_MCP_SERVER_MODERN_MCPENDPOINT',
@@ -1035,10 +1042,6 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MODERN_PAGESIZE'))
     'SPRING_AI_MCP_SERVER_MODERN_PAGESIZE': String.fromEnvironment(
       'SPRING_AI_MCP_SERVER_MODERN_PAGESIZE',
-    ),
-  if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MODERN_RESOURCESUBSCRIBE'))
-    'SPRING_AI_MCP_SERVER_MODERN_RESOURCESUBSCRIBE': String.fromEnvironment(
-      'SPRING_AI_MCP_SERVER_MODERN_RESOURCESUBSCRIBE',
     ),
   if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MODERN_SUBSCRIPTIONS'))
     'SPRING_AI_MCP_SERVER_MODERN_SUBSCRIPTIONS': String.fromEnvironment(
@@ -1264,6 +1267,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_AI_MODEL_EMBEDDING'))
     'SPRING_AI_MODEL_EMBEDDING': String.fromEnvironment(
       'SPRING_AI_MODEL_EMBEDDING',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_MODEL_EMBEDDING_TEXT'))
+    'SPRING_AI_MODEL_EMBEDDING_TEXT': String.fromEnvironment(
+      'SPRING_AI_MODEL_EMBEDDING_TEXT',
     ),
   if (bool.hasEnvironment('SPRING_AI_MODEL_IMAGE'))
     'SPRING_AI_MODEL_IMAGE': String.fromEnvironment('SPRING_AI_MODEL_IMAGE'),
@@ -3954,6 +3961,13 @@ const Map<String, String> _$dartDefines = {
     'spring.ai.mcp.server.capabilities.resource': String.fromEnvironment(
       'spring.ai.mcp.server.capabilities.resource',
     ),
+  if (bool.hasEnvironment(
+    'spring.ai.mcp.server.capabilities.resource-subscribe',
+  ))
+    'spring.ai.mcp.server.capabilities.resource-subscribe':
+        String.fromEnvironment(
+          'spring.ai.mcp.server.capabilities.resource-subscribe',
+        ),
   if (bool.hasEnvironment('spring.ai.mcp.server.capabilities.tool'))
     'spring.ai.mcp.server.capabilities.tool': String.fromEnvironment(
       'spring.ai.mcp.server.capabilities.tool',
@@ -3976,6 +3990,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.ai.mcp.server.instructions'))
     'spring.ai.mcp.server.instructions': String.fromEnvironment(
       'spring.ai.mcp.server.instructions',
+    ),
+  if (bool.hasEnvironment('spring.ai.mcp.server.max-request-size'))
+    'spring.ai.mcp.server.max-request-size': String.fromEnvironment(
+      'spring.ai.mcp.server.max-request-size',
     ),
   if (bool.hasEnvironment('spring.ai.mcp.server.max-resource-subscriptions'))
     'spring.ai.mcp.server.max-resource-subscriptions': String.fromEnvironment(
@@ -4020,10 +4038,6 @@ const Map<String, String> _$dartDefines = {
         String.fromEnvironment(
           'spring.ai.mcp.server.modern.max-listen-streams-per-client',
         ),
-  if (bool.hasEnvironment('spring.ai.mcp.server.modern.max-request-size'))
-    'spring.ai.mcp.server.modern.max-request-size': String.fromEnvironment(
-      'spring.ai.mcp.server.modern.max-request-size',
-    ),
   if (bool.hasEnvironment('spring.ai.mcp.server.modern.mcp-endpoint'))
     'spring.ai.mcp.server.modern.mcp-endpoint': String.fromEnvironment(
       'spring.ai.mcp.server.modern.mcp-endpoint',
@@ -4031,10 +4045,6 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.ai.mcp.server.modern.page-size'))
     'spring.ai.mcp.server.modern.page-size': String.fromEnvironment(
       'spring.ai.mcp.server.modern.page-size',
-    ),
-  if (bool.hasEnvironment('spring.ai.mcp.server.modern.resource-subscribe'))
-    'spring.ai.mcp.server.modern.resource-subscribe': String.fromEnvironment(
-      'spring.ai.mcp.server.modern.resource-subscribe',
     ),
   if (bool.hasEnvironment('spring.ai.mcp.server.modern.subscriptions'))
     'spring.ai.mcp.server.modern.subscriptions': String.fromEnvironment(
@@ -4262,6 +4272,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.ai.model.embedding'))
     'spring.ai.model.embedding': String.fromEnvironment(
       'spring.ai.model.embedding',
+    ),
+  if (bool.hasEnvironment('spring.ai.model.embedding.text'))
+    'spring.ai.model.embedding.text': String.fromEnvironment(
+      'spring.ai.model.embedding.text',
     ),
   if (bool.hasEnvironment('spring.ai.model.image'))
     'spring.ai.model.image': String.fromEnvironment('spring.ai.model.image'),

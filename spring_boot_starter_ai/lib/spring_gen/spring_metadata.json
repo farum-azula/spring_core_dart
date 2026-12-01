@@ -5,11 +5,11 @@
     {
       "name": "spring.ai.anthropic.api-key",
       "type": "String?",
-      "description": "The API key, sent as `Authorization: Bearer`. Default: none.",
+      "description": "The API key, sent as `x-api-key`. Default: none (the environment variable `ANTHROPIC_API_KEY` for `https://api.anthropic.com`).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 41,
+      "line": 42,
       "class": "AnthropicProperties"
     },
     {
@@ -29,7 +29,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 175,
+      "line": 176,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -39,7 +39,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 167,
+      "line": 168,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 163,
+      "line": 164,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -59,7 +59,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 171,
+      "line": 172,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -69,7 +69,7 @@
       "default": "none",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 158,
+      "line": 159,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -79,7 +79,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 94,
+      "line": 95,
       "class": "AnthropicChatProperties"
     },
     {
@@ -89,7 +89,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 117,
+      "line": 118,
       "class": "AnthropicChatProperties"
     },
     {
@@ -99,7 +99,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 110,
+      "line": 111,
       "class": "AnthropicChatProperties"
     },
     {
@@ -109,7 +109,7 @@
       "default": 4096,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 63,
+      "line": 64,
       "class": "AnthropicChatProperties"
     },
     {
@@ -129,7 +129,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 60,
+      "line": 61,
       "class": "AnthropicChatProperties"
     },
     {
@@ -169,7 +169,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 107,
+      "line": 108,
       "class": "AnthropicChatProperties"
     },
     {
@@ -179,7 +179,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 70,
+      "line": 71,
       "class": "AnthropicChatProperties"
     },
     {
@@ -189,7 +189,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 74,
+      "line": 75,
       "class": "AnthropicChatProperties"
     },
     {
@@ -259,7 +259,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 80,
+      "line": 81,
       "class": "AnthropicChatProperties"
     },
     {
@@ -269,7 +269,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 77,
+      "line": 78,
       "class": "AnthropicChatProperties"
     },
     {
@@ -359,7 +359,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 48,
+      "line": 49,
       "class": "AnthropicProperties"
     },
     {
@@ -369,7 +369,7 @@
       "default": "60s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 45,
+      "line": 46,
       "class": "AnthropicProperties"
     },
     {
@@ -406,7 +406,7 @@
       "name": "spring.ai.chat.client.tool-calling.advisor-order",
       "type": "int",
       "description": "The tool loop's place among the advisors. Default: `Ordered.highestPrecedence + 300`.",
-      "default": null,
+      "default": -2147483348,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/chat_client_properties.dart",
       "line": 44,
@@ -426,7 +426,7 @@
       "name": "spring.ai.chat.client.tool-search-advisor.advisor-order",
       "type": "int",
       "description": "The loop's place among the advisors. Default: `Ordered.highestPrecedence + 300`.",
-      "default": null,
+      "default": -2147483348,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/toolsearch_autoconfigure/tool_search_properties.dart",
       "line": 50,
@@ -516,7 +516,7 @@
       "name": "spring.ai.chat.client.tool-search-advisor.session-id-key-name",
       "type": "String",
       "description": "The advisor param of the session. Default: `chat_memory_conversation_id`.",
-      "default": null,
+      "default": "chat_memory_conversation_id",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/toolsearch_autoconfigure/tool_search_properties.dart",
       "line": 39,
@@ -616,7 +616,7 @@
       "name": "spring.ai.deepseek.chat.beta-prefix-path",
       "type": "String",
       "description": "The path a chat prefix completion (DeepSeek's beta) puts before [completionsPath]. Default: `/beta`.",
-      "default": null,
+      "default": "/beta",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/deepseek/deepseek_properties.dart",
       "line": 65,
@@ -626,7 +626,7 @@
       "name": "spring.ai.deepseek.chat.completions-path",
       "type": "String",
       "description": "The path of the chat completions, after the base URL. Default: `/chat/completions`.",
-      "default": null,
+      "default": "/chat/completions",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/deepseek/deepseek_properties.dart",
       "line": 61,
@@ -1709,7 +1709,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 132,
+      "line": 138,
       "class": "McpServerAnnotationScannerProperties"
     },
     {
@@ -1719,7 +1719,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 149,
+      "line": 155,
       "class": "McpServerCapabilityProperties"
     },
     {
@@ -1729,7 +1729,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 146,
+      "line": 152,
       "class": "McpServerCapabilityProperties"
     },
     {
@@ -1739,7 +1739,17 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 143,
+      "line": 149,
+      "class": "McpServerCapabilityProperties"
+    },
+    {
+      "name": "spring.ai.mcp.server.capabilities.resource-subscribe",
+      "type": "bool",
+      "description": "Whether a client may subscribe to a resource's changes (`resources/subscribe`, a resource named by `subscriptions/listen`), whatever the protocol. Default: `false` (not in Spring AI).",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
+      "line": 160,
       "class": "McpServerCapabilityProperties"
     },
     {
@@ -1749,7 +1759,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 140,
+      "line": 146,
       "class": "McpServerCapabilityProperties"
     },
     {
@@ -1793,6 +1803,16 @@
       "class": "McpServerProperties"
     },
     {
+      "name": "spring.ai.mcp.server.max-request-size",
+      "type": "int",
+      "description": "The largest body the HTTP server reads, in bytes, whatever its protocol; a larger one is refused with `413`. Default: 16 MB (not in Spring AI).",
+      "default": 16777216,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
+      "line": 127,
+      "class": "McpServerProperties"
+    },
+    {
       "name": "spring.ai.mcp.server.max-resource-subscriptions",
       "type": "int",
       "description": "The most resources a session subscribes to (`resources/subscribe`) and a `subscriptions/listen` stream names; one more is refused with an `invalid params` error. Default: 100 (not in Spring AI).",
@@ -1829,17 +1849,17 @@
       "default": "private",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 197,
+      "line": 208,
       "class": "McpServerModernProperties"
     },
     {
       "name": "spring.ai.mcp.server.modern.discover-ttl",
       "type": "Duration",
       "description": "How long a client may keep `server/discover`'s answer. Default: 0 (not at all).",
-      "default": null,
+      "default": "0s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 193,
+      "line": 204,
       "class": "McpServerModernProperties"
     },
     {
@@ -1849,7 +1869,7 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 238,
+      "line": 241,
       "class": "McpServerModernProperties"
     },
     {
@@ -1859,17 +1879,17 @@
       "default": "private",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 206,
+      "line": 217,
       "class": "McpServerModernProperties"
     },
     {
       "name": "spring.ai.mcp.server.modern.list-ttl",
       "type": "Duration",
       "description": "How long a client may keep a list (`tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`). Default: 0 (not at all). A read is kept as its resource says (`@McpResource(ttlMs:)`).",
-      "default": null,
+      "default": "0s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 202,
+      "line": 213,
       "class": "McpServerModernProperties"
     },
     {
@@ -1879,7 +1899,7 @@
       "default": 1000,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 226,
+      "line": 237,
       "class": "McpServerModernProperties"
     },
     {
@@ -1889,17 +1909,7 @@
       "default": 16,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 221,
-      "class": "McpServerModernProperties"
-    },
-    {
-      "name": "spring.ai.mcp.server.modern.max-request-size",
-      "type": "int",
-      "description": "The largest body read, in bytes. Default: 16 MB.",
-      "default": null,
-      "deprecated": null,
-      "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 230,
+      "line": 232,
       "class": "McpServerModernProperties"
     },
     {
@@ -1909,7 +1919,7 @@
       "default": "/mcp",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 186,
+      "line": 197,
       "class": "McpServerModernProperties"
     },
     {
@@ -1919,17 +1929,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 211,
-      "class": "McpServerModernProperties"
-    },
-    {
-      "name": "spring.ai.mcp.server.modern.resource-subscribe",
-      "type": "bool",
-      "description": "Whether a client may subscribe to a resource's changes. Default: `false`.",
-      "default": false,
-      "deprecated": null,
-      "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 234,
+      "line": 222,
       "class": "McpServerModernProperties"
     },
     {
@@ -1939,7 +1939,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 215,
+      "line": 226,
       "class": "McpServerModernProperties"
     },
     {
@@ -1951,7 +1951,7 @@
       ],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 189,
+      "line": 200,
       "class": "McpServerModernProperties"
     },
     {
@@ -2031,7 +2031,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 167,
+      "line": 178,
       "class": "McpServerStreamableHttpProperties"
     },
     {
@@ -2041,7 +2041,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 163,
+      "line": 174,
       "class": "McpServerStreamableHttpProperties"
     },
     {
@@ -2051,7 +2051,7 @@
       "default": 2,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 173,
+      "line": 184,
       "class": "McpServerStreamableHttpProperties"
     },
     {
@@ -2061,7 +2061,7 @@
       "default": "/mcp",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 160,
+      "line": 171,
       "class": "McpServerStreamableHttpProperties"
     },
     {
@@ -2398,7 +2398,7 @@
       "name": "spring.ai.mistralai.moderation.model",
       "type": "String",
       "description": "The model. Default: `mistral-moderation-latest`, Spring AI's and Mistral AI's only moderation model.",
-      "default": null,
+      "default": "mistral-moderation-latest",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mistral_ai_moderation/mistral_ai_moderation_properties.dart",
       "line": 33,
@@ -2468,7 +2468,7 @@
       "name": "spring.ai.mistralai.ocr.model",
       "type": "String",
       "description": "The model. Default: `mistral-ocr-latest`, Spring AI's and Mistral AI's OCR model.",
-      "default": null,
+      "default": "mistral-ocr-latest",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mistral_ai_ocr/mistral_ai_ocr_properties.dart",
       "line": 36,
@@ -2533,6 +2533,16 @@
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
       "line": 28,
       "class": "ModelSelectionProperties"
+    },
+    {
+      "name": "spring.ai.model.embedding.text",
+      "type": "String?",
+      "description": "The text embedding model: `google-genai`. Default: none.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/editor_only/text_embedding_model_selection_properties.dart",
+      "line": 21,
+      "class": "TextEmbeddingModelSelectionProperties"
     },
     {
       "name": "spring.ai.model.image",
@@ -3461,7 +3471,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 282,
+      "line": 281,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3531,7 +3541,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 278,
+      "line": 277,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3727,11 +3737,11 @@
     {
       "name": "spring.ai.openai.chat.store",
       "type": "bool?",
-      "description": "Whether OpenAI keeps the answers on its servers (`store`). Default: none, which the Responses model sends as `false` (nothing kept unless asked) and the Chat Completions model leaves to the server (OpenAI keeps nothing).",
+      "description": "Whether OpenAI keeps the Chat Completions model's answers on its servers (`store`). Default: none, left to the server (OpenAI keeps nothing). The Responses model is stateless and always sends `false`.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 275,
+      "line": 274,
       "class": "OpenAiChatProperties"
     },
     {
@@ -4448,7 +4458,7 @@
       "name": "spring.ai.openai.moderation.model",
       "type": "String",
       "description": "The model. Default: `omni-moderation-latest`, Spring AI's and OpenAI's: the moderation endpoint is free to use.",
-      "default": null,
+      "default": "omni-moderation-latest",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
       "line": 63,
@@ -4987,7 +4997,7 @@
     {
       "name": "spring.ai.session.repository.jdbc.enabled",
       "type": "bool",
-      "description": "Whether the JDBC session repository's module is in the build and makes the `jdbcSessionRepository` bean (with `spring.ai.session. enabled`). Default: `false`.",
+      "description": "Whether the JDBC session repository's module is in the build and makes the `jdbcSessionRepository` bean (with `spring.ai.session.enabled`). Default: `false`.",
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/session_jdbc/jdbc_session_repository_properties.dart",
@@ -5058,7 +5068,7 @@
       "name": "spring.ai.systemone.base-url",
       "type": "String",
       "description": "The API root: TypeSafe's, or that of Laya, llmman or another server of the protocol. Default: `https://api.typesafe.ai`.",
-      "default": null,
+      "default": "https://api.typesafe.ai",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
       "line": 28,
@@ -5078,7 +5088,7 @@
       "name": "spring.ai.systemone.decision.provider",
       "type": "String",
       "description": "The provider's name in the observations, such as `laya` or `llmman`. Default: `systemone`.",
-      "default": null,
+      "default": "systemone",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
       "line": 69,
@@ -5178,7 +5188,7 @@
       "name": "spring.ai.tools.limits.max-calls-per-tool-default",
       "type": "int",
       "description": "Calls of one tool in a turn. Default: 40.",
-      "default": null,
+      "default": 40,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/tool_calling_properties.dart",
       "line": 64,
@@ -5198,7 +5208,7 @@
       "name": "spring.ai.tools.limits.max-total-tool-calls",
       "type": "int",
       "description": "Calls of all tools in a turn. Default: 150.",
-      "default": null,
+      "default": 150,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/tool_calling_properties.dart",
       "line": 74,
@@ -5208,7 +5218,7 @@
       "name": "spring.ai.tools.limits.on-limit-exceeded",
       "type": "ToolCallLimitBehavior",
       "description": "What happens at a limit: `throw` (the loop ends with an answer saying so) or `return-error-response` (the model is told; a model that calls a tool again over a limit it was told of ends the loop as with `throw`, where Spring AI's loop has no such ceiling). Default: `throw`.",
-      "default": "throw-",
+      "default": "throw",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/tool_calling_properties.dart",
       "line": 81,
@@ -5720,7 +5730,7 @@
       "name": "spring.ai.tools.limits.on-limit-exceeded",
       "values": [
         {
-          "value": "throw-",
+          "value": "throw",
           "description": "The loop ends with a [ToolCallLimitExceededException] (the `ToolCallingAdvisor` turns it into an answer whose finish reason is [ToolCallLimitExceededException.finishReason])."
         },
         {
@@ -5811,7 +5821,7 @@
         "springBootStarterAiAnthropicAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_configuration.dart",
-      "line": 67,
+      "line": 88,
       "injects": [
         {
           "parameter": "properties",
@@ -5848,7 +5858,7 @@
         "springBootStarterAiAnthropicAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_configuration.dart",
-      "line": 56,
+      "line": 77,
       "injects": [
         {
           "parameter": "properties",
@@ -5883,7 +5893,7 @@
         "springBootStarterAiAnthropicAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_configuration.dart",
-      "line": 103,
+      "line": 137,
       "injects": [
         {
           "parameter": "api",
@@ -5972,7 +5982,7 @@
         "springBootStarterAiAnthropicAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_configuration.dart",
-      "line": 22,
+      "line": 27,
       "injects": [],
       "members": [
         {
@@ -6032,7 +6042,7 @@
         "springBootStarterAiAnthropicAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_configuration.dart",
-      "line": 31,
+      "line": 36,
       "injects": [
         {
           "parameter": "properties",
@@ -10868,7 +10878,7 @@
         "springBootStarterAiMcpServerAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 128,
+      "line": 134,
       "injects": [],
       "members": [
         {
@@ -10946,7 +10956,7 @@
         "springBootStarterAiMcpServerAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 184,
+      "line": 195,
       "injects": [],
       "members": [
         {
@@ -10985,11 +10995,6 @@
           "type": "int"
         },
         {
-          "name": "maxRequestSize",
-          "kind": "field",
-          "type": "int"
-        },
-        {
           "name": "mcpEndpoint",
           "kind": "field",
           "type": "String"
@@ -10998,11 +11003,6 @@
           "name": "pageSize",
           "kind": "field",
           "type": "int?"
-        },
-        {
-          "name": "resourceSubscribe",
-          "kind": "field",
-          "type": "bool"
         },
         {
           "name": "subscriptions",
@@ -11068,6 +11068,11 @@
           "name": "instructions",
           "kind": "field",
           "type": "String?"
+        },
+        {
+          "name": "maxRequestSize",
+          "kind": "field",
+          "type": "int"
         },
         {
           "name": "maxResourceSubscriptions",
@@ -11156,7 +11161,7 @@
         "springBootStarterAiMcpServerAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 158,
+      "line": 169,
       "injects": [],
       "members": [
         {

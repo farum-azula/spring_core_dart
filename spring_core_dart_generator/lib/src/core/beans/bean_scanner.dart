@@ -639,9 +639,13 @@ class BeanScanner {
         final annotation = _component.firstAnnotationOf(element);
         // Like Spring's scan (isCandidateComponent), an abstract class is
         // no candidate unless it has @Lookup methods. Spring skips it
-        // without a word; a stereotype on it is a mistake the build names.
+        // without a word; a stereotype on it is a mistake the build names,
+        // but for an abstract @ConfigurationProperties class: it describes
+        // keys for the editors only (spring_metadata.json), bound by
+        // nothing.
         if (element.isAbstract && !hasLookupMethods(element)) {
-          if (annotation?.type?.element?.name case final stereotype?) {
+          if (annotation?.type?.element?.name case final stereotype?
+              when !_configurationProperties.hasAnnotationOf(element)) {
             _fail(
               '@$stereotype on the ${_classKind(element)} class '
               '${element.name}: it cannot be created, so it is no bean and '

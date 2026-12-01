@@ -264,9 +264,12 @@ Intelligence or Gemini Nano, model files such as Gemma) is small:
   `release()`, one generation at a time, `generate(Prompt)` as a stream.
 - `StreamAggregatingChatModel` (`call` from `stream`), `SnapshotsToDeltas`
   for engines that stream whole snapshots, `BatchingEmbeddingModel`.
-- The capabilities are used: an image sent to a model without vision
-  fails at once, `entity<T>()` uses a model's schema mode when it has one,
-  A2UI picks the compact format and prunes the catalog for small windows.
+- The capabilities are used: an image sent to a model without vision, or
+  tools to one that calls none, fails at once; A2UI picks the compact
+  format and prunes the catalog for small windows. `jsonSchema` only
+  describes the adapter: `entity<T>()` hands a schema to options that take
+  one (`StructuredOutputChatOptions`, with `useProviderStructuredOutput()`)
+  and puts the format in the prompt otherwise.
 - Contract tests for an application's `ChatModel` and `EmbeddingModel`,
   and a docs section with two complete adapters (an OS model, a model
   file).

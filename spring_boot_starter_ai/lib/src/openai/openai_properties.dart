@@ -268,10 +268,9 @@ class OpenAiChatProperties {
   /// `safety-identifier` and `prompt-cache-key`). Default: none.
   String? user;
 
-  /// Whether OpenAI keeps the answers on its servers (`store`). Default:
-  /// none, which the Responses model sends as `false` (nothing kept unless
-  /// asked) and the Chat Completions model leaves to the server (OpenAI
-  /// keeps nothing).
+  /// Whether OpenAI keeps the Chat Completions model's answers on its
+  /// servers (`store`). Default: none, left to the server (OpenAI keeps
+  /// nothing). The Responses model is stateless and always sends `false`.
   bool? store;
 
   /// Up to 16 key-value pairs kept with a stored answer. Default: none.

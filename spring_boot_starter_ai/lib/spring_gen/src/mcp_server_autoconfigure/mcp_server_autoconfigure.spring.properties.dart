@@ -84,95 +84,95 @@ void _$set39(_i1.McpServerProperties object, Object? value) =>
 Object? _$get40(_i1.McpServerProperties object) => object.sessionIdleTimeout;
 void _$set41(_i1.McpServerProperties object, Object? value) =>
     object.sessionIdleTimeout = (value as Duration);
-_i1.McpServerProperties _$create42(
+Object? _$get42(_i1.McpServerProperties object) => object.maxRequestSize;
+void _$set43(_i1.McpServerProperties object, Object? value) =>
+    object.maxRequestSize = (value as int);
+_i1.McpServerProperties _$create44(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.McpServerProperties();
-Object? _$get43(_i1.McpServerCapabilityProperties object) => object.tool;
-void _$set44(_i1.McpServerCapabilityProperties object, Object? value) =>
-    object.tool = (value as bool);
-Object? _$get45(_i1.McpServerCapabilityProperties object) => object.resource;
+Object? _$get45(_i1.McpServerCapabilityProperties object) => object.tool;
 void _$set46(_i1.McpServerCapabilityProperties object, Object? value) =>
-    object.resource = (value as bool);
-Object? _$get47(_i1.McpServerCapabilityProperties object) => object.prompt;
+    object.tool = (value as bool);
+Object? _$get47(_i1.McpServerCapabilityProperties object) => object.resource;
 void _$set48(_i1.McpServerCapabilityProperties object, Object? value) =>
-    object.prompt = (value as bool);
-Object? _$get49(_i1.McpServerCapabilityProperties object) => object.completion;
+    object.resource = (value as bool);
+Object? _$get49(_i1.McpServerCapabilityProperties object) => object.prompt;
 void _$set50(_i1.McpServerCapabilityProperties object, Object? value) =>
+    object.prompt = (value as bool);
+Object? _$get51(_i1.McpServerCapabilityProperties object) => object.completion;
+void _$set52(_i1.McpServerCapabilityProperties object, Object? value) =>
     object.completion = (value as bool);
-_i1.McpServerCapabilityProperties _$create51(
+Object? _$get53(_i1.McpServerCapabilityProperties object) =>
+    object.resourceSubscribe;
+void _$set54(_i1.McpServerCapabilityProperties object, Object? value) =>
+    object.resourceSubscribe = (value as bool);
+_i1.McpServerCapabilityProperties _$create55(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.McpServerCapabilityProperties();
-Object? _$get52(_i1.McpServerAnnotationScannerProperties object) =>
+Object? _$get56(_i1.McpServerAnnotationScannerProperties object) =>
     object.enabled;
-void _$set53(_i1.McpServerAnnotationScannerProperties object, Object? value) =>
+void _$set57(_i1.McpServerAnnotationScannerProperties object, Object? value) =>
     object.enabled = (value as bool);
-_i1.McpServerAnnotationScannerProperties _$create54(
+_i1.McpServerAnnotationScannerProperties _$create58(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.McpServerAnnotationScannerProperties();
-Object? _$get55(_i1.McpServerStreamableHttpProperties object) =>
-    object.mcpEndpoint;
-void _$set56(_i1.McpServerStreamableHttpProperties object, Object? value) =>
-    object.mcpEndpoint = (value as String);
-Object? _$get57(_i1.McpServerStreamableHttpProperties object) =>
-    object.keepAliveInterval;
-void _$set58(_i1.McpServerStreamableHttpProperties object, Object? value) =>
-    object.keepAliveInterval = (value as Duration?);
 Object? _$get59(_i1.McpServerStreamableHttpProperties object) =>
-    object.disallowDelete;
+    object.mcpEndpoint;
 void _$set60(_i1.McpServerStreamableHttpProperties object, Object? value) =>
-    object.disallowDelete = (value as bool);
+    object.mcpEndpoint = (value as String);
 Object? _$get61(_i1.McpServerStreamableHttpProperties object) =>
-    object.maxStreamsPerSession;
+    object.keepAliveInterval;
 void _$set62(_i1.McpServerStreamableHttpProperties object, Object? value) =>
+    object.keepAliveInterval = (value as Duration?);
+Object? _$get63(_i1.McpServerStreamableHttpProperties object) =>
+    object.disallowDelete;
+void _$set64(_i1.McpServerStreamableHttpProperties object, Object? value) =>
+    object.disallowDelete = (value as bool);
+Object? _$get65(_i1.McpServerStreamableHttpProperties object) =>
+    object.maxStreamsPerSession;
+void _$set66(_i1.McpServerStreamableHttpProperties object, Object? value) =>
     object.maxStreamsPerSession = (value as int);
-_i1.McpServerStreamableHttpProperties _$create63(
+_i1.McpServerStreamableHttpProperties _$create67(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.McpServerStreamableHttpProperties();
-Object? _$get64(_i1.McpServerModernProperties object) => object.mcpEndpoint;
-void _$set65(_i1.McpServerModernProperties object, Object? value) =>
-    object.mcpEndpoint = (value as String);
-Object? _$get66(_i1.McpServerModernProperties object) =>
-    object.supportedVersions;
-void _$set67(_i1.McpServerModernProperties object, Object? value) =>
-    object.supportedVersions = (value as List<String>);
-Object? _$get68(_i1.McpServerModernProperties object) => object.discoverTtl;
+Object? _$get68(_i1.McpServerModernProperties object) => object.mcpEndpoint;
 void _$set69(_i1.McpServerModernProperties object, Object? value) =>
-    object.discoverTtl = (value as Duration);
+    object.mcpEndpoint = (value as String);
 Object? _$get70(_i1.McpServerModernProperties object) =>
-    object.discoverCacheScope;
+    object.supportedVersions;
 void _$set71(_i1.McpServerModernProperties object, Object? value) =>
-    object.discoverCacheScope = (value as _i3.McpCacheScope);
-Object? _$get72(_i1.McpServerModernProperties object) => object.listTtl;
+    object.supportedVersions = (value as List<String>);
+Object? _$get72(_i1.McpServerModernProperties object) => object.discoverTtl;
 void _$set73(_i1.McpServerModernProperties object, Object? value) =>
-    object.listTtl = (value as Duration);
-Object? _$get74(_i1.McpServerModernProperties object) => object.listCacheScope;
+    object.discoverTtl = (value as Duration);
+Object? _$get74(_i1.McpServerModernProperties object) =>
+    object.discoverCacheScope;
 void _$set75(_i1.McpServerModernProperties object, Object? value) =>
-    object.listCacheScope = (value as _i3.McpCacheScope);
-Object? _$get76(_i1.McpServerModernProperties object) => object.pageSize;
+    object.discoverCacheScope = (value as _i3.McpCacheScope);
+Object? _$get76(_i1.McpServerModernProperties object) => object.listTtl;
 void _$set77(_i1.McpServerModernProperties object, Object? value) =>
-    object.pageSize = (value as int?);
-Object? _$get78(_i1.McpServerModernProperties object) => object.subscriptions;
+    object.listTtl = (value as Duration);
+Object? _$get78(_i1.McpServerModernProperties object) => object.listCacheScope;
 void _$set79(_i1.McpServerModernProperties object, Object? value) =>
-    object.subscriptions = (value as bool);
-Object? _$get80(_i1.McpServerModernProperties object) =>
-    object.maxListenStreamsPerClient;
+    object.listCacheScope = (value as _i3.McpCacheScope);
+Object? _$get80(_i1.McpServerModernProperties object) => object.pageSize;
 void _$set81(_i1.McpServerModernProperties object, Object? value) =>
-    object.maxListenStreamsPerClient = (value as int);
-Object? _$get82(_i1.McpServerModernProperties object) =>
-    object.maxListenStreams;
+    object.pageSize = (value as int?);
+Object? _$get82(_i1.McpServerModernProperties object) => object.subscriptions;
 void _$set83(_i1.McpServerModernProperties object, Object? value) =>
-    object.maxListenStreams = (value as int);
-Object? _$get84(_i1.McpServerModernProperties object) => object.maxRequestSize;
+    object.subscriptions = (value as bool);
+Object? _$get84(_i1.McpServerModernProperties object) =>
+    object.maxListenStreamsPerClient;
 void _$set85(_i1.McpServerModernProperties object, Object? value) =>
-    object.maxRequestSize = (value as int);
+    object.maxListenStreamsPerClient = (value as int);
 Object? _$get86(_i1.McpServerModernProperties object) =>
-    object.resourceSubscribe;
+    object.maxListenStreams;
 void _$set87(_i1.McpServerModernProperties object, Object? value) =>
-    object.resourceSubscribe = (value as bool);
+    object.maxListenStreams = (value as int);
 Object? _$get88(_i1.McpServerModernProperties object) =>
     object.keepAliveInterval;
 void _$set89(_i1.McpServerModernProperties object, Object? value) =>
@@ -351,6 +351,13 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         get: _$get40,
         set: _$set41,
       ),
+      _i4.IntrospectedProperty<_i1.McpServerProperties>(
+        r'maxRequestSize',
+        typeInfo: _i4.ClassType<int>(),
+        get: _$get42,
+        set: _$set43,
+        annotations: [_i4.Positive()],
+      ),
     ],
     annotations: [
       _i4.ConfigurationProperties(r'spring.ai.mcp.server'),
@@ -361,7 +368,7 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
     instantiate: _i1.McpServerProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.McpServerProperties>(
       parameters: [],
-      create: _$create42,
+      create: _$create44,
     ),
   ),
   const _i4.Introspection<_i1.McpServerCapabilityProperties>(
@@ -372,19 +379,11 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get43,
-        set: _$set44,
-      ),
-      _i4.IntrospectedProperty<_i1.McpServerCapabilityProperties>(
-        r'resource',
-        typeInfo: _i4.ClassType<bool>(),
-        hasInitialValue: true,
-        initialValue: true,
         get: _$get45,
         set: _$set46,
       ),
       _i4.IntrospectedProperty<_i1.McpServerCapabilityProperties>(
-        r'prompt',
+        r'resource',
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
@@ -392,12 +391,28 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         set: _$set48,
       ),
       _i4.IntrospectedProperty<_i1.McpServerCapabilityProperties>(
-        r'completion',
+        r'prompt',
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
         get: _$get49,
         set: _$set50,
+      ),
+      _i4.IntrospectedProperty<_i1.McpServerCapabilityProperties>(
+        r'completion',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get51,
+        set: _$set52,
+      ),
+      _i4.IntrospectedProperty<_i1.McpServerCapabilityProperties>(
+        r'resourceSubscribe',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: false,
+        get: _$get53,
+        set: _$set54,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart',
@@ -405,7 +420,7 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
     instantiate: _i1.McpServerCapabilityProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.McpServerCapabilityProperties>(
       parameters: [],
-      create: _$create51,
+      create: _$create55,
     ),
   ),
   const _i4.Introspection<_i1.McpServerAnnotationScannerProperties>(
@@ -416,8 +431,8 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get52,
-        set: _$set53,
+        get: _$get56,
+        set: _$set57,
       ),
     ],
     annotations: [
@@ -429,7 +444,7 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
     constructor:
         _i4.IntrospectedConstructor<_i1.McpServerAnnotationScannerProperties>(
           parameters: [],
-          create: _$create54,
+          create: _$create58,
         ),
   ),
   const _i4.Introspection<_i1.McpServerStreamableHttpProperties>(
@@ -440,31 +455,31 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'/mcp',
-        get: _$get55,
-        set: _$set56,
+        get: _$get59,
+        set: _$set60,
       ),
       _i4.IntrospectedProperty<_i1.McpServerStreamableHttpProperties>(
         r'keepAliveInterval',
         nullable: true,
         typeInfo: _i4.ClassType<Duration>(nullable: true),
-        get: _$get57,
-        set: _$set58,
+        get: _$get61,
+        set: _$set62,
       ),
       _i4.IntrospectedProperty<_i1.McpServerStreamableHttpProperties>(
         r'disallowDelete',
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get59,
-        set: _$set60,
+        get: _$get63,
+        set: _$set64,
       ),
       _i4.IntrospectedProperty<_i1.McpServerStreamableHttpProperties>(
         r'maxStreamsPerSession',
         typeInfo: _i4.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 2,
-        get: _$get61,
-        set: _$set62,
+        get: _$get65,
+        set: _$set66,
         annotations: [_i4.Positive()],
       ),
     ],
@@ -478,7 +493,7 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
     constructor:
         _i4.IntrospectedConstructor<_i1.McpServerStreamableHttpProperties>(
           parameters: [],
-          create: _$create63,
+          create: _$create67,
         ),
   ),
   const _i4.Introspection<_i1.McpServerModernProperties>(
@@ -489,33 +504,17 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'/mcp',
-        get: _$get64,
-        set: _$set65,
-      ),
-      _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
-        r'supportedVersions',
-        typeInfo: _i4.ListType<String>(_i4.ClassType<String>()),
-        get: _$get66,
-        set: _$set67,
-      ),
-      _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
-        r'discoverTtl',
-        typeInfo: _i4.ClassType<Duration>(),
-        hasInitialValue: true,
-        initialValue: Duration.zero,
         get: _$get68,
         set: _$set69,
       ),
       _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
-        r'discoverCacheScope',
-        typeInfo: _i4.EnumType<_i3.McpCacheScope>(_i3.McpCacheScope.values),
-        hasInitialValue: true,
-        initialValue: _i3.McpCacheScope.private,
+        r'supportedVersions',
+        typeInfo: _i4.ListType<String>(_i4.ClassType<String>()),
         get: _$get70,
         set: _$set71,
       ),
       _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
-        r'listTtl',
+        r'discoverTtl',
         typeInfo: _i4.ClassType<Duration>(),
         hasInitialValue: true,
         initialValue: Duration.zero,
@@ -523,7 +522,7 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         set: _$set73,
       ),
       _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
-        r'listCacheScope',
+        r'discoverCacheScope',
         typeInfo: _i4.EnumType<_i3.McpCacheScope>(_i3.McpCacheScope.values),
         hasInitialValue: true,
         initialValue: _i3.McpCacheScope.private,
@@ -531,11 +530,27 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         set: _$set75,
       ),
       _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
+        r'listTtl',
+        typeInfo: _i4.ClassType<Duration>(),
+        hasInitialValue: true,
+        initialValue: Duration.zero,
+        get: _$get76,
+        set: _$set77,
+      ),
+      _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
+        r'listCacheScope',
+        typeInfo: _i4.EnumType<_i3.McpCacheScope>(_i3.McpCacheScope.values),
+        hasInitialValue: true,
+        initialValue: _i3.McpCacheScope.private,
+        get: _$get78,
+        set: _$set79,
+      ),
+      _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
         r'pageSize',
         nullable: true,
         typeInfo: _i4.ClassType<int>(nullable: true),
-        get: _$get76,
-        set: _$set77,
+        get: _$get80,
+        set: _$set81,
         annotations: [_i4.Positive()],
       ),
       _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
@@ -543,16 +558,16 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get78,
-        set: _$set79,
+        get: _$get82,
+        set: _$set83,
       ),
       _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
         r'maxListenStreamsPerClient',
         typeInfo: _i4.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 16,
-        get: _$get80,
-        set: _$set81,
+        get: _$get84,
+        set: _$set85,
         annotations: [_i4.Positive()],
       ),
       _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
@@ -560,24 +575,9 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         typeInfo: _i4.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 1000,
-        get: _$get82,
-        set: _$set83,
-        annotations: [_i4.Positive()],
-      ),
-      _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
-        r'maxRequestSize',
-        typeInfo: _i4.ClassType<int>(),
-        get: _$get84,
-        set: _$set85,
-        annotations: [_i4.Positive()],
-      ),
-      _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
-        r'resourceSubscribe',
-        typeInfo: _i4.ClassType<bool>(),
-        hasInitialValue: true,
-        initialValue: false,
         get: _$get86,
         set: _$set87,
+        annotations: [_i4.Positive()],
       ),
       _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
         r'keepAliveInterval',

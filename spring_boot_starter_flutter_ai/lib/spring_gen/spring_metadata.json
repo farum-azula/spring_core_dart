@@ -35,12 +35,14 @@
       "primary": false,
       "qualifiers": [],
       "profiles": [],
-      "conditions": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(A2uiCatalog)"
+      ],
       "modules": [
         "springBootStarterFlutterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart",
-      "line": 30,
+      "line": 31,
       "injects": [],
       "members": [
         {

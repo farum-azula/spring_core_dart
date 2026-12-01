@@ -1,5 +1,11 @@
 import 'package:analyzer/dart/element/element.dart';
 
+/// The name the binder takes for the enum constant [name]: in kebab case,
+/// without the trailing `_` that makes a reserved word a Dart name
+/// (`throw_` is `throw`).
+String enumValueName(String name) =>
+    kebabCase(name.replaceFirst(RegExp(r'_+$'), ''));
+
 /// The words of a camelCase name joined with `-`, in lower case:
 /// `baseUrl` is `base-url`, `apiURL` is `api-url`.
 String kebabCase(String name) => name

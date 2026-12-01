@@ -221,6 +221,36 @@ void main() {
     );
   });
 
+  test("a provider's options over portable defaults keep their own "
+      'settings, the defaults filling what they leave unset', () {
+    final merged =
+        const ChatOptions(
+          temperature: 0.2,
+          maxTokens: 512,
+          stopSequences: ['END'],
+        ).mergedWith(
+          const AnthropicChatOptions(
+            maxTokens: 2048,
+            thinking: AnthropicThinking.adaptive(),
+            effort: 'high',
+            httpHeaders: {'anthropic-beta': 'files-api'},
+          ),
+        );
+    expect(merged, isA<AnthropicChatOptions>());
+    final anthropic = merged as AnthropicChatOptions;
+    expect(anthropic.thinking, isNotNull);
+    expect(anthropic.effort, 'high');
+    expect(anthropic.httpHeaders, {'anthropic-beta': 'files-api'});
+    expect(anthropic.maxTokens, 2048);
+    expect(anthropic.temperature, 0.2);
+    expect(anthropic.stopSequences, ['END']);
+    // Portable over portable stays portable.
+    expect(
+      const ChatOptions().mergedWith(const ChatOptions()).runtimeType,
+      ChatOptions,
+    );
+  });
+
   test('a finish reason gives its category when the provider gives none', () {
     expect(
       const ChatGenerationMetadata(finishReason: 'content_filter').category,

@@ -19,7 +19,8 @@ export 'package:spring_boot_starter_flutter/spring_auto_configuration.dart';
 const _source =
     'package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart';
 
-/// The starter's module: `a2uiCatalog`, of every `A2uiComponent` bean,
+/// The starter's module: `a2uiCatalog` (unless the application has its
+/// own `A2uiCatalog` bean), of every `A2uiComponent` bean,
 /// its id `spring.ai.a2ui.catalog-id` (by default
 /// `<spring.application.name>:a2ui/v1`), the origins its media components
 /// load `spring.ai.a2ui.media.allowed-origins` (none by default).
@@ -31,6 +32,12 @@ final BeanModule springBootStarterFlutterAiAutoConfiguration = BeanModule(
       name: 'a2uiCatalog',
       types: const [A2uiCatalog],
       source: _source,
+      // The application's own catalog replaces it.
+      conditions: const [
+        ConditionGroup('$_source.a2uiCatalog', [
+          ConditionalOnMissingBean(A2uiCatalog),
+        ]),
+      ],
       create: (r) => A2uiCatalog(
         r.optionalDependencyList<A2uiComponent<Object>>() ?? const [],
         r.dependency<ObjectMapper>(),

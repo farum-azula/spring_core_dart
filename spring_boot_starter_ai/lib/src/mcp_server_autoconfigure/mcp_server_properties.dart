@@ -119,6 +119,12 @@ class McpServerProperties {
   /// How long an unused session lives (`streamable`). Default: 30
   /// minutes (not in Spring AI's properties).
   Duration sessionIdleTimeout = const Duration(minutes: 30);
+
+  /// The largest body the HTTP server reads, in bytes, whatever its
+  /// protocol; a larger one is refused with `413`. Default: 16 MB (not in
+  /// Spring AI).
+  @Positive()
+  int maxRequestSize = 16 * 1024 * 1024;
 }
 
 /// The `spring.ai.mcp.server.annotation-scanner.*` properties.
@@ -147,6 +153,11 @@ class McpServerCapabilityProperties {
 
   /// Whether the server completes arguments. Default: `true`.
   bool completion = true;
+
+  /// Whether a client may subscribe to a resource's changes
+  /// (`resources/subscribe`, a resource named by `subscriptions/listen`),
+  /// whatever the protocol. Default: `false` (not in Spring AI).
+  bool resourceSubscribe = false;
 }
 
 /// The `spring.ai.mcp.server.streamable-http.*` properties (the
@@ -224,14 +235,6 @@ class McpServerModernProperties {
   /// one more is refused with `503`. Default: 1000 (not in Spring AI).
   @Positive()
   int maxListenStreams = 1000;
-
-  /// The largest body read, in bytes. Default: 16 MB.
-  @Positive()
-  int maxRequestSize = 16 * 1024 * 1024;
-
-  /// Whether a client may subscribe to a resource's changes. Default:
-  /// `false`.
-  bool resourceSubscribe = false;
 
   /// How often an open stream gets a comment (0: never). Default: 30
   /// seconds.
