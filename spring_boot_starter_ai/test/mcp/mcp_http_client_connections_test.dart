@@ -20,7 +20,9 @@ const _info = McpImplementation(name: 'shop', version: '1.0.0');
 /// `server/discover`, takes notifications, and writes [chunk] every few
 /// milliseconds without end on the exchanges [endless] names (`GET`,
 /// `DELETE` or a JSON-RPC method), as [contentType]; [broken] completes
-/// when a write of one of them fails: the client closed its connection.
+/// when the client closed the connection of one of them: its response is
+/// done (on Linux the writes after it are dropped without an error) or a
+/// write fails (macOS).
 final class _Server {
   _Server._(this._server, this.endless, this.contentType, this.chunk) {
     _server.listen(_handle);
@@ -57,15 +59,25 @@ final class _Server {
       if (!opened.isCompleted) {
         opened.complete();
       }
-      Timer.periodic(const Duration(milliseconds: 10), (timer) async {
+      void ended([Object? _]) {
+        if (!broken.isCompleted) {
+          broken.complete();
+        }
+      }
+
+      response.done.then(ended, onError: ended).ignore();
+      // Written, not flushed: on Linux a flush waits for ever once the
+      // client is gone, and the response's done never comes.
+      Timer.periodic(const Duration(milliseconds: 10), (timer) {
+        if (broken.isCompleted) {
+          timer.cancel();
+          return;
+        }
         try {
           response.write(chunk);
-          await response.flush();
         } on Object {
           timer.cancel();
-          if (!broken.isCompleted) {
-            broken.complete();
-          }
+          ended();
         }
       });
       return;

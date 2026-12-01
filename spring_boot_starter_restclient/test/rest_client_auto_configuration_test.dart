@@ -160,6 +160,29 @@ void main() {
           });
     });
 
+    test("a base URL on port 0 (the application's own server.port=0) adds "
+        'nothing; the application starts', () {
+      _runner
+          .withPropertyValues([
+            'spring.http.serviceclient.supplier.base-url=http://localhost:0/supplier',
+            'spring.http.serviceclient.stock.base-url=//stock.neon.books:0/v1',
+          ])
+          .run((context) {
+            expect(context.startupFailure, isNull);
+            final allowed = context.getBean<AllowedAddresses>();
+            for (final url in [
+              'http://localhost:8080/supplier',
+              'https://stock.neon.books/v1',
+            ]) {
+              expect(
+                () => allowed.checkUrl(Uri.parse(url)),
+                throwsA(isA<FilteredHostException>()),
+                reason: url,
+              );
+            }
+          });
+    });
+
     // dart:io keeps a used connection open for its idle timeout (15 s),
     // on a timer: the context's close ends it, so a test (a widget test
     // that fails on a pending timer) needs no wait for it.

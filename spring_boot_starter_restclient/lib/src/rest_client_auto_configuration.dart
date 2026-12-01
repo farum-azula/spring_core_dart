@@ -133,7 +133,9 @@ final restClientAutoConfiguration = <BeanDefinition<Object>>[
 
 /// The allow list of the transport: `spring.http.clients.allowed-addresses`,
 /// the hosts and ports of the groups' base URLs and the entries of
-/// [contributors], with [filter].
+/// [contributors], with [filter]. A base URL on port 0 adds nothing: no
+/// call reaches port 0 (it is what a URL of the application's own
+/// `server.port=0` names before the server starts).
 AllowedAddresses allowedAddressesOf(
   HttpClientsProperties clients,
   HttpServiceClientProperties serviceClients, {
@@ -144,9 +146,7 @@ AllowedAddresses allowedAddressesOf(
     ...clients.allowedAddresses,
     for (final contributor in contributors) ...contributor.allowedAddresses(),
     for (final group in serviceClients.serviceclient.values)
-      if (Uri.tryParse(group.baseUrl?.trim() ?? '') case final url?
-          when url.host.isNotEmpty)
-        _originOf(url),
+      ?_originOf(group.baseUrl?.trim() ?? ''),
   ],
   filter: filter,
   remedy: allowedAddressesRemedy,
@@ -155,13 +155,22 @@ AllowedAddresses allowedAddressesOf(
 // The allow-list entry of a base URL: its host on its port (a URL entry,
 // the scheme's port when it writes none); without a scheme
 // (`//catalog.neon.books/v1`), its host on the port it writes, or on
-// every port.
-String _originOf(Uri url) {
-  if (url.scheme.isNotEmpty) {
-    return '${Uri(scheme: url.scheme, host: url.host, port: url.port)}';
+// every port. None for a URL without a host or on port 0.
+String? _originOf(String baseUrl) {
+  final url = Uri.tryParse(baseUrl);
+  if (url == null || url.host.isEmpty) {
+    return null;
   }
-  final host = url.host.contains(':') ? '[${url.host}]' : url.host;
-  return url.hasPort ? '$host:${url.port}' : host;
+  if (url.scheme.isNotEmpty) {
+    return url.hasPort && url.port == 0
+        ? null
+        : '${Uri(scheme: url.scheme, host: url.host, port: url.port)}';
+  }
+  // Taken from the text: without a scheme, Uri reads a written port 0 as
+  // no port at all, which would open every port.
+  final authority = baseUrl.substring(2).split(RegExp('[/?#]')).first;
+  final hostAndPort = authority.substring(authority.lastIndexOf('@') + 1);
+  return RegExp(r':0+$').hasMatch(hostAndPort) ? null : hostAndPort;
 }
 
 /// The transport's connect timeout: the longest of

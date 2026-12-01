@@ -17,7 +17,10 @@ import 'package:spring_web_dart/src/client/http_transport.dart';
 /// - a CIDR block, `10.0.0.0/8` or `fd00::/8`;
 /// - a URL, whose host and port are taken (`https://api.neon.books` is
 ///   `api.neon.books:443`, `http://localhost:11434` is `localhost:11434`;
-///   `ws` and `wss` default to the ports of `http` and `https`).
+///   `ws` and `wss` default to the ports of `http` and `https`). A URL on
+///   port 0 allows nothing: no call reaches port 0, and a base URL that
+///   names the application's own `server.port=0` (a port chosen when the
+///   server starts) is such a URL.
 ///
 /// A host name or an address literal may name a port: `localhost:11434`,
 /// `*.neon.books:8443`, `203.0.113.7:8080`, `[2001:db8::7]:9000`. It is
@@ -154,6 +157,9 @@ final class AllowedAddresses {
     final (entry, port) = trimmed.contains('://')
         ? _hostOfUrl(raw, trimmed)
         : _hostAndPort(raw, trimmed);
+    if (port == 0) {
+      return;
+    }
     if (entry == '*') {
       if (port != null) {
         throw ArgumentError.value(raw, 'entries', '"*" takes no port');
@@ -203,7 +209,7 @@ final class AllowedAddresses {
   }
 
   // The host and port of a URL entry: its port, else its scheme's (none
-  // for a scheme without one).
+  // for a scheme without one); port 0 for a URL that allows nothing.
   static (String, int?) _hostOfUrl(String raw, String entry) {
     final url = Uri.tryParse(entry);
     final host = url?.host ?? '';
@@ -211,7 +217,7 @@ final class AllowedAddresses {
       throw ArgumentError.value(raw, 'entries', 'A URL without a host');
     }
     final port = _portOf(url);
-    if (port != null && (port < 1 || port > 65535)) {
+    if (port != null && (port < 0 || port > 65535)) {
       throw ArgumentError.value(
         raw,
         'entries',

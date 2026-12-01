@@ -11,6 +11,8 @@ import 'package:spring_boot_starter_ai/src/tokenizer/token_encoding.dart'
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
+import '../support/package_files.dart';
+
 /// The rows of a CSV text (RFC 4180: quoted fields may hold commas,
 /// quotes doubled and new lines).
 List<List<String>> _csv(String text) {
@@ -61,7 +63,7 @@ void main() {
   ]) {
     test('${encoding.name}: the reference tokens of every text', () {
       final rows = _csv(
-        File('test/tokenizer/$file').readAsStringSync(),
+        File(inPackage('test/tokenizer/$file')).readAsStringSync(),
       ).skip(1).toList();
       expect(rows, hasLength(greaterThan(400)));
       for (final [input, output, ...] in rows) {
@@ -96,9 +98,8 @@ void main() {
       TokenEncoding.o200kBase,
     ]) {
       final rows = _csv(
-        File(
-          'test/tokenizer/${encoding.name}_encodings.csv',
-        ).readAsStringSync(),
+        File(inPackage('test/tokenizer/${encoding.name}_encodings.csv'))
+            .readAsStringSync(),
       ).skip(1);
       for (final [input, output, ...] in rows) {
         expect(

@@ -1,3 +1,8 @@
+## Unreleased
+
+- Its examples (the README, the example app and the property descriptions) load a neutral model, `assets/models/crate.glb`.
+- Its `spring_metadata.json` names, for each of its beans, the auto-configuration modules that bring it (`modules`), regenerated with spring_core_dart_generator 0.11.0: the language server leaves a bean of a module out of the build out of an injection point's candidates.
+
 ## 0.10.1
 
 - No changes of its own; released with the family version 0.10.1.

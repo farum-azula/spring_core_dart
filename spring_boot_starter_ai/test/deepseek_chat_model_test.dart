@@ -20,6 +20,7 @@ import 'package:test/test.dart';
 
 import 'app/tools_app.dart';
 import 'spring_gen/app/tools_app.spring.dart';
+import 'support/package_files.dart';
 
 const _url = 'https://api.deepseek.com/chat/completions';
 const _beta = 'https://api.deepseek.com/beta/chat/completions';
@@ -795,9 +796,8 @@ void main() {
 
   test('the build switch: spring.ai.model.chat names deepseek, never when '
       'missing', () {
-    final source = File(
-      'lib/spring_auto_configuration.dart',
-    ).readAsStringSync();
+    final source = File(inPackage('lib/spring_auto_configuration.dart'))
+        .readAsStringSync();
     final declaration = RegExp(
       r'final BeanModule\s+springBootStarterAiDeepSeekAutoConfiguration\b',
     ).firstMatch(source)!;

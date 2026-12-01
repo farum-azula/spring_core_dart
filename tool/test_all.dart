@@ -34,7 +34,10 @@
 // (both passes, every package, the shards) are dealt to n parts of about
 // the same weight, and only part i runs. Each run prints a line when it
 // starts and one when it ends, with a progress line every 30 s; the output
-// of a failed run is printed in full at the end.
+// of a failed run is printed in full at the end. The runs of a package
+// whose tests load a native library (a dependency with a build hook,
+// `sqlite3`) go one at a time after the others, with nothing beside them:
+// see nativeAssetPackages.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -111,6 +114,7 @@ Future<void> main(List<String> args) async {
     return;
   }
   stdout.writeln('Packages with tests: ${packages.join(', ')}');
+  final alone = nativeAssetPackages(packages);
 
   final cpus = Platform.numberOfProcessors;
   // Spread over the parts too: a slow package must not end up in one.
@@ -142,6 +146,7 @@ Future<void> main(List<String> args) async {
                   ? math.max(2, cpus ~/ shards)
                   : null,
               filters: filters,
+              alone: alone.contains(package),
             ),
   ];
   final runs = _part(all, options.job, options.jobs)
@@ -180,7 +185,18 @@ Future<void> main(List<String> args) async {
       'running: ${running.join(', ')}',
     );
   });
-  await _pool(runs, concurrency: (cpus / 2).ceil().clamp(2, 8));
+  await _pool(
+    [
+      for (final run in runs)
+        if (!run.alone) run,
+    ],
+    concurrency: (cpus / 2).ceil().clamp(2, 8),
+  );
+  for (final run in runs) {
+    if (run.alone) {
+      await run.start();
+    }
+  }
   progress.cancel();
 
   final failed = [
@@ -212,6 +228,7 @@ List<_Run> _runs(
   required bool fromRoot,
   required int shards,
   required List<String> filters,
+  bool alone = false,
   int? concurrency,
 }) {
   final where = fromRoot ? 'from the root' : 'in';
@@ -239,6 +256,7 @@ List<_Run> _runs(
         weight: weight,
         // A shard or a tag filter may leave nothing to run.
         noTestsPass: shards > 1 || filters.isNotEmpty,
+        alone: alone,
       ),
   ];
 }
@@ -443,6 +461,41 @@ const discontinued = <String>{};
 /// their tests run in their own directory (`dart test`).
 const Set<String> experimental = version.experimental;
 
+/// The workspace packages that depend on a package with a build hook
+/// (`sqlite3`): their tests load its native library. Every `dart` process
+/// in the workspace writes the root's `.dart_tool/native_assets.yaml`
+/// with a temporary folder of its own, deleted when it ends, so a run
+/// beside another may load the library from a folder already gone. Their
+/// runs go one at a time, with nothing else running.
+Set<String> nativeAssetPackages(Iterable<String> packages) {
+  final config = jsonDecode(
+    File('.dart_tool/package_config.json').readAsStringSync(),
+  ) as Map<String, Object?>;
+  final configDirectory = Directory('.dart_tool').absolute.uri;
+  final hooked = {
+    for (final entry in config['packages']! as List<Object?>)
+      if (entry case {'name': final String name, 'rootUri': final String root}
+          when File.fromUri(
+            configDirectory
+                .resolve(root.endsWith('/') ? root : '$root/')
+                .resolve('hook/build.dart'),
+          ).existsSync())
+        name,
+  };
+  if (hooked.isEmpty) {
+    return const {};
+  }
+  final dependency = RegExp(
+    '^\\s+(${hooked.map(RegExp.escape).join('|')}):',
+    multiLine: true,
+  );
+  return {
+    for (final package in packages)
+      if (dependency.hasMatch(File('$package/pubspec.yaml').readAsStringSync()))
+        package,
+  };
+}
+
 /// The `workspace:` entries of the root pubspec.yaml.
 List<String> workspacePackages() {
   final lines = File('pubspec.yaml').readAsLinesSync();
@@ -468,6 +521,7 @@ final class _Run {
     required this.failure,
     required this.weight,
     required this.noTestsPass,
+    this.alone = false,
   });
 
   final String title;
@@ -482,6 +536,9 @@ final class _Run {
 
   /// Whether "no tests ran" passes (a shard, a tag filter).
   final bool noTestsPass;
+
+  /// Whether it runs with no other run beside it ([nativeAssetPackages]).
+  final bool alone;
 
   bool passed = false;
   bool started = false;

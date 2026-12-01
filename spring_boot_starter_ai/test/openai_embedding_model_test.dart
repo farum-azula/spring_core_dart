@@ -13,6 +13,8 @@ import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
+import 'support/package_files.dart';
+
 const _url = 'https://api.openai.com/v1/embeddings';
 
 ApplicationContextRunner _runner(
@@ -279,7 +281,8 @@ void main() {
 /// The `@AutoConfigurationModule` annotation of [module], as the starter
 /// writes it.
 String buildSwitch(String module) {
-  final source = File('lib/spring_auto_configuration.dart').readAsStringSync();
+  final source = File(inPackage('lib/spring_auto_configuration.dart'))
+      .readAsStringSync();
   final declaration = RegExp(
     'final BeanModule\\s+$module\\b',
   ).firstMatch(source);

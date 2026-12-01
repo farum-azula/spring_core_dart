@@ -129,26 +129,29 @@ class IoHttpTransport implements HttpTransport {
   final AllowedAddresses? allowedAddresses;
 
   @override
-  Future<HttpResponse> send(HttpRequest request) =>
-      _exchange(request, (incoming, _) async {
-        final readTimeout = request.readTimeout;
-        final chunks = readTimeout == null
-            ? incoming
-            : incoming.timeout(
-                readTimeout,
-                onTimeout: (sink) => sink.addError(_ReadTimeout(readTimeout)),
-              );
-        final bytes = await chunks.fold<BytesBuilder>(
-          BytesBuilder(copy: false),
-          (builder, chunk) => builder..add(chunk),
-        );
-        return HttpResponse(
-          incoming.statusCode,
-          headers: _headers(incoming),
-          body: bytes.takeBytes(),
-          request: request,
-        );
-      });
+  Future<HttpResponse> send(HttpRequest request) {
+    // The body is read through a subscription a timeout or an abort can
+    // cancel: a body read on in the background would keep the connection
+    // open as long as the server writes.
+    final reading = _Reading();
+    return _exchange(request, reading: reading, (incoming, _) async {
+      final readTimeout = request.readTimeout;
+      final chunks = readTimeout == null
+          ? incoming
+          : incoming.timeout(
+              readTimeout,
+              onTimeout: (sink) => sink.addError(_ReadTimeout(readTimeout)),
+            );
+      final bytes = BytesBuilder(copy: false);
+      await reading.read(chunks, bytes.add);
+      return HttpResponse(
+        incoming.statusCode,
+        headers: _headers(incoming),
+        body: bytes.takeBytes(),
+        request: request,
+      );
+    });
+  }
 
   @override
   Future<StreamedHttpResponse> stream(HttpRequest request) =>
@@ -195,8 +198,9 @@ class IoHttpTransport implements HttpTransport {
       io.HttpClientResponse incoming,
       io.HttpClientRequest outgoing,
     )
-    read,
-  ) async {
+    read, {
+    _Reading? reading,
+  }) async {
     io.HttpClientRequest? pending;
     // The caller gave the request up (HttpRequest.abort): aborting closes
     // the connection instead of leaving it open until the server answers.
@@ -208,6 +212,7 @@ class IoHttpTransport implements HttpTransport {
         aborted = true;
         if (!answered) {
           pending?.abort(const _Aborted());
+          reading?.stop(const _Aborted());
         }
       }),
     );
@@ -304,6 +309,7 @@ class IoHttpTransport implements HttpTransport {
           : await exchange().timeout(timeout);
     } on _ReadTimeout catch (error) {
       pending?.abort(error);
+      reading?.stop(error);
       throw HttpTransportException(
         'no data within ${error.timeout.inMilliseconds} ms (read timeout)',
         request: request,
@@ -326,6 +332,7 @@ class IoHttpTransport implements HttpTransport {
       );
     } on TimeoutException catch (error) {
       pending?.abort(error);
+      reading?.stop(error);
       throw HttpTransportException(
         'no response within ${timeout!.inMilliseconds} ms',
         request: request,
@@ -418,4 +425,56 @@ final class _ReadTimeout implements Exception {
 
   @override
   String toString() => 'no data within ${timeout.inMilliseconds} ms';
+}
+
+/// The body of a response [IoHttpTransport.send] reads, so that a timeout
+/// or an abort stops reading it: cancelling the subscription closes the
+/// connection, where a body read on in the background would keep it open
+/// as long as the server writes.
+final class _Reading {
+  // Stopped before the body came (an abort, a timeout while connecting),
+  // the read is never awaited: its error is the exchange's, thrown there.
+  _Reading() {
+    _done.future.ignore();
+  }
+
+  StreamSubscription<List<int>>? _subscription;
+  final _done = Completer<void>();
+
+  /// Reads [body] to its end, handing each chunk to [onChunk].
+  Future<void> read(Stream<List<int>> body, void Function(List<int>) onChunk) {
+    if (_done.isCompleted) {
+      // Stopped before the body came: its connection is closed unread.
+      unawaited(body.listen(null).cancel());
+    } else {
+      _subscription = body.listen(
+        onChunk,
+        onError: _finish,
+        onDone: _finish,
+        cancelOnError: true,
+      );
+    }
+    return _done.future;
+  }
+
+  void _finish([Object? error, StackTrace? stackTrace]) {
+    if (_done.isCompleted) {
+      return;
+    }
+    if (error == null) {
+      _done.complete();
+    } else {
+      _done.completeError(error, stackTrace);
+    }
+  }
+
+  /// Stops reading: the subscription is cancelled, which closes the
+  /// connection, and the read fails with [error].
+  void stop(Object error) {
+    if (_subscription?.cancel() case final cancelled?) {
+      unawaited(cancelled);
+    }
+    _subscription = null;
+    _finish(error);
+  }
 }

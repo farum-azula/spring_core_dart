@@ -15,6 +15,7 @@ import 'package:test/test.dart';
 
 import 'app/tools_app.dart';
 import 'spring_gen/app/tools_app.spring.dart';
+import 'support/package_files.dart';
 
 const _base = 'http://localhost:11434';
 const _chat = '$_base/api/chat';
@@ -826,7 +827,8 @@ void main() {
 // The `@AutoConfigurationModule` annotation of [module], as the starter
 // writes it.
 String _buildSwitch(String module) {
-  final source = File('lib/spring_auto_configuration.dart').readAsStringSync();
+  final source = File(inPackage('lib/spring_auto_configuration.dart'))
+      .readAsStringSync();
   final declaration = RegExp(
     'final BeanModule\\s+$module\\b',
   ).firstMatch(source);

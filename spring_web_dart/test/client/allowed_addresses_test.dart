@@ -297,6 +297,26 @@ void main() {
       expect('$list', contains('live.neon.books:443'));
     });
 
+    test('a URL on port 0 allows nothing: a base URL that names the '
+        "application's own server.port=0", () {
+      final list = AllowedAddresses([
+        'http://localhost:0/supplier',
+        'https://api.neon.books:0',
+      ]);
+      for (final url in [
+        'http://localhost/supplier',
+        'http://localhost:8080/supplier',
+        'https://api.neon.books/',
+      ]) {
+        expect(
+          () => list.checkUrl(Uri.parse(url)),
+          _denied('the host is not on the allow list'),
+          reason: url,
+        );
+      }
+      expect(list.allowsHostName('localhost'), isFalse);
+    });
+
     test('the resolved addresses on a port: localhost:11434 is loopback on '
         'that port, a private address of its own on its port', () {
       final list = AllowedAddresses(['localhost:11434', '10.0.0.5:8080']);

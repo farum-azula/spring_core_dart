@@ -6,6 +6,8 @@
 - **Breaking:** a `RestClient` built without a transport (`RestClient.create(baseUrl)`, `RestClient.builder()...build()`) calls the host of its base URL on its port only, as the base URL of a `spring.http.serviceclient` group: it called every port of that host.
 - `AllowedAddresses.allowHostName(host, port:)` allows a host name learned at run time on one port only; without `port`, on every port, as before.
 - **Breaking:** `RestClient`'s `eventStream<T>()` (and an HTTP service method that returns an `EventStream`) reconnects by itself only for a safe method (`GET`, `HEAD`, `OPTIONS`, `TRACE`). A `POST` answered with server-sent events (a model's streamed answer, an MCP request) was sent again when its connection ended, doing its work again; without `reconnect:` it now ends with its first connection (`SseReconnect.never`), as Spring's `bodyToFlux` does. `reconnect:` still sets any rules. A class that implements `ResponseSpec` changes its `eventStream` parameter to `SseReconnect? reconnect` (no default), and code that relied on a `POST` event stream reconnecting passes `reconnect: const SseReconnect()`.
+- **Security:** `IoHttpTransport.send` stops reading a body and closes its connection when the request's timeout runs out or its caller aborts it while the body still comes: the body was read on in the background, keeping the connection open as long as the server wrote.
+- A URL entry of `AllowedAddresses` on port 0 (`http://localhost:0/supplier`) allows nothing: no call reaches port 0, and a base URL that names the application's own `server.port=0` (a port chosen when the server starts, as in tests) is such a URL. A `host:0` entry is refused.
 
 ## 0.10.1
 
