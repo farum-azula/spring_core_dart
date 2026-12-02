@@ -6,6 +6,7 @@ import 'package:spring_security_core/src/authentication/offload_stub.dart'
     if (dart.library.isolate) 'package:spring_security_core/src/authentication/offload_io.dart';
 import 'package:spring_security_core/src/authentication/password_checks.dart';
 import 'package:spring_security_core/src/core/authentication.dart';
+import 'package:spring_security_core/src/core/authority.dart';
 import 'package:spring_security_core/src/core/exceptions.dart';
 import 'package:spring_security_core/src/core/log_support.dart';
 import 'package:spring_security_core/src/crypto/password_encoder.dart';
@@ -272,7 +273,9 @@ final class ProviderManager implements AuthenticationManager {
 ///   login, which takes hundreds of milliseconds of CPU, does not stop the
 ///   server's other requests.
 /// - The result's principal is the loaded [UserDetails], with its
-///   authorities; the request's details are copied over.
+///   authorities and `FACTOR_PASSWORD` (a [FactorGrantedAuthority] issued
+///   at the login, as Spring Security 7); the request's details are
+///   copied over.
 ///
 /// ```dart
 /// // A manager over the users table, with PBKDF2 hashes.
@@ -380,10 +383,17 @@ final class DaoAuthenticationProvider implements AuthenticationProvider {
       final upgraded = passwordEncoder.encode(presented);
       principal = await service.updatePassword(user, upgraded);
     }
+    // The user's authorities and the factor of this login, as Spring
+    // Security 7's AbstractUserDetailsAuthenticationProvider adds it.
     final result = UsernamePasswordAuthenticationToken.authenticated(
       principal,
       authentication.credentials,
-      principal.authorities,
+      {
+        ...principal.authorities,
+        FactorGrantedAuthority.fromAuthority(
+          FactorGrantedAuthority.passwordAuthority,
+        ),
+      },
     )..details = authentication.details;
     return result;
   }

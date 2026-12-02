@@ -1,3 +1,9 @@
+## Unreleased
+
+- **Breaking:** `ObjectMapper` reads JSON within Jackson 3's `StreamReadConstraints`, now a value of the mapper (`ObjectMapper.streamReadConstraints`, `StreamReadConstraints`, `JsonMapperBuilder.streamReadConstraints`): the default nesting depth is 500 (was 1000), as Jackson 3 and Spring Boot 4.1; the static `ObjectMapper.maxNestingDepth` and `ObjectMapper.maxNumberLength` are gone (`StreamReadConstraints.defaultMaxNestingDepth`, `defaultMaxNumberLength`). New limits, off or high by default as in Jackson 3: `maxDocumentLength` and `maxTokenCount` (none), `maxStringLength` (100 000 000) and `maxNameLength` (50 000), checked in the same pass before the text is decoded.
+- **Breaking:** writing an object graph nested deeper than `StreamWriteConstraints.maxNestingDepth` (500) fails with a `JsonMappingException` naming the place (`ObjectMapper.streamWriteConstraints`, `JsonMapperBuilder.streamWriteConstraints`), as Jackson 3's `StreamWriteConstraints`.
+- `BeanRegistry.containsBean(name)` and `BeanRegistry.containsBeanOfType(type)`, Spring Framework 7.1's `containsBean`: a `BeanRegistrar` sees what is registered already (here and in a parent).
+
 ## 0.11.0
 
 - **Breaking:** the validation constraint `Size` is `Length` (Jakarta's `@Size`; one name in Dart and Flutter apps, since Flutter's `dart:ui` has a `Size`); its codes and message key follow (`Length.<object>.<field>`, `jakarta.validation.constraints.Length.message`), and its default message is `length must be between {min} and {max}`.

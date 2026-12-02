@@ -154,6 +154,27 @@ final class AssistantMessage extends Message {
   AssistantMessage.text(String text, {Map<String, Object?> metadata = const {}})
     : this([TextPart(text)], metadata: metadata);
 
+  /// The [metadata] key (`true`) of a message whose earlier history
+  /// changed after the model wrote it: a session's compaction replaced or
+  /// left out what came before it, or a window of the history cut it. A
+  /// provider whose reasoning is bound to the history before it
+  /// (Anthropic's thinking blocks, refused with a 400 once that history
+  /// changed) sends the message without that reasoning; the others send it
+  /// as it is.
+  static const historyChangedKey = 'historyChanged';
+
+  /// Whether the history before it changed after the model wrote it
+  /// ([historyChangedKey]).
+  bool get historyChanged => metadata[historyChangedKey] == true;
+
+  /// This message with [historyChangedKey] set.
+  AssistantMessage withHistoryChanged() => historyChanged
+      ? this
+      : AssistantMessage(
+          parts,
+          metadata: {...metadata, historyChangedKey: true},
+        );
+
   @override
   MessageType get messageType => MessageType.assistant;
 

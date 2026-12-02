@@ -612,7 +612,7 @@ void main() {
       ObservationRegistry(),
     ]) {
       final observations = ChatModelObservations('ollama', registry: registry);
-      final work = Future.value(ChatResponse(const []));
+      final work = Future.syncValue(ChatResponse(const []));
       expect(
         observations.call(Prompt.text('x'), const ChatOptions(), () => work),
         same(work),

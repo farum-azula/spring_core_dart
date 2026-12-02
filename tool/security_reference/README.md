@@ -27,6 +27,29 @@ Spring discovers at startup, or
 `--spring.security.oauth2.resourceserver.jwt.jwk-set-uri=...`). The Dart
 applications get the same requests.
 
+## Authorities
+
+The group `authorities` of the differential test starts the jar with the
+profile `authorities` (`AuthoritiesReference`: the role and authority
+rules of `authorizeHttpRequests`, `hasAllAuthorities` and `hasAllRoles`
+included, and method security with `@PreAuthorize`, `@Secured` and the
+JSR-250 annotations, `@EnableMethodSecurity(securedEnabled = true,
+jsr250Enabled = true)`, over a role hierarchy that gives permissions that
+are no roles), once with the default JWT authorities (`SCOPE_`) and once
+with `authorities-claim-name=roles` and `authority-prefix=ROLE_`. Its Dart
+twin is `spring_boot_starter_security/test/app/authorities_reference`.
+HTTP Basic users and HS256 bearer tokens (the shared secret of both
+sides) call every rule and method; the statuses must match. The answers
+that differ on purpose are listed in the test: an empty `@Secured` and an
+expression giving `null` let the call through in Spring and not here, and
+Spring Security 7 gives every password login `FACTOR_PASSWORD`
+(multi-factor authentication, not in the Dart packages).
+
+The application is built on Spring Boot 4.2.0 (Spring Framework 7.1.0,
+Spring Security 7.2.0), the versions the Dart packages follow
+([roadmap/spring_parity.md](../../roadmap/spring_parity.md)); every
+differential test passed against it on 1 December 2026.
+
 ## Static resources
 
 `spring_boot_starter_web/test/static_resources_differential_test.dart`

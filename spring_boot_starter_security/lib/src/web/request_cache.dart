@@ -57,7 +57,11 @@ final class NullRequestCache implements RequestCache {
 ///
 /// Only page requests a browser would go back to are saved: `GET`, not
 /// `XMLHttpRequest`, not asking for JSON, an event stream or a multipart
-/// body, not a favicon. The saved address gets a `continue` parameter
+/// body, not a WebSocket upgrade, and none of the requests a browser makes
+/// in the background (a favicon, `/apple-touch-icon*.png`,
+/// `/manifest.json`, `/manifest.webmanifest`, `/browserconfig.xml`, the
+/// Chrome DevTools probe `/.well-known/appspecific/com.chrome.devtools.json`),
+/// as in Spring Security 7.2. The saved address gets a `continue` parameter
 /// (Spring's `matchingRequestParameterName`), so a saved request is used
 /// only by the redirect made for it. A path starting with `//`, which a
 /// browser would read as another host, is never saved. Nor is a request
@@ -82,14 +86,34 @@ final class HttpSessionRequestCache implements RequestCache {
   /// redirect back.
   static const matchingRequestParameterName = 'continue';
 
+  /// The paths browsers ask for in the background, never saved: the
+  /// icons, the web app manifest, IE and Edge's pinned-site tiles and the
+  /// Chrome DevTools workspace probe (Spring Security 7.2's
+  /// `IGNORED_BACKGROUND_REQUEST_PATTERNS`), and a favicon at any depth.
+  static const List<String> ignoredBackgroundRequestPatterns = [
+    '/favicon.*',
+    '/apple-touch-icon*.png',
+    '/manifest.json',
+    '/manifest.webmanifest',
+    '/browserconfig.xml',
+    '/.well-known/appspecific/com.chrome.devtools.json',
+  ];
+
   /// A new matcher for Spring's default: `GET` page requests, without
-  /// scripts, JSON, event streams, multipart bodies and favicons.
+  /// scripts, JSON, event streams, multipart bodies, WebSocket upgrades
+  /// and the [ignoredBackgroundRequestPatterns].
   static RequestMatcher defaultSavedRequestMatcher() => AndRequestMatcher([
     const HttpMethodRequestMatcher(HttpMethod.get),
+    NegatedRequestMatcher(
+      OrRequestMatcher([
+        for (final pattern in ignoredBackgroundRequestPatterns)
+          PathPatternRequestMatcher(pattern),
+        const _FaviconMatcher(),
+      ]),
+    ),
     const NegatedRequestMatcher(
       RequestHeaderRequestMatcher('X-Requested-With', 'XMLHttpRequest'),
     ),
-    const NegatedRequestMatcher(_FaviconMatcher()),
     const NegatedRequestMatcher(
       MediaTypeRequestMatcher(
         ['application/json'],
@@ -110,6 +134,9 @@ final class HttpSessionRequestCache implements RequestCache {
         ignoredMediaTypes: ['*/*'],
         useEquals: true,
       ),
+    ),
+    const NegatedRequestMatcher(
+      RequestHeaderRequestMatcher('Upgrade', 'websocket'),
     ),
   ]);
 

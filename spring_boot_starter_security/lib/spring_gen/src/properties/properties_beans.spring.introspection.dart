@@ -96,11 +96,15 @@ void _$set41(_i1.SecurityJwtProperties object, Object? value) =>
 Object? _$get42(_i1.SecurityJwtProperties object) =>
     object.authoritiesClaimDelimiter;
 void _$set43(_i1.SecurityJwtProperties object, Object? value) =>
-    object.authoritiesClaimDelimiter = (value as String);
-Object? _$get44(_i1.SecurityJwtProperties object) => object.principalClaimName;
+    object.authoritiesClaimDelimiter = (value as String?);
+Object? _$get44(_i1.SecurityJwtProperties object) =>
+    object.authoritiesClaimExpressions;
 void _$set45(_i1.SecurityJwtProperties object, Object? value) =>
+    object.authoritiesClaimExpressions = (value as List<String>);
+Object? _$get46(_i1.SecurityJwtProperties object) => object.principalClaimName;
+void _$set47(_i1.SecurityJwtProperties object, Object? value) =>
     object.principalClaimName = (value as String);
-_i1.SecurityJwtProperties _$create46(
+_i1.SecurityJwtProperties _$create48(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SecurityJwtProperties();
@@ -327,26 +331,31 @@ List<_i2.Introspection<Object>> get $securityConfigBeansIntrospections => [
       ),
       _i2.IntrospectedProperty<_i1.SecurityJwtProperties>(
         r'authoritiesClaimDelimiter',
-        typeInfo: _i2.ClassType<String>(),
-        hasInitialValue: true,
-        initialValue: r' ',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
         get: _$get42,
         set: _$set43,
+      ),
+      _i2.IntrospectedProperty<_i1.SecurityJwtProperties>(
+        r'authoritiesClaimExpressions',
+        typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
+        get: _$get44,
+        set: _$set45,
       ),
       _i2.IntrospectedProperty<_i1.SecurityJwtProperties>(
         r'principalClaimName',
         typeInfo: _i2.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'sub',
-        get: _$get44,
-        set: _$set45,
+        get: _$get46,
+        set: _$set47,
       ),
     ],
     library: r'package:spring_boot_starter_security/src/properties/security_properties.dart',
     instantiate: _i1.SecurityJwtProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.SecurityJwtProperties>(
       parameters: [],
-      create: _$create46,
+      create: _$create48,
     ),
   ),
 ];

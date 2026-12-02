@@ -50,6 +50,8 @@ void main() {
       '''@PreAuthorize("hasRole('ADMIN') or #order != null")''',
       '''@PreAuthorize("isAuthenticated() and principal.username == 'a'")''',
       '''@PreAuthorize("hasPermission(#p0, 'cancel')")''',
+      '''@PreAuthorize("hasAllRoles('ADMIN', 'AUDITOR')")''',
+      '''@PreAuthorize("hasAllAuthorities('a:read', 'a:write')")''',
       '''@PreAuthorize("permitAll")''',
       '''@PreAuthorize("{'a', 'b'}.?[#this == 'a'].size() > 0")''',
       '''@PreAuthorize("authentication.authorities.![authority].size() > 0")''',

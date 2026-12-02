@@ -1,6 +1,7 @@
-// server.forward-headers-strategy: the headers of a trusted reverse proxy
-// give the request its scheme, host, port and client address; anyone
-// else's are ignored.
+// server.request.header.forwarded.*: the headers of a trusted reverse proxy
+// give the request its scheme, host, port and client address, in the one
+// form the naming says; anyone else's, and the other form, are removed
+// unread.
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
 import 'package:spring_web_dart/testing.dart';
 import 'package:test/test.dart';
@@ -32,7 +33,10 @@ Future<ServerHttpRequest> _through(
 }
 
 void main() {
-  final filter = ForwardedHeaderFilter();
+  final filter = ForwardedHeaderFilter(
+    naming: ForwardedHeaderNaming.xForwarded,
+  );
+  final rfc7239 = ForwardedHeaderFilter(naming: ForwardedHeaderNaming.rfc7239);
 
   test(
     'debug lines: the resulting scheme and host, no header values',
@@ -95,14 +99,98 @@ void main() {
     );
   });
 
-  test('Forwarded (RFC 7239) wins over X-Forwarded-*', () async {
-    final r = await _through(filter, {
+  test('rfc-7239 naming reads Forwarded only', () async {
+    final r = await _through(rfc7239, {
       'Forwarded': 'for="[2001:db8::7]:4711";proto=https;host=shop.example.com',
       'X-Forwarded-Proto': 'http',
+      'X-Forwarded-For': '198.51.100.1',
     });
     expect(r.uri.scheme, 'https');
     expect(r.uri.host, 'shop.example.com');
     expect(r.remoteAddress, '2001:db8::7');
+    expect(r.headers['X-Forwarded-For'], isNull, reason: 'removed');
+    expect(r.headers['Forwarded'], isNull, reason: 'removed');
+  });
+
+  test(
+    'one naming never reads the other form: a proxy that cleans only its '
+    'own form leaves no way to claim through the other',
+    () async {
+      // The proxy writes X-Forwarded-*, a client added Forwarded.
+      final spoofed = await _through(filter, {
+        'Forwarded': 'for=6.6.6.6;proto=https;host=bank.example',
+      });
+      expect(
+        spoofed.uri.toString(),
+        'http://app.internal:8080/api/books?q=dune',
+      );
+      expect(spoofed.remoteAddress, '10.0.0.5');
+      expect(spoofed.headers['Forwarded'], isNull, reason: 'removed');
+      // The proxy writes Forwarded, a client added X-Forwarded-*.
+      final other = await _through(rfc7239, {
+        'X-Forwarded-Proto': 'https',
+        'X-Forwarded-Host': 'bank.example',
+        'X-Forwarded-For': '6.6.6.6',
+        'X-Forwarded-Ssl': 'on',
+        'X-Forwarded-Prefix': '/evil',
+      });
+      expect(other.uri.toString(), 'http://app.internal:8080/api/books?q=dune');
+      expect(other.remoteAddress, '10.0.0.5');
+      for (final name in [
+        'X-Forwarded-Proto',
+        'X-Forwarded-Host',
+        'X-Forwarded-For',
+        'X-Forwarded-Ssl',
+        'X-Forwarded-Prefix',
+      ]) {
+        expect(other.headers[name], isNull, reason: name);
+      }
+    },
+  );
+
+  test(
+    'X-Forwarded-Ssl: on is https when X-Forwarded-Proto is absent',
+    () async {
+      final ssl = await _through(filter, {'X-Forwarded-Ssl': 'on'});
+      expect(ssl.uri.scheme, 'https');
+      expect(ssl.isSecure, isTrue);
+      final proto = await _through(filter, {
+        'X-Forwarded-Ssl': 'on',
+        'X-Forwarded-Proto': 'http',
+      });
+      expect(proto.uri.scheme, 'http');
+    },
+  );
+
+  test('X-Forwarded-Prefix with use-prefix: the URI gets the prefix, the '
+      'route does not', () async {
+    final prefixed = ForwardedHeaderFilter(
+      naming: ForwardedHeaderNaming.xForwarded,
+      usePrefix: true,
+    );
+    final r = await _through(prefixed, {'X-Forwarded-Prefix': '/shop/'});
+    expect(r.uri.toString(), 'http://app.internal:8080/shop/api/books?q=dune');
+    expect(r.path, '/api/books');
+    expect(r.headers['X-Forwarded-Prefix'], isNull, reason: 'removed');
+    final joined = await _through(prefixed, {
+      'X-Forwarded-Prefix': '/a/, /b',
+    });
+    expect(joined.uri.path, '/a/b/api/books');
+    for (final bad in ['//evil.example', '/..', '/a b', 'shop', '/x?y']) {
+      final ignored = await _through(prefixed, {'X-Forwarded-Prefix': bad});
+      expect(ignored.uri.path, '/api/books', reason: bad);
+    }
+    // Without use-prefix the header is removed, unread.
+    final unread = await _through(filter, {'X-Forwarded-Prefix': '/shop'});
+    expect(unread.uri.path, '/api/books');
+    expect(unread.headers['X-Forwarded-Prefix'], isNull);
+    expect(
+      () => ForwardedHeaderFilter(
+        naming: ForwardedHeaderNaming.rfc7239,
+        usePrefix: true,
+      ),
+      throwsArgumentError,
+    );
   });
 
   test(
@@ -116,6 +204,9 @@ void main() {
       expect(r.isSecure, isFalse);
       expect(r.uri.host, 'app.internal');
       expect(r.remoteAddress, '203.0.113.99');
+      // Removed unread, as Spring's filter removes them.
+      expect(r.headers['X-Forwarded-For'], isNull);
+      expect(r.headers['X-Forwarded-Host'], isNull);
     },
   );
 
@@ -150,6 +241,7 @@ void main() {
 
   test('trusted proxies: ranges, single addresses, IPv6, IPv4 in IPv6', () {
     final custom = ForwardedHeaderFilter(
+      naming: ForwardedHeaderNaming.xForwarded,
       trustedProxies: ['192.0.2.0/24', '2001:db8::1', '10.1.0.0/16'],
     );
     expect(custom.isTrusted('192.0.2.200'), isTrue);
@@ -166,14 +258,15 @@ void main() {
     expect(filter.isTrusted('::1'), isTrue);
     expect(filter.isTrusted('fd12::1'), isTrue);
     expect(filter.isTrusted('8.8.8.8'), isFalse);
-    expect(
-      () => ForwardedHeaderFilter(trustedProxies: ['10.0.0.0/33']),
-      throwsArgumentError,
-    );
-    expect(
-      () => ForwardedHeaderFilter(trustedProxies: ['nope']),
-      throwsArgumentError,
-    );
+    for (final range in ['10.0.0.0/33', 'nope']) {
+      expect(
+        () => ForwardedHeaderFilter(
+          naming: ForwardedHeaderNaming.xForwarded,
+          trustedProxies: [range],
+        ),
+        throwsArgumentError,
+      );
+    }
   });
 
   test('without forwarded headers the request passes as it is', () async {
@@ -187,7 +280,7 @@ void main() {
     test('with the strategy, the session cookie is Secure behind a TLS '
         'proxy on loopback', () async {
       await webRunner([
-        'server.forward-headers-strategy=native',
+        'server.request.header.forwarded.strategy=web-server',
       ]).runAsync((context) async {
         final client = await Client.of(context.context);
         final behindTls = await client.get(
@@ -224,8 +317,8 @@ void main() {
 
     test('a trusted list without loopback ignores a loopback peer', () async {
       await webRunner([
-        'server.forward-headers-strategy=framework',
-        'server.forward-headers.trusted-proxies=192.0.2.0/24',
+        'server.request.header.forwarded.strategy=framework',
+        'server.request.header.forwarded.trusted-proxies=192.0.2.0/24',
       ]).runAsync((context) async {
         final client = await Client.of(context.context);
         final r = await client.get(
@@ -240,17 +333,58 @@ void main() {
       });
     });
 
-    test('an unknown strategy or range stops the start', () async {
+    test(
+      'rfc-7239 naming over a real socket: X-Forwarded-* is ignored',
+      () async {
+        await webRunner([
+          'server.request.header.forwarded.strategy=framework',
+          'server.request.header.forwarded.naming=rfc-7239',
+        ]).runAsync((context) async {
+          final filter = context.context.getBean<ForwardedHeaderFilter>();
+          expect(filter.naming, ForwardedHeaderNaming.rfc7239);
+          final client = await Client.of(context.context);
+          final ignored = await client.get(
+            '/session/count',
+            headers: {'X-Forwarded-Proto': 'https'},
+          );
+          expect(
+            ignored.headers['set-cookie']!.join().toLowerCase(),
+            isNot(contains('secure')),
+          );
+          final read = await client.get(
+            '/session/count',
+            headers: {'Forwarded': 'proto=https'},
+          );
+          expect(
+            read.headers['set-cookie']!.join().toLowerCase(),
+            contains('secure'),
+          );
+          client.close();
+        });
+      },
+    );
+
+    test('an unknown strategy, naming or range, or use-prefix with rfc-7239, '
+        'stops the start', () async {
       for (final property in [
-        'server.forward-headers-strategy=always',
-        'server.forward-headers.trusted-proxies=10.0.0.0/99',
+        'server.request.header.forwarded.strategy=native',
+        'server.request.header.forwarded.naming=both',
+        'server.request.header.forwarded.trusted-proxies=10.0.0.0/99',
+        'server.request.header.forwarded.use-prefix=true',
       ]) {
         final failure = await webRunner([
-          'server.forward-headers-strategy=native',
+          'server.request.header.forwarded.strategy=web-server',
+          'server.request.header.forwarded.naming=rfc-7239',
           property,
         ]).runAsync((context) async => context.startupFailure);
         expect(failure, isNotNull, reason: property);
       }
+      // use-prefix with x-forwarded starts.
+      final started = await webRunner([
+        'server.request.header.forwarded.strategy=web-server',
+        'server.request.header.forwarded.use-prefix=true',
+      ]).runAsync((context) async => context.startupFailure);
+      expect(started, isNull);
     });
   });
 }

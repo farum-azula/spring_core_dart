@@ -369,6 +369,7 @@ in its `pubspec.yaml`.
 | `supabase_example_app` (`example/supabase/app`) | The Supabase example's app: sign-in, a live list, an avatar and an Edge Function on a Supabase project | no | `flutter` (SDK), `spring_boot_starter_flutter_security` (which brings the Flutter starter and `spring_security_core`), `spring_boot_starter_supabase` | `build_runner`, `flutter_lints`, `flutter_test` (SDK), `spring_boot_starter_test`, `spring_core_dart_generator` |
 | `load_bench` (`tool/load_bench`) | The server the load tests measure (`tool/load.dart`, [Load testing](load-testing.md)): one endpoint per scenario | no | the web, security and data starters (which bring the rest), `crypto`, `postgres`, `sqlite3` | `build_runner`, `spring_core_dart_generator` |
 | `edge_checks` (`tool/edge_checks`) | The function the edge starter's tests run in every platform's runtime | no | the edge, security, cache and scheduling starters (which bring the rest) | `build_runner`, `spring_core_dart_generator` |
+| `spring_inventory` (`tool/spring_inventory`) | The inventory of Spring's public API and configuration properties against the port's ([Spring parity](../roadmap/spring_parity.md)) | no | `analyzer`, `yaml` | `test` |
 | `spring_core_dart_workspace` (root) | The pub workspace | no | — | `lints`, `melos`, `path`, `test`, `very_good_analysis`, `yaml` |
 
 Discontinued, no longer part of the family: `spring_boot_starter_feign`,

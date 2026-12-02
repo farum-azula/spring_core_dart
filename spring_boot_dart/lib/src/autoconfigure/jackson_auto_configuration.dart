@@ -149,6 +149,13 @@ final class _FunctionCustomizer implements JsonMapperBuilderCustomizer {
 /// | `spring.json.mapper.sort-properties-alphabetically` | `true` (properties sorted by name, constructor parameters first; `false`: declaration order) |
 /// | `spring.json.mapper.default-view-inclusion` | `false` |
 /// | `spring.json.time-zone` | none (each date in its own zone, read in UTC); `UTC` or a fixed offset such as `+02:00` |
+/// | `spring.json.factory.constraints.read.max-nesting-depth` | `500` (arrays and objects not closed yet) |
+/// | `spring.json.factory.constraints.read.max-document-length` | `-1` (characters; `0` or less: no limit) |
+/// | `spring.json.factory.constraints.read.max-token-count` | `-1` (`0` or less: no limit) |
+/// | `spring.json.factory.constraints.read.max-number-length` | `1000` (digits) |
+/// | `spring.json.factory.constraints.read.max-string-length` | `100000000` (characters) |
+/// | `spring.json.factory.constraints.read.max-name-length` | `50000` (characters) |
+/// | `spring.json.factory.constraints.write.max-nesting-depth` | `500` |
 ///
 /// Any other `spring.json.*` key is logged as a warning and ignored:
 /// Spring Boot binds every Jackson feature flag, and most of them do not
@@ -244,6 +251,23 @@ JsonMapperBuilder jsonMapperBuilderFromProperties(
     ..configure(
       MapperFeature.defaultViewInclusion,
       json.mapper.defaultViewInclusion,
+    );
+  final read = json.factory.constraints.read;
+  builder
+    ..streamReadConstraints(
+      StreamReadConstraints(
+        maxNestingDepth: read.maxNestingDepth,
+        maxDocumentLength: read.maxDocumentLength,
+        maxTokenCount: read.maxTokenCount,
+        maxNumberLength: read.maxNumberLength,
+        maxStringLength: read.maxStringLength,
+        maxNameLength: read.maxNameLength,
+      ),
+    )
+    ..streamWriteConstraints(
+      StreamWriteConstraints(
+        maxNestingDepth: json.factory.constraints.write.maxNestingDepth,
+      ),
     );
   return builder;
 }

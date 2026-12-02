@@ -110,11 +110,18 @@ class McpStreamableHttpClientProperties {
 }
 
 /// An HTTP connection: the server's [url] and [endpoint], the revision it
-/// speaks and whether its own notifications are listened to.
+/// speaks, how many clients serve a 2026-07-28 connection and whether its
+/// own notifications are listened to.
 ///
-/// Spring AI (Java): `McpStreamableHttpClientProperties.ConnectionParameters`
-/// (without `client-scope`: a connection has one client, Spring AI's
-/// `SHARED`, as the client's requests carry no caller of their own).
+/// ```yaml
+/// spring.ai.mcp.client.streamable-http.connections:
+///   weather:
+///     url: http://localhost:8080
+///     protocol: modern
+///     client-scope: shared   # per-request (the default), shared, custom
+/// ```
+///
+/// Spring AI (Java): `McpStreamableHttpClientProperties.ConnectionParameters`.
 class McpStreamableHttpConnection {
   /// The server, such as `http://localhost:8080`.
   String? url;
@@ -125,6 +132,17 @@ class McpStreamableHttpConnection {
   /// `legacy` (up to 2025-11-25) or `modern` (2026-07-28). Default:
   /// `legacy`.
   McpClientProtocol protocol = McpClientProtocol.legacy;
+
+  /// How many clients serve a `modern` connection: `per-request` (a new
+  /// one each time its tools are resolved, once per `ChatClient` request:
+  /// the client customizers run for each, and a `private` tool listing is
+  /// never kept), `shared` (one for every request, made at startup, which
+  /// keeps the listing as long as the server allows; for a server called
+  /// under one identity) or `custom` (the application's
+  /// `McpModernClientScope` bean picks the client of each request; the
+  /// startup fails without one). A `legacy` connection has one client,
+  /// whatever it says. Default: `per-request`.
+  McpClientScope clientScope = McpClientScope.perRequest;
 
   /// Whether the server's own notifications (its tools changed) are
   /// listened to: a `subscriptions/listen` stream (2026-07-28), or the

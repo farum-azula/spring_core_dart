@@ -99,6 +99,11 @@ class HttpHeaders {
   /// `Accept-Patch`: the media types a server accepts in a `PATCH` body.
   static const acceptPatchHeader = 'Accept-Patch';
 
+  /// `Accept-Query` (RFC 10008): the media types a server accepts in a
+  /// `QUERY` body; a server answers it to `OPTIONS` and to a `HEAD` of a
+  /// path mapped for `QUERY`.
+  static const acceptQueryHeader = 'Accept-Query';
+
   /// `Accept-Ranges`: whether a server serves parts of a resource (`bytes`).
   static const acceptRangesHeader = 'Accept-Ranges';
 

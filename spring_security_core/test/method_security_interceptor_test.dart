@@ -72,12 +72,16 @@ void main() {
   });
 
   group('finding the annotations of a member', () {
-    test('only the five security annotations count', () {
+    test('only the eight security annotations count', () {
       expect(isMethodSecurityAnnotation(const PreAuthorize('true')), isTrue);
       expect(isMethodSecurityAnnotation(const PostAuthorize('true')), isTrue);
       expect(isMethodSecurityAnnotation(const Secured(['A'])), isTrue);
       expect(isMethodSecurityAnnotation(const PreFilter('true')), isTrue);
       expect(isMethodSecurityAnnotation(const PostFilter('true')), isTrue);
+      expect(isMethodSecurityAnnotation(const RolesAllowed(['A'])), isTrue);
+      expect(isMethodSecurityAnnotation(const PermitAll()), isTrue);
+      expect(isMethodSecurityAnnotation(const DenyAll()), isTrue);
+      expect(MethodSecurityPointcut.annotationTypes, hasLength(8));
       expect(isMethodSecurityAnnotation(const Deprecated('x')), isFalse);
       expect(isMethodSecurityAnnotation('PreAuthorize'), isFalse);
     });
@@ -595,6 +599,331 @@ void main() {
       );
 
       expect(interceptor.invoke(invocation), 'result');
+    });
+  });
+
+  // Spring has one annotation scanner and one interceptor per kind
+  // (UniqueSecurityAnnotationScanner, and the preAuthorize, secured and
+  // jsr250 AuthorizationManagerBeforeMethodInterceptors): each kind is
+  // found on its own, method first, then the nearest class, and all that
+  // apply must grant ("Multiple Annotations Are Computed In Series").
+  group('each kind of annotation is found on its own', () {
+    MethodSignature inHierarchy(
+      List<Object> own, {
+      List<Object> onClass = const [],
+      List<List<Object>> above = const [],
+    }) => MethodSignature(
+      name: 'run',
+      declaringType: 'Service',
+      targetType: 'Service',
+      annotations: own,
+      targetAnnotations: onClass,
+      superclassAnnotations: above,
+    );
+
+    test('a class @PreAuthorize still applies to a method with @Secured, '
+        'and both must grant', () {
+      final signature = inHierarchy(
+        [
+          const Secured(['ROLE_EDITOR']),
+        ],
+        onClass: [const PreAuthorize("hasRole('ADMIN')")],
+      );
+      final attributes = MethodSecurityAttributes.of(signature);
+      expect(attributes.preAuthorize!.value, "hasRole('ADMIN')");
+      expect(attributes.secured!.value, ['ROLE_EDITOR']);
+
+      final call = FakeInvocation(signature, [], 'ok');
+      loginAs('editor', ['ROLE_EDITOR']);
+      expect(
+        () => interceptor.invoke(call),
+        throwsA(isA<AccessDeniedException>()),
+      );
+      loginAs('admin', ['ROLE_ADMIN']);
+      expect(
+        () => interceptor.invoke(call),
+        throwsA(isA<AccessDeniedException>()),
+      );
+      loginAs('both', ['ROLE_ADMIN', 'ROLE_EDITOR']);
+      expect(interceptor.invoke(call), 'ok');
+    });
+
+    test('a method @PermitAll does not lift a class @PreAuthorize', () {
+      final call = FakeInvocation(
+        inHierarchy(
+          [const PermitAll()],
+          onClass: [const PreAuthorize('denyAll')],
+        ),
+        [],
+        'ok',
+      );
+      loginAs('admin', ['ROLE_ADMIN']);
+      expect(
+        () => interceptor.invoke(call),
+        throwsA(isA<AccessDeniedException>()),
+      );
+    });
+
+    test('the nearest class with one decides, superclasses after', () {
+      expect(
+        MethodSecurityAttributes.of(
+          inHierarchy(
+            [],
+            onClass: [const PreAuthorize('permitAll')],
+            above: [
+              [const PreAuthorize('denyAll')],
+            ],
+          ),
+        ).preAuthorize!.value,
+        'permitAll',
+      );
+      expect(
+        MethodSecurityAttributes.of(
+          inHierarchy(
+            [],
+            above: [
+              [const Deprecated('x')],
+              [const PreAuthorize('denyAll')],
+            ],
+          ),
+        ).preAuthorize!.value,
+        'denyAll',
+      );
+    });
+
+    test('two of one kind on one class are refused', () {
+      expect(
+        () => MethodSecurityAttributes.of(
+          inHierarchy(
+            [],
+            onClass: [const PreAuthorize('a'), const PreAuthorize('b')],
+          ),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('JSR-250: the method wins over the class, as one family', () {
+      final permitted = MethodSecurityAttributes.of(
+        inHierarchy(
+          [const PermitAll()],
+          onClass: [
+            const RolesAllowed(['ADMIN']),
+          ],
+        ),
+      );
+      expect(permitted.permitAll, isNotNull);
+      expect(permitted.rolesAllowed, isNull);
+
+      final fromClass = MethodSecurityAttributes.of(
+        inHierarchy([], onClass: [const DenyAll()]),
+      );
+      expect(fromClass.denyAll, isNotNull);
+
+      final roles = MethodSecurityAttributes.of(
+        inHierarchy(
+          [
+            const RolesAllowed(['ADMIN']),
+          ],
+          onClass: [const DenyAll()],
+        ),
+      );
+      expect(roles.rolesAllowed!.value, ['ADMIN']);
+      expect(roles.denyAll, isNull);
+    });
+
+    test('JSR-250: two of the family on one member or class are refused '
+        '(Spring: "one unique annotation")', () {
+      for (final signature in [
+        inHierarchy([
+          const RolesAllowed(['A']),
+          const PermitAll(),
+        ]),
+        inHierarchy([const PermitAll(), const DenyAll()]),
+        inHierarchy(
+          [],
+          onClass: [
+            const RolesAllowed(['A']),
+            const DenyAll(),
+          ],
+        ),
+      ]) {
+        expect(
+          () => MethodSecurityAttributes.of(signature),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('more than one JSR-250 annotation'),
+            ),
+          ),
+        );
+      }
+    });
+
+    test('getters and setters take no JSR-250 annotation from the class', () {
+      const getter = MethodSignature(
+        name: 'count',
+        declaringType: 'Service',
+        targetType: 'Service',
+        kind: MemberKind.getter,
+        targetAnnotations: [DenyAll()],
+      );
+      expect(MethodSecurityAttributes.of(getter).isEmpty, isTrue);
+    });
+  });
+
+  // Spring: Jsr250AuthorizationManager with Jsr250MethodSecurityConfiguration
+  // (the GrantedAuthorityDefaults prefix and the RoleHierarchy bean).
+  group('JSR-250', () {
+    FakeInvocation call(Object annotation) =>
+        FakeInvocation(signatureOf([annotation]), [], 'ok');
+
+    void useHandler(MethodSecurityExpressionHandler handler) => interceptor =
+        MethodSecurityInterceptor(handler, holderStrategy: holder);
+
+    final denied = throwsA(isA<AuthorizationDeniedException>());
+
+    test('@RolesAllowed: any of the roles, with the role prefix', () {
+      final invocation = call(const RolesAllowed(['ADMIN', 'EDITOR']));
+      loginAs('editor', ['ROLE_EDITOR']);
+      expect(interceptor.invoke(invocation), 'ok');
+      loginAs('user', ['ROLE_USER']);
+      expect(() => interceptor.invoke(invocation), denied);
+      loginAs('plain', ['ADMIN', 'role_admin']);
+      expect(() => interceptor.invoke(invocation), denied);
+    });
+
+    test('@RolesAllowed puts the prefix before a role as it is', () {
+      final invocation = call(const RolesAllowed(['ROLE_ADMIN']));
+      loginAs('admin', ['ROLE_ADMIN']);
+      expect(() => interceptor.invoke(invocation), denied);
+      loginAs('odd', ['ROLE_ROLE_ADMIN']);
+      expect(interceptor.invoke(invocation), 'ok');
+    });
+
+    test('@RolesAllowed follows the hierarchy and the role prefix', () {
+      useHandler(
+        MethodSecurityExpressionHandler(
+          roleHierarchy: RoleHierarchyImpl.fromHierarchy(
+            'GROUP_ADMIN > GROUP_STAFF',
+          ),
+          defaultRolePrefix: 'GROUP_',
+        ),
+      );
+      final invocation = call(const RolesAllowed(['STAFF']));
+      loginAs('admin', ['GROUP_ADMIN']);
+      expect(interceptor.invoke(invocation), 'ok');
+      loginAs('role', ['ROLE_STAFF']);
+      expect(() => interceptor.invoke(invocation), denied);
+
+      useHandler(MethodSecurityExpressionHandler(defaultRolePrefix: ''));
+      loginAs('bare', ['STAFF']);
+      expect(interceptor.invoke(invocation), 'ok');
+    });
+
+    test('@RolesAllowed: a role twice is fine, none denies everyone', () {
+      loginAs('admin', ['ROLE_ADMIN']);
+      expect(
+        interceptor.invoke(call(const RolesAllowed(['ADMIN', 'ADMIN']))),
+        'ok',
+      );
+      expect(() => interceptor.invoke(call(const RolesAllowed([]))), denied);
+    });
+
+    test('@DenyAll denies even an admin; @PermitAll lets anyone in', () {
+      loginAs('admin', ['ROLE_ADMIN']);
+      expect(() => interceptor.invoke(call(const DenyAll())), denied);
+      expect(interceptor.invoke(call(const PermitAll())), 'ok');
+      holder.setContext(
+        SecurityContextImpl(
+          AnonymousAuthenticationToken(
+            'key',
+            'anonymousUser',
+            AuthorityUtils.createAuthorityList(['ROLE_ANONYMOUS']),
+          ),
+        ),
+      );
+      expect(interceptor.invoke(call(const PermitAll())), 'ok');
+    });
+
+    test('no authentication at all: a 401 even for @PermitAll (Spring lets '
+        'it through)', () {
+      final invocation = call(const PermitAll());
+      expect(
+        () => interceptor.invoke(invocation),
+        throwsA(isA<AuthenticationCredentialsNotFoundException>()),
+      );
+      expect(invocation.ran, isEmpty);
+    });
+
+    test('@PreAuthorize runs before @Secured, which runs before JSR-250', () {
+      loginAs('admin', ['ROLE_ADMIN']);
+      // A broken @PreAuthorize fails first: its error, not the @DenyAll.
+      expect(
+        () => interceptor.invoke(
+          FakeInvocation(
+            signatureOf([const PreAuthorize("'x'"), const DenyAll()]),
+            [],
+          ),
+        ),
+        throwsArgumentError,
+      );
+      // A @Secured naming a role twice fails before the @DenyAll too.
+      expect(
+        () => interceptor.invoke(
+          FakeInvocation(
+            signatureOf([
+              const Secured(['ROLE_A', 'ROLE_A']),
+              const DenyAll(),
+            ]),
+            [],
+          ),
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  // Spring: SecuredAuthorizationManager.
+  group('@Secured', () {
+    test('any of the names, used as written', () {
+      final invocation = FakeInvocation(
+        signatureOf([
+          const Secured(['ROLE_ADMIN', 'books:write']),
+        ]),
+        [],
+        'ok',
+      );
+      loginAs('writer', ['books:write']);
+      expect(interceptor.invoke(invocation), 'ok');
+      loginAs('admin', ['ADMIN']);
+      expect(
+        () => interceptor.invoke(invocation),
+        throwsA(isA<AuthorizationDeniedException>()),
+      );
+    });
+
+    test('an empty list denies every call (Spring abstains, so the call '
+        'goes through)', () {
+      loginAs('admin', ['ROLE_ADMIN']);
+      final invocation = FakeInvocation(signatureOf([const Secured([])]), []);
+      expect(
+        () => interceptor.invoke(invocation),
+        throwsA(isA<AuthorizationDeniedException>()),
+      );
+      expect(() => interceptor.validate(invocation.signature), returnsNormally);
+    });
+
+    test('a name twice fails the startup (Spring fails every call)', () {
+      expect(
+        () => interceptor.validate(
+          signatureOf([
+            const Secured(['ROLE_A', 'ROLE_A']),
+          ]),
+        ),
+        throwsArgumentError,
+      );
     });
   });
 }

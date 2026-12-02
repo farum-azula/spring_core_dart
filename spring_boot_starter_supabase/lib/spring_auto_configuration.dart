@@ -146,6 +146,19 @@ final BeanModule springBootStarterSupabaseServerAutoConfiguration = BeanModule(
       name: 'supabaseResourceServerDefaults',
       conditions: [OnSupabaseResourceServer(legacy: true)],
     ),
+    // The roles of app_metadata, unless the application reads its
+    // authorities from a claim of its own (Spring Boot refuses an
+    // expression next to authorities-claim-name or -delimiter).
+    PropertySourceDeclaration(
+      ['resources:supabase/resource-server-roles.properties'],
+      name: 'supabaseResourceServerRoles',
+      conditions: [OnSupabaseResourceServer(legacy: true, roles: true)],
+    ),
+    PropertySourceDeclaration(
+      ['resources:supabase/resource-server-roles.properties'],
+      name: 'supabaseResourceServerRoles',
+      conditions: [OnSupabaseResourceServer(legacy: false, roles: true)],
+    ),
   ],
   resources: const {
     'supabase/resource-server.properties': EmbeddedResource.text(
@@ -153,6 +166,9 @@ final BeanModule springBootStarterSupabaseServerAutoConfiguration = BeanModule(
     ),
     'supabase/resource-server-legacy.properties': EmbeddedResource.text(
       _legacyResourceServer,
+    ),
+    'supabase/resource-server-roles.properties': EmbeddedResource.text(
+      _roles,
     ),
   },
 );
@@ -188,8 +204,11 @@ const _common =
     '$_prefix.audiences=authenticated\n'
     '$_prefix.required-claims.role=authenticated\n'
     '$_prefix.require-expiry=true\n'
-    '$_prefix.authorities-claim-name=app_metadata.roles\n'
     '$_prefix.authority-prefix=ROLE_\n';
+
+// The roles: the strings of `app_metadata.roles`, as SpEL over the claims
+// (Spring Boot 4.1's authorities-claim-expressions).
+const _roles = '$_prefix.authorities-claim-expressions=[app_metadata][roles]\n';
 
 // A project with signing keys: its public keys, asymmetric algorithms
 // only.
@@ -236,13 +255,20 @@ final class OnSupabaseData implements Condition {
 /// Whether the server half configures Spring Security's resource server:
 /// `spring.supabase.url` is set and `spring.supabase.auth.enabled` is not
 /// `false`; [legacy] says for which kind of project (with
-/// `spring.supabase.auth.jwt-secret` or without).
+/// `spring.supabase.auth.jwt-secret` or without). With [roles], also
+/// whether the application leaves the authorities to the starter: it sets
+/// neither `authorities-claim-name` nor `authorities-claim-delimiter`
+/// under `spring.security.oauth2.resourceserver.jwt`.
 final class OnSupabaseResourceServer implements Condition {
-  /// The condition of the defaults of one kind of project.
-  const OnSupabaseResourceServer({required this.legacy});
+  /// The condition of the defaults of one kind of project, or of its
+  /// roles.
+  const OnSupabaseResourceServer({required this.legacy, this.roles = false});
 
   /// Whether this is the condition of a project with a legacy JWT secret.
   final bool legacy;
+
+  /// Whether this is the condition of the roles' expression.
+  final bool roles;
 
   @override
   bool matches(ConditionContext context) {
@@ -252,6 +278,11 @@ final class OnSupabaseResourceServer implements Condition {
     return has('spring.supabase.url') &&
         environment.getProperty('spring.supabase.auth.enabled')?.trim() !=
             'false' &&
-        has('spring.supabase.auth.jwt-secret') == legacy;
+        has('spring.supabase.auth.jwt-secret') == legacy &&
+        !(roles &&
+            (has('$_prefix.authorities-claim-name') ||
+                environment.containsProperty(
+                  '$_prefix.authorities-claim-delimiter',
+                )));
   }
 }

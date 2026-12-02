@@ -423,7 +423,7 @@ void main() {
 
     final transport = MockHttpTransport();
     final oidc = OidcAuthorizationCodeAuthenticationProvider(
-      DefaultAuthorizationCodeTokenResponseClient(transport),
+      RestClientAuthorizationCodeTokenResponseClient(transport),
       OidcUserService(transport),
     );
 

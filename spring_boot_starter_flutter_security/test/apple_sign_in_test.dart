@@ -172,7 +172,7 @@ final class _Fixture {
       clientRegistrationRepository: repository,
       authorizedClientService: clients,
       secretStore: store,
-      accessTokenResponseClient: DefaultAuthorizationCodeTokenResponseClient(
+      accessTokenResponseClient: RestClientAuthorizationCodeTokenResponseClient(
         transport,
       ),
       userService: DefaultOAuth2UserService(transport),
@@ -184,7 +184,10 @@ final class _Fixture {
         transport,
         algorithms: const {'RS256', 'ES256'},
       ),
-      idTokenDecoder: TokenEndpointOidcIdTokenDecoder(),
+      idTokenDecoder: JwkSetOidcIdTokenDecoder(
+        transport,
+        algorithms: const {'RS256', 'ES256'},
+      ),
       securityContextHolderStrategy: strategy,
     );
   }

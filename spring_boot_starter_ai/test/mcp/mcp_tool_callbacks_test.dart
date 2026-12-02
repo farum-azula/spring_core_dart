@@ -169,14 +169,17 @@ void main() {
     test('named <connection>_<tool>, the content and the structured '
         'result back, filtered by a McpModernToolFilter', () async {
       final provider = McpModernToolCallbackProvider([
-        _client('my-books', protocol: McpClientProtocol.modern),
+        McpModernConnection.shared(
+          _client('my-books', protocol: McpClientProtocol.modern),
+        ),
       ]);
       await provider.afterPropertiesSet();
+      final tools = await provider.resolveToolCallbacks();
       expect(
-        [for (final t in provider.toolCallbacks) t.definition.name],
+        [for (final t in tools) t.definition.name],
         ['my_books_whoami', 'my_books_shelf'],
       );
-      final shelf = provider.toolCallbacks.last;
+      final shelf = tools.last;
       expect(shelf, isA<McpModernToolCallback>());
       expect(jsonDecode(await shelf.call('{}')), {
         'content': [
@@ -186,7 +189,11 @@ void main() {
       });
 
       final filtered = McpModernToolCallbackProvider(
-        [_client('books', protocol: McpClientProtocol.modern)],
+        [
+          McpModernConnection.shared(
+            _client('books', protocol: McpClientProtocol.modern),
+          ),
+        ],
         filter: McpModernToolFilter.of(
           (connection, tool) =>
               connection.name == 'books' && tool.name == 'shelf',
@@ -194,7 +201,10 @@ void main() {
       );
       await filtered.afterPropertiesSet();
       expect(
-        [for (final t in filtered.toolCallbacks) t.definition.name],
+        [
+          for (final t in await filtered.resolveToolCallbacks())
+            t.definition.name,
+        ],
         ['books_shelf'],
       );
     });
@@ -239,14 +249,18 @@ void main() {
         'StateError, as are those of a legacy and a modern tool', () async {
       final provider = McpModernToolCallbackProvider(
         [
-          _client('a', protocol: McpClientProtocol.modern),
-          _client('b', protocol: McpClientProtocol.modern),
+          McpModernConnection.shared(
+            _client('a', protocol: McpClientProtocol.modern),
+          ),
+          McpModernConnection.shared(
+            _client('b', protocol: McpClientProtocol.modern),
+          ),
         ],
         names: McpModernToolNamePrefixGenerator.noPrefix,
       );
       await provider.afterPropertiesSet();
-      expect(
-        () => provider.toolCallbacks,
+      await expectLater(
+        provider.resolveToolCallbacks(),
         throwsA(
           isA<StateError>().having(
             (e) => e.message,
@@ -259,12 +273,16 @@ void main() {
       final both = McpToolCallbackProvider(
         [_client('books')],
         modern: McpModernToolCallbackProvider(
-          [_client('c', protocol: McpClientProtocol.modern)],
+          [
+            McpModernConnection.shared(
+              _client('c', protocol: McpClientProtocol.modern),
+            ),
+          ],
           names: McpModernToolNamePrefixGenerator.noPrefix,
         ),
       );
       await both.afterPropertiesSet();
-      expect(() => both.toolCallbacks, throwsStateError);
+      await expectLater(both.resolveToolCallbacks(), throwsStateError);
       await both.destroy();
     });
   });

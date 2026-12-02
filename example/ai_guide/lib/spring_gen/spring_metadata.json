@@ -772,7 +772,7 @@
         {
           "name": "handler",
           "kind": "field",
-          "type": "FutureOr<McpCallToolResult> Function(McpRequestContext, Map<String, Object?>)"
+          "type": "FutureOr<McpCallToolOutcome> Function(McpRequestContext, Map<String, Object?>)"
         },
         {
           "name": "requiredCapabilities",
@@ -1084,6 +1084,7 @@
     "springBootStarterAiCl100kTokenizerAutoConfiguration",
     "springBootStarterAiMcpClientAutoConfiguration",
     "springBootStarterAiMcpServerAutoConfiguration",
+    "springBootStarterAiMcpServerBrowserAutoConfiguration",
     "springBootStarterAiMcpServerStdioAutoConfiguration",
     "springBootStarterAiOllamaAutoConfiguration",
     "springBootStarterAiOllamaEmbeddingAutoConfiguration",

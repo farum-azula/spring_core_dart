@@ -1,5 +1,6 @@
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart';
 import 'package:spring_boot_starter_ai/src/model/api_key.dart';
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart';
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart';
 import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
@@ -83,7 +84,9 @@ enum OpenAiModelProvider {
 /// `base-url`, `api-key`, `organization-id`, `project-id`, `timeout`,
 /// `custom-headers`, `microsoft-foundry`, `git-hub-models`,
 /// `microsoft-deployment-name` and `microsoft-foundry-service-version`,
-/// else those of `spring.ai.openai.*`, else OpenAI's API (or the address
+/// else those of `spring.ai.openai.*` (the base URL and the key of the
+/// application's `OpenAiConnectionDetails` bean instead, when it has
+/// one), else OpenAI's API (or the address
 /// of the environment variable `AZURE_OPENAI_BASE_URL`, else
 /// `OPENAI_BASE_URL`), the key of the [provider]'s variables
 /// (`OPENAI_API_KEY`, `MICROSOFT_FOUNDRY_API_KEY`, `GITHUB_TOKEN`) and a
@@ -126,16 +129,21 @@ final class OpenAiConnection {
   });
 
   /// The connection of a model's own settings, each one not set taken
-  /// from `spring.ai.openai.*` of [environment], then from the
-  /// environment variables `AZURE_OPENAI_BASE_URL`, `OPENAI_BASE_URL` and
-  /// those of the provider's key. [model] is the model's, the deployment
-  /// of Microsoft Foundry when [deploymentName] is not set;
+  /// from `spring.ai.openai.*` of [environment] (the base URL and the key
+  /// from [details] instead, when the application has them), then from
+  /// the environment variables `AZURE_OPENAI_BASE_URL`, `OPENAI_BASE_URL`
+  /// and those of the provider's key. [model] is the model's, the
+  /// deployment of Microsoft Foundry when [deploymentName] is not set;
   /// [deploymentInPath] is `false` for an API whose path holds no
   /// deployment (the Responses API's). An [ArgumentError] when Microsoft
   /// Foundry has no base URL, or on a deployment's path neither a
   /// deployment nor a model.
+  ///
+  /// Spring AI (Java): `OpenAiAutoConfigurationUtil.resolveCommonProperties`
+  /// with its `OpenAiConnectionDetails`.
   factory OpenAiConnection.resolve(
     Environment environment, {
+    OpenAiConnectionDetails? details,
     String? baseUrl,
     String? apiKey,
     String? organizationId,
@@ -152,7 +160,9 @@ final class OpenAiConnection {
     String? common(String name) => environment.getProperty('$prefix.$name');
     final configuredUrl =
         _text(baseUrl) ??
-        _text(common('base-url')) ??
+        (details != null
+            ? _text(details.baseUrl)
+            : _text(common('base-url'))) ??
         _text(environment.getProperty('AZURE_OPENAI_BASE_URL')) ??
         _text(environment.getProperty('OPENAI_BASE_URL'));
     final deployment =
@@ -174,7 +184,7 @@ final class OpenAiConnection {
       baseUrl: resolvedUrl,
       apiKey:
           apiKey ??
-          common('api-key') ??
+          (details != null ? details.apiKey : common('api-key')) ??
           ApiKeys.fromEnvironment(
             environment,
             provider.keyVariables,
@@ -223,9 +233,11 @@ final class OpenAiConnection {
   factory OpenAiConnection.ofModel(
     Environment environment,
     String modelPrefix, {
+    OpenAiConnectionDetails? details,
     bool deploymentInPath = true,
   }) => OpenAiConnection.resolve(
     environment,
+    details: details,
     baseUrl: environment.getProperty('$modelPrefix.base-url'),
     apiKey: environment.getProperty('$modelPrefix.api-key'),
     organizationId: environment.getProperty('$modelPrefix.organization-id'),

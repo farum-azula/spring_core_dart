@@ -121,11 +121,26 @@ SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
   protect `/admin` and `/admin/**` when both exist. The first matching
   rule decides, and a request that no rule matches is **denied**. Besides
   `permitAll`, `denyAll`, `authenticated`, `fullyAuthenticated`,
-  `anonymous`, `hasRole`, `hasAnyRole`, `hasAuthority` and
-  `hasAnyAuthority`, `access(...)` takes any `AuthorizationManager`; it
-  receives the path variables of the rule's pattern
-  (`context.variables['id']`), for rules such as "users may only read
-  their own profile".
+  `anonymous`, `hasRole`, `hasAnyRole`, `hasAllRoles`, `hasAuthority`,
+  `hasAnyAuthority` and `hasAllAuthorities`, `access(...)` takes any
+  `AuthorizationManager`; it receives the path variables of the rule's
+  pattern (`context.variables['id']`), for rules such as "users may only
+  read their own profile".
+- **Roles and authorities** in the rules are compared exactly
+  (case-sensitive) and follow the application's `RoleHierarchy` bean, and
+  the role rules the prefix of its `GrantedAuthorityDefaults` bean
+  (`ROLE_` without one), as Spring's `AuthorizeHttpRequestsConfigurer`
+  does; two `RoleHierarchy` beans fail the startup. As in Spring, a rule
+  Spring refuses is refused when the chain is built: a role written with
+  its prefix (`hasRole('ROLE_ADMIN')`), an empty list, a name listed twice
+  in an any-of rule.
+
+  ```dart
+  .requestMatchers('/reports/export')
+  .hasAllAuthorities(['reports:read', 'reports:export'])
+  .requestMatchers('/audit/**')
+  .hasAllRoles(['ADMIN', 'AUDITOR'])
+  ```
 - **A chain without `authorizeHttpRequests`** lets every request through,
   with a warning in the log.
 - **Logins:** `httpBasic()`; `formLogin()`, with the generated page or
@@ -261,8 +276,8 @@ send those headers by itself, so another site cannot forge such a
 request. `csrf((c) => c.ignoringRequestMatchers('/webhooks/**'))` exempts
 single paths, such as a webhook a third party posts to. With
 `oauth2ResourceServer()`, requests that carry a token in the header
-(`Authorization: Bearer`, or `DPoP` with a proof) are exempt by
-themselves, as in Spring, while the browser's session requests of the
+(`Authorization: Bearer`, or `DPoP` with a proof when the chain calls
+`dPoP()`) are exempt by themselves, as in Spring, while the browser's session requests of the
 same chain keep their CSRF check. A page of another origin can add
 such a header only where the CORS configuration lets its origin send
 it with credentials, and such an origin can read the CSRF token anyway.
@@ -307,8 +322,9 @@ chain with `oauth2ResourceServer((s) => s.jwt())`, usually with a
 | `spring.security.oauth2.resourceserver.jwt.required-claims.<claim>` | none; the value the claim must have. Not in Spring Boot |
 | `spring.security.oauth2.resourceserver.jwt.require-expiry` | `false`: a token without `exp` is accepted, as in Spring Security; `true` refuses it. Not in Spring Boot |
 | `spring.security.oauth2.resourceserver.jwt.authority-prefix` | `SCOPE_` |
-| `spring.security.oauth2.resourceserver.jwt.authorities-claim-name` | `scope`, else `scp`; a claim, or a path into nested objects (`realm_access.roles`) |
+| `spring.security.oauth2.resourceserver.jwt.authorities-claim-name` | `scope`, else `scp`; a top-level claim |
 | `spring.security.oauth2.resourceserver.jwt.authorities-claim-delimiter` | a space |
+| `spring.security.oauth2.resourceserver.jwt.authorities-claim-expressions` | none; SpEL over the map of the claims (`[realm_access][roles]`), instead of `authorities-claim-name` and `authorities-claim-delimiter` |
 | `spring.security.oauth2.resourceserver.jwt.principal-claim-name` | `sub` |
 
 With `jwk-set-uri`, the issuer (when `issuer-uri` is set too) and the
@@ -422,12 +438,48 @@ server-sent events from a browser), and then only in `GET` requests, as
 in Spring; such a token never exempts a request from CSRF.
 
 Scopes become `SCOPE_x` authorities, so a rule reads
-`hasAuthority('SCOPE_orders.read')`. For a provider that keeps roles
-elsewhere, `authorities-claim-name` names the claim; when the token has
-no claim of exactly that name, a name with dots is a path into nested
-objects (`realm_access.roles` reads `roles` inside `realm_access`), and
-a missing part gives no authorities. `@AuthenticationPrincipal() Jwt jwt`
-gives the token to a controller, and method security expressions can read
+`hasAuthority('SCOPE_orders.read')`, and every token login also gets
+`FACTOR_BEARER` (a `FactorGrantedAuthority`, Spring Security 7's
+multi-factor authority, issued at the login). For a provider that keeps
+roles in another top-level claim, `authorities-claim-name` names it. For
+roles inside another claim, `authorities-claim-expressions` takes SpEL
+over the claims, as in Spring Boot (an
+`ExpressionJwtGrantedAuthoritiesConverter` per expression, their
+authorities combined); a missing part gives no authorities. It is not
+set together with `authorities-claim-name` or
+`authorities-claim-delimiter` (the start fails), and the expressions only
+read: methods of core types such as `split`, never types, objects or
+assignments.
+
+```yaml
+# Keycloak's realm roles, {"realm_access": {"roles": ["admin"]}}: ROLE_admin.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          authorities-claim-expressions: '[realm_access][roles]'
+          authority-prefix: ROLE_
+```
+
+The same in code, as a bean:
+
+```dart
+@Bean()
+JwtAuthenticationConverter jwtAuthenticationConverter() =>
+    JwtAuthenticationConverter(
+      authoritiesConverter: ExpressionJwtGrantedAuthoritiesConverter(
+        SpelExpressionParser().parseExpression('[realm_access][roles]'),
+        authorityPrefix: 'ROLE_',
+      ),
+    );
+```
+
+Several expressions are joined; an expression that fails on a token gives
+nothing. The `RoleHierarchy` bean applies to these authorities as to any
+other, in the rules and in method security (`SCOPE_admin > ROLE_ADMIN`
+makes a scope a role). `@AuthenticationPrincipal() Jwt jwt` gives the
+token to a controller, and method security expressions can read
 `principal.claims['tenant']`.
 
 The signatures are verified with Bouncy Castle's Dart port
@@ -443,9 +495,37 @@ signed with that key, the proof, so a stolen token alone is useless.
 Keycloak, Okta, Auth0 and Spring Authorization Server issue such tokens;
 their `cnf.jkt` claim is the thumbprint (RFC 7638) of the client's key.
 
-Nothing to configure: `oauth2ResourceServer((s) => s.jwt())` (or the
-`issuer-uri` / `jwk-set-uri` properties) accepts both kinds of tokens, as
-in Spring Security 6.5.
+DPoP is opt-in, as in Spring Security 7.1 and later: a chain that
+calls `dPoP()` on its resource server accepts both kinds of tokens. The
+default chain of the `issuer-uri` / `jwk-set-uri` properties does not
+(Spring Boot has no property for it), and neither does the Supabase
+starter: declare the chain.
+
+```dart
+@Bean()
+SecurityFilterChain api(HttpSecurity http) => http
+    .authorizeHttpRequests((auth) => auth.anyRequest().authenticated())
+    .sessionManagement(
+      (s) => s.sessionCreationPolicy(SessionCreationPolicy.stateless),
+    )
+    .oauth2ResourceServer((s) => s.jwt().dPoP())
+    .build();
+```
+
+Spring (Java):
+
+```java
+http.oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults())
+    .dPoP(Customizer.withDefaults()));
+```
+
+Without `dPoP()`, a request with `Authorization: DPoP` is a request
+without a token (`401` with the `Bearer` challenge, or `403` for a
+missing CSRF token on a `POST` with CSRF on), and a DPoP-bound token sent
+as `Bearer` is still refused. A chain without `dPoP()` makes none of the
+DPoP objects (no filter, no proof factory, no store of used proof ids);
+the code stays in the build with the resource server's (there is no
+`AutoConfigurationBuild` switch: it is a call in a chain, not a module).
 
 ```http
 GET /api/orders HTTP/1.1
@@ -504,15 +584,27 @@ limits on token requests, or a shared store with its own quotas, are the
 defence there. With several instances behind a load balancer, a proof
 could be replayed on another one: give them a shared store, which keeps
 each id until the `expiresAt` it is given (a TTL) and refuses it until
-then. A `DPoPProofJwtDecoderFactory` bean replaces the default:
+then. A `DPoPProofJwtDecoderFactory` given to `dPoP()` (Spring
+Security 7.2's `dPoPProofVerifierFactory`) or declared as a bean
+replaces the default:
 
 ```dart
+// Declarative: a bean, picked up by every chain that calls dPoP().
 @Bean()
 DPoPProofJwtDecoderFactory dPoPProofs(RedisJtiCache cache) =>
     DPoPProofJwtDecoderFactory(
       jtiCache: cache, // a DPoPProofJtiCache shared by the instances
       clockSkew: const Duration(seconds: 30),
     );
+
+// Programmatic: in the chain itself, which wins over the bean.
+http.oauth2ResourceServer(
+  (s) => s.jwt().dPoP(
+    (d) => d.dPoPProofVerifierFactory(
+      DPoPProofJwtDecoderFactory(jtiCache: cache),
+    ),
+  ),
+);
 ```
 
 ## Single sign-on: oauth2Login
@@ -599,7 +691,9 @@ What happens:
    key or an unknown `kid` fail), then its issuer, audience, `azp`,
    expiry and `nonce`. The user info is loaded; its `sub` must be the ID
    token's. The authorities (`OIDC_USER`, `SCOPE_*`) go through the
-   `GrantedAuthoritiesMapper` bean, if any.
+   `GrantedAuthoritiesMapper` bean, if any, and `FACTOR_AUTHORIZATION_CODE`
+   (a `FactorGrantedAuthority` issued at the login, as Spring Security 7
+   adds it) is added.
 5. The session gets a new id, keeps the user and the tokens (the
    `OAuth2AuthorizedClientRepository`), and the browser goes back to the
    page it wanted, else to `defaultSuccessUrl` (`/`). That URL is
@@ -617,7 +711,7 @@ What happens:
 | `tokenEndpoint`: `accessTokenResponseClient` | the bean, else on the `HttpTransport` |
 | `userInfoEndpoint`: `userService`, `oidcUserService`, `userAuthoritiesMapper` | the beans, else `DefaultOAuth2UserService`, `OidcUserService`, none |
 | `clientRegistrationRepository`, `authorizedClientRepository`, `authorizedClientService` | the beans |
-| `idTokenDecoder` | the `OidcIdTokenDecoder` bean, an `OidcIdTokenDecoderFactory` (signatures checked) |
+| `idTokenDecoder` | the `OidcIdTokenDecoder` bean (with OAuth2 clients, the starter's `OidcIdTokenDecoderFactory`), else an `OidcIdTokenDecoderFactory`; signatures always checked |
 
 A controller gets the user as `@AuthenticationPrincipal() OAuth2User user`
 (an `OidcUser` with OpenID Connect), and the tokens from the
@@ -951,8 +1045,14 @@ So that one request cannot make the server do unbounded work:
   (`OAUTH2_AUTHORIZATION_REQUEST`,
   `CookieOAuth2AuthorizationRequestRepository`). A signed cookie is read
   only when its signature, name and expiry are right, and the page to
-  come back to only when it is a path of this site. Clients that are not
-  logged in therefore fill no memory. Set
+  come back to only when it is a path of this site. Only a page a browser
+  would go back to is saved: not a script's request, JSON, an event
+  stream, a WebSocket upgrade, nor what browsers ask for in the
+  background (favicons, `/apple-touch-icon*.png`, `/manifest.json`,
+  `/manifest.webmanifest`, `/browserconfig.xml`, Chrome DevTools'
+  `/.well-known/appspecific/com.chrome.devtools.json`), as in Spring
+  Security 7.2. Clients that are not logged in therefore fill no
+  memory. Set
   `spring.security.cookie.secret` (32 characters or more) to the same
   value on every instance behind a proxy; without it, a random key of
   the process signs the cookies. Spring's session versions
@@ -1044,9 +1144,11 @@ several users at the same time: `withMockUsersAtOnce` of
   indicator is off unless `management.health.securityContext.enabled` is
   `true`.
 
-Checked by sending the same requests to this starter and to Spring
-Security 7.1 ([tool/security_reference](../tool/security_reference/README.md),
-`test/differential_test.dart`). What differs on purpose:
+The behaviour follows Spring Security 7.2 and Spring Boot 4.2. Checked by
+sending the same requests to this starter and to Spring Security 7.1
+([tool/security_reference](../tool/security_reference/README.md), on
+Spring Boot 4.1.2; `test/differential_test.dart`). What differs on
+purpose:
 
 - **Errors are not re-dispatched to `/error`.** Spring Boot sends a 400 or
   403 through the security chain again for `/error`, where the request is
@@ -1075,7 +1177,8 @@ Security 7.1 ([tool/security_reference](../tool/security_reference/README.md),
   login is refused with 503, as WebFlux's `InMemoryWebSessionStore`).
   Spring Boot on Tomcat has no limit of its own.
 - **CSRF and token requests:** only a token in the header
-  (`Authorization: Bearer`, or `DPoP` with a proof) exempts a request
+  (`Authorization: Bearer`, or `DPoP` with a proof with `dPoP()`)
+  exempts a request
   from CSRF. Spring exempts whatever its `BearerTokenResolver` finds,
   which with `allowFormEncodedBodyParameter` includes a token in a
   form a cross-site page can post. The chain's logout and login URLs
@@ -1088,9 +1191,16 @@ Security 7.1 ([tool/security_reference](../tool/security_reference/README.md),
   certificate; the web starter does not hand client certificates to the
   security filters yet.
 - **More JWT properties:** `secret-key` (a shared secret; Spring Boot
-  needs a `JwtDecoder` bean for it), `required-claims`, and a path into
-  nested objects in `authorities-claim-name` (Spring's
-  `JwtGrantedAuthoritiesConverter` reads a top-level claim only).
+  needs a `JwtDecoder` bean for it) and `required-claims`.
+- **`authorities-claim-expressions`** are evaluated read-only (Spring's
+  `ExpressionJwtGrantedAuthoritiesConverter` uses a standard evaluation
+  context): methods of core types, never types, `new` or assignments.
+- **`FACTOR_AUTHORIZATION_CODE`** is added to OpenID Connect logins too;
+  Spring Security 7.2.0 adds it to OAuth 2.0 logins only
+  (`OidcAuthorizationCodeAuthenticationProvider` leaves it out,
+  spring-security issue 19140). A `FactorGrantedAuthority` prints as
+  Spring's does, so a log line of the authentication shows its
+  `issuedAt`.
 - **Errors are `ProblemDetail`** (`application/problem+json`), never the
   exception's message.
 - **Two `Authorization` headers** are refused (Spring reads the first).
@@ -1100,10 +1210,9 @@ Security 7.1 ([tool/security_reference](../tool/security_reference/README.md),
   `stateless` only, not `always` and `never`.
 - **`oauth2Login()`** also checks that the callback came to the redirect
   URI of its own login (no mixed-up registrations), and the RFC 9207 `iss`
-  parameter (PKCE for every client, as Spring Security 7.1). The OAuth2
-  client's `TokenEndpointOidcIdTokenDecoder` (it trusts the token
-  endpoint's TLS) is never taken for it: ID token signatures are always checked. The login
-  page never shows why a login failed. With both OAuth2 clients and a
+  parameter (PKCE for every client, as Spring Security 7.1). ID token
+  signatures are always checked, by the starter's decoder or the OAuth2
+  client's. The login page never shows why a login failed. With both OAuth2 clients and a
   `JwtDecoder`, the default chain accepts bearer tokens too (Spring Boot's
   has `oauth2Login()` only). The callback reads the response from the
   query of a `GET`, or from the form of a `POST` for a registration with
@@ -1131,8 +1240,10 @@ Security 7.1 ([tool/security_reference](../tool/security_reference/README.md),
   differential test, 32 requests: the valid proof and the attacks of
   `test/dpop_test.dart`, tokens of other types and certificate-bound
   tokens, all answered as Spring does; and 4 state-changing token
-  requests with CSRF on): DPoP-bound tokens are accepted by default
-  (Spring 7.1 needs `oauth2ResourceServer(o -> o.dPoP(...))`); `htu` is
+  requests with CSRF on): opt-in with `dPoP()`, as Spring's
+  `oauth2ResourceServer(o -> o.dPoP(...))`; `DPoPConfigurer` has only
+  `dPoPProofVerifierFactory` (Spring's also sets the request matcher,
+  converter and handlers); `htu` is
   compared as RFC 9449 §4.3 says, after RFC 3986 normalization and
   without its query (Spring compares the text: a host in capitals or a
   query fails there); `htm` is case-sensitive, as HTTP methods are
@@ -1149,8 +1260,9 @@ Security 7.1 ([tool/security_reference](../tool/security_reference/README.md),
   moment could let the proof through once more).
   The used proof ids go to a
   `DPoPProofJtiCache` (Spring: a `Cache`), and the proof's checks are
-  changed with a `DPoPProofJwtDecoderFactory` bean (Spring has no
-  setting for them); the error code is the `invalidDPoPProof` constant
+  changed with a `DPoPProofJwtDecoderFactory`, given to `dPoP()` or
+  declared as a bean (Spring takes no bean); the error code is the
+  `invalidDPoPProof` constant
   (Spring: `OAuth2ErrorCodes.INVALID_DPOP_PROOF`). No `DPoP-Nonce`
   challenges, as in Spring's resource server.
 
@@ -1160,7 +1272,9 @@ planned in [roadmap/spring_boot_starter_security.md](../roadmap/spring_boot_star
 
 - **Logins:** `rememberMe()`, `oneTimeTokenLogin()`, passkeys
   (`webAuthn()`), `x509()`, pre-authentication by a proxy's header,
-  switch user, multi-factor authentication.
+  switch user, multi-factor authentication beyond the factor
+  authorities the logins add (`@EnableMultiFactorAuthentication`,
+  `AuthorizationManagerFactory`).
 - **Sessions:** `invalidSessionUrl` (`maximumSessions` and the session
   registry are there, see the size limits above).
 - **OAuth 2.0:** `oauth2Client()` and `@RegisteredOAuth2AuthorizedClient`,

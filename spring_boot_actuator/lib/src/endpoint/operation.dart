@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:spring_boot_actuator/src/endpoint/annotations.dart';
+import 'package:spring_boot_actuator/src/endpoint/endpoint_access.dart';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 
 /// The id of an actuator endpoint (`health`, `info`), compared without
@@ -374,15 +375,16 @@ final class ExposableEndpoint {
   ExposableEndpoint({
     required this.id,
     required List<EndpointOperation> operations,
-    this.enableByDefault = true,
+    this.defaultAccess = EndpointAccess.unrestricted,
     this.beanName,
   }) : operations = List.unmodifiable(operations);
 
   /// The endpoint's id.
   final EndpointId id;
 
-  /// Whether it is enabled when no property says.
-  final bool enableByDefault;
+  /// Its access when no property says (`management.endpoint.<id>.access`,
+  /// `management.endpoints.access.default`).
+  final EndpointAccess defaultAccess;
 
   /// The operations.
   final List<EndpointOperation> operations;

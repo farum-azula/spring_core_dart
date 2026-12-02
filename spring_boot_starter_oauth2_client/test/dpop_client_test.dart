@@ -580,10 +580,10 @@ void main() {
     // An app's key (kept outside the program), so `auto` applies.
     final key = SoftwareDPoPKey.generate(persistent: true);
 
-    DefaultClientCredentialsTokenResponseClient client(
+    RestClientClientCredentialsTokenResponseClient client(
       MockHttpTransport transport, {
       DPoPKey? dPoPKey,
-    }) => DefaultClientCredentialsTokenResponseClient(
+    }) => RestClientClientCredentialsTokenResponseClient(
       transport,
       dPoPKey: dPoPKey ?? key,
     );
@@ -702,7 +702,7 @@ void main() {
 
     test('without a key: never a proof', () async {
       final transport = issuing('Bearer');
-      await DefaultClientCredentialsTokenResponseClient(transport)
+      await RestClientClientCredentialsTokenResponseClient(transport)
           .getTokenResponse(
             OAuth2ClientCredentialsGrantRequest(
               _registration(dpop: DPoPMode.enabled),
@@ -818,7 +818,7 @@ void main() {
       final transport = issuing('DPoP');
       // DPoP off for the registration: the DPoP token decides.
       final registration = _registration(dpop: DPoPMode.disabled);
-      await DefaultRefreshTokenTokenResponseClient(
+      await RestClientRefreshTokenTokenResponseClient(
         transport,
         dPoPKey: key,
       ).getTokenResponse(
@@ -847,7 +847,7 @@ void main() {
         redirectUri: 'http://127.0.0.1:5000/callback',
       );
       final response =
-          await DefaultAuthorizationCodeTokenResponseClient(
+          await RestClientAuthorizationCodeTokenResponseClient(
             transport,
             dPoPKey: key,
           ).getTokenResponse(
@@ -1034,7 +1034,7 @@ void main() {
         }),
       );
     final response =
-        await DefaultClientCredentialsTokenResponseClient(
+        await RestClientClientCredentialsTokenResponseClient(
           transport,
           dPoPKey: key,
         ).getTokenResponse(

@@ -120,6 +120,33 @@ abstract interface class BeanRegistry {
 
   /// Runs another [registrar] on this registry, to compose registrars.
   void register(BeanRegistrar registrar);
+
+  /// Whether a bean or alias named [name] is registered already, here or
+  /// in a parent context. Creates nothing.
+  ///
+  /// ```dart
+  /// if (!registry.containsBean('clock')) {
+  ///   registry.registerBean<Clock>((_) => SystemClock(), name: 'clock');
+  /// }
+  /// ```
+  ///
+  /// Spring (Java): `BeanRegistry.containsBean(String)` (Spring 7.1).
+  bool containsBean(String name);
+
+  /// Whether a bean that can be used as [type] is registered already, here
+  /// or in a parent context. Creates nothing; a generic type such as
+  /// `List<Clock>` is matched as written.
+  ///
+  /// ```dart
+  /// if (!registry.containsBeanOfType(Clock)) {
+  ///   registry.registerBean<Clock>((_) => SystemClock());
+  /// }
+  /// ```
+  ///
+  /// Spring (Java): `BeanRegistry.containsBean(Class)` and
+  /// `containsBean(ParameterizedTypeReference)` (Spring 7.1); Dart has no
+  /// overloads.
+  bool containsBeanOfType(Type type);
 }
 
 /// Code that chooses, at startup, which modules of beans to add.

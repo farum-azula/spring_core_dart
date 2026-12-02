@@ -10,8 +10,9 @@ import 'package:spring_web_dart/src/http_status.dart';
 /// errors this way (a missing parameter, an invalid body, an unknown
 /// path). Return one from a controller or an `@ExceptionHandler` method
 /// to answer an application error the same way: the server writes it with
-/// its [status], as `application/problem+json`, and fills [instance] with
-/// the request path when it is not set. On the client side,
+/// its [status], as `application/problem+json`, and leaves [instance] as
+/// it is (Spring Framework 7.1 no longer fills it with the request path).
+/// On the client side,
 /// [ProblemDetail.fromJson] reads such a body from an error answer.
 ///
 /// ```dart
@@ -22,7 +23,7 @@ import 'package:spring_web_dart/src/http_status.dart';
 ///     ProblemDetail.forStatusAndDetail(HttpStatus.notFound, 'No book')
 ///       ..setProperty('isbn', e.isbn);
 /// // {"type": "about:blank", "title": "Not Found", "status": 404,
-/// //  "detail": "No book", "instance": "/books/978-0", "isbn": "978-0"}
+/// //  "detail": "No book", "isbn": "978-0"}
 /// ```
 ///
 /// Spring (Java):
@@ -102,8 +103,11 @@ class ProblemDetail {
   /// `No book 978-0`.
   String? detail;
 
-  /// A URI for this particular error, usually the request path; a server
-  /// sets it to the path when it is `null`.
+  /// A URI that names this occurrence of the problem (RFC 9457), such as
+  /// `urn:uuid:...` of an error the logs hold; `null` (the default) is
+  /// left out of the JSON. The server does not set it: Spring Framework
+  /// 7.1 stopped filling it with the request path, which names no
+  /// occurrence.
   Uri? instance;
 
   /// Extra members, written into the JSON next to the standard ones; for

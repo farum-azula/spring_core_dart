@@ -9,10 +9,15 @@ import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_cli
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
+import 'signing_key.dart';
+
+export 'signing_key.dart' show providerKey;
+
 const issuer = 'https://sso.test/realms/neon';
 const clientId = 'neon-app';
 
-/// A JWT whose signature nobody checks here (the client trusts TLS).
+/// A JWT with a signature that verifies with no key, for the tests of
+/// what is read before the signature (`OidcIdToken.parse`, the claims).
 String jwt(Map<String, Object?> claims, {String alg = 'RS256'}) {
   String part(Object json) =>
       base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
@@ -36,6 +41,10 @@ final class FakeProvider {
         HttpMethod.get,
         '$issuer/.well-known/openid-configuration',
       ).respondWith((_) => _json(200, metadata()))
+      ..when(
+        HttpMethod.get,
+        'https://sso.test/certs',
+      ).respondWith((_) => _json(200, providerKey.jwkSet))
       ..when(HttpMethod.post, 'https://sso.test/token').respondWith(_token)
       ..when(HttpMethod.get, 'https://sso.test/userinfo').respondWith(_userInfo)
       ..when(HttpMethod.get, 'https://api.test/me').respondWith(_api);
@@ -109,7 +118,7 @@ final class FakeProvider {
 
   String idToken({String? nonce}) {
     final issuedAt = now.subtract(idTokenAge);
-    final token = jwt({
+    final token = providerKey.sign({
       'iss': issuedIssuer,
       'sub': subject,
       'aud': audience,
@@ -292,7 +301,7 @@ final class ClientFixture {
     final response = OAuth2AuthorizationResponse.fromRedirect(redirect);
     expect(response.state, request.state);
     final tokens =
-        await DefaultAuthorizationCodeTokenResponseClient(
+        await RestClientAuthorizationCodeTokenResponseClient(
           provider.transport,
           clock: () => provider.now,
         ).getTokenResponse(
@@ -302,7 +311,8 @@ final class ClientFixture {
           ),
         );
     final idToken =
-        await TokenEndpointOidcIdTokenDecoder(
+        await JwkSetOidcIdTokenDecoder(
+          provider.transport,
           clock: () => provider.now,
         ).decode(
           clientRegistration,

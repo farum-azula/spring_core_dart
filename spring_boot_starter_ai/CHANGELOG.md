@@ -1,3 +1,99 @@
+## Unreleased
+
+- **Security:** a Streamable HTTP session belongs to the user who opened it (the request's principal, which the security starter's chain sets): a `POST`, `GET` or `DELETE` with its `Mcp-Session-Id` from another user, or from none, is `404`, as for an unknown session (the MCP specification, "Security Best Practices"). Before, anyone holding a session id could post to the session, read its `GET` stream (the session's notifications and the server's requests to its client) and end it. Method security on MCP methods is now tested with the security starter (its `test/mcp_security_test.dart`): `@PreAuthorize`, `@Secured` and JSR-250 on `@McpTool`, `@McpResource` and `@McpPrompt` methods meet the user of the request in every protocol; a denied tool call is a tool result with `isError` (`Access Denied`), a denied read or prompt the JSON-RPC error `-32603` `Internal error`; on stdio nobody is signed in, so a secured method is always denied.
+- The MCP server's modules are only where a server can run (`ModulePlatform.native`): a browser build has none of their code. A browser build with `spring.ai.mcp.server.enabled: true` stops its start naming the property (`springBootStarterAiMcpServerBrowserAutoConfiguration`), where an HTTP server did nothing, silently (a browser page listens on no port; stdio already failed).
+- Anthropic's structured output (`entity<T>(useProviderStructuredOutput: true)`, `AnthropicChatOptions.outputSchema`) closes every object of the schema it sends (`additionalProperties: false` unless it says otherwise): the API refused a schema whose objects did not say so (found by the live test against the Messages API).
+- `test/live/anthropic_live_test.dart`: the starter against Anthropic's Messages API with a key (`ANTHROPIC_LIVE`, `ANTHROPIC_API_KEY`).
+- **Breaking:** MCP multi round-trip requests of the 2026-07-28
+  revision (SEP-2322), on both sides. A tool's, resource's or prompt's
+  handler may answer with an `McpInputRequiredResult` (input requests:
+  `McpInputRequest.elicit`, `.createMessage`, `.listRoots`, and a
+  state), so the handlers of `McpToolSpecification`,
+  `McpResourceSpecification`, `McpResourceTemplateSpecification` and
+  `McpPromptSpecification` now return `McpCallToolOutcome`,
+  `McpReadResourceOutcome` and `McpGetPromptOutcome` (the result types
+  implement them; an `@McpTool`, `@McpResource` or `@McpPrompt` method
+  may return them). The server checks the input requests against the
+  client's capabilities (`-32021`), seals the state with an
+  `McpRequestStateCodec` (`McpHmacRequestStateCodec`: HMAC-SHA-256 bound
+  to the method, the tool, resource or prompt, a digest of the arguments,
+  the transport's principal and an expiry), refuses a retry whose state
+  does not open (`-32602`) and marks a retry's read not to be kept; in a
+  session of an earlier revision it fulfils the input itself, asking the
+  client (`McpServer.maxInputRounds`, 10). `McpRequestContext` has
+  `inputResponses`, `requestState`, `elicitResult`,
+  `createMessageResult`, `listRootsResult`, `withInput`. New properties
+  `spring.ai.mcp.server.modern.request-state-secret` (at least 32 bytes,
+  or the startup stops; none: a random key of the process, with a
+  warning when it first seals) and `request-state-ttl` (10 minutes), and
+  an `McpRequestStateCodec` bean replaces the codec. The 2026-07-28
+  client answers input requests with its elicitation, sampling and roots
+  handlers and asks again with the answers and the state as it came, at
+  most `McpClient.maxInputRounds` times (10); an input request without a
+  handler, `input_required` on another method or connection, and an
+  unknown `resultType` are `McpError`s.
+- **Breaking:** the client scopes of the 2026-07-28 connections, as
+  Spring AI 2.1's: `spring.ai.mcp.client.streamable-http.connections.*
+  .client-scope` (`per-request`, the default: a new client each time the
+  tools are resolved, the `McpClientCustomizer` beans run for each;
+  `shared`; `custom`, with an `McpModernClientScope` bean, or the startup
+  stops), `McpModernConnection` and `McpClients.modernConnections`. Their
+  tools are resolved for each request: `McpModernToolCallbackProvider`
+  takes `McpModernConnection`s (was `McpClient`s) and, with
+  `McpToolCallbackProvider`, implements the new `AsyncToolCallbackProvider`
+  (`resolveToolCallbacks()`, which `ChatClient.tools(...)` and
+  `defaultTools(...)` await each time a request runs); their
+  `toolCallbacks` give a 2026-07-28 connection's tools only when a
+  listing is kept (a `public` one with a `ttlMs`, or a shared client's).
+  A listing is kept as the server's `ttlMs` and `cacheScope` allow
+  (`McpClient.listToolListing()`, `McpToolListing`), dropped when a
+  listening connection hears its tools changed. A 2026-07-28 connection
+  is no longer listed at startup, and a 2026-07-28 `McpClient` sends no
+  `server/discover` before its first request (only `initialize()` does);
+  a listening connection opens its stream at startup. The transports of
+  one connection share an `McpToolParamHeaders`. Two tools of one name
+  between a request's tools and a provider's are found when the request
+  runs.
+- **Breaking:** Anthropic's web search is sent as `web_search_20260318`
+  (`AnthropicTool.webSearchType`, was `web_search_20260209`), with the new
+  `allowed-callers` (`AnthropicWebSearchTool.allowedCallers`, such as
+  `['direct']` for a model without programmatic tool calling, Claude
+  Haiku 4.5, and for Zero Data Retention); the hosts that take each
+  version are documented.
+- **Breaking:** Agent Skills requests no longer send the
+  `anthropic-beta` values `skills-2025-10-02`, `code-execution-2025-08-25`
+  and `files-api-2025-04-14`: Skills, the Files API and the code
+  execution are out of beta on the Claude API (August 2026);
+  `AnthropicChatModel.requestHeaders` gives the options' headers. A host
+  that still needs a beta gets it from `http-headers`.
+- **Breaking:** Google GenAI's chat model sends no `Api-Revision` header
+  (`googleGenAiApiRevisionInUse` removed): Google ignores it since the
+  legacy schema went (8 June 2026), and a browser's preflight that names
+  it is refused (`403`), so Gemini chat works from a Flutter web build.
+- **Breaking:** a session's compaction and window no longer replay
+  Anthropic thinking blocks whose earlier history changed (a 400 on the
+  models with preserved thinking): `CompactionBoundary.project` marks the
+  events it carries over (`SessionEvent.metadataCarriedOver`,
+  `isCarriedOver`; the log is unchanged), and `SessionMemoryAdvisor`
+  marks those messages, and every message a window kept after cutting
+  older events, `AssistantMessage.historyChanged`
+  (`historyChangedKey`, `withHistoryChanged()`); Anthropic's request
+  leaves their thinking out, the other providers send it.
+- `OpenAiConnectionDetails` (Spring AI 2.1.0): an application bean whose
+  base URL and key every OpenAI model reads before
+  `spring.ai.openai.base-url` and `api-key` (a model's own still win).
+- OpenAI: the documentation of `spring.ai.openai.chat.api` names the
+  models that call tools only on the Responses API (`gpt-6-astra`,
+  `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6.2-astra`, `gpt-6.2-sol`; OpenAI
+  documents no error to map).
+- The examples name current models: `gpt-transcribe` (`whisper-1` and
+  the `gpt-4o-*-transcribe` models shut down on 26 February 2027),
+  `gemini-3.1-flash-image`, `gemini-3.8-flash-tts`.
+- The 2026-07-28 revision deprecates roots, sampling and logging
+  (removed at the earliest in the first revision on or after
+  2027-07-28): documented at `@McpSampling`, `@McpLogging`, the roots
+  handlers and the server's `log`.
+
 ## 0.11.0
 
 - First release: Spring AI 2.1 for the family (tested live on Ollama

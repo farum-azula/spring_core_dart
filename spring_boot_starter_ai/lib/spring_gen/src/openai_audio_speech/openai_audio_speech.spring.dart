@@ -13,13 +13,15 @@ import 'dart:async' as _i3;
 import 'dart:typed_data' as _i4;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/conditions.dart' as _i17;
-import 'package:spring_boot_starter_ai/src/audio/audio_models.dart' as _i16;
+import 'package:spring_boot_dart/src/conditions.dart' as _i18;
+import 'package:spring_boot_starter_ai/src/audio/audio_models.dart' as _i17;
 import 'package:spring_boot_starter_ai/src/audio/text_to_speech_model_observation.dart'
-    as _i15;
+    as _i16;
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
-    as _i12;
+    as _i13;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i11;
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart'
+    as _i12;
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_api.dart'
     as _i2;
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_configuration.dart'
@@ -27,7 +29,7 @@ import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_spee
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_messages.dart'
     as _i5;
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_model.dart'
-    as _i14;
+    as _i15;
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart'
     as _i9;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
@@ -35,12 +37,12 @@ import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i6;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
-    as _i13;
+    as _i14;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i8;
 
-import 'openai_audio_speech.spring.introspection.dart' as _i18;
-import 'openai_audio_speech.spring.properties.dart' as _i19;
+import 'openai_audio_speech.spring.introspection.dart' as _i19;
+import 'openai_audio_speech.spring.properties.dart' as _i20;
 
 part 'openai_audio_speech.spring.proxies.dart';
 
@@ -88,8 +90,15 @@ class _$OpenAiAudioSpeechConfigurationConfiguration
     _i1.Environment environment,
     _i10.AiResponseErrorHandler? errorHandler,
     _i11.ApiKey? apiKey,
+    _i12.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment, errorHandler, apiKey];
+    final _$args = <Object?>[
+      properties,
+      environment,
+      errorHandler,
+      apiKey,
+      connectionDetails,
+    ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiAudioSpeechGroup'] = _$args;
     }
@@ -111,6 +120,7 @@ class _$OpenAiAudioSpeechConfigurationConfiguration
         (_$args[1] as _i1.Environment),
         (_$args[2] as _i10.AiResponseErrorHandler?),
         (_$args[3] as _i11.ApiKey?),
+        (_$args[4] as _i12.OpenAiConnectionDetails?),
       );
     }
     return super.openAiAudioSpeechGroup(
@@ -121,11 +131,14 @@ class _$OpenAiAudioSpeechConfigurationConfiguration
         qualifier: r'openAiApiKey',
         name: r'apiKey',
       ),
+      r.optionalDependency<_i12.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i12.AiApiKeyContributor openAiAudioSpeechApiKeys(
+  _i13.AiApiKeyContributor openAiAudioSpeechApiKeys(
     _i9.OpenAiAudioSpeechProperties properties,
     _i1.Environment environment,
   ) {
@@ -133,13 +146,13 @@ class _$OpenAiAudioSpeechConfigurationConfiguration
     this._$arguments[r'openAiAudioSpeechApiKeys'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'openAiAudioSpeechApiKeys')
-          as _i12.AiApiKeyContributor);
+          as _i13.AiApiKeyContributor);
     } finally {
       this._$arguments.remove(r'openAiAudioSpeechApiKeys');
     }
   }
 
-  _i12.AiApiKeyContributor _$openAiAudioSpeechApiKeys(
+  _i13.AiApiKeyContributor _$openAiAudioSpeechApiKeys(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiAudioSpeechApiKeys');
@@ -156,21 +169,24 @@ class _$OpenAiAudioSpeechConfigurationConfiguration
   }
 
   @override
-  _i13.AllowedAddressesContributor openAiAudioSpeechAddresses(
+  _i14.AllowedAddressesContributor openAiAudioSpeechAddresses(
     _i9.OpenAiAudioSpeechProperties properties,
     _i1.Environment environment,
+    _i12.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment];
-    this._$arguments[r'openAiAudioSpeechAddresses'] = _$args;
+    final _$args = <Object?>[properties, environment, connectionDetails];
+    if (!_$args.contains(null)) {
+      this._$arguments[r'openAiAudioSpeechAddresses'] = _$args;
+    }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiAudioSpeechAddresses')
-          as _i13.AllowedAddressesContributor);
+          as _i14.AllowedAddressesContributor);
     } finally {
       this._$arguments.remove(r'openAiAudioSpeechAddresses');
     }
   }
 
-  _i13.AllowedAddressesContributor _$openAiAudioSpeechAddresses(
+  _i14.AllowedAddressesContributor _$openAiAudioSpeechAddresses(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiAudioSpeechAddresses');
@@ -178,22 +194,27 @@ class _$OpenAiAudioSpeechConfigurationConfiguration
       return super.openAiAudioSpeechAddresses(
         (_$args[0] as _i9.OpenAiAudioSpeechProperties),
         (_$args[1] as _i1.Environment),
+        (_$args[2] as _i12.OpenAiConnectionDetails?),
       );
     }
     return super.openAiAudioSpeechAddresses(
       r.dependency<_i9.OpenAiAudioSpeechProperties>(name: r'properties'),
       r.dependency<_i1.Environment>(name: r'environment'),
+      r.optionalDependency<_i12.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i14.OpenAiAudioSpeechModel openAiSdkAudioSpeechModel(
+  _i15.OpenAiAudioSpeechModel openAiSdkAudioSpeechModel(
     _i2.OpenAiAudioSpeechApi api,
     _i9.OpenAiAudioSpeechProperties properties,
     _i1.Environment environment,
     _i1.RetryTemplate? retryTemplate,
     _i1.ObservationRegistry? observationRegistry,
-    _i15.TextToSpeechModelObservationConvention? observationConvention,
+    _i16.TextToSpeechModelObservationConvention? observationConvention,
+    _i12.OpenAiConnectionDetails? connectionDetails,
   ) {
     final _$args = <Object?>[
       api,
@@ -202,19 +223,20 @@ class _$OpenAiAudioSpeechConfigurationConfiguration
       retryTemplate,
       observationRegistry,
       observationConvention,
+      connectionDetails,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiSdkAudioSpeechModel'] = _$args;
     }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiSdkAudioSpeechModel')
-          as _i14.OpenAiAudioSpeechModel);
+          as _i15.OpenAiAudioSpeechModel);
     } finally {
       this._$arguments.remove(r'openAiSdkAudioSpeechModel');
     }
   }
 
-  _i14.OpenAiAudioSpeechModel _$openAiSdkAudioSpeechModel(
+  _i15.OpenAiAudioSpeechModel _$openAiSdkAudioSpeechModel(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiSdkAudioSpeechModel');
@@ -225,7 +247,8 @@ class _$OpenAiAudioSpeechConfigurationConfiguration
         (_$args[2] as _i1.Environment),
         (_$args[3] as _i1.RetryTemplate?),
         (_$args[4] as _i1.ObservationRegistry?),
-        (_$args[5] as _i15.TextToSpeechModelObservationConvention?),
+        (_$args[5] as _i16.TextToSpeechModelObservationConvention?),
+        (_$args[6] as _i12.OpenAiConnectionDetails?),
       );
     }
     return super.openAiSdkAudioSpeechModel(
@@ -236,8 +259,11 @@ class _$OpenAiAudioSpeechConfigurationConfiguration
       r.optionalDependency<_i1.ObservationRegistry>(
         name: r'observationRegistry',
       ),
-      r.optionalDependency<_i15.TextToSpeechModelObservationConvention>(
+      r.optionalDependency<_i16.TextToSpeechModelObservationConvention>(
         name: r'observationConvention',
+      ),
+      r.optionalDependency<_i12.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
       ),
     );
   }
@@ -316,6 +342,11 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
           optional: true,
           name: r'apiKey',
         ),
+        _i1.Dependency(
+          _i12.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i7.OpenAiAudioSpeechConfiguration>(
@@ -335,7 +366,7 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i12.AiApiKeyContributor>(
+    _i1.BeanDefinition<_i13.AiApiKeyContributor>(
       name: r'openAiAudioSpeechApiKeys',
       source: r'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_configuration.dart#OpenAiAudioSpeechConfiguration.openAiAudioSpeechApiKeys',
       factoryBeanName: r'openAiAudioSpeechConfiguration',
@@ -364,7 +395,7 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i13.AllowedAddressesContributor>(
+    _i1.BeanDefinition<_i14.AllowedAddressesContributor>(
       name: r'openAiAudioSpeechAddresses',
       source: r'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_configuration.dart#OpenAiAudioSpeechConfiguration.openAiAudioSpeechAddresses',
       factoryBeanName: r'openAiAudioSpeechConfiguration',
@@ -376,6 +407,11 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
         ),
         _i1.Dependency(_i9.OpenAiAudioSpeechProperties, name: r'properties'),
         _i1.Dependency(_i1.Environment, name: r'environment'),
+        _i1.Dependency(
+          _i12.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i7.OpenAiAudioSpeechConfiguration>(
@@ -393,13 +429,13 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i14.OpenAiAudioSpeechModel>(
+    _i1.BeanDefinition<_i15.OpenAiAudioSpeechModel>(
       name: r'openAiSdkAudioSpeechModel',
       source: r'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_configuration.dart#OpenAiAudioSpeechConfiguration.openAiSdkAudioSpeechModel',
-      types: const [_i14.OpenAiAudioSpeechModel, _i16.TextToSpeechModel],
+      types: const [_i15.OpenAiAudioSpeechModel, _i17.TextToSpeechModel],
       factoryBeanName: r'openAiAudioSpeechConfiguration',
       factoryMethodName: r'openAiSdkAudioSpeechModel',
-      conditions: [const _i17.ConditionalOnMissingBean()],
+      conditions: [const _i18.ConditionalOnMissingBean()],
       dependencies: const [
         _i1.Dependency(
           _i7.OpenAiAudioSpeechConfiguration,
@@ -419,9 +455,14 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
           name: r'observationRegistry',
         ),
         _i1.Dependency(
-          _i15.TextToSpeechModelObservationConvention,
+          _i16.TextToSpeechModelObservationConvention,
           optional: true,
           name: r'observationConvention',
+        ),
+        _i1.Dependency(
+          _i12.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
         ),
       ],
       create: (r) =>
@@ -429,7 +470,7 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
                 qualifier: r'openAiAudioSpeechConfiguration',
               ) as _$OpenAiAudioSpeechConfigurationConfiguration)
               ._$openAiSdkAudioSpeechModel(r),
-      annotations: const [_i1.Bean(), _i17.ConditionalOnMissingBean()],
+      annotations: const [_i1.Bean(), _i18.ConditionalOnMissingBean()],
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
@@ -714,8 +755,8 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i18.$openAiAudioSpeechBeansIntrospections,
-    ..._i19.$openAiAudioSpeechBeansPropertiesIntrospections,
+    ..._i19.$openAiAudioSpeechBeansIntrospections,
+    ..._i20.$openAiAudioSpeechBeansPropertiesIntrospections,
   ],
   typeTests: {
     _i2.OpenAiAudioSpeechApi: (value) => value is _i2.OpenAiAudioSpeechApi,

@@ -49,6 +49,13 @@ void main() {
       'logging.logback.rollingpolicy.max-file-size':
           'logging.file.rolling-policy.max-file-size',
       'spring.flyway.locations': 'spring.sql.migration.locations',
+      // Single keys: the key itself, and an item of a list below it.
+      'server.forward-headers-strategy':
+          'server.request.header.forwarded.strategy',
+      'server.forward-headers.trusted-proxies':
+          'server.request.header.forwarded.trusted-proxies',
+      'server.forward-headers.trusted-proxies[0]':
+          'server.request.header.forwarded.trusted-proxies[0]',
     };
     for (final MapEntry(key: old, value: current) in cases.entries) {
       test('$old is now $current', () {
@@ -57,6 +64,62 @@ void main() {
         expect(report, contains('  - $old is now $current'));
       });
     }
+
+    // Every renamed single key, with the key it is now.
+    const keys = {
+      'management.endpoints.enabled-by-default':
+          'management.endpoints.access.default',
+      'management.endpoint.health.enabled': 'management.endpoint.health.access',
+      'management.endpoint.mappings.enabled':
+          'management.endpoint.mappings.access',
+      'logging.file.max-size': 'logging.file.rolling-policy.max-file-size',
+      'logging.file.max-history': 'logging.file.rolling-policy.max-history',
+      'logging.file.total-size-cap':
+          'logging.file.rolling-policy.total-size-cap',
+      'logging.file.clean-history-on-start':
+          'logging.file.rolling-policy.clean-history-on-start',
+    };
+    for (final MapEntry(key: old, value: current) in keys.entries) {
+      test('$old is now $current', () {
+        final report = _failure(properties: {old: 'false'});
+        expect(report, contains('APPLICATION FAILED TO START'));
+        expect(report, contains('  - $old is now $current'));
+      });
+    }
+
+    test('a renamed single key in an environment variable', () {
+      final report = _failure(
+        environment: {
+          'MANAGEMENT_ENDPOINT_HEALTH_ENABLED': 'false',
+          'MANAGEMENT_ENDPOINTS_ENABLEDBYDEFAULT': 'false',
+          'LOGGING_FILE_MAXSIZE': '10MB',
+        },
+      )!;
+      final lines = report.split('\n').where((l) => l.startsWith('  - '));
+      expect(lines, [
+        '  - LOGGING_FILE_MAXSIZE is now '
+            'LOGGING_FILE_ROLLINGPOLICY_MAXFILESIZE',
+        '  - MANAGEMENT_ENDPOINTS_ENABLEDBYDEFAULT is now '
+            'MANAGEMENT_ENDPOINTS_ACCESS_DEFAULT',
+        '  - MANAGEMENT_ENDPOINT_HEALTH_ENABLED is now '
+            'MANAGEMENT_ENDPOINT_HEALTH_ACCESS',
+      ]);
+    });
+
+    test('a key of another shape is not a renamed single key', () {
+      expect(
+        _failure(
+          properties: {
+            'management.endpoint.health.probes.enabled': 'true',
+            'management.endpoint.health.access': 'none',
+            'management.endpoints.access.default': 'read-only',
+            'logging.file.name': 'app.log',
+            'logging.file.rolling-policy.max-file-size': '10MB',
+          },
+        ),
+        isNull,
+      );
+    });
 
     test('the failure names the new key and says what to do', () {
       final report = _failure(properties: {'spring.jackson.time-zone': 'UTC'});
@@ -128,6 +191,22 @@ void main() {
         '  - SPRING_JACKSON_TIMEZONE is now SPRING_JSON_TIMEZONE',
         '  - SPRING_SERVLET_MULTIPART_MAXFILESIZE is now '
             'SPRING_WEB_MULTIPART_MAXFILESIZE',
+      ]);
+    });
+
+    test('a renamed single key as an environment variable stays one', () {
+      final report = _failure(
+        environment: {
+          'SERVER_FORWARDHEADERSSTRATEGY': 'native',
+          'SERVER_FORWARDHEADERS_TRUSTEDPROXIES_0_': '10.0.0.0/8',
+        },
+      )!;
+      final lines = report.split('\n').where((l) => l.startsWith('  - '));
+      expect(lines, [
+        '  - SERVER_FORWARDHEADERSSTRATEGY is now '
+            'SERVER_REQUEST_HEADER_FORWARDED_STRATEGY',
+        '  - SERVER_FORWARDHEADERS_TRUSTEDPROXIES_0_ is now '
+            'SERVER_REQUEST_HEADER_FORWARDED_TRUSTEDPROXIES_0_',
       ]);
     });
 
@@ -220,6 +299,9 @@ void main() {
             'server.session.cookie.same-site': 'lax',
             'logging.file.rolling-policy.max-file-size': '10MB',
             'spring.sql.migration.locations': 'resources:db/migration',
+            'server.request.header.forwarded.strategy': 'framework',
+            'server.request.header.forwarded.trusted-proxies': '10.0.0.0/8',
+            'server.forward-headers-strategy-x': 'a longer key',
           },
         ),
         isNull,
@@ -244,7 +326,8 @@ void main() {
             'server.port': '0',
             'logging.logback.config': 'x',
             'logging.file.name': 'x.log',
-            'logging.file.max-size': '10MB',
+            'logging.file.max-sizes': '10MB',
+            'management.endpoint.enabled': 'true',
             'spring.flywaydb.url': 'x',
             'shop.spring.jackson.time-zone': 'UTC',
           },
@@ -252,6 +335,18 @@ void main() {
         isNull,
       );
     });
+  });
+
+  test('every renamed key is a canonical name, its `*`s kept in the new '
+      'one', () {
+    for (final MapEntry(key: old, value: current)
+        in RenamedPropertiesEnvironmentPostProcessor.renamedKeys.entries) {
+      String filled(String key) => key.replaceAll('*', 'id');
+      expect(ConfigurationPropertyName.isValid(filled(old)), isTrue);
+      expect(ConfigurationPropertyName.isValid(filled(current)), isTrue);
+      expect(old, isNot(current));
+      expect('*'.allMatches(old).length, '*'.allMatches(current).length);
+    }
   });
 
   test('every renamed prefix is a canonical name that differs from its '

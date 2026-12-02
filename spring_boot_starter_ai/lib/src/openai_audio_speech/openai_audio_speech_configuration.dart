@@ -2,6 +2,7 @@ import 'package:spring_boot_starter_ai/src/audio/text_to_speech_model_observatio
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart';
 import 'package:spring_boot_starter_ai/src/model/api_key.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_connection.dart';
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart';
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_api.dart';
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_model.dart';
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart';
@@ -30,9 +31,11 @@ class OpenAiAudioSpeechConfiguration {
     Environment environment,
     AiResponseErrorHandler? errorHandler,
     @Qualifier('openAiApiKey') ApiKey? apiKey,
+    OpenAiConnectionDetails? connectionDetails,
   ) => _connection(
     properties,
     environment,
+    connectionDetails,
   ).groupConfigurer('openai-audio-speech', errorHandler, apiKey);
 
   /// The keys, its own and the shared one it falls back on, warned about
@@ -52,7 +55,8 @@ class OpenAiAudioSpeechConfiguration {
   AllowedAddressesContributor openAiAudioSpeechAddresses(
     OpenAiAudioSpeechProperties properties,
     Environment environment,
-  ) => _connection(properties, environment).addresses();
+    OpenAiConnectionDetails? connectionDetails,
+  ) => _connection(properties, environment, connectionDetails).addresses();
 
   /// The speech model, its calls retried by [retryTemplate] and observed
   /// in [observationRegistry]; the application's own
@@ -66,10 +70,11 @@ class OpenAiAudioSpeechConfiguration {
     RetryTemplate? retryTemplate,
     ObservationRegistry? observationRegistry,
     TextToSpeechModelObservationConvention? observationConvention,
+    OpenAiConnectionDetails? connectionDetails,
   ) => OpenAiAudioSpeechModel(
     api,
     properties.toOptions(
-      _connection(properties, environment).deploymentName,
+      _connection(properties, environment, connectionDetails).deploymentName,
     ),
     retryTemplate: retryTemplate,
     observationRegistry: observationRegistry,
@@ -79,8 +84,10 @@ class OpenAiAudioSpeechConfiguration {
   static OpenAiConnection _connection(
     OpenAiAudioSpeechProperties properties,
     Environment environment,
+    OpenAiConnectionDetails? details,
   ) => OpenAiConnection.resolve(
     environment,
+    details: details,
     baseUrl: properties.baseUrl,
     apiKey: properties.apiKey,
     organizationId: properties.organizationId,

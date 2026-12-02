@@ -49,7 +49,7 @@ void main() {
         'jws-algorithms',
         'audiences',
         'required-claims.role',
-        'authorities-claim-name',
+        'authorities-claim-expressions',
         'authority-prefix',
       ]) {
         expect(environment.getProperty('$jwtProperties.$name'), isNull);
@@ -90,7 +90,7 @@ void main() {
       expect(answer.status, 200, reason: answer.text);
       expect(answer.json, {
         'name': 'someone',
-        'authorities': ['SCOPE_read'],
+        'authorities': ['SCOPE_read', 'FACTOR_BEARER'],
       });
       expectRefused(await app.me(token()), because: Because.algorithmOrKey);
     });

@@ -9,182 +9,246 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i3;
-import 'package:spring_boot_dart/src/annotations.dart' as _i4;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i4;
+import 'package:spring_boot_dart/src/annotations.dart' as _i5;
 import 'package:spring_boot_starter_web/src/config/web_properties.dart' as _i1;
-import 'package:spring_boot_starter_web/src/web_server.dart' as _i2;
+import 'package:spring_boot_starter_web/src/forwarded_headers.dart' as _i2;
+import 'package:spring_boot_starter_web/src/web_server.dart' as _i3;
 
-Object? _$get0(_i1.ForwardHeadersSettings object) => object.trustedProxies;
-void _$set1(_i1.ForwardHeadersSettings object, Object? value) =>
-    object.trustedProxies = (value as List<String>?);
-_i1.ForwardHeadersSettings _$create2(
+Object? _$get0(_i1.ServerRequestSettings object) => object.header;
+void _$set1(_i1.ServerRequestSettings object, Object? value) =>
+    object.header = (value as _i1.ServerRequestHeaderSettings);
+_i1.ServerRequestSettings _$create2(
   List<Object?> positional,
   Map<Symbol, Object?> named,
-) => _i1.ForwardHeadersSettings();
-Object? _$get3(_i1.ServerSslSettings object) => object.enabled;
-void _$set4(_i1.ServerSslSettings object, Object? value) =>
+) => _i1.ServerRequestSettings();
+Object? _$get3(_i1.ServerRequestHeaderSettings object) => object.forwarded;
+void _$set4(_i1.ServerRequestHeaderSettings object, Object? value) =>
+    object.forwarded = (value as _i1.ServerForwardedHeaderSettings);
+_i1.ServerRequestHeaderSettings _$create5(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.ServerRequestHeaderSettings();
+Object? _$get6(_i1.ServerForwardedHeaderSettings object) => object.strategy;
+void _$set7(_i1.ServerForwardedHeaderSettings object, Object? value) =>
+    object.strategy = (value as _i2.ForwardedHeaderStrategy);
+Object? _$get8(_i1.ServerForwardedHeaderSettings object) => object.naming;
+void _$set9(_i1.ServerForwardedHeaderSettings object, Object? value) =>
+    object.naming = (value as _i2.ForwardedHeaderNaming);
+Object? _$get10(_i1.ServerForwardedHeaderSettings object) => object.usePrefix;
+void _$set11(_i1.ServerForwardedHeaderSettings object, Object? value) =>
+    object.usePrefix = (value as bool);
+Object? _$get12(_i1.ServerForwardedHeaderSettings object) =>
+    object.trustedProxies;
+void _$set13(_i1.ServerForwardedHeaderSettings object, Object? value) =>
+    object.trustedProxies = (value as List<String>?);
+_i1.ServerForwardedHeaderSettings _$create14(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.ServerForwardedHeaderSettings();
+Object? _$get15(_i1.ServerSslSettings object) => object.enabled;
+void _$set16(_i1.ServerSslSettings object, Object? value) =>
     object.enabled = (value as bool);
-Object? _$get5(_i1.ServerSslSettings object) => object.certificate;
-void _$set6(_i1.ServerSslSettings object, Object? value) =>
+Object? _$get17(_i1.ServerSslSettings object) => object.certificate;
+void _$set18(_i1.ServerSslSettings object, Object? value) =>
     object.certificate = (value as String?);
-Object? _$get7(_i1.ServerSslSettings object) => object.certificatePrivateKey;
-void _$set8(_i1.ServerSslSettings object, Object? value) =>
+Object? _$get19(_i1.ServerSslSettings object) => object.certificatePrivateKey;
+void _$set20(_i1.ServerSslSettings object, Object? value) =>
     object.certificatePrivateKey = (value as String?);
-Object? _$get9(_i1.ServerSslSettings object) => object.keyPassword;
-void _$set10(_i1.ServerSslSettings object, Object? value) =>
+Object? _$get21(_i1.ServerSslSettings object) => object.keyPassword;
+void _$set22(_i1.ServerSslSettings object, Object? value) =>
     object.keyPassword = (value as String?);
-Object? _$get11(_i1.ServerSslSettings object) => object.trustCertificate;
-void _$set12(_i1.ServerSslSettings object, Object? value) =>
+Object? _$get23(_i1.ServerSslSettings object) => object.trustCertificate;
+void _$set24(_i1.ServerSslSettings object, Object? value) =>
     object.trustCertificate = (value as String?);
-Object? _$get13(_i1.ServerSslSettings object) => object.clientAuth;
-void _$set14(_i1.ServerSslSettings object, Object? value) =>
-    object.clientAuth = (value as _i2.ClientAuth);
-_i1.ServerSslSettings _$create15(
+Object? _$get25(_i1.ServerSslSettings object) => object.clientAuth;
+void _$set26(_i1.ServerSslSettings object, Object? value) =>
+    object.clientAuth = (value as _i3.ClientAuth);
+_i1.ServerSslSettings _$create27(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.ServerSslSettings();
-Object? _$get16(_i1.ServerCompressionSettings object) => object.enabled;
-void _$set17(_i1.ServerCompressionSettings object, Object? value) =>
+Object? _$get28(_i1.ServerCompressionSettings object) => object.enabled;
+void _$set29(_i1.ServerCompressionSettings object, Object? value) =>
     object.enabled = (value as bool);
-Object? _$get18(_i1.ServerCompressionSettings object) => object.mimeTypes;
-void _$set19(_i1.ServerCompressionSettings object, Object? value) =>
+Object? _$get30(_i1.ServerCompressionSettings object) => object.mimeTypes;
+void _$set31(_i1.ServerCompressionSettings object, Object? value) =>
     object.mimeTypes = (value as List<String>);
-Object? _$get20(_i1.ServerCompressionSettings object) => object.minResponseSize;
-void _$set21(_i1.ServerCompressionSettings object, Object? value) =>
-    object.minResponseSize = (value as _i3.DataSize);
-_i1.ServerCompressionSettings _$create22(
+Object? _$get32(_i1.ServerCompressionSettings object) => object.minResponseSize;
+void _$set33(_i1.ServerCompressionSettings object, Object? value) =>
+    object.minResponseSize = (value as _i4.DataSize);
+_i1.ServerCompressionSettings _$create34(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.ServerCompressionSettings();
-Object? _$get23(_i1.ServerWebSocketSettings object) =>
+Object? _$get35(_i1.ServerWebSocketSettings object) =>
     object.maxTextMessageSize;
-void _$set24(_i1.ServerWebSocketSettings object, Object? value) =>
-    object.maxTextMessageSize = (value as _i3.DataSize);
-Object? _$get25(_i1.ServerWebSocketSettings object) =>
+void _$set36(_i1.ServerWebSocketSettings object, Object? value) =>
+    object.maxTextMessageSize = (value as _i4.DataSize);
+Object? _$get37(_i1.ServerWebSocketSettings object) =>
     object.maxBinaryMessageSize;
-void _$set26(_i1.ServerWebSocketSettings object, Object? value) =>
-    object.maxBinaryMessageSize = (value as _i3.DataSize);
-Object? _$get27(_i1.ServerWebSocketSettings object) =>
+void _$set38(_i1.ServerWebSocketSettings object, Object? value) =>
+    object.maxBinaryMessageSize = (value as _i4.DataSize);
+Object? _$get39(_i1.ServerWebSocketSettings object) =>
     object.sendBufferSizeLimit;
-void _$set28(_i1.ServerWebSocketSettings object, Object? value) =>
-    object.sendBufferSizeLimit = (value as _i3.DataSize);
-Object? _$get29(_i1.ServerWebSocketSettings object) => object.sendTimeLimit;
-void _$set30(_i1.ServerWebSocketSettings object, Object? value) =>
+void _$set40(_i1.ServerWebSocketSettings object, Object? value) =>
+    object.sendBufferSizeLimit = (value as _i4.DataSize);
+Object? _$get41(_i1.ServerWebSocketSettings object) => object.sendTimeLimit;
+void _$set42(_i1.ServerWebSocketSettings object, Object? value) =>
     object.sendTimeLimit = (value as Duration);
-_i1.ServerWebSocketSettings _$create31(
+_i1.ServerWebSocketSettings _$create43(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.ServerWebSocketSettings();
-Object? _$get32(_i1.ServerSessionSettings object) => object.timeout;
-void _$set33(_i1.ServerSessionSettings object, Object? value) =>
+Object? _$get44(_i1.ServerSessionSettings object) => object.timeout;
+void _$set45(_i1.ServerSessionSettings object, Object? value) =>
     object.timeout = (value as Duration);
-Object? _$get34(_i1.ServerSessionSettings object) => object.maxSessions;
-void _$set35(_i1.ServerSessionSettings object, Object? value) =>
+Object? _$get46(_i1.ServerSessionSettings object) => object.maxSessions;
+void _$set47(_i1.ServerSessionSettings object, Object? value) =>
     object.maxSessions = (value as int);
-Object? _$get36(_i1.ServerSessionSettings object) => object.cookie;
-void _$set37(_i1.ServerSessionSettings object, Object? value) =>
+Object? _$get48(_i1.ServerSessionSettings object) => object.cookie;
+void _$set49(_i1.ServerSessionSettings object, Object? value) =>
     object.cookie = (value as _i1.ServerSessionCookieSettings);
-_i1.ServerSessionSettings _$create38(
+_i1.ServerSessionSettings _$create50(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.ServerSessionSettings();
-Object? _$get39(_i1.ServerSessionCookieSettings object) => object.name;
-void _$set40(_i1.ServerSessionCookieSettings object, Object? value) =>
+Object? _$get51(_i1.ServerSessionCookieSettings object) => object.name;
+void _$set52(_i1.ServerSessionCookieSettings object, Object? value) =>
     object.name = (value as String);
-Object? _$get41(_i1.ServerSessionCookieSettings object) => object.domain;
-void _$set42(_i1.ServerSessionCookieSettings object, Object? value) =>
+Object? _$get53(_i1.ServerSessionCookieSettings object) => object.domain;
+void _$set54(_i1.ServerSessionCookieSettings object, Object? value) =>
     object.domain = (value as String?);
-Object? _$get43(_i1.ServerSessionCookieSettings object) => object.path;
-void _$set44(_i1.ServerSessionCookieSettings object, Object? value) =>
+Object? _$get55(_i1.ServerSessionCookieSettings object) => object.path;
+void _$set56(_i1.ServerSessionCookieSettings object, Object? value) =>
     object.path = (value as String?);
-Object? _$get45(_i1.ServerSessionCookieSettings object) => object.httpOnly;
-void _$set46(_i1.ServerSessionCookieSettings object, Object? value) =>
+Object? _$get57(_i1.ServerSessionCookieSettings object) => object.httpOnly;
+void _$set58(_i1.ServerSessionCookieSettings object, Object? value) =>
     object.httpOnly = (value as bool);
-Object? _$get47(_i1.ServerSessionCookieSettings object) => object.secure;
-void _$set48(_i1.ServerSessionCookieSettings object, Object? value) =>
+Object? _$get59(_i1.ServerSessionCookieSettings object) => object.secure;
+void _$set60(_i1.ServerSessionCookieSettings object, Object? value) =>
     object.secure = (value as bool?);
-Object? _$get49(_i1.ServerSessionCookieSettings object) => object.sameSite;
-void _$set50(_i1.ServerSessionCookieSettings object, Object? value) =>
+Object? _$get61(_i1.ServerSessionCookieSettings object) => object.sameSite;
+void _$set62(_i1.ServerSessionCookieSettings object, Object? value) =>
     object.sameSite = (value as _i1.SessionSameSite);
-_i1.ServerSessionCookieSettings _$create51(
+_i1.ServerSessionCookieSettings _$create63(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.ServerSessionCookieSettings();
-Object? _$get52(_i1.MvcAsyncSettings object) => object.requestTimeout;
-void _$set53(_i1.MvcAsyncSettings object, Object? value) =>
+Object? _$get64(_i1.MvcAsyncSettings object) => object.requestTimeout;
+void _$set65(_i1.MvcAsyncSettings object, Object? value) =>
     object.requestTimeout = (value as Duration?);
-_i1.MvcAsyncSettings _$create54(
+_i1.MvcAsyncSettings _$create66(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MvcAsyncSettings();
-Object? _$get55(_i1.MvcSseSettings object) => object.heartbeatInterval;
-void _$set56(_i1.MvcSseSettings object, Object? value) =>
+Object? _$get67(_i1.MvcSseSettings object) => object.heartbeatInterval;
+void _$set68(_i1.MvcSseSettings object, Object? value) =>
     object.heartbeatInterval = (value as Duration?);
-_i1.MvcSseSettings _$create57(
+_i1.MvcSseSettings _$create69(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MvcSseSettings();
-Object? _$get58(_i1.WebResourcesCacheSettings object) => object.period;
-void _$set59(_i1.WebResourcesCacheSettings object, Object? value) =>
+Object? _$get70(_i1.MvcApiversionSettings object) => object.enabled;
+void _$set71(_i1.MvcApiversionSettings object, Object? value) =>
+    object.enabled = (value as bool);
+Object? _$get72(_i1.MvcApiversionSettings object) => object.required;
+void _$set73(_i1.MvcApiversionSettings object, Object? value) =>
+    object.required = (value as bool?);
+Object? _$get74(_i1.MvcApiversionSettings object) => object.defaultVersion;
+void _$set75(_i1.MvcApiversionSettings object, Object? value) =>
+    object.defaultVersion = (value as String?);
+Object? _$get76(_i1.MvcApiversionSettings object) => object.supported;
+void _$set77(_i1.MvcApiversionSettings object, Object? value) =>
+    object.supported = (value as List<String>?);
+Object? _$get78(_i1.MvcApiversionSettings object) => object.detectSupported;
+void _$set79(_i1.MvcApiversionSettings object, Object? value) =>
+    object.detectSupported = (value as bool?);
+Object? _$get80(_i1.MvcApiversionSettings object) => object.use;
+void _$set81(_i1.MvcApiversionSettings object, Object? value) =>
+    object.use = (value as _i1.MvcApiversionUseSettings);
+_i1.MvcApiversionSettings _$create82(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.MvcApiversionSettings();
+Object? _$get83(_i1.MvcApiversionUseSettings object) => object.header;
+void _$set84(_i1.MvcApiversionUseSettings object, Object? value) =>
+    object.header = (value as String?);
+Object? _$get85(_i1.MvcApiversionUseSettings object) => object.queryParameter;
+void _$set86(_i1.MvcApiversionUseSettings object, Object? value) =>
+    object.queryParameter = (value as String?);
+Object? _$get87(_i1.MvcApiversionUseSettings object) => object.pathSegment;
+void _$set88(_i1.MvcApiversionUseSettings object, Object? value) =>
+    object.pathSegment = (value as int?);
+Object? _$get89(_i1.MvcApiversionUseSettings object) =>
+    object.mediaTypeParameter;
+void _$set90(_i1.MvcApiversionUseSettings object, Object? value) =>
+    object.mediaTypeParameter = (value as Map<String, String>);
+_i1.MvcApiversionUseSettings _$create91(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.MvcApiversionUseSettings();
+Object? _$get92(_i1.WebResourcesCacheSettings object) => object.period;
+void _$set93(_i1.WebResourcesCacheSettings object, Object? value) =>
     object.period = (value as Duration?);
-Object? _$get60(_i1.WebResourcesCacheSettings object) => object.useLastModified;
-void _$set61(_i1.WebResourcesCacheSettings object, Object? value) =>
+Object? _$get94(_i1.WebResourcesCacheSettings object) => object.useLastModified;
+void _$set95(_i1.WebResourcesCacheSettings object, Object? value) =>
     object.useLastModified = (value as bool);
-Object? _$get62(_i1.WebResourcesCacheSettings object) => object.cachecontrol;
-void _$set63(_i1.WebResourcesCacheSettings object, Object? value) =>
+Object? _$get96(_i1.WebResourcesCacheSettings object) => object.cachecontrol;
+void _$set97(_i1.WebResourcesCacheSettings object, Object? value) =>
     object.cachecontrol = (value as _i1.WebResourcesCacheControlSettings);
-_i1.WebResourcesCacheSettings _$create64(
+_i1.WebResourcesCacheSettings _$create98(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.WebResourcesCacheSettings();
-Object? _$get65(_i1.WebResourcesCacheControlSettings object) => object.maxAge;
-void _$set66(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+Object? _$get99(_i1.WebResourcesCacheControlSettings object) => object.maxAge;
+void _$set100(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.maxAge = (value as Duration?);
-Object? _$get67(_i1.WebResourcesCacheControlSettings object) => object.noCache;
-void _$set68(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+Object? _$get101(_i1.WebResourcesCacheControlSettings object) => object.noCache;
+void _$set102(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.noCache = (value as bool?);
-Object? _$get69(_i1.WebResourcesCacheControlSettings object) => object.noStore;
-void _$set70(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+Object? _$get103(_i1.WebResourcesCacheControlSettings object) => object.noStore;
+void _$set104(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.noStore = (value as bool?);
-Object? _$get71(_i1.WebResourcesCacheControlSettings object) =>
+Object? _$get105(_i1.WebResourcesCacheControlSettings object) =>
     object.mustRevalidate;
-void _$set72(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+void _$set106(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.mustRevalidate = (value as bool?);
-Object? _$get73(_i1.WebResourcesCacheControlSettings object) =>
+Object? _$get107(_i1.WebResourcesCacheControlSettings object) =>
     object.noTransform;
-void _$set74(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+void _$set108(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.noTransform = (value as bool?);
-Object? _$get75(_i1.WebResourcesCacheControlSettings object) =>
+Object? _$get109(_i1.WebResourcesCacheControlSettings object) =>
     object.cachePublic;
-void _$set76(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+void _$set110(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.cachePublic = (value as bool?);
-Object? _$get77(_i1.WebResourcesCacheControlSettings object) =>
+Object? _$get111(_i1.WebResourcesCacheControlSettings object) =>
     object.cachePrivate;
-void _$set78(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+void _$set112(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.cachePrivate = (value as bool?);
-Object? _$get79(_i1.WebResourcesCacheControlSettings object) =>
+Object? _$get113(_i1.WebResourcesCacheControlSettings object) =>
     object.proxyRevalidate;
-void _$set80(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+void _$set114(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.proxyRevalidate = (value as bool?);
-Object? _$get81(_i1.WebResourcesCacheControlSettings object) =>
+Object? _$get115(_i1.WebResourcesCacheControlSettings object) =>
     object.staleWhileRevalidate;
-void _$set82(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+void _$set116(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.staleWhileRevalidate = (value as Duration?);
-Object? _$get83(_i1.WebResourcesCacheControlSettings object) =>
+Object? _$get117(_i1.WebResourcesCacheControlSettings object) =>
     object.staleIfError;
-void _$set84(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+void _$set118(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.staleIfError = (value as Duration?);
-Object? _$get85(_i1.WebResourcesCacheControlSettings object) => object.sMaxAge;
-void _$set86(_i1.WebResourcesCacheControlSettings object, Object? value) =>
+Object? _$get119(_i1.WebResourcesCacheControlSettings object) => object.sMaxAge;
+void _$set120(_i1.WebResourcesCacheControlSettings object, Object? value) =>
     object.sMaxAge = (value as Duration?);
-_i1.WebResourcesCacheControlSettings _$create87(
+_i1.WebResourcesCacheControlSettings _$create121(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.WebResourcesCacheControlSettings();
-Object? _$get88(_i1.WebResourcesChainSettings object) => object.compressed;
-void _$set89(_i1.WebResourcesChainSettings object, Object? value) =>
+Object? _$get122(_i1.WebResourcesChainSettings object) => object.compressed;
+void _$set123(_i1.WebResourcesChainSettings object, Object? value) =>
     object.compressed = (value as bool);
-_i1.WebResourcesChainSettings _$create90(
+_i1.WebResourcesChainSettings _$create124(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.WebResourcesChainSettings();
@@ -193,413 +257,570 @@ _i1.WebResourcesChainSettings _$create90(
 /// `@Introspected` classes, and those its beans read, write or call by
 /// name. The module hands them to the context; a unit test registers them
 /// without one (`Introspector.shared.registerAll(...)`).
-List<_i3.Introspection<Object>> get $webConfigBeansIntrospections => [
-  const _i3.Introspection<_i1.ForwardHeadersSettings>(
-    className: r'ForwardHeadersSettings',
+List<_i4.Introspection<Object>> get $webConfigBeansIntrospections => [
+  const _i4.Introspection<_i1.ServerRequestSettings>(
+    className: r'ServerRequestSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.ForwardHeadersSettings>(
-        r'trustedProxies',
-        nullable: true,
-        typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
+      _i4.IntrospectedProperty<_i1.ServerRequestSettings>(
+        r'header',
+        typeInfo: _i4.ClassType<_i1.ServerRequestHeaderSettings>(),
         get: _$get0,
         set: _$set1,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
-    instantiate: _i1.ForwardHeadersSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.ForwardHeadersSettings>(
+    instantiate: _i1.ServerRequestSettings.new,
+    constructor: _i4.IntrospectedConstructor<_i1.ServerRequestSettings>(
       parameters: [],
       create: _$create2,
     ),
   ),
-  const _i3.Introspection<_i1.ServerSslSettings>(
-    className: r'ServerSslSettings',
+  const _i4.Introspection<_i1.ServerRequestHeaderSettings>(
+    className: r'ServerRequestHeaderSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.ServerSslSettings>(
-        r'enabled',
-        typeInfo: _i3.ClassType<bool>(),
-        hasInitialValue: true,
-        initialValue: true,
+      _i4.IntrospectedProperty<_i1.ServerRequestHeaderSettings>(
+        r'forwarded',
+        typeInfo: _i4.ClassType<_i1.ServerForwardedHeaderSettings>(),
         get: _$get3,
         set: _$set4,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSslSettings>(
+    ],
+    library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
+    instantiate: _i1.ServerRequestHeaderSettings.new,
+    constructor: _i4.IntrospectedConstructor<_i1.ServerRequestHeaderSettings>(
+      parameters: [],
+      create: _$create5,
+    ),
+  ),
+  const _i4.Introspection<_i1.ServerForwardedHeaderSettings>(
+    className: r'ServerForwardedHeaderSettings',
+    properties: [
+      _i4.IntrospectedProperty<_i1.ServerForwardedHeaderSettings>(
+        r'strategy',
+        typeInfo: _i4.EnumType<_i2.ForwardedHeaderStrategy>(
+          _i2.ForwardedHeaderStrategy.values,
+        ),
+        hasInitialValue: true,
+        initialValue: _i2.ForwardedHeaderStrategy.none,
+        get: _$get6,
+        set: _$set7,
+      ),
+      _i4.IntrospectedProperty<_i1.ServerForwardedHeaderSettings>(
+        r'naming',
+        typeInfo: _i4.EnumType<_i2.ForwardedHeaderNaming>(
+          _i2.ForwardedHeaderNaming.values,
+        ),
+        hasInitialValue: true,
+        initialValue: _i2.ForwardedHeaderNaming.xForwarded,
+        get: _$get8,
+        set: _$set9,
+      ),
+      _i4.IntrospectedProperty<_i1.ServerForwardedHeaderSettings>(
+        r'usePrefix',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: false,
+        get: _$get10,
+        set: _$set11,
+      ),
+      _i4.IntrospectedProperty<_i1.ServerForwardedHeaderSettings>(
+        r'trustedProxies',
+        nullable: true,
+        typeInfo: _i4.ListType<String>(_i4.ClassType<String>(), nullable: true),
+        get: _$get12,
+        set: _$set13,
+      ),
+    ],
+    library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
+    instantiate: _i1.ServerForwardedHeaderSettings.new,
+    constructor: _i4.IntrospectedConstructor<_i1.ServerForwardedHeaderSettings>(
+      parameters: [],
+      create: _$create14,
+    ),
+  ),
+  const _i4.Introspection<_i1.ServerSslSettings>(
+    className: r'ServerSslSettings',
+    properties: [
+      _i4.IntrospectedProperty<_i1.ServerSslSettings>(
+        r'enabled',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get15,
+        set: _$set16,
+      ),
+      _i4.IntrospectedProperty<_i1.ServerSslSettings>(
         r'certificate',
         nullable: true,
-        typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get5,
-        set: _$set6,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get17,
+        set: _$set18,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSslSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSslSettings>(
         r'certificatePrivateKey',
         nullable: true,
-        typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get7,
-        set: _$set8,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get19,
+        set: _$set20,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSslSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSslSettings>(
         r'keyPassword',
         nullable: true,
-        typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get9,
-        set: _$set10,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get21,
+        set: _$set22,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSslSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSslSettings>(
         r'trustCertificate',
         nullable: true,
-        typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get11,
-        set: _$set12,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get23,
+        set: _$set24,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSslSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSslSettings>(
         r'clientAuth',
-        typeInfo: _i3.EnumType<_i2.ClientAuth>(_i2.ClientAuth.values),
+        typeInfo: _i4.EnumType<_i3.ClientAuth>(_i3.ClientAuth.values),
         hasInitialValue: true,
-        initialValue: _i2.ClientAuth.none,
-        get: _$get13,
-        set: _$set14,
+        initialValue: _i3.ClientAuth.none,
+        get: _$get25,
+        set: _$set26,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.ServerSslSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.ServerSslSettings>(
+    constructor: _i4.IntrospectedConstructor<_i1.ServerSslSettings>(
       parameters: [],
-      create: _$create15,
+      create: _$create27,
     ),
   ),
-  const _i3.Introspection<_i1.ServerCompressionSettings>(
+  const _i4.Introspection<_i1.ServerCompressionSettings>(
     className: r'ServerCompressionSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.ServerCompressionSettings>(
+      _i4.IntrospectedProperty<_i1.ServerCompressionSettings>(
         r'enabled',
-        typeInfo: _i3.ClassType<bool>(),
+        typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get16,
-        set: _$set17,
+        get: _$get28,
+        set: _$set29,
       ),
-      _i3.IntrospectedProperty<_i1.ServerCompressionSettings>(
+      _i4.IntrospectedProperty<_i1.ServerCompressionSettings>(
         r'mimeTypes',
-        typeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
-        get: _$get18,
-        set: _$set19,
+        typeInfo: _i4.ListType<String>(_i4.ClassType<String>()),
+        get: _$get30,
+        set: _$set31,
       ),
-      _i3.IntrospectedProperty<_i1.ServerCompressionSettings>(
+      _i4.IntrospectedProperty<_i1.ServerCompressionSettings>(
         r'minResponseSize',
-        typeInfo: _i3.ClassType<_i3.DataSize>(),
-        get: _$get20,
-        set: _$set21,
+        typeInfo: _i4.ClassType<_i4.DataSize>(),
+        get: _$get32,
+        set: _$set33,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.ServerCompressionSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.ServerCompressionSettings>(
+    constructor: _i4.IntrospectedConstructor<_i1.ServerCompressionSettings>(
       parameters: [],
-      create: _$create22,
+      create: _$create34,
     ),
   ),
-  const _i3.Introspection<_i1.ServerWebSocketSettings>(
+  const _i4.Introspection<_i1.ServerWebSocketSettings>(
     className: r'ServerWebSocketSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.ServerWebSocketSettings>(
+      _i4.IntrospectedProperty<_i1.ServerWebSocketSettings>(
         r'maxTextMessageSize',
-        typeInfo: _i3.ClassType<_i3.DataSize>(),
-        get: _$get23,
-        set: _$set24,
+        typeInfo: _i4.ClassType<_i4.DataSize>(),
+        get: _$get35,
+        set: _$set36,
       ),
-      _i3.IntrospectedProperty<_i1.ServerWebSocketSettings>(
+      _i4.IntrospectedProperty<_i1.ServerWebSocketSettings>(
         r'maxBinaryMessageSize',
-        typeInfo: _i3.ClassType<_i3.DataSize>(),
-        get: _$get25,
-        set: _$set26,
+        typeInfo: _i4.ClassType<_i4.DataSize>(),
+        get: _$get37,
+        set: _$set38,
       ),
-      _i3.IntrospectedProperty<_i1.ServerWebSocketSettings>(
+      _i4.IntrospectedProperty<_i1.ServerWebSocketSettings>(
         r'sendBufferSizeLimit',
-        typeInfo: _i3.ClassType<_i3.DataSize>(),
-        get: _$get27,
-        set: _$set28,
+        typeInfo: _i4.ClassType<_i4.DataSize>(),
+        get: _$get39,
+        set: _$set40,
       ),
-      _i3.IntrospectedProperty<_i1.ServerWebSocketSettings>(
+      _i4.IntrospectedProperty<_i1.ServerWebSocketSettings>(
         r'sendTimeLimit',
-        typeInfo: _i3.ClassType<Duration>(),
-        get: _$get29,
-        set: _$set30,
+        typeInfo: _i4.ClassType<Duration>(),
+        get: _$get41,
+        set: _$set42,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.ServerWebSocketSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.ServerWebSocketSettings>(
+    constructor: _i4.IntrospectedConstructor<_i1.ServerWebSocketSettings>(
       parameters: [],
-      create: _$create31,
+      create: _$create43,
     ),
   ),
-  const _i3.Introspection<_i1.ServerSessionSettings>(
+  const _i4.Introspection<_i1.ServerSessionSettings>(
     className: r'ServerSessionSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.ServerSessionSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSessionSettings>(
         r'timeout',
-        typeInfo: _i3.ClassType<Duration>(),
-        get: _$get32,
-        set: _$set33,
-        annotations: [_i4.DurationUnit(_i3.ChronoUnit.seconds)],
+        typeInfo: _i4.ClassType<Duration>(),
+        get: _$get44,
+        set: _$set45,
+        annotations: [_i5.DurationUnit(_i4.ChronoUnit.seconds)],
       ),
-      _i3.IntrospectedProperty<_i1.ServerSessionSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSessionSettings>(
         r'maxSessions',
-        typeInfo: _i3.ClassType<int>(),
+        typeInfo: _i4.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 10000,
-        get: _$get34,
-        set: _$set35,
+        get: _$get46,
+        set: _$set47,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSessionSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSessionSettings>(
         r'cookie',
-        typeInfo: _i3.ClassType<_i1.ServerSessionCookieSettings>(),
-        get: _$get36,
-        set: _$set37,
+        typeInfo: _i4.ClassType<_i1.ServerSessionCookieSettings>(),
+        get: _$get48,
+        set: _$set49,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.ServerSessionSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.ServerSessionSettings>(
+    constructor: _i4.IntrospectedConstructor<_i1.ServerSessionSettings>(
       parameters: [],
-      create: _$create38,
+      create: _$create50,
     ),
   ),
-  const _i3.Introspection<_i1.ServerSessionCookieSettings>(
+  const _i4.Introspection<_i1.ServerSessionCookieSettings>(
     className: r'ServerSessionCookieSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
         r'name',
-        typeInfo: _i3.ClassType<String>(),
+        typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'JSESSIONID',
-        get: _$get39,
-        set: _$set40,
+        get: _$get51,
+        set: _$set52,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
         r'domain',
         nullable: true,
-        typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get41,
-        set: _$set42,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get53,
+        set: _$set54,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
         r'path',
         nullable: true,
-        typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get43,
-        set: _$set44,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get55,
+        set: _$set56,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
         r'httpOnly',
-        typeInfo: _i3.ClassType<bool>(),
+        typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get45,
-        set: _$set46,
+        get: _$get57,
+        set: _$set58,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
         r'secure',
         nullable: true,
-        typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get47,
-        set: _$set48,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get59,
+        set: _$set60,
       ),
-      _i3.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
+      _i4.IntrospectedProperty<_i1.ServerSessionCookieSettings>(
         r'sameSite',
-        typeInfo: _i3.EnumType<_i1.SessionSameSite>(_i1.SessionSameSite.values),
+        typeInfo: _i4.EnumType<_i1.SessionSameSite>(_i1.SessionSameSite.values),
         hasInitialValue: true,
         initialValue: _i1.SessionSameSite.lax,
-        get: _$get49,
-        set: _$set50,
+        get: _$get61,
+        set: _$set62,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.ServerSessionCookieSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.ServerSessionCookieSettings>(
+    constructor: _i4.IntrospectedConstructor<_i1.ServerSessionCookieSettings>(
       parameters: [],
-      create: _$create51,
+      create: _$create63,
     ),
   ),
-  const _i3.Introspection<_i1.MvcAsyncSettings>(
+  const _i4.Introspection<_i1.MvcAsyncSettings>(
     className: r'MvcAsyncSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.MvcAsyncSettings>(
+      _i4.IntrospectedProperty<_i1.MvcAsyncSettings>(
         r'requestTimeout',
         nullable: true,
-        typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get52,
-        set: _$set53,
+        typeInfo: _i4.ClassType<Duration>(nullable: true),
+        get: _$get64,
+        set: _$set65,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.MvcAsyncSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.MvcAsyncSettings>(
+    constructor: _i4.IntrospectedConstructor<_i1.MvcAsyncSettings>(
       parameters: [],
-      create: _$create54,
+      create: _$create66,
     ),
   ),
-  const _i3.Introspection<_i1.MvcSseSettings>(
+  const _i4.Introspection<_i1.MvcSseSettings>(
     className: r'MvcSseSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.MvcSseSettings>(
+      _i4.IntrospectedProperty<_i1.MvcSseSettings>(
         r'heartbeatInterval',
         nullable: true,
-        typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get55,
-        set: _$set56,
+        typeInfo: _i4.ClassType<Duration>(nullable: true),
+        get: _$get67,
+        set: _$set68,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.MvcSseSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.MvcSseSettings>(
+    constructor: _i4.IntrospectedConstructor<_i1.MvcSseSettings>(
       parameters: [],
-      create: _$create57,
+      create: _$create69,
     ),
   ),
-  const _i3.Introspection<_i1.WebResourcesCacheSettings>(
+  const _i4.Introspection<_i1.MvcApiversionSettings>(
+    className: r'MvcApiversionSettings',
+    properties: [
+      _i4.IntrospectedProperty<_i1.MvcApiversionSettings>(
+        r'enabled',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: false,
+        get: _$get70,
+        set: _$set71,
+      ),
+      _i4.IntrospectedProperty<_i1.MvcApiversionSettings>(
+        r'required',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get72,
+        set: _$set73,
+      ),
+      _i4.IntrospectedProperty<_i1.MvcApiversionSettings>(
+        r'defaultVersion',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get74,
+        set: _$set75,
+        annotations: [_i4.Name(r'default')],
+      ),
+      _i4.IntrospectedProperty<_i1.MvcApiversionSettings>(
+        r'supported',
+        nullable: true,
+        typeInfo: _i4.ListType<String>(_i4.ClassType<String>(), nullable: true),
+        get: _$get76,
+        set: _$set77,
+      ),
+      _i4.IntrospectedProperty<_i1.MvcApiversionSettings>(
+        r'detectSupported',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get78,
+        set: _$set79,
+      ),
+      _i4.IntrospectedProperty<_i1.MvcApiversionSettings>(
+        r'use',
+        typeInfo: _i4.ClassType<_i1.MvcApiversionUseSettings>(),
+        get: _$get80,
+        set: _$set81,
+      ),
+    ],
+    library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
+    instantiate: _i1.MvcApiversionSettings.new,
+    constructor: _i4.IntrospectedConstructor<_i1.MvcApiversionSettings>(
+      parameters: [],
+      create: _$create82,
+    ),
+  ),
+  const _i4.Introspection<_i1.MvcApiversionUseSettings>(
+    className: r'MvcApiversionUseSettings',
+    properties: [
+      _i4.IntrospectedProperty<_i1.MvcApiversionUseSettings>(
+        r'header',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get83,
+        set: _$set84,
+      ),
+      _i4.IntrospectedProperty<_i1.MvcApiversionUseSettings>(
+        r'queryParameter',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get85,
+        set: _$set86,
+      ),
+      _i4.IntrospectedProperty<_i1.MvcApiversionUseSettings>(
+        r'pathSegment',
+        nullable: true,
+        typeInfo: _i4.ClassType<int>(nullable: true),
+        get: _$get87,
+        set: _$set88,
+      ),
+      _i4.IntrospectedProperty<_i1.MvcApiversionUseSettings>(
+        r'mediaTypeParameter',
+        typeInfo: _i4.MapType<String, String>(
+          _i4.ClassType<String>(),
+          _i4.ClassType<String>(),
+        ),
+        get: _$get89,
+        set: _$set90,
+      ),
+    ],
+    library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
+    instantiate: _i1.MvcApiversionUseSettings.new,
+    constructor: _i4.IntrospectedConstructor<_i1.MvcApiversionUseSettings>(
+      parameters: [],
+      create: _$create91,
+    ),
+  ),
+  const _i4.Introspection<_i1.WebResourcesCacheSettings>(
     className: r'WebResourcesCacheSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheSettings>(
         r'period',
         nullable: true,
-        typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get58,
-        set: _$set59,
-        annotations: [_i4.DurationUnit(_i3.ChronoUnit.seconds)],
+        typeInfo: _i4.ClassType<Duration>(nullable: true),
+        get: _$get92,
+        set: _$set93,
+        annotations: [_i5.DurationUnit(_i4.ChronoUnit.seconds)],
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheSettings>(
         r'useLastModified',
-        typeInfo: _i3.ClassType<bool>(),
+        typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get60,
-        set: _$set61,
+        get: _$get94,
+        set: _$set95,
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheSettings>(
         r'cachecontrol',
-        typeInfo: _i3.ClassType<_i1.WebResourcesCacheControlSettings>(),
-        get: _$get62,
-        set: _$set63,
+        typeInfo: _i4.ClassType<_i1.WebResourcesCacheControlSettings>(),
+        get: _$get96,
+        set: _$set97,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.WebResourcesCacheSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.WebResourcesCacheSettings>(
+    constructor: _i4.IntrospectedConstructor<_i1.WebResourcesCacheSettings>(
       parameters: [],
-      create: _$create64,
+      create: _$create98,
     ),
   ),
-  const _i3.Introspection<_i1.WebResourcesCacheControlSettings>(
+  const _i4.Introspection<_i1.WebResourcesCacheControlSettings>(
     className: r'WebResourcesCacheControlSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'maxAge',
         nullable: true,
-        typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get65,
-        set: _$set66,
-        annotations: [_i4.DurationUnit(_i3.ChronoUnit.seconds)],
+        typeInfo: _i4.ClassType<Duration>(nullable: true),
+        get: _$get99,
+        set: _$set100,
+        annotations: [_i5.DurationUnit(_i4.ChronoUnit.seconds)],
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'noCache',
         nullable: true,
-        typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get67,
-        set: _$set68,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get101,
+        set: _$set102,
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'noStore',
         nullable: true,
-        typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get69,
-        set: _$set70,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get103,
+        set: _$set104,
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'mustRevalidate',
         nullable: true,
-        typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get71,
-        set: _$set72,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get105,
+        set: _$set106,
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'noTransform',
         nullable: true,
-        typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get73,
-        set: _$set74,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get107,
+        set: _$set108,
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'cachePublic',
         nullable: true,
-        typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get75,
-        set: _$set76,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get109,
+        set: _$set110,
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'cachePrivate',
         nullable: true,
-        typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get77,
-        set: _$set78,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get111,
+        set: _$set112,
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'proxyRevalidate',
         nullable: true,
-        typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get79,
-        set: _$set80,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get113,
+        set: _$set114,
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'staleWhileRevalidate',
         nullable: true,
-        typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get81,
-        set: _$set82,
-        annotations: [_i4.DurationUnit(_i3.ChronoUnit.seconds)],
+        typeInfo: _i4.ClassType<Duration>(nullable: true),
+        get: _$get115,
+        set: _$set116,
+        annotations: [_i5.DurationUnit(_i4.ChronoUnit.seconds)],
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'staleIfError',
         nullable: true,
-        typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get83,
-        set: _$set84,
-        annotations: [_i4.DurationUnit(_i3.ChronoUnit.seconds)],
+        typeInfo: _i4.ClassType<Duration>(nullable: true),
+        get: _$get117,
+        set: _$set118,
+        annotations: [_i5.DurationUnit(_i4.ChronoUnit.seconds)],
       ),
-      _i3.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesCacheControlSettings>(
         r'sMaxAge',
         nullable: true,
-        typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get85,
-        set: _$set86,
-        annotations: [_i4.DurationUnit(_i3.ChronoUnit.seconds)],
+        typeInfo: _i4.ClassType<Duration>(nullable: true),
+        get: _$get119,
+        set: _$set120,
+        annotations: [_i5.DurationUnit(_i4.ChronoUnit.seconds)],
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.WebResourcesCacheControlSettings.new,
     constructor:
-        _i3.IntrospectedConstructor<_i1.WebResourcesCacheControlSettings>(
+        _i4.IntrospectedConstructor<_i1.WebResourcesCacheControlSettings>(
           parameters: [],
-          create: _$create87,
+          create: _$create121,
         ),
   ),
-  const _i3.Introspection<_i1.WebResourcesChainSettings>(
+  const _i4.Introspection<_i1.WebResourcesChainSettings>(
     className: r'WebResourcesChainSettings',
     properties: [
-      _i3.IntrospectedProperty<_i1.WebResourcesChainSettings>(
+      _i4.IntrospectedProperty<_i1.WebResourcesChainSettings>(
         r'compressed',
-        typeInfo: _i3.ClassType<bool>(),
+        typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get88,
-        set: _$set89,
+        get: _$get122,
+        set: _$set123,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
     instantiate: _i1.WebResourcesChainSettings.new,
-    constructor: _i3.IntrospectedConstructor<_i1.WebResourcesChainSettings>(
+    constructor: _i4.IntrospectedConstructor<_i1.WebResourcesChainSettings>(
       parameters: [],
-      create: _$create90,
+      create: _$create124,
     ),
   ),
 ];

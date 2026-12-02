@@ -166,8 +166,3 @@ final class GoogleGenAiChatModel implements ChatModel {
     );
   }
 }
-
-/// The revision of the Interactions API the client is written for, sent as
-/// `Api-Revision`: the schema of steps and of a polymorphic
-/// `response_format`.
-const googleGenAiApiRevisionInUse = '2026-05-20';

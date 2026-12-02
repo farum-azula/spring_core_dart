@@ -651,14 +651,8 @@ void main() {
       expect(custom.convert(_jwt({'scope': 'ignored'})), isEmpty);
     });
 
-    group('a claim name with dots', () {
-      const nested = JwtGrantedAuthoritiesConverter(
-        authorityPrefix: 'ROLE_',
-        authoritiesClaimName: 'app_metadata.roles',
-        authoritiesClaimDelimiter: ',',
-      );
-
-      test('a claim of exactly that name wins over the path', () {
+    group('a claim name with dots is a top-level claim, as in Spring', () {
+      test('a claim of exactly that name is read', () {
         const url = JwtGrantedAuthoritiesConverter(
           authoritiesClaimName: 'https://example.com/roles',
         );
@@ -672,172 +666,22 @@ void main() {
           ),
           ['SCOPE_admin'],
         );
-        expect(
-          _names(
-            nested.convert(
-              _jwt({
-                'app_metadata.roles': ['literal'],
-                'app_metadata': {
-                  'roles': ['nested'],
-                },
-              }),
-            ),
-          ),
-          ['ROLE_literal'],
-        );
-        // Present with another kind of value: still the claim, so the
-        // path is not walked.
-        for (final value in [null, 5, true]) {
-          expect(
-            nested.convert(
-              _jwt({
-                'app_metadata.roles': value,
-                'app_metadata': {
-                  'roles': ['nested'],
-                },
-              }),
-            ),
-            isEmpty,
-            reason: '$value',
-          );
-        }
       });
 
-      test('the path through nested objects: a list at the end', () {
-        expect(
-          _names(
-            nested.convert(
-              _jwt({
-                'app_metadata': {
-                  'roles': ['admin', ' staff ', '', 7],
-                },
-              }),
-            ),
-          ),
-          ['ROLE_admin', 'ROLE_staff'],
-        );
-        const deep = JwtGrantedAuthoritiesConverter(
-          authoritiesClaimName: 'a.b.c',
+      test('the name is never a path into nested objects', () {
+        const dotted = JwtGrantedAuthoritiesConverter(
+          authoritiesClaimName: 'app_metadata.roles',
         );
         expect(
-          _names(
-            deep.convert(
-              _jwt({
-                'a': {
-                  'b': {
-                    'c': ['x'],
-                  },
-                },
-              }),
-            ),
-          ),
-          ['SCOPE_x'],
-        );
-      });
-
-      test('the path through nested objects: a delimited text at the end', () {
-        expect(
-          _names(
-            nested.convert(
-              _jwt({
-                'app_metadata': {'roles': 'admin, staff'},
-              }),
-            ),
-          ),
-          ['ROLE_admin', 'ROLE_staff'],
-        );
-      });
-
-      test('a token decoded from JSON', () {
-        final claims = jsonDecode(
-          '{"app_metadata": {"roles": ["admin"]}}',
-        ) as Map<String, Object?>;
-        expect(_names(nested.convert(_jwt(claims))), ['ROLE_admin']);
-      });
-
-      test('a missing segment gives no authorities', () {
-        expect(nested.convert(_jwt({})), isEmpty);
-        expect(
-          nested.convert(_jwt({'app_metadata': <String, Object?>{}})),
-          isEmpty,
-        );
-        expect(
-          nested.convert(
-            _jwt({
-              'app_metadata': {'role': 'admin'},
-              'roles': ['top'],
-              'user_metadata': {
-                'roles': ['forged'],
-              },
-            }),
-          ),
-          isEmpty,
-        );
-        const deep = JwtGrantedAuthoritiesConverter(
-          authoritiesClaimName: 'a.b.c',
-        );
-        expect(
-          deep.convert(
-            _jwt({
-              'a': {
-                'c': ['x'],
-              },
-            }),
-          ),
-          isEmpty,
-        );
-      });
-
-      test('a value that is not an object on the way gives none', () {
-        for (final value in [
-          'roles',
-          5,
-          true,
-          null,
-          ['roles'],
-          [
-            {
-              'roles': ['admin'],
-            },
-          ],
-        ]) {
-          expect(
-            nested.convert(_jwt({'app_metadata': value})),
-            isEmpty,
-            reason: '$value',
-          );
-        }
-        // The last segment is an object, not authorities.
-        expect(
-          nested.convert(
+          dotted.convert(
             _jwt({
               'app_metadata': {
-                'roles': {'admin': true},
+                'roles': ['admin'],
               },
             }),
           ),
           isEmpty,
         );
-      });
-
-      test('empty segments match nothing', () {
-        for (final name in ['.roles', 'app_metadata.', 'app_metadata..roles']) {
-          expect(
-            JwtGrantedAuthoritiesConverter(authoritiesClaimName: name).convert(
-              _jwt({
-                'app_metadata': {
-                  'roles': ['admin'],
-                },
-                'roles': ['top'],
-              }),
-            ),
-            isEmpty,
-            reason: name,
-          );
-        }
-      });
-
-      test('a name without dots never reads inside an object', () {
         const flat = JwtGrantedAuthoritiesConverter(
           authoritiesClaimName: 'roles',
         );
@@ -854,17 +698,202 @@ void main() {
       });
     });
 
-    test('the converter names the user by the principal claim', () {
+    group(
+      'ExpressionJwtGrantedAuthoritiesConverter (SpEL over the claims)',
+      () {
+        ExpressionJwtGrantedAuthoritiesConverter expression(
+          String text, {
+          String prefix = 'ROLE_',
+        }) => ExpressionJwtGrantedAuthoritiesConverter(
+          SpelExpressionParser().parseExpression(text),
+          authorityPrefix: prefix,
+        );
+        final roles = expression('[app_metadata][roles]');
+
+        test('a list inside an object, blanks and non-text dropped', () {
+          expect(
+            _names(
+              roles.convert(
+                _jwt({
+                  'app_metadata': {
+                    'roles': ['admin', ' staff ', '', 7],
+                  },
+                }),
+              ),
+            ),
+            ['ROLE_admin', 'ROLE_staff'],
+          );
+          expect(
+            _names(
+              expression('[a][b][c]', prefix: 'SCOPE_').convert(
+                _jwt({
+                  'a': {
+                    'b': {
+                      'c': ['x'],
+                    },
+                  },
+                }),
+              ),
+            ),
+            ['SCOPE_x'],
+          );
+        });
+
+        test('a text is comma-separated, as converted to a collection', () {
+          expect(
+            _names(
+              roles.convert(
+                _jwt({
+                  'app_metadata': {'roles': 'admin, staff'},
+                }),
+              ),
+            ),
+            ['ROLE_admin', 'ROLE_staff'],
+          );
+        });
+
+        test('a token decoded from JSON, and the default SCOPE_ prefix', () {
+          final claims = jsonDecode(
+            '{"app_metadata": {"roles": ["admin"]}}',
+          ) as Map<String, Object?>;
+          expect(_names(roles.convert(_jwt(claims))), ['ROLE_admin']);
+          expect(
+            _names(
+              ExpressionJwtGrantedAuthoritiesConverter(
+                SpelExpressionParser().parseExpression('[app_metadata][roles]'),
+              ).convert(_jwt(claims)),
+            ),
+            ['SCOPE_admin'],
+          );
+        });
+
+        test('a missing claim, or another kind of value, gives none', () {
+          expect(roles.convert(_jwt({})), isEmpty);
+          expect(
+            roles.convert(_jwt({'app_metadata': <String, Object?>{}})),
+            isEmpty,
+          );
+          for (final value in [
+            5,
+            true,
+            null,
+            {'admin': true},
+          ]) {
+            expect(
+              roles.convert(
+                _jwt({
+                  'app_metadata': {'roles': value},
+                }),
+              ),
+              isEmpty,
+              reason: '$value',
+            );
+          }
+          // Only app_metadata: a user's own user_metadata is not read.
+          expect(
+            roles.convert(
+              _jwt({
+                'roles': ['top'],
+                'user_metadata': {
+                  'roles': ['forged'],
+                },
+              }),
+            ),
+            isEmpty,
+          );
+        });
+
+        test('read-only: methods of core types, never types or '
+            'assignments', () {
+          expect(
+            _names(
+              expression(
+                "[scp].split(' ')",
+                prefix: 'SCOPE_',
+              ).convert(_jwt({'scp': 'a b'})),
+            ),
+            ['SCOPE_a', 'SCOPE_b'],
+          );
+          final claims = <String, Object?>{
+            'roles': ['admin'],
+          };
+          for (final text in [
+            "T(String).valueOf('x')",
+            "[roles] = {'root'}",
+            "#x = {'root'}",
+            "new String('x')",
+          ]) {
+            expect(
+              expression(text).convert(_jwt(claims)),
+              isEmpty,
+              reason: text,
+            );
+          }
+          expect(claims['roles'], ['admin']);
+        });
+      },
+    );
+
+    test('DelegatingJwtGrantedAuthoritiesConverter keeps every authority, '
+        'once', () {
+      final both = DelegatingJwtGrantedAuthoritiesConverter([
+        const JwtGrantedAuthoritiesConverter(),
+        ExpressionJwtGrantedAuthoritiesConverter(
+          SpelExpressionParser().parseExpression('[extra]'),
+        ),
+      ]);
+      expect(
+        _names(
+          both.convert(
+            _jwt({
+              'scope': 'read write',
+              'extra': ['write', 'admin'],
+            }),
+          ),
+        ),
+        ['SCOPE_read', 'SCOPE_write', 'SCOPE_admin'],
+      );
+    });
+
+    test('the converter names the user by the principal claim, and adds '
+        'FACTOR_BEARER', () {
       const converter = JwtAuthenticationConverter(principalClaimName: 'email');
       final result = converter.convert(
         _jwt({'sub': 'id-1', 'email': 'ada@example.com', 'scope': 'a'}),
       );
       expect(result.name, 'ada@example.com');
-      expect(_names(result.authorities.toList()), ['SCOPE_a']);
+      expect(_names(result.authorities.toList()), ['SCOPE_a', 'FACTOR_BEARER']);
+      final factor = result.authorities.last as FactorGrantedAuthority;
+      expect(factor.issuedAt.isUtc, isTrue);
       expect(
         const JwtAuthenticationConverter().convert(_jwt({'sub': 'id-1'})).name,
         'id-1',
       );
+    });
+
+    test('JwtAuthenticationToken.toBuilder keeps the type; the token sets '
+        'the name', () {
+      final token = JwtAuthenticationToken(_jwt({'sub': 'ada'}), [
+        SimpleGrantedAuthority('SCOPE_a'),
+      ], name: 'Ada')..details = 'web';
+      final copy = token
+          .toBuilder()
+          .authorities(
+            (all) =>
+                all.add(FactorGrantedAuthority.fromAuthority('FACTOR_OTT')),
+          )
+          .build();
+      expect(copy, isA<JwtAuthenticationToken>());
+      expect(copy.name, 'Ada');
+      expect(copy.details, 'web');
+      expect(_names(copy.authorities), ['SCOPE_a', 'FACTOR_OTT']);
+      expect(copy.isAuthenticated, isTrue);
+      final other = token.toBuilder().token(_jwt({'sub': 'bob'})).build();
+      expect(other.name, 'bob');
+      expect(other.jwt.subject, 'bob');
+      expect(token.toBuilder().name(null).build().name, '');
+      expect(() => token.toBuilder().principal('bob'), throwsArgumentError);
+      expect(() => token.toBuilder().credentials(null), throwsArgumentError);
     });
   });
 }

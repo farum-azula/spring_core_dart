@@ -25,7 +25,7 @@ class JwtSecurityConfig {
             session.sessionCreationPolicy(SessionCreationPolicy.stateless),
       )
       .csrf((csrf) => csrf.disable())
-      .oauth2ResourceServer((server) => server.jwt())
+      .oauth2ResourceServer((server) => server.jwt().dPoP())
       .build();
 
   @Bean()

@@ -500,41 +500,42 @@ void main() {
           .run((context) => expect(context, hasFailed()));
     });
 
-    test('the logging.file.* rolling names are gone: a warning, no effect', () {
-      final warnings = <String>[];
-      final stop = SpringLog.listen((record) {
-        if (record.level == SpringLogLevel.warning) {
-          warnings.add(record.message);
-        }
-      });
-      addTearDown(stop);
-      runner
-          .withPropertyValues([
-            'logging.file.path=${dir.path}',
-            'logging.file.max-size=1KB',
-            'logging.file.max-history=1',
-            'logging.file.clean-history-on-start=true',
-          ])
-          .run((context) {
-            final file = LoggingSystem.instance.file!;
-            expect(file.maxFileSize, 10 * 1024 * 1024); // the defaults
-            expect(file.maxHistory, 7);
-            expect(file.totalSizeCap, 0);
-          });
-      expect(warnings, [
-        // One element, split for the line width.
-        // ignore: no_adjacent_strings_in_list
-        'logging.file.max-size is not supported (ignored): use '
-            'logging.file.rolling-policy.max-file-size',
-        // One element, split for the line width.
-        // ignore: no_adjacent_strings_in_list
-        'logging.file.max-history is not supported (ignored): use '
-            'logging.file.rolling-policy.max-history',
-        // One element, split for the line width.
-        // ignore: no_adjacent_strings_in_list
-        'logging.file.clean-history-on-start is not supported (ignored): use '
-            'logging.file.rolling-policy.clean-history-on-start',
-      ]);
+    test('the logging.file.* rolling names of before Spring Boot 2.4 stop '
+        'the start, naming the current ones', () {
+      final out = <String>[];
+      expect(
+        () =>
+            SpringApplication(
+              [BeanModule('app', const [])],
+              bannerMode: BannerMode.off,
+              out: out.add,
+            ).run(
+              const [],
+              systemEnvironment: const {},
+              properties: {
+                'logging.file.path': dir.path,
+                'logging.file.max-size': '1KB',
+                'logging.file.max-history': '1',
+                'logging.file.total-size-cap': '1MB',
+                'logging.file.clean-history-on-start': 'true',
+              },
+            ),
+        throwsA(isA<RenamedPropertiesException>()),
+      );
+      final report = out.single;
+      for (final (old, current) in [
+        ('max-size', 'max-file-size'),
+        ('max-history', 'max-history'),
+        ('total-size-cap', 'total-size-cap'),
+        ('clean-history-on-start', 'clean-history-on-start'),
+      ]) {
+        expect(
+          report,
+          contains(
+            '  - logging.file.$old is now logging.file.rolling-policy.$current',
+          ),
+        );
+      }
     });
 
     test('a file that cannot be opened is reported; the start goes on, '

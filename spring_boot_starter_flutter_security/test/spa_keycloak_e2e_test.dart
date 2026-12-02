@@ -152,10 +152,11 @@ void main() {
       return SpaOAuth2LoginService(
         clientRegistrationRepository: repository,
         authorizedClientService: clients,
-        accessTokenResponseClient: DefaultAuthorizationCodeTokenResponseClient(
-          transport,
-          dPoPKey: key,
-        ),
+        accessTokenResponseClient:
+            RestClientAuthorizationCodeTokenResponseClient(
+              transport,
+              dPoPKey: key,
+            ),
         userService: DefaultOAuth2UserService(transport, dPoPKey: key),
         oidcUserService: OidcUserService(transport, dPoPKey: key),
         page: page,

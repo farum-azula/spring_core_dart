@@ -10,11 +10,13 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
-import 'package:spring_boot_dart/src/conditions.dart' as _i7;
-import 'package:spring_boot_starter_ai/src/chat/model/chat_model.dart' as _i8;
+import 'package:spring_boot_dart/src/conditions.dart' as _i8;
+import 'package:spring_boot_starter_ai/src/chat/model/chat_model.dart' as _i9;
 import 'package:spring_boot_starter_ai/src/chat/observation/chat_model_observation.dart'
     as _i6;
 import 'package:spring_boot_starter_ai/src/openai/openai_api.dart' as _i4;
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart'
+    as _i7;
 import 'package:spring_boot_starter_ai/src/openai/openai_responses_chat_model.dart'
     as _i3;
 import 'package:spring_boot_starter_ai/src/openai_responses/openai_responses_configuration.dart'
@@ -22,7 +24,7 @@ import 'package:spring_boot_starter_ai/src/openai_responses/openai_responses_con
 import 'package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart'
     as _i5;
 
-import 'openai_responses.spring.properties.dart' as _i9;
+import 'openai_responses.spring.properties.dart' as _i10;
 
 /// `OpenAiResponsesConfiguration` whose `@Bean` methods return the beans of the
 /// container (full-mode `@Configuration`).
@@ -43,6 +45,7 @@ class _$OpenAiResponsesConfigurationConfiguration
     _i2.RetryTemplate? retryTemplate,
     _i2.ObservationRegistry? observationRegistry,
     _i6.ChatModelObservationConvention? observationConvention,
+    _i7.OpenAiConnectionDetails? connectionDetails,
   ) {
     final _$args = <Object?>[
       api,
@@ -52,6 +55,7 @@ class _$OpenAiResponsesConfigurationConfiguration
       retryTemplate,
       observationRegistry,
       observationConvention,
+      connectionDetails,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiResponsesChatModel'] = _$args;
@@ -77,6 +81,7 @@ class _$OpenAiResponsesConfigurationConfiguration
         (_$args[4] as _i2.RetryTemplate?),
         (_$args[5] as _i2.ObservationRegistry?),
         (_$args[6] as _i6.ChatModelObservationConvention?),
+        (_$args[7] as _i7.OpenAiConnectionDetails?),
       );
     }
     return super.openAiResponsesChatModel(
@@ -90,6 +95,9 @@ class _$OpenAiResponsesConfigurationConfiguration
       ),
       r.optionalDependency<_i6.ChatModelObservationConvention>(
         name: r'observationConvention',
+      ),
+      r.optionalDependency<_i7.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
       ),
     );
   }
@@ -117,7 +125,7 @@ _i2.BeanModule get $openAiResponsesBeans => _i2.BeanModule(
         _i2.ConditionGroup(
           r'package:spring_boot_starter_ai/src/openai_responses/openai_responses_configuration.dart#OpenAiResponsesConfiguration',
           [
-            const _i7.ConditionalOnProperty(
+            const _i8.ConditionalOnProperty(
               r'spring.ai.openai.chat.api',
               havingValue: r'responses',
             ),
@@ -127,7 +135,7 @@ _i2.BeanModule get $openAiResponsesBeans => _i2.BeanModule(
       create: (r) => _$OpenAiResponsesConfigurationConfiguration(r),
       annotations: const [
         _i2.Configuration(),
-        _i7.ConditionalOnProperty(
+        _i8.ConditionalOnProperty(
           r'spring.ai.openai.chat.api',
           havingValue: r'responses',
         ),
@@ -136,20 +144,20 @@ _i2.BeanModule get $openAiResponsesBeans => _i2.BeanModule(
     _i2.BeanDefinition<_i3.OpenAiResponsesChatModel>(
       name: r'openAiResponsesChatModel',
       source: r'package:spring_boot_starter_ai/src/openai_responses/openai_responses_configuration.dart#OpenAiResponsesConfiguration.openAiResponsesChatModel',
-      types: const [_i3.OpenAiResponsesChatModel, _i8.ChatModel],
+      types: const [_i3.OpenAiResponsesChatModel, _i9.ChatModel],
       factoryBeanName: r'openAiResponsesConfiguration',
       factoryMethodName: r'openAiResponsesChatModel',
       conditions: [
         _i2.ConditionGroup(
           r'package:spring_boot_starter_ai/src/openai_responses/openai_responses_configuration.dart#OpenAiResponsesConfiguration',
           [
-            const _i7.ConditionalOnProperty(
+            const _i8.ConditionalOnProperty(
               r'spring.ai.openai.chat.api',
               havingValue: r'responses',
             ),
           ],
         ),
-        const _i7.ConditionalOnMissingBean(),
+        const _i8.ConditionalOnMissingBean(),
       ],
       dependencies: const [
         _i2.Dependency(
@@ -175,13 +183,18 @@ _i2.BeanModule get $openAiResponsesBeans => _i2.BeanModule(
           optional: true,
           name: r'observationConvention',
         ),
+        _i2.Dependency(
+          _i7.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i1.OpenAiResponsesConfiguration>(
                 qualifier: r'openAiResponsesConfiguration',
               ) as _$OpenAiResponsesConfigurationConfiguration)
               ._$openAiResponsesChatModel(r),
-      annotations: const [_i2.Bean(), _i7.ConditionalOnMissingBean()],
+      annotations: const [_i2.Bean(), _i8.ConditionalOnMissingBean()],
       aopProxy: const _i2.AopProxyFactory.deferred(
         signatures: [
           _i2.MethodSignature.of(
@@ -590,5 +603,5 @@ _i2.BeanModule get $openAiResponsesBeans => _i2.BeanModule(
       ),
     ),
   ],
-  introspections: [..._i9.$openAiResponsesBeansPropertiesIntrospections],
+  introspections: [..._i10.$openAiResponsesBeansPropertiesIntrospections],
 );

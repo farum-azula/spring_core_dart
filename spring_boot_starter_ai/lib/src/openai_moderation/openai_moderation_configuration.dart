@@ -1,6 +1,7 @@
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart';
 import 'package:spring_boot_starter_ai/src/model/api_key.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_connection.dart';
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart';
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_api.dart';
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_model.dart';
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart';
@@ -26,9 +27,11 @@ class OpenAiModerationConfiguration {
     Environment environment,
     AiResponseErrorHandler? errorHandler,
     @Qualifier('openAiApiKey') ApiKey? apiKey,
+    OpenAiConnectionDetails? connectionDetails,
   ) => _connection(
     properties,
     environment,
+    connectionDetails,
   ).groupConfigurer('openai-moderation', errorHandler, apiKey);
 
   /// The keys, its own and the shared one it falls back on, warned about
@@ -48,7 +51,8 @@ class OpenAiModerationConfiguration {
   AllowedAddressesContributor openAiModerationAddresses(
     OpenAiModerationProperties properties,
     Environment environment,
-  ) => _connection(properties, environment).addresses();
+    OpenAiConnectionDetails? connectionDetails,
+  ) => _connection(properties, environment, connectionDetails).addresses();
 
   /// The moderation model, its calls retried by [retryTemplate]; the
   /// application's own `OpenAiModerationModel` bean replaces it.
@@ -59,10 +63,11 @@ class OpenAiModerationConfiguration {
     OpenAiModerationProperties properties,
     Environment environment,
     RetryTemplate? retryTemplate,
+    OpenAiConnectionDetails? connectionDetails,
   ) => OpenAiModerationModel(
     api,
     properties.toOptions(
-      _connection(properties, environment).deploymentName,
+      _connection(properties, environment, connectionDetails).deploymentName,
     ),
     retryTemplate: retryTemplate,
   );
@@ -70,8 +75,10 @@ class OpenAiModerationConfiguration {
   static OpenAiConnection _connection(
     OpenAiModerationProperties properties,
     Environment environment,
+    OpenAiConnectionDetails? details,
   ) => OpenAiConnection.resolve(
     environment,
+    details: details,
     baseUrl: properties.baseUrl,
     apiKey: properties.apiKey,
     organizationId: properties.organizationId,

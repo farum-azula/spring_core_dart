@@ -105,7 +105,11 @@ final class CompactionBoundary {
   }
 
   /// The active view of [log]: what its newest boundary keeps (pinned,
-  /// summary, preserved), then every event after the boundary.
+  /// summary, preserved), then every event after the boundary. The pinned
+  /// and preserved events are marked [SessionEvent.metadataCarriedOver]
+  /// in the view (the log keeps them as they are): what came before them
+  /// changed, so a provider's reasoning bound to it must not be sent back
+  /// with them.
   static List<SessionEvent> project(List<SessionEvent> log) {
     final index = _newestIndex(log);
     if (index < 0) {
@@ -118,14 +122,14 @@ final class CompactionBoundary {
     }
     final placed = <String>{};
     final view = <SessionEvent>[];
-    for (final ids in [
-      boundary.pinnedEventIds,
-      boundary.summaryEventIds,
-      boundary.preservedEventIds,
+    for (final (ids, carriedOver) in [
+      (boundary.pinnedEventIds, true),
+      (boundary.summaryEventIds, false),
+      (boundary.preservedEventIds, true),
     ]) {
       for (final id in ids) {
         if (byId[id] case final event? when placed.add(id)) {
-          view.add(event);
+          view.add(carriedOver ? event.carriedOver() : event);
         }
       }
     }

@@ -46,6 +46,15 @@ class McpClientConfiguration {
       McpClientHandlerRegistry();
 
   /// The clients; the application's own `McpClients` bean replaces them.
+  /// A `modern` connection's client is the application's (outside any
+  /// request); the clients of its requests are made as its `client-scope`
+  /// says, each with the handlers and the customizers, all on one
+  /// transport configuration (the headers of its tools' arguments
+  /// shared). A `custom` scope without an `McpModernClientScope` bean
+  /// stops the startup.
+  ///
+  /// Spring AI (Java): `McpClientModernAutoConfiguration
+  /// .modernMcpSyncConnections`.
   @Bean()
   @ConditionalOnMissingBean()
   McpClients mcpClients(
@@ -57,6 +66,7 @@ class McpClientConfiguration {
     ResourceLoader? resources,
     McpClientHandlerRegistry? handlers,
     List<McpClientCustomizer>? customizers,
+    McpModernClientScope? clientScope,
   ) {
     McpClient client(
       String name,
@@ -93,37 +103,71 @@ class McpClientConfiguration {
       ..._serversConfiguration(stdio.serversConfiguration, resources),
       ...stdio.connections,
     };
-    return McpClients([
-      for (final MapEntry(key: name, value: connection)
-          in http.connections.entries)
-        client(
-          name,
+    final modernConnections = <McpModernConnection>[];
+    McpClient httpClient(String name, McpStreamableHttpConnection connection) {
+      final isModern = connection.protocol == McpClientProtocol.modern;
+      final headers = McpToolParamHeaders();
+      McpStreamableHttpClientTransport on({required bool listen}) =>
           McpStreamableHttpClientTransport(
             connection.uri,
             transport,
-            modern: connection.protocol == McpClientProtocol.modern,
-            listen: connection.listen,
+            modern: isModern,
+            listen: listen,
             maxMessageSize: properties.maxMessageSize,
+            toolParamHeaders: headers,
+          );
+      final application = client(
+        name,
+        on(listen: connection.listen),
+        connection.protocol,
+      );
+      if (isModern) {
+        if (connection.clientScope == McpClientScope.custom &&
+            clientScope == null) {
+          throw StateError(
+            "The MCP connection '$name' sets client-scope=custom, but no "
+            'McpModernClientScope bean is defined to select its clients.',
+          );
+        }
+        modernConnections.add(
+          connection.clientScope == McpClientScope.shared
+              ? McpModernConnection.shared(application)
+              : McpModernConnection(
+                  application,
+                  newClient: () =>
+                      client(name, on(listen: false), connection.protocol),
+                  scope: connection.clientScope,
+                ),
+        );
+      }
+      return application;
+    }
+
+    return McpClients(
+      [
+        for (final MapEntry(key: name, value: connection)
+            in http.connections.entries)
+          httpClient(name, connection),
+        for (final MapEntry(key: name, value: connection) in processes.entries)
+          client(
+            name,
+            McpStdioClientTransport(
+              connection.command ??
+                  (throw StateError(
+                    'spring.ai.mcp.client.stdio.connections.$name.command is '
+                    'not set',
+                  )),
+              arguments: connection.args,
+              environment: connection.env,
+              inheritEnvironment: stdio.inheritEnvironment,
+              maxMessageSize: properties.maxMessageSize,
+              onStderr: (line) => _log.info('[$name] $line'),
+            ),
           ),
-          connection.protocol,
-        ),
-      for (final MapEntry(key: name, value: connection) in processes.entries)
-        client(
-          name,
-          McpStdioClientTransport(
-            connection.command ??
-                (throw StateError(
-                  'spring.ai.mcp.client.stdio.connections.$name.command is '
-                  'not set',
-                )),
-            arguments: connection.args,
-            environment: connection.env,
-            inheritEnvironment: stdio.inheritEnvironment,
-            maxMessageSize: properties.maxMessageSize,
-            onStderr: (line) => _log.info('[$name] $line'),
-          ),
-        ),
-    ], initializeAtStart: properties.initialized);
+      ],
+      initializeAtStart: properties.initialized,
+      modernConnections: modernConnections,
+    );
   }
 
   /// The HTTP servers' hosts, which the transport denies unless allowed.
@@ -139,10 +183,12 @@ class McpClientConfiguration {
   /// `McpToolFilter` and named by its `McpToolNamePrefixGenerator`, those
   /// of 2026-07-28 by its `McpModernToolFilter` and
   /// `McpModernToolNamePrefixGenerator` (`<connection>_<tool>` unless),
-  /// the tool context sent as its `ToolContextToMcpMetaConverter` says.
-  /// An `McpToolFilter` without an `McpModernToolFilter` and a 2026-07-28
-  /// connection fail the startup: that connection's tools would not be
-  /// filtered.
+  /// the tool context sent as its `ToolContextToMcpMetaConverter` says;
+  /// the 2026-07-28 connections' resolved for each request, through the
+  /// client their `client-scope` gives it (an `McpModernClientScope` bean
+  /// picks those of `custom`). An `McpToolFilter` without an
+  /// `McpModernToolFilter` and a 2026-07-28 connection fail the startup:
+  /// that connection's tools would not be filtered.
   @Bean()
   @ConditionalOnMissingBean()
   @ConditionalOnProperty(
@@ -158,16 +204,14 @@ class McpClientConfiguration {
     McpModernToolFilter? modernFilter,
     McpModernToolNamePrefixGenerator? modernNames,
     ToolContextToMcpMetaConverter? metaConverter,
+    McpModernClientScope? clientScope,
   ) {
     // Nothing of the tool context unless the application's converter bean
     // says what to share (Spring AI sends all of it).
     final converter = metaConverter ?? ToolContextToMcpMetaConverter.noOp;
-    final modernClients = [
-      for (final client in clients.clients)
-        if (client.protocol == McpClientProtocol.modern) client,
-    ];
-    if (modernClients.isNotEmpty) {
-      final connections = [for (final client in modernClients) client.name];
+    final modernConnections = clients.modernConnections;
+    if (modernConnections.isNotEmpty) {
+      final connections = [for (final c in modernConnections) c.name];
       if (filter != null && modernFilter == null) {
         throw StateError(
           'A McpToolFilter bean is defined, but it does not filter the tools '
@@ -196,16 +240,17 @@ class McpClientConfiguration {
       names: names,
       metaConverter: converter,
       unreachableCoolDown: modern.unreachableCoolDown,
-      modern: modernClients.isEmpty
+      modern: modernConnections.isEmpty
           ? null
           : McpModernToolCallbackProvider(
-              modernClients,
+              modernConnections,
               filter: modernFilter ?? McpModernToolFilter.acceptAll,
               names:
                   modernNames ??
                   McpModernToolNamePrefixGenerator.connectionPrefix,
               metaConverter: converter,
               unreachableCoolDown: modern.unreachableCoolDown,
+              clientScope: clientScope,
             ),
     );
   }

@@ -9,17 +9,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 40,
-      "class": "HealthEndpointProperties"
-    },
-    {
-      "name": "management.endpoint.health.enabled",
-      "type": "bool?",
-      "description": "Whether the endpoint is enabled. Default: on.",
-      "default": null,
-      "deprecated": null,
-      "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 37,
+      "line": 39,
       "class": "HealthEndpointProperties"
     },
     {
@@ -29,7 +19,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 111,
+      "line": 110,
       "class": "HealthGroupProperties"
     },
     {
@@ -39,7 +29,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 93,
+      "line": 92,
       "class": "HealthGroupProperties"
     },
     {
@@ -49,7 +39,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 90,
+      "line": 89,
       "class": "HealthGroupProperties"
     },
     {
@@ -59,7 +49,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 104,
+      "line": 103,
       "class": "HealthGroupProperties"
     },
     {
@@ -69,7 +59,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 100,
+      "line": 99,
       "class": "HealthGroupProperties"
     },
     {
@@ -79,7 +69,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 97,
+      "line": 96,
       "class": "HealthGroupProperties"
     },
     {
@@ -89,7 +79,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 82,
+      "line": 81,
       "class": "HealthStatusProperties"
     },
     {
@@ -99,7 +89,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 77,
+      "line": 76,
       "class": "HealthStatusProperties"
     },
     {
@@ -109,7 +99,7 @@
       "default": "10s",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 131,
+      "line": 130,
       "class": "HealthLoggingProperties"
     },
     {
@@ -119,17 +109,17 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 124,
+      "line": 123,
       "class": "HealthProbesProperties"
     },
     {
       "name": "management.endpoint.health.probes.enabled",
-      "type": "bool?",
-      "description": "Whether the `liveness` and `readiness` groups (with the `livenessState` and `readinessState` indicators) exist. On by default on Kubernetes and Cloud Foundry, as in Spring Boot.",
-      "default": null,
+      "type": "bool",
+      "description": "Whether the `liveness` and `readiness` groups (with the `livenessState` and `readinessState` indicators) exist. On by default everywhere, as in Spring Boot 4.",
+      "default": true,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 120,
+      "line": 119,
       "class": "HealthProbesProperties"
     },
     {
@@ -139,7 +129,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 51,
+      "line": 50,
       "class": "HealthEndpointProperties"
     },
     {
@@ -149,7 +139,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 47,
+      "line": 46,
       "class": "HealthEndpointProperties"
     },
     {
@@ -159,7 +149,7 @@
       "default": "never",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 43,
+      "line": 42,
       "class": "HealthEndpointProperties"
     },
     {
@@ -169,7 +159,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 82,
+      "line": 81,
       "class": "HealthStatusProperties"
     },
     {
@@ -179,7 +169,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 77,
+      "line": 76,
       "class": "HealthStatusProperties"
     },
     {
@@ -189,7 +179,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 67,
+      "line": 66,
       "class": "HealthEndpointProperties"
     },
     {
@@ -199,17 +189,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 141,
-      "class": "InfoEndpointProperties"
-    },
-    {
-      "name": "management.endpoint.info.enabled",
-      "type": "bool?",
-      "description": "Whether the endpoint is enabled. Default: on.",
-      "default": null,
-      "deprecated": null,
-      "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 138,
+      "line": 137,
       "class": "InfoEndpointProperties"
     },
     {
@@ -219,17 +199,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 151,
-      "class": "MappingsEndpointProperties"
-    },
-    {
-      "name": "management.endpoint.mappings.enabled",
-      "type": "bool?",
-      "description": "Whether the endpoint is enabled. Default: on.",
-      "default": null,
-      "deprecated": null,
-      "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 148,
+      "line": 144,
       "class": "MappingsEndpointProperties"
     },
     {
@@ -239,18 +209,18 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 28,
+      "line": 24,
       "class": "EndpointsAccessProperties"
     },
     {
-      "name": "management.endpoints.enabled-by-default",
-      "type": "bool?",
-      "description": "Whether the endpoints are enabled when their own `management.endpoint.<id>.enabled` is not set. Default: each endpoint's own default (on for the built-in ones).",
-      "default": null,
+      "name": "management.endpoints.access.max-permitted",
+      "type": "EndpointAccess",
+      "description": "The most access any endpoint may have: it caps both `management.endpoint.<id>.access` and `management.endpoints.access.default`, so `none` turns every endpoint off.",
+      "default": "unrestricted",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 15,
-      "class": "EndpointsProperties"
+      "line": 30,
+      "class": "EndpointsAccessProperties"
     },
     {
       "name": "management.health.db.enabled",
@@ -259,7 +229,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 194,
+      "line": 187,
       "class": "HealthIndicatorProperties"
     },
     {
@@ -269,7 +239,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 186,
+      "line": 179,
       "class": "HealthIndicatorDefaults"
     },
     {
@@ -279,7 +249,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 210,
+      "line": 203,
       "class": "DiskSpaceHealthIndicatorProperties"
     },
     {
@@ -289,7 +259,7 @@
       "default": ".",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 214,
+      "line": 207,
       "class": "DiskSpaceHealthIndicatorProperties"
     },
     {
@@ -299,7 +269,7 @@
       "default": "10MB",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 217,
+      "line": 210,
       "class": "DiskSpaceHealthIndicatorProperties"
     },
     {
@@ -309,7 +279,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 202,
+      "line": 195,
       "class": "AvailabilityStateIndicatorProperties"
     },
     {
@@ -319,7 +289,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 194,
+      "line": 187,
       "class": "HealthIndicatorProperties"
     },
     {
@@ -329,7 +299,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 202,
+      "line": 195,
       "class": "AvailabilityStateIndicatorProperties"
     },
     {
@@ -339,7 +309,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 257,
+      "line": 250,
       "class": "InfoContributorProperties"
     },
     {
@@ -349,7 +319,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 276,
+      "line": 269,
       "class": "OptInInfoContributorProperties"
     },
     {
@@ -359,7 +329,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 249,
+      "line": 242,
       "class": "InfoContributorDefaults"
     },
     {
@@ -369,7 +339,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 276,
+      "line": 269,
       "class": "OptInInfoContributorProperties"
     },
     {
@@ -379,7 +349,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 265,
+      "line": 258,
       "class": "GitInfoContributorProperties"
     },
     {
@@ -389,7 +359,7 @@
       "default": "simple",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 268,
+      "line": 261,
       "class": "GitInfoContributorProperties"
     },
     {
@@ -399,7 +369,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 276,
+      "line": 269,
       "class": "OptInInfoContributorProperties"
     },
     {
@@ -409,7 +379,7 @@
       "default": "UTF-8",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 310,
+      "line": 303,
       "class": "BuildInfoLocation"
     },
     {
@@ -419,7 +389,7 @@
       "default": "resources:build-info.properties",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 306,
+      "line": 299,
       "class": "BuildInfoLocation"
     },
     {
@@ -429,7 +399,7 @@
       "default": "UTF-8",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 322,
+      "line": 315,
       "class": "GitInfoLocation"
     },
     {
@@ -439,7 +409,7 @@
       "default": "resources:git.properties",
       "deprecated": null,
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 318,
+      "line": 311,
       "class": "GitInfoLocation"
     }
   ],
@@ -581,6 +551,23 @@
       ]
     },
     {
+      "name": "management.endpoints.access.max-permitted",
+      "values": [
+        {
+          "value": "none",
+          "description": "The endpoint is off."
+        },
+        {
+          "value": "read-only",
+          "description": "Only its read operations."
+        },
+        {
+          "value": "unrestricted",
+          "description": "Every operation."
+        }
+      ]
+    },
+    {
       "name": "management.info.git.mode",
       "values": [
         {
@@ -607,18 +594,13 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 11,
+      "line": 12,
       "injects": [],
       "members": [
         {
           "name": "access",
           "kind": "field",
           "type": "EndpointsAccessProperties"
-        },
-        {
-          "name": "enabledByDefault",
-          "kind": "field",
-          "type": "bool?"
         }
       ]
     },
@@ -708,18 +690,13 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 35,
+      "line": 37,
       "injects": [],
       "members": [
         {
           "name": "access",
           "kind": "field",
           "type": "EndpointAccess?"
-        },
-        {
-          "name": "enabled",
-          "kind": "field",
-          "type": "bool?"
         },
         {
           "name": "group",
@@ -888,18 +865,13 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 136,
+      "line": 135,
       "injects": [],
       "members": [
         {
           "name": "access",
           "kind": "field",
           "type": "EndpointAccess?"
-        },
-        {
-          "name": "enabled",
-          "kind": "field",
-          "type": "bool?"
         }
       ]
     },
@@ -1001,7 +973,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 159,
+      "line": 152,
       "injects": [],
       "members": [
         {
@@ -1048,7 +1020,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 225,
+      "line": 218,
       "injects": [],
       "members": [
         {
@@ -1139,18 +1111,13 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 146,
+      "line": 142,
       "injects": [],
       "members": [
         {
           "name": "access",
           "kind": "field",
           "type": "EndpointAccess?"
-        },
-        {
-          "name": "enabled",
-          "kind": "field",
-          "type": "bool?"
         }
       ]
     },
@@ -1166,7 +1133,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_boot_actuator/src/properties/actuator_properties.dart",
-      "line": 284,
+      "line": 277,
       "injects": [],
       "members": [
         {

@@ -205,11 +205,22 @@ login window (OpenID Connect RP-initiated logout, with the ID token as
 window with their own "... wants to use ... to Sign In" prompt, whose
 text no app can change.
 
-The ID token's signature is not checked: it comes straight from the
-token endpoint over TLS, which OpenID Connect Core §3.1.3.7 allows (the
-OAuth2 client's `TokenEndpointOidcIdTokenDecoder`). Tokens with
-`alg: none` are refused all the same. Declare an `OidcIdTokenDecoder`
-bean to check signatures too.
+The ID token is checked as Spring's `OidcIdTokenDecoderFactory` checks
+it: its signature with a key of the provider's JWK Set (RS256 by
+default), then its issuer, audience, `azp`, expiry and issue time, and
+the login checks its `nonce` (the OAuth2 client's `oidcIdTokenDecoder`
+bean, a `JwkSetOidcIdTokenDecoder` on the `httpTransport`; the JWK Set's
+host is on the transport's allow list as the provider's other endpoints
+are). In a browser (`spa` mode) the keys are fetched by the page, so the
+provider's JWK Set endpoint must allow the app's origin, as its token
+endpoint does. Declare an `OidcIdTokenDecoder` bean for other rules (an
+ES256 provider: `JwkSetOidcIdTokenDecoder(transport, algorithms: const
+{'ES256'})`).
+
+The login's authentication has the user's authorities (mapped by the
+`GrantedAuthoritiesMapper` bean, if any) and `FACTOR_AUTHORIZATION_CODE`,
+Spring Security 7's factor authority of an OAuth 2.0 login, issued at the
+login; `restore()` brings it back with the time of the login.
 
 **The beans.** Outside a browser, with a
 `spring.security.oauth2.client.registration.*` property, the package
@@ -1005,11 +1016,10 @@ App ID with Sign in with Apple enabled. `login('apple')`:
    `jwk-set-uri`), its issuer (`https://appleid.apple.com`), audience (the
    client id), expiry and issue time, its `nonce` (the hash of this
    login's); its `sub` equal to the sheet's user. The token comes from
-   the operating system, not from a TLS connection the app opened, so
-   unlike an ID token of the token endpoint it is verified like a
-   server does (`JwkSetOidcIdTokenDecoder` of the OAuth2 client: the
-   signature, the `typ` header, `JWT` or none, as on a server, then the
-   claims);
+   the operating system, not from a TLS connection the app opened; it is
+   verified as every ID token is (`JwkSetOidcIdTokenDecoder` of the
+   OAuth2 client: the signature, the `typ` header, `JWT` or none, as on
+   a server, then the claims), here with RS256 and ES256;
 3. exchanges the authorization code (valid five minutes, once) at the
    registration's token endpoint, as a public client, with no
    `redirect_uri` and no PKCE (the sheet sent none). Apple takes a code

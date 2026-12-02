@@ -532,9 +532,9 @@ void main() {
     });
 
     test('retypeFuture', () async {
-      expect(await retypeFuture<int>(Future<Object?>.value(1)), 1);
+      expect(await retypeFuture<int>(Future<Object?>.syncValue(1)), 1);
       expect(await retypeFuture<int>(2), 2);
-      final typed = Future<int>.value(3);
+      final typed = Future<int>.syncValue(3);
       expect(retypeFuture<int>(typed), same(typed));
     });
 

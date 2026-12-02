@@ -19,148 +19,151 @@ import 'package:spring_boot_dart/spring_boot_dart.dart' as _i4;
 Object? _$get0(_i1.EndpointsAccessProperties object) => object.defaultAccess;
 void _$set1(_i1.EndpointsAccessProperties object, Object? value) =>
     object.defaultAccess = (value as _i2.EndpointAccess?);
-_i1.EndpointsAccessProperties _$create2(
+Object? _$get2(_i1.EndpointsAccessProperties object) => object.maxPermitted;
+void _$set3(_i1.EndpointsAccessProperties object, Object? value) =>
+    object.maxPermitted = (value as _i2.EndpointAccess);
+_i1.EndpointsAccessProperties _$create4(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.EndpointsAccessProperties();
-Object? _$get3(_i1.HealthStatusProperties object) => object.order;
-void _$set4(_i1.HealthStatusProperties object, Object? value) =>
-    object.order = (value as List<String>);
-Object? _$get5(_i1.HealthStatusProperties object) => object.httpMapping;
+Object? _$get5(_i1.HealthStatusProperties object) => object.order;
 void _$set6(_i1.HealthStatusProperties object, Object? value) =>
+    object.order = (value as List<String>);
+Object? _$get7(_i1.HealthStatusProperties object) => object.httpMapping;
+void _$set8(_i1.HealthStatusProperties object, Object? value) =>
     object.httpMapping = (value as Map<String, int>);
-_i1.HealthStatusProperties _$create7(
+_i1.HealthStatusProperties _$create9(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.HealthStatusProperties();
-Object? _$get8(_i1.HealthGroupProperties object) => object.include;
-void _$set9(_i1.HealthGroupProperties object, Object? value) =>
-    object.include = (value as List<String>);
-Object? _$get10(_i1.HealthGroupProperties object) => object.exclude;
+Object? _$get10(_i1.HealthGroupProperties object) => object.include;
 void _$set11(_i1.HealthGroupProperties object, Object? value) =>
-    object.exclude = (value as List<String>);
-Object? _$get12(_i1.HealthGroupProperties object) => object.showDetails;
+    object.include = (value as List<String>);
+Object? _$get12(_i1.HealthGroupProperties object) => object.exclude;
 void _$set13(_i1.HealthGroupProperties object, Object? value) =>
-    object.showDetails = (value as _i3.Show?);
-Object? _$get14(_i1.HealthGroupProperties object) => object.showComponents;
+    object.exclude = (value as List<String>);
+Object? _$get14(_i1.HealthGroupProperties object) => object.showDetails;
 void _$set15(_i1.HealthGroupProperties object, Object? value) =>
-    object.showComponents = (value as _i3.Show?);
-Object? _$get16(_i1.HealthGroupProperties object) => object.roles;
+    object.showDetails = (value as _i3.Show?);
+Object? _$get16(_i1.HealthGroupProperties object) => object.showComponents;
 void _$set17(_i1.HealthGroupProperties object, Object? value) =>
-    object.roles = (value as List<String>?);
-Object? _$get18(_i1.HealthGroupProperties object) => object.status;
+    object.showComponents = (value as _i3.Show?);
+Object? _$get18(_i1.HealthGroupProperties object) => object.roles;
 void _$set19(_i1.HealthGroupProperties object, Object? value) =>
-    object.status = (value as _i1.HealthStatusProperties);
-Object? _$get20(_i1.HealthGroupProperties object) => object.additionalPath;
+    object.roles = (value as List<String>?);
+Object? _$get20(_i1.HealthGroupProperties object) => object.status;
 void _$set21(_i1.HealthGroupProperties object, Object? value) =>
+    object.status = (value as _i1.HealthStatusProperties);
+Object? _$get22(_i1.HealthGroupProperties object) => object.additionalPath;
+void _$set23(_i1.HealthGroupProperties object, Object? value) =>
     object.additionalPath = (value as String?);
-_i1.HealthGroupProperties _$create22(
+_i1.HealthGroupProperties _$create24(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.HealthGroupProperties();
-Object? _$get23(_i1.HealthProbesProperties object) => object.enabled;
-void _$set24(_i1.HealthProbesProperties object, Object? value) =>
-    object.enabled = (value as bool?);
-Object? _$get25(_i1.HealthProbesProperties object) => object.addAdditionalPaths;
+Object? _$get25(_i1.HealthProbesProperties object) => object.enabled;
 void _$set26(_i1.HealthProbesProperties object, Object? value) =>
+    object.enabled = (value as bool);
+Object? _$get27(_i1.HealthProbesProperties object) => object.addAdditionalPaths;
+void _$set28(_i1.HealthProbesProperties object, Object? value) =>
     object.addAdditionalPaths = (value as bool);
-_i1.HealthProbesProperties _$create27(
+_i1.HealthProbesProperties _$create29(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.HealthProbesProperties();
-Object? _$get28(_i1.HealthLoggingProperties object) =>
+Object? _$get30(_i1.HealthLoggingProperties object) =>
     object.slowIndicatorThreshold;
-void _$set29(_i1.HealthLoggingProperties object, Object? value) =>
+void _$set31(_i1.HealthLoggingProperties object, Object? value) =>
     object.slowIndicatorThreshold = (value as Duration);
-_i1.HealthLoggingProperties _$create30(
+_i1.HealthLoggingProperties _$create32(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.HealthLoggingProperties();
-Object? _$get31(_i1.HealthIndicatorDefaults object) => object.enabled;
-void _$set32(_i1.HealthIndicatorDefaults object, Object? value) =>
+Object? _$get33(_i1.HealthIndicatorDefaults object) => object.enabled;
+void _$set34(_i1.HealthIndicatorDefaults object, Object? value) =>
     object.enabled = (value as bool);
-_i1.HealthIndicatorDefaults _$create33(
+_i1.HealthIndicatorDefaults _$create35(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.HealthIndicatorDefaults();
-Object? _$get34(_i1.HealthIndicatorProperties object) => object.enabled;
-void _$set35(_i1.HealthIndicatorProperties object, Object? value) =>
+Object? _$get36(_i1.HealthIndicatorProperties object) => object.enabled;
+void _$set37(_i1.HealthIndicatorProperties object, Object? value) =>
     object.enabled = (value as bool?);
-_i1.HealthIndicatorProperties _$create36(
+_i1.HealthIndicatorProperties _$create38(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.HealthIndicatorProperties();
-Object? _$get37(_i1.DiskSpaceHealthIndicatorProperties object) =>
+Object? _$get39(_i1.DiskSpaceHealthIndicatorProperties object) =>
     object.enabled;
-void _$set38(_i1.DiskSpaceHealthIndicatorProperties object, Object? value) =>
-    object.enabled = (value as bool?);
-Object? _$get39(_i1.DiskSpaceHealthIndicatorProperties object) => object.path;
 void _$set40(_i1.DiskSpaceHealthIndicatorProperties object, Object? value) =>
-    object.path = (value as String);
-Object? _$get41(_i1.DiskSpaceHealthIndicatorProperties object) =>
-    object.threshold;
+    object.enabled = (value as bool?);
+Object? _$get41(_i1.DiskSpaceHealthIndicatorProperties object) => object.path;
 void _$set42(_i1.DiskSpaceHealthIndicatorProperties object, Object? value) =>
+    object.path = (value as String);
+Object? _$get43(_i1.DiskSpaceHealthIndicatorProperties object) =>
+    object.threshold;
+void _$set44(_i1.DiskSpaceHealthIndicatorProperties object, Object? value) =>
     object.threshold = (value as _i4.DataSize);
-_i1.DiskSpaceHealthIndicatorProperties _$create43(
+_i1.DiskSpaceHealthIndicatorProperties _$create45(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DiskSpaceHealthIndicatorProperties();
-Object? _$get44(_i1.AvailabilityStateIndicatorProperties object) =>
+Object? _$get46(_i1.AvailabilityStateIndicatorProperties object) =>
     object.enabled;
-void _$set45(_i1.AvailabilityStateIndicatorProperties object, Object? value) =>
+void _$set47(_i1.AvailabilityStateIndicatorProperties object, Object? value) =>
     object.enabled = (value as bool);
-_i1.AvailabilityStateIndicatorProperties _$create46(
+_i1.AvailabilityStateIndicatorProperties _$create48(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.AvailabilityStateIndicatorProperties();
-Object? _$get47(_i1.InfoContributorDefaults object) => object.enabled;
-void _$set48(_i1.InfoContributorDefaults object, Object? value) =>
+Object? _$get49(_i1.InfoContributorDefaults object) => object.enabled;
+void _$set50(_i1.InfoContributorDefaults object, Object? value) =>
     object.enabled = (value as bool);
-_i1.InfoContributorDefaults _$create49(
+_i1.InfoContributorDefaults _$create51(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.InfoContributorDefaults();
-Object? _$get50(_i1.InfoContributorProperties object) => object.enabled;
-void _$set51(_i1.InfoContributorProperties object, Object? value) =>
+Object? _$get52(_i1.InfoContributorProperties object) => object.enabled;
+void _$set53(_i1.InfoContributorProperties object, Object? value) =>
     object.enabled = (value as bool?);
-_i1.InfoContributorProperties _$create52(
+_i1.InfoContributorProperties _$create54(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.InfoContributorProperties();
-Object? _$get53(_i1.GitInfoContributorProperties object) => object.enabled;
-void _$set54(_i1.GitInfoContributorProperties object, Object? value) =>
-    object.enabled = (value as bool?);
-Object? _$get55(_i1.GitInfoContributorProperties object) => object.mode;
+Object? _$get55(_i1.GitInfoContributorProperties object) => object.enabled;
 void _$set56(_i1.GitInfoContributorProperties object, Object? value) =>
+    object.enabled = (value as bool?);
+Object? _$get57(_i1.GitInfoContributorProperties object) => object.mode;
+void _$set58(_i1.GitInfoContributorProperties object, Object? value) =>
     object.mode = (value as _i5.InfoPropertiesMode);
-_i1.GitInfoContributorProperties _$create57(
+_i1.GitInfoContributorProperties _$create59(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GitInfoContributorProperties();
-Object? _$get58(_i1.OptInInfoContributorProperties object) => object.enabled;
-void _$set59(_i1.OptInInfoContributorProperties object, Object? value) =>
+Object? _$get60(_i1.OptInInfoContributorProperties object) => object.enabled;
+void _$set61(_i1.OptInInfoContributorProperties object, Object? value) =>
     object.enabled = (value as bool);
-_i1.OptInInfoContributorProperties _$create60(
+_i1.OptInInfoContributorProperties _$create62(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.OptInInfoContributorProperties();
-Object? _$get61(_i1.BuildInfoLocation object) => object.location;
-void _$set62(_i1.BuildInfoLocation object, Object? value) =>
-    object.location = (value as String);
-Object? _$get63(_i1.BuildInfoLocation object) => object.encoding;
+Object? _$get63(_i1.BuildInfoLocation object) => object.location;
 void _$set64(_i1.BuildInfoLocation object, Object? value) =>
+    object.location = (value as String);
+Object? _$get65(_i1.BuildInfoLocation object) => object.encoding;
+void _$set66(_i1.BuildInfoLocation object, Object? value) =>
     object.encoding = (value as String);
-_i1.BuildInfoLocation _$create65(
+_i1.BuildInfoLocation _$create67(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.BuildInfoLocation();
-Object? _$get66(_i1.GitInfoLocation object) => object.location;
-void _$set67(_i1.GitInfoLocation object, Object? value) =>
-    object.location = (value as String);
-Object? _$get68(_i1.GitInfoLocation object) => object.encoding;
+Object? _$get68(_i1.GitInfoLocation object) => object.location;
 void _$set69(_i1.GitInfoLocation object, Object? value) =>
+    object.location = (value as String);
+Object? _$get70(_i1.GitInfoLocation object) => object.encoding;
+void _$set71(_i1.GitInfoLocation object, Object? value) =>
     object.encoding = (value as String);
-_i1.GitInfoLocation _$create70(
+_i1.GitInfoLocation _$create72(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GitInfoLocation();
@@ -184,13 +187,21 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         set: _$set1,
         annotations: [_i4.Name(r'default')],
       ),
+      _i4.IntrospectedProperty<_i1.EndpointsAccessProperties>(
+        r'maxPermitted',
+        typeInfo: _i4.EnumType<_i2.EndpointAccess>(_i2.EndpointAccess.values),
+        hasInitialValue: true,
+        initialValue: _i2.EndpointAccess.unrestricted,
+        get: _$get2,
+        set: _$set3,
+      ),
     ],
     library:
         r'package:spring_boot_actuator/src/properties/actuator_properties.dart',
     instantiate: _i1.EndpointsAccessProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.EndpointsAccessProperties>(
       parameters: [],
-      create: _$create2,
+      create: _$create4,
     ),
   ),
   const _i4.Introspection<_i1.HealthStatusProperties>(
@@ -199,8 +210,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
       _i4.IntrospectedProperty<_i1.HealthStatusProperties>(
         r'order',
         typeInfo: _i4.ListType<String>(_i4.ClassType<String>()),
-        get: _$get3,
-        set: _$set4,
+        get: _$get5,
+        set: _$set6,
       ),
       _i4.IntrospectedProperty<_i1.HealthStatusProperties>(
         r'httpMapping',
@@ -208,8 +219,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
           _i4.ClassType<String>(),
           _i4.ClassType<int>(),
         ),
-        get: _$get5,
-        set: _$set6,
+        get: _$get7,
+        set: _$set8,
       ),
     ],
     library:
@@ -217,7 +228,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.HealthStatusProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.HealthStatusProperties>(
       parameters: [],
-      create: _$create7,
+      create: _$create9,
     ),
   ),
   const _i4.Introspection<_i1.HealthGroupProperties>(
@@ -226,48 +237,48 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
       _i4.IntrospectedProperty<_i1.HealthGroupProperties>(
         r'include',
         typeInfo: _i4.ListType<String>(_i4.ClassType<String>()),
-        get: _$get8,
-        set: _$set9,
-      ),
-      _i4.IntrospectedProperty<_i1.HealthGroupProperties>(
-        r'exclude',
-        typeInfo: _i4.ListType<String>(_i4.ClassType<String>()),
         get: _$get10,
         set: _$set11,
       ),
       _i4.IntrospectedProperty<_i1.HealthGroupProperties>(
-        r'showDetails',
-        nullable: true,
-        typeInfo: _i4.EnumType<_i3.Show>(_i3.Show.values, nullable: true),
+        r'exclude',
+        typeInfo: _i4.ListType<String>(_i4.ClassType<String>()),
         get: _$get12,
         set: _$set13,
       ),
       _i4.IntrospectedProperty<_i1.HealthGroupProperties>(
-        r'showComponents',
+        r'showDetails',
         nullable: true,
         typeInfo: _i4.EnumType<_i3.Show>(_i3.Show.values, nullable: true),
         get: _$get14,
         set: _$set15,
       ),
       _i4.IntrospectedProperty<_i1.HealthGroupProperties>(
-        r'roles',
+        r'showComponents',
         nullable: true,
-        typeInfo: _i4.ListType<String>(_i4.ClassType<String>(), nullable: true),
+        typeInfo: _i4.EnumType<_i3.Show>(_i3.Show.values, nullable: true),
         get: _$get16,
         set: _$set17,
       ),
       _i4.IntrospectedProperty<_i1.HealthGroupProperties>(
-        r'status',
-        typeInfo: _i4.ClassType<_i1.HealthStatusProperties>(),
+        r'roles',
+        nullable: true,
+        typeInfo: _i4.ListType<String>(_i4.ClassType<String>(), nullable: true),
         get: _$get18,
         set: _$set19,
+      ),
+      _i4.IntrospectedProperty<_i1.HealthGroupProperties>(
+        r'status',
+        typeInfo: _i4.ClassType<_i1.HealthStatusProperties>(),
+        get: _$get20,
+        set: _$set21,
       ),
       _i4.IntrospectedProperty<_i1.HealthGroupProperties>(
         r'additionalPath',
         nullable: true,
         typeInfo: _i4.ClassType<String>(nullable: true),
-        get: _$get20,
-        set: _$set21,
+        get: _$get22,
+        set: _$set23,
       ),
     ],
     library:
@@ -275,7 +286,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.HealthGroupProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.HealthGroupProperties>(
       parameters: [],
-      create: _$create22,
+      create: _$create24,
     ),
   ),
   const _i4.Introspection<_i1.HealthProbesProperties>(
@@ -283,18 +294,19 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     properties: [
       _i4.IntrospectedProperty<_i1.HealthProbesProperties>(
         r'enabled',
-        nullable: true,
-        typeInfo: _i4.ClassType<bool>(nullable: true),
-        get: _$get23,
-        set: _$set24,
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get25,
+        set: _$set26,
       ),
       _i4.IntrospectedProperty<_i1.HealthProbesProperties>(
         r'addAdditionalPaths',
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get25,
-        set: _$set26,
+        get: _$get27,
+        set: _$set28,
       ),
     ],
     library:
@@ -302,7 +314,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.HealthProbesProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.HealthProbesProperties>(
       parameters: [],
-      create: _$create27,
+      create: _$create29,
     ),
   ),
   const _i4.Introspection<_i1.HealthLoggingProperties>(
@@ -311,8 +323,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
       _i4.IntrospectedProperty<_i1.HealthLoggingProperties>(
         r'slowIndicatorThreshold',
         typeInfo: _i4.ClassType<Duration>(),
-        get: _$get28,
-        set: _$set29,
+        get: _$get30,
+        set: _$set31,
       ),
     ],
     library:
@@ -320,7 +332,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.HealthLoggingProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.HealthLoggingProperties>(
       parameters: [],
-      create: _$create30,
+      create: _$create32,
     ),
   ),
   const _i4.Introspection<_i1.HealthIndicatorDefaults>(
@@ -331,8 +343,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get31,
-        set: _$set32,
+        get: _$get33,
+        set: _$set34,
       ),
     ],
     library:
@@ -340,7 +352,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.HealthIndicatorDefaults.new,
     constructor: _i4.IntrospectedConstructor<_i1.HealthIndicatorDefaults>(
       parameters: [],
-      create: _$create33,
+      create: _$create35,
     ),
   ),
   const _i4.Introspection<_i1.HealthIndicatorProperties>(
@@ -350,8 +362,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         r'enabled',
         nullable: true,
         typeInfo: _i4.ClassType<bool>(nullable: true),
-        get: _$get34,
-        set: _$set35,
+        get: _$get36,
+        set: _$set37,
       ),
     ],
     library:
@@ -359,7 +371,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.HealthIndicatorProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.HealthIndicatorProperties>(
       parameters: [],
-      create: _$create36,
+      create: _$create38,
     ),
   ),
   const _i4.Introspection<_i1.DiskSpaceHealthIndicatorProperties>(
@@ -369,22 +381,22 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         r'enabled',
         nullable: true,
         typeInfo: _i4.ClassType<bool>(nullable: true),
-        get: _$get37,
-        set: _$set38,
+        get: _$get39,
+        set: _$set40,
       ),
       _i4.IntrospectedProperty<_i1.DiskSpaceHealthIndicatorProperties>(
         r'path',
         typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'.',
-        get: _$get39,
-        set: _$set40,
+        get: _$get41,
+        set: _$set42,
       ),
       _i4.IntrospectedProperty<_i1.DiskSpaceHealthIndicatorProperties>(
         r'threshold',
         typeInfo: _i4.ClassType<_i4.DataSize>(),
-        get: _$get41,
-        set: _$set42,
+        get: _$get43,
+        set: _$set44,
       ),
     ],
     library:
@@ -393,7 +405,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     constructor:
         _i4.IntrospectedConstructor<_i1.DiskSpaceHealthIndicatorProperties>(
           parameters: [],
-          create: _$create43,
+          create: _$create45,
         ),
   ),
   const _i4.Introspection<_i1.AvailabilityStateIndicatorProperties>(
@@ -404,8 +416,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get44,
-        set: _$set45,
+        get: _$get46,
+        set: _$set47,
       ),
     ],
     library:
@@ -414,7 +426,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     constructor:
         _i4.IntrospectedConstructor<_i1.AvailabilityStateIndicatorProperties>(
           parameters: [],
-          create: _$create46,
+          create: _$create48,
         ),
   ),
   const _i4.Introspection<_i1.InfoContributorDefaults>(
@@ -425,8 +437,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get47,
-        set: _$set48,
+        get: _$get49,
+        set: _$set50,
       ),
     ],
     library:
@@ -434,7 +446,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.InfoContributorDefaults.new,
     constructor: _i4.IntrospectedConstructor<_i1.InfoContributorDefaults>(
       parameters: [],
-      create: _$create49,
+      create: _$create51,
     ),
   ),
   const _i4.Introspection<_i1.InfoContributorProperties>(
@@ -444,8 +456,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         r'enabled',
         nullable: true,
         typeInfo: _i4.ClassType<bool>(nullable: true),
-        get: _$get50,
-        set: _$set51,
+        get: _$get52,
+        set: _$set53,
       ),
     ],
     library:
@@ -453,7 +465,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.InfoContributorProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.InfoContributorProperties>(
       parameters: [],
-      create: _$create52,
+      create: _$create54,
     ),
   ),
   const _i4.Introspection<_i1.GitInfoContributorProperties>(
@@ -463,8 +475,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         r'enabled',
         nullable: true,
         typeInfo: _i4.ClassType<bool>(nullable: true),
-        get: _$get53,
-        set: _$set54,
+        get: _$get55,
+        set: _$set56,
       ),
       _i4.IntrospectedProperty<_i1.GitInfoContributorProperties>(
         r'mode',
@@ -473,8 +485,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         ),
         hasInitialValue: true,
         initialValue: _i5.InfoPropertiesMode.simple,
-        get: _$get55,
-        set: _$set56,
+        get: _$get57,
+        set: _$set58,
       ),
     ],
     library:
@@ -482,7 +494,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.GitInfoContributorProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.GitInfoContributorProperties>(
       parameters: [],
-      create: _$create57,
+      create: _$create59,
     ),
   ),
   const _i4.Introspection<_i1.OptInInfoContributorProperties>(
@@ -493,8 +505,8 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get58,
-        set: _$set59,
+        get: _$get60,
+        set: _$set61,
       ),
     ],
     library:
@@ -503,7 +515,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     constructor:
         _i4.IntrospectedConstructor<_i1.OptInInfoContributorProperties>(
           parameters: [],
-          create: _$create60,
+          create: _$create62,
         ),
   ),
   const _i4.Introspection<_i1.BuildInfoLocation>(
@@ -514,16 +526,16 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'resources:build-info.properties',
-        get: _$get61,
-        set: _$set62,
+        get: _$get63,
+        set: _$set64,
       ),
       _i4.IntrospectedProperty<_i1.BuildInfoLocation>(
         r'encoding',
         typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'UTF-8',
-        get: _$get63,
-        set: _$set64,
+        get: _$get65,
+        set: _$set66,
       ),
     ],
     library:
@@ -531,7 +543,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.BuildInfoLocation.new,
     constructor: _i4.IntrospectedConstructor<_i1.BuildInfoLocation>(
       parameters: [],
-      create: _$create65,
+      create: _$create67,
     ),
   ),
   const _i4.Introspection<_i1.GitInfoLocation>(
@@ -542,16 +554,16 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
         typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'resources:git.properties',
-        get: _$get66,
-        set: _$set67,
+        get: _$get68,
+        set: _$set69,
       ),
       _i4.IntrospectedProperty<_i1.GitInfoLocation>(
         r'encoding',
         typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'UTF-8',
-        get: _$get68,
-        set: _$set69,
+        get: _$get70,
+        set: _$set71,
       ),
     ],
     library:
@@ -559,7 +571,7 @@ List<_i4.Introspection<Object>> get $actuatorPropertiesIntrospections => [
     instantiate: _i1.GitInfoLocation.new,
     constructor: _i4.IntrospectedConstructor<_i1.GitInfoLocation>(
       parameters: [],
-      create: _$create70,
+      create: _$create72,
     ),
   ),
 ];

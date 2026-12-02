@@ -7,6 +7,7 @@
 // fake server's MockHttpTransport, the system's login window by a fake
 // that "logs in" at once, the browser page by a fake BrowserPage.
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +36,15 @@ final class FakeKeycloak {
 
   final MockHttpTransport http;
 
+  /// The realm's signing key. The app checks an ID token's signature with
+  /// the realm's JWK Set; Keycloak signs RS256, this fake ES256 (a key the
+  /// tests can make), so the tests' decoder takes ES256 ([idTokens]).
+  final key = SoftwareDPoPKey.generate();
+
+  /// The app's ID token decoder for this fake: the starter's, with ES256.
+  OidcIdTokenDecoder idTokens() =>
+      JwkSetOidcIdTokenDecoder(http, algorithms: const {'ES256'});
+
   /// Who logs in, with which realm roles.
   String user = 'root';
   List<String> roles = ['USER', 'ADMIN'];
@@ -54,6 +64,14 @@ final class FakeKeycloak {
         'jwks_uri': '$endpoints/certs',
         'revocation_endpoint': '$endpoints/revoke',
         'end_session_endpoint': '$endpoints/logout',
+      },
+    )
+    ..when(HttpMethod.get, '$endpoints/certs').respond(
+      200,
+      json: {
+        'keys': [
+          {...key.publicJwk, 'kid': 'k1', 'use': 'sig', 'alg': 'ES256'},
+        ],
       },
     )
     ..when(HttpMethod.post, '$endpoints/token').respondWith(_token)
@@ -82,7 +100,7 @@ final class FakeKeycloak {
     );
   }
 
-  HttpResponse _token(HttpRequest request) {
+  Future<HttpResponse> _token(HttpRequest request) async {
     final form = Uri.splitQueryString(utf8.decode(request.body!));
     expect(form['client_id'], 'neon-app'); // a public client: no secret
     expect(request.headers['Authorization'], isNull);
@@ -99,10 +117,10 @@ final class FakeKeycloak {
     return _json(400, {'error': 'unsupported_grant_type'});
   }
 
-  HttpResponse _tokens(String? nonce) {
+  Future<HttpResponse> _tokens(String? nonce) async {
     final now = DateTime.now();
-    final idToken = [
-      _b64({'alg': 'RS256', 'kid': 'k1'}),
+    final signed = [
+      _b64({'alg': 'ES256', 'kid': 'k1', 'typ': 'JWT'}),
       _b64({
         'iss': issuer,
         'sub': 'id-of-$user',
@@ -114,8 +132,10 @@ final class FakeKeycloak {
         'preferred_username': user,
         'roles': roles,
       }),
-      'c2lnbmF0dXJl',
     ].join('.');
+    final signature = await key.sign(Uint8List.fromList(ascii.encode(signed)));
+    final idToken =
+        '$signed.${base64Url.encode(signature).replaceAll('=', '')}';
     return _json(200, {
       'access_token': 'access-of-$user',
       'token_type': 'Bearer',
@@ -225,6 +245,7 @@ void main() {
         ...server.overrides,
         BeanOverride<AuthorizationWindow>(browser),
         BeanOverride<SecretStore>(tokens),
+        BeanOverride<OidcIdTokenDecoder>(keycloak.idTokens()),
       ],
     );
 
@@ -556,6 +577,7 @@ void main() {
         BeanOverride<HttpTransport>(server.http, name: 'httpTransport'),
         BeanOverride<SpaBrowserPage>(page),
         BeanOverride<WebSocketTransport>(server.sockets),
+        BeanOverride<OidcIdTokenDecoder>(keycloak.idTokens()),
       ],
     );
 

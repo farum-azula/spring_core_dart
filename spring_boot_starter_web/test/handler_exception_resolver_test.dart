@@ -283,7 +283,6 @@ void main() {
         'title': 'Conflict',
         'status': 409,
         'detail': 'The resource already exists',
-        'instance': '/api/data',
       });
       expect(response.headers['X-Resolved-By'], 'first');
       expect(response.bodyText, isNot(contains(_secret)));
@@ -352,7 +351,6 @@ void main() {
           'type': 'about:blank',
           'title': 'Internal Server Error',
           'status': 500,
-          'instance': '/api/unclaimed',
         });
         expect(_First.offered.single, isA<_Unclaimed>());
         expect(_Second.offered.single, isA<_Unclaimed>());

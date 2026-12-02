@@ -1,6 +1,6 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_web/src/forwarded_headers.dart'
-    show ForwardHeadersStrategy;
+    show ForwardedHeaderNaming, ForwardedHeaderStrategy;
 import 'package:spring_boot_starter_web/src/web_server.dart'
     show ClientAuth, Shutdown;
 
@@ -81,14 +81,8 @@ class ServerSettings {
   /// ([maxConnections], [maxConcurrentRequests]).
   Duration retryAfter = const Duration(seconds: 1);
 
-  /// Behind a reverse proxy: apply its `Forwarded` or `X-Forwarded-Proto`,
-  /// `-Host`, `-Port`, `-For` headers (the scheme, so cookies get `Secure`
-  /// behind TLS; the host and port; the client's address), from trusted
-  /// proxies only.
-  ForwardHeadersStrategy forwardHeadersStrategy = ForwardHeadersStrategy.none;
-
-  /// The forwarded headers' settings (`forward-headers.*`).
-  ForwardHeadersSettings forwardHeaders = ForwardHeadersSettings();
+  /// The requests' settings (`request.*`).
+  ServerRequestSettings request = ServerRequestSettings();
 
   /// TLS (`ssl.*`).
   ServerSslSettings ssl = ServerSslSettings();
@@ -201,13 +195,50 @@ enum IsolateScaling {
   auto,
 }
 
-/// The `server.forward-headers.*` properties.
+/// The `server.request.*` properties.
 @Introspected()
-class ForwardHeadersSettings {
+class ServerRequestSettings {
+  /// The request headers' settings (`header.*`).
+  ServerRequestHeaderSettings header = ServerRequestHeaderSettings();
+}
+
+/// The `server.request.header.*` properties.
+@Introspected()
+class ServerRequestHeaderSettings {
+  /// The headers a reverse proxy adds (`forwarded.*`).
+  ServerForwardedHeaderSettings forwarded = ServerForwardedHeaderSettings();
+}
+
+/// The `server.request.header.forwarded.*` properties: behind a reverse
+/// proxy, the headers it adds.
+///
+/// Spring Boot (Java): `ServerProperties.Request.Header.Forwarded` (4.2),
+/// plus `trusted-proxies`.
+@Introspected()
+class ServerForwardedHeaderSettings {
+  /// Who applies the forwarded headers: `web-server` and `framework` both
+  /// apply those of trusted proxies here (the scheme, so cookies get
+  /// `Secure` behind TLS; the host and port; the client's address);
+  /// `none` ignores them. Spring Boot, with the key not set, decides by
+  /// the cloud platform; here `none` until it is set.
+  ForwardedHeaderStrategy strategy = ForwardedHeaderStrategy.none;
+
+  /// The form of the headers the proxy sends: `x-forwarded`
+  /// (`X-Forwarded-Proto`, `-Host`, `-Port`, `-For`, and `X-Forwarded-Ssl`)
+  /// or `rfc-7239` (`Forwarded`). The other form is removed unread, so a
+  /// client cannot claim through the form a proxy does not clean.
+  ForwardedHeaderNaming naming = ForwardedHeaderNaming.xForwarded;
+
+  /// Whether `X-Forwarded-Prefix` gives the path the proxy serves the
+  /// application under (the request's URI, for the links it builds); with
+  /// `x-forwarded` naming only, else the start fails.
+  bool usePrefix = false;
+
   /// Whose forwarded headers are believed (Tomcat's `internalProxies`): IP
   /// addresses and CIDR ranges, as a comma list or a YAML list. A client
   /// reaching the server from elsewhere cannot set them. Default: loopback
-  /// and private networks.
+  /// and private networks. Not in Spring Boot, whose filter believes every
+  /// peer: this starter's own key.
   List<String>? trustedProxies;
 }
 
@@ -374,6 +405,83 @@ class MvcSettings {
 
   /// Server-sent events (`sse.*`).
   MvcSseSettings sse = MvcSseSettings();
+
+  /// The API version of the requests (`apiversion.*`).
+  MvcApiversionSettings apiversion = MvcApiversionSettings();
+}
+
+/// The `spring.mvc.apiversion.*` properties: where the server reads the
+/// API version of a request, and which versions it serves. A version is
+/// read once one of `use.*` is set (or an `ApiVersionResolver` bean or
+/// `WebMvcConfigurer.configureApiVersioning` adds a resolver); the
+/// mappings' `version:` then choose among them.
+///
+/// ```yaml
+/// spring:
+///   mvc:
+///     apiversion:
+///       enabled: true          # puts the version routing in the build
+///       use:
+///         header: API-Version
+///       supported: 1.0, 1.1
+///       default: '1.0'
+/// ```
+///
+/// Spring Boot (Java): `WebMvcProperties.Apiversion`, plus `enabled`.
+@Introspected()
+class MvcApiversionSettings {
+  /// Whether the build has the API version routing: with `true` the
+  /// application reads versions from `use.*`, the `ApiVersionResolver`
+  /// beans and `WebMvcConfigurer.configureApiVersioning`; without it the
+  /// build has none of that code, and a mapping with `version:` or another
+  /// `spring.mvc.apiversion.*` key stops the start. Read by the generator.
+  /// Not in Spring Boot, which reads versions once a resolver is set: this
+  /// starter's own key.
+  bool enabled = false;
+
+  /// Whether every request must carry a version (else a 400). Default:
+  /// required, unless there is a default version.
+  bool? required;
+
+  /// The version of a request that carries none. Default: none.
+  @Name('default')
+  String? defaultVersion;
+
+  /// The versions served, besides those of the mappings (with
+  /// `detect-supported`) and the default; another version is a 400.
+  List<String>? supported;
+
+  /// Whether the `version:`s of the mappings are served versions. Default:
+  /// `true`.
+  bool? detectSupported;
+
+  /// Where the version is read (`use.*`); with several, in the order
+  /// header, query parameter, media type parameter, path segment.
+  MvcApiversionUseSettings use = MvcApiversionUseSettings();
+}
+
+/// The `spring.mvc.apiversion.use.*` properties: where the version of a
+/// request is read. A client's `ApiVersionInserter` (or
+/// `spring.http.serviceclient.<group>.apiversion.insert.*`) with the same
+/// place and name sends it there.
+///
+/// Spring Boot (Java): `WebMvcProperties.Apiversion.Use`.
+@Introspected()
+class MvcApiversionUseSettings {
+  /// The request header that holds the version (`API-Version`).
+  String? header;
+
+  /// The query parameter that holds the version (`version`).
+  String? queryParameter;
+
+  /// The index of the path segment that holds the version (`0`:
+  /// `/1.2/books`); a path with fewer segments is a 400.
+  int? pathSegment;
+
+  /// Media types and the parameter of each that holds the version, read
+  /// from `Accept`, then `Content-Type`
+  /// (`media-type-parameter[application/vnd.books+json]: v`).
+  Map<String, String> mediaTypeParameter = {};
 }
 
 /// The `spring.mvc.async.*` properties.

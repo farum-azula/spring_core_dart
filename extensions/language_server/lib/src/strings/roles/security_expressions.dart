@@ -74,6 +74,14 @@ const securityNames = <String, SecurityName>{
     isMethod: true,
     takesArguments: true,
   ),
+  'hasAllRoles': SecurityName(
+    'hasAllRoles',
+    "hasAllRoles('ADMIN', 'AUDITOR')",
+    'Whether the user has every one of the roles. `ROLE_` is added; a role '
+        'written with it is an error. A `RoleHierarchy` bean applies.',
+    isMethod: true,
+    takesArguments: true,
+  ),
   'hasAuthority': SecurityName(
     'hasAuthority',
     "hasAuthority('SCOPE_read')",
@@ -85,6 +93,13 @@ const securityNames = <String, SecurityName>{
     'hasAnyAuthority',
     "hasAnyAuthority('SCOPE_read', 'SCOPE_write')",
     'Whether the user has one of the authorities, written in full.',
+    isMethod: true,
+    takesArguments: true,
+  ),
+  'hasAllAuthorities': SecurityName(
+    'hasAllAuthorities',
+    "hasAllAuthorities('SCOPE_read', 'SCOPE_write')",
+    'Whether the user has every one of the authorities, written in full.',
     isMethod: true,
     takesArguments: true,
   ),

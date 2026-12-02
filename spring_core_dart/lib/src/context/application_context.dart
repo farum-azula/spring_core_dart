@@ -5,6 +5,7 @@ import 'package:spring_core_dart/src/aop/auto_proxy_creator.dart';
 import 'package:spring_core_dart/src/beans/aware.dart';
 import 'package:spring_core_dart/src/beans/bean_definition.dart';
 import 'package:spring_core_dart/src/beans/bean_factory.dart';
+import 'package:spring_core_dart/src/beans/bean_factory_utils.dart';
 import 'package:spring_core_dart/src/beans/default_listable_bean_factory.dart';
 import 'package:spring_core_dart/src/beans/introspection.dart';
 import 'package:spring_core_dart/src/beans/object_provider.dart';
@@ -2607,6 +2608,16 @@ final class _BeanRegistryAdapter implements BeanRegistry {
   @override
   void register(BeanRegistrar registrar) =>
       registrar.register(this, _environment);
+
+  @override
+  bool containsBean(String name) => _factory.containsBean(name);
+
+  @override
+  bool containsBeanOfType(Type type) =>
+      BeanFactoryUtils.beanNamesForTypeIncludingAncestors(
+        _factory,
+        type,
+      ).isNotEmpty;
 }
 
 /// Logs, at INFO, a bean created while the post-processors are still being

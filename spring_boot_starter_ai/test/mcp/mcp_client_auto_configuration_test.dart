@@ -200,7 +200,10 @@ void main() {
             expect(tools.metaConverter, ToolContextToMcpMetaConverter.noOp);
             expect(tools.modern!.metaConverter, tools.metaConverter);
             expect(
-              [for (final t in tools.toolCallbacks) t.definition.name],
+              [
+                for (final t in await tools.resolveToolCallbacks())
+                  t.definition.name,
+              ],
               ['books_find_book'],
             );
           });
@@ -226,7 +229,9 @@ void main() {
           .runAsync((context) async {
             expect(context.startupFailure, isNull);
             expect(
-              context.getBean<McpToolCallbackProvider>().toolCallbacks,
+              await context
+                  .getBean<McpToolCallbackProvider>()
+                  .resolveToolCallbacks(),
               isEmpty,
             );
           });

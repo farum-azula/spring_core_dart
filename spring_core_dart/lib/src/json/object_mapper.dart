@@ -12,6 +12,7 @@ import 'package:spring_core_dart/src/json/json_serializer.dart';
 import 'package:spring_core_dart/src/json/naming.dart';
 import 'package:spring_core_dart/src/json/schema/json_schema.dart';
 import 'package:spring_core_dart/src/json/schema/json_schema_source.dart';
+import 'package:spring_core_dart/src/json/stream_constraints.dart';
 
 /// Converts Dart objects to JSON and back: the one place where models,
 /// JSON text, decoded maps and [JsonNode] trees meet.
@@ -132,6 +133,9 @@ class ObjectMapper {
   /// - [schemaResolver] finds the JSON Schema of a class marked
   ///   `@JsonSchemaSource`, which its JSON is checked against before it is
   ///   read (none by default: nothing is checked).
+  /// - [streamReadConstraints] and [streamWriteConstraints] limit the
+  ///   JSON read and written (nesting depth 500, numbers of 1 000 digits,
+  ///   ... as Jackson 3).
   ObjectMapper({
     Introspector? introspector,
     this.namingStrategy = PropertyNamingStrategy.lowerCamelCase,
@@ -151,6 +155,8 @@ class ObjectMapper {
     Iterable<JsonDeserializer<Object>> deserializers = const [],
     Iterable<JsonModule> modules = const [],
     this.schemaResolver,
+    this.streamReadConstraints = const StreamReadConstraints(),
+    this.streamWriteConstraints = const StreamWriteConstraints(),
   }) : introspector = introspector ?? Introspector.shared,
        _offset = timeZone == null ? null : parseTimeZone(timeZone),
        _view = null,
@@ -181,7 +187,9 @@ class ObjectMapper {
       defaultViewInclusion = other.defaultViewInclusion,
       serializers = other.serializers,
       deserializers = other.deserializers,
-      schemaResolver = other.schemaResolver;
+      schemaResolver = other.schemaResolver,
+      streamReadConstraints = other.streamReadConstraints,
+      streamWriteConstraints = other.streamWriteConstraints;
 
   /// Where class metadata comes from: the generated introspections of the
   /// `@Introspected` classes.
@@ -270,6 +278,15 @@ class ObjectMapper {
   /// ```
   final JsonSchemaResolver? schemaResolver;
 
+  /// The limits a JSON text must stay within to be read: a text over one
+  /// is refused before it is decoded
+  /// (`spring.json.factory.constraints.read.*`).
+  final StreamReadConstraints streamReadConstraints;
+
+  /// The limits of the JSON this mapper writes: an object graph nested
+  /// deeper fails the write (`spring.json.factory.constraints.write.*`).
+  final StreamWriteConstraints streamWriteConstraints;
+
   final _schemas = <String, JsonSchema?>{};
 
   final Type? _view;
@@ -348,7 +365,9 @@ class ObjectMapper {
       .configure(MapperFeature.defaultViewInclusion, defaultViewInclusion)
       .addSerializers(serializers)
       .addDeserializers(deserializers)
-      .schemaResolver(schemaResolver);
+      .schemaResolver(schemaResolver)
+      .streamReadConstraints(streamReadConstraints)
+      .streamWriteConstraints(streamWriteConstraints);
 
   /// Returns a writer that writes only the properties of [view] (see
   /// `@JsonView`), with this mapper's settings.
@@ -413,19 +432,8 @@ class ObjectMapper {
   T readValue<T>(String json, [TypeInfo<T>? type]) =>
       treeToValue<T>(_decode(json), type);
 
-  /// The deepest nesting of arrays and objects a JSON text may have, as
-  /// Jackson's `StreamReadConstraints.maxNestingDepth` (1000): a deeper
-  /// one is refused before it is decoded, as reading and writing it again
-  /// would overflow the stack.
-  static const int maxNestingDepth = 1000;
-
-  /// The most digits a JSON number may have, as Jackson's
-  /// `StreamReadConstraints.maxNumberLength` (1000): a longer one is
-  /// refused, as parsing it takes time quadratic in its length.
-  static const int maxNumberLength = 1000;
-
-  static Object? _decode(String json) {
-    _checkConstraints(json);
+  Object? _decode(String json) {
+    streamReadConstraints.check(json);
     try {
       return jsonDecode(json);
     } on FormatException catch (error) {
@@ -433,49 +441,6 @@ class ObjectMapper {
         'invalid JSON: ${error.message}',
         cause: error,
       );
-    }
-  }
-
-  // One pass over the text, outside strings: the nesting depth and the
-  // length of number runs (Jackson's StreamReadConstraints).
-  static void _checkConstraints(String json) {
-    // Too short to break either limit: most bodies cost nothing here.
-    if (json.length <= maxNestingDepth) {
-      return;
-    }
-    var depth = 0;
-    var digits = 0;
-    var inString = false;
-    for (var i = 0; i < json.length; i++) {
-      final unit = json.codeUnitAt(i);
-      if (inString) {
-        if (unit == 0x5C) {
-          i++;
-        } else if (unit == 0x22) {
-          inString = false;
-        }
-        continue;
-      }
-      if (unit >= 0x30 && unit <= 0x39) {
-        if (++digits > maxNumberLength) {
-          throw JsonMappingException(
-            'a number of more than $maxNumberLength digits',
-          );
-        }
-        continue;
-      }
-      digits = 0;
-      if (unit == 0x22) {
-        inString = true;
-      } else if (unit == 0x5B || unit == 0x7B) {
-        if (++depth > maxNestingDepth) {
-          throw JsonMappingException(
-            'arrays and objects nested deeper than $maxNestingDepth',
-          );
-        }
-      } else if (unit == 0x5D || unit == 0x7D) {
-        depth--;
-      }
     }
   }
 
@@ -606,6 +571,15 @@ class ObjectMapper {
     if (!seen.add(value)) {
       throw JsonMappingException(
         'cycle: ${value.runtimeType} refers back to itself',
+        path: '$path',
+      );
+    }
+    // An array or an object one level below [path].
+    if (path.depth >= streamWriteConstraints.maxNestingDepth) {
+      seen.remove(value);
+      throw JsonMappingException(
+        'arrays and objects nested deeper than '
+        '${streamWriteConstraints.maxNestingDepth}',
         path: '$path',
       );
     }
@@ -929,8 +903,10 @@ class ObjectMapper {
         final double value
             when value.isFinite && value == value.truncateToDouble() =>
           BigInt.from(value),
-        // Parsed once, and no longer than Jackson's maxNumberLength.
-        final String text when text.length <= maxNumberLength + 1 =>
+        // Parsed once, and no longer than the read constraints' number
+        // length (with a sign).
+        final String text
+            when text.length <= streamReadConstraints.maxNumberLength + 1 =>
           BigInt.tryParse(text) ?? (throw _expected('an integer', json, path)),
         _ => throw _expected('an integer', json, path),
       };
@@ -2430,20 +2406,24 @@ final class _Polymorphism {
 /// A position in a JSON document, such as `items[2].price`, for error
 /// messages.
 final class _Path {
-  const _Path._(this._parent, this._segment);
+  const _Path._(this._parent, this._segment, this.depth);
 
-  static const root = _Path._(null, '');
+  static const root = _Path._(null, '', 0);
   static final _identifier = RegExp(r'^[A-Za-z_$][\w$-]*$');
 
   final _Path? _parent;
   final String _segment;
 
+  // The number of keys and indexes from the root.
+  final int depth;
+
   _Path key(String key) => _Path._(
     this,
     _identifier.hasMatch(key) ? '.$key' : '[${jsonEncode(key)}]',
+    depth + 1,
   );
 
-  _Path index(int index) => _Path._(this, '[$index]');
+  _Path index(int index) => _Path._(this, '[$index]', depth + 1);
 
   @override
   String toString() {

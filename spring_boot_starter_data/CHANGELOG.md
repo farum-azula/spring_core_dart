@@ -1,3 +1,7 @@
+## Unreleased
+
+- The README compares the generated schema with Spring Data JDBC 4.2 (Spring Data 2026.1), which writes the foreign keys of an `AggregateReference` too; it said Spring Data JDBC left the schema to the application.
+
 ## 0.11.0
 
 - No changes of its own: its generated code (`lib/spring_gen/`) is regenerated with spring_core_dart_generator 0.11.0.

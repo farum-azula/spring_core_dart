@@ -37,10 +37,17 @@ void main() {
       expect(user.fullName, 'Ada Lovelace');
       expect(user.email, 'ada@example.com'); // from the user info
       expect(user.userInfo?.subject, 'user-1');
-      expect(
-        AuthorityUtils.authorityListToSet(authentication.authorities),
-        {'OIDC_USER', 'SCOPE_openid', 'SCOPE_profile', 'SCOPE_email'},
-      );
+      // The user's authorities and the factor of the login (Spring
+      // Security 7's FACTOR_AUTHORIZATION_CODE), last.
+      expect(AuthorityUtils.authorityListToSet(authentication.authorities), {
+        'OIDC_USER',
+        'SCOPE_openid',
+        'SCOPE_profile',
+        'SCOPE_email',
+        'FACTOR_AUTHORIZATION_CODE',
+      });
+      final factor = authentication.authorities.last as FactorGrantedAuthority;
+      expect(factor.issuedAt.isUtc, isTrue);
       expect(login.user, same(user));
       expect(
         fixture.strategy.getContext().authentication,
@@ -94,7 +101,7 @@ void main() {
       expect(authentication.name, 'user-1');
       expect(
         AuthorityUtils.authorityListToSet(authentication.authorities),
-        {'OAUTH2_USER', 'SCOPE_profile'},
+        {'OAUTH2_USER', 'SCOPE_profile', 'FACTOR_AUTHORIZATION_CODE'},
       );
     });
 
@@ -486,10 +493,11 @@ void main() {
         'SCOPE_email',
         'ROLE_LIBRARIAN',
       };
-      expect(
-        AuthorityUtils.authorityListToSet(loggedIn.authorities),
-        expected,
-      );
+      expect(AuthorityUtils.authorityListToSet(loggedIn.authorities), {
+        ...expected,
+        'FACTOR_AUTHORIZATION_CODE',
+      });
+      final factor = loggedIn.authorities.last as FactorGrantedAuthority;
 
       // Restarted, offline: the user service is not asked again.
       fixture.provider.tokenUnreachable = true;
@@ -499,7 +507,10 @@ void main() {
       expect(AuthorityUtils.authorityListToSet(restored!.authorities), {
         ...expected,
         'ROLE_ADMIN', // mapped again
+        'FACTOR_AUTHORIZATION_CODE',
       });
+      // The factor of the login comes back with the time of the login.
+      expect(restored.authorities.last, factor);
       final user = restored.principal as OidcUser;
       expect(
         AuthorityUtils.authorityListToSet(user.authorities),
@@ -535,10 +546,11 @@ void main() {
       // An hour later: the token is refreshed (its scopes known again).
       fixture.provider.now = fixture.provider.now.add(const Duration(hours: 1));
       final restored = await fixture.service().restore();
-      expect(
-        restored!.authorities.map((a) => a.authority),
-        ['READER', 'ROLE_USER'],
-      );
+      expect(restored!.authorities.map((a) => a.authority), [
+        'READER',
+        'ROLE_USER',
+        'FACTOR_AUTHORIZATION_CODE',
+      ]);
       expect(restored.authorities.first, isA<OidcUserAuthority>());
     });
 
@@ -562,8 +574,33 @@ void main() {
         'SCOPE_openid',
         'SCOPE_profile',
         'SCOPE_email',
+        'FACTOR_AUTHORIZATION_CODE',
       });
     });
+
+    test(
+      'a record before 0.11.1 (no login time) brings back no factor',
+      () async {
+        await login.login('keycloak');
+        final record = jsonDecode(
+          (await fixture.store.read(
+            NativeOAuth2LoginService.sessionKey,
+          ))!,
+        ) as Map<String, Object?>;
+        expect(record['loggedInAt'], isA<String>());
+        record.remove('loggedInAt');
+        await fixture.store.write(
+          NativeOAuth2LoginService.sessionKey,
+          jsonEncode(record),
+        );
+        fixture.provider.tokenUnreachable = true;
+        final restored = await fixture.service().restore();
+        expect(
+          restored!.authorities.whereType<FactorGrantedAuthority>(),
+          isEmpty,
+        );
+      },
+    );
 
     test('a removed registration takes its tokens along', () async {
       await login.login('keycloak');
@@ -578,9 +615,10 @@ void main() {
         clientRegistrationRepository: _NoRegistrations(),
         authorizedClientService: fixture.clients,
         secretStore: fixture.store,
-        accessTokenResponseClient: DefaultAuthorizationCodeTokenResponseClient(
-          fixture.provider.transport,
-        ),
+        accessTokenResponseClient:
+            RestClientAuthorizationCodeTokenResponseClient(
+              fixture.provider.transport,
+            ),
         userService: DefaultOAuth2UserService(fixture.provider.transport),
         oidcUserService: OidcUserService(fixture.provider.transport),
       );

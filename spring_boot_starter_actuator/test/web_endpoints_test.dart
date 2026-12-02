@@ -109,7 +109,7 @@ void main() {
 
   group('enablement', () {
     test(
-      'management.endpoint.<id>.enabled=false hides an exposed one',
+      'management.endpoint.<id>.access=none hides an exposed one',
       () async {
         await withActuator(
           (mvc, context) async {
@@ -121,13 +121,13 @@ void main() {
           },
           properties: [
             'management.endpoints.web.exposure.include=*',
-            'management.endpoint.info.enabled=false',
+            'management.endpoint.info.access=none',
           ],
         );
       },
     );
 
-    test('enabled-by-default=false, then one endpoint on', () async {
+    test('access.default=none, then one endpoint on', () async {
       await withActuator(
         (mvc, context) async {
           expect((await mvc.get('/actuator/health')).response.statusCode, 200);
@@ -135,8 +135,22 @@ void main() {
         },
         properties: [
           'management.endpoints.web.exposure.include=*',
-          'management.endpoints.enabled-by-default=false',
-          'management.endpoint.health.enabled=true',
+          'management.endpoints.access.default=none',
+          'management.endpoint.health.access=read-only',
+        ],
+      );
+    });
+
+    test('access.max-permitted=none hides every endpoint', () async {
+      await withActuator(
+        (mvc, context) async {
+          expect((await mvc.get('/actuator/health')).response.statusCode, 404);
+          expect((await mvc.get('/actuator/info')).response.statusCode, 404);
+        },
+        properties: [
+          'management.endpoints.web.exposure.include=*',
+          'management.endpoints.access.max-permitted=none',
+          'management.endpoint.health.access=unrestricted',
         ],
       );
     });
@@ -160,7 +174,7 @@ void main() {
           properties: [
             'management.endpoints.web.exposure.include=*',
             'management.endpoint.health.access=none',
-            'management.endpoint.echo.enabled=true',
+            'management.endpoint.echo.access=unrestricted',
           ],
         );
       },
@@ -345,7 +359,7 @@ void main() {
         },
         properties: [
           'management.endpoints.web.exposure.include=echo',
-          'management.endpoint.echo.enabled=true',
+          'management.endpoint.echo.access=read-only',
         ],
       );
     });

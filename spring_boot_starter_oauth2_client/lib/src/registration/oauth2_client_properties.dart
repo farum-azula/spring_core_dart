@@ -35,10 +35,9 @@ const _log = SpringLog('spring.security.oauth2.client.registration');
 /// A registration whose issuer, authorization, token, JWK Set, user-info
 /// or redirect URI is plain `http://` on a host other than a loopback one
 /// (`localhost`, `127.0.0.1`, `[::1]`) is logged as a warning once, when
-/// it is built, and still works (a local test provider is fine). An app
-/// trusts an ID token because TLS brought it from the provider; over
-/// `http://` anyone on the way can read the tokens or change them. Not in
-/// Spring Boot.
+/// it is built, and still works (a local test provider is fine). Over
+/// `http://` anyone on the way can read the tokens, or change the keys of
+/// the JWK Set the ID tokens are checked with. Not in Spring Boot.
 ///
 /// Spring Boot (Java): `OAuth2ClientPropertiesMapper`.
 final class OAuth2ClientPropertiesMapper {

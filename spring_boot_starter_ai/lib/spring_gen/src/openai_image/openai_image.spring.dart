@@ -12,13 +12,15 @@
 import 'dart:async' as _i3;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/conditions.dart' as _i16;
+import 'package:spring_boot_dart/src/conditions.dart' as _i17;
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
-    as _i11;
-import 'package:spring_boot_starter_ai/src/image/image_model.dart' as _i15;
+    as _i12;
+import 'package:spring_boot_starter_ai/src/image/image_model.dart' as _i16;
 import 'package:spring_boot_starter_ai/src/image/image_model_observation.dart'
-    as _i14;
+    as _i15;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i10;
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart'
+    as _i11;
 import 'package:spring_boot_starter_ai/src/openai_image/openai_image_api.dart'
     as _i2;
 import 'package:spring_boot_starter_ai/src/openai_image/openai_image_configuration.dart'
@@ -26,7 +28,7 @@ import 'package:spring_boot_starter_ai/src/openai_image/openai_image_configurati
 import 'package:spring_boot_starter_ai/src/openai_image/openai_image_messages.dart'
     as _i4;
 import 'package:spring_boot_starter_ai/src/openai_image/openai_image_model.dart'
-    as _i13;
+    as _i14;
 import 'package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart'
     as _i8;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
@@ -34,12 +36,12 @@ import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i5;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
-    as _i12;
+    as _i13;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i7;
 
-import 'openai_image.spring.introspection.dart' as _i17;
-import 'openai_image.spring.properties.dart' as _i18;
+import 'openai_image.spring.introspection.dart' as _i18;
+import 'openai_image.spring.properties.dart' as _i19;
 
 part 'openai_image.spring.proxies.dart';
 
@@ -79,8 +81,15 @@ class _$OpenAiImageConfigurationConfiguration
     _i1.Environment environment,
     _i9.AiResponseErrorHandler? errorHandler,
     _i10.ApiKey? apiKey,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment, errorHandler, apiKey];
+    final _$args = <Object?>[
+      properties,
+      environment,
+      errorHandler,
+      apiKey,
+      connectionDetails,
+    ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiImageGroup'] = _$args;
     }
@@ -102,6 +111,7 @@ class _$OpenAiImageConfigurationConfiguration
         (_$args[1] as _i1.Environment),
         (_$args[2] as _i9.AiResponseErrorHandler?),
         (_$args[3] as _i10.ApiKey?),
+        (_$args[4] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiImageGroup(
@@ -112,11 +122,14 @@ class _$OpenAiImageConfigurationConfiguration
         qualifier: r'openAiApiKey',
         name: r'apiKey',
       ),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i11.AiApiKeyContributor openAiImageApiKeys(
+  _i12.AiApiKeyContributor openAiImageApiKeys(
     _i8.OpenAiImageProperties properties,
     _i1.Environment environment,
   ) {
@@ -124,13 +137,13 @@ class _$OpenAiImageConfigurationConfiguration
     this._$arguments[r'openAiImageApiKeys'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'openAiImageApiKeys')
-          as _i11.AiApiKeyContributor);
+          as _i12.AiApiKeyContributor);
     } finally {
       this._$arguments.remove(r'openAiImageApiKeys');
     }
   }
 
-  _i11.AiApiKeyContributor _$openAiImageApiKeys(_i1.DependencyResolver r) {
+  _i12.AiApiKeyContributor _$openAiImageApiKeys(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'openAiImageApiKeys');
     if (_$args != null) {
       return super.openAiImageApiKeys(
@@ -145,21 +158,24 @@ class _$OpenAiImageConfigurationConfiguration
   }
 
   @override
-  _i12.AllowedAddressesContributor openAiImageAddresses(
+  _i13.AllowedAddressesContributor openAiImageAddresses(
     _i8.OpenAiImageProperties properties,
     _i1.Environment environment,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment];
-    this._$arguments[r'openAiImageAddresses'] = _$args;
+    final _$args = <Object?>[properties, environment, connectionDetails];
+    if (!_$args.contains(null)) {
+      this._$arguments[r'openAiImageAddresses'] = _$args;
+    }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiImageAddresses')
-          as _i12.AllowedAddressesContributor);
+          as _i13.AllowedAddressesContributor);
     } finally {
       this._$arguments.remove(r'openAiImageAddresses');
     }
   }
 
-  _i12.AllowedAddressesContributor _$openAiImageAddresses(
+  _i13.AllowedAddressesContributor _$openAiImageAddresses(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiImageAddresses');
@@ -167,22 +183,27 @@ class _$OpenAiImageConfigurationConfiguration
       return super.openAiImageAddresses(
         (_$args[0] as _i8.OpenAiImageProperties),
         (_$args[1] as _i1.Environment),
+        (_$args[2] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiImageAddresses(
       r.dependency<_i8.OpenAiImageProperties>(name: r'properties'),
       r.dependency<_i1.Environment>(name: r'environment'),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i13.OpenAiImageModel openAiImageModel(
+  _i14.OpenAiImageModel openAiImageModel(
     _i2.OpenAiImageApi api,
     _i8.OpenAiImageProperties properties,
     _i1.Environment environment,
     _i1.RetryTemplate? retryTemplate,
     _i1.ObservationRegistry? observationRegistry,
-    _i14.ImageModelObservationConvention? observationConvention,
+    _i15.ImageModelObservationConvention? observationConvention,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
     final _$args = <Object?>[
       api,
@@ -191,19 +212,20 @@ class _$OpenAiImageConfigurationConfiguration
       retryTemplate,
       observationRegistry,
       observationConvention,
+      connectionDetails,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiImageModel'] = _$args;
     }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiImageModel')
-          as _i13.OpenAiImageModel);
+          as _i14.OpenAiImageModel);
     } finally {
       this._$arguments.remove(r'openAiImageModel');
     }
   }
 
-  _i13.OpenAiImageModel _$openAiImageModel(_i1.DependencyResolver r) {
+  _i14.OpenAiImageModel _$openAiImageModel(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'openAiImageModel');
     if (_$args != null) {
       return super.openAiImageModel(
@@ -212,7 +234,8 @@ class _$OpenAiImageConfigurationConfiguration
         (_$args[2] as _i1.Environment),
         (_$args[3] as _i1.RetryTemplate?),
         (_$args[4] as _i1.ObservationRegistry?),
-        (_$args[5] as _i14.ImageModelObservationConvention?),
+        (_$args[5] as _i15.ImageModelObservationConvention?),
+        (_$args[6] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiImageModel(
@@ -223,8 +246,11 @@ class _$OpenAiImageConfigurationConfiguration
       r.optionalDependency<_i1.ObservationRegistry>(
         name: r'observationRegistry',
       ),
-      r.optionalDependency<_i14.ImageModelObservationConvention>(
+      r.optionalDependency<_i15.ImageModelObservationConvention>(
         name: r'observationConvention',
+      ),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
       ),
     );
   }
@@ -303,6 +329,11 @@ _i1.BeanModule get $openAiImageBeans => _i1.BeanModule(
           optional: true,
           name: r'apiKey',
         ),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) => (r.dependency<_i6.OpenAiImageConfiguration>(
         qualifier: r'openAiImageConfiguration',
@@ -320,7 +351,7 @@ _i1.BeanModule get $openAiImageBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i11.AiApiKeyContributor>(
+    _i1.BeanDefinition<_i12.AiApiKeyContributor>(
       name: r'openAiImageApiKeys',
       source: r'package:spring_boot_starter_ai/src/openai_image/openai_image_configuration.dart#OpenAiImageConfiguration.openAiImageApiKeys',
       factoryBeanName: r'openAiImageConfiguration',
@@ -347,7 +378,7 @@ _i1.BeanModule get $openAiImageBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i12.AllowedAddressesContributor>(
+    _i1.BeanDefinition<_i13.AllowedAddressesContributor>(
       name: r'openAiImageAddresses',
       source: r'package:spring_boot_starter_ai/src/openai_image/openai_image_configuration.dart#OpenAiImageConfiguration.openAiImageAddresses',
       factoryBeanName: r'openAiImageConfiguration',
@@ -359,6 +390,11 @@ _i1.BeanModule get $openAiImageBeans => _i1.BeanModule(
         ),
         _i1.Dependency(_i8.OpenAiImageProperties, name: r'properties'),
         _i1.Dependency(_i1.Environment, name: r'environment'),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) => (r.dependency<_i6.OpenAiImageConfiguration>(
         qualifier: r'openAiImageConfiguration',
@@ -374,13 +410,13 @@ _i1.BeanModule get $openAiImageBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i13.OpenAiImageModel>(
+    _i1.BeanDefinition<_i14.OpenAiImageModel>(
       name: r'openAiImageModel',
       source: r'package:spring_boot_starter_ai/src/openai_image/openai_image_configuration.dart#OpenAiImageConfiguration.openAiImageModel',
-      types: const [_i13.OpenAiImageModel, _i15.ImageModel],
+      types: const [_i14.OpenAiImageModel, _i16.ImageModel],
       factoryBeanName: r'openAiImageConfiguration',
       factoryMethodName: r'openAiImageModel',
-      conditions: [const _i16.ConditionalOnMissingBean()],
+      conditions: [const _i17.ConditionalOnMissingBean()],
       dependencies: const [
         _i1.Dependency(
           _i6.OpenAiImageConfiguration,
@@ -400,15 +436,20 @@ _i1.BeanModule get $openAiImageBeans => _i1.BeanModule(
           name: r'observationRegistry',
         ),
         _i1.Dependency(
-          _i14.ImageModelObservationConvention,
+          _i15.ImageModelObservationConvention,
           optional: true,
           name: r'observationConvention',
+        ),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
         ),
       ],
       create: (r) => (r.dependency<_i6.OpenAiImageConfiguration>(
         qualifier: r'openAiImageConfiguration',
       ) as _$OpenAiImageConfigurationConfiguration)._$openAiImageModel(r),
-      annotations: const [_i1.Bean(), _i16.ConditionalOnMissingBean()],
+      annotations: const [_i1.Bean(), _i17.ConditionalOnMissingBean()],
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
@@ -783,8 +824,8 @@ _i1.BeanModule get $openAiImageBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i17.$openAiImageBeansIntrospections,
-    ..._i18.$openAiImageBeansPropertiesIntrospections,
+    ..._i18.$openAiImageBeansIntrospections,
+    ..._i19.$openAiImageBeansPropertiesIntrospections,
   ],
   typeTests: {_i2.OpenAiImageApi: (value) => value is _i2.OpenAiImageApi},
   typeDepths: {_i2.OpenAiImageApi: 1},

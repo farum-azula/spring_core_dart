@@ -12,19 +12,21 @@
 import 'dart:async' as _i3;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/conditions.dart' as _i15;
-import 'package:spring_boot_starter_ai/src/audio/audio_models.dart' as _i14;
+import 'package:spring_boot_dart/src/conditions.dart' as _i16;
+import 'package:spring_boot_starter_ai/src/audio/audio_models.dart' as _i15;
 import 'package:spring_boot_starter_ai/src/audio/transcription_model_observation.dart'
-    as _i13;
+    as _i14;
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
-    as _i10;
+    as _i11;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i9;
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart'
+    as _i10;
 import 'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_api.dart'
     as _i2;
 import 'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_configuration.dart'
     as _i5;
 import 'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_model.dart'
-    as _i12;
+    as _i13;
 import 'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart'
     as _i7;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
@@ -32,12 +34,12 @@ import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
-    as _i11;
+    as _i12;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i6;
 
-import 'openai_audio_transcription.spring.introspection.dart' as _i16;
-import 'openai_audio_transcription.spring.properties.dart' as _i17;
+import 'openai_audio_transcription.spring.introspection.dart' as _i17;
+import 'openai_audio_transcription.spring.properties.dart' as _i18;
 
 part 'openai_audio_transcription.spring.proxies.dart';
 
@@ -168,8 +170,15 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
     _i1.Environment environment,
     _i8.AiResponseErrorHandler? errorHandler,
     _i9.ApiKey? apiKey,
+    _i10.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment, errorHandler, apiKey];
+    final _$args = <Object?>[
+      properties,
+      environment,
+      errorHandler,
+      apiKey,
+      connectionDetails,
+    ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiAudioTranscriptionGroup'] = _$args;
     }
@@ -191,6 +200,7 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
         (_$args[1] as _i1.Environment),
         (_$args[2] as _i8.AiResponseErrorHandler?),
         (_$args[3] as _i9.ApiKey?),
+        (_$args[4] as _i10.OpenAiConnectionDetails?),
       );
     }
     return super.openAiAudioTranscriptionGroup(
@@ -201,11 +211,14 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
         qualifier: r'openAiApiKey',
         name: r'apiKey',
       ),
+      r.optionalDependency<_i10.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i10.AiApiKeyContributor openAiAudioTranscriptionApiKeys(
+  _i11.AiApiKeyContributor openAiAudioTranscriptionApiKeys(
     _i7.OpenAiAudioTranscriptionProperties properties,
     _i1.Environment environment,
   ) {
@@ -214,13 +227,13 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
     try {
       return (this._$beanFactory.getBeanByName(
         r'openAiAudioTranscriptionApiKeys',
-      ) as _i10.AiApiKeyContributor);
+      ) as _i11.AiApiKeyContributor);
     } finally {
       this._$arguments.remove(r'openAiAudioTranscriptionApiKeys');
     }
   }
 
-  _i10.AiApiKeyContributor _$openAiAudioTranscriptionApiKeys(
+  _i11.AiApiKeyContributor _$openAiAudioTranscriptionApiKeys(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiAudioTranscriptionApiKeys');
@@ -237,22 +250,25 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
   }
 
   @override
-  _i11.AllowedAddressesContributor openAiAudioTranscriptionAddresses(
+  _i12.AllowedAddressesContributor openAiAudioTranscriptionAddresses(
     _i7.OpenAiAudioTranscriptionProperties properties,
     _i1.Environment environment,
+    _i10.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment];
-    this._$arguments[r'openAiAudioTranscriptionAddresses'] = _$args;
+    final _$args = <Object?>[properties, environment, connectionDetails];
+    if (!_$args.contains(null)) {
+      this._$arguments[r'openAiAudioTranscriptionAddresses'] = _$args;
+    }
     try {
       return (this._$beanFactory.getBeanByName(
         r'openAiAudioTranscriptionAddresses',
-      ) as _i11.AllowedAddressesContributor);
+      ) as _i12.AllowedAddressesContributor);
     } finally {
       this._$arguments.remove(r'openAiAudioTranscriptionAddresses');
     }
   }
 
-  _i11.AllowedAddressesContributor _$openAiAudioTranscriptionAddresses(
+  _i12.AllowedAddressesContributor _$openAiAudioTranscriptionAddresses(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(
@@ -262,23 +278,28 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
       return super.openAiAudioTranscriptionAddresses(
         (_$args[0] as _i7.OpenAiAudioTranscriptionProperties),
         (_$args[1] as _i1.Environment),
+        (_$args[2] as _i10.OpenAiConnectionDetails?),
       );
     }
     return super.openAiAudioTranscriptionAddresses(
       r.dependency<_i7.OpenAiAudioTranscriptionProperties>(name: r'properties'),
       r.dependency<_i1.Environment>(name: r'environment'),
+      r.optionalDependency<_i10.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i12.OpenAiAudioTranscriptionModel openAiSdkAudioTranscriptionModel(
+  _i13.OpenAiAudioTranscriptionModel openAiSdkAudioTranscriptionModel(
     _i2.OpenAiAudioTranscriptionApi api,
     _i7.OpenAiAudioTranscriptionProperties properties,
     _i1.Environment environment,
     _i1.ObjectMapper mapper,
     _i1.RetryTemplate? retryTemplate,
     _i1.ObservationRegistry? observationRegistry,
-    _i13.TranscriptionModelObservationConvention? observationConvention,
+    _i14.TranscriptionModelObservationConvention? observationConvention,
+    _i10.OpenAiConnectionDetails? connectionDetails,
   ) {
     final _$args = <Object?>[
       api,
@@ -288,6 +309,7 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
       retryTemplate,
       observationRegistry,
       observationConvention,
+      connectionDetails,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiSdkAudioTranscriptionModel'] = _$args;
@@ -295,13 +317,13 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
     try {
       return (this._$beanFactory.getBeanByName(
         r'openAiSdkAudioTranscriptionModel',
-      ) as _i12.OpenAiAudioTranscriptionModel);
+      ) as _i13.OpenAiAudioTranscriptionModel);
     } finally {
       this._$arguments.remove(r'openAiSdkAudioTranscriptionModel');
     }
   }
 
-  _i12.OpenAiAudioTranscriptionModel _$openAiSdkAudioTranscriptionModel(
+  _i13.OpenAiAudioTranscriptionModel _$openAiSdkAudioTranscriptionModel(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiSdkAudioTranscriptionModel');
@@ -313,7 +335,8 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
         (_$args[3] as _i1.ObjectMapper),
         (_$args[4] as _i1.RetryTemplate?),
         (_$args[5] as _i1.ObservationRegistry?),
-        (_$args[6] as _i13.TranscriptionModelObservationConvention?),
+        (_$args[6] as _i14.TranscriptionModelObservationConvention?),
+        (_$args[7] as _i10.OpenAiConnectionDetails?),
       );
     }
     return super.openAiSdkAudioTranscriptionModel(
@@ -325,8 +348,11 @@ class _$OpenAiAudioTranscriptionConfigurationConfiguration
       r.optionalDependency<_i1.ObservationRegistry>(
         name: r'observationRegistry',
       ),
-      r.optionalDependency<_i13.TranscriptionModelObservationConvention>(
+      r.optionalDependency<_i14.TranscriptionModelObservationConvention>(
         name: r'observationConvention',
+      ),
+      r.optionalDependency<_i10.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
       ),
     );
   }
@@ -407,6 +433,11 @@ _i1.BeanModule get $openAiAudioTranscriptionBeans => _i1.BeanModule(
           optional: true,
           name: r'apiKey',
         ),
+        _i1.Dependency(
+          _i10.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i5.OpenAiAudioTranscriptionConfiguration>(
@@ -426,7 +457,7 @@ _i1.BeanModule get $openAiAudioTranscriptionBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i10.AiApiKeyContributor>(
+    _i1.BeanDefinition<_i11.AiApiKeyContributor>(
       name: r'openAiAudioTranscriptionApiKeys',
       source: r'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_configuration.dart#OpenAiAudioTranscriptionConfiguration.openAiAudioTranscriptionApiKeys',
       factoryBeanName: r'openAiAudioTranscriptionConfiguration',
@@ -458,7 +489,7 @@ _i1.BeanModule get $openAiAudioTranscriptionBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i11.AllowedAddressesContributor>(
+    _i1.BeanDefinition<_i12.AllowedAddressesContributor>(
       name: r'openAiAudioTranscriptionAddresses',
       source: r'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_configuration.dart#OpenAiAudioTranscriptionConfiguration.openAiAudioTranscriptionAddresses',
       factoryBeanName: r'openAiAudioTranscriptionConfiguration',
@@ -473,6 +504,11 @@ _i1.BeanModule get $openAiAudioTranscriptionBeans => _i1.BeanModule(
           name: r'properties',
         ),
         _i1.Dependency(_i1.Environment, name: r'environment'),
+        _i1.Dependency(
+          _i10.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i5.OpenAiAudioTranscriptionConfiguration>(
@@ -490,16 +526,16 @@ _i1.BeanModule get $openAiAudioTranscriptionBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i12.OpenAiAudioTranscriptionModel>(
+    _i1.BeanDefinition<_i13.OpenAiAudioTranscriptionModel>(
       name: r'openAiSdkAudioTranscriptionModel',
       source: r'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_configuration.dart#OpenAiAudioTranscriptionConfiguration.openAiSdkAudioTranscriptionModel',
       types: const [
-        _i12.OpenAiAudioTranscriptionModel,
-        _i14.TranscriptionModel,
+        _i13.OpenAiAudioTranscriptionModel,
+        _i15.TranscriptionModel,
       ],
       factoryBeanName: r'openAiAudioTranscriptionConfiguration',
       factoryMethodName: r'openAiSdkAudioTranscriptionModel',
-      conditions: [const _i15.ConditionalOnMissingBean()],
+      conditions: [const _i16.ConditionalOnMissingBean()],
       dependencies: const [
         _i1.Dependency(
           _i5.OpenAiAudioTranscriptionConfiguration,
@@ -523,9 +559,14 @@ _i1.BeanModule get $openAiAudioTranscriptionBeans => _i1.BeanModule(
           name: r'observationRegistry',
         ),
         _i1.Dependency(
-          _i13.TranscriptionModelObservationConvention,
+          _i14.TranscriptionModelObservationConvention,
           optional: true,
           name: r'observationConvention',
+        ),
+        _i1.Dependency(
+          _i10.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
         ),
       ],
       create: (r) =>
@@ -533,7 +574,7 @@ _i1.BeanModule get $openAiAudioTranscriptionBeans => _i1.BeanModule(
                 qualifier: r'openAiAudioTranscriptionConfiguration',
               ) as _$OpenAiAudioTranscriptionConfigurationConfiguration)
               ._$openAiSdkAudioTranscriptionModel(r),
-      annotations: const [_i1.Bean(), _i15.ConditionalOnMissingBean()],
+      annotations: const [_i1.Bean(), _i16.ConditionalOnMissingBean()],
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
@@ -949,8 +990,8 @@ _i1.BeanModule get $openAiAudioTranscriptionBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i16.$openAiAudioTranscriptionBeansIntrospections,
-    ..._i17.$openAiAudioTranscriptionBeansPropertiesIntrospections,
+    ..._i17.$openAiAudioTranscriptionBeansIntrospections,
+    ..._i18.$openAiAudioTranscriptionBeansPropertiesIntrospections,
   ],
   typeTests: {
     _i2.OpenAiAudioTranscriptionApi: (value) =>

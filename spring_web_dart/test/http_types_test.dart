@@ -117,8 +117,14 @@ void main() {
     expect(HttpMethod.post.value, 'POST');
     expect(HttpMethod.parse('DELETE'), HttpMethod.delete);
     expect(HttpMethod.parse('PATCH'), HttpMethod.patch);
-    // Case-sensitive like Spring's HttpMethod.valueOf: 'delete' is not DELETE.
+    // RFC 10008, Spring Framework 7.1's HttpMethod.QUERY.
+    expect(HttpMethod.parse('QUERY'), HttpMethod.query);
+    expect(HttpMethod.query.value, 'QUERY');
+    expect(HttpHeaders.acceptQueryHeader, 'Accept-Query');
+    // Case-sensitive as RFC 9110 (Spring 7.1's valueOf is not): 'delete'
+    // is not DELETE.
     expect(() => HttpMethod.parse('delete'), throwsArgumentError);
+    expect(() => HttpMethod.parse('query'), throwsArgumentError);
     expect(() => HttpMethod.parse(' PATCH '), throwsArgumentError);
     expect(() => HttpMethod.parse('FETCH'), throwsArgumentError);
     expect('${HttpMethod.get}', 'GET');

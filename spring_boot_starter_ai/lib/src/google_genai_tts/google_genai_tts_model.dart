@@ -13,7 +13,7 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 
 /// The speech model on the Gemini API's `generateContent`
 /// ([GoogleGenAiTextToSpeechApi]), with the Gemini-TTS models (such as
-/// `gemini-2.5-flash-tts`): the text (after the options' style prompt,
+/// `gemini-3.8-flash-tts`): the text (after the options' style prompt,
 /// or their speakers' turns instead) is said in the `AUDIO` modality, in
 /// the speakers' voices, the replicated voice or the prebuilt voice
 /// (`Kore` when none is set).
@@ -107,7 +107,7 @@ final class GoogleGenAiTextToSpeechModel extends TextToSpeechModel {
     if (model == null || model.isEmpty) {
       throw StateError(
         'No Google GenAI speech model: set spring.ai.google.genai.tts.model '
-        "(such as gemini-2.5-flash-tts) or the prompt's model option",
+        "(such as gemini-3.8-flash-tts) or the prompt's model option",
       );
     }
     final turns = options.multiSpeakerTurns ?? const [];

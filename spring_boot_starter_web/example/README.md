@@ -42,7 +42,7 @@ curl localhost:8085/api/books/978-0
 
 # A book that does not exist: the exception handler answers a ProblemDetail.
 curl localhost:8085/api/books/9
-# {"type":"about:blank","title":"Not Found","status":404,"detail":"No book 9","instance":"/api/books/9"}
+# {"type":"about:blank","title":"Not Found","status":404,"detail":"No book 9"}
 
 # Keep this one open to see the books added below arrive as events.
 curl -N localhost:8085/api/books/added
@@ -55,7 +55,7 @@ curl -i localhost:8085/api/books -H 'Content-Type: application/json' \
 curl localhost:8085/api/books -H 'Content-Type: application/json' \
     -d '{"isbn": "", "title": "Emma"}'
 # {"type":"about:blank","title":"Bad Request","status":400,"detail":"Invalid request content.",
-#  "instance":"/api/books","errors":[{"field":"isbn","message":"must not be blank","rejectedValue":""},
+#  "errors":[{"field":"isbn","message":"must not be blank","rejectedValue":""},
 #  {"field":"isbn","message":"length must be between 4 and 13","rejectedValue":""}]}
 ```
 

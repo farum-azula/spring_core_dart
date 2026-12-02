@@ -166,13 +166,21 @@ void main() {
         );
 
     test('a good password gives an authenticated user', () async {
+      final before = DateTime.now().toUtc();
       final result = (await login('ada', 'secret'))!;
       expect(result.isAuthenticated, isTrue);
       expect(result.name, 'ada');
       expect(result.principal, isA<UserDetails>());
+      // The user's authorities, then the factor of the login (Spring
+      // Security 7).
       expect(AuthorityUtils.authorityListToSet(result.authorities), {
         'ROLE_USER',
+        'FACTOR_PASSWORD',
       });
+      final factor = result.authorities.last as FactorGrantedAuthority;
+      expect(factor.authority, FactorGrantedAuthority.passwordAuthority);
+      expect(factor.issuedAt.isUtc, isTrue);
+      expect(factor.issuedAt.isBefore(before), isFalse);
     });
 
     test('unknown user and wrong password fail the same way, with the same '

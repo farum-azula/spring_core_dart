@@ -1278,7 +1278,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:neon_books_server/src/security/security_config.dart",
-      "line": 178,
+      "line": 180,
       "injects": [
         {
           "parameter": "cors",
@@ -2220,7 +2220,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:neon_books_server/src/security/security_config.dart",
-      "line": 195,
+      "line": 197,
       "injects": [],
       "members": [
         {
@@ -2635,7 +2635,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:neon_books_server/src/security/security_config.dart",
-      "line": 172,
+      "line": 174,
       "injects": [],
       "members": [
         {
@@ -4021,6 +4021,14 @@
           "type": "void",
           "parameters": [
             "ResourceHandlerRegistry registry"
+          ]
+        },
+        {
+          "name": "configureApiVersioning",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "ApiVersionConfigurer configurer"
           ]
         }
       ]

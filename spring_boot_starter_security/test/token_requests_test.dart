@@ -1,7 +1,9 @@
 // Requests that carry an access token, in chains with CSRF protection on:
-// a `Bearer` or `DPoP` token in the header needs no CSRF token (Spring's
+// a `Bearer` token in the header needs no CSRF token (Spring's
 // registerDefaultCsrfOverride), in the default chain and in a chain of the
-// application's that also has browser sessions; a token in the query
+// application's that also has browser sessions, and so does a `DPoP` one
+// where the chain accepts DPoP (`dPoP()`, off by default as in Spring
+// Security 7.1); a token in the query
 // string never exempts a request, nor does a header at the logout and
 // login URLs; a forged token header never rides a session; and each token
 // request publishes exactly one authentication event, after every
@@ -133,23 +135,23 @@ void main() {
     );
 
     test(
-      'POST with a DPoP token and its proof',
+      'no DPoP by default: a DPoP token and its proof are no token, the '
+      'CSRF check stays (403)',
       () => app((mvc) async {
         final token = boundToken(client);
-        await mvc
-            .perform(
-              post(
-                dPoPHeaders(
-                  token,
-                  client.proof(
-                    accessToken: token,
-                    method: 'POST',
-                    url: 'http://localhost/api/data',
-                  ),
-                ),
+        final result = await mvc.perform(
+          post(
+            dPoPHeaders(
+              token,
+              client.proof(
+                accessToken: token,
+                method: 'POST',
+                url: 'http://localhost/api/data',
               ),
-            )
-            .andExpect(status: 200, body: 'got order');
+            ),
+          ),
+        );
+        expect(result.status, 403);
       }),
     );
 
@@ -164,11 +166,6 @@ void main() {
           result.header('www-authenticate'),
           contains('error="invalid_token"'),
         );
-        final dPoP = await mvc.perform(
-          post({'authorization': 'DPoP not.a.token', 'dpop': 'x.y.z'}),
-        );
-        expect(dPoP.status, 401);
-        expect(dPoP.header('www-authenticate'), startsWith('DPoP'));
       }),
     );
 
@@ -220,7 +217,7 @@ void main() {
         (HttpSecurity(_Beans([_decoder()]))..userDetailsService(testUsers()))
             .authorizeHttpRequests((a) => a.anyRequest().authenticated())
             .formLogin()
-            .oauth2ResourceServer((s) => s.jwt())
+            .oauth2ResourceServer((s) => s.jwt().dPoP())
             .build();
 
     Future<ChainClient> browser() async {
@@ -469,7 +466,7 @@ void main() {
       api = ChainClient(
         HttpSecurity(_Beans([_decoder(), events]))
             .authorizeHttpRequests((a) => a.anyRequest().authenticated())
-            .oauth2ResourceServer((s) => s.jwt())
+            .oauth2ResourceServer((s) => s.jwt().dPoP())
             .build(),
       );
     });

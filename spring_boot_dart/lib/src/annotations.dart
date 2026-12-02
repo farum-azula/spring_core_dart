@@ -67,7 +67,10 @@ class SpringBootApplication {
 /// takes when its property is not set.
 ///
 /// It is written as a property value would be, so it is converted the
-/// same way: `@DefaultValue('10s')` for a `Duration`. Use a `String` for
+/// same way: `@DefaultValue('10s')` for a `Duration`. `${...}`
+/// placeholders in it are resolved from the environment first
+/// (`@DefaultValue(r'${shop.timeout:10s}')`), unresolvable ones kept as
+/// they are, as in a property value. Use a `String` for
 /// a single value and a `List<String>` for a collection. Without an
 /// argument it gives an empty collection, or a nested object created with
 /// its own defaults rather than `null`. A Dart default value

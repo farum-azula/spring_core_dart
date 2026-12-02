@@ -402,27 +402,12 @@ final class LoggingSystem {
     AnsiOutput.never => false,
   };
 
-  // The names from before Spring Boot 2.4, which this project never read.
-  static const _removedProperties = {
-    'logging.file.max-size': 'logging.file.rolling-policy.max-file-size',
-    'logging.file.max-history': 'logging.file.rolling-policy.max-history',
-    'logging.file.total-size-cap': 'logging.file.rolling-policy.total-size-cap',
-    'logging.file.clean-history-on-start':
-        'logging.file.rolling-policy.clean-history-on-start',
-  };
-
   void _configureFile(
     ConfigurableEnvironment environment,
     LoggingProperties logging,
     Map<String, String> variables,
     String? Function(String name) lookup,
   ) {
-    for (final MapEntry(key: removed, value: current)
-        in _removedProperties.entries) {
-      if (environment.containsProperty(removed)) {
-        _log.warning('$removed is not supported (ignored): use $current');
-      }
-    }
     _closeFile();
     final name = _blankToNull(logging.file.name);
     final directory = _blankToNull(logging.file.path);

@@ -7,6 +7,7 @@ import 'package:spring_boot_starter_oauth2_client/src/client/authorized_client_m
 import 'package:spring_boot_starter_oauth2_client/src/dpop/dpop_key.dart';
 import 'package:spring_boot_starter_oauth2_client/src/endpoint/jwt_client_secret.dart';
 import 'package:spring_boot_starter_oauth2_client/src/endpoint/token_response_clients.dart';
+import 'package:spring_boot_starter_oauth2_client/src/oidc/jwk_set_oidc_id_token_decoder.dart';
 import 'package:spring_boot_starter_oauth2_client/src/oidc/oidc_id_token_decoder.dart';
 import 'package:spring_boot_starter_oauth2_client/src/properties/oauth2_client_properties.dart';
 import 'package:spring_boot_starter_oauth2_client/src/properties/oauth2_rest_client_properties.dart';
@@ -91,9 +92,12 @@ const _restClient = ConditionalOnBooleanProperty(
 ///   `clientCredentialsTokenResponseClient`, `RestClient` instances on the
 ///   `httpTransport` bean (the RestClient starter's), with the `dPoPKey`
 ///   and the `clientSecretResolver`;
-/// - `oidcIdTokenDecoder`, a [TokenEndpointOidcIdTokenDecoder], for the
-///   ID tokens the token endpoint returns (the security starter replaces
-///   it with one that checks signatures);
+/// - `oidcIdTokenDecoder`, a [JwkSetOidcIdTokenDecoder] on the
+///   `httpTransport` bean, for the ID tokens the token endpoint returns:
+///   their signature with the provider's JWK Set (whose host is on the
+///   allow list, as below), then their claims, as Spring's
+///   `OidcIdTokenDecoderFactory` (the security starter replaces it with
+///   its own on a server);
 /// - `oauth2UserService` ([DefaultOAuth2UserService]) and
 ///   `oidcUserService` ([OidcUserService]), on the `httpTransport` bean
 ///   too, with the `dPoPKey`;
@@ -218,7 +222,7 @@ final oauth2ClientAutoConfiguration = <BeanDefinition<Object>>[
         ),
       ]),
     ],
-    create: (r) => DefaultAuthorizationCodeTokenResponseClient(
+    create: (r) => RestClientAuthorizationCodeTokenResponseClient(
       r.dependency<HttpTransport>(),
       dPoPKey: r.optionalDependency<DPoPKey>(),
       clientSecretResolver: r.optionalDependency<OAuth2ClientSecretResolver>(),
@@ -238,7 +242,7 @@ final oauth2ClientAutoConfiguration = <BeanDefinition<Object>>[
         ),
       ]),
     ],
-    create: (r) => DefaultRefreshTokenTokenResponseClient(
+    create: (r) => RestClientRefreshTokenTokenResponseClient(
       r.dependency<HttpTransport>(),
       dPoPKey: r.optionalDependency<DPoPKey>(),
       clientSecretResolver: r.optionalDependency<OAuth2ClientSecretResolver>(),
@@ -258,7 +262,7 @@ final oauth2ClientAutoConfiguration = <BeanDefinition<Object>>[
         ),
       ]),
     ],
-    create: (r) => DefaultClientCredentialsTokenResponseClient(
+    create: (r) => RestClientClientCredentialsTokenResponseClient(
       r.dependency<HttpTransport>(),
       dPoPKey: r.optionalDependency<DPoPKey>(),
       clientSecretResolver: r.optionalDependency<OAuth2ClientSecretResolver>(),
@@ -267,7 +271,7 @@ final oauth2ClientAutoConfiguration = <BeanDefinition<Object>>[
   BeanDefinition<OidcIdTokenDecoder>(
     name: 'oidcIdTokenDecoder',
     factoryMethodName: 'oidcIdTokenDecoder',
-    types: const [OidcIdTokenDecoder, TokenEndpointOidcIdTokenDecoder],
+    types: const [OidcIdTokenDecoder, JwkSetOidcIdTokenDecoder],
     source: _source,
     conditions: const [
       ConditionGroup('$_source.oidcIdTokenDecoder', [
@@ -275,7 +279,7 @@ final oauth2ClientAutoConfiguration = <BeanDefinition<Object>>[
         ConditionalOnMissingBean(OidcIdTokenDecoder),
       ]),
     ],
-    create: (_) => TokenEndpointOidcIdTokenDecoder(),
+    create: (r) => JwkSetOidcIdTokenDecoder(r.dependency<HttpTransport>()),
   ),
   BeanDefinition<OAuth2UserService<OAuth2UserRequest, OAuth2User>>(
     name: 'oauth2UserService',

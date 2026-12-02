@@ -126,7 +126,7 @@ void main() {
             )
             .tokenEndpoint(
               (token) => token.accessTokenResponseClient(
-                DefaultAuthorizationCodeTokenResponseClient(transport),
+                RestClientAuthorizationCodeTokenResponseClient(transport),
               ),
             )
             .userInfoEndpoint(

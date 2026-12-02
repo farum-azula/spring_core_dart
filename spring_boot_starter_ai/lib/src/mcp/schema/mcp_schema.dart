@@ -1000,7 +1000,7 @@ final class McpPromptMessage {
 /// the tool's output schema) and whether it failed ([isError]).
 ///
 /// MCP: `CallToolResult`.
-final class McpCallToolResult {
+final class McpCallToolResult implements McpCallToolOutcome {
   /// The result of [content].
   const McpCallToolResult(
     this.content, {
@@ -1039,6 +1039,7 @@ final class McpCallToolResult {
   final Map<String, Object?>? meta;
 
   /// As JSON.
+  @override
   Map<String, Object?> toJson() => {
     'content': [for (final block in content) block.toJson()],
     'structuredContent': ?structuredContent,
@@ -1047,10 +1048,41 @@ final class McpCallToolResult {
   };
 }
 
+/// What a tool's handler answers a call with: its [McpCallToolResult], or,
+/// in the 2026-07-28 revision, an `McpInputRequiredResult` that asks the
+/// client for input first.
+///
+/// MCP: `CallToolResult | InputRequiredResult`. Spring AI (Java): the MCP
+/// Java SDK's `CallToolOutcome`.
+abstract interface class McpCallToolOutcome {
+  /// As JSON.
+  Map<String, Object?> toJson();
+}
+
+/// What a resource's handler answers a read with: its
+/// [McpReadResourceResult], or an `McpInputRequiredResult`.
+///
+/// MCP: `ReadResourceResult | InputRequiredResult`. Spring AI (Java): the
+/// MCP Java SDK's `ReadResourceOutcome`.
+abstract interface class McpReadResourceOutcome {
+  /// As JSON.
+  Map<String, Object?> toJson();
+}
+
+/// What a prompt's handler answers with: its [McpGetPromptResult], or an
+/// `McpInputRequiredResult`.
+///
+/// MCP: `GetPromptResult | InputRequiredResult`. Spring AI (Java): the MCP
+/// Java SDK's `GetPromptOutcome`.
+abstract interface class McpGetPromptOutcome {
+  /// As JSON.
+  Map<String, Object?> toJson();
+}
+
 /// What a prompt says: its [messages], with a [description].
 ///
 /// MCP: `GetPromptResult`.
-final class McpGetPromptResult {
+final class McpGetPromptResult implements McpGetPromptOutcome {
   /// The result of [messages].
   const McpGetPromptResult(this.messages, {this.description, this.meta});
 
@@ -1075,6 +1107,7 @@ final class McpGetPromptResult {
   final Map<String, Object?>? meta;
 
   /// As JSON.
+  @override
   Map<String, Object?> toJson() => {
     'description': ?description,
     'messages': [for (final message in messages) message.toJson()],
@@ -1085,7 +1118,7 @@ final class McpGetPromptResult {
 /// What a resource holds: its [contents].
 ///
 /// MCP: `ReadResourceResult`.
-final class McpReadResourceResult {
+final class McpReadResourceResult implements McpReadResourceOutcome {
   /// The result of [contents].
   const McpReadResourceResult(this.contents, {this.meta});
 
@@ -1103,6 +1136,7 @@ final class McpReadResourceResult {
   final Map<String, Object?>? meta;
 
   /// As JSON.
+  @override
   Map<String, Object?> toJson() => {
     'contents': [for (final c in contents) c.toJson()],
     '_meta': ?meta,

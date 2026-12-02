@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:spring_boot_dart/spring_boot_dart.dart' show SpringLog;
 import 'package:spring_boot_starter_ai/src/mcp/client/mcp_client_transport.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_client_schema.dart';
+import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_input_required.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_json_fields.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_json_rpc.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart';
@@ -18,6 +19,51 @@ enum McpClientProtocol {
   /// The 2026-07-28 revision: no handshake and no session, each request
   /// naming its version and the client's capabilities in `_meta`.
   modern,
+}
+
+/// How many clients serve a connection of the 2026-07-28 revision, and so
+/// whose tool listing a client keeps. A legacy connection has one client,
+/// always.
+///
+/// Spring AI (Java): `McpClientModernProperties.ClientScope`.
+enum McpClientScope {
+  /// A new client each time the connection's tools are resolved, which a
+  /// `ChatClient` does once for each request: the client customizers run
+  /// for each one, in the request's zone, and a `private` listing is
+  /// never kept, so a caller never gets another's.
+  perRequest,
+
+  /// One client for every request, made at startup: it keeps the server's
+  /// listing as long as the server allows, a `private` one too. For an
+  /// application that calls the server under one identity.
+  shared,
+
+  /// The application's `McpModernClientScope` bean picks the client of
+  /// each request (one for each user, say); the startup fails without
+  /// one.
+  custom,
+}
+
+/// A server's tools as one listing gave them, with how long it may be
+/// kept ([ttl]) and by whom ([cacheScope]).
+///
+/// MCP: `ListToolsResult` with its cache hints (2026-07-28).
+final class McpToolListing {
+  /// The listing of [tools].
+  McpToolListing(
+    List<McpToolDefinition> tools, {
+    this.ttl = Duration.zero,
+    this.cacheScope = McpCacheScope.private,
+  }) : tools = List.unmodifiable(tools);
+
+  /// The tools.
+  final List<McpToolDefinition> tools;
+
+  /// How long it may be kept; zero for not at all.
+  final Duration ttl;
+
+  /// Who may keep it: the client that asked (`private`) or every one.
+  final McpCacheScope cacheScope;
 }
 
 /// Answers a server's `sampling/createMessage`: asks the client's model.
@@ -56,8 +102,17 @@ typedef McpClientConsumer<T> = FutureOr<void> Function(T value);
 /// offers: `ping` always, `roots/list` with [roots] (when given),
 /// `sampling/createMessage` by [sampling] and `elicitation/create` by
 /// [elicitation] (when given); any other is refused. Only the revisions
-/// before 2026-07-28 send such requests: the 2026-07-28 revision asks for
-/// input in multi round-trip results, which this client refuses.
+/// before 2026-07-28 send such requests.
+///
+/// The 2026-07-28 revision ([McpClientProtocol.modern]) has no handshake:
+/// a request goes out without one (`server/discover` only on
+/// [initialize]), and the server asks for input in the answer of a tool
+/// call, a read or a prompt (an input-required result, a multi round-trip
+/// request): the client fulfils its input requests with the same handlers
+/// (elicitation; sampling and roots, which that revision deprecates) and
+/// asks again with the answers and the server's state, as it came, at
+/// most [maxInputRounds] times; an input request it has no handler for
+/// fails the call. Each round waits [requestTimeout] at most.
 ///
 /// ```dart
 /// final client = McpClient(
@@ -83,6 +138,7 @@ final class McpClient {
     this.requestTimeout = const Duration(seconds: 20),
     this.callTimeout,
     this.maxPages = defaultMaxPages,
+    this.maxInputRounds = defaultMaxInputRounds,
     List<McpRoot>? roots,
     this.rootChangeNotification = true,
     this.sampling,
@@ -99,6 +155,10 @@ final class McpClient {
 
   /// The most pages of a list read by default.
   static const defaultMaxPages = 1000;
+
+  /// The most retries with input of one request by default: 10, as the
+  /// MCP Java SDK's `McpClient.DEFAULT_MAX_INPUT_ROUNDS`.
+  static const defaultMaxInputRounds = 10;
 
   /// The connection's name, such as `books`.
   final String name;
@@ -125,6 +185,10 @@ final class McpClient {
   /// gives more, or the same `nextCursor` twice, fails the list with an
   /// [McpError].
   final int maxPages;
+
+  /// The most times a 2026-07-28 request is asked again with input: a
+  /// server that asks for more fails it with an [McpError].
+  final int maxInputRounds;
 
   /// Whether a change of [roots] is told to the server
   /// (`notifications/roots/list_changed`), and the roots capability says
@@ -178,6 +242,7 @@ final class McpClient {
   var _nextId = 1;
   var _started = false;
   var _closed = false;
+  Future<void>? _starting;
   Future<void>? _initializing;
 
   /// What the client offers: the capabilities given, the roots (when it
@@ -211,8 +276,9 @@ final class McpClient {
 
   /// Initializes the connection once (again after the session ended):
   /// `initialize` and `notifications/initialized`, or, for
-  /// [McpClientProtocol.modern], `server/discover`. A closed client
-  /// throws an [McpError].
+  /// [McpClientProtocol.modern], `server/discover` (which a request does
+  /// not need: only this asks for it); then a listening transport opens
+  /// its stream. A closed client throws an [McpError].
   Future<void> initialize() {
     if (_closed) {
       return Future.error(_closedError());
@@ -229,20 +295,34 @@ final class McpClient {
   McpError _closedError() =>
       McpError(McpError.internalError, "The MCP client '$name' is closed");
 
-  Future<void> _initialize() async {
-    if (!_started) {
-      await transport.start(_received);
-      if (_closed) {
-        // Closed while the transport started (a process launched in the
-        // meantime): end it again, so nothing is left running.
-        await transport
-            .close(timeout: requestTimeout)
-            .timeout(requestTimeout + _closeGrace)
-            .catchError((Object _) {});
-        throw _closedError();
-      }
-      _started = true;
+  // Starts the transport once (again after a start that failed).
+  Future<void> _start() => _starting ??= _startTransport().then(
+    (_) {},
+    onError: (Object error, StackTrace stackTrace) {
+      _starting = null;
+      Error.throwWithStackTrace(error, stackTrace);
+    },
+  );
+
+  Future<void> _startTransport() async {
+    if (_started) {
+      return;
     }
+    await transport.start(_received);
+    if (_closed) {
+      // Closed while the transport started (a process launched in the
+      // meantime): end it again, so nothing is left running.
+      await transport
+          .close(timeout: requestTimeout)
+          .timeout(requestTimeout + _closeGrace)
+          .catchError((Object _) {});
+      throw _closedError();
+    }
+    _started = true;
+  }
+
+  Future<void> _initialize() async {
+    await _start();
     final Map<String, Object?> result;
     if (protocol == McpClientProtocol.modern) {
       result = await _request('server/discover', {'_meta': _meta()});
@@ -296,10 +376,24 @@ final class McpClient {
   }
 
   /// The server's tools, every page.
-  Future<List<McpToolDefinition>> listTools() async => [
-    for (final tool in await _pages('tools/list', 'tools'))
-      McpToolDefinition.fromJson(tool),
-  ];
+  Future<List<McpToolDefinition>> listTools() async =>
+      (await listToolListing()).tools;
+
+  /// The server's tools, every page, with how long the listing may be kept
+  /// and by whom, as a 2026-07-28 server says (`ttlMs`, `cacheScope`): the
+  /// shortest time of its pages, public only when every page is; a listing
+  /// of an earlier revision may not be kept.
+  ///
+  /// Spring AI (Java): the MCP Java SDK's `ToolsPage` (`ttlMs`,
+  /// `cacheScope`) of the modern client's listing.
+  Future<McpToolListing> listToolListing() async {
+    final listing = await _listing('tools/list', 'tools');
+    return McpToolListing(
+      [for (final tool in listing.items) McpToolDefinition.fromJson(tool)],
+      ttl: listing.ttl,
+      cacheScope: listing.scope,
+    );
+  }
 
   /// Calls the tool [name] with [arguments]; its progress reaches
   /// [onProgress] and the [progressConsumers]. Each request of the call
@@ -357,7 +451,7 @@ final class McpClient {
     }
     try {
       return McpCallToolResult.fromJson(
-        await _request('tools/call', {
+        await _withInput('tools/call', {
           'name': name,
           'arguments': arguments,
           '_meta': {...?meta, 'progressToken': ?token, ..._meta()},
@@ -386,7 +480,7 @@ final class McpClient {
   /// What the resource [uri] holds.
   Future<McpReadResourceResult> readResource(String uri) async =>
       McpReadResourceResult.fromJson(
-        await _request('resources/read', {'uri': uri, '_meta': _meta()}),
+        await _withInput('resources/read', {'uri': uri, '_meta': _meta()}),
       );
 
   /// The server's prompts, every page.
@@ -400,7 +494,7 @@ final class McpClient {
     String name, [
     Map<String, String> arguments = const {},
   ]) async => McpGetPromptResult.fromJson(
-    await _request('prompts/get', {
+    await _withInput('prompts/get', {
       'name': name,
       'arguments': arguments,
       '_meta': _meta(),
@@ -507,11 +601,21 @@ final class McpClient {
         .timeout(requestTimeout + _closeGrace);
   }
 
+  Future<List<Map<String, Object?>>> _pages(String method, String key) async =>
+      (await _listing(method, key)).items;
+
   // Every page of a list, until a page without a nextCursor: a cursor seen
   // before, one that is no string, or more than maxPages pages fail it.
-  Future<List<Map<String, Object?>>> _pages(String method, String key) async {
+  // With how long it may be kept (the shortest ttlMs of its pages, 0 when
+  // one has none) and by whom (public only when every page says so).
+  Future<
+    ({List<Map<String, Object?>> items, Duration ttl, McpCacheScope scope})
+  >
+  _listing(String method, String key) async {
     final items = <Map<String, Object?>>[];
     final cursors = <String>{};
+    var ttl = -1;
+    var public = true;
     String? cursor;
     for (var page = 1; ; page++) {
       final result = await _request(method, {
@@ -519,9 +623,19 @@ final class McpClient {
         '_meta': _meta(),
       });
       items.addAll(McpJsonFields.objects(result, key));
+      final pageTtl = switch (result['ttlMs']) {
+        final int millis when millis > 0 => millis,
+        _ => 0,
+      };
+      ttl = ttl < 0 || pageTtl < ttl ? pageTtl : ttl;
+      public = public && result['cacheScope'] == McpCacheScope.public.name;
       switch (result['nextCursor']) {
         case null:
-          return items;
+          return (
+            items: items,
+            ttl: Duration(milliseconds: ttl),
+            scope: public ? McpCacheScope.public : McpCacheScope.private,
+          );
         case final String next when !cursors.add(next):
           throw McpError(
             McpError.internalError,
@@ -557,15 +671,106 @@ final class McpClient {
         }
       : const {};
 
+  // The result of [method], a multi round-trip request of 2026-07-28: an
+  // input-required answer has its input requests fulfilled by the
+  // client's handlers (all of them checked before any runs, then run
+  // together) and is asked again with their answers and the server's
+  // requestState as it came, with a new id, until the result is complete
+  // or maxInputRounds retries have passed; a retry the server asks for
+  // with its state only waits a little first (50 ms, doubled up to
+  // 250 ms). Each round waits requestTimeout at most.
+  //
+  // Spring AI (Java): the MCP Java SDK's `MultiRoundTripRequest`.
+  Future<Map<String, Object?>> _withInput(
+    String method,
+    Map<String, Object?> params,
+  ) async {
+    var round = params;
+    var stateOnly = 0;
+    for (var retries = 0; ; retries++) {
+      final result = await _request(method, round, inputRequired: true);
+      if (result['resultType'] != McpInputRequiredResult.resultType) {
+        return result;
+      }
+      if (retries == maxInputRounds) {
+        throw McpError(
+          McpError.internalError,
+          "The MCP server '$name' still required input for $method after "
+          '$maxInputRounds rounds',
+        );
+      }
+      final inputRequired = McpInputRequiredResult.fromJson(result);
+      final responses = await _respond(method, inputRequired.inputRequests);
+      if (inputRequired.inputRequests.isEmpty) {
+        stateOnly++;
+        await Future<void>.delayed(_backoff(stateOnly));
+      } else {
+        stateOnly = 0;
+      }
+      round = {
+        ...params,
+        if (responses.isNotEmpty) 'inputResponses': responses,
+        'requestState': ?inputRequired.requestState,
+      };
+    }
+  }
+
+  // The wait before the n-th retry in a row the server asked for with its
+  // state only: 50 ms, doubled, 250 ms at most.
+  static Duration _backoff(int n) {
+    final millis = 50 * (1 << (n - 1).clamp(0, 10));
+    return Duration(milliseconds: millis > 250 ? 250 : millis);
+  }
+
+  // The answers of the client's handlers to [requests], by their keys: an
+  // elicitation by [elicitation], a sampling by [sampling], the roots by
+  // [roots]; a request the client has no handler for fails the call
+  // before any handler runs (the client did not declare it), and so does
+  // a handler that fails.
+  Future<Map<String, Object?>> _respond(
+    String method,
+    Map<String, McpInputRequest> requests,
+  ) async {
+    final pending = <String, Future<Map<String, Object?>> Function()>{};
+    for (final MapEntry(:key, value: request) in requests.entries) {
+      final elicit = elicitation;
+      final sample = sampling;
+      final roots = _roots;
+      pending[key] = switch (request.method) {
+        McpInputRequest.elicitMethod when elicit != null =>
+          () async => (await elicit(request.elicitRequest!)).toJson(),
+        McpInputRequest.createMessageMethod when sample != null =>
+          () async => (await sample(request.createMessageRequest!)).toJson(),
+        McpInputRequest.listRootsMethod when roots != null => () async => {
+          'roots': [for (final root in roots) root.toJson()],
+        },
+        final other => throw McpError(
+          McpError.invalidRequest,
+          "The MCP server '$name' asked for $other (the input request "
+          "'$key' of $method), which this client has no handler for",
+        ),
+      };
+    }
+    final keys = pending.keys.toList();
+    final answers = await Future.wait([
+      for (final key in keys) pending[key]!(),
+    ]);
+    return {for (final (i, key) in keys.indexed) key: answers[i]};
+  }
+
   Future<Map<String, Object?>> _request(
     String method,
     Map<String, Object?> params, {
     bool again = true,
+    bool inputRequired = false,
   }) async {
     if (_closed) {
       throw _closedError();
     }
-    if (method != 'initialize' && method != 'server/discover') {
+    if (protocol == McpClientProtocol.modern) {
+      // No handshake: the transport started, nothing asked of the server.
+      await _start();
+    } else if (method != 'initialize') {
       await initialize();
     }
     final cleaned = {
@@ -584,20 +789,37 @@ final class McpClient {
       }
       protocolVersion = null;
       _initializing = null;
-      return await _request(method, params, again: false);
+      return await _request(
+        method,
+        params,
+        again: false,
+        inputRequired: inputRequired,
+      );
     }
     switch (answer) {
       case McpJsonRpcErrorResponse(:final error):
         throw error;
-      case McpJsonRpcResponse(:final result)
-          when result['resultType'] == 'input_required':
-        throw McpError(
-          McpError.internalError,
-          'The MCP server $name needs more input for $method (a multi '
-          'round-trip request), which this client does not give',
-        );
       case McpJsonRpcResponse(:final result):
-        return result;
+        switch (result['resultType']) {
+          case null || 'complete':
+            return result;
+          case McpInputRequiredResult.resultType
+              when inputRequired && protocol == McpClientProtocol.modern:
+            return result;
+          case McpInputRequiredResult.resultType:
+            throw McpError(
+              McpError.internalError,
+              "The MCP server '$name' answered $method with input_required, "
+              'which only a 2026-07-28 tools/call, resources/read or '
+              'prompts/get may',
+            );
+          case final other:
+            throw McpError(
+              McpError.internalError,
+              "The MCP server '$name' answered $method with the resultType "
+              '$other, which this client does not know',
+            );
+        }
       default:
         throw McpError(McpError.internalError, 'No answer to $method');
     }

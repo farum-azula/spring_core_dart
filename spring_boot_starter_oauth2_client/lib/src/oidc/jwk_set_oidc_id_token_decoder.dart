@@ -6,6 +6,7 @@ import 'package:spring_boot_starter_oauth2_client/src/core/crypto_primitives.dar
 import 'package:spring_boot_starter_oauth2_client/src/core/log_support.dart';
 import 'package:spring_boot_starter_oauth2_client/src/core/oauth2_error.dart';
 import 'package:spring_boot_starter_oauth2_client/src/core/since.dart';
+import 'package:spring_boot_starter_oauth2_client/src/core/token_validator.dart';
 import 'package:spring_boot_starter_oauth2_client/src/oidc/oidc_id_token.dart';
 import 'package:spring_boot_starter_oauth2_client/src/oidc/oidc_id_token_decoder.dart';
 import 'package:spring_boot_starter_oauth2_client/src/oidc/oidc_id_token_validator.dart';
@@ -14,36 +15,40 @@ import 'package:spring_web_dart/spring_web_dart.dart';
 
 const _log = SpringLog('spring.security.oauth2.client.oidc');
 
-/// An [OidcIdTokenDecoder] that verifies the ID token's signature with the
-/// provider's public keys (its JWK Set), then checks its claims: for ID
-/// tokens that did not come straight from the token endpoint.
+/// The starter's [OidcIdTokenDecoder]: it verifies the ID token's
+/// signature with the provider's public keys (its JWK Set), then checks
+/// its claims, as Spring's `OidcIdTokenDecoderFactory` does for every ID
+/// token.
 ///
-/// An app usually gets its ID token from the token endpoint over TLS, and
-/// [TokenEndpointOidcIdTokenDecoder] may trust it without a signature
-/// check. A token handed over by someone else is different: Sign in with
-/// Apple's sheet gives the app an identity token from the operating
-/// system, not from a TLS connection the app opened. This decoder makes
-/// such a token trusted the way a server does: the signature must verify
-/// with a key of the registration's `jwk-set-uri` (fetched over HTTPS,
-/// cached, fetched once more for an unknown `kid`, at most once a
-/// minute), with an algorithm of [algorithms] (RS256 by default; ES256
-/// can be added). `alg: none`, HS*, keys sent inside the token (`jwk`,
+/// The starter declares one on the `httpTransport` bean as the
+/// `oidcIdTokenDecoder` bean, which the logins and the refreshes of
+/// authorized clients use; Sign in with Apple's sheet, whose identity
+/// token comes from the operating system and not from a TLS connection
+/// the app opened, is checked the same way. The signature must verify
+/// with a key of the registration's `jwk-set-uri` (discovered from its
+/// `issuer-uri`; fetched over HTTPS, cached, fetched once more for an
+/// unknown `kid`, at most once a minute), with an algorithm of
+/// [algorithms] (RS256 by default, as in Spring; ES256 can be added). The
+/// JWK Set's host must be on the transport's allow list: the hosts the
+/// provider properties name are (`OAuth2ProviderAllowedAddresses`), and so
+/// is the `jwks_uri` of a discovered provider. A registration without a
+/// `jwk-set-uri` fails with `missing_signature_verifier`, as in Spring.
+/// `alg: none`, HS*, keys sent inside the token (`jwk`,
 /// `jku`, `x5u`, `x5c`), `crit` headers, RSA keys under 2 048 bits or
 /// with an exponent of 1 (or even, or over 64 bits) and EC points off
 /// their curve are refused. The `typ` header must be `JWT` (in any case)
 /// or missing (or blank), as Spring Security 7.1's
 /// `JwtTypeValidator.jwt()` checks ID tokens on a server: a logout token
 /// (`logout+jwt`), an access token (`at+jwt`) or a security event token
-/// (`secevent+jwt`) signed by the same keys is not an ID token. Then
-/// [OidcIdTokenValidator]
+/// (`secevent+jwt`) signed by the same keys is not an ID token. Then the
+/// validator of `validatorFactory` ([OidcIdTokenValidator] by default)
 /// checks the issuer, the audience, `azp`, the expiry and the issue time.
-/// The `nonce` is the caller's to check
-/// ([OidcIdTokenValidator.validateNonce]).
+/// The `nonce` is checked by the login, against the one its authorization
+/// request kept ([OidcIdTokenValidator.validateNonce]), as Spring's
+/// `OidcAuthorizationCodeAuthenticationProvider` does.
 ///
-/// `spring_boot_starter_flutter_security` uses it for Sign in with
-/// Apple's identity token. Servers keep the security starter's
-/// `OidcIdTokenDecoderFactory`, which does the same with the full JOSE
-/// code of the resource server.
+/// Servers keep the security starter's `OidcIdTokenDecoderFactory`, which
+/// does the same with the full JOSE code of the resource server.
 ///
 /// ```dart
 /// final decoder = JwkSetOidcIdTokenDecoder(transport);
@@ -51,13 +56,18 @@ const _log = SpringLog('spring.security.oauth2.client.oidc');
 /// ```
 ///
 /// Spring (Java): `OidcIdTokenDecoderFactory` (a `NimbusJwtDecoder` on
-/// the registration's JWK Set URI per registration), of which this is
-/// the part an app needs.
+/// the registration's JWK Set URI per registration, RS256 by default,
+/// `JwtValidators.createDefaultWithValidators(OidcIdTokenValidator)`), of
+/// which this is the part a client needs; no HS* (the client secret as a
+/// key).
 final class JwkSetOidcIdTokenDecoder implements OidcIdTokenDecoder {
   /// A decoder fetching the keys through [transport] (with a
   /// `RestClient`, redirects not followed), accepting [algorithms]
-  /// (`RS256` and `ES256` are known); [clockSkew] and [clock] go to the
-  /// claim checks.
+  /// (`RS256` and `ES256` are known). With a `null` [transport], each JWK
+  /// Set URL gets a `RestClient` of its own that calls only that URL's
+  /// host on its port. `validatorFactory` makes the claim checks of a
+  /// registration ([OidcIdTokenValidator] with [clockSkew] and [clock] by
+  /// default).
   ///
   /// Throws an [ArgumentError] for an empty or unknown algorithm.
   JwkSetOidcIdTokenDecoder(
@@ -65,12 +75,15 @@ final class JwkSetOidcIdTokenDecoder implements OidcIdTokenDecoder {
     Set<String> algorithms = const {'RS256'},
     this.clockSkew = const Duration(seconds: 60),
     DateTime Function()? clock,
+    this._validatorFactory,
   }) : algorithms = Set.unmodifiable(algorithms),
        _clock = clock ?? DateTime.now,
-       _rest = RestClient.builder()
-           .transport(transport)
-           .followRedirects(false)
-           .build() {
+       _rest = transport == null
+           ? null
+           : RestClient.builder()
+                 .transport(transport)
+                 .followRedirects(false)
+                 .build() {
     if (algorithms.isEmpty ||
         algorithms.any((a) => a != 'RS256' && a != 'ES256')) {
       throw ArgumentError.value(
@@ -81,10 +94,14 @@ final class JwkSetOidcIdTokenDecoder implements OidcIdTokenDecoder {
     }
   }
 
-  /// The transport of the JWK Set requests.
-  final HttpTransport transport;
+  /// The transport of the JWK Set requests; `null` for one per JWK Set
+  /// host.
+  final HttpTransport? transport;
 
-  final RestClient _rest;
+  final RestClient? _rest;
+  final Map<String, RestClient> _restByOrigin = {};
+  final OAuth2TokenValidator<OidcIdToken> Function(ClientRegistration)?
+  _validatorFactory;
 
   /// The signature algorithms accepted.
   final Set<String> algorithms;
@@ -94,6 +111,10 @@ final class JwkSetOidcIdTokenDecoder implements OidcIdTokenDecoder {
 
   final DateTime Function() _clock;
   final Map<String, _KeySet> _keys = {};
+
+  /// The error code of a registration without a JWK Set URI, as Spring's
+  /// `OidcIdTokenDecoderFactory`.
+  static const missingSignatureVerifierErrorCode = 'missing_signature_verifier';
 
   static const int _maxJwkSetBytes = 512 * 1024;
   static const _refetchInterval = Duration(minutes: 1);
@@ -115,11 +136,13 @@ final class JwkSetOidcIdTokenDecoder implements OidcIdTokenDecoder {
     );
     final jwkSetUri = registration.providerDetails.jwkSetUri;
     if (jwkSetUri == null || jwkSetUri.isEmpty) {
-      fail(
+      final error = OAuth2Error(
+        missingSignatureVerifierErrorCode,
         'Failed to find a Signature Verifier for Client Registration: '
         "'${registration.registrationId}'. Check to ensure you have "
         'configured the JwkSet URI.',
       );
+      throw OAuth2AuthenticationException(error, error.toString());
     }
     final OidcIdToken idToken;
     try {
@@ -171,11 +194,10 @@ final class JwkSetOidcIdTokenDecoder implements OidcIdTokenDecoder {
         'typ value needs to be one of [JWT]',
       );
     }
-    final result = OidcIdTokenValidator(
-      registration,
-      clockSkew: clockSkew,
-      clock: _clock,
-    ).validate(idToken);
+    final validator =
+        _validatorFactory?.call(registration) ??
+        OidcIdTokenValidator(registration, clockSkew: clockSkew, clock: _clock);
+    final result = validator.validate(idToken);
     if (result.hasErrors) {
       throw OAuth2AuthenticationException(result.errors.first);
     }
@@ -208,7 +230,7 @@ final class JwkSetOidcIdTokenDecoder implements OidcIdTokenDecoder {
     );
     final HttpResponse response;
     try {
-      response = await _rest
+      response = await _restFor(Uri.parse(jwkSetUri))
           .get()
           .uri(Uri.parse(jwkSetUri))
           .accept('application/json, application/jwk-set+json')
@@ -244,6 +266,19 @@ final class JwkSetOidcIdTokenDecoder implements OidcIdTokenDecoder {
           '${logEndpoint(Uri.parse(jwkSetUri))}',
     );
     return keys;
+  }
+
+  // The application's transport, else a client of its own for the host of
+  // [uri] on its port.
+  RestClient _restFor(Uri uri) {
+    if (_rest case final rest?) {
+      return rest;
+    }
+    final origin = '${Uri(scheme: uri.scheme, host: uri.host, port: uri.port)}';
+    return _restByOrigin[origin] ??= RestClient.builder()
+        .baseUrl(origin)
+        .followRedirects(false)
+        .build();
   }
 
   static Map<String, Object?>? _json(String part) {

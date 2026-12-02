@@ -58,6 +58,25 @@ class NestedRegistrar implements BeanRegistrar {
   }
 }
 
+// Records what BeanRegistry.containsBean* answers before and after it
+// registers a clock.
+class _ProbingRegistrar implements BeanRegistrar {
+  const _ProbingRegistrar(this.seen);
+
+  final Map<String, bool> seen;
+
+  @override
+  void register(BeanRegistry registry, Environment environment) {
+    seen['repo'] = registry.containsBean('repo');
+    seen['missing'] = registry.containsBean('missing');
+    seen['Repo'] = registry.containsBeanOfType(Repo);
+    seen['Clock before'] = registry.containsBeanOfType(Clock);
+    registry.registerBean<Clock>((_) => Clock(), name: 'clock');
+    seen['Clock after'] = registry.containsBeanOfType(Clock);
+    seen['clock after'] = registry.containsBean('clock');
+  }
+}
+
 class RepoSelector implements ImportSelector, EnvironmentAware {
   late Environment environment;
 
@@ -249,6 +268,25 @@ void main() {
       expect(ctx.containsBeanDefinition('Repo#0'), isTrue);
       expect(ctx.isPrototype('repo'), isTrue);
       expect(ctx.getBeanByName('repo'), isNot(same(ctx.getBeanByName('repo'))));
+    });
+
+    test('containsBean and containsBeanOfType see what is registered', () {
+      final seen = <String, bool>{};
+      final ctx = context([
+        BeanModule('app', [
+          BeanDefinition<Repo>(name: 'repo', create: (_) => Repo()),
+        ]),
+        _ProbingRegistrar(seen),
+      ])..refresh();
+      expect(seen, {
+        'repo': true,
+        'missing': false,
+        'Repo': true,
+        'Clock before': false,
+        'Clock after': true,
+        'clock after': true,
+      });
+      expect(ctx.containsBean('clock'), isTrue);
     });
 
     test('the registrar reads the environment', () {

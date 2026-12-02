@@ -73,6 +73,23 @@ abstract interface class Mapping {
   /// `Content-Type` is one of them (otherwise the answer is a 415).
   /// `null`: any body.
   String? get consumes;
+
+  /// The API version the mapping answers, when the server reads one from
+  /// its requests (`spring.mvc.apiversion.*`,
+  /// `WebMvcConfigurer.configureApiVersioning`):
+  ///
+  /// - `'1.2'`, a fixed version: requests for that version only;
+  /// - `'1.2+'`, a baseline: that version and the supported versions
+  ///   above it, until a mapping of the same request with a higher
+  ///   version takes over;
+  /// - `null`: any version, after every mapping with a version.
+  ///
+  /// Of the mappings at or below the request's version the highest is
+  /// chosen; when it is a fixed version that is not the request's, the
+  /// answer is a 400 (`NotAcceptableApiVersionException`). On a class, it
+  /// is the version of the methods that have none. A version without API
+  /// versioning in the application stops the start.
+  String? get version;
 }
 
 /// Maps HTTP requests of any method to a method, or, on a controller
@@ -123,17 +140,20 @@ class RequestMapping implements Mapping {
     : method = HttpMethod.get,
       headers = const [],
       produces = null,
-      consumes = null;
+      consumes = null,
+      version = null;
 
   /// Sets every attribute by name: on a method, to choose another HTTP
   /// [method] (`GET` by default); on a class, to add [produces],
-  /// [consumes] or [headers] (`'Name=value'` entries) for all methods.
+  /// [consumes], [headers] (`'Name=value'` entries) or the API [version]
+  /// for all methods.
   const RequestMapping.of({
     this.path = '',
     this.method = HttpMethod.get,
     this.headers = const [],
     this.produces,
     this.consumes,
+    this.version,
   });
 
   @override
@@ -150,6 +170,9 @@ class RequestMapping implements Mapping {
 
   @override
   final String? consumes;
+
+  @override
+  final String? version;
 }
 
 /// Maps HTTP `GET` requests to a method of a controller, which answers
@@ -198,15 +221,18 @@ class GetMapping implements Mapping {
   const GetMapping([this.path = ''])
     : headers = const [],
       produces = null,
-      consumes = null;
+      consumes = null,
+      version = null;
 
   /// Maps `GET` requests with every attribute by name: [path], [headers]
-  /// (`'Name=value'` entries), [produces] and [consumes].
+  /// (`'Name=value'` entries), [produces], [consumes] and the API
+  /// [version].
   const GetMapping.of({
     this.path = '',
     this.headers = const [],
     this.produces,
     this.consumes,
+    this.version,
   });
 
   @override
@@ -223,6 +249,9 @@ class GetMapping implements Mapping {
 
   @override
   final String? consumes;
+
+  @override
+  final String? version;
 }
 
 /// Maps HTTP `POST` requests to a method of a controller, which answers
@@ -260,15 +289,18 @@ class PostMapping implements Mapping {
   const PostMapping([this.path = ''])
     : headers = const [],
       produces = null,
-      consumes = null;
+      consumes = null,
+      version = null;
 
   /// Maps `POST` requests with every attribute by name: [path], [headers]
-  /// (`'Name=value'` entries), [produces] and [consumes].
+  /// (`'Name=value'` entries), [produces], [consumes] and the API
+  /// [version].
   const PostMapping.of({
     this.path = '',
     this.headers = const [],
     this.produces,
     this.consumes,
+    this.version,
   });
 
   @override
@@ -285,6 +317,9 @@ class PostMapping implements Mapping {
 
   @override
   final String? consumes;
+
+  @override
+  final String? version;
 }
 
 /// Maps HTTP `PUT` requests to a method of a controller, which answers
@@ -316,15 +351,18 @@ class PutMapping implements Mapping {
   const PutMapping([this.path = ''])
     : headers = const [],
       produces = null,
-      consumes = null;
+      consumes = null,
+      version = null;
 
   /// Maps `PUT` requests with every attribute by name: [path], [headers]
-  /// (`'Name=value'` entries), [produces] and [consumes].
+  /// (`'Name=value'` entries), [produces], [consumes] and the API
+  /// [version].
   const PutMapping.of({
     this.path = '',
     this.headers = const [],
     this.produces,
     this.consumes,
+    this.version,
   });
 
   @override
@@ -341,6 +379,9 @@ class PutMapping implements Mapping {
 
   @override
   final String? consumes;
+
+  @override
+  final String? version;
 }
 
 /// Maps HTTP `PATCH` requests to a method of a controller, which answers
@@ -373,15 +414,18 @@ class PatchMapping implements Mapping {
   const PatchMapping([this.path = ''])
     : headers = const [],
       produces = null,
-      consumes = null;
+      consumes = null,
+      version = null;
 
   /// Maps `PATCH` requests with every attribute by name: [path], [headers]
-  /// (`'Name=value'` entries), [produces] and [consumes].
+  /// (`'Name=value'` entries), [produces], [consumes] and the API
+  /// [version].
   const PatchMapping.of({
     this.path = '',
     this.headers = const [],
     this.produces,
     this.consumes,
+    this.version,
   });
 
   @override
@@ -398,6 +442,9 @@ class PatchMapping implements Mapping {
 
   @override
   final String? consumes;
+
+  @override
+  final String? version;
 }
 
 /// Maps HTTP `DELETE` requests to a method of a controller, which
@@ -428,15 +475,18 @@ class DeleteMapping implements Mapping {
   const DeleteMapping([this.path = ''])
     : headers = const [],
       produces = null,
-      consumes = null;
+      consumes = null,
+      version = null;
 
   /// Maps `DELETE` requests with every attribute by name: [path],
-  /// [headers] (`'Name=value'` entries), [produces] and [consumes].
+  /// [headers] (`'Name=value'` entries), [produces], [consumes] and the API
+  /// [version].
   const DeleteMapping.of({
     this.path = '',
     this.headers = const [],
     this.produces,
     this.consumes,
+    this.version,
   });
 
   @override
@@ -453,6 +503,9 @@ class DeleteMapping implements Mapping {
 
   @override
   final String? consumes;
+
+  @override
+  final String? version;
 }
 
 /// Binds a method parameter to a `{variable}` of the mapping's path.

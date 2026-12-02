@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_security/src/jwt/bearer.dart';
 import 'package:spring_boot_starter_security/src/jwt/jose.dart';
 import 'package:spring_security_core/spring_security_core.dart';
@@ -42,9 +41,8 @@ import 'package:spring_security_core/spring_security_core.dart';
 /// must carry with exact values, whatever the keys.
 ///
 /// Spring (Java): Spring Boot's `SecurityProperties` and
-/// `OAuth2ResourceServerProperties`, with the same names; `secret-key`,
-/// `required-claims` and a path in `authorities-claim-name` are not in
-/// Spring Boot.
+/// `OAuth2ResourceServerProperties`, with the same names; `secret-key`
+/// and `required-claims` are not in Spring Boot.
 @ConfigurationProperties('spring.security')
 class SecurityProperties {
   /// The default user, made when the application has no user store.
@@ -174,13 +172,19 @@ class SecurityJwtProperties {
   /// Put before each authority read from the token.
   String authorityPrefix = 'SCOPE_';
 
-  /// The claim whose values are the user's authorities; without it the
-  /// `scope` claim, else `scp`. When the token has no claim of that name,
-  /// a name with dots is a path into nested objects (`realm_access.roles`).
+  /// The top-level claim whose values are the user's authorities; without
+  /// it the `scope` claim, else `scp`.
   String? authoritiesClaimName;
 
-  /// The character that splits a text claim into authorities.
-  String authoritiesClaimDelimiter = ' ';
+  /// The text that splits a text claim into authorities. Default: a
+  /// space.
+  String? authoritiesClaimDelimiter;
+
+  /// SpEL expressions over the token's claims that give the authorities,
+  /// such as `[realm_access][roles]` for a claim inside another; their
+  /// authorities are combined. Not with `authorities-claim-name` or
+  /// `authorities-claim-delimiter`.
+  List<String> authoritiesClaimExpressions = [];
 
   /// The claim that names the user of a bearer token.
   String principalClaimName = 'sub';
@@ -354,18 +358,69 @@ extension SecurityPropertiesValues on SecurityProperties {
       issuerUri != null || jwkSetUri != null || _text(_jwt.secretKey) != null;
 
   /// A [JwtAuthenticationConverter] following `authority-prefix`
-  /// (`SCOPE_`, may be empty), `authorities-claim-name` (a claim, or a
-  /// path into nested objects), `authorities-claim-delimiter` (a space)
-  /// and `principal-claim-name` (`sub`).
+  /// (`SCOPE_`, may be empty), `authorities-claim-name` (a top-level
+  /// claim), `authorities-claim-delimiter` (a space) or
+  /// `authorities-claim-expressions` (SpEL over the claims, each read by
+  /// an [ExpressionJwtGrantedAuthoritiesConverter]), and
+  /// `principal-claim-name` (`sub`), as Spring Boot's
+  /// `JwtConverterConfiguration`.
+  ///
+  /// Throws a [StateError] when `authorities-claim-expressions` is set
+  /// together with `authorities-claim-name` or
+  /// `authorities-claim-delimiter` (Spring Boot refuses them together),
+  /// and an [ArgumentError] for an expression that does not parse.
   JwtAuthenticationConverter get jwtAuthenticationConverter =>
       JwtAuthenticationConverter(
-        authoritiesConverter: JwtGrantedAuthoritiesConverter(
-          authorityPrefix: _jwt.authorityPrefix,
-          authoritiesClaimName: _text(_jwt.authoritiesClaimName),
-          authoritiesClaimDelimiter: _jwt.authoritiesClaimDelimiter,
-        ),
+        authoritiesConverter: _authoritiesConverter(),
         principalClaimName: _text(_jwt.principalClaimName) ?? 'sub',
       );
+
+  JwtGrantedAuthoritiesSource _authoritiesConverter() {
+    const prefix = 'spring.security.oauth2.resourceserver.jwt';
+    final expressions = _texts(_jwt.authoritiesClaimExpressions);
+    if (expressions.isEmpty) {
+      return JwtGrantedAuthoritiesConverter(
+        authorityPrefix: _jwt.authorityPrefix,
+        authoritiesClaimName: _text(_jwt.authoritiesClaimName),
+        authoritiesClaimDelimiter: _jwt.authoritiesClaimDelimiter ?? ' ',
+      );
+    }
+    for (final (key, value) in [
+      ('authorities-claim-name', _text(_jwt.authoritiesClaimName)),
+      ('authorities-claim-delimiter', _jwt.authoritiesClaimDelimiter),
+    ]) {
+      if (value != null) {
+        throw StateError(
+          '$prefix.authorities-claim-expressions and $prefix.$key are both '
+          'set: the authorities come from the expressions or from the '
+          'claim, set only one',
+        );
+      }
+    }
+    final parser = SpelExpressionParser();
+    final converters = [
+      for (final expression in expressions)
+        ExpressionJwtGrantedAuthoritiesConverter(
+          _parsed(parser, expression),
+          authorityPrefix: _jwt.authorityPrefix,
+        ),
+    ];
+    return converters.length == 1
+        ? converters.single
+        : DelegatingJwtGrantedAuthoritiesConverter(converters);
+  }
+
+  static Expression _parsed(SpelExpressionParser parser, String expression) {
+    try {
+      return parser.parseExpression(expression);
+    } on ExpressionException catch (e) {
+      throw ArgumentError(
+        'spring.security.oauth2.resourceserver.jwt.'
+        'authorities-claim-expressions: $expression does not parse: '
+        '${e.message}',
+      );
+    }
+  }
 }
 
 String? _text(String? value) {

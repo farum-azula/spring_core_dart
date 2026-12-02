@@ -288,14 +288,21 @@ void main() {
           },
         },
       );
-      List<String> authorities(SecurityProperties properties) => [
-        for (final a
-            in properties.jwtAuthenticationConverter.convert(jwt).authorities)
-          ?a.authority,
-      ];
+      // The converted authorities, without the FACTOR_BEARER every
+      // conversion adds last.
+      List<String> authorities(SecurityProperties properties) {
+        final all = [
+          for (final a
+              in properties.jwtAuthenticationConverter.convert(jwt).authorities)
+            ?a.authority,
+        ];
+        expect(all.last, FactorGrantedAuthority.bearerAuthority);
+        return all.sublist(0, all.length - 1);
+      }
 
       final defaults = _properties({}).jwtAuthenticationConverter.convert(jwt);
       expect(defaults.name, 'ada');
+      expect(defaults.authorities.last, isA<FactorGrantedAuthority>());
       expect(authorities(_properties({})), ['SCOPE_read', 'SCOPE_write']);
       expect(authorities(_properties({'$_jwt.authority-prefix': 'AUTH_'})), [
         'AUTH_read',
@@ -318,20 +325,76 @@ void main() {
         authorities(_properties({'$_jwt.authorities-claim-name': 'groups'})),
         ['SCOPE_g1', 'SCOPE_g2'],
       );
+      // A top-level claim only, as in Spring: a name with dots is a name.
+      expect(
+        authorities(
+          _properties({'$_jwt.authorities-claim-name': 'realm_access.roles'}),
+        ),
+        isEmpty,
+      );
+      // A claim inside another: SpEL over the claims (Boot 4.1).
       expect(
         authorities(
           _properties({
-            '$_jwt.authorities-claim-name': 'realm_access.roles',
+            '$_jwt.authorities-claim-expressions': '[realm_access][roles]',
             '$_jwt.authority-prefix': 'ROLE_',
           }),
         ),
         ['ROLE_r1', 'ROLE_r2'],
       );
+      // Several expressions: every authority, once.
       expect(
         authorities(
-          _properties({'$_jwt.authorities-claim-name': 'realm_access.groups'}),
+          _properties({
+            '$_jwt.authorities-claim-expressions[0]': '[realm_access][roles]',
+            '$_jwt.authorities-claim-expressions[1]': '[groups]',
+            '$_jwt.authorities-claim-expressions[2]': '[groups]',
+          }),
+        ),
+        ['SCOPE_r1', 'SCOPE_r2', 'SCOPE_g1', 'SCOPE_g2'],
+      );
+      // A missing claim or a failing expression: no authorities.
+      expect(
+        authorities(
+          _properties({
+            '$_jwt.authorities-claim-expressions': '[realm_access][groups]',
+          }),
         ),
         isEmpty,
+      );
+      expect(
+        authorities(
+          _properties({'$_jwt.authorities-claim-expressions': '[nope][roles]'}),
+        ),
+        isEmpty,
+      );
+      // Not with authorities-claim-name or -delimiter, as Spring Boot.
+      for (final other in [
+        '$_jwt.authorities-claim-name',
+        '$_jwt.authorities-claim-delimiter',
+      ]) {
+        expect(
+          () => _properties({
+            '$_jwt.authorities-claim-expressions': '[groups]',
+            other: 'x',
+          }).jwtAuthenticationConverter,
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('$_jwt.authorities-claim-expressions'),
+                contains(other),
+              ),
+            ),
+          ),
+        );
+      }
+      expect(
+        () => _properties({
+          '$_jwt.authorities-claim-expressions': '[groups',
+        }).jwtAuthenticationConverter,
+        throwsArgumentError,
       );
       expect(
         _properties({'$_jwt.principal-claim-name': 'email'})

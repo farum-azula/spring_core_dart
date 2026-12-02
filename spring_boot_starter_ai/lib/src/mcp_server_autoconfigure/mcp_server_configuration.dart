@@ -7,6 +7,7 @@ import 'package:spring_boot_starter_ai/src/chat/messages/message_part.dart';
 import 'package:spring_boot_starter_ai/src/mcp/client/mcp_tool_callbacks.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart';
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_http_server_transport.dart';
+import 'package:spring_boot_starter_ai/src/mcp/server/mcp_request_state.dart';
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server.dart';
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server_features.dart';
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server_spec.dart';
@@ -55,6 +56,7 @@ class McpServerConfiguration {
     ToolExecutionExceptionProcessor? toolExecutionExceptionProcessor,
     ToolCallingProperties? toolCalling,
     List<ToolCallConfirmationPolicy>? confirmationPolicies,
+    McpRequestStateCodec? requestStateCodec,
   ) {
     final capabilities = properties.capabilities;
     final confirmation = ToolCallingConfiguration.confirmationPolicy(
@@ -111,7 +113,8 @@ class McpServerConfiguration {
           ..requestTimeout = properties.requestTimeout
           ..toolExecutionExceptionProcessor =
               toolExecutionExceptionProcessor ??
-              const DefaultToolExecutionExceptionProcessor();
+              const DefaultToolExecutionExceptionProcessor()
+          ..requestStateCodec = requestStateCodec ?? _requestStateCodec(modern);
     for (final customizer in customizers ?? const <McpServerCustomizer>[]) {
       customizer.customize(spec);
     }
@@ -158,6 +161,19 @@ class McpServerConfiguration {
   }
 
   static const _log = SpringLog('spring.ai.mcp.server');
+
+  // The HMAC codec of `request-state-secret` (32 bytes or more, or the
+  // startup stops) and `request-state-ttl`; without a secret, a random key
+  // of the process.
+  //
+  // Spring AI (Java): `McpServerModernAutoConfiguration.requestStateCodec`.
+  static McpRequestStateCodec _requestStateCodec(
+    McpServerModernProperties modern,
+  ) => switch (modern.requestStateSecret) {
+    final secret? when secret.trim().isNotEmpty =>
+      McpHmacRequestStateCodec.ofSecret(secret, ttl: modern.requestStateTtl),
+    _ => McpHmacRequestStateCodec(ttl: modern.requestStateTtl),
+  };
 
   // The application's tools, without those of its MCP clients unless
   // [exposeMcpClientTools], and without those [confirmation] names unless

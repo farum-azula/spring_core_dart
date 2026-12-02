@@ -1,0 +1,17 @@
+name: spring_inventory
+description: "The inventory of Spring's public API and configuration properties against the port's (roadmap/spring_parity.md): every type, member and property of the Spring versions the packages follow, found in the port, left out with a reason, or missing."
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+resolution: workspace
+
+dependencies:
+  # The port's public API, read from the source without resolving it.
+  analyzer: ">=14.3.0 <15.0.0"
+  # scope.yaml.
+  yaml: ^3.1.0
+
+dev_dependencies:
+  test: ^1.33.0

@@ -12,14 +12,16 @@
 import 'dart:async' as _i3;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/conditions.dart' as _i16;
+import 'package:spring_boot_dart/src/conditions.dart' as _i17;
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
-    as _i11;
+    as _i12;
 import 'package:spring_boot_starter_ai/src/embedding/embedding_model.dart'
-    as _i15;
+    as _i16;
 import 'package:spring_boot_starter_ai/src/embedding/embedding_model_observation.dart'
-    as _i14;
+    as _i15;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i10;
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart'
+    as _i11;
 import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_api.dart'
     as _i2;
 import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_configuration.dart'
@@ -27,7 +29,7 @@ import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_con
 import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_messages.dart'
     as _i4;
 import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_model.dart'
-    as _i13;
+    as _i14;
 import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart'
     as _i8;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
@@ -35,12 +37,12 @@ import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i5;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
-    as _i12;
+    as _i13;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i7;
 
-import 'openai_embedding.spring.introspection.dart' as _i17;
-import 'openai_embedding.spring.properties.dart' as _i18;
+import 'openai_embedding.spring.introspection.dart' as _i18;
+import 'openai_embedding.spring.properties.dart' as _i19;
 
 part 'openai_embedding.spring.proxies.dart';
 
@@ -80,8 +82,15 @@ class _$OpenAiEmbeddingConfigurationConfiguration
     _i1.Environment environment,
     _i9.AiResponseErrorHandler? errorHandler,
     _i10.ApiKey? apiKey,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment, errorHandler, apiKey];
+    final _$args = <Object?>[
+      properties,
+      environment,
+      errorHandler,
+      apiKey,
+      connectionDetails,
+    ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiEmbeddingGroup'] = _$args;
     }
@@ -103,6 +112,7 @@ class _$OpenAiEmbeddingConfigurationConfiguration
         (_$args[1] as _i1.Environment),
         (_$args[2] as _i9.AiResponseErrorHandler?),
         (_$args[3] as _i10.ApiKey?),
+        (_$args[4] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiEmbeddingGroup(
@@ -113,11 +123,14 @@ class _$OpenAiEmbeddingConfigurationConfiguration
         qualifier: r'openAiApiKey',
         name: r'apiKey',
       ),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i11.AiApiKeyContributor openAiEmbeddingApiKeys(
+  _i12.AiApiKeyContributor openAiEmbeddingApiKeys(
     _i8.OpenAiEmbeddingProperties properties,
     _i1.Environment environment,
   ) {
@@ -125,13 +138,13 @@ class _$OpenAiEmbeddingConfigurationConfiguration
     this._$arguments[r'openAiEmbeddingApiKeys'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'openAiEmbeddingApiKeys')
-          as _i11.AiApiKeyContributor);
+          as _i12.AiApiKeyContributor);
     } finally {
       this._$arguments.remove(r'openAiEmbeddingApiKeys');
     }
   }
 
-  _i11.AiApiKeyContributor _$openAiEmbeddingApiKeys(_i1.DependencyResolver r) {
+  _i12.AiApiKeyContributor _$openAiEmbeddingApiKeys(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'openAiEmbeddingApiKeys');
     if (_$args != null) {
       return super.openAiEmbeddingApiKeys(
@@ -146,21 +159,24 @@ class _$OpenAiEmbeddingConfigurationConfiguration
   }
 
   @override
-  _i12.AllowedAddressesContributor openAiEmbeddingAddresses(
+  _i13.AllowedAddressesContributor openAiEmbeddingAddresses(
     _i8.OpenAiEmbeddingProperties properties,
     _i1.Environment environment,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment];
-    this._$arguments[r'openAiEmbeddingAddresses'] = _$args;
+    final _$args = <Object?>[properties, environment, connectionDetails];
+    if (!_$args.contains(null)) {
+      this._$arguments[r'openAiEmbeddingAddresses'] = _$args;
+    }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiEmbeddingAddresses')
-          as _i12.AllowedAddressesContributor);
+          as _i13.AllowedAddressesContributor);
     } finally {
       this._$arguments.remove(r'openAiEmbeddingAddresses');
     }
   }
 
-  _i12.AllowedAddressesContributor _$openAiEmbeddingAddresses(
+  _i13.AllowedAddressesContributor _$openAiEmbeddingAddresses(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiEmbeddingAddresses');
@@ -168,22 +184,27 @@ class _$OpenAiEmbeddingConfigurationConfiguration
       return super.openAiEmbeddingAddresses(
         (_$args[0] as _i8.OpenAiEmbeddingProperties),
         (_$args[1] as _i1.Environment),
+        (_$args[2] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiEmbeddingAddresses(
       r.dependency<_i8.OpenAiEmbeddingProperties>(name: r'properties'),
       r.dependency<_i1.Environment>(name: r'environment'),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i13.OpenAiEmbeddingModel openAiEmbeddingModel(
+  _i14.OpenAiEmbeddingModel openAiEmbeddingModel(
     _i2.OpenAiEmbeddingApi api,
     _i8.OpenAiEmbeddingProperties properties,
     _i1.Environment environment,
     _i1.RetryTemplate? retryTemplate,
     _i1.ObservationRegistry? observationRegistry,
-    _i14.EmbeddingModelObservationConvention? observationConvention,
+    _i15.EmbeddingModelObservationConvention? observationConvention,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
     final _$args = <Object?>[
       api,
@@ -192,19 +213,20 @@ class _$OpenAiEmbeddingConfigurationConfiguration
       retryTemplate,
       observationRegistry,
       observationConvention,
+      connectionDetails,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiEmbeddingModel'] = _$args;
     }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiEmbeddingModel')
-          as _i13.OpenAiEmbeddingModel);
+          as _i14.OpenAiEmbeddingModel);
     } finally {
       this._$arguments.remove(r'openAiEmbeddingModel');
     }
   }
 
-  _i13.OpenAiEmbeddingModel _$openAiEmbeddingModel(_i1.DependencyResolver r) {
+  _i14.OpenAiEmbeddingModel _$openAiEmbeddingModel(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'openAiEmbeddingModel');
     if (_$args != null) {
       return super.openAiEmbeddingModel(
@@ -213,7 +235,8 @@ class _$OpenAiEmbeddingConfigurationConfiguration
         (_$args[2] as _i1.Environment),
         (_$args[3] as _i1.RetryTemplate?),
         (_$args[4] as _i1.ObservationRegistry?),
-        (_$args[5] as _i14.EmbeddingModelObservationConvention?),
+        (_$args[5] as _i15.EmbeddingModelObservationConvention?),
+        (_$args[6] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiEmbeddingModel(
@@ -224,8 +247,11 @@ class _$OpenAiEmbeddingConfigurationConfiguration
       r.optionalDependency<_i1.ObservationRegistry>(
         name: r'observationRegistry',
       ),
-      r.optionalDependency<_i14.EmbeddingModelObservationConvention>(
+      r.optionalDependency<_i15.EmbeddingModelObservationConvention>(
         name: r'observationConvention',
+      ),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
       ),
     );
   }
@@ -304,6 +330,11 @@ _i1.BeanModule get $openAiEmbeddingBeans => _i1.BeanModule(
           optional: true,
           name: r'apiKey',
         ),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i6.OpenAiEmbeddingConfiguration>(
@@ -323,7 +354,7 @@ _i1.BeanModule get $openAiEmbeddingBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i11.AiApiKeyContributor>(
+    _i1.BeanDefinition<_i12.AiApiKeyContributor>(
       name: r'openAiEmbeddingApiKeys',
       source: r'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_configuration.dart#OpenAiEmbeddingConfiguration.openAiEmbeddingApiKeys',
       factoryBeanName: r'openAiEmbeddingConfiguration',
@@ -352,7 +383,7 @@ _i1.BeanModule get $openAiEmbeddingBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i12.AllowedAddressesContributor>(
+    _i1.BeanDefinition<_i13.AllowedAddressesContributor>(
       name: r'openAiEmbeddingAddresses',
       source: r'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_configuration.dart#OpenAiEmbeddingConfiguration.openAiEmbeddingAddresses',
       factoryBeanName: r'openAiEmbeddingConfiguration',
@@ -364,6 +395,11 @@ _i1.BeanModule get $openAiEmbeddingBeans => _i1.BeanModule(
         ),
         _i1.Dependency(_i8.OpenAiEmbeddingProperties, name: r'properties'),
         _i1.Dependency(_i1.Environment, name: r'environment'),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i6.OpenAiEmbeddingConfiguration>(
@@ -381,13 +417,13 @@ _i1.BeanModule get $openAiEmbeddingBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i13.OpenAiEmbeddingModel>(
+    _i1.BeanDefinition<_i14.OpenAiEmbeddingModel>(
       name: r'openAiEmbeddingModel',
       source: r'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_configuration.dart#OpenAiEmbeddingConfiguration.openAiEmbeddingModel',
-      types: const [_i13.OpenAiEmbeddingModel, _i15.EmbeddingModel],
+      types: const [_i14.OpenAiEmbeddingModel, _i16.EmbeddingModel],
       factoryBeanName: r'openAiEmbeddingConfiguration',
       factoryMethodName: r'openAiEmbeddingModel',
-      conditions: [const _i16.ConditionalOnMissingBean()],
+      conditions: [const _i17.ConditionalOnMissingBean()],
       dependencies: const [
         _i1.Dependency(
           _i6.OpenAiEmbeddingConfiguration,
@@ -407,9 +443,14 @@ _i1.BeanModule get $openAiEmbeddingBeans => _i1.BeanModule(
           name: r'observationRegistry',
         ),
         _i1.Dependency(
-          _i14.EmbeddingModelObservationConvention,
+          _i15.EmbeddingModelObservationConvention,
           optional: true,
           name: r'observationConvention',
+        ),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
         ),
       ],
       create: (r) =>
@@ -417,7 +458,7 @@ _i1.BeanModule get $openAiEmbeddingBeans => _i1.BeanModule(
                 qualifier: r'openAiEmbeddingConfiguration',
               ) as _$OpenAiEmbeddingConfigurationConfiguration)
               ._$openAiEmbeddingModel(r),
-      annotations: const [_i1.Bean(), _i16.ConditionalOnMissingBean()],
+      annotations: const [_i1.Bean(), _i17.ConditionalOnMissingBean()],
       aopProxy: _i1.AopProxyFactory.unavailable(
         signatures: const [
           _i1.MethodSignature.of(
@@ -746,8 +787,8 @@ _i1.BeanModule get $openAiEmbeddingBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i17.$openAiEmbeddingBeansIntrospections,
-    ..._i18.$openAiEmbeddingBeansPropertiesIntrospections,
+    ..._i18.$openAiEmbeddingBeansIntrospections,
+    ..._i19.$openAiEmbeddingBeansPropertiesIntrospections,
   ],
   typeTests: {
     _i2.OpenAiEmbeddingApi: (value) => value is _i2.OpenAiEmbeddingApi,

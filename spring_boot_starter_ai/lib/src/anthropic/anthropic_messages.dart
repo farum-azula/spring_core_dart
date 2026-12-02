@@ -228,19 +228,22 @@ class AnthropicTool {
     this.inputSchema,
     this.type,
     this.cacheControl,
+    this.allowedCallers,
     this.allowedDomains,
     this.blockedDomains,
     this.maxUses,
     this.userLocation,
   });
 
-  /// Anthropic's web search of [tool]'s settings (`web_search_20260209`).
+  /// Anthropic's web search of [tool]'s settings (`web_search_20260318`).
   ///
-  /// Spring AI (Java): `AnthropicChatModel.toSdkWebSearchTool`.
+  /// Spring AI (Java): `AnthropicChatModel.toSdkWebSearchTool` (which
+  /// sends `web_search_20260209` without `allowed_callers`).
   AnthropicTool.webSearch(AnthropicWebSearchTool tool)
     : this(
         type: webSearchType,
         name: 'web_search',
+        allowedCallers: tool.allowedCallers,
         allowedDomains: tool.allowedDomains,
         blockedDomains: tool.blockedDomains,
         maxUses: tool.maxUses,
@@ -254,8 +257,9 @@ class AnthropicTool {
   const AnthropicTool.codeExecution()
     : this(type: codeExecutionType, name: 'code_execution');
 
-  /// The type of the web search tool.
-  static const webSearchType = 'web_search_20260209';
+  /// The type of the web search tool: its latest version (dynamic
+  /// filtering, `response_inclusion`).
+  static const webSearchType = 'web_search_20260318';
 
   /// The type of the code execution tool.
   static const codeExecutionType = 'code_execution_20260120';
@@ -276,6 +280,10 @@ class AnthropicTool {
   /// The prompt cache breakpoint at this tool: the tools up to it are
   /// cached.
   final AnthropicCacheControl? cacheControl;
+
+  /// Who may call the web search: `direct`, a code execution version, or
+  /// both.
+  final List<String>? allowedCallers;
 
   /// The only domains the web search searches.
   final List<String>? allowedDomains;

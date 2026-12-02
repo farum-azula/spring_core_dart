@@ -48,6 +48,15 @@ Spring AI 2.1, every provider an `@HttpExchange` client, MCP
 both released with the family's next version, tested live on Ollama only,
 so far.
 
+**Release 0.11.1 (the owner, 1 December 2026):**
+[release_0_11_1.md](release_0_11_1.md) — the family caught up with
+Spring Framework 7.1, Boot 4.2, Security 7.2 and Data 2026.1 (and what
+Spring 7.0 and Boot 4.0–4.1 had that the port missed): server-side API
+versioning, DPoP opt-in, ID tokens verified, the forwarded headers'
+keys, MCP's multi round-trip requests, the providers' changes. Before
+every release from now on, the parity check of
+[spring_parity.md](spring_parity.md).
+
 **Release 1.0.0 (the owner, 26 November 2026)**, after 0.10 ships with
 its full review: [release_1_0.md](release_1_0.md) — Spring AI (first in
 0.11.0; Redis was taken out on 28 November 2026),

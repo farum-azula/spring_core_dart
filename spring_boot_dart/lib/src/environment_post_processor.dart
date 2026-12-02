@@ -89,7 +89,9 @@ abstract interface class EnvironmentPostProcessor {
 /// never create it; they only set the variable.
 ///
 /// Nested objects become dotted names and arrays indexed names:
-/// `{"app": {"hosts": ["a"]}}` is `app.hosts[0]=a`. The resulting property
+/// `{"app": {"hosts": ["a"]}}` is `app.hosts[0]=a`; `null`, `{}` and `[]`
+/// give the property an empty value (`""`), and an empty object adds no
+/// property source. The resulting property
 /// source goes right above the OS environment variables, below the
 /// command line and the `--dart-define` values. The JSON comes from the
 /// first property source that has either name. JSON that cannot be parsed,
@@ -157,6 +159,9 @@ final class SpringApplicationJsonEnvironmentPostProcessor
         '${parsed.runtimeType}',
       );
     }
+    if (parsed.isEmpty) {
+      return;
+    }
     final properties = <String, Object?>{};
     void extract(String name, Object? value) {
       switch (value) {
@@ -166,6 +171,10 @@ final class SpringApplicationJsonEnvironmentPostProcessor
           for (final (index, item) in list.indexed) {
             extract('$name[$index]', item);
           }
+        // `null`, `{}` and `[]` set the property to an empty value, as
+        // Spring Boot 4.2 does: it is there, and blank.
+        case null || Map() || List():
+          properties[name] = '';
         default:
           properties[name] = value;
       }

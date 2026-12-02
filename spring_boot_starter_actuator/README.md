@@ -83,17 +83,18 @@ $ curl localhost:8080/actuator/health
 | `mappings` | `/actuator/mappings` | the web server's handlers (Spring WebFlux's `dispatcherHandlers`) and, in an app with the navigation starter, its `screens` |
 | the discovery page | `/actuator` | `_links` to every exposed endpoint |
 
-An endpoint answers when it is **enabled** and **exposed**:
+An endpoint answers when its **access** is not `none` and it is
+**exposed**:
 
 ```properties
 # Exposed over HTTP: ids, or * for all (default: health).
 management.endpoints.web.exposure.include=*
 management.endpoints.web.exposure.exclude=mappings
-# Enabled: each endpoint, or all by default.
-management.endpoint.info.enabled=false
-management.endpoints.enabled-by-default=true
-# Spring Boot 3.4's spelling is read too: none, read-only, unrestricted.
-management.endpoint.mappings.access=none
+# Access: none, read-only or unrestricted; each endpoint, or all by
+# default, capped by max-permitted.
+management.endpoint.info.access=none
+management.endpoints.access.default=read-only
+management.endpoints.access.max-permitted=unrestricted
 # Where: the base path (/ for the root, without the discovery page) and
 # another path for one endpoint.
 management.endpoints.web.base-path=/manage
@@ -183,7 +184,7 @@ names a contributor that does not exist stops the start
 ### Kubernetes probes
 
 ```properties
-management.endpoint.health.probes.enabled=true
+# On by default; also at /livez and /readyz on the main server:
 management.endpoint.health.probes.add-additional-paths=true
 ```
 
@@ -197,7 +198,12 @@ publishes an `AvailabilityChangeEvent` to change them:
 AvailabilityChangeEvent.publish(context, ReadinessState.refusingTraffic);
 ```
 
-On Kubernetes and Cloud Foundry the probes are on without the property.
+The probes are on everywhere, as in Spring Boot 4 (before, only on
+Kubernetes and Cloud Foundry); `management.endpoint.health.probes.enabled=false`
+turns them off. The health report then lists the groups
+(`"groups": ["liveness", "readiness"]`), and its status includes the
+`livenessState` and `readinessState` indicators: an application that is
+not ready yet answers `503`.
 
 ## Info
 
@@ -346,9 +352,13 @@ void main() => runSpringTests();
 - **Mappings:** in Spring WebFlux's shape (`dispatcherHandlers`, never
   `dispatcherServlets`); the `descriptor` of a method is its Dart
   signature, its `className` the Dart class name; `screens` is our own.
-- **Properties:** both `management.endpoint.<id>.enabled` (Spring Boot
-  2–3) and `management.endpoint.<id>.access` (Spring Boot 3.4+) are read;
-  `access` wins.
+- **Properties:** `management.endpoint.<id>.enabled` and
+  `management.endpoints.enabled-by-default`, which Spring Boot 4.2 still
+  reads with a deprecation warning, stop the start here, naming the
+  `access` key each is now (no deprecations before 1.0); `access`,
+  `access.default` and `access.max-permitted` work as in Spring Boot 4.
+  The endpoints have read operations only, so `read-only` and
+  `unrestricted` both enable one.
 - **`EndpointRequest`** is in the security starter and matches the
   requests the actuator's web layer recorded (a request attribute), not
   path patterns of its own.

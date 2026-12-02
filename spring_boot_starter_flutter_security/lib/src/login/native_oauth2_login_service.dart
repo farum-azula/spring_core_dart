@@ -94,7 +94,7 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
     this.eventPublisher,
     SecurityContextHolderStrategy? securityContextHolderStrategy,
     Uri? baseUrl,
-  }) : idTokenDecoder = idTokenDecoder ?? TokenEndpointOidcIdTokenDecoder(),
+  }) : idTokenDecoder = idTokenDecoder ?? JwkSetOidcIdTokenDecoder(null),
        securityContextHolderStrategy =
            securityContextHolderStrategy ??
            SecurityContextHolder.getContextHolderStrategy(),
@@ -139,7 +139,10 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
   /// own is left alone).
   final PlatformDPoPKey? dPoPKey;
 
-  /// Decodes and checks the ID token.
+  /// Decodes and checks the ID token: its signature with the provider's
+  /// JWK Set, then its claims (a `JwkSetOidcIdTokenDecoder` by default,
+  /// the OAuth2 client's `oidcIdTokenDecoder` bean in the package's
+  /// bean), as Spring's `OidcIdTokenDecoderFactory`.
   final OidcIdTokenDecoder idTokenDecoder;
 
   /// Sign in with Apple's sheet (iOS, macOS), or `null` where there is
@@ -507,9 +510,16 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
     OidcIdToken? idToken,
   ) async {
     final registrationId = registration.registrationId;
+    // The mapped authorities and the factor of this login, as Spring
+    // Security 7's OAuth2LoginAuthenticationProvider adds it.
     final authentication = OAuth2AuthenticationToken(
       user,
-      authoritiesMapper.mapAuthorities(user.authorities),
+      {
+        ...authoritiesMapper.mapAuthorities(user.authorities),
+        FactorGrantedAuthority.fromAuthority(
+          FactorGrantedAuthority.authorizationCodeAuthority,
+        ),
+      },
       registrationId,
     );
     final previous = await _readSession();
@@ -1028,6 +1038,7 @@ final class _Session {
     this.userInfo,
     this.attributes,
     this.authorities,
+    this.loggedInAt,
     this.restorable = true,
   });
 
@@ -1055,6 +1066,14 @@ final class _Session {
           if (authority.authority case final name? when name.isNotEmpty)
             (name: name, user: authority is OAuth2UserAuthority),
       ],
+      loggedInAt: [
+        for (final authority in authentication.authorities)
+          if (authority case FactorGrantedAuthority(
+            authority: FactorGrantedAuthority.authorizationCodeAuthority,
+            :final issuedAt,
+          ))
+            issuedAt,
+      ].firstOrNull,
     );
   }
 
@@ -1109,6 +1128,12 @@ final class _Session {
         ],
         _ => throw const FormatException('bad authorities'),
       },
+      // Absent in the records before 0.11.1: no factor comes back.
+      loggedInAt: switch (json['loggedInAt']) {
+        null => null,
+        final String text => DateTime.parse(text).toUtc(),
+        _ => throw const FormatException('bad loggedInAt'),
+      },
     );
   }
 
@@ -1124,6 +1149,10 @@ final class _Session {
   // / OidcUserAuthority (rebuilt with the attributes or the ID token).
   final List<({String name, bool user})>? authorities;
 
+  // When the user logged in: the issue time of the login's
+  // FACTOR_AUTHORIZATION_CODE, which restore() gives back.
+  final DateTime? loggedInAt;
+
   // Whether [authentication] can rebuild the user (known at the login
   // only; a stored record finds out at restore).
   final bool restorable;
@@ -1137,6 +1166,7 @@ final class _Session {
     scopes: scopes,
     idToken: idToken,
     authorities: authorities,
+    loggedInAt: loggedInAt,
     restorable: false,
   );
 
@@ -1154,6 +1184,7 @@ final class _Session {
         for (final authority in list)
           {'authority': authority.name, if (authority.user) 'user': true},
       ],
+    'loggedInAt': ?loggedInAt?.toIso8601String(),
   };
 
   // This record with the scopes of [accessToken] and the (refreshed) ID
@@ -1175,11 +1206,13 @@ final class _Session {
       userInfo: userInfo,
       attributes: attributes,
       authorities: authorities,
+      loggedInAt: loggedInAt,
     );
   }
 
   // The user as the login built it: the stored authorities (the `SCOPE_`
-  // ones those of the current access token), then mapped again.
+  // ones those of the current access token), then mapped again, and the
+  // factor of the login with its time.
   OAuth2AuthenticationToken authentication(GrantedAuthoritiesMapper mapper) {
     final scopeAuthorities = [
       for (final scope in scopes) SimpleGrantedAuthority('SCOPE_$scope'),
@@ -1254,7 +1287,13 @@ final class _Session {
     }
     return OAuth2AuthenticationToken(
       user,
-      mapper.mapAuthorities(user.authorities),
+      {
+        ...mapper.mapAuthorities(user.authorities),
+        if (loggedInAt case final issuedAt?)
+          FactorGrantedAuthority.withAuthority(
+            FactorGrantedAuthority.authorizationCodeAuthority,
+          ).issuedAt(issuedAt).build(),
+      },
       registrationId,
     );
   }

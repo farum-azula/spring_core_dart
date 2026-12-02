@@ -182,25 +182,54 @@ void main() {
       );
     });
 
-    test('the default decoder runs the validator', () async {
-      final decoder = TokenEndpointOidcIdTokenDecoder(clock: () => _now);
+    test('the default decoder checks the signature, then runs the '
+        'validator', () async {
+      final transport = MockHttpTransport()
+        ..when(
+          HttpMethod.get,
+          'https://sso.test/certs',
+        ).respond(200, json: providerKey.jwkSet);
+      final registration = ClientRegistration.withClientRegistration(
+        _registration(),
+      ).jwkSetUri('https://sso.test/certs').build();
+      final decoder = JwkSetOidcIdTokenDecoder(transport, clock: () => _now);
+      String signed(Map<String, Object?> changes) => providerKey.sign({
+        'iss': issuer,
+        'sub': 'user-1',
+        'aud': clientId,
+        'iat': seconds(_now),
+        'exp': seconds(_now) + 300,
+        ...changes,
+      });
       expect(
-        (await decoder.decode(_registration(), _token({}).tokenValue)).subject,
+        (await decoder.decode(registration, signed({}))).subject,
         'user-1',
       );
       await expectLater(
-        decoder.decode(_registration(), _token({'aud': 'x'}).tokenValue),
+        decoder.decode(registration, signed({'aud': 'x'})),
         throwsA(isA<OAuth2AuthenticationException>()),
       );
-      await expectLater(
-        decoder.decode(_registration(), 'garbage'),
-        throwsA(
-          isA<OAuth2AuthenticationException>().having(
-            (e) => e.error.errorCode,
-            'code',
-            'invalid_id_token',
-          ),
+      Matcher refused(String code) => throwsA(
+        isA<OAuth2AuthenticationException>().having(
+          (e) => e.error.errorCode,
+          'code',
+          code,
         ),
+      );
+      await expectLater(
+        decoder.decode(registration, 'garbage'),
+        refused('invalid_id_token'),
+      );
+      // Not signed by the provider's key (the token endpoint's TLS is not
+      // trusted instead, as Spring's OidcIdTokenDecoderFactory).
+      await expectLater(
+        decoder.decode(registration, _token({}).tokenValue),
+        refused('invalid_id_token'),
+      );
+      // No JWK Set URI: no way to check the signature.
+      await expectLater(
+        decoder.decode(_registration(), signed({})),
+        refused('missing_signature_verifier'),
       );
     });
   });

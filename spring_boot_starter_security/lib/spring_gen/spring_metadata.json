@@ -9,7 +9,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 106,
+      "line": 104,
       "class": "SecurityCookieProperties"
     },
     {
@@ -19,7 +19,7 @@
       "default": -100,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 84,
+      "line": 82,
       "class": "SecurityFilterProperties"
     },
     {
@@ -29,27 +29,37 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 162,
+      "line": 160,
       "class": "SecurityJwtProperties"
     },
     {
       "name": "spring.security.oauth2.resourceserver.jwt.authorities-claim-delimiter",
-      "type": "String",
-      "description": "The character that splits a text claim into authorities.",
-      "default": " ",
+      "type": "String?",
+      "description": "The text that splits a text claim into authorities. Default: a space.",
+      "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 183,
+      "line": 181,
+      "class": "SecurityJwtProperties"
+    },
+    {
+      "name": "spring.security.oauth2.resourceserver.jwt.authorities-claim-expressions",
+      "type": "List<String>",
+      "description": "SpEL expressions over the token's claims that give the authorities, such as `[realm_access][roles]` for a claim inside another; their authorities are combined. Not with `authorities-claim-name` or `authorities-claim-delimiter`.",
+      "default": [],
+      "deprecated": null,
+      "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
+      "line": 187,
       "class": "SecurityJwtProperties"
     },
     {
       "name": "spring.security.oauth2.resourceserver.jwt.authorities-claim-name",
       "type": "String?",
-      "description": "The claim whose values are the user's authorities; without it the `scope` claim, else `scp`. When the token has no claim of that name, a name with dots is a path into nested objects (`realm_access.roles`).",
+      "description": "The top-level claim whose values are the user's authorities; without it the `scope` claim, else `scp`.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 180,
+      "line": 177,
       "class": "SecurityJwtProperties"
     },
     {
@@ -59,7 +69,7 @@
       "default": "SCOPE_",
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 175,
+      "line": 173,
       "class": "SecurityJwtProperties"
     },
     {
@@ -69,7 +79,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 129,
+      "line": 127,
       "class": "SecurityJwtProperties"
     },
     {
@@ -79,7 +89,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 132,
+      "line": 130,
       "class": "SecurityJwtProperties"
     },
     {
@@ -89,7 +99,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 158,
+      "line": 156,
       "class": "SecurityJwtProperties"
     },
     {
@@ -99,7 +109,7 @@
       "default": "sub",
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 186,
+      "line": 190,
       "class": "SecurityJwtProperties"
     },
     {
@@ -109,7 +119,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 172,
+      "line": 170,
       "class": "SecurityJwtProperties"
     },
     {
@@ -119,7 +129,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 167,
+      "line": 165,
       "class": "SecurityJwtProperties"
     },
     {
@@ -129,7 +139,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 139,
+      "line": 137,
       "class": "SecurityJwtProperties"
     },
     {
@@ -139,7 +149,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 96,
+      "line": 94,
       "class": "SecuritySessionProperties"
     },
     {
@@ -149,7 +159,7 @@
       "default": 10,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 92,
+      "line": 90,
       "class": "SecuritySessionProperties"
     },
     {
@@ -159,7 +169,7 @@
       "default": "user",
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 70,
+      "line": 68,
       "class": "SecurityUserProperties"
     },
     {
@@ -169,7 +179,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 74,
+      "line": 72,
       "class": "SecurityUserProperties"
     },
     {
@@ -179,7 +189,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 77,
+      "line": 75,
       "class": "SecurityUserProperties"
     }
   ],
@@ -713,7 +723,7 @@
         {
           "name": "authoritiesConverter",
           "kind": "field",
-          "type": "JwtGrantedAuthoritiesConverter"
+          "type": "JwtGrantedAuthoritiesSource"
         },
         {
           "name": "convert",
@@ -808,7 +818,7 @@
         "springBootStarterSecurityOAuth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 577,
+      "line": 578,
       "injects": [],
       "members": [
         {
@@ -992,7 +1002,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/properties/security_properties.dart",
-      "line": 49,
+      "line": 47,
       "injects": [],
       "members": [
         {
@@ -1070,6 +1080,14 @@
           "type": "void",
           "parameters": [
             "ResourceHandlerRegistry registry"
+          ]
+        },
+        {
+          "name": "configureApiVersioning",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "ApiVersionConfigurer configurer"
           ]
         }
       ]

@@ -35,6 +35,7 @@ import 'package:spring_boot_starter_security/spring_boot_starter_security.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
+import 'app/authorities_reference/authorities_reference.dart';
 import 'app/jwt/keys.dart';
 import 'app/rules/rules.dart';
 import 'app/web/web.dart';
@@ -687,6 +688,22 @@ List<String> _oauth2Properties(String issuer) => [
   'spring.security.oauth2.client.provider.fake.issuer-uri=$issuer',
 ];
 
+/// The Dart twin of tool/security_reference's DPoPResourceServerReference:
+/// Spring Boot's chain plus `dPoP()`, which DPoP-bound tokens need since
+/// Spring Security 7.1 (opt-in on both sides).
+final BeanModule _dPoPBeans = BeanModule('dPoPResourceServerReference', [
+  BeanDefinition<SecurityFilterChain>(
+    name: 'dPoPFilterChain',
+    types: const [SecurityFilterChain],
+    source: 'differential_test#dPoPFilterChain',
+    create: (r) => r
+        .dependency<HttpSecurity>()
+        .authorizeHttpRequests((auth) => auth.anyRequest().authenticated())
+        .oauth2ResourceServer((server) => server.jwt().dPoP())
+        .build(),
+  ),
+]);
+
 /// The Dart twin of tool/security_reference's OAuth2LoginReference.
 final BeanModule _oauth2LoginBeans = BeanModule('oauth2LoginReference', [
   BeanDefinition<SecurityFilterChain>(
@@ -1257,6 +1274,105 @@ final _dPoPKnownDifferences = <String, String>{
   },
 };
 
+/// The paths of the authority comparison (AuthoritiesReference and
+/// test/app/authorities_reference): the URL rules, then the methods.
+const _authorityPaths = [
+  '/write',
+  '/read',
+  '/admin',
+  '/any',
+  '/any-role',
+  '/all',
+  '/all-roles',
+  '/factor',
+  '/anonymous-role',
+  '/m/books/write',
+  '/m/books/secured-write',
+  '/m/books/read',
+  '/m/books/admin',
+  '/m/books/audit',
+  '/m/books/any-of',
+  '/m/books/all-of',
+  '/m/books/all-roles',
+  '/m/books/prefixed',
+  '/m/books/factor',
+  '/m/books/scope',
+  '/m/books/empty-secured',
+  '/m/books/null-result',
+  '/m/desk/edit',
+  '/m/desk/purge',
+  '/m/desk/status',
+  '/m/desk/burn',
+  '/m/desk/prefixed',
+  '/m/desk/nobody',
+  '/m/vault/open',
+  '/m/vault/peek',
+  '/m/vault/take',
+  '/m/mixed/audited',
+  '/m/mixed/open',
+  '/m/mixed/plain',
+];
+
+/// The authority comparison's runs: a name, the properties both sides get,
+/// and the claims of the bearer tokens sent besides the Basic users.
+const _authorityScenarios =
+    <(String, List<String>, Map<String, Map<String, Object?>>)>[
+      (
+        'scopes (the default converter)',
+        [],
+        {
+          'token scope admin': {'scope': 'admin'},
+          'token scope read write': {'scope': 'read write'},
+          'token scope Admin': {'scope': 'Admin'},
+        },
+      ),
+      (
+        'roles claim, authority-prefix ROLE_',
+        [
+          '$_jwtProperties.authorities-claim-name=roles',
+          '$_jwtProperties.authority-prefix=ROLE_',
+        ],
+        {
+          'token roles ADMIN': {
+            'roles': ['ADMIN'],
+          },
+          'token roles EDITOR AUDITOR': {
+            'roles': ['EDITOR', 'AUDITOR'],
+          },
+          'token roles admin': {
+            'roles': ['admin'],
+          },
+          'token scope admin': {'scope': 'admin'},
+        },
+      ),
+    ];
+
+const _jwtProperties = 'spring.security.oauth2.resourceserver.jwt';
+
+/// Paths whose answers differ on purpose, for any caller, with the reason
+/// (all are listed in the security core's README).
+const _authorityKnownDifferences = <String, String>{
+  '/m/books/empty-secured':
+      'an empty @Secured abstains in Spring (SecuredAuthorizationManager '
+      'returns null without authorities), which lets the call through; here '
+      'it denies every call',
+  '/m/books/null-result':
+      'an expression giving null abstains in Spring (ExpressionUtils returns '
+      'null), which lets the call through; here a result that is not a '
+      'boolean fails the call',
+  '/factor': _noFactors,
+  '/m/books/factor': _noFactors,
+};
+
+// Multi-factor authentication is not in these packages (the security
+// core's README).
+const _noFactors =
+    'Spring Security 7 gives every password login FACTOR_PASSWORD '
+    '(AbstractUserDetailsAuthenticationProvider), so it passes '
+    "hasAuthority('FACTOR_PASSWORD'), and asks a caller without it to log in "
+    'again (401, DelegatingMissingAuthorityAccessDeniedHandler); no login '
+    'here gives factor authorities, so the check denies (403)';
+
 /// The reference jar started with [arguments] on a free port, once it
 /// answers.
 Future<(Process, int)> _startReference(List<String> arguments) async {
@@ -1548,7 +1664,7 @@ void main() {
         markTestSkipped('Build tool/security_reference first (mvn package)');
         return;
       }
-      await securityRunner(null, [
+      await securityRunner(_dPoPBeans, [
         'spring.test.web-environment=random-port',
         'server.address=127.0.0.1',
         '$_jwkSetUri=${provider!.issuer}/jwks',
@@ -1619,7 +1735,7 @@ void main() {
         markTestSkipped('Build tool/security_reference first (mvn package)');
         return;
       }
-      await securityRunner(null, [
+      await securityRunner(_dPoPBeans, [
         'spring.test.web-environment=random-port',
         'server.address=127.0.0.1',
         '$_jwkSetUri=${provider!.issuer}/jwks',
@@ -1726,5 +1842,111 @@ void main() {
         );
       });
     });
+  });
+
+  // The authority checks: the role and authority rules of
+  // authorizeHttpRequests and of method security (@PreAuthorize, @Secured,
+  // JSR-250) with a role hierarchy, for HTTP Basic users and HS256 bearer
+  // tokens. A fourth Spring process (profile `authorities`,
+  // AuthoritiesReference) and test/app/authorities_reference get the same
+  // requests with the same properties; the statuses must match, or the
+  // path is in [_authorityKnownDifferences].
+  group('authorities', () {
+    final tokens = TokenFactory(
+      testKeys.rsa,
+      testKeys.ec,
+      utf8.encode(referenceSecret),
+    );
+
+    for (final (scenario, properties, claims) in _authorityScenarios) {
+      test('$scenario: the authority checks answer like Spring', () async {
+        if (!_jar.existsSync()) {
+          markTestSkipped('Build tool/security_reference first (mvn package)');
+          return;
+        }
+        final (reference, springPort) = await _startReference([
+          '--spring.profiles.active=authorities',
+          for (final property in properties) '--$property',
+        ]);
+        try {
+          await securityRunner(authoritiesReferenceBeans, [
+            'spring.test.web-environment=random-port',
+            'server.address=127.0.0.1',
+            ...properties,
+          ]).runAsync((started) async {
+            final failure = started.startupFailure;
+            if (failure != null) {
+              fail('The application failed to start: $failure');
+            }
+            final dartPort =
+                (await started.context
+                        .getBean<WebServerStartStopLifecycle>()
+                        .started)!
+                    .port;
+            final callers = <String, List<(String, String)>>{
+              'anonymous': const [],
+              for (final user in referenceUsers.keys)
+                user: [('Authorization', _basic(user, 'pw'))],
+              for (final MapEntry(key: name, value: tokenClaims)
+                  in claims.entries)
+                name: [
+                  (
+                    'Authorization',
+                    'Bearer ${tokens.token(alg: 'HS256', claims: tokenClaims)}',
+                  ),
+                ],
+            };
+            final report = StringBuffer();
+            var same = 0;
+            var unexpected = 0;
+            for (final MapEntry(key: caller, value: headers)
+                in callers.entries) {
+              for (final path in _authorityPaths) {
+                final probeHeaders = [
+                  ('Accept', 'application/json'),
+                  ...headers,
+                ];
+                final s = await send(
+                  springPort,
+                  'GET',
+                  path,
+                  headers: probeHeaders,
+                );
+                final d = await send(
+                  dartPort,
+                  'GET',
+                  path,
+                  headers: probeHeaders,
+                );
+                if (s.status == d.status) {
+                  same++;
+                  continue;
+                }
+                final known = _authorityKnownDifferences[path];
+                report.writeln(
+                  '${known == null ? 'DIFF ' : 'known'}  $caller $path: '
+                  'Spring ${s.status}, Dart ${d.status}'
+                  "${known == null ? '' : '\n       why: $known'}",
+                );
+                if (known == null) {
+                  unexpected++;
+                }
+              }
+            }
+            report.writeln('$same answers the same');
+            // The report of the comparison is this test's output.
+            // ignore: avoid_print
+            print(report);
+            expect(
+              unexpected,
+              0,
+              reason: 'unexplained differences (see above)',
+            );
+          });
+        } finally {
+          reference.kill();
+        }
+      });
+    }
   });
 }

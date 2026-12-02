@@ -644,11 +644,13 @@ final class BindContext {
     DefaultValue annotation,
     List<BindSource> scope,
   ) {
+    // `${...}` placeholders are resolved before the conversion, as Spring
+    // Boot 4.2's ValueObjectBinder does.
     final values = switch (annotation.value) {
       final String value => [value],
       final List<Object?> values => [for (final v in values) '$v'],
       _ => const <String>[],
-    };
+    }.map((value) => '${_resolve(value)}').toList();
     return type.accept(_DefaultVisitor(this, name, values, scope));
   }
 

@@ -260,6 +260,9 @@ class JsonProperties {
   /// Settings of the date and time module.
   JsonDatatypeProperties datatype = JsonDatatypeProperties();
 
+  /// The limits of the JSON read and written.
+  JsonFactoryProperties factory = JsonFactoryProperties();
+
   /// The JSON Schemas of the app: the build writes a class for each of
   /// their objects (`lib/spring_gen/json_schemas.spring.classes.dart`) and keeps a
   /// remote one as a resource; the `jsonSchemaRegistry` bean has them.
@@ -332,6 +335,52 @@ class JsonMapperProperties {
 
   /// Writes properties in alphabetical order.
   bool sortPropertiesAlphabetically = true;
+}
+
+/// `spring.json.factory.*`.
+class JsonFactoryProperties {
+  /// The limits of the JSON read and written.
+  JsonConstraintsProperties constraints = JsonConstraintsProperties();
+}
+
+/// `spring.json.factory.constraints.*`.
+class JsonConstraintsProperties {
+  /// The limits of the JSON read.
+  JsonReadConstraintsProperties read = JsonReadConstraintsProperties();
+
+  /// The limits of the JSON written.
+  JsonWriteConstraintsProperties write = JsonWriteConstraintsProperties();
+}
+
+/// `spring.json.factory.constraints.read.*`.
+class JsonReadConstraintsProperties {
+  /// Maximum nesting depth. The depth is a count of objects and arrays
+  /// that have not been closed.
+  int maxNestingDepth = 500;
+
+  /// Maximum allowed document length, in characters. A value less than or
+  /// equal to zero indicates that any length is acceptable.
+  int maxDocumentLength = -1;
+
+  /// Maximum allowed token count. A value less than or equal to zero
+  /// indicates that any count is acceptable.
+  int maxTokenCount = -1;
+
+  /// Maximum number length, in digits.
+  int maxNumberLength = 1000;
+
+  /// Maximum string length, in characters.
+  int maxStringLength = 100000000;
+
+  /// Maximum name length, in characters.
+  int maxNameLength = 50000;
+}
+
+/// `spring.json.factory.constraints.write.*`.
+class JsonWriteConstraintsProperties {
+  /// Maximum nesting depth. The depth is a count of objects and arrays
+  /// that have not been closed.
+  int maxNestingDepth = 500;
 }
 
 /// `spring.json.datatype.*`.

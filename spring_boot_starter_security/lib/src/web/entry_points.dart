@@ -32,8 +32,7 @@ Future<void> writeSecurityProblem(
   }
   response.statusCode = status;
   headers.forEach(response.headers.set);
-  final problem = ProblemDetail.forStatusAndDetail(status, detail)
-    ..instance = Uri(path: request.path);
+  final problem = ProblemDetail.forStatusAndDetail(status, detail);
   response.headers.contentType = MediaType.applicationProblemJson;
   response.write(jsonEncode(problem.toJson()));
   await response.close();

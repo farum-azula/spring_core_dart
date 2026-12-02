@@ -99,8 +99,12 @@ class AnthropicChatProperties {
   /// (`output-config.format.schema`). Default: none (the model's).
   AnthropicOutputConfig? outputConfig;
 
-  /// Anthropic's web search, offered to the model when any of its
-  /// settings is set. Default: none (no web search).
+  /// Anthropic's web search (`web_search_20260318`), offered to the model
+  /// when any of its settings is set: `allowed-callers` (`[direct]` for a
+  /// model without programmatic tool calling, such as Claude Haiku 4.5,
+  /// and for Zero Data Retention; unset, Anthropic's
+  /// `[code_execution_20260120]`), `allowed-domains`, `blocked-domains`,
+  /// `max-uses`, `user-location`. Default: none (no web search).
   AnthropicWebSearchTool? webSearchTool;
 
   /// The capacity a request is routed to: `auto` (priority when there is

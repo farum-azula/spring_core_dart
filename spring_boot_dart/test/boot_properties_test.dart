@@ -67,7 +67,15 @@ void main() {
       jsonPropertyKeys(),
       contains('spring.json.schemas-registry.properties'),
     );
-    expect(jsonPropertyKeys(), hasLength(19));
+    // The read and write constraints (Spring Boot 4.1's factory keys).
+    expect(
+      jsonPropertyKeys(),
+      containsAll([
+        'spring.json.factory.constraints.read.max-nesting-depth',
+        'spring.json.factory.constraints.write.max-nesting-depth',
+      ]),
+    );
+    expect(jsonPropertyKeys(), hasLength(26));
   });
 
   test('the banner mode accepts false and any case, and rejects the rest', () {

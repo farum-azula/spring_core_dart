@@ -177,7 +177,14 @@ Object? _$get88(_i1.McpServerModernProperties object) =>
     object.keepAliveInterval;
 void _$set89(_i1.McpServerModernProperties object, Object? value) =>
     object.keepAliveInterval = (value as Duration?);
-_i1.McpServerModernProperties _$create90(
+Object? _$get90(_i1.McpServerModernProperties object) =>
+    object.requestStateSecret;
+void _$set91(_i1.McpServerModernProperties object, Object? value) =>
+    object.requestStateSecret = (value as String?);
+Object? _$get92(_i1.McpServerModernProperties object) => object.requestStateTtl;
+void _$set93(_i1.McpServerModernProperties object, Object? value) =>
+    object.requestStateTtl = (value as Duration);
+_i1.McpServerModernProperties _$create94(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.McpServerModernProperties();
@@ -586,6 +593,21 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
         get: _$get88,
         set: _$set89,
       ),
+      _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
+        r'requestStateSecret',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get90,
+        set: _$set91,
+      ),
+      _i4.IntrospectedProperty<_i1.McpServerModernProperties>(
+        r'requestStateTtl',
+        typeInfo: _i4.ClassType<Duration>(),
+        hasInitialValue: true,
+        initialValue: Duration(minutes: 10),
+        get: _$get92,
+        set: _$set93,
+      ),
     ],
     annotations: [
       _i4.ConfigurationProperties(r'spring.ai.mcp.server.modern'),
@@ -596,7 +618,7 @@ get $mcpServerAutoconfigureBeansPropertiesIntrospections => [
     instantiate: _i1.McpServerModernProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.McpServerModernProperties>(
       parameters: [],
-      create: _$create90,
+      create: _$create94,
     ),
   ),
 ];

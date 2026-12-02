@@ -16,4 +16,17 @@ void main() {
     expect(alone, isNot(contains('spring_web_dart')));
     expect(alone, isNot(contains('example/server_guide')));
   });
+
+  test('a run that failed on native_assets.yaml before any test is run '
+      'again; a run with results is not', () {
+    final race = [
+      'Running build hooks...',
+      "FileSystemException: Cannot copy file to '/repo/.dart_tool/",
+      "native_assets.yaml', path = '/tmp/dart_native_assets_x/",
+      "native_assets.yaml' (OS Error: Bad file descriptor, errno = 9)",
+    ].join();
+    expect(nativeAssetsRace(race), isTrue);
+    expect(nativeAssetsRace('00:01 +3 -1: Some tests failed.\n$race'), isFalse);
+    expect(nativeAssetsRace('00:01 +3: All tests passed!'), isFalse);
+  });
 }

@@ -972,7 +972,8 @@ and assets all end up inside the APK, the IPA or `main.dart.js`.
 A JSON object in the property `spring.application.json`, or in the
 environment variable `SPRING_APPLICATION_JSON`. It is flattened into
 properties just above the environment variables. This is handy where a
-platform passes configuration as one variable.
+platform passes configuration as one variable. A `null`, `{}` or `[]`
+value sets its key to an empty value (`""`), as in Spring Boot 4.2.
 
 ```bash
 SPRING_APPLICATION_JSON='{"shop":{"max-basket-size":30}}' dart run bin/main.dart
@@ -1590,6 +1591,13 @@ spring.json.mapper.sort-properties-alphabetically=false
 | `spring.json.deserialization.fail-on-null-for-primitives` | `true` | `null` for a non-nullable number or `bool` fails the read |
 | `spring.json.mapper.sort-properties-alphabetically` | `true` | Writes properties in alphabetical order |
 | `spring.json.mapper.default-view-inclusion` | `false` | Properties without `@JsonView` appear in every view |
+| `spring.json.factory.constraints.read.max-nesting-depth` | `500` | The deepest nesting of arrays and objects read; a deeper text is refused before it is decoded |
+| `spring.json.factory.constraints.read.max-document-length` | `-1` | The longest text read, in characters; `0` or less: no limit |
+| `spring.json.factory.constraints.read.max-token-count` | `-1` | The most tokens read; `0` or less: no limit |
+| `spring.json.factory.constraints.read.max-number-length` | `1000` | The most digits of a number read |
+| `spring.json.factory.constraints.read.max-string-length` | `100000000` | The longest string value read, in characters |
+| `spring.json.factory.constraints.read.max-name-length` | `50000` | The longest property name read, in characters |
+| `spring.json.factory.constraints.write.max-nesting-depth` | `500` | The deepest nesting written; a deeper object graph fails the write |
 
 The other three `datetime` timestamp switches also have a
 `spring.json.datatype.datetime.*` form that wins over the one above.
@@ -1689,9 +1697,11 @@ The levels are `trace`, `debug`, `info`, `warn` (or `warning`), `error`
 | `spring.output.ansi.enabled` | `always` / `detect` / `never` | `always` | Colours on the console: `%clr`, or the time, level and logger of a pattern without colours. `never` gives plain text, for logs read by a program. `detect` colours only on a terminal or in a Flutter debug or profile build (Spring Boot's default) |
 
 Log files are not written on the web; a warning says so.
-`logging.file.rolling-policy.file-name-pattern` and the old
-`logging.file.max-size`, `max-history`, `total-size-cap` and
-`clean-history-on-start` keys are ignored with a warning. There is no
+`logging.file.rolling-policy.file-name-pattern` is ignored with a
+warning. The old `logging.file.max-size`, `max-history`,
+`total-size-cap` and `clean-history-on-start` keys stop the start,
+naming the `logging.file.rolling-policy.*` key each is now (see
+[Renamed properties](#renamed-properties)). There is no
 `logging.config`, `logback.xml` or `logging.structured.*`.
 
 ---
@@ -6020,8 +6030,10 @@ spring.web.multipart.location=/var/tmp/shop-uploads
 | `server.max-http-request-body-size` | data size, or `-1` | `10MB` | A larger request body is answered with 413, whatever its `Content-Type`; `-1` means no limit. This starter's own key. Only the multipart resolver reads uploads with `spring.web.multipart.max-request-size` instead |
 | `server.connection-timeout` | duration; `0` or less (`-1`) for none | `60s` | How long a request body may send nothing while it is read: then the answer is 408 and the connection closes. Also how long an idle keep-alive connection stays open. `0` or a negative value means no limit, as in Tomcat. Tomcat's `connectionTimeout` (Spring Boot 2.0 had this key; Boot 4 has `server.tomcat.connection-timeout`) |
 | `server.request-timeout` | duration; `0` or less for none | `60s` | The longest a request's filters and handler may take to answer. The default ends a request whose body trickles in without ever being idle; raise it for handlers or uploads that rightly take longer. When it passes before the answer starts, the answer is a 503 `ProblemDetail` with a generic detail (`AsyncRequestTimeoutException`, logged as a warning, at most once per 10 seconds), what the handler does afterwards is dropped, and the request's `RequestDeadline` has run out for the code it called (see [Deadlines](#deadlines-one-limit-for-a-request-and-the-calls-it-makes)). Not applied to a response that became a stream (server-sent events, a streamed body: `spring.mvc.async.request-timeout` limits an `SseEmitter`) or to a WebSocket handshake. A response already being sent is left alone. The time the handler spends reading a slow upload counts; `server.connection-timeout` still ends a body that sends nothing. This starter's own key: Spring Boot has none |
-| `server.forward-headers-strategy` | `none` / `native` / `framework` | `none` | Behind a reverse proxy: apply its `Forwarded` or `X-Forwarded-Proto`, `-Host`, `-Port`, `-For` headers (the scheme, so cookies get `Secure` behind TLS; the host and port; the client's address), from trusted proxies only. `native` and `framework` do the same here. Another value stops the start |
-| `server.forward-headers.trusted-proxies` | list of addresses and CIDR ranges | loopback, `10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `100.64/10`, `::1`, `fc00::/7`, `fe80::/10` | Whose forwarded headers are believed (Tomcat's `internalProxies`); a client reaching the server from elsewhere cannot set them. Not in Spring Boot |
+| `server.request.header.forwarded.strategy` | `none` / `web-server` / `framework` | `none` | Behind a reverse proxy: apply the forwarded headers of trusted proxies (the scheme, so cookies get `Secure` behind TLS; the host and port; the client's address). `web-server` and `framework` do the same here (there is no other web server). Not set, Spring Boot 4.2 decides by the cloud platform; here nothing is applied. Another value stops the start. Spring Boot 4.2's key; the deprecated `server.forward-headers-strategy` stops the start naming it |
+| `server.request.header.forwarded.naming` | `x-forwarded` / `rfc-7239` | `x-forwarded` | The one form read: `X-Forwarded-Proto` (or `X-Forwarded-Ssl: on`), `-Host`, `-Port`, `-For`; or `Forwarded` (RFC 7239: `proto`, `host`, `for`). The other form is removed unread, so a client cannot claim through the form a proxy does not clean (Spring Framework 7.1 removed the filter that read both). Every forwarded header is removed for the rest of the chain |
+| `server.request.header.forwarded.use-prefix` | bool | `false` | Whether `X-Forwarded-Prefix` (`/shop`) goes before the path of the request's URI, for the links the application builds (routing keeps the path). With `x-forwarded` only; with `rfc-7239` the start fails, as in Spring Boot. A prefix that is not a path of plain segments is ignored |
+| `server.request.header.forwarded.trusted-proxies` | list of addresses and CIDR ranges | loopback, `10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `100.64/10`, `::1`, `fc00::/7`, `fe80::/10` | Whose forwarded headers are believed (Tomcat's `internalProxies`); a client reaching the server from elsewhere cannot set them. Not in Spring Boot, whose filter believes every peer: this starter's own key (it was `server.forward-headers.trusted-proxies`, which now stops the start naming it) |
 | `server.compression.enabled` | bool (only `true` turns it on) | `false` | gzip of the responses of `mime-types`, from `min-response-size` on (or of unknown length), for clients that send `Accept-Encoding: gzip`; never partial content, nor an answer with a strong `ETag` (as Tomcat). Every answer it would compress gets `Vary: Accept-Encoding`, for clients without gzip too |
 | `server.compression.mime-types` | comma-separated media types (`text/*` allowed) | `text/html`, `text/xml`, `text/plain`, `text/css`, `text/javascript`, `application/javascript`, `application/json`, `application/xml` | The media types compressed, as in Spring Boot; add `text/event-stream` to compress event streams |
 | `server.compression.min-response-size` | data size | `2KB` | The smallest `Content-Length` compressed |
@@ -6038,6 +6050,15 @@ spring.web.multipart.location=/var/tmp/shop-uploads
 | `spring.main.web-application-type` | `none`, or anything else | — | `none`: the beans (and `MockMvc`) exist, but no server starts. Other values start it |
 | `spring.mvc.async.request-timeout` | duration | no limit | The timeout of an `SseEmitter` created without one; when it passes, the emitter completes after running its `onTimeout` callbacks |
 | `spring.mvc.sse.heartbeat-interval` | duration | — (none) | Sends a comment line in every open event stream at this interval, so proxies keep idle streams open. This starter's own key |
+| `spring.mvc.apiversion.enabled` | bool | `false` | Whether the build has the API version routing; read by the generator, from the configuration without a profile. Without it the build has no code that reads, checks or routes by a version, and a mapping with `version:` or another `spring.mvc.apiversion.*` key stops the start naming this key. This starter's own key: Spring Boot reads versions once a resolver is set |
+| `spring.mvc.apiversion.use.header` | header name | — | Reads the request's API version from this header (`API-Version`) |
+| `spring.mvc.apiversion.use.query-parameter` | name | — | Reads it from this query parameter (`version`) |
+| `spring.mvc.apiversion.use.path-segment` | int | — | Reads it from the path segment at this index inside the context path (`0`: `/1.2/books`); a path with fewer segments is a 400 |
+| `spring.mvc.apiversion.use.media-type-parameter[<media type>]` | parameter name | — | Reads it from this parameter of a media type compatible with the key, in `Accept`, then `Content-Type` (`media-type-parameter[application/vnd.books+json]=v`). With several `use.*`, the order is header, query parameter, media type parameter, path segment |
+| `spring.mvc.apiversion.supported` | list of versions | — | Versions served besides those of the mappings and the default; another version is a 400 `Invalid API version` |
+| `spring.mvc.apiversion.detect-supported` | bool | `true` | Whether the `version:`s of the mappings are served versions |
+| `spring.mvc.apiversion.default` | version | — | The version of a request without one; with it a version is not required |
+| `spring.mvc.apiversion.required` | bool | `true`, `false` with a default | Whether a request without a version is a 400 `API version is required.`; `true` with a default stops the start. A `use.*`-less `required`, `default` or `supported` stops the start too, as in Spring |
 | `spring.mvc.static-path-pattern` | path pattern | `/**` | The path pattern the static resources of `spring.web.resources.static-locations` are served under (`/assets/**` serves `static/app.css` as `/assets/app.css`). The welcome page only with `/**`, as in Spring Boot |
 | `spring.web.resources.static-locations` | list of locations | `resources:static/`, `resources:public/` | Where the static resources are read from, in order: folders of `lib/resources/` (`resources:`, embedded by the generator) and directories read at run time (`file:build/web/`). Spring Boot's defaults with `classpath:` written `resources:`, without `META-INF/resources/` and `resources/`. The root of `lib/resources/` (`resources:`) and other prefixes stop the start |
 | `spring.web.resources.add-mappings` | bool | `true` | `false` turns off the default mapping and the welcome page; mappings of `WebMvcConfigurer.addResourceHandlers` stay |
@@ -6092,6 +6113,51 @@ The certificate files are paths in the file system, not `resources:`
 locations. Mappings are logged at debug level under the logger
 `spring.web.mvc` (`logging.level.spring.web.mvc=debug`), and the server
 under `spring.web.server`.
+
+### Behind a reverse proxy, and API versions
+
+<table>
+<tr><th>YAML</th><th>.properties</th></tr>
+<tr><td>
+
+```yaml
+server:
+  request:
+    header:
+      forwarded:
+        strategy: framework
+        naming: rfc-7239
+        trusted-proxies: 10.0.0.0/8
+spring:
+  mvc:
+    apiversion:
+      enabled: true
+      use:
+        header: API-Version
+      supported: 1.0, 1.1
+      default: '1.0'
+```
+
+</td><td>
+
+```properties
+server.request.header.forwarded.strategy=framework
+server.request.header.forwarded.naming=rfc-7239
+server.request.header.forwarded.trusted-proxies=10.0.0.0/8
+spring.mvc.apiversion.enabled=true
+spring.mvc.apiversion.use.header=API-Version
+spring.mvc.apiversion.supported=1.0,1.1
+spring.mvc.apiversion.default=1.0
+```
+
+</td></tr>
+</table>
+
+The keys are in the table above. In code, the forwarded headers are a
+`ForwardedHeaderFilter(naming: ...)` bean, and the API versions a
+`WebMvcConfigurer` that overrides `configureApiVersioning` (see the
+starter's [API versions](../spring_boot_starter_web/README.md#api-versions)
+section); `spring.mvc.apiversion.enabled: true` is needed either way.
 
 ### Rate limiting
 
@@ -6252,7 +6318,7 @@ management:
       show-details: when-authorized
       roles: ADMIN
       probes:
-        enabled: true
+        add-additional-paths: true
       group:
         core:
           include: ping,db
@@ -6268,7 +6334,7 @@ management.endpoints.web.base-path=/actuator
 management.endpoints.web.exposure.include=health,info
 management.endpoint.health.show-details=when-authorized
 management.endpoint.health.roles=ADMIN
-management.endpoint.health.probes.enabled=true
+management.endpoint.health.probes.add-additional-paths=true
 management.endpoint.health.group.core.include=ping,db
 management.info.git.mode=full
 ```
@@ -6285,10 +6351,13 @@ management.info.git.mode=full
 | `management.endpoints.web.exposure.exclude` | comma list | — | The ids not exposed; wins over `include` |
 | `management.endpoints.web.path-mapping.<id>` | path | the id | Another path of an endpoint (`path-mapping.health=healthcheck`) |
 | `management.endpoints.web.discovery.enabled` | bool | `true` | The base path answers the `_links` of the exposed endpoints |
-| `management.endpoint.<id>.enabled` | bool | `true` | Whether the endpoint exists (`health`, `info`, `mappings`, your own) |
-| `management.endpoint.<id>.access` | `none` / `read-only` / `unrestricted` | — | Spring Boot 3.4's switch; `none` disables the endpoint |
-| `management.endpoints.enabled-by-default` | bool | — | The default of every `management.endpoint.<id>.enabled` |
+| `management.endpoint.<id>.access` | `none` / `read-only` / `unrestricted` | the endpoint's own (`unrestricted` for the built-in ones) | What may be done with the endpoint (`health`, `info`, `mappings`, your own); `none` disables it |
 | `management.endpoints.access.default` | `none` / `read-only` / `unrestricted` | — | The default of every `management.endpoint.<id>.access` |
+| `management.endpoints.access.max-permitted` | `none` / `read-only` / `unrestricted` | `unrestricted` | The most access any endpoint may have: it caps `management.endpoint.<id>.access` and `management.endpoints.access.default`; `none` turns every endpoint off |
+
+`management.endpoint.<id>.enabled` and `management.endpoints.enabled-by-default`
+are gone, as in Spring Boot 4: they stop the start, naming the `access`
+key each is now ([Renamed properties](#renamed-properties)).
 
 **Health**
 
@@ -6302,7 +6371,7 @@ management.info.git.mode=full
 | `management.endpoint.health.group.<name>.include` / `.exclude` | comma list | all / — | The members of a group at `/actuator/health/<name>` (`db/primary` for a part of a composite) |
 | `management.endpoint.health.group.<name>.show-details` / `.show-components` / `.roles` / `.status.*` | as above | the endpoint's | The rules of the group |
 | `management.endpoint.health.group.<name>.additional-path` | `server:/path` | — | The group at another path of the server too |
-| `management.endpoint.health.probes.enabled` | bool | on Kubernetes and Cloud Foundry | The `liveness` and `readiness` groups (and their indicators) |
+| `management.endpoint.health.probes.enabled` | bool | `true` (on every platform, as in Spring Boot 4) | The `liveness` and `readiness` groups (and their indicators) |
 | `management.endpoint.health.probes.add-additional-paths` | bool | `false` | The probes at `/livez` and `/readyz` too |
 | `management.endpoint.health.validate-group-membership` | bool | `true` | A group naming a contributor that does not exist stops the start |
 | `management.endpoint.health.logging.slow-indicator-threshold` | duration | `10s` | An indicator slower than this is logged as a warning |
@@ -6365,8 +6434,10 @@ spring.security.oauth2.resourceserver.jwt.audiences=my-api
 | `spring.security.oauth2.resourceserver.jwt.required-claims.<claim>` | string | none | The value a top-level claim of every token must have (a number or a boolean as its text); else a `401`. Not in Spring Boot |
 | `spring.security.oauth2.resourceserver.jwt.require-expiry` | bool | `false` | Whether a token without an `exp` claim is refused (else such a token never expires, as in Spring Security); set it for an issuer whose tokens always expire |
 | `spring.security.oauth2.resourceserver.jwt.authority-prefix` | string | `SCOPE_` | The prefix of the authorities read from the token |
-| `spring.security.oauth2.resourceserver.jwt.authorities-claim-name` | string | `scope`, else `scp` | The claim of the authorities; without a claim of that name, a name with dots is a path into nested objects (`realm_access.roles`) |
+| `spring.security.oauth2.resourceserver.jwt.authorities-claim-name` | string | `scope`, else `scp` | The top-level claim of the authorities |
 | `spring.security.oauth2.resourceserver.jwt.authorities-claim-delimiter` | string | a space | Between authorities in that claim |
+| `spring.security.oauth2.resourceserver.jwt.authorities-claim-expressions` | list | none | SpEL expressions over the token's claims that give the authorities, such as `[realm_access][roles]` for a claim inside another (Spring Boot 4.1); their authorities are combined. Not with `authorities-claim-name` or `authorities-claim-delimiter` (the start fails) |
+| `spring.security.oauth2.resourceserver.jwt.authorities-claim-expressions` | list | none | SpEL expressions over the map of the claims whose values are the authorities (`[realm_access][roles]`), each with `authority-prefix`; several are joined. Not together with `authorities-claim-name` or `authorities-claim-delimiter` |
 | `spring.security.oauth2.resourceserver.jwt.principal-claim-name` | string | `sub` | The claim that names the user |
 
 ---
@@ -6589,6 +6660,20 @@ spring.data.jdbc.slow-query-threshold=500ms
 Spring Boot's `spring.flyway.*` names are not used (and stop the start,
 see [Renamed properties](#renamed-properties)): the migrations are this
 project's own runner (Flyway's file naming, `spring.sql.migration.*`).
+Three of its defaults differ from Flyway's:
+
+- `table` is `schema_history` and `baseline-description` is
+  `<< Baseline >>`, not `flyway_schema_history` and
+  `<< Flyway Baseline >>`: property and table names name no Java
+  library.
+- `connect-retries-interval` (10 s) is the wait between two attempts,
+  the same each time. Flyway's (120 s) is the longest of waits that
+  double from one second.
+
+The history table has Flyway's columns, but not its checksums: here
+the CRC32 counts the line breaks (as `\n`, whatever the file has),
+Flyway's leaves them out and stores a signed number. A Flyway history
+cannot be continued as it is: its files would look changed.
 
 ### PostgreSQL
 
@@ -6844,7 +6929,7 @@ On a server, with `spring.supabase.url` set and `auth.enabled` not
 | `audiences` | `authenticated` |
 | `required-claims.role` | `authenticated` |
 | `require-expiry` | `true`: a token without `exp` is refused |
-| `authorities-claim-name` | `app_metadata.roles` |
+| `authorities-claim-expressions` | `[app_metadata][roles]` (unless the application sets `authorities-claim-name` or `authorities-claim-delimiter`) |
 | `authority-prefix` | `ROLE_` |
 
 The Realtime connection is the WebSocket client `supabase-realtime`
@@ -6956,10 +7041,10 @@ Two limits of SpEL expressions are compile-time defines (`-D` or
 
 ### Renamed properties
 
-Spring Boot's names for a few properties carry Java history that means
-nothing in Dart: there is no servlet container, no Jackson, no Logback
-and no Flyway here. These properties have the names
-below instead, and the rest of Spring Boot's names are kept.
+Property names are neutral: no name of a Java library or platform
+(Jackson, Logback, Flyway, servlet, Jakarta, JNDI), which mean nothing
+in Dart. Spring Boot's properties that carry one have the names below
+instead; the rest of Spring Boot's names are kept.
 
 | Spring Boot | Here |
 |---|---|
@@ -6968,6 +7053,22 @@ below instead, and the rest of Spring Boot's names are kept.
 | `server.servlet.context-path`, `server.servlet.session.*` | `server.context-path`, `server.session.*` |
 | `logging.logback.rollingpolicy.*` | `logging.file.rolling-policy.*` |
 | `spring.flyway.*` | `spring.sql.migration.*` |
+| `server.forward-headers-strategy` (deprecated in Spring Boot 4.2, still read there) | `server.request.header.forwarded.strategy` |
+| `server.forward-headers.trusted-proxies` (this project's own, until 0.11) | `server.request.header.forwarded.trusted-proxies` |
+
+A few single keys that Spring Boot deprecated or removed in favour of
+another are treated the same way (Spring Boot 4.2 still reads the
+actuator's two with a warning; here, with no deprecations before 1.0,
+they are gone):
+
+| Old key | Here |
+|---|---|
+| `management.endpoints.enabled-by-default` | `management.endpoints.access.default` (`true`: `unrestricted`, `false`: `none`) |
+| `management.endpoint.<id>.enabled` | `management.endpoint.<id>.access` (`true`: `unrestricted`, `false`: `none`) |
+| `logging.file.max-size` | `logging.file.rolling-policy.max-file-size` |
+| `logging.file.max-history` | `logging.file.rolling-policy.max-history` |
+| `logging.file.total-size-cap` | `logging.file.rolling-policy.total-size-cap` |
+| `logging.file.clean-history-on-start` | `logging.file.rolling-policy.clean-history-on-start` |
 
 An old name does not work silently: `spring_boot_dart` stops the start
 (`APPLICATION FAILED TO START`) when any property source holds a key

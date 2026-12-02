@@ -43,7 +43,7 @@ const _gitLocation = r'${spring.info.git.location:resources:git.properties}';
 ///   `management.health.<name>.enabled=false`;
 /// - `livenessStateHealthIndicator` and `readinessStateHealthIndicator`
 ///   with the probes (`management.endpoint.health.probes.enabled`, on by
-///   default on Kubernetes and Cloud Foundry) or their own
+///   default everywhere, as in Spring Boot 4) or their own
 ///   `management.health.livenessstate.enabled`;
 /// - `healthContributorRegistry`, every `HealthContributor` bean by name;
 /// - `healthEndpointGroups`, from `management.endpoint.health.*` and the
@@ -64,8 +64,11 @@ const _gitLocation = r'${spring.info.git.location:resources:git.properties}';
 /// `WebFluxEndpointManagementContextConfiguration`):
 ///
 /// - `webEndpointDiscoverer`, the endpoint beans and their operations;
-/// - `webEndpointHandlerMapping`, the enabled and exposed endpoints
-///   under `management.endpoints.web.base-path`;
+/// - `webEndpointHandlerMapping`, the exposed endpoints whose access is
+///   not `none` (`management.endpoint.<id>.access`,
+///   `management.endpoints.access.default`, capped by
+///   `management.endpoints.access.max-permitted`) under
+///   `management.endpoints.web.base-path`;
 /// - `webEndpointRequestFilter`, which records the endpoint of a request
 ///   for `EndpointRequest`.
 final actuatorAutoConfiguration = <BeanDefinition<Object>>[
@@ -544,16 +547,14 @@ Encoding _encoding(String name) =>
       _ => utf8,
     };
 
-// management.endpoint.health.probes.enabled, else on on Kubernetes and
-// Cloud Foundry (Spring Boot's ProbesCondition).
+// management.endpoint.health.probes.enabled, on by default on every
+// platform (Spring Boot 4's AvailabilityProbesAutoConfiguration,
+// matchIfMissing).
 bool _probesEnabled(PropertyResolver environment) =>
     environment.getPropertyAs<bool>(
       'management.endpoint.health.probes.enabled',
     ) ??
-    switch (CloudPlatform.getActive(environment)) {
-      CloudPlatform.kubernetes || CloudPlatform.cloudFoundry => true,
-      _ => false,
-    };
+    true;
 
 // The livenessState / readinessState indicator: its own
 // management.health.<name>.enabled, or the probes.
@@ -683,7 +684,7 @@ WebEndpointHandlerMapping _handlerMapping(DependencyResolver r) {
       if (isEndpointEnabled(
             environment,
             endpoint.id,
-            enableByDefault: endpoint.enableByDefault,
+            defaultAccess: endpoint.defaultAccess,
           ) &&
           exposure.match(endpoint.id))
         endpoint,

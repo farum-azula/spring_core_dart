@@ -98,7 +98,8 @@ final class Jwt implements OAuth2Token {
   /// DPoP-bound.
   ///
   /// The resource server accepts such a token only with the `DPoP`
-  /// scheme and a proof signed by that key, never as a `Bearer` token.
+  /// scheme and a proof signed by that key (in a chain with `dPoP()`),
+  /// never as a `Bearer` token.
   /// A `jkt` that is not a string gives `''`, which matches no key.
   String? get jwkThumbprint {
     final cnf = confirmation;

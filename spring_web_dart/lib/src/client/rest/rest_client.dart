@@ -359,9 +359,9 @@ abstract interface class ResponseSpec {
   /// A connection that ends or is lost is opened again by [reconnect]
   /// with `Last-Event-ID`. Without [reconnect] that is the default
   /// `SseReconnect()` for a safe method (`GET`, `HEAD`, `OPTIONS`,
-  /// `TRACE`) and [SseReconnect.never] for any other: a `POST` whose
-  /// answer is an event stream (a model's answer, an MCP request) is
-  /// never sent twice by itself, since sending it again does its work
+  /// `TRACE`, `QUERY`) and [SseReconnect.never] for any other: a `POST`
+  /// whose answer is an event stream (a model's answer, an MCP request)
+  /// is never sent twice by itself, since sending it again does its work
   /// again.
   ///
   /// Spring (Java): no `RestClient` counterpart; `WebClient` reads

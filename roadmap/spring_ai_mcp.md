@@ -142,10 +142,23 @@ with the generator's placements); `McpClientCustomizer`,
 `requiredCapabilities` (`-32021`) on `@McpTool`, `@McpResource`,
 `@McpPrompt`, `@McpResource(annotations, ttlMs, cacheScope)`, `McpMeta`.
 
-Not yet: the client scopes of 2026-07-28 (`PER_REQUEST`, `SHARED`,
-`CUSTOM`: a connection has one client, as its requests carry no caller
-of their own); multi round-trip requests (`InputRequiredResult`,
-`request-state-secret`: no elicitation or sampling in 2026-07-28);
-Spring's per-request tool listing of 2026-07-28 with `ttlMs`
-(here listed ahead and on changes); `@PreAuthorize` and the OAuth
-resource server on tools; the security starter's resource metadata.
+0.11.1 (1 December 2026): multi round-trip requests of 2026-07-28 on
+both sides (`McpInputRequiredResult` with `McpCallToolOutcome`,
+`McpReadResourceOutcome`, `McpGetPromptOutcome` handlers; the state
+sealed by `McpHmacRequestStateCodec`, `modern.request-state-secret`,
+`request-state-ttl`, an `McpRequestStateCodec` bean; the client's
+handlers answer the input requests and it asks again, `maxInputRounds`;
+in a session the server fulfils them itself); the client scopes of
+2026-07-28 (`client-scope: per-request`, `shared`, `custom` with an
+`McpModernClientScope` bean; `McpModernConnection`) and the tools of a
+2026-07-28 connection resolved for each request
+(`AsyncToolCallbackProvider`, kept as the listing's `ttlMs` and
+`cacheScope` allow). The 2026-07-28 revision deprecates roots, sampling
+and logging (SEP-2577; removed at the earliest in the first revision on
+or after 2027-07-28): documented next to their APIs.
+
+Not yet: `@PreAuthorize` and the OAuth resource server on tools; the
+security starter's resource metadata; Spring AI's
+`McpHttpAuthorizationErrorHandler`, `SyncModernMcpToolCallCustomizer`
+and `transportContextProvider` (a client customizer reads the caller
+when a `per-request` client is made).

@@ -2,7 +2,7 @@
 /// a CIDR block (`173.245.48.0/20`, `2400:cb00::/32`).
 ///
 /// The server uses it for the lists of trusted proxies
-/// (`server.forward-headers.trusted-proxies`,
+/// (`server.request.header.forwarded.trusted-proxies`,
 /// `spring.web.rate-limit.trusted-proxies`).
 ///
 /// ```dart

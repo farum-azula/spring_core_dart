@@ -204,7 +204,8 @@ Sign in with Apple needs two things other providers do not:
 
 The apps' side of Sign in with Apple (the system's sheet) checks Apple's
 identity token, which comes from the operating system and not from the
-token endpoint, with `JwkSetOidcIdTokenDecoder`: the signature with the
+token endpoint, with `JwkSetOidcIdTokenDecoder` too (the decoder of
+every ID token, below): the signature with the
 registration's JWK Set (RS256 by default, ES256 on request; `alg: none`,
 HS*, keys inside the token and weak RSA keys refused; an unknown `kid`
 fetches the keys again, at most once a minute, measured on a monotonic
@@ -436,13 +437,40 @@ login (the user info endpoint, whose `sub` must be the ID token's);
 `OidcIdTokenValidator` checks an ID token's issuer, audience, `azp`,
 expiry and issue time (60 seconds of skew) and its `nonce`. The ID tokens
 of logins and of refreshes are read by the `OidcIdTokenDecoder` bean. The
-starter's, `TokenEndpointOidcIdTokenDecoder`, checks the claims but not
-the signature: the token comes straight from the token endpoint over
-TLS, which OpenID Connect Core §3.1.3.7 allows, and this package has no
-JWK machinery. Tokens with `alg: none` are refused all the same. The
-security starter replaces it with a decoder that checks the signature
-with the provider's JWK Set, as Spring does; declare an
-`OidcIdTokenDecoder` bean of your own for any other rule.
+starter's, `JwkSetOidcIdTokenDecoder` on the `httpTransport` bean,
+checks them as Spring's `OidcIdTokenDecoderFactory` does: the signature
+with a key of the registration's JWK Set (RS256 by default), then the
+claims; the login checks the `nonce` against the one its request kept.
+The token endpoint's TLS is not trusted instead of the signature. The
+JWK Set's host must be on the transport's allow list: the hosts the
+provider properties name are on it, and so is the `jwks_uri` of a
+discovered provider. A registration without a `jwk-set-uri` (and no
+`issuer-uri` to discover it) fails with `missing_signature_verifier`, as
+in Spring. The security starter replaces the decoder on a server with its
+own, built on the resource server's JOSE code; declare an
+`OidcIdTokenDecoder` bean of your own for any other rule:
+
+```dart
+// Declarative: a registration whose provider signs with ES256.
+@Bean()
+OidcIdTokenDecoder oidcIdTokenDecoder(HttpTransport transport) =>
+    JwkSetOidcIdTokenDecoder(transport, algorithms: const {'ES256'});
+```
+
+```dart
+// Programmatic: the refresh provider of a manager built by hand.
+final provider = OAuth2AuthorizedClientProviderBuilder.builder(
+  transport: transport,
+).refreshToken(
+  idTokenDecoder: JwkSetOidcIdTokenDecoder(
+    transport,
+    validatorFactory: (registration) => DelegatingOAuth2TokenValidator([
+      OidcIdTokenValidator(registration),
+      TenantValidator(), // a rule of your own
+    ]),
+  ),
+).build();
+```
 
 ## Replacing the defaults
 
@@ -564,9 +592,9 @@ void main() => runSpringTests();
 - PKCE is on for every `authorization_code` registration, confidential
   clients included, as in Spring Security 7.1.
 - The token response clients are `RestClient` instances on the `HttpTransport`
-  they are given: `DefaultAuthorizationCodeTokenResponseClient`,
-  `DefaultRefreshTokenTokenResponseClient`,
-  `DefaultClientCredentialsTokenResponseClient` (Spring 7's
+  they are given: `RestClientAuthorizationCodeTokenResponseClient`,
+  `RestClientRefreshTokenTokenResponseClient`,
+  `RestClientClientCredentialsTokenResponseClient` (Spring 7's
   `RestClient*TokenResponseClient`, whose `RestClient` is set with
   `setRestClient`).
 - `AuthorizedClientServiceOAuth2AuthorizedClientManager` needs its
@@ -583,13 +611,11 @@ void main() => runSpringTests();
   and an `OidcIdTokenDecoder` as beans (Spring creates them inside its
   configurers), and the authorized client manager as Spring Security's
   `OAuth2AuthorizedClientManagerRegistrar` does.
-- `TokenEndpointOidcIdTokenDecoder` trusts TLS instead of checking the
-  signature (Spring's `OidcIdTokenDecoderFactory` always checks it; the
-  security starter's bean does).
-- JWT signature checks only in `JwkSetOidcIdTokenDecoder`, for ID tokens
-  that did not come from the token endpoint (Sign in with Apple's sheet;
-  RS256 and ES256); the full JOSE code is the security starter's, and on
-  a server its `oidcIdTokenDecoder` bean replaces this package's. No
+- JWT signature checks in `JwkSetOidcIdTokenDecoder`, the default
+  `OidcIdTokenDecoder` (RS256, and ES256 on request; no HS* with the
+  client secret, which Spring's `OidcIdTokenDecoderFactory` offers); the
+  full JOSE code is the security starter's, and on a server its
+  `oidcIdTokenDecoder` bean replaces this package's. No
   `oauth2Login()` (the security starter's), no `private_key_jwt` or
   `client_secret_jwt` (`client_assertion`), no password or device
   grants.

@@ -1,3 +1,4 @@
+import 'package:spring_boot_actuator/src/endpoint/endpoint_access.dart';
 import 'package:spring_boot_actuator/src/endpoint/operation.dart';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 
@@ -6,8 +7,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 /// endpoint's [id].
 ///
 /// The endpoint's methods marked [ReadOperation] are its operations. The
-/// actuator starter makes each endpoint that is enabled
-/// (`management.endpoint.<id>.enabled`) and exposed
+/// actuator starter makes each endpoint whose access is not `none`
+/// (`management.endpoint.<id>.access`) and that is exposed
 /// (`management.endpoints.web.exposure.include`) answer
 /// `GET /actuator/<id>`; a parameter marked [Selector] becomes a path
 /// segment after it, the other parameters query parameters. Like
@@ -43,17 +44,24 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 /// ```
 class Endpoint extends Component {
   /// Declares the endpoint [id]; [name] replaces the bean name.
-  const Endpoint({required this.id, this.enableByDefault = true, String? name})
-    : super(name);
+  const Endpoint({
+    required this.id,
+    this.defaultAccess = EndpointAccess.unrestricted,
+    String? name,
+  }) : super(name);
 
   /// The endpoint's id, its path segment under the base path: letters and
   /// digits, starting with a letter (`health`, `features`).
   final String id;
 
-  /// Whether the endpoint is enabled when neither
-  /// `management.endpoint.<id>.enabled` nor
-  /// `management.endpoints.enabled-by-default` is set.
-  final bool enableByDefault;
+  /// The endpoint's access when neither
+  /// `management.endpoint.<id>.access` nor
+  /// `management.endpoints.access.default` is set: `unrestricted` by
+  /// default, `none` for an endpoint that is off unless switched on.
+  ///
+  /// Spring Boot (Java): `@Endpoint(defaultAccess = ...)` (Spring Boot
+  /// 3.4; Spring Boot 4 has no `enableByDefault`).
+  final EndpointAccess defaultAccess;
 }
 
 /// Marks a bean that replaces the operations of an endpoint over HTTP,

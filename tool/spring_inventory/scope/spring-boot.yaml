@@ -1,0 +1,2356 @@
+# Spring Boot 4.2.0 (project `spring-boot`): the rules inside the artifacts
+# that are in. The format is that of scope.yaml (see its header).
+
+packages:
+  - match: org.springframework.boot.micrometer.metrics
+    gap: roadmap/spring_boot_actuator.md
+    note: Metrics (Micrometer's MeterRegistry, meter filters and customizers) and the metrics endpoint.
+  - match: org.springframework.boot.micrometer.metrics.autoconfigure.export
+    out: Exporting metrics to a monitoring system the port has no client for.
+    kind: integration
+  - match: org.springframework.boot.micrometer.metrics.autoconfigure.export.prometheus
+    gap: roadmap/spring_boot_actuator.md
+    note: The Prometheus endpoint and export.
+  - match: org.springframework.boot.micrometer.metrics.autoconfigure.export.simple
+    gap: roadmap/spring_boot_actuator.md
+    note: The in-memory registry of the metrics endpoint.
+  - match: org.springframework.boot.micrometer.metrics.test
+    gap: roadmap/spring_boot_actuator.md
+    note: '@AutoConfigureMetrics of tests.'
+  # spring-boot: the JVM's own machinery.
+  - match: org.springframework.boot.admin
+    out: The SpringApplication admin MBean, JMX.
+    kind: jvm
+  - match: org.springframework.boot.logging.java
+    out: java.util.logging as a logging backend; the logging starter is its own backend.
+    kind: jvm
+  - match: org.springframework.boot.logging.log4j2
+    out: Log4j 2 as a logging backend; the logging starter is its own backend.
+    kind: jvm
+  - match: org.springframework.boot.logging.logback
+    out: Logback as a logging backend; the logging starter is its own backend.
+    kind: jvm
+  - match: org.springframework.boot.web.context.servlet
+    out: Servlet application contexts; the port's server is not a servlet container.
+    kind: jvm
+  - match: org.springframework.boot.web.servlet
+    out: Servlet, filter and listener registration of a servlet container.
+    kind: jvm
+  - match: org.springframework.boot.web.servlet.support
+    out: War deployment and the servlet container's error page filter.
+    kind: jvm
+  - match: org.springframework.boot.web.context.reactive
+    out: Reactive application contexts; the port has one web stack, in the style of Web MVC.
+    kind: differs
+  - match: org.springframework.boot.util
+    out: Boot's reflection helpers (Instantiator, LambdaSafe); the generator writes typed calls.
+    kind: internal
+
+  # spring-boot: gaps of whole packages.
+  - match: org.springframework.boot.bootstrap
+    gap: unplanned
+    note: The bootstrap context (BootstrapRegistry, BootstrapRegistryInitializer), objects shared before the context exists; SpringFactories covers what starters add.
+  - match: org.springframework.boot.builder
+    gap: unplanned
+    note: SpringApplicationBuilder and parent/child application contexts; SpringApplication's named parameters configure one application.
+  - match: org.springframework.boot.origin
+    gap: roadmap/spring_boot_actuator.md
+    note: Origins of property values (file and line), planned with the env endpoint ("each property with its origin").
+  - match: org.springframework.boot.ssl
+    gap: roadmap/spring_boot_starter_web.md
+    note: SSL bundles (spring.ssl.bundle.*), with key stores; the server takes PEM file paths only.
+  - match: org.springframework.boot.logging.structured
+    gap: unplanned
+    note: Structured logging (ECS, GELF, Logstash JSON); the logging starter's README lists it as not supported.
+  - match: org.springframework.boot.json
+    out: Boot's own JSON parser and writer; dart:convert and the ObjectMapper parse and write JSON.
+    kind: differs
+  - match: org.springframework.boot.web.error
+    out: Error attributes and servlet error pages; errors are ProblemDetail, with no /error endpoint and no ErrorController.
+    kind: differs
+    decided: spring_boot_starter_web/README.md
+
+  # spring-boot-autoconfigure.
+  - match: org.springframework.boot.autoconfigure.jmx
+    out: JMX.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.ssl
+    gap: roadmap/spring_boot_starter_web.md
+    note: SSL bundles (spring.ssl.bundle.*), with key stores.
+  - match: org.springframework.boot.autoconfigure.template
+    gap: roadmap/spring_boot_starter_web.md
+    note: View templates; the web roadmap leaves views "to investigate".
+  - match: org.springframework.boot.autoconfigure.web.format
+    gap: unplanned
+    note: Date and time formats of web parameters (spring.mvc.format.*).
+
+  # spring-boot-actuator and spring-boot-actuator-autoconfigure.
+  - match: org.springframework.boot.actuate.endpoint.jmx
+    out: Endpoints over JMX.
+    kind: jvm
+  - match: org.springframework.boot.actuate.autoconfigure.endpoint.jmx
+    out: Endpoints over JMX.
+    kind: jvm
+  - match: org.springframework.boot.actuate.audit
+    gap: unplanned
+    note: Audit events and the auditevents endpoint.
+  - match: org.springframework.boot.actuate.security
+    gap: unplanned
+    note: The audit listeners of authentication and authorization events.
+  - match: org.springframework.boot.actuate.beans
+    gap: roadmap/spring_boot_actuator.md
+    note: The beans endpoint.
+  - match: org.springframework.boot.actuate.context
+    gap: unplanned
+    note: The shutdown endpoint (a write operation).
+  - match: org.springframework.boot.actuate.context.properties
+    gap: unplanned
+    note: The configprops endpoint.
+  - match: org.springframework.boot.actuate.autoconfigure.context.properties
+    gap: unplanned
+    note: The configprops endpoint.
+  - match: org.springframework.boot.actuate.env
+    gap: roadmap/spring_boot_actuator.md
+    note: The env endpoint.
+  - match: org.springframework.boot.actuate.autoconfigure.env
+    gap: roadmap/spring_boot_actuator.md
+    note: The env endpoint.
+  - match: org.springframework.boot.actuate.logging
+    gap: roadmap/spring_boot_actuator.md
+    note: The loggers and logfile endpoints.
+  - match: org.springframework.boot.actuate.autoconfigure.logging
+    gap: roadmap/spring_boot_actuator.md
+    note: The logfile endpoint.
+  - match: org.springframework.boot.actuate.autoconfigure.condition
+    gap: roadmap/spring_boot_actuator.md
+    note: The conditions endpoint.
+  - match: org.springframework.boot.actuate.startup
+    gap: roadmap/spring_boot_actuator.md
+    note: The startup endpoint.
+  - match: org.springframework.boot.actuate.sbom
+    gap: unplanned
+    note: The sbom endpoint.
+  - match: org.springframework.boot.actuate.scheduling
+    gap: unplanned
+    note: The scheduledtasks endpoint.
+  - match: org.springframework.boot.actuate.web.exchanges
+    gap: unplanned
+    note: HTTP exchange recording and the httpexchanges endpoint.
+  - match: org.springframework.boot.actuate.autoconfigure.web.exchanges
+    gap: unplanned
+    note: HTTP exchange recording and the httpexchanges endpoint.
+  - match: org.springframework.boot.actuate.autoconfigure.web
+    gap: roadmap/spring_boot_actuator.md
+    note: A management context of its own ("management.server.port (a port of their own) later").
+  - match: org.springframework.boot.actuate.autoconfigure.web.server
+    gap: roadmap/spring_boot_actuator.md
+    note: The management server on a port of its own (management.server.*).
+  - match: org.springframework.boot.actuate.endpoint.invoke.convert
+    out: Parameter conversion of operations; the port's web layer converts the parameters.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.invoke.reflect
+    out: Reflective operation invokers; the generator writes the calls.
+    kind: generator
+  - match: org.springframework.boot.actuate.endpoint.invoker.cache
+    gap: unplanned
+    note: Caching of read operations' responses (management.endpoint.<id>.cache.time-to-live).
+
+  # spring-boot-cache.
+  - match: org.springframework.boot.cache.actuate.endpoint
+    gap: unplanned
+    note: The caches endpoint.
+  - match: org.springframework.boot.cache.metrics
+    out: Cache metrics of Micrometer, a Java library.
+    kind: integration
+  - match: org.springframework.boot.cache.test.autoconfigure
+    gap: unplanned
+    note: The test slices' cache settings (@AutoConfigureCache); the only slice is @DataTest.
+
+  # spring-boot-data-commons.
+  - match: org.springframework.boot.data.metrics
+    out: Repository metrics of Micrometer, a Java library.
+    kind: integration
+  - match: org.springframework.boot.data.autoconfigure.metrics
+    out: Repository metrics of Micrometer, a Java library.
+    kind: integration
+
+  # Redis (spring-boot-data-redis, its test slice).
+  - match: org.springframework.boot.data.redis
+    gap: roadmap/spring_boot_starter_data.md
+    note: Redis, postponed indefinitely in the data starter's roadmap.
+
+  # spring-boot-flyway.
+  - match: org.springframework.boot.flyway.actuate.endpoint
+    gap: unplanned
+    note: The flyway endpoint.
+
+  # spring-boot-jdbc.
+  - match: org.springframework.boot.jdbc.metadata
+    out: Metadata of Java connection pools (HikariCP, DBCP 2, Tomcat, Oracle UCP) for metrics.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.metrics
+    out: Connection pool metrics of Micrometer, a Java library.
+    kind: integration
+
+  # spring-boot-mail.
+  - match: org.springframework.boot.mail
+    gap: unplanned
+    note: The mail sender (spring.mail.*) and its health indicator.
+
+  # spring-boot-micrometer-observation.
+  - match: org.springframework.boot.micrometer.observation
+    gap: unplanned
+    note: Boot's observation settings (management.observations.*), ObservationRegistryCustomizer and handler groups; the port has the registry and @Observed only.
+
+  # spring-boot-persistence.
+  - match: org.springframework.boot.persistence.autoconfigure
+    out: Entity scanning; the generator finds the entities at build time.
+    kind: generator
+
+  # spring-boot-security.
+  - match: org.springframework.boot.security.autoconfigure.web.reactive
+    out: Security matchers of the reactive stack.
+    kind: differs
+  - match: org.springframework.boot.security.web.reactive
+    out: Matchers of the reactive stack.
+    kind: differs
+  - match: org.springframework.boot.security.oauth2.server.resource.autoconfigure.reactive
+    out: Resource server customizers of the reactive stack.
+    kind: differs
+
+  # Spring Session (spring-boot-session, -session-jdbc, -session-data-redis).
+  - match: org.springframework.boot.session
+    gap: roadmap/spring_boot_starter_web.md
+    note: Spring Session, a shared session store ("a shared store is left"); the sessions live in one process.
+  - match: org.springframework.boot.session.data.redis
+    gap: roadmap/spring_boot_starter_data.md
+    note: Sessions in Redis, with Redis, postponed indefinitely.
+
+  # spring-boot-sql.
+  # spring-boot-test.
+  - match: org.springframework.boot.test.json
+    gap: unplanned
+    note: JSON testers (JacksonTester, BasicJsonTester, JsonContent assertions) and their slice.
+  - match: org.springframework.boot.test.autoconfigure.json
+    gap: unplanned
+    note: The JSON test slice (@JsonTest).
+  - match: org.springframework.boot.test.web.htmlunit
+    out: HtmlUnit, a Java headless browser.
+    kind: jvm
+  - match: org.springframework.boot.test.mock.web
+    out: A mock servlet context.
+    kind: jvm
+  - match: org.springframework.boot.test.context.filter.annotation
+    out: The type filters of test slices; the generator writes a slice's beans (DataTestSlice).
+    kind: generator
+
+  # spring-boot-web-server.
+  - match: org.springframework.boot.web.server.reactive
+    out: Reactive web servers.
+    kind: differs
+  - match: org.springframework.boot.web.server.reactive.context
+    out: Reactive web server contexts.
+    kind: differs
+  - match: org.springframework.boot.web.server.autoconfigure.reactive
+    out: Reactive web server configuration.
+    kind: differs
+  - match: org.springframework.boot.web.server.autoconfigure.servlet
+    out: Servlet web server configuration.
+    kind: jvm
+  - match: org.springframework.boot.web.server.servlet.context
+    out: Servlet web server contexts and @ServletComponentScan.
+    kind: jvm
+
+  # spring-boot-webmvc.
+  - match: org.springframework.boot.webmvc.actuate.endpoint.web
+    out: Handler mappings of the endpoints in Web MVC; the actuator starter's WebEndpointHandlerMapping answers them.
+    kind: internal
+  - match: org.springframework.boot.webmvc.actuate.web.mappings
+    out: The mappings endpoint in Web MVC's shape; the port answers in WebFlux's shape (dispatcherHandlers).
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.webmvc.autoconfigure.error
+    out: The /error controller and error views; errors are ProblemDetail, with no /error endpoint and no ErrorController.
+    kind: differs
+    decided: spring_boot_starter_web/README.md
+  - match: org.springframework.boot.webmvc.error
+    out: Error attributes and ErrorController; errors are ProblemDetail, with no /error endpoint and no ErrorController.
+    kind: differs
+    decided: spring_boot_starter_web/README.md
+
+types:
+  - match: org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
+    out: Orders beans after the schema's initialization; the port's InitializingDataSource waits for it instead, as the schema work is asynchronous.
+    kind: differs
+  - match: org.springframework.boot.testcontainers.lifecycle.TestcontainersLifecycleApplicationContextInitializer
+    out: Starts the container beans with the context; the port's containers start with the test (@Testcontainers).
+    kind: internal
+  - match: org.springframework.boot.testcontainers.beans.TestcontainerBeanDefinition
+    out: Marks a bean definition as a container's; the port's containers are fields of the test.
+    kind: internal
+  - match: org.springframework.boot.testcontainers.service.connection.Jks*
+    out: Java key stores (JKS) for a container's connection.
+    kind: jvm
+  - match: org.springframework.boot.testcontainers.context.ImportTestcontainers
+    gap: unplanned
+    note: '@ImportTestcontainers: the containers of another class as beans.'
+  - match: org.springframework.boot.testcontainers.lifecycle.TestcontainersStartup
+    gap: unplanned
+    note: Starting the containers one after another or in parallel (spring.testcontainers.beans.startup).
+  - match: org.springframework.boot.testcontainers.service.connection.*
+    gap: unplanned
+    note: The SPI of new kinds of service connections, and the SSL of a container's connection (PEM stores).
+  - match: org.springframework.boot.context.TypeExcludeFilter
+    out: Excludes types from component scanning at run time; the generator scans at build time and each test slice names its beans.
+    kind: generator
+  - match: org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Shutdown
+    out: The holder of spring.task.scheduling.shutdown.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties
+    out: The holder of spring.security.oauth2.resourceserver.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.boot.http.client.HttpClientSettings
+    gap: unplanned
+    note: One value of an HTTP client's timeouts, redirects and SSL bundle, given to ClientHttpRequestFactoryBuilder.
+  # spring-boot: org.springframework.boot.
+  - match: org.springframework.boot.AotInitializerNotFoundException
+    out: Ahead-of-time processing on the JVM; the generator is the port's AOT.
+    kind: generator
+  - match: org.springframework.boot.SpringApplicationAotProcessor
+    out: Ahead-of-time processing on the JVM; the generator is the port's AOT.
+    kind: generator
+  - match: org.springframework.boot.SpringApplication$AbandonedRunException
+    out: Stops a run during ahead-of-time processing; the generator builds the application.
+    kind: generator
+  - match: org.springframework.boot.SpringApplicationHook
+    out: Captures a run for ahead-of-time processing and test tooling; the generator builds the application.
+    kind: generator
+  - match: org.springframework.boot.ApplicationContextFactory
+    out: Chooses the context class by web application type; the generated runApplication creates the context.
+    kind: generator
+  - match: org.springframework.boot.BeanDefinitionLoader$GroovyBeanDefinitionSource
+    out: Groovy bean definitions.
+    kind: jvm
+  - match: org.springframework.boot.SpringApplicationExtensionsKt
+    out: Kotlin extensions.
+    kind: jvm
+  - match: org.springframework.boot.SpringApplication$Augmented
+    gap: unplanned
+    note: SpringApplication.from(main).with(...), running the main with extra configurations (development-time services).
+  - match: org.springframework.boot.SpringApplication$Running
+    gap: unplanned
+    note: SpringApplication.from(main).with(...), running the main with extra configurations (development-time services).
+  - match: org.springframework.boot.SpringApplicationRunListener
+    out: A run listener SPI of spring.factories; the application's listeners of the SpringApplicationEvents (SpringApplication.addListeners) take its place.
+    kind: differs
+  - match: org.springframework.boot.SpringApplicationShutdownHandlers
+    gap: unplanned
+    note: Shutdown handlers added to the application (SpringApplication.getShutdownHandlers()).
+  - match: org.springframework.boot.SpringBootConfiguration
+    out: The application's configuration class; @SpringBootApplication marks main and the generator finds the application.
+    kind: generator
+  - match: org.springframework.boot.SpringBootExceptionReporter
+    out: Reports a failed start; SpringApplication reports it with its FailureAnalyzer beans.
+    kind: internal
+  - match: org.springframework.boot.SpringBootVersion
+    out: The version is the top-level constant springBootVersion.
+    kind: differs
+  - match: org.springframework.boot.WebApplicationType*
+    out: One web stack; spring.main.web-application-type is a string that knows only none (no server).
+    kind: differs
+    decided: docs/configuration.md
+
+  # spring-boot: cloud, context, context.annotation.
+  - match: org.springframework.boot.cloud.CloudFoundryVcapEnvironmentPostProcessor
+    out: Cloud Foundry's VCAP_* variables as properties.
+    kind: integration
+  - match: org.springframework.boot.context.ApplicationPidFileWriter
+    gap: unplanned
+    note: The PID file (spring.pid.*).
+  - match: org.springframework.boot.context.ConfigurationWarningsApplicationContextInitializer*
+    out: Warns about a component scan of the default package; the generator checks the scan at build time.
+    kind: generator
+  - match: org.springframework.boot.context.ContextIdApplicationContextInitializer
+    out: Sets the context id from spring.application.name; SpringApplication does it itself.
+    kind: internal
+  - match: org.springframework.boot.context.FileEncodingApplicationListener
+    out: Checks the JVM's file.encoding (spring.mandatory-file-encoding).
+    kind: jvm
+  - match: org.springframework.boot.context.annotation.ImportCandidates
+    out: Reads AutoConfiguration.imports from the class path; the generator finds the starters' modules at build time.
+    kind: generator
+  - match: org.springframework.boot.context.annotation.DeterminableImports
+    out: Import caching of the test context framework.
+    kind: internal
+  - match: org.springframework.boot.context.annotation.*Configurations
+    out: Configuration classes for ApplicationContextRunner; it takes bean modules (withUserConfiguration, withAutoConfiguration).
+    kind: differs
+
+  # spring-boot: context.config (config data).
+  - match: org.springframework.boot.context.config.ConfigDataEnvironmentPostProcessor
+    out: Boot's loading of the config files; the port's ConfigDataEnvironment does it.
+    kind: internal
+  - match: org.springframework.boot.context.config.Standard*
+    out: Boot's resolver and loader of file locations; the port's ConfigDataEnvironment reads them.
+    kind: internal
+  - match: org.springframework.boot.context.config.ConfigTree*
+    out: "Boot's resolver and loader of configtree: locations; the port's ConfigDataEnvironment reads them."
+    kind: internal
+  - match: org.springframework.boot.context.config.ConfigDataException
+    out: The base of Boot's config data errors; the port reports ConfigDataLoadException and its not-found exceptions.
+    kind: internal
+  - match: org.springframework.boot.context.config.ConfigDataNotFoundException
+    out: The base of Boot's not-found errors; the port has ConfigDataLocationNotFoundException and ConfigDataResourceNotFoundException.
+    kind: internal
+  - match: org.springframework.boot.context.config.InactiveConfigDataAccessException
+    out: A property read from an inactive document fails Boot's start; the port ignores documents that are not active.
+    kind: differs
+    decided: docs/configuration.md
+  - match: org.springframework.boot.context.config.UnsupportedConfigDataLocationException
+    out: A location no resolver supports; the port's ConfigDataEnvironment fails the start with ConfigDataLoadException.
+    kind: internal
+  - match: org.springframework.boot.context.config.ConfigDataNotFoundAction
+    out: spring.config.on-not-found is read by the port's ConfigDataEnvironment as text.
+    kind: internal
+  - match: org.springframework.boot.context.config.*
+    gap: unplanned
+    note: "Config data locations of one's own (ConfigDataLocationResolver, ConfigDataLoader and their contexts); the port knows resources:, file: and configtree:."
+
+  # spring-boot: context.logging, context.metrics.
+  - match: org.springframework.boot.context.logging.LoggingApplicationListener
+    out: Sets up the logging system; the logging starter's LoggingSystemInitializer does it.
+    kind: internal
+  - match: org.springframework.boot.context.metrics.buffering.StartupTimeline*
+    gap: roadmap/spring_boot_actuator.md
+    note: The startup timeline, read by the startup endpoint.
+
+  # spring-boot: context.properties.
+  - match: org.springframework.boot.context.properties.EnableConfigurationProperties
+    out: Not needed; @ConfigurationProperties makes the class a bean, found by the generator.
+    kind: generator
+    decided: docs/configuration.md
+  - match: org.springframework.boot.context.properties.ConfigurationPropertiesScan
+    out: Not needed; @ConfigurationProperties makes the class a bean, found by the generator.
+    kind: generator
+    decided: docs/configuration.md
+  - match: org.springframework.boot.context.properties.NestedConfigurationProperty
+    out: A hint for the configuration processor; the generator writes the metadata.
+    kind: generator
+  - match: org.springframework.boot.context.properties.ConfigurationPropertiesSource
+    out: A hint for the configuration processor; the generator writes the metadata.
+    kind: generator
+  - match: org.springframework.boot.context.properties.DeprecatedConfigurationProperty
+    out: Deprecated properties; there are no deprecations before 1.0, an old key stops the start.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.context.properties.BoundConfigurationProperties
+    out: Records what was bound, for the configprops endpoint.
+    kind: internal
+  - match: org.springframework.boot.context.properties.IncompatibleConfigurationException
+    out: Boot's check of incompatible keys; the port's binder reports its own errors.
+    kind: internal
+  - match: org.springframework.boot.context.properties.PropertyMapper*
+    out: Boot's helper that maps properties onto builders in its auto-configurations.
+    kind: internal
+  - match: org.springframework.boot.context.properties.ConfigurationPropertiesBindHandlerAdvisor
+    gap: unplanned
+    note: Wrapping the BindHandler of @ConfigurationProperties binding.
+  - match: org.springframework.boot.context.properties.ConfigurationPropertiesBinding
+    gap: unplanned
+    note: A qualifier for converters used only in property binding.
+  - match: org.springframework.boot.context.properties.bind.ConstructorBinding
+    gap: unplanned
+    note: Choosing one of several constructors for binding; spring_boot_dart's README says "Not implemented yet".
+  - match: org.springframework.boot.context.properties.bind.Bindable*
+    out: Binder.bind takes the type as a type argument.
+    kind: differs
+  - match: org.springframework.boot.context.properties.bind.BindableRuntimeHintsRegistrar
+    out: Native image hints; the generator is the port's AOT.
+    kind: generator
+  - match: org.springframework.boot.context.properties.bind.BindConstructorProvider
+    out: Chooses the constructor to bind; the generator writes the constructor binding.
+    kind: generator
+  - match: org.springframework.boot.context.properties.bind.handler.*
+    out: Bind handlers that ignore errors or refuse unbound keys; @ConfigurationProperties(ignoreInvalidFields, ignoreUnknownFields) choose the port's.
+    kind: internal
+  - match: org.springframework.boot.context.properties.bind.validation.Validation*
+    out: Validation while binding; the port's binder checks @Validated properties and reports in ConfigurationPropertiesBindException.
+    kind: internal
+  - match: org.springframework.boot.context.properties.bind.AggregateBinder*
+    out: The binder's plumbing; the port's Binder does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.bind.IndexedElementsBinder*
+    out: The binder's plumbing; the port's Binder does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.bind.BindContext
+    out: The binder's plumbing; the port's Binder does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.bind.BindMethod
+    out: The binder's plumbing; the port's Binder does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.bind.BoundPropertiesTrackingBindHandler
+    out: The binder's plumbing; the port's Binder does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.bind.DataObjectPropertyName
+    out: The binder's plumbing; the port's Binder does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.bind.*PlaceholdersResolver
+    out: Placeholders resolved while binding; the port's environment resolves them.
+    kind: internal
+  - match: org.springframework.boot.context.properties.bind.UnboundConfigurationPropertiesException
+    out: Keys left unbound; the port's binder reports them in ConfigurationPropertiesBindException.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.ConfigurationProperty
+    out: The plumbing of relaxed binding; the port's ConfigurationPropertySources does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.ConfigurationPropertyCaching*
+    out: The plumbing of relaxed binding; the port's ConfigurationPropertySources does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.ConfigurationPropertyNameAliases
+    out: The plumbing of relaxed binding; the port's ConfigurationPropertySources does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.ConfigurationPropertySource
+    out: The plumbing of relaxed binding; the port's ConfigurationPropertySources does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.ConfigurationPropertyState
+    out: The plumbing of relaxed binding; the port's ConfigurationPropertySources does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.IterableConfigurationPropertySource
+    out: The plumbing of relaxed binding; the port's ConfigurationPropertySources does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.MapConfigurationPropertySource
+    out: The plumbing of relaxed binding; the port's ConfigurationPropertySources does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.UnboundElementsSourceFilter
+    out: The plumbing of relaxed binding; the port's ConfigurationPropertySources does it.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException
+    out: Boot's errors of invalid and mutually exclusive values; the port's binder reports its own.
+    kind: internal
+  - match: org.springframework.boot.context.properties.source.MutuallyExclusiveConfigurationPropertiesException
+    out: Boot's errors of invalid and mutually exclusive values; the port's binder reports its own.
+    kind: internal
+
+  # spring-boot: convert.
+  - match: org.springframework.boot.convert.ApplicationConversionService
+    out: The port's DefaultConversionService holds Boot's converters (durations, data sizes).
+    kind: differs
+  - match: org.springframework.boot.convert.Period*
+    out: java.time.Period; Dart's Duration has no calendar units.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.convert.Delimiter
+    gap: unplanned
+    note: "@Delimiter, the separator of a list property."
+  - match: org.springframework.boot.convert.DurationFormat
+    gap: unplanned
+    note: "@DurationFormat, a duration property's style."
+
+  # spring-boot: diagnostics.
+  - match: org.springframework.boot.diagnostics.AbstractFailureAnalyzer
+    out: A base class typed by the cause; a FailureAnalyzer tests the error's type itself.
+    kind: differs
+  - match: org.springframework.boot.diagnostics.FailureAnalysisReporter
+    out: Reports the analysis; SpringApplication logs it.
+    kind: internal
+  - match: org.springframework.boot.diagnostics.LoggingFailureAnalysisReporter
+    out: Reports the analysis; SpringApplication logs it.
+    kind: internal
+  - match: org.springframework.boot.diagnostics.FailureAnalyzedException
+    out: Marks an error already analyzed; SpringApplication keeps the reported errors itself.
+    kind: internal
+  - match: org.springframework.boot.diagnostics.analyzer.NoSuchMethodFailureAnalyzer*
+    out: Class path conflicts of the JVM.
+    kind: jvm
+  - match: org.springframework.boot.diagnostics.analyzer.*
+    out: Boot's built-in failure analyzers; the port has its own.
+    kind: internal
+
+  # spring-boot: env.
+  - match: org.springframework.boot.env.ConfigTreePropertySource*
+    out: "Config trees; the port's ConfigDataEnvironment reads configtree: locations."
+    kind: internal
+  - match: org.springframework.boot.env.DefaultPropertiesPropertySource
+    out: The default properties' source; SpringApplication.setDefaultProperties adds them.
+    kind: internal
+  - match: org.springframework.boot.env.OriginTrackedMapPropertySource
+    gap: roadmap/spring_boot_actuator.md
+    note: Properties with their origins, planned with the env endpoint.
+  - match: org.springframework.boot.env.PropertySourceInfo
+    out: Hints about a property source to the binder.
+    kind: internal
+
+  # spring-boot: info.
+  - match: org.springframework.boot.info.InfoProperties$Entry
+    out: An entry of InfoProperties' iteration.
+    kind: internal
+  - match: org.springframework.boot.info.JavaInfo*
+    out: The java info is dart (DartInfoContributor).
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.info.OsInfo
+    out: The os info holds Dart's values (OsInfoContributor).
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.info.ProcessInfo*
+    gap: unplanned
+    note: The process info (management.info.process.enabled); the actuator starter's README lists it as absent.
+  - match: org.springframework.boot.info.SslInfo*
+    gap: unplanned
+    note: The ssl info of SSL bundles (management.info.ssl.enabled).
+
+  # spring-boot: io, logging.
+  - match: org.springframework.boot.io.ApplicationResourceLoader*
+    out: "Boot's resource loader; the port's ResourceLoader reads resources: and file:."
+    kind: internal
+  - match: org.springframework.boot.logging.AbstractLoggingSystem*
+    out: The base of Boot's logging backends; the logging starter's LoggingSystem is the one backend.
+    kind: internal
+  - match: org.springframework.boot.logging.LoggingSystemFactory
+    out: Chooses a logging backend; the logging starter's LoggingSystem is the one backend.
+    kind: internal
+  - match: org.springframework.boot.logging.LoggingInitializationContext
+    out: The context of the logging backend's start.
+    kind: internal
+  - match: org.springframework.boot.logging.LoggingSystemPropert*
+    out: System properties for Logback and Log4j 2 configuration files.
+    kind: jvm
+  - match: org.springframework.boot.logging.DeferredLogFactory
+    out: Hands out deferred logs; the port's DeferredLogs and SpringLogHold do it.
+    kind: internal
+  - match: org.springframework.boot.logging.LogFile
+    out: The log file of logging.file.*; the logging starter's file appender reads the keys.
+    kind: internal
+  - match: org.springframework.boot.logging.LoggerGroup*
+    out: Logger groups; SpringApplication applies logging.group.* itself.
+    kind: internal
+  - match: org.springframework.boot.logging.CorrelationIdFormatter
+    out: Formats the correlation id; the logging starter's pattern does it (logging.pattern.correlation).
+    kind: internal
+  - match: org.springframework.boot.logging.LoggerConfiguration*
+    gap: roadmap/spring_boot_actuator.md
+    note: Logger levels as the loggers endpoint reads and changes them.
+  - match: org.springframework.boot.logging.*StackTracePrinter
+    gap: unplanned
+    note: Stack trace printers of structured logging (logging.structured.json.stacktrace.*).
+
+  # spring-boot: retry, support, system, task, thread, validation.
+  - match: org.springframework.boot.retry.RetryPolicySettings
+    out: Boot's holder of retry settings for its properties; the port builds a RetryPolicy with RetryPolicyBuilder.
+    kind: internal
+  - match: org.springframework.boot.support.AnsiOutputApplicationListener
+    out: Applies spring.output.ansi.enabled; the logging starter reads it.
+    kind: internal
+  - match: org.springframework.boot.support.EnvironmentPostProcessorApplicationListener
+    out: Runs the environment post-processors; SpringApplication runs them itself.
+    kind: internal
+  - match: org.springframework.boot.support.EnvironmentPostProcessorsFactory
+    out: Finds the environment post-processors in spring.factories; they are given to SpringApplication(environmentPostProcessors).
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.support.RandomValuePropertySourceEnvironmentPostProcessor
+    out: Adds random.*; the port adds its RandomValuePropertySource itself.
+    kind: internal
+  - match: org.springframework.boot.support.SystemEnvironmentPropertySourceEnvironmentPostProcessor*
+    out: Replaces the system environment's property source; the port's environment reads the variables itself.
+    kind: internal
+  - match: org.springframework.boot.system.ApplicationPid
+    gap: unplanned
+    note: The process id, for the PID file (spring.pid.*).
+  - match: org.springframework.boot.system.*
+    out: The jar's home, the JVM's temporary directory, Java versions and system properties.
+    kind: jvm
+  - match: org.springframework.boot.task.*
+    out: Builders of thread pools; Dart has no threads.
+    kind: differs
+    decided: spring_boot_starter_scheduling/README.md
+  - match: org.springframework.boot.thread.Threading
+    out: Platform or virtual threads.
+    kind: jvm
+  - match: org.springframework.boot.validation.MessageInterpolatorFactory
+    out: Bean Validation's message interpolator (Hibernate Validator).
+    kind: jvm
+  - match: org.springframework.boot.validation.beanvalidation.*
+    out: Method validation post-processing and its exclude filters; the generator writes method validation into the proxies of @Validated beans.
+    kind: generator
+
+  # spring-boot: ansi.
+  - match: org.springframework.boot.ansi.AnsiPropertySource
+    out: The ${AnsiColor.*} properties of banner.txt; Dart has no ANSI property source.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.ansi.*
+    out: Boot's ANSI output API; the logging starter colours the console itself (%clr, spring.output.ansi.enabled).
+    kind: differs
+
+  # spring-boot-autoconfigure: org.springframework.boot.autoconfigure.
+  - match: org.springframework.boot.autoconfigure.AutoConfigureAfter
+    out: before, after and order are fields of @AutoConfigurationModule; a module is the unit.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.autoconfigure.AutoConfigureBefore
+    out: before, after and order are fields of @AutoConfigurationModule; a module is the unit.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.autoconfigure.AutoConfigureOrder
+    out: before, after and order are fields of @AutoConfigurationModule; a module is the unit.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.autoconfigure.AutoConfigurations
+    out: Sorts auto-configuration classes for tests; ApplicationContextRunner.withAutoConfiguration sorts the modules the same way.
+    kind: differs
+    decided: spring_boot_starter_test/README.md
+  - match: org.springframework.boot.autoconfigure.AbstractDependsOnBeanFactoryPostProcessor
+    out: Adds depends-on to beans of a type in Boot's auto-configurations.
+    kind: internal
+  - match: org.springframework.boot.autoconfigure.AutoConfigurationExcludeFilter
+    out: Import, filtering and packages of auto-configuration classes; the generator discovers the starters' modules and the scanned packages at build time.
+    kind: generator
+  - match: org.springframework.boot.autoconfigure.AutoConfigurationImport*
+    out: Import, filtering and packages of auto-configuration classes; the generator discovers the starters' modules and the scanned packages at build time.
+    kind: generator
+  - match: org.springframework.boot.autoconfigure.AutoConfigurationMetadata
+    out: Import, filtering and packages of auto-configuration classes; the generator discovers the starters' modules and the scanned packages at build time.
+    kind: generator
+  - match: org.springframework.boot.autoconfigure.AutoConfigurationPackage*
+    out: Import, filtering and packages of auto-configuration classes; the generator discovers the starters' modules and the scanned packages at build time.
+    kind: generator
+
+  # spring-boot-autoconfigure: condition.
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOnJava*
+    out: The Java version.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOnJndi
+    out: JNDI.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.condition.OnJndiCondition*
+    out: JNDI.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOnCheckpointRestore
+    out: CRaC checkpoint and restore of the JVM.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOn*WarDeployment
+    out: War deployment in a servlet container.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOnThreading
+    out: Platform or virtual threads.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOnMissingFilterBean
+    out: Servlet Filter beans and their registration beans.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOn*Properties
+    out: Java's container of a repeatable annotation; a Dart annotation is repeated as it is.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOnClass
+    out: The class path; the generator knows the packages of the build, so a starter's module is in the build or not.
+    kind: generator
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass
+    out: The class path; the generator knows the packages of the build, so a starter's module is in the build or not.
+    kind: generator
+  - match: org.springframework.boot.autoconfigure.condition.FilteringSpringBootCondition*
+    out: Class path filtering of auto-configurations; the generator does it at build time.
+    kind: generator
+  - match: org.springframework.boot.autoconfigure.condition.ConditionalOn*WebApplication*
+    gap: roadmap/spring_boot_starter_web.md
+    note: "@ConditionalOnWebApplication and @ConditionalOnNotWebApplication."
+  - match: org.springframework.boot.autoconfigure.condition.ConditionEvaluationReport$*
+    out: The report names each condition and whether it matched, without Boot's messages.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.autoconfigure.condition.ConditionMessage*
+    out: Boot's condition messages; conditions are plain Dart objects and the report names each with its outcome.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.autoconfigure.condition.ConditionOutcome
+    out: Boot's condition outcomes; conditions are plain Dart objects and the report names each with its outcome.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.autoconfigure.condition.SpringBootCondition
+    out: Boot's base of conditions with messages; conditions are plain Dart objects.
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: org.springframework.boot.autoconfigure.condition.*Nested*
+    out: Nested conditions combined by all, any or none; a Condition is a Dart object that combines others in its matches.
+    kind: differs
+  - match: org.springframework.boot.autoconfigure.condition.OnPropertyListCondition
+    out: A base of Boot's list-property conditions.
+    kind: internal
+  - match: org.springframework.boot.autoconfigure.condition.ResourceCondition
+    out: A base of Boot's resource conditions; the port has ConditionalOnResource.
+    kind: internal
+
+  # spring-boot-autoconfigure: other packages.
+  - match: org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactor*
+    out: Connection details factories of Docker Compose and Testcontainers; the test starter's @ServiceConnection containers give their properties directly.
+    kind: internal
+  - match: org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsNotFoundException
+    out: Connection details factories of Docker Compose and Testcontainers; the test starter's @ServiceConnection containers give their properties directly.
+    kind: internal
+  - match: org.springframework.boot.autoconfigure.container.ContainerImageMetadata
+    out: Image metadata of Docker Compose and Testcontainers services.
+    kind: integration
+  - match: org.springframework.boot.autoconfigure.context.MessageSourceProperties
+    out: spring.messages.* is bound by spring_boot_dart's own properties class; the keys are compared.
+    kind: internal
+  - match: org.springframework.boot.autoconfigure.context.ResourceBasedMessageSourceConfigurer
+    gap: unplanned
+    note: Customizing the auto-configured message source.
+  - match: org.springframework.boot.autoconfigure.data.AbstractRepositoryConfigurationSourceSupport
+    out: Repository scanning; the generator writes the repositories.
+    kind: generator
+  - match: org.springframework.boot.autoconfigure.data.*RepositoryType
+    out: Imperative or reactive repositories; the port has one model, asynchronous.
+    kind: differs
+  - match: org.springframework.boot.autoconfigure.logging.ConditionEvaluationReport*
+    out: Logs the condition evaluation report; SpringApplication logs it in debug mode.
+    kind: internal
+  - match: org.springframework.boot.autoconfigure.preinitialize.BackgroundPreinitializer
+    out: Warms up JVM classes in a background thread.
+    kind: jvm
+  - match: org.springframework.boot.autoconfigure.task.DefaultTaskSchedulerConfiguration
+    out: The default TaskScheduler bean; the scheduling starter declares its own.
+    kind: internal
+  - match: org.springframework.boot.autoconfigure.task.TaskExecutionProperties*
+    out: Thread pools of the task executor; Dart has no threads (the isolates are spring.task.execution.isolates.*).
+    kind: differs
+    decided: spring_boot_starter_scheduling/README.md
+  - match: org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Pool
+    out: The scheduler's thread pool; Dart has no threads.
+    kind: differs
+    decided: spring_boot_starter_scheduling/README.md
+  - match: org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Simple
+    out: The scheduler's thread limit; Dart has no threads.
+    kind: differs
+    decided: spring_boot_starter_scheduling/README.md
+  - match: org.springframework.boot.autoconfigure.task.TaskSchedulingProperties
+    out: spring.task.scheduling.* is bound by the scheduling starter's own properties class; the keys are compared.
+    kind: internal
+  - match: org.springframework.boot.autoconfigure.web.ConditionalOnEnabledResourceChain
+    gap: roadmap/spring_boot_starter_web.md
+    note: The resource chain beyond precompressed files.
+  - match: org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain$Strategy*
+    gap: roadmap/spring_boot_starter_web.md
+    note: The resource chain's version strategies.
+  - match: org.springframework.boot.autoconfigure.web.WebProperties$LocaleResolver
+    gap: unplanned
+    note: The locale of a request (spring.web.locale, spring.web.locale-resolver).
+  - match: org.springframework.boot.autoconfigure.web.WebProperties
+    out: spring.web.* is bound by the web starter's own settings classes; the keys are compared.
+    kind: internal
+  - match: org.springframework.boot.autoconfigure.web.ErrorProperties*
+    out: The /error attributes and the whitelabel page; errors are ProblemDetail.
+    kind: differs
+    decided: spring_boot_starter_web/README.md
+  - match: org.springframework.boot.autoconfigure.web.WebResourcesRuntimeHints
+    out: Native image hints; the generator is the port's AOT.
+    kind: generator
+
+  # spring-boot-actuator: endpoint.
+  - match: org.springframework.boot.actuate.endpoint.SanitizableData
+    out: Values masked by name with the family's one rule (SecretNames); no sanitizing functions of one's own.
+    kind: differs
+  - match: org.springframework.boot.actuate.endpoint.EndpointFilter
+    gap: unplanned
+    note: Endpoint filters of one's own (EndpointFilter, @FilteredEndpoint); exposure is include/exclude only.
+  - match: org.springframework.boot.actuate.endpoint.annotation.FilteredEndpoint
+    gap: unplanned
+    note: Endpoint filters of one's own (EndpointFilter, @FilteredEndpoint); exposure is include/exclude only.
+  - match: org.springframework.boot.actuate.endpoint.Producible
+    gap: unplanned
+    note: Operations that produce several media types, chosen by the Accept header.
+  - match: org.springframework.boot.actuate.endpoint.annotation.WriteOperation
+    gap: unplanned
+    note: Write and delete operations; the endpoints have read operations only.
+  - match: org.springframework.boot.actuate.endpoint.annotation.DeleteOperation
+    gap: unplanned
+    note: Write and delete operations; the endpoints have read operations only.
+  - match: org.springframework.boot.actuate.endpoint.annotation.EndpointConverter
+    gap: unplanned
+    note: A qualifier for converters of operation parameters.
+  - match: org.springframework.boot.actuate.endpoint.web.annotation.WebEndpoint
+    gap: unplanned
+    note: "@WebEndpoint, an endpoint exposed over the web only."
+  - match: org.springframework.boot.actuate.endpoint.jackson.EndpointJsonMapper
+    out: A JSON mapper of the endpoints' own; the endpoints' descriptors write their JSON themselves.
+    kind: differs
+  - match: org.springframework.boot.actuate.endpoint.web.WebServerNamespace
+    gap: roadmap/spring_boot_actuator.md
+    note: The server or management namespace of a request, with a management port of its own.
+  - match: org.springframework.boot.actuate.endpoint.AbstractExposableEndpoint
+    out: The plumbing of Boot's endpoint infrastructure; the port's EndpointDiscoverer and the actuator starter's web layer do it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.EndpointAccessResolver
+    out: The plumbing of Boot's endpoint infrastructure; the port's EndpointDiscoverer and the actuator starter's web layer do it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.EndpointsSupplier
+    out: The plumbing of Boot's endpoint infrastructure; the port's EndpointDiscoverer and the actuator starter's web layer do it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.*OperationArgumentResolver
+    out: The plumbing of Boot's endpoint infrastructure; the port's EndpointDiscoverer and the actuator starter's web layer do it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.OperationFilter
+    out: The plumbing of Boot's endpoint infrastructure; the port's EndpointDiscoverer and the actuator starter's web layer do it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.annotation.*Discovered*
+    out: The plumbing of Boot's endpoint discovery; the port's EndpointDiscoverer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.annotation.DiscovererEndpointFilter
+    out: The plumbing of Boot's endpoint discovery; the port's EndpointDiscoverer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.annotation.EndpointDiscoverer$OperationKey
+    out: The plumbing of Boot's endpoint discovery; the port's EndpointDiscoverer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.annotation.EndpointExtension
+    out: The meta-annotation of endpoint extensions; the port has @EndpointWebExtension.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.invoke.OperationInvoker*
+    out: Operation invocation and parameter mapping; the port's EndpointDiscoverer and web layer invoke the operations.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.invoke.OperationParameters
+    out: Operation invocation and parameter mapping; the port's EndpointDiscoverer and web layer invoke the operations.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.invoke.Parameter*
+    out: Operation invocation and parameter mapping; the port's EndpointDiscoverer and web layer invoke the operations.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.web.AdditionalPathsMapper
+    out: Paths, media types, links and request predicates of Boot's web endpoints; the actuator starter's web layer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.web.EndpointMapping
+    out: Paths, media types, links and request predicates of Boot's web endpoints; the actuator starter's web layer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.web.EndpointMediaTypes
+    out: Paths, media types, links and request predicates of Boot's web endpoints; the actuator starter's web layer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.web.Link
+    out: Paths, media types, links and request predicates of Boot's web endpoints; the actuator starter's web layer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.web.PathMapp*
+    out: Paths, media types, links and request predicates of Boot's web endpoints; the actuator starter's web layer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.web.WebEndpointHttpMethod
+    out: Paths, media types, links and request predicates of Boot's web endpoints; the actuator starter's web layer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.web.WebEndpointsSupplier
+    out: Paths, media types, links and request predicates of Boot's web endpoints; the actuator starter's web layer does it.
+    kind: internal
+  - match: org.springframework.boot.actuate.endpoint.web.WebOperation*
+    out: Paths, media types, links and request predicates of Boot's web endpoints; the actuator starter's web layer does it.
+    kind: internal
+
+  # spring-boot-actuator: info, management, mappings.
+  - match: org.springframework.boot.actuate.info.InfoPropertiesInfoContributor
+    out: The base of the build and git contributors; the port's BuildInfoContributor and GitInfoContributor.
+    kind: internal
+  - match: org.springframework.boot.actuate.info.ProcessInfoContributor
+    gap: unplanned
+    note: The process info contributor.
+  - match: org.springframework.boot.actuate.info.SslInfoContributor
+    gap: unplanned
+    note: The ssl info contributor, of SSL bundles.
+  - match: org.springframework.boot.actuate.info.*InfoContributor
+    gap: unplanned
+    note: Ready-made contributors of fixed values (MapInfoContributor, SimpleInfoContributor).
+  - match: org.springframework.boot.actuate.management.HeapDumpWebEndpoint*
+    out: A heap dump of the JVM.
+    kind: jvm
+  - match: org.springframework.boot.actuate.management.ThreadDumpEndpoint*
+    out: A thread dump; Dart has no threads, and the port's isolates endpoint (no Spring counterpart) shows the isolates.
+    kind: differs
+  - match: org.springframework.boot.actuate.web.mappings.HandlerMethodDescription
+    out: A handler's description in the mappings endpoint; the port describes a method by its Dart signature.
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+
+  # spring-boot-actuator-autoconfigure.
+  - match: org.springframework.boot.actuate.autoconfigure.OnEndpointElementCondition
+    out: The base of the conditions on management.<group>.<id>.enabled; the port has ConditionalOnEnabledHealthIndicator and ConditionalOnEnabledInfoContributor.
+    kind: internal
+  - match: org.springframework.boot.actuate.autoconfigure.endpoint.PropertiesEndpointAccessResolver
+    out: Resolves management.endpoint.<id>.access; the actuator starter reads the keys itself.
+    kind: internal
+  - match: org.springframework.boot.actuate.autoconfigure.endpoint.condition.ConditionalOnAvailableEndpoint
+    gap: unplanned
+    note: "@ConditionalOnAvailableEndpoint: a bean only when its endpoint is enabled and exposed."
+  - match: org.springframework.boot.actuate.autoconfigure.endpoint.condition.EndpointExposureOutcomeContributor
+    out: Contributes to the exposure outcome of @ConditionalOnAvailableEndpoint.
+    kind: internal
+  - match: org.springframework.boot.actuate.autoconfigure.endpoint.expose.EndpointExposure
+    out: The technologies an endpoint is exposed over (web, JMX); the port exposes over the web only.
+    kind: internal
+  - match: org.springframework.boot.actuate.autoconfigure.endpoint.web.CorsEndpointProperties
+    gap: unplanned
+    note: CORS of the endpoints (management.endpoints.web.cors.*); the actuator starter's README says there are none.
+  - match: org.springframework.boot.actuate.autoconfigure.info.InfoContributorFallback
+    out: Boot's fallback of the info contributors' enablement; the port's InfoContributorDefaults.
+    kind: internal
+
+  # spring-boot-cache.
+  - match: org.springframework.boot.cache.autoconfigure.CacheManagerCustomizers
+    out: Applies the CacheManagerCustomizer beans; the cache starter applies them itself.
+    kind: internal
+  - match: org.springframework.boot.cache.autoconfigure.CacheProperties$Caffeine*
+    out: Caffeine, a Java cache library.
+    kind: jvm
+  - match: org.springframework.boot.cache.autoconfigure.CacheProperties$Infinispan
+    out: Infinispan, a Java cache library.
+    kind: jvm
+  - match: org.springframework.boot.cache.autoconfigure.CacheProperties$JCache
+    out: JCache, a Java API.
+    kind: jvm
+  - match: org.springframework.boot.cache.autoconfigure.CacheProperties$Couchbase
+    out: An integration with Couchbase, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot.cache.autoconfigure.Couchbase*
+    out: An integration with Couchbase, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot.cache.autoconfigure.Cache2k*
+    out: Cache2k, a Java cache library.
+    kind: jvm
+  - match: org.springframework.boot.cache.autoconfigure.Infinispan*
+    out: Infinispan, a Java cache library.
+    kind: jvm
+  - match: org.springframework.boot.cache.autoconfigure.JCache*
+    out: JCache, a Java API.
+    kind: jvm
+  - match: org.springframework.boot.cache.autoconfigure.*Redis*
+    gap: roadmap/spring_boot_starter_data.md
+    note: The Redis cache manager, with Redis, postponed indefinitely.
+
+  # spring-boot-data-jdbc, -data-jdbc-test.
+  - match: org.springframework.boot.data.jdbc.autoconfigure.DataJdbcDatabaseDialect
+    out: The dialect follows the driver of the data source (spring.datasource.url's scheme).
+    kind: differs
+  - match: org.springframework.boot.data.jdbc.test.autoconfigure.AutoConfigureDataJdbc
+    out: The slice's auto-configuration; @DataTest brings it.
+    kind: differs
+
+  # spring-boot-flyway.
+  - match: org.springframework.boot.flyway.autoconfigure.FlywayProperties$*
+    out: Flyway's options for Oracle, PostgreSQL and SQL Server.
+    kind: integration
+  - match: org.springframework.boot.flyway.autoconfigure.FlywayConnectionDetails
+    out: Connection details of Docker Compose and Testcontainers.
+    kind: internal
+  - match: org.springframework.boot.flyway.autoconfigure.FlywayDataSource
+    out: A data source of its own for the migrations; each data source has its migrations (spring.datasources.<name>.sql.migration.*).
+    kind: differs
+  - match: org.springframework.boot.flyway.autoconfigure.FlywayConfigurationCustomizer
+    gap: unplanned
+    note: Customizing the migrations' configuration in code.
+  - match: org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy
+    gap: unplanned
+    note: Replacing how the migrations run at startup.
+
+  # spring-boot-health.
+  - match: org.springframework.boot.health.actuate.endpoint.ReactiveHealthEndpointWebExtension
+    out: One HealthIndicator for both of Boot's (its health() may return a Future).
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.health.actuate.endpoint.HealthEndpointGroupsPostProcessor
+    gap: unplanned
+    note: Post-processing the health groups.
+  - match: org.springframework.boot.health.actuate.endpoint.AdditionalHealthEndpointPath
+    out: An additional path of a health group; the actuator starter reads additional-path itself.
+    kind: internal
+  - match: org.springframework.boot.health.actuate.endpoint.Contributor$*
+    out: Contributor adapters of Boot's health endpoint; the port's HealthEndpoint does it.
+    kind: internal
+  - match: org.springframework.boot.health.actuate.endpoint.IndicatedHealthDescriptor
+    out: A descriptor of Boot's health endpoint; the port's HealthDescriptor.
+    kind: internal
+  - match: org.springframework.boot.health.application.SslHealthIndicator
+    gap: unplanned
+    note: The SSL certificates' health, of SSL bundles (management.health.ssl.*).
+  - match: org.springframework.boot.health.application.AvailabilityStateHealthIndicator$StatusMappings
+    out: The status mappings of AvailabilityStateHealthIndicator, given to its constructor.
+    kind: internal
+  - match: org.springframework.boot.health.autoconfigure.actuate.endpoint.HealthProperties
+    out: The base of the health properties classes; the port's HealthEndpointProperties and HealthGroupProperties.
+    kind: internal
+  - match: org.springframework.boot.health.autoconfigure.application.SslHealthIndicatorProperties
+    gap: unplanned
+    note: The SSL certificates' health, of SSL bundles (management.health.ssl.*).
+  - match: org.springframework.boot.health.autoconfigure.contributor.Composite*
+    out: Bases of composite contributors of Boot's auto-configurations; the actuator starter builds them.
+    kind: internal
+  - match: org.springframework.boot.health.autoconfigure.contributor.HealthContributorMembership*
+    out: The check of group members; the actuator starter does it (management.endpoint.health.validate-group-membership).
+    kind: internal
+  - match: org.springframework.boot.health.autoconfigure.registry.HealthContributorNameGenerator
+    out: Names the contributors after their beans; the actuator starter does it.
+    kind: internal
+  - match: org.springframework.boot.health.contributor.AbstractReactiveHealthIndicator
+    out: One HealthIndicator for both of Boot's (its health() may return a Future).
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.health.contributor.CompositeReactiveHealthContributor
+    out: One HealthIndicator for both of Boot's (its health() may return a Future).
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.health.contributor.ReactiveHealthContributor*
+    out: One HealthIndicator for both of Boot's (its health() may return a Future).
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.health.contributor.HealthContributors*
+    out: The iteration of a composite's contributors; the port's CompositeHealthContributor.
+    kind: internal
+  - match: org.springframework.boot.health.registry.*Reactive*
+    out: One HealthIndicator for both of Boot's (its health() may return a Future).
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.health.registry.HealthContributorNameValidator
+    out: Checks the contributors' names; the registry checks them itself.
+    kind: internal
+
+  # spring-boot-http-client.
+  - match: org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder
+    out: The request factory is the httpTransport bean, shared with the family's other clients.
+    kind: differs
+    decided: spring_boot_starter_restclient/README.md
+  - match: org.springframework.boot.http.client.autoconfigure.ClientHttpRequestFactoryBuilderCustomizer
+    out: The request factory is the httpTransport bean, shared with the family's other clients.
+    kind: differs
+    decided: spring_boot_starter_restclient/README.md
+  - match: org.springframework.boot.http.client.HttpCookieHandling
+    gap: unplanned
+    note: Cookie handling of the HTTP clients; the RestClient starter's README says "not yet".
+  - match: org.springframework.boot.http.client.*ClientHttpRequestFactoryBuilder
+    out: Builders of Java HTTP client libraries (JDK, Apache HttpComponents, Jetty, Reactor Netty).
+    kind: jvm
+  - match: org.springframework.boot.http.client.*HttpClientBuilder*
+    out: Builders of Java HTTP client libraries (JDK, Apache HttpComponents, Jetty, Reactor Netty).
+    kind: jvm
+  - match: org.springframework.boot.http.client.HttpComponentsHttpAsyncClientBuilder
+    out: Builders of Java HTTP client libraries (JDK, Apache HttpComponents, Jetty, Reactor Netty).
+    kind: jvm
+  - match: org.springframework.boot.http.client.reactive.*
+    out: Connectors of the reactive stack.
+    kind: differs
+  - match: org.springframework.boot.http.client.autoconfigure.reactive.*
+    out: Connectors of the reactive stack.
+    kind: differs
+  - match: org.springframework.boot.http.client.autoconfigure.imperative.*
+    out: Choosing a Java HTTP client library (spring.http.clients.imperative.factory).
+    kind: jvm
+  - match: org.springframework.boot.http.client.autoconfigure.HttpClientSettingsProperties$Ssl
+    gap: unplanned
+    note: SSL bundles of the HTTP clients; the RestClient starter's README says "not yet".
+  - match: org.springframework.boot.http.client.autoconfigure.HttpClientSettingsPropert*
+    out: The base of the clients' properties classes and their mapping; the RestClient starter binds and applies the keys.
+    kind: internal
+  - match: org.springframework.boot.http.client.autoconfigure.PropertiesApiVersionInserter
+    out: The API version inserter of the properties; the RestClient starter applies apiversion.insert.* itself.
+    kind: internal
+
+  # spring-boot-http-converter.
+  - match: org.springframework.boot.http.converter.autoconfigure.*Xml*
+    out: XML through Jackson's XML module.
+    kind: jvm
+  - match: org.springframework.boot.http.converter.autoconfigure.ClientHttpMessageConvertersCustomizer
+    out: A RestClientCustomizer changes the converters through RestClientBuilder.messageConverters.
+    kind: differs
+  - match: org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer
+    gap: unplanned
+    note: Customizing the web server's message converters.
+  - match: org.springframework.boot.http.converter.autoconfigure.*
+    out: Boot's converter configurations and properties; the web starter and RestClient choose their converters.
+    kind: internal
+
+  # spring-boot-jackson.
+  - match: org.springframework.boot.jackson.JacksonComponent*
+    out: JsonSerializer and JsonDeserializer beans are added to the ObjectMapper; no annotation.
+    kind: differs
+  - match: org.springframework.boot.jackson.JacksonMixin*
+    gap: unplanned
+    note: Jackson mix-ins (@JacksonMixin).
+  - match: org.springframework.boot.jackson.ObjectValue*
+    out: Base classes of Jackson serializers; a serializer implements the port's JsonSerializer or JsonDeserializer.
+    kind: differs
+  - match: org.springframework.boot.jackson.autoconfigure.*Cbor*
+    out: Jackson's CBOR format; the ObjectMapper reads and writes JSON only.
+    kind: differs
+  - match: org.springframework.boot.jackson.autoconfigure.*Xml*
+    out: Jackson's XML format; the ObjectMapper reads and writes JSON only.
+    kind: differs
+  - match: org.springframework.boot.jackson.autoconfigure.JsonFactoryBuilderCustomizer
+    out: Jackson's streaming factory; JsonMapperBuilderCustomizer adjusts the port's builder.
+    kind: differs
+  - match: org.springframework.boot.jackson.autoconfigure.JacksonProperties$ConstructorDetectorStrategy
+    out: How Jackson detects creator constructors; the generator writes how each class is created.
+    kind: generator
+  - match: org.springframework.boot.jackson.autoconfigure.JacksonProperties*
+    out: spring.json.* is bound by spring_boot_dart's own properties class; the keys are compared.
+    kind: internal
+
+  # spring-boot-jdbc.
+  - match: org.springframework.boot.jdbc.DataSourceBuilder
+    out: A DataSource is built from DataSourceProperties or a driver's own constructor.
+    kind: differs
+  - match: org.springframework.boot.jdbc.DataSourceUnwrapper
+    out: Unwraps JDBC wrappers and proxies.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.DatabaseDriver
+    out: JDBC driver class names by database.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.EmbeddedDatabaseConnection
+    out: The embedded Java databases (H2, HSQLDB, Derby); the tests use in-memory SQLite.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.HikariCheckpointRestoreLifecycle
+    out: HikariCP under CRaC checkpoint and restore.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.XADataSourceWrapper
+    out: XA data sources of JTA, a Java API.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.SchemaManagement*
+    out: Whether a database's schema is managed; the port's SchemaMode.
+    kind: internal
+  - match: org.springframework.boot.jdbc.UnsupportedDataSourcePropertyException
+    out: DataSourceBuilder's error.
+    kind: internal
+  - match: org.springframework.boot.jdbc.autoconfigure.DataSourceProperties$Xa
+    out: XA data sources of JTA, a Java API.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.autoconfigure.EmbeddedDataSourceConfiguration
+    out: The embedded Java databases.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseConfiguration
+    out: The embedded Java databases.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.autoconfigure.ApplicationDataSourceScriptDatabaseInitializer
+    out: Boot's script initializer of the data source; the data starter's ScriptDatabaseInitializer.
+    kind: internal
+  - match: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceConfiguration
+    out: Boot's pooled data source configuration; the data starter's PooledDataSource.
+    kind: internal
+  - match: org.springframework.boot.jdbc.autoconfigure.DataSourcePoolMetadataProvidersConfiguration
+    out: Metadata of Java connection pools for metrics.
+    kind: jvm
+  - match: org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails
+    out: Connection details of Docker Compose and Testcontainers; the test starter's @ServiceConnection containers give the properties.
+    kind: internal
+  - match: org.springframework.boot.jdbc.autoconfigure.health.DataSourceHealthIndicatorProperties
+    out: spring.datasource health settings bound by the actuator starter; the keys are compared.
+    kind: internal
+  - match: org.springframework.boot.jdbc.init.DatabaseInitializationProperties
+    out: The base of the script initializers' properties; the data starter's SqlInitSettings.
+    kind: internal
+  - match: org.springframework.boot.jdbc.init.PlatformPlaceholderDatabaseDriverResolver
+    out: Resolves @@platform@@ in script locations; the data starter reads spring.sql.init.platform itself.
+    kind: internal
+  - match: org.springframework.boot.jdbc.init.PropertiesBasedDataSourceScriptDatabaseInitializer
+    out: Boot's properties-based script initializer; the data starter's ScriptDatabaseInitializer.
+    kind: internal
+
+  # spring-boot-jdbc-test.
+  - match: org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase$Replace
+    out: "@DataTest(replaceDatabase:) is a bool: the in-memory SQLite database, or false to keep yours."
+    kind: differs
+    decided: spring_boot_starter_data/README.md
+  - match: org.springframework.boot.jdbc.test.autoconfigure.*
+    gap: unplanned
+    note: The JDBC test slice (@JdbcTest) without repositories; the only slice is @DataTest.
+
+  # spring-boot-restclient, -restclient-test.
+  - match: org.springframework.boot.restclient.autoconfigure.HttpMessageConvertersRestClientCustomizer
+    out: Sets the converters on the builder; RestClientBuilder.messageConverters.
+    kind: internal
+  - match: org.springframework.boot.restclient.autoconfigure.RestClientSsl
+    gap: unplanned
+    note: SSL bundles of RestClient; the RestClient starter's README says "not yet".
+  - match: org.springframework.boot.restclient.observation.ObservationRestClientCustomizer
+    gap: unplanned
+    note: Observations of RestClient calls.
+  - match: org.springframework.boot.restclient.test.MockServerRestClientCustomizer
+    out: MockHttpTransport stands in for the httpTransport bean, as Spring's MockRestServiceServer.
+    kind: differs
+  - match: org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockRestServiceServer
+    out: MockHttpTransport stands in for the httpTransport bean, as Spring's MockRestServiceServer.
+    kind: differs
+  - match: org.springframework.boot.restclient.test.autoconfigure.*
+    gap: unplanned
+    note: The RestClient test slice (@RestClientTest).
+
+  # spring-boot-security.
+  - match: org.springframework.boot.security.autoconfigure.actuate.web.reactive.EndpointRequest$*
+    out: Endpoint matchers of the reactive stack.
+    kind: differs
+  - match: org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest$*PathsEndpointRequestMatcher
+    out: Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest$LinksRequestMatcher
+    out: Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.security.autoconfigure.actuate.web.servlet.RequestMatcherProvider
+    out: Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration*
+    out: Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
+    kind: differs
+    decided: spring_boot_starter_actuator/README.md
+  - match: org.springframework.boot.security.autoconfigure.web.servlet.PathRequest$H2ConsoleRequestMatcher
+    out: The console of H2, a Java database.
+    kind: jvm
+  - match: org.springframework.boot.security.autoconfigure.web.servlet.ConditionalOnDefaultServletWebSecurity
+    out: Backs off the default filter chain; the security starter's own condition.
+    kind: internal
+  - match: org.springframework.boot.security.autoconfigure.web.servlet.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Boot's PathRequest and StaticResourceRequest matchers.
+  - match: org.springframework.boot.security.autoconfigure.web.StaticResourceLocation
+    gap: roadmap/spring_boot_starter_security.md
+    note: The static resource locations of Boot's PathRequest.
+  - match: org.springframework.boot.security.web.servlet.ApplicationContextRequestMatcher
+    out: A base of matchers that read the context lazily.
+    kind: internal
+
+  # spring-boot-security-oauth2-client, -resource-server.
+  - match: org.springframework.boot.security.oauth2.client.autoconfigure.ConditionalOnOAuth2ClientRegistrationProperties
+    out: The condition of the client's auto-configuration.
+    kind: internal
+  - match: org.springframework.boot.security.oauth2.server.resource.autoconfigure.*Opaque*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Opaque token introspection.
+  - match: org.springframework.boot.security.oauth2.server.resource.autoconfigure.ConditionalOnPublicKeyJwtDecoder
+    gap: roadmap/spring_boot_starter_security.md
+    note: A JWT decoder from a public key file (public-key-location).
+  - match: org.springframework.boot.security.oauth2.server.resource.autoconfigure.ConditionalOn*
+    out: The conditions of the resource server's auto-configuration.
+    kind: internal
+  - match: org.springframework.boot.security.oauth2.server.resource.autoconfigure.JwkSetUriJwtDecoderBuilderCustomizer
+    gap: unplanned
+    note: Customizing the JWT decoder's builder.
+
+  # spring-boot-sql.
+  - match: org.springframework.boot.sql.autoconfigure.init.ApplicationScriptDatabaseInitializer
+    out: The script initializer's auto-configuration and conditions; the data starter's own.
+    kind: internal
+  - match: org.springframework.boot.sql.autoconfigure.init.*DatabaseInitializationCondition
+    out: The script initializer's auto-configuration and conditions; the data starter's own.
+    kind: internal
+  - match: org.springframework.boot.sql.autoconfigure.init.ConditionalOnSqlInitialization
+    out: The script initializer's auto-configuration and conditions; the data starter's own.
+    kind: internal
+  - match: org.springframework.boot.sql.init.dependency.AbstractBeansOfType*
+    out: Detection of database initializers and of beans that depend on them; the port's InitializingDataSource orders the initialization.
+    kind: internal
+  - match: org.springframework.boot.sql.init.dependency.Database*
+    out: Detection of database initializers and of beans that depend on them; the port's InitializingDataSource orders the initialization.
+    kind: internal
+  - match: org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitializationDetector
+    out: Detection of database initializers and of beans that depend on them; the port's InitializingDataSource orders the initialization.
+    kind: internal
+  - match: org.springframework.boot.sql.init.AbstractScriptDatabaseInitializer$Scripts
+    out: The scripts of an initializer.
+    kind: internal
+
+  # spring-boot-test.
+  - match: org.springframework.boot.test.context.AnnotatedClassFinder
+    out: Finds the @SpringBootConfiguration class; springBootTest takes the generated application.
+    kind: generator
+  - match: org.springframework.boot.test.context.FilteredClassLoader*
+    out: Hides classes from a context runner (class path conditions).
+    kind: jvm
+  - match: org.springframework.boot.test.context.SpringBootTestAotProcessor
+    out: Ahead-of-time processing of tests; the generator writes the tests' code.
+    kind: generator
+  - match: org.springframework.boot.test.context.SpringBootContextLoader
+    out: The JUnit test context plumbing; springBootTest and the generated @SpringBootTest classes start the context.
+    kind: internal
+  - match: org.springframework.boot.test.context.SpringBootTestContextBootstrapper
+    out: The JUnit test context plumbing; springBootTest and the generated @SpringBootTest classes start the context.
+    kind: internal
+  - match: org.springframework.boot.test.context.SpringBootTest$UseMainMethod
+    out: springBootTest always takes the generated springApplication, which is what main runs.
+    kind: differs
+  - match: org.springframework.boot.test.context.ReactiveWebMergedContextConfiguration
+    out: Reactive web tests.
+    kind: differs
+  - match: org.springframework.boot.test.context.ConfigDataApplicationContextInitializer
+    out: Reads the config files into a plain test context; springBootTest and ApplicationContextRunner read them.
+    kind: internal
+  - match: org.springframework.boot.test.context.TestConfiguration
+    out: "No @TestConfiguration: extra modules are passed to the SpringApplication, or ApplicationContextRunner takes a part of the configuration."
+    kind: differs
+    decided: spring_boot_starter_test/README.md
+  - match: org.springframework.boot.test.context.TestComponent
+    out: "Test components left out of the scan, as @TestConfiguration; extra modules are passed to the SpringApplication."
+    kind: differs
+  - match: org.springframework.boot.test.context.PropertyMapping*
+    gap: unplanned
+    note: Properties of test slice annotations (@PropertyMapping), for slices of one's own.
+  - match: org.springframework.boot.test.context.assertj.AssertableReactiveWebApplicationContext
+    out: Reactive web tests.
+    kind: differs
+  - match: org.springframework.boot.test.context.assertj.AssertableWebApplicationContext
+    gap: unplanned
+    note: Web application context runners (WebApplicationContextRunner).
+  - match: org.springframework.boot.test.context.assertj.ApplicationContextAssert*
+    out: AssertJ assertions; the test starter has package:test matchers of beans.
+    kind: differs
+  - match: org.springframework.boot.test.context.runner.ReactiveWebApplicationContextRunner
+    out: Reactive web tests.
+    kind: differs
+  - match: org.springframework.boot.test.context.runner.WebApplicationContextRunner
+    gap: unplanned
+    note: Web application context runners (WebApplicationContextRunner).
+  - match: org.springframework.boot.test.context.runner.ContextConsumer
+    out: The runner takes a function of the context.
+    kind: differs
+  - match: org.springframework.boot.test.context.runner.AbstractApplicationContextRunner*
+    out: The base of Boot's runners; the port has ApplicationContextRunner.
+    kind: internal
+  - match: org.springframework.boot.test.http.server.LocalTestWebServer*
+    out: The local test server's base URI; springBootTest gives localServerPort.
+    kind: differs
+  - match: org.springframework.boot.test.util.ApplicationContextTestUtils
+    out: Closes a context and its parents in tests.
+    kind: internal
+  - match: org.springframework.boot.test.util.TestPropertyValues*
+    out: ApplicationContextRunner.withPropertyValues and springBootTest(properties) set the test's properties.
+    kind: differs
+  - match: org.springframework.boot.test.web.server.LocalManagementPort
+    gap: roadmap/spring_boot_actuator.md
+    note: The management port, with a management server of its own.
+  - match: org.springframework.boot.test.json.GsonTester
+    out: Gson, another Java JSON library.
+    kind: jvm
+  - match: org.springframework.boot.test.json.JsonbTester
+    out: JSON-B, another Java JSON API.
+    kind: jvm
+  - match: org.springframework.boot.test.autoconfigure.json.JsonMarshalTesterRuntimeHints
+    out: Native image hints; the generator is the port's AOT.
+    kind: generator
+
+  # spring-boot-test-autoconfigure.
+  - match: org.springframework.boot.test.autoconfigure.TestSliceTestContextBootstrapper
+    out: The JUnit plumbing of test slices; the generator writes the slice (@DataTest).
+    kind: generator
+  - match: org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureDataSourceInitialization
+    out: The data source initialization of a slice; @DataTest runs the scripts and migrations.
+    kind: internal
+
+  # spring-boot-transaction.
+  - match: org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizer*
+    gap: unplanned
+    note: Customizing the auto-configured transaction managers.
+  - match: org.springframework.boot.transaction.autoconfigure.TransactionProperties
+    gap: unplanned
+    note: The transaction managers' settings (spring.transaction.*).
+
+  # spring-boot-validation.
+  - match: org.springframework.boot.validation.autoconfigure.ValidationConfigurationCustomizer
+    out: Bean Validation's Configuration (Jakarta Validation).
+    kind: jvm
+  - match: org.springframework.boot.validation.autoconfigure.ValidatorAdapter
+    out: Adapts a Bean Validation validator to Spring's; the port's validator is its own.
+    kind: internal
+
+  # spring-boot-web-server.
+  - match: org.springframework.boot.web.server.Http2
+    gap: roadmap/spring_boot_starter_web.md
+    note: HTTP/2 (another server).
+  - match: org.springframework.boot.web.server.Ssl$ServerNameSslBundle
+    gap: roadmap/spring_boot_starter_web.md
+    note: SSL bundles by server name (SNI), with key stores and SSL bundles.
+  - match: org.springframework.boot.web.server.WebServerSslBundle
+    gap: roadmap/spring_boot_starter_web.md
+    note: The server's SSL bundle, with key stores and SSL bundles.
+  - match: org.springframework.boot.web.server.MimeMappings*
+    out: The MIME types by extension; the web starter's server.mime-mappings.*.
+    kind: internal
+  - match: org.springframework.boot.web.server.AbstractConfigurableWebServerFactory*
+    out: The base of Boot's server factories; the web starter's own.
+    kind: internal
+  - match: org.springframework.boot.web.server.Cookie$SameSite
+    out: The SameSite values of server.session.cookie.same-site, read by the web starter.
+    kind: internal
+  - match: org.springframework.boot.web.server.ForwardedRequestHeaders
+    out: The forwarded headers' settings; the web starter's ServerForwardedHeaderSettings.
+    kind: internal
+  - match: org.springframework.boot.web.server.GracefulShutdown*
+    out: The graceful shutdown's callback and result; the web starter's server.shutdown.
+    kind: internal
+  - match: org.springframework.boot.web.server.WebServerFactoryCustomizerBeanPostProcessor
+    out: Applies the WebServerFactoryCustomizer beans; the web starter applies them itself.
+    kind: internal
+  - match: org.springframework.boot.web.server.autoconfigure.ServerProperties$Reactive*
+    out: The reactive server's settings.
+    kind: differs
+  - match: org.springframework.boot.web.server.autoconfigure.ServerProperties$Servlet
+    out: The servlet container's settings; the context path and the sessions are server.context-path and server.session.*.
+    kind: differs
+    decided: docs/configuration.md
+  - match: org.springframework.boot.web.server.autoconfigure.ServerProperties$Encoding
+    out: The servlet container's character encodings (server.servlet.encoding.*).
+    kind: jvm
+  - match: org.springframework.boot.web.server.autoconfigure.ConditionalOnForwardedHeaderStrategy
+    out: Boot's adapters and conditions of the server properties; the web starter's own.
+    kind: internal
+  - match: org.springframework.boot.web.server.autoconfigure.ServerPropertyAdapters
+    out: Boot's adapters and conditions of the server properties; the web starter's own.
+    kind: internal
+  - match: org.springframework.boot.web.server.context.WebServerPortFileWriter
+    gap: unplanned
+    note: The port file, as the PID file.
+  - match: org.springframework.boot.web.server.context.*WebServerApplicationContext
+    out: A context that owns its web server; the WebServer bean and WebServerInitializedEvent give it.
+    kind: differs
+  - match: org.springframework.boot.web.server.context.MissingWebServerFactoryBeanException
+    out: Boot's server lifecycle, port publication and missing-factory error; the web starter's WebServerStartStopLifecycle and local.server.port.
+    kind: internal
+  - match: org.springframework.boot.web.server.context.ServerPortInfoApplicationContextInitializer
+    out: Boot's server lifecycle, port publication and missing-factory error; the web starter's WebServerStartStopLifecycle and local.server.port.
+    kind: internal
+  - match: org.springframework.boot.web.server.context.WebServerGracefulShutdownLifecycle
+    out: Boot's server lifecycle, port publication and missing-factory error; the web starter's WebServerStartStopLifecycle and local.server.port.
+    kind: internal
+  - match: org.springframework.boot.web.server.servlet.Session$SessionTrackingMode
+    out: Servlet session tracking modes (cookie, URL, SSL).
+    kind: jvm
+  - match: org.springframework.boot.web.server.servlet.*Servlet*
+    out: Servlet web server factories, JSP, listeners and document roots.
+    kind: jvm
+  - match: org.springframework.boot.web.server.servlet.WebListener*
+    out: Servlet web server factories, JSP, listeners and document roots.
+    kind: jvm
+  - match: org.springframework.boot.web.server.servlet.ContextPath
+    out: The servlet context path; the web starter's server.context-path.
+    kind: internal
+  - match: org.springframework.boot.web.server.servlet.CookieSameSiteSupplier
+    out: SameSite of the servlet container's cookies.
+    kind: jvm
+  - match: org.springframework.boot.web.server.servlet.DocumentRoot
+    out: Servlet web server factories, JSP, listeners and document roots.
+    kind: jvm
+  - match: org.springframework.boot.web.server.servlet.Jsp
+    out: JSP.
+    kind: jvm
+  - match: org.springframework.boot.web.server.servlet.SessionStoreDirectory
+    out: Sessions the servlet container keeps across restarts.
+    kind: jvm
+  - match: org.springframework.boot.web.server.test.AutoConfigureWebServer
+    out: springBootTest(webEnvironment) chooses whether the server starts.
+    kind: differs
+
+  # spring-boot-webmvc, -webmvc-test.
+  - match: org.springframework.boot.webmvc.autoconfigure.DispatcherServlet*
+    out: The DispatcherServlet and its servlet registration.
+    kind: jvm
+  - match: org.springframework.boot.webmvc.autoconfigure.JspTemplateAvailabilityProvider
+    out: JSP.
+    kind: jvm
+  - match: org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$Servlet
+    out: The DispatcherServlet's settings.
+    kind: jvm
+  - match: org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$Problemdetails
+    out: Errors are always ProblemDetail.
+    kind: differs
+    decided: docs/configuration.md
+  - match: org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$MatchingStrategy
+    out: Ant path matching beside PathPattern; the port has one path model (PathPattern).
+    kind: differs
+  - match: org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$View
+    gap: roadmap/spring_boot_starter_web.md
+    note: View names' prefix and suffix; the web roadmap leaves views "to investigate".
+  - match: org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$Contentnegotiation
+    gap: unplanned
+    note: Content negotiation by a request parameter and extra media types (spring.mvc.contentnegotiation.*).
+  - match: org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$Format
+    gap: unplanned
+    note: Date and time formats of web parameters (spring.mvc.format.*).
+  - match: org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer
+    gap: unplanned
+    note: Customizing the static resources' registration.
+  - match: org.springframework.boot.webmvc.autoconfigure.WebMvcRegistrations
+    gap: unplanned
+    note: Replacing Web MVC's handler mapping, handler adapter or exception resolver.
+  - match: org.springframework.boot.webmvc.autoconfigure.actuate.web.ManagementErrorEndpoint
+    gap: roadmap/spring_boot_actuator.md
+    note: The error endpoint of a management server of its own.
+  - match: org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration
+    out: The endpoints' handler mapping in Web MVC; the actuator starter's own.
+    kind: internal
+  - match: org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc$HtmlUnit
+    out: HtmlUnit, a Java headless browser.
+    kind: jvm
+  - match: org.springframework.boot.webmvc.test.autoconfigure.*HtmlUnit*
+    out: HtmlUnit and Selenium, Java browsers.
+    kind: jvm
+  - match: org.springframework.boot.webmvc.test.autoconfigure.WebDriver*
+    out: HtmlUnit and Selenium, Java browsers.
+    kind: jvm
+  - match: org.springframework.boot.webmvc.test.autoconfigure.*MockMvcBuilderCustomizer
+    out: MockMvc is ready-made (app.mockMvc, or an injected MockMvc); no builder to customize.
+    kind: differs
+  - match: org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint
+    gap: unplanned
+    note: Printing the exchanges of MockMvc on failure (spring.test.mockmvc.print).
+  - match: org.springframework.boot.webmvc.test.autoconfigure.*
+    gap: roadmap/spring_boot_starter_web.md
+    note: The Web MVC test slice (@WebMvcTest).
+
+properties:
+  - match: logging.logback.rollingpolicy.file-name-pattern
+    out: Rolling is by size only, into numbered files; the pattern (dates, %i, .gz) is ignored with a warning.
+    kind: differs
+    decided: spring_boot_starter_logging/README.md
+  - match: management.endpoint.metrics
+    gap: roadmap/spring_boot_actuator.md
+    note: The metrics endpoint.
+  - match: management.endpoint.prometheus
+    gap: roadmap/spring_boot_actuator.md
+    note: The Prometheus endpoint.
+  - match: management.defaults.metrics
+    gap: roadmap/spring_boot_actuator.md
+    note: Metrics export on or off by default.
+  - match: management.prometheus.metrics
+    gap: roadmap/spring_boot_actuator.md
+    note: The Prometheus export.
+  - match: management.simple.metrics
+    gap: roadmap/spring_boot_actuator.md
+    note: The in-memory registry.
+  - match: management.jmx.metrics
+    out: JMX, a Java platform API.
+    kind: jvm
+  - match: management.*.metrics.export
+    out: Exporting metrics to a monitoring system the port has no client for.
+    kind: integration
+  - match: spring.test.metrics
+    gap: roadmap/spring_boot_actuator.md
+    note: Metrics in tests (@AutoConfigureMetrics).
+  - match: spring.testcontainers
+    gap: unplanned
+    note: The container beans' startup and their DynamicPropertyRegistry.
+  # spring-boot.
+  - match: logging.config
+    out: The logging starter is configured by the logging.* properties; no backend configuration file.
+    kind: differs
+    decided: spring_boot_starter_logging/README.md
+  - match: logging.register-shutdown-hook
+    out: Flushes the logging backend when the JVM exits; Dart has no exit hooks.
+    kind: jvm
+  - match: logging.structured
+    gap: unplanned
+    note: Structured logging; the logging starter's README lists it as not supported.
+  - match: spring.application.version
+    gap: unplanned
+    note: The application's version as a property.
+  - match: spring.banner.charset
+    gap: unplanned
+    note: The encoding of banner.txt.
+  - match: spring.beaninfo.ignore
+    out: JavaBeans' BeanInfo classes.
+    kind: jvm
+  - match: spring.jpa
+    out: JPA, a Java API.
+    kind: jvm
+  - match: spring.main.allow-circular-references
+    out: A cycle is always an error (mark an injection point @Lazy or inject an ObjectProvider).
+    kind: differs
+    decided: spring_boot_dart/README.md
+  - match: spring.main.keep-alive
+    out: Keeps the JVM alive when only virtual threads run.
+    kind: jvm
+  - match: spring.main.sources
+    out: The application's sources are the generated modules.
+    kind: generator
+  - match: spring.mandatory-file-encoding
+    out: The JVM's file.encoding.
+    kind: jvm
+  - match: spring.pid
+    gap: unplanned
+    note: The PID file.
+  - match: spring.reactor
+    out: Project Reactor, the reactive stack.
+    kind: differs
+
+  # spring-boot-autoconfigure.
+  - match: spring.aop
+    out: AspectJ auto-proxying and JDK or class proxies; the generator writes the proxies.
+    kind: generator
+    decided: docs/configuration.md
+  - match: spring.application.admin
+    out: The SpringApplication admin MBean, JMX.
+    kind: jvm
+  - match: spring.jmx
+    out: JMX.
+    kind: jvm
+  - match: spring.ssl
+    gap: roadmap/spring_boot_starter_web.md
+    note: SSL bundles, with key stores.
+  - match: spring.task.execution
+    out: Thread pools of the task executor; Dart has no threads (the isolates are spring.task.execution.isolates.*).
+    kind: differs
+    decided: spring_boot_starter_scheduling/README.md
+  - match: spring.task.scheduling.pool
+    out: The scheduler's thread pool; Dart has no threads.
+    kind: differs
+    decided: spring_boot_starter_scheduling/README.md
+  - match: spring.task.scheduling.simple
+    out: The scheduler's thread limit; Dart has no threads.
+    kind: differs
+    decided: spring_boot_starter_scheduling/README.md
+  - match: spring.task.scheduling.thread-name-prefix
+    out: The scheduler's thread names; Dart has no threads.
+    kind: differs
+    decided: spring_boot_starter_scheduling/README.md
+  - match: spring.threads.virtual
+    out: Virtual threads.
+    kind: jvm
+  - match: spring.web.error
+    out: The /error attributes and the whitelabel page; errors are ProblemDetail.
+    kind: differs
+    decided: spring_boot_starter_web/README.md
+  - match: spring.web.locale
+    gap: unplanned
+    note: The locale of a request.
+  - match: spring.web.locale-resolver
+    gap: unplanned
+    note: The locale of a request.
+  - match: spring.web.resources.chain
+    gap: roadmap/spring_boot_starter_web.md
+    note: The resource chain beyond precompressed files (cache, version strategies).
+
+  # spring-boot-actuator, -actuator-autoconfigure.
+  - match: info
+    out: The info.* properties are read from the environment by EnvironmentInfoContributor, not declared in the metadata.
+    kind: differs
+  - match: management.auditevents
+    gap: unplanned
+    note: Audit events.
+  - match: management.cloudfoundry
+    out: Cloud Foundry's actuator.
+    kind: integration
+  - match: management.endpoint.auditevents
+    gap: unplanned
+    note: The auditevents endpoint.
+  - match: management.endpoint.beans
+    gap: roadmap/spring_boot_actuator.md
+    note: The beans endpoint.
+  - match: management.endpoint.conditions
+    gap: roadmap/spring_boot_actuator.md
+    note: The conditions endpoint.
+  - match: management.endpoint.configprops
+    gap: unplanned
+    note: The configprops endpoint.
+  - match: management.endpoint.env
+    gap: roadmap/spring_boot_actuator.md
+    note: The env endpoint.
+  - match: management.endpoint.httpexchanges
+    gap: unplanned
+    note: The httpexchanges endpoint.
+  - match: management.endpoint.logfile
+    gap: roadmap/spring_boot_actuator.md
+    note: The logfile endpoint.
+  - match: management.endpoint.loggers
+    gap: roadmap/spring_boot_actuator.md
+    note: The loggers endpoint.
+  - match: management.endpoint.sbom
+    gap: unplanned
+    note: The sbom endpoint.
+  - match: management.endpoint.scheduledtasks
+    gap: unplanned
+    note: The scheduledtasks endpoint.
+  - match: management.endpoint.shutdown
+    gap: unplanned
+    note: The shutdown endpoint.
+  - match: management.endpoint.startup
+    gap: roadmap/spring_boot_actuator.md
+    note: The startup endpoint.
+  - match: management.endpoint.threaddump
+    out: A thread dump; Dart has no threads, and the port's isolates endpoint shows the isolates.
+    kind: differs
+  - match: management.endpoint.caches
+    gap: unplanned
+    note: The caches endpoint.
+  - match: management.endpoint.flyway
+    gap: unplanned
+    note: The flyway endpoint.
+  - match: management.endpoint.sessions
+    gap: unplanned
+    note: The sessions endpoint (Spring Session).
+  - match: management.endpoint.health.cache
+    gap: unplanned
+    note: Caching of read operations' responses.
+  - match: management.endpoint.info.cache
+    gap: unplanned
+    note: Caching of read operations' responses.
+  - match: management.endpoint.mappings.cache
+    gap: unplanned
+    note: Caching of read operations' responses.
+  - match: management.endpoints.migrate-legacy-ids
+    out: No legacy endpoint ids to migrate; no deprecations before 1.0.
+    kind: differs
+  - match: management.endpoints.jackson
+    out: A JSON mapper of the endpoints' own; the endpoints' descriptors write their JSON themselves.
+    kind: differs
+  - match: management.endpoints.web.cors
+    gap: unplanned
+    note: CORS of the endpoints; the actuator starter's README says there are none.
+  - match: management.httpexchanges
+    gap: unplanned
+    note: HTTP exchange recording.
+  - match: management.info.java
+    renamed: management.info.dart
+    note: The java info is dart.
+    decided: spring_boot_starter_actuator/README.md
+  - match: management.info.process
+    gap: unplanned
+    note: The process info.
+  - match: management.info.ssl
+    gap: unplanned
+    note: The ssl info, of SSL bundles.
+  - match: management.logging.export
+    out: Log export through OpenTelemetry's Java SDK.
+    kind: integration
+  - match: management.server
+    gap: roadmap/spring_boot_actuator.md
+    note: The management server on a port of its own.
+
+  # spring-boot-cache.
+  - match: spring.cache.redis
+    gap: roadmap/spring_boot_starter_data.md
+    note: The Redis cache manager, with Redis, postponed indefinitely.
+
+  # spring-boot-data-commons, -data-jdbc.
+  - match: management.metrics
+    out: Micrometer metrics, a Java library.
+    kind: integration
+  - match: spring.data.web.pageable.serialization-mode
+    out: A Page is always written in Spring Data's stable shape ({"content", "page"}).
+    kind: differs
+  - match: spring.data.jdbc.dialect
+    out: The dialect follows the driver of the data source (spring.datasource.url's scheme).
+    kind: differs
+  - match: spring.data.jdbc.repositories
+    out: The generator writes the repositories of every DataRepository; no switch.
+    kind: generator
+
+  # Redis.
+  - match: spring.data.redis
+    gap: roadmap/spring_boot_starter_data.md
+    note: Redis, postponed indefinitely.
+  - match: management.health.redis
+    gap: roadmap/spring_boot_starter_data.md
+    note: Redis, postponed indefinitely.
+
+  # spring-boot-flyway.
+  - match: spring.flyway
+    renamed: spring.sql.migration
+    note: Flyway means nothing in Dart; the migrations keep its names.
+    decided: docs/configuration.md
+  - match: spring.flyway.oracle
+    out: Flyway's options for Oracle.
+    kind: integration
+  - match: spring.flyway.sqlserver
+    out: Flyway's options for SQL Server.
+    kind: integration
+  - match: spring.flyway.kerberos-config-file
+    out: Kerberos (GSS-API), a Java platform API.
+    kind: jvm
+  - match: spring.flyway.loggers
+    out: The Java logging libraries Flyway logs to.
+    kind: jvm
+  - match: spring.flyway.driver-class-name
+    out: A JDBC driver class.
+    kind: jvm
+  - match: spring.flyway.jdbc-properties
+    out: Properties of a JDBC connection.
+    kind: jvm
+  - match: spring.flyway.powershell-executable
+    out: Flyway's PowerShell migrations.
+    kind: integration
+  - match: spring.flyway.community-db-support-enabled
+    out: Flyway's community database plugins.
+    kind: integration
+  - match: spring.flyway.batch
+    out: A Flyway Teams feature.
+    kind: integration
+  - match: spring.flyway.dry-run-output
+    out: A Flyway Teams feature.
+    kind: integration
+  - match: spring.flyway.error-overrides
+    out: A Flyway Teams feature.
+    kind: integration
+  - match: spring.flyway.stream
+    out: A Flyway Teams feature.
+    kind: integration
+  - match: spring.flyway.output-query-results
+    out: A Flyway Teams feature.
+    kind: integration
+  - match: spring.flyway.callback-locations
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.clean-disabled
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.create-schemas
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.default-schema
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.detect-encoding
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.encoding
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.execute-in-transaction
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.fail-on-missing-locations
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.init-sqls
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.installed-by
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.lock-retry-count
+    gap: unplanned
+    note: Flyway's options the port's migrations lack (the port has lock-timeout).
+  - match: spring.flyway.mixed
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.password
+    gap: unplanned
+    note: Credentials of the migrations' own.
+  - match: spring.flyway.user
+    gap: unplanned
+    note: Credentials of the migrations' own.
+  - match: spring.flyway.url
+    gap: unplanned
+    note: A database of the migrations' own (a named data source has its own migrations).
+  - match: spring.flyway.placeholder-separator
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.postgresql
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.repeatable-sql-migration-prefix
+    gap: unplanned
+    note: The migrations' file naming is fixed (V<version>__<name>.sql, R__<name>.sql).
+  - match: spring.flyway.sql-migration-prefix
+    gap: unplanned
+    note: The migrations' file naming is fixed (V<version>__<name>.sql, R__<name>.sql).
+  - match: spring.flyway.sql-migration-separator
+    gap: unplanned
+    note: The migrations' file naming is fixed (V<version>__<name>.sql, R__<name>.sql).
+  - match: spring.flyway.sql-migration-suffixes
+    gap: unplanned
+    note: The migrations' file naming is fixed (V<version>__<name>.sql, R__<name>.sql).
+  - match: spring.flyway.validate-migration-naming
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.schemas
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.script-placeholder-prefix
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.script-placeholder-suffix
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.skip-default-callbacks
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.skip-default-resolvers
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.skip-executing-migrations
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+  - match: spring.flyway.tablespace
+    gap: unplanned
+    note: Flyway's options the port's migrations lack.
+
+  # spring-boot-health.
+  - match: management.health.ssl
+    gap: unplanned
+    note: The SSL certificates' health, of SSL bundles.
+
+  # spring-boot-http-client, -http-converter, -websocket.
+  - match: spring.http.clients.cookie-handling
+    gap: unplanned
+    note: Cookie handling of the HTTP clients; the RestClient starter's README says "not yet".
+  - match: spring.http.clients.imperative
+    out: Choosing a Java HTTP client library.
+    kind: jvm
+  - match: spring.http.clients.reactive
+    out: Connectors of the reactive stack.
+    kind: differs
+  - match: spring.http.clients.ssl
+    gap: unplanned
+    note: SSL bundles of the HTTP clients; the RestClient starter's README says "not yet".
+  - match: spring.http.converters.preferred-json-mapper
+    out: Choosing a Java JSON library (Jackson, Gson, JSON-B).
+    kind: jvm
+  - match: spring.http.converters.string-encoding-charset
+    gap: unplanned
+    note: The charset of text bodies.
+  - match: spring.websocket.messaging.preferred-json-mapper
+    out: Choosing a Java JSON library (Jackson, Gson, JSON-B).
+    kind: jvm
+
+  # spring-boot-jackson.
+  - match: spring.jackson
+    renamed: spring.json
+    note: Jackson means nothing in Dart; the ObjectMapper keeps its names.
+    decided: docs/configuration.md
+  - match: spring.jackson.cbor
+    out: Jackson's CBOR format; the ObjectMapper reads and writes JSON only.
+    kind: differs
+  - match: spring.jackson.xml
+    out: Jackson's XML format; the ObjectMapper reads and writes JSON only.
+    kind: differs
+  - match: spring.jackson.constructor-detector
+    out: How Jackson detects creator constructors; the generator writes how each class is created.
+    kind: generator
+  - match: spring.jackson.visibility
+    out: The visibility of fields and accessors to Jackson; the generator writes what each @Introspected class exposes.
+    kind: generator
+  - match: spring.jackson.find-and-add-modules
+    out: Jackson modules found by Java's ServiceLoader; JsonModule beans are added.
+    kind: jvm
+  - match: spring.jackson.use-jackson2-defaults
+    out: Jackson 2's defaults, kept beside Jackson 3.
+    kind: jvm
+  - match: spring.jackson.date-format
+    gap: unplanned
+    note: Jackson features the ObjectMapper lacks.
+  - match: spring.jackson.default-leniency
+    gap: unplanned
+    note: Jackson features the ObjectMapper lacks.
+  - match: spring.jackson.locale
+    gap: unplanned
+    note: Jackson features the ObjectMapper lacks.
+  - match: spring.jackson.datatype.enum
+    gap: unplanned
+    note: Jackson features the ObjectMapper lacks.
+  - match: spring.jackson.datatype.json-node
+    gap: unplanned
+    note: Jackson features the ObjectMapper lacks.
+  - match: spring.jackson.json
+    gap: unplanned
+    note: Jackson features the ObjectMapper lacks (JSON read and write features).
+  - match: spring.jackson.read
+    gap: unplanned
+    note: Jackson features the ObjectMapper lacks (stream read features).
+  - match: spring.jackson.write
+    gap: unplanned
+    note: Jackson features the ObjectMapper lacks (stream write features).
+
+  # spring-boot-jdbc, -jdbc-test.
+  - match: spring.datasource.driver-class-name
+    renamed: spring.datasource.driver
+    note: The driver's Dart name (sqlite3, postgres) when two handle the URL's scheme, not a JDBC class.
+  - match: spring.datasource.embedded-database-connection
+    out: The embedded Java databases (H2, HSQLDB, Derby).
+    kind: jvm
+  - match: spring.datasource.generate-unique-name
+    out: The name of an embedded Java database.
+    kind: jvm
+  - match: spring.datasource.name
+    out: The name of an embedded Java database.
+    kind: jvm
+  - match: spring.datasource.jndi-name
+    out: JNDI.
+    kind: jvm
+  - match: spring.datasource.type
+    out: The Java DataSource class.
+    kind: jvm
+  - match: spring.datasource.connection-fetch
+    gap: unplanned
+    note: When a data source fetches its connection.
+  - match: management.health.db.ignore-routing-data-sources
+    gap: unplanned
+    note: Routing data sources and their health.
+  - match: spring.jdbc.template.ignore-warnings
+    out: JDBC's SQLWarning.
+    kind: jvm
+  - match: spring.jdbc.template.skip-results-processing
+    out: Results of JDBC's CallableStatement.
+    kind: jvm
+  - match: spring.jdbc.template.skip-undeclared-results
+    out: Results of JDBC's CallableStatement.
+    kind: jvm
+  - match: spring.jdbc.template.fetch-size
+    gap: unplanned
+    note: JdbcTemplate settings the port lacks.
+  - match: spring.jdbc.template.max-rows
+    gap: unplanned
+    note: JdbcTemplate settings the port lacks.
+  - match: spring.jdbc.template.results-map-case-insensitive
+    gap: unplanned
+    note: JdbcTemplate settings the port lacks.
+  - match: spring.test.database.replace
+    out: "@DataTest(replaceDatabase:) is a bool: the in-memory SQLite database, or false to keep yours."
+    kind: differs
+    decided: spring_boot_starter_data/README.md
+
+  # spring-boot-mail.
+  - match: spring.mail
+    gap: unplanned
+    note: The mail sender.
+  - match: management.health.mail
+    gap: unplanned
+    note: The mail sender's health.
+
+  # spring-boot-micrometer-observation.
+  - match: management.observations
+    gap: unplanned
+    note: Boot's observation settings.
+  - match: management.observations.annotations
+    renamed: spring.observations.annotations
+    note: The switch of @Observed, read by the generator.
+
+  # spring-boot-persistence.
+  - match: spring.persistence.exceptiontranslation
+    out: The stores' dialects translate their errors to DataAccessException themselves; no translating proxy.
+    kind: differs
+
+  # spring-boot-restclient-test.
+  - match: spring.test.restclient
+    out: MockHttpTransport stands in for the httpTransport bean, as Spring's MockRestServiceServer.
+    kind: differs
+
+  # spring-boot-security, -security-oauth2-resource-server.
+  - match: spring.security.filter.dispatcher-types
+    out: The servlet dispatch types the filter chain runs for.
+    kind: jvm
+  - match: spring.security.oauth2.resourceserver.jwt.public-key-location
+    gap: roadmap/spring_boot_starter_security.md
+    note: A JWT decoder from a public key file.
+  - match: spring.security.oauth2.resourceserver.opaquetoken
+    gap: roadmap/spring_boot_starter_security.md
+    note: Opaque token introspection.
+
+  # Spring Session.
+  - match: spring.session
+    gap: roadmap/spring_boot_starter_web.md
+    note: Spring Session, a shared session store.
+  - match: spring.session.servlet.filter-dispatcher-types
+    out: The servlet dispatch types of the session filter.
+    kind: jvm
+  - match: spring.session.data.redis
+    gap: roadmap/spring_boot_starter_data.md
+    note: Sessions in Redis, with Redis, postponed indefinitely.
+
+  # spring-boot-sql.
+  - match: spring.sql.init.username
+    gap: unplanned
+    note: Credentials of the scripts' own.
+  - match: spring.sql.init.password
+    gap: unplanned
+    note: Credentials of the scripts' own.
+
+  # spring-boot-test-autoconfigure, -webmvc-test.
+  - match: spring.test.jsontesters
+    gap: unplanned
+    note: JSON testers.
+  - match: spring.test.print-condition-evaluation-report
+    gap: unplanned
+    note: Printing the condition evaluation report when a test's context fails.
+  - match: spring.test.mockmvc.add-filters
+    out: MockMvc always runs the filters.
+    kind: differs
+  - match: spring.test.mockmvc.htmlunit
+    out: HtmlUnit and Selenium, Java browsers.
+    kind: jvm
+  - match: spring.test.mockmvc.print
+    gap: unplanned
+    note: Printing MockMvc's exchanges on failure.
+  - match: spring.test.mockmvc.print-only-on-failure
+    gap: unplanned
+    note: Printing MockMvc's exchanges on failure.
+
+  # spring-boot-transaction.
+  - match: spring.transaction.default-timeout
+    gap: unplanned
+    note: A default timeout of the transaction managers.
+  - match: spring.transaction.rollback-on-commit-failure
+    out: Not offered; Spring's default applies (AbstractPlatformTransactionManager's documentation).
+    kind: differs
+
+  # spring-boot-validation.
+  - match: spring.validation.method.adapt-constraint-violations
+    gap: unplanned
+    note: Adapting ConstraintViolationException to MethodValidationException.
+
+  # spring-boot-web-server.
+  - match: server.compression.additional-mime-types
+    gap: roadmap/spring_boot_starter_web.md
+    note: "server.compression.* beyond what the web starter has."
+  - match: server.compression.excluded-user-agents
+    gap: roadmap/spring_boot_starter_web.md
+    note: "server.compression.* beyond what the web starter has."
+  - match: server.http2
+    gap: roadmap/spring_boot_starter_web.md
+    note: HTTP/2 (another server).
+  - match: server.max-http-request-header-size
+    gap: roadmap/spring_boot_starter_web.md
+    note: A limit on the request headers.
+  - match: server.server-header
+    gap: unplanned
+    note: The Server header of the answers.
+  - match: server.servlet
+    out: The servlet container's settings.
+    kind: jvm
+  - match: server.servlet.context-path
+    renamed: server.context-path
+    note: There is no servlet container.
+    decided: docs/configuration.md
+  - match: server.servlet.session
+    renamed: server.session
+    note: There is no servlet container.
+    decided: docs/configuration.md
+  - match: server.servlet.session.cookie.max-age
+    gap: unplanned
+    note: Session cookie settings the web starter lacks.
+  - match: server.servlet.session.cookie.partitioned
+    gap: unplanned
+    note: Session cookie settings the web starter lacks.
+  - match: server.servlet.session.persistent
+    out: Sessions the servlet container keeps across restarts.
+    kind: jvm
+  - match: server.servlet.session.store-dir
+    out: Sessions the servlet container keeps across restarts.
+    kind: jvm
+  - match: server.servlet.session.tracking-modes
+    out: Servlet session tracking modes (cookie, URL, SSL).
+    kind: jvm
+  - match: server.ssl
+    gap: roadmap/spring_boot_starter_web.md
+    note: Key stores and SSL bundles; the server takes PEM file paths.
+  - match: server.ssl.ciphers
+    gap: unplanned
+    note: The TLS ciphers and protocols of the server.
+  - match: server.ssl.enabled-protocols
+    gap: unplanned
+    note: The TLS ciphers and protocols of the server.
+  - match: server.ssl.protocol
+    gap: unplanned
+    note: The TLS ciphers and protocols of the server.
+  - match: server.ssl.trust-certificate-private-key
+    gap: unplanned
+    note: The private key of the trust certificate.
+
+  # spring-boot-webmvc.
+  - match: spring.mvc.contentnegotiation
+    gap: unplanned
+    note: Content negotiation by a request parameter and extra media types.
+  - match: spring.mvc.dispatch-options-request
+    out: Whether the DispatcherServlet's doService gets OPTIONS requests.
+    kind: jvm
+  - match: spring.mvc.dispatch-trace-request
+    out: Whether the DispatcherServlet's doService gets TRACE requests.
+    kind: jvm
+  - match: spring.mvc.format
+    gap: unplanned
+    note: Date and time formats of web parameters.
+  - match: spring.mvc.formcontent
+    out: FormContentFilter, form bodies of PUT, PATCH and DELETE as servlet request parameters.
+    kind: jvm
+  - match: spring.mvc.hiddenmethod
+    gap: unplanned
+    note: HiddenHttpMethodFilter (a _method form field).
+  - match: spring.mvc.log-resolved-exception
+    gap: unplanned
+    note: Logging the exceptions the resolvers handled.
+  - match: spring.mvc.message-codes-resolver-format
+    gap: unplanned
+    note: The format of validation message codes.
+  - match: spring.mvc.problemdetails
+    out: Errors are always ProblemDetail.
+    kind: differs
+    decided: docs/configuration.md
+  - match: spring.mvc.publish-request-handled-events
+    gap: unplanned
+    note: ServletRequestHandledEvent after each request.
+  - match: spring.mvc.servlet
+    out: The DispatcherServlet's settings.
+    kind: jvm
+  - match: spring.mvc.view
+    gap: roadmap/spring_boot_starter_web.md
+    note: View names' prefix and suffix; the web roadmap leaves views "to investigate".
+  - match: spring.mvc.webjars-path-pattern
+    gap: roadmap/spring_boot_starter_web.md
+    note: WebJars.
+
+defaults:
+  - match: spring.flyway.table
+    reason: A neutral name, schema_history (with Flyway's columns, not its checksums).
+    decided: docs/configuration.md
+  - match: spring.flyway.baseline-description
+    reason: A neutral name, << Baseline >>.
+    decided: docs/configuration.md
+  - match: spring.flyway.connect-retries-interval
+    reason: The same wait between attempts each time (10 s); Flyway's is the longest of doubling waits.
+    decided: docs/configuration.md
+  - match: spring.banner.location
+    reason: There is no classpath:; locations are resources:, so the banner's default is resources:banner.txt.
+    decided: docs/configuration.md
+  - match: spring.main.register-shutdown-hook
+    reason: Off by default, because listening for signals keeps a Dart program alive.
+    decided: spring_boot_dart/README.md
+  - match: spring.info.build.location
+    reason: build-info.properties is read from resources:, which the build writes.
+    decided: spring_boot_starter_actuator/README.md
+  - match: spring.info.git.location
+    reason: git.properties is read from resources:, which the build writes.
+    decided: spring_boot_starter_actuator/README.md
+  - match: spring.web.resources.static-locations
+    reason: "Locations are resources: (a folder, not the root of lib/resources/, which holds the configuration) and file:."
+    decided: spring_boot_starter_web/README.md
+
+names:
+  org.springframework.boot.DefaultApplicationArguments: ApplicationArguments
+  org.springframework.boot.logging.LogLevel: SpringLogLevel
+  org.springframework.boot.context.properties.bind.AbstractBindHandler: BindHandler
+  org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition: MessagesBundleCondition
+  org.springframework.boot.autoconfigure.info.ProjectInfoProperties$Build: BuildInfoLocation
+  org.springframework.boot.autoconfigure.info.ProjectInfoProperties$Git: GitInfoLocation
+  org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol: WebResourcesCacheControlSettings
+  org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain: WebResourcesChainSettings
+  org.springframework.boot.actuate.autoconfigure.endpoint.web.WebEndpointProperties$Exposure: WebEndpointExposure
+  org.springframework.boot.actuate.autoconfigure.endpoint.web.WebEndpointProperties$Discovery: WebEndpointDiscovery
+  org.springframework.boot.actuate.autoconfigure.info.InfoContributorProperties$Git: GitInfoContributorProperties
+  org.springframework.boot.health.autoconfigure.actuate.endpoint.HealthEndpointProperties$Group: HealthGroupProperties
+  org.springframework.boot.health.autoconfigure.actuate.endpoint.HealthEndpointProperties$Logging: HealthLoggingProperties
+  org.springframework.boot.health.autoconfigure.actuate.endpoint.HealthProperties$Status: HealthStatusProperties
+  org.springframework.boot.health.autoconfigure.application.DiskSpaceHealthIndicatorProperties: DiskSpaceHealthIndicatorProperties
+  org.springframework.boot.health.contributor.Health$Builder: HealthBuilder
+  org.springframework.boot.jdbc.autoconfigure.DataSourceProperties: DataSourceProperties
+  org.springframework.boot.jdbc.autoconfigure.JdbcProperties$Template: JdbcTemplateProperties
+  org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase: TestDatabase
+  org.springframework.boot.data.jdbc.test.autoconfigure.DataJdbcTest: DataTest
+  org.springframework.boot.flyway.autoconfigure.FlywayProperties: MigrationSettings
+  org.springframework.boot.sql.autoconfigure.init.SqlInitializationProperties: SqlInitSettings
+  org.springframework.boot.sql.init.DatabaseInitializationSettings: SqlInitSettings
+  org.springframework.boot.web.server.Compression: ServerCompressionSettings
+  org.springframework.boot.web.server.Ssl: ServerSslSettings
+  org.springframework.boot.web.server.Cookie: ServerSessionCookieSettings
+  org.springframework.boot.web.server.servlet.Session: ServerSessionSettings
+  org.springframework.boot.web.server.autoconfigure.ServerProperties$Request: ServerRequestSettings
+  org.springframework.boot.web.server.autoconfigure.ServerProperties$Request$Header: ServerRequestHeaderSettings
+  org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$Async: MvcAsyncSettings
+  # Dart types of the same name, or whose documentation names these, that
+  # are something else: no counterpart in the port.
+  org.springframework.boot.actuate.web.exchanges.HttpExchange: none
+  org.springframework.boot.actuate.web.exchanges.HttpExchange$Principal: none
+  org.springframework.boot.actuate.web.exchanges.HttpExchange$Request: none
+  org.springframework.boot.actuate.web.exchanges.HttpExchange$Response: none
+  org.springframework.boot.actuate.web.exchanges.HttpExchange$Session: none
+  org.springframework.boot.actuate.web.exchanges.HttpExchange$Started: none
+  org.springframework.boot.bootstrap.BootstrapRegistry$Scope: none
+  org.springframework.boot.logging.structured.ElasticCommonSchemaProperties$Service: none
+  org.springframework.boot.logging.structured.GraylogExtendedLogFormatProperties$Service: none
+  org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Shutdown: none
+  org.springframework.boot.http.client.HttpClientSettings: none
+  org.springframework.boot.context.TypeExcludeFilter: none
+  org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties: none

@@ -45,15 +45,30 @@ enum HttpMethod {
   options,
 
   /// `TRACE`: asks the server to echo the request, for debugging.
-  trace;
+  trace,
+
+  /// `QUERY` (RFC 10008): a safe, idempotent read whose query travels in
+  /// the request body, for a query too long or too structured for the
+  /// URL. A server maps it with `@RequestMapping.of(method:
+  /// HttpMethod.query)` and reads the body with `@RequestBody` (or form
+  /// fields with `@RequestParam`); a client sends it with
+  /// `RestClient.method(HttpMethod.query)`.
+  ///
+  /// Spring (Java): `HttpMethod.QUERY` and `RequestMethod.QUERY`, since
+  /// Spring Framework 7.1, which has no `@QueryMapping` shortcut and no
+  /// `RestClient.query()` either.
+  query;
 
   /// The method's name as sent on the wire, in upper case: `GET`,
   /// `POST`, ... [toString] returns it too.
   String get value => name.toUpperCase();
 
   /// The method named exactly [value], such as `'DELETE'`. HTTP method
-  /// names are case-sensitive, so `'get'` or `' GET'` is an
-  /// `ArgumentError`, as is an unknown method.
+  /// names are case-sensitive (RFC 9110), so `'get'` or `' GET'` is an
+  /// `ArgumentError`, as is an unknown method. Spring Framework 7.1's
+  /// `HttpMethod.valueOf` matches its standard methods in any case and
+  /// makes a new method of other text; a server here never takes `get`
+  /// for `GET`.
   static HttpMethod parse(String value) {
     for (final method in values) {
       if (method.value == value) {

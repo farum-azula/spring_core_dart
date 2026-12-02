@@ -88,10 +88,11 @@ final class ResolvedMigration {
   @override
   String toString() => script;
 
-  /// The CRC32 checksum of [content], normalized as Flyway does so that
-  /// the same file checks the same everywhere: a leading byte order mark and
-  /// the last line ending are dropped, and the line endings do not matter
-  /// (`\r\n`, `\r` and `\n` alike, each summed as `\n`).
+  /// The CRC32 checksum of [content], normalized so that the same file
+  /// checks the same everywhere: a leading byte order mark and the last
+  /// line ending are dropped, and the line endings do not matter (`\r\n`,
+  /// `\r` and `\n` alike, each summed as `\n`). Not Flyway's checksum,
+  /// which leaves the line endings out and is a signed number.
   static int checksumOf(String content) {
     var text = content.startsWith('﻿') ? content.substring(1) : content;
     if (text.endsWith('\n') || text.endsWith('\r')) {

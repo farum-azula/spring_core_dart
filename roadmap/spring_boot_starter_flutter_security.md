@@ -96,9 +96,10 @@ which Spring does not have, is here:
   registration property or an application's `ClientRegistrationRepository`
   (as the security starter's decoder): a `@ConditionalOnBean` here would
   not see the client's repository yet.
-- Kept in the client: `TokenEndpointOidcIdTokenDecoder` as its default
-  `OidcIdTokenDecoder`, because the refresh of authorized clients uses it
-  too; the security starter replaces it on servers.
+- The client's default `OidcIdTokenDecoder` is `JwkSetOidcIdTokenDecoder`
+  (the ID token's signature checked with the provider's JWK Set, as
+  Spring's `OidcIdTokenDecoderFactory`; release 0.11.1), used by the
+  logins and the refresh of authorized clients alike.
 
 ## 2. Secrets of the app: SecretStore and SecretTemplate
 

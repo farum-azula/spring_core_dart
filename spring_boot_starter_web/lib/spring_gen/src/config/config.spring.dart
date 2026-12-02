@@ -136,16 +136,10 @@ _i1.BeanModule get $webConfigBeans => _i1.BeanModule(
             returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
-            r'forwardHeadersStrategy',
+            r'request',
             _$target0,
             kind: _i1.MemberKind.getter,
-            returnType: r'ForwardHeadersStrategy',
-          ),
-          _i1.MethodSignature.of(
-            r'forwardHeaders',
-            _$target0,
-            kind: _i1.MemberKind.getter,
-            returnType: r'ForwardHeadersSettings',
+            returnType: r'ServerRequestSettings',
           ),
           _i1.MethodSignature.of(
             r'ssl',
@@ -244,16 +238,10 @@ _i1.BeanModule get $webConfigBeans => _i1.BeanModule(
             returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
-            r'forwardHeadersStrategy',
+            r'request',
             _$target0,
             kind: _i1.MemberKind.setter,
-            returnType: r'ForwardHeadersStrategy',
-          ),
-          _i1.MethodSignature.of(
-            r'forwardHeaders',
-            _$target0,
-            kind: _i1.MemberKind.setter,
-            returnType: r'ForwardHeadersSettings',
+            returnType: r'ServerRequestSettings',
           ),
           _i1.MethodSignature.of(
             r'ssl',
@@ -408,6 +396,12 @@ _i1.BeanModule get $webConfigBeans => _i1.BeanModule(
             returnType: r'MvcSseSettings',
           ),
           _i1.MethodSignature.of(
+            r'apiversion',
+            _$target2,
+            kind: _i1.MemberKind.getter,
+            returnType: r'MvcApiversionSettings',
+          ),
+          _i1.MethodSignature.of(
             r'logRequestDetails',
             _$target2,
             kind: _i1.MemberKind.setter,
@@ -430,6 +424,12 @@ _i1.BeanModule get $webConfigBeans => _i1.BeanModule(
             _$target2,
             kind: _i1.MemberKind.setter,
             returnType: r'MvcSseSettings',
+          ),
+          _i1.MethodSignature.of(
+            r'apiversion',
+            _$target2,
+            kind: _i1.MemberKind.setter,
+            returnType: r'MvcApiversionSettings',
           ),
         ],
       ),

@@ -111,7 +111,8 @@ class HttpMediaTypeNotSupportedException extends ErrorResponseException {
 class HttpMediaTypeNotAcceptableException extends ErrorResponseException {
   /// None of the [supported] types is acceptable to the client.
   HttpMediaTypeNotAcceptableException(this.supported)
-    : super(
+    : parseError = null,
+      super(
         HttpStatus.notAcceptable,
         body: ProblemDetail.forStatusAndDetail(
           HttpStatus.notAcceptable,
@@ -119,8 +120,27 @@ class HttpMediaTypeNotAcceptableException extends ErrorResponseException {
         ),
       );
 
-  /// The media types the handler can write.
+  /// The request's `Accept` header does not parse ([parseError] says why);
+  /// the detail is `Could not parse Accept header.`, as Spring's. The
+  /// response writer throws it when it chooses a body's type by such a
+  /// header (Spring Framework 7.1's strict parsing).
+  HttpMediaTypeNotAcceptableException.unparsableAccept(String this.parseError)
+    : supported = const [],
+      super(
+        HttpStatus.notAcceptable,
+        body: ProblemDetail.forStatusAndDetail(
+          HttpStatus.notAcceptable,
+          'Could not parse Accept header.',
+        ),
+      );
+
+  /// The media types the handler can write; empty for an `Accept` that
+  /// does not parse.
   final List<String> supported;
+
+  /// Why the `Accept` header did not parse, for the logs (not sent to the
+  /// client); `null` when it parsed.
+  final String? parseError;
 }
 
 /// The error of a request that lacks a value a controller parameter

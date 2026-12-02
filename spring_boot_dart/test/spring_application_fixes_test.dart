@@ -166,6 +166,34 @@ void main() {
       expect(environment.activeProfiles, ['x']);
     });
 
+    test('null, {} and [] give an empty value, as Spring Boot 4.2', () {
+      final environment = run(
+        const [],
+        env: {
+          'SPRING_APPLICATION_JSON':
+              '{"a":null,"b":{},"c":[],"d":{"e":[null]}}',
+        },
+      ).environment;
+      expect(environment.getProperty('a'), '');
+      expect(environment.getProperty('b'), '');
+      expect(environment.getProperty('c'), '');
+      expect(environment.getProperty('d.e[0]'), '');
+      expect(environment.containsProperty('a'), isTrue);
+    });
+
+    test('an empty object adds no property source', () {
+      final environment = run(
+        const [],
+        env: {'SPRING_APPLICATION_JSON': '{}'},
+      ).environment;
+      expect(
+        environment.propertySources.containsSource(
+          SpringApplicationJsonEnvironmentPostProcessor.propertySourceName,
+        ),
+        isFalse,
+      );
+    });
+
     test('invalid JSON fails the start', () {
       expect(
         () => run(['--spring.application.json={nope']),

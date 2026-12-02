@@ -11,31 +11,35 @@
 
 import 'dart:async' as _i3;
 
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i13;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i16;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
+import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i17;
+import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i4;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i15;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i14;
+    as _i18;
 import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
-    as _i15;
-import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
-    as _i16;
-import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
-    as _i17;
-import 'package:spring_boot_starter_security/src/config/http_security.dart'
-    as _i5;
-import 'package:spring_boot_starter_security/src/web/arguments.dart' as _i12;
-import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i4;
-import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i18;
-import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
     as _i19;
-import 'package:spring_security_core/spring_auto_configuration.dart' as _i20;
-import 'package:spring_security_core/src/core/authentication.dart' as _i7;
-import 'package:spring_security_core/src/method/annotations.dart' as _i9;
-import 'package:spring_security_core/src/userdetails/user_details.dart' as _i8;
-import 'package:spring_security_core/src/userdetails/user_details_service.dart'
+import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
+    as _i20;
+import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
+    as _i21;
+import 'package:spring_boot_starter_security/src/config/http_security.dart'
     as _i6;
-import 'package:spring_web_dart/src/annotations.dart' as _i10;
-import 'package:spring_web_dart/src/controller_annotations.dart' as _i11;
+import 'package:spring_boot_starter_security/src/web/arguments.dart' as _i13;
+import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i5;
+import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i22;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i14;
+import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
+    as _i23;
+import 'package:spring_security_core/spring_auto_configuration.dart' as _i24;
+import 'package:spring_security_core/src/core/authentication.dart' as _i8;
+import 'package:spring_security_core/src/method/annotations.dart' as _i10;
+import 'package:spring_security_core/src/userdetails/user_details.dart' as _i9;
+import 'package:spring_security_core/src/userdetails/user_details_service.dart'
+    as _i7;
+import 'package:spring_web_dart/src/annotations.dart' as _i11;
+import 'package:spring_web_dart/src/controller_annotations.dart' as _i12;
 
 import '../example.dart' as _i1;
 
@@ -53,50 +57,50 @@ class _$SecurityConfigConfiguration extends _i1.SecurityConfig {
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i4.SecurityFilterChain api(_i5.HttpSecurity http) {
+  _i5.SecurityFilterChain api(_i6.HttpSecurity http) {
     final _$args = <Object?>[http];
     this._$arguments[r'api'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'api')
-          as _i4.SecurityFilterChain);
+          as _i5.SecurityFilterChain);
     } finally {
       this._$arguments.remove(r'api');
     }
   }
 
-  _i4.SecurityFilterChain _$api(_i2.DependencyResolver r) {
+  _i5.SecurityFilterChain _$api(_i2.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'api');
     if (_$args != null) {
-      return super.api((_$args[0] as _i5.HttpSecurity));
+      return super.api((_$args[0] as _i6.HttpSecurity));
     }
-    return super.api(r.dependency<_i5.HttpSecurity>(name: r'http'));
+    return super.api(r.dependency<_i6.HttpSecurity>(name: r'http'));
   }
 
   @override
-  _i4.SecurityFilterChain pages(_i5.HttpSecurity http) {
+  _i5.SecurityFilterChain pages(_i6.HttpSecurity http) {
     final _$args = <Object?>[http];
     this._$arguments[r'pages'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'pages')
-          as _i4.SecurityFilterChain);
+          as _i5.SecurityFilterChain);
     } finally {
       this._$arguments.remove(r'pages');
     }
   }
 
-  _i4.SecurityFilterChain _$pages(_i2.DependencyResolver r) {
+  _i5.SecurityFilterChain _$pages(_i2.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'pages');
     if (_$args != null) {
-      return super.pages((_$args[0] as _i5.HttpSecurity));
+      return super.pages((_$args[0] as _i6.HttpSecurity));
     }
-    return super.pages(r.dependency<_i5.HttpSecurity>(name: r'http'));
+    return super.pages(r.dependency<_i6.HttpSecurity>(name: r'http'));
   }
 
   @override
-  _i6.UserDetailsService users() =>
-      (this._$beanFactory.getBeanByName(r'users') as _i6.UserDetailsService);
+  _i7.UserDetailsService users() =>
+      (this._$beanFactory.getBeanByName(r'users') as _i7.UserDetailsService);
 
-  _i6.UserDetailsService _$users(_i2.DependencyResolver r) => super.users();
+  _i7.UserDetailsService _$users(_i2.DependencyResolver r) => super.users();
 }
 
 Object? _$invoke0(_i1.BookService bean, List<Object?> arguments) =>
@@ -109,6 +113,8 @@ const _$target1 = _i2.AopTarget(
 );
 const _$knownAdvisors2 = {
   r'package:spring_boot_dart',
+  r'package:spring_boot_starter_ai',
+  r'package:spring_boot_starter_data',
   r'package:spring_boot_starter_logging',
   r'package:spring_boot_starter_oauth2_client',
   r'package:spring_boot_starter_restclient',
@@ -122,9 +128,9 @@ Object? _$invoke3(_i1.BookController bean, List<Object?> arguments) =>
 Object? _$invoke4(_i1.BookController bean, List<Object?> arguments) =>
     bean.remove((arguments[0] as String));
 Object? _$invoke5(_i1.BookController bean, List<Object?> arguments) =>
-    bean.me((arguments[0] as _i7.Authentication));
+    bean.me((arguments[0] as _i8.Authentication));
 Object? _$invoke6(_i1.AccountController bean, List<Object?> arguments) =>
-    bean.account((arguments[0] as _i8.UserDetails));
+    bean.account((arguments[0] as _i9.UserDetails));
 
 /// Beans found by `@ComponentScan` in `example/`.
 _i2.BeanModule get $application => _i2.BeanModule(r'application', [
@@ -147,7 +153,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
         isFuture: true,
         isVoid: true,
         invoke: _$invoke0,
-        annotations: [_i9.PreAuthorize("hasRole('ADMIN')")],
+        annotations: [_i10.PreAuthorize("hasRole('ADMIN')")],
       ),
     ],
     annotations: const [_i2.Service()],
@@ -159,7 +165,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
           returnType: r'Future',
           parameterTypes: [r'String'],
           parameterNames: [r'id'],
-          annotations: [_i9.PreAuthorize("hasRole('ADMIN')")],
+          annotations: [_i10.PreAuthorize("hasRole('ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
         ),
       ],
@@ -179,7 +185,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
         r'all',
         returnTypeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
         invoke: _$invoke3,
-        annotations: [_i10.GetMapping(r'/books')],
+        annotations: [_i11.GetMapping(r'/books')],
       ),
       const _i2.IntrospectedMethod<_i1.BookController>(
         r'remove',
@@ -189,33 +195,33 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
             r'id',
             type: _i2.ClassType<String>(),
             isRequired: true,
-            annotations: [_i10.PathVariable()],
+            annotations: [_i11.PathVariable()],
           ),
         ],
         isFuture: true,
         isVoid: true,
         invoke: _$invoke4,
         annotations: [
-          _i10.DeleteMapping(r'/books/{id}'),
-          _i11.ResponseStatus(204),
+          _i11.DeleteMapping(r'/books/{id}'),
+          _i12.ResponseStatus(204),
         ],
       ),
       const _i2.IntrospectedMethod<_i1.BookController>(
         r'me',
-        parameterTypes: [_i7.Authentication],
+        parameterTypes: [_i8.Authentication],
         parameters: [
           _i2.IntrospectedParameter(
             r'authentication',
-            type: _i2.ClassType<_i7.Authentication>(),
+            type: _i2.ClassType<_i8.Authentication>(),
             isRequired: true,
           ),
         ],
         returnTypeInfo: _i2.ClassType<String>(),
         invoke: _$invoke5,
-        annotations: [_i10.GetMapping(r'/me')],
+        annotations: [_i11.GetMapping(r'/me')],
       ),
     ],
-    annotations: const [_i11.RestController(), _i10.RequestMapping(r'/api')],
+    annotations: const [_i12.RestController(), _i11.RequestMapping(r'/api')],
     aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
   _i2.BeanDefinition<_i1.AccountController>(
@@ -225,21 +231,21 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
     annotatedMethods: [
       const _i2.IntrospectedMethod<_i1.AccountController>(
         r'account',
-        parameterTypes: [_i8.UserDetails],
+        parameterTypes: [_i9.UserDetails],
         parameters: [
           _i2.IntrospectedParameter(
             r'user',
-            type: _i2.ClassType<_i8.UserDetails>(),
+            type: _i2.ClassType<_i9.UserDetails>(),
             isRequired: true,
-            annotations: [_i12.AuthenticationPrincipal()],
+            annotations: [_i13.AuthenticationPrincipal()],
           ),
         ],
         returnTypeInfo: _i2.ClassType<String>(),
         invoke: _$invoke6,
-        annotations: [_i10.GetMapping(r'/account')],
+        annotations: [_i11.GetMapping(r'/account')],
       ),
     ],
-    annotations: const [_i11.RestController()],
+    annotations: const [_i12.RestController()],
     aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
   _i2.BeanDefinition<_i1.SecurityConfig>(
@@ -248,7 +254,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
     create: (r) => _$SecurityConfigConfiguration(r),
     annotations: const [_i2.Configuration()],
   ),
-  _i2.BeanDefinition<_i4.SecurityFilterChain>(
+  _i2.BeanDefinition<_i5.SecurityFilterChain>(
     name: r'api',
     source: r'asset:spring_boot_starter_security/example/example.dart#SecurityConfig.api',
     factoryBeanName: r'securityConfig',
@@ -256,7 +262,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
     order: 1,
     dependencies: const [
       _i2.Dependency(_i1.SecurityConfig, qualifier: r'securityConfig'),
-      _i2.Dependency(_i5.HttpSecurity, name: r'http'),
+      _i2.Dependency(_i6.HttpSecurity, name: r'http'),
     ],
     create: (r) => (r.dependency<_i1.SecurityConfig>(
       qualifier: r'securityConfig',
@@ -264,7 +270,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
     annotations: const [_i2.Bean(), _i2.Order(1)],
     aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
-  _i2.BeanDefinition<_i4.SecurityFilterChain>(
+  _i2.BeanDefinition<_i5.SecurityFilterChain>(
     name: r'pages',
     source: r'asset:spring_boot_starter_security/example/example.dart#SecurityConfig.pages',
     factoryBeanName: r'securityConfig',
@@ -272,7 +278,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
     order: 2,
     dependencies: const [
       _i2.Dependency(_i1.SecurityConfig, qualifier: r'securityConfig'),
-      _i2.Dependency(_i5.HttpSecurity, name: r'http'),
+      _i2.Dependency(_i6.HttpSecurity, name: r'http'),
     ],
     create: (r) => (r.dependency<_i1.SecurityConfig>(
       qualifier: r'securityConfig',
@@ -280,18 +286,18 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
     annotations: const [_i2.Bean(), _i2.Order(2)],
     aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
-  _i2.BeanDefinition<_i6.InMemoryUserDetailsManager>(
+  _i2.BeanDefinition<_i7.InMemoryUserDetailsManager>(
     name: r'users',
     source: r'asset:spring_boot_starter_security/example/example.dart#SecurityConfig.users',
     types: const [
-      _i6.InMemoryUserDetailsManager,
-      _i6.UserDetailsManager,
-      _i6.UserDetailsService,
-      _i6.UserDetailsPasswordService,
+      _i7.InMemoryUserDetailsManager,
+      _i7.UserDetailsManager,
+      _i7.UserDetailsService,
+      _i7.UserDetailsPasswordService,
     ],
     factoryBeanName: r'securityConfig',
     factoryMethodName: r'users',
-    factoryMethodReturnType: _i6.UserDetailsService,
+    factoryMethodReturnType: _i7.UserDetailsService,
     dependencies: const [
       _i2.Dependency(_i1.SecurityConfig, qualifier: r'securityConfig'),
     ],
@@ -299,65 +305,222 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
         ((r.dependency<_i1.SecurityConfig>(
               qualifier: r'securityConfig',
             ) as _$SecurityConfigConfiguration)._$users(r)
-            as _i6.InMemoryUserDetailsManager),
+            as _i7.InMemoryUserDetailsManager),
     annotations: const [_i2.Bean()],
     aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
+  _i2.BeanDefinition<_i14.HandlerExceptionResolver>(
+    name: r'dataAccessExceptionResolver',
+    source: r'package:spring_boot_starter_data#spring_boot_starter_web',
+    types: const [_i14.HandlerExceptionResolver],
+    conditions: [
+      _i15.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
+    ],
+    create: (r) => _$dataAccessExceptionResolver(),
+  ),
+  _i2.BeanDefinition<_i14.WebMvcConfigurer>(
+    name: r'pagingArgumentResolvers',
+    source: r'package:spring_boot_starter_data#spring_boot_starter_web',
+    types: const [_i14.WebMvcConfigurer],
+    conditions: [
+      _i15.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
+    ],
+    create: (r) => _$pagingArgumentResolvers(r.dependency<_i2.Environment>()),
+  ),
 ]);
+
+final class _$DataAccessExceptionResolver
+    implements _i14.HandlerExceptionResolver {
+  const _$DataAccessExceptionResolver();
+
+  @override
+  _i14.ErrorResponse? resolveException(
+    _i14.ServerHttpRequest request,
+    Object error, {
+    _i14.HandlerMethod? handler,
+  }) => switch (error) {
+    _i15.OptimisticLockingFailureException() => _i14.ResponseStatusException(
+      _i14.HttpStatus.conflict,
+      'The resource was changed by someone else',
+      error,
+    ),
+    _i15.DuplicateKeyException() => _i14.ResponseStatusException(
+      _i14.HttpStatus.conflict,
+      'The resource already exists',
+      error,
+    ),
+    _i15.PermissionDeniedDataAccessException() => _i14.ResponseStatusException(
+      _i14.HttpStatus.forbidden,
+      'Access denied',
+      error,
+    ),
+    _i15.EmptyResultDataAccessException() => _i14.ResponseStatusException(
+      _i14.HttpStatus.notFound,
+      'Not found',
+      error,
+    ),
+    _i15.PropertyReferenceException() => _i14.ResponseStatusException(
+      _i14.HttpStatus.badRequest,
+      'Invalid sort property',
+      error,
+    ),
+    _i15.InvalidPagingRequestException() => _i14.ResponseStatusException(
+      _i14.HttpStatus.badRequest,
+      'Invalid page or sort request',
+      error,
+    ),
+    _i15.InvalidDataArgumentException() => _i14.ResponseStatusException(
+      _i14.HttpStatus.badRequest,
+      'Invalid request value',
+      error,
+    ),
+    _ => null,
+  };
+}
+
+_i14.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+    const _$DataAccessExceptionResolver();
+
+final class _$PagingArgumentResolver
+    implements _i14.HandlerMethodArgumentResolver {
+  const _$PagingArgumentResolver(this._paging);
+
+  final _i15.WebPaging _paging;
+
+  @override
+  bool supportsParameter(_i14.MethodParameter parameter) {
+    final type = parameter.type.type;
+    if (type == _i15.Pageable) {
+      // Spring: two Pageable parameters need a @Qualifier each, or they
+      // would read the same query parameters.
+      final unqualified = parameter.handler.parameters.where(
+        (other) =>
+            other.type.type == _i15.Pageable && !other.has<_i15.Qualifier>(),
+      );
+      if (unqualified.length > 1) {
+        throw StateError(
+          'Ambiguous Pageable arguments in handler method '
+          '${parameter.handler.description}: use @Qualifier to tell them '
+          'apart',
+        );
+      }
+      return true;
+    }
+    return type == _i15.Sort;
+  }
+
+  @override
+  Object? resolveArgument(
+    _i14.MethodParameter parameter,
+    _i14.ServerHttpRequest request,
+    _i14.ServerHttpResponse response,
+  ) {
+    final qualifier = parameter.annotation<_i15.Qualifier>()?.value;
+    final defaults = parameter.annotations
+        .whereType<_i15.SortDefault>()
+        .toList();
+    final allowed = parameter.annotation<_i15.AllowedSortProperties>();
+    return parameter.type.type == _i15.Pageable
+        ? _paging.pageable(
+            request.queryParameters,
+            pageableDefault: parameter.annotation<_i15.PageableDefault>(),
+            sortDefaults: defaults,
+            allowed: allowed,
+            qualifier: qualifier,
+          )
+        : _paging.sort(
+            request.queryParameters,
+            sortDefaults: defaults,
+            allowed: allowed,
+            qualifier: qualifier,
+          );
+  }
+}
+
+final class _$PagingWebMvcConfigurer with _i14.WebMvcConfigurer {
+  const _$PagingWebMvcConfigurer(this._resolver);
+
+  final _$PagingArgumentResolver _resolver;
+
+  @override
+  void addArgumentResolvers(
+    List<_i14.HandlerMethodArgumentResolver> resolvers,
+  ) => resolvers.add(_resolver);
+}
+
+_i14.WebMvcConfigurer _$pagingArgumentResolvers(_i2.Environment environment) =>
+    _$PagingWebMvcConfigurer(
+      _$PagingArgumentResolver(
+        _i15.WebPaging(_i15.WebPagingProperties.of(environment)),
+      ),
+    );
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
 _i2.SpringApplication get springApplication => _i2.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i13.springBootAutoConfiguration,
-    _i14.springBootStarterLoggingAutoConfiguration,
-    _i15.springBootStarterOauth2ClientAutoConfiguration,
-    _i16.springBootStarterRestclientAutoConfiguration,
+    _i16.springBootAutoConfiguration,
+    _i17.springBootStarterAiAutoConfiguration,
+    _i4.springBootStarterDataAutoConfiguration,
+    _i18.springBootStarterLoggingAutoConfiguration,
+    _i19.springBootStarterOauth2ClientAutoConfiguration,
+    _i20.springBootStarterRestclientAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i17.springBootStarterSecurityAutoConfiguration,
+      _i21.springBootStarterSecurityAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i17.springBootStarterSecurityOAuth2ClientAutoConfiguration,
+      _i21.springBootStarterSecurityOAuth2ClientAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i18.springBootStarterWebAutoConfiguration,
+      _i22.springBootStarterWebAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i18.springBootStarterWebRateLimitAutoConfiguration,
-    _i19.springBootStarterWebsocketAutoConfiguration,
+      _i22.springBootStarterWebRateLimitAutoConfiguration,
+    _i23.springBootStarterWebsocketAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i19.springBootStarterWebsocketServerAutoConfiguration,
-    _i20.springSecurityCoreAutoConfiguration,
+      _i23.springBootStarterWebsocketServerAutoConfiguration,
+    _i24.springSecurityCoreAutoConfiguration,
+    if (!const bool.fromEnvironment('dart.vm.product') &&
+        !const bool.fromEnvironment('dart.vm.profile'))
+      ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i16.springBootStarterRestclientAutoConfiguration:
+    _i17.springBootStarterAiAutoConfiguration:
+        const _i2.AutoConfigurationModule(
+          after: [r'springBootStarterRestclientAutoConfiguration'],
+        ),
+    _i20.springBootStarterRestclientAutoConfiguration:
         const _i2.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i17.springBootStarterSecurityAutoConfiguration:
+      _i21.springBootStarterSecurityAutoConfiguration:
           const _i2.AutoConfigurationModule(
             after: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i17.springBootStarterSecurityOAuth2ClientAutoConfiguration:
+      _i21.springBootStarterSecurityOAuth2ClientAutoConfiguration:
           const _i2.AutoConfigurationModule(
             before: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i18.springBootStarterWebRateLimitAutoConfiguration:
+      _i22.springBootStarterWebRateLimitAutoConfiguration:
           const _i2.AutoConfigurationModule(
             after: [
               r'springBootStarterDataAutoConfiguration',
               r'springBootStarterSupabaseAutoConfiguration',
             ],
           ),
+    ...!const bool.fromEnvironment('dart.vm.product') &&
+            !const bool.fromEnvironment('dart.vm.profile')
+        ? _$debugAutoConfigurationMetadata
+        : const {},
   },
   dartDefines: _$dartDefines,
   fingerprint:

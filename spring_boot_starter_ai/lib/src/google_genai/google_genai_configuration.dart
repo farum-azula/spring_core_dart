@@ -16,11 +16,15 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 @Configuration()
 @ImportHttpServices(group: 'google-genai', types: [GoogleGenAiApi])
 class GoogleGenAiConfiguration {
-  /// The group's base URL, key and API revision from
-  /// `spring.ai.google.genai.*`, so
+  /// The group's base URL and key from `spring.ai.google.genai.*`, so
   /// `spring.http.serviceclient.google-genai.*` is never needed (and still
   /// changes them, after); its errors become Spring AI's exceptions by
   /// [errorHandler].
+  ///
+  /// No `Api-Revision` header: Google removed the Interactions API's legacy
+  /// schema on 8 June 2026 and ignores the header since, and a browser's
+  /// preflight that names it is refused (`403`), where `content-type` and
+  /// `x-goog-api-key` alone are allowed.
   @Bean()
   RestClientHttpServiceGroupConfigurer googleGenAiGroup(
     GoogleGenAiProperties properties,
@@ -32,9 +36,7 @@ class GoogleGenAiConfiguration {
         (errorHandler ?? RetryUtils.defaultResponseErrorHandler).applyTo(
           builder,
         );
-        builder
-          ..baseUrl(properties.baseUrl)
-          ..defaultHeader('api-revision', googleGenAiApiRevisionInUse);
+        builder.baseUrl(properties.baseUrl);
         ApiKeys.applyTo(
           builder,
           apiKey,

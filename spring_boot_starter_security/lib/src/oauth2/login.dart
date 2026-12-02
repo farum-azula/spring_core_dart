@@ -184,8 +184,10 @@ Future<OAuth2AccessTokenResponse> _exchange(
 /// callback for another registration fails). The code
 /// is exchanged with the PKCE verifier and the exact redirect URI of the
 /// authorization request. The user's authorities go through
-/// [authoritiesMapper]. A login that asked for the `openid` scope is left
-/// to [OidcAuthorizationCodeAuthenticationProvider] (`null`).
+/// [authoritiesMapper], and `FACTOR_AUTHORIZATION_CODE` (a
+/// [FactorGrantedAuthority] issued at the login) is added. A login that
+/// asked for the `openid` scope is left to
+/// [OidcAuthorizationCodeAuthenticationProvider] (`null`).
 ///
 /// Spring (Java): `OAuth2LoginAuthenticationProvider` (with
 /// `OAuth2AuthorizationCodeAuthenticationProvider`); the `iss` check is
@@ -234,12 +236,21 @@ final class OAuth2LoginAuthenticationProvider
       login.clientRegistration,
       login.authorizationExchange,
       user,
-      authoritiesMapper.mapAuthorities(user.authorities),
+      _withFactor(authoritiesMapper.mapAuthorities(user.authorities)),
       tokens.accessToken,
       refreshToken: tokens.refreshToken,
     );
   }
 }
+
+// The mapped [authorities] and `FACTOR_AUTHORIZATION_CODE`, issued now,
+// as Spring Security 7's OAuth2LoginAuthenticationProvider adds it.
+Set<GrantedAuthority> _withFactor(List<GrantedAuthority> authorities) => {
+  ...authorities,
+  FactorGrantedAuthority.fromAuthority(
+    FactorGrantedAuthority.authorizationCodeAuthority,
+  ),
+};
 
 /// The [AuthenticationProvider] of OpenID Connect logins (Keycloak,
 /// Google, Auth0, Okta): it exchanges the code, checks the ID token and
@@ -251,11 +262,14 @@ final class OAuth2LoginAuthenticationProvider
 /// JWK Set, its issuer, audience, `azp`, expiry and issue time), and its
 /// `nonce` must be the hash of the one the login sent (no replayed ID
 /// token). The [userService] adds the user info, whose `sub` must be the
-/// ID token's. The authorities go through [authoritiesMapper]. A login
-/// without the `openid` scope is left to
+/// ID token's. The authorities go through [authoritiesMapper], and
+/// `FACTOR_AUTHORIZATION_CODE` is added, as for an OAuth 2.0 login. A
+/// login without the `openid` scope is left to
 /// [OAuth2LoginAuthenticationProvider] (`null`).
 ///
-/// Spring (Java): `OidcAuthorizationCodeAuthenticationProvider`.
+/// Spring (Java): `OidcAuthorizationCodeAuthenticationProvider`; Spring
+/// Security 7.2.0 adds the factor to OAuth 2.0 logins only (its omission
+/// here is spring-security issue 19140).
 final class OidcAuthorizationCodeAuthenticationProvider
     implements AuthenticationProvider {
   /// A provider exchanging codes with [accessTokenResponseClient], checking
@@ -332,7 +346,7 @@ final class OidcAuthorizationCodeAuthenticationProvider
       registration,
       login.authorizationExchange,
       user,
-      authoritiesMapper.mapAuthorities(user.authorities),
+      _withFactor(authoritiesMapper.mapAuthorities(user.authorities)),
       tokens.accessToken,
       refreshToken: tokens.refreshToken,
     );

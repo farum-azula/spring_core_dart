@@ -577,6 +577,44 @@ void main() {
       ),
     );
   });
+
+  test('a server only where one can run: the MCP server native only, and '
+      'a browser build with the property true stops its start', () async {
+    for (final module in [
+      'springBootStarterAiMcpServerAutoConfiguration',
+      'springBootStarterAiMcpServerStdioAutoConfiguration',
+    ]) {
+      expect(
+        buildSwitch(module),
+        contains('platform: ModulePlatform.native'),
+        reason: module,
+      );
+    }
+    expect(
+      buildSwitch('springBootStarterAiMcpServerBrowserAutoConfiguration'),
+      allOf(
+        contains('platform: ModulePlatform.web'),
+        contains('build: _mcpServer'),
+      ),
+    );
+    await const ApplicationContextRunner()
+        .withAutoConfiguration(springBootAutoConfiguration)
+        .withAutoConfiguration(
+          springBootStarterAiMcpServerBrowserAutoConfiguration,
+        )
+        .runAsync((context) async {
+          expect(
+            '${context.startupFailure}',
+            allOf(
+              contains(
+                'spring.ai.mcp.server.enabled is true in a browser '
+                'build',
+              ),
+              contains('listens on no port'),
+            ),
+          );
+        });
+  });
 }
 
 // A transport no test sends on.

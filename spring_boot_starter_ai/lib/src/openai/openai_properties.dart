@@ -115,6 +115,12 @@ class OpenAiChatProperties {
   /// `spring.ai.openai.responses.*`); only the chosen model's code is in
   /// the build, and another value leaves no OpenAI chat model. Default:
   /// `chat-completions`, which every compatible server has.
+  ///
+  /// Tool calling with `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`,
+  /// `gpt-6.2-astra` and `gpt-6.2-sol` needs `responses`: those models
+  /// answer on Chat Completions, but not with tools. `gpt-6-sol` and
+  /// `gpt-6-luna` call tools on Chat Completions only with
+  /// `reasoning-effort: none`.
   OpenAiChatApi api = OpenAiChatApi.chatCompletions;
 
   /// The chat model's own address, instead of `spring.ai.openai.base-url`.
@@ -322,10 +328,13 @@ class OpenAiChatProperties {
 /// Spring AI (Java): `OpenAiChatProperties.Api`.
 enum OpenAiChatApi {
   /// Chat Completions (`POST /chat/completions`): OpenAI's and every
-  /// compatible server's.
+  /// compatible server's. Some of OpenAI's models answer here but call no
+  /// tools (see [responses]).
   chatCompletions,
 
-  /// The Responses API (`POST /responses`).
+  /// The Responses API (`POST /responses`): the one where `gpt-6-astra`,
+  /// `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6.2-astra` and `gpt-6.2-sol`
+  /// call tools.
   responses;
 
   /// Whether the property's [value] names this API (as the binder reads

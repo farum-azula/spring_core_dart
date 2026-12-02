@@ -52,6 +52,12 @@ enum McpHttpProtocol {
 /// host gets, whose addresses it may rotate through), an IPv4-mapped IPv6
 /// one its IPv4 address.
 ///
+/// A session belongs to the user who opened it (the request's principal,
+/// set by the security chain when the application has one): a request
+/// with its id from another user, or from none, is answered `404` as for
+/// an unknown session, so a session id that leaks does not let someone
+/// else use the session.
+///
 /// In a session, the server's requests to the client (sampling,
 /// elicitation, roots) go on the stream of the request that makes them,
 /// those of no request (the roots of a client that said they changed) on
@@ -254,7 +260,11 @@ final class McpHttpServerTransport implements HandlerMapping {
           maxSessionsPerClient) {
         return await response.send(429, 'Too many sessions of this client');
       }
-      final session = _HttpSession(McpServerSession(randomUuid()), client);
+      final session = _HttpSession(
+        McpServerSession(randomUuid()),
+        client,
+        request.principal?.name,
+      );
       final answer = await server.handle(
         message,
         session: session.session,
@@ -275,7 +285,7 @@ final class McpHttpServerTransport implements HandlerMapping {
         id: _idOf(message),
       );
     }
-    final session = _sessions[id];
+    final session = _sessionOf(request, id);
     if (session == null) {
       return await _error(
         response,
@@ -349,7 +359,7 @@ final class McpHttpServerTransport implements HandlerMapping {
     ServerHttpResponse response,
   ) async {
     final id = request.headers[sessionIdHeader];
-    final session = id == null ? null : _sessions[id];
+    final session = id == null ? null : _sessionOf(request, id);
     if (session == null) {
       return await response.send(
         id == null ? 400 : 404,
@@ -504,14 +514,24 @@ final class McpHttpServerTransport implements HandlerMapping {
     if (id == null) {
       return await response.send(400, 'Missing Mcp-Session-Id');
     }
-    final session = _sessions.remove(id);
+    final session = _sessionOf(request, id);
     if (session == null) {
       return await response.send(404, 'Session not found');
     }
+    _sessions.remove(id);
     await session.close();
     response.statusCode = 200;
     return await response.close();
   }
+
+  // The session of [id] when it is the user's of [request]: one opened by
+  // another user, or with none, is not found (the MCP specification,
+  // "Security Best Practices": session ids bound to the user).
+  _HttpSession? _sessionOf(ServerHttpRequest request, String id) =>
+      switch (_sessions[id]) {
+        final session? when session.user == request.principal?.name => session,
+        _ => null,
+      };
 
   // Keeps a stream open until the client goes away, with a comment every
   // keepAliveInterval.
@@ -679,10 +699,13 @@ final class McpHttpServerTransport implements HandlerMapping {
 }
 
 final class _HttpSession {
-  _HttpSession(this.session, this.client);
+  _HttpSession(this.session, this.client, this.user);
 
   final McpServerSession session;
   final String client;
+
+  // The name of the user who opened it, null for none.
+  final String? user;
   final streams = <ServerHttpResponse>{};
   DateTime lastUsed = DateTime.now();
 

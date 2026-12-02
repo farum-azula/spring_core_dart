@@ -28,9 +28,11 @@ It is the Dart counterpart of `spring-boot-actuator` (Spring Boot 4's
   `@EndpointWebExtension`, the `EndpointDiscoverer` that finds them in the
   bean definitions the generator writes (no reflection),
   `WebEndpointResponse`, `SecurityContext`, `EndpointId`, and the rules of
-  `management.endpoint.<id>.enabled` / `.access` and
-  `management.endpoints.web.exposure.*` (`isEndpointEnabled`,
-  `IncludeExcludeEndpointFilter`).
+  `management.endpoint.<id>.access`, `management.endpoints.access.*`
+  (`default`, `max-permitted`) and `management.endpoints.web.exposure.*`
+  (`endpointAccess`, `isEndpointEnabled`, `EndpointAccess`,
+  `IncludeExcludeEndpointFilter`); `@Endpoint(defaultAccess: ...)` is an
+  endpoint's own access, as in Spring Boot 4.
 - **Health:** `HealthIndicator`, `AbstractHealthIndicator`,
   `CompositeHealthContributor`, `HealthContributorRegistry`, `Health` and
   its builder, `Status`, `SimpleStatusAggregator`,

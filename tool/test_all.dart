@@ -496,6 +496,14 @@ Set<String> nativeAssetPackages(Iterable<String> packages) {
   };
 }
 
+/// Whether [output] is that of a run that failed before any test, on the
+/// workspace's `.dart_tool/native_assets.yaml`, which another `dart`
+/// process was writing at the same time (see [nativeAssetPackages]).
+bool nativeAssetsRace(String output) =>
+    output.contains('native_assets.yaml') &&
+    output.contains('FileSystemException') &&
+    !RegExp(r'\d\d:\d\d \+\d+').hasMatch(output);
+
 /// The `workspace:` entries of the root pubspec.yaml.
 List<String> workspacePackages() {
   final lines = File('pubspec.yaml').readAsLinesSync();
@@ -549,6 +557,27 @@ final class _Run {
     started = true;
     stdout.writeln('run  dart test $title');
     final watch = Stopwatch()..start();
+    var (code, text) = await _test();
+    // Two `dart` processes of the workspace writing its native_assets.yaml
+    // at once: the run ends before a test ran. Run again.
+    for (var retry = 0; retry < 2 && nativeAssetsRace(text); retry++) {
+      stdout.writeln(
+        'again dart test $title (native_assets.yaml written '
+        'by another run at the same time)',
+      );
+      (code, text) = await _test();
+    }
+    passed = code == 0 || (code == _noTestsRan && noTestsPass);
+    finished = true;
+    output = text;
+    final seconds = (watch.elapsedMilliseconds / 1000).toStringAsFixed(0);
+    stdout.writeln(
+      '${passed ? 'ok  ' : 'FAIL'} dart test $title '
+      '(${_summary(output)}, ${seconds}s)',
+    );
+  }
+
+  Future<(int, String)> _test() async {
     final process = await Process.start(Platform.resolvedExecutable, [
       'test',
       ...args,
@@ -558,15 +587,7 @@ final class _Run {
       process.stdout.transform(utf8.decoder).forEach(out.write),
       process.stderr.transform(utf8.decoder).forEach(out.write),
     ]);
-    final code = await process.exitCode;
-    passed = code == 0 || (code == _noTestsRan && noTestsPass);
-    finished = true;
-    output = out.toString();
-    final seconds = (watch.elapsedMilliseconds / 1000).toStringAsFixed(0);
-    stdout.writeln(
-      '${passed ? 'ok  ' : 'FAIL'} dart test $title '
-      '(${_summary(output)}, ${seconds}s)',
-    );
+    return (await process.exitCode, out.toString());
   }
 
   // The last "+N -M" counter of the test runner's output.

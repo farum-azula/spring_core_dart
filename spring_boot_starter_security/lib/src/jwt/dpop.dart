@@ -43,7 +43,7 @@ const int maxDPoPProofLength = 8 * 1024;
 /// The algorithms DPoP proofs may be signed with, by default: every
 /// public-key algorithm, never `none` or a shared secret (HS*).
 ///
-/// Spring (Java): the `algs` of `DPoPAuthenticationConfigurer`.
+/// Spring (Java): the algorithms `DPoPProofJwtDecoderFactory` accepts.
 const Set<JwsAlgorithm> defaultDPoPAlgorithms = {
   JwsAlgorithm.rs256,
   JwsAlgorithm.rs384,
@@ -288,8 +288,10 @@ final class InMemoryDPoPProofJtiCache implements DPoPProofJtiCache {
 /// The [DPoPAuthenticationProvider] sets the thumbprint from the token's
 /// `cnf.jkt`.
 ///
-/// The resource server makes one by itself; declare a bean of this type
-/// to change the clock skew, the algorithms or the `jti` store.
+/// A chain with `oauth2ResourceServer((s) => s.jwt().dPoP())` makes one
+/// by itself; to change the clock skew, the algorithms or the `jti`
+/// store, give one to `dPoP((d) => d.dPoPProofVerifierFactory(...))` or
+/// declare a bean of this type.
 ///
 /// ```dart
 /// // Two instances behind a load balancer share the used proof ids.
@@ -647,7 +649,7 @@ final class DPoPAuthenticationToken extends AbstractAuthenticationToken {
 /// `invalid_dpop_proof`. On success it returns what step 1 returned,
 /// usually a [JwtAuthenticationToken], so controllers, `@PreAuthorize`
 /// and `@AuthenticationPrincipal() Jwt` work as for `Bearer` tokens.
-/// `oauth2ResourceServer((s) => s.jwt())` sets it up.
+/// `oauth2ResourceServer((s) => s.jwt().dPoP())` sets it up.
 ///
 /// Spring (Java): `DPoPAuthenticationProvider`.
 final class DPoPAuthenticationProvider implements AuthenticationProvider {
@@ -762,8 +764,8 @@ String _dPoPChallenge(OAuth2Error? error, String algorithms) {
 ///     algs="RS256 RS384 RS512 PS256 PS384 PS512 ES256 ES384 ES512"
 /// ```
 ///
-/// Spring (Java): the `DPoPAuthenticationEntryPoint` of
-/// `DPoPAuthenticationConfigurer`.
+/// Spring (Java): `DPoPAuthenticationEntryPoint`, which
+/// `OAuth2ResourceServerConfigurer.DPoPConfigurer` uses.
 final class DPoPAuthenticationEntryPoint implements AuthenticationEntryPoint {
   /// An entry point announcing [algorithms] in the `algs` parameter.
   const DPoPAuthenticationEntryPoint({
@@ -800,9 +802,9 @@ final class DPoPAuthenticationEntryPoint implements AuthenticationEntryPoint {
 /// The filter of DPoP-bound access tokens: requests with
 /// `Authorization: DPoP <token>` and a `DPoP` proof header.
 ///
-/// `oauth2ResourceServer((s) => s.jwt())` adds it, just before the
-/// [BearerTokenAuthenticationFilter], so an API accepts both kinds of
-/// tokens. For each request:
+/// `oauth2ResourceServer((s) => s.jwt().dPoP())` adds it, just before
+/// the [BearerTokenAuthenticationFilter], so an API accepts both kinds of
+/// tokens; without `dPoP()` there is no such filter. For each request:
 ///
 /// - no `Authorization` header, another scheme, or more than one header:
 ///   the filter does nothing (the bearer filter refuses the last);
@@ -818,8 +820,8 @@ final class DPoPAuthenticationEntryPoint implements AuthenticationEntryPoint {
 /// refused by the bearer filter.
 ///
 /// Spring (Java): the `AuthenticationFilter` that
-/// `DPoPAuthenticationConfigurer` adds, with its
-/// `DPoPAuthenticationConverter`.
+/// `OAuth2ResourceServerConfigurer.DPoPConfigurer` adds (Spring Security
+/// 7.1), with its `DPoPAuthenticationConverter`.
 final class DPoPAuthenticationFilter implements WebFilter {
   /// A filter checking DPoP requests with [authenticationManager]; the
   /// context is kept for the current request only by default.

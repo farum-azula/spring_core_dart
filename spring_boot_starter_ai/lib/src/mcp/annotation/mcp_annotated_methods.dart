@@ -124,7 +124,7 @@ final class McpAnnotatedSpecifications {
           return null;
         });
         return switch (result) {
-          final McpCallToolResult result => result,
+          final McpCallToolOutcome outcome => outcome,
           final String text => McpCallToolResult.text(text),
           null => McpCallToolResult.text('Done'),
           _ => McpCallToolResult(
@@ -278,7 +278,7 @@ final class McpAnnotatedSpecifications {
           return null;
         });
         return switch (result) {
-          final McpGetPromptResult result => result,
+          final McpGetPromptOutcome outcome => outcome,
           final List<McpPromptMessage> messages => McpGetPromptResult(
             messages,
             description: prompt.description,
@@ -324,13 +324,13 @@ final class McpAnnotatedSpecifications {
     },
   );
 
-  static McpReadResourceResult _contents(
+  static McpReadResourceOutcome _contents(
     String uri,
     String mimeType,
     Object? result,
     ObjectMapper mapper,
   ) => switch (result) {
-    final McpReadResourceResult result => result,
+    final McpReadResourceOutcome outcome => outcome,
     final McpResourceContents contents => McpReadResourceResult([contents]),
     final String text => McpReadResourceResult([
       McpTextResourceContents(uri, text, mimeType: mimeType),

@@ -54,6 +54,21 @@ const _notProperties = <String, String>{
   'spring_boot_dart:spring.sql.migration':
       'a renamed prefix '
       '(renamed_properties.dart)',
+  'spring_boot_dart:management.endpoints.enabled-by-default':
+      'a renamed key (renamed_properties.dart)',
+  'spring_boot_dart:management.endpoints.access.default':
+      "the actuator's key a renamed key now is (renamed_properties.dart)",
+  'spring_boot_dart:server.forward-headers-strategy':
+      'a renamed key (renamed_properties.dart)',
+  'spring_boot_dart:server.forward-headers.trusted-proxies':
+      'a renamed key (renamed_properties.dart)',
+  'spring_boot_dart:server.request.header.forwarded.strategy':
+      "the web starter's key a renamed key now is (renamed_properties.dart)",
+  'spring_boot_dart:server.request.header.forwarded.trusted-proxies':
+      "the web starter's key a renamed key now is (renamed_properties.dart)",
+  'spring_boot_starter_security:'
+          'spring.security.oauth2.server.resource.authentication':
+      'a logger name (the JWT authorities converter)',
   'spring_core_dart:spring.profiles': 'the pre-2.4 key, rejected on purpose',
   'spring_boot_starter_data:spring.jdbc.sqlite': 'a logger name',
   'spring_boot_starter_ai:spring.ai.advisor.order':

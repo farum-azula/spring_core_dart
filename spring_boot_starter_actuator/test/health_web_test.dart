@@ -279,7 +279,28 @@ void main() {
           // No paths without add-additional-paths.
           expect((await mvc.get('/livez')).response.statusCode, 404);
         },
-        properties: [_noDisk, 'management.endpoint.health.probes.enabled=true'],
+        // On by default everywhere, as in Spring Boot 4.
+        properties: [_noDisk],
+        probes: true,
+      );
+    });
+
+    test('management.endpoint.health.probes.enabled=false: no groups, no '
+        'indicators', () async {
+      await withActuator(
+        (mvc, context) async {
+          expect(jsonOf(await mvc.get('/actuator/health')), {'status': 'UP'});
+          expect(
+            (await mvc.get('/actuator/health/liveness')).response.statusCode,
+            404,
+          );
+          expect(context.containsBean('livenessStateHealthIndicator'), isFalse);
+        },
+        properties: [
+          _noDisk,
+          'management.endpoint.health.probes.enabled=false',
+        ],
+        probes: true,
       );
     });
 
@@ -301,21 +322,21 @@ void main() {
       );
     });
 
-    test('on Kubernetes without the property', () async {
-      await withActuator(
-        (mvc, context) async {
-          expect(context, hasSingleBean<LivenessStateHealthIndicator>());
-          expect(context, hasSingleBean<ReadinessStateHealthIndicator>());
-        },
-        properties: [_noDisk, 'spring.main.cloud-platform=kubernetes'],
-      );
-      await withActuator((mvc, context) async {
-        expect(context, doesNotHaveBean<LivenessStateHealthIndicator>());
-        expect(
-          jsonOf(await mvc.get('/actuator/health')),
-          isNot(contains('groups')),
+    test('on every platform without the property (Spring Boot 4)', () async {
+      for (final platform in ['kubernetes', 'none']) {
+        await withActuator(
+          (mvc, context) async {
+            expect(context, hasSingleBean<LivenessStateHealthIndicator>());
+            expect(context, hasSingleBean<ReadinessStateHealthIndicator>());
+            expect(
+              jsonOf(await mvc.get('/actuator/health')),
+              containsPair('groups', ['liveness', 'readiness']),
+            );
+          },
+          properties: [_noDisk, 'spring.main.cloud-platform=$platform'],
+          probes: true,
         );
-      }, properties: [_noDisk]);
+      }
     });
 
     test(

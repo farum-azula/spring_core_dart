@@ -829,13 +829,33 @@ class _$McpServerModernPropertiesProxy
     original: (_) => this._target.keepAliveInterval,
   ) as Duration?);
 
+  /// requestStateSecret: no advice of its own found by the build
+  @override
+  String? get requestStateSecret => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 11,
+    arguments: const [],
+    original: (_) => this._target.requestStateSecret,
+  ) as String?);
+
+  /// requestStateTtl: no advice of its own found by the build
+  @override
+  Duration get requestStateTtl => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 12,
+    arguments: const [],
+    original: (_) => this._target.requestStateTtl,
+  ) as Duration);
+
   /// mcpEndpoint: no advice of its own found by the build
   @override
   set mcpEndpoint(String value) {
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 11,
+      methodIndex: 13,
       arguments: [value],
       original: (args) {
         this._target.mcpEndpoint = (args[0] as String);
@@ -850,7 +870,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 12,
+      methodIndex: 14,
       arguments: [value],
       original: (args) {
         this._target.supportedVersions = (args[0] as List<String>);
@@ -865,7 +885,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 13,
+      methodIndex: 15,
       arguments: [value],
       original: (args) {
         this._target.discoverTtl = (args[0] as Duration);
@@ -880,7 +900,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 14,
+      methodIndex: 16,
       arguments: [value],
       original: (args) {
         this._target.discoverCacheScope = (args[0] as _i4.McpCacheScope);
@@ -895,7 +915,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 15,
+      methodIndex: 17,
       arguments: [value],
       original: (args) {
         this._target.listTtl = (args[0] as Duration);
@@ -910,7 +930,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 16,
+      methodIndex: 18,
       arguments: [value],
       original: (args) {
         this._target.listCacheScope = (args[0] as _i4.McpCacheScope);
@@ -925,7 +945,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 17,
+      methodIndex: 19,
       arguments: [value],
       original: (args) {
         this._target.pageSize = (args[0] as int?);
@@ -940,7 +960,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 18,
+      methodIndex: 20,
       arguments: [value],
       original: (args) {
         this._target.subscriptions = (args[0] as bool);
@@ -955,7 +975,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 19,
+      methodIndex: 21,
       arguments: [value],
       original: (args) {
         this._target.maxListenStreamsPerClient = (args[0] as int);
@@ -970,7 +990,7 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 20,
+      methodIndex: 22,
       arguments: [value],
       original: (args) {
         this._target.maxListenStreams = (args[0] as int);
@@ -985,10 +1005,40 @@ class _$McpServerModernPropertiesProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 21,
+      methodIndex: 23,
       arguments: [value],
       original: (args) {
         this._target.keepAliveInterval = (args[0] as Duration?);
+        return null;
+      },
+    );
+  }
+
+  /// requestStateSecret: no advice of its own found by the build
+  @override
+  set requestStateSecret(String? value) {
+    this.aopInvoker.invoke(
+      proxy: this,
+      target: this._target,
+      methodIndex: 24,
+      arguments: [value],
+      original: (args) {
+        this._target.requestStateSecret = (args[0] as String?);
+        return null;
+      },
+    );
+  }
+
+  /// requestStateTtl: no advice of its own found by the build
+  @override
+  set requestStateTtl(Duration value) {
+    this.aopInvoker.invoke(
+      proxy: this,
+      target: this._target,
+      methodIndex: 25,
+      arguments: [value],
+      original: (args) {
+        this._target.requestStateTtl = (args[0] as Duration);
         return null;
       },
     );

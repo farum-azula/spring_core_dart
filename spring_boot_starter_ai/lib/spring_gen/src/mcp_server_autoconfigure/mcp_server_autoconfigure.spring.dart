@@ -10,12 +10,14 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/conditions.dart' as _i14;
+import 'package:spring_boot_dart/src/conditions.dart' as _i15;
 import 'package:spring_boot_starter_ai/src/autoconfigure/tool_calling_properties.dart'
     as _i12;
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart' as _i4;
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_http_server_transport.dart'
     as _i3;
+import 'package:spring_boot_starter_ai/src/mcp/server/mcp_request_state.dart'
+    as _i14;
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server.dart' as _i6;
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server_features.dart'
     as _i7;
@@ -33,9 +35,9 @@ import 'package:spring_boot_starter_ai/src/tool/tool_calling_manager.dart'
 import 'package:spring_boot_starter_ai/src/tool/tool_execution_exception.dart'
     as _i11;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i15;
+    as _i16;
 
-import 'mcp_server_autoconfigure.spring.properties.dart' as _i16;
+import 'mcp_server_autoconfigure.spring.properties.dart' as _i17;
 
 part 'mcp_server_autoconfigure.spring.proxies.dart';
 
@@ -63,6 +65,7 @@ class _$McpServerConfigurationConfiguration extends _i5.McpServerConfiguration {
     _i11.ToolExecutionExceptionProcessor? toolExecutionExceptionProcessor,
     _i12.ToolCallingProperties? toolCalling,
     List<_i13.ToolCallConfirmationPolicy>? confirmationPolicies,
+    _i14.McpRequestStateCodec? requestStateCodec,
   ) {
     final _$args = <Object?>[
       properties,
@@ -78,6 +81,7 @@ class _$McpServerConfigurationConfiguration extends _i5.McpServerConfiguration {
       toolExecutionExceptionProcessor,
       toolCalling,
       confirmationPolicies,
+      requestStateCodec,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'mcpServer'] = _$args;
@@ -106,6 +110,7 @@ class _$McpServerConfigurationConfiguration extends _i5.McpServerConfiguration {
         (_$args[10] as _i11.ToolExecutionExceptionProcessor?),
         (_$args[11] as _i12.ToolCallingProperties?),
         (_$args[12] as List<_i13.ToolCallConfirmationPolicy>?),
+        (_$args[13] as _i14.McpRequestStateCodec?),
       );
     }
     return super.mcpServer(
@@ -124,6 +129,9 @@ class _$McpServerConfigurationConfiguration extends _i5.McpServerConfiguration {
       ),
       r.optionalDependency<_i12.ToolCallingProperties>(name: r'toolCalling'),
       r.optionalDependencyList<_i13.ToolCallConfirmationPolicy>(),
+      r.optionalDependency<_i14.McpRequestStateCodec>(
+        name: r'requestStateCodec',
+      ),
     );
   }
 
@@ -217,7 +225,7 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_configuration.dart#McpServerConfiguration',
           [
-            const _i14.ConditionalOnProperty(
+            const _i15.ConditionalOnProperty(
               r'spring.ai.mcp.server.enabled',
               havingValue: r'true',
             ),
@@ -227,7 +235,7 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
       create: (r) => _$McpServerConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i14.ConditionalOnProperty(
+        _i15.ConditionalOnProperty(
           r'spring.ai.mcp.server.enabled',
           havingValue: r'true',
         ),
@@ -242,13 +250,13 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_configuration.dart#McpServerConfiguration',
           [
-            const _i14.ConditionalOnProperty(
+            const _i15.ConditionalOnProperty(
               r'spring.ai.mcp.server.enabled',
               havingValue: r'true',
             ),
           ],
         ),
-        const _i14.ConditionalOnMissingBean(),
+        const _i15.ConditionalOnMissingBean(),
       ],
       dependencies: const [
         _i1.Dependency(
@@ -285,6 +293,11 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
           _i13.ToolCallConfirmationPolicy,
           optional: true,
         ),
+        _i1.Dependency(
+          _i14.McpRequestStateCodec,
+          optional: true,
+          name: r'requestStateCodec',
+        ),
       ],
       create: (r) => (r.dependency<_i5.McpServerConfiguration>(
         qualifier: r'mcpServerConfiguration',
@@ -293,7 +306,7 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
         await bean.close();
       },
       destroyMethodName: r'(inferred)',
-      annotations: const [_i1.Bean(), _i14.ConditionalOnMissingBean()],
+      annotations: const [_i1.Bean(), _i15.ConditionalOnMissingBean()],
       aopProxy: _i1.AopProxyFactory.unavailable(
         signatures: const [
           _i1.MethodSignature.of(
@@ -544,6 +557,20 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
             returnType: r'ToolExecutionExceptionProcessor',
           ),
           _i1.MethodSignature.of(
+            r'requestStateCodec',
+            _$target0,
+            declaringTypes: [],
+            kind: _i1.MemberKind.getter,
+            returnType: r'McpRequestStateCodec',
+          ),
+          _i1.MethodSignature.of(
+            r'maxInputRounds',
+            _$target0,
+            declaringTypes: [],
+            kind: _i1.MemberKind.getter,
+            returnType: r'int',
+          ),
+          _i1.MethodSignature.of(
             r'tools',
             _$target0,
             declaringTypes: [],
@@ -592,21 +619,21 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
     _i1.BeanDefinition<_i3.McpHttpServerTransport>(
       name: r'mcpHttpServerTransport',
       source: r'package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_configuration.dart#McpServerConfiguration.mcpHttpServerTransport',
-      types: const [_i3.McpHttpServerTransport, _i15.HandlerMapping],
+      types: const [_i3.McpHttpServerTransport, _i16.HandlerMapping],
       factoryBeanName: r'mcpServerConfiguration',
       factoryMethodName: r'mcpHttpServerTransport',
       conditions: [
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_configuration.dart#McpServerConfiguration',
           [
-            const _i14.ConditionalOnProperty(
+            const _i15.ConditionalOnProperty(
               r'spring.ai.mcp.server.enabled',
               havingValue: r'true',
             ),
           ],
         ),
-        const _i14.ConditionalOnMissingBean(),
-        const _i14.ConditionalOnProperty(
+        const _i15.ConditionalOnMissingBean(),
+        const _i15.ConditionalOnProperty(
           r'spring.ai.mcp.server.stdio',
           havingValue: r'false',
           matchIfMissing: true,
@@ -630,8 +657,8 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
       ) as _$McpServerConfigurationConfiguration)._$mcpHttpServerTransport(r),
       annotations: const [
         _i1.Bean(),
-        _i14.ConditionalOnMissingBean(),
-        _i14.ConditionalOnProperty(
+        _i15.ConditionalOnMissingBean(),
+        _i15.ConditionalOnProperty(
           r'spring.ai.mcp.server.stdio',
           havingValue: r'false',
           matchIfMissing: true,
@@ -1097,6 +1124,18 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
             returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
+            r'requestStateSecret',
+            _$target5,
+            kind: _i1.MemberKind.getter,
+            returnType: r'String',
+          ),
+          _i1.MethodSignature.of(
+            r'requestStateTtl',
+            _$target5,
+            kind: _i1.MemberKind.getter,
+            returnType: r'Duration',
+          ),
+          _i1.MethodSignature.of(
             r'mcpEndpoint',
             _$target5,
             kind: _i1.MemberKind.setter,
@@ -1162,6 +1201,18 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
             kind: _i1.MemberKind.setter,
             returnType: r'Duration',
           ),
+          _i1.MethodSignature.of(
+            r'requestStateSecret',
+            _$target5,
+            kind: _i1.MemberKind.setter,
+            returnType: r'String',
+          ),
+          _i1.MethodSignature.of(
+            r'requestStateTtl',
+            _$target5,
+            kind: _i1.MemberKind.setter,
+            returnType: r'Duration',
+          ),
         ],
         create: (target, invoker) => _$McpServerModernPropertiesProxy(
           (target as _i2.McpServerModernProperties),
@@ -1171,6 +1222,6 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i16.$mcpServerAutoconfigureBeansPropertiesIntrospections,
+    ..._i17.$mcpServerAutoconfigureBeansPropertiesIntrospections,
   ],
 );

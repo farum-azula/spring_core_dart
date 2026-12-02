@@ -12,12 +12,14 @@
 import 'dart:async' as _i3;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/conditions.dart' as _i15;
+import 'package:spring_boot_dart/src/conditions.dart' as _i16;
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
-    as _i11;
+    as _i12;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i10;
 import 'package:spring_boot_starter_ai/src/moderation/moderation_model.dart'
-    as _i14;
+    as _i15;
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart'
+    as _i11;
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_api.dart'
     as _i2;
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_configuration.dart'
@@ -25,7 +27,7 @@ import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_c
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_messages.dart'
     as _i4;
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_model.dart'
-    as _i13;
+    as _i14;
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart'
     as _i8;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
@@ -33,12 +35,12 @@ import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i5;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
-    as _i12;
+    as _i13;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i7;
 
-import 'openai_moderation.spring.introspection.dart' as _i16;
-import 'openai_moderation.spring.properties.dart' as _i17;
+import 'openai_moderation.spring.introspection.dart' as _i17;
+import 'openai_moderation.spring.properties.dart' as _i18;
 
 part 'openai_moderation.spring.proxies.dart';
 
@@ -78,8 +80,15 @@ class _$OpenAiModerationConfigurationConfiguration
     _i1.Environment environment,
     _i9.AiResponseErrorHandler? errorHandler,
     _i10.ApiKey? apiKey,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment, errorHandler, apiKey];
+    final _$args = <Object?>[
+      properties,
+      environment,
+      errorHandler,
+      apiKey,
+      connectionDetails,
+    ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiModerationGroup'] = _$args;
     }
@@ -101,6 +110,7 @@ class _$OpenAiModerationConfigurationConfiguration
         (_$args[1] as _i1.Environment),
         (_$args[2] as _i9.AiResponseErrorHandler?),
         (_$args[3] as _i10.ApiKey?),
+        (_$args[4] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiModerationGroup(
@@ -111,11 +121,14 @@ class _$OpenAiModerationConfigurationConfiguration
         qualifier: r'openAiApiKey',
         name: r'apiKey',
       ),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i11.AiApiKeyContributor openAiModerationApiKeys(
+  _i12.AiApiKeyContributor openAiModerationApiKeys(
     _i8.OpenAiModerationProperties properties,
     _i1.Environment environment,
   ) {
@@ -123,13 +136,13 @@ class _$OpenAiModerationConfigurationConfiguration
     this._$arguments[r'openAiModerationApiKeys'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'openAiModerationApiKeys')
-          as _i11.AiApiKeyContributor);
+          as _i12.AiApiKeyContributor);
     } finally {
       this._$arguments.remove(r'openAiModerationApiKeys');
     }
   }
 
-  _i11.AiApiKeyContributor _$openAiModerationApiKeys(_i1.DependencyResolver r) {
+  _i12.AiApiKeyContributor _$openAiModerationApiKeys(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'openAiModerationApiKeys');
     if (_$args != null) {
       return super.openAiModerationApiKeys(
@@ -144,21 +157,24 @@ class _$OpenAiModerationConfigurationConfiguration
   }
 
   @override
-  _i12.AllowedAddressesContributor openAiModerationAddresses(
+  _i13.AllowedAddressesContributor openAiModerationAddresses(
     _i8.OpenAiModerationProperties properties,
     _i1.Environment environment,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment];
-    this._$arguments[r'openAiModerationAddresses'] = _$args;
+    final _$args = <Object?>[properties, environment, connectionDetails];
+    if (!_$args.contains(null)) {
+      this._$arguments[r'openAiModerationAddresses'] = _$args;
+    }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiModerationAddresses')
-          as _i12.AllowedAddressesContributor);
+          as _i13.AllowedAddressesContributor);
     } finally {
       this._$arguments.remove(r'openAiModerationAddresses');
     }
   }
 
-  _i12.AllowedAddressesContributor _$openAiModerationAddresses(
+  _i13.AllowedAddressesContributor _$openAiModerationAddresses(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiModerationAddresses');
@@ -166,34 +182,45 @@ class _$OpenAiModerationConfigurationConfiguration
       return super.openAiModerationAddresses(
         (_$args[0] as _i8.OpenAiModerationProperties),
         (_$args[1] as _i1.Environment),
+        (_$args[2] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiModerationAddresses(
       r.dependency<_i8.OpenAiModerationProperties>(name: r'properties'),
       r.dependency<_i1.Environment>(name: r'environment'),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i13.OpenAiModerationModel openAiSdkModerationModel(
+  _i14.OpenAiModerationModel openAiSdkModerationModel(
     _i2.OpenAiModerationApi api,
     _i8.OpenAiModerationProperties properties,
     _i1.Environment environment,
     _i1.RetryTemplate? retryTemplate,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[api, properties, environment, retryTemplate];
+    final _$args = <Object?>[
+      api,
+      properties,
+      environment,
+      retryTemplate,
+      connectionDetails,
+    ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiSdkModerationModel'] = _$args;
     }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiSdkModerationModel')
-          as _i13.OpenAiModerationModel);
+          as _i14.OpenAiModerationModel);
     } finally {
       this._$arguments.remove(r'openAiSdkModerationModel');
     }
   }
 
-  _i13.OpenAiModerationModel _$openAiSdkModerationModel(
+  _i14.OpenAiModerationModel _$openAiSdkModerationModel(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiSdkModerationModel');
@@ -203,6 +230,7 @@ class _$OpenAiModerationConfigurationConfiguration
         (_$args[1] as _i8.OpenAiModerationProperties),
         (_$args[2] as _i1.Environment),
         (_$args[3] as _i1.RetryTemplate?),
+        (_$args[4] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiSdkModerationModel(
@@ -210,6 +238,9 @@ class _$OpenAiModerationConfigurationConfiguration
       r.dependency<_i8.OpenAiModerationProperties>(name: r'properties'),
       r.dependency<_i1.Environment>(name: r'environment'),
       r.optionalDependency<_i1.RetryTemplate>(name: r'retryTemplate'),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 }
@@ -287,6 +318,11 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
           optional: true,
           name: r'apiKey',
         ),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i6.OpenAiModerationConfiguration>(
@@ -306,7 +342,7 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i11.AiApiKeyContributor>(
+    _i1.BeanDefinition<_i12.AiApiKeyContributor>(
       name: r'openAiModerationApiKeys',
       source: r'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_configuration.dart#OpenAiModerationConfiguration.openAiModerationApiKeys',
       factoryBeanName: r'openAiModerationConfiguration',
@@ -335,7 +371,7 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i12.AllowedAddressesContributor>(
+    _i1.BeanDefinition<_i13.AllowedAddressesContributor>(
       name: r'openAiModerationAddresses',
       source: r'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_configuration.dart#OpenAiModerationConfiguration.openAiModerationAddresses',
       factoryBeanName: r'openAiModerationConfiguration',
@@ -347,6 +383,11 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
         ),
         _i1.Dependency(_i8.OpenAiModerationProperties, name: r'properties'),
         _i1.Dependency(_i1.Environment, name: r'environment'),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i6.OpenAiModerationConfiguration>(
@@ -364,13 +405,13 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i13.OpenAiModerationModel>(
+    _i1.BeanDefinition<_i14.OpenAiModerationModel>(
       name: r'openAiSdkModerationModel',
       source: r'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_configuration.dart#OpenAiModerationConfiguration.openAiSdkModerationModel',
-      types: const [_i13.OpenAiModerationModel, _i14.ModerationModel],
+      types: const [_i14.OpenAiModerationModel, _i15.ModerationModel],
       factoryBeanName: r'openAiModerationConfiguration',
       factoryMethodName: r'openAiSdkModerationModel',
-      conditions: [const _i15.ConditionalOnMissingBean()],
+      conditions: [const _i16.ConditionalOnMissingBean()],
       dependencies: const [
         _i1.Dependency(
           _i6.OpenAiModerationConfiguration,
@@ -384,13 +425,18 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
           optional: true,
           name: r'retryTemplate',
         ),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i6.OpenAiModerationConfiguration>(
                 qualifier: r'openAiModerationConfiguration',
               ) as _$OpenAiModerationConfigurationConfiguration)
               ._$openAiSdkModerationModel(r),
-      annotations: const [_i1.Bean(), _i15.ConditionalOnMissingBean()],
+      annotations: const [_i1.Bean(), _i16.ConditionalOnMissingBean()],
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
@@ -575,8 +621,8 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i16.$openAiModerationBeansIntrospections,
-    ..._i17.$openAiModerationBeansPropertiesIntrospections,
+    ..._i17.$openAiModerationBeansIntrospections,
+    ..._i18.$openAiModerationBeansPropertiesIntrospections,
   ],
   typeTests: {
     _i2.OpenAiModerationApi: (value) => value is _i2.OpenAiModerationApi,

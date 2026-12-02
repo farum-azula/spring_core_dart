@@ -372,6 +372,9 @@ void main() {
           'Set SecurityContextHolder to UsernamePasswordAuthenticationToken '
           '[Principal=ada, Credentials=[PROTECTED], Authenticated=true, '
           'Details=WebAuthenticationDetails ';
+      const factorLine =
+          'Granted Authorities=[ROLE_USER, FactorGrantedAuthority '
+          '[authority=FACTOR_PASSWORD, issuedAt=';
       const anonymousDenied =
           'Sending AnonymousAuthenticationToken [Principal=anonymousUser, '
           'Granted Authorities=[ROLE_ANONYMOUS]] to authentication entry '
@@ -382,7 +385,8 @@ void main() {
         'Secured GET /private',
         'Securing POST /login',
         setContext,
-        'Granted Authorities=[ROLE_USER]]',
+        // The factor of the password login, as Spring Security 7 prints it.
+        factorLine,
         'Failed to authenticate since password does not match stored value',
         'Failed to process authentication request: Bad credentials',
         'Invalid CSRF token found for /login',

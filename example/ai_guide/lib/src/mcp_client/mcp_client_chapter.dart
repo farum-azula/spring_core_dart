@@ -24,7 +24,9 @@ class McpClientChapter implements ApplicationRunner {
 
   @override
   Future<void> run(ApplicationArguments args) async {
-    for (final tool in mcpTools.toolCallbacks) {
+    // Resolved as a request would (a 2026-07-28 connection's tools are
+    // listed for each request; the `library` stdio server's ahead).
+    for (final tool in await mcpTools.resolveToolCallbacks()) {
       log.info(
         "The server's tool ${tool.definition.name}: "
         '${tool.definition.description}',

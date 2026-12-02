@@ -336,7 +336,7 @@ final class _Attempts {
         _execution.retrying();
         try {
           final next = _attempt();
-          current = next is Future<Object?> ? next : Future.value(next);
+          current = next is Future<Object?> ? next : Future.syncValue(next);
         } on Object catch (error, stackTrace) {
           current = Future<Object?>.error(error, stackTrace);
         }

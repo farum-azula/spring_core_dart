@@ -58,6 +58,34 @@ class LibraryMcp {
     for (final isbn in ['9780441013593', '9780547928227'])
       if (isbn.startsWith(prefix)) isbn,
   ];
+
+  /// A multi round-trip tool of 2026-07-28: it asks the client's user
+  /// first, and books on the retry with the answer.
+  @McpTool(name: 'book_room', description: 'Book a reading room')
+  McpCallToolOutcome bookRoom(McpRequestContext context, int seats) {
+    final confirmation = context.elicitResult('confirm');
+    if (confirmation == null) {
+      return McpInputRequiredResult.elicit(
+        'confirm',
+        McpElicitRequest(
+          'Book a reading room for $seats?',
+          requestedSchema: const {
+            'type': 'object',
+            'properties': {
+              'ok': {'type': 'boolean'},
+            },
+          },
+        ),
+        requestState: 'seats=$seats',
+      );
+    }
+    final booked =
+        confirmation.action == McpElicitAction.accept &&
+        confirmation.content?['ok'] == true;
+    return McpCallToolResult.text(
+      booked ? 'Booked (${context.requestState})' : 'Not booked',
+    );
+  }
 }
 
 /// MCP methods with the attributes of 2026-07-28: a header, required

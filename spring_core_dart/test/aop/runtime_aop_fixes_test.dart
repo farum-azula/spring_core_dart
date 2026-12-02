@@ -38,7 +38,7 @@ class SimpleCalc extends Base implements Calc {
   }
 
   @override
-  FutureOr<int> maybe(int a) => a.isEven ? Future.value(a) : a;
+  FutureOr<int> maybe(int a) => a.isEven ? Future.syncValue(a) : a;
 
   @override
   void reset() => calls.add('reset');
@@ -52,7 +52,7 @@ class SimpleCalc extends Base implements Calc {
     if (code < 0) {
       throw StateError('sync');
     }
-    return Future.value(code);
+    return Future.syncValue(code);
   }
 }
 

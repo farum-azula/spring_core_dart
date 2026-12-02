@@ -2,6 +2,7 @@ import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart';
 import 'package:spring_boot_starter_ai/src/embedding/embedding_model_observation.dart';
 import 'package:spring_boot_starter_ai/src/model/api_key.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_connection.dart';
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart';
 import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_api.dart';
 import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_model.dart';
 import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart';
@@ -26,9 +27,11 @@ class OpenAiEmbeddingConfiguration {
     Environment environment,
     AiResponseErrorHandler? errorHandler,
     @Qualifier('openAiApiKey') ApiKey? apiKey,
+    OpenAiConnectionDetails? connectionDetails,
   ) => _connection(
     properties,
     environment,
+    connectionDetails,
   ).groupConfigurer('openai-embedding', errorHandler, apiKey);
 
   /// The keys, its own and the shared one it falls back on, warned about
@@ -48,7 +51,8 @@ class OpenAiEmbeddingConfiguration {
   AllowedAddressesContributor openAiEmbeddingAddresses(
     OpenAiEmbeddingProperties properties,
     Environment environment,
-  ) => _connection(properties, environment).addresses();
+    OpenAiConnectionDetails? connectionDetails,
+  ) => _connection(properties, environment, connectionDetails).addresses();
 
   /// The embedding model, its calls retried by [retryTemplate] and
   /// observed in [observationRegistry]; the application's own
@@ -62,10 +66,11 @@ class OpenAiEmbeddingConfiguration {
     RetryTemplate? retryTemplate,
     ObservationRegistry? observationRegistry,
     EmbeddingModelObservationConvention? observationConvention,
+    OpenAiConnectionDetails? connectionDetails,
   ) => OpenAiEmbeddingModel(
     api,
     properties.toOptions(
-      _connection(properties, environment).deploymentName,
+      _connection(properties, environment, connectionDetails).deploymentName,
     ),
     metadataMode: properties.metadataMode,
     retryTemplate: retryTemplate,
@@ -76,8 +81,10 @@ class OpenAiEmbeddingConfiguration {
   static OpenAiConnection _connection(
     OpenAiEmbeddingProperties properties,
     Environment environment,
+    OpenAiConnectionDetails? details,
   ) => OpenAiConnection.resolve(
     environment,
+    details: details,
     baseUrl: properties.baseUrl,
     apiKey: properties.apiKey,
     organizationId: properties.organizationId,

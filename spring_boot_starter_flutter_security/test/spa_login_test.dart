@@ -77,7 +77,7 @@ final class SpaFixture {
     return SpaOAuth2LoginService(
       clientRegistrationRepository: repository,
       authorizedClientService: clients,
-      accessTokenResponseClient: DefaultAuthorizationCodeTokenResponseClient(
+      accessTokenResponseClient: RestClientAuthorizationCodeTokenResponseClient(
         provider.transport,
         clock: () => provider.now,
         dPoPKey: dPoPKey,
@@ -87,7 +87,8 @@ final class SpaFixture {
       page: page,
       properties: properties,
       revocationClient: OAuth2TokenRevocationClient(provider.transport),
-      idTokenDecoder: TokenEndpointOidcIdTokenDecoder(
+      idTokenDecoder: providerDecoder(
+        provider.transport,
         clock: () => provider.now,
       ),
       dPoPKey: dPoPKey,
@@ -155,6 +156,11 @@ void main() {
       expect(authentication!.name, 'user-1');
       expect(authentication.authorizedClientRegistrationId, 'keycloak');
       expect((authentication.principal as OidcUser).email, 'ada@example.com');
+      // The factor of the login, as Spring Security 7 adds it.
+      expect(
+        authentication.authorities.last.authority,
+        FactorGrantedAuthority.authorizationCodeAuthority,
+      );
       expect(
         fixture.strategy.getContext().authentication,
         same(authentication),
@@ -404,9 +410,10 @@ void main() {
         authorizedClientService: TabOAuth2AuthorizedClientService(
           fixture.repository,
         ),
-        accessTokenResponseClient: DefaultAuthorizationCodeTokenResponseClient(
-          fixture.provider.transport,
-        ),
+        accessTokenResponseClient:
+            RestClientAuthorizationCodeTokenResponseClient(
+              fixture.provider.transport,
+            ),
         userService: DefaultOAuth2UserService(fixture.provider.transport),
         oidcUserService: OidcUserService(fixture.provider.transport),
         page: fixture.page,

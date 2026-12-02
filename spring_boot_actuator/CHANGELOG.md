@@ -1,3 +1,10 @@
+## Unreleased
+
+- **Breaking:** `management.endpoint.<id>.enabled` and `management.endpoints.enabled-by-default` are no longer read (they stop the start, naming the `access` key, see spring_boot_dart), as Spring Boot 4 replaced them with `management.endpoint.<id>.access` and `management.endpoints.access.default`; `EndpointsProperties.enabledByDefault` and the `enabled` of `HealthEndpointProperties`, `InfoEndpointProperties` and `MappingsEndpointProperties` are gone.
+- **Breaking:** `@Endpoint(enableByDefault: false)` is `@Endpoint(defaultAccess: EndpointAccess.none)`, Spring Boot 4's `defaultAccess`; `ExposableEndpoint.enableByDefault` is `defaultAccess`, and `isEndpointEnabled` takes `defaultAccess`.
+- `management.endpoints.access.max-permitted` (`EndpointsAccessProperties.maxPermitted`, `unrestricted` by default), Spring Boot's cap of every endpoint's access: `none` turns every endpoint off. `endpointAccess` gives an endpoint's access, `EndpointAccess.cap` caps one.
+- **Breaking:** `HealthProbesProperties.enabled` is `true` by default (Spring Boot 4: the probes everywhere, not only on Kubernetes and Cloud Foundry).
+
 ## 0.11.0
 
 - No changes of its own; released with the family version 0.11.0.

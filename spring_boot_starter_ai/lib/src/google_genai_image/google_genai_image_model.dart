@@ -10,7 +10,7 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 
 /// The image model on the Gemini API's `generateContent`
 /// ([GoogleGenAiImageApi]), with the Gemini image models (such as
-/// `gemini-2.5-flash-image`): each message of the prompt is a user
+/// `gemini-3.1-flash-image`): each message of the prompt is a user
 /// content of its text and its images (bytes or an address), the answer
 /// asked for in `TEXT` and `IMAGE`.
 ///
@@ -80,7 +80,7 @@ final class GoogleGenAiImageModel implements ImageModel {
       throw StateError(
         'No Google GenAI image model: set '
         'spring.ai.google.genai.image.model (such as '
-        "gemini-2.5-flash-image) or the prompt's model option",
+        "gemini-3.1-flash-image) or the prompt's model option",
       );
     }
     final contents = [

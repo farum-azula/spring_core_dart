@@ -1,0 +1,564 @@
+# MCP Java SDK 2.2.0 (project `mcp-java-sdk`): the rules inside the
+# artifacts that are in. The format is that of scope.yaml (see its header).
+# The port's MCP server and client are spring_boot_starter_ai's
+# (lib/src/mcp): its own implementation of the protocol (revisions
+# 2025-03-26 to 2026-07-28), not a port of the SDK's class layout. One
+# asynchronous type serves the SDK's Sync*/Async* pairs, one McpServer and
+# one McpClient serve the legacy (spec) and 2026-07-28 (modern) families,
+# and there are no reactive transports. scope.yaml maps
+# `io.modelcontextprotocol.spec.McpSchema$*` to the Dart `Mcp*` types.
+
+packages:
+  - match: io.modelcontextprotocol.json
+    out: The SDK's JSON mapper abstraction (McpJsonMapper, TypeRef, its suppliers); the schema types read and write their JSON themselves (fromJson, toJson).
+    kind: internal
+  - match: io.modelcontextprotocol.json.schema
+    gap: unplanned
+    note: Validating a tool's arguments and structured result against its inputSchema and outputSchema; @McpTool arguments are read by the ObjectMapper and checked by their validation constraints, a specification written in code checks nothing.
+
+types:
+  # The SDK's own JUnit bases (mcp-test).
+  - match: io.modelcontextprotocol.*Abstract*Tests
+    out: JUnit bases of the SDK's own client and server tests; the port's MCP tests are its own.
+    kind: internal
+  - match: io.modelcontextprotocol.server.TestUtil
+    out: A helper of the SDK's own tests.
+    kind: internal
+  - match: io.modelcontextprotocol.util.McpJsonMapperUtils
+    out: A helper of the SDK's own tests.
+    kind: internal
+  - match: io.modelcontextprotocol.util.ToolsUtils
+    out: A helper of the SDK's own tests.
+    kind: internal
+
+  # Wrong matches (see names).
+  - match: io.modelcontextprotocol.spec.HttpHeaders
+    out: Constants of the MCP HTTP header names (Mcp-Session-Id, Last-Event-ID, MCP-Protocol-Version); the transports write them themselves.
+    kind: internal
+
+  # The synchronous API: the port is asynchronous everywhere.
+  - match: io.modelcontextprotocol.client.McpClient$SyncSpec
+    out: The synchronous client's spec; the port is asynchronous everywhere (McpClientSpec).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.client.McpClientFeatures$Sync
+    out: The synchronous client's features; the port is asynchronous everywhere (McpClientSpec's handlers and consumers).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.*McpSyncClient*
+    out: The synchronous client and its specs; the port is asynchronous everywhere (McpClient).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.modern.client.McpClient$SyncBuilder
+    out: The synchronous client's builder; the port is asynchronous everywhere (McpClient).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.modern.client.McpSync*
+    out: A synchronous handler or listener of the client; the port is asynchronous everywhere (McpElicitationHandler, McpClientSpec's consumers).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.server.McpServer$*Sync*Specification
+    out: A synchronous server's spec; the port is asynchronous everywhere (McpServerSpec).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.server.McpServerFeatures$Sync*
+    out: A synchronous feature specification; the port is asynchronous everywhere (McpToolSpecification and the others).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.server.McpStatelessServerFeatures$Sync*
+    out: A synchronous feature specification; the port is asynchronous everywhere (McpToolSpecification and the others).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.server.Mcp*SyncServer*
+    out: The synchronous server and its exchange; the port is asynchronous everywhere (McpServer, McpRequestContext).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.server.McpSyncListFilter
+    gap: unplanned
+    note: Filtering what tools/list, resources/list and prompts/list show per request (synchronous form); the lists show every feature.
+  - match: io.modelcontextprotocol.modern.server.McpSync*
+    out: The synchronous notifier and response; the port is asynchronous everywhere (McpRequestContext.progress and log).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.modern.server.feature.McpSync*
+    out: A synchronous feature, handler or repository; the port is asynchronous everywhere (McpToolSpecification and the others, held by McpServer).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.client.transport.customizer.McpSync*
+    gap: unplanned
+    note: A customizer of each HTTP request of the MCP client (synchronous form); the transport sends fixed headers through the application's HttpTransport.
+
+  # The HTTP+SSE transport (deprecated).
+  - match: io.modelcontextprotocol.*Sse*
+    out: The HTTP+SSE transport, deprecated; the port has Streamable HTTP (with sessions, stateless, 2026-07-28) and stdio.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+
+  # Client: transports and their options.
+  - match: io.modelcontextprotocol.client.transport.customizer.*RequestCustomizer*
+    gap: unplanned
+    note: A customizer of each HTTP request of the MCP client (headers per request, such as a token); the transport sends fixed headers through the application's HttpTransport.
+  - match: io.modelcontextprotocol.modern.client.transport.McpHttpRequest*
+    gap: unplanned
+    note: A customizer of each 2026-07-28 HTTP request of the MCP client and the request it sees; the transport sends fixed headers through the application's HttpTransport.
+  - match: io.modelcontextprotocol.client.transport.customizer.*AuthorizationErrorHandler*
+    out: The handler of a 401 or 403 (to get a token and retry); there is none, a server that does not answer, for any reason, is left out and tried again after unreachable-cool-down.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.modern.client.transport.McpHttpAuthorizationErrorHandler*
+    out: The handler of a 401 or 403 (to get a token and retry); there is none, a server that does not answer, for any reason, is left out and tried again after unreachable-cool-down.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.client.transport.McpHttpClientTransportAuthorizationException
+    out: The error a 401 or 403 throws to the authorization error handler; there is no such handler.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.client.transport.HttpRequestSnapshot
+    out: The request the authorization error handler sees; there is no such handler.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.modern.client.transport.McpHttpResponseInfo
+    out: The response the authorization error handler sees; there is no such handler.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: io.modelcontextprotocol.modern.client.transport.McpHttpStatusException
+    out: An HTTP status the transport did not expect; the client fails the request with an McpError naming the server.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.client.transport.McpTransportRequest*
+    out: A request handed to the 2026-07-28 transport with its headers and timeouts; McpStreamableHttpClientTransport writes them itself.
+    kind: internal
+  - match: io.modelcontextprotocol.client.transport.ResponseBodyHandlers
+    out: Body handlers of the JDK's HttpClient.
+    kind: jvm
+  - match: io.modelcontextprotocol.client.transport.ServerParameters*
+    out: The command, arguments and environment of a stdio server; McpStdioClientTransport takes them as parameters (spring.ai.mcp.client.stdio.connections.*).
+    kind: differs
+  - match: io.modelcontextprotocol.*Transport$Builder
+    out: A builder of a transport; the Dart transport takes its options as named constructor parameters.
+    kind: differs
+  - match: io.modelcontextprotocol.*TransportProvider$Builder
+    out: A builder of a transport; McpHttpServerTransport takes its options as named constructor parameters.
+    kind: differs
+
+  # Client: the 2026-07-28 client's specs, events and errors.
+  - match: io.modelcontextprotocol.modern.client.McpAsyncClient$*Spec
+    out: Fluent specs of a call (arguments, meta, progress, timeouts, a call's own elicitation handlers, callOnce); McpClient's methods take the request's fields (callTool(name, arguments, meta:, onProgress:)), the client's handlers answer input requests within its timeouts.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.client.McpClient$*Builder
+    out: A builder of the client; McpClient takes its name, transport, info, timeouts, maxInputRounds and handlers as named parameters (McpClientSpec in an application).
+    kind: differs
+  - match: io.modelcontextprotocol.modern.client.McpTimeoutException*
+    out: A timeout of a call or a round; the client throws a TimeoutException naming the server and the method.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.client.Mcp*Exception
+    out: The 2026-07-28 client's errors (a missing input handler, too many input rounds, an invalid result, a missing capability, a lost answer or subscription); the client throws an McpError with the JSON-RPC code and a message naming the server.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.client.SubscriptionEvent$ResourceUpdated
+    gap: unplanned
+    note: A typed consumer of a resource's updates on the client (notifications/resources/updated); they reach the client's notifications stream only.
+  - match: io.modelcontextprotocol.modern.client.SubscriptionEvent*
+    out: The events of a listen stream; with listen true a connection passes the list changes to McpClientSpec's change consumers and the @Mcp*ListChanged methods, every notification to McpClient.notifications.
+    kind: differs
+
+  # Server: the legacy server's specs and handlers.
+  - match: io.modelcontextprotocol.server.McpServer$SingleSession*Specification
+    out: A spec per transport kind (single session, streamable, stateless); one McpServerSpec and one McpServer serve every transport and revision.
+    kind: differs
+  - match: io.modelcontextprotocol.server.McpServer$StreamableServerAsyncSpecification
+    out: A spec per transport kind (single session, streamable, stateless); one McpServerSpec and one McpServer serve every transport and revision.
+    kind: differs
+  - match: io.modelcontextprotocol.server.McpServer$Stat*Specification
+    out: A spec per transport kind (single session, streamable, stateless); one McpServerSpec and one McpServer serve every transport and revision.
+    kind: differs
+  - match: io.modelcontextprotocol.server.McpServerFeatures
+    out: The holder of the feature specifications; McpToolSpecification, McpResourceSpecification and the others are top-level classes.
+    kind: differs
+  - match: io.modelcontextprotocol.server.McpStatelessServerFeatures
+    out: The holder of the stateless feature specifications; the same McpToolSpecification and the others serve stateless requests.
+    kind: differs
+  - match: io.modelcontextprotocol.server.*Features$AsyncToolSpecification$Builder
+    out: A builder; McpToolSpecification takes the definition and the handler.
+    kind: differs
+  - match: io.modelcontextprotocol.server.Mcp*Handler
+    out: The server's dispatch of requests and notifications by method; McpServer.handle does it.
+    kind: internal
+  - match: io.modelcontextprotocol.server.McpAsyncListFilter
+    gap: unplanned
+    note: Filtering what tools/list, resources/list and prompts/list show per request (by the transport context); the lists show every feature, as README "MCP servers and Spring Security" says.
+  - match: io.modelcontextprotocol.server.McpTransportContextExtractor
+    out: Reads what the handlers get from the HTTP request; McpHttpServerTransport puts the request's headers and principal in McpRequestContext.transport.
+    kind: differs
+
+  # Server: transports.
+  - match: io.modelcontextprotocol.server.transport.*SecurityValidator*
+    out: The check of a request's Origin and Host; McpHttpServerTransport refuses a browser Origin that allowed-origins and allowed-origin-patterns do not name (the Host check is a gap recorded in scope/mcp-security.yaml).
+    kind: differs
+  - match: io.modelcontextprotocol.server.transport.ServerTransportSecurityException
+    out: The error of the Origin and Host check; McpHttpServerTransport answers 403.
+    kind: differs
+  - match: io.modelcontextprotocol.server.transport.ServerHttpHeaderValidator
+    out: The checks of the MCP headers; McpHttpServerTransport does them.
+    kind: internal
+  - match: io.modelcontextprotocol.server.transport.HeaderAccessor
+    out: Reads the headers of a servlet request.
+    kind: jvm
+  - match: io.modelcontextprotocol.server.transport.HttpServletRequestUtils
+    out: Helpers of servlet requests.
+    kind: jvm
+
+  # Server: the 2026-07-28 server.
+  - match: io.modelcontextprotocol.modern.server.McpServer$Builder
+    out: A builder of the server; McpServer takes its info, features, capabilities and limits as named parameters (McpServerSpec in an application).
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.HmacRequestStateCodec$Builder
+    out: A builder of the codec; McpHmacRequestStateCodec.ofSecret with the secret and the time to live.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.InputResponses
+    out: Reads a typed input response; McpRequestContext.inputResponse, elicitResult, createMessageResult and listRootsResult.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.McpAsyncNotifier
+    out: Progress and notifications from a handler; McpRequestContext.progress and log.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.McpHeader*
+    out: The 2026-07-28 headers a handler reads (Mcp-Param-*); McpRequestContext.transport has the request's headers, decoded as McpHeaderValues says.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.Mcp*Response*
+    out: The responses the request manager gives the transport (a result or a stream); McpServer.handle and the transports do that.
+    kind: internal
+  - match: io.modelcontextprotocol.modern.server.McpRequestManager
+    out: The 2026-07-28 server's dispatch of requests; McpServer.handle does it.
+    kind: internal
+  - match: io.modelcontextprotocol.modern.server.McpFeature
+    out: A pluggable feature of the server (its methods, capabilities, completions); McpServer serves the specification's methods itself.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.SubscriptionRestriction
+    gap: unplanned
+    note: Restricting per request what a subscriptions/listen stream may subscribe to; max-resource-subscriptions bounds the count only.
+  - match: io.modelcontextprotocol.modern.server.feature.*Feature
+    out: The tools, resources and prompts features of the server; McpServer serves them from its specifications.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.feature.*Repository
+    out: The repositories of a server's tools, resources and prompts; McpServer holds them, changed at runtime with addTool, removeTool, addResource, addPrompt and the others.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.feature.PromptsPage
+    out: A page of a list; McpServer pages its lists (page-size) and McpClient reads every page (maxPages).
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.feature.Resource*Page
+    out: A page of a list; McpServer pages its lists (page-size) and McpClient reads every page (maxPages).
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.feature.McpAsync*$Handler
+    out: The handler of a feature; McpToolSpecification, McpResourceSpecification and McpPromptSpecification take it as a function.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.feature.McpAsyncCompletionHandler
+    out: The completion handler; McpCompletionSpecification takes it as a function.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.feature.McpChange*
+    out: The server's change feed; addTool and the others send the list changes, notifyResourceUpdated a resource's update, to the sessions and listen streams that asked.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.server.feature.ServerChange*
+    out: A change the feed sends; the server writes the notifications (list_changed, resources/updated) itself.
+    kind: differs
+
+  # The schema of both revision families.
+  - match: io.modelcontextprotocol.*McpSchema
+    out: The holder of the schema's records; the port's schema types are top-level Mcp* classes.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$*$Builder
+    out: A builder; the schema type takes its fields as named constructor parameters.
+    kind: differs
+  - match: io.modelcontextprotocol.spec.McpSchema$Notification
+    out: The interface of a notification's params; notifications are McpJsonRpcNotification with their params.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ElicitationCompleteNotification
+    gap: unplanned
+    note: The server's notifications/elicitation/complete after a URL elicitation; neither the server sends it nor the client reads it.
+  - match: io.modelcontextprotocol.*McpSchema$ResourcesUpdatedNotification
+    gap: unplanned
+    note: A typed resource update on the client (notifications/resources/updated); McpServer.notifyResourceUpdated sends it, the client passes it to its notifications stream only.
+  - match: io.modelcontextprotocol.modern.McpSchema$ResourceUpdatedParams
+    gap: unplanned
+    note: A typed resource update on the client (notifications/resources/updated); McpServer.notifyResourceUpdated sends it, the client passes it to its notifications stream only.
+  - match: io.modelcontextprotocol.modern.McpSchema$CancelledNotificationParams
+    gap: unplanned
+    note: Cancelling a request (notifications/cancelled); neither the server nor the client sends or reads it.
+  - match: io.modelcontextprotocol.modern.McpSchema$DiscoverResult
+    gap: unplanned
+    note: The client's server/discover; McpServer answers it, McpClient never asks (a 2026-07-28 client does not read the server's capabilities, info and instructions).
+  - match: io.modelcontextprotocol.*McpSchema$ClientCapabilities$*
+    out: The parts of the client's capabilities (elicitation form and url, roots, sampling); McpClientCapabilities has them as fields.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ServerCapabilities$*
+    out: The parts of the server's capabilities (tools, resources, prompts, completions, logging); McpServerCapabilities has them as fields.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$Complete*$*
+    out: The parts of a completion request and result (argument, context, values); McpCompleteRequest and McpCompleteResult have them as fields.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$CreateMessageInputRequest
+    out: A sampling input request; McpInputRequest.createMessage.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ElicitInputRequest
+    out: An elicitation input request; McpInputRequest.elicit.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ListRootsInputRequest
+    out: A roots input request; McpInputRequest.listRoots.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$UnknownInputRequest
+    out: An input request of an unknown kind; McpInputRequest keeps its method and params.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ElicitFormRequest
+    out: A form elicitation; McpElicitRequest with the form mode.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ElicitUrlRequest
+    out: A URL elicitation; McpElicitRequest with the url mode.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$CallToolRequest
+    out: The params of tools/call; McpClient.callTool(name, arguments, meta:) takes them, McpServer reads them into the handler's arguments.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$GetPromptRequest
+    out: The params of prompts/get; McpClient.getPrompt(name, arguments) takes them, McpServer reads them into the handler's arguments.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ReadResourceRequest
+    out: The params of resources/read; McpClient.readResource(uri) takes them, McpServer reads them for the handler.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$*ubscribeRequest
+    out: The params of resources/subscribe and unsubscribe; McpServer reads them (the client side is a member of McpClient).
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$SetLevelRequest
+    out: The params of logging/setLevel; McpClient.setLoggingLevel(level) takes them.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$Initialize*
+    out: The initialize request and result; McpClient.initialize sends and reads them, McpServer answers.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$Paginated*
+    out: A paged request or result; McpServer pages its lists (page-size) and McpClient reads every page (maxPages).
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$SubscriptionsListen*
+    out: The subscriptions/listen request and result; the client's listen stream sends its listenFilter, McpHttpServerTransport serves the stream.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.McpSchema$SubscriptionsAcknowledgedParams
+    out: The acknowledgement of a listen stream; McpHttpServerTransport sends notifications/subscriptions/acknowledged itself.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.McpSchema$ListChangedParams
+    out: The params of a list_changed notification; the server writes it, the client passes it to its change consumers.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ListPromptsResult
+    out: The result of prompts/list; McpClient.listPrompts returns the prompts of every page, McpServer writes the result.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ListResourcesResult
+    out: The result of resources/list; McpClient.listResources returns the resources of every page, McpServer writes the result.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ListResourceTemplatesResult
+    out: The result of resources/templates/list; McpClient.listResourceTemplates returns the templates of every page, McpServer writes the result.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ListRootsResult
+    out: The result of roots/list; McpRequestContext.listRoots returns the roots, McpClient answers with its own.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$Request
+    out: The interface of a request's params; requests are McpJsonRpcRequest with their params.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$Result
+    out: The interface of a result; each result is its own Mcp* class.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$*Data
+    out: The data of an error (a missing capability, an unsupported version); McpError.data holds it as JSON.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$*EnumSchema
+    out: The enum schemas of an elicitation's requestedSchema; requestedSchema is a JSON map.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$BooleanSchema
+    out: The boolean schema of an elicitation's requestedSchema; requestedSchema is a JSON map.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$NumberSchema
+    out: The number schema of an elicitation's requestedSchema; requestedSchema is a JSON map.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$StringSchema
+    out: The primitive schemas of an elicitation's requestedSchema (boolean, number, string, the enums); requestedSchema is a JSON map.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$*Items
+    out: The items of an elicitation's multi-select enum schema; requestedSchema is a JSON map.
+    kind: differs
+  - match: io.modelcontextprotocol.spec.McpSchema$EnumSchemaOption
+    out: An option of an elicitation's enum schema; requestedSchema is a JSON map.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ErrorCodes
+    out: The JSON-RPC and MCP error codes; McpError's constants (parseError, invalidRequest, methodNotFound, invalidParams, internalError and the MCP ones).
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$CreateMessageRequest$ContextInclusionStrategy
+    out: The context a sampling includes; McpCreateMessageRequest holds includeContext as a String.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$CreateMessageResult$StopReason
+    out: Why a sampling stopped; McpCreateMessageResult holds stopReason as a String.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$ModelHint
+    out: A model hint of a sampling; McpModelPreferences holds the hints' names.
+    kind: differs
+  - match: io.modelcontextprotocol.*McpSchema$SubscriptionFilter
+    out: What a listen stream asks for; the client's listenFilter is a JSON map, the server reads it.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.McpSchema$CacheableResult
+    out: A result with cache hints; McpToolListing, McpReadResourceResult and the server's lists carry ttlMs and cacheScope.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.McpSchema$ResultType
+    out: complete or input_required; a handler returns McpCallToolResult or McpInputRequiredResult (McpCallToolOutcome and the other outcomes).
+    kind: differs
+  - match: io.modelcontextprotocol.modern.McpSchema$InputRequired
+    out: The interface of an input-required result; McpInputRequiredResult.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.McpSchema$MetaKeys
+    out: The _meta keys of the 2026-07-28 revision; the client and server write them themselves.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.McpSchema$Annotated
+    out: The interface of a content with annotations; McpContent has its annotations.
+    kind: differs
+  - match: io.modelcontextprotocol.spec.McpSchema$Identifier
+    out: The interface of a named feature (name, title); each definition has its name and title.
+    kind: differs
+  - match: io.modelcontextprotocol.spec.McpSchema$ResourceContent
+    out: The interface of a resource's fields shared by Resource and ResourceLink; McpResourceDefinition and McpResourceLink have them each.
+    kind: differs
+
+  # JSON-RPC and the other modern types.
+  - match: io.modelcontextprotocol.modern.JsonRpc
+    out: The holder of the JSON-RPC records; McpJsonRpcMessage and its subclasses are top-level.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.JsonRpc$InvalidMessageException
+    out: A message that is not JSON-RPC; the server answers parseError or invalidRequest (McpError), the client drops and logs it.
+    kind: differs
+  - match: io.modelcontextprotocol.modern.McpHttp*
+    out: Constants of the MCP HTTP headers and media types; the transports write them themselves.
+    kind: internal
+  - match: io.modelcontextprotocol.modern.McpStdio
+    out: Constants of the stdio transport; McpStdioClientTransport and McpStdioServerTransport.
+    kind: internal
+  - match: io.modelcontextprotocol.modern.ToolParamHeaderAnnotations*
+    out: Parses the x-mcp-header annotations of a tool's schema; McpToolParamHeaders learns them from tools/list on the client, the generator writes them from @McpToolParam(header) on the server.
+    kind: differs
+
+  # The session and transport layering of the legacy SDK.
+  - match: io.modelcontextprotocol.spec.*McpTransportSession
+    out: The client transport's session bookkeeping; McpStreamableHttpClientTransport keeps its Mcp-Session-Id itself.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.*TransportStream
+    out: The client transport's stream bookkeeping; McpStreamableHttpClientTransport reads its streams itself.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.McpClientSession*
+    out: The client's session and its handlers; McpClient answers and consumes the server's messages itself.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.McpServerSession$*
+    out: The server session's factory and init handler; McpServer makes its sessions (McpServerSession).
+    kind: internal
+  - match: io.modelcontextprotocol.spec.*StreamableServerSession*
+    out: The Streamable HTTP server sessions and their streams; McpHttpServerTransport and McpServerSession do that.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.Mcp*ServerTransport*
+    out: The SDK's server transport interfaces; McpHttpServerTransport and McpStdioServerTransport hand messages to McpServer.handle.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.McpLoggableSession
+    out: A session that keeps the client's log level; McpServerSession keeps it.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.McpSession
+    out: The SDK's session interface; McpServerSession and McpClient.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.McpTransport
+    out: The SDK's transport interface; McpClientTransport on the client, the server transports on the server.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.McpTransportSessionClosedException
+    out: The error of a closed transport session; McpClient fails every request once closed (McpError).
+    kind: internal
+  - match: io.modelcontextprotocol.spec.McpTransportException
+    out: A transport's failure; the client fails the request with an McpError or the HTTP transport's error.
+    kind: internal
+  - match: io.modelcontextprotocol.spec.JsonSchemaValidator$ValidationResponse
+    gap: unplanned
+    note: The result of validating a tool's arguments or structured result against its JSON Schema (see io.modelcontextprotocol.json.schema).
+  - match: io.modelcontextprotocol.spec.McpError$Builder
+    out: A builder; McpError takes the code, message and data.
+    kind: differs
+
+  # Utilities.
+  - match: io.modelcontextprotocol.util.Assert
+    out: Argument checks.
+    kind: internal
+  - match: io.modelcontextprotocol.util.Utils
+    out: String and collection helpers.
+    kind: internal
+  - match: io.modelcontextprotocol.util.McpServiceLoader
+    out: Java's ServiceLoader for the JSON mapper and schema validator.
+    kind: jvm
+  - match: io.modelcontextprotocol.util.*UriTemplateManagerFactory
+    out: A factory of URI template managers; an McpUriTemplate is made from its template.
+    kind: differs
+  - match: io.modelcontextprotocol.util.KeepAliveScheduler*
+    out: Schedules keep-alive pings; the transports send them themselves (streamable-http.keep-alive-interval, modern.keep-alive-interval).
+    kind: internal
+  - match: io.modelcontextprotocol.util.ToolInputValidator
+    gap: unplanned
+    note: Validating a tool's arguments against its inputSchema (see io.modelcontextprotocol.json.schema).
+  - match: io.modelcontextprotocol.util.ToolNameValidator
+    gap: unplanned
+    note: Checking a tool's name against the specification's rule (1 to 128 characters of letters, digits, _, - and .); neither the server nor the generator checks it.
+
+names:
+  # Wrong matches: scope.yaml's McpSchema$* gives the annotations McpTool,
+  # McpResource and McpPrompt; a simple name gives core's or another type.
+  io.modelcontextprotocol.spec.HttpHeaders: none
+  io.modelcontextprotocol.spec.McpSchema$Tool: McpToolDefinition
+  io.modelcontextprotocol.spec.McpSchema$Resource: McpResourceDefinition
+  io.modelcontextprotocol.spec.McpSchema$ResourceTemplate: McpResourceTemplateDefinition
+  io.modelcontextprotocol.spec.McpSchema$Prompt: McpPromptDefinition
+  io.modelcontextprotocol.client.McpClient$AsyncSpec: McpClientSpec
+  io.modelcontextprotocol.server.McpServer$AsyncSpecification: McpServerSpec
+  io.modelcontextprotocol.modern.server.feature.ToolsPage: McpToolListing
+
+  # The 2026-07-28 schema, as scope.yaml maps the legacy one.
+  io.modelcontextprotocol.modern.McpSchema$Tool: McpToolDefinition
+  io.modelcontextprotocol.modern.McpSchema$Resource: McpResourceDefinition
+  io.modelcontextprotocol.modern.McpSchema$ResourceTemplate: McpResourceTemplateDefinition
+  io.modelcontextprotocol.modern.McpSchema$Prompt: McpPromptDefinition
+
+  # Under another Dart name.
+  io.modelcontextprotocol.spec.McpSchema$CompleteReference: McpCompletionReference
+  io.modelcontextprotocol.spec.McpSchema$PromptReference: McpCompletionReference
+  io.modelcontextprotocol.spec.McpSchema$ResourceReference: McpCompletionReference
+  io.modelcontextprotocol.modern.McpSchema$CompleteReference: McpCompletionReference
+  io.modelcontextprotocol.modern.McpSchema$PromptReference: McpCompletionReference
+  io.modelcontextprotocol.modern.McpSchema$ResourceReference: McpCompletionReference
+  io.modelcontextprotocol.spec.McpSchema$ElicitResult$Action: McpElicitAction
+  io.modelcontextprotocol.modern.McpSchema$ElicitResult$Action: McpElicitAction
+  io.modelcontextprotocol.spec.McpSchema$ListToolsResult: McpToolListing
+  io.modelcontextprotocol.modern.McpSchema$ListToolsResult: McpToolListing
+  io.modelcontextprotocol.spec.McpSchema$LoggingMessageNotification: McpLoggingMessage
+  io.modelcontextprotocol.modern.McpSchema$LoggingMessageParams: McpLoggingMessage
+  io.modelcontextprotocol.modern.McpSchema$ProgressParams: McpProgressNotification
+  io.modelcontextprotocol.spec.McpSchema$JSONRPCMessage: McpJsonRpcMessage
+  io.modelcontextprotocol.spec.McpSchema$JSONRPCRequest: McpJsonRpcRequest
+  io.modelcontextprotocol.spec.McpSchema$JSONRPCNotification: McpJsonRpcNotification
+  io.modelcontextprotocol.spec.McpSchema$JSONRPCResponse: McpJsonRpcResponse
+  io.modelcontextprotocol.spec.McpSchema$JSONRPCResponse$JSONRPCError: McpError
+  io.modelcontextprotocol.modern.JsonRpc$JSONRPCMessage: McpJsonRpcMessage
+  io.modelcontextprotocol.modern.JsonRpc$JSONRPCRequest: McpJsonRpcRequest
+  io.modelcontextprotocol.modern.JsonRpc$JSONRPCNotification: McpJsonRpcNotification
+  io.modelcontextprotocol.modern.JsonRpc$JSONRPCResponse: McpJsonRpcResponse
+  io.modelcontextprotocol.modern.JsonRpc$JSONRPCResponse$JSONRPCError: McpError
+  io.modelcontextprotocol.modern.McpException: McpError
+  io.modelcontextprotocol.spec.ProtocolVersions: McpProtocolVersions
+  io.modelcontextprotocol.spec.McpTransportSessionNotFoundException: McpSessionExpiredException
+  io.modelcontextprotocol.util.McpUriTemplateManager: McpUriTemplate
+  io.modelcontextprotocol.modern.client.McpAsyncElicitationHandler: McpElicitationHandler
+  io.modelcontextprotocol.server.McpStatelessAsyncServer: McpServer
+  io.modelcontextprotocol.server.McpStatelessServerFeatures$AsyncToolSpecification: McpToolSpecification
+  io.modelcontextprotocol.server.McpStatelessServerFeatures$AsyncResourceSpecification: McpResourceSpecification
+  io.modelcontextprotocol.server.McpStatelessServerFeatures$AsyncResourceTemplateSpecification: McpResourceTemplateSpecification
+  io.modelcontextprotocol.server.McpStatelessServerFeatures$AsyncPromptSpecification: McpPromptSpecification
+  io.modelcontextprotocol.server.McpStatelessServerFeatures$AsyncCompletionSpecification: McpCompletionSpecification
+  io.modelcontextprotocol.server.transport.HttpServletStatelessServerTransport: McpHttpServerTransport
+  io.modelcontextprotocol.server.transport.HttpServletStreamableServerTransportProvider: McpHttpServerTransport
+  io.modelcontextprotocol.modern.server.transport.HttpServletMcpTransport: McpHttpServerTransport
+  io.modelcontextprotocol.modern.server.transport.StdioMcpTransport: McpStdioServerTransport
+  io.modelcontextprotocol.modern.client.transport.HttpClientMcpTransport: McpStreamableHttpClientTransport
+  io.modelcontextprotocol.modern.client.transport.StdioMcpClientTransport: McpStdioClientTransport
+  io.modelcontextprotocol.modern.server.feature.McpAsyncTool: McpToolSpecification
+  io.modelcontextprotocol.modern.server.feature.McpAsyncResource: McpResourceSpecification
+  io.modelcontextprotocol.modern.server.feature.McpAsyncResourceTemplate: McpResourceTemplateSpecification
+  io.modelcontextprotocol.modern.server.feature.McpAsyncPrompt: McpPromptSpecification
+  io.modelcontextprotocol.modern.McpSchema$*: Mcp*

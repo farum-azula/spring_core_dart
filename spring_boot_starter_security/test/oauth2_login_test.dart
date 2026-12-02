@@ -138,6 +138,12 @@ void main() {
         [for (final a in authentication.authorities) a.authority],
         containsAll(['OIDC_USER', 'SCOPE_openid', 'SCOPE_profile']),
       );
+      // The factor of the login, last (Spring Security 7).
+      expect(authentication.authorities.last, isA<FactorGrantedAuthority>());
+      expect(
+        authentication.authorities.last.authority,
+        FactorGrantedAuthority.authorizationCodeAuthority,
+      );
       expect(authentication.details, isA<WebAuthenticationDetails>());
       expect(f.provider.jwkFetches, 1, reason: 'the signature was checked');
     });
@@ -179,6 +185,7 @@ void main() {
         [for (final a in user!.authorities) a.authority],
         containsAll(['OAUTH2_USER', 'SCOPE_read:user']),
       );
+      expect(user.authorities.last.authority, 'FACTOR_AUTHORIZATION_CODE');
       expect(provider.jwkFetches, 0);
     });
 

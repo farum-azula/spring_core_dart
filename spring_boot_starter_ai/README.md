@@ -97,10 +97,15 @@ class Librarian {
   with thinking sent back with its signature, tools with a tool choice,
   images and PDFs, structured output and effort, prompt caching
   (`AnthropicCacheOptions`: strategies, time to live, 4 breakpoints),
-  citation documents and their citations, the web search, Agent Skills,
-  the end user's metadata, per-request headers, the rate limits of a
-  call's headers (`AnthropicRateLimit`), streaming; a block of an
-  unknown kind goes back as it came. `spring.ai.anthropic.*` as Spring
+  citation documents and their citations, the web search
+  (`web_search_20260318`, with `allowed-callers`), Agent Skills (no
+  `anthropic-beta`: Skills, the Files API and the code execution are out
+  of beta on the Claude API), the end user's metadata, per-request
+  headers, the rate limits of a call's headers (`AnthropicRateLimit`),
+  streaming; a block of an unknown kind goes back as it came. The
+  thinking of a message whose earlier history a session's compaction or
+  window changed is not sent back (the API refuses it with a 400; see
+  "Sessions and thinking"). `spring.ai.anthropic.*` as Spring
   AI's (`timeout`, `custom-headers`, `chat.*`); retries are
   `spring.ai.retry.*`. The key goes in `x-api-key` (`api-key`, the
   `anthropicApiKey` bean, `ANTHROPIC_API_KEY`); without one, an OAuth
@@ -118,8 +123,15 @@ class Librarian {
   and GitHub Models (`git-hub-models`, `GITHUB_TOKEN`), each model's
   `base-url`, `api-key`, `timeout`, `custom-headers` and Foundry settings
   its own or `spring.ai.openai.*`'s, the key `OPENAI_API_KEY` when none is
-  set and the base URL is OpenAI's own (see "Differs from Spring"); tools
-  (tool choice, strict schemas), images, audio and PDFs,
+  set and the base URL is OpenAI's own (see "Differs from Spring"); an
+  `OpenAiConnectionDetails` bean gives the base URL and the key of every
+  OpenAI model before `spring.ai.openai.base-url` and `api-key` (a
+  model's own still win), as Spring AI 2.1's; tools
+  (tool choice, strict schemas: `gpt-6-astra`, `gpt-6.1-sol`,
+  `gpt-6.1-terra`, `gpt-6.2-astra` and `gpt-6.2-sol` call tools only on
+  the Responses API, `spring.ai.openai.chat.api: responses`; `gpt-6-sol`
+  and `gpt-6-luna` on Chat Completions only with `reasoning-effort:
+  none`), images, audio and PDFs,
   reasoning effort, structured output, streaming. Chat Completions takes
   every option of Spring AI's (seed, logit bias, log probabilities, `n`,
   audio answers, verbosity, `user`, `metadata`, stream options, the
@@ -150,7 +162,10 @@ class Librarian {
   they came and are in the message metadata `serverSideToolInvocations`,
   the usage has Google's counts unless
   `include-extended-usage-metadata: false`, and `store` is `false` unless
-  asked. Embeddings: `GoogleGenAiTextEmbeddingModel` (`embedContent`,
+  asked. No `Api-Revision` header: Google ignores it since the legacy
+  schema went (8 June 2026), and a browser's preflight that names it is
+  refused, so a Flutter web build sends only `content-type` and
+  `x-goog-api-key`. Embeddings: `GoogleGenAiTextEmbeddingModel` (`embedContent`,
   `batchEmbedContents`), built with `spring.ai.model.embedding.text:
   google-genai`. On `generateContent` (`v1beta`), each built with its
   selector naming `google-genai`: `GoogleGenAiImageModel` (the Gemini
@@ -228,7 +243,11 @@ class Librarian {
   `WindowCompactionStrategy`, counting with `cl100k_base` unless given an
   estimator, `ChatModelSummarizer`), `SessionAdvisors`
   (`SessionTurnAdvisor`, `SessionMemoryAdvisor`), `SessionRecallTools`;
-  `spring.ai.session.*`.
+  `spring.ai.session.*`. A model's message the newest compaction carried
+  over, or one a window of the history kept after cutting older events,
+  goes into the prompt marked `AssistantMessage.historyChanged`, and
+  Anthropic's request leaves its thinking out (see "Sessions and
+  thinking").
 - **Guards and logs:** `SafeGuardAdvisor` (`GuardrailRefusal`),
   `SimpleLoggerAdvisor`.
 - **Decisions:** `DecisionModel` (yes or no, choice, score questions
@@ -321,7 +340,12 @@ class Librarian {
   version in each request, cache hints, pages, `subscriptions/listen`).
   In a session a handler asks its client: `createMessage`, `elicit`,
   `listRoots` (`request-timeout`), and a client's changed roots reach
-  the roots handlers.
+  the roots handlers. A 2026-07-28 request asks with a multi round-trip
+  request instead: the handler returns an `McpInputRequiredResult`, its
+  state sealed (`modern.request-state-secret`, `request-state-ttl`); see
+  "MCP multi round-trip requests". The 2026-07-28 revision deprecates
+  roots, sampling and logging (removed at the earliest in the first
+  revision on or after 2027-07-28).
   Transports: Streamable HTTP with sessions, stateless, or the
   2026-07-28 revision (`spring.ai.mcp.server.protocol`), served by the
   web starter; stdio (`spring.ai.mcp.server.stdio: true`, which needs
@@ -349,22 +373,28 @@ class Librarian {
 - **MCP client** (`spring.ai.mcp.client.enabled: true`): a client per
   connection of `spring.ai.mcp.client.streamable-http.connections.*`
   (`protocol: legacy` with `initialize` and a session, or `modern` for
-  2026-07-28; `listen` for the server's notifications),
+  2026-07-28, whose requests are served by the clients its
+  `client-scope` makes: `per-request`, `shared` or `custom`; `listen`
+  for the server's notifications),
   `stdio.connections.*` and `stdio.servers-configuration` (a process
   each); `McpClients` (tools, resources, prompts, completions of each
   server) and `mcpToolCallbacks`, the servers' tools for
-  `ChatClient.tools(...)`: picked by an `McpToolFilter` bean and named by
+  `ChatClient.tools(...)` (an `AsyncToolCallbackProvider`: a 2026-07-28
+  connection's tools resolved for each request, see "MCP client
+  scopes"): picked by an `McpToolFilter` bean and named by
   `McpToolNamePrefixGenerator` (unique names, `alt_<n>_` on a clash),
   those of 2026-07-28 by `McpModernToolFilter` and
   `McpModernToolNamePrefixGenerator` (`<connection>_<tool>`); none of the
   tool context goes to a server unless a `ToolContextToMcpMetaConverter`
   bean says what (`ToolContextToMcpMetaConverter.of(...)` for some keys,
-  `.defaultConverter` for all, Spring AI's default); listed again when a
-  server says they changed. A client answers its server's sampling,
-  elicitation and roots requests and consumes its log messages, progress
-  and list changes: `@McpSampling`, `@McpElicitation`, `@McpLogging`,
-  `@McpProgress`, `@McpToolListChanged`, ... methods and
-  `McpClientCustomizer` beans. The HTTP connections go through the
+  `.defaultConverter` for all, Spring AI's default); a legacy server's
+  listed again when it says they changed. A client answers its server's
+  sampling, elicitation and roots requests (a 2026-07-28 one, the input
+  requests of a multi round-trip request, then asks again) and consumes
+  its log messages, progress and list changes: `@McpSampling`,
+  `@McpElicitation`, `@McpLogging`, `@McpProgress`,
+  `@McpToolListChanged`, ... methods and `McpClientCustomizer` beans.
+  The HTTP connections go through the
   application's `HttpTransport` and its allowed addresses (each
   connection's host on its port). What a server sends cannot fail the
   application: a message it cannot read is dropped and logged, a message
@@ -500,6 +530,286 @@ final transport = McpHttpServerTransport(
 A client is its address (`ServerHttpRequest.remoteAddress`): behind a
 proxy that does not pass it on, every client has the proxy's.
 
+## MCP servers and Spring Security
+
+With `spring_boot_starter_security`, the MCP endpoint is a web endpoint
+like any other. The security chain authenticates each request before
+the transport sees it, with HTTP Basic, a session or a bearer token.
+Method security applies to MCP methods, because the server calls them
+through the bean's proxy:
+
+```dart
+@Configuration()
+class McpSecurity {
+  @Bean()
+  SecurityFilterChain mcp(HttpSecurity http) => http
+      .authorizeHttpRequests(
+        (auth) => auth
+            .requestMatchers('/mcp')
+            .hasRole('AGENT')
+            .anyRequest()
+            .authenticated(),
+      )
+      .sessionManagement(
+        (session) =>
+            session.sessionCreationPolicy(SessionCreationPolicy.stateless),
+      )
+      .csrf((csrf) => csrf.disable())
+      .oauth2ResourceServer((server) => server.jwt())
+      .build();
+}
+
+@Component()
+class CatalogMcp {
+  @McpTool(description: 'Remove a book')
+  @PreAuthorize("hasRole('ADMIN')")
+  String removeBook(String isbn) => 'removed $isbn';
+
+  @McpTool(description: "A user's shelf")
+  @PreAuthorize('#owner == authentication.name')
+  String shelf(String owner) => 'shelf of $owner';
+
+  @McpResource(uri: 'catalog://audit', description: 'The audit log')
+  @RolesAllowed(['AUDITOR'])
+  String audit() => 'audit log';
+}
+```
+
+A specification written in code is plain code: it calls a secured bean,
+and the bean's rule applies there too, or it reads the user from
+`SecurityContextHolder.getContext().authentication`:
+
+```dart
+@Bean()
+McpToolSpecification removeBook(CatalogService catalog) => McpToolSpecification(
+  const McpToolDefinition(
+    name: 'remove_book',
+    inputSchema: {
+      'type': 'object',
+      'properties': {
+        'isbn': {'type': 'string'},
+      },
+      'required': ['isbn'],
+    },
+  ),
+  // CatalogService.remove has @PreAuthorize("hasRole('ADMIN')").
+  (context, arguments) =>
+      McpCallToolResult.text(catalog.remove(arguments['isbn']! as String)),
+);
+```
+
+What a client gets:
+
+- **Its own user.** Each call meets the user of its own request, in
+  every protocol (`streamable`, `stateless`, `modern`).
+- **A denied tool call** is a tool result with `isError: true` and the
+  text `Access Denied`; the `ToolExecutionExceptionProcessor` decides, as
+  for any failure of a tool.
+- **A denied resource read or prompt** is the JSON-RPC error `-32603`
+  `Internal error`. Neither answer names the rule that failed.
+- **The lists** (`tools/list`, `resources/list`, `prompts/list`) show
+  every method, including those the user may not call, as Spring AI's
+  server does. When the list itself is private, put the whole endpoint
+  behind a URL rule (`requestMatchers('/mcp').hasRole(...)`).
+- **Its own session.** A Streamable HTTP session belongs to the user who
+  opened it: another user's request with its `Mcp-Session-Id` is `404`,
+  as is a request without a user. A request with a user is also `404`
+  for a session opened without one.
+- **Nothing on stdio.** There is no request and nobody is signed in, so
+  a secured method is always denied
+  (`AuthenticationCredentialsNotFoundException`, a tool error).
+
+The security starter's `test/mcp_security_test.dart` tests all of this.
+
+## MCP multi round-trip requests
+
+A 2026-07-28 request has no session to ask the client in. A tool's,
+resource's or prompt's handler that needs input returns an
+`McpInputRequiredResult` (MCP's `InputRequiredResult`, SEP-2322): its
+input requests (an elicitation; sampling and roots, deprecated in that
+revision) and a state. The server checks the requests against the
+capabilities the client declared (`-32021` naming the missing ones),
+seals the state, and answers `input_required`; the client fulfils the
+requests with its handlers (`@McpElicitation`, `@McpSampling`, its
+roots), asks again with the answers and the state as it came, and the
+handler finds both in its `McpRequestContext` (`elicitResult`,
+`createMessageResult`, `listRootsResult`, `requestState`). In a session
+of an earlier revision the server fulfils the result itself, asking the
+client, so one handler serves every revision.
+
+Declarative, an `@McpTool` method:
+
+```dart
+@McpTool(description: 'Book a reading room')
+McpCallToolOutcome bookRoom(McpRequestContext context, int seats) {
+  final confirmation = context.elicitResult('confirm');
+  if (confirmation == null) {
+    return McpInputRequiredResult.elicit(
+      'confirm',
+      McpElicitRequest(
+        'Book a reading room for $seats?',
+        requestedSchema: const {
+          'type': 'object',
+          'properties': {'ok': {'type': 'boolean'}},
+        },
+      ),
+      requestState: 'seats=$seats',
+    );
+  }
+  final booked =
+      confirmation.action == McpElicitAction.accept &&
+      confirmation.content?['ok'] == true;
+  return McpCallToolResult.text(booked ? 'Booked' : 'Not booked');
+}
+```
+
+```yaml
+spring.ai.mcp.server.modern:
+  request-state-secret: ${MCP_REQUEST_STATE_SECRET}  # 32 bytes or more
+  request-state-ttl: 10m                             # the default
+```
+
+Programmatic, a server of your own:
+
+```dart
+final server = McpServer(
+  const McpImplementation(name: 'library', version: '1.0.0'),
+  tools: [
+    McpToolSpecification(
+      const McpToolDefinition(name: 'book_room', inputSchema: {'type': 'object'}),
+      (context, arguments) => context.elicitResult('confirm') == null
+          ? McpInputRequiredResult.elicit(
+              'confirm',
+              const McpElicitRequest('Book a reading room?'),
+            )
+          : McpCallToolResult.text('Booked'),
+    ),
+  ],
+  requestStateCodec: McpHmacRequestStateCodec.ofSecret(secret),
+);
+```
+
+The state is signed (HMAC-SHA-256), not hidden: keep secrets out of it,
+or give an `McpRequestStateCodec` bean that encrypts. It is bound to the
+request's method, its tool, resource or prompt, a digest of its
+arguments, the transport's principal and an expiry; a retry whose state
+does not open is refused (`-32602`). It bounds a replay, it does not
+make a state single-use. Without `request-state-secret` each process has
+a random key (a warning the first time it seals): a retry must reach the
+instance that sealed its state, so instances behind a load balancer
+share the secret. A retry's read is marked not to be kept (`ttlMs: 0`,
+`private`). A client asks again at most 10 times
+(`McpClient.maxInputRounds`), each round within `request-timeout`; an
+input request it has no handler for fails the call.
+
+## MCP client scopes
+
+A 2026-07-28 connection has no session, so a client stands for one
+caller. `client-scope` says how many clients serve its requests:
+
+```yaml
+spring.ai.mcp.client.streamable-http.connections:
+  weather:
+    url: https://weather.example
+    protocol: modern
+    client-scope: per-request   # the default; shared; custom
+```
+
+- `per-request`: a new client each time the tools are resolved, which a
+  `ChatClient` does once for each request (give it `mcpToolCallbacks`,
+  not the callbacks it returned once); the `McpClientCustomizer` beans
+  run for each, in the request's zone, and the request's tool calls go
+  through it. A `private` tool listing is never kept.
+- `shared`: one client for every request, which keeps the server's
+  listing as long as its `ttlMs` says, a `private` one too. For a server
+  called under one identity.
+- `custom`: an `McpModernClientScope` bean picks the client of each
+  request, one it keeps or a new one of the factory it gets (the startup
+  fails without the bean):
+
+```dart
+@Bean()
+McpModernClientScope perUser(CurrentUser user) {
+  final clients = <String, McpClient>{};
+  return McpModernClientScope.of(
+    (connection, clientFactory) =>
+        clients.putIfAbsent('${connection.name}/${user.name}', clientFactory),
+  );
+}
+```
+
+A listing the server marks `public` with a `ttlMs` is kept for every
+request of the connection; a `ttlMs` of zero is listed for each request.
+A connection that listens drops what it keeps when the server says its
+tools changed. Programmatic: `McpModernToolCallbackProvider` of
+`McpModernConnection(client, newClient: ..., scope: ...)` or
+`McpModernConnection.shared(client)`, and `resolveToolCallbacks()`.
+
+## Sessions and thinking
+
+Anthropic binds each thinking block to everything before it (the system
+prompt, the tools, the earlier messages): a block sent back after that
+changed is refused with a 400 (Claude Fable 5.2, Mythos 5.1 and 5.2;
+possibly the other models with preserved thinking). A session's
+compaction replaces or leaves out what came before the turns it keeps,
+and a window (`EventFilter.lastN`) that cuts older events does the same
+on every request. So the memory advisor marks those messages
+(`AssistantMessage.historyChanged`) and Anthropic's request leaves their
+thinking out, as Anthropic's documentation asks; the messages written
+after a compaction keep theirs (the oldest blocks are left out, never
+one between two kept). The log keeps every message as it was. Compact
+rarely, in large steps; a sliding window drops the history's thinking
+on every request.
+
+## OpenAI connection details
+
+Declarative, the properties:
+
+```yaml
+spring.ai.openai:
+  base-url: https://gateway.example/openai/v1
+  api-key: ${OPENAI_API_KEY}
+```
+
+Programmatic, a bean read before them (a model's own `base-url` and
+`api-key` still win; a `null` leaves it to the environment, a blank key
+sends none):
+
+```dart
+@Bean()
+OpenAiConnectionDetails openAiConnectionDetails(Gateway gateway) =>
+    OpenAiConnectionDetails.of(
+      baseUrl: gateway.openAiUrl,
+      apiKey: gateway.openAiKey,
+    );
+```
+
+## Anthropic's web search
+
+Sent as `web_search_20260318`. From `web_search_20260209` on, the search
+runs from code the model writes, which filters the results first
+(dynamic filtering, `allowed_callers` defaulting to
+`["code_execution_20260120"]`): a model without programmatic tool
+calling (Claude Haiku 4.5) refuses that with a 400 that asks for
+`["direct"]`, and dynamic filtering is not eligible for Zero Data
+Retention. The Claude API, Claude Platform on AWS, Claude Models on
+Google Cloud (Anthropic managed) and Microsoft Foundry hosted on
+Anthropic take it; Claude Models on Google Cloud (Google managed) and
+Microsoft Foundry hosted on Azure take only `web_search_20250305`, which
+this starter does not send.
+
+```yaml
+spring.ai.anthropic.chat.web-search-tool:
+  allowed-callers: [direct]
+  max-uses: 3
+```
+
+```dart
+const options = AnthropicChatOptions(
+  webSearchTool: AnthropicWebSearchTool(allowedCallers: ['direct'], maxUses: 3),
+);
+```
+
 ## Live tests
 
 `test/live/` runs against real services and is skipped unless its
@@ -509,6 +819,17 @@ variable is set. A local Ollama (`ollama serve`, with `qwen3:1.7b` and
 
 ```sh
 OLLAMA_LIVE=1 dart test test/live/ollama_live_test.dart
+```
+
+Anthropic with a key of yours (a few cents a run, the smallest models): the
+key in `x-api-key` and an OAuth token as a Bearer token, a call, a stream,
+the tool loop with thinking, `entity<T>()` with the format instructions
+and with Anthropic's structured output, a session whose window cuts its
+history while the model thinks, the web search tool with and without
+allowed callers.
+
+```sh
+ANTHROPIC_LIVE=1 ANTHROPIC_API_KEY=... dart test test/live/anthropic_live_test.dart
 ```
 
 ## Differs from Spring
@@ -523,7 +844,9 @@ OLLAMA_LIVE=1 dart test test/live/ollama_live_test.dart
   `omni-moderation-latest` and `mistral-moderation-latest` (OpenAI's is
   free, Mistral AI has one), and the speech voice `alloy`.
 - The MCP server is off unless `spring.ai.mcp.server.enabled: true`
-  (Spring AI's starter serves as soon as it is a dependency); every
+  (Spring AI's starter serves as soon as it is a dependency), and only
+  where a server can run: a browser build has none of its code, and its
+  start fails if the property is `true` (a page listens on no port); every
   server is asynchronous (no `type`); no HTTP+SSE transport (deprecated);
   browser origins are refused unless `allowed-origins` names them, at
   most `max-sessions` (1000) sessions, each ending after
@@ -536,25 +859,36 @@ OLLAMA_LIVE=1 dart test test/live/ollama_live_test.dart
   sessions, a session `max-streams-per-session` `GET` streams and
   `max-resource-subscriptions` subscriptions, a client
   `max-listen-streams-per-client` listen streams and all of them
-  `max-listen-streams` (none of them in Spring AI). A
-  handler asks its client (sampling, elicitation, roots) only in a
-  session (stdio, `streamable`): the server makes no multi round-trip
-  requests (no `request-state-secret`), so a stateless or 2026-07-28
-  request has no way to ask. One server type answers every revision, so
-  `requiredCapabilities` and a resource's cache hints apply to the
-  2026-07-28 requests and the others ignore them, without a warning.
+  `max-listen-streams` (none of them in Spring AI). One server type
+  answers every revision, so `requiredCapabilities` and a resource's
+  cache hints apply to the 2026-07-28 requests and the others ignore
+  them, without a warning, and an input-required result of a handler is
+  fulfilled by the server itself in a session of an earlier revision
+  (Spring AI's legacy servers have no such results); a stateless request
+  of an earlier revision has nobody to ask. The default request-state
+  codec binds the state to the transport's principal and to a digest of
+  the request's arguments as well (Spring AI's auto-configured codec, to
+  the method and the primitive only).
 - The MCP client is off unless `spring.ai.mcp.client.enabled: true`; it
-  is asynchronous (no `type`), without HTTP+SSE, and a 2026-07-28
-  connection has one client (no `client-scope`); a stdio server's process
+  is asynchronous (no `type`), without HTTP+SSE; a stdio server's process
   gets a few variables of the application's environment, not all of it
   (`stdio.inherit-environment`), and a message larger than
   `max-message-size` is not read (Spring AI reads any size); a list whose
-  server repeats its cursor fails instead of being asked forever; the servers' tools are
-  listed at startup and when they change (a getter cannot wait), a
-  server that does not answer is left out and tried again after
-  `spring.ai.mcp.client.modern.unreachable-cool-down`; the multi
-  round-trip requests of 2026-07-28 (`input_required`) are refused, so a
-  modern connection gets no sampling or elicitation.
+  server repeats its cursor fails instead of being asked forever; a
+  legacy server's tools are listed at startup and when they change (a
+  getter cannot wait; a 2026-07-28 connection's are resolved for each
+  request through `AsyncToolCallbackProvider.resolveToolCallbacks`,
+  which `ChatClient` awaits), a server that does not answer, for any
+  reason, is left out and tried again after
+  `spring.ai.mcp.client.modern.unreachable-cool-down` (Spring AI throws
+  a `401`, `403` or `404` to the caller). A 2026-07-28 client answers
+  the sampling and roots input requests of a multi round-trip request
+  too (Spring AI 2.1's modern client has elicitation only), each round
+  within `request-timeout` (Spring AI's leaves the round after an
+  accepted URL elicitation untimed); there is no
+  `McpHttpAuthorizationErrorHandler`, `SyncModernMcpToolCallCustomizer`
+  or `transportContextProvider`: a client customizer reads the caller
+  when a `per-request` client is made, in the request's zone.
 - A provider's key from the environment (`OPENAI_API_KEY`,
   `MICROSOFT_FOUNDRY_API_KEY`, `GITHUB_TOKEN`, `ANTHROPIC_API_KEY`,
   `ANTHROPIC_AUTH_TOKEN`) goes only to that provider's own host over
@@ -617,6 +951,14 @@ OLLAMA_LIVE=1 dart test test/live/ollama_live_test.dart
   image, transcription and speech models need their `model` (Spring AI
   defaults to `gemini-2.5-flash-image`, `gemini-3.5-transcribe` and
   `gemini-2.5-flash-tts`).
+- Anthropic's web search goes as `web_search_20260318` with
+  `allowed-callers` (Spring AI 2.1: `web_search_20260209`, without
+  `allowed_callers`); Agent Skills go without `anthropic-beta` (Spring AI
+  2.1 adds `skills-2025-10-02`, `code-execution-2025-08-25` and
+  `files-api-2025-04-14`); the thinking of a message whose history a
+  session changed is left out. An `OpenAiConnectionDetails` bean is read
+  when the application defines one, else the properties (Spring AI 2.1
+  registers a bean backed by them).
 - Sessions are in the build with `spring.ai.session.enabled: true` (Spring
   adds the module as a dependency); a session's methods return `Future`s.
 - The deprecated `ChatMemory` and its advisors are not ported: sessions

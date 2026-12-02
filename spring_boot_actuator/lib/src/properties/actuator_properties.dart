@@ -5,16 +5,12 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 
 /// The `management.endpoints.*` properties of every endpoint.
 ///
-/// Spring Boot (Java): the `enabled-by-default` key of
-/// `EndpointProperties`, and `management.endpoints.access.default`.
+/// Spring Boot (Java): `management.endpoints.access.*` of
+/// `EndpointAccessProperties` (Spring Boot 4 has no
+/// `management.endpoints.enabled-by-default`).
 @ConfigurationProperties('management.endpoints')
 class EndpointsProperties {
-  /// Whether the endpoints are enabled when their own
-  /// `management.endpoint.<id>.enabled` is not set. Default: each
-  /// endpoint's own default (on for the built-in ones).
-  bool? enabledByDefault;
-
-  /// The access of the endpoints (Spring Boot 3.4 and later).
+  /// The access of the endpoints.
   EndpointsAccessProperties access = EndpointsAccessProperties();
 }
 
@@ -26,6 +22,12 @@ class EndpointsAccessProperties {
   /// enable it. Default: the endpoint's own default.
   @Name('default')
   EndpointAccess? defaultAccess;
+
+  /// The most access any endpoint may have: it caps both
+  /// `management.endpoint.<id>.access` and
+  /// `management.endpoints.access.default`, so `none` turns every
+  /// endpoint off.
+  EndpointAccess maxPermitted = EndpointAccess.unrestricted;
 }
 
 /// The `management.endpoint.health.*` properties.
@@ -33,9 +35,6 @@ class EndpointsAccessProperties {
 /// Spring Boot (Java): `HealthEndpointProperties`.
 @ConfigurationProperties('management.endpoint.health')
 class HealthEndpointProperties {
-  /// Whether the endpoint is enabled. Default: on.
-  bool? enabled;
-
   /// The endpoint's access (`none` disables it). Default: on.
   EndpointAccess? access;
 
@@ -116,8 +115,8 @@ class HealthGroupProperties {
 class HealthProbesProperties {
   /// Whether the `liveness` and `readiness` groups (with the
   /// `livenessState` and `readinessState` indicators) exist. On by
-  /// default on Kubernetes and Cloud Foundry, as in Spring Boot.
-  bool? enabled;
+  /// default everywhere, as in Spring Boot 4.
+  bool enabled = true;
 
   /// Whether the probes are also at `/livez` and `/readyz` on the main
   /// server.
@@ -134,9 +133,6 @@ class HealthLoggingProperties {
 /// The `management.endpoint.info.*` properties.
 @ConfigurationProperties('management.endpoint.info')
 class InfoEndpointProperties {
-  /// Whether the endpoint is enabled. Default: on.
-  bool? enabled;
-
   /// The endpoint's access (`none` disables it). Default: on.
   EndpointAccess? access;
 }
@@ -144,9 +140,6 @@ class InfoEndpointProperties {
 /// The `management.endpoint.mappings.*` properties.
 @ConfigurationProperties('management.endpoint.mappings')
 class MappingsEndpointProperties {
-  /// Whether the endpoint is enabled. Default: on.
-  bool? enabled;
-
   /// The endpoint's access (`none` disables it). Default: on.
   EndpointAccess? access;
 }

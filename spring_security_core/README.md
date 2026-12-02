@@ -4,8 +4,9 @@
 
 The part of security that does not depend on HTTP: who is logged in,
 users and their password hashes, and access rules on bean methods
-(`@PreAuthorize`, `@PostAuthorize`, `@Secured`, `@PreFilter` and
-`@PostFilter`).
+(`@PreAuthorize`, `@PostAuthorize`, `@Secured`, `@PreFilter`,
+`@PostFilter`, and the JSR-250 `@RolesAllowed`, `@PermitAll` and
+`@DenyAll`).
 
 Use it when an application must know its user and check what that user
 may do, wherever the call comes from: a web request, a scheduled job, a
@@ -70,9 +71,11 @@ public void cancel(Order order) { ... }
 |---|---|
 | `@PreAuthorize(expression)` | runs the method only when the expression is `true` |
 | `@PostAuthorize(expression)` | hands the result (`returnObject`) to the caller only when the expression is `true`; the method has already run, so use it for reads, not changes |
-| `@Secured([...])` | runs the method only when the user has one of the listed authorities, written in full (`ROLE_ADMIN`) |
+| `@Secured([...])` | runs the method only when the user has one of the listed authorities, written in full (`ROLE_ADMIN`, `books:write`) |
 | `@PreFilter(expression)` | removes from a collection argument the elements (`filterObject`) for which the expression is `false`; with several collection parameters, `filterTarget` names one |
 | `@PostFilter(expression)` | removes from the returned `List`, `Set` or `Map` the elements for which the expression is `false`; any other result type fails the call |
+| `@RolesAllowed([...])` | JSR-250: runs the method only when the user has one of the listed roles, written without the prefix (`ADMIN` is `ROLE_ADMIN`) |
+| `@PermitAll()`, `@DenyAll()` | JSR-250: every caller may / no caller may run the method |
 
 What happens on a call:
 
@@ -92,8 +95,8 @@ What an expression can use:
 
 | In the expression | Is |
 |---|---|
-| `hasRole('ADMIN')`, `hasAnyRole('A', 'B')` | the user has `ROLE_ADMIN` / one of the roles; a `RoleHierarchy` bean applies |
-| `hasAuthority('SCOPE_read')`, `hasAnyAuthority(...)` | the user has the authority |
+| `hasRole('ADMIN')`, `hasAnyRole('A', 'B')`, `hasAllRoles('A', 'B')` | the user has `ROLE_ADMIN` / one of the roles / all of them; a `RoleHierarchy` bean applies |
+| `hasAuthority('SCOPE_read')`, `hasAnyAuthority(...)`, `hasAllAuthorities(...)` | the user has the authority / one of them / all of them |
 | `isAuthenticated()`, `isFullyAuthenticated()`, `isAnonymous()` | how the user logged in |
 | `permitAll`, `denyAll` | always / never |
 | `principal`, `authentication` | the user (`principal.username`), the `Authentication` (`authentication.name`) |
@@ -110,10 +113,12 @@ How the checks run:
 
 - **Through the bean's proxy**, as in Spring: a call from inside the bean
   (`this.cancel(...)`) is not checked.
-- **Always on.** Spring needs `@EnableMethodSecurity`; here the dependency
-  is enough, so an annotation is never silently ignored. A bean with such
-  annotations that cannot be proxied (a `final` class, for example) fails
-  the startup instead of running unchecked.
+- **Always on.** Spring needs `@EnableMethodSecurity`, and
+  `securedEnabled = true` and `jsr250Enabled = true` for `@Secured` and
+  the JSR-250 annotations; here the dependency is enough for all of them,
+  so an annotation is never silently ignored. A bean with such annotations
+  that cannot be proxied (a `final` class, for example) fails the startup
+  instead of running unchecked.
 - **Parsed at startup.** A typo in an expression stops the application
   instead of opening the method.
 - **Before every other advice.** `@Cacheable`, `@Validated` and the
@@ -123,10 +128,72 @@ How the checks run:
   first), and an `AuthenticationException` or `AccessDeniedException` the
   method throws is never retried either.
 - **On the class**, an annotation applies to every method without one of
-  its own (not to getters and setters).
+  the same kind (not to getters and setters). Each kind is found on its
+  own, the method's first, then the nearest class's, as in Spring, and
+  every one that applies must grant: a class `@PreAuthorize` still applies
+  to a method that has only a `@Secured` or a `@PermitAll`. `@RolesAllowed`,
+  `@PermitAll` and `@DenyAll` are one kind, so a `@PermitAll` method opens
+  one method of a `@RolesAllowed` or `@DenyAll` class; two of them on one
+  method fail the startup.
+- **In order:** `@PreFilter`, `@PreAuthorize`, `@Secured`, the JSR-250
+  annotation, the method, `@PostFilter`, `@PostAuthorize`.
 
-`hasRole` adds the prefix `ROLE_`. For authorities named without it (plain
-`ADMIN` from a directory), declare a `GrantedAuthorityDefaults('')` bean.
+### Roles, authorities and the role hierarchy
+
+An authority is a name, compared exactly (`role_admin` is not
+`ROLE_ADMIN`); a role is an authority with the prefix `ROLE_`.
+`hasRole('ADMIN')`, `hasAnyRole`, `hasAllRoles` and
+`@RolesAllowed(['ADMIN'])` add the prefix; `hasAuthority`, the any- and
+all-of forms and `@Secured` take full names. For authorities named
+without it (plain `ADMIN` from a directory), declare a
+`GrantedAuthorityDefaults('')` bean, or another prefix.
+
+| Written | Looks for (default prefix) |
+|---|---|
+| `hasRole('ADMIN')`, `hasRole('ROLE_ADMIN')` | `ROLE_ADMIN` (as in Spring, `hasRole` and `hasAnyRole` take a written prefix off once) |
+| `hasRole('ROLE_ROLE_ADMIN')`, `hasAllRoles('ROLE_ADMIN')` | an error that fails the call: still prefixed (`hasAllRoles` takes nothing off) |
+| `@RolesAllowed(['ROLE_ADMIN'])` | `ROLE_ROLE_ADMIN`: the prefix is put before the name as it is |
+| `hasAnyRole()`, `hasAnyAuthority('a', 'a')`, `hasAllAuthorities()`, `hasRole('A', 'B')` | an error that fails the call, as Spring refuses them |
+
+A `RoleHierarchy` bean says which authorities a role brings, for every
+check (expressions, `@Secured`, `@RolesAllowed`, and the web starter's
+rules). The names are any authorities, so a role can bring permissions
+that are no roles. A rule works one way: `books:write` gives nobody
+`ROLE_ADMIN`. A cycle fails the startup.
+
+```dart
+@Bean()
+RoleHierarchy roleHierarchy() => RoleHierarchyImpl.fromHierarchy('''
+  ROLE_ADMIN > ROLE_EDITOR
+  ROLE_EDITOR > ROLE_READER
+  ROLE_ADMIN > books:write
+''');
+
+// The same roles with the builder, which adds the prefix to every name
+// (also to one that has it: role('ROLE_ADMIN') is ROLE_ROLE_ADMIN).
+@Bean()
+RoleHierarchy roleHierarchy() => RoleHierarchyImpl.withDefaultRolePrefix()
+    .role('ADMIN').implies(['EDITOR'])
+    .role('EDITOR').implies(['READER'])
+    .build();
+```
+
+Spring (Java):
+
+```java
+@Bean
+static RoleHierarchy roleHierarchy() {
+  return RoleHierarchyImpl.withDefaultRolePrefix()
+      .role("ADMIN").implies("EDITOR")
+      .role("EDITOR").implies("READER")
+      .build();
+}
+```
+
+`RoleHierarchyImpl.withRolePrefix('')` builds rules between names of any
+kind. In `fromHierarchy` text every `>` needs a space or tab on each side:
+`ROLE_A>ROLE_B` fails the startup (Spring skips such a line without a
+word).
 
 ## Who is logged in
 
@@ -161,6 +228,51 @@ The strategy behind the holder can be replaced
 `GlobalSecurityContextHolderStrategy`, `runWithContext` puts the previous
 context back as soon as `body` returns, so for an `async` body at its
 first `await`.
+
+**How the user logged in.** The logins add a factor authority, Spring
+Security 7's `FactorGrantedAuthority`, to the user's authorities:
+`FACTOR_PASSWORD` for a password (`DaoAuthenticationProvider`),
+`FACTOR_BEARER` for a bearer token and `FACTOR_AUTHORIZATION_CODE` for an
+OAuth 2.0 login (the security and Flutter security starters). Each knows
+when it was issued (`issuedAt`), and a rule asks for it as for any
+authority:
+
+```dart
+@PreAuthorize("hasAuthority('FACTOR_PASSWORD')")
+Future<void> changeEmail(String email) async { ... }
+```
+
+```dart
+http.authorizeHttpRequests((auth) => auth
+    .requestMatchers('/account/**').hasAuthority('FACTOR_PASSWORD')
+    .anyRequest().authenticated());
+```
+
+**A changed copy of the authentication.** `Authentication.toBuilder()`
+(Spring Security 7) gives a builder that starts from the current one: add
+a factor the user just proved, change the details, and build. The
+built-in tokens keep their type (a `UsernamePasswordAuthenticationToken`
+builds a `UsernamePasswordAuthenticationToken`, and so do
+`PreAuthenticatedAuthenticationToken`, `TestingAuthenticationToken`, the
+OAuth2 client's `OAuth2AuthenticationToken` and the security starter's
+`JwtAuthenticationToken`); any other builds a plain authentication with
+the same values (`AuthenticationBuilder.of`, Spring's
+`SimpleAuthentication`).
+
+```dart
+final current = SecurityContextHolder.getContext().authentication!;
+final withOtt = current
+    .toBuilder()
+    .authorities(
+      (all) => all.add(
+        FactorGrantedAuthority.fromAuthority(
+          FactorGrantedAuthority.ottAuthority,
+        ),
+      ),
+    )
+    .build();
+SecurityContextHolder.setContext(SecurityContextImpl(withOtt));
+```
 
 To hear about logins and logouts, wrap the strategy in a
 `ListeningSecurityContextHolderStrategy` with
@@ -235,7 +347,9 @@ What `DaoAuthenticationProvider` guarantees, as Spring's does:
 - a hash made with older settings (another `{id}`, weaker parameters) is
   re-hashed after a successful login and stored through a
   `UserDetailsPasswordService` bean, or the user service itself when it is
-  one.
+  one;
+- the authenticated user has their authorities and `FACTOR_PASSWORD`,
+  issued at the login, as in Spring Security 7.
 
 Hashing a password takes hundreds of milliseconds of CPU. On the Dart VM
 the login's password check runs on another isolate, so a login does not
@@ -375,19 +489,58 @@ what a single event loop shows.
   `@SpringSecurity_v5_8` settings here, while Spring 6 and later read it
   with the older v5_5 settings. Java hashes stored as `{pbkdf2}` may
   therefore not verify here; `{pbkdf2@SpringSecurity_v5_8}` hashes do.
-- **Method security is always on** (no `@EnableMethodSecurity`), and
-  unproxied annotated beans fail the startup.
+- **Method security is always on** (no `@EnableMethodSecurity`, no
+  `securedEnabled` or `jsr250Enabled`), and unproxied annotated beans fail
+  the startup.
 - **Beans called from expressions** (`@shop.isOpen()`) need
   `@Introspected`, since there is no reflection.
 - **The context is kept per `Zone`**, not per thread.
-- **Multi-factor authorities**: Spring Security 7 adds `FACTOR_PASSWORD`
-  to users who logged in with a password; not here yet.
+- **`Authentication.toBuilder()` has no default** (a Dart interface has
+  none): a class that implements `Authentication` directly returns
+  `AuthenticationBuilder.of(this)`, as Spring's default does; one that
+  extends `AbstractAuthenticationToken` inherits it. The builder's
+  `authorities` gets a `Set` (Spring: a `Collection`).
+- **Multi-factor authorities**: the logins add their factor as Spring
+  Security 7 does (`FACTOR_PASSWORD`, `FACTOR_BEARER`,
+  `FACTOR_AUTHORIZATION_CODE`), but a caller who misses a required factor
+  is not asked to log in again (Spring's 401 of
+  `@EnableMultiFactorAuthentication`): a check for a factor denies (403)
+  like any other. A factor authority satisfies only a check for its own
+  name, and the role hierarchy adds nothing to it unless a rule says so.
+
+Where an authority check here is **stricter** than Spring Security 7.2
+(each one denies, or fails the startup or the call, where Spring lets the
+call through); everything else decides as Spring does, which
+`test/authorities_test.dart`, `test/authorities_app_test.dart` and the
+security starter's differential test (against Spring Security 7.2) show:
+
+- No authentication in the context fails every secured call before any
+  check, `permitAll` and `@PermitAll` too; Spring reads it only when a
+  check needs it.
+- An expression that gives `null` fails the call; Spring abstains, and the
+  call goes through.
+- An empty `@Secured([])` denies every call; Spring abstains, and the call
+  goes through. A `@Secured` naming an authority twice fails the startup;
+  Spring fails each call.
+- The any-of managers behind `@Secured`, `@RolesAllowed` and the web
+  rules (`hasRole`, `hasAuthority` and their `Any` forms in
+  `authorizeHttpRequests`) deny an `Authentication` whose
+  `isAuthenticated` flag is `false`; Spring 7 checks only its authorities
+  there. The expression functions of the same names (`@PreAuthorize`)
+  follow Spring and read the authorities only; the all-of checks
+  (`hasAllAuthorities`, `hasAllRoles`) need the flag in both places, as in
+  Spring.
+- A `fromHierarchy` line with a `>` not between spaces or tabs
+  (`ROLE_A>ROLE_B`), or without a `>`, fails the startup; Spring skips it.
+- Two annotations of one kind on one member (with those of what it
+  overrides or implements) fail the startup; Spring takes the member's own
+  over an interface's.
 
 Not there yet (the full list:
 [docs/security-spring-comparison.md](../docs/security-spring-comparison.md)):
 
-- **JSR-250** (`@RolesAllowed`), annotation templates with parameters,
-  `@AuthorizeReturnObject` and `@HandleAuthorizationDenied`.
+- Annotation templates with parameters, `@AuthorizeReturnObject` and
+  `@HandleAuthorizationDenied`.
 - **Authorization events** (`AuthorizationDeniedEvent`): only the
   authentication events are published.
 - **ACLs**: `hasPermission` needs your own `PermissionEvaluator`.

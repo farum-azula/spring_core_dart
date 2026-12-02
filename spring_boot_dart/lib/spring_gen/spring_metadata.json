@@ -69,7 +69,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 348,
+      "line": 397,
       "class": "JsonDatetimeProperties"
     },
     {
@@ -79,7 +79,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 352,
+      "line": 401,
       "class": "JsonDatetimeProperties"
     },
     {
@@ -89,7 +89,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 356,
+      "line": 405,
       "class": "JsonDatetimeProperties"
     },
     {
@@ -99,7 +99,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 360,
+      "line": 409,
       "class": "JsonDatetimeProperties"
     },
     {
@@ -119,7 +119,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 299,
+      "line": 302,
       "class": "JsonDeserializationProperties"
     },
     {
@@ -129,7 +129,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 302,
+      "line": 305,
       "class": "JsonDeserializationProperties"
     },
     {
@@ -139,7 +139,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 305,
+      "line": 308,
       "class": "JsonDeserializationProperties"
     },
     {
@@ -149,8 +149,78 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 308,
+      "line": 311,
       "class": "JsonDeserializationProperties"
+    },
+    {
+      "name": "spring.json.factory.constraints.read.max-document-length",
+      "type": "int",
+      "description": "Maximum allowed document length, in characters. A value less than or equal to zero indicates that any length is acceptable.",
+      "default": -1,
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
+      "line": 363,
+      "class": "JsonReadConstraintsProperties"
+    },
+    {
+      "name": "spring.json.factory.constraints.read.max-name-length",
+      "type": "int",
+      "description": "Maximum name length, in characters.",
+      "default": 50000,
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
+      "line": 376,
+      "class": "JsonReadConstraintsProperties"
+    },
+    {
+      "name": "spring.json.factory.constraints.read.max-nesting-depth",
+      "type": "int",
+      "description": "Maximum nesting depth. The depth is a count of objects and arrays that have not been closed.",
+      "default": 500,
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
+      "line": 359,
+      "class": "JsonReadConstraintsProperties"
+    },
+    {
+      "name": "spring.json.factory.constraints.read.max-number-length",
+      "type": "int",
+      "description": "Maximum number length, in digits.",
+      "default": 1000,
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
+      "line": 370,
+      "class": "JsonReadConstraintsProperties"
+    },
+    {
+      "name": "spring.json.factory.constraints.read.max-string-length",
+      "type": "int",
+      "description": "Maximum string length, in characters.",
+      "default": 100000000,
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
+      "line": 373,
+      "class": "JsonReadConstraintsProperties"
+    },
+    {
+      "name": "spring.json.factory.constraints.read.max-token-count",
+      "type": "int",
+      "description": "Maximum allowed token count. A value less than or equal to zero indicates that any count is acceptable.",
+      "default": -1,
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
+      "line": 367,
+      "class": "JsonReadConstraintsProperties"
+    },
+    {
+      "name": "spring.json.factory.constraints.write.max-nesting-depth",
+      "type": "int",
+      "description": "Maximum nesting depth. The depth is a count of objects and arrays that have not been closed.",
+      "default": 500,
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
+      "line": 383,
+      "class": "JsonWriteConstraintsProperties"
     },
     {
       "name": "spring.json.mapper.default-view-inclusion",
@@ -159,7 +229,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 331,
+      "line": 334,
       "class": "JsonMapperProperties"
     },
     {
@@ -169,7 +239,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 334,
+      "line": 337,
       "class": "JsonMapperProperties"
     },
     {
@@ -189,7 +259,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 293,
+      "line": 296,
       "class": "JsonSchemasRegistryProperties"
     },
     {
@@ -199,7 +269,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 277,
+      "line": 280,
       "class": "JsonSchemaProperties"
     },
     {
@@ -209,7 +279,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 286,
+      "line": 289,
       "class": "JsonSchemaProperties"
     },
     {
@@ -219,7 +289,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 283,
+      "line": 286,
       "class": "JsonSchemaProperties"
     },
     {
@@ -229,7 +299,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 280,
+      "line": 283,
       "class": "JsonSchemaProperties"
     },
     {
@@ -239,7 +309,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 314,
+      "line": 317,
       "class": "JsonSerializationProperties"
     },
     {
@@ -249,7 +319,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 317,
+      "line": 320,
       "class": "JsonSerializationProperties"
     },
     {
@@ -259,7 +329,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 322,
+      "line": 325,
       "class": "JsonSerializationProperties"
     },
     {
@@ -269,7 +339,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_dart/src/properties/boot_properties.dart",
-      "line": 325,
+      "line": 328,
       "class": "JsonSerializationProperties"
     },
     {
@@ -1755,6 +1825,16 @@
           "type": "bool"
         },
         {
+          "name": "streamReadConstraints",
+          "kind": "field",
+          "type": "StreamReadConstraints"
+        },
+        {
+          "name": "streamWriteConstraints",
+          "kind": "field",
+          "type": "StreamWriteConstraints"
+        },
+        {
           "name": "timeZone",
           "kind": "field",
           "type": "String?"
@@ -1842,6 +1922,11 @@
           "name": "deserialization",
           "kind": "field",
           "type": "JsonDeserializationProperties"
+        },
+        {
+          "name": "factory",
+          "kind": "field",
+          "type": "JsonFactoryProperties"
         },
         {
           "name": "mapper",

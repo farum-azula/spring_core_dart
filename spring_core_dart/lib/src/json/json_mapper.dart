@@ -4,6 +4,7 @@ import 'package:spring_core_dart/src/json/json_serializer.dart';
 import 'package:spring_core_dart/src/json/naming.dart';
 import 'package:spring_core_dart/src/json/object_mapper.dart';
 import 'package:spring_core_dart/src/json/schema/json_schema.dart';
+import 'package:spring_core_dart/src/json/stream_constraints.dart';
 
 /// An on/off setting of a mapper, named after Jackson's feature flags.
 ///
@@ -166,6 +167,8 @@ class JsonMapper extends ObjectMapper {
     super.deserializers,
     super.modules,
     super.schemaResolver,
+    super.streamReadConstraints,
+    super.streamWriteConstraints,
   });
 
   /// Returns a builder that starts from the default settings.
@@ -195,6 +198,8 @@ final class JsonMapperBuilder {
   final _serializers = <JsonSerializer<Object>>[];
   final _deserializers = <JsonDeserializer<Object>>[];
   JsonSchemaResolver? _schemaResolver;
+  StreamReadConstraints _readConstraints = const StreamReadConstraints();
+  StreamWriteConstraints _writeConstraints = const StreamWriteConstraints();
 
   /// Reads class metadata from [introspector] instead of
   /// `Introspector.shared`, for example the context's.
@@ -291,6 +296,26 @@ final class JsonMapperBuilder {
     return this;
   }
 
+  /// Limits the JSON the mapper reads to [constraints] (nesting depth,
+  /// lengths, tokens); Jackson 3's defaults otherwise.
+  ///
+  /// Jackson (Java): `JsonFactory.builder().streamReadConstraints(...)`.
+  JsonMapperBuilder streamReadConstraints(StreamReadConstraints constraints) {
+    _readConstraints = constraints;
+    return this;
+  }
+
+  /// Limits the JSON the mapper writes to [constraints] (nesting depth);
+  /// Jackson 3's defaults otherwise.
+  ///
+  /// Jackson (Java): `JsonFactory.builder().streamWriteConstraints(...)`.
+  JsonMapperBuilder streamWriteConstraints(
+    StreamWriteConstraints constraints,
+  ) {
+    _writeConstraints = constraints;
+    return this;
+  }
+
   /// Creates a mapper with the settings collected so far.
   JsonMapper build() => JsonMapper(
     introspector: _introspector,
@@ -322,5 +347,7 @@ final class JsonMapperBuilder {
     serializers: _serializers,
     deserializers: _deserializers,
     schemaResolver: _schemaResolver,
+    streamReadConstraints: _readConstraints,
+    streamWriteConstraints: _writeConstraints,
   );
 }

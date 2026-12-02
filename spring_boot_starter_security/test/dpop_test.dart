@@ -119,7 +119,7 @@ void main() {
               status: 200,
               json: {
                 'name': 'ada',
-                'authorities': ['SCOPE_read'],
+                'authorities': ['SCOPE_read', 'FACTOR_BEARER'],
               },
             );
       }),
@@ -896,7 +896,7 @@ void main() {
                   ]),
                 )
                 .authorizeHttpRequests((a) => a.anyRequest().authenticated())
-                .oauth2ResourceServer((s) => s.jwt())
+                .oauth2ResourceServer((s) => s.jwt().dPoP())
                 .build();
         Future<int> send(String token, String proof) async =>
             (await ChainClient(chain).get(
@@ -958,7 +958,7 @@ void main() {
                   ]),
                 )
                 .authorizeHttpRequests((a) => a.anyRequest().authenticated())
-                .oauth2ResourceServer((s) => s.jwt())
+                .oauth2ResourceServer((s) => s.jwt().dPoP())
                 .build();
         final forOther = boundToken(
           client,
@@ -1299,7 +1299,7 @@ void main() {
                   ]),
                 )
                 .authorizeHttpRequests((a) => a.anyRequest().authenticated())
-                .oauth2ResourceServer((s) => s.jwt())
+                .oauth2ResourceServer((s) => s.jwt().dPoP())
                 .build();
         final rsa = ProofSigner.rsa(RsaTestKey.generate(kid: 'client'));
         final rsaToken = boundToken(rsa);
@@ -1324,6 +1324,83 @@ void main() {
         expect(accepted.authentication, isA<JwtAuthenticationToken>());
       },
     );
+
+    test(
+      'dPoP((d) => d.dPoPProofVerifierFactory(...)) wins over the bean',
+      () async {
+        final chain =
+            HttpSecurity(
+                  _Beans([
+                    DPoPProofJwtDecoderFactory(),
+                    NimbusJwtDecoder.withJwkSource(
+                      StaticJwkSource([testKeys.rsa.verificationKey]),
+                    ),
+                  ]),
+                )
+                .authorizeHttpRequests((a) => a.anyRequest().authenticated())
+                .oauth2ResourceServer(
+                  (s) => s.jwt().dPoP(
+                    (d) => d.dPoPProofVerifierFactory(
+                      DPoPProofJwtDecoderFactory(
+                        jwsAlgorithms: {JwsAlgorithm.es384},
+                      ),
+                    ),
+                  ),
+                )
+                .build();
+        final ecToken = boundToken(client);
+        final refused = await ChainClient(chain).get(
+          '/api/me',
+          headers: dPoPHeaders(ecToken, client.proof(accessToken: ecToken)),
+        );
+        expect(refused.status, 401);
+        expect(refused.header('www-authenticate'), endsWith('algs="ES384"'));
+      },
+    );
+  });
+
+  group('without dPoP() (the default, as Spring Security 7.1)', () {
+    SecurityFilterChain chain() =>
+        HttpSecurity(
+              _Beans([
+                DPoPProofJwtDecoderFactory(),
+                NimbusJwtDecoder.withJwkSource(
+                  StaticJwkSource([testKeys.ec.verificationKey]),
+                ),
+              ]),
+            )
+            .authorizeHttpRequests((a) => a.anyRequest().authenticated())
+            .oauth2ResourceServer((s) => s.jwt())
+            .build();
+
+    test('no DPoP filter, even with a DPoPProofJwtDecoderFactory bean', () {
+      expect(filterTypes(chain()), isNot(contains(DPoPAuthenticationFilter)));
+      expect(filterTypes(chain()), contains(BearerTokenAuthenticationFilter));
+    });
+
+    test('a valid DPoP request is a request without a token: 401 with the '
+        'Bearer challenge', () async {
+      final token = boundToken(client);
+      final reply = await ChainClient(chain()).get(
+        '/api/me',
+        accept: 'application/json',
+        headers: dPoPHeaders(token, client.proof(accessToken: token)),
+      );
+      expect(reply.status, 401);
+      expect(reply.reached, isFalse);
+      expect(reply.header('www-authenticate'), 'Bearer');
+    });
+
+    test('a DPoP-bound token sent as Bearer is still refused', () async {
+      final reply = await ChainClient(chain()).get(
+        '/api/me',
+        accept: 'application/json',
+        headers: {'authorization': 'Bearer ${boundToken(client)}'},
+      );
+      expect(reply.status, 401);
+      expect(reply.reached, isFalse);
+      expect(reply.header('www-authenticate'), contains('invalid_token'));
+    });
   });
 
   group('InMemoryDPoPProofJtiCache', () {

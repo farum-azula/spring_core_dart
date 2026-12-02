@@ -295,8 +295,10 @@ class PoolProperties {
 }
 ```
 
-A parameter without a property takes its `@DefaultValue`, else its Dart
-default value, else `null` when it is nullable. A required non-nullable
+A parameter without a property takes its `@DefaultValue` (whose
+`${...}` placeholders are resolved first, as in Boot 4.2:
+`@DefaultValue(r'${shop.timeout:10s}')`), else its Dart default value,
+else `null` when it is nullable. A required non-nullable
 parameter without any of them stops the start (`pool.url: no value bound
 for the required constructor parameter 'url' of PoolProperties ...`). A
 nullable nested object none of whose own keys is set stays `null`.
@@ -342,7 +344,8 @@ after them.
 
 **JSON in one variable.** `SPRING_APPLICATION_JSON` (or
 `--spring.application.json`) adds its JSON as properties: `{"app":
-{"hosts": ["a"]}}` is `app.hosts[0]`. It sits below the command line and
+{"hosts": ["a"]}}` is `app.hosts[0]`, and `null`, `{}` or `[]` give an
+empty value (`""`), as in Boot 4.2. It sits below the command line and
 above the OS environment, as in Boot. Handy in containers, where one
 variable is easier to pass than many.
 
@@ -447,6 +450,10 @@ class Catalog {
 | `spring.json.serialization.indent-output` | `false` | pretty-print |
 | `spring.json.mapper.sort-properties-alphabetically` | `true` | properties sorted by JSON name, constructor parameters first (Jackson 3's and Boot 4's order); `false`: declaration order |
 | `spring.json.time-zone` | each date in its own zone | `UTC` or a fixed offset such as `+02:00` |
+| `spring.json.factory.constraints.read.max-nesting-depth` | `500` | a JSON text nested deeper is refused before it is decoded (Boot 4.1) |
+| `spring.json.factory.constraints.read.max-document-length` / `.max-token-count` | `-1` | the longest text (characters) and the most tokens; `0` or less: no limit |
+| `spring.json.factory.constraints.read.max-number-length` / `.max-string-length` / `.max-name-length` | `1000` / `100000000` / `50000` | the longest number (digits), string value and property name (characters) |
+| `spring.json.factory.constraints.write.max-nesting-depth` | `500` | an object graph nested deeper fails the write |
 
 A boolean property that is not a boolean (a typo such as `ture`) stops
 the start with a `ConfigurationPropertiesBindException` naming the key,
@@ -1175,7 +1182,8 @@ starter does this for you and starts the application from a widget.
 
 | Spring Boot | Here | Why |
 |---|---|---|
-| `spring.jackson.*`, `spring.servlet.multipart.*`, `server.servlet.*`, `logging.logback.rollingpolicy.*`, `spring.flyway.*` | `spring.json.*`, `spring.web.multipart.*`, `server.*`, `logging.file.rolling-policy.*`, `spring.sql.migration.*`; an old name stops the start and names the new one (`RenamedPropertiesEnvironmentPostProcessor`, in every `SpringApplication`) | Servlet, Jackson, Logback and Flyway mean nothing in Dart; `spring-boot-properties-migrator` only warns, and an ignored old name would silently leave a setting at its default |
+| `spring.jackson.*`, `spring.servlet.multipart.*`, `server.servlet.*`, `logging.logback.rollingpolicy.*`, `spring.flyway.*`; the single keys `management.endpoint.<id>.enabled`, `management.endpoints.enabled-by-default` (deprecated in Boot 4.2) and `logging.file.max-size`, `max-history`, `total-size-cap`, `clean-history-on-start` (removed from Boot) | `spring.json.*`, `spring.web.multipart.*`, `server.*`, `logging.file.rolling-policy.*`, `spring.sql.migration.*`; `management.endpoint.<id>.access`, `management.endpoints.access.default`, `logging.file.rolling-policy.*`; an old name stops the start and names the new one (`RenamedPropertiesEnvironmentPostProcessor`, in every `SpringApplication`) | Servlet, Jackson, Logback and Flyway mean nothing in Dart; `spring-boot-properties-migrator` only warns, and an ignored old name would silently leave a setting at its default |
+| `server.forward-headers-strategy`, deprecated in Spring Boot 4.2 and still read | Only `server.request.header.forwarded.strategy`; the old key stops the start and names the new one (`RenamedPropertiesEnvironmentPostProcessor.renamedKeys`) | No deprecations before 1.0: one setting, one name |
 | Constructor binding passes `null` for a missing property without `@DefaultValue` | A missing non-nullable scalar stops the start; a missing collection is empty and a missing nested object is created with its own defaults (what Boot does with an empty `@DefaultValue`) | Dart's non-nullable types |
 | `@ConstructorBinding` picks one of several constructors | Constructor binding only for a class whose only public generative constructor has parameters | Not implemented yet |
 | `.properties` config files are read as ISO-8859-1 | UTF-8 (pass `PropertiesPropertySourceLoader(encoding: latin1)` to `ConfigDataEnvironment` for ISO-8859-1, or name one file's encoding where it is named, `resources:legacy.properties[encoding=iso-8859-1]`, as in Boot 4.1) | Dart files are UTF-8 |

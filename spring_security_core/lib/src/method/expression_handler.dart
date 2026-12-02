@@ -169,27 +169,81 @@ final class MethodSecurityExpressionRoot {
 
   /// Whether the user has [authority], written in full
   /// (`SCOPE_read`), after the role hierarchy expanded the user's
-  /// authorities.
-  bool hasAuthority(String authority) => _held.contains(authority);
+  /// authorities. Names are compared exactly (case-sensitive).
+  bool hasAuthority(String authority) => _any(
+    AuthorityAuthorizationManager<Object?>.hasAuthority(authority).authorities,
+  );
 
   /// Whether the user has one of [authorities], written in full.
-  bool hasAnyAuthority(List<String> authorities) =>
-      authorities.any(_held.contains);
+  ///
+  /// Throws an [ArgumentError] when [authorities] is empty or names one
+  /// twice, as Spring refuses them.
+  bool hasAnyAuthority(List<String> authorities) => _any(
+    AuthorityAuthorizationManager<Object?>.hasAnyAuthority(
+      authorities,
+    ).authorities,
+  );
+
+  /// Whether the user has every one of [authorities], written in full; a
+  /// user whose `isAuthenticated` flag is `false` has none.
+  ///
+  /// Throws an [ArgumentError] when [authorities] is empty.
+  bool hasAllAuthorities(List<String> authorities) => _all(
+    AllAuthoritiesAuthorizationManager<Object?>.hasAllAuthorities(
+      authorities,
+    ).authorities,
+  );
 
   /// Whether the user has [role]: `hasRole('ADMIN')` looks for
-  /// `ROLE_ADMIN`; a role that already starts with the prefix is used as
-  /// written.
+  /// `ROLE_ADMIN`. As in Spring, a role that already starts with the
+  /// prefix has it taken off once, so `hasRole('ROLE_ADMIN')` looks for
+  /// `ROLE_ADMIN` too.
+  ///
+  /// Throws an [ArgumentError] when the role still starts with the prefix
+  /// after that (`hasRole('ROLE_ROLE_ADMIN')`).
   bool hasRole(String role) => hasAnyRole([role]);
 
   /// Whether the user has one of [roles], each with the prefix added
-  /// when missing.
-  bool hasAnyRole(List<String> roles) => roles.any(
-    (role) => _held.contains(
-      defaultRolePrefix.isEmpty || role.startsWith(defaultRolePrefix)
-          ? role
-          : '$defaultRolePrefix$role',
-    ),
+  /// (taken off once first when a role starts with it, as in [hasRole]).
+  ///
+  /// Throws an [ArgumentError] when [roles] is empty, names a role twice,
+  /// or has a role that still starts with the prefix.
+  bool hasAnyRole(List<String> roles) => _any(
+    AuthorityAuthorizationManager<Object?>.hasAnyRole([
+      for (final role in roles)
+        if (role.startsWith(defaultRolePrefix))
+          role.substring(defaultRolePrefix.length)
+        else
+          role,
+    ], rolePrefix: defaultRolePrefix).authorities,
   );
+
+  /// Whether the user has every one of [roles], each with the prefix
+  /// added; a user whose `isAuthenticated` flag is `false` has none.
+  ///
+  /// Unlike [hasRole], nothing is taken off: as in Spring, a role that
+  /// starts with the prefix (`hasAllRoles('ROLE_ADMIN')`) throws an
+  /// [ArgumentError], as does an empty list.
+  bool hasAllRoles(List<String> roles) => _all(
+    AllAuthoritiesAuthorizationManager<Object?>.hasAllRoles(
+      roles,
+      rolePrefix: defaultRolePrefix,
+    ).authorities,
+  );
+
+  // Spring's any-of check (AuthoritiesAuthorizationManager): the user's
+  // authorities, with the hierarchy, hold one of [names].
+  bool _any(List<String> names) => names.any(_held.contains);
+
+  // Spring's all-of check (AllAuthoritiesAuthorizationManager): an
+  // authenticated user whose authorities, with the hierarchy, hold every
+  // one of [names].
+  bool _all(List<String> names) {
+    final current = authentication;
+    return current != null &&
+        current.isAuthenticated &&
+        names.every(_held.contains);
+  }
 
   /// Whether the user really logged in (not anonymous).
   bool isAuthenticated() => trustResolver.isAuthenticated(authentication);
@@ -435,19 +489,38 @@ final class _SynchronousMethodResolver implements MethodResolver {
   }
 }
 
-// The root's methods: hasRole(...), hasPermission(...), ...
+// The root's methods: hasRole(...), hasPermission(...), ... Each takes the
+// arguments of its Spring signature only: `hasRole('A', 'B')` or
+// `isAuthenticated('x')` is an error that fails the call, as in Spring,
+// where no such method exists.
 final class _RootMethodResolver implements MethodResolver {
   const _RootMethodResolver();
 
-  static List<String> _strings(List<Object?> args) => [
+  // The names of a varargs method (`hasAnyRole('A', 'B')`), also as one
+  // list (`hasAnyRole({'A', 'B'})`).
+  static List<String> _strings(String method, List<Object?> args) => [
     for (final arg in args)
       if (arg is String)
         arg
       else if (arg is Iterable)
         ...arg.map((a) => '$a')
       else
-        throw ArgumentError('Expected role or authority names, got $arg'),
+        throw ArgumentError(
+          '$method expects role or authority names, got $arg',
+        ),
   ];
+
+  // The one name of `hasRole('A')` and `hasAuthority('A')`.
+  static String _single(String method, List<Object?> args) => switch (args) {
+    [final String name] => name,
+    _ => throw ArgumentError('$method takes one name, got $args'),
+  };
+
+  static void _none(String method, List<Object?> args) {
+    if (args.isNotEmpty) {
+      throw ArgumentError('$method takes no arguments, got $args');
+    }
+  }
 
   @override
   MethodExecutor? resolve(
@@ -459,54 +532,48 @@ final class _RootMethodResolver implements MethodResolver {
     if (target is! MethodSecurityExpressionRoot) {
       return null;
     }
+    MethodSecurityExpressionRoot root(Object target) =>
+        target as MethodSecurityExpressionRoot;
     return switch (name) {
-      'hasRole' => (
-        _,
+      'hasRole' => (_, t, args) => root(t).hasRole(_single(name, args)),
+      'hasAnyRole' => (_, t, args) => root(t).hasAnyRole(_strings(name, args)),
+      'hasAllRoles' => (_, t, args) => root(
         t,
-        args,
-      ) => (t as MethodSecurityExpressionRoot).hasAnyRole(_strings(args)),
-      'hasAnyRole' => (
-        _,
+      ).hasAllRoles(_strings(name, args)),
+      'hasAuthority' => (_, t, args) => root(
         t,
-        args,
-      ) => (t as MethodSecurityExpressionRoot).hasAnyRole(_strings(args)),
-      'hasAuthority' => (
-        _,
+      ).hasAuthority(_single(name, args)),
+      'hasAnyAuthority' => (_, t, args) => root(
         t,
-        args,
-      ) => (t as MethodSecurityExpressionRoot).hasAnyAuthority(_strings(args)),
-      'hasAnyAuthority' => (
-        _,
+      ).hasAnyAuthority(_strings(name, args)),
+      'hasAllAuthorities' => (_, t, args) => root(
         t,
-        args,
-      ) => (t as MethodSecurityExpressionRoot).hasAnyAuthority(_strings(args)),
-      'isAuthenticated' => (
-        _,
-        t,
-        _,
-      ) => (t as MethodSecurityExpressionRoot).isAuthenticated(),
-      'isFullyAuthenticated' => (
-        _,
-        t,
-        _,
-      ) => (t as MethodSecurityExpressionRoot).isFullyAuthenticated(),
-      'isAnonymous' => (
-        _,
-        t,
-        _,
-      ) => (t as MethodSecurityExpressionRoot).isAnonymous(),
-      'isRememberMe' => (
-        _,
-        t,
-        _,
-      ) => (t as MethodSecurityExpressionRoot).isRememberMe(),
-      'permitAll' => (_, _, _) => true,
-      'denyAll' => (_, _, _) => false,
-      'hasPermission' => (
-        _,
-        t,
-        args,
-      ) => (t as MethodSecurityExpressionRoot).hasPermission(args),
+      ).hasAllAuthorities(_strings(name, args)),
+      'isAuthenticated' => (_, t, args) {
+        _none(name, args);
+        return root(t).isAuthenticated();
+      },
+      'isFullyAuthenticated' => (_, t, args) {
+        _none(name, args);
+        return root(t).isFullyAuthenticated();
+      },
+      'isAnonymous' => (_, t, args) {
+        _none(name, args);
+        return root(t).isAnonymous();
+      },
+      'isRememberMe' => (_, t, args) {
+        _none(name, args);
+        return root(t).isRememberMe();
+      },
+      'permitAll' => (_, _, args) {
+        _none(name, args);
+        return true;
+      },
+      'denyAll' => (_, _, args) {
+        _none(name, args);
+        return false;
+      },
+      'hasPermission' => (_, t, args) => root(t).hasPermission(args),
       _ => null,
     };
   }

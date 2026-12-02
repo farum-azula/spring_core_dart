@@ -212,6 +212,11 @@ final class SessionEvent {
   /// The metadata key of the compaction a summary event belongs to.
   static const metadataCompactionId = 'compactionId';
 
+  /// The metadata key that marks, in an active view, an event the newest
+  /// compaction carried over (pinned or preserved): the events before it
+  /// were replaced or left out after it was written. Never stored.
+  static const metadataCarriedOver = 'carriedOver';
+
   /// Its id, unique in the session's log.
   final String id;
 
@@ -248,6 +253,23 @@ final class SessionEvent {
   /// Whether the framework wrote it (a summary), not the conversation.
   bool get isSynthetic =>
       '${metadata[metadataSynthetic]}'.toLowerCase() == 'true';
+
+  /// Whether a compaction carried it over ([metadataCarriedOver]): what
+  /// came before it changed after it was written.
+  bool get isCarriedOver => metadata[metadataCarriedOver] == true;
+
+  /// This event (the same id) marked [metadataCarriedOver].
+  SessionEvent carriedOver() => isCarriedOver
+      ? this
+      : SessionEvent(
+          id: id,
+          sessionId: sessionId,
+          timestamp: timestamp,
+          type: type,
+          message: _message,
+          payload: payload,
+          metadata: {...metadata, metadataCarriedOver: true},
+        );
 
   /// Whether it starts a turn: a user's message.
   bool get isTurnStart => type == EventType.message && _message is UserMessage;

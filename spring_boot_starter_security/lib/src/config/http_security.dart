@@ -395,23 +395,27 @@ final class HttpSecurity {
   /// `SCOPE_x` authorities. Usually with a `stateless` session policy.
   ///
   /// DPoP-bound tokens (RFC 9449, `Authorization: DPoP <token>` with a
-  /// `DPoP` proof header) are accepted too, with the same checks plus the
-  /// proof's ([DPoPAuthenticationProvider]); a DPoP-bound token sent as
-  /// `Bearer` is refused. A [DPoPProofJwtDecoderFactory] bean changes how
-  /// proofs are checked.
+  /// `DPoP` proof header) are accepted only when [customizer] calls
+  /// `dPoP()` too, as in Spring Security 7.1 and later: the same checks
+  /// plus the proof's ([DPoPAuthenticationProvider]). Without it a
+  /// `DPoP` request is answered as one without a token. A DPoP-bound
+  /// token sent as `Bearer` is refused either way (RFC 9449 §7.2).
   ///
   /// Requests that carry a token in the header (`Authorization: Bearer`,
-  /// or `DPoP` with a `DPoP` proof) need no CSRF token: a browser never
-  /// adds these headers by itself, and the token logs the request in or
-  /// it is refused (Spring's `registerDefaultCsrfOverride`; Spring
-  /// exempts `Bearer` tokens only, so its CSRF check refuses a `POST` with
-  /// a DPoP token). A token in the `access_token` query parameter never
-  /// exempts a request, and the chain's logout and login URLs keep their
-  /// CSRF check even with a token header (Spring exempts them): their
-  /// filters act on the browser's session before any token is looked at.
+  /// or, with `dPoP()`, `DPoP` with a `DPoP` proof) need no CSRF token: a
+  /// browser never adds these headers by itself, and the token logs the
+  /// request in or it is refused (Spring's `registerDefaultCsrfOverride`;
+  /// Spring exempts `Bearer` tokens only, so its CSRF check refuses a
+  /// `POST` with a DPoP token). A token in the `access_token` query
+  /// parameter never exempts a request, and the chain's logout and login
+  /// URLs keep their CSRF check even with a token header (Spring exempts
+  /// them): their filters act on the browser's session before any token
+  /// is looked at.
   ///
   /// ```dart
   /// http.oauth2ResourceServer((s) => s.jwt());
+  /// // DPoP-bound tokens too, with the default proof checks:
+  /// http.oauth2ResourceServer((s) => s.jwt().dPoP());
   /// ```
   HttpSecurity oauth2ResourceServer(
     Customizer<OAuth2ResourceServerConfigurer> customizer,
@@ -688,11 +692,12 @@ final class HttpSecurity {
       // (and then read the CSRF token anyway); the token filters log such
       // a request in or refuse it. Spring's
       // OAuth2ResourceServerConfigurer.registerDefaultCsrfOverride, for
-      // DPoP too, with two limits. Only the header counts, never the
-      // access_token query parameter: any page can post a form to a URL
-      // that carries one. And the chain's logout and login URLs keep
-      // their check: their filters act on the session before the token
-      // filters run, so there the token would decide nothing.
+      // DPoP too (when the chain accepts it), with two limits. Only the
+      // header counts, never the access_token query parameter: any page
+      // can post a form to a URL that carries one. And the chain's logout
+      // and login URLs keep their check: their filters act on the session
+      // before the token filters run, so there the token would decide
+      // nothing.
       final resourceServer = _mechanisms
           .whereType<OAuth2ResourceServerConfigurer>()
           .firstOrNull;
@@ -719,7 +724,7 @@ final class HttpSecurity {
                       resourceServer._resolver.bearerTokenHeaderName,
                 ),
               ),
-              const _DPoPRequestMatcher(),
+              if (resourceServer._dPoP != null) const _DPoPRequestMatcher(),
             ]),
             if (sessionEndpoints.isNotEmpty)
               NegatedRequestMatcher(OrRequestMatcher(sessionEndpoints)),
@@ -889,12 +894,14 @@ final class HttpSecurity {
           // (the binding of a DPoP-bound token, a DPoP proof).
           final tokenManager = server._authenticationManager(this);
           final events = _bean<AuthenticationEventPublisher>();
-          // DPoP-bound tokens (RFC 9449) next to Bearer ones, as Spring
-          // Security 6.5's DPoPAuthenticationConfigurer: the same token
-          // checks, plus the proof.
-          final dPoPFactory = _bean<DPoPProofJwtDecoderFactory>();
-          filters
-            ..add((
+          // DPoP-bound tokens (RFC 9449) next to Bearer ones, when the chain
+          // asks for them, as Spring Security 7.1's
+          // OAuth2ResourceServerConfigurer.dPoP: the same token checks, plus
+          // the proof.
+          if (server._dPoP case final dPoP?) {
+            final dPoPFactory =
+                dPoP._factory ?? _bean<DPoPProofJwtDecoderFactory>();
+            filters.add((
               DPoPAuthenticationFilter(
                 ProviderManager([
                   DPoPAuthenticationProvider(
@@ -908,17 +915,18 @@ final class HttpSecurity {
                 ),
               ),
               SecurityFilterOrder.dPoP,
-            ))
-            ..add((
-              BearerTokenAuthenticationFilter(
-                ProviderManager([
-                  UnboundBearerTokenAuthenticationProvider(tokenManager),
-                ], eventPublisher: events),
-                bearerTokenResolver: server._resolver,
-                authenticationEntryPoint: entryPoint,
-              ),
-              SecurityFilterOrder.bearerToken,
             ));
+          }
+          filters.add((
+            BearerTokenAuthenticationFilter(
+              ProviderManager([
+                UnboundBearerTokenAuthenticationProvider(tokenManager),
+              ], eventPublisher: events),
+              bearerTokenResolver: server._resolver,
+              authenticationEntryPoint: entryPoint,
+            ),
+            SecurityFilterOrder.bearerToken,
+          ));
       }
     }
 
@@ -1050,11 +1058,19 @@ final class HttpSecurity {
     return null;
   }
 
-  RoleHierarchy get _roleHierarchy =>
-      _bean<RoleHierarchy>() ?? const NullRoleHierarchy();
+  // As Spring's AuthorizeHttpRequestsConfigurer: the RoleHierarchy and
+  // GrantedAuthorityDefaults beans when there are (getIfAvailable: two of
+  // one type and no primary fail the chain).
+  late final RoleHierarchy _roleHierarchy =
+      beanFactory?.getBeanProvider<RoleHierarchy>().getIfAvailable() ??
+      const NullRoleHierarchy();
 
-  String get _rolePrefix =>
-      _bean<GrantedAuthorityDefaults>()?.rolePrefix ?? 'ROLE_';
+  late final String _rolePrefix =
+      beanFactory
+          ?.getBeanProvider<GrantedAuthorityDefaults>()
+          .getIfAvailable()
+          ?.rolePrefix ??
+      'ROLE_';
 }
 
 // Browsers asking for pages, like Spring's form login entry point matcher.
@@ -1239,9 +1255,10 @@ final class AuthorizeHttpRequestsConfigurer {
 /// first half need. Each method ends the rule and returns the list, to
 /// start the next one.
 ///
-/// Role and authority checks use the `RoleHierarchy` bean, and `hasRole`
-/// the prefix of the `GrantedAuthorityDefaults` bean (`ROLE_` without
-/// one).
+/// Role and authority checks use the `RoleHierarchy` bean, and the role
+/// checks the prefix of the `GrantedAuthorityDefaults` bean (`ROLE_`
+/// without one), as in Spring. Names are compared exactly
+/// (case-sensitive).
 ///
 /// Spring (Java): `AuthorizeHttpRequestsConfigurer.AuthorizedUrl`.
 final class AuthorizedUrl {
@@ -1296,10 +1313,24 @@ final class AuthorizedUrl {
   /// Lets through users with one of [roles], each written without the
   /// prefix.
   ///
-  /// Throws an [ArgumentError] when a role already starts with the
-  /// prefix.
+  /// Throws an [ArgumentError] when [roles] is empty, names a role twice,
+  /// or has a role that already starts with the prefix.
   AuthorizeHttpRequestsConfigurer hasAnyRole(List<String> roles) => _with(
     AuthorityAuthorizationManager.hasAnyRole(
+      roles,
+      rolePrefix: _registry._http._rolePrefix,
+      roleHierarchy: _hierarchy,
+    ),
+  );
+
+  /// Lets through users with every one of [roles], each written without
+  /// the prefix: `hasAllRoles(['ADMIN', 'AUDITOR'])` needs `ROLE_ADMIN`
+  /// and `ROLE_AUDITOR`.
+  ///
+  /// Throws an [ArgumentError] when [roles] is empty or has a role that
+  /// already starts with the prefix.
+  AuthorizeHttpRequestsConfigurer hasAllRoles(List<String> roles) => _with(
+    AllAuthoritiesAuthorizationManager.hasAllRoles(
       roles,
       rolePrefix: _registry._http._rolePrefix,
       roleHierarchy: _hierarchy,
@@ -1316,6 +1347,9 @@ final class AuthorizedUrl {
   );
 
   /// Lets through users with one of [authorities], written in full.
+  ///
+  /// Throws an [ArgumentError] when [authorities] is empty or names one
+  /// twice.
   AuthorizeHttpRequestsConfigurer hasAnyAuthority(List<String> authorities) =>
       _with(
         AuthorityAuthorizationManager.hasAnyAuthority(
@@ -1323,6 +1357,19 @@ final class AuthorizedUrl {
           roleHierarchy: _hierarchy,
         ),
       );
+
+  /// Lets through users with every one of [authorities], written in full:
+  /// `hasAllAuthorities(['SCOPE_read', 'SCOPE_write'])`.
+  ///
+  /// Throws an [ArgumentError] when [authorities] is empty.
+  AuthorizeHttpRequestsConfigurer hasAllAuthorities(
+    List<String> authorities,
+  ) => _with(
+    AllAuthoritiesAuthorizationManager.hasAllAuthorities(
+      authorities,
+      roleHierarchy: _hierarchy,
+    ),
+  );
 
   /// Lets [manager] decide, for rules roles cannot express.
   ///
@@ -1448,6 +1495,7 @@ final class OAuth2ResourceServerConfigurer {
   OAuth2ResourceServerConfigurer._();
 
   JwtConfigurer? _jwt;
+  DPoPConfigurer? _dPoP;
   AuthenticationEntryPoint? _entryPoint;
   AccessDeniedHandler? _accessDeniedHandler;
   DefaultBearerTokenResolver _resolver = const DefaultBearerTokenResolver();
@@ -1457,6 +1505,47 @@ final class OAuth2ResourceServerConfigurer {
   OAuth2ResourceServerConfigurer jwt([Customizer<JwtConfigurer>? customizer]) {
     customizer?.call(_jwt ??= JwtConfigurer._());
     _jwt ??= JwtConfigurer._();
+    return this;
+  }
+
+  /// Accepts DPoP-bound access tokens (RFC 9449) too: requests with
+  /// `Authorization: DPoP <token>` and a `DPoP` proof header, checked as
+  /// bearer tokens are, plus the proof (a [DPoPAuthenticationFilter] just
+  /// before the bearer one). Off unless called, as in Spring Security 7.1
+  /// and later; there is no property for it.
+  ///
+  /// The proofs are checked by the factory [customizer] sets, else by the
+  /// [DPoPProofJwtDecoderFactory] bean, else by a default one.
+  ///
+  /// ```dart
+  /// // Programmatic: the proofs' ids shared by the instances.
+  /// http.oauth2ResourceServer(
+  ///   (s) => s.jwt().dPoP(
+  ///     (d) => d.dPoPProofVerifierFactory(
+  ///       DPoPProofJwtDecoderFactory(jtiCache: sharedCache),
+  ///     ),
+  ///   ),
+  /// );
+  /// ```
+  ///
+  /// ```dart
+  /// // Declarative: the factory as a bean, and `dPoP()` in the chain.
+  /// @Bean()
+  /// DPoPProofJwtDecoderFactory dPoPProofs(RedisJtiCache cache) =>
+  ///     DPoPProofJwtDecoderFactory(jtiCache: cache);
+  ///
+  /// @Bean()
+  /// SecurityFilterChain api(HttpSecurity http) =>
+  ///     http.oauth2ResourceServer((s) => s.jwt().dPoP()).build();
+  /// ```
+  ///
+  /// Spring (Java): `oauth2ResourceServer(o -> o.dPoP(Customizer))`
+  /// (Spring Security 7.1).
+  OAuth2ResourceServerConfigurer dPoP([
+    Customizer<DPoPConfigurer>? customizer,
+  ]) {
+    customizer?.call(_dPoP ??= DPoPConfigurer._());
+    _dPoP ??= DPoPConfigurer._();
     return this;
   }
 
@@ -1518,6 +1607,33 @@ final class OAuth2ResourceServerConfigurer {
   }
 }
 
+/// The DPoP settings of bearer-token logins, in
+/// `oauth2ResourceServer((s) => s.jwt().dPoP((d) => ...))`.
+///
+/// Spring's `DPoPConfigurer` also sets the request matcher, the
+/// authentication converter and the success and failure handlers; here
+/// the [DPoPAuthenticationFilter] decides which requests are DPoP
+/// requests and answers a refused one with its `DPoP` challenge.
+///
+/// Spring (Java): `OAuth2ResourceServerConfigurer.DPoPConfigurer` (Spring
+/// Security 7.1).
+final class DPoPConfigurer {
+  DPoPConfigurer._();
+
+  DPoPProofJwtDecoderFactory? _factory;
+
+  /// Checks the proofs with [factory] instead of the
+  /// [DPoPProofJwtDecoderFactory] bean (or a default one): its clock
+  /// skew, algorithms and store of used proof ids.
+  ///
+  /// Spring (Java): `DPoPConfigurer.dPoPProofVerifierFactory` (Spring
+  /// Security 7.2).
+  DPoPConfigurer dPoPProofVerifierFactory(DPoPProofJwtDecoderFactory factory) {
+    _factory = factory;
+    return this;
+  }
+}
+
 /// The JWT settings of bearer-token logins, in
 /// `oauth2ResourceServer((s) => s.jwt((j) => ...))`.
 ///
@@ -1547,8 +1663,8 @@ final class JwtConfigurer {
 
   /// Checks bearer tokens with [manager] alone; the decoder and converter
   /// are then not used. The chain publishes the authentication events
-  /// (one per request, after the DPoP checks): give a manager that
-  /// publishes none itself.
+  /// (one per request, after the DPoP checks with `dPoP()`): give a
+  /// manager that publishes none itself.
   JwtConfigurer authenticationManager(AuthenticationManager manager) {
     _manager = manager;
     return this;
@@ -2185,7 +2301,7 @@ final class OAuth2LoginConfigurer {
                 OAuth2AuthorizationCodeGrantRequest
               >
             >() ??
-        DefaultAuthorizationCodeTokenResponseClient(transportOrDefault());
+        RestClientAuthorizationCodeTokenResponseClient(transportOrDefault());
     final userService =
         _userInfo._userService ??
         http._bean<OAuth2UserService<OAuth2UserRequest, OAuth2User>>() ??
@@ -2198,13 +2314,11 @@ final class OAuth2LoginConfigurer {
         _userInfo._authoritiesMapper ??
         http._bean<GrantedAuthoritiesMapper>() ??
         const NullAuthoritiesMapper();
-    // A server checks the signature: the OAuth2 client's default decoder
-    // (which trusts the token endpoint's TLS) is never taken from the
-    // beans.
-    final beanDecoder = http._bean<OidcIdTokenDecoder>();
+    // The signature is always checked: the bean (the security starter's
+    // factory, or the OAuth2 client's JWK Set decoder) or a factory.
     final decoder =
         _idTokenDecoder ??
-        (beanDecoder is TokenEndpointOidcIdTokenDecoder ? null : beanDecoder) ??
+        http._bean<OidcIdTokenDecoder>() ??
         OidcIdTokenDecoderFactory(
           // Without the beans, the default fetcher: the JWK Set's host only.
           fetcher: beanTransport == null
@@ -2365,7 +2479,7 @@ final class TokenEndpointConfig {
   OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest>? _client;
 
   /// Exchanges the codes with [client] instead of the bean (or a
-  /// [DefaultAuthorizationCodeTokenResponseClient] on the `HttpTransport`).
+  /// [RestClientAuthorizationCodeTokenResponseClient] on the `HttpTransport`).
   TokenEndpointConfig accessTokenResponseClient(
     OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> client,
   ) {

@@ -14,6 +14,9 @@ import 'package:spring_security_core/spring_security_core.dart';
 const _log = SpringLog(
   'spring.security.oauth2.server.resource.web.BearerTokenAuthenticationFilter',
 );
+const _authoritiesLog = SpringLog(
+  'spring.security.oauth2.server.resource.authentication',
+);
 
 const _rfc6750 = 'https://tools.ietf.org/html/rfc6750#section-3.1';
 
@@ -89,6 +92,12 @@ final class JwtAuthenticationToken extends AbstractAuthenticationToken {
     super.isAuthenticated = true;
   }
 
+  JwtAuthenticationToken._fromBuilder(
+    JwtAuthenticationTokenBuilder super.builder,
+  ) : jwt = builder._jwt,
+      _name = builder._name ?? '',
+      super.fromBuilder();
+
   /// The decoded, verified token.
   final Jwt jwt;
 
@@ -105,10 +114,96 @@ final class JwtAuthenticationToken extends AbstractAuthenticationToken {
 
   /// The token's claims; Spring's `getTokenAttributes`.
   Map<String, Object?> get tokenAttributes => jwt.claims;
+
+  /// A builder of a changed copy of this token, which stays a
+  /// [JwtAuthenticationToken].
+  @override
+  JwtAuthenticationTokenBuilder toBuilder() =>
+      JwtAuthenticationTokenBuilder._(this);
 }
 
-/// Reads the authorities of a JWT from one claim: by default its scopes,
-/// each as `SCOPE_x`.
+/// Builds a changed copy of a [JwtAuthenticationToken]; get one from
+/// [JwtAuthenticationToken.toBuilder].
+///
+/// The token is the principal and the credentials: [token], [principal]
+/// and [credentials] all set it (the last two throw an [ArgumentError]
+/// for anything but a [Jwt]), and the name becomes its `sub`.
+///
+/// Spring (Java): `JwtAuthenticationToken.Builder` (Spring Security 7.0).
+final class JwtAuthenticationTokenBuilder
+    extends AbstractAuthenticationBuilder<JwtAuthenticationTokenBuilder> {
+  JwtAuthenticationTokenBuilder._(JwtAuthenticationToken super.token)
+    : _jwt = token.jwt,
+      _name = token.name;
+
+  Jwt _jwt;
+  String? _name;
+
+  /// Uses [token] as the token, the principal and the credentials, named
+  /// by its `sub`.
+  JwtAuthenticationTokenBuilder token(Jwt token) {
+    _jwt = token;
+    _name = token.subject;
+    return this;
+  }
+
+  /// The same as [token]; throws an [ArgumentError] for anything but a
+  /// [Jwt].
+  @override
+  JwtAuthenticationTokenBuilder principal(Object? principal) =>
+      token(_jwtOf(principal, 'principal'));
+
+  /// The same as [token]; throws an [ArgumentError] for anything but a
+  /// [Jwt].
+  @override
+  JwtAuthenticationTokenBuilder credentials(Object? credentials) =>
+      token(_jwtOf(credentials, 'credentials'));
+
+  /// Uses [name] as the name, `null` for a principal without one.
+  JwtAuthenticationTokenBuilder name(String? name) {
+    _name = name;
+    return this;
+  }
+
+  static Jwt _jwtOf(Object? value, String name) => value is Jwt
+      ? value
+      : throw ArgumentError.value(value, name, '$name must be of type Jwt');
+
+  @override
+  JwtAuthenticationToken build() => JwtAuthenticationToken._fromBuilder(this);
+}
+
+/// What reads the authorities of a verified [Jwt]: the part of a
+/// [JwtAuthenticationConverter] that differs from one provider to another.
+///
+/// [JwtGrantedAuthoritiesConverter] reads one claim,
+/// [ExpressionJwtGrantedAuthoritiesConverter] evaluates an expression over
+/// the claims, and [DelegatingJwtGrantedAuthoritiesConverter] joins
+/// several. Implement it for any other rule.
+///
+/// ```dart
+/// // Every token of the internal issuer is also a service account.
+/// final class ServiceAccounts implements JwtGrantedAuthoritiesSource {
+///   const ServiceAccounts();
+///
+///   @override
+///   List<GrantedAuthority> convert(Jwt jwt) => [
+///     ...const JwtGrantedAuthoritiesConverter().convert(jwt),
+///     if (jwt.issuer == 'https://internal.example')
+///       SimpleGrantedAuthority('ROLE_SERVICE'),
+///   ];
+/// }
+/// ```
+///
+/// Spring (Java): `Converter<Jwt, Collection<GrantedAuthority>>`, the type
+/// Spring's converters of JWT authorities implement.
+abstract interface class JwtGrantedAuthoritiesSource {
+  /// The authorities of [jwt]; may be empty.
+  List<GrantedAuthority> convert(Jwt jwt);
+}
+
+/// Reads the authorities of a JWT from one top-level claim: by default
+/// its scopes, each as `SCOPE_x`.
 ///
 /// The claim is [authoritiesClaimName], else `scope`, else `scp`. A string
 /// claim is split at [authoritiesClaimDelimiter] (a space); a list claim
@@ -116,36 +211,31 @@ final class JwtAuthenticationToken extends AbstractAuthenticationToken {
 /// without the claim has no authorities. Configure it with the
 /// `authority-prefix`, `authorities-claim-name` and
 /// `authorities-claim-delimiter` properties under
-/// `spring.security.oauth2.resourceserver.jwt`, or build one.
-///
-/// [authoritiesClaimName] may be a path into nested objects, its segments
-/// separated by dots: `realm_access.roles` reads `roles` inside the
-/// `realm_access` claim. A claim of exactly that name wins (claim names
-/// such as `https://example.com/roles` contain dots); the path is walked
-/// only when the token has no such claim. A segment that is missing, or
-/// whose value is not an object, gives no authorities.
+/// `spring.security.oauth2.resourceserver.jwt`, or build one. A claim
+/// inside another (`{"realm_access": {"roles": [...]}}`) is read with
+/// [ExpressionJwtGrantedAuthoritiesConverter].
 ///
 /// ```dart
-/// // Keycloak-style `roles` claim: ["admin"] becomes ROLE_admin.
+/// // Declarative: a `roles` claim, ["admin"] becomes ROLE_admin.
 /// @Bean()
 /// JwtAuthenticationConverter jwtAuthenticationConverter() =>
-///     const JwtAuthenticationConverter(
-///       authoritiesConverter: JwtGrantedAuthoritiesConverter(
+///     JwtAuthenticationConverter(
+///       authoritiesConverter: const JwtGrantedAuthoritiesConverter(
 ///         authoritiesClaimName: 'roles',
 ///         authorityPrefix: 'ROLE_',
 ///       ),
 ///     );
-///
-/// // Roles inside an object: {"realm_access": {"roles": ["admin"]}}.
-/// const JwtGrantedAuthoritiesConverter(
-///   authoritiesClaimName: 'realm_access.roles',
-///   authorityPrefix: 'ROLE_',
-/// );
 /// ```
 ///
-/// Spring (Java): `JwtGrantedAuthoritiesConverter`, which reads a
-/// top-level claim only; the nested path is not in Spring.
-final class JwtGrantedAuthoritiesConverter {
+/// ```properties
+/// # The same from the properties.
+/// spring.security.oauth2.resourceserver.jwt.authorities-claim-name=roles
+/// spring.security.oauth2.resourceserver.jwt.authority-prefix=ROLE_
+/// ```
+///
+/// Spring (Java): `JwtGrantedAuthoritiesConverter`.
+final class JwtGrantedAuthoritiesConverter
+    implements JwtGrantedAuthoritiesSource {
   /// A converter with the given claim, prefix and delimiter.
   const JwtGrantedAuthoritiesConverter({
     this.authorityPrefix = 'SCOPE_',
@@ -156,9 +246,8 @@ final class JwtGrantedAuthoritiesConverter {
   /// Put before each value: `SCOPE_` by default, `''` for none.
   final String authorityPrefix;
 
-  /// The claim holding the authorities; `null` looks for `scope`, else
-  /// `scp`. Without a claim of that name, a name with dots is a path into
-  /// nested objects (`realm_access.roles`).
+  /// The top-level claim holding the authorities; `null` looks for
+  /// `scope`, else `scp`.
   final String? authoritiesClaimName;
 
   /// Separates the values of a string claim; a space by default.
@@ -166,6 +255,7 @@ final class JwtGrantedAuthoritiesConverter {
 
   /// The authorities of [jwt]; blank values are skipped and the rest
   /// trimmed.
+  @override
   List<GrantedAuthority> convert(Jwt jwt) {
     final name =
         authoritiesClaimName ??
@@ -177,7 +267,7 @@ final class JwtGrantedAuthoritiesConverter {
     if (name == null) {
       return const [];
     }
-    final values = switch (_claim(jwt.claims, name)) {
+    final values = switch (jwt.claims[name]) {
       final String text => text.split(authoritiesClaimDelimiter),
       final List<Object?> list => [
         for (final e in list)
@@ -191,54 +281,185 @@ final class JwtGrantedAuthoritiesConverter {
           SimpleGrantedAuthority('$authorityPrefix${value.trim()}'),
     ];
   }
+}
 
-  // The claim called [name]; when the token has none and the name has
-  // dots, the value at that path through nested objects. Claim names may
-  // contain dots themselves (https://example.com/roles), so the literal
-  // name always wins. Anything but an object on the way gives null.
-  static Object? _claim(Map<String, Object?> claims, String name) {
-    if (claims.containsKey(name) || !name.contains('.')) {
-      return claims[name];
+/// Reads the authorities of a JWT with a SpEL expression over its claims,
+/// such as `[realm_access][roles]` for the roles inside the
+/// `realm_access` object.
+///
+/// The expression's root is the claims (a map, so `[name]` reads a claim
+/// and `[outer][inner]` a claim inside another). Its value is a list of
+/// strings, or a string of comma-separated values (as Spring's conversion
+/// to a `Collection` reads one); each gets [authorityPrefix] (`SCOPE_` by
+/// default). An expression that fails (a missing claim on the way, a
+/// value of another type) gives no authorities, logged at trace level.
+/// The expression is evaluated read-only: it can read claims and call
+/// methods of core types (`[scp].split(' ')`), never create objects, use
+/// types or beans, or assign anything.
+///
+/// The `authorities-claim-expressions` property (under
+/// `spring.security.oauth2.resourceserver.jwt`) makes one per
+/// expression; several are combined by a
+/// [DelegatingJwtGrantedAuthoritiesConverter].
+///
+/// ```dart
+/// // Programmatic: Keycloak's realm roles, ["admin"] becomes ROLE_admin.
+/// @Bean()
+/// JwtAuthenticationConverter jwtAuthenticationConverter() =>
+///     JwtAuthenticationConverter(
+///       authoritiesConverter: ExpressionJwtGrantedAuthoritiesConverter(
+///         SpelExpressionParser().parseExpression('[realm_access][roles]'),
+///         authorityPrefix: 'ROLE_',
+///       ),
+///     );
+/// ```
+///
+/// ```yaml
+/// # Declarative: the same from the properties.
+/// spring:
+///   security:
+///     oauth2:
+///       resourceserver:
+///         jwt:
+///           authorities-claim-expressions: '[realm_access][roles]'
+///           authority-prefix: ROLE_
+/// ```
+///
+/// Spring (Java): `ExpressionJwtGrantedAuthoritiesConverter` (Spring
+/// Security 6.4), which evaluates with a standard evaluation context.
+final class ExpressionJwtGrantedAuthoritiesConverter
+    implements JwtGrantedAuthoritiesSource {
+  /// A converter reading the authorities with [authoritiesClaimExpression]
+  /// and putting [authorityPrefix] before each.
+  ExpressionJwtGrantedAuthoritiesConverter(
+    this.authoritiesClaimExpression, {
+    this.authorityPrefix = 'SCOPE_',
+  });
+
+  /// The expression over the claims whose value is the authorities.
+  final Expression authoritiesClaimExpression;
+
+  /// Put before each value: `SCOPE_` by default, `''` for none.
+  final String authorityPrefix;
+
+  // Read-only, and without a map accessor, as Spring's: the claims are a
+  // map, so a claim is read with an indexer (`[realm_access][roles]`);
+  // `realm_access.roles` finds nothing.
+  static final SimpleEvaluationContext _context =
+      SimpleEvaluationContext.forPropertyAccessors([
+        IntrospectionPropertyAccessor(Introspector.shared),
+        const BuiltinPropertyAccessor(),
+      ]).withAssignmentDisabled().withInstanceMethods().build();
+
+  /// The authorities of [jwt]; blank values are skipped and the rest
+  /// trimmed.
+  @override
+  List<GrantedAuthority> convert(Jwt jwt) {
+    _authoritiesLog.trace(
+      () =>
+          'Looking for authorities with expression. expression='
+          '${authoritiesClaimExpression.expressionString}',
+    );
+    final Object? authorities;
+    try {
+      authorities = authoritiesClaimExpression.getValue(_context, jwt.claims);
+    } on ExpressionException catch (e) {
+      _authoritiesLog.trace(
+        () => 'Failed to evaluate expression. error=${e.message}',
+      );
+      return const [];
     }
-    Object? value = claims;
-    for (final segment in name.split('.')) {
-      if (value is! Map<Object?, Object?>) {
-        return null;
-      }
-      value = value[segment];
-    }
-    return value;
+    _authoritiesLog.trace(
+      () => 'Found authorities with expression. authorities=$authorities',
+    );
+    final values = switch (authorities) {
+      final String text => text.split(','),
+      final Iterable<Object?> list => [
+        for (final e in list)
+          if (e is String) e,
+      ],
+      _ => const <String>[],
+    };
+    return [
+      for (final value in values)
+        if (value.trim().isNotEmpty)
+          SimpleGrantedAuthority('$authorityPrefix${value.trim()}'),
+    ];
   }
+}
+
+/// Reads the authorities of a JWT with several converters and keeps them
+/// all, in order and without duplicates. The auto-configuration builds
+/// one for several `authorities-claim-expressions`.
+///
+/// ```dart
+/// // The scopes and the realm roles.
+/// final authorities = DelegatingJwtGrantedAuthoritiesConverter([
+///   const JwtGrantedAuthoritiesConverter(),
+///   ExpressionJwtGrantedAuthoritiesConverter(
+///     SpelExpressionParser().parseExpression('[realm_access][roles]'),
+///     authorityPrefix: 'ROLE_',
+///   ),
+/// ]);
+/// JwtAuthenticationConverter(authoritiesConverter: authorities);
+/// ```
+///
+/// Spring (Java): `DelegatingJwtGrantedAuthoritiesConverter`.
+final class DelegatingJwtGrantedAuthoritiesConverter
+    implements JwtGrantedAuthoritiesSource {
+  /// A converter asking each of [converters] in turn.
+  DelegatingJwtGrantedAuthoritiesConverter(
+    List<JwtGrantedAuthoritiesSource> converters,
+  ) : converters = List.unmodifiable(converters);
+
+  /// The converters, in order.
+  final List<JwtGrantedAuthoritiesSource> converters;
+
+  @override
+  List<GrantedAuthority> convert(Jwt jwt) => {
+    for (final converter in converters) ...converter.convert(jwt),
+  }.toList();
 }
 
 /// Turns a verified [Jwt] into the `Authentication` of the request: which
 /// claim names the user and which give the authorities.
 ///
-/// The auto-configuration builds one from the
+/// The authorities are those of [authoritiesConverter] (the scopes by
+/// default) and `FACTOR_BEARER`, a [FactorGrantedAuthority] issued at the
+/// conversion that says the request logged in with a bearer token, as in
+/// Spring Security 7. The auto-configuration builds one from the
 /// `spring.security.oauth2.resourceserver.jwt.*` properties. Declare a
 /// bean of this type to change it (see [JwtGrantedAuthoritiesConverter]
-/// for an example).
+/// and [ExpressionJwtGrantedAuthoritiesConverter] for examples).
 ///
-/// Spring (Java): `JwtAuthenticationConverter`.
+/// Spring (Java): `JwtAuthenticationConverter`; its
+/// `setJwtGrantedAuthoritiesConverter` is [authoritiesConverter].
 final class JwtAuthenticationConverter {
   /// A converter naming the user by [principalClaimName] (`sub` by
-  /// default) and reading authorities with [authoritiesConverter].
+  /// default) and reading authorities with [authoritiesConverter] (a
+  /// default [JwtGrantedAuthoritiesConverter] by default).
   const JwtAuthenticationConverter({
     this.authoritiesConverter = const JwtGrantedAuthoritiesConverter(),
     this.principalClaimName = 'sub',
   });
 
   /// Reads the authorities from the token.
-  final JwtGrantedAuthoritiesConverter authoritiesConverter;
+  final JwtGrantedAuthoritiesSource authoritiesConverter;
 
   /// The claim whose value becomes `Authentication.name`.
   final String principalClaimName;
 
-  /// A [JwtAuthenticationToken] for [jwt]; when the principal claim is
-  /// missing, the name falls back to `sub`, else `''`.
+  /// A [JwtAuthenticationToken] for [jwt], with the authorities and
+  /// `FACTOR_BEARER`; when the principal claim is missing, the name falls
+  /// back to `sub`, else `''`.
   Authentication convert(Jwt jwt) => JwtAuthenticationToken(
     jwt,
-    authoritiesConverter.convert(jwt),
+    [
+      ...authoritiesConverter.convert(jwt),
+      FactorGrantedAuthority.fromAuthority(
+        FactorGrantedAuthority.bearerAuthority,
+      ),
+    ],
     name: jwt.getClaimAsString(principalClaimName),
   );
 }
@@ -298,7 +519,9 @@ final class JwtAuthenticationProvider implements AuthenticationProvider {
 ///
 /// A DPoP-bound token (a `cnf.jkt` claim) is worthless without a proof of
 /// its key (RFC 9449 §7.2), so it is accepted only with the `DPoP` scheme
-/// (`DPoPAuthenticationProvider`). A token bound to a client certificate
+/// (`DPoPAuthenticationProvider`, in a chain with `dPoP()`), and refused
+/// here whether the chain accepts DPoP or not. A token bound to a client
+/// certificate
 /// (`cnf.x5t#S256`, RFC 8705) is valid only over a TLS connection made
 /// with that certificate, which the web starter does not hand to the
 /// security filters, so it is always refused (fail closed). The refusal

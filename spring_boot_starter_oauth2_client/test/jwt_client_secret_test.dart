@@ -269,7 +269,7 @@ void main() {
 
     test('sends the JWT as client_secret (client_secret_post)', () async {
       final mock = transport();
-      final client = DefaultAuthorizationCodeTokenResponseClient(
+      final client = RestClientAuthorizationCodeTokenResponseClient(
         mock,
         clientSecretResolver: JwtClientSecretResolver({
           'apple': JwtClientSecret.fromPem(
@@ -290,7 +290,7 @@ void main() {
     test('a registration that sends no secret is refused, not sent without '
         'it', () async {
       final mock = transport();
-      final client = DefaultAuthorizationCodeTokenResponseClient(
+      final client = RestClientAuthorizationCodeTokenResponseClient(
         mock,
         clientSecretResolver: JwtClientSecretResolver({
           'apple': JwtClientSecret.fromPem(

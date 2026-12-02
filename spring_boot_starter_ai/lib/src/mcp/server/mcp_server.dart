@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' show SpringLog;
+import 'package:spring_boot_dart/spring_boot_dart.dart'
+    show Principal, SpringLog;
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_client_schema.dart';
+import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_input_required.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_json_fields.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_json_rpc.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart';
+import 'package:spring_boot_starter_ai/src/mcp/server/mcp_request_state.dart';
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server_features.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_definition.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_execution_exception.dart';
@@ -86,6 +89,17 @@ final class McpServerSession {
 /// waiting for it, for at most [requestTimeout]. When the client says its
 /// roots changed, the [rootsChangeHandlers] get them.
 ///
+/// A 2026-07-28 request has no session to ask in: a tool's, resource's or
+/// prompt's handler answers with an `McpInputRequiredResult` (a multi
+/// round-trip request), whose input requests the client's capabilities
+/// must cover (or `-32021`) and whose state [requestStateCodec] seals; the
+/// client asks again with its answers and the state, which a codec that
+/// does not open it refuses (`-32602`), and the handler finds them in its
+/// context. A retry's read is marked not to be kept. In a session, such a
+/// result is fulfilled by the server itself, asking the client, at most
+/// [maxInputRounds] times; a stateless request of an earlier revision has
+/// nobody to ask, an `McpError`.
+///
 /// A tool that throws an `Exception` answers its client with the message
 /// [toolExecutionExceptionProcessor] makes of it, marked as an error (the
 /// default: the exception's message, without its type); one that throws
@@ -138,7 +152,16 @@ final class McpServer {
     this.rootsChangeHandlers = const [],
     this.toolExecutionExceptionProcessor =
         const DefaultToolExecutionExceptionProcessor(),
-  }) {
+    McpRequestStateCodec? requestStateCodec,
+    this.maxInputRounds = defaultMaxInputRounds,
+  }) : requestStateCodec = requestStateCodec ?? McpHmacRequestStateCodec() {
+    if (maxInputRounds <= 0) {
+      throw ArgumentError.value(
+        maxInputRounds,
+        'maxInputRounds',
+        'must be more than zero',
+      );
+    }
     for (final tool in tools) {
       _tools[tool.definition.name] = tool;
     }
@@ -251,6 +274,26 @@ final class McpServer {
 
   /// What a tool's exception tells its client.
   final ToolExecutionExceptionProcessor toolExecutionExceptionProcessor;
+
+  /// What seals the state of an input-required result for the client and
+  /// opens it on the retry: HMAC with a random key of the process unless
+  /// given.
+  final McpRequestStateCodec requestStateCodec;
+
+  /// The most times a request in a session is run again with the client's
+  /// input, when its handler keeps answering with an input-required result.
+  final int maxInputRounds;
+
+  /// The rounds of input of a request in a session unless given: 10, as
+  /// the MCP Java SDK's client allows.
+  static const defaultMaxInputRounds = 10;
+
+  /// The methods whose handlers may answer with an input-required result.
+  static const inputRequiredMethods = {
+    'tools/call',
+    'resources/read',
+    'prompts/get',
+  };
 
   final _tools = <String, McpToolSpecification>{};
   final _resources = <String, McpResourceSpecification>{};
@@ -466,6 +509,8 @@ final class McpServer {
         {'supported': supportedVersions, 'requested': version},
       );
     }
+    final params = request.params ?? const <String, Object?>{};
+    final binding = _binding(request.method, params, transport);
     final context = McpRequestContext(
       protocolVersion: version,
       clientInfo: switch (meta[clientInfoKey]) {
@@ -481,12 +526,104 @@ final class McpServer {
       meta: meta,
       logLevel: McpLoggingLevel.of(meta[logLevelKey]),
       transport: transport,
+      inputResponses: binding == null ? const {} : _inputResponses(params),
+      requestState: binding == null ? null : _openState(binding, params),
       notify: notify,
     );
     final result = await _feature(request, context, modern: true);
-    return _lists.contains(request.method)
-        ? complete(result, listTtl, listCacheScope)
-        : complete(result);
+    if (result is McpInputRequiredResult) {
+      return _inputRequired(result, context, binding!);
+    }
+    final json = result as Map<String, Object?>;
+    if (_lists.contains(request.method)) {
+      return complete(json, listTtl, listCacheScope);
+    }
+    // A retry's read depends on input outside the cache key: its hints
+    // stay, saying it may not be kept.
+    if (context.isRetry && json.containsKey('ttlMs')) {
+      return complete({
+        ...json,
+        'ttlMs': 0,
+        'cacheScope': McpCacheScope.private.name,
+      });
+    }
+    return complete(json);
+  }
+
+  // What the state of a request that may answer with an input-required
+  // result is bound to; null for any other request.
+  static McpRequestStateBinding? _binding(
+    String method,
+    Map<String, Object?> params,
+    Map<String, Object?> transport,
+  ) {
+    if (!inputRequiredMethods.contains(method)) {
+      return null;
+    }
+    return McpRequestStateBinding(
+      method: method,
+      name: '${params[method == 'resources/read' ? 'uri' : 'name'] ?? ''}',
+      arguments: params['arguments'],
+      principal: switch (transport['principal']) {
+        final Principal principal => principal.name,
+        _ => null,
+      },
+    );
+  }
+
+  // The client's answers of a retry: an object of objects, else -32602.
+  static Map<String, Object?> _inputResponses(Map<String, Object?> params) =>
+      switch (params['inputResponses']) {
+        null => const {},
+        final Map<String, Object?> responses
+            when responses.values.every((r) => r is Map<String, Object?>) =>
+          Map.unmodifiable(responses),
+        _ => throw const McpError(
+          McpError.invalidParams,
+          'inputResponses must be an object whose values are objects',
+        ),
+      };
+
+  // The verified state of a retry, or null without one; a state that is
+  // no string, or that the codec does not open for this request, is
+  // -32602: nothing unverified reaches the handler.
+  String? _openState(
+    McpRequestStateBinding binding,
+    Map<String, Object?> params,
+  ) => switch (params['requestState']) {
+    null => null,
+    final String sealed =>
+      requestStateCodec.open(binding, sealed) ??
+          (throw const McpError(
+            McpError.invalidParams,
+            'Invalid or expired requestState',
+          )),
+    _ => throw const McpError(
+      McpError.invalidParams,
+      'requestState must be a string',
+    ),
+  };
+
+  // The 2026-07-28 answer of a handler that needs input: each input
+  // request checked against the client's capabilities (-32021 with the
+  // missing ones), the state sealed, the server in _meta.
+  Map<String, Object?> _inputRequired(
+    McpInputRequiredResult result,
+    McpRequestContext context,
+    McpRequestStateBinding binding,
+  ) {
+    _requireCapabilities([
+      for (final MapEntry(:key, value: request) in result.inputRequests.entries)
+        _capabilityOf(key, request),
+    ], context);
+    return {
+      ...result.toJson(),
+      'requestState': ?switch (result.requestState) {
+        final state? => requestStateCodec.seal(binding, state),
+        null => null,
+      },
+      '_meta': {...?result.meta, serverInfoKey: serverInfo.toJson()},
+    };
   }
 
   static const _lists = {
@@ -574,12 +711,61 @@ final class McpServer {
         }
         return const {};
     }
-    return await _feature(
+    return await _fulfilled(
       request,
       _sessionContext(session, params, transport, notify),
-      modern: false,
     );
   }
+
+  // A request of a revision before 2026-07-28: a handler's input-required
+  // result is fulfilled here, each input request asked of the client in
+  // its session (elicitation, sampling, roots, their capabilities
+  // checked), and the handler run again with the answers and its state
+  // (which never leaves the server), maxInputRounds times at most. A
+  // request without a session has no client to ask: an McpError.
+  Future<Map<String, Object?>> _fulfilled(
+    McpJsonRpcRequest request,
+    McpRequestContext first,
+  ) async {
+    var context = first;
+    for (var round = 0; ; round++) {
+      final result = await _feature(request, context, modern: false);
+      if (result is! McpInputRequiredResult) {
+        return result as Map<String, Object?>;
+      }
+      if (round == maxInputRounds) {
+        throw McpError(
+          McpError.internalError,
+          '${request.method} still required input after $maxInputRounds '
+          'rounds',
+        );
+      }
+      final keys = result.inputRequests.keys.toList();
+      final answers = await Future.wait([
+        for (final key in keys)
+          _askInput(context, key, result.inputRequests[key]!),
+      ]);
+      context = context.withInput({
+        for (final (i, key) in keys.indexed) key: answers[i],
+      }, result.requestState);
+    }
+  }
+
+  // The client's answer to the input request [key], asked in its session.
+  static Future<Map<String, Object?>> _askInput(
+    McpRequestContext context,
+    String key,
+    McpInputRequest request,
+  ) async => switch (_capabilityOf(key, request)) {
+    McpClientCapability.elicitationForm || McpClientCapability.elicitationUrl =>
+      (await context.elicit(request.elicitRequest!)).toJson(),
+    McpClientCapability.sampling => (await context.createMessage(
+      request.createMessageRequest!,
+    )).toJson(),
+    McpClientCapability.roots => {
+      'roots': [for (final root in await context.listRoots()) root.toJson()],
+    },
+  };
 
   // The context of a request of a revision before 2026-07-28: what its
   // session knows and, in a session, the way to ask its client.
@@ -647,7 +833,9 @@ final class McpServer {
     }
   }
 
-  Future<Map<String, Object?>> _feature(
+  // The result's JSON, or the handler's McpInputRequiredResult as it is
+  // (its state not sealed yet).
+  Future<Object> _feature(
     McpJsonRpcRequest request,
     McpRequestContext context, {
     required bool modern,
@@ -659,7 +847,7 @@ final class McpServer {
           for (final tool in _tools.values) tool.definition.toJson(),
         ]);
       case 'tools/call' when toolCapability:
-        return (await _call(params, context, modern: modern)).toJson();
+        return _json(await _call(params, context, modern: modern));
       case 'resources/list' when resourceCapability:
         return _page(params, 'resources', [
           for (final resource in _resources.values)
@@ -677,7 +865,7 @@ final class McpServer {
           for (final prompt in _prompts.values) prompt.definition.toJson(),
         ]);
       case 'prompts/get' when promptCapability:
-        return (await _prompt(params, context, modern: modern)).toJson();
+        return _json(await _prompt(params, context, modern: modern));
       case 'completion/complete' when completionCapability:
         return (await _complete(params, context)).toJson();
       default:
@@ -688,7 +876,16 @@ final class McpServer {
     }
   }
 
-  Future<McpCallToolResult> _call(
+  // An outcome's JSON, or the input-required result as it is.
+  static Object _json(Object outcome) => switch (outcome) {
+    final McpInputRequiredResult inputRequired => inputRequired,
+    final McpCallToolOutcome result => result.toJson(),
+    final McpGetPromptOutcome result => result.toJson(),
+    final McpReadResourceOutcome result => result.toJson(),
+    _ => throw StateError('No result: $outcome'),
+  };
+
+  Future<McpCallToolOutcome> _call(
     Map<String, Object?> params,
     McpRequestContext context, {
     required bool modern,
@@ -738,15 +935,16 @@ final class McpServer {
   }
 
   // The read of a resource; of 2026-07-28, with its ttlMs and cacheScope
-  // (and its required capabilities checked).
-  Future<Map<String, Object?>> _read(
+  // (and its required capabilities checked); or the handler's
+  // input-required result.
+  Future<Object> _read(
     Map<String, Object?> params,
     McpRequestContext context, {
     required bool modern,
   }) async {
     final uri = _required(params, 'uri');
-    Future<Map<String, Object?>> read(
-      FutureOr<McpReadResourceResult> Function() handler,
+    Future<Object> read(
+      FutureOr<McpReadResourceOutcome> Function() handler,
       List<McpClientCapability> required,
       Duration ttl,
       McpCacheScope scope,
@@ -754,10 +952,13 @@ final class McpServer {
       if (modern) {
         _requireCapabilities(required, context);
       }
-      final result = (await handler()).toJson();
+      final outcome = await handler();
+      if (outcome is McpInputRequiredResult) {
+        return outcome;
+      }
       return {
         if (modern) ...{'ttlMs': ttl.inMilliseconds, 'cacheScope': scope.name},
-        ...result,
+        ...outcome.toJson(),
       };
     }
 
@@ -786,7 +987,7 @@ final class McpServer {
     );
   }
 
-  Future<McpGetPromptResult> _prompt(
+  Future<McpGetPromptOutcome> _prompt(
     Map<String, Object?> params,
     McpRequestContext context, {
     required bool modern,
@@ -871,6 +1072,25 @@ final class McpServer {
     }
   }
 
+  // The capability the input request [key] of a handler's result needs: an
+  // elicitation's of its mode, sampling, roots; any other method is the
+  // handler's mistake, an internal error.
+  static McpClientCapability _capabilityOf(
+    String key,
+    McpInputRequest request,
+  ) => switch (request.method) {
+    McpInputRequest.elicitMethod
+        when request.params?['mode'] == McpElicitRequest.urlMode =>
+      McpClientCapability.elicitationUrl,
+    McpInputRequest.elicitMethod => McpClientCapability.elicitationForm,
+    McpInputRequest.createMessageMethod => McpClientCapability.sampling,
+    McpInputRequest.listRootsMethod => McpClientCapability.roots,
+    final method => throw StateError(
+      "The input request '$key' is a $method request: an input request "
+      'is an elicitation, a sampling or a roots request',
+    ),
+  };
+
   // A 2026-07-28 request whose client lacks a capability the feature
   // needs: -32021, the missing ones in its data.
   static void _requireCapabilities(
@@ -912,7 +1132,11 @@ final class McpServer {
 
 /// Gets the roots of a client that said they changed
 /// (`notifications/roots/list_changed`), with the context of that
-/// client's session.
+/// client's session. Only the revisions before 2026-07-28 have that
+/// notification; the 2026-07-28 revision deprecates roots (they stay at
+/// least until the first revision on or after 2027-07-28, which may
+/// remove them), and a handler there asks for them with an input-required
+/// result (`McpInputRequest.listRoots`).
 ///
 /// Spring AI (Java): the `rootsChangeHandler` of the MCP Java SDK's
 /// `McpServer.AsyncSpecification` (a

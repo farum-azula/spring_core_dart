@@ -50,7 +50,11 @@ void main() {
           'principal', () async {
         final answer = await server.me(sign(keys, claims(), alg: alg));
         expect(answer.status, 200, reason: answer.text);
-        expect(answer.json, {'name': userId, 'authorities': <Object?>[]});
+        // No role; the factor of a bearer token login (Spring Security 7).
+        expect(answer.json, {
+          'name': userId,
+          'authorities': ['FACTOR_BEARER'],
+        });
       });
     }
 

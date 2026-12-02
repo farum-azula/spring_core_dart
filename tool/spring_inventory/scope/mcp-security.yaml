@@ -1,0 +1,80 @@
+# MCP Security 0.1.14 (project mcp-security, Spring AI community): the
+# parts of the artifacts that are in which the port leaves out (out, with
+# the kind), misses (gap, with where it is planned) or names otherwise
+# (names). The rule format is the one at the top of ../scope.yaml. The
+# port's MCP server and client are spring_boot_starter_ai's (lib/src/mcp);
+# the authorization-server modules are out in scope.yaml.
+
+types:
+  # The reactive (WebFlux) stack and WebClient.
+  - match: org.springaicommunity.mcp.security.server.web.OriginValidationWebFilter
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springaicommunity.mcp.security.client.sync.oauth2.webclient.*
+    out: The same OAuth2 support for WebClient, the reactive HTTP client; the port's MCP client transport sends through an HttpTransport (the gap is recorded on the HTTP client customizers).
+    kind: differs
+
+  # Done another way: the MCP server's transport has these checks itself.
+  - match: org.springaicommunity.mcp.security.server.web.OriginValidationFilter
+    out: McpHttpServerTransport refuses a browser request whose Origin is not allowed (spring.ai.mcp.server.allowed-origins and allowed-origin-patterns), against DNS rebinding.
+    kind: differs
+  - match: org.springaicommunity.mcp.security.server.session.*
+    out: McpHttpServerTransport binds each session to the principal that opened it and answers 404 to a request from another user or none; always on, kept with the session, no repository.
+    kind: differs
+  - match: org.springaicommunity.mcp.security.server.config.SessionBindingConfigurer
+    out: McpHttpServerTransport binds each session to the principal that opened it and answers 404 to a request from another user or none; always on, no configurer.
+    kind: differs
+
+  # The MCP server as an OAuth 2.1 resource server.
+  - match: org.springaicommunity.mcp.security.server.config.McpServerOAuth2Configurer
+    gap: roadmap/spring_ai_mcp.md
+    note: The MCP server as an OAuth 2.1 resource server (mcpServerOAuth2()); the security starter's JWT resource server works on its endpoint, without the MCP parts below.
+  - match: org.springaicommunity.mcp.security.server.oauth2.*
+    gap: roadmap/spring_ai_mcp.md
+    note: Protected resource metadata (RFC 9728) named in the WWW-Authenticate challenge, and the token's audience checked against the server's resource identifier (RFC 8707); JwtAudienceValidator checks a fixed audience today.
+
+  # API keys.
+  - match: org.springaicommunity.mcp.security.server.config.McpApiKeyConfigurer
+    gap: roadmap/spring_boot_starter_security.md
+    note: API-key authentication of the MCP server (mcpServerApiKey()); the security starter's roadmap plans API keys with opaque tokens, not for MCP specifically.
+  - match: org.springaicommunity.mcp.security.server.apikey.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: API-key authentication (keys, their repository, the filter and provider); the security starter's roadmap plans API keys with opaque tokens. The tool finds the AI starter's model ApiKey under ApiKey.
+
+  # The MCP client's OAuth2 support.
+  - match: org.springaicommunity.mcp.security.client.sync.AuthenticationMcpTransportContextProvider
+    gap: roadmap/spring_ai_mcp.md
+    note: The caller's authentication handed to the MCP client transport (transportContextProvider), for tokens per user.
+  - match: org.springaicommunity.mcp.security.client.sync.config.McpClientOAuth2Configurer
+    gap: unplanned
+    note: The application's security chain set up for the MCP client's OAuth2 login (redirects, the client ID metadata document's endpoint).
+  - match: org.springaicommunity.mcp.security.client.sync.oauth2.http.client.*
+    gap: unplanned
+    note: OAuth2 tokens on the MCP client's HTTP transport (authorization code, client credentials), with dynamic client registration or a client ID metadata document and scope step-up on a 401 or 403; the transport sends fixed headers today.
+  - match: org.springaicommunity.mcp.security.client.sync.oauth2.metadata.*
+    gap: unplanned
+    note: The client's discovery of the protected resource metadata (RFC 9728) and of the authorization server from the WWW-Authenticate challenge.
+  - match: org.springaicommunity.mcp.security.client.sync.oauth2.registration.*
+    gap: unplanned
+    note: Dynamic client registration (RFC 7591), client ID metadata documents (CIMD) and scope step-up of the MCP client.
+  - match: org.springaicommunity.mcp.security.client.boot.*
+    gap: unplanned
+    note: The properties of the MCP client's dynamic client registration.
+  - match: org.springaicommunity.mcp.security.common.url.*
+    gap: unplanned
+    note: Checks of the URLs the MCP client's OAuth2 flow discovers (https, no loopback unless allowed); part of the client's OAuth2 support.
+
+properties:
+  - match: spring.ai.mcp.server.security.allowed-origins
+    renamed: spring.ai.mcp.server.allowed-origins
+    note: The MCP server's allowed origins are McpServerProperties' (spring.ai.mcp.server.allowed-origins, with allowed-origin-patterns).
+  - match: spring.ai.mcp.server.security
+    gap: unplanned
+    note: The Host header check of the MCP server against DNS rebinding (allowed-hosts); the transport checks Origin only.
+  - match: spring.ai.mcp.client.authorization
+    gap: unplanned
+    note: Dynamic client registration of the MCP client's OAuth2 support.
+
+names:
+  org.springaicommunity.mcp.security.server.boot.McpServerSecurityProperties: McpServerProperties
+  org.springaicommunity.mcp.security.server.apikey.ApiKey: none

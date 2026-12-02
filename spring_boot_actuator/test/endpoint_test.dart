@@ -58,7 +58,7 @@ BeanDefinition<Features> features({String id = 'features'}) =>
 
 BeanDefinition<Object> echoEndpoint() => BeanDefinition<Features>(
   name: 'echoEndpoint',
-  annotations: const [Endpoint(id: 'echo', enableByDefault: false)],
+  annotations: const [Endpoint(id: 'echo', defaultAccess: EndpointAccess.none)],
   create: (_) => Features(),
   annotatedMethods: [
     IntrospectedMethod<Features>(
@@ -175,61 +175,27 @@ void main() {
     });
   });
 
-  group('isEndpointEnabled', () {
+  group('endpointAccess and isEndpointEnabled (Spring Boot 4)', () {
     final health = EndpointId.of('health');
 
     test("the endpoint's own default", () {
       expect(isEndpointEnabled(env({}), health), isTrue);
       expect(
-        isEndpointEnabled(env({}), health, enableByDefault: false),
+        isEndpointEnabled(
+          env({}),
+          health,
+          defaultAccess: EndpointAccess.none,
+        ),
         isFalse,
       );
     });
 
-    test('management.endpoint.<id>.enabled', () {
-      expect(
-        isEndpointEnabled(
-          env({'management.endpoint.health.enabled': 'false'}),
-          health,
-        ),
-        isFalse,
-      );
-      expect(
-        isEndpointEnabled(
-          env({'management.endpoint.health.enabled': 'true'}),
-          health,
-          enableByDefault: false,
-        ),
-        isTrue,
-      );
-    });
-
-    test('management.endpoints.enabled-by-default, below the own key', () {
-      expect(
-        isEndpointEnabled(
-          env({'management.endpoints.enabled-by-default': 'false'}),
-          health,
-        ),
-        isFalse,
-      );
-      expect(
-        isEndpointEnabled(
-          env({
-            'management.endpoints.enabled-by-default': 'false',
-            'management.endpoint.health.enabled': 'true',
-          }),
-          health,
-        ),
-        isTrue,
-      );
-    });
-
-    test('access (Spring Boot 3.4) wins over enabled', () {
+    test('the endpoint key, then the default, then its own', () {
       expect(
         isEndpointEnabled(
           env({
             'management.endpoint.health.access': 'none',
-            'management.endpoint.health.enabled': 'true',
+            'management.endpoints.access.default': 'unrestricted',
           }),
           health,
         ),
@@ -239,7 +205,7 @@ void main() {
         isEndpointEnabled(
           env({'management.endpoint.health.access': 'read-only'}),
           health,
-          enableByDefault: false,
+          defaultAccess: EndpointAccess.none,
         ),
         isTrue,
       );
@@ -266,6 +232,69 @@ void main() {
           health,
         ),
         throwsArgumentError,
+      );
+    });
+
+    test('management.endpoints.access.max-permitted caps every access', () {
+      expect(
+        endpointAccess(
+          env({'management.endpoints.access.max-permitted': 'read-only'}),
+          health,
+        ),
+        EndpointAccess.readOnly,
+      );
+      expect(
+        endpointAccess(
+          env({
+            'management.endpoints.access.max-permitted': 'none',
+            'management.endpoint.health.access': 'unrestricted',
+            'management.endpoints.access.default': 'unrestricted',
+          }),
+          health,
+        ),
+        EndpointAccess.none,
+      );
+      expect(
+        endpointAccess(
+          env({
+            'management.endpoints.access.max-permitted': 'unrestricted',
+            'management.endpoint.health.access': 'read-only',
+          }),
+          health,
+        ),
+        EndpointAccess.readOnly,
+      );
+      expect(
+        isEndpointEnabled(
+          env({'management.endpoints.access.max-permitted': 'none'}),
+          health,
+        ),
+        isFalse,
+      );
+    });
+
+    test('the keys Spring Boot 4 removed are not read here', () {
+      expect(
+        isEndpointEnabled(
+          env({
+            'management.endpoint.health.enabled': 'false',
+            'management.endpoints.enabled-by-default': 'false',
+          }),
+          health,
+        ),
+        isTrue,
+        reason: 'SpringApplication stops the start before, naming .access',
+      );
+    });
+
+    test('Access.cap', () {
+      expect(
+        EndpointAccess.unrestricted.cap(EndpointAccess.readOnly),
+        EndpointAccess.readOnly,
+      );
+      expect(
+        EndpointAccess.none.cap(EndpointAccess.unrestricted),
+        EndpointAccess.none,
       );
     });
   });
@@ -349,7 +378,7 @@ void main() {
       final endpoint = endpoints.single;
       expect(endpoint.id, EndpointId.of('features'));
       expect(endpoint.beanName, 'featuresEndpoint');
-      expect(endpoint.enableByDefault, isTrue);
+      expect(endpoint.defaultAccess, EndpointAccess.unrestricted);
       expect([for (final op in endpoint.operations) op.name], ['all', 'one']);
       expect(endpoint.operations.last.selectors.single.name, 'name');
       expect(endpoint.operations.first.className, 'Features');
@@ -370,7 +399,7 @@ void main() {
       final endpoint = EndpointDiscoverer(context.beanFactory)
           .getEndpoints()
           .single;
-      expect(endpoint.enableByDefault, isFalse);
+      expect(endpoint.defaultAccess, EndpointAccess.none);
       final echo = endpoint.operations.first;
       expect(
         () => echo.invoke(InvocationContext()),

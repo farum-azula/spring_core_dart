@@ -12,13 +12,15 @@
 import 'dart:async' as _i3;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/conditions.dart' as _i16;
+import 'package:spring_boot_dart/src/conditions.dart' as _i17;
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
-    as _i11;
-import 'package:spring_boot_starter_ai/src/decision/decision.dart' as _i15;
+    as _i12;
+import 'package:spring_boot_starter_ai/src/decision/decision.dart' as _i16;
 import 'package:spring_boot_starter_ai/src/decision/decision_model_observation.dart'
-    as _i14;
+    as _i15;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i10;
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart'
+    as _i11;
 import 'package:spring_boot_starter_ai/src/openai_decision/openai_decision_api.dart'
     as _i2;
 import 'package:spring_boot_starter_ai/src/openai_decision/openai_decision_configuration.dart'
@@ -26,7 +28,7 @@ import 'package:spring_boot_starter_ai/src/openai_decision/openai_decision_confi
 import 'package:spring_boot_starter_ai/src/openai_decision/openai_decision_messages.dart'
     as _i5;
 import 'package:spring_boot_starter_ai/src/openai_decision/openai_decision_model.dart'
-    as _i13;
+    as _i14;
 import 'package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart'
     as _i8;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
@@ -34,12 +36,12 @@ import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
-    as _i12;
+    as _i13;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i7;
 
-import 'openai_decision.spring.introspection.dart' as _i17;
-import 'openai_decision.spring.properties.dart' as _i18;
+import 'openai_decision.spring.introspection.dart' as _i18;
+import 'openai_decision.spring.properties.dart' as _i19;
 
 part 'openai_decision.spring.proxies.dart';
 
@@ -79,8 +81,15 @@ class _$OpenAiDecisionConfigurationConfiguration
     _i1.Environment environment,
     _i9.AiResponseErrorHandler? errorHandler,
     _i10.ApiKey? apiKey,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment, errorHandler, apiKey];
+    final _$args = <Object?>[
+      properties,
+      environment,
+      errorHandler,
+      apiKey,
+      connectionDetails,
+    ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiDecisionGroup'] = _$args;
     }
@@ -102,6 +111,7 @@ class _$OpenAiDecisionConfigurationConfiguration
         (_$args[1] as _i1.Environment),
         (_$args[2] as _i9.AiResponseErrorHandler?),
         (_$args[3] as _i10.ApiKey?),
+        (_$args[4] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiDecisionGroup(
@@ -112,11 +122,14 @@ class _$OpenAiDecisionConfigurationConfiguration
         qualifier: r'openAiApiKey',
         name: r'apiKey',
       ),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i11.AiApiKeyContributor openAiDecisionApiKeys(
+  _i12.AiApiKeyContributor openAiDecisionApiKeys(
     _i8.OpenAiDecisionProperties properties,
     _i1.Environment environment,
   ) {
@@ -124,13 +137,13 @@ class _$OpenAiDecisionConfigurationConfiguration
     this._$arguments[r'openAiDecisionApiKeys'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'openAiDecisionApiKeys')
-          as _i11.AiApiKeyContributor);
+          as _i12.AiApiKeyContributor);
     } finally {
       this._$arguments.remove(r'openAiDecisionApiKeys');
     }
   }
 
-  _i11.AiApiKeyContributor _$openAiDecisionApiKeys(_i1.DependencyResolver r) {
+  _i12.AiApiKeyContributor _$openAiDecisionApiKeys(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'openAiDecisionApiKeys');
     if (_$args != null) {
       return super.openAiDecisionApiKeys(
@@ -145,21 +158,24 @@ class _$OpenAiDecisionConfigurationConfiguration
   }
 
   @override
-  _i12.AllowedAddressesContributor openAiDecisionAddresses(
+  _i13.AllowedAddressesContributor openAiDecisionAddresses(
     _i8.OpenAiDecisionProperties properties,
     _i1.Environment environment,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[properties, environment];
-    this._$arguments[r'openAiDecisionAddresses'] = _$args;
+    final _$args = <Object?>[properties, environment, connectionDetails];
+    if (!_$args.contains(null)) {
+      this._$arguments[r'openAiDecisionAddresses'] = _$args;
+    }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiDecisionAddresses')
-          as _i12.AllowedAddressesContributor);
+          as _i13.AllowedAddressesContributor);
     } finally {
       this._$arguments.remove(r'openAiDecisionAddresses');
     }
   }
 
-  _i12.AllowedAddressesContributor _$openAiDecisionAddresses(
+  _i13.AllowedAddressesContributor _$openAiDecisionAddresses(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'openAiDecisionAddresses');
@@ -167,22 +183,27 @@ class _$OpenAiDecisionConfigurationConfiguration
       return super.openAiDecisionAddresses(
         (_$args[0] as _i8.OpenAiDecisionProperties),
         (_$args[1] as _i1.Environment),
+        (_$args[2] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiDecisionAddresses(
       r.dependency<_i8.OpenAiDecisionProperties>(name: r'properties'),
       r.dependency<_i1.Environment>(name: r'environment'),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i13.OpenAiDecisionModel openAiDecisionModel(
+  _i14.OpenAiDecisionModel openAiDecisionModel(
     _i2.OpenAiDecisionApi api,
     _i8.OpenAiDecisionProperties properties,
     _i1.Environment environment,
     _i1.RetryTemplate? retryTemplate,
     _i1.ObservationRegistry? observationRegistry,
-    _i14.DecisionModelObservationConvention? observationConvention,
+    _i15.DecisionModelObservationConvention? observationConvention,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
     final _$args = <Object?>[
       api,
@@ -191,19 +212,20 @@ class _$OpenAiDecisionConfigurationConfiguration
       retryTemplate,
       observationRegistry,
       observationConvention,
+      connectionDetails,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiDecisionModel'] = _$args;
     }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiDecisionModel')
-          as _i13.OpenAiDecisionModel);
+          as _i14.OpenAiDecisionModel);
     } finally {
       this._$arguments.remove(r'openAiDecisionModel');
     }
   }
 
-  _i13.OpenAiDecisionModel _$openAiDecisionModel(_i1.DependencyResolver r) {
+  _i14.OpenAiDecisionModel _$openAiDecisionModel(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'openAiDecisionModel');
     if (_$args != null) {
       return super.openAiDecisionModel(
@@ -212,7 +234,8 @@ class _$OpenAiDecisionConfigurationConfiguration
         (_$args[2] as _i1.Environment),
         (_$args[3] as _i1.RetryTemplate?),
         (_$args[4] as _i1.ObservationRegistry?),
-        (_$args[5] as _i14.DecisionModelObservationConvention?),
+        (_$args[5] as _i15.DecisionModelObservationConvention?),
+        (_$args[6] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiDecisionModel(
@@ -223,8 +246,11 @@ class _$OpenAiDecisionConfigurationConfiguration
       r.optionalDependency<_i1.ObservationRegistry>(
         name: r'observationRegistry',
       ),
-      r.optionalDependency<_i14.DecisionModelObservationConvention>(
+      r.optionalDependency<_i15.DecisionModelObservationConvention>(
         name: r'observationConvention',
+      ),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
       ),
     );
   }
@@ -303,6 +329,11 @@ _i1.BeanModule get $openAiDecisionBeans => _i1.BeanModule(
           optional: true,
           name: r'apiKey',
         ),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) => (r.dependency<_i6.OpenAiDecisionConfiguration>(
         qualifier: r'openAiDecisionConfiguration',
@@ -320,7 +351,7 @@ _i1.BeanModule get $openAiDecisionBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i11.AiApiKeyContributor>(
+    _i1.BeanDefinition<_i12.AiApiKeyContributor>(
       name: r'openAiDecisionApiKeys',
       source: r'package:spring_boot_starter_ai/src/openai_decision/openai_decision_configuration.dart#OpenAiDecisionConfiguration.openAiDecisionApiKeys',
       factoryBeanName: r'openAiDecisionConfiguration',
@@ -349,7 +380,7 @@ _i1.BeanModule get $openAiDecisionBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i12.AllowedAddressesContributor>(
+    _i1.BeanDefinition<_i13.AllowedAddressesContributor>(
       name: r'openAiDecisionAddresses',
       source: r'package:spring_boot_starter_ai/src/openai_decision/openai_decision_configuration.dart#OpenAiDecisionConfiguration.openAiDecisionAddresses',
       factoryBeanName: r'openAiDecisionConfiguration',
@@ -361,6 +392,11 @@ _i1.BeanModule get $openAiDecisionBeans => _i1.BeanModule(
         ),
         _i1.Dependency(_i8.OpenAiDecisionProperties, name: r'properties'),
         _i1.Dependency(_i1.Environment, name: r'environment'),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) =>
           (r.dependency<_i6.OpenAiDecisionConfiguration>(
@@ -378,13 +414,13 @@ _i1.BeanModule get $openAiDecisionBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i13.OpenAiDecisionModel>(
+    _i1.BeanDefinition<_i14.OpenAiDecisionModel>(
       name: r'openAiDecisionModel',
       source: r'package:spring_boot_starter_ai/src/openai_decision/openai_decision_configuration.dart#OpenAiDecisionConfiguration.openAiDecisionModel',
-      types: const [_i13.OpenAiDecisionModel, _i15.DecisionModel],
+      types: const [_i14.OpenAiDecisionModel, _i16.DecisionModel],
       factoryBeanName: r'openAiDecisionConfiguration',
       factoryMethodName: r'openAiDecisionModel',
-      conditions: [const _i16.ConditionalOnMissingBean()],
+      conditions: [const _i17.ConditionalOnMissingBean()],
       dependencies: const [
         _i1.Dependency(
           _i6.OpenAiDecisionConfiguration,
@@ -404,15 +440,20 @@ _i1.BeanModule get $openAiDecisionBeans => _i1.BeanModule(
           name: r'observationRegistry',
         ),
         _i1.Dependency(
-          _i14.DecisionModelObservationConvention,
+          _i15.DecisionModelObservationConvention,
           optional: true,
           name: r'observationConvention',
+        ),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
         ),
       ],
       create: (r) => (r.dependency<_i6.OpenAiDecisionConfiguration>(
         qualifier: r'openAiDecisionConfiguration',
       ) as _$OpenAiDecisionConfigurationConfiguration)._$openAiDecisionModel(r),
-      annotations: const [_i1.Bean(), _i16.ConditionalOnMissingBean()],
+      annotations: const [_i1.Bean(), _i17.ConditionalOnMissingBean()],
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
@@ -643,8 +684,8 @@ _i1.BeanModule get $openAiDecisionBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i17.$openAiDecisionBeansIntrospections,
-    ..._i18.$openAiDecisionBeansPropertiesIntrospections,
+    ..._i18.$openAiDecisionBeansIntrospections,
+    ..._i19.$openAiDecisionBeansPropertiesIntrospections,
   ],
   typeTests: {_i2.OpenAiDecisionApi: (value) => value is _i2.OpenAiDecisionApi},
   typeDepths: {_i2.OpenAiDecisionApi: 1},

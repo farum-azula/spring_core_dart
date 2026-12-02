@@ -14,7 +14,7 @@ import 'package:spring_boot_starter_ai/src/google_genai_image/google_genai_image
 ///       genai:
 ///         api-key: ${GEMINI_API_KEY}
 ///         image:
-///           model: gemini-2.5-flash-image
+///           model: gemini-3.1-flash-image
 ///           aspect-ratio: '16:9'
 /// ```
 ///
@@ -36,7 +36,7 @@ class GoogleGenAiImageProperties {
   /// `spring.ai.google.genai.api-key`, else none.
   String? apiKey;
 
-  /// The model, such as `gemini-2.5-flash-image`. Required: no default
+  /// The model, such as `gemini-3.1-flash-image`. Required: no default
   /// model.
   String? model;
 

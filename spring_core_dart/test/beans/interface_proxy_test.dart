@@ -95,7 +95,7 @@ final class _Handler implements InvocationHandler {
   Object? invoke(ProxyMethod method, List<Object?> arguments) {
     calls.add('${metadata.annotation<Remote>()!.name}.${method.name}');
     return switch (method.name) {
-      'greet' => Future.value('${arguments[1]}, ${arguments[0]}'),
+      'greet' => Future.syncValue('${arguments[1]}, ${arguments[0]}'),
       _ => calls.length,
     };
   }

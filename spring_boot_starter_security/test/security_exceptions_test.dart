@@ -56,7 +56,8 @@ void main() {
           problem['detail'],
           'Full authentication is required to access this resource',
         );
-        expect(problem['instance'], '/reports/17');
+        // Not filled with the request's path, as Spring Framework 7.1.
+        expect(problem.containsKey('instance'), isFalse);
         expect(response.bodyText, isNot(contains(failure.message)));
       });
     }

@@ -188,9 +188,10 @@ final class ChatClientBuilder {
       this.._defaults.options = _merged(_defaults.options, options);
 
   /// Tools of every request: `ToolCallback`s, `ToolCallbackProvider`s or
-  /// beans with `@Tool` methods.
+  /// beans with `@Tool` methods. An `AsyncToolCallbackProvider` (the MCP
+  /// clients' tools) is resolved again when each request runs.
   ChatClientBuilder defaultTools(List<Object> tools) =>
-      this.._defaults.addTools(ToolCallbacks.from(tools));
+      this.._defaults.addToolsOf(tools);
 
   /// Values given to every tool call, never sent to the model.
   ChatClientBuilder defaultToolContext(Map<String, Object?> context) =>
@@ -303,10 +304,11 @@ final class ChatClientRequestSpec {
       this.._state.options = _merged(_state.options, options);
 
   /// Tools of this request, with the client's: `ToolCallback`s,
-  /// `ToolCallbackProvider`s or beans with `@Tool` methods. Two tools of
-  /// one name are a `StateError`.
+  /// `ToolCallbackProvider`s or beans with `@Tool` methods; an
+  /// `AsyncToolCallbackProvider` (the MCP clients' tools) is resolved when
+  /// the request runs. Two tools of one name are a `StateError`.
   ChatClientRequestSpec tools(List<Object> tools) =>
-      this.._state.addTools(ToolCallbacks.from(tools));
+      this.._state.addToolsOf(tools);
 
   /// Values given to the tool calls of this request, with the client's.
   ChatClientRequestSpec toolContext(Map<String, Object?> context) =>
@@ -336,13 +338,13 @@ final class CallResponseSpec {
 
   /// The answer with the advisors' context.
   Future<ChatClientResponse> chatClientResponse() {
-    if (_state.readResources() case final reading?) {
-      return reading.then((_) => _respond());
+    if (_state.prepare() case final preparing?) {
+      return preparing.then(_respond);
     }
-    return _respond();
+    return _respond(const []);
   }
 
-  Future<ChatClientResponse> _respond() {
+  Future<ChatClientResponse> _respond(List<ToolCallback> resolvedTools) {
     final chain = DefaultCallAdvisorChain(
       [
         ..._state.chainAdvisors().whereType<CallAdvisor>(),
@@ -351,7 +353,7 @@ final class CallResponseSpec {
       observationRegistry: _state.observationRegistry,
       observationConvention: _state.advisorConvention,
     );
-    final request = _state.request(_chatModel);
+    final request = _state.request(_chatModel, resolvedTools);
     final convention = _state.clientConvention;
     final observation = _state.observationRegistry.observation(
       convention.name,
@@ -564,14 +566,14 @@ final class StreamResponseSpec {
 
   /// The responses with the advisors' context.
   Stream<ChatClientResponse> chatClientResponse() =>
-      _state.hasUnreadResources ? _afterReading() : _stream();
+      _state.needsPreparing ? _afterPreparing() : _stream(const []);
 
-  Stream<ChatClientResponse> _afterReading() async* {
-    await _state.readResources();
-    yield* _stream();
+  // Prepared when the stream is listened to: a failure is the stream's.
+  Stream<ChatClientResponse> _afterPreparing() async* {
+    yield* _stream(await _state.prepare() ?? const []);
   }
 
-  Stream<ChatClientResponse> _stream() {
+  Stream<ChatClientResponse> _stream(List<ToolCallback> resolvedTools) {
     final chain = DefaultStreamAdvisorChain(
       [
         ..._state.chainAdvisors().whereType<StreamAdvisor>(),
@@ -580,7 +582,7 @@ final class StreamResponseSpec {
       observationRegistry: _state.observationRegistry,
       observationConvention: _state.advisorConvention,
     );
-    final request = _state.request(_chatModel);
+    final request = _state.request(_chatModel, resolvedTools);
     final registry = _state.observationRegistry;
     final convention = _state.clientConvention;
     if (registry.observation(convention.name).isNoop) {
@@ -690,6 +692,8 @@ final class _RequestState {
   final Map<String, Object?> advisorParams = {};
   ChatOptions? options;
   final List<ToolCallback> tools = [];
+  // Resolved when each request runs: the MCP clients' tools.
+  final List<AsyncToolCallbackProvider> toolProviders = [];
   final Map<String, Object?> toolContext = {};
   TemplateRenderer renderer = const StTemplateRenderer();
   ToolCallingAdvisor? toolCallingAdvisor = const ToolCallingAdvisor();
@@ -767,6 +771,36 @@ final class _RequestState {
       ? Future.wait([?systemResource?.read(), ?userResource?.read()])
       : null;
 
+  /// Whether a run waits for something first: a text of a resource, or
+  /// the tools of [toolProviders].
+  bool get needsPreparing => hasUnreadResources || toolProviders.isNotEmpty;
+
+  /// Reads the texts of the resources and resolves the tools of
+  /// [toolProviders] for this run (the tools, in order), or `null` when
+  /// there is nothing to wait for.
+  Future<List<ToolCallback>>? prepare() {
+    final reading = readResources();
+    if (reading == null && toolProviders.isEmpty) {
+      return null;
+    }
+    return Future.wait([
+      ?reading?.then((_) => const <ToolCallback>[]),
+      for (final provider in toolProviders) provider.resolveToolCallbacks(),
+    ]).then((results) => [for (final result in results) ...result]);
+  }
+
+  /// Adds the tools of [objects]: an [AsyncToolCallbackProvider] kept, to
+  /// be resolved for each run, any other turned into its tools now.
+  void addToolsOf(List<Object> objects) {
+    toolProviders.addAll(objects.whereType<AsyncToolCallbackProvider>());
+    addTools(
+      ToolCallbacks.from([
+        for (final object in objects)
+          if (object is! AsyncToolCallbackProvider) object,
+      ]),
+    );
+  }
+
   void advise(List<Advisor> more, Map<String, Object?> params) {
     advisors.addAll(more);
     advisorParams.addAll(params);
@@ -800,6 +834,7 @@ final class _RequestState {
     ..advisorParams.addAll(advisorParams)
     ..options = options
     ..tools.addAll(tools)
+    ..toolProviders.addAll(toolProviders)
     ..toolContext.addAll(toolContext)
     ..renderer = renderer
     ..toolCallingAdvisor = toolCallingAdvisor
@@ -844,17 +879,28 @@ final class _RequestState {
       params.isEmpty ? text : renderer.render(text, params);
 
   /// The request for the advisors: the system text, the messages, the user
-  /// text with its files, and the options with the tools.
-  ChatClientRequest request(ChatModel chatModel) {
+  /// text with its files, and the options with the tools ([resolvedTools]
+  /// after the others: those of the providers resolved for this run; two
+  /// tools of one name are a `StateError`).
+  ChatClientRequest request(
+    ChatModel chatModel, [
+    List<ToolCallback> resolvedTools = const [],
+  ]) {
     final systemSource = systemResource?.text ?? systemText;
     final userSource = userResource?.text ?? userText;
     final system = systemSource == null
         ? ''
         : _render(systemSource, systemParams);
     final user = userSource == null ? '' : _render(userSource, userParams);
+    final allTools = resolvedTools.isEmpty
+        ? tools
+        : (_RequestState()
+                ..addTools(tools)
+                ..addTools(resolvedTools))
+              .tools;
     final options = (this.options ?? const ChatOptions()).mergedWith(
       ChatOptions(
-        toolCallbacks: List.unmodifiable(tools),
+        toolCallbacks: List.unmodifiable(allTools),
         toolContext: Map.unmodifiable(toolContext),
       ),
     );

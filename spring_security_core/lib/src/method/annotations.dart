@@ -26,8 +26,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 ///
 /// | In the expression | Is |
 /// |---|---|
-/// | `hasRole('ADMIN')`, `hasAnyRole('A', 'B')` | the user has `ROLE_ADMIN` / one of the roles (with the role hierarchy) |
-/// | `hasAuthority('SCOPE_read')`, `hasAnyAuthority(...)` | the user has the authority |
+/// | `hasRole('ADMIN')`, `hasAnyRole('A', 'B')`, `hasAllRoles('A', 'B')` | the user has `ROLE_ADMIN` / one of the roles / all of them (with the role hierarchy) |
+/// | `hasAuthority('SCOPE_read')`, `hasAnyAuthority(...)`, `hasAllAuthorities(...)` | the user has the authority / one of them / all of them |
 /// | `isAuthenticated()`, `isFullyAuthenticated()`, `isAnonymous()` | how the user logged in |
 /// | `permitAll`, `denyAll` | always / never |
 /// | `principal`, `authentication` | the user (`principal.username`), the `Authentication` (`authentication.name`) |
@@ -45,14 +45,17 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 /// }
 /// ```
 ///
-/// On the class, it applies to every method that has no security
-/// annotation of its own (not to getters and setters). The check runs in
-/// the bean's proxy: a call from inside the bean (`this.cancel(...)`) is
-/// not checked, as in Spring, and a bean with security annotations that
-/// cannot be proxied fails the startup. Classes of the bean's package used
-/// by the method (`Order`) are readable in the expression without
-/// `@Introspected`. The password of a `User` and the credentials of an
-/// `Authentication` are not readable.
+/// On the class, it applies to every method that has no `@PreAuthorize`
+/// of its own (not to getters and setters). Each kind of security
+/// annotation is found on its own, method first, then class, as in
+/// Spring: a class `@PreAuthorize` still applies to a method that has only
+/// a `@Secured`, and both must grant. The check runs in the bean's proxy:
+/// a call from inside the bean (`this.cancel(...)`) is not checked, as in
+/// Spring, and a bean with security annotations that cannot be proxied
+/// fails the startup. Classes of the bean's package used by the method
+/// (`Order`) are readable in the expression without `@Introspected`. The
+/// password of a `User` and the credentials of an `Authentication` are not
+/// readable.
 ///
 /// Spring (Java):
 /// ```java
@@ -106,10 +109,13 @@ class PostAuthorize {
 /// listed authorities; the simple form of [PreAuthorize].
 ///
 /// Use it when a list of roles is the whole rule. Write roles with their
-/// prefix (`ROLE_ADMIN`, not `ADMIN`). The role hierarchy applies. A
-/// denied call fails with an `AccessDeniedException`, and a call with no
-/// authentication at all with an
+/// prefix (`ROLE_ADMIN`, not `ADMIN`): the names are full authority names,
+/// compared exactly, so it takes any authority (`books:write`). The role
+/// hierarchy applies. A denied call fails with an `AccessDeniedException`,
+/// and a call with no authentication at all with an
 /// `AuthenticationCredentialsNotFoundException`, before the method runs.
+/// On the class, it applies to every method without a `@Secured` of its
+/// own.
 ///
 /// ```dart
 /// // Refunds are for admins and support staff.
@@ -122,6 +128,10 @@ class PostAuthorize {
 /// @Secured({"ROLE_ADMIN", "ROLE_SUPPORT"})
 /// public void refund(String orderId) { ... }
 /// ```
+///
+/// Unlike Spring, nothing switches it on (`securedEnabled`). An empty list
+/// denies every call (Spring lets every call through), and a name listed
+/// twice fails the startup (Spring fails each call).
 @BeanMethodAnnotation()
 class Secured {
   /// Allows users holding any of the authorities in [value].
@@ -129,6 +139,104 @@ class Secured {
 
   /// The full authority names, such as `ROLE_ADMIN`.
   final List<String> value;
+}
+
+/// Allows a call of a bean method only when the user has one of the
+/// listed roles; the JSR-250 (Jakarta) form of [Secured].
+///
+/// Write roles without their prefix: `@RolesAllowed(['ADMIN'])` looks for
+/// `ROLE_ADMIN`, or for the prefix of a `GrantedAuthorityDefaults` bean.
+/// The prefix is put before each name as it is, so
+/// `@RolesAllowed(['ROLE_ADMIN'])` looks for `ROLE_ROLE_ADMIN`, as in
+/// Spring. The role hierarchy applies, and an empty list denies every
+/// call. A denied call fails with an `AccessDeniedException`, and a call
+/// with no authentication at all with an
+/// `AuthenticationCredentialsNotFoundException`, before the method runs.
+///
+/// [RolesAllowed], [PermitAll] and [DenyAll] are one family: on a member
+/// at most one of them, and the member's own wins over its class's, so a
+/// [PermitAll] method of a `@RolesAllowed` class is open to everyone with
+/// a login. The other security annotations (on the member or its class)
+/// still apply next to them.
+///
+/// ```dart
+/// @Service()
+/// @RolesAllowed(['STAFF'])
+/// class Orders {
+///   // Staff only (from the class).
+///   void ship(String id) { ... }
+///
+///   // Admins only.
+///   @RolesAllowed(['ADMIN'])
+///   void purge() { ... }
+///
+///   // Anyone who logged in, or the anonymous user.
+///   @PermitAll()
+///   String status(String id) => ...;
+/// }
+/// ```
+///
+/// Spring (Java):
+/// ```java
+/// @RolesAllowed("ADMIN")
+/// public void purge() { ... }
+/// ```
+///
+/// Unlike Spring, nothing switches it on (`jsr250Enabled`): the dependency
+/// is enough, as for the other security annotations.
+@BeanMethodAnnotation()
+class RolesAllowed {
+  /// Allows users having any of the roles in [value].
+  const RolesAllowed(this.value);
+
+  /// The role names, without the prefix (`ADMIN`).
+  final List<String> value;
+}
+
+/// Allows every call of a bean method, whoever makes it; the JSR-250
+/// (Jakarta) annotation.
+///
+/// Its use is to open one method of a class whose [RolesAllowed] or
+/// [DenyAll] covers the others: it replaces those of its class only (they
+/// are one family), not a `@PreAuthorize` or `@Secured` of the class, which
+/// still apply. As every secured call here, it needs an authentication
+/// (the anonymous user of the web starter has one): with none at all the
+/// call fails with an `AuthenticationCredentialsNotFoundException`, where
+/// Spring lets it through.
+///
+/// ```dart
+/// @Service()
+/// @RolesAllowed(['ADMIN'])
+/// class Catalog {
+///   @PermitAll()
+///   List<String> titles() => ...;
+/// }
+/// ```
+///
+/// Spring (Java): `@PermitAll`.
+@BeanMethodAnnotation()
+class PermitAll {
+  /// Allows every call.
+  const PermitAll();
+}
+
+/// Denies every call of a bean method, whoever makes it, even an admin;
+/// the JSR-250 (Jakarta) annotation.
+///
+/// On the class, it closes every method without a [RolesAllowed],
+/// [PermitAll] or [DenyAll] of its own. A denied call fails with an
+/// `AccessDeniedException` before the method runs.
+///
+/// ```dart
+/// @DenyAll()
+/// void dropEverything() { ... }
+/// ```
+///
+/// Spring (Java): `@DenyAll`.
+@BeanMethodAnnotation()
+class DenyAll {
+  /// Denies every call.
+  const DenyAll();
 }
 
 /// Before a bean method runs, removes from a collection argument the

@@ -17,7 +17,7 @@ import 'package:spring_boot_starter_ai/src/mcp/client/mcp_client_spec.dart'
     as _i7;
 import 'package:spring_boot_starter_ai/src/mcp/client/mcp_clients.dart' as _i5;
 import 'package:spring_boot_starter_ai/src/mcp/client/mcp_tool_callbacks.dart'
-    as _i9;
+    as _i8;
 import 'package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_configuration.dart'
     as _i3;
 import 'package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart'
@@ -27,7 +27,7 @@ import 'package:spring_boot_starter_ai/src/tool/tool_callback_provider.dart'
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i6;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
-    as _i8;
+    as _i9;
 
 import 'mcp_client_autoconfigure.spring.properties.dart' as _i12;
 
@@ -61,6 +61,7 @@ class _$McpClientConfigurationConfiguration extends _i3.McpClientConfiguration {
     _i1.ResourceLoader? resources,
     _i4.McpClientHandlerRegistry? handlers,
     List<_i7.McpClientCustomizer>? customizers,
+    _i8.McpModernClientScope? clientScope,
   ) {
     final _$args = <Object?>[
       properties,
@@ -71,6 +72,7 @@ class _$McpClientConfigurationConfiguration extends _i3.McpClientConfiguration {
       resources,
       handlers,
       customizers,
+      clientScope,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'mcpClients'] = _$args;
@@ -95,6 +97,7 @@ class _$McpClientConfigurationConfiguration extends _i3.McpClientConfiguration {
         (_$args[5] as _i1.ResourceLoader?),
         (_$args[6] as _i4.McpClientHandlerRegistry?),
         (_$args[7] as List<_i7.McpClientCustomizer>?),
+        (_$args[8] as _i8.McpModernClientScope?),
       );
     }
     return super.mcpClients(
@@ -106,24 +109,25 @@ class _$McpClientConfigurationConfiguration extends _i3.McpClientConfiguration {
       r.optionalDependency<_i1.ResourceLoader>(name: r'resources'),
       r.optionalDependency<_i4.McpClientHandlerRegistry>(name: r'handlers'),
       r.optionalDependencyList<_i7.McpClientCustomizer>(),
+      r.optionalDependency<_i8.McpModernClientScope>(name: r'clientScope'),
     );
   }
 
   @override
-  _i8.AllowedAddressesContributor mcpClientAddresses(
+  _i9.AllowedAddressesContributor mcpClientAddresses(
     _i2.McpStreamableHttpClientProperties http,
   ) {
     final _$args = <Object?>[http];
     this._$arguments[r'mcpClientAddresses'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'mcpClientAddresses')
-          as _i8.AllowedAddressesContributor);
+          as _i9.AllowedAddressesContributor);
     } finally {
       this._$arguments.remove(r'mcpClientAddresses');
     }
   }
 
-  _i8.AllowedAddressesContributor _$mcpClientAddresses(
+  _i9.AllowedAddressesContributor _$mcpClientAddresses(
     _i1.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'mcpClientAddresses');
@@ -138,14 +142,15 @@ class _$McpClientConfigurationConfiguration extends _i3.McpClientConfiguration {
   }
 
   @override
-  _i9.McpToolCallbackProvider mcpToolCallbacks(
+  _i8.McpToolCallbackProvider mcpToolCallbacks(
     _i5.McpClients clients,
     _i2.McpClientModernProperties modern,
-    _i9.McpToolFilter? filter,
-    _i9.McpToolNamePrefixGenerator? names,
-    _i9.McpModernToolFilter? modernFilter,
-    _i9.McpModernToolNamePrefixGenerator? modernNames,
-    _i9.ToolContextToMcpMetaConverter? metaConverter,
+    _i8.McpToolFilter? filter,
+    _i8.McpToolNamePrefixGenerator? names,
+    _i8.McpModernToolFilter? modernFilter,
+    _i8.McpModernToolNamePrefixGenerator? modernNames,
+    _i8.ToolContextToMcpMetaConverter? metaConverter,
+    _i8.McpModernClientScope? clientScope,
   ) {
     final _$args = <Object?>[
       clients,
@@ -155,43 +160,46 @@ class _$McpClientConfigurationConfiguration extends _i3.McpClientConfiguration {
       modernFilter,
       modernNames,
       metaConverter,
+      clientScope,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'mcpToolCallbacks'] = _$args;
     }
     try {
       return (this._$beanFactory.getBeanByName(r'mcpToolCallbacks')
-          as _i9.McpToolCallbackProvider);
+          as _i8.McpToolCallbackProvider);
     } finally {
       this._$arguments.remove(r'mcpToolCallbacks');
     }
   }
 
-  _i9.McpToolCallbackProvider _$mcpToolCallbacks(_i1.DependencyResolver r) {
+  _i8.McpToolCallbackProvider _$mcpToolCallbacks(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'mcpToolCallbacks');
     if (_$args != null) {
       return super.mcpToolCallbacks(
         (_$args[0] as _i5.McpClients),
         (_$args[1] as _i2.McpClientModernProperties),
-        (_$args[2] as _i9.McpToolFilter?),
-        (_$args[3] as _i9.McpToolNamePrefixGenerator?),
-        (_$args[4] as _i9.McpModernToolFilter?),
-        (_$args[5] as _i9.McpModernToolNamePrefixGenerator?),
-        (_$args[6] as _i9.ToolContextToMcpMetaConverter?),
+        (_$args[2] as _i8.McpToolFilter?),
+        (_$args[3] as _i8.McpToolNamePrefixGenerator?),
+        (_$args[4] as _i8.McpModernToolFilter?),
+        (_$args[5] as _i8.McpModernToolNamePrefixGenerator?),
+        (_$args[6] as _i8.ToolContextToMcpMetaConverter?),
+        (_$args[7] as _i8.McpModernClientScope?),
       );
     }
     return super.mcpToolCallbacks(
       r.dependency<_i5.McpClients>(name: r'clients'),
       r.dependency<_i2.McpClientModernProperties>(name: r'modern'),
-      r.optionalDependency<_i9.McpToolFilter>(name: r'filter'),
-      r.optionalDependency<_i9.McpToolNamePrefixGenerator>(name: r'names'),
-      r.optionalDependency<_i9.McpModernToolFilter>(name: r'modernFilter'),
-      r.optionalDependency<_i9.McpModernToolNamePrefixGenerator>(
+      r.optionalDependency<_i8.McpToolFilter>(name: r'filter'),
+      r.optionalDependency<_i8.McpToolNamePrefixGenerator>(name: r'names'),
+      r.optionalDependency<_i8.McpModernToolFilter>(name: r'modernFilter'),
+      r.optionalDependency<_i8.McpModernToolNamePrefixGenerator>(
         name: r'modernNames',
       ),
-      r.optionalDependency<_i9.ToolContextToMcpMetaConverter>(
+      r.optionalDependency<_i8.ToolContextToMcpMetaConverter>(
         name: r'metaConverter',
       ),
+      r.optionalDependency<_i8.McpModernClientScope>(name: r'clientScope'),
     );
   }
 }
@@ -212,6 +220,7 @@ const _$target3 = _i1.AopTarget(
   r'McpToolCallbackProvider',
   types: [
     r'McpToolCallbackProvider',
+    r'AsyncToolCallbackProvider',
     r'ToolCallbackProvider',
     r'InitializingBean',
     r'DisposableBean',
@@ -375,6 +384,11 @@ _i1.BeanModule get $mcpClientAutoconfigureBeans => _i1.BeanModule(
           name: r'handlers',
         ),
         _i1.Dependency.collection(_i7.McpClientCustomizer, optional: true),
+        _i1.Dependency(
+          _i8.McpModernClientScope,
+          optional: true,
+          name: r'clientScope',
+        ),
       ],
       create: (r) => (r.dependency<_i3.McpClientConfiguration>(
         qualifier: r'mcpClientConfiguration',
@@ -397,7 +411,7 @@ _i1.BeanModule get $mcpClientAutoconfigureBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i8.AllowedAddressesContributor>(
+    _i1.BeanDefinition<_i9.AllowedAddressesContributor>(
       name: r'mcpClientAddresses',
       source: r'package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_configuration.dart#McpClientConfiguration.mcpClientAddresses',
       factoryBeanName: r'mcpClientConfiguration',
@@ -434,11 +448,12 @@ _i1.BeanModule get $mcpClientAutoconfigureBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i9.McpToolCallbackProvider>(
+    _i1.BeanDefinition<_i8.McpToolCallbackProvider>(
       name: r'mcpToolCallbacks',
       source: r'package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_configuration.dart#McpClientConfiguration.mcpToolCallbacks',
       types: const [
-        _i9.McpToolCallbackProvider,
+        _i8.McpToolCallbackProvider,
+        _i11.AsyncToolCallbackProvider,
         _i11.ToolCallbackProvider,
         _i1.InitializingBean,
         _i1.DisposableBean,
@@ -469,26 +484,31 @@ _i1.BeanModule get $mcpClientAutoconfigureBeans => _i1.BeanModule(
         ),
         _i1.Dependency(_i5.McpClients, name: r'clients'),
         _i1.Dependency(_i2.McpClientModernProperties, name: r'modern'),
-        _i1.Dependency(_i9.McpToolFilter, optional: true, name: r'filter'),
+        _i1.Dependency(_i8.McpToolFilter, optional: true, name: r'filter'),
         _i1.Dependency(
-          _i9.McpToolNamePrefixGenerator,
+          _i8.McpToolNamePrefixGenerator,
           optional: true,
           name: r'names',
         ),
         _i1.Dependency(
-          _i9.McpModernToolFilter,
+          _i8.McpModernToolFilter,
           optional: true,
           name: r'modernFilter',
         ),
         _i1.Dependency(
-          _i9.McpModernToolNamePrefixGenerator,
+          _i8.McpModernToolNamePrefixGenerator,
           optional: true,
           name: r'modernNames',
         ),
         _i1.Dependency(
-          _i9.ToolContextToMcpMetaConverter,
+          _i8.ToolContextToMcpMetaConverter,
           optional: true,
           name: r'metaConverter',
+        ),
+        _i1.Dependency(
+          _i8.McpModernClientScope,
+          optional: true,
+          name: r'clientScope',
         ),
       ],
       create: (r) => (r.dependency<_i3.McpClientConfiguration>(
@@ -505,6 +525,12 @@ _i1.BeanModule get $mcpClientAutoconfigureBeans => _i1.BeanModule(
       ],
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
+          _i1.MethodSignature.of(
+            r'resolveToolCallbacks',
+            _$target3,
+            declaringType: r'AsyncToolCallbackProvider',
+            returnType: r'Future',
+          ),
           _i1.MethodSignature.of(
             r'toolCallbacks',
             _$target3,

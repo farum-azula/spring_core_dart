@@ -87,7 +87,6 @@ void main() {
               'title': 'Book not found',
               'status': 404,
               'detail': 'No book 9780000000000',
-              'instance': '/api/books/9780000000000',
               'isbn': '9780000000000',
             },
           );

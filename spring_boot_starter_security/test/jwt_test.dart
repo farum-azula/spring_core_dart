@@ -616,7 +616,7 @@ void main() {
               status: 200,
               json: {
                 'name': 'ada',
-                'authorities': ['SCOPE_read'],
+                'authorities': ['SCOPE_read', 'FACTOR_BEARER'],
               },
             );
       }),

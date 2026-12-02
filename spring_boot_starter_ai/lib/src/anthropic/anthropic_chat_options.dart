@@ -100,8 +100,12 @@ class AnthropicChatOptions extends ChatOptions
   /// Where the model runs: `us` or `eu`.
   final String? inferenceGeo;
 
-  /// The `output_config` of [effort] and [outputSchema] (without its
-  /// `$schema`, which the API does not take), or `null` for neither.
+  /// The `output_config` of [effort] and [outputSchema], or `null` for
+  /// neither. The schema goes as the API takes it: without its `$schema`,
+  /// and every object closed (`additionalProperties: false` unless it says
+  /// otherwise; the API refuses an object without it), nested objects,
+  /// array items, `$defs` and the branches of `anyOf`, `oneOf` and
+  /// `allOf` alike.
   ///
   /// Spring AI (Java): `AnthropicChatOptions.getOutputConfig`.
   AnthropicOutputConfig? get outputConfig {
@@ -114,12 +118,48 @@ class AnthropicChatOptions extends ChatOptions
       format: schema == null
           ? null
           : AnthropicOutputFormat(
-              schema: {
-                for (final MapEntry(:key, :value) in schema.entries)
-                  if (key != r'$schema') key: value,
-              },
+              schema:
+                  _closed({
+                        for (final MapEntry(:key, :value) in schema.entries)
+                          if (key != r'$schema') key: value,
+                      })!
+                      as Map<String, Object?>,
             ),
     );
+  }
+
+  // A copy of [schema] with every object closed.
+  static Object? _closed(Object? schema) {
+    switch (schema) {
+      case final List<Object?> list:
+        return [for (final item in list) _closed(item)];
+      case final Map<Object?, Object?> map:
+        final copy = <String, Object?>{
+          for (final MapEntry(:key, :value) in map.entries)
+            '$key': switch ('$key') {
+              'properties' || r'$defs' || 'definitions' =>
+                value is Map<Object?, Object?>
+                    ? {
+                        for (final MapEntry(:key, :value) in value.entries)
+                          '$key': _closed(value),
+                      }
+                    : value,
+              'items' || 'anyOf' || 'oneOf' || 'allOf' => _closed(value),
+              _ => value,
+            },
+        };
+        final type = copy['type'];
+        final isObject =
+            type == 'object' ||
+            (type is List<Object?> && type.contains('object')) ||
+            copy['properties'] is Map;
+        if (isObject) {
+          copy.putIfAbsent('additionalProperties', () => false);
+        }
+        return copy;
+      default:
+        return schema;
+    }
   }
 
   /// Fails when some [citationDocuments] enable citations and others do

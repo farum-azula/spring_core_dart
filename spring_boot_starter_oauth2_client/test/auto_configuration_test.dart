@@ -93,7 +93,7 @@ void main() {
       );
       expect(
         context.getBean<OidcIdTokenDecoder>(),
-        isA<TokenEndpointOidcIdTokenDecoder>(),
+        isA<JwkSetOidcIdTokenDecoder>(),
       );
       expect(
         context.getBean<OAuth2UserService<OidcUserRequest, OidcUser>>(),
@@ -104,7 +104,7 @@ void main() {
             .getBean<
               OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest>
             >(),
-        isA<DefaultRefreshTokenTokenResponseClient>(),
+        isA<RestClientRefreshTokenTokenResponseClient>(),
       );
 
       // Client credentials end to end, through the application's

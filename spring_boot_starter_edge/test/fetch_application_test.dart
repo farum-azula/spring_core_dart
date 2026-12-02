@@ -297,7 +297,7 @@ void main() {
       expect(response.status, 200);
       expect(await jsonOf(response), {
         'name': 'ada',
-        'authorities': ['ROLE_USER'],
+        'authorities': ['ROLE_USER', 'FACTOR_BEARER'],
       });
     });
 

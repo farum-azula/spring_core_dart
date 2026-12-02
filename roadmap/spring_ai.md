@@ -213,13 +213,16 @@ group with the key as a sensitive header and its host contributed to the
 allowed addresses. Wire formats checked against the vendors' docs on
 28 November 2026; each is read again when its provider is built.
 
-- **Anthropic** (`/v1/messages`): `Authorization: Bearer` (`x-api-key` is
-  the legacy fallback), `anthropic-version: 2026-10-21` (no `temperature`,
-  `top_p`, `top_k`: a 400 on that version; dropped with a warning as in
-  Spring), `output_config.format` / `effort`, thinking (`adaptive`,
-  `enabled` with a budget, `display`), prompt caching
-  (`cache-options.strategy`, TTL), citations, the web search tool, service
-  tier, inference geo; the SSE events `message_start` …
+- **Anthropic** (`/v1/messages`): the key in `x-api-key`; an OAuth access
+  token of `ANTHROPIC_AUTH_TOKEN` (no key set) in `Authorization: Bearer`
+  with `anthropic-beta: oauth-2025-04-20`; `anthropic-version:
+  2026-10-21` (no `temperature`, `top_p`, `top_k`: a 400 on that
+  version; dropped with a warning as in Spring), `output_config.format` /
+  `effort`, thinking (`adaptive`, `enabled` with a budget, `display`),
+  prompt caching (`cache-options.strategy`, TTL), citations, the web
+  search tool (`web_search_20260318`, `allowed-callers`), Agent Skills
+  without betas (out of beta since August 2026), service tier, inference
+  geo; the SSE events `message_start` …
   `message_stop`; 429 / 529 with `retry-after` and `x-should-retry`.
 - **OpenAI**: `OpenAiChatModel` (Chat Completions) and
   `OpenAiResponsesChatModel` (`spring.ai.openai.chat.api: responses`,
@@ -229,7 +232,9 @@ allowed addresses. Wire formats checked against the vendors' docs on
   Groq through `base-url: https://api.groq.com/openai/v1`, tested on
   recorded answers.
 - **Google GenAI on the Interactions API**: `POST /v1beta/interactions`
-  (`x-goog-api-key`, `Api-Revision`), snake_case, steps and their SSE
+  (`x-goog-api-key`; no `Api-Revision`, which Google ignores since the
+  legacy schema went on 8 June 2026 and a browser's preflight refuses),
+  snake_case, steps and their SSE
   events; **`store: false` by default** (nothing kept on Google's servers
   unless asked); thinking level, response format, tools. Embeddings on
   `embedContent` / `batchEmbedContents`. Not possible yet: Vertex AI (the
@@ -371,8 +376,10 @@ prompt templates, tool argument augmentation, tool results as parts,
 the Lucene (BM25 in Dart) and decision tool indexes, ETL types; MCP
 modern naming, `ToolContextToMcpMetaConverter`, properties, annotation
 attributes, client handlers. Not portable: Google's explicit context
-cache (the Interactions API has none), Azure credentials, the MCP modern
-client scopes and multi round-trip requests.
+cache (the Interactions API has none), Azure credentials. The MCP modern
+client scopes and multi round-trip requests came in 0.11.1 (an
+`AsyncToolCallbackProvider` that `ChatClient` awaits for each request,
+where Spring's getter blocks).
 
 Decided (29 November 2026): the JDBC session repository stays in the
 starter with the data starter (its module measured at 129 KB of an

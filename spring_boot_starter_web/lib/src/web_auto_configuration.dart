@@ -1,4 +1,5 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_web/src/api_versioning.dart';
 import 'package:spring_boot_starter_web/src/config/config.dart';
 import 'package:spring_boot_starter_web/src/config/web_properties.dart';
 import 'package:spring_boot_starter_web/src/cors.dart';
@@ -81,7 +82,9 @@ CorsConfigurationSource? _corsConfigurationSource(DependencyResolver r) {
 /// - `requestMappingHandlerMapping` — the controllers, with the
 ///   `WebMvcConfigurer` beans' interceptors, CORS mappings and argument
 ///   resolvers, the `CorsConfigurationSource` bean named
-///   `corsConfigurationSource` and the [HandlerExceptionResolver] beans;
+///   `corsConfigurationSource`, the [HandlerExceptionResolver] beans and
+///   the `mvcApiVersionStrategy` bean of the API version routing (in the
+///   build with `spring.mvc.apiversion.enabled: true`);
 /// - `resourceHandlerMapping` — the static resources, asked after the
 ///   controllers: `spring.web.resources.static-locations` under
 ///   `spring.mvc.static-path-pattern` (unless
@@ -95,12 +98,12 @@ CorsConfigurationSource? _corsConfigurationSource(DependencyResolver r) {
 /// - `httpSessionRepository`, `httpSessionManager`, `httpSessionFilter` —
 ///   `request.getSession()` (`server.session.*`), sessions in
 ///   memory unless the application declares an [HttpSessionRepository];
-/// - `forwardedHeaderFilter`, with `server.forward-headers-strategy` set
-///   to `native` or `framework` — [ForwardedHeaderFilter], first of all
-///   filters: behind a reverse proxy, the scheme, host, port and client
-///   address the proxy forwards, from the proxies of
-///   `server.forward-headers.trusted-proxies` only (loopback and private
-///   networks by default).
+/// - `forwardedHeaderFilter`, with `server.request.header.forwarded.strategy`
+///   set to `web-server` or `framework` — [ForwardedHeaderFilter], first of
+///   all filters: behind a reverse proxy, the scheme, host, port and client
+///   address the proxy forwards, in the form `naming` says, from the
+///   proxies of `server.request.header.forwarded.trusted-proxies` only
+///   (loopback and private networks by default).
 /// - `dispatcherHandler` — the [HttpHandler]: the [WebFilter] beans, then
 ///   the [HandlerMapping] beans;
 /// - `webServerStartStopLifecycle` — starts and stops the server with the
@@ -187,6 +190,18 @@ final webMvcAutoConfiguration = <BeanDefinition<Object>>[
           ..addCorsMappings(cors)
           ..addArgumentResolvers(resolvers);
       }
+      final versions = r.optionalDependency<ApiVersionStrategy>();
+      // Versioning asked for, its routing out of the build: say so rather
+      // than serve every request as if unversioned.
+      if (versions == null &&
+          !r.containsBean('mvcApiVersionStrategy') &&
+          asksForApiVersioning(r.dependency<MvcSettings>().apiversion)) {
+        throw StateError(
+          'spring.mvc.apiversion.* is set, but the API version routing is '
+          'not in the build: set spring.mvc.apiversion.enabled: true in '
+          'application.yml (or application.properties) and build again',
+        );
+      }
       return RequestMappingHandlerMapping(
         beanFactory: r.dependency<ListableBeanFactory>(),
         writer: r.dependency<ResponseWriter>(),
@@ -200,6 +215,7 @@ final webMvcAutoConfiguration = <BeanDefinition<Object>>[
             r.optionalDependencyList<HandlerExceptionResolver>() ??
             const <HandlerExceptionResolver>[],
         multipartResolver: r.dependency<MultipartResolver>(),
+        apiVersionStrategy: versions,
       );
     },
   ),
@@ -290,13 +306,14 @@ final webMvcAutoConfiguration = <BeanDefinition<Object>>[
       ConditionGroup('$_source.forwardedHeaderFilter', [_OnForwardHeaders()]),
     ],
     create: (r) {
+      final forwarded = r.dependency<ServerSettings>().request.header.forwarded;
       final proxies = [
-        for (final part
-            in r.dependency<ServerSettings>().forwardHeaders.trustedProxies ??
-                const <String>[])
+        for (final part in forwarded.trustedProxies ?? const <String>[])
           if (part.trim().isNotEmpty) part.trim(),
       ];
       return ForwardedHeaderFilter(
+        naming: forwarded.naming,
+        usePrefix: forwarded.usePrefix,
         trustedProxies: proxies.isEmpty ? null : proxies,
       );
     },
@@ -476,9 +493,6 @@ CacheControl? _cacheControl(WebResourcesCacheControlSettings settings) {
   return control.headerValue == null ? null : control;
 }
 
-// server.forward-headers-strategy=native or framework. The condition is
-// decided before any bean exists, so it binds the setting itself; another
-// value than none, native and framework stops the start.
 // The pool of isolates: in the application's first isolate, when
 // `server.isolates.*` ask for one.
 final class _OnIsolatePool implements Condition {
@@ -505,14 +519,23 @@ final class _OnServerIsolate implements Condition {
   String toString() => 'an isolate of the server pool';
 }
 
+// server.request.header.forwarded.strategy=web-server or framework. The
+// condition is decided before any bean exists, so it binds the setting
+// itself; another value than none, web-server and framework stops the
+// start.
 final class _OnForwardHeaders implements Condition {
   const _OnForwardHeaders();
 
   @override
   bool matches(ConditionContext context) => switch (bindServerSettings(
     context.environment,
-  ).forwardHeadersStrategy) {
-    ForwardHeadersStrategy.none => false,
-    ForwardHeadersStrategy.native || ForwardHeadersStrategy.framework => true,
+  ).request.header.forwarded.strategy) {
+    ForwardedHeaderStrategy.none => false,
+    ForwardedHeaderStrategy.webServer ||
+    ForwardedHeaderStrategy.framework => true,
   };
+
+  @override
+  String toString() =>
+      'server.request.header.forwarded.strategy is web-server or framework';
 }

@@ -275,7 +275,7 @@ HttpSecurity oauth2Http(
         .clientRegistrationRepository(registrations)
         .tokenEndpoint(
           (token) => token.accessTokenResponseClient(
-            DefaultAuthorizationCodeTokenResponseClient(provider.transport),
+            RestClientAuthorizationCodeTokenResponseClient(provider.transport),
           ),
         )
         .userInfoEndpoint(

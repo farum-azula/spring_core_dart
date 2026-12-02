@@ -129,7 +129,7 @@ properties in requests are ignored.
 | StockChanged event | `id: 7`, `event: stock`, `data: {"isbn": "...", "available": 4}` |
 | ChatMessage | `{"from": "ada", "text": "Hi", "at": "2026-10-27T17:27:03.382Z"}`; clients may send only `{"text": "..."}` |
 | Log line | `{"time": "...", "level": "WARN", "logger": "neon.audit", "message": "...", "fields": {"request": "8f3a..."}}`; filtered with `?level=warn&logger=neon&q=text&limit=100` |
-| Problem | `{"type": "about:blank", "title": "Not Found", "status": 404, "detail": "...", "instance": "/api/books/..."}`. A 400 from `@Valid` adds `"errors": [{"field": "isbn", "message": "...", "rejectedValue": "12"}]`, with the messages in the language of `Accept-Language` (English or Japanese) |
+| Problem | `{"type": "about:blank", "title": "Not Found", "status": 404, "detail": "..."}` (no `instance`: Spring Framework 7.1 no longer fills it with the path). A 400 from `@Valid` adds `"errors": [{"field": "isbn", "message": "...", "rejectedValue": "12"}]`, with the messages in the language of `Accept-Language` (English or Japanese) |
 
 Also served:
 

@@ -1016,8 +1016,10 @@ written as functions.
   asked.
 - References: `AggregateReference` or `@Reference(Author) int authorId`
   (Spring Data JDBC has only the first), with foreign keys, `@OnDelete`
-  (Hibernate's name) and `@Unique` / `@UniqueConstraint` (JPA's names);
-  Spring Data JDBC leaves the schema to you.
+  (Hibernate's name) and `@Unique` / `@UniqueConstraint` (JPA's names).
+  Spring Data JDBC 4.2 writes the foreign keys of an `AggregateReference`
+  in the schema it generates (and in its Liquibase changesets), but has
+  no `@OnDelete`, no unique constraints and no `@Reference` on a plain id.
 - `@Transactional(transactionManager: 'x')` instead of a positional value;
   every exception rolls back unless listed in `noRollbackFor` (Dart has
   no checked exceptions); when `rollbackFor` and `noRollbackFor` both match,

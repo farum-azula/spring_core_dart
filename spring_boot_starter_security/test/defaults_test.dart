@@ -56,7 +56,10 @@ void main() {
           .get('/api/me', headers: basic('user', 'secret'))
           .andExpect(
             status: 200,
-            json: {'name': 'user', 'authorities': <String>[]},
+            json: {
+              'name': 'user',
+              'authorities': ['FACTOR_PASSWORD'],
+            },
           );
       await mvc
           .get('/api/me', headers: basic('user', 'other'))

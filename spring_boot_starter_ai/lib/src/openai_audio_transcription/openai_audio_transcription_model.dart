@@ -130,7 +130,7 @@ final class OpenAiAudioTranscriptionModel extends TranscriptionModel {
         _ => throw StateError(
           'No OpenAI transcription model: set '
           'spring.ai.openai.audio.transcription.model (such as '
-          "gpt-4o-transcribe) or the prompt's model option",
+          "gpt-transcribe) or the prompt's model option",
         ),
       };
 

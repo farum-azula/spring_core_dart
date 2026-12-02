@@ -271,6 +271,45 @@ void main() {
   });
 
   group('errors', () {
+    test(
+      'a response with an invalid Content-Type fails, as Spring 7.1',
+      () async {
+        server
+          ..when(HttpMethod.get, '/v1/twice').respond(
+            200,
+            body: '{"a": 1}',
+            headers: {
+              'Content-Type':
+                  'application/json; charset=utf-8; '
+                  'charset=latin1',
+            },
+          )
+          ..when(HttpMethod.get, '/v1/novalue').respond(
+            200,
+            body: 'text',
+            headers: {'Content-Type': 'text/plain;flowed'},
+          )
+          ..when(HttpMethod.get, '/v1/empty').respond(
+            200,
+            body: 'text',
+            headers: {'Content-Type': ''},
+          );
+        await expectLater(
+          rest.get().uri('/twice').retrieve().body(_json),
+          throwsA(isA<InvalidMediaTypeException>()),
+        );
+        await expectLater(
+          rest.get().uri('/novalue').retrieve().body<String>(),
+          throwsA(isA<InvalidMediaTypeException>()),
+        );
+        // An empty Content-Type is none, as Spring's getContentType.
+        expect(
+          await rest.get().uri('/empty').retrieve().body<String>(),
+          'text',
+        );
+      },
+    );
+
     test('4xx, 5xx and their bodies', () async {
       server
         ..when(HttpMethod.get, '/v1/missing').respond(

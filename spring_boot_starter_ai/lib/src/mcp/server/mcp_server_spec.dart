@@ -1,4 +1,5 @@
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart';
+import 'package:spring_boot_starter_ai/src/mcp/server/mcp_request_state.dart';
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server.dart';
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server_features.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_execution_exception.dart';
@@ -99,6 +100,13 @@ final class McpServerSpec {
   ToolExecutionExceptionProcessor toolExecutionExceptionProcessor =
       const DefaultToolExecutionExceptionProcessor();
 
+  /// What seals the state of an input-required result, or `null` for an
+  /// HMAC codec with a random key of the process.
+  McpRequestStateCodec? requestStateCodec;
+
+  /// The most rounds of input of a request in a session.
+  int maxInputRounds = McpServer.defaultMaxInputRounds;
+
   /// The server.
   McpServer build() => McpServer(
     serverInfo,
@@ -126,6 +134,8 @@ final class McpServerSpec {
     requestTimeout: requestTimeout,
     rootsChangeHandlers: [...rootsChangeHandlers],
     toolExecutionExceptionProcessor: toolExecutionExceptionProcessor,
+    requestStateCodec: requestStateCodec,
+    maxInputRounds: maxInputRounds,
   );
 }
 

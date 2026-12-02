@@ -45,3 +45,4 @@ export 'package:spring_core_dart/src/json/object_mapper.dart';
 export 'package:spring_core_dart/src/json/schema/json_schema.dart';
 export 'package:spring_core_dart/src/json/schema/json_schema_generator.dart';
 export 'package:spring_core_dart/src/json/schema/json_schema_source.dart';
+export 'package:spring_core_dart/src/json/stream_constraints.dart';

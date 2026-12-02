@@ -53,7 +53,7 @@ void main() {
             status: 200,
             json: {
               'name': 'ada',
-              'authorities': ['ROLE_USER'],
+              'authorities': ['ROLE_USER', 'FACTOR_PASSWORD'],
             },
           );
     }),

@@ -251,6 +251,12 @@ class OAuth2AuthenticationToken extends AbstractAuthenticationToken {
     super.isAuthenticated = true;
   }
 
+  OAuth2AuthenticationToken._fromBuilder(
+    OAuth2AuthenticationTokenBuilder super.builder,
+  ) : principal = builder._principal,
+      authorizedClientRegistrationId = builder._registrationId,
+      super.fromBuilder();
+
   @override
   final OAuth2User principal;
 
@@ -263,4 +269,52 @@ class OAuth2AuthenticationToken extends AbstractAuthenticationToken {
 
   @override
   String get name => principal.name;
+
+  /// A builder of a changed copy of this token, which stays an
+  /// [OAuth2AuthenticationToken].
+  @override
+  OAuth2AuthenticationTokenBuilder toBuilder() =>
+      OAuth2AuthenticationTokenBuilder._(this);
+}
+
+/// Builds a changed copy of an [OAuth2AuthenticationToken]; get one from
+/// [OAuth2AuthenticationToken.toBuilder].
+///
+/// Spring (Java): `OAuth2AuthenticationToken.Builder` (Spring Security
+/// 7.0).
+final class OAuth2AuthenticationTokenBuilder
+    extends AbstractAuthenticationBuilder<OAuth2AuthenticationTokenBuilder> {
+  OAuth2AuthenticationTokenBuilder._(OAuth2AuthenticationToken super.token)
+    : _principal = token.principal,
+      _registrationId = token.authorizedClientRegistrationId;
+
+  OAuth2User _principal;
+  String _registrationId;
+
+  /// Uses [principal], which must be an [OAuth2User]; throws an
+  /// [ArgumentError] otherwise.
+  @override
+  OAuth2AuthenticationTokenBuilder principal(Object? principal) {
+    if (principal is! OAuth2User) {
+      throw ArgumentError.value(
+        principal,
+        'principal',
+        'principal must be of type OAuth2User',
+      );
+    }
+    _principal = principal;
+    return this;
+  }
+
+  /// Uses the registration [registrationId].
+  OAuth2AuthenticationTokenBuilder authorizedClientRegistrationId(
+    String registrationId,
+  ) {
+    _registrationId = registrationId;
+    return this;
+  }
+
+  @override
+  OAuth2AuthenticationToken build() =>
+      OAuth2AuthenticationToken._fromBuilder(this);
 }

@@ -669,6 +669,12 @@ _i1.BeanModule get $bootPropertiesBeans => _i1.BeanModule(
             returnType: r'JsonDatatypeProperties',
           ),
           _i1.MethodSignature.of(
+            r'factory',
+            _$target12,
+            kind: _i1.MemberKind.getter,
+            returnType: r'JsonFactoryProperties',
+          ),
+          _i1.MethodSignature.of(
             r'schemas',
             _$target12,
             kind: _i1.MemberKind.getter,
@@ -733,6 +739,12 @@ _i1.BeanModule get $bootPropertiesBeans => _i1.BeanModule(
             _$target12,
             kind: _i1.MemberKind.setter,
             returnType: r'JsonDatatypeProperties',
+          ),
+          _i1.MethodSignature.of(
+            r'factory',
+            _$target12,
+            kind: _i1.MemberKind.setter,
+            returnType: r'JsonFactoryProperties',
           ),
           _i1.MethodSignature.of(
             r'schemas',

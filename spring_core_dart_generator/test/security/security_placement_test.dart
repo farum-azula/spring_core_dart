@@ -71,6 +71,114 @@ void main() {
     });
   });
 
+  // The JSR-250 annotations are advice like @Secured: where no proxy runs
+  // them, the build fails rather than leave the method open.
+  group('JSR-250 misplaced', () {
+    misplacedCases({
+      '@RolesAllowed on a private method': (
+        "@Service() class Admin { @RolesAllowed(['ADMIN']) void _wipe() {} "
+            'void call() => _wipe(); }',
+        [
+          '@RolesAllowed on Admin._wipe: a private member',
+          'the method would run unchecked, for anyone',
+        ],
+      ),
+      '@DenyAll on a static method': (
+        '@Service() class Admin { @DenyAll() static void wipe() {} }',
+        ['@DenyAll on Admin.wipe: a static member'],
+      ),
+      '@PermitAll on a method of a @Configuration class': (
+        '@Configuration() class Admin { @PermitAll() void wipe() {} }',
+        ['@PermitAll on Admin.wipe, a @Configuration class'],
+      ),
+      '@RolesAllowed on a @Bean method': (
+        'class Vault {}\n'
+            "@Configuration() class C { @Bean() @RolesAllowed(['ADMIN']) "
+            'Vault vault() => Vault(); }',
+        ['@RolesAllowed on the @Bean method C.vault'],
+      ),
+      '@DenyAll on a field': (
+        '@Service() class S { @DenyAll() int count = 0; }',
+        ['@DenyAll on the field S.count'],
+      ),
+      '@RolesAllowed on an operator': (
+        "@Service() class S { @RolesAllowed(['A']) int operator [](int i) "
+            '=> i; }',
+        ['@RolesAllowed on the operator S.[]'],
+      ),
+      '@RolesAllowed on a class that is no bean': (
+        "@RolesAllowed(['ADMIN']) class Plain { void run() {} }",
+        ['@RolesAllowed on class Plain, and Plain is no bean'],
+      ),
+      '@PermitAll on a method of a class that is no bean': (
+        'class Plain { @PermitAll() void run() {} }',
+        ['@PermitAll on Plain.run, and Plain is no bean'],
+      ),
+      '@DenyAll on a constructor': (
+        '@Service() class S { @DenyAll() S(); }',
+        ['@DenyAll on the constructor S: a constructor is not called through'],
+      ),
+    });
+  });
+
+  placedCase('JSR-250 on a bean, a data repository and an HTTP client', '''
+@Service()
+@RolesAllowed(['STAFF'])
+class Desk {
+  void ship() {}
+
+  @PermitAll()
+  String status() => '';
+
+  @DenyAll()
+  void burn() {}
+}
+
+@Table('docs')
+class Doc {
+  Doc({this.id, required this.owner});
+
+  @Id()
+  int? id;
+
+  String owner;
+}
+
+@Repository()
+abstract interface class DocRepository implements ListCrudRepository<Doc, int> {
+  @RolesAllowed(['ADMIN'])
+  Future<List<Doc>> findByOwner(String owner);
+}
+
+@HttpExchange('/svc')
+abstract interface class Api {
+  @RolesAllowed(['ADMIN'])
+  @GetExchange('/a')
+  Future<String> a();
+}
+
+@Configuration()
+@ImportHttpServices(types: [Api])
+class Clients {}
+''');
+
+  test('JSR-250 annotations make a proxy that carries them', () async {
+    final result = await buildPackage({
+      'lib/src/beans.dart': scanRoot,
+      'lib/src/service.dart':
+          '$starterImports@Service() class Desk { '
+          "@RolesAllowed(['ADMIN']) void purge() {} "
+          '@PermitAll() String status() => ""; '
+          '@DenyAll() void burn() {} }',
+    }, proxyMode: ProxyMode.all);
+    expect(result.errors, isEmpty);
+    final module = moduleText(result);
+    expect(module, contains(r'class _$DeskProxy'));
+    expect(module, contains("RolesAllowed([r'ADMIN'])"));
+    expect(module, contains('PermitAll()'));
+    expect(module, contains('DenyAll()'));
+  });
+
   placedCase('in their places they build', '''
 @Service()
 @PreAuthorize('isAuthenticated()')

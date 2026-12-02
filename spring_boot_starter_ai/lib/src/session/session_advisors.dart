@@ -204,7 +204,13 @@ final class SessionMemoryAdvisor
       SessionContexts.createRequest(sessionId, request.context),
     );
     final filter = _filterOf(request.context).merge(EventFilter.active());
-    final events = await sessionService.getEvents(sessionId, filter);
+    // The window is applied here, so a window that cut the history is
+    // known: what came before every message it kept changed.
+    final view = await sessionService.getEvents(
+      sessionId,
+      filter.withWindow(EventWindow.all),
+    );
+    final events = filter.applyWindow(view);
     var systemPrompt = _PromptHistory.latestStoredSystemPrompt(events);
     if (systemPrompt == null && !_canReturnSystemPrompt(filter)) {
       systemPrompt = await _latestStoredSystemPrompt(sessionId);
@@ -212,6 +218,7 @@ final class SessionMemoryAdvisor
     final messages = _PromptHistory.of(
       events,
       systemPrompt?.message,
+      windowCut: events.length < view.length,
     ).prompt(request.prompt.messages, sessionId);
     final message = _PromptHistory.lastUserOrToolResponse(
       request.prompt.messages,
@@ -593,18 +600,30 @@ final class SessionTurnAdvisor implements CallAdvisor, StreamAdvisor {
 
 /// A session's history as a prompt takes it: the system messages (the
 /// stored system prompt, the summaries' synthetic ones) and the
-/// conversation.
+/// conversation. A model's message whose earlier history changed (carried
+/// over by a compaction, or kept by a window that cut older events) is
+/// marked `AssistantMessage.historyChanged`, so a provider that binds its
+/// reasoning to that history (Anthropic) leaves the reasoning out.
 ///
 /// Spring AI (Java): `PromptHistory` (package-private).
 final class _PromptHistory {
   _PromptHistory(this.system, this.conversation);
 
-  factory _PromptHistory.of(List<SessionEvent> events, Message? systemPrompt) {
+  factory _PromptHistory.of(
+    List<SessionEvent> events,
+    Message? systemPrompt, {
+    bool windowCut = false,
+  }) {
     final system = <Message>[?systemPrompt];
     final conversation = <Message>[];
     for (final event in events) {
       if (event.messageType != MessageType.system) {
-        conversation.add(event.message);
+        conversation.add(switch (event.message) {
+          final AssistantMessage message
+              when windowCut || event.isCarriedOver =>
+            message.withHistoryChanged(),
+          final message => message,
+        });
       } else if (event.isSynthetic) {
         system.add(event.message);
       }

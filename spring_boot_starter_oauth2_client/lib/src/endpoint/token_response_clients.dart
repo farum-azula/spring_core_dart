@@ -99,7 +99,7 @@ class OAuth2ClientCredentialsGrantRequest
 /// @Bean()
 /// OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest>
 /// clientCredentials(HttpTransport transport) =>
-///     DefaultClientCredentialsTokenResponseClient(
+///     RestClientClientCredentialsTokenResponseClient(
 ///       transport,
 ///       parameters: (request) => {'audience': 'https://api.example.com'},
 ///     );
@@ -373,13 +373,13 @@ Map<String, String> clientAuthentication(
 /// request actually used (none when it had none, as a code of Sign in
 /// with Apple's sheet), and the PKCE `code_verifier`.
 ///
-/// Spring (Java): `RestClientAuthorizationCodeTokenResponseClient`
-/// (`DefaultAuthorizationCodeTokenResponseClient` before Spring Security
-/// 6.4); the transport is a parameter instead of `setRestClient`.
-class DefaultAuthorizationCodeTokenResponseClient
+/// Spring (Java): `RestClientAuthorizationCodeTokenResponseClient`, the
+/// default of Spring Security 7 (`DefaultAuthorizationCodeTokenResponseClient`
+/// was removed); the transport is a parameter instead of `setRestClient`.
+class RestClientAuthorizationCodeTokenResponseClient
     extends AbstractTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> {
   /// A client sending through [transport].
-  DefaultAuthorizationCodeTokenResponseClient(
+  RestClientAuthorizationCodeTokenResponseClient(
     super.transport, {
     super.parameters,
     super.clock,
@@ -422,12 +422,13 @@ class DefaultAuthorizationCodeTokenResponseClient
 /// `refresh_token`, and the `scope` when narrowed. When the provider
 /// issues no new refresh token, the old one is kept in the answer.
 ///
-/// Spring (Java): `RestClientRefreshTokenTokenResponseClient`
-/// (`DefaultRefreshTokenTokenResponseClient` before Spring Security 6.4).
-class DefaultRefreshTokenTokenResponseClient
+/// Spring (Java): `RestClientRefreshTokenTokenResponseClient`, the
+/// default of Spring Security 7 (`DefaultRefreshTokenTokenResponseClient`
+/// was removed).
+class RestClientRefreshTokenTokenResponseClient
     extends AbstractTokenResponseClient<OAuth2RefreshTokenGrantRequest> {
   /// A client sending through [transport].
-  DefaultRefreshTokenTokenResponseClient(
+  RestClientRefreshTokenTokenResponseClient(
     super.transport, {
     super.parameters,
     super.clock,
@@ -462,13 +463,13 @@ class DefaultRefreshTokenTokenResponseClient
 /// Gets a token for the client itself: `grant_type=client_credentials`
 /// and the registration's `scope`.
 ///
-/// Spring (Java): `RestClientClientCredentialsTokenResponseClient`
-/// (`DefaultClientCredentialsTokenResponseClient` before Spring Security
-/// 6.4).
-class DefaultClientCredentialsTokenResponseClient
+/// Spring (Java): `RestClientClientCredentialsTokenResponseClient`, the
+/// default of Spring Security 7
+/// (`DefaultClientCredentialsTokenResponseClient` was removed).
+class RestClientClientCredentialsTokenResponseClient
     extends AbstractTokenResponseClient<OAuth2ClientCredentialsGrantRequest> {
   /// A client sending through [transport].
-  DefaultClientCredentialsTokenResponseClient(
+  RestClientClientCredentialsTokenResponseClient(
     super.transport, {
     super.parameters,
     super.clock,

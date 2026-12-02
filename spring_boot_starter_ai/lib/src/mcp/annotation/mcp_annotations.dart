@@ -298,7 +298,12 @@ class McpProgressToken {
 /// gets the `McpCreateMessageRequest`, it returns the
 /// `McpCreateMessageResult` (or a `Future` of it). The clients declare the
 /// `sampling` capability. One method per client; a second fails the
-/// startup.
+/// startup. A 2026-07-28 connection's client answers the sampling input
+/// requests of a multi round-trip request with it (Spring AI 2.1's modern
+/// client does not sample).
+///
+/// The 2026-07-28 revision deprecates sampling: it stays at least until
+/// the first revision on or after 2027-07-28, which may remove it.
 ///
 /// ```dart
 /// @McpSampling(clients: ['books'])
@@ -321,7 +326,10 @@ class McpSampling {
 /// gets the `McpElicitRequest`, it returns the `McpElicitResult` (or a
 /// `Future` of it). The clients declare the `elicitation` capability (its
 /// form mode; URL mode through an `McpClientCustomizer`'s capabilities).
-/// One method per client; a second fails the startup.
+/// One method per client; a second fails the startup. A 2026-07-28
+/// connection's client answers the elicitation input requests of a multi
+/// round-trip request with it (the server's input-required result), and
+/// asks again with the answer.
 ///
 /// Spring AI (Java): `@McpElicitation`.
 @BeanMethodAnnotation()
@@ -335,6 +343,10 @@ class McpElicitation {
 
 /// Makes a bean's method a consumer of the log messages the servers of
 /// [clients] send: its one parameter gets the `McpLoggingMessage`.
+///
+/// The 2026-07-28 revision deprecates logging (a server logs only on the
+/// stream of a request whose client asked for a level): it stays at least
+/// until the first revision on or after 2027-07-28, which may remove it.
 ///
 /// Spring AI (Java): `@McpLogging`.
 @BeanMethodAnnotation()

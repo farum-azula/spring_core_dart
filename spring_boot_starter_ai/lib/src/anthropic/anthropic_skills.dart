@@ -119,8 +119,13 @@ final class AnthropicSkillRecord {
 
 /// The Agent Skills a request loads into its code execution container (8
 /// at most): sent as the body's `container`, with the code execution tool
-/// (unless the application has a tool of that name) and the `anthropic-beta`
-/// header of the skills, the code execution and the Files API.
+/// (unless the application has a tool of that name). The Claude API needs
+/// no `anthropic-beta` for them since Agent Skills, the Files API and the
+/// code execution left the beta (August 2026); Spring AI 2.1 still sends
+/// `skills-2025-10-02`, `code-execution-2025-08-25` and
+/// `files-api-2025-04-14`. A host that still asks for them (a cloud
+/// platform whose Skills are in beta) gets them from the options'
+/// `httpHeaders` (`spring.ai.anthropic.chat.http-headers`).
 ///
 /// ```dart
 /// final options = AnthropicChatOptions(

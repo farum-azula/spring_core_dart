@@ -63,13 +63,12 @@ Why, as the OAuth 2.0 Security BCP (RFC 9700), OAuth 2.0 for Native Apps
 Depends on `spring_boot_dart`, `spring_web_dart` (the HTTP transport),
 `spring_security_core` (`Authentication`, the security context, events),
 `spring_boot_starter_restclient` (the token interceptor on its builders)
-and the logging starter. No JWT signature code here (that is in the security starter,
-with its third-party dependency): the default `OidcIdTokenDecoder`
-(`TokenEndpointOidcIdTokenDecoder`) trusts the ID token it got directly
-from the token endpoint over TLS, as OpenID Connect Core 3.1.3.7 allows;
-the server checks the signature too (part 2). It stays the client's
-default because the refresh of authorized clients uses it, not only the
-app login.
+and the logging starter. The default `OidcIdTokenDecoder` is
+`JwkSetOidcIdTokenDecoder` (release 0.11.1): the ID token's signature is
+checked with the provider's JWK Set, as Spring's
+`OidcIdTokenDecoderFactory` does, for the app login and the refresh of
+authorized clients alike; trusting the token endpoint's TLS, which
+OpenID Connect Core 3.1.3.7 allows, is no longer the default.
 
 **Registrations** (Spring's names and properties):
 

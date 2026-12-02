@@ -34,6 +34,7 @@ workspace:
   - example/supabase/function
   - tool/load_bench
   - tool/edge_checks
+  - tool/spring_inventory
   - extensions/language_server
 
 dev_dependencies:

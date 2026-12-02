@@ -1,0 +1,1222 @@
+# Spring AI 2.1.0 (project `spring-ai`): the rules inside the artifacts
+# that are in. The format is that of scope.yaml (see its header). The
+# port's starters are spring_boot_starter_ai and spring_boot_starter_flutter_ai;
+# every provider is an @HttpExchange interface on an HTTP service group of
+# its own, no vendor SDK (roadmap/spring_ai.md, the owner's decisions of
+# 28 November 2026), and every API is asynchronous (one Dart type for
+# Spring AI's Sync*/Async* pairs).
+
+packages:
+  - match: org.springframework.ai.bedrock.converse
+    gap: roadmap/spring_ai.md
+    note: Amazon Bedrock Converse (its own SigV4 signing), planned for later.
+  - match: org.springframework.ai.model.bedrock.autoconfigure
+    gap: roadmap/spring_ai.md
+    note: Bedrock's AWS connection (region, credentials, profile), with Bedrock Converse.
+  - match: org.springframework.ai.model.bedrock.converse
+    gap: roadmap/spring_ai.md
+    note: Bedrock Converse's properties.
+  - match: org.springframework.ai.model.bedrock.cohere
+    out: Bedrock's older per-model embedding API (Cohere); Bedrock Converse is the one planned.
+    kind: integration
+  - match: org.springframework.ai.model.bedrock.titan
+    out: Bedrock's older per-model embedding API (Titan); Bedrock Converse is the one planned.
+    kind: integration
+  - match: org.springframework.ai.reader.jsoup
+    gap: roadmap/spring_ai.md
+    note: An HTML document reader, planned on package:html.
+  # Done by the generator at build time.
+  - match: org.springframework.ai.tool.support
+    out: Tool definitions read from methods by reflection (ToolDefinitions, ToolUtils); the generator writes each @Tool's definition and schema at build time.
+    kind: generator
+
+  # The vendors' Java SDKs and their HTTP clients.
+  - match: org.springframework.ai.anthropic.http.okhttp
+    out: The OkHttp client of Anthropic's Java SDK and its customizer; AnthropicApi is an @HttpExchange interface on the anthropic HTTP service group, changed with the group's properties or a RestClientHttpServiceGroupConfigurer.
+    kind: differs
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai.openai.http.okhttp
+    out: The OkHttp client of OpenAI's Java SDK and its customizer; each OpenAI model's API is an @HttpExchange interface on its HTTP service group, changed with the group's properties or a RestClientHttpServiceGroupConfigurer.
+    kind: differs
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai.openai.setup
+    out: The setup of OpenAI's Java SDK client (environment variables, provider, base URL); OpenAiConnection resolves a model's connection, as README "OpenAI connection details" says.
+    kind: internal
+  - match: org.springframework.ai.google.genai.schema
+    out: Gemini's tool calling manager and the JSON Schema to OpenAPI schema conversion of Google's SDK; the Interactions API takes the JSON Schema as it is.
+    kind: internal
+
+  # Helpers of Spring AI itself.
+  - match: org.springframework.ai.model.tool.internal
+    out: The Reactor context of a tool call; the port's tool calls are plain Futures and get their ToolContext as an argument.
+    kind: internal
+  - match: org.springframework.ai.vectorstore.filter.antlr4
+    out: The ANTLR parser of the filter text grammar; FilterExpressionTextParser has its own parser of the same grammar.
+    kind: internal
+  - match: org.springframework.ai.mcp.annotation.common
+    out: Helpers of the MCP annotation processing (reflection predicates, icons, meta, legacy and modern conversion); the generator and the port's MCP server do that.
+    kind: internal
+
+  # Integrations the port has no client for.
+  - match: org.springframework.ai.vectorstore.properties
+    out: The common properties of the external vector stores (initialize-schema); the AI starter has SimpleVectorStore only.
+    kind: integration
+
+  # spring-ai-test: Spring AI's own JUnit bases for its providers.
+  - match: org.springframework.ai.test
+    out: JUnit bases and fixtures of Spring AI's own provider tests (tool calling, confirmation, chat options); the port's providers are tested on recorded answers.
+    kind: internal
+
+types:
+  # Wrong matches of other Dart types (see names) and model names.
+  - match: org.springframework.ai.content.Content
+    out: The interface of a text with metadata shared by messages and documents; Message has its parts, Document its text and metadata, with no common interface.
+    kind: differs
+  - match: org.springframework.ai.deepseek.api.DeepSeekApi$ChatModel
+    out: An enum of DeepSeek's model names; a model is a String (spring.ai.deepseek.chat.model).
+    kind: differs
+  - match: org.springframework.ai.mistralai.api.MistralAiApi$*Model
+    out: An enum of Mistral AI's model names; a model is a String (spring.ai.mistralai.*.model).
+    kind: differs
+  - match: org.springframework.ai.mistralai.api.MistralAiModerationApi$Model
+    out: An enum of Mistral AI's model names; a model is a String (spring.ai.mistralai.moderation.model).
+    kind: differs
+  - match: org.springframework.ai.mistralai.ocr.MistralOcrApi$OCRModel
+    out: An enum of Mistral AI's OCR model names; a model is a String (spring.ai.mistralai.ocr.model).
+    kind: differs
+  - match: org.springframework.ai.google.genai.GoogleGenAiChatModel$ChatModel
+    out: An enum of Gemini's model names; a model is a String (spring.ai.google.genai.chat.model).
+    kind: differs
+  - match: org.springframework.ai.google.genai.*ModelName
+    out: An enum of Google's model names; a model is a String.
+    kind: differs
+  - match: org.springframework.ai.ollama.api.OllamaModel
+    out: An enum of Ollama's model names; a model is a String (spring.ai.ollama.chat.model).
+    kind: differs
+  - match: org.springframework.ai.systemone.api.SystemOneModel
+    out: An enum of System One's model names; a model is a String (spring.ai.systemone.decision.model).
+    kind: differs
+  - match: org.springframework.ai.model.*ModelDescription
+    out: The interface of the providers' model name enums; a model is a String.
+    kind: differs
+
+  # Native image hints and bean scanning at build time.
+  - match: org.springframework.ai.*RuntimeHints
+    out: Native image hints; the generator is the port's AOT.
+    kind: generator
+  - match: org.springframework.ai.mcp.aot.McpHints
+    out: Native image hints; the generator is the port's AOT.
+    kind: generator
+  - match: org.springframework.ai.util.json.schema.*SchemaModule*
+    out: The victools schema generator's modules (@ToolParam, @JsonPropertyDescription, nullability); the generator writes @Tool and @McpTool schemas at build time.
+    kind: generator
+  - match: org.springframework.ai.util.json.schema.JsonSchemaGenerator$SchemaOption
+    out: Options of the victools generator; entity<T>() schemas come from core's JsonSchemaGenerator over the introspection, with the ObjectMapper's settings.
+    kind: differs
+  - match: org.springframework.ai.util.json.schema.JsonSchemaUtils
+    out: Schema helpers (OpenAPI conversion, required fields); the generator and core's JsonSchemaGenerator write finished schemas.
+    kind: internal
+  - match: org.springframework.ai.util.JacksonUtils
+    out: Jackson's modules of Spring AI's JSON mapper.
+    kind: jvm
+  - match: org.springframework.ai.util.JsonHelper
+    out: Spring AI's JSON conversion helpers; the ObjectMapper does that.
+    kind: internal
+  - match: org.springframework.ai.util.ParsingUtils
+    out: Camel-case splitting helpers.
+    kind: internal
+  - match: org.springframework.ai.util.ResourceUtils
+    out: Reads a resource's text; Resource does that.
+    kind: internal
+  - match: org.springframework.ai.util.json.schema.SchemaType
+    out: JSON Schema or OpenAPI schema output; every schema is JSON Schema (draft 2020-12), which every provider of the starter takes.
+    kind: differs
+  - match: org.springframework.ai.*AotProcessor
+    out: Ahead-of-time scanning of annotated beans; the generator finds the annotated methods at build time.
+    kind: generator
+  - match: org.springframework.ai.*McpAnnotatedBeans
+    out: The registry of beans with MCP annotations, filled by scanning; the generator lists the annotated methods (McpAnnotatedSpecifications).
+    kind: generator
+
+  # Conditions and properties holders of the auto-configurations.
+  - match: org.springframework.ai.*Condition
+    out: A condition of an auto-configuration; the port's are build switches (AutoConfigurationBuild) and its own conditions.
+    kind: internal
+  - match: org.springframework.ai.model.*Properties$Options
+    out: The holder of a model's options under its properties; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.deepseek.autoconfigure.DeepSeekParentProperties
+    out: The base of DeepSeek's properties holders; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.mistralai.autoconfigure.MistralAiParentProperties
+    out: The base of Mistral AI's properties holders; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.openai.autoconfigure.AbstractOpenAiProperties
+    out: The base of OpenAI's properties holders; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.openai.autoconfigure.OpenAiAutoConfigurationUtil*
+    out: Resolves a model's connection from the common properties; OpenAiConnection does it.
+    kind: internal
+  - match: org.springframework.ai.model.ollama.autoconfigure.OllamaThinkProperties
+    out: The holder of spring.ai.ollama.chat.think; the key is compared on its own.
+    kind: internal
+  - match: org.springframework.ai.model.google.genai.autoconfigure.chat.GoogleGenAiChatProperties$ToolChoiceProperties
+    out: The holder of spring.ai.google.genai.chat.tool-choice.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.chat.client.autoconfigure.ChatClientBuilderProperties*
+    out: The holder of spring.ai.chat.client.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.chat.observation.autoconfigure.ChatObservationProperties
+    out: The holder of spring.ai.chat.observations.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.vectorstore.observation.autoconfigure.VectorStoreObservationProperties
+    out: The holder of spring.ai.vectorstore.observations.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.tool.autoconfigure.ToolCallingProperties*
+    out: The holder of spring.ai.tools.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.retry.autoconfigure.SpringAiRetryProperties*
+    out: The holder of spring.ai.retry.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.chat.client.advisor.toolsearch.autoconfigure.ToolSearchAdvisorProperties*
+    out: The holder of spring.ai.chat.client.tool-search-advisor.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.session.autoconfigure.SessionServiceProperties
+    out: The holder of spring.ai.session.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.session.jdbc.autoconfigure.JdbcSessionRepositoryProperties
+    out: The holder of spring.ai.session.repository.jdbc.*; the keys are compared on their own.
+    kind: internal
+  - match: org.springframework.ai.model.audio.observation.autoconfigure.*
+    gap: unplanned
+    note: The switches that put the text given to a speech model and a transcription's text in the observations (spring.ai.audio.*.observations.*).
+  - match: org.springframework.ai.model.image.observation.autoconfigure.ImageObservationProperties
+    gap: unplanned
+    note: The switch that puts an image prompt in the observations (spring.ai.image.observations.log-prompt).
+  - match: org.springframework.ai.model.ollama.autoconfigure.OllamaConnectionDetails
+    gap: unplanned
+    note: An OllamaConnectionDetails bean giving the base URL before spring.ai.ollama.base-url, as OpenAiConnectionDetails does for OpenAI.
+
+  # The deprecated ChatMemory (sessions replace it).
+  - match: org.springframework.ai.chat.memory.*
+    out: The deprecated ChatMemory and its repositories; sessions (SessionService, SessionAdvisors) replace them.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor*
+    out: An advisor of the deprecated ChatMemory; SessionMemoryAdvisor replaces it.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.chat.client.advisor.api.BaseChatMemoryAdvisor
+    out: The base of the deprecated ChatMemory's advisors; the session advisors replace them.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.chat.client.advisor.LastMaxTokenSizeContentPurger
+    out: Trims a message history to a token budget for the chat memory advisors; a session's WindowCompactionStrategy with CompactionWindow.tokenBudget keeps a history within a budget.
+    kind: differs
+  - match: org.springframework.ai.chat.client.advisor.vectorstore.VectorStoreChatMemoryAdvisor*
+    gap: roadmap/spring_ai.md
+    note: VectorStoreChatMemoryAdvisor, a conversation's earlier messages retrieved from a vector store; listed with the built-in advisors (section 3).
+
+  # ChatClient and its advisors.
+  - match: org.springframework.ai.chat.client.ChatClient$Prompt*Spec
+    out: The Consumer of a system or user spec; Dart has no overloads, so system(text, params:) and user(text, params:, media:) take them as named parameters.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.chat.client.ChatClient$AdvisorSpec
+    out: The Consumer of an advisor spec; advisors(list, params:) takes the advisors and their parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.client.ChatClient$EntityParamSpec
+    out: The Consumer of entity's options; entity<T>(validateSchema:, useProviderStructuredOutput:) takes them as named parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.client.DefaultChatClient*
+    out: ChatClient's implementation; ChatClientBuilder, ChatClientRequestSpec, CallResponseSpec and StreamResponseSpec are concrete classes.
+    kind: internal
+  - match: org.springframework.ai.chat.client.ChatClientExtensionsKt
+    out: Kotlin extensions.
+    kind: jvm
+  - match: org.springframework.ai.chat.client.ChatClientMessageAggregator
+    out: Aggregates a Flux of ChatClientResponse for a consumer; MessageAggregator.aggregating reads a Stream of ChatResponse as it passes.
+    kind: differs
+  - match: org.springframework.ai.chat.client.advisor.UsageAccumulator
+    out: Adds up the usage of a tool loop's rounds; Usage has +, and ToolCallingAdvisor adds every round's usage to its answer.
+    kind: differs
+  - match: org.springframework.ai.support.UsageCalculator
+    out: Adds up the usage of a tool loop's rounds; Usage has +, and ToolCallingAdvisor adds every round's usage to its answer.
+    kind: differs
+  - match: org.springframework.ai.chat.client.advisor.api.BaseAdvisorChain*
+    out: One chain for calls and streams; DefaultCallAdvisorChain and DefaultStreamAdvisorChain are two chains made by the client.
+    kind: differs
+
+  # Observations: the documentations and their key names.
+  - match: org.springframework.ai.chat.client.advisor.observation.AdvisorObservationDocumentation
+    out: The observation's documentation enum; its name is DefaultAdvisorObservationConvention's, its keys AdvisorLowCardinalityKeyNames and AdvisorHighCardinalityKeyNames.
+    kind: differs
+  - match: org.springframework.ai.chat.client.observation.ChatClientObservationDocumentation
+    out: The observation's documentation enum; its name is DefaultChatClientObservationConvention's, its keys ChatClientLowCardinalityKeyNames and ChatClientHighCardinalityKeyNames.
+    kind: differs
+  - match: org.springframework.ai.tool.observation.ToolCallingObservationDocumentation
+    out: The observation's documentation enum; its name is DefaultToolCallingObservationConvention's, its keys ToolCallingLowCardinalityKeyNames and ToolCallingHighCardinalityKeyNames.
+    kind: differs
+  - match: org.springframework.ai.vectorstore.observation.VectorStoreObservationDocumentation
+    out: The observation's documentation enum; its name is DefaultVectorStoreObservationConvention's, its keys VectorStoreLowCardinalityKeyNames and VectorStoreHighCardinalityKeyNames.
+    kind: differs
+  - match: org.springframework.ai.*ModelObservationDocumentation$*CardinalityKeyNames
+    out: A model observation's key names; every model observation's keys are AiObservationAttributes (Spring AI's key names take their values from it too).
+    kind: differs
+  - match: org.springframework.ai.observation.TracingAwareLoggingObservationHandler
+    out: Logs observations with Micrometer Tracing's trace ids; the port has no tracer.
+    kind: integration
+  - match: org.springframework.ai.audio.transcription.observation.TranscriptionModelTranscriptObservationHandler
+    gap: unplanned
+    note: The handler that logs a transcription's text (spring.ai.audio.transcription.observations.log-transcript).
+  - match: org.springframework.ai.audio.tts.observation.TextToSpeechModelTextContentObservationHandler
+    gap: unplanned
+    note: The handler that logs the text given to a speech model (spring.ai.audio.speech.observations.log-text).
+  - match: org.springframework.ai.image.observation.ImageModelPromptContentObservationHandler
+    gap: unplanned
+    note: The handler that logs an image prompt (spring.ai.image.observations.log-prompt).
+
+  # Messages, metadata and model types.
+  - match: org.springframework.ai.chat.messages.AbstractMessage
+    out: The base class of messages; the port's messages are classes of ordered parts on Message.
+    kind: internal
+  - match: org.springframework.ai.chat.messages.part.MediaPart$*
+    out: Jackson DTOs of a MediaPart; the session codec writes a part's JSON itself.
+    kind: jvm
+  - match: org.springframework.ai.chat.messages.part.StreamingPart*
+    out: The partial-part attributes of a stream; a streamed tool call's pieces are ToolCallParts marked partial, joined by MessageAggregator.
+    kind: differs
+  - match: org.springframework.ai.chat.metadata.DefaultChatGenerationMetadata*
+    out: ChatGenerationMetadata's implementation; ChatGenerationMetadata is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.chat.metadata.DefaultUsage
+    out: Usage's implementation; Usage is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.chat.metadata.EmptyUsage
+    out: The empty usage; Usage.empty.
+    kind: internal
+  - match: org.springframework.ai.chat.model.MessageAggregator$DefaultUsage
+    out: Usage's implementation inside MessageAggregator; Usage is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.chat.metadata.PromptMetadata*
+    gap: unplanned
+    note: The prompt's metadata (content filter results per prompt, as Microsoft Foundry sends) in ChatResponseMetadata.
+  - match: org.springframework.ai.chat.prompt.DefaultChatOptions
+    out: ChatOptions' implementation; ChatOptions is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.model.tool.Default*ChatOptions
+    out: The implementations of the tool calling and structured output options; ChatOptions is a concrete class holding them.
+    kind: internal
+  - match: org.springframework.ai.model.tool.DefaultToolExecutionResult
+    out: ToolExecutionResult's implementation; ToolExecutionResult is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.tool.definition.DefaultToolDefinition
+    out: ToolDefinition's implementation; ToolDefinition is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.tool.metadata.DefaultToolMetadata
+    out: ToolMetadata's implementation; ToolMetadata is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.decision.DefaultDecisionOptions
+    out: DecisionOptions' implementation; DecisionOptions is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.embedding.DefaultEmbeddingOptions
+    out: EmbeddingOptions' implementation; EmbeddingOptions is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.audio.tts.DefaultTextToSpeechOptions
+    out: TextToSpeechOptions' implementation; TextToSpeechOptions is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.embedding.AbstractEmbeddingModel
+    out: The base of the embedding models (known dimensions); EmbeddingModel is an abstract class with those defaults.
+    kind: internal
+  - match: org.springframework.ai.converter.Abstract*OutputConverter
+    out: Bases of the output converters on Spring's ConversionService and message converters; the converters read the text with the ObjectMapper.
+    kind: internal
+  - match: org.springframework.ai.converter.FormatProvider
+    out: The interface of getFormat(); StructuredOutputConverter has its format.
+    kind: differs
+  - match: org.springframework.ai.content.MediaContent
+    out: The interface of a content with media; a message's media are its MediaParts.
+    kind: differs
+  - match: org.springframework.ai.content.Media$Format
+    out: Constants of MIME types; Media.png, Media.jpeg and Media.pdf, and MediaType's constants (image/png and the others).
+    kind: differs
+  - match: org.springframework.ai.model.ModelOptionsUtils
+    out: Options merged and copied by reflection and JSON; each options class has its own mergedWith and mutate.
+    kind: internal
+  - match: org.springframework.ai.model.Model
+    out: A generic model of request and response types; each model is an interface of its own (ChatModel, EmbeddingModel, ImageModel, TranscriptionModel, TextToSpeechModel, ModerationModel, DecisionModel).
+    kind: differs
+  - match: org.springframework.ai.model.StreamingModel
+    out: A generic streaming model; each model interface streams itself (ChatModel.stream, TranscriptionModel, TextToSpeechModel).
+    kind: differs
+  - match: org.springframework.ai.model.Model*
+    out: Generic request, response, result and options interfaces of the models; each model has its own concrete types.
+    kind: differs
+  - match: org.springframework.ai.model.*ResponseMetadata
+    out: The generic response metadata (a map with typed access); the port's responses carry their metadata as a map or ChatResponseMetadata.
+    kind: differs
+  - match: org.springframework.ai.model.ResultMetadata
+    out: The generic result metadata; results carry their metadata as a map or ChatGenerationMetadata.
+    kind: differs
+  - match: org.springframework.ai.audio.*Metadata
+    out: Typed metadata of a transcription or speech answer; AudioTranscriptionResponse and TextToSpeechResponse carry their metadata as a map.
+    kind: differs
+  - match: org.springframework.ai.embedding.Embedding*Metadata
+    out: Typed metadata of an embedding answer or result; EmbeddingResponse carries its metadata as a map.
+    kind: differs
+  - match: org.springframework.ai.image.ImageGenerationMetadata
+    out: Typed metadata of a generated image; ImageGeneration carries its metadata as a map.
+    kind: differs
+  - match: org.springframework.ai.moderation.Moderation*Metadata
+    out: Typed metadata of a moderation answer; ModerationResponse carries its metadata as a map.
+    kind: differs
+  - match: org.springframework.ai.decision.DecisionResultMetadata
+    out: Typed metadata of a decision's result; DecisionResult carries its metadata as a map.
+    kind: differs
+  - match: org.springframework.ai.openai.metadata.OpenAi*ResponseMetadata
+    out: Typed metadata of OpenAI's image, transcription and speech answers; the responses carry their metadata as a map.
+    kind: differs
+  - match: org.springframework.ai.openai.metadata.OpenAiImageGenerationMetadata
+    out: Typed metadata of a generated image (the revised prompt); ImageGeneration carries its metadata as a map.
+    kind: differs
+  - match: org.springframework.ai.google.genai.*Metadata
+    out: Typed metadata of Google's image and transcription answers; the responses carry their metadata as a map.
+    kind: differs
+  - match: org.springframework.ai.embedding.EmbeddingResultMetadata$*
+    out: The modality of an embedding's input (text, image, audio, video); an embedding's metadata is a map.
+    kind: differs
+  - match: org.springframework.ai.model.EmbeddingUtils
+    out: Conversions between float lists and arrays; Dart lists are used as they are.
+    kind: internal
+  - match: org.springframework.ai.model.KotlinModule
+    out: Jackson's Kotlin module.
+    kind: jvm
+  - match: org.springframework.ai.model.SpringAIModel*
+    out: The constants of spring.ai.model.* and of the providers' names for the auto-configurations' conditions; the port's build switches read the keys.
+    kind: internal
+
+  # Tools.
+  - match: org.springframework.ai.tool.StaticToolCallbackProvider
+    out: A provider of a fixed list of callbacks; tools(...) and defaultTools(...) take a list of ToolCallbacks as it is, ToolCallbackProvider.from turns objects into callbacks.
+    kind: differs
+  - match: org.springframework.ai.tool.resolution.TypeResolverHelper
+    out: Java generics resolved by reflection for function tools; FunctionToolCallback takes the input type as a TypeInfo.
+    kind: jvm
+
+  # Vector stores and filters.
+  - match: org.springframework.ai.vectorstore.SimpleVectorStore$EmbeddingMath
+    out: The similarity helpers of SimpleVectorStore.
+    kind: internal
+  - match: org.springframework.ai.vectorstore.SpringAIVectorStoreTypes
+    out: The names of the external vector stores for spring.ai.vectorstore.type; the AI starter has SimpleVectorStore only.
+    kind: integration
+  - match: org.springframework.ai.vectorstore.filter.FilterExpressionBuilder$Op
+    out: The builder's wrapper of an expression; the builder's methods return FilterExpression, combined with and, or and not.
+    kind: differs
+  - match: org.springframework.ai.vectorstore.filter.FilterExpressionConverter
+    out: The interface of a store's filter converter; SqlFilterExpressionConverter writes parameterized SQL, and a store of the application reads the FilterExpression tree.
+    kind: differs
+  - match: org.springframework.ai.vectorstore.filter.FilterExpressionTextParser$FilterExpressionParseException
+    out: The parser's error; FilterExpressionTextParser throws a FormatException at the first error.
+    kind: differs
+  - match: org.springframework.ai.vectorstore.filter.FilterExpressionTextParser$*
+    out: The ANTLR visitor and error listener of the parser; FilterExpressionTextParser has its own parser.
+    kind: internal
+  - match: org.springframework.ai.vectorstore.filter.FilterHelper
+    out: Helpers that rewrite expressions (negation) for the stores' converters.
+    kind: internal
+  - match: org.springframework.ai.vectorstore.filter.converter.PineconeFilterExpressionConverter
+    out: Pinecone's filter format, an external vector store.
+    kind: integration
+  - match: org.springframework.ai.vectorstore.filter.converter.PrintFilterExpressionConverter
+    out: Prints an expression for debugging; a FilterExpression has its toString.
+    kind: differs
+  - match: org.springframework.ai.test.vectorstore.*
+    gap: roadmap/spring_ai.md
+    note: The contract tests an application runs on its own vector store (section 7, "contract tests an application runs on its own store"); testing.dart has the chat and embedding model contracts only.
+  - match: org.springframework.ai.test.session.AbstractSessionRepositoryContractTests
+    gap: unplanned
+    note: The contract tests of a session repository of the application's own.
+  - match: org.springframework.ai.utils.AudioPlayer
+    out: Plays audio with javax.sound in tests.
+    kind: jvm
+
+  # RAG.
+  - match: org.springframework.ai.rag.util.PromptAssert
+    out: Checks that a template has its placeholders; the modules check their templates themselves.
+    kind: internal
+
+  # Sessions.
+  - match: org.springframework.ai.session.EventFilter$Window$All
+    out: The window of the whole log; EventWindow.all.
+    kind: differs
+  - match: org.springframework.ai.session.compaction.CompactionWindow$Rule
+    out: The kind of a compaction window; CompactionWindow is a sealed class of lastEvents, lastTurns and tokenBudget.
+    kind: differs
+  - match: org.springframework.ai.session.support.SessionEventCodec$MessageBody
+    out: The JSON body of a message event inside SessionEventCodec.
+    kind: internal
+  - match: org.springframework.ai.session.jdbc.H2JdbcSessionRepositoryDialect
+    out: H2, an embedded Java database; the JDBC repository has PostgreSQL and SQLite dialects (the data starter's databases).
+    kind: jvm
+  - match: org.springframework.ai.session.jdbc.MysqlJdbcSessionRepositoryDialect
+    out: MySQL, a database the data starter has no driver for; the JDBC repository has PostgreSQL and SQLite dialects.
+    kind: integration
+  - match: org.springframework.ai.session.jdbc.SqlServerJdbcSessionRepositoryDialect
+    out: SQL Server, a database the data starter has no driver for; the JDBC repository has PostgreSQL and SQLite dialects.
+    kind: integration
+
+  # Anthropic.
+  - match: org.springframework.ai.anthropic.AnthropicServiceTier
+    out: An enum of the service tiers; service-tier is a String (auto, standard_only).
+    kind: differs
+  - match: org.springframework.ai.anthropic.AnthropicSetup
+    out: The setup of Anthropic's Java SDK client; AnthropicApi is an @HttpExchange interface on the anthropic HTTP service group.
+    kind: differs
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai.anthropic.AnthropicSkillsResponseHelper
+    gap: unplanned
+    note: Reading a skill's files from an answer (file ids, the container) and downloading them with the Files API.
+
+  # OpenAI.
+  - match: org.springframework.ai.openai.AbstractOpenAiOptions
+    out: The connection settings in the options of OpenAI's models; a model's connection (base URL, key, Foundry, timeout, headers) is in its properties and OpenAiConnection.
+    kind: differs
+  - match: org.springframework.ai.openai.OpenAiAudioSpeechOptions$AudioResponseFormat
+    out: An enum of the speech formats; response-format is a String (mp3, opus, aac, flac, wav, pcm).
+    kind: differs
+  - match: org.springframework.ai.openai.*$Voice
+    out: An enum of the voices; a voice is a String (alloy, marin and the others).
+    kind: differs
+  - match: org.springframework.ai.openai.OpenAiChatModel$ResponseFormat$Type
+    out: An enum of the answer formats; OpenAiResponseFormat's type is a String (text, json_object, json_schema).
+    kind: differs
+  - match: org.springframework.ai.openai.responses.OpenAiResponsesException
+    out: The error of a failed answer; a failed response or an error event throws the starter's AI exception with OpenAI's code and message.
+    kind: differs
+  - match: org.springframework.ai.openai.responses.OpenAiResponsesMetadata
+    out: The keys of the Responses API's metadata; the mapping writes its own keys.
+    kind: internal
+  - match: org.springframework.ai.openai.setup.AzureOpenAiCredentials
+    out: Azure's TokenCredential (Microsoft Entra ID) for Microsoft Foundry; a key or the openAiApiKey bean only.
+    kind: integration
+    decided: spring_boot_starter_ai/README.md
+
+  # Google GenAI.
+  - match: org.springframework.ai.google.genai.cache.*
+    out: Gemini's explicit context cache (GoogleGenAiCachedContentService); the Interactions API has no explicit context caching.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.google.genai.GoogleGenAiChatModel$Gemini*
+    out: The request of Google's SDK (generateContent) inside the chat model; the chat model is on the Interactions API.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.google.genai.MimeTypeDetector
+    out: Guesses a MIME type from a file name for Google's SDK; a Media has its MIME type.
+    kind: internal
+  - match: org.springframework.ai.google.genai.common.GoogleGenAiConstants
+    out: Constants of the provider's name and defaults.
+    kind: internal
+  - match: org.springframework.ai.google.genai.common.GoogleGenAiSafetySetting$Harm*
+    out: Enums of the safety categories, thresholds and methods; GoogleGenAiSafetySetting holds them as Strings.
+    kind: differs
+  - match: org.springframework.ai.google.genai.*ConnectionDetails*
+    out: Builds the Google GenAI SDK's client of a model (key, project, location, Vertex AI); each model's API is an @HttpExchange interface on its HTTP service group (base-url, api-key).
+    kind: differs
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai.google.genai.metadata.GoogleGenAiTrafficType
+    gap: unplanned
+    note: Vertex AI's traffic type in the usage (on demand, provisioned throughput); Vertex AI is not possible yet (roadmap/spring_ai.md).
+
+  # DeepSeek, Mistral AI, Ollama and System One: their wire DTOs.
+  - match: org.springframework.ai.deepseek.api.DeepSeekApi$LogProbs*
+    out: Typed log probabilities; DeepSeek's answers are read into OpenAI's DTOs, which keep them as their JSON (OpenAiChoice.logprobs).
+    kind: differs
+  - match: org.springframework.ai.deepseek.api.DeepSeekStreamFunctionCallingHelper
+    out: Joins a stream's tool call chunks; the stream decoder and MessageAggregator do that.
+    kind: internal
+  - match: org.springframework.ai.deepseek.api.common.DeepSeekConstants
+    out: Constants of the provider's name and default URL.
+    kind: internal
+  - match: org.springframework.ai.mistralai.api.MistralAiApi$ChatCompletionMessage$Content*izer
+    out: Jackson serializers of a message's content.
+    kind: jvm
+  - match: org.springframework.ai.mistralai.api.MistralAiApi$ChatCompletionMessage$*Chunk*
+    out: Typed content chunks (text, image URL, reference, thinking); MistralAiMessage.content is the text or the chunks as JSON, read and written by the mapping.
+    kind: differs
+  - match: org.springframework.ai.mistralai.api.MistralAiApi$LogProbs*
+    gap: unplanned
+    note: The log probabilities of Mistral AI's answers, which the port does not read.
+  - match: org.springframework.ai.mistralai.api.MistralAiModerationApi$Categor*
+    out: Typed categories of a moderation; MistralAiModerationResult holds them as maps of flags and scores.
+    kind: differs
+  - match: org.springframework.ai.mistralai.api.MistralAiStreamFunctionCallingHelper
+    out: Joins a stream's tool call chunks; the stream decoder and MessageAggregator do that.
+    kind: internal
+  - match: org.springframework.ai.ollama.api.OllamaApi$CopyModelRequest
+    gap: unplanned
+    note: Copying a model (/api/copy); OllamaModelsApi lists, pulls and deletes.
+  - match: org.springframework.ai.ollama.api.OllamaApi$ShowModel*
+    gap: unplanned
+    note: A model's details (/api/show); OllamaModelsApi lists, pulls and deletes.
+  - match: org.springframework.ai.ollama.api.OllamaApi$Model$Details
+    gap: unplanned
+    note: The details of a listed model (format, family, parameter size, quantization); OllamaModelSummary has its name, size and digest.
+  - match: org.springframework.ai.ollama.api.ThinkOption$ThinkOption*izer
+    out: Jackson serializers of the think option.
+    kind: jvm
+  - match: org.springframework.ai.ollama.api.ThinkOption$*
+    out: The boolean and level kinds of the think option; OllamaThinkOption holds a bool or a level (enabled, disabled, OllamaThinkOption.level).
+    kind: differs
+  - match: org.springframework.ai.ollama.api.OllamaApiHelper
+    out: Helpers of the stream's chunks; the stream decoder does that.
+    kind: internal
+  - match: org.springframework.ai.ollama.api.common.OllamaApiConstants
+    out: Constants of the provider's name and default URL.
+    kind: internal
+  - match: org.springframework.ai.systemone.api.exception.*
+    out: System One's exception hierarchy; a failed call is the starter's TransientAiException or NonTransientAiException, as with every provider.
+    kind: differs
+  - match: org.springframework.ai.systemone.api.SystemOneResponseErrorHandler
+    out: System One's error handler; the starter's AiResponseErrorHandler makes the AI exceptions.
+    kind: differs
+  - match: org.springframework.ai.systemone.api.SystemOneRetryUtils
+    out: System One's retry template; SystemOneDecisionModel retries with spring.ai.systemone.retry.*.
+    kind: internal
+  - match: org.springframework.ai.systemone.api.SystemOneApiConstants
+    out: Constants of the provider's name and default URL.
+    kind: internal
+  - match: org.springframework.ai.systemone.api.JsonContent
+    out: A JSON body holder of the client.
+    kind: internal
+  - match: org.springframework.ai.systemone.api.question.NoulCriteria
+    out: The criteria of a fields question; SystemOneQuestion holds them as JSON.
+    kind: differs
+  - match: org.springframework.ai.systemone.api.*Type
+    out: Enums of the question and answer kinds; SystemOneQuestion and SystemOneAnswer hold the kind as a String.
+    kind: differs
+  - match: org.springframework.ai.*$Role
+    out: An enum of a provider's message roles; the DTO holds the role as a String.
+    kind: differs
+  - match: org.springframework.ai.*FinishReason
+    out: An enum of a provider's finish reasons; the DTO holds the reason as a String (FinishReasonCategory classifies it).
+    kind: differs
+  - match: org.springframework.ai.*$ReasoningEffort
+    out: An enum of the reasoning efforts; the option is a String.
+    kind: differs
+  - match: org.springframework.ai.*$Type
+    out: An enum of a wire value of a provider's DTO; the DTO holds it as a String.
+    kind: differs
+
+  # MCP annotations (spring-ai-mcp-annotations).
+  - match: org.springframework.ai.mcp.annotation.method.*Specification
+    out: Records of a client handler (its clients and function) made from annotated methods; a client's handlers are set on McpClientSpec (an McpClientCustomizer bean) or are @McpLogging, @McpSampling, @McpElicitation, @McpProgress and @Mcp*ListChanged methods.
+    kind: differs
+  - match: org.springframework.ai.mcp.annotation.method.*
+    out: Calls of annotated methods by reflection (callbacks, argument reading, result conversion); the generator writes each call at build time.
+    kind: generator
+  - match: org.springframework.ai.mcp.annotation.provider.*
+    out: Bean scanning for annotated methods; the generator lists them (McpAnnotatedSpecifications).
+    kind: generator
+  - match: org.springframework.ai.mcp.annotation.adapter.*
+    out: Annotations turned into the schema's types at runtime; the generator writes the definitions at build time.
+    kind: generator
+  - match: org.springframework.ai.mcp.annotation.spring.AnnotationProviderUtil
+    out: Finds annotated methods by reflection; the generator lists them.
+    kind: generator
+  - match: org.springframework.ai.mcp.annotation.common.McpRequiredCapabilities
+    out: Warns that requiredCapabilities is ignored by a legacy server; one server answers every revision, and the earlier ones ignore requiredCapabilities without a warning.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.annotation.common.McpResourceCacheHints
+    out: Warns that a resource's cache hints are ignored by a legacy server; one server answers every revision, and the earlier ones ignore the hints without a warning.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.annotation.context.StructuredElicitResult*
+    gap: roadmap/spring_ai_mcp.md
+    note: An elicitation answered as a typed value ("elicitation types as ParameterizedTypeReference's Dart equivalent, the introspected class"); McpRequestContext.elicit returns an McpElicitResult with a content map.
+  - match: org.springframework.ai.mcp.annotation.context.*MetaProvider
+    out: A class whose getMeta() gives a feature's _meta; meta is a constant map on the annotation (meta:).
+    kind: differs
+  - match: org.springframework.ai.mcp.annotation.context.DefaultMcp*RequestContext*
+    out: The request contexts' implementations; McpRequestContext is a concrete class.
+    kind: internal
+  - match: org.springframework.ai.mcp.annotation.context.McpRequestContextTypes*
+    out: The Consumer specs of a request context's requests; McpRequestContext's methods take the request (createMessage(McpCreateMessageRequest), elicit(McpElicitRequest)) or named parameters (progress, log).
+    kind: differs
+  - match: org.springframework.ai.mcp.annotation.context.Default*Spec*
+    out: The Consumer specs of a request context's requests; McpRequestContext's methods take the request or named parameters.
+    kind: differs
+
+  # Synchronous variants: the port is asynchronous everywhere.
+  - match: org.springframework.ai.mcp.annotation.context.Mcp*SyncRequestContext
+    out: The synchronous request context; the port is asynchronous everywhere, and McpRequestContext serves every handler.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.annotation.spring.ClientMcpSyncHandlersRegistry
+    out: The synchronous client handlers' registry; the port is asynchronous everywhere, and McpClientHandlerRegistry serves both.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.annotation.spring.SyncMcpAnnotationProviders
+    out: The synchronous specifications of annotated methods; the port is asynchronous everywhere, and McpAnnotatedSpecifications serves both.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.SyncMcpToolCallback*
+    out: The synchronous MCP tool callback and provider; the port is asynchronous everywhere (McpToolCallback, McpToolCallbackProvider).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallback
+    out: The synchronous 2026-07-28 tool callback; the port is asynchronous everywhere (McpModernToolCallback).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallback*$Builder
+    out: A builder of the synchronous 2026-07-28 tool callback or provider; McpModernToolCallback and McpModernToolCallbackProvider take named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.mcp.client.common.autoconfigure.configurer.McpSyncClientConfigurer
+    out: The synchronous client configurer; the port is asynchronous everywhere (McpClientCustomizer).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.client.common.autoconfigure.McpClientAutoConfiguration$Closeable*
+    out: The list of clients closed with the context; McpClients holds the clients and closes them.
+    kind: internal
+  - match: org.springframework.ai.mcp.client.common.autoconfigure.properties.McpClientCommonProperties$ClientType
+    out: The sync or async choice of spring.ai.mcp.client.type; the client is asynchronous, with no type.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.server.common.autoconfigure.properties.McpServerProperties$ApiType
+    out: The sync or async choice of spring.ai.mcp.server.type; every server is asynchronous, with no type.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+
+  # The MCP HTTP+SSE transport (deprecated).
+  - match: org.springframework.ai.mcp.*Sse*
+    out: The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+
+  # MCP client and server of Spring AI (spring-ai-mcp, the auto-configurations).
+  - match: org.springframework.ai.mcp.McpConnectionInfo*
+    out: The client's capabilities, info and initialize result given to McpToolFilter and McpToolNamePrefixGenerator; they get the McpClient itself.
+    kind: differs
+  - match: org.springframework.ai.mcp.McpToolsChangedEvent
+    out: An application event when a server's tools change; a legacy server's tools are listed again, and @McpToolListChanged methods and McpClientSpec's change consumers are told.
+    kind: differs
+  - match: org.springframework.ai.mcp.client.common.autoconfigure.Mcp*ToolsChangeEventEmmiter
+    out: Publishes McpToolsChangedEvent; a legacy server's tools are listed again, and @McpToolListChanged methods and McpClientSpec's change consumers are told.
+    kind: differs
+  - match: org.springframework.ai.mcp.client.common.autoconfigure.Named*McpTransport
+    out: A connection's name with its transport; an McpClient has its name and transport.
+    kind: internal
+  - match: org.springframework.ai.mcp.server.common.autoconfigure.McpServerModernAutoConfiguration$StdioMcpTransportLifecycle
+    out: Starts and stops the stdio transport; the auto-configuration runs McpStdioServerTransport.
+    kind: internal
+  - match: org.springframework.ai.mcp.modern.client.*ModernMcpChange*
+    out: Listeners of a 2026-07-28 server's change notifications; a connection with listen true passes them to McpClientSpec's change consumers and the @Mcp*ListChanged methods.
+    kind: differs
+  - match: org.springframework.ai.mcp.modern.client.*ModernMcpToolCallCustomizer
+    out: Changes each 2026-07-28 tool call; there is none, a client customizer reads the caller when a per-request client is made, in the request's zone.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.modern.client.*ModernMcpTransportContextProvider
+    out: The transportContextProvider of a 2026-07-28 client; there is none, a client customizer reads the caller when a per-request client is made, in the request's zone.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: org.springframework.ai.mcp.modern.InMemory*
+    out: The 2026-07-28 server's tool, resource and prompt repositories; one McpServer holds the features of every revision, changed at runtime with addTool, removeTool, addResource, addPrompt and the others.
+    kind: differs
+  - match: org.springframework.ai.mcp.modern.*Registration
+    out: A resource or template with its handler and required capabilities for the repositories; McpResourceSpecification and McpResourceTemplateSpecification serve every revision.
+    kind: differs
+  - match: org.springframework.ai.mcp.modern.McpTransportContexts
+    out: Reads the request's headers from the transport context; McpRequestContext.transport has the headers and the principal.
+    kind: differs
+  - match: org.springframework.ai.mcp.modern.McpSchemaConverter
+    out: Converts between the legacy and the 2026-07-28 schema types; the port's schema types serve both revisions.
+    kind: internal
+  - match: org.springframework.ai.mcp.modern.McpModernAsyncUtils
+    out: Runs blocking code for Reactor; every handler returns a Future.
+    kind: internal
+
+  # Builders: the Dart classes take named constructor parameters.
+  - match: org.springframework.ai.*Api$Builder
+    out: A builder of a provider's API client; the API is an @HttpExchange interface on its HTTP service group (spring.http.serviceclient.<group>.*), made by the framework.
+    kind: differs
+  - match: org.springframework.ai.systemone.api.SystemOneClient$Builder
+    out: A builder of the provider's client; SystemOneApi is an @HttpExchange interface on its HTTP service group.
+    kind: differs
+  - match: org.springframework.ai.mcp.server.webmvc.transport.*$Builder
+    out: A builder of the HTTP transport; McpHttpServerTransport takes the server and its limits as named parameters.
+    kind: differs
+  - match: org.springframework.ai.*Options$AbstractBuilder
+    out: A builder; the Dart class takes named constructor parameters (and mutate where Spring has it).
+    kind: differs
+  - match: org.springframework.ai.deepseek.DeepSeekAssistantMessage$*Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.anthropic.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.audio.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.client.ChatClientRe*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.client.advisor.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.client.observation.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.evaluation.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.messages.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.metadata.*Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.model.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.observation.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.prompt.*Template$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.chat.prompt.Prompt$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.content.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.converter.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.decision.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.deepseek.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.document.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.embedding.*Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.google.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.image.*Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.mcp.Async*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.mcp.modern.client.Async*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.mistralai.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.model.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.moderation.*Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.observation.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.ollama.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.openai.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.rag.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.reader.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.session.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.systemone.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.template.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.tool.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.transformer.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.vectorstore.*$Builder
+    out: A builder; the Dart class takes named constructor parameters.
+    kind: differs
+  - match: org.springframework.ai.vectorstore.*VectorStoreBuilder
+    out: A builder of a vector store; the store takes its embedding model, batching strategy and observations as named constructor parameters (AbstractVectorStore).
+    kind: differs
+
+properties:
+  - match: spring.ai.bedrock.aws
+    gap: roadmap/spring_ai.md
+    note: Bedrock's AWS connection, with Bedrock Converse.
+  - match: spring.ai.bedrock.converse
+    gap: roadmap/spring_ai.md
+    note: Bedrock Converse's chat options.
+  - match: spring.ai.bedrock.cohere
+    out: Bedrock's older per-model embedding API (Cohere).
+    kind: integration
+  - match: spring.ai.bedrock.titan
+    out: Bedrock's older per-model embedding API (Titan).
+    kind: integration
+  # MCP.
+  - match: spring.ai.mcp.client.type
+    out: The sync or async choice; the client is asynchronous, with no type.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.mcp.server.type
+    out: The sync or async choice; every server is asynchronous, with no type.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.mcp.server.modern.max-request-size
+    renamed: spring.ai.mcp.server.max-request-size
+    note: One largest body for every protocol, in bytes.
+  - match: spring.ai.mcp.server.modern.resource-subscribe
+    renamed: spring.ai.mcp.server.capabilities.resource-subscribe
+    note: One resource-subscription switch for every protocol, with the other capabilities.
+
+  # Keys of objects whose fields the port's metadata lists (Spring's lists
+  # the object as one key of a type it does not expand): the same YAML.
+  - match: spring.ai.anthropic.chat.cache-options
+    renamed: spring.ai.anthropic.chat.cache-options.strategy
+    note: The same object; the port's metadata lists its fields (strategy, message-type-ttl, cache-tool-results and the others).
+  - match: spring.ai.anthropic.chat.metadata
+    renamed: spring.ai.anthropic.chat.metadata.user-id
+    note: The same object (an SDK type in Spring); the port's metadata lists its field.
+  - match: spring.ai.anthropic.chat.output-config
+    renamed: spring.ai.anthropic.chat.output-config.effort
+    note: The same object (an SDK type in Spring); the port's metadata lists its fields (effort, format).
+  - match: spring.ai.anthropic.chat.thinking
+    renamed: spring.ai.anthropic.chat.thinking.type
+    note: The same object (an SDK type in Spring); the port's metadata lists its fields (type, budget-tokens, display).
+  - match: spring.ai.anthropic.chat.tool-choice
+    renamed: spring.ai.anthropic.chat.tool-choice.type
+    note: The same object (an SDK type in Spring); the port's metadata lists its fields (type, name, disable-parallel-tool-use).
+  - match: spring.ai.anthropic.chat.web-search-tool
+    renamed: spring.ai.anthropic.chat.web-search-tool.max-uses
+    note: The same object; the port's metadata lists its fields (allowed-callers, max-uses, the domains, user-location).
+  - match: spring.ai.deepseek.chat.response-format
+    renamed: spring.ai.deepseek.chat.response-format.type
+    note: The same object; the port's metadata lists its field.
+  - match: spring.ai.deepseek.chat.thinking
+    renamed: spring.ai.deepseek.chat.thinking.type
+    note: The same object; the port's metadata lists its field.
+  - match: spring.ai.mistralai.chat.response-format
+    renamed: spring.ai.mistralai.chat.response-format.type
+    note: The same object; the port's metadata lists its fields (type, schema).
+  - match: spring.ai.mistralai.chat.tools
+    renamed: spring.ai.mistralai.chat.tools.type
+    note: The same list; the port's metadata lists its items' fields.
+  - match: spring.ai.google.genai.chat.safety-settings
+    renamed: spring.ai.google.genai.chat.safety-settings.category
+    note: The same list; the port's metadata lists its items' fields (category, threshold, method).
+  - match: spring.ai.google.genai.tts.multi-speaker-turns
+    renamed: spring.ai.google.genai.tts.multi-speaker-turns.speaker
+    note: The same list; the port's metadata lists its items' fields (speaker, text).
+  - match: spring.ai.google.genai.tts.speaker-voice-configs
+    renamed: spring.ai.google.genai.tts.speaker-voice-configs.speaker
+    note: The same list; the port's metadata lists its items' fields (speaker, voice-name).
+  - match: spring.ai.openai.chat.output-audio
+    renamed: spring.ai.openai.chat.output-audio.voice
+    note: The same object; the port's metadata lists its fields (voice, format).
+  - match: spring.ai.openai.chat.stream-options
+    renamed: spring.ai.openai.chat.stream-options.include-usage
+    note: The same object; the port's metadata lists its fields.
+  - match: spring.ai.openai.chat.response-format
+    gap: unplanned
+    note: OpenAiChatProperties.responseFormat binds it, but the generated spring_metadata.json has no key for it (OpenAiResponseFormat is not expanded); the editor metadata misses it.
+  - match: spring.ai.openai.responses.response-format
+    gap: unplanned
+    note: OpenAiResponsesProperties.responseFormat binds it, but the generated spring_metadata.json has no key for it (OpenAiResponseFormat is not expanded); the editor metadata misses it.
+
+  # Ollama's keys as Spring's metadata spells Java's field names; relaxed
+  # binding reads the port's spelling in Spring too.
+  - match: spring.ai.ollama.chat.f16-k-v
+    renamed: spring.ai.ollama.chat.f16-kv
+    note: The same key under relaxed binding.
+  - match: spring.ai.ollama.chat.low-v-r-a-m
+    renamed: spring.ai.ollama.chat.low-vram
+    note: The same key under relaxed binding.
+  - match: spring.ai.ollama.chat.main-g-p-u
+    renamed: spring.ai.ollama.chat.main-gpu
+    note: The same key under relaxed binding.
+  - match: spring.ai.ollama.chat.num-g-p-u
+    renamed: spring.ai.ollama.chat.num-gpu
+    note: The same key under relaxed binding.
+  - match: spring.ai.ollama.chat.use-m-lock
+    renamed: spring.ai.ollama.chat.use-mlock
+    note: The same key under relaxed binding.
+  - match: spring.ai.ollama.chat.use-m-map
+    renamed: spring.ai.ollama.chat.use-mmap
+    note: The same key under relaxed binding.
+  - match: spring.ai.ollama.chat.use-n-u-m-a
+    renamed: spring.ai.ollama.chat.use-numa
+    note: The same key under relaxed binding.
+
+  # The vendors' Java SDKs.
+  - match: spring.ai.*connection-pool-metrics-enabled
+    out: Metrics of the OkHttp connection pool of the vendor's Java SDK; the port has no vendor SDK.
+    kind: jvm
+    decided: roadmap/spring_ai.md
+  - match: spring.ai.anthropic.max-retries
+    out: The SDK's retries; every model retries with spring.ai.retry.*.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.openai.*max-retries
+    out: The SDK's retries; every model retries with spring.ai.retry.*.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.openai.*credential
+    out: Azure's TokenCredential (Microsoft Entra ID) for Microsoft Foundry; a key or the openAiApiKey bean only.
+    kind: integration
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.anthropic.proxy
+    gap: unplanned
+    note: A proxy for the provider's requests; the HTTP transport has no proxy setting.
+  - match: spring.ai.openai.*proxy
+    gap: unplanned
+    note: A proxy for the provider's requests; the HTTP transport has no proxy setting.
+
+  # OpenAI's models.
+  - match: spring.ai.openai.deployment-name
+    renamed: spring.ai.openai.microsoft-deployment-name
+    note: Spring AI's other name of microsoft-deployment-name.
+  - match: spring.ai.openai.chat.deployment-name
+    renamed: spring.ai.openai.chat.microsoft-deployment-name
+    note: Spring AI's other name of microsoft-deployment-name.
+  - match: spring.ai.openai.responses.deployment-name
+    renamed: spring.ai.openai.responses.microsoft-deployment-name
+    note: Spring AI's other name of microsoft-deployment-name.
+  - match: spring.ai.openai.embedding.deployment-name
+    renamed: spring.ai.openai.embedding.microsoft-deployment-name
+    note: Spring AI's other name of microsoft-deployment-name.
+  - match: spring.ai.openai.image.deployment-name
+    renamed: spring.ai.openai.image.microsoft-deployment-name
+    note: Spring AI's other name of microsoft-deployment-name.
+  - match: spring.ai.openai.audio.speech.deployment-name
+    renamed: spring.ai.openai.audio.speech.microsoft-deployment-name
+    note: Spring AI's other name of microsoft-deployment-name.
+  - match: spring.ai.openai.audio.transcription.deployment-name
+    renamed: spring.ai.openai.audio.transcription.microsoft-deployment-name
+    note: Spring AI's other name of microsoft-deployment-name.
+  - match: spring.ai.openai.moderation.deployment-name
+    renamed: spring.ai.openai.moderation.microsoft-deployment-name
+    note: Spring AI's other name of microsoft-deployment-name.
+  - match: spring.ai.openai.decision.deployment-name
+    renamed: spring.ai.openai.decision.microsoft-deployment-name
+    note: Spring AI's other name of microsoft-deployment-name.
+  - match: spring.ai.openai.audio.*timeout
+    gap: unplanned
+    note: The speech and transcription models' own timeout; they take spring.ai.openai.timeout.
+  - match: spring.ai.openai.audio.*custom-headers
+    gap: unplanned
+    note: The speech and transcription models' own headers; they take spring.ai.openai.custom-headers.
+  - match: spring.ai.openai.embedding.timeout
+    gap: unplanned
+    note: The embedding model's own timeout; it takes spring.ai.openai.timeout.
+  - match: spring.ai.openai.embedding.custom-headers
+    gap: unplanned
+    note: The embedding model's own headers; it takes spring.ai.openai.custom-headers.
+  - match: spring.ai.openai.embedding.extra-body
+    gap: unplanned
+    note: Extra fields of the embedding request from the properties; OpenAiEmbeddingOptions.extraBody has them in code.
+  - match: spring.ai.openai.image.timeout
+    gap: unplanned
+    note: The image model's own timeout; it takes spring.ai.openai.timeout.
+  - match: spring.ai.openai.image.custom-headers
+    gap: unplanned
+    note: The image model's own headers; it takes spring.ai.openai.custom-headers.
+  - match: spring.ai.openai.moderation.timeout
+    gap: unplanned
+    note: The moderation model's own timeout; it takes spring.ai.openai.timeout.
+  - match: spring.ai.openai.moderation.custom-headers
+    gap: unplanned
+    note: The moderation model's own headers; it takes spring.ai.openai.custom-headers.
+  - match: spring.ai.openai.decision.timeout
+    gap: unplanned
+    note: The decision model's own timeout; it takes spring.ai.openai.timeout.
+  - match: spring.ai.openai.decision.custom-headers
+    gap: unplanned
+    note: The decision model's own headers; it takes spring.ai.openai.custom-headers.
+  - match: spring.ai.openai.audio.transcription.diarized-json-workaround-enabled
+    out: A workaround for OpenAI's Java SDK, which cannot read diarized_json; the port's client reads it.
+    kind: differs
+
+  # Google GenAI.
+  - match: spring.ai.google.genai.chat.auto-cache-threshold
+    out: Gemini's explicit context cache; the Interactions API has none.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.google.genai.chat.auto-cache-ttl
+    out: Gemini's explicit context cache; the Interactions API has none.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.google.genai.chat.cached-content-name
+    out: Gemini's explicit context cache; the Interactions API has none.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.google.genai.chat.use-cached-content
+    out: Gemini's explicit context cache; the Interactions API has none.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.google.genai.chat.candidate-count
+    out: Several candidates of generateContent; the Interactions API has no counterpart.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.google.genai.chat.thinking-budget
+    out: generateContent's thinking budget; the Interactions API has thinking-level.
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.google.genai.chat.include-server-side-tool-invocations
+    out: The server-side tools' steps on request; on the Interactions API they always come (serverSideToolInvocations).
+    kind: differs
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.google.genai.vertex-ai
+    gap: unplanned
+    note: Vertex AI (a Google Cloud project, location and credentials); roadmap/spring_ai.md lists Vertex AI as not possible yet on the Interactions API.
+  - match: spring.ai.google.genai.project-id
+    gap: unplanned
+    note: Vertex AI's Google Cloud project; roadmap/spring_ai.md lists Vertex AI as not possible yet.
+  - match: spring.ai.google.genai.location
+    gap: unplanned
+    note: Vertex AI's location; roadmap/spring_ai.md lists Vertex AI as not possible yet.
+  - match: spring.ai.google.genai.credentials-uri
+    gap: unplanned
+    note: Vertex AI's Google Cloud credentials; roadmap/spring_ai.md lists Vertex AI as not possible yet.
+  - match: spring.ai.google.genai.embedding.vertex-ai
+    gap: unplanned
+    note: The embedding model on Vertex AI; roadmap/spring_ai.md lists Vertex AI as not possible yet.
+  - match: spring.ai.google.genai.embedding.project-id
+    gap: unplanned
+    note: The embedding model's Vertex AI project.
+  - match: spring.ai.google.genai.embedding.location
+    gap: unplanned
+    note: The embedding model's Vertex AI location.
+  - match: spring.ai.google.genai.embedding.credentials-uri
+    gap: unplanned
+    note: The embedding model's Vertex AI credentials.
+  - match: spring.ai.google.genai.transcription.vertex-ai
+    gap: unplanned
+    note: The transcription model on Vertex AI; roadmap/spring_ai.md lists Vertex AI as not possible yet.
+  - match: spring.ai.google.genai.transcription.project-id
+    gap: unplanned
+    note: The transcription model's Vertex AI project.
+  - match: spring.ai.google.genai.transcription.location
+    gap: unplanned
+    note: The transcription model's Vertex AI location.
+  - match: spring.ai.google.genai.transcription.credentials-uri
+    gap: unplanned
+    note: The transcription model's Vertex AI credentials.
+
+  # DeepSeek.
+  - match: spring.ai.deepseek.chat.enabled
+    out: A switch of DeepSeek's chat model; spring.ai.model.chat names the providers in the build, as for every provider.
+    kind: differs
+
+  # Observations of the other models.
+  - match: spring.ai.audio.speech.observations.log-text
+    gap: unplanned
+    note: The text given to a speech model in the observations.
+  - match: spring.ai.audio.transcription.observations.log-transcript
+    gap: unplanned
+    note: A transcription's text in the observations.
+  - match: spring.ai.image.observations.log-prompt
+    gap: unplanned
+    note: An image prompt in the observations.
+
+  # Model selection.
+  - match: spring.ai.model.embedding.multimodal
+    out: The selector of a multimodal embedding model; Spring AI's only one is Vertex AI's, a provider the AI starter does not have.
+    kind: integration
+
+defaults:
+  - match: spring.ai.mcp.server.enabled
+    reason: The MCP server is off unless enabled (Spring AI's starter serves as soon as it is a dependency), and a browser build has none of its code.
+    decided: spring_boot_starter_ai/README.md
+  - match: spring.ai.mcp.client.enabled
+    reason: The MCP client is off unless enabled.
+    decided: spring_boot_starter_ai/README.md
+
+names:
+  # Wrong matches by the documentation's names (a comment naming several
+  # Spring types) or by the simple name.
+  org.springframework.ai.content.Content: none
+  org.springframework.ai.deepseek.api.DeepSeekApi$ChatModel: none
+  org.springframework.ai.mistralai.api.MistralAiApi$ChatModel: none
+  org.springframework.ai.mistralai.api.MistralAiApi$EmbeddingModel: none
+  org.springframework.ai.google.genai.GoogleGenAiChatModel$ChatModel: none
+  org.springframework.ai.model.tool.autoconfigure.ToolCallingProperties$Resolution$Fallback: none
+  org.springframework.ai.chat.client.ResponseEntity: ChatResponseEntity
+  org.springframework.ai.chat.model.GuardrailRefusal: GuardrailRefusal
+  org.springframework.ai.template.st.StTemplateRenderer: StTemplateRenderer
+  org.springframework.ai.model.SimpleApiKey: SimpleApiKey
+  org.springframework.ai.model.NoopApiKey: NoopApiKey
+  org.springframework.ai.tool.annotation.Tool: Tool
+  org.springframework.ai.tool.augment.AugmentedToolCallbackProvider: AugmentedToolCallbackProvider
+  org.springframework.ai.mcp.McpToolUtils: McpToolUtils
+  org.springframework.ai.mcp.annotation.McpTool$McpAnnotations: McpToolAnnotations
+  org.springframework.ai.mistralai.MistralAiEmbeddingOptions: MistralAiEmbeddingOptions
+  org.springframework.ai.moderation.Categories: ModerationCategories
+  org.springframework.ai.moderation.CategoryScores: ModerationCategories
+  org.springframework.ai.rag.Query: RagQuery
+  org.springframework.ai.model.openai.autoconfigure.OpenAiResponsesChatProperties$HostedTools$ImageGeneration: OpenAiImageGenerationProperties
+  org.springframework.ai.systemone.api.SystemOneClient: SystemOneApi
+
+  # Under another Dart name.
+  org.springframework.ai.model.openai.autoconfigure.OpenAiResponsesChatProperties$HostedTools$CodeInterpreter: OpenAiCodeInterpreterProperties
+  org.springframework.ai.model.openai.autoconfigure.OpenAiResponsesChatProperties$HostedTools$FileSearch: OpenAiFileSearchProperties
+  org.springframework.ai.model.openai.autoconfigure.OpenAiResponsesChatProperties$HostedTools$WebSearch: OpenAiWebSearchProperties
+  org.springframework.ai.openai.OpenAiChatModel$ResponseFormat: OpenAiResponseFormat
+  org.springframework.ai.chat.messages.AssistantMessage$ToolCall: ToolCallPart
+  org.springframework.ai.chat.messages.ToolResponseMessage$ToolResponse: ToolResultPart
+  org.springframework.ai.session.EventFilter$Window$Last: LastEvents
+  org.springframework.ai.mcp.server.webmvc.transport.WebMvcModernServerTransport: McpHttpServerTransport
+  org.springframework.ai.mcp.modern.McpModernToolUtils: McpToolUtils
+  org.springframework.ai.mcp.modern.client.AsyncModernMcpClientScope: McpModernClientScope
+  org.springframework.ai.mcp.modern.client.AsyncModernMcpConnection: McpModernConnection
+  org.springframework.ai.chat.client.advisor.observation.AdvisorObservationDocumentation$HighCardinalityKeyNames: AdvisorHighCardinalityKeyNames
+  org.springframework.ai.chat.client.advisor.observation.AdvisorObservationDocumentation$LowCardinalityKeyNames: AdvisorLowCardinalityKeyNames
+  org.springframework.ai.chat.client.observation.ChatClientObservationDocumentation$HighCardinalityKeyNames: ChatClientHighCardinalityKeyNames
+  org.springframework.ai.chat.client.observation.ChatClientObservationDocumentation$LowCardinalityKeyNames: ChatClientLowCardinalityKeyNames
+  org.springframework.ai.tool.observation.ToolCallingObservationDocumentation$HighCardinalityKeyNames: ToolCallingHighCardinalityKeyNames
+  org.springframework.ai.tool.observation.ToolCallingObservationDocumentation$LowCardinalityKeyNames: ToolCallingLowCardinalityKeyNames
+  org.springframework.ai.vectorstore.observation.VectorStoreObservationDocumentation$HighCardinalityKeyNames: VectorStoreHighCardinalityKeyNames
+  org.springframework.ai.vectorstore.observation.VectorStoreObservationDocumentation$LowCardinalityKeyNames: VectorStoreLowCardinalityKeyNames
+  org.springframework.ai.chat.observation.ChatModelObservationDocumentation: ChatModelObservations
+  org.springframework.ai.embedding.observation.EmbeddingModelObservationDocumentation: EmbeddingModelObservations
+  org.springframework.ai.image.observation.ImageModelObservationDocumentation: ImageModelObservations
+  org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationDocumentation: TranscriptionModelObservations
+  org.springframework.ai.audio.tts.observation.TextToSpeechModelObservationDocumentation: TextToSpeechModelObservations
+  org.springframework.ai.decision.observation.DecisionModelObservationDocumentation: DecisionModelObservations
+
+  # DeepSeek's answers are read into OpenAI's DTOs (DeepSeekApi returns
+  # OpenAiChatCompletion).
+  org.springframework.ai.deepseek.api.DeepSeekApi$ChatCompletion: OpenAiChatCompletion
+  org.springframework.ai.deepseek.api.DeepSeekApi$ChatCompletion$Choice: OpenAiChoice
+  org.springframework.ai.deepseek.api.DeepSeekApi$ChatCompletionChunk: OpenAiChatCompletionChunk
+  org.springframework.ai.deepseek.api.DeepSeekApi$ChatCompletionChunk$ChunkChoice: OpenAiChunkChoice
+  org.springframework.ai.deepseek.api.DeepSeekApi$ChatCompletionMessage$ToolCall: OpenAiToolCall
+  org.springframework.ai.deepseek.api.DeepSeekApi$ChatCompletionMessage$ChatCompletionFunction: OpenAiFunctionCall
+  org.springframework.ai.deepseek.api.DeepSeekApi$FunctionTool: OpenAiTool
+  org.springframework.ai.deepseek.api.DeepSeekApi$FunctionTool$Function: OpenAiFunction
+  org.springframework.ai.deepseek.api.DeepSeekApi$Usage: OpenAiUsage
+  org.springframework.ai.deepseek.api.DeepSeekApi$Usage$PromptTokensDetails: OpenAiPromptTokensDetails

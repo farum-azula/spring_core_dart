@@ -254,7 +254,9 @@ void main() {
 
       final request = server.lastRequest;
       expect(request.headers['x-goog-api-key'], 'gk-test');
-      expect(request.headers['api-revision'], '2026-05-20');
+      // No Api-Revision: ignored since the legacy schema went (8 June
+      // 2026), and refused by a browser's preflight.
+      expect(request.headers['api-revision'], isNull);
       expect(request.headers['accept'], 'application/json');
       expect(request.headers['content-type'], startsWith('application/json'));
       expect(_json(request), {

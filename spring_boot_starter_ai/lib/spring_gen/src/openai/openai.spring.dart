@@ -13,14 +13,16 @@ import 'dart:async' as _i3;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
-    as _i11;
+    as _i12;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i10;
 import 'package:spring_boot_starter_ai/src/openai/openai_api.dart' as _i2;
 import 'package:spring_boot_starter_ai/src/openai/openai_configuration.dart'
     as _i7;
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart'
+    as _i11;
 import 'package:spring_boot_starter_ai/src/openai/openai_messages.dart' as _i5;
 import 'package:spring_boot_starter_ai/src/openai/openai_properties.dart'
-    as _i13;
+    as _i14;
 import 'package:spring_boot_starter_ai/src/openai/openai_responses_messages.dart'
     as _i6;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
@@ -28,12 +30,12 @@ import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
-    as _i12;
+    as _i13;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i8;
 
-import 'openai.spring.introspection.dart' as _i14;
-import 'openai.spring.properties.dart' as _i15;
+import 'openai.spring.introspection.dart' as _i15;
+import 'openai.spring.properties.dart' as _i16;
 
 part 'openai.spring.proxies.dart';
 
@@ -127,8 +129,14 @@ class _$OpenAiConfigurationConfiguration extends _i7.OpenAiConfiguration {
     _i1.Environment environment,
     _i9.AiResponseErrorHandler? errorHandler,
     _i10.ApiKey? apiKey,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[environment, errorHandler, apiKey];
+    final _$args = <Object?>[
+      environment,
+      errorHandler,
+      apiKey,
+      connectionDetails,
+    ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiGroup'] = _$args;
     }
@@ -149,6 +157,7 @@ class _$OpenAiConfigurationConfiguration extends _i7.OpenAiConfiguration {
         (_$args[0] as _i1.Environment),
         (_$args[1] as _i9.AiResponseErrorHandler?),
         (_$args[2] as _i10.ApiKey?),
+        (_$args[3] as _i11.OpenAiConnectionDetails?),
       );
     }
     return super.openAiGroup(
@@ -158,22 +167,25 @@ class _$OpenAiConfigurationConfiguration extends _i7.OpenAiConfiguration {
         qualifier: r'openAiApiKey',
         name: r'apiKey',
       ),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 
   @override
-  _i11.AiApiKeyContributor openAiApiKeys(_i1.Environment environment) {
+  _i12.AiApiKeyContributor openAiApiKeys(_i1.Environment environment) {
     final _$args = <Object?>[environment];
     this._$arguments[r'openAiApiKeys'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'openAiApiKeys')
-          as _i11.AiApiKeyContributor);
+          as _i12.AiApiKeyContributor);
     } finally {
       this._$arguments.remove(r'openAiApiKeys');
     }
   }
 
-  _i11.AiApiKeyContributor _$openAiApiKeys(_i1.DependencyResolver r) {
+  _i12.AiApiKeyContributor _$openAiApiKeys(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'openAiApiKeys');
     if (_$args != null) {
       return super.openAiApiKeys((_$args[0] as _i1.Environment));
@@ -184,26 +196,35 @@ class _$OpenAiConfigurationConfiguration extends _i7.OpenAiConfiguration {
   }
 
   @override
-  _i12.AllowedAddressesContributor openAiAddresses(
+  _i13.AllowedAddressesContributor openAiAddresses(
     _i1.Environment environment,
+    _i11.OpenAiConnectionDetails? connectionDetails,
   ) {
-    final _$args = <Object?>[environment];
-    this._$arguments[r'openAiAddresses'] = _$args;
+    final _$args = <Object?>[environment, connectionDetails];
+    if (!_$args.contains(null)) {
+      this._$arguments[r'openAiAddresses'] = _$args;
+    }
     try {
       return (this._$beanFactory.getBeanByName(r'openAiAddresses')
-          as _i12.AllowedAddressesContributor);
+          as _i13.AllowedAddressesContributor);
     } finally {
       this._$arguments.remove(r'openAiAddresses');
     }
   }
 
-  _i12.AllowedAddressesContributor _$openAiAddresses(_i1.DependencyResolver r) {
+  _i13.AllowedAddressesContributor _$openAiAddresses(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'openAiAddresses');
     if (_$args != null) {
-      return super.openAiAddresses((_$args[0] as _i1.Environment));
+      return super.openAiAddresses(
+        (_$args[0] as _i1.Environment),
+        (_$args[1] as _i11.OpenAiConnectionDetails?),
+      );
     }
     return super.openAiAddresses(
       r.dependency<_i1.Environment>(name: r'environment'),
+      r.optionalDependency<_i11.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
+      ),
     );
   }
 }
@@ -273,6 +294,11 @@ _i1.BeanModule get $openAiBeans => _i1.BeanModule(
           optional: true,
           name: r'apiKey',
         ),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) => (r.dependency<_i7.OpenAiConfiguration>(
         qualifier: r'openAiConfiguration',
@@ -290,7 +316,7 @@ _i1.BeanModule get $openAiBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i11.AiApiKeyContributor>(
+    _i1.BeanDefinition<_i12.AiApiKeyContributor>(
       name: r'openAiApiKeys',
       source: r'package:spring_boot_starter_ai/src/openai/openai_configuration.dart#OpenAiConfiguration.openAiApiKeys',
       factoryBeanName: r'openAiConfiguration',
@@ -316,7 +342,7 @@ _i1.BeanModule get $openAiBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i12.AllowedAddressesContributor>(
+    _i1.BeanDefinition<_i13.AllowedAddressesContributor>(
       name: r'openAiAddresses',
       source: r'package:spring_boot_starter_ai/src/openai/openai_configuration.dart#OpenAiConfiguration.openAiAddresses',
       factoryBeanName: r'openAiConfiguration',
@@ -327,6 +353,11 @@ _i1.BeanModule get $openAiBeans => _i1.BeanModule(
           qualifier: r'openAiConfiguration',
         ),
         _i1.Dependency(_i1.Environment, name: r'environment'),
+        _i1.Dependency(
+          _i11.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) => (r.dependency<_i7.OpenAiConfiguration>(
         qualifier: r'openAiConfiguration',
@@ -342,10 +373,10 @@ _i1.BeanModule get $openAiBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i13.OpenAiProperties>(
+    _i1.BeanDefinition<_i14.OpenAiProperties>(
       name: r'openAiProperties',
       source: r'package:spring_boot_starter_ai/src/openai/openai_properties.dart#OpenAiProperties',
-      create: (r) => _i13.OpenAiProperties(),
+      create: (r) => _i14.OpenAiProperties(),
       annotations: const [_i1.ConfigurationProperties(r'spring.ai.openai')],
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
@@ -586,8 +617,8 @@ _i1.BeanModule get $openAiBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i14.$openAiBeansIntrospections,
-    ..._i15.$openAiBeansPropertiesIntrospections,
+    ..._i15.$openAiBeansIntrospections,
+    ..._i16.$openAiBeansPropertiesIntrospections,
   ],
   typeTests: {_i2.OpenAiApi: (value) => value is _i2.OpenAiApi},
   typeDepths: {_i2.OpenAiApi: 1},

@@ -110,6 +110,9 @@ export 'package:spring_web_dart/src/request_deadline.dart';
 export 'package:spring_web_dart/src/response_entity.dart';
 export 'package:spring_web_dart/src/server/allowed_origins.dart'
     hide matchesOriginPattern;
+export 'package:spring_web_dart/src/server/api_version_deprecation.dart';
+export 'package:spring_web_dart/src/server/api_version_resolvers.dart';
+export 'package:spring_web_dart/src/server/api_version_strategy.dart';
 export 'package:spring_web_dart/src/server/http_handler.dart';
 export 'package:spring_web_dart/src/server/server_http_request.dart';
 export 'package:spring_web_dart/src/server/server_http_response.dart';

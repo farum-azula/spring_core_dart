@@ -30,8 +30,11 @@ const int methodSecurityAdvisorOrder = AdvisorOrder.methodSecurity;
 ///
 /// `hasRole('ADMIN')` looks for the authority `ROLE_ADMIN`. When your
 /// authorities are named differently, for example plain `ADMIN` from an
-/// external directory, declare a bean of this type: method security
-/// expressions and the web starter's `hasRole` rules then use your prefix.
+/// external directory, declare a bean of this type: `hasRole`,
+/// `hasAnyRole` and `hasAllRoles` in method security expressions and in
+/// the web starter's rules, and `@RolesAllowed`, then use your prefix.
+/// `@Secured` and the `hasAuthority` checks take full names and do not
+/// use it.
 ///
 /// ```dart
 /// // Roles are stored without a prefix: hasRole('ADMIN') finds 'ADMIN'.
@@ -71,9 +74,10 @@ final class _OnAuthenticationSources implements Condition {
 /// they switch method security and password logins on without any setup.
 ///
 /// - **Method security**: the interceptor behind `@PreAuthorize`,
-///   `@PostAuthorize`, `@Secured`, `@PreFilter` and `@PostFilter`, its
-///   advisor, and a startup check that every expression parses and every
-///   bean with such annotations is proxied. The application can add a
+///   `@PostAuthorize`, `@Secured`, `@PreFilter`, `@PostFilter` and the
+///   JSR-250 `@RolesAllowed`, `@PermitAll` and `@DenyAll`, its advisor,
+///   and a startup check that every expression parses and every bean with
+///   such annotations is proxied. The application can add a
 ///   `RoleHierarchy`, a `PermissionEvaluator`, `GrantedAuthorityDefaults`
 ///   and `SecurityExpressionContextCustomizer` instances as beans, or replace
 ///   the `MethodSecurityExpressionHandler`.
@@ -95,9 +99,10 @@ final class _OnAuthenticationSources implements Condition {
 ///   starter). Not in Spring Boot.
 ///
 /// Spring (Java): parts of `@EnableMethodSecurity` and
-/// `AuthenticationConfiguration`. Spring needs `@EnableMethodSecurity`;
-/// here the dependency is enough, so an annotation is never silently
-/// ignored.
+/// `AuthenticationConfiguration`. Spring needs `@EnableMethodSecurity`,
+/// with `securedEnabled` and `jsr250Enabled` for `@Secured` and the
+/// JSR-250 annotations; here the dependency is enough for all of them, so
+/// an annotation is never silently ignored.
 final securityCoreAutoConfiguration = <BeanDefinition<Object>>[
   BeanDefinition<PasswordCheckLimiter>(
     name: 'passwordCheckLimiter',

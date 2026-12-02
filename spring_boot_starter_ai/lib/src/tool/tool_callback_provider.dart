@@ -9,6 +9,22 @@ abstract interface class ToolCallbackProvider {
   List<ToolCallback> get toolCallbacks;
 }
 
+/// A [ToolCallbackProvider] whose tools are resolved again for each
+/// request, which may take a wait: those of a 2026-07-28 MCP connection,
+/// listed (or found kept) through the client of the request.
+/// `ChatClient.tools(...)` and `ChatClientBuilder.defaultTools(...)` keep
+/// it and resolve it each time a request runs; [toolCallbacks] are the
+/// tools known without waiting.
+///
+/// Spring AI (Java): `ToolCallbackProvider.getToolCallbacks()`, which a
+/// `ChatClient` calls for each request and which blocks while it lists;
+/// Dart waits on a `Future` instead.
+abstract interface class AsyncToolCallbackProvider
+    implements ToolCallbackProvider {
+  /// The tools of a request, in order.
+  Future<List<ToolCallback>> resolveToolCallbacks();
+}
+
 /// What turns an object given to `ChatClient.tools(...)` into tools: a
 /// [ToolCallback] is itself, a [ToolCallbackProvider] its tools, and a
 /// bean with `@Tool` methods the callbacks the generator wrote for it

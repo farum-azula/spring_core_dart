@@ -2,6 +2,7 @@ import 'package:spring_boot_starter_ai/src/chat/observation/chat_model_observati
 import 'package:spring_boot_starter_ai/src/openai/openai_api.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_chat_model.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_connection.dart';
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_properties.dart';
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
 
@@ -32,6 +33,7 @@ class OpenAiCompletionsConfiguration {
     RetryTemplate? retryTemplate,
     ObservationRegistry? observationRegistry,
     ChatModelObservationConvention? observationConvention,
+    OpenAiConnectionDetails? connectionDetails,
   ) => OpenAiChatModel(
     api,
     properties.chat.toOptions(
@@ -39,6 +41,7 @@ class OpenAiCompletionsConfiguration {
       OpenAiConnection.ofModel(
         environment,
         'spring.ai.openai.chat',
+        details: connectionDetails,
       ).deploymentName,
     ),
     mapper,

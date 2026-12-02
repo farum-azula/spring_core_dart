@@ -250,8 +250,10 @@ enum ClientAuth {
 /// | `server.compression.enabled` | `false`; `true` gzips the responses of `mime-types` from `min-response-size` on, for clients that accept gzip |
 /// | `server.compression.mime-types` | Spring Boot's: `text/html`, `text/xml`, `text/plain`, `text/css`, `text/javascript`, `application/javascript`, `application/json`, `application/xml` |
 /// | `server.compression.min-response-size` | `2KB` |
-/// | `server.forward-headers-strategy` | `none`; `native` or `framework` applies the headers of trusted proxies (`ForwardedHeaderFilter`) |
-/// | `server.forward-headers.trusted-proxies` | loopback and private networks (addresses and CIDR ranges) |
+/// | `server.request.header.forwarded.strategy` | `none`; `web-server` or `framework` applies the headers of trusted proxies (`ForwardedHeaderFilter`) |
+/// | `server.request.header.forwarded.naming` | `x-forwarded`; `rfc-7239` reads `Forwarded` instead (the other form is removed unread) |
+/// | `server.request.header.forwarded.use-prefix` | `false`; `true` reads `X-Forwarded-Prefix` (`x-forwarded` only) |
+/// | `server.request.header.forwarded.trusted-proxies` | loopback and private networks (addresses and CIDR ranges) |
 /// | `server.connection-timeout` | `60s` (`-1`, `0` or less: none): a request body that sends nothing for this long is a 408; also how long an idle connection stays open |
 /// | `server.max-connections` | none: the most connections an isolate keeps open; a request on one past it is a 503 and the connection is closed |
 /// | `server.max-concurrent-requests` | none: the most requests an isolate answers at a time (event streams not counted); one past it is a 503 with `Retry-After` at once |

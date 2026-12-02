@@ -69,9 +69,37 @@ final class MediaType {
   /// Reads one media type from text such as a `Content-Type` value:
   /// `application/json`, `text/plain; charset=UTF-8`, or `*` (read as
   /// `*/*`, which some old clients send). Throws an
-  /// [InvalidMediaTypeException] for invalid text; a parameter without
-  /// `=` is skipped.
+  /// [InvalidMediaTypeException] for invalid text, as strictly as Spring
+  /// Framework 7.1: a parameter given twice (in any case), a parameter
+  /// without a value (`text/plain;foo`, `foo=`) and a value without a name
+  /// (`;=x`) are errors too. Empty parameters (`;;`, a trailing `;`) are
+  /// skipped.
+  ///
+  /// The 64 types read last are kept, as Spring's `MimeTypeUtils` keeps
+  /// them, so an `Accept` or `Content-Type` a server sees again and again
+  /// is read once (`multipart/*` types, which carry a random boundary,
+  /// are not kept).
   static MediaType parse(String value) {
+    final cached = _parsed.remove(value);
+    if (cached != null) {
+      _parsed[value] = cached;
+      return cached;
+    }
+    final type = _parse(value);
+    if (!type.type.startsWith('multipart')) {
+      _parsed[value] = type;
+      if (_parsed.length > _parsedLimit) {
+        _parsed.remove(_parsed.keys.first);
+      }
+    }
+    return type;
+  }
+
+  // The types read last, by their text, the most recent at the end.
+  static final _parsed = <String, MediaType>{};
+  static const _parsedLimit = 64;
+
+  static MediaType _parse(String value) {
     final text = value.trim();
     if (text.isEmpty) {
       throw InvalidMediaTypeException(value, "'mimeType' must not be empty");
@@ -97,18 +125,37 @@ final class MediaType {
     if (subtype.contains('/')) {
       throw InvalidMediaTypeException(value, 'does not contain a single "/"');
     }
-    // Like Spring's MimeTypeUtils: a parameter without "=" is ignored.
+    // As Spring Framework 7.1's MimeTypeUtils: a parameter without a
+    // value, a value without a name and a repeated name are errors.
     final parameters = <String, String>{};
+    final names = <String>{};
     for (final part in parts.skip(1)) {
       final parameter = part.trim();
-      final eq = parameter.indexOf('=');
-      if (eq < 0) {
+      if (parameter.isEmpty) {
         continue;
       }
-      final name = parameter.substring(0, eq).trim();
-      parameters
-        ..removeWhere((key, _) => key.toLowerCase() == name.toLowerCase())
-        ..[name] = parameter.substring(eq + 1).trim();
+      final eq = parameter.indexOf('=');
+      final name = (eq < 0 ? parameter : parameter.substring(0, eq)).trim();
+      if (name.isEmpty) {
+        throw InvalidMediaTypeException(
+          value,
+          "missing parameter name before '='",
+        );
+      }
+      final parameterValue = eq < 0 ? '' : parameter.substring(eq + 1).trim();
+      if (parameterValue.isEmpty) {
+        throw InvalidMediaTypeException(
+          value,
+          "missing value for parameter '$name'",
+        );
+      }
+      if (!names.add(name.toLowerCase())) {
+        throw InvalidMediaTypeException(
+          value,
+          "duplicate parameter '$name=$parameterValue'",
+        );
+      }
+      parameters[name] = parameterValue;
     }
     try {
       return MediaType(type, subtype, parameters);
@@ -229,7 +276,8 @@ final class MediaType {
   final Map<String, String> parameters;
 
   /// The value of the parameter [name], found regardless of case and
-  /// without its quotes; `null` when there is none.
+  /// without its quotes (a quoted pair `\"` read as `"`); `null` when
+  /// there is none.
   String? getParameter(String name) {
     for (final MapEntry(:key, :value) in parameters.entries) {
       if (key.toLowerCase() == name.toLowerCase()) {
@@ -346,7 +394,9 @@ final class MediaType {
       MediaType(type, subtype, parameters);
 
   /// Whether [other] has the same type, subtype and parameters, comparing
-  /// parameter names and the `charset` value regardless of case. Use
+  /// parameter names and the `charset` value regardless of case, and
+  /// values without their quotes (`charset="utf-8"` is `charset=utf-8`, as
+  /// RFC 2045 and Spring Framework 7.1 have it). Use
   /// [equalsTypeAndSubtype] to ignore the parameters.
   @override
   bool operator ==(Object other) =>
@@ -372,13 +422,30 @@ final class MediaType {
       for (final MapEntry(:key, :value) in parameters.entries)
         key.toLowerCase(): key.toLowerCase() == 'charset'
             ? _unquote(value).toLowerCase()
-            : value,
+            : _unquote(value),
     };
     return {for (final key in keys) key: lower[key]!};
   }
 
-  static String _unquote(String value) =>
-      _isQuoted(value) ? value.substring(1, value.length - 1) : value;
+  // The value without its quotes, each quoted pair (`\"`) read as the
+  // character after the backslash (RFC 9110, section 5.6.4).
+  static String _unquote(String value) {
+    if (!_isQuoted(value)) {
+      return value;
+    }
+    final inner = value.substring(1, value.length - 1);
+    if (!inner.contains(r'\')) {
+      return inner;
+    }
+    final unescaped = StringBuffer();
+    for (var i = 0; i < inner.length; i++) {
+      if (inner[i] == r'\' && i + 1 < inner.length) {
+        i++;
+      }
+      unescaped.write(inner[i]);
+    }
+    return '$unescaped';
+  }
 
   static Map<String, String> _checkParameters(Map<String, String> values) {
     final checked = <String, String>{};
@@ -455,9 +522,11 @@ final class MediaType {
 /// for text that is not a valid media type.
 ///
 /// It is an `ArgumentError`. The web server does not let it escape: it
-/// treats an invalid `Content-Type` or `Accept` of a request as missing,
-/// and reports an invalid `produces` or `consumes` of a mapping at
-/// startup.
+/// answers a request with an invalid `Content-Type` and a body to read
+/// with a 415, one with an invalid `Accept` with a 406 (as Spring
+/// Framework 7.1), and reports an invalid `produces` or `consumes` of a
+/// mapping at startup. A `RestClient` throws it for a response whose
+/// `Content-Type` is invalid, before reading the body.
 ///
 /// Spring (Java): `InvalidMediaTypeException`.
 final class InvalidMediaTypeException extends ArgumentError {

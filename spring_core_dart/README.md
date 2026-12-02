@@ -1013,6 +1013,9 @@ final context = AnnotationConfigApplicationContext([appBeans])
   ..refresh();
 ```
 
+- `registry.containsBean(name)` and `registry.containsBeanOfType(type)`
+  (Spring 7.1's `containsBean`) tell a registrar what is registered
+  already, so it adds a bean only when none is there.
 - `ImportSelector` returns `BeanModule` instances to import;
   `ImportBeanDefinitionRegistrar` gets the `BeanDefinitionRegistry`. Both
   are used like a registrar, and may implement `EnvironmentAware`,
@@ -1649,6 +1652,22 @@ offset such as `+02:00`), `indentOutput`, and `sortPropertiesAlphabetically`
 
 **Errors name the place:** `items[2].price: expected a number, got "abc"`,
 `missing property "isbn" (required by Book)`.
+
+**Limits.** A JSON text is checked before it is decoded, with Jackson 3's
+`StreamReadConstraints` (Spring Boot 4.1's
+`spring.json.factory.constraints.read.*`): nesting depth 500, numbers of
+1 000 digits, strings of 100 000 000 and property names of 50 000
+characters, and no limit on the length or the tokens unless set. An
+object graph nested deeper than 500 fails the write
+(`StreamWriteConstraints`). A text over a limit is a
+`JsonMappingException`.
+
+```dart
+// An API whose bodies never nest deeper than 32 levels.
+final mapper = JsonMapper.builder()
+    .streamReadConstraints(const StreamReadConstraints(maxNestingDepth: 32))
+    .build();
+```
 
 **More:**
 

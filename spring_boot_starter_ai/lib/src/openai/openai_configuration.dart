@@ -2,6 +2,7 @@ import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart';
 import 'package:spring_boot_starter_ai/src/model/api_key.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_api.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_connection.dart';
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_properties.dart';
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart';
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
@@ -9,7 +10,9 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// OpenAI's beans: the `OpenAiApi` client of the group `openai`, set from
 /// the chat model's connection (`spring.ai.openai.chat.*`, or
 /// `spring.ai.openai.responses.*` for the Responses API, each setting not
-/// set being `spring.ai.openai.*`'s). The chat model on it is
+/// set being `spring.ai.openai.*`'s; the base URL and the key of the
+/// application's `OpenAiConnectionDetails` bean before those). The chat
+/// model on it is
 /// `OpenAiCompletionsConfiguration`'s or `OpenAiResponsesConfiguration`'s,
 /// as `spring.ai.openai.chat.api` chooses.
 ///
@@ -28,8 +31,10 @@ class OpenAiConfiguration {
     Environment environment,
     AiResponseErrorHandler? errorHandler,
     @Qualifier('openAiApiKey') ApiKey? apiKey,
+    OpenAiConnectionDetails? connectionDetails,
   ) => _connection(
     environment,
+    connectionDetails,
   ).groupConfigurer('openai', errorHandler, apiKey);
 
   /// The keys, the chat model's own and the shared one, warned about in a
@@ -46,16 +51,22 @@ class OpenAiConfiguration {
 
   /// The base URL's host, which the transport denies unless allowed.
   @Bean()
-  AllowedAddressesContributor openAiAddresses(Environment environment) =>
-      _connection(environment).addresses();
+  AllowedAddressesContributor openAiAddresses(
+    Environment environment,
+    OpenAiConnectionDetails? connectionDetails,
+  ) => _connection(environment, connectionDetails).addresses();
 
   // The chat model's connection; the Responses API's path holds no
   // Microsoft Foundry deployment.
-  static OpenAiConnection _connection(Environment environment) {
+  static OpenAiConnection _connection(
+    Environment environment,
+    OpenAiConnectionDetails? details,
+  ) {
     final prefix = _modelPrefix(environment);
     return OpenAiConnection.ofModel(
       environment,
       prefix,
+      details: details,
       deploymentInPath: prefix != _responsesPrefix,
     );
   }

@@ -15,6 +15,9 @@ const _postAuthorize = TypeChecker.fromUrl('$_annotations#PostAuthorize');
 const _preFilter = TypeChecker.fromUrl('$_annotations#PreFilter');
 const _postFilter = TypeChecker.fromUrl('$_annotations#PostFilter');
 const _secured = TypeChecker.fromUrl('$_annotations#Secured');
+const _rolesAllowed = TypeChecker.fromUrl('$_annotations#RolesAllowed');
+const _permitAll = TypeChecker.fromUrl('$_annotations#PermitAll');
+const _denyAll = TypeChecker.fromUrl('$_annotations#DenyAll');
 const _webArguments =
     'package:spring_boot_starter_security/src/web/arguments.dart';
 
@@ -25,6 +28,14 @@ const List<TypeChecker> _expressions = [
   _postFilter,
 ];
 
+// The annotations that name roles or decide alone: they read no argument.
+const List<TypeChecker> _rolesOnly = [
+  _secured,
+  _rolesAllowed,
+  _permitAll,
+  _denyAll,
+];
+
 // `this` of the expression root, the bean; not the variable `#this`.
 final RegExp _readsBean = RegExp(r'(?<!#)\bthis\b');
 
@@ -32,8 +43,10 @@ final RegExp _readsBean = RegExp(r'(?<!#)\bthis\b');
 /// expressions of `@PreAuthorize`, `@PostAuthorize`, `@PreFilter` and
 /// `@PostFilter` look (the arguments by `#name`, the result by
 /// `returnObject` or `filterObject`, the bean by `this`), so the classes
-/// they reach can have their methods called; `@Secured` names roles only.
-/// It writes nothing of its own.
+/// they reach can have their methods called; `@Secured` and the JSR-250
+/// `@RolesAllowed`, `@PermitAll` and `@DenyAll` read nothing. Every one of
+/// them is advice, placed only where a proxy runs it. It writes nothing of
+/// its own.
 ///
 /// ```dart
 /// @PreAuthorize('#order.owner == authentication.name')
@@ -59,6 +72,9 @@ final class SecurityGeneration extends PackageGeneration {
       _preFilter,
       _postFilter,
       _secured,
+      _rolesAllowed,
+      _permitAll,
+      _denyAll,
     ], effect: 'the method would run unchecked, for anyone'),
     ParameterPlacement(
       [
@@ -75,7 +91,7 @@ final class SecurityGeneration extends PackageGeneration {
     MethodElement method,
     ModuleScan scan,
   ) {
-    if (_secured.isAssignableFromType(annotation)) {
+    if (_rolesOnly.any((checker) => checker.isAssignableFromType(annotation))) {
       // Nothing of its types is read or written by the framework.
       return (
         result: IntrospectionNeed.none,

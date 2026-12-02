@@ -1,6 +1,7 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart';
 import 'package:spring_boot_starter_ai/src/mcp/server/mcp_http_server_transport.dart';
+import 'package:spring_boot_starter_ai/src/mcp/server/mcp_request_state.dart';
 
 /// The `spring.ai.mcp.server.*` properties: who the server is, what it
 /// offers and how it answers.
@@ -187,9 +188,7 @@ class McpServerStreamableHttpProperties {
 /// The `spring.ai.mcp.server.modern.*` properties (the `modern`
 /// protocol, the 2026-07-28 revision).
 ///
-/// Spring AI (Java): `McpServerModernProperties` (without
-/// `request-state-secret` and `request-state-ttl`: the server makes no
-/// multi round-trip requests).
+/// Spring AI (Java): `McpServerModernProperties`.
 @ConfigurationProperties('spring.ai.mcp.server.modern')
 @Validated()
 class McpServerModernProperties {
@@ -239,4 +238,16 @@ class McpServerModernProperties {
   /// How often an open stream gets a comment (0: never). Default: 30
   /// seconds.
   Duration? keepAliveInterval = const Duration(seconds: 30);
+
+  /// The secret that seals the `requestState` of an input-required
+  /// result (HMAC-SHA-256), at least 32 bytes in UTF-8, or the startup
+  /// stops. Set the same one on every instance behind a load balancer.
+  /// Default: none, a random key of each process (a retry then reaches the
+  /// instance that sealed its state, or is refused). An
+  /// `McpRequestStateCodec` bean replaces the codec of these properties.
+  String? requestStateSecret;
+
+  /// How long a sealed `requestState` is valid. Default: 10 minutes, as
+  /// the MCP Java SDK's.
+  Duration requestStateTtl = McpHmacRequestStateCodec.defaultTtl;
 }

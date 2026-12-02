@@ -102,17 +102,13 @@ const Map<String, String> _$dartDefines = {
     'MANAGEMENT_ENDPOINTS_ACCESS_DEFAULT': String.fromEnvironment(
       'MANAGEMENT_ENDPOINTS_ACCESS_DEFAULT',
     ),
-  if (bool.hasEnvironment('MANAGEMENT_ENDPOINTS_ENABLEDBYDEFAULT'))
-    'MANAGEMENT_ENDPOINTS_ENABLEDBYDEFAULT': String.fromEnvironment(
-      'MANAGEMENT_ENDPOINTS_ENABLEDBYDEFAULT',
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINTS_ACCESS_MAXPERMITTED'))
+    'MANAGEMENT_ENDPOINTS_ACCESS_MAXPERMITTED': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINTS_ACCESS_MAXPERMITTED',
     ),
   if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_HEALTH_ACCESS'))
     'MANAGEMENT_ENDPOINT_HEALTH_ACCESS': String.fromEnvironment(
       'MANAGEMENT_ENDPOINT_HEALTH_ACCESS',
-    ),
-  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_HEALTH_ENABLED'))
-    'MANAGEMENT_ENDPOINT_HEALTH_ENABLED': String.fromEnvironment(
-      'MANAGEMENT_ENDPOINT_HEALTH_ENABLED',
     ),
   if (bool.hasEnvironment(
     'MANAGEMENT_ENDPOINT_HEALTH_LOGGING_SLOWINDICATORTHRESHOLD',
@@ -157,17 +153,9 @@ const Map<String, String> _$dartDefines = {
     'MANAGEMENT_ENDPOINT_INFO_ACCESS': String.fromEnvironment(
       'MANAGEMENT_ENDPOINT_INFO_ACCESS',
     ),
-  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_INFO_ENABLED'))
-    'MANAGEMENT_ENDPOINT_INFO_ENABLED': String.fromEnvironment(
-      'MANAGEMENT_ENDPOINT_INFO_ENABLED',
-    ),
   if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_MAPPINGS_ACCESS'))
     'MANAGEMENT_ENDPOINT_MAPPINGS_ACCESS': String.fromEnvironment(
       'MANAGEMENT_ENDPOINT_MAPPINGS_ACCESS',
-    ),
-  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_MAPPINGS_ENABLED'))
-    'MANAGEMENT_ENDPOINT_MAPPINGS_ENABLED': String.fromEnvironment(
-      'MANAGEMENT_ENDPOINT_MAPPINGS_ENABLED',
     ),
   if (bool.hasEnvironment('MANAGEMENT_HEALTH_DB_ENABLED'))
     'MANAGEMENT_HEALTH_DB_ENABLED': String.fromEnvironment(
@@ -338,6 +326,13 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_ANTHROPIC_CHAT_TOPP': String.fromEnvironment(
       'SPRING_AI_ANTHROPIC_CHAT_TOPP',
     ),
+  if (bool.hasEnvironment(
+    'SPRING_AI_ANTHROPIC_CHAT_WEBSEARCHTOOL_ALLOWEDCALLERS',
+  ))
+    'SPRING_AI_ANTHROPIC_CHAT_WEBSEARCHTOOL_ALLOWEDCALLERS':
+        String.fromEnvironment(
+          'SPRING_AI_ANTHROPIC_CHAT_WEBSEARCHTOOL_ALLOWEDCALLERS',
+        ),
   if (bool.hasEnvironment(
     'SPRING_AI_ANTHROPIC_CHAT_WEBSEARCHTOOL_ALLOWEDDOMAINS',
   ))
@@ -1020,6 +1015,14 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MODERN_PAGESIZE'))
     'SPRING_AI_MCP_SERVER_MODERN_PAGESIZE': String.fromEnvironment(
       'SPRING_AI_MCP_SERVER_MODERN_PAGESIZE',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MODERN_REQUESTSTATESECRET'))
+    'SPRING_AI_MCP_SERVER_MODERN_REQUESTSTATESECRET': String.fromEnvironment(
+      'SPRING_AI_MCP_SERVER_MODERN_REQUESTSTATESECRET',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MODERN_REQUESTSTATETTL'))
+    'SPRING_AI_MCP_SERVER_MODERN_REQUESTSTATETTL': String.fromEnvironment(
+      'SPRING_AI_MCP_SERVER_MODERN_REQUESTSTATETTL',
     ),
   if (bool.hasEnvironment('SPRING_AI_MCP_SERVER_MODERN_SUBSCRIPTIONS'))
     'SPRING_AI_MCP_SERVER_MODERN_SUBSCRIPTIONS': String.fromEnvironment(
@@ -3076,6 +3079,51 @@ const Map<String, String> _$dartDefines = {
         String.fromEnvironment(
           'SPRING_JSON_DESERIALIZATION_READDATETIMESTAMPSASNANOSECONDS',
         ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXDOCUMENTLENGTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXDOCUMENTLENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXDOCUMENTLENGTH',
+        ),
+  if (bool.hasEnvironment('SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNAMELENGTH'))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNAMELENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNAMELENGTH',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNESTINGDEPTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNESTINGDEPTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNESTINGDEPTH',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNUMBERLENGTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNUMBERLENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNUMBERLENGTH',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXSTRINGLENGTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXSTRINGLENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXSTRINGLENGTH',
+        ),
+  if (bool.hasEnvironment('SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXTOKENCOUNT'))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXTOKENCOUNT':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXTOKENCOUNT',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_WRITE_MAXNESTINGDEPTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_WRITE_MAXNESTINGDEPTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_WRITE_MAXNESTINGDEPTH',
+        ),
   if (bool.hasEnvironment('SPRING_JSON_MAPPER_DEFAULTVIEWINCLUSION'))
     'SPRING_JSON_MAPPER_DEFAULTVIEWINCLUSION': String.fromEnvironment(
       'SPRING_JSON_MAPPER_DEFAULTVIEWINCLUSION',
@@ -3546,10 +3594,6 @@ const Map<String, String> _$dartDefines = {
     'management.endpoint.health.access': String.fromEnvironment(
       'management.endpoint.health.access',
     ),
-  if (bool.hasEnvironment('management.endpoint.health.enabled'))
-    'management.endpoint.health.enabled': String.fromEnvironment(
-      'management.endpoint.health.enabled',
-    ),
   if (bool.hasEnvironment(
     'management.endpoint.health.logging.slow-indicator-threshold',
   ))
@@ -3595,25 +3639,17 @@ const Map<String, String> _$dartDefines = {
     'management.endpoint.info.access': String.fromEnvironment(
       'management.endpoint.info.access',
     ),
-  if (bool.hasEnvironment('management.endpoint.info.enabled'))
-    'management.endpoint.info.enabled': String.fromEnvironment(
-      'management.endpoint.info.enabled',
-    ),
   if (bool.hasEnvironment('management.endpoint.mappings.access'))
     'management.endpoint.mappings.access': String.fromEnvironment(
       'management.endpoint.mappings.access',
-    ),
-  if (bool.hasEnvironment('management.endpoint.mappings.enabled'))
-    'management.endpoint.mappings.enabled': String.fromEnvironment(
-      'management.endpoint.mappings.enabled',
     ),
   if (bool.hasEnvironment('management.endpoints.access.default'))
     'management.endpoints.access.default': String.fromEnvironment(
       'management.endpoints.access.default',
     ),
-  if (bool.hasEnvironment('management.endpoints.enabled-by-default'))
-    'management.endpoints.enabled-by-default': String.fromEnvironment(
-      'management.endpoints.enabled-by-default',
+  if (bool.hasEnvironment('management.endpoints.access.max-permitted'))
+    'management.endpoints.access.max-permitted': String.fromEnvironment(
+      'management.endpoints.access.max-permitted',
     ),
   if (bool.hasEnvironment('management.health.db.enabled'))
     'management.health.db.enabled': String.fromEnvironment(
@@ -3786,6 +3822,13 @@ const Map<String, String> _$dartDefines = {
     'spring.ai.anthropic.chat.top-p': String.fromEnvironment(
       'spring.ai.anthropic.chat.top-p',
     ),
+  if (bool.hasEnvironment(
+    'spring.ai.anthropic.chat.web-search-tool.allowed-callers',
+  ))
+    'spring.ai.anthropic.chat.web-search-tool.allowed-callers':
+        String.fromEnvironment(
+          'spring.ai.anthropic.chat.web-search-tool.allowed-callers',
+        ),
   if (bool.hasEnvironment(
     'spring.ai.anthropic.chat.web-search-tool.allowed-domains',
   ))
@@ -4477,6 +4520,14 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.ai.mcp.server.modern.page-size'))
     'spring.ai.mcp.server.modern.page-size': String.fromEnvironment(
       'spring.ai.mcp.server.modern.page-size',
+    ),
+  if (bool.hasEnvironment('spring.ai.mcp.server.modern.request-state-secret'))
+    'spring.ai.mcp.server.modern.request-state-secret': String.fromEnvironment(
+      'spring.ai.mcp.server.modern.request-state-secret',
+    ),
+  if (bool.hasEnvironment('spring.ai.mcp.server.modern.request-state-ttl'))
+    'spring.ai.mcp.server.modern.request-state-ttl': String.fromEnvironment(
+      'spring.ai.mcp.server.modern.request-state-ttl',
     ),
   if (bool.hasEnvironment('spring.ai.mcp.server.modern.subscriptions'))
     'spring.ai.mcp.server.modern.subscriptions': String.fromEnvironment(
@@ -6553,6 +6604,55 @@ const Map<String, String> _$dartDefines = {
     'spring.json.deserialization.read-date-timestamps-as-nanoseconds':
         String.fromEnvironment(
           'spring.json.deserialization.read-date-timestamps-as-nanoseconds',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-document-length',
+  ))
+    'spring.json.factory.constraints.read.max-document-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-document-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-name-length',
+  ))
+    'spring.json.factory.constraints.read.max-name-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-name-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-nesting-depth',
+  ))
+    'spring.json.factory.constraints.read.max-nesting-depth':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-nesting-depth',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-number-length',
+  ))
+    'spring.json.factory.constraints.read.max-number-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-number-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-string-length',
+  ))
+    'spring.json.factory.constraints.read.max-string-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-string-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-token-count',
+  ))
+    'spring.json.factory.constraints.read.max-token-count':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-token-count',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.write.max-nesting-depth',
+  ))
+    'spring.json.factory.constraints.write.max-nesting-depth':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.write.max-nesting-depth',
         ),
   if (bool.hasEnvironment('spring.json.mapper.default-view-inclusion'))
     'spring.json.mapper.default-view-inclusion': String.fromEnvironment(

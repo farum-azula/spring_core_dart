@@ -15,7 +15,7 @@ import 'package:spring_boot_starter_ai/src/google_genai_tts/google_genai_tts_mod
 ///       genai:
 ///         api-key: ${GEMINI_API_KEY}
 ///         tts:
-///           model: gemini-2.5-flash-tts
+///           model: gemini-3.8-flash-tts
 ///           voice-name: Puck
 ///           style-prompt: Say cheerfully
 /// ```
@@ -38,7 +38,7 @@ class GoogleGenAiTextToSpeechProperties {
   /// `spring.ai.google.genai.api-key`, else none.
   String? apiKey;
 
-  /// The Gemini-TTS model, such as `gemini-2.5-flash-tts`. Required: no
+  /// The Gemini-TTS model, such as `gemini-3.8-flash-tts`. Required: no
   /// default model.
   String? model;
 

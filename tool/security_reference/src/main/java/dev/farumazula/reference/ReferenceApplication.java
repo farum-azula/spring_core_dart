@@ -50,7 +50,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * requests to both.
  */
 @SpringBootApplication
-@EnableMethodSecurity
+@EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true)
 public class ReferenceApplication {
 
   public static void main(String[] args) {
@@ -59,10 +59,11 @@ public class ReferenceApplication {
 
   /**
    * The rules chain; the oauth2 profile has OAuth2LoginReference's instead,
-   * the dpop profile DPoPResourceServerReference's.
+   * the dpop profile DPoPResourceServerReference's, the authorities profile
+   * AuthoritiesReference's.
    */
   @Bean
-  @Profile("!oauth2 & !dpop & !static")
+  @Profile("!oauth2 & !dpop & !static & !authorities")
   SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.authorizeHttpRequests(auth -> auth
             .requestMatchers("/public/**", "/form").permitAll()
@@ -76,7 +77,9 @@ public class ReferenceApplication {
     return http.build();
   }
 
+  /** The users; the authorities profile has AuthoritiesReference's. */
   @Bean
+  @Profile("!authorities")
   UserDetailsService users() {
     return new InMemoryUserDetailsManager(
         User.withUsername("ada").password("{noop}ada-pw").roles("USER").build(),

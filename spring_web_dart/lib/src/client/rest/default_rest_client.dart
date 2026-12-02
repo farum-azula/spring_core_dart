@@ -226,13 +226,18 @@ final class DefaultRestClient implements RestClient {
   }
 
   /// [bytes] of [contentType] read as [type]; [response] names the call in
-  /// errors.
+  /// errors. An invalid [contentType] is an [InvalidMediaTypeException],
+  /// before any converter reads, as Spring Framework 7.1's `RestClient`
+  /// throws it.
   Object? readBytes(
     TypeInfo<Object?> type,
     Uint8List bytes,
     String? contentType, [
     HttpResponse? response,
   ]) {
+    if (contentType != null && contentType.trim().isNotEmpty) {
+      MediaType.parse(contentType);
+    }
     for (final converter in converters) {
       if (converter.canRead(type, contentType)) {
         try {
@@ -927,12 +932,13 @@ final class _ResponseSpec implements ResponseSpec {
   }
 
   // Only a safe method reconnects by itself: another one would do its work
-  // again (a model's answer generated twice).
+  // again (a model's answer generated twice). QUERY is safe (RFC 10008).
   static SseReconnect _defaultReconnect(HttpMethod method) => switch (method) {
     HttpMethod.get ||
     HttpMethod.head ||
     HttpMethod.options ||
-    HttpMethod.trace => const SseReconnect(),
+    HttpMethod.trace ||
+    HttpMethod.query => const SseReconnect(),
     _ => SseReconnect.never,
   };
 

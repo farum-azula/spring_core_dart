@@ -211,159 +211,215 @@ void _$set98(_i1.JsonProperties object, Object? value) =>
 Object? _$get99(_i1.JsonProperties object) => object.datatype;
 void _$set100(_i1.JsonProperties object, Object? value) =>
     object.datatype = (value as _i1.JsonDatatypeProperties);
-Object? _$get101(_i1.JsonProperties object) => object.schemas;
+Object? _$get101(_i1.JsonProperties object) => object.factory;
 void _$set102(_i1.JsonProperties object, Object? value) =>
-    object.schemas = (value as List<_i1.JsonSchemaProperties>);
-Object? _$get103(_i1.JsonProperties object) => object.schemasRegistry;
+    object.factory = (value as _i1.JsonFactoryProperties);
+Object? _$get103(_i1.JsonProperties object) => object.schemas;
 void _$set104(_i1.JsonProperties object, Object? value) =>
+    object.schemas = (value as List<_i1.JsonSchemaProperties>);
+Object? _$get105(_i1.JsonProperties object) => object.schemasRegistry;
+void _$set106(_i1.JsonProperties object, Object? value) =>
     object.schemasRegistry = (value as _i1.JsonSchemasRegistryProperties);
-_i1.JsonProperties _$create105(
+_i1.JsonProperties _$create107(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JsonProperties();
-Object? _$get106(_i1.JsonDeserializationProperties object) =>
-    object.acceptFloatAsInt;
-void _$set107(_i1.JsonDeserializationProperties object, Object? value) =>
-    object.acceptFloatAsInt = (value as bool);
 Object? _$get108(_i1.JsonDeserializationProperties object) =>
-    object.failOnNullForPrimitives;
+    object.acceptFloatAsInt;
 void _$set109(_i1.JsonDeserializationProperties object, Object? value) =>
-    object.failOnNullForPrimitives = (value as bool);
+    object.acceptFloatAsInt = (value as bool);
 Object? _$get110(_i1.JsonDeserializationProperties object) =>
-    object.failOnUnknownProperties;
+    object.failOnNullForPrimitives;
 void _$set111(_i1.JsonDeserializationProperties object, Object? value) =>
-    object.failOnUnknownProperties = (value as bool);
+    object.failOnNullForPrimitives = (value as bool);
 Object? _$get112(_i1.JsonDeserializationProperties object) =>
-    object.readDateTimestampsAsNanoseconds;
+    object.failOnUnknownProperties;
 void _$set113(_i1.JsonDeserializationProperties object, Object? value) =>
+    object.failOnUnknownProperties = (value as bool);
+Object? _$get114(_i1.JsonDeserializationProperties object) =>
+    object.readDateTimestampsAsNanoseconds;
+void _$set115(_i1.JsonDeserializationProperties object, Object? value) =>
     object.readDateTimestampsAsNanoseconds = (value as bool);
-_i1.JsonDeserializationProperties _$create114(
+_i1.JsonDeserializationProperties _$create116(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JsonDeserializationProperties();
-Object? _$get115(_i1.JsonSerializationProperties object) => object.indentOutput;
-void _$set116(_i1.JsonSerializationProperties object, Object? value) =>
-    object.indentOutput = (value as bool);
-Object? _$get117(_i1.JsonSerializationProperties object) =>
-    object.writeDateTimestampsAsNanoseconds;
+Object? _$get117(_i1.JsonSerializationProperties object) => object.indentOutput;
 void _$set118(_i1.JsonSerializationProperties object, Object? value) =>
-    object.writeDateTimestampsAsNanoseconds = (value as bool);
+    object.indentOutput = (value as bool);
 Object? _$get119(_i1.JsonSerializationProperties object) =>
-    object.writeDatesAsTimestamps;
+    object.writeDateTimestampsAsNanoseconds;
 void _$set120(_i1.JsonSerializationProperties object, Object? value) =>
-    object.writeDatesAsTimestamps = (value as bool);
+    object.writeDateTimestampsAsNanoseconds = (value as bool);
 Object? _$get121(_i1.JsonSerializationProperties object) =>
-    object.writeDurationsAsTimestamps;
+    object.writeDatesAsTimestamps;
 void _$set122(_i1.JsonSerializationProperties object, Object? value) =>
+    object.writeDatesAsTimestamps = (value as bool);
+Object? _$get123(_i1.JsonSerializationProperties object) =>
+    object.writeDurationsAsTimestamps;
+void _$set124(_i1.JsonSerializationProperties object, Object? value) =>
     object.writeDurationsAsTimestamps = (value as bool);
-_i1.JsonSerializationProperties _$create123(
+_i1.JsonSerializationProperties _$create125(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JsonSerializationProperties();
-Object? _$get124(_i1.JsonMapperProperties object) =>
-    object.defaultViewInclusion;
-void _$set125(_i1.JsonMapperProperties object, Object? value) =>
-    object.defaultViewInclusion = (value as bool);
 Object? _$get126(_i1.JsonMapperProperties object) =>
-    object.sortPropertiesAlphabetically;
+    object.defaultViewInclusion;
 void _$set127(_i1.JsonMapperProperties object, Object? value) =>
+    object.defaultViewInclusion = (value as bool);
+Object? _$get128(_i1.JsonMapperProperties object) =>
+    object.sortPropertiesAlphabetically;
+void _$set129(_i1.JsonMapperProperties object, Object? value) =>
     object.sortPropertiesAlphabetically = (value as bool);
-_i1.JsonMapperProperties _$create128(
+_i1.JsonMapperProperties _$create130(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JsonMapperProperties();
-Object? _$get129(_i1.JsonDatatypeProperties object) => object.datetime;
-void _$set130(_i1.JsonDatatypeProperties object, Object? value) =>
+Object? _$get131(_i1.JsonDatatypeProperties object) => object.datetime;
+void _$set132(_i1.JsonDatatypeProperties object, Object? value) =>
     object.datetime = (value as _i1.JsonDatetimeProperties);
-_i1.JsonDatatypeProperties _$create131(
+_i1.JsonDatatypeProperties _$create133(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JsonDatatypeProperties();
-Object? _$get132(_i1.JsonDatetimeProperties object) =>
-    object.readDateTimestampsAsNanoseconds;
-void _$set133(_i1.JsonDatetimeProperties object, Object? value) =>
-    object.readDateTimestampsAsNanoseconds = (value as bool?);
 Object? _$get134(_i1.JsonDatetimeProperties object) =>
-    object.writeDateTimestampsAsNanoseconds;
+    object.readDateTimestampsAsNanoseconds;
 void _$set135(_i1.JsonDatetimeProperties object, Object? value) =>
-    object.writeDateTimestampsAsNanoseconds = (value as bool?);
+    object.readDateTimestampsAsNanoseconds = (value as bool?);
 Object? _$get136(_i1.JsonDatetimeProperties object) =>
-    object.writeDatesAsTimestamps;
+    object.writeDateTimestampsAsNanoseconds;
 void _$set137(_i1.JsonDatetimeProperties object, Object? value) =>
-    object.writeDatesAsTimestamps = (value as bool?);
+    object.writeDateTimestampsAsNanoseconds = (value as bool?);
 Object? _$get138(_i1.JsonDatetimeProperties object) =>
-    object.writeDurationsAsTimestamps;
+    object.writeDatesAsTimestamps;
 void _$set139(_i1.JsonDatetimeProperties object, Object? value) =>
+    object.writeDatesAsTimestamps = (value as bool?);
+Object? _$get140(_i1.JsonDatetimeProperties object) =>
+    object.writeDurationsAsTimestamps;
+void _$set141(_i1.JsonDatetimeProperties object, Object? value) =>
     object.writeDurationsAsTimestamps = (value as bool?);
-_i1.JsonDatetimeProperties _$create140(
+_i1.JsonDatetimeProperties _$create142(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JsonDatetimeProperties();
-Object? _$get141(_i1.JsonSchemaProperties object) => object.location;
-void _$set142(_i1.JsonSchemaProperties object, Object? value) =>
+Object? _$get143(_i1.JsonFactoryProperties object) => object.constraints;
+void _$set144(_i1.JsonFactoryProperties object, Object? value) =>
+    object.constraints = (value as _i1.JsonConstraintsProperties);
+_i1.JsonFactoryProperties _$create145(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.JsonFactoryProperties();
+Object? _$get146(_i1.JsonConstraintsProperties object) => object.read;
+void _$set147(_i1.JsonConstraintsProperties object, Object? value) =>
+    object.read = (value as _i1.JsonReadConstraintsProperties);
+Object? _$get148(_i1.JsonConstraintsProperties object) => object.write;
+void _$set149(_i1.JsonConstraintsProperties object, Object? value) =>
+    object.write = (value as _i1.JsonWriteConstraintsProperties);
+_i1.JsonConstraintsProperties _$create150(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.JsonConstraintsProperties();
+Object? _$get151(_i1.JsonReadConstraintsProperties object) =>
+    object.maxNestingDepth;
+void _$set152(_i1.JsonReadConstraintsProperties object, Object? value) =>
+    object.maxNestingDepth = (value as int);
+Object? _$get153(_i1.JsonReadConstraintsProperties object) =>
+    object.maxDocumentLength;
+void _$set154(_i1.JsonReadConstraintsProperties object, Object? value) =>
+    object.maxDocumentLength = (value as int);
+Object? _$get155(_i1.JsonReadConstraintsProperties object) =>
+    object.maxTokenCount;
+void _$set156(_i1.JsonReadConstraintsProperties object, Object? value) =>
+    object.maxTokenCount = (value as int);
+Object? _$get157(_i1.JsonReadConstraintsProperties object) =>
+    object.maxNumberLength;
+void _$set158(_i1.JsonReadConstraintsProperties object, Object? value) =>
+    object.maxNumberLength = (value as int);
+Object? _$get159(_i1.JsonReadConstraintsProperties object) =>
+    object.maxStringLength;
+void _$set160(_i1.JsonReadConstraintsProperties object, Object? value) =>
+    object.maxStringLength = (value as int);
+Object? _$get161(_i1.JsonReadConstraintsProperties object) =>
+    object.maxNameLength;
+void _$set162(_i1.JsonReadConstraintsProperties object, Object? value) =>
+    object.maxNameLength = (value as int);
+_i1.JsonReadConstraintsProperties _$create163(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.JsonReadConstraintsProperties();
+Object? _$get164(_i1.JsonWriteConstraintsProperties object) =>
+    object.maxNestingDepth;
+void _$set165(_i1.JsonWriteConstraintsProperties object, Object? value) =>
+    object.maxNestingDepth = (value as int);
+_i1.JsonWriteConstraintsProperties _$create166(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.JsonWriteConstraintsProperties();
+Object? _$get167(_i1.JsonSchemaProperties object) => object.location;
+void _$set168(_i1.JsonSchemaProperties object, Object? value) =>
     object.location = (value as String?);
-Object? _$get143(_i1.JsonSchemaProperties object) => object.sha256;
-void _$set144(_i1.JsonSchemaProperties object, Object? value) =>
+Object? _$get169(_i1.JsonSchemaProperties object) => object.sha256;
+void _$set170(_i1.JsonSchemaProperties object, Object? value) =>
     object.sha256 = (value as String?);
-Object? _$get145(_i1.JsonSchemaProperties object) => object.prefix;
-void _$set146(_i1.JsonSchemaProperties object, Object? value) =>
+Object? _$get171(_i1.JsonSchemaProperties object) => object.prefix;
+void _$set172(_i1.JsonSchemaProperties object, Object? value) =>
     object.prefix = (value as String?);
-Object? _$get147(_i1.JsonSchemaProperties object) => object.name;
-void _$set148(_i1.JsonSchemaProperties object, Object? value) =>
+Object? _$get173(_i1.JsonSchemaProperties object) => object.name;
+void _$set174(_i1.JsonSchemaProperties object, Object? value) =>
     object.name = (value as String?);
-_i1.JsonSchemaProperties _$create149(
+_i1.JsonSchemaProperties _$create175(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JsonSchemaProperties();
-Object? _$get150(_i1.JsonSchemasRegistryProperties object) => object.properties;
-void _$set151(_i1.JsonSchemasRegistryProperties object, Object? value) =>
+Object? _$get176(_i1.JsonSchemasRegistryProperties object) => object.properties;
+void _$set177(_i1.JsonSchemasRegistryProperties object, Object? value) =>
     object.properties = (value as bool);
-_i1.JsonSchemasRegistryProperties _$create152(
+_i1.JsonSchemasRegistryProperties _$create178(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JsonSchemasRegistryProperties();
-Object? _$get153(_i4.RateLimitProperties object) => object.enabled;
-void _$set154(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get179(_i4.RateLimitProperties object) => object.enabled;
+void _$set180(_i4.RateLimitProperties object, Object? value) =>
     object.enabled = (value as bool?);
-Object? _$get155(_i4.RateLimitProperties object) => object.store;
-void _$set156(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get181(_i4.RateLimitProperties object) => object.store;
+void _$set182(_i4.RateLimitProperties object, Object? value) =>
     object.store = (value as String?);
-Object? _$get157(_i4.RateLimitProperties object) => object.onStoreFailure;
-void _$set158(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get183(_i4.RateLimitProperties object) => object.onStoreFailure;
+void _$set184(_i4.RateLimitProperties object, Object? value) =>
     object.onStoreFailure = (value as _i4.RateLimitStoreFailure);
-Object? _$get159(_i4.RateLimitProperties object) => object.verifyStore;
-void _$set160(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get185(_i4.RateLimitProperties object) => object.verifyStore;
+void _$set186(_i4.RateLimitProperties object, Object? value) =>
     object.verifyStore = (value as bool);
-Object? _$get161(_i4.RateLimitProperties object) =>
+Object? _$get187(_i4.RateLimitProperties object) =>
     object.storeFailureRetryAfter;
-void _$set162(_i4.RateLimitProperties object, Object? value) =>
+void _$set188(_i4.RateLimitProperties object, Object? value) =>
     object.storeFailureRetryAfter = (value as Duration);
-Object? _$get163(_i4.RateLimitProperties object) => object.trustedProxies;
-void _$set164(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get189(_i4.RateLimitProperties object) => object.trustedProxies;
+void _$set190(_i4.RateLimitProperties object, Object? value) =>
     object.trustedProxies = (value as List<String>);
-Object? _$get165(_i4.RateLimitProperties object) => object.clientAddressHeader;
-void _$set166(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get191(_i4.RateLimitProperties object) => object.clientAddressHeader;
+void _$set192(_i4.RateLimitProperties object, Object? value) =>
     object.clientAddressHeader = (value as String);
-Object? _$get167(_i4.RateLimitProperties object) => object.ipv6PrefixLength;
-void _$set168(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get193(_i4.RateLimitProperties object) => object.ipv6PrefixLength;
+void _$set194(_i4.RateLimitProperties object, Object? value) =>
     object.ipv6PrefixLength = (value as int);
-Object? _$get169(_i4.RateLimitProperties object) => object.hashAddresses;
-void _$set170(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get195(_i4.RateLimitProperties object) => object.hashAddresses;
+void _$set196(_i4.RateLimitProperties object, Object? value) =>
     object.hashAddresses = (value as bool);
-Object? _$get171(_i4.RateLimitProperties object) => object.hashSecret;
-void _$set172(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get197(_i4.RateLimitProperties object) => object.hashSecret;
+void _$set198(_i4.RateLimitProperties object, Object? value) =>
     object.hashSecret = (value as String?);
-Object? _$get173(_i4.RateLimitProperties object) => object.headers;
-void _$set174(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get199(_i4.RateLimitProperties object) => object.headers;
+void _$set200(_i4.RateLimitProperties object, Object? value) =>
     object.headers = (value as bool);
-Object? _$get175(_i4.RateLimitProperties object) => object.memory;
-void _$set176(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get201(_i4.RateLimitProperties object) => object.memory;
+void _$set202(_i4.RateLimitProperties object, Object? value) =>
     object.memory = (value as _i4.RateLimitMemoryProperties);
-Object? _$get177(_i4.RateLimitProperties object) => object.rules;
-void _$set178(_i4.RateLimitProperties object, Object? value) =>
+Object? _$get203(_i4.RateLimitProperties object) => object.rules;
+void _$set204(_i4.RateLimitProperties object, Object? value) =>
     object.rules = (value as List<_i4.RateLimitRuleProperties>);
-Object? _$get179(_i4.RateLimitProperties object) => object.isOn;
-_i4.RateLimitProperties _$create180(
+Object? _$get205(_i4.RateLimitProperties object) => object.isOn;
+_i4.RateLimitProperties _$create206(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i4.RateLimitProperties();
@@ -892,18 +948,24 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         set: _$set100,
       ),
       _i3.IntrospectedProperty<_i1.JsonProperties>(
-        r'schemas',
-        typeInfo: _i3.ListType<_i1.JsonSchemaProperties>(
-          _i3.ClassType<_i1.JsonSchemaProperties>(),
-        ),
+        r'factory',
+        typeInfo: _i3.ClassType<_i1.JsonFactoryProperties>(),
         get: _$get101,
         set: _$set102,
       ),
       _i3.IntrospectedProperty<_i1.JsonProperties>(
-        r'schemasRegistry',
-        typeInfo: _i3.ClassType<_i1.JsonSchemasRegistryProperties>(),
+        r'schemas',
+        typeInfo: _i3.ListType<_i1.JsonSchemaProperties>(
+          _i3.ClassType<_i1.JsonSchemaProperties>(),
+        ),
         get: _$get103,
         set: _$set104,
+      ),
+      _i3.IntrospectedProperty<_i1.JsonProperties>(
+        r'schemasRegistry',
+        typeInfo: _i3.ClassType<_i1.JsonSchemasRegistryProperties>(),
+        get: _$get105,
+        set: _$set106,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.json')],
@@ -912,7 +974,7 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     instantiate: _i1.JsonProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.JsonProperties>(
       parameters: [],
-      create: _$create105,
+      create: _$create107,
     ),
   ),
   const _i3.Introspection<_i1.JsonDeserializationProperties>(
@@ -923,32 +985,32 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get106,
-        set: _$set107,
+        get: _$get108,
+        set: _$set109,
       ),
       _i3.IntrospectedProperty<_i1.JsonDeserializationProperties>(
         r'failOnNullForPrimitives',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get108,
-        set: _$set109,
+        get: _$get110,
+        set: _$set111,
       ),
       _i3.IntrospectedProperty<_i1.JsonDeserializationProperties>(
         r'failOnUnknownProperties',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get110,
-        set: _$set111,
+        get: _$get112,
+        set: _$set113,
       ),
       _i3.IntrospectedProperty<_i1.JsonDeserializationProperties>(
         r'readDateTimestampsAsNanoseconds',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get112,
-        set: _$set113,
+        get: _$get114,
+        set: _$set115,
       ),
     ],
     library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
@@ -956,7 +1018,7 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     instantiate: _i1.JsonDeserializationProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.JsonDeserializationProperties>(
       parameters: [],
-      create: _$create114,
+      create: _$create116,
     ),
   ),
   const _i3.Introspection<_i1.JsonSerializationProperties>(
@@ -967,32 +1029,32 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get115,
-        set: _$set116,
+        get: _$get117,
+        set: _$set118,
       ),
       _i3.IntrospectedProperty<_i1.JsonSerializationProperties>(
         r'writeDateTimestampsAsNanoseconds',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get117,
-        set: _$set118,
+        get: _$get119,
+        set: _$set120,
       ),
       _i3.IntrospectedProperty<_i1.JsonSerializationProperties>(
         r'writeDatesAsTimestamps',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get119,
-        set: _$set120,
+        get: _$get121,
+        set: _$set122,
       ),
       _i3.IntrospectedProperty<_i1.JsonSerializationProperties>(
         r'writeDurationsAsTimestamps',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get121,
-        set: _$set122,
+        get: _$get123,
+        set: _$set124,
       ),
     ],
     library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
@@ -1000,7 +1062,7 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     instantiate: _i1.JsonSerializationProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.JsonSerializationProperties>(
       parameters: [],
-      create: _$create123,
+      create: _$create125,
     ),
   ),
   const _i3.Introspection<_i1.JsonMapperProperties>(
@@ -1011,16 +1073,16 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get124,
-        set: _$set125,
+        get: _$get126,
+        set: _$set127,
       ),
       _i3.IntrospectedProperty<_i1.JsonMapperProperties>(
         r'sortPropertiesAlphabetically',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get126,
-        set: _$set127,
+        get: _$get128,
+        set: _$set129,
       ),
     ],
     library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
@@ -1028,7 +1090,7 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     instantiate: _i1.JsonMapperProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.JsonMapperProperties>(
       parameters: [],
-      create: _$create128,
+      create: _$create130,
     ),
   ),
   const _i3.Introspection<_i1.JsonDatatypeProperties>(
@@ -1037,8 +1099,8 @@ get $bootPropertiesBeansPropertiesIntrospections => [
       _i3.IntrospectedProperty<_i1.JsonDatatypeProperties>(
         r'datetime',
         typeInfo: _i3.ClassType<_i1.JsonDatetimeProperties>(),
-        get: _$get129,
-        set: _$set130,
+        get: _$get131,
+        set: _$set132,
       ),
     ],
     library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
@@ -1046,7 +1108,7 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     instantiate: _i1.JsonDatatypeProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.JsonDatatypeProperties>(
       parameters: [],
-      create: _$create131,
+      create: _$create133,
     ),
   ),
   const _i3.Introspection<_i1.JsonDatetimeProperties>(
@@ -1056,29 +1118,29 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         r'readDateTimestampsAsNanoseconds',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get132,
-        set: _$set133,
-      ),
-      _i3.IntrospectedProperty<_i1.JsonDatetimeProperties>(
-        r'writeDateTimestampsAsNanoseconds',
-        nullable: true,
-        typeInfo: _i3.ClassType<bool>(nullable: true),
         get: _$get134,
         set: _$set135,
       ),
       _i3.IntrospectedProperty<_i1.JsonDatetimeProperties>(
-        r'writeDatesAsTimestamps',
+        r'writeDateTimestampsAsNanoseconds',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
         get: _$get136,
         set: _$set137,
       ),
       _i3.IntrospectedProperty<_i1.JsonDatetimeProperties>(
-        r'writeDurationsAsTimestamps',
+        r'writeDatesAsTimestamps',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
         get: _$get138,
         set: _$set139,
+      ),
+      _i3.IntrospectedProperty<_i1.JsonDatetimeProperties>(
+        r'writeDurationsAsTimestamps',
+        nullable: true,
+        typeInfo: _i3.ClassType<bool>(nullable: true),
+        get: _$get140,
+        set: _$set141,
       ),
     ],
     library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
@@ -1086,8 +1148,131 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     instantiate: _i1.JsonDatetimeProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.JsonDatetimeProperties>(
       parameters: [],
-      create: _$create140,
+      create: _$create142,
     ),
+  ),
+  const _i3.Introspection<_i1.JsonFactoryProperties>(
+    className: r'JsonFactoryProperties',
+    properties: [
+      _i3.IntrospectedProperty<_i1.JsonFactoryProperties>(
+        r'constraints',
+        typeInfo: _i3.ClassType<_i1.JsonConstraintsProperties>(),
+        get: _$get143,
+        set: _$set144,
+      ),
+    ],
+    library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
+    instantiate: _i1.JsonFactoryProperties.new,
+    constructor: _i3.IntrospectedConstructor<_i1.JsonFactoryProperties>(
+      parameters: [],
+      create: _$create145,
+    ),
+  ),
+  const _i3.Introspection<_i1.JsonConstraintsProperties>(
+    className: r'JsonConstraintsProperties',
+    properties: [
+      _i3.IntrospectedProperty<_i1.JsonConstraintsProperties>(
+        r'read',
+        typeInfo: _i3.ClassType<_i1.JsonReadConstraintsProperties>(),
+        get: _$get146,
+        set: _$set147,
+      ),
+      _i3.IntrospectedProperty<_i1.JsonConstraintsProperties>(
+        r'write',
+        typeInfo: _i3.ClassType<_i1.JsonWriteConstraintsProperties>(),
+        get: _$get148,
+        set: _$set149,
+      ),
+    ],
+    library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
+    instantiate: _i1.JsonConstraintsProperties.new,
+    constructor: _i3.IntrospectedConstructor<_i1.JsonConstraintsProperties>(
+      parameters: [],
+      create: _$create150,
+    ),
+  ),
+  const _i3.Introspection<_i1.JsonReadConstraintsProperties>(
+    className: r'JsonReadConstraintsProperties',
+    properties: [
+      _i3.IntrospectedProperty<_i1.JsonReadConstraintsProperties>(
+        r'maxNestingDepth',
+        typeInfo: _i3.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 500,
+        get: _$get151,
+        set: _$set152,
+      ),
+      _i3.IntrospectedProperty<_i1.JsonReadConstraintsProperties>(
+        r'maxDocumentLength',
+        typeInfo: _i3.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: -1,
+        get: _$get153,
+        set: _$set154,
+      ),
+      _i3.IntrospectedProperty<_i1.JsonReadConstraintsProperties>(
+        r'maxTokenCount',
+        typeInfo: _i3.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: -1,
+        get: _$get155,
+        set: _$set156,
+      ),
+      _i3.IntrospectedProperty<_i1.JsonReadConstraintsProperties>(
+        r'maxNumberLength',
+        typeInfo: _i3.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 1000,
+        get: _$get157,
+        set: _$set158,
+      ),
+      _i3.IntrospectedProperty<_i1.JsonReadConstraintsProperties>(
+        r'maxStringLength',
+        typeInfo: _i3.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 100000000,
+        get: _$get159,
+        set: _$set160,
+      ),
+      _i3.IntrospectedProperty<_i1.JsonReadConstraintsProperties>(
+        r'maxNameLength',
+        typeInfo: _i3.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 50000,
+        get: _$get161,
+        set: _$set162,
+      ),
+    ],
+    library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
+    instantiate: _i1.JsonReadConstraintsProperties.new,
+    constructor: _i3.IntrospectedConstructor<_i1.JsonReadConstraintsProperties>(
+      parameters: [],
+      create: _$create163,
+    ),
+  ),
+  const _i3.Introspection<_i1.JsonWriteConstraintsProperties>(
+    className: r'JsonWriteConstraintsProperties',
+    properties: [
+      _i3.IntrospectedProperty<_i1.JsonWriteConstraintsProperties>(
+        r'maxNestingDepth',
+        typeInfo: _i3.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 500,
+        get: _$get164,
+        set: _$set165,
+      ),
+    ],
+    library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
+    instantiate: _i1.JsonWriteConstraintsProperties.new,
+    constructor:
+        _i3.IntrospectedConstructor<_i1.JsonWriteConstraintsProperties>(
+          parameters: [],
+          create: _$create166,
+        ),
   ),
   const _i3.Introspection<_i1.JsonSchemaProperties>(
     className: r'JsonSchemaProperties',
@@ -1096,29 +1281,29 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         r'location',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get141,
-        set: _$set142,
+        get: _$get167,
+        set: _$set168,
       ),
       _i3.IntrospectedProperty<_i1.JsonSchemaProperties>(
         r'sha256',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get143,
-        set: _$set144,
+        get: _$get169,
+        set: _$set170,
       ),
       _i3.IntrospectedProperty<_i1.JsonSchemaProperties>(
         r'prefix',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get145,
-        set: _$set146,
+        get: _$get171,
+        set: _$set172,
       ),
       _i3.IntrospectedProperty<_i1.JsonSchemaProperties>(
         r'name',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get147,
-        set: _$set148,
+        get: _$get173,
+        set: _$set174,
       ),
     ],
     library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
@@ -1126,7 +1311,7 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     instantiate: _i1.JsonSchemaProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.JsonSchemaProperties>(
       parameters: [],
-      create: _$create149,
+      create: _$create175,
     ),
   ),
   const _i3.Introspection<_i1.JsonSchemasRegistryProperties>(
@@ -1137,8 +1322,8 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get150,
-        set: _$set151,
+        get: _$get176,
+        set: _$set177,
       ),
     ],
     library: r'package:spring_boot_dart/src/properties/boot_properties.dart',
@@ -1146,7 +1331,7 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     instantiate: _i1.JsonSchemasRegistryProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.JsonSchemasRegistryProperties>(
       parameters: [],
-      create: _$create152,
+      create: _$create178,
     ),
   ),
   const _i3.Introspection<_i4.RateLimitProperties>(
@@ -1156,15 +1341,15 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         r'enabled',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get153,
-        set: _$set154,
+        get: _$get179,
+        set: _$set180,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'store',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get155,
-        set: _$set156,
+        get: _$get181,
+        set: _$set182,
         annotations: [
           _i3.PropertyValues([
             r'memory',
@@ -1181,86 +1366,86 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         ),
         hasInitialValue: true,
         initialValue: _i4.RateLimitStoreFailure.deny,
-        get: _$get157,
-        set: _$set158,
+        get: _$get183,
+        set: _$set184,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'verifyStore',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get159,
-        set: _$set160,
+        get: _$get185,
+        set: _$set186,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'storeFailureRetryAfter',
         typeInfo: _i3.ClassType<Duration>(),
-        get: _$get161,
-        set: _$set162,
+        get: _$get187,
+        set: _$set188,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'trustedProxies',
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
-        get: _$get163,
-        set: _$set164,
+        get: _$get189,
+        set: _$set190,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'clientAddressHeader',
         typeInfo: _i3.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'X-Forwarded-For',
-        get: _$get165,
-        set: _$set166,
+        get: _$get191,
+        set: _$set192,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'ipv6PrefixLength',
         typeInfo: _i3.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 64,
-        get: _$get167,
-        set: _$set168,
+        get: _$get193,
+        set: _$set194,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'hashAddresses',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get169,
-        set: _$set170,
+        get: _$get195,
+        set: _$set196,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'hashSecret',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get171,
-        set: _$set172,
+        get: _$get197,
+        set: _$set198,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'headers',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get173,
-        set: _$set174,
+        get: _$get199,
+        set: _$set200,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'memory',
         typeInfo: _i3.ClassType<_i4.RateLimitMemoryProperties>(),
-        get: _$get175,
-        set: _$set176,
+        get: _$get201,
+        set: _$set202,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'rules',
         typeInfo: _i3.ListType<_i4.RateLimitRuleProperties>(
           _i3.ClassType<_i4.RateLimitRuleProperties>(),
         ),
-        get: _$get177,
-        set: _$set178,
+        get: _$get203,
+        set: _$set204,
       ),
       _i3.IntrospectedProperty<_i4.RateLimitProperties>(
         r'isOn',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get179,
+        get: _$get205,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.web.rate-limit')],
@@ -1270,7 +1455,7 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     instantiate: _i4.RateLimitProperties.new,
     constructor: _i3.IntrospectedConstructor<_i4.RateLimitProperties>(
       parameters: [],
-      create: _$create180,
+      create: _$create206,
     ),
   ),
 ];

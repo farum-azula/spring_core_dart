@@ -233,6 +233,32 @@ void main() {
       await decoder().decode(registration, token);
     });
 
+    test(
+      'the validatorFactory checks the claims of a verified token',
+      () async {
+        final seen = <String>[];
+        final strict = JwkSetOidcIdTokenDecoder(
+          transport,
+          clock: () => now,
+          validatorFactory: (registration) {
+            seen.add(registration.registrationId);
+            return DelegatingOAuth2TokenValidator<OidcIdToken>([
+              OidcIdTokenValidator(registration, clock: () => now),
+              const _SubjectValidator('someone-else'),
+            ]);
+          },
+        );
+        await expectLater(
+          strict.decode(
+            registration,
+            key.sign({'alg': 'RS256', 'kid': 'apple-1'}, claims()),
+          ),
+          throwsA(isA<OAuth2AuthenticationException>()),
+        );
+        expect(seen, [registration.registrationId]);
+      },
+    );
+
     test('a changed token, another key or a removed signature is '
         'refused', () async {
       final token = key.sign({'alg': 'RS256', 'kid': 'apple-1'}, claims());
@@ -522,12 +548,19 @@ void main() {
       final without = ClientRegistration.withClientRegistration(
         registration,
       ).jwkSetUri(null).build();
+      // As Spring's OidcIdTokenDecoderFactory: missing_signature_verifier.
       await expectLater(
         decoder().decode(
           without,
           key.sign({'alg': 'RS256', 'kid': 'apple-1'}, claims()),
         ),
-        refused(),
+        throwsA(
+          isA<OAuth2AuthenticationException>().having(
+            (e) => e.error.errorCode,
+            'errorCode',
+            JwkSetOidcIdTokenDecoder.missingSignatureVerifierErrorCode,
+          ),
+        ),
       );
       transport = MockHttpTransport();
       transport
@@ -553,4 +586,19 @@ void main() {
       );
     });
   });
+}
+
+// Accepts only the ID tokens of [subject].
+final class _SubjectValidator implements OAuth2TokenValidator<OidcIdToken> {
+  const _SubjectValidator(this.subject);
+
+  final String subject;
+
+  @override
+  OAuth2TokenValidatorResult validate(OidcIdToken token) =>
+      token.subject == subject
+      ? OAuth2TokenValidatorResult.success
+      : OAuth2TokenValidatorResult.failure(
+          const OAuth2Error('invalid_id_token', 'Another user'),
+        );
 }

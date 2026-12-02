@@ -129,8 +129,8 @@ class CatalogController {
 | Annotation | On | Meaning |
 |---|---|---|
 | `@GetMapping([path])`, `@PostMapping`, `@PutMapping`, `@PatchMapping`, `@DeleteMapping` | method | The HTTP method and the path (`/books/{isbn}`). Without a path (`@GetMapping()`), the base path: the controller class's. |
-| `@GetMapping.of({path, headers, produces, consumes})`, also `@PostMapping.of` and the others | method | The same, with every attribute by name. `headers` are conditions on the request's headers (`'Name=value'`, `'Name'`, `'!Name'`), `produces` the media types the answer may have (`Accept`), `consumes` those of the body (`Content-Type`). |
-| `@RequestMapping([path])`, `@RequestMapping.of({path, method, headers, produces, consumes})` | method, class | Any HTTP method (`method: HttpMethod.head`; `GET` by default). On a controller class: the path prefix of every method. |
+| `@GetMapping.of({path, headers, produces, consumes, version})`, also `@PostMapping.of` and the others | method | The same, with every attribute by name. `headers` are conditions on the request's headers (`'Name=value'`, `'Name'`, `'!Name'`), `produces` the media types the answer may have (`Accept`), `consumes` those of the body (`Content-Type`), `version` the API version the mapping answers (`'1.2'`, or `'1.2+'` for that version and above; Spring Framework 7's `version`). |
+| `@RequestMapping([path])`, `@RequestMapping.of({path, method, headers, produces, consumes, version})` | method, class | Any HTTP method (`method: HttpMethod.head`, `HttpMethod.query`; `GET` by default). On a controller class: the path prefix of every method, and the `version` of those without one. |
 | `@PathVariable([name])` | parameter | Fills `{name}` in the path. A client percent-encodes the value. |
 | `@RequestParam([name])` | parameter | A query parameter. A `List` repeats it; on a server, a `Map` stands for all query parameters. |
 | `@RequestHeader([name])` | parameter | A header. A `List` gives several values; on a server, a `Map` stands for all headers. |
@@ -156,7 +156,7 @@ generator keeps parameter names).
 
 **For code that reads the annotations.** All mapping annotations
 implement `Mapping` (`method`, `path`, `headers`, `produces`,
-`consumes`; `path` is `''` when there is none), so a library finds any
+`consumes`, `version`; `path` is `''` when there is none), so a library finds any
 of them with `annotations.whereType<Mapping>()`. They and
 `@ExceptionHandler` carry `@BeanMethodAnnotation()`: the generator then
 records the annotated methods (parameters, their annotations, the result
@@ -737,8 +737,8 @@ any `HttpTransport`:
   waits the delay, or the one the server sent in `retry:`, and sends
   `Last-Event-ID` so the server can resume. A `204 No Content` answer
   stops the stream. Only a safe method (`GET`, `HEAD`, `OPTIONS`,
-  `TRACE`) reconnects by default: a `POST` answered with events (a
-  model's streamed answer, an MCP request) ends with its first
+  `TRACE`, `QUERY`) reconnects by default: a `POST` answered with events
+  (a model's streamed answer, an MCP request) ends with its first
   connection, since sending it again would do its work again; pass
   `reconnect:` to choose.
 - `SseDecoder` parses the body following the HTML specification.
@@ -881,6 +881,37 @@ final class HealthMapping implements HandlerMapping {
 }
 ```
 
+### API versions of a server
+
+What a server does with the API version of its requests (Spring
+Framework 7's `org.springframework.web.accept`). The web starter makes
+the strategy from `spring.mvc.apiversion.*` and
+`WebMvcConfigurer.configureApiVersioning`, and chooses among the
+`version:`s of the mapping annotations by it (see its README, "API
+versions").
+
+| Type | Spring | What |
+|---|---|---|
+| `ApiVersionResolver`, `ApiVersionResolver.of(fn)` | the same | Finds the version text of a request, or `null`. |
+| `HeaderApiVersionResolver`, `QueryApiVersionResolver`, `PathApiVersionResolver`, `MediaTypeParamApiVersionResolver` | the same | A header, a query parameter, a path segment (every path, or those a predicate accepts; a missing segment is a 400), a parameter of a compatible media type in `Accept`, then `Content-Type`. |
+| `ApiVersionParser`, `SemanticApiVersionParser`, `SemanticApiVersion` | the same; `ApiVersionParser<V>`, `SemanticApiVersionParser.Version` | Reads `1`, `1.2`, `v1.2.3` into a comparable version (missing numbers `0`). Spring's parser interface has a type parameter; here it returns its own `Comparable`, so a bean is found by one type. |
+| `ApiVersionStrategy`, `DefaultApiVersionStrategy` | the same | Resolvers in order, the parser, supported versions (configured, mapped, the default), required unless there is a default, a predicate in place of the supported versions. |
+| `InvalidApiVersionException`, `MissingApiVersionException`, `NotAcceptableApiVersionException` | the same | 400 problems: `Invalid API version: '1.7.0'.`, `API version is required.`. |
+| `ApiVersionDeprecationHandler`, `StandardApiVersionDeprecationHandler`, `DeprecatedApiVersionSpec` | the same; `StandardApiVersionDeprecationHandler.VersionSpec` | `Deprecation` (RFC 9745, `@<seconds>`), `Sunset` (RFC 8594, an HTTP date) and `Link` headers (`rel="deprecation"`, `rel="sunset"`) for each version configured. |
+
+```dart
+final strategy = DefaultApiVersionStrategy(
+  [const HeaderApiVersionResolver('API-Version')],
+  const SemanticApiVersionParser(),
+  defaultVersion: '1.0',
+)..addSupportedVersion('1.1');
+strategy.resolveParseAndValidateVersion(request); // 1.1.0, or 1.0.0 without the header
+```
+
+A client sends the version where the server reads it with the same name:
+`ApiVersionInserter.useHeader('API-Version')` for `HeaderApiVersionResolver('API-Version')`,
+`useQueryParam`, `usePathSegment` and `useMediaTypeParam` for the others.
+
 For tests, `package:spring_web_dart/testing.dart` has
 `MockServerHttpRequest`, `MockServerHttpResponse` (with `bodyText`,
 `json`, and `events` and `eventStream` for server-sent events) and
@@ -1017,12 +1048,16 @@ any size is delivered.
   constants), so they work in annotations. `MediaType.parse` gives a
   `MediaType` object (Spring's `parseMediaType`) with `includes`,
   `isCompatibleWith`, `charset` and `qualityValue`. Parameters follow
-  Spring's rules: tokens or quoted values, a parameter without `=` is
-  ignored, the last of a repeated name is kept. A `charset` only has to
-  be a legal name, though: Dart knows few encodings (UTF-8, ISO-8859-1,
-  US-ASCII), so `charset` is `null` for the others instead of an
-  "unsupported charset" error, and `HttpResponse.bodyText` falls back to
-  UTF-8.
+  Spring Framework 7.1's rules: tokens or quoted values, and a parameter
+  without a value (`text/plain;foo`), a value without a name or a name
+  given twice (in any case) is an `InvalidMediaTypeException`; values
+  compare without their quotes. A server answers an invalid `Accept`
+  with a 406 and an invalid `Content-Type` of a body it reads with a
+  415; a `RestClient` throws the exception for a response whose
+  `Content-Type` is invalid. A `charset` only has to be a legal name,
+  though: Dart knows few encodings (UTF-8, ISO-8859-1, US-ASCII), so
+  `charset` is `null` for the others instead of an "unsupported charset"
+  error, and `HttpResponse.bodyText` falls back to UTF-8.
 - **`ResponseEntity` builders** end in `body(...)` or `build<T>()`.
   `ResponseEntity.ok(body)` is a constructor; Spring's `ok()` builder is
   `ResponseEntity.status(HttpStatus.ok)`. `ResponseEntity.of` takes a
@@ -1032,9 +1067,14 @@ any size is delivered.
   Spring's `addAll(HttpHeaders)` is `addHeaders(other)` and its
   `putAll(HttpHeaders)` is `putAll(other)`, since Dart has no overloads.
   `size` counts names.
-- **`HttpMethod.parse`** is case-sensitive like Spring's
-  `HttpMethod.valueOf`, but throws on any other text, `'get'` included;
-  Spring's `valueOf` creates a new method.
+- **`HttpMethod.parse`** is case-sensitive, as RFC 9110 has method
+  names, and throws on any other text, `'get'` included. Spring
+  Framework 7.1's `HttpMethod.valueOf` matches its standard methods in
+  any case and creates a new method for other text. `HttpMethod.query`
+  is Spring 7.1's `QUERY` (RFC 10008); as in Spring there is no
+  `@QueryMapping` (map it with `@RequestMapping.of(method:
+  HttpMethod.query)`) and no `RestClient.query()` (call
+  `method(HttpMethod.query)`).
 - **Timeouts:** an `HttpRequest` has a `readTimeout` (the longest wait
   for data, Spring's read timeout) and a `timeout` (a deadline for the
   whole exchange, which Spring's request factories do not have).

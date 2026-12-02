@@ -1,0 +1,859 @@
+# What the port follows of each Spring project (roadmap/spring_parity.md),
+# read by bin/spring_inventory.dart.
+#
+# Every artifact of a project needs a decision: in (its types, members and
+# configuration properties are compared with the port's) or out (with the
+# reason and its kind). Inside an artifact that is in, the rules of
+# `packages`, `types` and `properties` (here and in scope/, a file per
+# project) leave parts out, mark them as gaps (missing, to be ported, with
+# where it is planned) or give a property's key in the port (`renamed`);
+# `defaults` lists the defaults that differ on purpose. A rule with
+# neither out nor gap (`in: true`) keeps what it matches in, against a
+# broader rule; `names` maps a Java type to its Dart type, or to `none`
+# when a Dart type of its name is something else.
+#
+# The kinds of out: jvm (a mechanism of the Java platform or the JVM),
+# generator (done at build time), internal (Spring's plumbing, whose role
+# the port fills its own way), differs (done another way on purpose),
+# integration (a technology the port has no client for).
+#
+# A decision with `decided:` (where the owner's decision is written) is
+# the owner's; `fact: true` marks what has no API by nature; any other is
+# proposed and waits for the owner. The first artifact or type rule that
+# matches wins; for packages and properties the longest match wins; `*`
+# matches anything.
+
+projects:
+  spring-framework:
+    title: Spring Framework
+    bom: org.springframework:spring-framework-bom:7.1.0
+    groups: [org.springframework]
+  spring-boot:
+    title: Spring Boot
+    bom: org.springframework.boot:spring-boot-dependencies:4.2.0
+    groups: [org.springframework.boot]
+  spring-security:
+    title: Spring Security
+    bom: org.springframework.security:spring-security-bom:7.2.0
+    groups: [org.springframework.security]
+  spring-data:
+    title: Spring Data
+    bom: org.springframework.data:spring-data-bom:2026.1.0
+    groups: [org.springframework.data]
+  spring-session:
+    title: Spring Session
+    bom: org.springframework.session:spring-session-bom:4.2.0
+    groups: [org.springframework.session]
+  spring-ai:
+    title: Spring AI
+    bom: org.springframework.ai:spring-ai-bom:2.1.0
+    groups: [org.springframework.ai]
+  mcp-java-sdk:
+    title: MCP Java SDK
+    bom: io.modelcontextprotocol.sdk:mcp-bom:2.2.0
+    groups: [io.modelcontextprotocol.sdk]
+    note: The version Spring AI 2.1.0 uses.
+  mcp-security:
+    title: MCP Security (Spring AI community)
+    groups: [org.springaicommunity]
+    artifacts:
+      - org.springaicommunity:mcp-security-common:0.1.14
+      - org.springaicommunity:mcp-server-security:0.1.14
+      - org.springaicommunity:mcp-server-security-spring-boot:0.1.14
+      - org.springaicommunity:mcp-client-security:0.1.14
+      - org.springaicommunity:mcp-client-security-spring-boot:0.1.14
+      - org.springaicommunity:mcp-authorization-server:0.1.14
+      - org.springaicommunity:mcp-authorization-server-spring-boot:0.1.14
+    note: >-
+      A community project the Spring AI reference documents ("MCP Security
+      (WIP)", not endorsed by Spring AI yet). 0.1.14 is the newest version on
+      Maven Central and follows Spring AI 2.0; its README names 0.2.x for
+      Spring AI 2.1, not published.
+
+# The port's packages whose public API is compared.
+dart_packages:
+  - spring_core_dart
+  - spring_boot_dart
+  - spring_web_dart
+  - spring_boot_starter_web
+  - spring_boot_starter_restclient
+  - spring_boot_starter_websocket
+  - spring_boot_starter_scheduling
+  - spring_boot_starter_cache
+  - spring_boot_starter_data
+  - spring_boot_starter_logging
+  - spring_boot_starter_test
+  - spring_boot_actuator
+  - spring_boot_starter_actuator
+  - spring_security_core
+  - spring_boot_starter_security
+  - spring_boot_starter_oauth2_client
+  - spring_boot_starter_supabase
+  - spring_boot_starter_edge
+  - spring_boot_starter_ai
+  - spring_boot_starter_flutter_security
+  - spring_boot_starter_flutter_ai
+
+artifacts:
+  # Starters: dependencies only, no classes.
+  - match: org.springframework.boot:spring-boot-starter*
+    out: A starter, its dependencies only.
+    fact: true
+  - match: org.springframework.ai:spring-ai-starter-*
+    out: A starter, its dependencies only.
+    fact: true
+  - match: io.modelcontextprotocol.sdk:mcp
+    out: The SDK's dependencies only (mcp-core and a JSON binding).
+    fact: true
+  - match: org.springframework.boot:spring-boot-autoconfigure-classic*
+    out: Boot 4's bundle of the classic auto-configurations, dependencies only.
+    fact: true
+  - match: org.springframework.boot:spring-boot-test-classic-modules
+    out: Boot 4's bundle of the classic test modules, dependencies only.
+    fact: true
+
+  # Spring Framework.
+  - match: org.springframework:spring-core
+    in: true
+  - match: org.springframework:spring-beans
+    in: true
+  - match: org.springframework:spring-context
+    in: true
+  - match: org.springframework:spring-context-support
+    in: true
+  - match: org.springframework:spring-aop
+    in: true
+  - match: org.springframework:spring-expression
+    in: true
+  - match: org.springframework:spring-jdbc
+    in: true
+  - match: org.springframework:spring-tx
+    in: true
+  - match: org.springframework:spring-web
+    in: true
+  - match: org.springframework:spring-webmvc
+    in: true
+  - match: org.springframework:spring-websocket
+    in: true
+  - match: org.springframework:spring-messaging
+    in: true
+  - match: org.springframework:spring-test
+    in: true
+  - match: org.springframework:spring-aspects
+    out: AspectJ weaving; the generator writes the proxies at build time.
+    kind: generator
+  - match: org.springframework:spring-context-indexer
+    out: A javac index of components; the generator scans at build time.
+    kind: generator
+  - match: org.springframework:spring-core-test
+    out: Tests of Java code generation and compilation (AOT on the JVM).
+    kind: jvm
+  - match: org.springframework:spring-instrument
+    out: A JVM agent (load-time weaving).
+    kind: jvm
+  - match: org.springframework:spring-jms
+    out: JMS, a Java API; no JMS broker client in Dart.
+    kind: jvm
+  - match: org.springframework:spring-orm
+    out: JPA and Hibernate, Java ORMs; the data starter is Spring Data JDBC's model.
+    kind: jvm
+  - match: org.springframework:spring-oxm
+    out: XML marshalling (JAXB, XStream).
+    kind: jvm
+  - match: org.springframework:spring-r2dbc
+    out: Reactive database access; Dart's database access is asynchronous already.
+    kind: differs
+  - match: org.springframework:spring-webflux
+    out: The reactive web stack; the port has one web stack, asynchronous, in the style of Web MVC.
+    kind: differs
+
+  # Spring Boot.
+  - match: org.springframework.boot:spring-boot
+    in: true
+  - match: org.springframework.boot:spring-boot-autoconfigure
+    in: true
+  - match: org.springframework.boot:spring-boot-actuator
+    in: true
+  - match: org.springframework.boot:spring-boot-actuator-autoconfigure
+    in: true
+  - match: org.springframework.boot:spring-boot-health
+    in: true
+  - match: org.springframework.boot:spring-boot-cache
+    in: true
+  - match: org.springframework.boot:spring-boot-cache-test
+    in: true
+  - match: org.springframework.boot:spring-boot-data-commons
+    in: true
+  - match: org.springframework.boot:spring-boot-data-jdbc
+    in: true
+  - match: org.springframework.boot:spring-boot-data-jdbc-test
+    in: true
+  - match: org.springframework.boot:spring-boot-data-redis
+    in: true
+    note: Redis in the data starter is postponed indefinitely (roadmap/spring_boot_starter_data.md).
+  - match: org.springframework.boot:spring-boot-data-redis-test
+    in: true
+  - match: org.springframework.boot:spring-boot-jdbc
+    in: true
+  - match: org.springframework.boot:spring-boot-jdbc-test
+    in: true
+  - match: org.springframework.boot:spring-boot-sql
+    in: true
+  - match: org.springframework.boot:spring-boot-flyway
+    in: true
+    note: The data starter's migrations follow Flyway's conventions.
+  - match: org.springframework.boot:spring-boot-transaction
+    in: true
+  - match: org.springframework.boot:spring-boot-persistence
+    in: true
+  - match: org.springframework.boot:spring-boot-http-client
+    in: true
+  - match: org.springframework.boot:spring-boot-http-converter
+    in: true
+  - match: org.springframework.boot:spring-boot-jackson
+    in: true
+    note: Jackson is Spring's ObjectMapper; the port's ObjectMapper stands for it.
+  - match: org.springframework.boot:spring-boot-restclient
+    in: true
+  - match: org.springframework.boot:spring-boot-restclient-test
+    in: true
+  - match: org.springframework.boot:spring-boot-security
+    in: true
+  - match: org.springframework.boot:spring-boot-security-test
+    in: true
+  - match: org.springframework.boot:spring-boot-security-oauth2-client
+    in: true
+  - match: org.springframework.boot:spring-boot-security-oauth2-resource-server
+    in: true
+  - match: org.springframework.boot:spring-boot-session
+    in: true
+  - match: org.springframework.boot:spring-boot-session-jdbc
+    in: true
+  - match: org.springframework.boot:spring-boot-session-data-redis
+    in: true
+  - match: org.springframework.boot:spring-boot-test
+    in: true
+  - match: org.springframework.boot:spring-boot-test-autoconfigure
+    in: true
+  - match: org.springframework.boot:spring-boot-validation
+    in: true
+  - match: org.springframework.boot:spring-boot-web-server
+    in: true
+  - match: org.springframework.boot:spring-boot-web-server-test
+    in: true
+  - match: org.springframework.boot:spring-boot-webmvc
+    in: true
+  - match: org.springframework.boot:spring-boot-webmvc-test
+    in: true
+  - match: org.springframework.boot:spring-boot-websocket
+    in: true
+  - match: org.springframework.boot:spring-boot-mail
+    in: true
+  - match: org.springframework.boot:spring-boot-micrometer-observation
+    in: true
+    note: The AI starter's observations follow Micrometer's Observation API.
+  - match: org.springframework.boot:spring-boot-security-oauth2-authorization-server
+    out: An authorization server; use an identity provider (Keycloak, Auth0, ...).
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.boot:spring-boot-security-saml2
+    out: SAML 2.0.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.boot:spring-boot-configuration-metadata
+    out: Build tooling of the JVM; the generator writes the metadata.
+    kind: generator
+  - match: org.springframework.boot:spring-boot-configuration-processor
+    out: A javac annotation processor; the generator does its work.
+    kind: generator
+  - match: org.springframework.boot:spring-boot-autoconfigure-processor
+    out: A javac annotation processor; the generator does its work.
+    kind: generator
+  - match: org.springframework.boot:spring-boot-loader
+    out: The executable jar's launcher; Dart compiles to an executable.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-jarmode-tools
+    out: Jar layers for containers.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-buildpack-platform
+    out: Cloud Native Buildpacks images of the Maven and Gradle plugins.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-devtools
+    out: Restarts and live reload of the JVM; Dart has hot reload.
+    kind: differs
+  - match: org.springframework.boot:spring-boot-properties-migrator
+    out: Reports renamed keys at startup and maps them; the port's RenamedPropertiesEnvironmentPostProcessor stops the start on a renamed key instead (spring_boot_dart README).
+    kind: differs
+  - match: org.springframework.boot:spring-boot-docker-compose
+    out: Starts Docker Compose services in development.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-testcontainers
+    in: true
+    note: The test starter has @Testcontainers, @Container and @ServiceConnection (roadmap/spring_boot_starter_test.md).
+  - match: org.springframework.boot:spring-boot-servlet
+    out: The servlet API; the port's web server is not a servlet container.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-tomcat
+    out: An embedded server of the JVM; the port serves with dart:io.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-jetty
+    out: An embedded server of the JVM; the port serves with dart:io.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-netty
+    out: An embedded server of the JVM; the port serves with dart:io.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-reactor*
+    out: Project Reactor and Reactor Netty, the reactive stack.
+    kind: differs
+  - match: org.springframework.boot:spring-boot-webflux*
+    out: The reactive web stack.
+    kind: differs
+  - match: org.springframework.boot:spring-boot-webclient*
+    out: WebClient, the reactive HTTP client; RestClient is the port's.
+    kind: differs
+  - match: org.springframework.boot:spring-boot-webtestclient
+    out: WebTestClient, of the reactive stack.
+    kind: differs
+  - match: org.springframework.boot:spring-boot-resttestclient
+    out: TestRestTemplate and RestTestClient over a running server; MockMvc and the real-port tests stand for them.
+    kind: differs
+  - match: org.springframework.boot:spring-boot-http-codec
+    out: The reactive stack's codecs.
+    kind: differs
+  - match: org.springframework.boot:spring-boot-rsocket*
+    out: RSocket, a protocol the port has no client or server for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-jackson2
+    out: Jackson 2, which Boot 4 keeps beside Jackson 3 for a while.
+    kind: differs
+  - match: org.springframework.boot:spring-boot-gson
+    out: Gson, another Java JSON library.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-jsonb
+    out: JSON-B, another Java JSON API.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-kotlinx-serialization-json
+    out: Kotlin's serialization.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-groovy-templates
+    out: Groovy templates.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-freemarker
+    out: FreeMarker, a Java template engine.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-mustache
+    out: Mustache (JMustache) views.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-thymeleaf
+    out: Thymeleaf, a Java template engine.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-jersey
+    out: JAX-RS (Jersey), a Java API.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-webservices*
+    out: SOAP web services.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-hibernate
+    out: Hibernate, a Java ORM.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-jpa*
+    out: JPA, a Java API.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-data-jpa*
+    out: Spring Data JPA.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-jooq*
+    out: jOOQ, a Java library.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-h2console
+    out: The console of H2, a Java database.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-jms
+    out: JMS, a Java API.
+    kind: jvm
+  - match: org.springframework.boot:spring-boot-activemq
+    out: An integration with ActiveMQ, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-artemis
+    out: An integration with Artemis, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-amqp*
+    out: An integration with AMQP brokers, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-rabbitmq
+    out: An integration with RabbitMQ, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-kafka
+    out: An integration with Kafka, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-pulsar
+    out: An integration with Pulsar, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-batch*
+    out: Spring Batch, a project the port does not follow.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-integration
+    out: Spring Integration, a project the port does not follow.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-graphql*
+    out: Spring for GraphQL, a project the port does not follow.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-grpc*
+    out: Spring gRPC, a project the port does not follow.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-hateoas
+    out: Spring HATEOAS, a project the port does not follow.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-data-rest
+    out: Spring Data REST.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-restdocs
+    out: Spring REST Docs, a project the port does not follow.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-cloudfoundry
+    out: Cloud Foundry's actuator.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-quartz
+    out: Quartz, a Java scheduler; the scheduling starter is Spring's own scheduling.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-hazelcast
+    out: An integration with Hazelcast, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-liquibase
+    out: Liquibase; the data starter's migrations follow Flyway's conventions.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-ldap
+    out: LDAP; no LDAP client in Dart.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-data-ldap*
+    out: LDAP; no LDAP client in Dart.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-sendgrid
+    out: An integration with SendGrid.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-micrometer-metrics*
+    in: true
+    note: The actuator roadmap plans metrics and Prometheus (roadmap/spring_boot_actuator.md).
+  - match: org.springframework.boot:spring-boot-micrometer-tracing*
+    out: Micrometer tracing, a Java library.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-opentelemetry
+    out: OpenTelemetry's Java SDK.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-zipkin
+    out: Zipkin reporting.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-cassandra
+    out: An integration with Cassandra, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-data-cassandra*
+    out: An integration with Cassandra, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-couchbase
+    out: An integration with Couchbase, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-data-couchbase*
+    out: An integration with Couchbase, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-elasticsearch
+    out: An integration with Elasticsearch, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-data-elasticsearch*
+    out: An integration with Elasticsearch, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-mongodb
+    out: An integration with MongoDB, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-data-mongodb*
+    out: An integration with MongoDB, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-neo4j
+    out: An integration with Neo4j, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-data-neo4j*
+    out: An integration with Neo4j, which the port has no client for.
+    kind: integration
+  - match: org.springframework.boot:spring-boot-r2dbc
+    out: Reactive database access.
+    kind: differs
+  - match: org.springframework.boot:spring-boot-data-r2dbc*
+    out: Reactive database access.
+    kind: differs
+
+  # Spring Security.
+  - match: org.springframework.security:spring-security-core
+    in: true
+  - match: org.springframework.security:spring-security-config
+    in: true
+  - match: org.springframework.security:spring-security-crypto
+    in: true
+  - match: org.springframework.security:spring-security-web
+    in: true
+  - match: org.springframework.security:spring-security-oauth2-core
+    in: true
+  - match: org.springframework.security:spring-security-oauth2-jose
+    in: true
+  - match: org.springframework.security:spring-security-oauth2-client
+    in: true
+  - match: org.springframework.security:spring-security-oauth2-resource-server
+    in: true
+  - match: org.springframework.security:spring-security-test
+    in: true
+  - match: org.springframework.security:spring-security-messaging
+    in: true
+  - match: org.springframework.security:spring-security-data
+    in: true
+  - match: org.springframework.security:spring-security-webauthn
+    in: true
+  - match: org.springframework.security:spring-security-acl
+    in: true
+  - match: org.springframework.security:spring-security-access
+    out: The access API (AccessDecisionManager, voters, Run-As) Spring 7 moved out.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security:spring-security-oauth2-authorization-server
+    out: An authorization server; use an identity provider (Keycloak, Auth0, ...).
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security:spring-security-saml2-service-provider
+    out: SAML 2.0.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security:spring-security-cas
+    out: CAS; OpenID Connect covers single sign-on.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security:spring-security-kerberos-*
+    out: Kerberos and SPNEGO need GSS-API, a Java platform API.
+    kind: jvm
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security:spring-security-ldap
+    in: true
+    note: LDAP is missing, planned once a Dart team LDAP client exists (docs/security-spring-comparison.md, roadmap/spring_security_core.md).
+  - match: org.springframework.security:spring-security-aspects
+    out: AspectJ weaving; the generator writes the proxies at build time.
+    kind: generator
+  - match: org.springframework.security:spring-security-rsocket
+    out: RSocket, a protocol the port has no client or server for.
+    kind: integration
+  - match: org.springframework.security:spring-security-taglibs
+    out: JSP tag libraries.
+    kind: jvm
+    decided: docs/security-spring-comparison.md
+
+  # Spring Data.
+  - match: org.springframework.data:spring-data-commons
+    in: true
+  - match: org.springframework.data:spring-data-relational
+    in: true
+  - match: org.springframework.data:spring-data-jdbc
+    in: true
+  - match: org.springframework.data:spring-data-keyvalue
+    in: true
+  - match: org.springframework.data:spring-data-redis
+    in: true
+    note: Redis in the data starter is postponed indefinitely (roadmap/spring_boot_starter_data.md).
+  - match: org.springframework.data:spring-data-jpa
+    out: JPA, a Java API; the port follows Spring Data JDBC's model, not JPA.
+    kind: differs
+    decided: roadmap/spring_boot_starter_data.md
+  - match: org.springframework.data:spring-data-envers
+    out: Hibernate Envers, of JPA; the port follows Spring Data JDBC's model, not JPA.
+    kind: differs
+    decided: roadmap/spring_boot_starter_data.md
+  - match: org.springframework.data:spring-data-r2dbc
+    out: Reactive database access.
+    kind: differs
+  - match: org.springframework.data:spring-data-rest-*
+    in: true
+    note: Repositories as hypermedia REST resources; not planned.
+  - match: org.springframework.data:spring-data-ldap
+    out: LDAP; no LDAP client in Dart.
+    kind: integration
+  - match: org.springframework.data:spring-data-cassandra
+    out: An integration with Cassandra, which the port has no client for.
+    kind: integration
+  - match: org.springframework.data:spring-data-couchbase
+    out: An integration with Couchbase, which the port has no client for.
+    kind: integration
+  - match: org.springframework.data:spring-data-elasticsearch
+    out: An integration with Elasticsearch, which the port has no client for.
+    kind: integration
+  - match: org.springframework.data:spring-data-mongodb
+    in: true
+    note: Planned for later by the owner (roadmap/spring_boot_starter_data.md).
+  - match: org.springframework.data:spring-data-neo4j
+    out: An integration with Neo4j, which the port has no client for.
+    kind: integration
+
+  # Spring Session.
+  - match: org.springframework.session:spring-session-core
+    in: true
+  - match: org.springframework.session:spring-session-jdbc
+    in: true
+  - match: org.springframework.session:spring-session-data-redis
+    in: true
+
+  # Spring AI.
+  - match: org.springframework.ai:spring-ai-commons
+    in: true
+  - match: org.springframework.ai:spring-ai-model
+    in: true
+  - match: org.springframework.ai:spring-ai-client-chat
+    in: true
+  - match: org.springframework.ai:spring-ai-rag
+    in: true
+  - match: org.springframework.ai:spring-ai-retry
+    in: true
+  - match: org.springframework.ai:spring-ai-vector-store
+    in: true
+  - match: org.springframework.ai:spring-ai-vector-store-advisor
+    in: true
+  - match: org.springframework.ai:spring-ai-mcp
+    in: true
+  - match: org.springframework.ai:spring-ai-mcp-annotations
+    in: true
+  - match: org.springframework.ai:mcp-spring-webmvc
+    in: true
+  - match: org.springframework.ai:spring-ai-session*
+    in: true
+  - match: org.springframework.ai:spring-ai-tool-search-*
+    in: true
+  - match: org.springframework.ai:spring-ai-markdown-document-reader
+    in: true
+  - match: org.springframework.ai:spring-ai-template-st
+    in: true
+  - match: org.springframework.ai:spring-ai-test
+    in: true
+  - match: org.springframework.ai:spring-ai-anthropic
+    in: true
+  - match: org.springframework.ai:spring-ai-openai
+    in: true
+  - match: org.springframework.ai:spring-ai-ollama
+    in: true
+  - match: org.springframework.ai:spring-ai-google-genai*
+    in: true
+  - match: org.springframework.ai:spring-ai-mistral-ai
+    in: true
+  - match: org.springframework.ai:spring-ai-deepseek
+    in: true
+  - match: org.springframework.ai:spring-ai-systemone
+    in: true
+  - match: org.springframework.ai:*chat-memory*
+    out: The deprecated ChatMemory and its repositories; sessions replace them.
+    kind: differs
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai:spring-ai-autoconfigure-mcp-*-webflux
+    out: The reactive transports.
+    kind: differs
+  - match: org.springframework.ai:spring-ai-autoconfigure-mcp-*
+    in: true
+  - match: org.springframework.ai:spring-ai-autoconfigure-model-chat-memory-repository-*
+    out: An integration with a database the port has no client for.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-autoconfigure-model-chat-memory-redis
+    out: An integration with Redis, which the AI starter has no client for.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-autoconfigure-model-bedrock-ai
+    in: true
+    note: Bedrock Converse is planned for later (roadmap/spring_ai.md).
+  - match: org.springframework.ai:spring-ai-autoconfigure-model-elevenlabs
+    out: ElevenLabs, a provider the AI starter does not have.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-autoconfigure-model-postgresml-embedding
+    out: PostgresML, a provider the AI starter does not have.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-autoconfigure-model-stability-ai
+    out: Stability AI, a provider the AI starter does not have.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-autoconfigure-model-transformers
+    out: Local ONNX models of the JVM.
+    kind: jvm
+  - match: org.springframework.ai:spring-ai-autoconfigure-model-vertex-ai
+    out: Vertex AI embeddings, a provider the AI starter does not have.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-autoconfigure-vector-store-observation
+    in: true
+  - match: org.springframework.ai:spring-ai-autoconfigure-vector-store-*
+    out: An external vector store; 1.0 has the vector store API and SimpleVectorStore.
+    kind: integration
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai:spring-ai-autoconfigure-*
+    in: true
+  - match: org.springframework.ai:mcp-spring-webflux
+    out: The reactive transports.
+    kind: differs
+  - match: org.springframework.ai:spring-ai-bedrock-converse
+    in: true
+    note: Bedrock Converse is planned for later (roadmap/spring_ai.md).
+  - match: org.springframework.ai:spring-ai-bedrock*
+    out: Amazon Bedrock's older per-model APIs; Bedrock Converse is the one planned.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-elevenlabs
+    out: ElevenLabs, a provider the AI starter does not have.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-stability-ai
+    out: Stability AI, a provider the AI starter does not have.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-postgresml
+    out: PostgresML, a provider the AI starter does not have.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-vertex-ai-embedding
+    out: Vertex AI embeddings, a provider the AI starter does not have.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-transformers
+    out: Local ONNX models of the JVM.
+    kind: jvm
+  - match: org.springframework.ai:spring-ai-model-chat-memory-repository-*
+    out: An integration with a database the port has no client for.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-*-store
+    out: An external vector store; 1.0 has the vector store API and SimpleVectorStore.
+    kind: integration
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai:spring-ai-s3-vector-store
+    out: An external vector store; 1.0 has the vector store API and SimpleVectorStore.
+    kind: integration
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai:spring-ai-redis-semantic-cache
+    out: The Redis semantic cache; Redis is after 1.0.
+    kind: integration
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai:spring-ai-jsoup-document-reader
+    in: true
+    note: An HTML reader on package:html is planned (roadmap/spring_ai.md).
+  - match: org.springframework.ai:spring-ai-pdf-document-reader
+    out: PDFBox, a Java PDF library; no PDF reader of the port's own, DocumentReader is the extension point.
+    kind: integration
+    decided: roadmap/spring_ai.md
+  - match: org.springframework.ai:spring-ai-tika-document-reader
+    out: Apache Tika, a Java library.
+    kind: jvm
+  - match: org.springframework.ai:spring-ai-spring-boot-docker-compose
+    out: Docker Compose services in development.
+    kind: integration
+  - match: org.springframework.ai:spring-ai-spring-boot-testcontainers
+    out: Testcontainers, a Java library.
+    kind: integration
+
+  # MCP Java SDK.
+  - match: io.modelcontextprotocol.sdk:mcp-core
+    in: true
+  - match: io.modelcontextprotocol.sdk:mcp-test
+    out: The SDK's own JUnit test bases.
+    kind: internal
+  - match: io.modelcontextprotocol.sdk:mcp-json-jackson*
+    out: The SDK's binding to a Java JSON library.
+    fact: true
+
+  # MCP Security.
+  - match: org.springaicommunity:mcp-authorization-server*
+    out: An authorization server; use an identity provider (Keycloak, Auth0, ...).
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springaicommunity:*
+    in: true
+
+packages:
+  # Repackaged libraries and the JVM's own machinery.
+  - match: org.springframework.asm
+    out: ASM, repackaged; bytecode reading.
+    fact: true
+  - match: org.springframework.cglib
+    out: CGLIB, repackaged; runtime subclasses (the generator writes proxies).
+    fact: true
+  - match: org.springframework.objenesis
+    out: Objenesis, repackaged; instances without constructors.
+    fact: true
+  - match: org.springframework.javapoet
+    out: JavaPoet, repackaged; Java source generation.
+    fact: true
+  - match: org.springframework.aot
+    out: Ahead-of-time processing for GraalVM native images; the generator is the port's AOT.
+    kind: generator
+  - match: org.springframework.instrument
+    out: Load-time weaving of the JVM.
+    kind: jvm
+  - match: org.springframework.context.weaving
+    out: Load-time weaving of the JVM.
+    kind: jvm
+  - match: org.springframework.jndi
+    out: JNDI, a Java platform API.
+    kind: jvm
+  - match: org.springframework.jmx
+    out: JMX, a Java platform API.
+    kind: jvm
+  - match: org.springframework.ejb
+    out: EJB, a Java platform API.
+    kind: jvm
+  - match: org.springframework.scripting
+    out: Scripted beans (Groovy, BeanShell, JSR-223).
+    kind: jvm
+  - match: org.springframework.core.serializer
+    out: Java serialization.
+    kind: jvm
+  - match: org.springframework.core.type.classreading
+    out: Reading class files with ASM; the generator reads the source.
+    kind: generator
+
+types: []
+
+properties:
+  - match: spring.datasource.hikari
+    out: HikariCP's own settings, a Java connection pool.
+    kind: jvm
+  - match: spring.datasource.tomcat
+    out: Tomcat JDBC's own settings, a Java connection pool.
+    kind: jvm
+  - match: spring.datasource.dbcp2
+    out: Commons DBCP 2's own settings, a Java connection pool.
+    kind: jvm
+  - match: spring.datasource.oracleucp
+    out: Oracle UCP's own settings, a Java connection pool.
+    kind: jvm
+  - match: spring.datasource.xa
+    out: XA data sources of JTA, a Java API.
+    kind: jvm
+  - match: spring.jta
+    out: JTA, a Java API.
+    kind: jvm
+  - match: logging.log4j2
+    out: Log4j 2's own settings; the logging starter is its own backend.
+    kind: jvm
+  - match: logging.logback
+    out: Logback's own settings; the logging starter is its own backend.
+    kind: jvm
+  - match: logging.logback.rollingpolicy
+    renamed: logging.file.rolling-policy
+    note: A neutral name; the port has no Logback.
+    decided: docs/configuration.md
+  - match: server.servlet.jsp
+    out: JSP.
+    kind: jvm
+  - match: server.reactive
+    out: The reactive web stack.
+    kind: differs
+  - match: management.endpoints.jmx
+    out: JMX, a Java platform API.
+    kind: jvm
+  - match: management.endpoint.heapdump
+    out: A heap dump of the JVM.
+    kind: jvm
+  - match: spring.cache.caffeine
+    out: Caffeine, a Java cache library.
+    kind: jvm
+  - match: spring.cache.jcache
+    out: JCache, a Java API.
+    kind: jvm
+  - match: spring.cache.couchbase
+    out: An integration with Couchbase, which the port has no client for.
+    kind: integration
+  - match: spring.cache.infinispan
+    out: Infinispan, a Java cache library.
+    kind: jvm
+
+# Java types (binary names) whose Dart type has another name; `*` stands
+# for the same text on both sides. The port's documentation names most of
+# them already (`Spring (Java): \`Name\``), which the tool reads.
+names:
+  io.modelcontextprotocol.spec.McpSchema$*: Mcp*

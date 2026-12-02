@@ -39,6 +39,43 @@ abstract interface class McpClientTransport {
   Future<void> close({Duration? timeout});
 }
 
+/// The arguments of each tool a 2026-07-28 server mirrors into
+/// `Mcp-Param-<name>` headers (those its listed schema marks with
+/// `x-mcp-header`), learned from its `tools/list` answers. The transports
+/// of the clients of one connection share one, so a client that did not
+/// list the tools itself (a listing kept for every request) still sends
+/// the headers.
+///
+/// Spring AI (Java): the MCP Java SDK's `ToolParamHeaders`.
+final class McpToolParamHeaders {
+  // By tool, the arguments its schema mirrors into headers, and their
+  // headers' names.
+  final _byTool = <String, Map<String, String>>{};
+
+  /// Learns the headers of the tools of [listResult], a `tools/list`
+  /// answer.
+  void learn(Map<String, Object?> listResult) {
+    final tools = switch (listResult['tools']) {
+      final List<Object?> tools => tools,
+      _ => const <Object?>[],
+    };
+    for (final tool in tools) {
+      if (tool case {
+        'name': final String name,
+        'inputSchema': {'properties': final Map<String, Object?> properties},
+      }) {
+        _byTool[name] = {
+          for (final MapEntry(:key, :value) in properties.entries)
+            if (value case {'x-mcp-header': final String header}) key: header,
+        };
+      }
+    }
+  }
+
+  /// The arguments of [tool] mirrored, by their headers' names.
+  Map<String, String> of(String tool) => _byTool[tool] ?? const {};
+}
+
 /// The server forgot the session (an HTTP 404 for its `Mcp-Session-Id`):
 /// the client initializes again.
 final class McpSessionExpiredException implements Exception {
@@ -95,7 +132,13 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
     },
     this.headers = const {},
     this.maxMessageSize = defaultMcpMaxMessageSize,
-  });
+    McpToolParamHeaders? toolParamHeaders,
+  }) : toolParamHeaders = toolParamHeaders ?? McpToolParamHeaders();
+
+  /// The arguments each tool mirrors into headers (2026-07-28), learned
+  /// from the `tools/list` answers; the transports of the clients of one
+  /// connection share one.
+  final McpToolParamHeaders toolParamHeaders;
 
   /// The server's endpoint, such as `http://localhost:8080/mcp`.
   final Uri url;
@@ -130,10 +173,6 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
   // The exchanges on their way, the listen stream's included: close stops
   // them.
   final _exchanges = <_Exchange>{};
-
-  // By tool, the arguments its schema mirrors into headers, and their
-  // headers' names: learned from the tools/list answers (2026-07-28).
-  final _headerArguments = <String, Map<String, String>>{};
 
   // The server as a failure names it: its URL without the query, which
   // may hold a key.
@@ -225,7 +264,7 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
       if (modern &&
           request.method == 'tools/list' &&
           answer is McpJsonRpcResponse) {
-        _learnHeaders(answer.result);
+        toolParamHeaders.learn(answer.result);
       }
       return answer;
     } on Object catch (error, stackTrace) {
@@ -278,24 +317,6 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
     McpError.internalError,
     'The Streamable HTTP transport to the MCP server $_server is closed',
   );
-
-  void _learnHeaders(Map<String, Object?> result) {
-    final tools = switch (result['tools']) {
-      final List<Object?> tools => tools,
-      _ => const <Object?>[],
-    };
-    for (final tool in tools) {
-      if (tool case {
-        'name': final String name,
-        'inputSchema': {'properties': final Map<String, Object?> properties},
-      }) {
-        _headerArguments[name] = {
-          for (final MapEntry(:key, :value) in properties.entries)
-            if (value case {'x-mcp-header': final String header}) key: header,
-        };
-      }
-    }
-  }
 
   Future<McpJsonRpcMessage> _exchange(
     McpJsonRpcRequest request,
@@ -466,7 +487,7 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
           final Map<String, Object?> arguments,
         )) {
           for (final MapEntry(key: argument, value: header)
-              in (_headerArguments[name] ?? const {}).entries) {
+              in toolParamHeaders.of('$name').entries) {
             if (arguments[argument] case final Object value) {
               requestHeaders.set(
                 'mcp-param-$header',

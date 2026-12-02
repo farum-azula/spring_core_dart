@@ -10,13 +10,15 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
-import 'package:spring_boot_dart/src/conditions.dart' as _i7;
-import 'package:spring_boot_starter_ai/src/chat/model/chat_model.dart' as _i8;
+import 'package:spring_boot_dart/src/conditions.dart' as _i8;
+import 'package:spring_boot_starter_ai/src/chat/model/chat_model.dart' as _i9;
 import 'package:spring_boot_starter_ai/src/chat/observation/chat_model_observation.dart'
     as _i6;
 import 'package:spring_boot_starter_ai/src/openai/openai_api.dart' as _i4;
 import 'package:spring_boot_starter_ai/src/openai/openai_chat_model.dart'
     as _i3;
+import 'package:spring_boot_starter_ai/src/openai/openai_connection_details.dart'
+    as _i7;
 import 'package:spring_boot_starter_ai/src/openai/openai_properties.dart'
     as _i5;
 import 'package:spring_boot_starter_ai/src/openai_completions/openai_completions_configuration.dart'
@@ -41,6 +43,7 @@ class _$OpenAiCompletionsConfigurationConfiguration
     _i2.RetryTemplate? retryTemplate,
     _i2.ObservationRegistry? observationRegistry,
     _i6.ChatModelObservationConvention? observationConvention,
+    _i7.OpenAiConnectionDetails? connectionDetails,
   ) {
     final _$args = <Object?>[
       api,
@@ -50,6 +53,7 @@ class _$OpenAiCompletionsConfigurationConfiguration
       retryTemplate,
       observationRegistry,
       observationConvention,
+      connectionDetails,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'openAiChatModel'] = _$args;
@@ -73,6 +77,7 @@ class _$OpenAiCompletionsConfigurationConfiguration
         (_$args[4] as _i2.RetryTemplate?),
         (_$args[5] as _i2.ObservationRegistry?),
         (_$args[6] as _i6.ChatModelObservationConvention?),
+        (_$args[7] as _i7.OpenAiConnectionDetails?),
       );
     }
     return super.openAiChatModel(
@@ -86,6 +91,9 @@ class _$OpenAiCompletionsConfigurationConfiguration
       ),
       r.optionalDependency<_i6.ChatModelObservationConvention>(
         name: r'observationConvention',
+      ),
+      r.optionalDependency<_i7.OpenAiConnectionDetails>(
+        name: r'connectionDetails',
       ),
     );
   }
@@ -107,7 +115,7 @@ _i2.BeanModule get $openAiCompletionsBeans => _i2.BeanModule(
         _i2.ConditionGroup(
           r'package:spring_boot_starter_ai/src/openai_completions/openai_completions_configuration.dart#OpenAiCompletionsConfiguration',
           [
-            const _i7.ConditionalOnProperty(
+            const _i8.ConditionalOnProperty(
               r'spring.ai.openai.chat.api',
               havingValue: r'chat-completions',
               matchIfMissing: true,
@@ -118,7 +126,7 @@ _i2.BeanModule get $openAiCompletionsBeans => _i2.BeanModule(
       create: (r) => _$OpenAiCompletionsConfigurationConfiguration(r),
       annotations: const [
         _i2.Configuration(),
-        _i7.ConditionalOnProperty(
+        _i8.ConditionalOnProperty(
           r'spring.ai.openai.chat.api',
           havingValue: r'chat-completions',
           matchIfMissing: true,
@@ -128,21 +136,21 @@ _i2.BeanModule get $openAiCompletionsBeans => _i2.BeanModule(
     _i2.BeanDefinition<_i3.OpenAiChatModel>(
       name: r'openAiChatModel',
       source: r'package:spring_boot_starter_ai/src/openai_completions/openai_completions_configuration.dart#OpenAiCompletionsConfiguration.openAiChatModel',
-      types: const [_i3.OpenAiChatModel, _i8.ChatModel],
+      types: const [_i3.OpenAiChatModel, _i9.ChatModel],
       factoryBeanName: r'openAiCompletionsConfiguration',
       factoryMethodName: r'openAiChatModel',
       conditions: [
         _i2.ConditionGroup(
           r'package:spring_boot_starter_ai/src/openai_completions/openai_completions_configuration.dart#OpenAiCompletionsConfiguration',
           [
-            const _i7.ConditionalOnProperty(
+            const _i8.ConditionalOnProperty(
               r'spring.ai.openai.chat.api',
               havingValue: r'chat-completions',
               matchIfMissing: true,
             ),
           ],
         ),
-        const _i7.ConditionalOnMissingBean(),
+        const _i8.ConditionalOnMissingBean(),
       ],
       dependencies: const [
         _i2.Dependency(
@@ -168,11 +176,16 @@ _i2.BeanModule get $openAiCompletionsBeans => _i2.BeanModule(
           optional: true,
           name: r'observationConvention',
         ),
+        _i2.Dependency(
+          _i7.OpenAiConnectionDetails,
+          optional: true,
+          name: r'connectionDetails',
+        ),
       ],
       create: (r) => (r.dependency<_i1.OpenAiCompletionsConfiguration>(
         qualifier: r'openAiCompletionsConfiguration',
       ) as _$OpenAiCompletionsConfigurationConfiguration)._$openAiChatModel(r),
-      annotations: const [_i2.Bean(), _i7.ConditionalOnMissingBean()],
+      annotations: const [_i2.Bean(), _i8.ConditionalOnMissingBean()],
       aopProxy: const _i2.AopProxyFactory.deferred(
         signatures: [
           _i2.MethodSignature.of(

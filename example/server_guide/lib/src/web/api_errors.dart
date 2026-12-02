@@ -14,8 +14,8 @@ class ApiErrors {
   final MessageSource messages;
 
   /// 404 `{"type": "about:blank", "title": "Not Found", "status": 404,
-  /// "detail": "No book 978...", "instance": "/api/books/978...", "isbn":
-  /// "978..."}`. The exception type comes from the parameter.
+  /// "detail": "No book 978...", "isbn": "978..."}`. The exception type
+  /// comes from the parameter.
   @ExceptionHandler()
   @ResponseStatus(HttpStatus.notFound)
   ProblemDetail bookNotFound(BookNotFoundException error) =>

@@ -1,3 +1,9 @@
+## Unreleased
+
+- **Breaking:** `NativeOAuth2LoginService` and `SpaOAuth2LoginService` verify the ID token's signature with the provider's JWK Set by default (a `JwkSetOidcIdTokenDecoder`; the package's beans take the OAuth2 client's `oidcIdTokenDecoder`, which does the same), as Spring's `OidcIdTokenDecoderFactory`; they trusted the token endpoint's TLS before. In a browser (`spa` mode) the provider's JWK Set endpoint must allow the app's origin.
+- **Breaking:** the OAuth 2.0 logins' authentication has `FACTOR_AUTHORIZATION_CODE` (a `FactorGrantedAuthority` issued at the login), as Spring Security 7's `oauth2Login()`; `NativeOAuth2LoginService.restore()` brings it back with the time of the login (the login record keeps it; records written before keep none).
+- The renamed OAuth2 token response clients (`RestClient*TokenResponseClient`, see spring_boot_starter_oauth2_client).
+
 ## 0.11.0
 
 - **Security:** `webServerAllowedAddresses` allows the app's server on its port only (`http://localhost:5050` opens `localhost:5050`), where it allowed every port of its host. The documentation says that a browser checks the host and the port of a URL.

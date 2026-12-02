@@ -132,6 +132,22 @@ class Secured {
   const Secured(this.value);
   final List<String> value;
 }
+
+@BeanMethodAnnotation()
+class RolesAllowed {
+  const RolesAllowed(this.value);
+  final List<String> value;
+}
+
+@BeanMethodAnnotation()
+class PermitAll {
+  const PermitAll();
+}
+
+@BeanMethodAnnotation()
+class DenyAll {
+  const DenyAll();
+}
 ''',
   'spring_boot_starter_cache|lib/src/annotations.dart': '''
 class Cacheable {
@@ -410,6 +426,15 @@ class Orders {
 
   @Secured(['ROLE_X'])
   void secured(Untouched untouched) {}
+
+  @RolesAllowed(['X'])
+  Untouched rolesAllowed(Untouched untouched) => untouched;
+
+  @PermitAll()
+  Untouched permitAll(Untouched untouched) => untouched;
+
+  @DenyAll()
+  Untouched denyAll(Untouched untouched) => untouched;
 
   @Cacheable('hits', key: '#query.text')
   Future<List<Hit>> search(SearchQuery query) async => [];

@@ -16,11 +16,13 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 ///
 /// The prompt's system messages become the request's system block (or
 /// blocks); user text, images, PDFs and plain-text documents, the model's
-/// text, thinking (sent back with its signature) and tool calls, and the
-/// tools' results become the turns' blocks; the options' citation
-/// documents go before the first user message. A block of a kind this
-/// version does not know (a web search's use and result, say) comes back
-/// as an `UnknownPart` and goes back as it came.
+/// text, thinking (sent back with its signature, but not that of a message
+/// whose earlier history changed, `AssistantMessage.historyChanged`: a
+/// session's compaction or window, which the API would refuse) and tool
+/// calls, and the tools' results become the turns' blocks; the options'
+/// citation documents go before the first user message. A block of a kind
+/// this version does not know (a web search's use and result, say) comes
+/// back as an `UnknownPart` and goes back as it came.
 ///
 /// The options' prompt caching places `cache_control` breakpoints (4 at
 /// most) on the system prompt, the citation documents, the last user
@@ -76,10 +78,9 @@ final class AnthropicChatModel implements ChatModel {
       _observations.call(prompt, defaultOptions, () async {
         final options = defaultOptions.mergedWith(prompt.options);
         final body = _request(prompt, options);
-        final headers = anthropicHeaders(options);
         final entity = await RetryUtils.execute(
           retryTemplate,
-          () => _api.messages(body, headers: headers),
+          () => _api.messages(body, headers: options.httpHeaders),
         );
         final message =
             entity.body ?? (throw StateError('The message had no body'));
@@ -96,7 +97,7 @@ final class AnthropicChatModel implements ChatModel {
         return _api
             .streamMessages(
               _request(prompt, options, stream: true),
-              headers: anthropicHeaders(options),
+              headers: options.httpHeaders,
             )
             .transform(const AnthropicStreamDecoder());
       });
@@ -110,13 +111,17 @@ final class AnthropicChatModel implements ChatModel {
     stream: stream,
   );
 
-  /// The HTTP headers of [prompt]'s request: the options' `httpHeaders`,
-  /// and the `anthropic-beta` of Agent Skills.
+  /// The HTTP headers of [prompt]'s request: the options' `httpHeaders`.
+  /// Agent Skills, the Files API and the code execution need no
+  /// `anthropic-beta` on the Claude API since August 2026 (Spring AI 2.1
+  /// still adds `skills-2025-10-02`, `code-execution-2025-08-25` and
+  /// `files-api-2025-04-14`); a host that still needs one gets it from
+  /// `http-headers`.
   ///
   /// Spring AI (Java): `AnthropicChatModel.createRequest` (its additional
   /// headers).
   Map<String, String> requestHeaders(Prompt prompt) =>
-      anthropicHeaders(defaultOptions.mergedWith(prompt.options));
+      defaultOptions.mergedWith(prompt.options).httpHeaders;
 
   AnthropicRequest _request(
     Prompt prompt,

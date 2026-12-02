@@ -10,9 +10,11 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i12;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
     as _i8;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i3;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i11;
 import 'package:spring_boot_starter_web/src/dispatcher.dart' as _i5;
 import 'package:spring_boot_starter_websocket/src/server/web_socket_endpoint.dart'
     as _i9;
@@ -255,4 +257,149 @@ _i1.BeanModule get $socketSecurityBeans =>
           ),
         ),
       ),
+      _i1.BeanDefinition<_i11.HandlerExceptionResolver>(
+        name: r'dataAccessExceptionResolver',
+        source: r'package:spring_boot_starter_data#spring_boot_starter_web',
+        types: const [_i11.HandlerExceptionResolver],
+        conditions: [
+          _i12.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
+        ],
+        create: (r) => _$dataAccessExceptionResolver(),
+      ),
+      _i1.BeanDefinition<_i11.WebMvcConfigurer>(
+        name: r'pagingArgumentResolvers',
+        source: r'package:spring_boot_starter_data#spring_boot_starter_web',
+        types: const [_i11.WebMvcConfigurer],
+        conditions: [
+          _i12.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
+        ],
+        create: (r) =>
+            _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
+      ),
     ]);
+
+final class _$DataAccessExceptionResolver
+    implements _i11.HandlerExceptionResolver {
+  const _$DataAccessExceptionResolver();
+
+  @override
+  _i11.ErrorResponse? resolveException(
+    _i11.ServerHttpRequest request,
+    Object error, {
+    _i11.HandlerMethod? handler,
+  }) => switch (error) {
+    _i12.OptimisticLockingFailureException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.conflict,
+      'The resource was changed by someone else',
+      error,
+    ),
+    _i12.DuplicateKeyException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.conflict,
+      'The resource already exists',
+      error,
+    ),
+    _i12.PermissionDeniedDataAccessException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.forbidden,
+      'Access denied',
+      error,
+    ),
+    _i12.EmptyResultDataAccessException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.notFound,
+      'Not found',
+      error,
+    ),
+    _i12.PropertyReferenceException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.badRequest,
+      'Invalid sort property',
+      error,
+    ),
+    _i12.InvalidPagingRequestException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.badRequest,
+      'Invalid page or sort request',
+      error,
+    ),
+    _i12.InvalidDataArgumentException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.badRequest,
+      'Invalid request value',
+      error,
+    ),
+    _ => null,
+  };
+}
+
+_i11.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+    const _$DataAccessExceptionResolver();
+
+final class _$PagingArgumentResolver
+    implements _i11.HandlerMethodArgumentResolver {
+  const _$PagingArgumentResolver(this._paging);
+
+  final _i12.WebPaging _paging;
+
+  @override
+  bool supportsParameter(_i11.MethodParameter parameter) {
+    final type = parameter.type.type;
+    if (type == _i12.Pageable) {
+      // Spring: two Pageable parameters need a @Qualifier each, or they
+      // would read the same query parameters.
+      final unqualified = parameter.handler.parameters.where(
+        (other) =>
+            other.type.type == _i12.Pageable && !other.has<_i12.Qualifier>(),
+      );
+      if (unqualified.length > 1) {
+        throw StateError(
+          'Ambiguous Pageable arguments in handler method '
+          '${parameter.handler.description}: use @Qualifier to tell them '
+          'apart',
+        );
+      }
+      return true;
+    }
+    return type == _i12.Sort;
+  }
+
+  @override
+  Object? resolveArgument(
+    _i11.MethodParameter parameter,
+    _i11.ServerHttpRequest request,
+    _i11.ServerHttpResponse response,
+  ) {
+    final qualifier = parameter.annotation<_i12.Qualifier>()?.value;
+    final defaults = parameter.annotations
+        .whereType<_i12.SortDefault>()
+        .toList();
+    final allowed = parameter.annotation<_i12.AllowedSortProperties>();
+    return parameter.type.type == _i12.Pageable
+        ? _paging.pageable(
+            request.queryParameters,
+            pageableDefault: parameter.annotation<_i12.PageableDefault>(),
+            sortDefaults: defaults,
+            allowed: allowed,
+            qualifier: qualifier,
+          )
+        : _paging.sort(
+            request.queryParameters,
+            sortDefaults: defaults,
+            allowed: allowed,
+            qualifier: qualifier,
+          );
+  }
+}
+
+final class _$PagingWebMvcConfigurer with _i11.WebMvcConfigurer {
+  const _$PagingWebMvcConfigurer(this._resolver);
+
+  final _$PagingArgumentResolver _resolver;
+
+  @override
+  void addArgumentResolvers(
+    List<_i11.HandlerMethodArgumentResolver> resolvers,
+  ) => resolvers.add(_resolver);
+}
+
+_i11.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
+    _$PagingWebMvcConfigurer(
+      _$PagingArgumentResolver(
+        _i12.WebPaging(_i12.WebPagingProperties.of(environment)),
+      ),
+    );

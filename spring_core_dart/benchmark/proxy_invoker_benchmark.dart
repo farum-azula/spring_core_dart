@@ -23,7 +23,7 @@ import 'package:spring_core_dart/spring_core_dart.dart';
 class Calculator {
   int add(int a, int b) => a + b;
 
-  Future<int> later(int a) => Future.value(a);
+  Future<int> later(int a) => Future.syncValue(a);
 }
 
 const _target = AopTarget('Calculator', types: ['Calculator']);

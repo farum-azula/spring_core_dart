@@ -76,50 +76,53 @@ void _$set29(_i1.McpStreamableHttpConnection object, Object? value) =>
 Object? _$get30(_i1.McpStreamableHttpConnection object) => object.protocol;
 void _$set31(_i1.McpStreamableHttpConnection object, Object? value) =>
     object.protocol = (value as _i2.McpClientProtocol);
-Object? _$get32(_i1.McpStreamableHttpConnection object) => object.listen;
+Object? _$get32(_i1.McpStreamableHttpConnection object) => object.clientScope;
 void _$set33(_i1.McpStreamableHttpConnection object, Object? value) =>
+    object.clientScope = (value as _i2.McpClientScope);
+Object? _$get34(_i1.McpStreamableHttpConnection object) => object.listen;
+void _$set35(_i1.McpStreamableHttpConnection object, Object? value) =>
     object.listen = (value as bool);
-Object? _$get34(_i1.McpStreamableHttpConnection object) => object.uri;
-_i1.McpStreamableHttpConnection _$create35(
+Object? _$get36(_i1.McpStreamableHttpConnection object) => object.uri;
+_i1.McpStreamableHttpConnection _$create37(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.McpStreamableHttpConnection();
-Object? _$get36(_i1.McpStdioClientProperties object) => object.connections;
-void _$set37(_i1.McpStdioClientProperties object, Object? value) =>
-    object.connections = (value as Map<String, _i1.McpStdioConnection>);
-Object? _$get38(_i1.McpStdioClientProperties object) =>
-    object.serversConfiguration;
+Object? _$get38(_i1.McpStdioClientProperties object) => object.connections;
 void _$set39(_i1.McpStdioClientProperties object, Object? value) =>
-    object.serversConfiguration = (value as String?);
+    object.connections = (value as Map<String, _i1.McpStdioConnection>);
 Object? _$get40(_i1.McpStdioClientProperties object) =>
-    object.inheritEnvironment;
+    object.serversConfiguration;
 void _$set41(_i1.McpStdioClientProperties object, Object? value) =>
+    object.serversConfiguration = (value as String?);
+Object? _$get42(_i1.McpStdioClientProperties object) =>
+    object.inheritEnvironment;
+void _$set43(_i1.McpStdioClientProperties object, Object? value) =>
     object.inheritEnvironment = (value as bool);
-_i1.McpStdioClientProperties _$create42(
+_i1.McpStdioClientProperties _$create44(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.McpStdioClientProperties();
-Object? _$get43(_i1.McpStdioConnection object) => object.command;
-void _$set44(_i1.McpStdioConnection object, Object? value) =>
-    object.command = (value as String?);
-Object? _$get45(_i1.McpStdioConnection object) => object.args;
+Object? _$get45(_i1.McpStdioConnection object) => object.command;
 void _$set46(_i1.McpStdioConnection object, Object? value) =>
-    object.args = (value as List<String>);
-Object? _$get47(_i1.McpStdioConnection object) => object.env;
+    object.command = (value as String?);
+Object? _$get47(_i1.McpStdioConnection object) => object.args;
 void _$set48(_i1.McpStdioConnection object, Object? value) =>
+    object.args = (value as List<String>);
+Object? _$get49(_i1.McpStdioConnection object) => object.env;
+void _$set50(_i1.McpStdioConnection object, Object? value) =>
     object.env = (value as Map<String, String>);
-_i1.McpStdioConnection _$create49(
+_i1.McpStdioConnection _$create51(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.McpStdioConnection();
-Object? _$get50(_i1.McpClientModernProperties object) => object.callTimeout;
-void _$set51(_i1.McpClientModernProperties object, Object? value) =>
-    object.callTimeout = (value as Duration?);
-Object? _$get52(_i1.McpClientModernProperties object) =>
-    object.unreachableCoolDown;
+Object? _$get52(_i1.McpClientModernProperties object) => object.callTimeout;
 void _$set53(_i1.McpClientModernProperties object, Object? value) =>
+    object.callTimeout = (value as Duration?);
+Object? _$get54(_i1.McpClientModernProperties object) =>
+    object.unreachableCoolDown;
+void _$set55(_i1.McpClientModernProperties object, Object? value) =>
     object.unreachableCoolDown = (value as Duration);
-_i1.McpClientModernProperties _$create54(
+_i1.McpClientModernProperties _$create56(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.McpClientModernProperties();
@@ -304,17 +307,25 @@ get $mcpClientAutoconfigureBeansPropertiesIntrospections => [
         set: _$set31,
       ),
       _i3.IntrospectedProperty<_i1.McpStreamableHttpConnection>(
-        r'listen',
-        typeInfo: _i3.ClassType<bool>(),
+        r'clientScope',
+        typeInfo: _i3.EnumType<_i2.McpClientScope>(_i2.McpClientScope.values),
         hasInitialValue: true,
-        initialValue: false,
+        initialValue: _i2.McpClientScope.perRequest,
         get: _$get32,
         set: _$set33,
       ),
       _i3.IntrospectedProperty<_i1.McpStreamableHttpConnection>(
+        r'listen',
+        typeInfo: _i3.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: false,
+        get: _$get34,
+        set: _$set35,
+      ),
+      _i3.IntrospectedProperty<_i1.McpStreamableHttpConnection>(
         r'uri',
         typeInfo: _i3.ClassType<Uri>(),
-        get: _$get34,
+        get: _$get36,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart',
@@ -322,7 +333,7 @@ get $mcpClientAutoconfigureBeansPropertiesIntrospections => [
     instantiate: _i1.McpStreamableHttpConnection.new,
     constructor: _i3.IntrospectedConstructor<_i1.McpStreamableHttpConnection>(
       parameters: [],
-      create: _$create35,
+      create: _$create37,
     ),
   ),
   const _i3.Introspection<_i1.McpStdioClientProperties>(
@@ -334,23 +345,23 @@ get $mcpClientAutoconfigureBeansPropertiesIntrospections => [
           _i3.ClassType<String>(),
           _i3.ClassType<_i1.McpStdioConnection>(),
         ),
-        get: _$get36,
-        set: _$set37,
+        get: _$get38,
+        set: _$set39,
       ),
       _i3.IntrospectedProperty<_i1.McpStdioClientProperties>(
         r'serversConfiguration',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get38,
-        set: _$set39,
+        get: _$get40,
+        set: _$set41,
       ),
       _i3.IntrospectedProperty<_i1.McpStdioClientProperties>(
         r'inheritEnvironment',
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get40,
-        set: _$set41,
+        get: _$get42,
+        set: _$set43,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.ai.mcp.client.stdio')],
@@ -359,7 +370,7 @@ get $mcpClientAutoconfigureBeansPropertiesIntrospections => [
     instantiate: _i1.McpStdioClientProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.McpStdioClientProperties>(
       parameters: [],
-      create: _$create42,
+      create: _$create44,
     ),
   ),
   const _i3.Introspection<_i1.McpStdioConnection>(
@@ -369,14 +380,14 @@ get $mcpClientAutoconfigureBeansPropertiesIntrospections => [
         r'command',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get43,
-        set: _$set44,
+        get: _$get45,
+        set: _$set46,
       ),
       _i3.IntrospectedProperty<_i1.McpStdioConnection>(
         r'args',
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
-        get: _$get45,
-        set: _$set46,
+        get: _$get47,
+        set: _$set48,
       ),
       _i3.IntrospectedProperty<_i1.McpStdioConnection>(
         r'env',
@@ -384,8 +395,8 @@ get $mcpClientAutoconfigureBeansPropertiesIntrospections => [
           _i3.ClassType<String>(),
           _i3.ClassType<String>(),
         ),
-        get: _$get47,
-        set: _$set48,
+        get: _$get49,
+        set: _$set50,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart',
@@ -393,7 +404,7 @@ get $mcpClientAutoconfigureBeansPropertiesIntrospections => [
     instantiate: _i1.McpStdioConnection.new,
     constructor: _i3.IntrospectedConstructor<_i1.McpStdioConnection>(
       parameters: [],
-      create: _$create49,
+      create: _$create51,
     ),
   ),
   const _i3.Introspection<_i1.McpClientModernProperties>(
@@ -403,14 +414,14 @@ get $mcpClientAutoconfigureBeansPropertiesIntrospections => [
         r'callTimeout',
         nullable: true,
         typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get50,
-        set: _$set51,
+        get: _$get52,
+        set: _$set53,
       ),
       _i3.IntrospectedProperty<_i1.McpClientModernProperties>(
         r'unreachableCoolDown',
         typeInfo: _i3.ClassType<Duration>(),
-        get: _$get52,
-        set: _$set53,
+        get: _$get54,
+        set: _$set55,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.ai.mcp.client.modern')],
@@ -419,7 +430,7 @@ get $mcpClientAutoconfigureBeansPropertiesIntrospections => [
     instantiate: _i1.McpClientModernProperties.new,
     constructor: _i3.IntrospectedConstructor<_i1.McpClientModernProperties>(
       parameters: [],
-      create: _$create54,
+      create: _$create56,
     ),
   ),
 ];

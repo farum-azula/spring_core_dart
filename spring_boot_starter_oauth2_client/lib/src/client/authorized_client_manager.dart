@@ -5,6 +5,7 @@ import 'package:spring_boot_starter_oauth2_client/src/core/log_support.dart';
 import 'package:spring_boot_starter_oauth2_client/src/core/oauth2_error.dart';
 import 'package:spring_boot_starter_oauth2_client/src/core/tokens.dart';
 import 'package:spring_boot_starter_oauth2_client/src/endpoint/token_response_clients.dart';
+import 'package:spring_boot_starter_oauth2_client/src/oidc/jwk_set_oidc_id_token_decoder.dart';
 import 'package:spring_boot_starter_oauth2_client/src/oidc/oidc_id_token.dart';
 import 'package:spring_boot_starter_oauth2_client/src/oidc/oidc_id_token_decoder.dart';
 import 'package:spring_boot_starter_oauth2_client/src/registration/client_registration.dart';
@@ -229,7 +230,9 @@ final class AuthorizationCodeOAuth2AuthorizedClientProvider
 /// `OidcAuthorizedClientRefreshedEventListener`.
 final class RefreshTokenOAuth2AuthorizedClientProvider
     implements OAuth2AuthorizedClientProvider {
-  /// A provider calling [accessTokenResponseClient].
+  /// A provider calling [accessTokenResponseClient]; new ID tokens are
+  /// checked by [idTokenDecoder] (a [JwkSetOidcIdTokenDecoder] with a
+  /// client of its own for each JWK Set host by default).
   RefreshTokenOAuth2AuthorizedClientProvider(
     this.accessTokenResponseClient, {
     this.clockSkew = const Duration(seconds: 60),
@@ -237,7 +240,7 @@ final class RefreshTokenOAuth2AuthorizedClientProvider
     OidcIdTokenDecoder? idTokenDecoder,
   }) : _clock = clock ?? DateTime.now,
        idTokenDecoder =
-           idTokenDecoder ?? TokenEndpointOidcIdTokenDecoder(clock: clock);
+           idTokenDecoder ?? JwkSetOidcIdTokenDecoder(null, clock: clock);
 
   /// The client of the refresh grant.
   final OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest>
@@ -470,7 +473,9 @@ final class OAuth2AuthorizedClientProviderBuilder {
   }
 
   /// Adds the refresh provider, with [accessTokenResponseClient] (a
-  /// [DefaultRefreshTokenTokenResponseClient] by default).
+  /// [RestClientRefreshTokenTokenResponseClient] by default) and
+  /// [idTokenDecoder] (a [JwkSetOidcIdTokenDecoder] on the builder's
+  /// transport by default).
   OAuth2AuthorizedClientProviderBuilder refreshToken({
     OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest>?
     accessTokenResponseClient,
@@ -481,13 +486,15 @@ final class OAuth2AuthorizedClientProviderBuilder {
     _providers.add(
       RefreshTokenOAuth2AuthorizedClientProvider(
         accessTokenResponseClient ??
-            DefaultRefreshTokenTokenResponseClient(
+            RestClientRefreshTokenTokenResponseClient(
               _requiredTransport,
               clock: clock,
             ),
         clockSkew: clockSkew,
         clock: clock,
-        idTokenDecoder: idTokenDecoder,
+        idTokenDecoder:
+            idTokenDecoder ??
+            JwkSetOidcIdTokenDecoder(_transport, clock: clock),
       ),
     );
     return this;
@@ -495,7 +502,7 @@ final class OAuth2AuthorizedClientProviderBuilder {
 
   /// Adds the client-credentials provider, with
   /// [accessTokenResponseClient] (a
-  /// [DefaultClientCredentialsTokenResponseClient] by default).
+  /// [RestClientClientCredentialsTokenResponseClient] by default).
   OAuth2AuthorizedClientProviderBuilder clientCredentials({
     OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest>?
     accessTokenResponseClient,
@@ -505,7 +512,7 @@ final class OAuth2AuthorizedClientProviderBuilder {
     _providers.add(
       ClientCredentialsOAuth2AuthorizedClientProvider(
         accessTokenResponseClient ??
-            DefaultClientCredentialsTokenResponseClient(
+            RestClientClientCredentialsTokenResponseClient(
               _requiredTransport,
               clock: clock,
             ),

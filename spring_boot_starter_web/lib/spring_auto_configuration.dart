@@ -10,6 +10,7 @@
 library;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_web/src/api_versioning.dart';
 import 'package:spring_boot_starter_web/src/config/config.dart';
 import 'package:spring_boot_starter_web/src/config/web_properties.dart';
 import 'package:spring_boot_starter_web/src/debug/request_rate.dart';
@@ -51,6 +52,28 @@ final BeanModule springBootStarterWebAutoConfiguration = BeanModule(
 final BeanModule springBootStarterWebRateLimitAutoConfiguration = BeanModule(
   'springBootStarterWebRateLimitAutoConfiguration',
   [...rateLimitAutoConfiguration],
+);
+
+/// The API version routing (`spring.mvc.apiversion.*`,
+/// `WebMvcConfigurer.configureApiVersioning`, `version:` on the mapping
+/// annotations): the `mvcApiVersionStrategy` bean ([ApiVersionStrategy]),
+/// which the controllers' router reads to choose a mapping by the
+/// request's version.
+///
+/// In the build only with `spring.mvc.apiversion.enabled: true`: without
+/// it the application has no code that reads, checks or routes by a
+/// version, and a mapping with `version:` or another
+/// `spring.mvc.apiversion.*` key stops the start naming the switch.
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild(
+    'spring.mvc.apiversion.enabled',
+    whenMissing: BuildInclusion.never,
+  ),
+  platform: ModulePlatform.native,
+)
+final BeanModule springBootStarterWebApiVersionAutoConfiguration = BeanModule(
+  'springBootStarterWebApiVersionAutoConfiguration',
+  [...apiVersionAutoConfiguration],
 );
 
 const _resilience =

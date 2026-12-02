@@ -66,7 +66,7 @@ final class EndpointDiscoverer {
       }
       endpoints[id] = ExposableEndpoint(
         id: id,
-        enableByDefault: annotation.enableByDefault,
+        defaultAccess: annotation.defaultAccess,
         beanName: name,
         operations: _operations(id, name, definition, problems),
       );
@@ -94,7 +94,7 @@ final class EndpointDiscoverer {
       final replaced = {for (final op in extension) _key(op)};
       endpoints[id] = ExposableEndpoint(
         id: id,
-        enableByDefault: endpoint.enableByDefault,
+        defaultAccess: endpoint.defaultAccess,
         beanName: endpoint.beanName,
         operations: [
           for (final op in endpoint.operations)

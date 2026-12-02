@@ -1,7 +1,8 @@
 // What the expressions of the security annotations reach: the arguments
 // and results @PreAuthorize and @PostAuthorize read, nothing for roles
-// (the security part, IntrospectionNeed). Two tests check a cache
-// annotation's class next to a security one's.
+// (@Secured, @RolesAllowed, @PermitAll, @DenyAll; the security part,
+// IntrospectionNeed). Two tests check a cache annotation's class next to a
+// security one's.
 import 'package:test/test.dart';
 
 import '../support/introspection_needs.dart';
@@ -30,7 +31,9 @@ void main() {
     });
 
     test('an expression that reads no value describes nothing', () {
-      // `hasRole('ADMIN')` and `@Secured` name no argument.
+      // `hasRole('ADMIN')`, `@Secured` and the JSR-250 annotations
+      // (`@RolesAllowed`, `@PermitAll`, `@DenyAll`) name no argument and
+      // read no result.
       expect(introspectionOf(output, 'Untouched'), isNull);
     });
   });

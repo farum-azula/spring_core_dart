@@ -239,25 +239,43 @@ void main() {
   });
 
   group('the oidcIdTokenDecoder bean', () {
-    test("the application's own decoder is kept", () async {
+    test("the application's own decoder is kept, and used by "
+        'oauth2Login()', () async {
       final provider = FakeOidcProvider();
-      final own = TokenEndpointOidcIdTokenDecoder();
+      final own = _CountingDecoder(
+        JwkSetOidcIdTokenDecoder(provider.transport),
+      );
       await _withApp(
         _runner(provider, _registration).withBean<OidcIdTokenDecoder>(
           () => own,
         ),
         (mvc, context) async {
           expect(context.getBean<OidcIdTokenDecoder>(), same(own));
-          // oauth2Login() never takes the app decoder, which trusts TLS:
-          // a forged signature still fails.
+          // The OAuth2 client's decoder checks the signature too: a forged
+          // one fails.
           provider.signer = otherKeys;
           final browser = Browser(mvc);
           final callback = await _login(browser, provider);
           expect(callback.header('location'), '/login?error');
+          expect(own.calls, 1);
         },
       );
     });
   });
+}
+
+// Counts the ID tokens it is given, and leaves the checks to [inner].
+final class _CountingDecoder implements OidcIdTokenDecoder {
+  _CountingDecoder(this.inner);
+
+  final OidcIdTokenDecoder inner;
+  int calls = 0;
+
+  @override
+  Future<OidcIdToken> decode(ClientRegistration registration, String token) {
+    calls++;
+    return inner.decode(registration, token);
+  }
 }
 
 final class _Roles implements GrantedAuthoritiesMapper {

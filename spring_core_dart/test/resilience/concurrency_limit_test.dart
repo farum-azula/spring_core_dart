@@ -67,7 +67,13 @@ void main() {
     await settle();
     expect(remote.calls, 1);
     remote.pending[0].completeError(Flaky(1));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    // The retry comes after its delay, later on a loaded machine: waited
+    // for, not timed. Were the second call the one let in, `first` would
+    // never complete below.
+    final watch = Stopwatch()..start();
+    while (remote.calls < 2 && watch.elapsed < const Duration(seconds: 5)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
     expect(remote.calls, 2, reason: 'the retry, not the waiting call');
     remote.pending[1].complete('first');
     expect(await first, 'first');

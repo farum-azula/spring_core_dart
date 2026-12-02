@@ -43,17 +43,20 @@ class AuthorizationDecision implements AuthorizationResult {
 }
 
 /// An [AuthorizationDecision] of a role or authority check that also says
-/// which authorities would have granted access, for logs and error pages.
+/// which authorities it was about, for logs and error pages.
 ///
-/// [AuthorityAuthorizationManager] returns it.
+/// [AuthorityAuthorizationManager] returns it with the authorities it
+/// looked for, and [AllAuthoritiesAuthorizationManager] with those the user
+/// was missing.
 ///
 /// Spring (Java): `AuthorityAuthorizationDecision`.
 class AuthorityAuthorizationDecision extends AuthorizationDecision {
   /// A decision, granted or not, of a check for [authorities].
   const AuthorityAuthorizationDecision(super.isGranted, this.authorities);
 
-  /// The authority names the check looked for, such as `ROLE_ADMIN`; any
-  /// one of them grants access.
+  /// The authority names of the check, such as `ROLE_ADMIN`: for an any-of
+  /// check those it looked for (any one of them grants access), for an
+  /// all-of check those the user did not have (empty when granted).
   final List<String> authorities;
 
   @override
@@ -230,7 +233,10 @@ final class AuthenticationTrustResolverImpl
 /// Without one, a check for `ROLE_STAFF` fails for a user who only has
 /// `ROLE_ADMIN`, so every rule would have to list both. Declare a
 /// [RoleHierarchyImpl] bean and the role and authority checks (web rules,
-/// `hasRole` in expressions, `@Secured`) use the expanded authorities.
+/// `hasRole` and `hasAuthority` in expressions, `@Secured`,
+/// `@RolesAllowed`) use the expanded authorities. A rule only adds: it
+/// never works backwards, and the login kind checks (`isAuthenticated()`,
+/// `authenticated()`) do not look at it.
 ///
 /// Spring (Java): `RoleHierarchy`.
 abstract interface class RoleHierarchy {
@@ -260,8 +266,11 @@ final class NullRoleHierarchy implements RoleHierarchy {
 /// staff.
 ///
 /// The rules chain: with `ROLE_ADMIN > ROLE_STAFF` and
-/// `ROLE_STAFF > ROLE_USER`, an admin is also a user. Declare it as a bean
-/// to make it apply everywhere.
+/// `ROLE_STAFF > ROLE_USER`, an admin is also a user. The names are any
+/// authorities, compared exactly (case-sensitive), so a role can also
+/// bring permissions that are no roles: `ROLE_ADMIN > books:write`. A rule
+/// only works one way: `books:write` gives nobody `ROLE_ADMIN`. Declare it
+/// as a bean to make it apply everywhere.
 ///
 /// ```dart
 /// @Bean()
@@ -269,6 +278,13 @@ final class NullRoleHierarchy implements RoleHierarchy {
 ///   ROLE_ADMIN > ROLE_STAFF
 ///   ROLE_STAFF > ROLE_USER
 /// ''');
+///
+/// // The same, rule by rule; the builder adds the prefix to every name.
+/// @Bean()
+/// RoleHierarchy roleHierarchy() => RoleHierarchyImpl.withDefaultRolePrefix()
+///     .role('ADMIN').implies(['STAFF'])
+///     .role('STAFF').implies(['USER'])
+///     .build();
 /// ```
 ///
 /// Spring (Java):
@@ -280,31 +296,87 @@ final class NullRoleHierarchy implements RoleHierarchy {
 ///       ROLE_STAFF > ROLE_USER
 ///       """);
 /// }
+///
+/// @Bean
+/// static RoleHierarchy roleHierarchy() {
+///   return RoleHierarchyImpl.withDefaultRolePrefix()
+///       .role("ADMIN").implies("STAFF")
+///       .role("STAFF").implies("USER")
+///       .build();
+/// }
 /// ```
 final class RoleHierarchyImpl implements RoleHierarchy {
-  RoleHierarchyImpl._(this._reachable);
+  RoleHierarchyImpl._(Map<String, Set<String>> direct)
+    : _reachable = _reachableFrom(direct);
 
   /// Parses [hierarchy]: one `A > B` or `A > B > C` rule per line, with
-  /// full authority names (`ROLE_ADMIN`, not `ADMIN`); blank lines are
-  /// skipped.
+  /// full authority names (`ROLE_ADMIN`, not `ADMIN`) and a space or tab on
+  /// each side of every `>`; blank lines are skipped.
   ///
-  /// Throws an [ArgumentError] for a line that is not such a rule and for
-  /// a cycle (`A > B` and `B > A`).
+  /// Throws an [ArgumentError] for a line that is not such a rule, and for
+  /// a cycle (`A > B` and `B > A`, or `A > A`).
+  ///
+  /// Spring (Java): `RoleHierarchyImpl.fromHierarchy`. Spring skips a line
+  /// it cannot read without a word, also `ROLE_A>ROLE_B` (no spaces, so no
+  /// rule); here such a line fails the start instead of being ignored.
   factory RoleHierarchyImpl.fromHierarchy(String hierarchy) {
     final direct = <String, Set<String>>{};
     for (final raw in hierarchy.split('\n')) {
-      final line = raw.trim();
+      final line = _javaTrim(raw);
       if (line.isEmpty) {
         continue;
       }
-      final roles = [for (final role in line.split('>')) role.trim()];
-      if (roles.length < 2 || roles.any((role) => role.isEmpty)) {
-        throw ArgumentError('Invalid role hierarchy line: $line');
+      final roles = line.split(_arrow);
+      if (roles.length < 2 ||
+          roles.any((role) => role.isEmpty || role.contains('>'))) {
+        throw ArgumentError(
+          'Invalid role hierarchy line: $line (write "ROLE_A > ROLE_B", '
+          'with a space on each side of ">")',
+        );
       }
       for (var i = 0; i + 1 < roles.length; i++) {
         (direct[roles[i]] ??= {}).add(roles[i + 1]);
       }
     }
+    return RoleHierarchyImpl._(direct);
+  }
+
+  /// A [RoleHierarchyBuilder] that puts `ROLE_` before every role it is
+  /// given: `role('ADMIN').implies(['USER'])` is `ROLE_ADMIN > ROLE_USER`.
+  ///
+  /// Spring (Java): `RoleHierarchyImpl.withDefaultRolePrefix()`.
+  static RoleHierarchyBuilder withDefaultRolePrefix() =>
+      withRolePrefix('ROLE_');
+
+  /// A [RoleHierarchyBuilder] that puts [rolePrefix] before every role it
+  /// is given; `''` keeps the names as written, for rules between
+  /// authorities that are no roles (`books:write`).
+  ///
+  /// Spring (Java): `RoleHierarchyImpl.withRolePrefix(rolePrefix)`.
+  static RoleHierarchyBuilder withRolePrefix(String rolePrefix) =>
+      RoleHierarchyBuilder._(rolePrefix);
+
+  // ` > `, with Java's whitespace (`\s`) around it, as Spring splits.
+  static final _arrow = RegExp(r'[ \t\n\x0B\f\r]+>[ \t\n\x0B\f\r]+');
+
+  // Java's String.trim(): every character up to U+0020 off both ends.
+  static String _javaTrim(String text) {
+    var start = 0;
+    var end = text.length;
+    while (start < end && text.codeUnitAt(start) <= 0x20) {
+      start++;
+    }
+    while (end > start && text.codeUnitAt(end - 1) <= 0x20) {
+      end--;
+    }
+    return text.substring(start, end);
+  }
+
+  // Every authority reachable from each one with rules, in one or more
+  // steps; a cycle throws.
+  static Map<String, Set<String>> _reachableFrom(
+    Map<String, Set<String>> direct,
+  ) {
     final reachable = <String, Set<String>>{};
     for (final role in direct.keys) {
       final seen = <String>{};
@@ -320,7 +392,7 @@ final class RoleHierarchyImpl implements RoleHierarchy {
       }
       reachable[role] = seen;
     }
-    return RoleHierarchyImpl._(reachable);
+    return reachable;
   }
 
   final Map<String, Set<String>> _reachable;
@@ -329,30 +401,138 @@ final class RoleHierarchyImpl implements RoleHierarchy {
   List<GrantedAuthority> getReachableGrantedAuthorities(
     Iterable<GrantedAuthority> authorities,
   ) {
-    final result = <String?, GrantedAuthority>{};
+    // As Spring's: each name once (the first authority with it), and every
+    // authority without a name kept as it is.
+    final result = <GrantedAuthority>{};
+    final names = <String>{};
     for (final authority in authorities) {
-      result[authority.authority] = authority;
       final name = authority.authority;
       if (name == null) {
+        result.add(authority);
         continue;
       }
+      if (!names.add(name)) {
+        continue;
+      }
+      result.add(authority);
       for (final implied in _reachable[name] ?? const <String>{}) {
-        result.putIfAbsent(implied, () => SimpleGrantedAuthority(implied));
+        if (names.add(implied)) {
+          result.add(SimpleGrantedAuthority(implied));
+        }
       }
     }
-    return result.values.toList();
+    return result.toList();
   }
 }
+
+/// Builds a [RoleHierarchyImpl] rule by rule, adding its prefix to every
+/// name: `role('ADMIN').implies(['STAFF', 'USER'])`.
+///
+/// Get one from [RoleHierarchyImpl.withDefaultRolePrefix] (`ROLE_`) or
+/// [RoleHierarchyImpl.withRolePrefix]. The prefix is added to every name
+/// as it is, as Spring does: `role('ROLE_ADMIN')` with the default prefix
+/// is `ROLE_ROLE_ADMIN`. A role given twice gets the implied roles of both
+/// calls. For rules with names of different kinds (`ROLE_ADMIN` and
+/// `books:write`), use `withRolePrefix('')` and full names, or
+/// [RoleHierarchyImpl.fromHierarchy].
+///
+/// ```dart
+/// @Bean()
+/// RoleHierarchy roleHierarchy() => RoleHierarchyImpl.withDefaultRolePrefix()
+///     .role('ADMIN').implies(['STAFF', 'USER'])
+///     .role('STAFF').implies(['GUEST'])
+///     .build();
+/// ```
+///
+/// Spring (Java): `RoleHierarchyImpl.Builder`.
+final class RoleHierarchyBuilder {
+  RoleHierarchyBuilder._(this.rolePrefix);
+
+  /// Put before every role of the rules; may be empty.
+  final String rolePrefix;
+
+  final _hierarchy = <String, Set<String>>{};
+
+  /// Starts the rule of [role]; say what it includes with
+  /// [ImpliedRoles.implies].
+  ///
+  /// Throws an [ArgumentError] when [role] is empty or blank.
+  ImpliedRoles role(String role) {
+    if (role.trim().isEmpty) {
+      throw ArgumentError('role must not be empty');
+    }
+    return ImpliedRoles._(this, role);
+  }
+
+  /// The hierarchy of the rules given so far.
+  ///
+  /// Throws an [ArgumentError] for a cycle (`ADMIN` implies `USER` and
+  /// `USER` implies `ADMIN`).
+  RoleHierarchyImpl build() => RoleHierarchyImpl._(_hierarchy);
+
+  RoleHierarchyBuilder _add(String role, List<String> impliedRoles) {
+    final implied = _hierarchy.putIfAbsent('$rolePrefix$role', () => {});
+    for (final impliedRole in impliedRoles) {
+      // Checked as an authority name: it cannot be empty.
+      implied.add(SimpleGrantedAuthority('$rolePrefix$impliedRole').authority);
+    }
+    return this;
+  }
+}
+
+/// The second half of a rule of a [RoleHierarchyBuilder]: the roles one
+/// role includes.
+///
+/// Spring (Java): `RoleHierarchyImpl.Builder.ImpliedRoles`.
+final class ImpliedRoles {
+  ImpliedRoles._(this._builder, this._role);
+
+  final RoleHierarchyBuilder _builder;
+  final String _role;
+
+  /// Says that the role includes [impliedRoles], each with the builder's
+  /// prefix added, and returns the builder for the next rule.
+  ///
+  /// Throws an [ArgumentError] when [impliedRoles] is empty, or when a
+  /// role and the prefix together are empty.
+  RoleHierarchyBuilder implies(List<String> impliedRoles) {
+    if (impliedRoles.isEmpty) {
+      throw ArgumentError('at least one implied role must be provided');
+    }
+    return _builder._add(_role, impliedRoles);
+  }
+}
+
+// The authority names of a role check: [prefix] before each role, which
+// must not start with it already (Spring's toNamedRolesArray). [rule] and
+// [instead] name the check and its authority twin in the error.
+List<String> _prefixedRoles(
+  List<String> roles,
+  String prefix, {
+  required String rule,
+  required String instead,
+}) => [
+  for (final role in roles)
+    if (prefix.isNotEmpty && role.startsWith(prefix))
+      throw ArgumentError(
+        '$role should not start with $prefix since $prefix is '
+        'automatically prepended when using $rule. Consider using $instead '
+        'instead.',
+      )
+    else
+      '$prefix$role',
+];
 
 /// An [AuthorizationManager] that grants access when the user has one of
 /// the given [authorities], after the [roleHierarchy] expanded the user's
 /// own.
 ///
 /// It is behind `hasRole`, `hasAnyRole`, `hasAuthority` and
-/// `hasAnyAuthority` of the web rules, and behind `@Secured`. It denies
-/// when there is no authentication or its `isAuthenticated` flag is
-/// `false`. An anonymous user has that flag set, so a rule for
-/// `ROLE_ANONYMOUS` grants them.
+/// `hasAnyAuthority` of the web rules, and behind `@Secured` and
+/// `@RolesAllowed`. Names are compared exactly: `role_admin` is not
+/// `ROLE_ADMIN`. It denies when there is no authentication or its
+/// `isAuthenticated` flag is `false`. An anonymous user has that flag set,
+/// so a rule for `ROLE_ANONYMOUS` grants them.
 ///
 /// ```dart
 /// // A rule built by hand, for code that composes managers.
@@ -360,13 +540,15 @@ final class RoleHierarchyImpl implements RoleHierarchy {
 ///     .hasRole('ADMIN');
 /// ```
 ///
-/// Spring (Java): `AuthorityAuthorizationManager.hasRole("ADMIN")`.
+/// Spring (Java): `AuthorityAuthorizationManager.hasRole("ADMIN")`. Spring
+/// 7 grants an `Authentication` whose `isAuthenticated` flag is `false`
+/// when it holds the authority; here it is denied.
 final class AuthorityAuthorizationManager<T>
     implements AuthorizationManager<T> {
   AuthorityAuthorizationManager._(
-    this.authorities, {
+    List<String> authorities, {
     this.roleHierarchy = const NullRoleHierarchy(),
-  });
+  }) : authorities = _checked(authorities);
 
   /// Grants users with the role [role]: `hasRole('ADMIN')` looks for
   /// `ROLE_ADMIN`.
@@ -378,34 +560,33 @@ final class AuthorityAuthorizationManager<T>
     String role, {
     String rolePrefix = 'ROLE_',
     RoleHierarchy roleHierarchy = const NullRoleHierarchy(),
-  }) => AuthorityAuthorizationManager.hasAnyRole(
-    [role],
-    rolePrefix: rolePrefix,
+  }) => AuthorityAuthorizationManager._(
+    _prefixedRoles(
+      [role],
+      rolePrefix,
+      rule: 'hasRole',
+      instead: 'hasAuthority',
+    ),
     roleHierarchy: roleHierarchy,
   );
 
   /// Grants users with any of [roles], each with [rolePrefix] added.
   ///
-  /// Throws an [ArgumentError] when a role already starts with
-  /// [rolePrefix].
+  /// Throws an [ArgumentError] when [roles] is empty, names a role twice,
+  /// or has a role that already starts with [rolePrefix].
   factory AuthorityAuthorizationManager.hasAnyRole(
     List<String> roles, {
     String rolePrefix = 'ROLE_',
     RoleHierarchy roleHierarchy = const NullRoleHierarchy(),
-  }) {
-    for (final role in roles) {
-      if (rolePrefix.isNotEmpty && role.startsWith(rolePrefix)) {
-        throw ArgumentError(
-          '$role should not start with $rolePrefix since $rolePrefix is '
-          'automatically prepended when using hasAnyRole. Consider using '
-          'hasAnyAuthority instead.',
-        );
-      }
-    }
-    return AuthorityAuthorizationManager._([
-      for (final role in roles) '$rolePrefix$role',
-    ], roleHierarchy: roleHierarchy);
-  }
+  }) => AuthorityAuthorizationManager._(
+    _prefixedRoles(
+      roles,
+      rolePrefix,
+      rule: 'hasAnyRole',
+      instead: 'hasAnyAuthority',
+    ),
+    roleHierarchy: roleHierarchy,
+  );
 
   /// Grants users with [authority], used as written (no prefix added).
   factory AuthorityAuthorizationManager.hasAuthority(
@@ -416,13 +597,31 @@ final class AuthorityAuthorizationManager<T>
   ], roleHierarchy: roleHierarchy);
 
   /// Grants users with any of [authorities], used as written.
+  ///
+  /// Throws an [ArgumentError] when [authorities] is empty or names an
+  /// authority twice.
   factory AuthorityAuthorizationManager.hasAnyAuthority(
     List<String> authorities, {
     RoleHierarchy roleHierarchy = const NullRoleHierarchy(),
   }) => AuthorityAuthorizationManager._(
-    List.unmodifiable(authorities),
+    authorities,
     roleHierarchy: roleHierarchy,
   );
+
+  // Spring asserts the list is not empty and keeps it in a Set.of, which
+  // refuses a repeated name.
+  static List<String> _checked(List<String> authorities) {
+    if (authorities.isEmpty) {
+      throw ArgumentError('authorities cannot be empty');
+    }
+    final seen = <String>{};
+    for (final authority in authorities) {
+      if (!seen.add(authority)) {
+        throw ArgumentError('duplicate authority: $authority');
+      }
+    }
+    return List.unmodifiable(authorities);
+  }
 
   /// The full authority names, any one of which grants access.
   final List<String> authorities;
@@ -453,6 +652,104 @@ final class AuthorityAuthorizationManager<T>
   @override
   String toString() =>
       'AuthorityAuthorizationManager[authorities=$authorities]';
+}
+
+/// An [AuthorizationManager] that grants access only when the user has
+/// every one of the given [authorities], after the [roleHierarchy]
+/// expanded the user's own.
+///
+/// It is behind `hasAllRoles` and `hasAllAuthorities` of the web rules and
+/// of security expressions. It denies when there is no authentication or
+/// its `isAuthenticated` flag is `false`. Its decision is an
+/// [AuthorityAuthorizationDecision] listing the authorities the user was
+/// missing.
+///
+/// ```dart
+/// // Readers who may also export.
+/// final exporters =
+///     AllAuthoritiesAuthorizationManager<RequestAuthorizationContext>
+///         .hasAllAuthorities(['reports:read', 'reports:export']);
+/// ```
+///
+/// Spring (Java):
+/// `AllAuthoritiesAuthorizationManager.hasAllAuthorities("reports:read",
+/// "reports:export")`.
+final class AllAuthoritiesAuthorizationManager<T>
+    implements AuthorizationManager<T> {
+  AllAuthoritiesAuthorizationManager._(
+    List<String> authorities, {
+    this.roleHierarchy = const NullRoleHierarchy(),
+  }) : authorities = _checked(authorities);
+
+  /// Grants users with every one of [roles], each with [rolePrefix] added:
+  /// `hasAllRoles(['ADMIN', 'AUDITOR'])` needs `ROLE_ADMIN` and
+  /// `ROLE_AUDITOR`.
+  ///
+  /// Throws an [ArgumentError] when [roles] is empty or has a role that
+  /// already starts with [rolePrefix].
+  ///
+  /// Spring (Java): `hasAllRoles(...)`, and
+  /// `hasAllPrefixedAuthorities(rolePrefix, ...)` for another prefix.
+  factory AllAuthoritiesAuthorizationManager.hasAllRoles(
+    List<String> roles, {
+    String rolePrefix = 'ROLE_',
+    RoleHierarchy roleHierarchy = const NullRoleHierarchy(),
+  }) => AllAuthoritiesAuthorizationManager._(
+    _prefixedRoles(
+      roles,
+      rolePrefix,
+      rule: 'hasAllRoles',
+      instead: 'hasAllAuthorities',
+    ),
+    roleHierarchy: roleHierarchy,
+  );
+
+  /// Grants users with every one of [authorities], used as written.
+  ///
+  /// Throws an [ArgumentError] when [authorities] is empty.
+  factory AllAuthoritiesAuthorizationManager.hasAllAuthorities(
+    List<String> authorities, {
+    RoleHierarchy roleHierarchy = const NullRoleHierarchy(),
+  }) => AllAuthoritiesAuthorizationManager._(
+    authorities,
+    roleHierarchy: roleHierarchy,
+  );
+
+  // Never empty: "all of nothing" would grant everyone.
+  static List<String> _checked(List<String> authorities) {
+    if (authorities.isEmpty) {
+      throw ArgumentError('authorities cannot be empty');
+    }
+    return List.unmodifiable(authorities);
+  }
+
+  /// The full authority names, all of which are needed.
+  final List<String> authorities;
+
+  /// Adds the authorities implied by the user's roles before the check.
+  final RoleHierarchy roleHierarchy;
+
+  @override
+  AuthorityAuthorizationDecision authorize(
+    Authentication? Function() authentication,
+    T object,
+  ) {
+    final current = authentication();
+    final held = current == null || !current.isAuthenticated
+        ? const <String>{}
+        : AuthorityUtils.authorityListToSet(
+            roleHierarchy.getReachableGrantedAuthorities(current.authorities),
+          );
+    final missing = [
+      for (final authority in authorities)
+        if (!held.contains(authority)) authority,
+    ];
+    return AuthorityAuthorizationDecision(missing.isEmpty, missing);
+  }
+
+  @override
+  String toString() =>
+      'AllAuthoritiesAuthorizationManager[authorities=$authorities]';
 }
 
 /// An [AuthorizationManager] that grants by the kind of login, not by

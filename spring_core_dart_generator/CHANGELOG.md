@@ -1,3 +1,7 @@
+## Unreleased
+
+- The security part knows the JSR-250 annotations of spring_security_core (`@RolesAllowed`, `@PermitAll`, `@DenyAll`): they are advice, placed as the other method security annotations (a private or static member, a field, an operator, a constructor, a `@Bean` method, a method of a `@Configuration` class or of a class that is no bean fail the build: the method would run unchecked), they give their bean a proxy, and, like `@Secured`, they describe none of the method's types.
+
 ## 0.11.0
 
 - **Breaking**, regenerate: the length constraint is the core's `Length` (Jakarta's `@Size`, which was `Size`): the build-time checks of its type and bounds name `@Length`, and the classes of a JSON schema carry `@Length` for `minLength`/`maxLength` and `minItems`/`maxItems`.

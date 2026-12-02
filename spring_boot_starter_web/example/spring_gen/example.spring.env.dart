@@ -120,14 +120,6 @@ const Map<String, String> _$dartDefines = {
     ),
   if (bool.hasEnvironment('SERVER_CONTEXTPATH'))
     'SERVER_CONTEXTPATH': String.fromEnvironment('SERVER_CONTEXTPATH'),
-  if (bool.hasEnvironment('SERVER_FORWARDHEADERSSTRATEGY'))
-    'SERVER_FORWARDHEADERSSTRATEGY': String.fromEnvironment(
-      'SERVER_FORWARDHEADERSSTRATEGY',
-    ),
-  if (bool.hasEnvironment('SERVER_FORWARDHEADERS_TRUSTEDPROXIES'))
-    'SERVER_FORWARDHEADERS_TRUSTEDPROXIES': String.fromEnvironment(
-      'SERVER_FORWARDHEADERS_TRUSTEDPROXIES',
-    ),
   if (bool.hasEnvironment('SERVER_ISOLATES_COOLDOWN'))
     'SERVER_ISOLATES_COOLDOWN': String.fromEnvironment(
       'SERVER_ISOLATES_COOLDOWN',
@@ -172,6 +164,22 @@ const Map<String, String> _$dartDefines = {
     'SERVER_PORT': String.fromEnvironment('SERVER_PORT'),
   if (bool.hasEnvironment('SERVER_REQUESTTIMEOUT'))
     'SERVER_REQUESTTIMEOUT': String.fromEnvironment('SERVER_REQUESTTIMEOUT'),
+  if (bool.hasEnvironment('SERVER_REQUEST_HEADER_FORWARDED_NAMING'))
+    'SERVER_REQUEST_HEADER_FORWARDED_NAMING': String.fromEnvironment(
+      'SERVER_REQUEST_HEADER_FORWARDED_NAMING',
+    ),
+  if (bool.hasEnvironment('SERVER_REQUEST_HEADER_FORWARDED_STRATEGY'))
+    'SERVER_REQUEST_HEADER_FORWARDED_STRATEGY': String.fromEnvironment(
+      'SERVER_REQUEST_HEADER_FORWARDED_STRATEGY',
+    ),
+  if (bool.hasEnvironment('SERVER_REQUEST_HEADER_FORWARDED_TRUSTEDPROXIES'))
+    'SERVER_REQUEST_HEADER_FORWARDED_TRUSTEDPROXIES': String.fromEnvironment(
+      'SERVER_REQUEST_HEADER_FORWARDED_TRUSTEDPROXIES',
+    ),
+  if (bool.hasEnvironment('SERVER_REQUEST_HEADER_FORWARDED_USEPREFIX'))
+    'SERVER_REQUEST_HEADER_FORWARDED_USEPREFIX': String.fromEnvironment(
+      'SERVER_REQUEST_HEADER_FORWARDED_USEPREFIX',
+    ),
   if (bool.hasEnvironment('SERVER_RETRYAFTER'))
     'SERVER_RETRYAFTER': String.fromEnvironment('SERVER_RETRYAFTER'),
   if (bool.hasEnvironment('SERVER_SESSION_COOKIE_DOMAIN'))
@@ -343,6 +351,51 @@ const Map<String, String> _$dartDefines = {
         String.fromEnvironment(
           'SPRING_JSON_DESERIALIZATION_READDATETIMESTAMPSASNANOSECONDS',
         ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXDOCUMENTLENGTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXDOCUMENTLENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXDOCUMENTLENGTH',
+        ),
+  if (bool.hasEnvironment('SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNAMELENGTH'))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNAMELENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNAMELENGTH',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNESTINGDEPTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNESTINGDEPTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNESTINGDEPTH',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNUMBERLENGTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNUMBERLENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNUMBERLENGTH',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXSTRINGLENGTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXSTRINGLENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXSTRINGLENGTH',
+        ),
+  if (bool.hasEnvironment('SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXTOKENCOUNT'))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXTOKENCOUNT':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXTOKENCOUNT',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_WRITE_MAXNESTINGDEPTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_WRITE_MAXNESTINGDEPTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_WRITE_MAXNESTINGDEPTH',
+        ),
   if (bool.hasEnvironment('SPRING_JSON_MAPPER_DEFAULTVIEWINCLUSION'))
     'SPRING_JSON_MAPPER_DEFAULTVIEWINCLUSION': String.fromEnvironment(
       'SPRING_JSON_MAPPER_DEFAULTVIEWINCLUSION',
@@ -448,6 +501,38 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_MESSAGES_USECODEASDEFAULTMESSAGE'))
     'SPRING_MESSAGES_USECODEASDEFAULTMESSAGE': String.fromEnvironment(
       'SPRING_MESSAGES_USECODEASDEFAULTMESSAGE',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_DEFAULT'))
+    'SPRING_MVC_APIVERSION_DEFAULT': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_DEFAULT',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_DETECTSUPPORTED'))
+    'SPRING_MVC_APIVERSION_DETECTSUPPORTED': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_DETECTSUPPORTED',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_ENABLED'))
+    'SPRING_MVC_APIVERSION_ENABLED': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_REQUIRED'))
+    'SPRING_MVC_APIVERSION_REQUIRED': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_REQUIRED',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_SUPPORTED'))
+    'SPRING_MVC_APIVERSION_SUPPORTED': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_SUPPORTED',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_USE_HEADER'))
+    'SPRING_MVC_APIVERSION_USE_HEADER': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_USE_HEADER',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_USE_PATHSEGMENT'))
+    'SPRING_MVC_APIVERSION_USE_PATHSEGMENT': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_USE_PATHSEGMENT',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_USE_QUERYPARAMETER'))
+    'SPRING_MVC_APIVERSION_USE_QUERYPARAMETER': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_USE_QUERYPARAMETER',
     ),
   if (bool.hasEnvironment('SPRING_MVC_ASYNC_REQUESTTIMEOUT'))
     'SPRING_MVC_ASYNC_REQUESTTIMEOUT': String.fromEnvironment(
@@ -829,14 +914,6 @@ const Map<String, String> _$dartDefines = {
     ),
   if (bool.hasEnvironment('server.context-path'))
     'server.context-path': String.fromEnvironment('server.context-path'),
-  if (bool.hasEnvironment('server.forward-headers-strategy'))
-    'server.forward-headers-strategy': String.fromEnvironment(
-      'server.forward-headers-strategy',
-    ),
-  if (bool.hasEnvironment('server.forward-headers.trusted-proxies'))
-    'server.forward-headers.trusted-proxies': String.fromEnvironment(
-      'server.forward-headers.trusted-proxies',
-    ),
   if (bool.hasEnvironment('server.isolates.cooldown'))
     'server.isolates.cooldown': String.fromEnvironment(
       'server.isolates.cooldown',
@@ -881,6 +958,22 @@ const Map<String, String> _$dartDefines = {
     'server.port': String.fromEnvironment('server.port'),
   if (bool.hasEnvironment('server.request-timeout'))
     'server.request-timeout': String.fromEnvironment('server.request-timeout'),
+  if (bool.hasEnvironment('server.request.header.forwarded.naming'))
+    'server.request.header.forwarded.naming': String.fromEnvironment(
+      'server.request.header.forwarded.naming',
+    ),
+  if (bool.hasEnvironment('server.request.header.forwarded.strategy'))
+    'server.request.header.forwarded.strategy': String.fromEnvironment(
+      'server.request.header.forwarded.strategy',
+    ),
+  if (bool.hasEnvironment('server.request.header.forwarded.trusted-proxies'))
+    'server.request.header.forwarded.trusted-proxies': String.fromEnvironment(
+      'server.request.header.forwarded.trusted-proxies',
+    ),
+  if (bool.hasEnvironment('server.request.header.forwarded.use-prefix'))
+    'server.request.header.forwarded.use-prefix': String.fromEnvironment(
+      'server.request.header.forwarded.use-prefix',
+    ),
   if (bool.hasEnvironment('server.retry-after'))
     'server.retry-after': String.fromEnvironment('server.retry-after'),
   if (bool.hasEnvironment('server.session.cookie.domain'))
@@ -1054,6 +1147,55 @@ const Map<String, String> _$dartDefines = {
         String.fromEnvironment(
           'spring.json.deserialization.read-date-timestamps-as-nanoseconds',
         ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-document-length',
+  ))
+    'spring.json.factory.constraints.read.max-document-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-document-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-name-length',
+  ))
+    'spring.json.factory.constraints.read.max-name-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-name-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-nesting-depth',
+  ))
+    'spring.json.factory.constraints.read.max-nesting-depth':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-nesting-depth',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-number-length',
+  ))
+    'spring.json.factory.constraints.read.max-number-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-number-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-string-length',
+  ))
+    'spring.json.factory.constraints.read.max-string-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-string-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-token-count',
+  ))
+    'spring.json.factory.constraints.read.max-token-count':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-token-count',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.write.max-nesting-depth',
+  ))
+    'spring.json.factory.constraints.write.max-nesting-depth':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.write.max-nesting-depth',
+        ),
   if (bool.hasEnvironment('spring.json.mapper.default-view-inclusion'))
     'spring.json.mapper.default-view-inclusion': String.fromEnvironment(
       'spring.json.mapper.default-view-inclusion',
@@ -1164,6 +1306,38 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.messages.use-code-as-default-message'))
     'spring.messages.use-code-as-default-message': String.fromEnvironment(
       'spring.messages.use-code-as-default-message',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.default'))
+    'spring.mvc.apiversion.default': String.fromEnvironment(
+      'spring.mvc.apiversion.default',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.detect-supported'))
+    'spring.mvc.apiversion.detect-supported': String.fromEnvironment(
+      'spring.mvc.apiversion.detect-supported',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.enabled'))
+    'spring.mvc.apiversion.enabled': String.fromEnvironment(
+      'spring.mvc.apiversion.enabled',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.required'))
+    'spring.mvc.apiversion.required': String.fromEnvironment(
+      'spring.mvc.apiversion.required',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.supported'))
+    'spring.mvc.apiversion.supported': String.fromEnvironment(
+      'spring.mvc.apiversion.supported',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.use.header'))
+    'spring.mvc.apiversion.use.header': String.fromEnvironment(
+      'spring.mvc.apiversion.use.header',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.use.path-segment'))
+    'spring.mvc.apiversion.use.path-segment': String.fromEnvironment(
+      'spring.mvc.apiversion.use.path-segment',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.use.query-parameter'))
+    'spring.mvc.apiversion.use.query-parameter': String.fromEnvironment(
+      'spring.mvc.apiversion.use.query-parameter',
     ),
   if (bool.hasEnvironment('spring.mvc.async.request-timeout'))
     'spring.mvc.async.request-timeout': String.fromEnvironment(

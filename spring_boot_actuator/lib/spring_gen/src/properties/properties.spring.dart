@@ -71,22 +71,10 @@ _i1.BeanModule get $actuatorProperties => _i1.BeanModule(
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
-            r'enabledByDefault',
-            _$target0,
-            kind: _i1.MemberKind.getter,
-            returnType: r'bool',
-          ),
-          _i1.MethodSignature.of(
             r'access',
             _$target0,
             kind: _i1.MemberKind.getter,
             returnType: r'EndpointsAccessProperties',
-          ),
-          _i1.MethodSignature.of(
-            r'enabledByDefault',
-            _$target0,
-            kind: _i1.MemberKind.setter,
-            returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'access',
@@ -106,12 +94,6 @@ _i1.BeanModule get $actuatorProperties => _i1.BeanModule(
       ],
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
-          _i1.MethodSignature.of(
-            r'enabled',
-            _$target1,
-            kind: _i1.MemberKind.getter,
-            returnType: r'bool',
-          ),
           _i1.MethodSignature.of(
             r'access',
             _$target1,
@@ -164,12 +146,6 @@ _i1.BeanModule get $actuatorProperties => _i1.BeanModule(
             r'validateGroupMembership',
             _$target1,
             kind: _i1.MemberKind.getter,
-            returnType: r'bool',
-          ),
-          _i1.MethodSignature.of(
-            r'enabled',
-            _$target1,
-            kind: _i1.MemberKind.setter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
@@ -239,22 +215,10 @@ _i1.BeanModule get $actuatorProperties => _i1.BeanModule(
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
-            r'enabled',
-            _$target2,
-            kind: _i1.MemberKind.getter,
-            returnType: r'bool',
-          ),
-          _i1.MethodSignature.of(
             r'access',
             _$target2,
             kind: _i1.MemberKind.getter,
             returnType: r'EndpointAccess',
-          ),
-          _i1.MethodSignature.of(
-            r'enabled',
-            _$target2,
-            kind: _i1.MemberKind.setter,
-            returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'access',
@@ -275,22 +239,10 @@ _i1.BeanModule get $actuatorProperties => _i1.BeanModule(
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
-            r'enabled',
-            _$target3,
-            kind: _i1.MemberKind.getter,
-            returnType: r'bool',
-          ),
-          _i1.MethodSignature.of(
             r'access',
             _$target3,
             kind: _i1.MemberKind.getter,
             returnType: r'EndpointAccess',
-          ),
-          _i1.MethodSignature.of(
-            r'enabled',
-            _$target3,
-            kind: _i1.MemberKind.setter,
-            returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'access',

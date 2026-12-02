@@ -131,8 +131,10 @@ void main() {
       Map<String, String> headers = const {},
       String path = '/mcp',
       bool events = false,
+      Principal? principal,
     }) async {
       final request = MockServerHttpRequest(method, path)
+        ..principal = principal
         ..headers.set(
           'accept',
           events ? 'application/json, text/event-stream' : 'application/json',
@@ -754,5 +756,85 @@ void main() {
       );
       expect(later.statusCode, 404);
     });
+
+    test("a session is its user's: with its id, the requests of another "
+        'user, or of none, are 404 on POST, GET and DELETE', () async {
+      final transport = McpHttpServerTransport(_server());
+      const ada = _User('ada');
+      final init = await send(
+        transport,
+        HttpMethod.post,
+        body: _initialize(1),
+        principal: ada,
+      );
+      final id = init.headers[McpHttpServerTransport.sessionIdHeader]!;
+      final session = {McpHttpServerTransport.sessionIdHeader: id};
+      for (final other in [const _User('bob'), null]) {
+        final post = await send(
+          transport,
+          HttpMethod.post,
+          body: _call(2, 'fast'),
+          headers: session,
+          principal: other,
+        );
+        expect(post.statusCode, 404, reason: '${other?.name}');
+        final listen = await send(
+          transport,
+          HttpMethod.get,
+          headers: session,
+          events: true,
+          principal: other,
+        );
+        expect(listen.statusCode, 404, reason: '${other?.name}');
+        final delete = await send(
+          transport,
+          HttpMethod.delete,
+          headers: session,
+          principal: other,
+        );
+        expect(delete.statusCode, 404, reason: '${other?.name}');
+      }
+      final own = await send(
+        transport,
+        HttpMethod.post,
+        body: _call(3, 'fast'),
+        headers: session,
+        principal: ada,
+      );
+      expect(own.statusCode, 200);
+      expect(transport.sessionCount, 1);
+
+      final anonymous = await send(
+        transport,
+        HttpMethod.post,
+        body: _initialize(4),
+      );
+      final anonymousSession = {
+        McpHttpServerTransport.sessionIdHeader:
+            anonymous.headers[McpHttpServerTransport.sessionIdHeader]!,
+      };
+      final signedIn = await send(
+        transport,
+        HttpMethod.post,
+        body: _call(5, 'fast'),
+        headers: anonymousSession,
+        principal: ada,
+      );
+      expect(signedIn.statusCode, 404);
+      final stillAnonymous = await send(
+        transport,
+        HttpMethod.post,
+        body: _call(6, 'fast'),
+        headers: anonymousSession,
+      );
+      expect(stillAnonymous.statusCode, 200);
+    });
   });
+}
+
+final class _User implements Principal {
+  const _User(this.name);
+
+  @override
+  final String name;
 }

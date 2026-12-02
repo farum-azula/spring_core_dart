@@ -468,7 +468,8 @@ it. A `@JsonView` class is only known. A class with
 `@JsonInclude(JsonInclusion.nonDefault)` that is written out is also
 described for creation, since the mapper compares each value with the one
 of a new instance. A method of a custom `@BeanMethodAnnotation()` keeps
-everything of its types; `@Scheduled`, `@Secured`, and a WebSocket
+everything of its types; `@Scheduled`, `@Secured`, the JSR-250
+`@RolesAllowed`, `@PermitAll` and `@DenyAll`, and a WebSocket
 `@OnOpen`, `@OnClose` or `@OnError` describe nothing.
 
 The description says what it holds (`Introspection.parts`). What the

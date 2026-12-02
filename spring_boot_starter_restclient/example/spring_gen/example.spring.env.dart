@@ -223,6 +223,51 @@ const Map<String, String> _$dartDefines = {
         String.fromEnvironment(
           'SPRING_JSON_DESERIALIZATION_READDATETIMESTAMPSASNANOSECONDS',
         ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXDOCUMENTLENGTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXDOCUMENTLENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXDOCUMENTLENGTH',
+        ),
+  if (bool.hasEnvironment('SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNAMELENGTH'))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNAMELENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNAMELENGTH',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNESTINGDEPTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNESTINGDEPTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNESTINGDEPTH',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNUMBERLENGTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNUMBERLENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXNUMBERLENGTH',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXSTRINGLENGTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXSTRINGLENGTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXSTRINGLENGTH',
+        ),
+  if (bool.hasEnvironment('SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXTOKENCOUNT'))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXTOKENCOUNT':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_READ_MAXTOKENCOUNT',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_JSON_FACTORY_CONSTRAINTS_WRITE_MAXNESTINGDEPTH',
+  ))
+    'SPRING_JSON_FACTORY_CONSTRAINTS_WRITE_MAXNESTINGDEPTH':
+        String.fromEnvironment(
+          'SPRING_JSON_FACTORY_CONSTRAINTS_WRITE_MAXNESTINGDEPTH',
+        ),
   if (bool.hasEnvironment('SPRING_JSON_MAPPER_DEFAULTVIEWINCLUSION'))
     'SPRING_JSON_MAPPER_DEFAULTVIEWINCLUSION': String.fromEnvironment(
       'SPRING_JSON_MAPPER_DEFAULTVIEWINCLUSION',
@@ -654,6 +699,55 @@ const Map<String, String> _$dartDefines = {
     'spring.json.deserialization.read-date-timestamps-as-nanoseconds':
         String.fromEnvironment(
           'spring.json.deserialization.read-date-timestamps-as-nanoseconds',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-document-length',
+  ))
+    'spring.json.factory.constraints.read.max-document-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-document-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-name-length',
+  ))
+    'spring.json.factory.constraints.read.max-name-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-name-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-nesting-depth',
+  ))
+    'spring.json.factory.constraints.read.max-nesting-depth':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-nesting-depth',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-number-length',
+  ))
+    'spring.json.factory.constraints.read.max-number-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-number-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-string-length',
+  ))
+    'spring.json.factory.constraints.read.max-string-length':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-string-length',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.read.max-token-count',
+  ))
+    'spring.json.factory.constraints.read.max-token-count':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.read.max-token-count',
+        ),
+  if (bool.hasEnvironment(
+    'spring.json.factory.constraints.write.max-nesting-depth',
+  ))
+    'spring.json.factory.constraints.write.max-nesting-depth':
+        String.fromEnvironment(
+          'spring.json.factory.constraints.write.max-nesting-depth',
         ),
   if (bool.hasEnvironment('spring.json.mapper.default-view-inclusion'))
     'spring.json.mapper.default-view-inclusion': String.fromEnvironment(

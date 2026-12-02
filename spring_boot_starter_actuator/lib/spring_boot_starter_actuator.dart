@@ -12,7 +12,7 @@
 /// ```properties
 /// management.endpoints.web.exposure.include=health,info,mappings
 /// management.endpoint.health.show-details=when-authorized
-/// management.endpoint.health.probes.enabled=true
+/// management.endpoint.health.probes.add-additional-paths=true
 /// ```
 ///
 /// What it contains: the endpoints of `spring_boot_actuator` (re-exported:

@@ -15,7 +15,7 @@ class Gate {
 
   Object undeclared() {
     calls++;
-    return Future<bool>.value(false);
+    return Future<bool>.syncValue(false);
   }
 
   bool open() => true;
@@ -39,7 +39,7 @@ final class _CustomResolver implements MethodResolver {
     Object target,
     String name,
     List<Object?> arguments,
-  ) => name == 'custom' ? (_, _, _) => Future<bool>.value(false) : null;
+  ) => name == 'custom' ? (_, _, _) => Future<bool>.syncValue(false) : null;
 }
 
 bool _evaluate(String text, Gate gate, {List<Object?> args = const []}) {
@@ -112,13 +112,13 @@ void main() {
   });
 
   for (final (text, value) in <(String, Object?)>[
-    ('#v0 != false', Future<bool>.value(false)),
-    ('#v0 == false', Future<bool>.value(false)),
-    ('#v0 != null', Future<bool>.value(false)),
-    ('#v0[0] != false', [Future<bool>.value(false)]),
-    ("#v0['k'] != false", {'k': Future<bool>.value(false)}),
-    ('#v0 != {false}', [Future<bool>.value(false)]),
-    ('#v0.?[#this != false].size() > 0', [Future<bool>.value(false)]),
+    ('#v0 != false', Future<bool>.syncValue(false)),
+    ('#v0 == false', Future<bool>.syncValue(false)),
+    ('#v0 != null', Future<bool>.syncValue(false)),
+    ('#v0[0] != false', [Future<bool>.syncValue(false)]),
+    ("#v0['k'] != false", {'k': Future<bool>.syncValue(false)}),
+    ('#v0 != {false}', [Future<bool>.syncValue(false)]),
+    ('#v0.?[#this != false].size() > 0', [Future<bool>.syncValue(false)]),
   ]) {
     test('an argument holding a Future is refused: $text', () {
       expect(() => _evaluate(text, Gate(), args: [value]), refused);

@@ -1,3 +1,10 @@
+## Unreleased
+
+- `spring.json.factory.constraints.read.*` (`max-nesting-depth` 500, `max-document-length` and `max-token-count` -1, `max-number-length` 1000, `max-string-length` 100000000, `max-name-length` 50000) and `spring.json.factory.constraints.write.max-nesting-depth` (500), Spring Boot 4.1's `spring.jackson.factory.constraints.*`, set the `ObjectMapper`'s read and write constraints.
+- `SPRING_APPLICATION_JSON` / `spring.application.json`: a `null`, `{}` or `[]` value gives its key an empty value (`""`), as Spring Boot 4.2, where it was the value itself (an empty map or list, or no value); an empty object adds no property source.
+- `@DefaultValue` resolves `${...}` placeholders before converting, as Spring Boot 4.2 (`@DefaultValue(r'${shop.timeout:10s}')`); an unresolvable one is kept as written, as in a property value.
+- **Breaking:** `RenamedPropertiesEnvironmentPostProcessor.renamedKeys`: single keys that stop the start like the renamed prefixes, naming the key each is now (a `*` stands for any one element, and a key below an old one is renamed too: `trusted-proxies[0]`). `server.forward-headers-strategy` (now `server.request.header.forwarded.strategy`), which Spring Boot 4.2 still reads deprecated, and the web starter's `server.forward-headers.trusted-proxies` (now `server.request.header.forwarded.trusted-proxies`); `management.endpoints.enabled-by-default` (now `management.endpoints.access.default`) and `management.endpoint.<id>.enabled` (now `management.endpoint.<id>.access`), which Spring Boot 4.2 still reads deprecated; `logging.file.max-size`, `logging.file.max-history`, `logging.file.total-size-cap` and `logging.file.clean-history-on-start` (now `logging.file.rolling-policy.*`), which Spring Boot no longer reads and the logging starter ignored with a warning. An environment variable is named as one (`MANAGEMENT_ENDPOINT_HEALTH_ENABLED is now MANAGEMENT_ENDPOINT_HEALTH_ACCESS`).
+
 ## 0.11.0
 
 - **Breaking:** the validation constraint `Size` is `Length` (see spring_core_dart).

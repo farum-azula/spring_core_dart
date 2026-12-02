@@ -11,7 +11,6 @@
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i3;
 import 'package:spring_boot_starter_web/src/config/web_properties.dart' as _i1;
-import 'package:spring_boot_starter_web/src/forwarded_headers.dart' as _i4;
 import 'package:spring_boot_starter_web/src/web_server.dart' as _i2;
 
 Object? _$get0(_i1.ServerSettings object) => object.port;
@@ -44,99 +43,99 @@ void _$set17(_i1.ServerSettings object, Object? value) =>
 Object? _$get18(_i1.ServerSettings object) => object.retryAfter;
 void _$set19(_i1.ServerSettings object, Object? value) =>
     object.retryAfter = (value as Duration);
-Object? _$get20(_i1.ServerSettings object) => object.forwardHeadersStrategy;
+Object? _$get20(_i1.ServerSettings object) => object.request;
 void _$set21(_i1.ServerSettings object, Object? value) =>
-    object.forwardHeadersStrategy = (value as _i4.ForwardHeadersStrategy);
-Object? _$get22(_i1.ServerSettings object) => object.forwardHeaders;
+    object.request = (value as _i1.ServerRequestSettings);
+Object? _$get22(_i1.ServerSettings object) => object.ssl;
 void _$set23(_i1.ServerSettings object, Object? value) =>
-    object.forwardHeaders = (value as _i1.ForwardHeadersSettings);
-Object? _$get24(_i1.ServerSettings object) => object.ssl;
-void _$set25(_i1.ServerSettings object, Object? value) =>
     object.ssl = (value as _i1.ServerSslSettings);
-Object? _$get26(_i1.ServerSettings object) => object.compression;
-void _$set27(_i1.ServerSettings object, Object? value) =>
+Object? _$get24(_i1.ServerSettings object) => object.compression;
+void _$set25(_i1.ServerSettings object, Object? value) =>
     object.compression = (value as _i1.ServerCompressionSettings);
-Object? _$get28(_i1.ServerSettings object) => object.websocket;
-void _$set29(_i1.ServerSettings object, Object? value) =>
+Object? _$get26(_i1.ServerSettings object) => object.websocket;
+void _$set27(_i1.ServerSettings object, Object? value) =>
     object.websocket = (value as _i1.ServerWebSocketSettings);
-Object? _$get30(_i1.ServerSettings object) => object.session;
-void _$set31(_i1.ServerSettings object, Object? value) =>
+Object? _$get28(_i1.ServerSettings object) => object.session;
+void _$set29(_i1.ServerSettings object, Object? value) =>
     object.session = (value as _i1.ServerSessionSettings);
-Object? _$get32(_i1.ServerSettings object) => object.isolates;
-void _$set33(_i1.ServerSettings object, Object? value) =>
+Object? _$get30(_i1.ServerSettings object) => object.isolates;
+void _$set31(_i1.ServerSettings object, Object? value) =>
     object.isolates = (value as _i1.ServerIsolatesSettings);
-Object? _$get34(_i1.ServerSettings object) => object.mimeMappings;
-void _$set35(_i1.ServerSettings object, Object? value) =>
+Object? _$get32(_i1.ServerSettings object) => object.mimeMappings;
+void _$set33(_i1.ServerSettings object, Object? value) =>
     object.mimeMappings = (value as Map<String, String>);
-_i1.ServerSettings _$create36(
+_i1.ServerSettings _$create34(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.ServerSettings();
-Object? _$get37(_i1.ServerIsolatesSettings object) => object.count;
-void _$set38(_i1.ServerIsolatesSettings object, Object? value) =>
+Object? _$get35(_i1.ServerIsolatesSettings object) => object.count;
+void _$set36(_i1.ServerIsolatesSettings object, Object? value) =>
     object.count = (value as String);
-Object? _$get39(_i1.ServerIsolatesSettings object) => object.drainTimeout;
-void _$set40(_i1.ServerIsolatesSettings object, Object? value) =>
+Object? _$get37(_i1.ServerIsolatesSettings object) => object.drainTimeout;
+void _$set38(_i1.ServerIsolatesSettings object, Object? value) =>
     object.drainTimeout = (value as Duration);
-Object? _$get41(_i1.ServerIsolatesSettings object) => object.scaling;
-void _$set42(_i1.ServerIsolatesSettings object, Object? value) =>
+Object? _$get39(_i1.ServerIsolatesSettings object) => object.scaling;
+void _$set40(_i1.ServerIsolatesSettings object, Object? value) =>
     object.scaling = (value as _i1.IsolateScaling);
-Object? _$get43(_i1.ServerIsolatesSettings object) => object.min;
-void _$set44(_i1.ServerIsolatesSettings object, Object? value) =>
+Object? _$get41(_i1.ServerIsolatesSettings object) => object.min;
+void _$set42(_i1.ServerIsolatesSettings object, Object? value) =>
     object.min = (value as int);
-Object? _$get45(_i1.ServerIsolatesSettings object) => object.max;
-void _$set46(_i1.ServerIsolatesSettings object, Object? value) =>
+Object? _$get43(_i1.ServerIsolatesSettings object) => object.max;
+void _$set44(_i1.ServerIsolatesSettings object, Object? value) =>
     object.max = (value as int?);
-Object? _$get47(_i1.ServerIsolatesSettings object) => object.scaleUpAfter;
-void _$set48(_i1.ServerIsolatesSettings object, Object? value) =>
+Object? _$get45(_i1.ServerIsolatesSettings object) => object.scaleUpAfter;
+void _$set46(_i1.ServerIsolatesSettings object, Object? value) =>
     object.scaleUpAfter = (value as Duration);
-Object? _$get49(_i1.ServerIsolatesSettings object) => object.scaleUpLag;
-void _$set50(_i1.ServerIsolatesSettings object, Object? value) =>
+Object? _$get47(_i1.ServerIsolatesSettings object) => object.scaleUpLag;
+void _$set48(_i1.ServerIsolatesSettings object, Object? value) =>
     object.scaleUpLag = (value as Duration);
-Object? _$get51(_i1.ServerIsolatesSettings object) => object.scaleDownAfter;
-void _$set52(_i1.ServerIsolatesSettings object, Object? value) =>
+Object? _$get49(_i1.ServerIsolatesSettings object) => object.scaleDownAfter;
+void _$set50(_i1.ServerIsolatesSettings object, Object? value) =>
     object.scaleDownAfter = (value as Duration);
-Object? _$get53(_i1.ServerIsolatesSettings object) => object.cooldown;
-void _$set54(_i1.ServerIsolatesSettings object, Object? value) =>
+Object? _$get51(_i1.ServerIsolatesSettings object) => object.cooldown;
+void _$set52(_i1.ServerIsolatesSettings object, Object? value) =>
     object.cooldown = (value as Duration);
-_i1.ServerIsolatesSettings _$create55(
+_i1.ServerIsolatesSettings _$create53(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.ServerIsolatesSettings();
-Object? _$get56(_i1.MultipartSettings object) => object.enabled;
-void _$set57(_i1.MultipartSettings object, Object? value) =>
+Object? _$get54(_i1.MultipartSettings object) => object.enabled;
+void _$set55(_i1.MultipartSettings object, Object? value) =>
     object.enabled = (value as bool);
-Object? _$get58(_i1.MultipartSettings object) => object.maxFileSize;
-void _$set59(_i1.MultipartSettings object, Object? value) =>
+Object? _$get56(_i1.MultipartSettings object) => object.maxFileSize;
+void _$set57(_i1.MultipartSettings object, Object? value) =>
     object.maxFileSize = (value as _i3.DataSize);
-Object? _$get60(_i1.MultipartSettings object) => object.maxRequestSize;
-void _$set61(_i1.MultipartSettings object, Object? value) =>
+Object? _$get58(_i1.MultipartSettings object) => object.maxRequestSize;
+void _$set59(_i1.MultipartSettings object, Object? value) =>
     object.maxRequestSize = (value as _i3.DataSize);
-Object? _$get62(_i1.MultipartSettings object) => object.maxPartCount;
-void _$set63(_i1.MultipartSettings object, Object? value) =>
+Object? _$get60(_i1.MultipartSettings object) => object.maxPartCount;
+void _$set61(_i1.MultipartSettings object, Object? value) =>
     object.maxPartCount = (value as int);
-Object? _$get64(_i1.MultipartSettings object) => object.fileSizeThreshold;
-void _$set65(_i1.MultipartSettings object, Object? value) =>
+Object? _$get62(_i1.MultipartSettings object) => object.fileSizeThreshold;
+void _$set63(_i1.MultipartSettings object, Object? value) =>
     object.fileSizeThreshold = (value as _i3.DataSize);
-Object? _$get66(_i1.MultipartSettings object) => object.location;
-void _$set67(_i1.MultipartSettings object, Object? value) =>
+Object? _$get64(_i1.MultipartSettings object) => object.location;
+void _$set65(_i1.MultipartSettings object, Object? value) =>
     object.location = (value as String?);
-_i1.MultipartSettings _$create68(
+_i1.MultipartSettings _$create66(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MultipartSettings();
-Object? _$get69(_i1.MvcSettings object) => object.logRequestDetails;
-void _$set70(_i1.MvcSettings object, Object? value) =>
+Object? _$get67(_i1.MvcSettings object) => object.logRequestDetails;
+void _$set68(_i1.MvcSettings object, Object? value) =>
     object.logRequestDetails = (value as bool);
-Object? _$get71(_i1.MvcSettings object) => object.staticPathPattern;
-void _$set72(_i1.MvcSettings object, Object? value) =>
+Object? _$get69(_i1.MvcSettings object) => object.staticPathPattern;
+void _$set70(_i1.MvcSettings object, Object? value) =>
     object.staticPathPattern = (value as String);
-Object? _$get73(_i1.MvcSettings object) => object.async;
-void _$set74(_i1.MvcSettings object, Object? value) =>
+Object? _$get71(_i1.MvcSettings object) => object.async;
+void _$set72(_i1.MvcSettings object, Object? value) =>
     object.async = (value as _i1.MvcAsyncSettings);
-Object? _$get75(_i1.MvcSettings object) => object.sse;
-void _$set76(_i1.MvcSettings object, Object? value) =>
+Object? _$get73(_i1.MvcSettings object) => object.sse;
+void _$set74(_i1.MvcSettings object, Object? value) =>
     object.sse = (value as _i1.MvcSseSettings);
+Object? _$get75(_i1.MvcSettings object) => object.apiversion;
+void _$set76(_i1.MvcSettings object, Object? value) =>
+    object.apiversion = (value as _i1.MvcApiversionSettings);
 _i1.MvcSettings _$create77(
   List<Object?> positional,
   Map<Symbol, Object?> named,
@@ -278,50 +277,40 @@ List<_i3.Introspection<Object>> get $webConfigBeansPropertiesIntrospections => [
         set: _$set19,
       ),
       _i3.IntrospectedProperty<_i1.ServerSettings>(
-        r'forwardHeadersStrategy',
-        typeInfo: _i3.EnumType<_i4.ForwardHeadersStrategy>(
-          _i4.ForwardHeadersStrategy.values,
-        ),
-        hasInitialValue: true,
-        initialValue: _i4.ForwardHeadersStrategy.none,
+        r'request',
+        typeInfo: _i3.ClassType<_i1.ServerRequestSettings>(),
         get: _$get20,
         set: _$set21,
       ),
       _i3.IntrospectedProperty<_i1.ServerSettings>(
-        r'forwardHeaders',
-        typeInfo: _i3.ClassType<_i1.ForwardHeadersSettings>(),
+        r'ssl',
+        typeInfo: _i3.ClassType<_i1.ServerSslSettings>(),
         get: _$get22,
         set: _$set23,
       ),
       _i3.IntrospectedProperty<_i1.ServerSettings>(
-        r'ssl',
-        typeInfo: _i3.ClassType<_i1.ServerSslSettings>(),
+        r'compression',
+        typeInfo: _i3.ClassType<_i1.ServerCompressionSettings>(),
         get: _$get24,
         set: _$set25,
       ),
       _i3.IntrospectedProperty<_i1.ServerSettings>(
-        r'compression',
-        typeInfo: _i3.ClassType<_i1.ServerCompressionSettings>(),
+        r'websocket',
+        typeInfo: _i3.ClassType<_i1.ServerWebSocketSettings>(),
         get: _$get26,
         set: _$set27,
       ),
       _i3.IntrospectedProperty<_i1.ServerSettings>(
-        r'websocket',
-        typeInfo: _i3.ClassType<_i1.ServerWebSocketSettings>(),
+        r'session',
+        typeInfo: _i3.ClassType<_i1.ServerSessionSettings>(),
         get: _$get28,
         set: _$set29,
       ),
       _i3.IntrospectedProperty<_i1.ServerSettings>(
-        r'session',
-        typeInfo: _i3.ClassType<_i1.ServerSessionSettings>(),
-        get: _$get30,
-        set: _$set31,
-      ),
-      _i3.IntrospectedProperty<_i1.ServerSettings>(
         r'isolates',
         typeInfo: _i3.ClassType<_i1.ServerIsolatesSettings>(),
-        get: _$get32,
-        set: _$set33,
+        get: _$get30,
+        set: _$set31,
       ),
       _i3.IntrospectedProperty<_i1.ServerSettings>(
         r'mimeMappings',
@@ -329,8 +318,8 @@ List<_i3.Introspection<Object>> get $webConfigBeansPropertiesIntrospections => [
           _i3.ClassType<String>(),
           _i3.ClassType<String>(),
         ),
-        get: _$get34,
-        set: _$set35,
+        get: _$get32,
+        set: _$set33,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'server')],
@@ -339,7 +328,7 @@ List<_i3.Introspection<Object>> get $webConfigBeansPropertiesIntrospections => [
     instantiate: _i1.ServerSettings.new,
     constructor: _i3.IntrospectedConstructor<_i1.ServerSettings>(
       parameters: [],
-      create: _$create36,
+      create: _$create34,
     ),
   ),
   const _i3.Introspection<_i1.ServerIsolatesSettings>(
@@ -350,61 +339,61 @@ List<_i3.Introspection<Object>> get $webConfigBeansPropertiesIntrospections => [
         typeInfo: _i3.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'1',
-        get: _$get37,
-        set: _$set38,
+        get: _$get35,
+        set: _$set36,
       ),
       _i3.IntrospectedProperty<_i1.ServerIsolatesSettings>(
         r'drainTimeout',
         typeInfo: _i3.ClassType<Duration>(),
-        get: _$get39,
-        set: _$set40,
+        get: _$get37,
+        set: _$set38,
       ),
       _i3.IntrospectedProperty<_i1.ServerIsolatesSettings>(
         r'scaling',
         typeInfo: _i3.EnumType<_i1.IsolateScaling>(_i1.IsolateScaling.values),
         hasInitialValue: true,
         initialValue: _i1.IsolateScaling.manual,
-        get: _$get41,
-        set: _$set42,
+        get: _$get39,
+        set: _$set40,
       ),
       _i3.IntrospectedProperty<_i1.ServerIsolatesSettings>(
         r'min',
         typeInfo: _i3.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 1,
-        get: _$get43,
-        set: _$set44,
+        get: _$get41,
+        set: _$set42,
       ),
       _i3.IntrospectedProperty<_i1.ServerIsolatesSettings>(
         r'max',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
+        get: _$get43,
+        set: _$set44,
+      ),
+      _i3.IntrospectedProperty<_i1.ServerIsolatesSettings>(
+        r'scaleUpAfter',
+        typeInfo: _i3.ClassType<Duration>(),
         get: _$get45,
         set: _$set46,
       ),
       _i3.IntrospectedProperty<_i1.ServerIsolatesSettings>(
-        r'scaleUpAfter',
+        r'scaleUpLag',
         typeInfo: _i3.ClassType<Duration>(),
         get: _$get47,
         set: _$set48,
       ),
       _i3.IntrospectedProperty<_i1.ServerIsolatesSettings>(
-        r'scaleUpLag',
+        r'scaleDownAfter',
         typeInfo: _i3.ClassType<Duration>(),
         get: _$get49,
         set: _$set50,
       ),
       _i3.IntrospectedProperty<_i1.ServerIsolatesSettings>(
-        r'scaleDownAfter',
+        r'cooldown',
         typeInfo: _i3.ClassType<Duration>(),
         get: _$get51,
         set: _$set52,
-      ),
-      _i3.IntrospectedProperty<_i1.ServerIsolatesSettings>(
-        r'cooldown',
-        typeInfo: _i3.ClassType<Duration>(),
-        get: _$get53,
-        set: _$set54,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/config/web_properties.dart',
@@ -412,7 +401,7 @@ List<_i3.Introspection<Object>> get $webConfigBeansPropertiesIntrospections => [
     instantiate: _i1.ServerIsolatesSettings.new,
     constructor: _i3.IntrospectedConstructor<_i1.ServerIsolatesSettings>(
       parameters: [],
-      create: _$create55,
+      create: _$create53,
     ),
   ),
   const _i3.Introspection<_i1.MultipartSettings>(
@@ -423,41 +412,41 @@ List<_i3.Introspection<Object>> get $webConfigBeansPropertiesIntrospections => [
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get56,
-        set: _$set57,
+        get: _$get54,
+        set: _$set55,
       ),
       _i3.IntrospectedProperty<_i1.MultipartSettings>(
         r'maxFileSize',
         typeInfo: _i3.ClassType<_i3.DataSize>(),
-        get: _$get58,
-        set: _$set59,
+        get: _$get56,
+        set: _$set57,
       ),
       _i3.IntrospectedProperty<_i1.MultipartSettings>(
         r'maxRequestSize',
         typeInfo: _i3.ClassType<_i3.DataSize>(),
-        get: _$get60,
-        set: _$set61,
+        get: _$get58,
+        set: _$set59,
       ),
       _i3.IntrospectedProperty<_i1.MultipartSettings>(
         r'maxPartCount',
         typeInfo: _i3.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 50,
-        get: _$get62,
-        set: _$set63,
+        get: _$get60,
+        set: _$set61,
       ),
       _i3.IntrospectedProperty<_i1.MultipartSettings>(
         r'fileSizeThreshold',
         typeInfo: _i3.ClassType<_i3.DataSize>(),
-        get: _$get64,
-        set: _$set65,
+        get: _$get62,
+        set: _$set63,
       ),
       _i3.IntrospectedProperty<_i1.MultipartSettings>(
         r'location',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get66,
-        set: _$set67,
+        get: _$get64,
+        set: _$set65,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.web.multipart')],
@@ -466,7 +455,7 @@ List<_i3.Introspection<Object>> get $webConfigBeansPropertiesIntrospections => [
     instantiate: _i1.MultipartSettings.new,
     constructor: _i3.IntrospectedConstructor<_i1.MultipartSettings>(
       parameters: [],
-      create: _$create68,
+      create: _$create66,
     ),
   ),
   const _i3.Introspection<_i1.MvcSettings>(
@@ -477,26 +466,32 @@ List<_i3.Introspection<Object>> get $webConfigBeansPropertiesIntrospections => [
         typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get69,
-        set: _$set70,
+        get: _$get67,
+        set: _$set68,
       ),
       _i3.IntrospectedProperty<_i1.MvcSettings>(
         r'staticPathPattern',
         typeInfo: _i3.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'/**',
-        get: _$get71,
-        set: _$set72,
+        get: _$get69,
+        set: _$set70,
       ),
       _i3.IntrospectedProperty<_i1.MvcSettings>(
         r'async',
         typeInfo: _i3.ClassType<_i1.MvcAsyncSettings>(),
-        get: _$get73,
-        set: _$set74,
+        get: _$get71,
+        set: _$set72,
       ),
       _i3.IntrospectedProperty<_i1.MvcSettings>(
         r'sse',
         typeInfo: _i3.ClassType<_i1.MvcSseSettings>(),
+        get: _$get73,
+        set: _$set74,
+      ),
+      _i3.IntrospectedProperty<_i1.MvcSettings>(
+        r'apiversion',
+        typeInfo: _i3.ClassType<_i1.MvcApiversionSettings>(),
         get: _$get75,
         set: _$set76,
       ),

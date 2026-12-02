@@ -26,6 +26,7 @@ import 'package:spring_boot_starter_ai/src/google_genai_tts/google_genai_tts.dar
 import 'package:spring_boot_starter_ai/src/mcp/annotation/mcp_annotation_post_processor.dart';
 import 'package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_autoconfigure.dart';
 import 'package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_autoconfigure.dart';
+import 'package:spring_boot_starter_ai/src/mcp_server_browser/mcp_server_in_browser.dart';
 import 'package:spring_boot_starter_ai/src/mcp_server_stdio/mcp_server_stdio.dart';
 import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai.dart';
 import 'package:spring_boot_starter_ai/src/mistral_ai_embedding/mistral_ai_embedding.dart';
@@ -761,10 +762,15 @@ final BeanModule springBootStarterAiOllamaDecisionAutoConfiguration =
 /// `@McpTool`, `@McpResource`, `@McpPrompt` and `@McpComplete` methods of
 /// every bean the server's features (unless
 /// `spring.ai.mcp.server.annotation-scanner.enabled` is `false`). In the
-/// build only when `spring.ai.mcp.server.enabled` is `true`.
+/// build only when `spring.ai.mcp.server.enabled` is `true`, and only
+/// where a server can run ([ModulePlatform.native]): a browser listens on
+/// no port and has no stdin, so a browser build has none of it (and its
+/// start fails if the property is `true`, see
+/// [springBootStarterAiMcpServerBrowserAutoConfiguration]).
 @AutoConfigurationModule(
   after: ['springBootStarterAiAutoConfiguration'],
   build: _mcpServer,
+  platform: ModulePlatform.native,
 )
 final BeanModule springBootStarterAiMcpServerAutoConfiguration = BeanModule(
   'springBootStarterAiMcpServerAutoConfiguration',
@@ -816,9 +822,10 @@ const _mcpServer = AutoConfigurationBuild(
 
 /// The MCP server on the process's stdin and stdout. In the build with
 /// the MCP server's module only when `spring.ai.mcp.server.stdio` is
-/// `true`.
+/// `true`, where a process has them ([ModulePlatform.native]).
 @AutoConfigurationModule(
   after: ['springBootStarterAiMcpServerAutoConfiguration'],
+  platform: ModulePlatform.native,
   build: AutoConfigurationBuild(
     'spring.ai.mcp.server.stdio',
     whenMissing: BuildInclusion.never,
@@ -831,6 +838,22 @@ final BeanModule springBootStarterAiMcpServerStdioAutoConfiguration =
       const [],
       imports: [mcpServerStdioBeans],
     );
+
+/// A browser build with `spring.ai.mcp.server.enabled: true`: its start
+/// fails, naming the property. A browser page listens on no port and has
+/// no stdin, so the MCP server's modules are not in a browser's build
+/// ([ModulePlatform.native]); without this the property would do nothing
+/// there, silently. Only in a browser's build, and only with the
+/// property `true`.
+@AutoConfigurationModule(platform: ModulePlatform.web, build: _mcpServer)
+final BeanModule springBootStarterAiMcpServerBrowserAutoConfiguration =
+    BeanModule('springBootStarterAiMcpServerBrowserAutoConfiguration', [
+      BeanDefinition<McpServerInBrowser>(
+        name: 'mcpServerInBrowser',
+        source: _source,
+        create: (r) => throw UnsupportedError(McpServerInBrowser.message),
+      ),
+    ]);
 
 /// The MCP client's module: the `mcpClients` of
 /// `spring.ai.mcp.client.streamable-http.connections` and

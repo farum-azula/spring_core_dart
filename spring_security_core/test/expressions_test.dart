@@ -153,7 +153,12 @@ void main() {
         allowed("hasAnyAuthority({'a', 'b'})", authentication: user),
         isTrue,
       );
-      expect(allowed('hasAnyAuthority({})', authentication: user), isFalse);
+      // As Spring's AuthorityAuthorizationManager: no names is an error,
+      // which fails the call, not a quiet false.
+      expect(
+        () => allowed('hasAnyAuthority({})', authentication: user),
+        throwsArgumentError,
+      );
     });
 
     test('hasRole adds the prefix once', () {
@@ -227,7 +232,7 @@ void main() {
       expect(root.hasAuthority('read'), isTrue);
       expect(root.hasAuthority('write'), isFalse);
       expect(root.hasAnyAuthority(['write', 'read']), isTrue);
-      expect(root.hasAnyAuthority([]), isFalse);
+      expect(() => root.hasAnyAuthority([]), throwsArgumentError);
       expect(root.hasRole('USER'), isTrue);
       expect(root.hasRole('ADMIN'), isFalse);
       expect(root.hasAnyRole(['ADMIN', 'USER']), isTrue);

@@ -10,56 +10,92 @@ import 'package:spring_security_core/src/method/expression_handler.dart';
 
 const _log = SpringLog('spring.security.authorization.method');
 
-/// Whether [annotation] is one of the five method security annotations:
-/// [PreAuthorize], [PostAuthorize], [Secured], [PreFilter] or
-/// [PostFilter].
+/// Whether [annotation] is one of the eight method security annotations:
+/// [PreAuthorize], [PostAuthorize], [Secured], [PreFilter], [PostFilter],
+/// and the JSR-250 ones, [RolesAllowed], [PermitAll] and [DenyAll].
 bool isMethodSecurityAnnotation(Object annotation) =>
-    annotation is PreAuthorize ||
-    annotation is PostAuthorize ||
-    annotation is Secured ||
-    annotation is PreFilter ||
-    annotation is PostFilter;
+    _families.any((family) => family.contains(annotation));
+
+// The kinds of security annotation, each found on its own (Spring has one
+// annotation scanner, and one interceptor, per kind). The three JSR-250
+// annotations are one kind: at most one of them applies.
+final class _Family {
+  const _Family(this.name, this.contains);
+
+  // How an error names the kind.
+  final String name;
+
+  final bool Function(Object annotation) contains;
+}
+
+final _families = [
+  _Family('@PreAuthorize', (a) => a is PreAuthorize),
+  _Family('@PostAuthorize', (a) => a is PostAuthorize),
+  _Family('@Secured', (a) => a is Secured),
+  _Family('@PreFilter', (a) => a is PreFilter),
+  _Family('@PostFilter', (a) => a is PostFilter),
+  _Family(
+    'JSR-250 annotation (@RolesAllowed, @PermitAll, @DenyAll)',
+    (a) => a is RolesAllowed || a is PermitAll || a is DenyAll,
+  ),
+];
 
 /// The security annotations that apply to one bean member, found the way
 /// Spring finds them.
 ///
-/// A member's own annotations win. A method without any takes those of
-/// its class and the classes and interfaces above it; getters and setters
-/// never inherit them. Used internally by [MethodSecurityInterceptor].
+/// Each kind of annotation is looked up on its own, as Spring's scanner of
+/// that kind does: the member's own (with those of what it overrides or
+/// implements) win; a method without one of that kind takes the one of the
+/// nearest class above it (its class, then the superclasses and mixins).
+/// Getters and setters never inherit them. So a class `@PreAuthorize` and
+/// a method `@Secured` both apply. [RolesAllowed], [PermitAll] and
+/// [DenyAll] are one kind. Used internally by [MethodSecurityInterceptor].
 final class MethodSecurityAttributes {
   MethodSecurityAttributes._(this.annotations);
 
   /// The annotations that apply to [signature].
   ///
-  /// Throws a [StateError] when the same annotation applies twice, which
-  /// would make the rule ambiguous.
+  /// Throws a [StateError] when two annotations of one kind apply at the
+  /// same level (two `@PreAuthorize` on the member, or `@RolesAllowed` and
+  /// `@PermitAll` on its class), which would make the rule ambiguous.
   factory MethodSecurityAttributes.of(MethodSignature signature) {
-    var found = signature.mergedAnnotations
-        .where(isMethodSecurityAnnotation)
-        .toList();
-    if (found.isEmpty && signature.kind == MemberKind.method) {
-      found = signature.implementingTypeHierarchyAnnotations
-          .where(isMethodSecurityAnnotation)
-          .toList();
-    }
-    final attributes = MethodSecurityAttributes._(found);
-    for (final type in [
-      PreAuthorize,
-      PostAuthorize,
-      Secured,
-      PreFilter,
-      PostFilter,
-    ]) {
-      if (found.where((a) => a.runtimeType == type).length > 1) {
+    final found = <Object>[];
+    for (final family in _families) {
+      var own = signature.mergedAnnotations.where(family.contains).toList();
+      if (own.isEmpty && signature.kind == MemberKind.method) {
+        own = _nearestClassLevel(signature, family);
+      }
+      if (own.length > 1) {
         throw StateError(
-          'Found more than one @$type on ${signature.toShortString()}',
+          'Found more than one ${family.name} on '
+          '${signature.toShortString()}',
         );
       }
+      found.addAll(own);
     }
-    return attributes;
+    return MethodSecurityAttributes._(List.unmodifiable(found));
   }
 
-  /// The security annotations found, in declaration order.
+  // The annotations of [family] on the nearest class that has some: the
+  // class whose body runs the member, then its superclasses and mixins.
+  static List<Object> _nearestClassLevel(
+    MethodSignature signature,
+    _Family family,
+  ) {
+    for (final level in [
+      signature.implementingTypeAnnotations ?? signature.targetAnnotations,
+      ...signature.superclassAnnotations,
+    ]) {
+      final found = level.where(family.contains).toList();
+      if (found.isNotEmpty) {
+        return found;
+      }
+    }
+    return const [];
+  }
+
+  /// The security annotations that apply, at most one of each kind, in
+  /// the order of the kinds.
   final List<Object> annotations;
 
   /// Whether no security annotation applies, so the member is not
@@ -82,6 +118,16 @@ final class MethodSecurityAttributes {
 
   /// The `@PostFilter` that applies, or `null`.
   PostFilter? get postFilter => annotations.whereType<PostFilter>().firstOrNull;
+
+  /// The `@RolesAllowed` that applies, or `null`.
+  RolesAllowed? get rolesAllowed =>
+      annotations.whereType<RolesAllowed>().firstOrNull;
+
+  /// The `@PermitAll` that applies, or `null`.
+  PermitAll? get permitAll => annotations.whereType<PermitAll>().firstOrNull;
+
+  /// The `@DenyAll` that applies, or `null`.
+  DenyAll? get denyAll => annotations.whereType<DenyAll>().firstOrNull;
 }
 
 /// Selects the bean members that method security must wrap: those with a
@@ -101,6 +147,9 @@ final class MethodSecurityPointcut implements AnnotationPointcut {
     Secured,
     PreFilter,
     PostFilter,
+    RolesAllowed,
+    PermitAll,
+    DenyAll,
   ];
 
   @override
@@ -122,9 +171,10 @@ final class MethodSecurityPointcut implements AnnotationPointcut {
 ///    all, the call fails with an
 ///    `AuthenticationCredentialsNotFoundException` (401 on the web).
 /// 2. `@PreFilter` filters the collection argument.
-/// 3. `@PreAuthorize`, then `@Secured`: when one says no, the call fails
-///    with an [AuthorizationDeniedException] (403 on the web) and the
-///    method does not run.
+/// 3. `@PreAuthorize`, then `@Secured`, then `@RolesAllowed`, `@PermitAll`
+///    or `@DenyAll`: when one says no, the call fails with an
+///    [AuthorizationDeniedException] (403 on the web) and the method does
+///    not run. Every one that applies must grant.
 /// 4. The method runs.
 /// 5. `@PostFilter` filters the result, then `@PostAuthorize` checks it;
 ///    a denial replaces the result by an [AuthorizationDeniedException].
@@ -132,8 +182,12 @@ final class MethodSecurityPointcut implements AnnotationPointcut {
 /// A synchronous method throws; an `async` method returns a failed
 /// `Future`. Members without security annotations run unchanged.
 ///
-/// Spring (Java): `AuthorizationManagerBeforeMethodInterceptor` and
-/// `AuthorizationManagerAfterMethodInterceptor` together.
+/// Spring (Java): `AuthorizationManagerBeforeMethodInterceptor` (its
+/// `preAuthorize`, `secured` and `jsr250` interceptors, in that order) and
+/// `AuthorizationManagerAfterMethodInterceptor` together. Spring reads the
+/// user only when a check needs it, so `permitAll` and `@PermitAll` pass
+/// there without any authentication; here such a call fails with the 401
+/// too.
 final class MethodSecurityInterceptor implements MethodInterceptor {
   /// An interceptor evaluating expressions with [expressionHandler] and
   /// reading the user from [holderStrategy].
@@ -159,9 +213,12 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
       _attributes[signature] ??= MethodSecurityAttributes.of(signature);
 
   /// Parses every expression of [signature]'s annotations, so a broken one
-  /// fails at startup rather than at the first call.
+  /// fails at startup rather than at the first call; also checks the names
+  /// of its `@Secured`.
   ///
-  /// Throws what the parser throws for an invalid expression.
+  /// Throws what the parser throws for an invalid expression, and an
+  /// [ArgumentError] for a `@Secured` that names an authority twice (which
+  /// fails every call in Spring).
   void validate(MethodSignature signature) {
     final attributes = attributesOf(signature);
     for (final text in [
@@ -174,6 +231,51 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
         expressionHandler.parse(text);
       }
     }
+    if (attributes.secured case final secured? when secured.value.isNotEmpty) {
+      _securedManager(secured);
+    }
+  }
+
+  // The check of a non-empty `@Secured`: any of its names, with the
+  // hierarchy (Spring's SecuredAuthorizationManager).
+  AuthorityAuthorizationManager<MethodInvocation> _securedManager(
+    Secured secured,
+  ) => AuthorityAuthorizationManager<MethodInvocation>.hasAnyAuthority(
+    secured.value,
+    roleHierarchy: expressionHandler.roleHierarchy,
+  );
+
+  // Whether the JSR-250 annotation of the call grants it (Spring's
+  // Jsr250AuthorizationManager): @DenyAll never, @PermitAll always,
+  // @RolesAllowed when the user has one of its roles, each with the role
+  // prefix put before it as it is, with the hierarchy. An empty
+  // @RolesAllowed grants nobody. `null` when none applies.
+  bool? _jsr250(
+    MethodSecurityAttributes attributes,
+    Authentication? Function() authentication,
+    MethodInvocation invocation,
+  ) {
+    if (attributes.denyAll != null) {
+      return false;
+    }
+    if (attributes.permitAll != null) {
+      return true;
+    }
+    final roles = attributes.rolesAllowed?.value;
+    if (roles == null) {
+      return null;
+    }
+    // A set, as Spring's: a role listed twice is no error here.
+    final names = {
+      for (final role in roles) '${expressionHandler.defaultRolePrefix}$role',
+    };
+    if (names.isEmpty) {
+      return false;
+    }
+    return AuthorityAuthorizationManager<MethodInvocation>.hasAnyAuthority(
+      names.toList(),
+      roleHierarchy: expressionHandler.roleHierarchy,
+    ).authorize(authentication, invocation).isGranted;
   }
 
   @override
@@ -223,12 +325,18 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
       _require(expressionHandler.evaluate(pre.value, context), signature);
     }
     if (attributes.secured case final secured?) {
-      final result =
-          AuthorityAuthorizationManager<MethodInvocation>.hasAnyAuthority(
-            secured.value,
-            roleHierarchy: expressionHandler.roleHierarchy,
-          ).authorize(authentication, invocation);
-      _require(result.isGranted, signature);
+      // An empty @Secured denies: Spring abstains, which lets the call
+      // through.
+      _require(
+        secured.value.isNotEmpty &&
+            _securedManager(
+              secured,
+            ).authorize(authentication, invocation).isGranted,
+        signature,
+      );
+    }
+    if (_jsr250(attributes, authentication, invocation) case final granted?) {
+      _require(granted, signature);
     }
 
     final result = identical(args, invocation.args)

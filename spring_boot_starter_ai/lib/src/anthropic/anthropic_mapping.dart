@@ -18,12 +18,6 @@ import 'package:spring_boot_starter_ai/src/retry/ai_exceptions.dart';
 /// The name of Anthropic's data in an `OpaquePayload`.
 const anthropicProvider = 'anthropic';
 
-// The betas a request with Agent Skills asks for (Spring AI's
-// AnthropicChatModel.BETA_SKILLS, BETA_CODE_EXECUTION, BETA_FILES_API).
-const _betaSkills = 'skills-2025-10-02';
-const _betaCodeExecution = 'code-execution-2025-08-25';
-const _betaFilesApi = 'files-api-2025-04-14';
-
 /// The request of [messages] for [model] with [options] (the defaults and
 /// the prompt's merged): the system blocks, the turns with the citation
 /// documents before the first user message, the application's tools and
@@ -104,47 +98,6 @@ AnthropicRequest anthropicRequest(
     container: skills == null ? null : {'skills': skills.toSkillsList()},
     stream: stream,
   );
-}
-
-/// The HTTP headers of a request with [options]: their `httpHeaders`, and
-/// with Agent Skills the `anthropic-beta` of the skills, the code
-/// execution and the Files API, added to an `anthropic-beta` of the
-/// headers (each beta once).
-///
-/// Spring AI (Java): `AnthropicChatModel.createRequest` (the headers).
-Map<String, String> anthropicHeaders(AnthropicChatOptions options) {
-  final headers = options.httpHeaders;
-  if (options.skillContainer == null) {
-    return headers;
-  }
-  String? betaKey;
-  for (final key in headers.keys) {
-    if (key.toLowerCase() == 'anthropic-beta') {
-      betaKey = key;
-    }
-  }
-  final existing = betaKey == null ? null : headers[betaKey];
-  final String beta;
-  if (existing != null) {
-    final merged = StringBuffer(existing);
-    for (final wanted in const [
-      _betaSkills,
-      _betaCodeExecution,
-      _betaFilesApi,
-    ]) {
-      if (!existing.contains(wanted)) {
-        merged.write(',$wanted');
-      }
-    }
-    beta = merged.toString();
-  } else {
-    beta = '$_betaSkills,$_betaCodeExecution,$_betaFilesApi';
-  }
-  return {
-    for (final MapEntry(:key, :value) in headers.entries)
-      if (key != betaKey) key: value,
-    'anthropic-beta': beta,
-  };
 }
 
 // The system messages' text joined as one block, or each its own block
@@ -230,10 +183,15 @@ List<AnthropicTurn> _turns(
           cache,
         ),
       ),
+      // The thinking of a message whose history changed is left out: its
+      // signature binds it to that history, and the API refuses it (400)
+      // or reads it about content that is gone.
       AssistantMessage() => (
         'assistant',
         [
-          for (final part in message.parts) ?_assistantBlock(part),
+          for (final part in message.parts)
+            if (!(message.historyChanged && part is ReasoningPart))
+              ?_assistantBlock(part),
         ],
       ),
       ToolResponseMessage() => (

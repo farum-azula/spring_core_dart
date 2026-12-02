@@ -26,6 +26,14 @@ write by hand:
   a built Flutter web app, with caching headers;
 - filters, interceptors, CORS and sessions.
 
+**The name.** Spring Boot 4 renamed its starter
+`spring-boot-starter-web` to `spring-boot-starter-webmvc` and
+deprecated the old name. This package keeps `spring_boot_starter_web`:
+pub.dev cannot rename a published package (a new name would be a second
+package, and the applications on this one would stop getting releases),
+so the owner kept the name. It is the counterpart of
+`spring-boot-starter-webmvc` (Spring Framework 7.1, Spring Boot 4.2).
+
 Use it for a backend in Dart, or for a local server inside a Flutter app
 on mobile or desktop (a local API, a companion server). The server is
 `dart:io`'s `HttpServer`, behind a factory you can replace. The
@@ -92,10 +100,11 @@ An error is answered with a `ProblemDetail`, for example when
 
 ```text
 GET /api/books/123      → 404 application/problem+json
-{"type":"about:blank","title":"Not Found","status":404,"detail":"No book 123","instance":"/api/books/123"}
+{"type":"about:blank","title":"Not Found","status":404,"detail":"No book 123"}
 ```
 
-Spring (Java):
+Spring (Java), Spring Framework 7.1's Spring MVC with Spring Boot 4.2's
+`spring-boot-starter-webmvc`:
 
 ```java
 @RestController
@@ -313,6 +322,145 @@ Invalid controllers:
 
 Set `logging.level.spring.web.mvc=debug` to see every mapping
 (`Mapped GET /api/books/{isbn} -> BookController.find`).
+
+### The QUERY method
+
+`QUERY` (RFC 10008) is a safe, idempotent read whose query travels in the
+body, for a search too long or too structured for the URL. As in Spring
+Framework 7.1 there is no `@QueryMapping`: map it with
+`@RequestMapping.of(method: HttpMethod.query)`. The body is read as for a
+`POST` (`@RequestBody`, or form fields through `@RequestParam`; a body
+without a `Content-Type` is a 415). `OPTIONS` of the path, and a `HEAD`
+of a path mapped for `QUERY` only, are answered with `Allow` and
+`Accept-Query` (the mapping's `consumes`).
+
+```dart
+// QUERY /api/books with {"title": "Dune", "genres": ["sf"]}
+@RequestMapping.of(
+  path: '/search',
+  method: HttpMethod.query,
+  consumes: MediaType.applicationJson,
+)
+Future<List<Book>> search(@RequestBody() BookQuery query) =>
+    books.search(query);
+```
+
+A client sends it with `RestClient.method(HttpMethod.query)`, or
+`@HttpExchange.of(method: HttpMethod.query)` on an HTTP service
+interface.
+
+Spring (Java):
+
+```java
+@RequestMapping(path = "/search", method = RequestMethod.QUERY,
+    consumes = MediaType.APPLICATION_JSON_VALUE)
+List<Book> search(@RequestBody BookQuery query) { ... }
+```
+
+### API versions
+
+The same path can have one handler per API version, as in Spring
+Framework 7. The version of a request is read from a header, a query
+parameter, a path segment or a media type parameter, parsed as a
+semantic version (`1`, `1.2`, `v1.2.3`), and checked: it must be
+supported (a version of a mapping, of `supported`, or the default), and
+it is required unless there is a default. A mapping's `version:` is
+fixed (`'1.5'`: that version only) or a baseline (`'1.2+'`: that version
+and the supported ones above); a mapping without one answers any
+version, after the others. Of the mappings at or below the request's
+version the highest is chosen; when that is a fixed version that is not
+the request's, the answer is a 400.
+
+```dart
+@RestController()
+@RequestMapping('/account/{id}')
+class AccountController {
+  @GetMapping()                      // any version
+  Account account(@PathVariable() String id) => ...;
+
+  @GetMapping.of(version: '1.1')     // 1.1 only
+  Account account11(@PathVariable() String id) => ...;
+
+  @GetMapping.of(version: '1.2+')    // 1.2, 1.3, 1.4 (if supported)
+  Account account12(@PathVariable() String id) => ...;
+
+  @GetMapping.of(version: '1.5')     // 1.5; 1.6 is a 400
+  Account account15(@PathVariable() String id) => ...;
+}
+```
+
+**Declared**, with Spring Boot 4.2's keys (and this starter's build
+switch):
+
+```yaml
+spring:
+  mvc:
+    apiversion:
+      enabled: true        # puts the version routing in the build
+      use:
+        header: API-Version   # or query-parameter, path-segment, media-type-parameter[...]
+      supported: 1.3, 1.6
+      default: '1.0'        # a request without one; then not required
+```
+
+**Programmatic**, in a `WebMvcConfigurer` (after the properties):
+
+```dart
+@Configuration()
+class VersionConfig with WebMvcConfigurer {
+  @override
+  void configureApiVersioning(ApiVersionConfigurer configurer) => configurer
+      .useRequestHeader('API-Version')
+      .addSupportedVersions(['1.3', '1.6'])
+      .setDefaultVersion('1.0')
+      .setDeprecationHandler(
+        StandardApiVersionDeprecationHandler()
+          ..configureVersion('1.1')
+              .setDeprecationDate(DateTime.utc(2026))
+              .setSunsetDate(DateTime.utc(2027, 7))
+              .setSunsetLink(Uri.parse('https://api.example/v1-sunset')),
+      );
+}
+```
+
+An `ApiVersionResolver`, `ApiVersionParser` or
+`ApiVersionDeprecationHandler` bean is taken as Spring Boot takes it. A
+missing version is a 400 `API version is required.`, an invalid or
+unsupported one a 400 `Invalid API version: '1.7.0'.` (problems, once a
+mapping takes the path: an unknown path stays a 404). A deprecated
+version's answers get `Deprecation` (RFC 9745), `Sunset` (RFC 8594) and
+`Link` headers. The parsed version is in the request attribute
+`apiVersionAttribute`. A client's `ApiVersionInserter.useHeader('API-Version')`
+(or `spring.http.serviceclient.<group>.apiversion.insert.header`) sends
+the version where `use.header` reads it.
+
+**The build switch.** Versioning is in the build only with
+`spring.mvc.apiversion.enabled: true` (read by the generator, from the
+configuration without a profile). Without it the application has no code
+that reads, checks or routes by a version, and a mapping with `version:`
+or another `spring.mvc.apiversion.*` key stops the start naming the
+switch. Spring Boot has no such key: versioning is on there once a
+resolver is set. Without versioning the router's choice of a handler
+costs nothing more; with it, 0.3 to 0.4 µs more per request (5.2 against
+5.6 µs for a path with a variable over 40 mappings, AOT; see
+`benchmark/routing_benchmark.dart`).
+
+Spring (Java):
+
+```java
+@Configuration
+class VersionConfig implements WebMvcConfigurer {
+  @Override
+  public void configureApiVersioning(ApiVersionConfigurer configurer) {
+    configurer.useRequestHeader("API-Version")
+        .addSupportedVersions("1.3", "1.6")
+        .setDefaultVersion("1.0");
+  }
+}
+
+@GetMapping(path = "/account/{id}", version = "1.2+")
+Account account12(@PathVariable String id) { ... }
+```
 
 ## Errors: `ProblemDetail`
 
@@ -1001,8 +1149,9 @@ Only a connection that comes from a trusted proxy has the header read,
 and the client is the entry the first trusted proxy added, counting from
 the right; everything to the left of it is what the client itself sent,
 and is ignored. Without trusted proxies no header is ever read, so a
-client cannot choose its bucket. (With `server.forward-headers-strategy`
-the address is already the forwarded one when the limiter looks.) To keep
+client cannot choose its bucket. (With
+`server.request.header.forwarded.strategy` the address is already the
+forwarded one when the limiter looks.) To keep
 no address in clear in the store, set `hash-addresses: true` and a
 `hash-secret`: the keys of addresses are then their HMAC-SHA-256.
 
@@ -1197,8 +1346,9 @@ a mapping fails every request to its paths (500) and a bean every
 cross-origin one, as in Spring.
 
 **Behind a proxy that terminates TLS** (or that changes the host or the
-port), the server sees `http` and its own address, and the starter does
-not read `Forwarded` or `X-Forwarded-*` headers yet. Browsers send an
+port), the server sees `http` and its own address unless
+`server.request.header.forwarded.strategy` is set (see
+[Behind a reverse proxy](#behind-a-reverse-proxy)). Browsers send an
 `Origin` with every `POST`, `PUT`, `PATCH` and `DELETE`, to their own
 site too, so there the application's own pages count as another origin,
 and their requests are checked as cross-origin ones: the origin, and the
@@ -1206,7 +1356,7 @@ method. Under `addCorsMappings` rules for `/**` with the defaults (`GET`,
 `HEAD`, `POST`), a page's own `PUT` or `DELETE` is a 403; with origins
 that leave out the site's own, its `POST` too (with or without the
 security starter). Spring does the same without
-`server.forward-headers-strategy`. Give CORS rules only to the paths
+`server.request.header.forwarded.strategy`. Give CORS rules only to the paths
 other sites call (`/api/public/**` rather than `/**`), or list the
 site's own origin and every method its pages send
 (`allowedOrigins(['https://shop.example', ...])`,
@@ -1382,23 +1532,52 @@ a request into the calls it makes: it is an extension of Spring for Dart.
 A proxy that terminates TLS (nginx, Traefik, a cloud load balancer)
 passes plain HTTP: without help the server takes every request for
 `http://`, so cookies miss `Secure`, redirect URIs are `http://` and the
-client's address is the proxy's. As in Spring Boot, set:
+client's address is the proxy's. As in Spring Boot 4.2, set:
 
 ```properties
-server.forward-headers-strategy=native   # or framework; none by default
+server.request.header.forwarded.strategy=web-server   # or framework; none by default
+server.request.header.forwarded.naming=x-forwarded    # the default; or rfc-7239
+server.request.header.forwarded.use-prefix=false      # true: X-Forwarded-Prefix (x-forwarded only)
 # Whose headers are believed: loopback and private networks by default.
-server.forward-headers.trusted-proxies=10.0.0.0/8,192.168.1.10
+server.request.header.forwarded.trusted-proxies=10.0.0.0/8,192.168.1.10
 ```
 
-`ForwardedHeaderFilter` then applies `Forwarded` (RFC 7239), or
-`X-Forwarded-Proto`, `-Host`, `-Port` and `-For`, before every other
-filter, and only when the request comes from a trusted proxy: a client
-that reaches the server directly cannot claim to be on HTTPS or to come
-from another address. The client's address is the first one from the
-right of `X-Forwarded-For` that is not a trusted proxy. The proxy must
-set these headers itself (replacing what a client sent). Spring's
-`ForwardedHeaderFilter` believes every peer; here, as Tomcat's
-`RemoteIpValve`, only trusted ones. `X-Forwarded-Prefix` is not read.
+`ForwardedHeaderFilter` then applies, before every other filter, the
+one form `naming` says: `X-Forwarded-Proto` (or `X-Forwarded-Ssl: on`),
+`-Host`, `-Port` and `-For`; or `Forwarded` (RFC 7239: `proto`, `host`,
+`for`). The other form is never read, so a proxy that cleans only its own
+form leaves a client no way to claim through the other one (Spring
+Framework 7.1 removed the filter that read both). Every forwarded header
+of either form is removed for the rest of the chain. The headers are
+applied only when the request comes from a trusted proxy: a client that
+reaches the server directly cannot claim to be on HTTPS or to come from
+another address. The client's address is the first one from the right of
+`X-Forwarded-For` (or of the `for`s) that is not a trusted proxy. The
+proxy must set these headers itself (replacing what a client sent). With
+`use-prefix`, `X-Forwarded-Prefix` (`/shop`) goes before the path of the
+request's `uri`, for the links the application builds; routing keeps the
+path. Spring's `ForwardedHeaderFilter` believes every peer; here, as
+Tomcat's `RemoteIpValve`, only trusted ones (`trusted-proxies`, this
+starter's own key). `web-server` and `framework` do the same here: there
+is no other web server. Not set, Spring Boot decides by the cloud
+platform; here the strategy is `none` until it is set. The old
+`server.forward-headers-strategy` (deprecated in Spring Boot 4.2) and
+`server.forward-headers.trusted-proxies` stop the start, naming the new
+keys.
+
+In code, the same filter as a bean of your own (a `WebFilter`, with the
+strategy left at `none`):
+
+```dart
+@Configuration()
+class ProxyConfig {
+  @Bean()
+  ForwardedHeaderFilter proxyHeaders() => ForwardedHeaderFilter(
+    naming: ForwardedHeaderNaming.rfc7239,
+    trustedProxies: ['10.0.0.0/8'],
+  );
+}
+```
 
 With several instances behind the proxy, route each client to the same
 instance (a sticky cookie): sessions live in the memory of one process.
@@ -1699,7 +1878,22 @@ the bean as the context holds it, so AOP advice on a controller
   `server.servlet.session.*` are `server.context-path` and
   `server.session.*`, and `spring.servlet.multipart.*` is
   `spring.web.multipart.*`: there is no servlet container. The old names
-  stop the start and name the new ones.
+  stop the start and name the new ones. So does
+  `server.forward-headers-strategy`, which Spring Boot 4.2 deprecated
+  and still reads: here only `server.request.header.forwarded.strategy`
+  works.
+- **Forwarded headers** are believed from `trusted-proxies` only (this
+  starter's own key; Spring's filter believes every peer), and with
+  `server.request.header.forwarded.strategy` not set none are applied
+  (Spring Boot decides by the cloud platform). A forwarded value that is
+  not a valid scheme, host, port, address or path is ignored, where
+  Spring answers 400.
+- **API versions** need `spring.mvc.apiversion.enabled: true`, the build
+  switch that puts the version routing in the build; Spring Boot has no
+  such key. The router's own answers (a CORS pre-flight, `OPTIONS`, a
+  `HEAD` of a `QUERY` path) need no version, where Spring's handler
+  mapping checks it for them too. `ApiVersionParser` has no type
+  parameter.
 - **Errors are `ProblemDetail`** (`application/problem+json`), except
   the plain-text answers Spring gives too (a refused CORS request or
   WebSocket handshake). Spring Boot's default is the `/error` JSON

@@ -1099,8 +1099,8 @@ void main() {
 
   group('the web search', () {
     test(
-      'sent as the tool web_search_20260209, its pages in the metadata, its '
-      'blocks sent back as they came',
+      'sent as the tool web_search_20260318 (allowed_callers only when set), '
+      'its pages in the metadata, its blocks sent back as they came',
       () async {
         final serverToolUse = {
           'type': 'server_tool_use',
@@ -1174,7 +1174,7 @@ void main() {
           expect(json['tools'], [
             {
               'name': 'web_search',
-              'type': 'web_search_20260209',
+              'type': 'web_search_20260318',
               'allowed_domains': ['dart.dev', 'pub.dev'],
               'max_uses': 3,
               'user_location': {
@@ -1218,6 +1218,25 @@ void main() {
           expect(sent[0], serverToolUse);
           expect(sent[1], searchResult);
           expect(sent[2], {'type': 'text', 'text': 'Dart 4 is out.'});
+
+          // Called directly: a model without programmatic tool calling.
+          await model.call(
+            Prompt.text(
+              'News of Dart?',
+              options: const AnthropicChatOptions(
+                webSearchTool: AnthropicWebSearchTool(
+                  allowedCallers: ['direct'],
+                ),
+              ),
+            ),
+          );
+          expect(_json(server.lastRequest)['tools'], [
+            {
+              'name': 'web_search',
+              'type': 'web_search_20260318',
+              'allowed_callers': ['direct'],
+            },
+          ]);
         });
       },
     );
@@ -1368,8 +1387,9 @@ void main() {
 
   group('Agent Skills', () {
     test(
-      'the container, the code execution tool and the betas, merged with '
-      'the anthropic-beta of the headers',
+      'the container and the code execution tool, without betas (Agent '
+      'Skills, the Files API and the code execution are out of beta); the '
+      'headers of the options as they are',
       () async {
         final server = _server();
         await _runner(server).runAsync((context) async {
@@ -1400,10 +1420,7 @@ void main() {
             'name': 'code_execution',
             'type': 'code_execution_20260120',
           });
-          expect(
-            request.headers['anthropic-beta'],
-            'skills-2025-10-02,code-execution-2025-08-25,files-api-2025-04-14',
-          );
+          expect(request.headers['anthropic-beta'], isNull);
 
           await model.call(
             Prompt.text(
@@ -1431,8 +1448,7 @@ void main() {
           ]);
           expect(
             request.headers['anthropic-beta'],
-            'context-1m-2025-08-07,skills-2025-10-02,'
-            'code-execution-2025-08-25,files-api-2025-04-14',
+            'context-1m-2025-08-07,skills-2025-10-02',
           );
           expect(request.headers['x-trace'], 't-1');
 
@@ -1604,6 +1620,22 @@ void main() {
                 'type': 'object',
                 'properties': {
                   'author': {r'$ref': r'#/$defs/Author'},
+                  'shelves': {
+                    'type': 'array',
+                    'items': {
+                      'type': 'object',
+                      'properties': {
+                        'name': {'type': 'string'},
+                      },
+                    },
+                  },
+                  'note': {
+                    'anyOf': [
+                      {'type': 'object'},
+                      {'type': 'null'},
+                    ],
+                  },
+                  'extra': {'type': 'object', 'additionalProperties': true},
                 },
                 r'$defs': {
                   'Author': {'type': 'object'},
@@ -1612,6 +1644,9 @@ void main() {
             ),
           ),
         );
+        // Every object closed, as the API asks (it refuses an object
+        // without additionalProperties: false); one that says otherwise
+        // is left as it is.
         expect(_json(server.lastRequest)['output_config'], {
           'effort': 'high',
           'format': {
@@ -1620,10 +1655,28 @@ void main() {
               'type': 'object',
               'properties': {
                 'author': {r'$ref': r'#/$defs/Author'},
+                'shelves': {
+                  'type': 'array',
+                  'items': {
+                    'type': 'object',
+                    'properties': {
+                      'name': {'type': 'string'},
+                    },
+                    'additionalProperties': false,
+                  },
+                },
+                'note': {
+                  'anyOf': [
+                    {'type': 'object', 'additionalProperties': false},
+                    {'type': 'null'},
+                  ],
+                },
+                'extra': {'type': 'object', 'additionalProperties': true},
               },
               r'$defs': {
-                'Author': {'type': 'object'},
+                'Author': {'type': 'object', 'additionalProperties': false},
               },
+              'additionalProperties': false,
             },
           },
         });
@@ -1657,6 +1710,7 @@ void main() {
             '$chat.thinking.display=summarized',
             '$chat.output-config.effort=high',
             '$web.max-uses=2',
+            '$web.allowed-callers=direct',
             '$web.allowed-domains=dart.dev,pub.dev',
             '$web.blocked-domains=example.com',
             '$web.user-location.city=Berlin',
@@ -1731,7 +1785,8 @@ void main() {
             expect((tools.first as Map)['cache_control'], _oneHour);
             expect(tools.last, {
               'name': 'web_search',
-              'type': 'web_search_20260209',
+              'type': 'web_search_20260318',
+              'allowed_callers': ['direct'],
               'allowed_domains': ['dart.dev', 'pub.dev'],
               'blocked_domains': ['example.com'],
               'max_uses': 2,

@@ -140,8 +140,10 @@ logging.enabled=false                    # turn the starter off
   charset) fails the start rather than logging badly.
 - The names from before Spring Boot 2.4 (`logging.file.max-size`,
   `logging.file.max-history`, `logging.file.total-size-cap`,
-  `logging.file.clean-history-on-start`) are ignored with a warning
-  naming the current one.
+  `logging.file.clean-history-on-start`), which Spring Boot no longer
+  reads either, stop the start (`APPLICATION FAILED TO START`) and the
+  report names the current one, as for the other renamed keys
+  ([docs/configuration.md](../docs/configuration.md#renamed-properties)).
 
 ## Patterns
 

@@ -244,6 +244,178 @@ void main() {
     });
   });
 
+  group('FactorGrantedAuthority (Spring Security 7)', () {
+    test("Spring's names, built with a time or now", () {
+      expect(FactorGrantedAuthority.passwordAuthority, 'FACTOR_PASSWORD');
+      expect(FactorGrantedAuthority.bearerAuthority, 'FACTOR_BEARER');
+      expect(
+        FactorGrantedAuthority.authorizationCodeAuthority,
+        'FACTOR_AUTHORIZATION_CODE',
+      );
+      final at = DateTime.utc(2026, 1, 2, 3, 4, 5);
+      final factor = FactorGrantedAuthority.withFactor(
+        'OTT',
+      ).issuedAt(at).build();
+      expect(factor.authority, 'FACTOR_OTT');
+      expect(factor.issuedAt, at);
+      expect(
+        '$factor',
+        'FactorGrantedAuthority [authority=FACTOR_OTT, '
+            'issuedAt=2026-01-02T03:04:05.000Z]',
+      );
+      final now = FactorGrantedAuthority.fromAuthority('FACTOR_PASSWORD');
+      expect(now.issuedAt.isUtc, isTrue);
+      expect(
+        DateTime.now().toUtc().difference(now.issuedAt).inSeconds,
+        lessThan(5),
+      );
+    });
+
+    test('equal by name and time; refused names', () {
+      final at = DateTime.utc(2026);
+      final a = FactorGrantedAuthority.withAuthority(
+        'FACTOR_X',
+      ).issuedAt(at).build();
+      final same = FactorGrantedAuthority.withFactor('X').issuedAt(at).build();
+      expect(a, same);
+      expect(a.hashCode, same.hashCode);
+      expect(
+        a,
+        isNot(
+          FactorGrantedAuthority.withFactor(
+            'X',
+          ).issuedAt(at.add(const Duration(seconds: 1))).build(),
+        ),
+      );
+      expect(isEqual(a, SimpleGrantedAuthority('FACTOR_X')), isFalse);
+      expect(
+        () => FactorGrantedAuthority.withFactor('FACTOR_X'),
+        throwsArgumentError,
+      );
+      expect(() => FactorGrantedAuthority.withFactor(' '), throwsArgumentError);
+      expect(
+        () => FactorGrantedAuthority.withAuthority(''),
+        throwsArgumentError,
+      );
+    });
+
+    test('a rule sees it as any authority', () {
+      final user = UsernamePasswordAuthenticationToken.authenticated(
+        'ada',
+        null,
+        [FactorGrantedAuthority.fromAuthority('FACTOR_PASSWORD')],
+      );
+      final decision = AuthorityAuthorizationManager<Object>.hasAuthority(
+        'FACTOR_PASSWORD',
+      ).authorize(() => user, Object());
+      expect(decision.isGranted, isTrue);
+    });
+  });
+
+  group('Authentication.toBuilder (Spring Security 7)', () {
+    test('a password token stays one, with an added factor', () {
+      final token = UsernamePasswordAuthenticationToken.authenticated(
+        'ada',
+        'secret',
+        authorities(['ROLE_USER']),
+      )..details = 'web';
+      final ott = FactorGrantedAuthority.fromAuthority('FACTOR_OTT');
+      final copy = token
+          .toBuilder()
+          .authorities((all) => all.add(ott))
+          .details('mobile')
+          .build();
+      expect(copy, isA<UsernamePasswordAuthenticationToken>());
+      expect(copy.principal, 'ada');
+      expect(copy.credentials, 'secret');
+      expect(copy.details, 'mobile');
+      expect(copy.isAuthenticated, isTrue);
+      expect(copy.authorities, [SimpleGrantedAuthority('ROLE_USER'), ott]);
+      expect(
+        token.authorities,
+        authorities(['ROLE_USER']),
+        reason: 'unchanged',
+      );
+      expect(token.details, 'web');
+    });
+
+    test('authorities without duplicates; adding them authenticates', () {
+      final request = UsernamePasswordAuthenticationToken.unauthenticated(
+        'ada',
+        'secret',
+      );
+      final copy = request
+          .toBuilder()
+          .authorities(
+            (all) => all
+              ..add(SimpleGrantedAuthority('ROLE_A'))
+              ..add(SimpleGrantedAuthority('ROLE_A')),
+          )
+          .build();
+      expect(copy.authorities, authorities(['ROLE_A']));
+      expect(copy.isAuthenticated, isTrue);
+      expect(
+        request.toBuilder().authenticated(false).build().isAuthenticated,
+        isFalse,
+      );
+      expect(
+        () => request.toBuilder().principal(null),
+        throwsArgumentError,
+      );
+    });
+
+    test('pre-authenticated and testing tokens keep their type', () {
+      final pre = PreAuthenticatedAuthenticationToken.authenticated(
+        'ada',
+        null,
+        authorities(['ROLE_USER']),
+      );
+      final preCopy = pre.toBuilder().principal('bob').build();
+      expect(preCopy, isA<PreAuthenticatedAuthenticationToken>());
+      expect(preCopy.name, 'bob');
+      expect(preCopy.authorities, pre.authorities);
+      final testing = TestingAuthenticationToken('ada', 'pw', ['ROLE_A']);
+      final testingCopy = testing.toBuilder().credentials('other').build();
+      expect(testingCopy, isA<TestingAuthenticationToken>());
+      expect(testingCopy.credentials, 'other');
+      expect(testingCopy.isAuthenticated, isTrue);
+    });
+
+    test('a token without a builder of its own builds a plain copy', () {
+      final anonymous = AnonymousAuthenticationToken(
+        'key',
+        'anonymousUser',
+        authorities(['ROLE_ANONYMOUS']),
+      );
+      final copy = anonymous
+          .toBuilder()
+          .authorities((all) => all.add(SimpleGrantedAuthority('ROLE_B')))
+          .build();
+      expect(copy, isNot(isA<AnonymousAuthenticationToken>()));
+      expect(copy.name, 'anonymousUser');
+      expect(copy.authorities, authorities(['ROLE_ANONYMOUS', 'ROLE_B']));
+      expect(copy.isAuthenticated, isTrue);
+      expect(() => copy.isAuthenticated = false, throwsArgumentError);
+      expect(
+        '$copy',
+        startsWith('SimpleAuthentication [Principal=anonymousUser'),
+      );
+      expect('$copy', contains('[PROTECTED]'));
+      final again = copy.toBuilder().principal(null).build();
+      expect(again.name, '');
+    });
+
+    test('the builder of an AbstractAuthenticationToken subclass keeps no '
+        'credentials of its own', () {
+      final user = PreAuthenticatedAuthenticationToken('ada', null);
+      expect(user.toBuilder(), isA<AbstractAuthenticationBuilder<Object?>>());
+      expect(
+        () => _NoCredentialsBuilder(user).credentials('x'),
+        throwsUnsupportedError,
+      );
+    });
+  });
+
   group('SecurityContextImpl', () {
     test('equal when it holds the same authentication', () {
       final ada = TestingAuthenticationToken('ada', null);
@@ -699,4 +871,16 @@ final class _SecretDetails implements CredentialsContainer {
 
   @override
   void eraseCredentials() => erased = true;
+}
+
+// A builder that leaves credentials to the base class.
+final class _NoCredentialsBuilder
+    extends AbstractAuthenticationBuilder<_NoCredentialsBuilder> {
+  _NoCredentialsBuilder(super.token);
+
+  @override
+  _NoCredentialsBuilder principal(Object? principal) => this;
+
+  @override
+  AbstractAuthenticationToken build() => throw UnimplementedError();
 }

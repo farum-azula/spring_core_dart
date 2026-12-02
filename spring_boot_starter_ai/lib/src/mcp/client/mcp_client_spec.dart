@@ -52,11 +52,17 @@ final class McpClientSpec {
   /// [requestTimeout].
   Duration? callTimeout;
 
+  /// The most times a 2026-07-28 request is asked again with input.
+  int maxInputRounds = McpClient.defaultMaxInputRounds;
+
   /// Capabilities the client declares beyond those its roots and
   /// handlers make (experimental ones, extensions, URL elicitation).
   McpClientCapabilities capabilities = const McpClientCapabilities();
 
-  /// The roots the client offers, or `null` to offer none.
+  /// The roots the client offers, or `null` to offer none. The 2026-07-28
+  /// revision deprecates roots (they stay at least until the first
+  /// revision on or after 2027-07-28); a 2026-07-28 connection gives them
+  /// to the roots input requests of a multi round-trip request.
   List<McpRoot>? roots;
 
   /// Whether a change of the roots is told to the server.
@@ -95,6 +101,7 @@ final class McpClientSpec {
     capabilities: capabilities,
     requestTimeout: requestTimeout,
     callTimeout: callTimeout,
+    maxInputRounds: maxInputRounds,
     roots: roots,
     rootChangeNotification: rootChangeNotification,
     sampling: sampling,

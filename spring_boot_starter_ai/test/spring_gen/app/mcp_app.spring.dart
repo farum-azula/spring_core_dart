@@ -132,43 +132,46 @@ Object? _$invoke5(_i3.LibraryMcp bean, List<Object?> arguments) =>
     bean.summarize((arguments[0] as String), arguments.argumentOr(1, null));
 Object? _$invoke6(_i3.LibraryMcp bean, List<Object?> arguments) =>
     bean.isbns((arguments[0] as String));
-const _$knownAdvisors7 = {
+Object? _$invoke7(_i3.LibraryMcp bean, List<Object?> arguments) => bean
+    .bookRoom((arguments[0] as _i4.McpRequestContext), (arguments[1] as int));
+const _$knownAdvisors8 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_ai',
   r'package:spring_boot_starter_data',
   r'package:spring_boot_starter_logging',
   r'package:spring_boot_starter_restclient',
 };
-Object? _$invoke8(_i3.ArchiveMcp bean, List<Object?> arguments) => bean.findIn(
+Object? _$invoke9(_i3.ArchiveMcp bean, List<Object?> arguments) => bean.findIn(
   (arguments[0] as String),
   (arguments[1] as String),
   (arguments[2] as _i4.McpMeta),
 );
-Object? _$invoke9(_i3.ArchiveMcp bean, List<Object?> arguments) => bean.index();
 Object? _$invoke10(_i3.ArchiveMcp bean, List<Object?> arguments) =>
+    bean.index();
+Object? _$invoke11(_i3.ArchiveMcp bean, List<Object?> arguments) =>
     bean.ask((arguments[0] as String));
-Object? _$invoke11(_i3.BooksClientHandlers bean, List<Object?> arguments) =>
-    bean.sample((arguments[0] as _i5.McpCreateMessageRequest));
 Object? _$invoke12(_i3.BooksClientHandlers bean, List<Object?> arguments) =>
+    bean.sample((arguments[0] as _i5.McpCreateMessageRequest));
+Object? _$invoke13(_i3.BooksClientHandlers bean, List<Object?> arguments) =>
     bean.elicit((arguments[0] as _i5.McpElicitRequest));
-Object? _$invoke13(_i3.BooksClientHandlers bean, List<Object?> arguments) {
+Object? _$invoke14(_i3.BooksClientHandlers bean, List<Object?> arguments) {
   bean.log((arguments[0] as _i5.McpLoggingMessage));
   return null;
 }
 
-Object? _$invoke14(_i3.BooksClientHandlers bean, List<Object?> arguments) {
+Object? _$invoke15(_i3.BooksClientHandlers bean, List<Object?> arguments) {
   bean.onProgress((arguments[0] as _i5.McpProgressNotification));
   return null;
 }
 
-Object? _$invoke15(_i3.BooksClientHandlers bean, List<Object?> arguments) {
+Object? _$invoke16(_i3.BooksClientHandlers bean, List<Object?> arguments) {
   bean.toolsChanged((arguments[0] as List<_i6.McpToolDefinition>));
   return null;
 }
 
-Object? _$invoke16(_i7.CatalogTools bean, List<Object?> arguments) =>
+Object? _$invoke17(_i7.CatalogTools bean, List<Object?> arguments) =>
     bean.findBooks((arguments[0] as String));
-Object? _$invokeNamed17(
+Object? _$invokeNamed18(
   _i7.CatalogTools bean,
   List<Object?> positional,
   Map<Symbol, Object?> named,
@@ -176,9 +179,9 @@ Object? _$invokeNamed17(
   (positional[0] as String),
   limit: named.argumentOr(#limit, 5),
 );
-Object? _$invoke18(_i7.CatalogTools bean, List<Object?> arguments) => bean
+Object? _$invoke19(_i7.CatalogTools bean, List<Object?> arguments) => bean
     .reserveBook((arguments[0] as String), (arguments[1] as _i8.ToolContext));
-Object? _$invoke19(_i7.CatalogTools bean, List<Object?> arguments) {
+Object? _$invoke20(_i7.CatalogTools bean, List<Object?> arguments) {
   bean.deleteBook((arguments[0] as String));
   return null;
 }
@@ -309,10 +312,34 @@ _i1.BeanModule get $application => _i1.BeanModule(
           invoke: _$invoke6,
           annotations: [_i9.McpComplete(prompt: r'summarize')],
         ),
+        const _i1.IntrospectedMethod<_i3.LibraryMcp>(
+          r'bookRoom',
+          parameterTypes: [_i4.McpRequestContext, int],
+          parameters: [
+            _i1.IntrospectedParameter(
+              r'context',
+              type: _i1.ClassType<_i4.McpRequestContext>(),
+              isRequired: true,
+            ),
+            _i1.IntrospectedParameter(
+              r'seats',
+              type: _i1.ClassType<int>(),
+              isRequired: true,
+            ),
+          ],
+          returnTypeInfo: _i1.ClassType<_i6.McpCallToolOutcome>(),
+          invoke: _$invoke7,
+          annotations: [
+            _i9.McpTool(
+              name: r'book_room',
+              description: r'Book a reading room',
+            ),
+          ],
+        ),
       ],
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors7,
+        knownAdvisors: _$knownAdvisors8,
       ),
     ),
     _i1.BeanDefinition<_i3.ArchiveMcp>(
@@ -344,7 +371,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke8,
+          invoke: _$invoke9,
           annotations: [
             _i9.McpTool(
               description: r'Find a book in a region',
@@ -356,7 +383,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i3.ArchiveMcp>(
           r'index',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke9,
+          invoke: _$invoke10,
           annotations: [
             _i9.McpResource(
               uri: r'archive://index',
@@ -382,7 +409,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke10,
+          invoke: _$invoke11,
           annotations: [
             _i9.McpPrompt(
               description: r'Ask the model',
@@ -394,7 +421,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ],
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors7,
+        knownAdvisors: _$knownAdvisors8,
       ),
     ),
     _i1.BeanDefinition<_i3.BooksClientHandlers>(
@@ -413,7 +440,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i5.McpCreateMessageResult>(),
-          invoke: _$invoke11,
+          invoke: _$invoke12,
           annotations: [
             _i9.McpSampling(clients: [r'books']),
           ],
@@ -430,7 +457,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<_i5.McpElicitResult>(),
           isFuture: true,
-          invoke: _$invoke12,
+          invoke: _$invoke13,
           annotations: [
             _i9.McpElicitation(clients: [r'books']),
           ],
@@ -446,7 +473,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke13,
+          invoke: _$invoke14,
           annotations: [
             _i9.McpLogging(clients: [r'books']),
           ],
@@ -462,7 +489,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke14,
+          invoke: _$invoke15,
           annotations: [
             _i9.McpProgress(clients: [r'books']),
           ],
@@ -480,13 +507,13 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke15,
+          invoke: _$invoke16,
           annotations: [_i9.McpToolListChanged(clients: <String>[])],
         ),
       ],
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors7,
+        knownAdvisors: _$knownAdvisors8,
       ),
     ),
     _i1.BeanDefinition<_i7.CatalogTools>(
@@ -517,8 +544,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ListType<_i7.Book>(_i1.ClassType<_i7.Book>()),
           isFuture: true,
-          invoke: _$invoke16,
-          invokeNamed: _$invokeNamed17,
+          invoke: _$invoke17,
+          invokeNamed: _$invokeNamed18,
           annotations: [_i10.Tool(description: r'Finds books by a phrase')],
         ),
         const _i1.IntrospectedMethod<_i7.CatalogTools>(
@@ -537,7 +564,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke18,
+          invoke: _$invoke19,
           annotations: [_i10.Tool(name: r'reserve', returnDirect: true)],
         ),
         const _i1.IntrospectedMethod<_i7.CatalogTools>(
@@ -551,13 +578,13 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke19,
+          invoke: _$invoke20,
           annotations: [_i10.Tool(requiresConfirmation: true)],
         ),
       ],
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors7,
+        knownAdvisors: _$knownAdvisors8,
       ),
     ),
     _i1.BeanDefinition<_i11.JdbcDriver>(

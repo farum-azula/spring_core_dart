@@ -65,8 +65,15 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
     _i6.springBootStarterAiAutoConfiguration,
     _i6.springBootStarterAiCl100kTokenizerAutoConfiguration,
     _i6.springBootStarterAiMcpClientAutoConfiguration,
-    _i6.springBootStarterAiMcpServerAutoConfiguration,
-    _i6.springBootStarterAiMcpServerStdioAutoConfiguration,
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i6.springBootStarterAiMcpServerAutoConfiguration,
+    if ((const bool.fromEnvironment('dart.library.js_interop') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i6.springBootStarterAiMcpServerBrowserAutoConfiguration,
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i6.springBootStarterAiMcpServerStdioAutoConfiguration,
     _i6.springBootStarterAiOllamaAutoConfiguration,
     _i6.springBootStarterAiOllamaEmbeddingAutoConfiguration,
     _i6.springBootStarterAiSessionAutoConfiguration,
@@ -85,14 +92,18 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterAiAutoConfiguration'],
         ),
-    _i6.springBootStarterAiMcpServerAutoConfiguration:
-        const _i1.AutoConfigurationModule(
-          after: [r'springBootStarterAiAutoConfiguration'],
-        ),
-    _i6.springBootStarterAiMcpServerStdioAutoConfiguration:
-        const _i1.AutoConfigurationModule(
-          after: [r'springBootStarterAiMcpServerAutoConfiguration'],
-        ),
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i6.springBootStarterAiMcpServerAutoConfiguration:
+          const _i1.AutoConfigurationModule(
+            after: [r'springBootStarterAiAutoConfiguration'],
+          ),
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i6.springBootStarterAiMcpServerStdioAutoConfiguration:
+          const _i1.AutoConfigurationModule(
+            after: [r'springBootStarterAiMcpServerAutoConfiguration'],
+          ),
     _i6.springBootStarterAiOllamaAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterRestclientAutoConfiguration'],

@@ -37,6 +37,9 @@ dependencies:
 dev_dependencies:
   # For example/ and test/app/: the generator writes the *.spring.dart files.
   build_runner: ^2.17.0
+  # An MCP server behind the security chain, its tools under method
+  # security (test/mcp_security_test.dart).
+  spring_boot_starter_ai: ^0.11.0
   spring_boot_starter_test: ^0.11.0
   # WebSocket endpoints behind the security chain (test/websocket_test.dart).
   spring_boot_starter_websocket: ^0.11.0

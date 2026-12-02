@@ -564,9 +564,10 @@ const _oauth2Source =
 ///   `spring.security.oauth2.client.registration.*` property or a
 ///   `ClientRegistrationRepository` bean of the application): an
 ///   [OidcIdTokenDecoderFactory] on the `httpTransport` bean, which checks
-///   the signature of every ID token with the provider's JWK Set. The
-///   OAuth2 client starter's default trusts the token endpoint's TLS
-///   instead; on a server, the logins of `oauth2Login()` and the
+///   the signature of every ID token with the provider's JWK Set, with
+///   the resource server's JOSE code (the OAuth2 client starter's
+///   default, a `JwkSetOidcIdTokenDecoder`, checks them too, with RS256
+///   and ES256 only); on a server, the logins of `oauth2Login()` and the
 ///   refreshed ID tokens of the authorized client manager both use this
 ///   one. An `OidcIdTokenDecoder` bean of the application replaces it.
 ///

@@ -1,3 +1,8 @@
+## Unreleased
+
+- **Breaking:** the server half's default for the roles is `spring.security.oauth2.resourceserver.jwt.authorities-claim-expressions=[app_metadata][roles]` (Spring Boot 4.1's key), where it was `authorities-claim-name=app_metadata.roles` (a dotted path the security starter no longer reads); it is left out when the application sets `authorities-claim-name` or `authorities-claim-delimiter`.
+- The resource server of a Supabase project does not accept DPoP-bound tokens by itself: DPoP is opt-in in the security starter (`dPoP()` in a chain of your own).
+
 ## 0.11.0
 
 - **Security:** `supabaseAllowedAddresses` allows the host of `spring.supabase.url` on its port only (`https://abcd.supabase.co` opens `abcd.supabase.co:443`, a local stack's `http://127.0.0.1:54321` opens `127.0.0.1:54321`), where it allowed every port of that host, every local port for a local stack.

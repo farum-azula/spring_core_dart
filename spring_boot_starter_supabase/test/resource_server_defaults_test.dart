@@ -27,7 +27,7 @@ void main() {
       'jws-algorithms',
       'audiences',
       'required-claims.role',
-      'authorities-claim-name',
+      'authorities-claim-expressions',
       'authority-prefix',
     ])
       key: context.getBean<Environment>().getProperty('$_jwt.$key'),
@@ -43,7 +43,7 @@ void main() {
         'jws-algorithms': 'ES256,RS256',
         'audiences': 'authenticated',
         'required-claims.role': 'authenticated',
-        'authorities-claim-name': 'app_metadata.roles',
+        'authorities-claim-expressions': '[app_metadata][roles]',
         'authority-prefix': 'ROLE_',
       });
     });
@@ -62,7 +62,7 @@ void main() {
         'jws-algorithms': 'HS256',
         'audiences': 'authenticated',
         'required-claims.role': 'authenticated',
-        'authorities-claim-name': 'app_metadata.roles',
+        'authorities-claim-expressions': '[app_metadata][roles]',
         'authority-prefix': 'ROLE_',
       });
     });
@@ -88,6 +88,19 @@ void main() {
       expect(values['authority-prefix'], 'SCOPE_');
       expect(values['required-claims.role'], 'authenticated');
     });
+  });
+
+  test("the application's own claim leaves out the roles' expression", () {
+    for (final own in [
+      '$_jwt.authorities-claim-name=roles',
+      '$_jwt.authorities-claim-delimiter=,',
+    ]) {
+      runner(['spring.supabase.url=$projectUrl', own]).run((context) {
+        expect(context.startupFailure, isNull, reason: own);
+        expect(jwt(context)['authorities-claim-expressions'], isNull);
+        expect(jwt(context)['authority-prefix'], 'ROLE_');
+      });
+    }
   });
 
   group('nothing is configured', () {

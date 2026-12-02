@@ -135,7 +135,7 @@ void main() {
           );
         final grant = _codeGrant(_registration());
         final now = DateTime.utc(2026, 10, 28, 12);
-        final response = await DefaultAuthorizationCodeTokenResponseClient(
+        final response = await RestClientAuthorizationCodeTokenResponseClient(
           transport,
           clock: () => now,
         ).getTokenResponse(grant);
@@ -175,7 +175,7 @@ void main() {
           200,
           json: {'access_token': 'at', 'token_type': 'Bearer'},
         );
-      await DefaultAuthorizationCodeTokenResponseClient(transport)
+      await RestClientAuthorizationCodeTokenResponseClient(transport)
           .getTokenResponse(
             _codeGrant(
               _registration(
@@ -203,7 +203,7 @@ void main() {
           200,
           json: {'access_token': 'at', 'token_type': 'Bearer'},
         );
-      await DefaultAuthorizationCodeTokenResponseClient(transport)
+      await RestClientAuthorizationCodeTokenResponseClient(transport)
           .getTokenResponse(
             _codeGrant(
               _registration(
@@ -219,7 +219,7 @@ void main() {
 
     test('an unsupported authentication method fails', () {
       expect(
-        DefaultAuthorizationCodeTokenResponseClient(MockHttpTransport())
+        RestClientAuthorizationCodeTokenResponseClient(MockHttpTransport())
             .getTokenResponse(
               _codeGrant(
                 _registration(
@@ -249,7 +249,7 @@ void main() {
           HttpMethod.post,
           'https://sso.test/token',
         ).respond(status, json: json, body: body);
-      return DefaultAuthorizationCodeTokenResponseClient(transport)
+      return RestClientAuthorizationCodeTokenResponseClient(transport)
           .getTokenResponse(_codeGrant(_registration()));
     }
 
@@ -355,7 +355,7 @@ void main() {
           HttpTransportException('connection refused'),
         );
       await expectLater(
-        DefaultAuthorizationCodeTokenResponseClient(transport)
+        RestClientAuthorizationCodeTokenResponseClient(transport)
             .getTokenResponse(_codeGrant(_registration())),
         failsWith('invalid_token_response'),
       );
@@ -370,7 +370,7 @@ void main() {
           HttpTransportException('connection refused'),
         );
       await expectLater(
-        DefaultAuthorizationCodeTokenResponseClient(unreachable)
+        RestClientAuthorizationCodeTokenResponseClient(unreachable)
             .getTokenResponse(_codeGrant(_registration())),
         throwsA(
           isA<OAuth2AuthorizationException>().having(
@@ -389,7 +389,7 @@ void main() {
       );
       addTearDown(filtered.close);
       await expectLater(
-        DefaultAuthorizationCodeTokenResponseClient(filtered)
+        RestClientAuthorizationCodeTokenResponseClient(filtered)
             .getTokenResponse(_codeGrant(_registration())),
         throwsA(
           isA<OAuth2AuthorizationException>()
@@ -421,18 +421,19 @@ void main() {
           json: {'access_token': 'new', 'token_type': 'Bearer'},
         );
       final old = OAuth2RefreshToken('rt');
-      final response = await DefaultRefreshTokenTokenResponseClient(transport)
-          .getTokenResponse(
-            OAuth2RefreshTokenGrantRequest(
-              _registration(),
-              OAuth2AccessToken(
-                TokenType.bearer,
-                'old',
-                scopes: {'openid', 'profile'},
-              ),
-              old,
-            ),
-          );
+      final response =
+          await RestClientRefreshTokenTokenResponseClient(transport)
+              .getTokenResponse(
+                OAuth2RefreshTokenGrantRequest(
+                  _registration(),
+                  OAuth2AccessToken(
+                    TokenType.bearer,
+                    'old',
+                    scopes: {'openid', 'profile'},
+                  ),
+                  old,
+                ),
+              );
       expect(_form(transport.lastRequest), {
         'grant_type': 'refresh_token',
         'refresh_token': 'rt',
@@ -452,7 +453,7 @@ void main() {
             'expires_in': 60,
           },
         );
-      await DefaultClientCredentialsTokenResponseClient(transport)
+      await RestClientClientCredentialsTokenResponseClient(transport)
           .getTokenResponse(
             OAuth2ClientCredentialsGrantRequest(
               _registration(

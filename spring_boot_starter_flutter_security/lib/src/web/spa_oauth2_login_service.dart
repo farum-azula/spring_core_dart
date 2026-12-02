@@ -99,7 +99,7 @@ class SpaOAuth2LoginService implements OAuth2LoginService {
     SecurityContextHolderStrategy? securityContextHolderStrategy,
     DateTime Function()? clock,
     this.requestLifetime = const Duration(minutes: 10),
-  }) : idTokenDecoder = idTokenDecoder ?? TokenEndpointOidcIdTokenDecoder(),
+  }) : idTokenDecoder = idTokenDecoder ?? JwkSetOidcIdTokenDecoder(null),
        securityContextHolderStrategy =
            securityContextHolderStrategy ??
            SecurityContextHolder.getContextHolderStrategy(),
@@ -159,7 +159,11 @@ class SpaOAuth2LoginService implements OAuth2LoginService {
   /// Revokes the tokens in [logout]; without one they are not revoked.
   final OAuth2TokenRevocationClient? revocationClient;
 
-  /// Decodes and checks the ID token.
+  /// Decodes and checks the ID token: its signature with the provider's
+  /// JWK Set (fetched by the browser, so the provider's JWK Set endpoint
+  /// must allow the app's origin, as its token endpoint does), then its
+  /// claims (a `JwkSetOidcIdTokenDecoder` by default, the OAuth2 client's
+  /// `oidcIdTokenDecoder` bean in the package's bean).
   final OidcIdTokenDecoder idTokenDecoder;
 
   /// Maps the user's authorities.
@@ -571,9 +575,16 @@ class SpaOAuth2LoginService implements OAuth2LoginService {
         ),
       );
     }
+    // The mapped authorities and the factor of this login, as Spring
+    // Security 7's OAuth2LoginAuthenticationProvider adds it.
     final authentication = OAuth2AuthenticationToken(
       user,
-      authoritiesMapper.mapAuthorities(user.authorities),
+      {
+        ...authoritiesMapper.mapAuthorities(user.authorities),
+        FactorGrantedAuthority.fromAuthority(
+          FactorGrantedAuthority.authorizationCodeAuthority,
+        ),
+      },
       registrationId,
     );
     if (_authentication case final previous?

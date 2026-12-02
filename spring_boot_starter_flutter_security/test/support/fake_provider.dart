@@ -3,6 +3,7 @@
 // PKCE and client authentication checks, user info and revocation. Tests
 // change its fields to make it misbehave (another issuer, a wrong nonce, ...).
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter_security.dart';
@@ -11,7 +12,8 @@ import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 const issuer = 'https://sso.test/realms/neon';
 const clientId = 'neon-app';
 
-/// A JWT whose signature nobody checks here (the app trusts TLS).
+/// A JWT with a signature that verifies with no key, for the tests of
+/// what is refused before the signature (`alg: none`).
 String jwt(Map<String, Object?> claims, {String alg = 'RS256'}) {
   String part(Object json) =>
       base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
@@ -19,6 +21,33 @@ String jwt(Map<String, Object?> claims, {String alg = 'RS256'}) {
 }
 
 int seconds(DateTime time) => time.millisecondsSinceEpoch ~/ 1000;
+
+/// The provider's signing key: ID tokens are verified with its JWK Set by
+/// default, so the fake provider signs them (ES256).
+final SoftwareDPoPKey providerKey = SoftwareDPoPKey.generate();
+
+/// [claims] as an ES256 JWT signed with [providerKey].
+Future<String> signedJwt(Map<String, Object?> claims) async {
+  String part(Object json) =>
+      base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+  final input =
+      '${part({'alg': 'ES256', 'kid': 'k1', 'typ': 'JWT'})}.${part(claims)}';
+  final signature = await providerKey.sign(
+    Uint8List.fromList(ascii.encode(input)),
+  );
+  return '$input.${base64Url.encode(signature).replaceAll('=', '')}';
+}
+
+/// The decoder of the fake provider's ID tokens: the starter's, with
+/// ES256.
+OidcIdTokenDecoder providerDecoder(
+  HttpTransport transport, {
+  DateTime Function()? clock,
+}) => JwkSetOidcIdTokenDecoder(
+  transport,
+  algorithms: const {'ES256'},
+  clock: clock,
+);
 
 final class _Grant {
   _Grant(this.challenge, this.redirectUri, this.nonce, this.scope);
@@ -35,6 +64,18 @@ final class FakeProvider {
         HttpMethod.get,
         '$issuer/.well-known/openid-configuration',
       ).respondWith((_) => _json(200, metadata()))
+      ..when(HttpMethod.get, 'https://sso.test/certs').respondWith(
+        (_) => _json(200, {
+          'keys': [
+            {
+              ...providerKey.publicJwk,
+              'kid': 'k1',
+              'use': 'sig',
+              'alg': 'ES256',
+            },
+          ],
+        }),
+      )
       ..when(HttpMethod.post, 'https://sso.test/token').respondWith(_token)
       ..when(HttpMethod.get, 'https://sso.test/userinfo').respondWith(_userInfo)
       ..when(HttpMethod.post, 'https://sso.test/revoke').respondWith(_revoke)
@@ -110,9 +151,9 @@ final class FakeProvider {
     );
   }
 
-  String idToken({String? nonce}) {
+  Future<String> idToken({String? nonce}) async {
     final issuedAt = now.subtract(idTokenAge);
-    final token = jwt({
+    final token = await signedJwt({
       'iss': issuedIssuer,
       'sub': subject,
       'aud': audience,
@@ -190,7 +231,7 @@ final class FakeProvider {
       'refresh_token': ?refresh,
       'scope': scope,
       if (sendIdToken && scope.split(' ').contains('openid'))
-        'id_token': idToken(nonce: nonce),
+        'id_token': await idToken(nonce: nonce),
     });
   }
 
@@ -331,7 +372,13 @@ final class LoginFixture {
                   transport: provider.transport,
                 )
                 .authorizationCode()
-                .refreshToken(clock: () => provider.now)
+                .refreshToken(
+                  clock: () => provider.now,
+                  idTokenDecoder: providerDecoder(
+                    provider.transport,
+                    clock: () => provider.now,
+                  ),
+                )
                 .clientCredentials(clock: () => provider.now)
                 .build(),
       );
@@ -348,7 +395,7 @@ final class LoginFixture {
     clientRegistrationRepository: repository,
     authorizedClientService: clients,
     secretStore: secretStore ?? store,
-    accessTokenResponseClient: DefaultAuthorizationCodeTokenResponseClient(
+    accessTokenResponseClient: RestClientAuthorizationCodeTokenResponseClient(
       provider.transport,
       clock: () => provider.now,
     ),
@@ -358,7 +405,10 @@ final class LoginFixture {
     authorizedClientManager: manager,
     revocationClient: OAuth2TokenRevocationClient(provider.transport),
     dPoPKey: dPoPKey,
-    idTokenDecoder: TokenEndpointOidcIdTokenDecoder(clock: () => provider.now),
+    idTokenDecoder: providerDecoder(
+      provider.transport,
+      clock: () => provider.now,
+    ),
     authoritiesMapper: mapper,
     eventPublisher: _Events(events),
     securityContextHolderStrategy: strategy,

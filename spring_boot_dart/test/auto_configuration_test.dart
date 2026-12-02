@@ -372,6 +372,45 @@ void main() {
       context.close();
     });
 
+    test('spring.json.factory.constraints.*, as Boot 4.1', () {
+      final defaults = run([app], const []);
+      expect(
+        defaults.getBean<ObjectMapper>().streamReadConstraints,
+        const StreamReadConstraints(),
+      );
+      defaults.close();
+      final context = run(
+        [app],
+        [
+          '--spring.json.factory.constraints.read.max-nesting-depth=2',
+          '--spring.json.factory.constraints.read.max-document-length=100',
+          '--spring.json.factory.constraints.read.max-token-count=50',
+          '--spring.json.factory.constraints.read.max-number-length=5',
+          '--spring.json.factory.constraints.read.max-string-length=40',
+          '--spring.json.factory.constraints.read.max-name-length=30',
+          '--spring.json.factory.constraints.write.max-nesting-depth=3',
+        ],
+      );
+      final mapper = context.getBean<ObjectMapper>();
+      expect(
+        mapper.streamReadConstraints,
+        const StreamReadConstraints(
+          maxNestingDepth: 2,
+          maxDocumentLength: 100,
+          maxTokenCount: 50,
+          maxNumberLength: 5,
+          maxStringLength: 40,
+          maxNameLength: 30,
+        ),
+      );
+      expect(mapper.streamWriteConstraints.maxNestingDepth, 3);
+      expect(
+        () => mapper.readValue<Object?>('[[[1]]]'),
+        throwsA(isA<JsonMappingException>()),
+      );
+      context.close();
+    });
+
     test('JsonSerializer / JsonDeserializer beans (@JsonComponent)', () {
       final context = run([
         BeanModule('json', [

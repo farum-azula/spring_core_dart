@@ -201,6 +201,7 @@ void main() {
         'name': 'root', // preferred_username, not Keycloak's id
         'roles': ['ADMIN', 'USER'],
         'authorities': [
+          'FACTOR_AUTHORIZATION_CODE', // the login's factor (Spring 7)
           'OIDC_USER',
           'ROLE_ADMIN',
           'ROLE_USER',
@@ -260,7 +261,7 @@ void main() {
             json: {
               'name': 'root',
               'roles': ['ADMIN', 'USER'],
-              'authorities': ['ROLE_ADMIN', 'ROLE_USER'],
+              'authorities': ['FACTOR_BEARER', 'ROLE_ADMIN', 'ROLE_USER'],
             },
           );
       await app.mockMvc

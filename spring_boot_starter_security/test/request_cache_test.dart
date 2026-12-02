@@ -88,6 +88,37 @@ void main() {
       cache.saveRequest(post, response);
       expect(cache.getRedirectUrl(post), isNull);
     });
+
+    test("the browser's background requests are not saved (Spring Security "
+        '7.2)', () async {
+      for (final path in [
+        '/apple-touch-icon.png',
+        '/apple-touch-icon-precomposed.png',
+        '/apple-touch-icon-152x152.png',
+        '/manifest.json',
+        '/manifest.webmanifest',
+        '/browserconfig.xml',
+        '/.well-known/appspecific/com.chrome.devtools.json',
+      ]) {
+        expect(await saved(path), isNull, reason: path);
+      }
+      // Only those paths: pages of the same names elsewhere are saved.
+      for (final path in [
+        '/docs/manifest.json',
+        '/apple-touch-icon.jpg',
+        '/manifest',
+        '/.well-known/appspecific/other.json',
+      ]) {
+        expect(await saved(path), '$path?continue', reason: path);
+      }
+    });
+
+    test('a WebSocket upgrade is not saved (Spring Security 7.2)', () async {
+      expect(
+        await saved('/socket', headers: {'upgrade': 'websocket'}),
+        isNull,
+      );
+    });
   });
 
   group('a target outside this origin is never saved', () {

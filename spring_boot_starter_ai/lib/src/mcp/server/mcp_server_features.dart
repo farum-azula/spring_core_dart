@@ -76,9 +76,18 @@ final class McpMeta {
 /// sessions), the server's own requests: [createMessage], [elicit],
 /// [listRoots] and [ping].
 ///
-/// Spring AI (Java): `McpAsyncRequestContext`, `McpAsyncServerExchange`
-/// and `McpTransportContext` (one type here: every handler is
-/// asynchronous).
+/// A 2026-07-28 request has no session to ask in: its handler returns an
+/// `McpInputRequiredResult` instead, and the client asks again with its
+/// answers, which are here on that retry ([inputResponses],
+/// [elicitResult], [createMessageResult], [listRootsResult]) with the
+/// verified [requestState]. In a session, the server fulfils such a result
+/// itself, asking the client with [elicit], [createMessage] and
+/// [listRoots], and runs the handler again with the answers, so one
+/// handler serves every revision.
+///
+/// Spring AI (Java): `McpAsyncRequestContext`, `McpAsyncServerExchange`,
+/// `McpModernRequestContext` and `McpTransportContext` (one type here:
+/// every handler is asynchronous).
 final class McpRequestContext {
   /// The context of a request.
   McpRequestContext({
@@ -89,6 +98,8 @@ final class McpRequestContext {
     this.logLevel,
     this.sessionId,
     this.transport = const {},
+    this.inputResponses = const {},
+    this.requestState,
     this._notify,
     this._request,
   });
@@ -116,8 +127,76 @@ final class McpRequestContext {
   /// (`headers`) and the authenticated principal (`principal`).
   final Map<String, Object?> transport;
 
+  /// The client's answers to the input requests of the handler's
+  /// `McpInputRequiredResult`, by their keys (each the JSON of an
+  /// `ElicitResult`, a `CreateMessageResult` or a `ListRootsResult`);
+  /// empty on a first request.
+  ///
+  /// Spring AI (Java): `McpModernRequestContext.inputResponses()`.
+  final Map<String, Object?> inputResponses;
+
+  /// The state the handler gave its `McpInputRequiredResult`, verified
+  /// (the server sealed it, and opened it for this request), or `null`.
+  ///
+  /// Spring AI (Java): `McpModernRequestContext.requestState()`.
+  final String? requestState;
+
   final void Function(McpJsonRpcNotification notification)? _notify;
   final McpClientRequester? _request;
+
+  /// Whether the request is a retry with input: answers or a state.
+  bool get isRetry => inputResponses.isNotEmpty || requestState != null;
+
+  /// The client's answer under [key] as JSON, or `null` when it gave none.
+  ///
+  /// Spring AI (Java): `McpModernRequestContext.inputResponse(key, type)`.
+  Map<String, Object?>? inputResponse(String key) =>
+      switch (inputResponses[key]) {
+        final Map<String, Object?> response => response,
+        _ => null,
+      };
+
+  /// The user's answer to the elicitation of [key], or `null` before the
+  /// client answered (the first request).
+  McpElicitResult? elicitResult(String key) => switch (inputResponse(key)) {
+    final response? => McpElicitResult.fromJson(response),
+    null => null,
+  };
+
+  /// The client's model's answer to the sampling of [key], or `null`.
+  McpCreateMessageResult? createMessageResult(String key) =>
+      switch (inputResponse(key)) {
+        final response? => McpCreateMessageResult.fromJson(response),
+        null => null,
+      };
+
+  /// The client's roots asked for under [key], or `null`.
+  List<McpRoot>? listRootsResult(String key) => switch (inputResponse(key)) {
+    final response? => [
+      for (final root in McpJsonFields.objects(response, 'roots'))
+        McpRoot.fromJson(root),
+    ],
+    null => null,
+  };
+
+  /// This request asked again with the client's [inputResponses] and the
+  /// verified [requestState] (the server's, for a retry).
+  McpRequestContext withInput(
+    Map<String, Object?> inputResponses,
+    String? requestState,
+  ) => McpRequestContext(
+    protocolVersion: protocolVersion,
+    clientInfo: clientInfo,
+    clientCapabilities: clientCapabilities,
+    meta: meta,
+    logLevel: logLevel,
+    sessionId: sessionId,
+    transport: transport,
+    inputResponses: Map.unmodifiable(inputResponses),
+    requestState: requestState,
+    notify: _notify,
+    request: _request,
+  );
 
   /// The request's progress token, or `null` when the client asked for no
   /// progress.
@@ -143,7 +222,9 @@ final class McpRequestContext {
   }
 
   /// Sends the client a log message of [level] and [data]; nothing when
-  /// the client wants none of [level].
+  /// the client wants none of [level]. The 2026-07-28 revision deprecates
+  /// logging (it stays at least until the first revision on or after
+  /// 2027-07-28, which may remove it).
   ///
   /// MCP: `notifications/message`.
   void log(McpLoggingLevel level, Object? data, {String? logger}) {
@@ -159,9 +240,12 @@ final class McpRequestContext {
   }
 
   /// Asks the client's model, as [request] says. A request without a
-  /// session to answer in (stateless, 2026-07-28), or a client without
-  /// the `sampling` capability, is an [McpError]; so is no answer within
-  /// the server's `requestTimeout`.
+  /// session to answer in (stateless, 2026-07-28: return an
+  /// `McpInputRequiredResult` there), or a client without the `sampling`
+  /// capability, is an [McpError]; so is no answer within the server's
+  /// `requestTimeout`. Sampling is deprecated in the 2026-07-28 revision
+  /// (removed at the earliest in the first revision on or after
+  /// 2027-07-28).
   ///
   /// MCP: `sampling/createMessage`. Spring AI (Java):
   /// `McpAsyncServerExchange.createMessage`.
@@ -197,7 +281,9 @@ final class McpRequestContext {
   }
 
   /// The client's roots. A client without the `roots` capability is an
-  /// [McpError], as for [createMessage].
+  /// [McpError], as for [createMessage]. Roots are deprecated in the
+  /// 2026-07-28 revision (removed at the earliest in the first revision on
+  /// or after 2027-07-28).
   ///
   /// MCP: `roots/list`. Spring AI (Java): `McpAsyncServerExchange.listRoots`.
   Future<List<McpRoot>> listRoots() async {
@@ -262,9 +348,10 @@ final class McpToolSpecification {
   /// The client capabilities a 2026-07-28 call needs, or `-32021`.
   final List<McpClientCapability> requiredCapabilities;
 
-  /// Runs the tool. An [McpError] it throws is the client's error; any
-  /// other exception becomes a result with `isError`.
-  final FutureOr<McpCallToolResult> Function(
+  /// Runs the tool: its result, or an `McpInputRequiredResult` that asks
+  /// the client for input first. An [McpError] it throws is the client's
+  /// error; any other exception becomes a result with `isError`.
+  final FutureOr<McpCallToolOutcome> Function(
     McpRequestContext context,
     Map<String, Object?> arguments,
   )
@@ -297,8 +384,8 @@ final class McpResourceSpecification {
   /// Who may keep it (its `cacheScope`).
   final McpCacheScope cacheScope;
 
-  /// Reads the resource.
-  final FutureOr<McpReadResourceResult> Function(
+  /// Reads the resource: its contents, or an `McpInputRequiredResult`.
+  final FutureOr<McpReadResourceOutcome> Function(
     McpRequestContext context,
     String uri,
   )
@@ -336,8 +423,8 @@ final class McpResourceTemplateSpecification {
   final McpUriTemplate template;
 
   /// Reads the resource of a URI, with the template's variables by
-  /// name.
-  final FutureOr<McpReadResourceResult> Function(
+  /// name: its contents, or an `McpInputRequiredResult`.
+  final FutureOr<McpReadResourceOutcome> Function(
     McpRequestContext context,
     String uri,
     Map<String, String> variables,
@@ -364,8 +451,8 @@ final class McpPromptSpecification {
   /// The client capabilities a 2026-07-28 request needs, or `-32021`.
   final List<McpClientCapability> requiredCapabilities;
 
-  /// Writes the prompt.
-  final FutureOr<McpGetPromptResult> Function(
+  /// Writes the prompt: its messages, or an `McpInputRequiredResult`.
+  final FutureOr<McpGetPromptOutcome> Function(
     McpRequestContext context,
     Map<String, String> arguments,
   )

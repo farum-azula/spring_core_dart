@@ -121,7 +121,8 @@ void main() {
         'server.shutdown=never',
         'server.ssl.client-auth=sometimes',
         'server.session.cookie.same-site=wild',
-        'server.forward-headers-strategy=always',
+        'server.request.header.forwarded.strategy=always',
+        'server.request.header.forwarded.naming=x-forwarded-for',
       ]) {
         final parts = property.split('=');
         expect(
@@ -143,6 +144,68 @@ void main() {
         _environment({'server.session.timeout': '90'}),
       );
       expect(properties.timeout, const Duration(seconds: 90));
+    });
+
+    test('reads server.request.header.forwarded.*, as Spring Boot 4.2', () {
+      final defaults = bindServerSettings(_environment({}));
+      expect(
+        defaults.request.header.forwarded.strategy,
+        ForwardedHeaderStrategy.none,
+      );
+      expect(
+        defaults.request.header.forwarded.naming,
+        ForwardedHeaderNaming.xForwarded,
+      );
+      expect(defaults.request.header.forwarded.usePrefix, isFalse);
+      final set = bindServerSettings(
+        _environment({
+          'server.request.header.forwarded.strategy': 'web-server',
+          'server.request.header.forwarded.naming': 'rfc-7239',
+          'server.request.header.forwarded.trusted-proxies': '10.0.0.0/8, ::1',
+        }),
+      ).request.header.forwarded;
+      expect(set.strategy, ForwardedHeaderStrategy.webServer);
+      expect(set.naming, ForwardedHeaderNaming.rfc7239);
+      expect(set.trustedProxies, ['10.0.0.0/8', '::1']);
+    });
+
+    test('reads spring.mvc.apiversion.*, as Spring Boot 4.2', () {
+      final settings = bindWebSettings(
+        _environment({
+          'spring.mvc.apiversion.enabled': 'true',
+          'spring.mvc.apiversion.required': 'false',
+          'spring.mvc.apiversion.default': '1.0',
+          'spring.mvc.apiversion.supported': '1.0,1.1',
+          'spring.mvc.apiversion.detect-supported': 'false',
+          'spring.mvc.apiversion.use.header': 'API-Version',
+          'spring.mvc.apiversion.use.query-parameter': 'version',
+          'spring.mvc.apiversion.use.path-segment': '1',
+          'spring.mvc.apiversion.use.media-type-parameter'
+                  '[application/vnd.books+json]':
+              'v',
+        }),
+        MvcSettings(),
+        'mvcSettings',
+      ).apiversion;
+      expect(settings.enabled, isTrue);
+      expect(settings.required, isFalse);
+      expect(settings.defaultVersion, '1.0');
+      expect(settings.supported, ['1.0', '1.1']);
+      expect(settings.detectSupported, isFalse);
+      expect(settings.use.header, 'API-Version');
+      expect(settings.use.queryParameter, 'version');
+      expect(settings.use.pathSegment, 1);
+      expect(settings.use.mediaTypeParameter, {
+        'application/vnd.books+json': 'v',
+      });
+      final none = bindWebSettings(
+        _environment({}),
+        MvcSettings(),
+        'mvcSettings',
+      ).apiversion;
+      expect(none.enabled, isFalse);
+      expect(none.required, isNull);
+      expect(none.use.mediaTypeParameter, isEmpty);
     });
 
     test('reads spring.web.multipart.*', () {

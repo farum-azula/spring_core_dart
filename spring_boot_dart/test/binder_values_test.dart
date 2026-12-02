@@ -176,6 +176,53 @@ final needyIntrospection = Introspection<Needy>(
   ),
 );
 
+class Timed {
+  const Timed(this.name, this.timeout, this.hosts, this.unresolved);
+  final String name;
+  final Duration timeout;
+  final List<String> hosts;
+  final String unresolved;
+}
+
+final timedIntrospection = Introspection<Timed>(
+  properties: const [],
+  constructor: IntrospectedConstructor<Timed>(
+    parameters: const [
+      IntrospectedParameter(
+        'name',
+        type: ClassType<String>(),
+        isRequired: true,
+      ),
+      IntrospectedParameter(
+        'timeout',
+        type: ClassType<Duration>(),
+        isRequired: true,
+        annotations: [DefaultValue(r'${defaults.timeout:7s}')],
+      ),
+      IntrospectedParameter(
+        'hosts',
+        type: ListType<String>(ClassType<String>()),
+        isRequired: true,
+        annotations: [
+          DefaultValue([r'${defaults.host}', 'b']),
+        ],
+      ),
+      IntrospectedParameter(
+        'unresolved',
+        type: ClassType<String>(),
+        isRequired: true,
+        annotations: [DefaultValue(r'${nowhere}')],
+      ),
+    ],
+    create: (p, n) => Timed(
+      p[0]! as String,
+      p[1]! as Duration,
+      p[2]! as List<String>,
+      p[3]! as String,
+    ),
+  ),
+);
+
 final holderIntrospection = Introspection<Holder>(
   properties: [
     _read<Holder>(
@@ -247,6 +294,7 @@ void main() {
         poolIntrospection,
         needyIntrospection,
         holderIntrospection,
+        timedIntrospection,
       ]),
   );
 
@@ -264,6 +312,23 @@ void main() {
   }
 
   group('constructor parameters without a property', () {
+    test(r'resolve ${...} in their @DefaultValue first, as Boot 4.2', () {
+      final timed = binder({
+        'app.name': 'x',
+        'defaults.host': 'a',
+      }).bind('app', const ClassType<Timed>()).get();
+      expect(timed.timeout, const Duration(seconds: 7));
+      expect(timed.hosts, ['a', 'b']);
+      expect(timed.unresolved, r'${nowhere}');
+      final configured = binder({
+        'app.name': 'x',
+        'defaults.timeout': '2m',
+        'defaults.host': 'c',
+      }).bind('app', const ClassType<Timed>()).get();
+      expect(configured.timeout, const Duration(minutes: 2));
+      expect(configured.hosts, ['c', 'b']);
+    });
+
     test('get their @DefaultValue by type', () {
       final pool = binder({
         'app.name': 'main',

@@ -434,7 +434,7 @@ as bearer tokens. It applies when `spring.supabase.url` is set and
 | `audiences` | `authenticated` |
 | `required-claims.role` | `authenticated` |
 | `require-expiry` | `true` |
-| `authorities-claim-name` | `app_metadata.roles` |
+| `authorities-claim-expressions` | `[app_metadata][roles]` (SpEL over the claims, Spring Boot 4.1's key) |
 | `authority-prefix` | `ROLE_` |
 
 So a token must be signed by one of the project's keys with ES256 or
@@ -444,9 +444,9 @@ tokens too; as bearer tokens they are refused (their role is another).
 Roles come from `app_metadata.roles` only, as `ROLE_<role>`:
 `user_metadata` is never read, since a user can write it. An anonymous
 sign-in (`is_anonymous`) is a user with the role `authenticated` and no
-roles. A top-level claim literally named `app_metadata.roles` would be
-read before the nested one; only the project's own access token hook can
-write top-level claims, a user cannot.
+roles. Every token login also gets `FACTOR_BEARER`, Spring Security 7's
+factor authority. DPoP-bound tokens are not accepted: DPoP is opt-in, a
+chain of your own with `oauth2ResourceServer((s) => s.jwt().dPoP())`.
 
 ```dart
 @PreAuthorize("hasRole('editor')")
@@ -462,8 +462,12 @@ for any user: on a server only.
 **Overriding.** The defaults have the lowest precedence (below the
 application's files, above its `defaultProperties`): whatever the
 application sets under `spring.security.oauth2.resourceserver.jwt.*`
-wins, key by key. The filter chain is not changed; a chain of your own
-works as with any resource server.
+wins, key by key. An application that reads its authorities from a
+claim of its own (`authorities-claim-name` or
+`authorities-claim-delimiter`, which Spring Boot refuses next to an
+expression) gets no `authorities-claim-expressions` default. The filter
+chain is not changed; a chain of your own works as with any resource
+server.
 
 ## Rate limiting on a server: the database function
 

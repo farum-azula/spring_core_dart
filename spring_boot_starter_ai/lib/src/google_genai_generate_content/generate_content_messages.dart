@@ -375,7 +375,7 @@ class GeminiGenerateContentResponse {
   /// The tokens used.
   final GeminiUsageMetadata? usageMetadata;
 
-  /// The model that answered, such as `gemini-2.5-flash-image`.
+  /// The model that answered, such as `gemini-3.1-flash-image`.
   final String? modelVersion;
 
   /// The answer's id.

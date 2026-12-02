@@ -21,7 +21,8 @@ const _log = SpringLog('spring.web.mvc');
 /// `@ExceptionHandler`, and the dispatcher hands it the errors no
 /// exception handler answered. The result's type decides the response,
 /// and the mapping's `produces` and the request's `Accept` header decide
-/// the media type (a 406 when they do not meet).
+/// the media type (a 406 when they do not meet, or when `Accept` does not
+/// parse).
 /// `@ResponseStatus(value)` sets the status of a normal answer;
 /// `@ResponseStatus(value, reason: ...)` turns any result into a problem
 /// with that detail.
@@ -88,7 +89,8 @@ final class ResponseWriter {
   /// the mapping. Completes when the body is written; for a stream, when
   /// it ends or the client goes away. Throws an
   /// `HttpMediaTypeNotAcceptableException` when the client accepts no
-  /// type the result can be written as.
+  /// type the result can be written as, or sent an `Accept` that does not
+  /// parse (Spring Framework 7.1's strict rules: a 406).
   Future<void> writeResult(
     Object? result,
     ServerHttpRequest request,
@@ -221,15 +223,16 @@ final class ResponseWriter {
       return await _writeByteStream(body, response, produces);
     }
     if (body is ProblemDetail) {
-      body.instance ??= Uri.parse(request.path);
       return await _writeBytes(
         response,
         utf8.encode(jsonEncode(body.toJson())),
         response.headers.contentType ?? MediaType.applicationProblemJson,
       );
     }
-    final accept = _accept(request);
     final declared = response.headers.contentType;
+    // The Accept header is read only when the type is not set already, as
+    // Spring reads it only to choose one.
+    final accept = declared == null ? _accept(request) : const <MediaType>[];
     if (body is String) {
       final type =
           declared ??
@@ -294,8 +297,8 @@ final class ResponseWriter {
           return byQuality != 0 ? byQuality : a.$1.compareTo(b.$1);
         });
       return [for (final (_, type) in indexed) type];
-    } on InvalidMediaTypeException {
-      return [MediaType.parse(MediaType.all)];
+    } on InvalidMediaTypeException catch (error) {
+      throw HttpMediaTypeNotAcceptableException.unparsableAccept(error.reason);
     }
   }
 
@@ -315,14 +318,15 @@ final class ResponseWriter {
   }
 
   /// Writes [problem] as `application/problem+json` with its status, and
-  /// closes the response. A problem without `instance` gets the request
-  /// path.
+  /// closes the response. Its `instance` stays as it is: Spring Framework
+  /// 7.1 no longer fills it with the request path (RFC 9457 makes it a URI
+  /// of this occurrence of the problem, which a path is not). Set it on the
+  /// problem, or in an `@ExceptionHandler`, where one is wanted.
   Future<void> writeProblem(
     ProblemDetail problem,
     ServerHttpRequest request,
     ServerHttpResponse response,
   ) {
-    problem.instance ??= Uri.parse(request.path);
     response
       ..statusCode = problem.status
       ..headers.contentType = MediaType.applicationProblemJson;

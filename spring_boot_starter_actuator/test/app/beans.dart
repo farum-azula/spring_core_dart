@@ -51,7 +51,7 @@ class FeaturesEndpoint {
 }
 
 /// An endpoint with query parameters: `/actuator/echo?text=...&times=2`.
-@Endpoint(id: 'echo', enableByDefault: false)
+@Endpoint(id: 'echo', defaultAccess: EndpointAccess.none)
 class EchoEndpoint {
   @ReadOperation()
   Map<String, Object?> echo(String text, {int times = 1, String? suffix}) => {

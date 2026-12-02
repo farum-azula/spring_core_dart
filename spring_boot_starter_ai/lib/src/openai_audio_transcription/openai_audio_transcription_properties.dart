@@ -15,9 +15,13 @@ import 'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_aud
 ///       api-key: ${OPENAI_API_KEY}
 ///       audio:
 ///         transcription:
-///           model: gpt-4o-transcribe
-///           language: en
+///           model: gpt-transcribe
+///           response-format: json
 /// ```
+///
+/// `gpt-transcribe` is OpenAI's model for recorded speech; `whisper-1`,
+/// `gpt-4o-transcribe`, `gpt-4o-mini-transcribe` and
+/// `gpt-4o-transcribe-diarize` shut down on 26 February 2027.
 ///
 /// Spring AI (Java): `OpenAiAudioTranscriptionProperties`
 /// (`spring.ai.openai.audio.transcription.*`, without the `.options`
@@ -63,7 +67,7 @@ class OpenAiAudioTranscriptionProperties {
   /// (`2024-10-21` on a deployment's path).
   String? microsoftFoundryServiceVersion;
 
-  /// The model, such as `gpt-4o-transcribe`. Required: no default model.
+  /// The model, such as `gpt-transcribe`. Required: no default model.
   String? model;
 
   /// The format of the answer: `json`, `text`, `srt`, `verbose_json`,
@@ -76,7 +80,9 @@ class OpenAiAudioTranscriptionProperties {
   /// Default: none.
   String? prompt;
 
-  /// The language of the audio, in ISO-639-1 (`en`). Default: none
+  /// The language of the audio, in ISO-639-1 (`en`), for `whisper-1` and
+  /// the `gpt-4o-*` models (`gpt-transcribe` takes a list, `languages`,
+  /// in its place, which this starter does not send yet). Default: none
   /// (heard).
   String? language;
 

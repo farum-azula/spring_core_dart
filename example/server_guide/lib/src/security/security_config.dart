@@ -92,7 +92,9 @@ class SecurityConfig {
             .defaultSuccessUrl(app.webUrl, alwaysUse: true)
             .failureUrl('${app.webUrl}?login=failed'),
       )
-      .oauth2ResourceServer((server) => server.jwt())
+      // The Flutter guide's tokens are bound to its key (DPoP): opt-in,
+      // as in Spring Security 7.1 and later.
+      .oauth2ResourceServer((server) => server.jwt().dPoP())
       .logout(
         (logout) => logout
             .logoutUrl('/api/logout')

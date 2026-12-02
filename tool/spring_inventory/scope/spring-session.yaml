@@ -1,0 +1,95 @@
+# Spring Session 4.2.0 (project spring-session): the parts of the
+# artifacts that are in which the port leaves out (out, with the kind),
+# misses (gap, with where it is planned) or names otherwise (names).
+# The rule format is the one at the top of ../scope.yaml. The port's
+# sessions are the web starter's (HttpSession, HttpSessionRepository,
+# HttpSessionFilter); the repository is replaceable, the ready stores
+# other than memory are missing.
+
+types:
+  # The reactive (WebFlux) stack.
+  - match: org.springframework.session.*Reactive*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.session.web.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.session.config.annotation.web.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.session.data.redis.config.annotation.web.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+
+  # The servlet API.
+  - match: org.springframework.session.web.context.AbstractHttpSessionApplicationInitializer
+    out: Registers the filter in a servlet container.
+    kind: jvm
+  - match: org.springframework.session.web.http.SessionEventHttpSessionListenerAdapter
+    out: Relays session events to servlet HttpSessionListeners.
+    kind: jvm
+
+  # Done another way.
+  - match: org.springframework.session.MapSession
+    out: A repository's sessions extend StoredHttpSession; InMemoryHttpSessionRepository keeps its own.
+    kind: differs
+  - match: org.springframework.session.*SessionIdGenerator
+    out: A repository makes its sessions' ids itself (HttpSessionRepository.createSession and changeSessionId).
+    kind: differs
+  - match: org.springframework.session.config.annotation.web.http.*
+    out: The web starter's auto-configuration puts the HttpSessionRepository bean behind HttpSessionFilter; no annotation turns it on.
+    kind: differs
+  - match: org.springframework.session.web.http.Cookie*
+    out: The web starter's HttpSessionManager reads and writes the session cookie, configured by server.servlet.session.cookie.* (HttpSessionProperties). The tool finds the web package's CookieValue annotation under CookieSerializer.CookieValue without this rule.
+    kind: differs
+  - match: org.springframework.session.web.http.DefaultCookieSerializer
+    out: The web starter's HttpSessionManager reads and writes the session cookie, configured by server.servlet.session.cookie.* (HttpSessionProperties).
+    kind: differs
+
+  # The shared session store, planned in the security starter's roadmap.
+  - match: org.springframework.session.FindByIndexNameSessionRepository
+    gap: roadmap/spring_boot_starter_security.md
+    note: Finding a user's sessions in a shared store (the principal-name index), for session concurrency across instances; SessionRegistryImpl keeps the ids in one process today.
+  - match: org.springframework.session.*IndexResolver
+    gap: roadmap/spring_boot_starter_security.md
+    note: Finding a user's sessions in a shared store (the principal-name index), for session concurrency across instances.
+  - match: org.springframework.session.FlushMode
+    gap: roadmap/spring_boot_starter_security.md
+    note: When a shared session store writes changes (with the shared store).
+  - match: org.springframework.session.SaveMode
+    gap: roadmap/spring_boot_starter_security.md
+    note: Which attributes a shared session store writes (with the shared store).
+  - match: org.springframework.session.config.SessionRepositoryCustomizer
+    gap: roadmap/spring_boot_starter_security.md
+    note: Customizing a ready session store (its SQL, its keys), with the shared store.
+  - match: org.springframework.session.security.SpringSessionBackedSessionRegistry
+    gap: roadmap/spring_boot_starter_security.md
+    note: Session concurrency over a shared session store; SessionRegistryImpl counts in one process today.
+  - match: org.springframework.session.security.web.authentication.SpringSessionRememberMeServices
+    gap: roadmap/spring_boot_starter_security.md
+    note: Remember-me as a longer session lifetime (remember-me is planned in the security starter).
+
+  # Gaps no roadmap plans.
+  - match: org.springframework.session.events.*
+    gap: unplanned
+    note: Session lifecycle events (created, deleted, destroyed, expired); the web starter publishes none.
+  - match: org.springframework.session.web.http.*HttpSessionIdResolver
+    gap: unplanned
+    note: Session ids from a header (X-Auth-Token) or a custom resolver; the web starter reads the cookie only.
+  - match: org.springframework.session.web.socket.*
+    gap: unplanned
+    note: WebSocket connections that keep the HTTP session alive and close when it ends (the STOMP broker integration).
+
+packages:
+  - match: org.springframework.session.jdbc
+    gap: roadmap/spring_boot_starter_security.md
+    note: Sessions in a database (JdbcIndexedSessionRepository), the shared session store; an application can implement HttpSessionRepository over the data starter today.
+  - match: org.springframework.session.data.redis
+    gap: roadmap/spring_boot_starter_data.md
+    note: Sessions in Redis (spring.session.store-type=redis), planned with Redis in the data starter, which the owner postponed indefinitely (November 2026).
+
+names:
+  org.springframework.session.Session: StoredHttpSession
+  org.springframework.session.SessionRepository: HttpSessionRepository
+  org.springframework.session.MapSessionRepository: InMemoryHttpSessionRepository
+  org.springframework.session.web.http.SessionRepositoryFilter: HttpSessionFilter

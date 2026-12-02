@@ -440,7 +440,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 207,
+      "line": 211,
       "injects": [],
       "members": [
         {
@@ -471,7 +471,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 312,
+      "line": 316,
       "injects": [],
       "members": [
         {
@@ -502,7 +502,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 159,
+      "line": 163,
       "injects": [],
       "members": [
         {
@@ -552,7 +552,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 247,
+      "line": 251,
       "injects": [],
       "members": [
         {
@@ -583,7 +583,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 130,
+      "line": 134,
       "injects": [],
       "members": [
         {
@@ -615,7 +615,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 190,
+      "line": 194,
       "injects": [],
       "members": [
         {
@@ -646,7 +646,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 177,
+      "line": 181,
       "injects": [],
       "members": [
         {
@@ -694,7 +694,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 364,
+      "line": 368,
       "injects": [],
       "members": [
         {
@@ -761,7 +761,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 351,
+      "line": 355,
       "injects": [],
       "members": [
         {
@@ -795,7 +795,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 385,
+      "line": 389,
       "injects": [],
       "members": [
         {
@@ -826,7 +826,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 280,
+      "line": 284,
       "injects": [],
       "members": [
         {
@@ -857,7 +857,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 267,
+      "line": 271,
       "injects": [],
       "members": [
         {
@@ -889,7 +889,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 297,
+      "line": 301,
       "injects": [],
       "members": [
         {
@@ -920,7 +920,7 @@
         "springBootStarterOauth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_oauth2_client/src/oauth2_client_auto_configuration.dart",
-      "line": 227,
+      "line": 231,
       "injects": [],
       "members": [
         {

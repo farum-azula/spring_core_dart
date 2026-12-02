@@ -27,10 +27,14 @@ void main() {
   String token(Map<String, Object?> changes) =>
       sign(keys, userClaims(project.issuer, changes: changes));
 
+  // The roles of the token's user: its authorities without the factor of
+  // the bearer token login, FACTOR_BEARER, which every token gets last.
   Future<Object?> authorities(String bearer) async {
     final answer = await server.me(bearer);
     expect(answer.status, 200, reason: answer.text);
-    return (answer.json! as Map<String, Object?>)['authorities'];
+    final all = (answer.json! as Map<String, Object?>)['authorities']!;
+    expect((all as List<Object?>).last, 'FACTOR_BEARER');
+    return all.sublist(0, all.length - 1);
   }
 
   Future<void> forbidden(String bearer) async {
@@ -128,20 +132,20 @@ void main() {
   // Not a way in for a user: the top-level claims of a token are written
   // by Auth alone (a user writes inside user_metadata only); a project's
   // own custom access token hook could add such a claim.
-  test('a top-level claim literally named app_metadata.roles is read, and '
-      'before the roles inside app_metadata', () async {
+  test('a top-level claim literally named app_metadata.roles gives nothing: '
+      'the expression reads the roles inside app_metadata only', () async {
     final dotted = token({
       'app_metadata.roles': ['ADMIN'],
     });
-    expect(await authorities(dotted), ['ROLE_ADMIN']);
-    expect((await server.get('/api/admin', bearer: dotted)).status, 200);
+    expect(await authorities(dotted), isEmpty);
+    expect((await server.get('/api/admin', bearer: dotted)).status, 403);
     final both = token({
       'app_metadata': {
         'roles': ['USER'],
       },
       'app_metadata.roles': ['ADMIN'],
     });
-    expect(await authorities(both), ['ROLE_ADMIN']);
+    expect(await authorities(both), ['ROLE_USER']);
   });
 
   test('an anonymous sign-in (is_anonymous) is a user, without '
@@ -153,7 +157,10 @@ void main() {
     });
     final answer = await server.me(anonymous);
     expect(answer.status, 200);
-    expect(answer.json, {'name': userId, 'authorities': <Object?>[]});
+    expect(answer.json, {
+      'name': userId,
+      'authorities': ['FACTOR_BEARER'],
+    });
     await forbidden(anonymous);
   });
 

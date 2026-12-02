@@ -92,7 +92,7 @@ Future<void> main(List<String> args) async {
   final grant = OAuth2ClientCredentialsGrantRequest(registration);
   final jwkUrl = Uri.parse('https://sso.neon.books/certs');
 
-  final tokens = DefaultClientCredentialsTokenResponseClient(transport);
+  final tokens = RestClientClientCredentialsTokenResponseClient(transport);
   Future<void> restToken() => tokens.getTokenResponse(grant);
 
   // The token request as the starter sent it before (0.10.0): the same

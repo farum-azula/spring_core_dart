@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_web/src/api_versioning.dart';
 import 'package:spring_boot_starter_web/src/cors.dart';
 import 'package:spring_boot_starter_web/src/static_resources.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
@@ -434,4 +435,12 @@ abstract mixin class WebMvcConfigurer {
   /// mapping of `spring.mvc.static-path-pattern` when it is the same
   /// pattern, as in Spring Boot.
   void addResourceHandlers(ResourceHandlerRegistry registry) {}
+
+  /// Override to read the API version of the requests (a header, a query
+  /// parameter, a path segment, a media type parameter) and to say which
+  /// versions are served; see [ApiVersionConfigurer]. Called after
+  /// `spring.mvc.apiversion.*` is applied, only when
+  /// `spring.mvc.apiversion.enabled: true` puts the version routing in
+  /// the build.
+  void configureApiVersioning(ApiVersionConfigurer configurer) {}
 }

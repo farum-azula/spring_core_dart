@@ -3,13 +3,14 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 
 /// What may be done with an endpoint, set by
 /// `management.endpoint.<id>.access` and
-/// `management.endpoints.access.default`.
+/// `management.endpoints.access.default`, and capped by
+/// `management.endpoints.access.max-permitted`.
 ///
 /// The endpoints have read operations only so far, so [readOnly] and
 /// [unrestricted] both enable an endpoint and [none] disables it.
 ///
-/// Spring Boot (Java): `Access` (Spring Boot 3.4 and later, where it
-/// replaces `management.endpoint.<id>.enabled`).
+/// Spring Boot (Java): `Access` (Spring Boot 3.4 and later; Spring Boot 4
+/// has no `management.endpoint.<id>.enabled` any more).
 enum EndpointAccess {
   /// The endpoint is off.
   none,
@@ -18,57 +19,67 @@ enum EndpointAccess {
   readOnly,
 
   /// Every operation.
-  unrestricted,
+  unrestricted;
+
+  /// This access, at most [maxPermitted]: the lower of the two.
+  ///
+  /// Spring Boot (Java): `Access.cap`.
+  EndpointAccess cap(EndpointAccess maxPermitted) =>
+      index <= maxPermitted.index ? this : maxPermitted;
 }
 
-/// Whether an endpoint is enabled, from the properties, in this order:
+/// The access of an endpoint, from the properties, as Spring Boot 4's
+/// `PropertiesEndpointAccessResolver`: the first of
 ///
-/// 1. `management.endpoint.<id>.access` (`none` disables);
-/// 2. `management.endpoint.<id>.enabled`;
-/// 3. `management.endpoints.access.default`;
-/// 4. `management.endpoints.enabled-by-default`;
-/// 5. the endpoint's own `enableByDefault` (`true` for the built-in
-///    endpoints).
+/// 1. `management.endpoint.<id>.access`;
+/// 2. `management.endpoints.access.default`;
+/// 3. the endpoint's own [defaultAccess] (`unrestricted` for the built-in
+///    endpoints),
 ///
-/// A disabled endpoint is neither exposed nor listed. Both spellings are
-/// read: `enabled` of Spring Boot 2 and 3, `access` of Spring Boot 3.4 and
-/// later.
+/// capped by `management.endpoints.access.max-permitted` (`unrestricted`
+/// by default): `max-permitted=none` turns every endpoint off, whatever
+/// the others say. `management.endpoint.<id>.enabled` and
+/// `management.endpoints.enabled-by-default` are gone, as in Spring Boot
+/// 4: they stop the start, naming the `access` key.
 ///
 /// ```properties
-/// management.endpoints.enabled-by-default=false
-/// management.endpoint.health.enabled=true
+/// management.endpoints.access.default=none
+/// management.endpoint.health.access=read-only
 /// ```
 ///
-/// Spring Boot (Java): `@ConditionalOnAvailableEndpoint` (its enablement
+/// Throws an [ArgumentError] for a value that is not `none`, `read-only`
+/// or `unrestricted`.
+///
+/// Spring Boot (Java): `PropertiesEndpointAccessResolver.accessFor`.
+EndpointAccess endpointAccess(
+  PropertyResolver environment,
+  EndpointId id, {
+  EndpointAccess defaultAccess = EndpointAccess.unrestricted,
+}) {
+  final key = id.toLowerCaseString();
+  final access =
+      _access(environment, 'management.endpoint.$key.access') ??
+      _access(environment, 'management.endpoints.access.default') ??
+      defaultAccess;
+  return access.cap(
+    _access(environment, 'management.endpoints.access.max-permitted') ??
+        EndpointAccess.unrestricted,
+  );
+}
+
+/// Whether an endpoint is enabled: its [endpointAccess] is not
+/// [EndpointAccess.none]. A disabled endpoint is neither exposed nor
+/// listed.
+///
+/// Spring Boot (Java): `@ConditionalOnAvailableEndpoint` (its access
 /// part).
 bool isEndpointEnabled(
   PropertyResolver environment,
   EndpointId id, {
-  bool enableByDefault = true,
-}) {
-  final key = id.toLowerCaseString();
-  final access = _access(environment, 'management.endpoint.$key.access');
-  if (access != null) {
-    return access != EndpointAccess.none;
-  }
-  final enabled = environment.getPropertyAs<bool>(
-    'management.endpoint.$key.enabled',
-  );
-  if (enabled != null) {
-    return enabled;
-  }
-  final defaultAccess = _access(
-    environment,
-    'management.endpoints.access.default',
-  );
-  if (defaultAccess != null) {
-    return defaultAccess != EndpointAccess.none;
-  }
-  return environment.getPropertyAs<bool>(
-        'management.endpoints.enabled-by-default',
-      ) ??
-      enableByDefault;
-}
+  EndpointAccess defaultAccess = EndpointAccess.unrestricted,
+}) =>
+    endpointAccess(environment, id, defaultAccess: defaultAccess) !=
+    EndpointAccess.none;
 
 EndpointAccess? _access(PropertyResolver environment, String key) {
   final text = environment.getProperty(key)?.trim();

@@ -61,7 +61,24 @@ final class RequestMappingHandlerMapping
     this.validator,
     this.exceptionResolvers = const [],
     MultipartResolver? multipartResolver,
+    this.apiVersionStrategy,
   }) : multipartResolver = multipartResolver ?? MultipartResolver();
+
+  /// Reads, checks and routes by the API version of the requests (the
+  /// `mvcApiVersionStrategy` bean); `null` when the application does not
+  /// version its API, and then a mapping with `version:` stops the start.
+  ///
+  /// With it, a request handled here carries a version (or the default),
+  /// which must be supported, and the mappings of a request are chosen by
+  /// it: of those at or below it, the highest; a fixed version that is
+  /// not the request's is a 400. A missing, invalid or unsupported version
+  /// is answered once a mapping takes the path (a path no mapping takes
+  /// stays a 404). The router's own answers (a CORS pre-flight, `OPTIONS`,
+  /// a `HEAD` of a `QUERY` path) need no version.
+  ///
+  /// Spring (Java): `AbstractHandlerMapping.setApiVersionStrategy` and the
+  /// `VersionRequestCondition` of each `RequestMappingInfo`.
+  final ApiVersionStrategy? apiVersionStrategy;
 
   /// The container whose controller and controller-advice beans are
   /// mapped; the handlers are called on its beans.
@@ -389,6 +406,11 @@ final class RequestMappingHandlerMapping
       );
     }
     final cors = _crossOrigin(handler, mapping.method, problems);
+    final version = _versionCondition(
+      mapping.version ?? classMapping?.version,
+      handler,
+      problems,
+    );
     if (problems.length != before) {
       return null;
     }
@@ -402,7 +424,52 @@ final class RequestMappingHandlerMapping
       headerConditions,
       binders,
       cors,
+      version,
     );
+  }
+
+  // The `version:` of a mapping (the method's, else the class's), parsed
+  // by the strategy; a baseline `1.2+` matches that version and above.
+  // Without a strategy a version stops the start, as Spring asserts.
+  _VersionCondition? _versionCondition(
+    String? text,
+    HandlerMethod handler,
+    List<String> problems,
+  ) {
+    final declared = text?.trim();
+    if (declared == null || declared.isEmpty) {
+      return null;
+    }
+    final strategy = apiVersionStrategy;
+    if (strategy == null) {
+      problems.add(
+        "${handler.description} has version: '$declared', but the "
+        'application reads no API version: set '
+        'spring.mvc.apiversion.enabled: true (it puts the version routing '
+        'in the build) and say where the version is '
+        '(spring.mvc.apiversion.use.*, or '
+        'WebMvcConfigurer.configureApiVersioning)',
+      );
+      return null;
+    }
+    final baseline = declared.endsWith('+');
+    final value = baseline
+        ? declared.substring(0, declared.length - 1).trim()
+        : declared;
+    final Comparable<Object?> parsed;
+    try {
+      parsed = strategy.parseVersion(value);
+    } on Object catch (error) {
+      problems.add(
+        "${handler.description}: version: '$declared' is not a version "
+        'the ApiVersionParser reads ($error)',
+      );
+      return null;
+    }
+    if (strategy case final DefaultApiVersionStrategy versions) {
+      versions.addMappedVersion(value);
+    }
+    return _VersionCondition(parsed, baseline: baseline);
   }
 
   static bool _isStream(TypeInfo<Object?> type) =>
@@ -970,13 +1037,14 @@ final class RequestMappingHandlerMapping
     try {
       if (!raw && contentType == null) {
         // No Content-Type: Spring reads it as application/octet-stream,
-        // which JSON does not read. A body in a POST, PUT or PATCH is a
-        // 415; no body, or one in another method, is a missing body.
+        // which JSON does not read. A body in a POST, PUT, PATCH or QUERY
+        // is a 415; no body, or one in another method, is a missing body.
         if (await _hasBody(request) &&
             const {
               HttpMethod.post,
               HttpMethod.put,
               HttpMethod.patch,
+              HttpMethod.query,
             }.contains(request.method)) {
           throw HttpMediaTypeNotSupportedException(
             MediaType.applicationOctetStream,
@@ -1289,14 +1357,13 @@ final class RequestMappingHandlerMapping
       _PreFlightLookup() => _PreFlightHandler(
         (request) => _globalCors(request, validate: true),
       ),
-      _OptionsLookup(:final allowed) => _OptionsHandler(
+      _OptionsLookup(:final allowed, :final acceptQuery) => _OptionsHandler(
         allowed,
+        acceptQuery,
         (request) => _globalCors(request, validate: true),
       ),
-      _HandlerLookup(:final mapping, :final variables) => _Execution(
-        mapping,
-        variables,
-      ),
+      _HandlerLookup(:final mapping, :final variables, :final version) =>
+        _Execution(mapping, variables, version),
     };
   }
 
@@ -1340,11 +1407,19 @@ final class RequestMappingHandlerMapping
         return const _PreFlightLookup(null);
       }
       final allowed = {for (final (m, _) in matches) m.method};
-      if (allowed.contains(HttpMethod.get)) {
+      if (allowed.contains(HttpMethod.get) ||
+          allowed.contains(HttpMethod.query)) {
         allowed.add(HttpMethod.head);
       }
-      if (method == HttpMethod.options) {
-        return _OptionsLookup(allowed);
+      // OPTIONS, and a HEAD of a path mapped for QUERY (RFC 10008), are
+      // answered with Allow and Accept-Query, as Spring 7.1's
+      // HttpOptionsHandler and HttpHeadQueryHandler.
+      if (method == HttpMethod.options ||
+          (method == HttpMethod.head && allowed.contains(HttpMethod.query))) {
+        return _OptionsLookup(allowed, [
+          for (final (m, _) in matches)
+            if (m.method == HttpMethod.query) ...m.consumes,
+        ]);
       }
       throw HttpRequestMethodNotSupportedException(method, allowed);
     }
@@ -1374,15 +1449,21 @@ final class RequestMappingHandlerMapping
             .toList(),
       );
     }
-    final accept = _accept(request);
-    final byProduces = [
-      for (final match in byConsumes)
-        if (match.$1.produces.isEmpty ||
-            match.$1.produces.any(
-              (p) => accept.any((a) => a.isCompatibleWith(p)),
-            ))
-          match,
-    ];
+    // Accept is read only when a mapping has `produces`.
+    final List<(_Mapping, PathMatch)> byProduces;
+    if (byConsumes.any((match) => match.$1.produces.isNotEmpty)) {
+      final accept = _accept(request);
+      byProduces = [
+        for (final match in byConsumes)
+          if (match.$1.produces.isEmpty ||
+              match.$1.produces.any(
+                (p) => accept.any((a) => a.isCompatibleWith(p)),
+              ))
+            match,
+      ];
+    } else {
+      byProduces = byConsumes;
+    }
     if (byProduces.isEmpty) {
       throw HttpMediaTypeNotAcceptableException(
         {for (final (m, _) in byConsumes) ...m.produces.map((p) => '$p')}
@@ -1399,9 +1480,58 @@ final class RequestMappingHandlerMapping
         'Unsatisfied header conditions',
       );
     }
+    if (apiVersionStrategy case final strategy?) {
+      return _lookupVersion(strategy, request, byHeaders);
+    }
     byHeaders.sort((a, b) => a.$1.compareTo(b.$1));
     final (mapping, match) = byHeaders.first;
-    return _HandlerLookup(mapping, match.variables);
+    return _HandlerLookup(mapping, match.variables, null);
+  }
+
+  // The choice among [candidates] by the request's API version, as Spring's
+  // VersionRequestCondition: every mapping at or below the version matches
+  // (a mapping without a version matches any), the most specific mapping
+  // wins and, among equals, the highest version; without a request
+  // version, the mapping without one. A missing, invalid or unsupported
+  // version is thrown once a mapping is found; then a fixed version that
+  // is not the request's is a NotAcceptableApiVersionException. No mapping
+  // at or below the version: no handler (a 404), as in Spring.
+  _Lookup? _lookupVersion(
+    ApiVersionStrategy strategy,
+    ServerHttpRequest request,
+    List<(_Mapping, PathMatch)> candidates,
+  ) {
+    Comparable<Object?>? version;
+    Exception? error;
+    try {
+      version = strategy.resolveParseAndValidateVersion(request);
+    } on Exception catch (failure) {
+      error = failure;
+    }
+    final byVersion = version == null
+        ? candidates
+        : [
+            for (final candidate in candidates)
+              if (candidate.$1.version?.matches(version) ?? true) candidate,
+          ];
+    if (byVersion.isEmpty) {
+      return null;
+    }
+    final hasVersion = version != null;
+    byVersion.sort((a, b) {
+      final bySpecificity = a.$1.compareTo(b.$1);
+      return bySpecificity != 0
+          ? bySpecificity
+          : _VersionCondition.compare(a.$1.version, b.$1.version, hasVersion);
+    });
+    if (error != null) {
+      throw error;
+    }
+    final (mapping, match) = byVersion.first;
+    if (version != null) {
+      mapping.version?.checkExact(version);
+    }
+    return _HandlerLookup(mapping, match.variables, version);
   }
 
   /// The CORS rules the router applies to [request]: those of the handler
@@ -1537,6 +1667,11 @@ final class RequestMappingHandlerMapping
     return config;
   }
 
+  // The request's Accept; none at all is `*/*`. One that does not parse
+  // accepts nothing, so a mapping with `produces` does not match it (a 406
+  // when no other does), as Spring 7.1's ProducesRequestCondition; one
+  // without `produces` still does, and its body's type is chosen (and the
+  // 406 thrown) when it is written.
   static List<MediaType> _accept(ServerHttpRequest request) {
     try {
       final types = MediaType.parseMediaTypes(
@@ -1544,7 +1679,7 @@ final class RequestMappingHandlerMapping
       );
       return types.isEmpty ? [MediaType.parse(MediaType.all)] : types;
     } on InvalidMediaTypeException {
-      return [MediaType.parse(MediaType.all)];
+      return const [];
     }
   }
 }
@@ -1791,6 +1926,7 @@ final class _Mapping implements Comparable<_Mapping> {
     this.headerConditions,
     this.binders,
     this.cors,
+    this.version,
   );
 
   final RequestMappingHandlerMapping owner;
@@ -1802,6 +1938,7 @@ final class _Mapping implements Comparable<_Mapping> {
   final List<_HeaderCondition> headerConditions;
   final List<_Binder> binders;
   final CorsConfiguration? cors;
+  final _VersionCondition? version;
   List<ExceptionHandlerMethod> localExceptionHandlers = const [];
 
   // What must be unique: method, pattern and conditions.
@@ -1811,7 +1948,8 @@ final class _Mapping implements Comparable<_Mapping> {
     '${method.value} ${pattern.pattern}'
         '${consumes.isEmpty ? '' : ' consumes $consumes'}'
         '${produces.isEmpty ? '' : ' produces $produces'}'
-        '${headerConditions.isEmpty ? '' : ' headers $headerConditions'}',
+        '${headerConditions.isEmpty ? '' : ' headers $headerConditions'}'
+        '${version == null ? '' : ' version $version'}',
   ];
 
   @override
@@ -1833,7 +1971,49 @@ final class _Mapping implements Comparable<_Mapping> {
 
   @override
   String toString() =>
-      '${method.value} ${pattern.pattern} -> ${handler.description}';
+      '${method.value} ${pattern.pattern}'
+      '${version == null ? '' : ' version $version'} -> '
+      '${handler.description}';
+}
+
+// The API version of a mapping, as Spring's VersionRequestCondition: a
+// fixed version (`1.2`) or a baseline (`1.2+`). Both match every request
+// version at or above them, so the highest mapping below the request
+// wins; a fixed one must then be the request's version exactly.
+final class _VersionCondition {
+  const _VersionCondition(this.version, {required this.baseline});
+
+  final Comparable<Object?> version;
+  final bool baseline;
+
+  bool matches(Comparable<Object?> requestVersion) =>
+      version.compareTo(requestVersion) <= 0;
+
+  void checkExact(Comparable<Object?> requestVersion) {
+    if (!baseline && version.compareTo(requestVersion) != 0) {
+      throw NotAcceptableApiVersionException('$requestVersion');
+    }
+  }
+
+  // The higher version first; with a request version, a mapping with a
+  // version before one without, and the other way without one.
+  static int compare(
+    _VersionCondition? a,
+    _VersionCondition? b,
+    bool requestHasVersion,
+  ) {
+    if (a == null && b == null) {
+      return 0;
+    }
+    if (a != null && b != null) {
+      return b.version.compareTo(a.version);
+    }
+    final versionedFirst = a != null ? -1 : 1;
+    return requestHasVersion ? versionedFirst : -versionedFirst;
+  }
+
+  @override
+  String toString() => '$version${baseline ? '+' : ''}';
 }
 
 // The router's choice for a request (_lookup).
@@ -1841,12 +2021,14 @@ sealed class _Lookup {
   const _Lookup();
 }
 
-// A request to a handler.
+// A request to a handler, with the request's API version (`null`: none,
+// or no versioning).
 final class _HandlerLookup extends _Lookup {
-  const _HandlerLookup(this.mapping, this.variables);
+  const _HandlerLookup(this.mapping, this.variables, this.version);
 
   final _Mapping mapping;
   final Map<String, String> variables;
+  final Comparable<Object?>? version;
 }
 
 // A pre-flight, with the handler of the method it announces (`null`: no
@@ -1858,21 +2040,27 @@ final class _PreFlightLookup extends _Lookup {
 }
 
 // An OPTIONS request (not a pre-flight) to a path without an OPTIONS
-// handler: the router answers it with the methods [allowed].
+// handler, or a HEAD of a path mapped for QUERY: the router answers it with
+// the methods [allowed] and the media types of the QUERY mappings'
+// `consumes` ([acceptQuery]).
 final class _OptionsLookup extends _Lookup {
-  const _OptionsLookup(this.allowed);
+  const _OptionsLookup(this.allowed, this.acceptQuery);
 
   final Set<HttpMethod> allowed;
+  final List<MediaType> acceptQuery;
 }
 
-// Answers an OPTIONS request with `Allow`, as Spring's HttpOptionsHandler.
-// The CORS rules [configurationFor] finds (the global ones) apply first,
-// as Spring's CorsInterceptor applies them to that handler: a CORS request
-// is checked, with its method, OPTIONS, and the answer gets Vary.
+// Answers an OPTIONS request with `Allow` (and `Accept-Query` for a QUERY
+// path), as Spring's HttpOptionsHandler; a HEAD of a QUERY path the same
+// way, as Spring 7.1's HttpHeadQueryHandler. The CORS rules
+// [configurationFor] finds (the global ones) apply first, as Spring's
+// CorsInterceptor applies them to that handler: a CORS request is checked,
+// with its method, and the answer gets Vary.
 final class _OptionsHandler implements HttpHandler {
-  _OptionsHandler(this.allowed, this.configurationFor);
+  _OptionsHandler(this.allowed, this.acceptQuery, this.configurationFor);
 
   final Set<HttpMethod> allowed;
+  final List<MediaType> acceptQuery;
   final CorsConfiguration? Function(ServerHttpRequest request) configurationFor;
 
   @override
@@ -1892,6 +2080,12 @@ final class _OptionsHandler implements HttpHandler {
         HttpHeaders.allowHeader,
         {...allowed, HttpMethod.options}.map((m) => m.value).join(', '),
       );
+    if (acceptQuery.isNotEmpty) {
+      response.headers.set(
+        HttpHeaders.acceptQueryHeader,
+        {for (final type in acceptQuery) '$type'}.join(', '),
+      );
+    }
     await response.close();
   }
 }
@@ -1923,10 +2117,11 @@ final class _PreFlightHandler implements HttpHandler {
 }
 
 final class _Execution implements HttpHandler {
-  _Execution(this.mapping, this.variables);
+  _Execution(this.mapping, this.variables, this.version);
 
   final _Mapping mapping;
   final Map<String, String> variables;
+  final Comparable<Object?>? version;
 
   @override
   Future<void> handle(
@@ -1953,6 +2148,17 @@ final class _Execution implements HttpHandler {
         : response;
     request.attributes[bestMatchingHandlerAttribute] = handler;
     request.attributes[uriTemplateVariablesAttribute] = variables;
+    // The deprecation headers of the request's version, before the
+    // handler runs, as Spring's ApiVersionDeprecationHandlerInterceptor.
+    if (version case final version?) {
+      request.attributes[apiVersionAttribute] = version;
+      owner.apiVersionStrategy?.handleDeprecations(
+        version,
+        handler,
+        request,
+        target,
+      );
+    }
     final interceptors = [
       for (final registration in owner.interceptors)
         if (registration.appliesTo(request.path)) registration.interceptor,
@@ -2017,3 +2223,12 @@ const bestMatchingHandlerAttribute = 'spring.web.bestMatchingHandler';
 /// The name of the request attribute that holds the path variables of
 /// the matched pattern, as a `Map<String, String>` (`{'isbn': '978-0'}`).
 const uriTemplateVariablesAttribute = 'spring.web.uriTemplateVariables';
+
+/// The name of the request attribute that holds the request's API
+/// version, parsed (a `SemanticApiVersion` by default), once the router
+/// has chosen the handler; absent without versioning or without a
+/// version. An interceptor or an argument resolver can read it.
+///
+/// Spring (Java): `HandlerMapping.API_VERSION_ATTRIBUTE`, which holds an
+/// `ApiVersionHolder`.
+const apiVersionAttribute = 'spring.web.apiVersion';

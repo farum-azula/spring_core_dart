@@ -12,6 +12,7 @@
 import 'dart:async' as _i5;
 
 import 'package:spring_boot_actuator/src/endpoint/annotations.dart' as _i9;
+import 'package:spring_boot_actuator/src/endpoint/endpoint_access.dart' as _i10;
 import 'package:spring_boot_actuator/src/endpoint/operation.dart' as _i6;
 import 'package:spring_boot_actuator/src/health/contributor.dart' as _i4;
 import 'package:spring_boot_actuator/src/health/health.dart' as _i3;
@@ -69,7 +70,9 @@ Object? _$invokeNamed9(
 const _$target10 = _i1.AopTarget(
   r'EchoEndpoint',
   types: [r'EchoEndpoint'],
-  annotations: [_i9.Endpoint(id: r'echo', enableByDefault: false)],
+  annotations: [
+    _i9.Endpoint(id: r'echo', defaultAccess: _i10.EndpointAccess.none),
+  ],
   annotationTypes: [r'Endpoint'],
 );
 Object? _$invoke11(_i2.WhoAmIEndpoint bean, List<Object?> arguments) =>
@@ -362,7 +365,9 @@ _i1.BeanModule get $actuatorTestBeans => _i1.BeanModule(r'actuatorTestBeans', [
         annotations: [_i9.ReadOperation()],
       ),
     ],
-    annotations: const [_i9.Endpoint(id: r'echo', enableByDefault: false)],
+    annotations: const [
+      _i9.Endpoint(id: r'echo', defaultAccess: _i10.EndpointAccess.none),
+    ],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
         _i1.MethodSignature.of(

@@ -4,10 +4,46 @@ import 'package:spring_web_dart/spring_web_dart.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('MediaType.parse parameters, like Spring', () {
-    test('a parameter without "=" is ignored', () {
-      final type = MediaType.parse('text/plain; flowed; charset=UTF-8');
-      expect(type.parameters, {'charset': 'UTF-8'});
+  group('MediaType.parse parameters, like Spring Framework 7.1', () {
+    test('a parameter without a value is an error', () {
+      for (final text in [
+        'text/plain; flowed; charset=UTF-8',
+        'text/plain;foo',
+        'text/plain; foo =',
+        'text/plain; foo= ; charset=UTF-8',
+      ]) {
+        expect(
+          () => MediaType.parse(text),
+          throwsA(
+            isA<InvalidMediaTypeException>().having(
+              (e) => e.reason,
+              'reason',
+              startsWith('missing value for parameter'),
+            ),
+          ),
+          reason: text,
+        );
+      }
+    });
+
+    test('a value without a name is an error', () {
+      expect(
+        () => MediaType.parse('text/plain;=x'),
+        throwsA(
+          isA<InvalidMediaTypeException>().having(
+            (e) => e.reason,
+            'reason',
+            "missing parameter name before '='",
+          ),
+        ),
+      );
+    });
+
+    test('empty parameters are skipped', () {
+      expect(MediaType.parse('text/plain;;charset=UTF-8;').parameters, {
+        'charset': 'UTF-8',
+      });
+      expect(MediaType.parse('text/plain; ').parameters, isEmpty);
     });
 
     test('names are tokens, values tokens or quoted strings', () {
@@ -50,10 +86,73 @@ void main() {
       );
     });
 
-    test('a name given twice (any case) keeps the last value', () {
-      final type = MediaType.parse('text/plain; Charset=latin1; charset=utf-8');
-      expect(type.parameters, {'charset': 'utf-8'});
-      expect(type.charset, utf8);
+    test('a name given twice (any case) is an error', () {
+      for (final text in [
+        'text/plain; Charset=latin1; charset=utf-8',
+        'text/plain; a=1; a=1',
+        'application/json; v=1; V=2',
+      ]) {
+        expect(
+          () => MediaType.parse(text),
+          throwsA(
+            isA<InvalidMediaTypeException>().having(
+              (e) => e.reason,
+              'reason',
+              startsWith('duplicate parameter'),
+            ),
+          ),
+          reason: text,
+        );
+      }
+      // The constructor keeps the last, as Spring's map does.
+      expect(
+        MediaType('text', 'plain', {
+          'Charset': 'latin1',
+          'charset': 'utf-8',
+        }).parameters,
+        {'charset': 'utf-8'},
+      );
+    });
+
+    test('quoted and plain values are equal; a quoted pair is unescaped', () {
+      expect(
+        MediaType.parse('text/plain; a="b"'),
+        MediaType.parse('text/plain; a=b'),
+      );
+      expect(
+        MediaType.parse('text/plain; a="b"').hashCode,
+        MediaType.parse('text/plain; a=b').hashCode,
+      );
+      expect(
+        MediaType.parse(
+          r'text/plain; spring="frame\"work"',
+        ).getParameter('spring'),
+        'frame"work',
+      );
+    });
+
+    test('a text read again is the same object, multipart types are not', () {
+      expect(
+        identical(
+          MediaType.parse('application/json;v=7'),
+          MediaType.parse('application/json;v=7'),
+        ),
+        isTrue,
+      );
+      expect(
+        identical(
+          MediaType.parse('multipart/form-data; boundary=x1'),
+          MediaType.parse('multipart/form-data; boundary=x1'),
+        ),
+        isFalse,
+      );
+      // An error is not kept: it is thrown every time.
+      for (var i = 0; i < 2; i++) {
+        expect(
+          () => MediaType.parse('text/plain;foo'),
+          throwsA(isA<InvalidMediaTypeException>()),
+        );
+      }
     });
 
     test('the constructor checks parameters too', () {

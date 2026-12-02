@@ -159,6 +159,129 @@ final class McpModernConnectionInfo {
   int get hashCode => Object.hash(name, clientInfo.name, clientInfo.version);
 }
 
+/// A connection of the 2026-07-28 revision: its [client] (the
+/// application's, outside any request: its listen stream, its list
+/// changes, a direct use; with [McpClientScope.shared] the one of every
+/// request too) and how the client of a request is made ([newClient]: a
+/// new one each time, configured as every client of the connection is,
+/// with its handlers and the application's customizers).
+///
+/// ```dart
+/// McpClient weather() => McpClient(
+///   'weather',
+///   McpStreamableHttpClientTransport(url, http, modern: true),
+///   clientInfo: const McpImplementation(name: 'forecast', version: '1.0.0'),
+///   protocol: McpClientProtocol.modern,
+/// );
+/// final connection = McpModernConnection(weather(), newClient: weather);
+/// final tools = McpModernToolCallbackProvider([connection]);
+/// ```
+///
+/// Spring AI (Java): `SyncModernMcpConnection` (`perRequest`, `shared`,
+/// `scoped`, `applicationClient()`).
+final class McpModernConnection {
+  /// The connection of [client], the client of each request chosen as
+  /// [scope] says among those [newClient] makes.
+  McpModernConnection(
+    this.client, {
+    required McpClient Function() newClient,
+    this.scope = McpClientScope.perRequest,
+  }) : _factory = newClient {
+    _builtFor[client] = this;
+  }
+
+  /// The connection of one client, [client], for every request
+  /// ([McpClientScope.shared]).
+  McpModernConnection.shared(this.client)
+    : scope = McpClientScope.shared,
+      _factory = null {
+    _builtFor[client] = this;
+  }
+
+  // The connection each client was made for.
+  static final _builtFor = Expando<McpModernConnection>('MCP connection');
+
+  /// The application's client.
+  final McpClient client;
+
+  /// How many clients serve its requests.
+  final McpClientScope scope;
+
+  final McpClient Function()? _factory;
+
+  /// Its name.
+  String get name => client.name;
+
+  /// As a filter, a name generator and a scope see it.
+  McpModernConnectionInfo get info => McpModernConnectionInfo.of(client);
+
+  /// A new client of the connection ([client] for a shared one).
+  McpClient newClient() {
+    final factory = _factory;
+    if (factory == null) {
+      return client;
+    }
+    final made = factory();
+    _builtFor[made] = this;
+    return made;
+  }
+
+  /// Whether [client] was made for this connection.
+  bool owns(McpClient client) => identical(_builtFor[client], this);
+}
+
+/// Picks the client of each request of a connection with
+/// `client-scope: custom`: one it keeps (one for each user, say, so that
+/// a `private` listing is kept for that user as long as the server
+/// allows) or a new one of `clientFactory`. A client of another
+/// connection is a [StateError]. One bean serves every such connection:
+/// key what it keeps by the connection's name too.
+///
+/// ```dart
+/// @Bean()
+/// McpModernClientScope perUser(CurrentUser user) {
+///   final clients = <String, McpClient>{};
+///   return McpModernClientScope.of(
+///     (connection, clientFactory) => clients.putIfAbsent(
+///       '${connection.name}/${user.name}',
+///       clientFactory,
+///     ),
+///   );
+/// }
+/// ```
+///
+/// Spring AI (Java): `SyncModernMcpClientScope`.
+abstract interface class McpModernClientScope {
+  /// The scope of [client].
+  const factory McpModernClientScope.of(
+    McpClient Function(
+      McpModernConnectionInfo connection,
+      McpClient Function() clientFactory,
+    )
+    client,
+  ) = _FunctionClientScope;
+
+  /// The client of the current request of [connection]: a kept one, or a
+  /// new one of [clientFactory].
+  McpClient client(
+    McpModernConnectionInfo connection,
+    McpClient Function() clientFactory,
+  );
+}
+
+final class _FunctionClientScope implements McpModernClientScope {
+  const _FunctionClientScope(this._client);
+
+  final McpClient Function(McpModernConnectionInfo, McpClient Function())
+  _client;
+
+  @override
+  McpClient client(
+    McpModernConnectionInfo connection,
+    McpClient Function() clientFactory,
+  ) => _client(connection, clientFactory);
+}
+
 /// Which tools of the 2026-07-28 connections a chat model may call; a
 /// bean of it picks them. An application with an [McpToolFilter] bean and
 /// a 2026-07-28 connection needs one, or its startup fails: the legacy
@@ -612,31 +735,66 @@ List<ToolCallback> _unique(List<ToolCallback> callbacks) {
   return callbacks;
 }
 
-/// The tools of the 2026-07-28 connections ([clients]) as tools of the
-/// chat models: [filter] picks them, [names] names them
-/// (`<connection>_<tool>` unless), each call's tool context goes as
-/// [metaConverter] says. Two tools of one name are a [StateError].
+// A tool listing kept: its tools until [expiresAt], while the listings
+// of its connection are of [generation].
+final class _KeptListing {
+  _KeptListing(this.tools, this.expiresAt, this.generation);
+
+  final List<McpToolDefinition> tools;
+  final DateTime expiresAt;
+  final int generation;
+}
+
+/// The tools of the 2026-07-28 connections ([connections]) as tools of the
+/// chat models, resolved for each request ([resolveToolCallbacks], which
+/// `ChatClient` calls when a request runs): the client of the request is
+/// the connection's scope's ([McpClientScope]: a new one, the shared one,
+/// or the one [clientScope] picks), its tools listed through it unless a
+/// listing may be kept. A listing the server marks `public` with a
+/// `ttlMs` is kept for every request for that time; one it marks
+/// `private` is kept by the client that listed it (so by a shared client,
+/// or one a custom scope keeps, never across the requests of
+/// `per-request`); a `ttlMs` of zero is listed again each time. When the
+/// application's client of a connection hears that its tools changed (a
+/// connection that listens), every kept listing of the connection is
+/// dropped. A server that does not answer is left out and asked again
+/// after [unreachableCoolDown].
 ///
-/// Spring AI (Java): `AsyncModernMcpToolCallbackProvider` (which lists
-/// the tools on each `getToolCallbacks()` unless the server lets a
-/// public listing be kept; here, as for [McpToolCallbackProvider], they
-/// are listed ahead and again when the server says they changed).
+/// [filter] picks the tools, [names] names them (`<connection>_<tool>`
+/// unless), each call's tool context goes as [metaConverter] says, and
+/// each call goes through the client of its request (its input-required
+/// rounds answered by that client's handlers). Two tools of one name are
+/// a [StateError].
+///
+/// Spring AI (Java): `AsyncModernMcpToolCallbackProvider` and
+/// `SyncModernMcpToolCallbackProvider` with their connections' client
+/// scopes.
 final class McpModernToolCallbackProvider
-    implements ToolCallbackProvider, InitializingBean, DisposableBean {
-  /// The tools of [clients].
+    implements AsyncToolCallbackProvider, InitializingBean, DisposableBean {
+  /// The tools of [connections].
   McpModernToolCallbackProvider(
-    List<McpClient> clients, {
+    List<McpModernConnection> connections, {
     this.filter = McpModernToolFilter.acceptAll,
     this.names = McpModernToolNamePrefixGenerator.connectionPrefix,
     this.metaConverter = ToolContextToMcpMetaConverter.noOp,
-    Duration unreachableCoolDown = const Duration(seconds: 30),
-  }) {
-    _listings = _ToolListings(
-      List.unmodifiable(clients),
-      unreachableCoolDown,
-      _bind,
-    );
+    this.unreachableCoolDown = const Duration(seconds: 30),
+    this.clientScope,
+  }) : connections = List.unmodifiable(connections) {
+    for (final connection in connections) {
+      if (connection.scope == McpClientScope.custom && clientScope == null) {
+        throw StateError(
+          "The MCP connection '${connection.name}' sets client-scope=custom, "
+          'but no McpModernClientScope bean is defined to select its '
+          'clients.',
+        );
+      }
+    }
   }
+
+  static const _log = SpringLog('spring.ai.mcp.client');
+
+  /// The connections.
+  final List<McpModernConnection> connections;
 
   /// Which tools are offered.
   final McpModernToolFilter filter;
@@ -647,37 +805,183 @@ final class McpModernToolCallbackProvider
   /// What of a call's tool context goes to the server.
   final ToolContextToMcpMetaConverter metaConverter;
 
-  late final _ToolListings _listings;
-
-  /// The connections' clients.
-  List<McpClient> get clients => _listings.clients;
-
   /// How long a server that did not answer is left before it is listed
   /// again.
-  Duration get unreachableCoolDown => _listings.unreachableCoolDown;
+  final Duration unreachableCoolDown;
+
+  /// Picks the clients of the connections of [McpClientScope.custom].
+  final McpModernClientScope? clientScope;
+
+  final _generations = <McpModernConnection, int>{};
+  final _publicListings = <McpModernConnection, _KeptListing>{};
+  final _clientListings = Expando<_KeptListing>('MCP tool listing');
+  final _failedAt = <McpModernConnection, DateTime>{};
+  final _privateNoted = <McpModernConnection>{};
+  final _subscriptions = <StreamSubscription<McpJsonRpcNotification>>[];
+
+  /// The connections' application clients.
+  List<McpClient> get clients => [
+    for (final connection in connections) connection.client,
+  ];
+
+  /// The tools of a request: each connection's, listed through the client
+  /// of the request unless a listing may be kept.
+  @override
+  Future<List<ToolCallback>> resolveToolCallbacks() async {
+    final tools = await Future.wait([
+      for (final connection in connections) _resolve(connection),
+    ]);
+    return _unique([for (final some in tools) ...some]);
+  }
+
+  /// The tools known without waiting: those of a listing kept for every
+  /// request, or by a shared client; a connection without one gives none
+  /// (give the provider to `ChatClient.tools(...)`, which resolves it).
+  @override
+  List<ToolCallback> get toolCallbacks => _unique([
+    for (final connection in connections)
+      if (_keptFor(connection, null) case final kept?)
+        ..._bind(connection, _clientOf(connection), kept.tools),
+  ]);
+
+  /// Listens for the changes of each connection's tools, as its
+  /// application client hears them.
+  @override
+  Future<void> afterPropertiesSet() async {
+    for (final connection in connections) {
+      _subscriptions.add(
+        connection.client.notifications
+            .where((n) => n.method == McpServer.toolsListChanged)
+            .listen((_) => _drop(connection)),
+      );
+    }
+  }
+
+  /// Drops every kept listing: the next request lists again.
+  Future<void> refresh() async {
+    connections.forEach(_drop);
+  }
 
   @override
-  List<ToolCallback> get toolCallbacks => _unique(_listings.callbacks);
+  Future<void> destroy() async {
+    for (final subscription in _subscriptions) {
+      await subscription.cancel();
+    }
+    _subscriptions.clear();
+  }
 
-  /// Lists every server's tools and listens for their changes.
-  @override
-  Future<void> afterPropertiesSet() => _listings.start();
+  void _drop(McpModernConnection connection) {
+    _generations[connection] = (_generations[connection] ?? 0) + 1;
+    _publicListings.remove(connection);
+  }
 
-  /// Lists every server's tools again.
-  Future<void> refresh() => _listings.refresh();
+  Future<List<ToolCallback>> _resolve(McpModernConnection connection) async {
+    if (_failedAt[connection] case final failedAt?) {
+      if (DateTime.now().difference(failedAt) < unreachableCoolDown) {
+        return const [];
+      }
+      _failedAt.remove(connection);
+    }
+    final client = _clientOf(connection);
+    final kept = _keptFor(connection, client);
+    if (kept != null) {
+      return _bind(connection, client, kept.tools);
+    }
+    final generation = _generations[connection] ?? 0;
+    final McpToolListing listing;
+    try {
+      listing = await client.listToolListing();
+    } on Object catch (error) {
+      _failedAt[connection] = DateTime.now();
+      _log.warning(
+        "The MCP server '${connection.name}' did not list its tools: $error",
+      );
+      return const [];
+    }
+    if (listing.ttl > Duration.zero &&
+        generation == (_generations[connection] ?? 0)) {
+      final keep = _KeptListing(
+        listing.tools,
+        DateTime.now().add(listing.ttl),
+        generation,
+      );
+      if (listing.cacheScope == McpCacheScope.public) {
+        _publicListings[connection] = keep;
+      } else {
+        _clientListings[client] = keep;
+        if (connection.scope == McpClientScope.perRequest &&
+            _privateNoted.add(connection)) {
+          _log.info(
+            "The MCP server '${connection.name}' lets its private tool "
+            'listing be kept, which a per-request client does not keep: set '
+            'client-scope: shared for a server called under one identity, '
+            'or custom to keep a client for each user',
+          );
+        }
+      }
+    }
+    return _bind(connection, client, listing.tools);
+  }
 
-  @override
-  Future<void> destroy() => _listings.stop();
+  // The listing of [connection] that may be used without asking: the one
+  // kept for every request, else the one [client] keeps (the shared
+  // client's when [client] is null and the connection is shared).
+  _KeptListing? _keptFor(McpModernConnection connection, McpClient? client) {
+    final generation = _generations[connection] ?? 0;
+    final now = DateTime.now();
+    bool fresh(_KeptListing? kept) =>
+        kept != null &&
+        kept.generation == generation &&
+        kept.expiresAt.isAfter(now);
+    final public = _publicListings[connection];
+    if (fresh(public)) {
+      return public;
+    }
+    final own = switch (client) {
+      final client? => _clientListings[client],
+      null when connection.scope == McpClientScope.shared =>
+        _clientListings[connection.client],
+      null => null,
+    };
+    return fresh(own) ? own : null;
+  }
 
-  List<ToolCallback> _bind(McpClient client, List<McpToolDefinition> tools) {
-    final connection = McpModernConnectionInfo.of(client);
+  // The client of the current request of [connection], as its scope says.
+  McpClient _clientOf(McpModernConnection connection) {
+    switch (connection.scope) {
+      case McpClientScope.shared:
+        return connection.client;
+      case McpClientScope.perRequest:
+        return connection.newClient();
+      case McpClientScope.custom:
+        final client = clientScope!.client(
+          connection.info,
+          connection.newClient,
+        );
+        if (!connection.owns(client)) {
+          throw StateError(
+            'The McpModernClientScope returned a client of the MCP connection '
+            "'${client.name}' for the connection '${connection.name}': it "
+            'must return a client its clientFactory made',
+          );
+        }
+        return client;
+    }
+  }
+
+  List<ToolCallback> _bind(
+    McpModernConnection connection,
+    McpClient client,
+    List<McpToolDefinition> tools,
+  ) {
+    final info = connection.info;
     return [
       for (final tool in tools)
-        if (filter.accepts(connection, tool))
+        if (filter.accepts(info, tool))
           McpModernToolCallback(
             client,
             tool,
-            name: names.prefixedToolName(connection, tool),
+            name: names.prefixedToolName(info, tool),
             metaConverter: metaConverter,
           ),
     ];
@@ -686,11 +990,14 @@ final class McpModernToolCallbackProvider
 
 /// The tools of MCP servers of the revisions before 2026-07-28
 /// ([clients]), and those of [modern], as tools of the chat models, for
-/// `ChatClient.tools(...)`: listed when the provider starts (a server
-/// that does not answer is left out, and tried again after
-/// [unreachableCoolDown]), again when a server says its tools changed;
-/// [filter] picks them, [names] names them, each call's tool context goes
-/// as [metaConverter] says. Two tools of one name are a [StateError].
+/// `ChatClient.tools(...)`: the legacy servers' listed when the provider
+/// starts (a server that does not answer is left out, and tried again
+/// after [unreachableCoolDown]), again when a server says its tools
+/// changed; the 2026-07-28 connections' resolved for each request
+/// ([resolveToolCallbacks], which `ChatClient` calls when the request
+/// runs). [filter] picks them, [names] names them, each call's tool
+/// context goes as [metaConverter] says. Two tools of one name are a
+/// [StateError].
 ///
 /// ```dart
 /// final answer = await chat.prompt('Find Dune').tools([mcpTools]).call();
@@ -698,9 +1005,10 @@ final class McpModernToolCallbackProvider
 ///
 /// Spring AI (Java): `AsyncMcpToolCallbackProvider` (whose tools are
 /// listed on the first `getToolCallbacks()`; a getter here cannot wait,
-/// so they are listed ahead) with its `modernToolCallbackProvider`.
+/// so the legacy servers' are listed ahead) with its
+/// `modernToolCallbackProvider`.
 final class McpToolCallbackProvider
-    implements ToolCallbackProvider, InitializingBean, DisposableBean {
+    implements AsyncToolCallbackProvider, InitializingBean, DisposableBean {
   /// The tools of [clients] and of [modern].
   McpToolCallbackProvider(
     List<McpClient> clients, {
@@ -739,11 +1047,22 @@ final class McpToolCallbackProvider
   /// again.
   Duration get unreachableCoolDown => _listings.unreachableCoolDown;
 
+  /// The tools of the legacy servers, and those of the 2026-07-28
+  /// connections known without waiting.
   @override
   List<ToolCallback> get toolCallbacks =>
       _unique([..._listings.callbacks, ...?modern?.toolCallbacks]);
 
-  /// Lists every server's tools and listens for their changes.
+  /// The tools of a request: the legacy servers' and those of the
+  /// 2026-07-28 connections, resolved for it.
+  @override
+  Future<List<ToolCallback>> resolveToolCallbacks() async => _unique([
+    ..._listings.callbacks,
+    ...?await modern?.resolveToolCallbacks(),
+  ]);
+
+  /// Lists every legacy server's tools and listens for their changes (and
+  /// for the changes of the 2026-07-28 connections' tools).
   @override
   Future<void> afterPropertiesSet() async {
     await Future.wait([_listings.start(), ?modern?.afterPropertiesSet()]);

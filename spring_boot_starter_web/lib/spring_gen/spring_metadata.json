@@ -9,7 +9,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 564,
+      "line": 672,
       "class": "LocalServerSettings"
     },
     {
@@ -29,7 +29,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 244,
+      "line": 275,
       "class": "ServerCompressionSettings"
     },
     {
@@ -48,7 +48,7 @@
       ],
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 248,
+      "line": 279,
       "class": "ServerCompressionSettings"
     },
     {
@@ -58,7 +58,7 @@
       "default": "2KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 260,
+      "line": 291,
       "class": "ServerCompressionSettings"
     },
     {
@@ -82,33 +82,13 @@
       "class": "ServerSettings"
     },
     {
-      "name": "server.forward-headers-strategy",
-      "type": "ForwardHeadersStrategy",
-      "description": "Behind a reverse proxy: apply its `Forwarded` or `X-Forwarded-Proto`, `-Host`, `-Port`, `-For` headers (the scheme, so cookies get `Secure` behind TLS; the host and port; the client's address), from trusted proxies only.",
-      "default": "none",
-      "deprecated": null,
-      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 88,
-      "class": "ServerSettings"
-    },
-    {
-      "name": "server.forward-headers.trusted-proxies",
-      "type": "List<String>?",
-      "description": "Whose forwarded headers are believed (Tomcat's `internalProxies`): IP addresses and CIDR ranges, as a comma list or a YAML list. A client reaching the server from elsewhere cannot set them. Default: loopback and private networks.",
-      "default": null,
-      "deprecated": null,
-      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 211,
-      "class": "ForwardHeadersSettings"
-    },
-    {
       "name": "server.isolates.cooldown",
       "type": "Duration",
       "description": "The pause after a scaling step before the policy takes another.",
       "default": "15s",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 159,
+      "line": 153,
       "class": "ServerIsolatesSettings"
     },
     {
@@ -118,7 +98,7 @@
       "default": "1",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 128,
+      "line": 122,
       "class": "ServerIsolatesSettings"
     },
     {
@@ -128,7 +108,7 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 132,
+      "line": 126,
       "class": "ServerIsolatesSettings"
     },
     {
@@ -138,7 +118,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 144,
+      "line": 138,
       "class": "ServerIsolatesSettings"
     },
     {
@@ -148,7 +128,7 @@
       "default": 1,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 140,
+      "line": 134,
       "class": "ServerIsolatesSettings"
     },
     {
@@ -158,7 +138,7 @@
       "default": "2m",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 156,
+      "line": 150,
       "class": "ServerIsolatesSettings"
     },
     {
@@ -168,7 +148,7 @@
       "default": "5s",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 148,
+      "line": 142,
       "class": "ServerIsolatesSettings"
     },
     {
@@ -178,7 +158,7 @@
       "default": "5ms",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 153,
+      "line": 147,
       "class": "ServerIsolatesSettings"
     },
     {
@@ -188,7 +168,7 @@
       "default": "manual",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 137,
+      "line": 131,
       "class": "ServerIsolatesSettings"
     },
     {
@@ -228,7 +208,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 111,
+      "line": 105,
       "class": "ServerSettings"
     },
     {
@@ -252,6 +232,46 @@
       "class": "ServerSettings"
     },
     {
+      "name": "server.request.header.forwarded.naming",
+      "type": "ForwardedHeaderNaming",
+      "description": "The form of the headers the proxy sends: `x-forwarded` (`X-Forwarded-Proto`, `-Host`, `-Port`, `-For`, and `X-Forwarded-Ssl`) or `rfc-7239` (`Forwarded`). The other form is removed unread, so a client cannot claim through the form a proxy does not clean.",
+      "default": "x-forwarded",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 230,
+      "class": "ServerForwardedHeaderSettings"
+    },
+    {
+      "name": "server.request.header.forwarded.strategy",
+      "type": "ForwardedHeaderStrategy",
+      "description": "Who applies the forwarded headers: `web-server` and `framework` both apply those of trusted proxies here (the scheme, so cookies get `Secure` behind TLS; the host and port; the client's address); `none` ignores them. Spring Boot, with the key not set, decides by the cloud platform; here `none` until it is set.",
+      "default": "none",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 224,
+      "class": "ServerForwardedHeaderSettings"
+    },
+    {
+      "name": "server.request.header.forwarded.trusted-proxies",
+      "type": "List<String>?",
+      "description": "Whose forwarded headers are believed (Tomcat's `internalProxies`): IP addresses and CIDR ranges, as a comma list or a YAML list. A client reaching the server from elsewhere cannot set them. Default: loopback and private networks. Not in Spring Boot, whose filter believes every peer: this starter's own key.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 242,
+      "class": "ServerForwardedHeaderSettings"
+    },
+    {
+      "name": "server.request.header.forwarded.use-prefix",
+      "type": "bool",
+      "description": "Whether `X-Forwarded-Prefix` gives the path the proxy serves the application under (the request's URI, for the links it builds); with `x-forwarded` naming only, else the start fails.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 235,
+      "class": "ServerForwardedHeaderSettings"
+    },
+    {
       "name": "server.retry-after",
       "type": "Duration",
       "description": "The `Retry-After` of a 503 for a server that is full ([maxConnections], [maxConcurrentRequests]).",
@@ -268,7 +288,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 308,
+      "line": 339,
       "class": "ServerSessionCookieSettings"
     },
     {
@@ -278,7 +298,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 314,
+      "line": 345,
       "class": "ServerSessionCookieSettings"
     },
     {
@@ -288,7 +308,7 @@
       "default": "JSESSIONID",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 304,
+      "line": 335,
       "class": "ServerSessionCookieSettings"
     },
     {
@@ -298,7 +318,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 311,
+      "line": 342,
       "class": "ServerSessionCookieSettings"
     },
     {
@@ -308,7 +328,7 @@
       "default": "lax",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 321,
+      "line": 352,
       "class": "ServerSessionCookieSettings"
     },
     {
@@ -318,7 +338,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 318,
+      "line": 349,
       "class": "ServerSessionCookieSettings"
     },
     {
@@ -328,7 +348,7 @@
       "default": 10000,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 294,
+      "line": 325,
       "class": "ServerSessionSettings"
     },
     {
@@ -338,7 +358,7 @@
       "default": "30m",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 291,
+      "line": 322,
       "class": "ServerSessionSettings"
     },
     {
@@ -358,7 +378,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 221,
+      "line": 252,
       "class": "ServerSslSettings"
     },
     {
@@ -368,7 +388,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 224,
+      "line": 255,
       "class": "ServerSslSettings"
     },
     {
@@ -378,7 +398,7 @@
       "default": "none",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 234,
+      "line": 265,
       "class": "ServerSslSettings"
     },
     {
@@ -388,7 +408,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 218,
+      "line": 249,
       "class": "ServerSslSettings"
     },
     {
@@ -398,7 +418,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 227,
+      "line": 258,
       "class": "ServerSslSettings"
     },
     {
@@ -408,7 +428,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 230,
+      "line": 261,
       "class": "ServerSslSettings"
     },
     {
@@ -418,7 +438,7 @@
       "default": "8KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 272,
+      "line": 303,
       "class": "ServerWebSocketSettings"
     },
     {
@@ -428,7 +448,7 @@
       "default": "8KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 269,
+      "line": 300,
       "class": "ServerWebSocketSettings"
     },
     {
@@ -438,7 +458,7 @@
       "default": "512KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 278,
+      "line": 309,
       "class": "ServerWebSocketSettings"
     },
     {
@@ -448,7 +468,7 @@
       "default": "10s",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 282,
+      "line": 313,
       "class": "ServerWebSocketSettings"
     },
     {
@@ -458,8 +478,98 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 543,
+      "line": 651,
       "class": "WebMainSettings"
+    },
+    {
+      "name": "spring.mvc.apiversion.default",
+      "type": "String?",
+      "description": "The version of a request that carries none. Default: none.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 448,
+      "class": "MvcApiversionSettings"
+    },
+    {
+      "name": "spring.mvc.apiversion.detect-supported",
+      "type": "bool?",
+      "description": "Whether the `version:`s of the mappings are served versions. Default: `true`.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 456,
+      "class": "MvcApiversionSettings"
+    },
+    {
+      "name": "spring.mvc.apiversion.enabled",
+      "type": "bool",
+      "description": "Whether the build has the API version routing: with `true` the application reads versions from `use.*`, the `ApiVersionResolver` beans and `WebMvcConfigurer.configureApiVersioning`; without it the build has none of that code, and a mapping with `version:` or another `spring.mvc.apiversion.*` key stops the start. Read by the generator. Not in Spring Boot, which reads versions once a resolver is set: this starter's own key.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 440,
+      "class": "MvcApiversionSettings"
+    },
+    {
+      "name": "spring.mvc.apiversion.required",
+      "type": "bool?",
+      "description": "Whether every request must carry a version (else a 400). Default: required, unless there is a default version.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 444,
+      "class": "MvcApiversionSettings"
+    },
+    {
+      "name": "spring.mvc.apiversion.supported",
+      "type": "List<String>?",
+      "description": "The versions served, besides those of the mappings (with `detect-supported`) and the default; another version is a 400.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 452,
+      "class": "MvcApiversionSettings"
+    },
+    {
+      "name": "spring.mvc.apiversion.use.header",
+      "type": "String?",
+      "description": "The request header that holds the version (`API-Version`).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 472,
+      "class": "MvcApiversionUseSettings"
+    },
+    {
+      "name": "spring.mvc.apiversion.use.media-type-parameter.*",
+      "type": "String",
+      "description": "Media types and the parameter of each that holds the version, read from `Accept`, then `Content-Type` (`media-type-parameter[application/vnd.books+json]: v`).",
+      "default": {},
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 484,
+      "class": "MvcApiversionUseSettings"
+    },
+    {
+      "name": "spring.mvc.apiversion.use.path-segment",
+      "type": "int?",
+      "description": "The index of the path segment that holds the version (`0`: `/1.2/books`); a path with fewer segments is a 400.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 479,
+      "class": "MvcApiversionUseSettings"
+    },
+    {
+      "name": "spring.mvc.apiversion.use.query-parameter",
+      "type": "String?",
+      "description": "The query parameter that holds the version (`version`).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
+      "line": 475,
+      "class": "MvcApiversionUseSettings"
     },
     {
       "name": "spring.mvc.async.request-timeout",
@@ -468,7 +578,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 385,
+      "line": 493,
       "class": "MvcAsyncSettings"
     },
     {
@@ -478,7 +588,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 363,
+      "line": 394,
       "class": "MvcSettings"
     },
     {
@@ -488,7 +598,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 393,
+      "line": 501,
       "class": "MvcSseSettings"
     },
     {
@@ -498,7 +608,7 @@
       "default": "/**",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 370,
+      "line": 401,
       "class": "MvcSettings"
     },
     {
@@ -508,7 +618,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 555,
+      "line": 663,
       "class": "WebTestSettings"
     },
     {
@@ -518,7 +628,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 531,
+      "line": 639,
       "class": "WebDebugQpsSettings"
     },
     {
@@ -528,7 +638,7 @@
       "default": "10s",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 534,
+      "line": 642,
       "class": "WebDebugQpsSettings"
     },
     {
@@ -538,7 +648,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 331,
+      "line": 362,
       "class": "MultipartSettings"
     },
     {
@@ -548,7 +658,7 @@
       "default": "0B",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 348,
+      "line": 379,
       "class": "MultipartSettings"
     },
     {
@@ -558,7 +668,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 353,
+      "line": 384,
       "class": "MultipartSettings"
     },
     {
@@ -568,7 +678,7 @@
       "default": "1MB",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 335,
+      "line": 366,
       "class": "MultipartSettings"
     },
     {
@@ -578,7 +688,7 @@
       "default": 50,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 344,
+      "line": 375,
       "class": "MultipartSettings"
     },
     {
@@ -588,7 +698,7 @@
       "default": "10MB",
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 339,
+      "line": 370,
       "class": "MultipartSettings"
     },
     {
@@ -598,7 +708,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 413,
+      "line": 521,
       "class": "WebResourcesSettings"
     },
     {
@@ -608,7 +718,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 486,
+      "line": 594,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -618,7 +728,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 483,
+      "line": 591,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -628,7 +738,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 468,
+      "line": 576,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -638,7 +748,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 477,
+      "line": 585,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -648,7 +758,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 471,
+      "line": 579,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -658,7 +768,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 474,
+      "line": 582,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -668,7 +778,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 480,
+      "line": 588,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -678,7 +788,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 489,
+      "line": 597,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -688,7 +798,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 504,
+      "line": 612,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -698,7 +808,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 499,
+      "line": 607,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -708,7 +818,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 494,
+      "line": 602,
       "class": "WebResourcesCacheControlSettings"
     },
     {
@@ -718,7 +828,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 448,
+      "line": 556,
       "class": "WebResourcesCacheSettings"
     },
     {
@@ -728,7 +838,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 452,
+      "line": 560,
       "class": "WebResourcesCacheSettings"
     },
     {
@@ -738,7 +848,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 514,
+      "line": 622,
       "class": "WebResourcesChainSettings"
     },
     {
@@ -748,7 +858,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 431,
+      "line": 539,
       "class": "WebResourcesSettings"
     },
     {
@@ -758,7 +868,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 421,
+      "line": 529,
       "class": "WebResourcesSettings"
     },
     {
@@ -771,28 +881,11 @@
       ],
       "deprecated": null,
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 408,
+      "line": 516,
       "class": "WebResourcesSettings"
     }
   ],
   "hints": [
-    {
-      "name": "server.forward-headers-strategy",
-      "values": [
-        {
-          "value": "none",
-          "description": "The headers are ignored, the default: the request is what reached the server."
-        },
-        {
-          "value": "native",
-          "description": "The headers of trusted proxies are applied (Spring Boot: the container's own support, Tomcat's `RemoteIpValve`)."
-        },
-        {
-          "value": "framework",
-          "description": "The same here (Spring Boot: Spring's `ForwardedHeaderFilter`)."
-        }
-      ]
-    },
     {
       "name": "server.isolates.scaling",
       "values": [
@@ -803,6 +896,36 @@
         {
           "value": "auto",
           "description": "The scaling policy too."
+        }
+      ]
+    },
+    {
+      "name": "server.request.header.forwarded.naming",
+      "values": [
+        {
+          "value": "x-forwarded",
+          "description": "`X-Forwarded-Proto` (or `X-Forwarded-Ssl: on`), `X-Forwarded-Host`, `X-Forwarded-Port`, `X-Forwarded-For`, and `X-Forwarded-Prefix` when it is used. The default, as in Spring Boot."
+        },
+        {
+          "value": "rfc7239",
+          "description": "`Forwarded` (RFC 7239): `proto`, `host` and `for`."
+        }
+      ]
+    },
+    {
+      "name": "server.request.header.forwarded.strategy",
+      "values": [
+        {
+          "value": "none",
+          "description": "The headers are ignored, the default: the request is what reached the server. (Spring Boot, with the key not set, decides by the cloud platform it runs on; here nothing is believed until the key says so.)"
+        },
+        {
+          "value": "web-server",
+          "description": "The headers of trusted proxies are applied by [ForwardedHeaderFilter] (Spring Boot: the web server's own support, Tomcat's `RemoteIpValve`; there is no other web server here)."
+        },
+        {
+          "value": "framework",
+          "description": "The same here (Spring Boot: Spring's `ForwardedHeaderFilter`)."
         }
       ]
     },
@@ -954,7 +1077,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 310,
+      "line": 327,
       "injects": [],
       "members": [
         {
@@ -1027,7 +1150,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 426,
+      "line": 443,
       "injects": [],
       "members": [
         {
@@ -1066,7 +1189,7 @@
         "springBootStarterWebResilienceAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/spring_auto_configuration.dart",
-      "line": 77,
+      "line": 100,
       "injects": [],
       "members": [
         {
@@ -1106,7 +1229,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 285,
+      "line": 301,
       "injects": [],
       "members": [
         {
@@ -1128,9 +1251,19 @@
           ]
         },
         {
+          "name": "naming",
+          "kind": "field",
+          "type": "ForwardedHeaderNaming"
+        },
+        {
           "name": "order",
           "kind": "getter",
           "type": "int"
+        },
+        {
+          "name": "usePrefix",
+          "kind": "field",
+          "type": "bool"
         }
       ]
     },
@@ -1151,7 +1284,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 304,
+      "line": 321,
       "injects": [],
       "members": [
         {
@@ -1191,7 +1324,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 274,
+      "line": 290,
       "injects": [],
       "members": [
         {
@@ -1232,7 +1365,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 255,
+      "line": 271,
       "injects": [],
       "members": [
         {
@@ -1341,7 +1474,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 560,
+      "line": 668,
       "injects": [],
       "members": [
         {
@@ -1368,7 +1501,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 154,
+      "line": 157,
       "injects": [],
       "members": [
         {
@@ -1417,7 +1550,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 328,
+      "line": 359,
       "injects": [],
       "members": [
         {
@@ -1453,6 +1586,75 @@
       ]
     },
     {
+      "name": "mvcApiVersionStrategy",
+      "type": "ApiVersionStrategy",
+      "types": [
+        "ApiVersionStrategy"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterWebApiVersionAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_web/src/api_versioning.dart",
+      "line": 192,
+      "injects": [],
+      "members": [
+        {
+          "name": "defaultVersion",
+          "kind": "getter",
+          "type": "Comparable<Object?>?"
+        },
+        {
+          "name": "handleDeprecations",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Comparable<Object?> version",
+            "Object handler",
+            "ServerHttpRequest request",
+            "ServerHttpResponse response"
+          ]
+        },
+        {
+          "name": "parseVersion",
+          "kind": "method",
+          "type": "Comparable<Object?>",
+          "parameters": [
+            "String version"
+          ]
+        },
+        {
+          "name": "resolveParseAndValidateVersion",
+          "kind": "method",
+          "type": "Comparable<Object?>?",
+          "parameters": [
+            "ServerHttpRequest request"
+          ]
+        },
+        {
+          "name": "resolveVersion",
+          "kind": "method",
+          "type": "String?",
+          "parameters": [
+            "ServerHttpRequest request"
+          ]
+        },
+        {
+          "name": "validateVersion",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Comparable<Object?>? requestVersion",
+            "ServerHttpRequest request"
+          ]
+        }
+      ]
+    },
+    {
       "name": "mvcSettings",
       "type": "MvcSettings",
       "types": [
@@ -1467,9 +1669,14 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 360,
+      "line": 391,
       "injects": [],
       "members": [
+        {
+          "name": "apiversion",
+          "kind": "field",
+          "type": "MvcApiversionSettings"
+        },
         {
           "name": "async",
           "kind": "field",
@@ -1508,7 +1715,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 420,
+      "line": 437,
       "injects": [],
       "members": [
         {
@@ -1773,6 +1980,14 @@
           ]
         },
         {
+          "name": "configureApiVersioning",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "ApiVersionConfigurer configurer"
+          ]
+        },
+        {
           "name": "interceptor",
           "kind": "field",
           "type": "RateLimiterInterceptor"
@@ -1909,7 +2124,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 168,
+      "line": 171,
       "injects": [],
       "members": [
         {
@@ -1917,6 +2132,11 @@
           "kind": "method",
           "type": "void",
           "parameters": []
+        },
+        {
+          "name": "apiVersionStrategy",
+          "kind": "field",
+          "type": "ApiVersionStrategy?"
         },
         {
           "name": "argumentResolvers",
@@ -2046,7 +2266,7 @@
         "springBootStarterWebDebugQpsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/spring_auto_configuration.dart",
-      "line": 113,
+      "line": 136,
       "injects": [],
       "members": [
         {
@@ -2189,7 +2409,7 @@
         "springBootStarterWebDebugQpsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/spring_auto_configuration.dart",
-      "line": 119,
+      "line": 142,
       "injects": [],
       "members": [
         {
@@ -2291,7 +2511,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 206,
+      "line": 222,
       "injects": [],
       "members": [
         {
@@ -2365,7 +2585,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 139,
+      "line": 142,
       "injects": [],
       "members": [
         {
@@ -2481,7 +2701,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 360,
+      "line": 377,
       "injects": [],
       "members": [
         {
@@ -2610,7 +2830,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 398,
+      "line": 415,
       "injects": [],
       "members": [
         {
@@ -2727,16 +2947,6 @@
           "type": "String?"
         },
         {
-          "name": "forwardHeaders",
-          "kind": "field",
-          "type": "ForwardHeadersSettings"
-        },
-        {
-          "name": "forwardHeadersStrategy",
-          "kind": "field",
-          "type": "ForwardHeadersStrategy"
-        },
-        {
           "name": "isolates",
           "kind": "field",
           "type": "ServerIsolatesSettings"
@@ -2765,6 +2975,11 @@
           "name": "port",
           "kind": "field",
           "type": "int"
+        },
+        {
+          "name": "request",
+          "kind": "field",
+          "type": "ServerRequestSettings"
         },
         {
           "name": "requestTimeout",
@@ -2813,7 +3028,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 520,
+      "line": 628,
       "injects": [],
       "members": [
         {
@@ -2838,7 +3053,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 539,
+      "line": 647,
       "injects": [],
       "members": [
         {
@@ -2863,7 +3078,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 401,
+      "line": 509,
       "injects": [],
       "members": [
         {
@@ -2915,7 +3130,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 117,
+      "line": 120,
       "injects": [],
       "members": [
         {
@@ -2944,7 +3159,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 353,
+      "line": 370,
       "injects": [],
       "members": [
         {
@@ -2980,7 +3195,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 331,
+      "line": 348,
       "injects": [],
       "members": [
         {
@@ -3104,7 +3319,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/config/web_properties.dart",
-      "line": 548,
+      "line": 656,
       "injects": [],
       "members": [
         {

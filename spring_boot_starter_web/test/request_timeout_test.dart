@@ -358,7 +358,7 @@ void main() {
           expect(problem['status'], 503);
           expect(problem['title'], 'Service Unavailable');
           expect(problem['detail'], 'The request did not complete in time.');
-          expect(problem['instance'], '/slow');
+          expect(problem.containsKey('instance'), isFalse);
           // Neither the limit nor the handler is told.
           expect(reply.body, isNot(contains('300')));
         },

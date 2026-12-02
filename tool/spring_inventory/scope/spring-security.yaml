@@ -1,0 +1,1283 @@
+# Spring Security 7.2.0 (project spring-security): the parts of the
+# artifacts that are in which the port leaves out (out, with the kind),
+# misses (gap, with where it is planned) or names otherwise (names).
+# The rule format is the one at the top of ../scope.yaml. Where a gap
+# names no roadmap file, docs/security-spring-comparison.md lists it.
+
+types:
+  - match: org.springframework.security.core.Transient
+    gap: unplanned
+    note: '@Transient: an authentication that is never kept in the session (TransientSecurityContext).'
+  - match: org.springframework.security.web.savedrequest.SavedRequest
+    out: The port saves only the path and query to go back to (RequestCache.getRedirectUrl), not the request's headers and parameters.
+    kind: differs
+  - match: org.springframework.security.web.authentication.AuthenticationFilter
+    gap: unplanned
+    note: The generic filter of an AuthenticationConverter and an AuthenticationManager; the port has one filter per login.
+  # The reactive (WebFlux) stack and WebClient, first so that no later
+  # rule takes them.
+  - match: org.springframework.security.*Reactive*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.web.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.config.web.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.reactive.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.web.reactive.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.messaging.handler.invocation.reactive.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.oauth2.client.web.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.oauth2.client.oidc.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.oauth2.client.oidc.web.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.oauth2.client.web.reactive.*
+    out: WebClient, the reactive HTTP client; the port's RestClient takes OAuth2ClientHttpRequestInterceptor.
+    kind: differs
+  - match: org.springframework.security.oauth2.server.resource.web.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.oauth2.server.resource.web.access.server.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.oauth2.server.resource.web.reactive.*
+    out: WebClient filter functions that pass the bearer token on; the port's RestClient takes interceptors.
+    kind: differs
+  - match: org.springframework.security.oauth2.core.web.reactive.*
+    out: The reactive (WebFlux) stack; the port has one asynchronous web stack in the style of Web MVC (scope.yaml leaves spring-webflux out).
+    kind: differs
+  - match: org.springframework.security.test.web.reactive.*
+    out: WebTestClient helpers of the reactive stack; the port tests with MockMvc.
+    kind: differs
+  - match: org.springframework.security.test.context.support.ReactorContextTestExecutionListener
+    out: Reactor's context in tests, of the reactive stack.
+    kind: differs
+
+  # The Kotlin DSL.
+  - match: org.springframework.security.config.annotation.web.*Dsl
+    out: The Kotlin DSL; in Dart HttpSecurity's own methods take closures (Customizer), the same shape.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.annotation.web.*Dsl$*
+    out: The Kotlin DSL; in Dart HttpSecurity's own methods take closures (Customizer), the same shape.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.annotation.web.*DslKt
+    out: The Kotlin DSL; in Dart HttpSecurity's own methods take closures (Customizer), the same shape.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.annotation.web.*SecurityMarker
+    out: The Kotlin DSL; in Dart HttpSecurity's own methods take closures (Customizer), the same shape.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+
+  # Users from a properties resource (Java configuration or XML).
+  - match: org.springframework.security.config.core.userdetails.*
+    out: Users read from a properties resource; the port's users come from spring.security.user.*, an InMemoryUserDetailsManager or a UserDetailsService bean.
+    kind: differs
+  - match: org.springframework.security.config.provisioning.*
+    out: Users read from a properties resource; the port's users come from spring.security.user.*, an InMemoryUserDetailsManager or a UserDetailsService bean.
+    kind: differs
+
+  # LDAP beans of Java configuration (before the XML rules).
+  - match: org.springframework.security.config.ldap.EmbeddedLdapServerContextSourceFactoryBean
+    gap: roadmap/spring_security_core.md
+    note: LDAP (bind, password compare, Active Directory), once a Dart team LDAP client exists; a custom AuthenticationProvider today.
+
+  # The XML namespace.
+  - match: org.springframework.security.config.*BeanDefinitionParser*
+    out: The XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.*BeanDefinitionDecorator*
+    out: The XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.*FactoryBean
+    out: FactoryBeans of the XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.SecurityNamespaceHandler
+    out: The XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.Elements
+    out: The XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.BeanIds
+    out: The XML namespace's bean names; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.http.MatcherType
+    out: The XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.http.DefaultFilterChainValidator
+    out: The XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.http.AuthorizationFilterParser$*
+    out: The XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.web.util.matcher.ELRequestMatcher
+    out: A SpEL request matcher for the XML namespace's entry points; the port is configured in Dart code.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.web.util.matcher.RequestMatcherEditor
+    out: A property editor turning XML text into a matcher; the port is configured in Dart code.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+
+  # Authorization server, SAML 2.0, CAS, Digest: out by decision.
+  - match: org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration
+    out: An authorization server; use an identity provider (Keycloak, Auth0, ...).
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.oauth2.core.OAuth2DeviceCode
+    out: The device authorization grant of the authorization server; use an identity provider.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.oauth2.core.OAuth2UserCode
+    out: The device authorization grant of the authorization server; use an identity provider.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.oauth2.core.*DeviceAuthorizationResponse*
+    out: The device authorization grant of the authorization server; use an identity provider.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.authentication.event.AuthenticationFailureProxyUntrustedEvent
+    out: The failure of an untrusted CAS proxy ticket; CAS is out (OpenID Connect covers single sign-on).
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.web.authentication.www.Digest*
+    out: Digest authentication; Spring advises against it (passwords in plain text or MD5 on the server). Basic over TLS or form login instead.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.web.authentication.www.NonceExpiredException
+    out: Digest authentication; Spring advises against it (passwords in plain text or MD5 on the server). Basic over TLS or form login instead.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors$DigestRequestPostProcessor
+    out: Digest authentication; Spring advises against it (passwords in plain text or MD5 on the server).
+    kind: differs
+    decided: docs/security-spring-comparison.md
+
+  # The Java platform and the servlet API.
+  - match: org.springframework.security.config.ThrowingCustomizer
+    out: A Customizer that throws checked exceptions; Dart has no checked exceptions (Customizer serves).
+    kind: jvm
+  - match: org.springframework.security.config.annotation.web.configurers.JeeConfigurer
+    out: Java EE container authentication (the servlet container's roles).
+    kind: jvm
+  - match: org.springframework.security.config.annotation.web.configurers.ServletApiConfigurer
+    out: The servlet API's request wrapper (isUserInRole, login, logout); the port's SecurityContextHolderAwareRequestFilter is always on (request.principal).
+    kind: jvm
+  - match: org.springframework.security.web.FilterInvocation
+    out: The servlet request, response and chain of one filter call.
+    kind: jvm
+  - match: org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestWrapper
+    out: The servlet request wrapper; the port's request has principal itself.
+    kind: jvm
+  - match: org.springframework.security.web.context.AbstractSecurityWebApplicationInitializer
+    out: Registers the filter in a servlet container.
+    kind: jvm
+  - match: org.springframework.security.web.session.DisableEncodeUrlFilter
+    out: Turns off the servlet API's session ids in URLs; the port never puts them there.
+    kind: jvm
+  - match: org.springframework.security.web.session.HttpSessionEventPublisher
+    out: A servlet HttpSessionListener; the port's SessionRegistryImpl asks the session repository which sessions live.
+    kind: jvm
+  - match: org.springframework.security.web.firewall.FirewalledRequest
+    out: The servlet request wrapper of the firewall.
+    kind: jvm
+  - match: org.springframework.security.web.util.OnCommittedResponseWrapper
+    out: A servlet response wrapper.
+    kind: jvm
+  - match: org.springframework.security.web.authentication.Forward*
+    out: Servlet forwards (RequestDispatcher); the port's handlers redirect or answer.
+    kind: jvm
+  - match: org.springframework.security.web.authentication.logout.ForwardLogoutSuccessHandler
+    out: Servlet forwards (RequestDispatcher); the port's handlers redirect or answer.
+    kind: jvm
+  - match: org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher
+    out: Servlet dispatch types; Dart has no servlet dispatches.
+    kind: jvm
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.core.authority.mapping.*Attributes*
+    out: The Java EE container's roles mapped to authorities.
+    kind: jvm
+  - match: org.springframework.security.core.SpringSecurityCoreVersion
+    out: The serialVersionUID of Java serialization and a check of the jars' versions.
+    kind: jvm
+  - match: org.springframework.security.crypto.encrypt.KeyStoreKeyFactory
+    out: Keys from a Java KeyStore (JKS, PKCS12 through the JCA).
+    kind: jvm
+  - match: org.springframework.security.util.InMemoryResource
+    out: A Spring Resource over bytes, used by Spring's own code.
+    kind: internal
+  - match: org.springframework.security.web.authentication.preauth.j2ee.*
+    out: Java EE container pre-authentication.
+    kind: jvm
+  - match: org.springframework.security.web.authentication.preauth.websphere.*
+    out: WebSphere's container pre-authentication.
+    kind: jvm
+  - match: org.springframework.security.web.context.request.async.*
+    out: The servlet API's asynchronous requests; the port's context follows the Zone across await.
+    kind: jvm
+  - match: org.springframework.security.web.context.support.*
+    out: Bean lookups in the servlet context.
+    kind: jvm
+
+  # The context follows the Zone.
+  - match: org.springframework.security.core.context.SecurityContextHolderThreadLocalAccessor
+    out: Micrometer's context propagation of the ThreadLocal; the port keeps the context in the Zone, which follows await and timers.
+    kind: differs
+
+  # Method security: the generator writes the proxies.
+  - match: org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
+    out: Method security is always on with the core; no annotation turns it on.
+    kind: differs
+  - match: org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$*
+    out: Registers the method interceptors as advisors; the generator writes the proxies at build time.
+    kind: generator
+  - match: org.springframework.security.authorization.method.AuthorizationAdvisor
+    out: Method interceptors as AOP advisors; the generator writes the proxies at build time and MethodSecurityInterceptor runs the rules.
+    kind: generator
+  - match: org.springframework.security.authorization.method.AuthorizationInterceptorsOrder
+    out: The order of the method interceptors among advisors; the generator orders the proxies (the security interceptor's order is a constant of the core).
+    kind: generator
+  - match: org.springframework.security.authorization.method.Jsr250AuthorizationManager
+    out: Reads the annotation at each call; the generator reads @RolesAllowed, @PermitAll and @DenyAll at build time and MethodSecurityInterceptor runs them.
+    kind: generator
+  - match: org.springframework.security.authorization.method.SecuredAuthorizationManager
+    out: Reads the annotation at each call; the generator reads @Secured at build time and MethodSecurityInterceptor runs it.
+    kind: generator
+  - match: org.springframework.security.authorization.method.PreAuthorizeAuthorizationManager
+    out: Reads the annotation at each call; the generator reads @PreAuthorize at build time and MethodSecurityInterceptor runs it.
+    kind: generator
+  - match: org.springframework.security.authorization.method.PostAuthorizeAuthorizationManager
+    out: Reads the annotation at each call; the generator reads @PostAuthorize at build time and MethodSecurityInterceptor runs it.
+    kind: generator
+  - match: org.springframework.security.authorization.method.PreFilterAuthorizationMethodInterceptor
+    out: The generator reads @PreFilter at build time and MethodSecurityInterceptor runs it.
+    kind: generator
+  - match: org.springframework.security.authorization.method.PostFilterAuthorizationMethodInterceptor
+    out: The generator reads @PostFilter at build time and MethodSecurityInterceptor runs it.
+    kind: generator
+  - match: org.springframework.security.authorization.method.MethodExpressionAuthorizationManager
+    out: An expression rule for a method call; the generator reads the annotations' expressions at build time and MethodSecurityInterceptor evaluates them.
+    kind: generator
+  - match: org.springframework.security.core.annotation.SecurityAnnotationScanner*
+    out: Finds the security annotations by reflection; the generator reads them at build time.
+    kind: generator
+
+  # Builders and configurers: HttpSecurity is a concrete builder.
+  - match: org.springframework.security.config.ObjectPostProcessor
+    out: Post-processes the filters the configurers build; the port's configurers take the objects themselves (handlers, repositories, managers).
+    kind: differs
+  - match: org.springframework.security.config.annotation.configuration.ObjectPostProcessorConfiguration
+    out: The bean of ObjectPostProcessor; Spring's configuration plumbing.
+    kind: internal
+  - match: org.springframework.security.config.annotation.AlreadyBuiltException
+    out: Building HttpSecurity twice throws a StateError.
+    kind: differs
+  - match: org.springframework.security.config.annotation.AbstractConfiguredSecurityBuilder
+    out: The base of Spring's builders; HttpSecurity is one concrete class.
+    kind: internal
+  - match: org.springframework.security.config.annotation.AbstractSecurityBuilder
+    out: The base of Spring's builders; HttpSecurity is one concrete class.
+    kind: internal
+  - match: org.springframework.security.config.annotation.SecurityBuilder
+    out: HttpSecurity is a concrete builder whose methods take Customizer closures; reusable configuration is a Dart function over HttpSecurity (no configurer SPI, apply or with).
+    kind: differs
+  - match: org.springframework.security.config.annotation.SecurityConfigurer
+    out: HttpSecurity is a concrete builder whose methods take Customizer closures; reusable configuration is a Dart function over HttpSecurity (no configurer SPI, apply or with).
+    kind: differs
+  - match: org.springframework.security.config.annotation.SecurityConfigurerAdapter
+    out: HttpSecurity is a concrete builder whose methods take Customizer closures; reusable configuration is a Dart function over HttpSecurity (no configurer SPI, apply or with).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.HttpSecurityBuilder
+    out: HttpSecurity is a concrete builder whose methods take Customizer closures; reusable configuration is a Dart function over HttpSecurity (no configurer SPI, apply or with).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer
+    out: HttpSecurity is a concrete builder whose methods take Customizer closures; a custom DSL is a Dart function over HttpSecurity (no http.with(configurer)).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry
+    out: The base of the request-matcher registries; AuthorizeHttpRequestsConfigurer has the requestMatchers methods itself.
+    kind: internal
+  - match: org.springframework.security.config.annotation.web.WebSecurityConfigurer
+    out: The SPI of WebSecurity's configurers, Spring's configuration plumbing.
+    kind: internal
+  - match: org.springframework.security.config.annotation.web.configurers.AbstractAuthenticationFilterConfigurer
+    out: The base of the login configurers; FormLoginConfigurer and OAuth2LoginConfigurer have their methods themselves.
+    kind: internal
+  - match: org.springframework.security.config.annotation.web.configurers.DefaultLoginPageConfigurer
+    out: Adds the generated login page; HttpSecurity adds DefaultLoginPageGeneratingFilter itself.
+    kind: internal
+  - match: org.springframework.security.config.annotation.web.builders.HttpSecurity$RequestMatcherConfigurer
+    out: HttpSecurity.securityMatcher(patterns) and securityMatcherOf(matcher) choose the requests of a chain.
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+    out: The starter's auto-configuration builds the filter chain from the SecurityFilterChain beans; no annotation turns it on.
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration
+    out: Spring's configuration class behind @EnableWebSecurity; the starter's auto-configuration does it.
+    kind: internal
+  - match: org.springframework.security.config.annotation.web.configuration.AutowiredWebSecurityConfigurersIgnoreParents
+    out: Spring's configuration plumbing behind @EnableWebSecurity.
+    kind: internal
+  - match: org.springframework.security.config.annotation.authentication.configurers.provisioning.JdbcUserDetailsManagerConfigurer
+    gap: roadmap/spring_security_core.md
+    note: Users in a database (JdbcUserDetailsManager, JdbcDaoImpl, groups).
+  - match: org.springframework.security.config.annotation.authentication.ProviderManagerBuilder
+    out: The AuthenticationManager comes from beans (a UserDetailsService and PasswordEncoder give a DaoAuthenticationProvider; AuthenticationProvider beans) or HttpSecurity.authenticationManager / userDetailsService; no builder.
+    kind: differs
+  - match: org.springframework.security.config.annotation.authentication.builders.*
+    out: The AuthenticationManager comes from beans (a UserDetailsService and PasswordEncoder give a DaoAuthenticationProvider; AuthenticationProvider beans) or HttpSecurity.authenticationManager / userDetailsService; no builder.
+    kind: differs
+  - match: org.springframework.security.config.annotation.authentication.configuration.*
+    out: The AuthenticationManager comes from beans (a UserDetailsService and PasswordEncoder give a DaoAuthenticationProvider; AuthenticationProvider beans) or HttpSecurity.authenticationManager / userDetailsService; the core auto-configuration does what AuthenticationConfiguration does.
+    kind: differs
+  - match: org.springframework.security.config.annotation.authentication.configurers.provisioning.*
+    out: The AuthenticationManager comes from beans (an InMemoryUserDetailsManager or another UserDetailsService); no builder.
+    kind: differs
+  - match: org.springframework.security.config.annotation.authentication.configurers.userdetails.*
+    out: The AuthenticationManager comes from beans (a UserDetailsService and PasswordEncoder give a DaoAuthenticationProvider); no builder.
+    kind: differs
+
+  # Configurers the port does another way.
+  - match: org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl$AuthorizedUrlVariable
+    out: AuthorizedUrl.access(manager) gets the rule's path variables (context.variables) to compare with the user.
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$CacheControlConfig
+    out: HeadersConfigurer's methods take the value directly (cacheControl(enabled:)).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$ContentTypeOptionsConfig
+    out: HeadersConfigurer's methods take the value directly (contentTypeOptions(enabled:)).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$FrameOptionsConfig
+    out: HeadersConfigurer's methods take the value directly (frameOptions(XFrameOptionsMode)).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$HstsConfig
+    out: HeadersConfigurer's methods take the value directly (httpStrictTransportSecurity(HstsHeaderWriter)).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$ReferrerPolicyConfig
+    out: HeadersConfigurer's methods take the value directly (referrerPolicy(policy)).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$XXssConfig
+    out: HeadersConfigurer's methods take the value directly (xssProtection(enabled:)).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$ContentSecurityPolicyConfig
+    out: HeadersConfigurer's methods take the value directly (contentSecurityPolicy(policy)); the report-only form is a gap (ContentSecurityPolicyHeaderWriter).
+    kind: differs
+  - match: org.springframework.security.config.annotation.web.configurers.SessionManagementConfigurer$SessionFixationConfigurer
+    out: sessionFixation(changeSessionId:) gives a new session id at login or none; migrateSession and newSession are not offered.
+    kind: differs
+
+  # Gaps planned in the security starter's roadmap.
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$CrossOrigin*
+    gap: roadmap/spring_boot_starter_security.md
+    note: DSL methods and writers for Cross-Origin-Opener/Embedder/Resource-Policy; addHeaderWriter with a StaticHeadersWriter today.
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$PermissionsPolicyConfig
+    gap: roadmap/spring_boot_starter_security.md
+    note: DSL methods and writers for Permissions-Policy; addHeaderWriter with a StaticHeadersWriter today.
+  - match: org.springframework.security.config.annotation.web.configurers.HeadersConfigurer$FeaturePolicyConfig
+    gap: roadmap/spring_boot_starter_security.md
+    note: Feature-Policy, the older name of Permissions-Policy (planned as DSL methods).
+  - match: org.springframework.security.web.header.writers.CrossOrigin*
+    gap: roadmap/spring_boot_starter_security.md
+    note: DSL methods and writers for Cross-Origin-Opener/Embedder/Resource-Policy; addHeaderWriter with a StaticHeadersWriter today.
+  - match: org.springframework.security.web.header.writers.PermissionsPolicyHeaderWriter
+    gap: roadmap/spring_boot_starter_security.md
+    note: DSL methods and writers for Permissions-Policy; addHeaderWriter with a StaticHeadersWriter today.
+  - match: org.springframework.security.web.header.writers.FeaturePolicyHeaderWriter
+    gap: roadmap/spring_boot_starter_security.md
+    note: Feature-Policy, the older name of Permissions-Policy (planned as DSL methods).
+  - match: org.springframework.security.web.header.writers.ClearSiteDataHeaderWriter*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Clear-Site-Data on logout.
+  - match: org.springframework.security.web.authentication.logout.HeaderWriterLogoutHandler
+    gap: roadmap/spring_boot_starter_security.md
+    note: Clear-Site-Data on logout.
+  - match: org.springframework.security.config.annotation.web.configurers.HttpsRedirectConfigurer
+    gap: roadmap/spring_boot_starter_security.md
+    note: Redirect to HTTPS (redirectToHttps(), port mapping).
+  - match: org.springframework.security.config.annotation.web.configurers.PortMapperConfigurer*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Redirect to HTTPS (redirectToHttps(), port mapping).
+  - match: org.springframework.security.web.PortMapper*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Redirect to HTTPS (redirectToHttps(), port mapping).
+  - match: org.springframework.security.web.transport.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Redirect to HTTPS (redirectToHttps(), port mapping).
+  - match: org.springframework.security.config.annotation.web.configurers.PasswordManagementConfigurer
+    gap: roadmap/spring_boot_starter_security.md
+    note: The password change endpoint (passwordManagement(), /.well-known/change-password).
+  - match: org.springframework.security.web.RequestMatcherRedirectFilter
+    gap: roadmap/spring_boot_starter_security.md
+    note: The redirect of /.well-known/change-password (passwordManagement()).
+  - match: org.springframework.security.*RememberMe*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Remember-me (rememberMe(), token-based and persistent).
+  - match: org.springframework.security.web.authentication.rememberme.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Remember-me (rememberMe(), token-based and persistent).
+  - match: org.springframework.security.config.annotation.web.configurers.WebAuthnConfigurer
+    gap: roadmap/spring_boot_starter_security.md
+    note: Passkeys (webAuthn()); needs COSE keys and CBOR attestation parsing.
+  - match: org.springframework.security.config.annotation.web.configurers.X509Configurer
+    gap: roadmap/spring_boot_starter_security.md
+    note: X.509 client certificates (x509()); the web starter asks for them, no filter turns them into a user.
+  - match: org.springframework.security.config.annotation.web.configurers.ott.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: One-time token login (oneTimeTokenLogin(), magic links).
+  - match: org.springframework.security.web.authentication.ui.DefaultOneTimeTokenSubmitPageGeneratingFilter
+    gap: roadmap/spring_boot_starter_security.md
+    note: One-time token login (oneTimeTokenLogin(), magic links).
+  - match: org.springframework.security.core.authority.GrantedAuthoritiesContainer
+    gap: roadmap/spring_boot_starter_security.md
+    note: Pre-authentication (the authorities a pre-authenticating container or proxy hands over).
+  - match: org.springframework.security.core.userdetails.AuthenticationUserDetailsService
+    gap: roadmap/spring_boot_starter_security.md
+    note: Pre-authentication (loads the user of a pre-authenticated token).
+  - match: org.springframework.security.core.userdetails.UserDetailsByNameServiceWrapper
+    gap: roadmap/spring_boot_starter_security.md
+    note: Pre-authentication (a UserDetailsService as an AuthenticationUserDetailsService).
+  - match: org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2ClientConfigurer*
+    gap: roadmap/spring_boot_starter_security.md
+    note: oauth2Client(), the authorization code grant without a login.
+  - match: org.springframework.security.oauth2.client.web.OAuth2AuthorizationCodeGrantFilter
+    gap: roadmap/spring_boot_starter_security.md
+    note: oauth2Client(), the authorization code grant without a login.
+  - match: org.springframework.security.oauth2.client.authentication.OAuth2AuthorizationCodeAuthenticationToken
+    gap: roadmap/spring_boot_starter_security.md
+    note: oauth2Client(), the authorization code grant without a login.
+  - match: org.springframework.security.config.annotation.web.configurers.oauth2.client.OidcBackChannelLogoutHandler
+    gap: roadmap/spring_boot_starter_security.md
+    note: OIDC back-channel logout (oidcLogout()).
+  - match: org.springframework.security.config.annotation.web.configurers.oauth2.client.OidcLogoutConfigurer*
+    gap: roadmap/spring_boot_starter_security.md
+    note: OIDC back-channel logout (oidcLogout()).
+  - match: org.springframework.security.oauth2.client.oidc.authentication.logout.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: OIDC back-channel logout (the logout token).
+  - match: org.springframework.security.oauth2.client.oidc.session.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: OIDC back-channel logout (the registry of OIDC sessions).
+  - match: org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer$OpaqueTokenConfigurer
+    gap: roadmap/spring_boot_starter_security.md
+    note: Opaque tokens (opaqueToken(), RFC 7662 introspection).
+  - match: org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthentication*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Opaque tokens (opaqueToken(), RFC 7662 introspection).
+  - match: org.springframework.security.oauth2.server.resource.authentication.JwtBearerTokenAuthenticationConverter
+    gap: roadmap/spring_boot_starter_security.md
+    note: Opaque tokens (a JWT as BearerTokenAuthentication, the type of introspected tokens).
+  - match: org.springframework.security.oauth2.server.resource.authentication.OpaqueTokenAuthenticationProvider
+    gap: roadmap/spring_boot_starter_security.md
+    note: Opaque tokens (opaqueToken(), RFC 7662 introspection).
+  - match: org.springframework.security.oauth2.server.resource.introspection.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Opaque tokens (opaqueToken(), RFC 7662 introspection).
+  - match: org.springframework.security.oauth2.core.DefaultOAuth2AuthenticatedPrincipal
+    gap: roadmap/spring_boot_starter_security.md
+    note: Opaque tokens (the principal of an introspected token).
+  - match: org.springframework.security.oauth2.core.OAuth2TokenIntrospection*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Opaque tokens (the claims of RFC 7662 introspection).
+  - match: org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer$ProtectedResourceMetadataConfigurer
+    gap: roadmap/spring_boot_starter_security.md
+    note: Protected resource metadata (RFC 9728), served by Spring 7's oauth2ResourceServer by default.
+  - match: org.springframework.security.oauth2.server.resource.*ProtectedResourceMetadata*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Protected resource metadata (RFC 9728), served by Spring 7's oauth2ResourceServer by default.
+  - match: org.springframework.security.oauth2.server.resource.authentication.JwtIssuerAuthenticationManagerResolver
+    gap: roadmap/spring_boot_starter_security.md
+    note: Several issuers in one chain (multi-tenancy); several chains by path work today.
+  - match: org.springframework.security.authentication.AuthenticationManagerResolver
+    gap: roadmap/spring_boot_starter_security.md
+    note: An AuthenticationManager chosen per request, the base of multi-tenancy (several issuers).
+  - match: org.springframework.security.web.authentication.RequestMatcherDelegatingAuthenticationManagerResolver*
+    gap: roadmap/spring_boot_starter_security.md
+    note: An AuthenticationManager chosen per request, the base of multi-tenancy (several issuers).
+  - match: org.springframework.security.oauth2.jwt.NimbusJwtEncoder*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Minting JWTs (NimbusJwtEncoder).
+  - match: org.springframework.security.oauth2.jwt.JwtEncoder*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Minting JWTs (NimbusJwtEncoder).
+  - match: org.springframework.security.oauth2.jwt.JwtEncodingException
+    gap: roadmap/spring_boot_starter_security.md
+    note: Minting JWTs (NimbusJwtEncoder).
+  - match: org.springframework.security.oauth2.jwt.JwtClaimsSet*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Minting JWTs (the claims of a JWT to encode).
+  - match: org.springframework.security.oauth2.jwt.JwsHeader*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Minting JWTs (the header of a JWT to encode).
+  - match: org.springframework.security.oauth2.jwt.JoseHeaderNames
+    gap: roadmap/spring_boot_starter_security.md
+    note: Minting JWTs (the names of the JOSE header's parameters).
+  - match: org.springframework.security.converter.RsaKeyConverters
+    gap: roadmap/spring_boot_starter_security.md
+    note: RSA keys from PEM files (spring.security.oauth2.resourceserver.jwt.public-key-location); the port's keys are built from their numbers or a JWK Set.
+  - match: org.springframework.security.config.crypto.RsaKeyConversionServicePostProcessor
+    gap: roadmap/spring_boot_starter_security.md
+    note: RSA keys from PEM files (spring.security.oauth2.resourceserver.jwt.public-key-location).
+  - match: org.springframework.security.oauth2.client.annotation.RegisteredOAuth2AuthorizedClient
+    gap: roadmap/spring_boot_starter_security.md
+    note: The @RegisteredOAuth2AuthorizedClient controller parameter; the OAuth2AuthorizedClientManager bean gives the same.
+  - match: org.springframework.security.oauth2.client.web.method.annotation.OAuth2AuthorizedClientArgumentResolver
+    gap: roadmap/spring_boot_starter_security.md
+    note: The @RegisteredOAuth2AuthorizedClient controller parameter; the OAuth2AuthorizedClientManager bean gives the same.
+  - match: org.springframework.security.web.access.expression.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: SpEL in request rules (WebExpressionAuthorizationManager); access(AuthorizationManager) takes a function today.
+  - match: org.springframework.security.web.access.IpAddressAuthorizationManager
+    gap: roadmap/spring_boot_starter_security.md
+    note: An IP address matcher (hasIpAddress, InetAddressMatcher); a custom RequestMatcher today.
+  - match: org.springframework.security.util.matcher.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: An IP address matcher (hasIpAddress, InetAddressMatcher); a custom RequestMatcher today.
+  - match: org.springframework.security.config.annotation.web.builders.WebSecurity*
+    gap: roadmap/spring_boot_starter_security.md
+    note: WebSecurityCustomizer (web.ignoring()); a chain with permitAll() and its own securityMatcher today.
+  - match: org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
+    gap: roadmap/spring_boot_starter_security.md
+    note: WebSecurityCustomizer (web.ignoring()); a chain with permitAll() and its own securityMatcher today.
+  - match: org.springframework.security.config.annotation.web.socket.EnableWebSocketSecurity
+    gap: roadmap/spring_boot_starter_security.md
+    note: Rules per WebSocket message (AuthorizationManager<Message<?>>); the handshake passes the chain today.
+  - match: org.springframework.security.web.session.ForceEagerSessionCreationFilter
+    gap: roadmap/spring_boot_starter_security.md
+    note: The always and never session creation policies.
+  - match: org.springframework.security.web.session.*InvalidSession*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Invalid session detection (invalidSessionUrl).
+  - match: org.springframework.security.*Observation*
+    gap: roadmap/spring_boot_starter_security.md
+    note: Observability of the filters and of authorization (Micrometer observations); the family's observation API is not used by security yet.
+  - match: org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders*
+    gap: roadmap/spring_boot_starter_security.md
+    note: The formLogin() and logout() request builders of tests.
+  - match: org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers*
+    gap: roadmap/spring_boot_starter_security.md
+    note: The authenticated() and unauthenticated() result matchers of tests.
+  - match: org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors$OAuth2*
+    gap: roadmap/spring_boot_starter_security.md
+    note: The oauth2Login() and oauth2Client() post-processors of tests; authentication(...) with an OAuth2AuthenticationToken today.
+  - match: org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors$OidcLoginRequestPostProcessor
+    gap: roadmap/spring_boot_starter_security.md
+    note: The oidcLogin() post-processor of tests.
+  - match: org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors$OpaqueTokenRequestPostProcessor
+    gap: roadmap/spring_boot_starter_security.md
+    note: The opaqueToken() post-processor of tests.
+
+  # Gaps planned in the core's roadmap.
+  - match: org.springframework.security.config.annotation.authorization.*
+    gap: roadmap/spring_security_core.md
+    note: The rest of multi-factor authentication (@EnableMultiFactorAuthentication, AuthorizationManagerFactory, required factors).
+  - match: org.springframework.security.authorization.AllRequiredFactorsAuthorizationManager*
+    gap: roadmap/spring_security_core.md
+    note: The rest of multi-factor authentication (required factors).
+  - match: org.springframework.security.authorization.AuthorizationManagerFactor*
+    gap: roadmap/spring_security_core.md
+    note: The rest of multi-factor authentication (AuthorizationManagerFactory, AuthorizationManagerFactories.multiFactor()).
+  - match: org.springframework.security.authorization.DefaultAuthorizationManagerFactory
+    gap: roadmap/spring_security_core.md
+    note: The rest of multi-factor authentication (AuthorizationManagerFactory).
+  - match: org.springframework.security.authorization.FactorAuthorizationDecision
+    gap: roadmap/spring_security_core.md
+    note: The rest of multi-factor authentication (the decision naming the missing factors).
+  - match: org.springframework.security.authorization.RequiredFactor*
+    gap: roadmap/spring_security_core.md
+    note: The rest of multi-factor authentication (required factors).
+  - match: org.springframework.security.authorization.ConditionalAuthorizationManager*
+    gap: roadmap/spring_security_core.md
+    note: The rest of multi-factor authentication (a factor required only when a condition holds).
+  - match: org.springframework.security.authorization.*RequiredAuthorities*
+    gap: roadmap/spring_security_core.md
+    note: The rest of multi-factor authentication (authorities required per user).
+  - match: org.springframework.security.oauth2.core.authorization.*OAuth2AuthorizationManagerFactory
+    gap: roadmap/spring_security_core.md
+    note: The rest of multi-factor authentication (AuthorizationManagerFactory with scopes).
+  - match: org.springframework.security.web.access.DelegatingMissingAuthorityAccessDeniedHandler*
+    gap: roadmap/spring_boot_starter_security.md
+    note: The web part of multi-factor authentication (sending the user to the login of the missing factor).
+  - match: org.springframework.security.authorization.AuthorizationEventPublisher
+    gap: roadmap/spring_security_core.md
+    note: Authorization events (AuthorizationDeniedEvent), for audit logs.
+  - match: org.springframework.security.authorization.SpringAuthorizationEventPublisher
+    gap: roadmap/spring_security_core.md
+    note: Authorization events (AuthorizationDeniedEvent), for audit logs.
+  - match: org.springframework.security.authorization.event.*
+    gap: roadmap/spring_security_core.md
+    note: Authorization events (AuthorizationDeniedEvent), for audit logs.
+  - match: org.springframework.security.authorization.AuthorizationProxyFactory
+    gap: roadmap/spring_security_core.md
+    note: '@AuthorizeReturnObject (secured proxies of returned objects).'
+  - match: org.springframework.security.authorization.method.AuthorizationAdvisorProxyFactory*
+    gap: roadmap/spring_security_core.md
+    note: '@AuthorizeReturnObject (secured proxies of returned objects).'
+  - match: org.springframework.security.authorization.method.AuthorizationProxy
+    gap: roadmap/spring_security_core.md
+    note: '@AuthorizeReturnObject (secured proxies of returned objects).'
+  - match: org.springframework.security.authorization.method.AuthorizeReturnObject*
+    gap: roadmap/spring_security_core.md
+    note: '@AuthorizeReturnObject (secured proxies of returned objects).'
+  - match: org.springframework.security.authorization.method.HandleAuthorizationDenied
+    gap: roadmap/spring_security_core.md
+    note: '@HandleAuthorizationDenied (a fallback value instead of a 403).'
+  - match: org.springframework.security.authorization.method.*MethodAuthorizationDeniedHandler
+    gap: roadmap/spring_security_core.md
+    note: '@HandleAuthorizationDenied (a fallback value instead of a 403).'
+  - match: org.springframework.security.authorization.method.MethodInvocationResult
+    gap: roadmap/spring_security_core.md
+    note: '@HandleAuthorizationDenied (the denied call and its result).'
+  - match: org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults
+    gap: roadmap/spring_security_core.md
+    note: Annotation templates with parameters ({value}); a const class that extends PreAuthorize works as a fixed composed annotation.
+  - match: org.springframework.security.core.annotation.ExpressionTemplateValueProvider
+    gap: roadmap/spring_security_core.md
+    note: Annotation templates with parameters ({value}).
+  - match: org.springframework.security.access.PermissionCacheOptimizer
+    gap: roadmap/spring_security_core.md
+    note: Domain object ACLs (loads the ACLs of a filtered collection at once).
+  - match: org.springframework.security.core.SpringSecurityMessageSource
+    gap: roadmap/spring_security_core.md
+    note: Localized messages; English only today.
+  - match: org.springframework.security.provisioning.JdbcUserDetailsManager
+    gap: roadmap/spring_security_core.md
+    note: Users in a database (JdbcUserDetailsManager); a UserDetailsService over a repository of the data starter works today.
+  - match: org.springframework.security.provisioning.GroupManager
+    gap: roadmap/spring_security_core.md
+    note: Users in a database (the groups of JdbcUserDetailsManager).
+  - match: org.springframework.security.test.context.support.WithUserDetails
+    gap: roadmap/spring_security_core.md
+    note: A test helper like @WithUserDetails; withAuthentication with a loaded user today.
+
+  # Gaps planned in the OAuth2 client's roadmap.
+  - match: org.springframework.security.oauth2.client.JdbcOAuth2AuthorizedClientService*
+    gap: roadmap/spring_boot_starter_oauth2_client.md
+    note: An authorized client service in a database.
+  - match: org.springframework.security.oauth2.client.*JwtBearer*
+    gap: roadmap/spring_boot_starter_oauth2_client.md
+    note: The JWT bearer grant (RFC 7523).
+  - match: org.springframework.security.oauth2.client.*TokenExchange*
+    gap: roadmap/spring_boot_starter_oauth2_client.md
+    note: The token exchange grant (RFC 8693).
+  - match: org.springframework.security.oauth2.client.endpoint.NimbusJwtClientAuthenticationParametersConverter$*
+    gap: roadmap/spring_boot_starter_oauth2_client.md
+    note: Client authentication with private_key_jwt and client_secret_jwt.
+
+  # Jackson modules: JSON forms of the security types.
+  - match: org.springframework.security.jackson.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: JSON forms of the security types, which a shared session store needs (planned with it); the port's sessions live in memory.
+  - match: org.springframework.security.*.jackson.*
+    gap: roadmap/spring_boot_starter_security.md
+    note: JSON forms of the security types, which a shared session store needs (planned with it); the port's sessions live in memory.
+
+  # Small gaps no roadmap plans.
+  - match: org.springframework.security.authentication.CachingUserDetailsService
+    gap: unplanned
+    note: A cache of loaded users (UserCache); not in the comparison doc.
+  - match: org.springframework.security.core.userdetails.UserCache
+    gap: unplanned
+    note: A cache of loaded users (UserCache); not in the comparison doc.
+  - match: org.springframework.security.authentication.TestingAuthenticationProvider
+    gap: unplanned
+    note: The provider that accepts TestingAuthenticationToken; the token exists.
+  - match: org.springframework.security.authentication.event.LoggerListener
+    gap: unplanned
+    note: Logs every authentication event.
+  - match: org.springframework.security.access.AuthorizationServiceException
+    gap: unplanned
+    note: The exception of an authorization that could not be decided because of an error.
+  - match: org.springframework.security.access.hierarchicalroles.RoleHierarchyAuthoritiesMapper
+    gap: unplanned
+    note: A GrantedAuthoritiesMapper that expands the role hierarchy.
+  - match: org.springframework.security.core.authority.mapping.SimpleAuthorityMapper
+    gap: unplanned
+    note: A GrantedAuthoritiesMapper that adds the ROLE_ prefix and changes case.
+  - match: org.springframework.security.core.Transient
+    gap: unplanned
+    note: '@Transient: an Authentication type never saved in the session. The tool finds the data starter''s Transient (a column not stored) under this name.'
+  - match: org.springframework.security.core.context.TransientSecurityContext
+    gap: unplanned
+    note: A security context for one request, never saved in the session.
+  - match: org.springframework.security.core.session.*
+    gap: unplanned
+    note: Session lifecycle events (created, destroyed, id changed); the web starter publishes none.
+  - match: org.springframework.security.web.session.HttpSession*Event
+    gap: unplanned
+    note: Session lifecycle events (created, destroyed, id changed); the web starter publishes none.
+  - match: org.springframework.security.web.session.SessionInformationExpired*
+    out: A session above the limit is removed from the repository, not marked expired, so the old browser is simply logged out; no expiredUrl (ConcurrentSessionFilter has no counterpart).
+    kind: differs
+  - match: org.springframework.security.web.session.SimpleRedirectSessionInformationExpiredStrategy
+    out: A session above the limit is removed from the repository, not marked expired, so the old browser is simply logged out; no expiredUrl (ConcurrentSessionFilter has no counterpart).
+    kind: differs
+  - match: org.springframework.security.web.session.ConcurrentSessionFilter
+    out: A session above the limit is removed from the repository, not marked expired, so the old browser is simply logged out; no expiredUrl. The tool finds SessionRegistryImpl under this name because its documentation mentions the filter.
+    kind: differs
+  - match: org.springframework.security.web.session.SessionManagementFilter
+    out: Runs the session strategy for logins outside the login filters and detects invalid sessions; the port's login filters run the SessionAuthenticationStrategy themselves.
+    kind: internal
+  - match: org.springframework.security.web.authentication.session.SessionLimit
+    gap: unplanned
+    note: The session limit as a function of the user; maximumSessions(int) takes one number.
+  - match: org.springframework.security.web.authentication.session.*SessionFixationProtection*
+    out: A new session id at login only (ChangeSessionIdAuthenticationStrategy); migrateSession and newSession are not offered.
+    kind: differs
+  - match: org.springframework.security.web.access.*InvocationPrivilegeEvaluator*
+    gap: unplanned
+    note: Asking whether the current user may call a URL (for menus and views).
+  - match: org.springframework.security.web.access.PathPatternRequestTransformer
+    gap: unplanned
+    note: Asking whether the current user may call a URL (for menus and views).
+  - match: org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter
+    gap: unplanned
+    note: The building blocks of a custom login filter (a base class, AuthenticationConverter); a custom login is a WebFilter calling the AuthenticationManager today.
+  - match: org.springframework.security.web.authentication.AuthenticationConverter
+    gap: unplanned
+    note: The building blocks of a custom login filter (a base class, AuthenticationConverter); a custom login is a WebFilter calling the AuthenticationManager today.
+  - match: org.springframework.security.web.authentication.DelegatingAuthenticationConverter
+    gap: unplanned
+    note: The building blocks of a custom login filter (a base class, AuthenticationConverter); a custom login is a WebFilter calling the AuthenticationManager today.
+  - match: org.springframework.security.web.authentication.HttpMessageConverterAuthenticationSuccessHandler*
+    gap: unplanned
+    note: A login success answered as JSON (for single-page applications).
+  - match: org.springframework.security.web.authentication.DelegatingAuthenticationFailureHandler
+    gap: unplanned
+    note: Handler variants (delegating, by exception, no-op); a custom handler does the same.
+  - match: org.springframework.security.web.authentication.ExceptionMappingAuthenticationFailureHandler
+    gap: unplanned
+    note: Handler variants (delegating, by exception, no-op); a custom handler does the same.
+  - match: org.springframework.security.web.authentication.NoOpAuthenticationEntryPoint
+    gap: unplanned
+    note: Handler variants (delegating, by exception, no-op); a custom handler does the same.
+  - match: org.springframework.security.web.authentication.logout.DelegatingLogoutSuccessHandler
+    gap: unplanned
+    note: Handler variants (delegating, by exception, no-op); a custom handler does the same.
+  - match: org.springframework.security.web.access.CompositeAccessDeniedHandler
+    gap: unplanned
+    note: Handler variants (composite, by status, no-op); a custom handler does the same.
+  - match: org.springframework.security.web.access.HttpStatusAccessDeniedHandler
+    gap: unplanned
+    note: Handler variants (composite, by status, no-op); a custom handler does the same.
+  - match: org.springframework.security.web.access.NoOpAccessDeniedHandler
+    gap: unplanned
+    note: Handler variants (composite, by status, no-op); a custom handler does the same.
+  - match: org.springframework.security.web.firewall.CompositeRequestRejectedHandler
+    gap: unplanned
+    note: Handler variants (composite); a custom handler does the same.
+  - match: org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter
+    gap: unplanned
+    note: A header written only for the requests a matcher matches.
+  - match: org.springframework.security.web.util.matcher.ParameterRequestMatcher
+    gap: unplanned
+    note: A matcher on a request parameter; a custom RequestMatcher today.
+  - match: org.springframework.security.web.UnreachableFilterChainException
+    gap: unplanned
+    note: Startup fails when a chain after an any-request chain can never match.
+  - match: org.springframework.security.web.header.ContentSecurityPolicyNonce*
+    gap: unplanned
+    note: A CSP nonce per request for inline scripts.
+  - match: org.springframework.security.web.*RedirectStrategy
+    gap: unplanned
+    note: A pluggable redirect strategy (and the form-post one for long logout URLs); the handlers redirect with one built-in function, Spring's DefaultRedirectStrategy rules.
+  - match: org.springframework.security.authentication.AuthenticationDetailsSource
+    gap: unplanned
+    note: A pluggable source of the authentication details; the login filters make WebAuthenticationDetails themselves.
+  - match: org.springframework.security.web.authentication.WebAuthenticationDetailsSource
+    gap: unplanned
+    note: A pluggable source of the authentication details; the login filters make WebAuthenticationDetails themselves.
+  - match: org.springframework.security.oauth2.server.resource.web.BearerTokenResolver
+    gap: unplanned
+    note: A custom bearer token resolver (a token from a cookie, say); DefaultBearerTokenResolver's options only today.
+  - match: org.springframework.security.oauth2.client.OAuth2Authorization*Handler
+    gap: unplanned
+    note: Pluggable success and failure handlers of the authorized client manager; it saves on success and removes the client on invalid_grant or invalid_token itself, Spring's defaults.
+  - match: org.springframework.security.oauth2.client.AuthorizedClientServiceOAuth2AuthorizedClientManager$DefaultContextAttributesMapper
+    gap: unplanned
+    note: A pluggable mapper of the context attributes of the authorized client manager.
+  - match: org.springframework.security.oauth2.client.web.client.OAuth2ClientHttpRequestInterceptor$*
+    gap: unplanned
+    note: Pluggable resolvers of the registration and the principal of OAuth2ClientHttpRequestInterceptor; it reads the request attribute (or its default registration) and the security context.
+  - match: org.springframework.security.oauth2.client.web.client.RequestAttributePrincipalResolver
+    gap: unplanned
+    note: The principal of an OAuth2ClientHttpRequestInterceptor call from a request attribute; it reads the security context.
+  - match: org.springframework.security.oauth2.client.endpoint.DefaultOAuth2TokenRequestHeadersConverter
+    gap: unplanned
+    note: Custom headers of the token requests; the token clients add form parameters only.
+  - match: org.springframework.security.oauth2.client.endpoint.DefaultOAuth2TokenRequestParametersConverter
+    out: The token clients' parameters function adds form parameters to each request.
+    kind: differs
+  - match: org.springframework.security.oauth2.client.userinfo.OAuth2UserRequestEntityConverter
+    gap: unplanned
+    note: A custom request to the user info endpoint.
+  - match: org.springframework.security.oauth2.client.oidc.userinfo.OidcUserSource
+    gap: unplanned
+    note: A custom conversion of what OidcUserService loaded into the OidcUser.
+  - match: org.springframework.security.oauth2.client.userinfo.DelegatingOAuth2UserService
+    gap: unplanned
+    note: Several user services tried in order.
+  - match: org.springframework.security.oauth2.client.event.OAuth2AuthorizedClientRefreshedEvent
+    gap: unplanned
+    note: Events after a token refresh; the refresh provider checks the new ID token itself but publishes no event and leaves the OidcUser of the context as it is.
+  - match: org.springframework.security.oauth2.client.oidc.authentication.event.OidcUserRefreshedEvent
+    gap: unplanned
+    note: Events after a token refresh; the refresh provider checks the new ID token itself but publishes no event and leaves the OidcUser of the context as it is.
+  - match: org.springframework.security.oauth2.core.authorization.OAuth2AuthorizationManagers
+    gap: unplanned
+    note: hasScope and hasAnyScope; rules use hasAuthority('SCOPE_...') on the scope authorities today.
+  - match: org.springframework.security.oauth2.core.oidc.OidcScopes
+    gap: unplanned
+    note: Constants of the OpenID Connect scopes.
+  - match: org.springframework.security.oauth2.jwt.JwtClaimNames
+    gap: unplanned
+    note: Constants of the JWT claim names; Jwt's getters read them.
+  - match: org.springframework.security.oauth2.jwt.JwtIssuedAtValidator
+    gap: unplanned
+    note: A validator of the iat claim.
+  - match: org.springframework.security.oauth2.jwt.JwtValidators$AtJwtBuilder
+    gap: unplanned
+    note: The validators of RFC 9068 access tokens (JwtValidators.createAtJwtValidator()).
+  - match: org.springframework.security.oauth2.jwt.MappedJwtClaimSetConverter
+    gap: unplanned
+    note: A custom conversion of the claims (NimbusJwtDecoder.setClaimSetConverter).
+  - match: org.springframework.security.test.web.servlet.response.SecurityMockMvcResultHandlers
+    gap: unplanned
+    note: Exports the test's security context to the request (exportTestSecurityContext()).
+  - match: org.springframework.security.web.http.SecurityHeaders
+    out: OAuth2AccessTokenHeaders.of writes the Authorization header of a token (Bearer, or DPoP with its proof).
+    kind: differs
+
+  # Done another way.
+  - match: org.springframework.security.access.hierarchicalroles.CycleInRoleHierarchyException
+    out: A cycle in the role hierarchy throws an ArgumentError.
+    kind: differs
+  - match: org.springframework.security.access.hierarchicalroles.RoleHierarchyUtils
+    out: RoleHierarchyImpl.fromHierarchy and RoleHierarchyImpl's builder build the hierarchy.
+    kind: differs
+  - match: org.springframework.security.crypto.password.AbstractValidatingPasswordEncoder
+    out: A base that checks for null passwords; Dart's String is non-nullable, encoders implement PasswordEncoder directly.
+    kind: differs
+  - match: org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler
+    out: SavedRequestAwareAuthenticationSuccessHandler with alwaysUseDefaultTargetUrl (formLogin's defaultSuccessUrl(url, alwaysUse true)).
+    kind: differs
+  - match: org.springframework.security.web.authentication.DelegatingAuthenticationEntryPoint$Builder
+    out: DelegatingAuthenticationEntryPoint's constructor takes the (matcher, entry point) list and the default.
+    kind: differs
+  - match: org.springframework.security.web.access.intercept.RequestMatcherDelegatingAuthorizationManager$Builder
+    out: RequestMatcherDelegatingAuthorizationManager's constructor takes the (matcher, manager) list; AuthorizeHttpRequestsConfigurer builds it.
+    kind: differs
+  - match: org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher$Builder
+    out: PathPatternRequestMatcher's constructor takes the pattern and the method.
+    kind: differs
+  - match: org.springframework.security.web.util.matcher.RegexRequestMatcher
+    out: No regex matcher on purpose, one path model (the router's PathPattern).
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.web.util.matcher.RequestMatchers
+    out: AndRequestMatcher, OrRequestMatcher and NegatedRequestMatcher combine matchers.
+    kind: differs
+  - match: org.springframework.security.web.method.annotation.CsrfTokenArgumentResolver
+    out: A handler gets the token with csrfTokenOf(request); no CsrfToken controller parameter.
+    kind: differs
+  - match: org.springframework.security.web.csrf.DeferredCsrfToken
+    out: CsrfTokenRequestHandler.handle receives a CsrfToken Function(), loaded on first use.
+    kind: differs
+  - match: org.springframework.security.web.debug.DebugFilter
+    out: The security filters log what they do at the debug level; no debug filter.
+    kind: differs
+  - match: org.springframework.security.config.debug.*
+    out: The security filters log what they do at the debug level; no debug filter.
+    kind: differs
+  - match: org.springframework.security.web.firewall.DefaultHttpFirewall
+    out: StrictHttpFirewall only, the secure default; no lenient firewall.
+    kind: differs
+  - match: org.springframework.security.web.firewall.DefaultRequestRejectedHandler
+    out: Rejected requests get HttpStatusRequestRejectedHandler's 400 by default.
+    kind: differs
+  - match: org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter
+    out: HeadersConfigurer.contentSecurityPolicy(policy) writes it with a StaticHeadersWriter; the report-only form is missing (planned with the other DSL methods in roadmap/spring_boot_starter_security.md).
+    kind: differs
+  - match: org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter*
+    out: HeadersConfigurer.referrerPolicy(policy) writes it with a StaticHeadersWriter.
+    kind: differs
+  - match: org.springframework.security.web.header.writers.XContentTypeOptionsHeaderWriter
+    out: HeadersConfigurer.contentTypeOptions(enabled:) writes it with a StaticHeadersWriter.
+    kind: differs
+  - match: org.springframework.security.web.header.writers.XXssProtectionHeaderWriter*
+    out: HeadersConfigurer.xssProtection(enabled:) writes it with a StaticHeadersWriter.
+    kind: differs
+  - match: org.springframework.security.web.header.writers.frameoptions.XFrameOptionsHeaderWriter
+    out: HeadersConfigurer.frameOptions(XFrameOptionsMode) writes it with a StaticHeadersWriter.
+    kind: differs
+  - match: org.springframework.security.web.savedrequest.DefaultSavedRequest*
+    out: The request caches keep the saved request's address only (a signed cookie or a session attribute), not its headers and parameters.
+    kind: differs
+  - match: org.springframework.security.web.savedrequest.SimpleSavedRequest
+    out: The request caches keep the saved request's address only (a signed cookie or a session attribute), not its headers and parameters.
+    kind: differs
+  - match: org.springframework.security.web.savedrequest.SavedCookie
+    out: The request caches keep the saved request's address only (a signed cookie or a session attribute), not its cookies.
+    kind: differs
+  - match: org.springframework.security.web.savedrequest.RequestCacheAwareFilter
+    out: After the login the browser is redirected to the saved address; the saved request is not replayed.
+    kind: differs
+  - match: org.springframework.security.web.servlet.support.csrf.CsrfRequestDataValueProcessor
+    out: Adds the token to forms of server-side views; the port has no view layer, a page reads the CsrfToken request attribute or the cookie.
+    kind: differs
+  - match: org.springframework.security.oauth2.server.resource.BearerTokenError*
+    out: The entry point and the access-denied handler write RFC 6750 errors from OAuth2Error and OAuth2ErrorCodes (invalid_token, insufficient_scope).
+    kind: differs
+  - match: org.springframework.security.oauth2.server.resource.web.HeaderBearerTokenResolver
+    out: DefaultBearerTokenResolver(bearerTokenHeaderName:) reads another header.
+    kind: differs
+  - match: org.springframework.security.oauth2.jwt.NimbusJwtDecoder$*
+    out: NimbusJwtDecoder's named constructors take the options as named parameters (withJwkSetUri(uri, jwsAlgorithms:, validator:), withPublicKey, withSecretKey, withJwkSource).
+    kind: differs
+  - match: org.springframework.security.oauth2.jwt.Jwt$Builder
+    out: Jwt's constructor takes the headers and claims maps (for tests).
+    kind: differs
+  - match: org.springframework.security.oauth2.jwt.DPoPProofContext$Builder
+    out: DPoPProofContext's constructor takes the proof, method, target URI and access token as named parameters.
+    kind: differs
+  - match: org.springframework.security.oauth2.jwt.SupplierJwtDecoder
+    out: JwtDecoders.fromIssuerLocation gives a decoder that discovers the issuer at its first use.
+    kind: differs
+  - match: org.springframework.security.oauth2.jose.JwaAlgorithm
+    out: The JwsAlgorithm enum names the algorithms.
+    kind: differs
+  - match: org.springframework.security.oauth2.jose.jws.JwsAlgorithms
+    out: The JwsAlgorithm enum names the algorithms.
+    kind: differs
+  - match: org.springframework.security.oauth2.core.endpoint.*$*Builder
+    out: Constructors with named parameters and factories (OAuth2AuthorizationRequest.forRegistration, OAuth2AccessTokenResponse.fromJson, OAuth2AuthorizationResponse.fromRedirect).
+    kind: differs
+  - match: org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationResponseType
+    out: The authorization request always asks for code, the one type Spring 7 keeps.
+    kind: differs
+  - match: org.springframework.security.oauth2.core.oidc.OidcIdToken$Builder
+    out: OidcIdToken's constructor and OidcIdToken.parse.
+    kind: differs
+  - match: org.springframework.security.oauth2.core.oidc.OidcUserInfo$Builder
+    out: OidcUserInfo's constructor takes the claims.
+    kind: differs
+  - match: org.springframework.security.oauth2.core.oidc.*AddressStandardClaim*
+    out: StandardClaimAccessor.address gives the address claim as a map.
+    kind: differs
+  - match: org.springframework.security.oauth2.client.OAuth2AuthorizationContext$Builder
+    out: OAuth2AuthorizationContext's constructor takes the registration, authorized client and principal.
+    kind: differs
+  - match: org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder$*
+    out: OAuth2AuthorizedClientProviderBuilder's grant methods take each grant's options as named parameters.
+    kind: differs
+  - match: org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizedClientManager*
+    out: AuthorizedClientServiceOAuth2AuthorizedClientManager serves requests too, for the principal of the security context; no manager over the OAuth2AuthorizedClientRepository.
+    kind: differs
+  - match: org.springframework.security.oauth2.client.registration.ClientRegistration$ClientSettings*
+    out: PKCE (S256) is always on, for every registration; no per-registration switch (requireProofKey).
+    kind: differs
+  - match: org.springframework.security.oauth2.client.registration.SupplierClientRegistrationRepository
+    out: InMemoryClientRegistrationRepository takes lazy ClientRegistrationSuppliers (discovery at first use).
+    kind: differs
+  - match: org.springframework.security.test.context.TestSecurityContextHolder*
+    out: The test helpers withMockUser, withAnonymousUser and withAuthentication run the test body in a Zone with that user.
+    kind: differs
+  - match: org.springframework.security.test.context.annotation.SecurityTestExecutionListeners
+    out: The test helpers withMockUser, withAnonymousUser and withAuthentication are functions; no test execution listeners.
+    kind: differs
+  - match: org.springframework.security.test.context.support.*
+    out: Functions instead of annotations and listeners; withMockUser, withAnonymousUser and withAuthentication run the test body in a Zone with that user.
+    kind: differs
+  - match: org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+    out: Top-level functions of the starter's testing.dart (user, userDetails, authentication, anonymous, httpBasic, csrf, jwt).
+    kind: differs
+  - match: org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers
+    out: The application's MockMvc runs the security filter chain already; nothing to apply.
+    kind: differs
+
+  # Spring's plumbing behind the port's public types.
+  - match: org.springframework.security.web.FilterChainProxy$*
+    out: Decorators and validators of the filter chains; FilterChainProxy runs the chains itself.
+    kind: internal
+  - match: org.springframework.security.web.WebAttributes
+    out: Names of request and session attributes of Spring's own code.
+    kind: internal
+  - match: org.springframework.security.web.access.intercept.RequestKey
+    out: A key of the old access API's request metadata.
+    kind: internal
+  - match: org.springframework.security.web.authentication.AbstractAuthenticationTargetUrlRequestHandler
+    out: The base of the URL handlers; SavedRequestAwareAuthenticationSuccessHandler and SimpleUrlLogoutSuccessHandler have their settings themselves.
+    kind: internal
+  - match: org.springframework.security.web.authentication.logout.CompositeLogoutHandler
+    out: LogoutFilter takes the list of LogoutHandlers itself.
+    kind: internal
+  - match: org.springframework.security.web.authentication.logout.LogoutSuccessEventPublishingLogoutHandler
+    out: LogoutFilter publishes the LogoutSuccessEvent itself.
+    kind: internal
+  - match: org.springframework.security.web.authentication.www.BasicAuthenticationConverter
+    out: BasicAuthenticationFilter parses the Authorization header itself, with the same steps.
+    kind: internal
+  - match: org.springframework.security.web.authentication.ui.DefaultResourcesFilter
+    out: Serves the CSS of the generated login and logout pages; the port's generated pages use no stylesheet.
+    kind: internal
+  - match: org.springframework.security.web.header.Header
+    out: A header name and values for StaticHeadersWriter; the port's StaticHeadersWriter takes the name and value.
+    kind: internal
+  - match: org.springframework.security.web.header.writers.CompositeHeaderWriter
+    out: HeaderWriterFilter takes the list of HeaderWriters itself.
+    kind: internal
+  - match: org.springframework.security.web.savedrequest.Enumerator
+    out: A servlet-style enumeration helper of the saved request.
+    kind: internal
+  - match: org.springframework.security.web.savedrequest.FastHttpDateFormat
+    out: A date format helper of the saved request.
+    kind: internal
+  - match: org.springframework.security.web.util.RedirectUrlBuilder
+    out: URL, redirect, escaping and exception helpers of Spring's own code.
+    kind: internal
+  - match: org.springframework.security.web.util.TextEscapeUtils
+    out: URL, redirect, escaping and exception helpers of Spring's own code.
+    kind: internal
+  - match: org.springframework.security.web.util.Throwable*
+    out: URL, redirect, escaping and exception helpers of Spring's own code.
+    kind: internal
+  - match: org.springframework.security.web.util.UrlUtils
+    out: URL, redirect, escaping and exception helpers of Spring's own code.
+    kind: internal
+  - match: org.springframework.security.web.util.matcher.RequestMatcherEntry
+    out: A pair of a matcher and a value; the port's lists hold Dart records.
+    kind: internal
+  - match: org.springframework.security.authentication.AnonymousAuthenticationProvider
+    out: Checks the key of anonymous tokens; the port's AnonymousAuthenticationFilter makes the token directly.
+    kind: internal
+  - match: org.springframework.security.authentication.dao.AbstractUserDetailsAuthenticationProvider
+    out: A custom provider implements AuthenticationProvider; DaoAuthenticationProvider has the user-details checks itself, no base class shares them.
+    kind: differs
+  - match: org.springframework.security.authorization.AuthoritiesAuthorizationManager
+    out: The delegate of AuthorityAuthorizationManager; the port's AuthorityAuthorizationManager checks the authorities itself.
+    kind: internal
+  - match: org.springframework.security.authorization.ExpressionAuthorizationDecision
+    out: A decision carrying the expression; the port's AuthorizationDeniedException names the denied expression.
+    kind: internal
+  - match: org.springframework.security.access.expression.AbstractSecurityExpressionHandler
+    out: The base of the expression handlers; MethodSecurityExpressionHandler has its settings itself.
+    kind: internal
+  - match: org.springframework.security.access.expression.ExpressionUtils
+    out: Evaluates a boolean expression; MethodSecurityExpressionHandler does it.
+    kind: internal
+  - match: org.springframework.security.context.DelegatingApplicationListener
+    out: Relays application events to listeners Spring's session concurrency registers; the port's registry asks the repository.
+    kind: internal
+  - match: org.springframework.security.core.context.DeferredSecurityContext
+    out: A context loaded on first use; the port's AuthorizationManager.authorize takes an Authentication Function().
+    kind: internal
+  - match: org.springframework.security.crypto.argon2.Argon2EncodingUtils$*
+    out: The parsed form of an Argon2 hash, inside Argon2PasswordEncoder.
+    kind: internal
+  - match: org.springframework.security.crypto.password.AbstractPasswordEncoder
+    out: The base of salted digest encoders, for Spring's own legacy encoders.
+    kind: internal
+  - match: org.springframework.security.oauth2.client.OAuth2AuthorizedClientId
+    out: The key of the in-memory service; InMemoryOAuth2AuthorizedClientService keys by registration id and principal name.
+    kind: internal
+  - match: org.springframework.security.oauth2.client.RemoveAuthorizedClientOAuth2AuthorizationFailureHandler$*
+    out: The remover callback of the failure handler; the manager removes the client itself.
+    kind: internal
+  - match: org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler
+    out: Reads the provider's error answer; the token clients parse it themselves.
+    kind: internal
+  - match: org.springframework.security.oauth2.core.converter.*
+    out: Conversion of claims to Java types; ClaimAccessor's getters convert them.
+    kind: internal
+  - match: org.springframework.security.oauth2.core.endpoint.Default*Converter
+    out: Parsing and writing of the token response; OAuth2AccessTokenResponse.fromJson does it.
+    kind: internal
+  - match: org.springframework.security.oauth2.core.http.converter.*
+    out: HTTP message converters of the token response and errors; the token clients parse them themselves.
+    kind: internal
+  - match: org.springframework.security.oauth2.jwt.DPoPProofReplayValidator$CacheValue
+    out: The entry of the replay cache; DPoPProofJtiCache keeps the jti values.
+    kind: internal
+  - match: org.springframework.security.oauth2.jwt.JwtDecoderInitializationException
+    out: A decoder that could not discover its issuer throws a JwtException at its first use.
+    kind: internal
+  - match: org.springframework.security.oauth2.server.resource.authentication.AbstractOAuth2TokenAuthenticationToken*
+    out: The base of the token authentications; JwtAuthenticationToken holds its token itself.
+    kind: internal
+  - match: org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationConverter
+    out: Reads the bearer token for the filter; BearerTokenAuthenticationFilter uses DefaultBearerTokenResolver itself.
+    kind: internal
+  - match: org.springframework.security.test.web.support.WebTestUtils
+    out: Reaches the repositories inside the filter chain for Spring's test helpers.
+    kind: internal
+
+packages:
+  - match: org.springframework.security.ldap
+    gap: roadmap/spring_security_core.md
+    note: LDAP authentication (bind, password compare, Active Directory, password policy), once a Dart team LDAP client exists.
+  - match: org.springframework.security.ldap.server
+    out: Embedded LDAP servers of tests (UnboundID, a Java library).
+    kind: integration
+  - match: org.springframework.security.config.authentication
+    out: The XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.method
+    out: The XML namespace; the port is configured in Dart code and properties.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.aot
+    out: Hints for GraalVM native images; the generator is the port's ahead-of-time step.
+    kind: generator
+  - match: org.springframework.security.data.aot
+    out: Hints for GraalVM native images; the generator is the port's ahead-of-time step.
+    kind: generator
+  - match: org.springframework.security.core.parameters
+    out: Parameter names for expressions (@P); the generator reads them from the source at build time.
+    kind: generator
+  - match: org.springframework.security.authentication.jaas
+    out: JAAS, a Java platform API.
+    kind: jvm
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.web.jaasapi
+    out: JAAS, a Java platform API.
+    kind: jvm
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.concurrent
+    out: Executors that carry the context to other threads; the port keeps the context in the Zone, which follows await and timers.
+    kind: differs
+  - match: org.springframework.security.scheduling
+    out: Executors that carry the context to other threads; the port keeps the context in the Zone, which follows await and timers.
+    kind: differs
+  - match: org.springframework.security.task
+    out: Executors that carry the context to other threads; the port keeps the context in the Zone, which follows await and timers.
+    kind: differs
+  - match: org.springframework.security.util
+    out: Reflection helpers (fields, MethodInvocation) of Spring's own code.
+    kind: jvm
+  - match: org.springframework.security.core.userdetails.memory
+    out: Users written as properties text; the port's users come from spring.security.user.*, an InMemoryUserDetailsManager or a UserDetailsService bean.
+    kind: differs
+  - match: org.springframework.security.config.annotation.rsocket
+    out: RSocket, a protocol the port has no client or server for.
+    kind: integration
+  - match: org.springframework.security.config.annotation.web.configurers.saml2
+    out: SAML 2.0.
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization
+    out: An authorization server; use an identity provider (Keycloak, Auth0, ...).
+    kind: differs
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.config.observation
+    gap: roadmap/spring_boot_starter_security.md
+    note: Observability of the filters and of authorization (Micrometer observations).
+  - match: org.springframework.security.config.annotation.authentication.configurers.ldap
+    gap: roadmap/spring_security_core.md
+    note: LDAP (bind, password compare, Active Directory), once a Dart team LDAP client exists; a custom AuthenticationProvider today.
+  - match: org.springframework.security.config.ldap
+    gap: roadmap/spring_security_core.md
+    note: LDAP (bind, password compare, Active Directory), once a Dart team LDAP client exists; a custom AuthenticationProvider today.
+  - match: org.springframework.security.acls
+    gap: roadmap/spring_security_core.md
+    note: Domain object ACLs (AclService, ACL tables, AclPermissionEvaluator); hasPermission with an own PermissionEvaluator works today.
+  - match: org.springframework.security.authentication.ott
+    gap: roadmap/spring_boot_starter_security.md
+    note: One-time token login (oneTimeTokenLogin(), magic links).
+  - match: org.springframework.security.web.authentication.ott
+    gap: roadmap/spring_boot_starter_security.md
+    note: One-time token login (oneTimeTokenLogin(), magic links).
+  - match: org.springframework.security.authentication.password
+    gap: roadmap/spring_security_core.md
+    note: Compromised password checking (CompromisedPasswordChecker, Have I Been Pwned).
+  - match: org.springframework.security.web.authentication.password
+    gap: roadmap/spring_security_core.md
+    note: Compromised password checking (HaveIBeenPwnedRestApiPasswordChecker).
+  - match: org.springframework.security.web.authentication.preauth
+    gap: roadmap/spring_boot_starter_security.md
+    note: Pre-authentication (RequestHeaderAuthenticationFilter, a proxy that already logged the user in).
+  - match: org.springframework.security.web.authentication.preauth.x509
+    gap: roadmap/spring_boot_starter_security.md
+    note: X.509 client certificates (x509()); the web starter asks for them, no filter turns them into a user.
+  - match: org.springframework.security.web.authentication.switchuser
+    gap: roadmap/spring_boot_starter_security.md
+    note: Switch user (SwitchUserFilter, impersonation).
+  - match: org.springframework.security.web.webauthn
+    gap: roadmap/spring_boot_starter_security.md
+    note: Passkeys (webAuthn()); needs COSE keys and CBOR attestation parsing.
+  - match: org.springframework.security.messaging
+    gap: roadmap/spring_boot_starter_security.md
+    note: Rules per WebSocket message (AuthorizationManager<Message<?>>, STOMP matchers, CSRF on CONNECT); the handshake passes the chain today.
+  - match: org.springframework.security.data.repository
+    gap: roadmap/spring_security_core.md
+    note: The principal in queries (?#{principal}), with the data starter.
+  - match: org.springframework.security.crypto.bcrypt
+    gap: roadmap/spring_security_core.md
+    note: BCrypt ({bcrypt}, Spring's default), only once a vetted Dart implementation exists.
+  - match: org.springframework.security.crypto.password4j
+    out: Password4j, a Java library (its Balloon hashing included).
+    kind: jvm
+    decided: docs/security-spring-comparison.md
+  - match: org.springframework.security.crypto.codec
+    out: Dart's dart:convert (utf8) and hex encoding serve.
+    kind: differs
+  - match: org.springframework.security.crypto.util
+    out: Byte array helpers of Spring's own encoders.
+    kind: internal
+  - match: org.springframework.security.crypto.encrypt
+    gap: unplanned
+    note: Symmetric and RSA encryption (Encryptors, AES-GCM and AES-CBC, RsaSecretEncryptor); not in the comparison doc.
+  - match: org.springframework.security.crypto.keygen
+    gap: unplanned
+    note: Key generators (KeyGenerators, random bytes and strings); not in the comparison doc.
+  - match: org.springframework.security.core.token
+    gap: unplanned
+    note: Signed random tokens (TokenService, KeyBasedPersistenceTokenService); not in the comparison doc.
+  - match: org.springframework.security.core.userdetails.cache
+    gap: unplanned
+    note: A cache of loaded users (UserCache); not in the comparison doc.
+  - match: org.springframework.security.core.userdetails.jdbc
+    gap: roadmap/spring_security_core.md
+    note: Users in a database (JdbcDaoImpl).
+
+names:
+  org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry: AuthorizeHttpRequestsConfigurer
+  org.springframework.security.config.annotation.web.configurers.SessionManagementConfigurer$ConcurrencyControlConfigurer: SessionManagementConfigurer
+  org.springframework.security.access.expression.SecurityExpressionRoot: MethodSecurityExpressionRoot
+  org.springframework.security.access.expression.SecurityExpressionOperations: MethodSecurityExpressionRoot
+  org.springframework.security.access.expression.method.MethodSecurityExpressionOperations: MethodSecurityExpressionRoot
+  org.springframework.security.access.expression.SecurityExpressionHandler: MethodSecurityExpressionHandler
+  org.springframework.security.web.csrf.DefaultCsrfToken: CsrfToken
+  org.springframework.security.web.csrf.CsrfTokenRequestResolver: CsrfTokenRequestHandler
+  org.springframework.security.oauth2.client.endpoint.AbstractRestClientOAuth2AccessTokenResponseClient: AbstractTokenResponseClient
+  org.springframework.security.oauth2.jwt.JwtClaimAccessor: Jwt
+  org.springframework.security.core.AuthenticatedPrincipal: Principal
+  # Dart types of the same name, or whose documentation names these, that
+  # are something else: no counterpart in the port.
+  org.springframework.security.core.Transient: none
+  org.springframework.security.messaging.access.intercept.MessageMatcherDelegatingAuthorizationManager$Builder$Constraint: none
+  org.springframework.security.messaging.context.AuthenticationPrincipalArgumentResolver: none
+  org.springframework.security.messaging.util.matcher.MessageMatcher$MatchResult: none
+  org.springframework.security.web.savedrequest.SavedRequest: none
+  org.springframework.security.web.authentication.AuthenticationFilter: none

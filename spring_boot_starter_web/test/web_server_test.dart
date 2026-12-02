@@ -163,9 +163,10 @@ void main() {
         'title': 'Not Found',
         'status': 404,
         'detail': 'No book 9',
-        'instance': '/api/books/9',
         'isbn': '9',
       });
+      // No instance: Spring Framework 7.1 no longer fills it with the path.
+      expect(reply.json, isNot(contains('instance')));
       reply = await client.send(
         'POST',
         '/api/books',
