@@ -1,3 +1,7 @@
+## Unreleased
+
+- A connection or reply that is already there is wrapped with `Future.syncValue` (faster than `Future.value`, as the analyzer of Dart 3.14.2 asks); nothing changes for its users.
+
 ## 0.11.0
 
 - No changes of its own: its generated code (`lib/spring_gen/`) is regenerated with spring_core_dart_generator 0.11.0.

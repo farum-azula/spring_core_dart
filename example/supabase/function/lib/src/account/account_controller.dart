@@ -14,11 +14,15 @@ class AccountController {
     'runtime': runtime.platform ?? 'server',
   };
 
-  /// Who calls, as the resource server read it from the project's token.
+  /// Who calls, as the resource server read it from the project's token:
+  /// the roles, without the factor of the bearer token (`FACTOR_BEARER`).
   @GetMapping('/me')
   Map<String, Object?> me(Authentication authentication) => {
     'id': authentication.name,
-    'roles': [for (final a in authentication.authorities) a.authority],
+    'roles': [
+      for (final a in authentication.authorities)
+        if (a is! FactorGrantedAuthority) a.authority,
+    ],
   };
 
   @GetMapping('/admin')
