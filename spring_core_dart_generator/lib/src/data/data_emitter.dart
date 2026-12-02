@@ -39,9 +39,59 @@ final class DataEmitter {
       refer(model.className).property(r'$create').call([refer('r')]);
 
   /// The data layer's bean definitions: the `EntityIntrospections` bean of
-  /// the module's entities, then those of the drivers' glue.
+  /// the module's entities, the `EntityCallbackTypes` bean of its entity
+  /// callback classes, then those of the drivers' glue.
   List<Expression> beanDefinitions() => [
     if (data.entities.isNotEmpty) entityIntrospectionsBean(emission.moduleName),
+    if (data.callbackClasses.isNotEmpty) callbackTypesBean(emission.moduleName),
     for (final glue in data.glue) glue.definition,
   ];
+
+  /// The `EntityCallbackTypes` bean of the module: for a callback of one of
+  /// its callback classes, the `ClassType` of the class's entity type.
+  ///
+  /// ```dart
+  /// BeanDefinition<EntityCallbackTypes>(
+  ///   name: r'entityCallbackTypes#application',
+  ///   create: (r) => EntityCallbackTypes(
+  ///     (callback) => callback is TrimTitles ? const ClassType<Book>() : null,
+  ///   ),
+  /// )
+  /// ```
+  Expression callbackTypesBean(String moduleName) {
+    final holder = _data('EntityCallbackTypes');
+    var entityTypes = literalNull;
+    for (final (element, entityType) in data.callbackClasses.reversed) {
+      entityTypes = refer('callback')
+          .isA(emission.type(element.thisType, element))
+          .conditional(
+            emission.spring('ClassType').constInstance(
+              [],
+              {},
+              [emission.type(entityType, element)],
+            ),
+            entityTypes,
+          );
+    }
+    return emission
+        .spring('BeanDefinition')
+        .newInstance(
+          [],
+          {
+            'name': emission.string('entityCallbackTypes#$moduleName'),
+            'source': emission.string(
+              'package:spring_boot_starter_data#EntityCallbackTypes',
+            ),
+            'types': literalConstList([holder]),
+            'create': emission.closure(
+              ['r'],
+              holder.newInstance([
+                emission.closure(['callback'], entityTypes.code, lambda: true),
+              ]).code,
+              lambda: true,
+            ),
+          },
+          [holder],
+        );
+  }
 }

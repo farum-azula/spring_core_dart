@@ -53,6 +53,88 @@ abstract class SqlDialect implements ColumnValueReader {
   String table(String table, [String? schema]) =>
       schema == null ? quote(table) : '${quote(schema)}.${quote(table)}';
 
+  /// The change [sql] that returns [column] (every column when null) of
+  /// each row it changes: `RETURNING "id"` after its last token. What
+  /// follows that token (a `;`, comments, blanks) is left out, as a
+  /// comment there would hide the clause; quotes, `--` and `/* */`
+  /// comments, `E'...'` and `$tag$...$tag$` literals are skipped as
+  /// `NamedParameterUtils` skips them.
+  ///
+  /// Spring (Java): what the JDBC drivers do for
+  /// `prepareStatement(sql, columnNames)`.
+  String returning(String sql, String? column) =>
+      '${sql.substring(0, _endOfStatement(sql))} '
+      'RETURNING ${column == null ? '*' : quote(column)}';
+
+  static final _dollarTag = RegExp(r'\$[A-Za-z_]*\$');
+
+  // The index after the last character of [sql] that is no blank, `;` or
+  // part of a comment.
+  static int _endOfStatement(String sql) {
+    final n = sql.length;
+    var end = 0;
+    var i = 0;
+    while (i < n) {
+      final c = sql[i];
+      final next = i + 1 < n ? sql[i + 1] : '';
+      if (c == '-' && next == '-') {
+        final newline = sql.indexOf('\n', i);
+        i = newline < 0 ? n : newline + 1;
+      } else if (c == '/' && next == '*') {
+        final close = sql.indexOf('*/', i + 2);
+        i = close < 0 ? n : close + 2;
+      } else if (c == "'" || c == '"' || c == '`') {
+        i = end = _endOfQuoted(sql, i, backslashes: _isEscapeString(sql, i));
+      } else if (c == r'$' && _dollarTag.matchAsPrefix(sql, i) != null) {
+        final tag = _dollarTag.matchAsPrefix(sql, i)![0]!;
+        final close = sql.indexOf(tag, i + tag.length);
+        i = end = close < 0 ? n : close + tag.length;
+      } else {
+        i++;
+        if (c != ';' && c.trim().isNotEmpty) {
+          end = i;
+        }
+      }
+    }
+    return end;
+  }
+
+  // The index after the quoted text opened at [start] (a doubled quote is
+  // one character; with [backslashes], a backslash escapes the next).
+  static int _endOfQuoted(String sql, int start, {required bool backslashes}) {
+    final quote = sql[start];
+    final n = sql.length;
+    var j = start + 1;
+    while (j < n) {
+      final c = sql[j];
+      if (backslashes && c == r'\') {
+        j += 2;
+      } else if (c == quote) {
+        if (j + 1 < n && sql[j + 1] == quote) {
+          j += 2;
+        } else {
+          return j + 1;
+        }
+      } else {
+        j++;
+      }
+    }
+    return n;
+  }
+
+  // Whether the quote at [start] opens a PostgreSQL `E'...'` string, whose
+  // backslashes escape.
+  static bool _isEscapeString(String sql, int start) {
+    if (sql[start] != "'" || start == 0) {
+      return false;
+    }
+    final prefix = sql[start - 1];
+    if (prefix != 'E' && prefix != 'e') {
+      return false;
+    }
+    return start == 1 || !RegExp(r'[A-Za-z0-9_$]').hasMatch(sql[start - 2]);
+  }
+
   // ------------------------------------------------------------- clauses
 
   /// The clause limiting a query to [limit] rows after skipping [offset]
@@ -304,6 +386,51 @@ abstract class SqlDialect implements ColumnValueReader {
   /// conversions after it (enums, references).
   @override
   Object? fromDatabase(Object? value, TypeInfo<Object?> type) => value;
+
+  // ------------------------------------------------------------ sequences
+
+  /// Whether the database has sequences, the ids of `@Sequence`
+  /// (PostgreSQL); a store over a dialect without them refuses such an
+  /// entity.
+  ///
+  /// Spring (Java): `Dialect.getIdGeneration().sequencesSupported()`.
+  bool get supportsSequences => false;
+
+  /// The query whose one row and column is the next value of the sequence
+  /// [sequence] (in [schema], else the connection's default):
+  /// `SELECT nextval('"order_seq"')`. The name is quoted as a table name
+  /// is.
+  ///
+  /// Throws an [UnsupportedError] without [supportsSequences].
+  ///
+  /// Spring (Java): `IdGeneration.createSequenceQuery(SqlIdentifier)`.
+  String nextSequenceValueQuery(String sequence, {String? schema}) =>
+      throw UnsupportedError('$name has no sequences');
+
+  /// The statement creating the sequence [sequence] (in [schema]) unless it
+  /// exists, for schema creation: `CREATE SEQUENCE IF NOT EXISTS
+  /// "order_seq"`.
+  ///
+  /// Throws an [UnsupportedError] without [supportsSequences].
+  String createSequenceStatement(String sequence, {String? schema}) =>
+      throw UnsupportedError('$name has no sequences');
+
+  /// The statement dropping the sequence [sequence] (in [schema]) if it
+  /// exists: `DROP SEQUENCE IF EXISTS "order_seq"`.
+  ///
+  /// Throws an [UnsupportedError] without [supportsSequences].
+  String dropSequenceStatement(String sequence, {String? schema}) =>
+      throw UnsupportedError('$name has no sequences');
+
+  /// Whether the database holds the sequence [sequence] (in [schema], else
+  /// the current one), for the schema validation; `null` when this dialect
+  /// cannot tell (the validation then skips the check and says so in its
+  /// debug log).
+  Future<bool?> sequenceExists(
+    JdbcConnection connection,
+    String sequence, [
+    String? schema,
+  ]) async => null;
 
   // ------------------------------------------------------------ functions
 

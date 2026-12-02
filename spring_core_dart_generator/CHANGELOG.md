@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `@Sequence` (the data starter's ids from a database sequence) is a mapping annotation of an entity property: the build refuses it off the `@Id`, on an id that is not an `int`, or with an empty sequence name, with the texts of the mapping's own startup errors.
+- The data part writes an `EntityCallbackTypes` bean for a module with public, non-generic classes that implement an entity callback interface of the data starter (`BeforeSaveCallback<Book>`): for a callback of such a class (or of a subclass), the `ClassType` of its entity type, which the runtime cannot read from the class. Regenerate an application with callback classes.
 - The security part knows the JSR-250 annotations of spring_security_core (`@RolesAllowed`, `@PermitAll`, `@DenyAll`): they are advice, placed as the other method security annotations (a private or static member, a field, an operator, a constructor, a `@Bean` method, a method of a `@Configuration` class or of a class that is no bean fail the build: the method would run unchecked), they give their bean a proxy, and, like `@Secured`, they describe none of the method's types.
 
 ## 0.11.0

@@ -29,7 +29,8 @@ deprecated before 1.0).
 - The version is 0.11.1, breaking changes included (2 December 2026).
 - Without `spring.ai.mcp.server.modern.request-state-secret` the server
   seals with a random key of the process and warns once; the start does
-  not stop (2 December 2026).
+  not stop (2 December 2026). On a cloud platform it warns as it starts
+  too, as replicas need the secret (2 December 2026).
 
 ## 1. Security
 
@@ -75,6 +76,26 @@ deprecated before 1.0).
 - Logging: the keys Boot 4.1 removed stop the start, as every renamed
   key does.
 
+## 2a. Data: ids, callbacks, migrations
+
+- Ids as Spring Data JDBC gives them, on every store the capabilities
+  allow: `@Sequence`, a `String`/UUID id the database makes
+  (`DEFAULT gen_random_uuid()`), a non-nullable `int` id of 0 as no id
+  yet, `Persistable`, `JdbcAggregateTemplate` (`insert`, `update` for an
+  id that arrives set); the core's `IdGenerator`, `RandomIdGenerator`
+  and `SimpleIdGenerator` (Spring Framework's, `JdkIdGenerator` named
+  after what it does).
+- The six entity callbacks and six events of Spring Data JDBC, in its
+  order, matched by the aggregate's class; the build reads the type
+  argument of callback classes (`EntityCallbackTypes`).
+- The migrations' checksum is Flyway's (the old one still accepted).
+- Tested by an independent adversarial pass on the memory store, SQLite
+  and PostgreSQL; its twelve findings fixed (class callbacks matched the
+  wrong way, `@Query` pages and slices and `@Procedure` results without
+  AfterConvert, a stream's error wrapped, an auditor's error translated,
+  an `int` id of 0 under `schema=create` on PostgreSQL, the key holder's
+  `RETURNING` after a `;` or a comment, among them).
+
 ## 3. Server-side API versioning (Spring Framework 7.0, Boot 4.0)
 
 `version` on the request mappings (`1.2`, and the baseline `1.2+` for
@@ -101,6 +122,15 @@ routes by version. The client side (`ApiVersionInserter`) exists.
   (a replayed block after a changed prefix is refused), and whether a
   browser's preflight lets Gemini's `api-revision` header through.
 - The `OpenAiConnectionDetails` bean (Spring AI 2.1).
+- MCP with a pool of server isolates: without a secret the request
+  states are sealed with one key for the process (each isolate had its
+  own, so a retry reaching another isolate was refused); the pool's
+  warning names the transport's sessions and listen streams. How a pool
+  should route a session to its isolate is left for the design of the
+  isolate mode.
+- **Breaking:** the document id generators are `DocumentIdGenerator`,
+  `RandomDocumentIdGenerator` and `Sha256DocumentIdGenerator`: the core
+  now has Spring Framework's `IdGenerator`, a separate concept.
 - MCP: the multi round-trip requests of 2026-07-28 (`InputRequired`),
   on the client and the server; the modern client's scopes
   (`per-request` by default, `shared`, `custom`) and tools resolved per

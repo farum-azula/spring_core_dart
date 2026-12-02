@@ -312,7 +312,7 @@ final class _SqliteConnection implements JdbcConnection {
     bool returnGeneratedKey = false,
     String? keyColumn,
   ]) => _mutex.run(
-    () => _run(UpdateCommand(sql, parameters, returnGeneratedKey)),
+    () => _run(UpdateCommand(sql, parameters, returnGeneratedKey, keyColumn)),
   );
 
   @override

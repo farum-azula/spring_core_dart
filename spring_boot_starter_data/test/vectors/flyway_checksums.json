@@ -1,0 +1,65 @@
+[ {
+  "name" : "empty",
+  "content" : "",
+  "checksum" : 0
+}, {
+  "name" : "crc check value",
+  "content" : "123456789",
+  "checksum" : -873187034
+}, {
+  "name" : "one statement",
+  "content" : "CREATE TABLE book (id INTEGER PRIMARY KEY, title TEXT NOT NULL);",
+  "checksum" : 562957637
+}, {
+  "name" : "lf",
+  "content" : "CREATE TABLE book (id INTEGER);\nCREATE INDEX book_id ON book (id);\n",
+  "checksum" : 1841263328
+}, {
+  "name" : "crlf",
+  "content" : "CREATE TABLE book (id INTEGER);\r\nCREATE INDEX book_id ON book (id);\r\n",
+  "checksum" : 1841263328
+}, {
+  "name" : "cr",
+  "content" : "CREATE TABLE book (id INTEGER);\rCREATE INDEX book_id ON book (id);\r",
+  "checksum" : 1841263328
+}, {
+  "name" : "no final line ending",
+  "content" : "a\nb",
+  "checksum" : -1635563411
+}, {
+  "name" : "joined lines",
+  "content" : "ab",
+  "checksum" : -1635563411
+}, {
+  "name" : "mixed line endings",
+  "content" : "a\r\nb\nc\rd\n",
+  "checksum" : -310194927
+}, {
+  "name" : "empty lines",
+  "content" : "\n\na\n\n\nb\n\n",
+  "checksum" : -1635563411
+}, {
+  "name" : "trailing whitespace",
+  "content" : "a  \n\tb\t\n  \n",
+  "checksum" : -1938415110
+}, {
+  "name" : "bom at the start",
+  "content" : "﻿CREATE TABLE book (id INTEGER);\n",
+  "checksum" : -2033670809
+}, {
+  "name" : "bom elsewhere",
+  "content" : "a\n﻿b\n",
+  "checksum" : -444179588
+}, {
+  "name" : "non-ascii",
+  "content" : "INSERT INTO book (title) VALUES ('Ünïcödé — 書 ✓');\n",
+  "checksum" : -21957446
+}, {
+  "name" : "placeholders",
+  "content" : "CREATE TABLE ${prefix}_item (kind TEXT DEFAULT '${kind}');\n",
+  "checksum" : 1608771852
+}, {
+  "name" : "a migration",
+  "content" : "-- The books.\r\nCREATE TABLE book (\r\n  id BIGINT PRIMARY KEY,\r\n  title VARCHAR(200) NOT NULL,\r\n  year INTEGER\r\n);\r\n\r\nINSERT INTO book (id, title, year) VALUES (1, 'Dune', 1965);\r\n",
+  "checksum" : -833519287
+} ]

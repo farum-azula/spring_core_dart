@@ -12,7 +12,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | `spring-context` | in | 147 / 229 | 82 | 0 | 371 / 805 | 0 / 0 |
 | `spring-context-indexer` | out (generator), proposed: A javac index of components; the generator scans at build time. |  |  |  |  |  |
 | `spring-context-support` | in | 0 / 11 | 11 | 0 | 0 / 0 | 0 / 0 |
-| `spring-core` | in | 94 / 96 | 2 | 0 | 415 / 656 | 0 / 0 |
+| `spring-core` | in | 96 / 98 | 2 | 0 | 415 / 658 | 0 / 0 |
 | `spring-core-test` | out (jvm), proposed: Tests of Java code generation and compilation (AOT on the JVM). |  |  |  |  |  |
 | `spring-expression` | in | 44 / 44 | 0 | 0 | 86 / 333 | 0 / 0 |
 | `spring-instrument` | out (jvm), proposed: A JVM agent (load-time weaving). |  |  |  |  |  |
@@ -737,7 +737,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.cglib` (130, decided (a fact)): CGLIB, repackaged; runtime subclasses (the generator writes proxies).
   - `org.springframework.javapoet` (22, decided (a fact)): JavaPoet, repackaged; Java source generation.
   - `org.springframework.objenesis` (41, decided (a fact)): Objenesis, repackaged; instances without constructors.
-- **internal** (30)
+- **internal** (29)
   - `org.springframework.core.AliasRegistry` (1, proposed): The registries' alias methods (BeanRegistry.registerAlias and the bean factory's aliases).
   - `org.springframework.core.AttributeAccessor*` (2, proposed): Attributes of bean definitions; a generated definition carries its metadata as fields.
   - `org.springframework.core.ExceptionDepthComparator` (1, proposed): The distance between exception classes; Introspector.typeDepth measures it from generated metadata.
@@ -763,9 +763,8 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.util.PropertyPlaceholderHelper$PlaceholderResolver` (1, proposed): The resolver function of PropertyPlaceholderHelper.
   - `org.springframework.util.RouteMatcher` (1, proposed): Destination matching of the messaging handlers (STOMP, RSocket).
   - `org.springframework.util.RouteMatcher$Route` (1, proposed): Destination matching of the messaging handlers (STOMP, RSocket).
-  - `org.springframework.util.SimpleIdGenerator` (1, proposed): A counter of ids for tests; IdGenerator is implemented directly.
   - `org.springframework.util.SimpleRouteMatcher` (1, proposed): Destination matching of the messaging handlers (STOMP, RSocket).
-- **jvm** (109)
+- **jvm** (108)
   - `org.springframework.core.BridgeMethodResolver` (1, proposed): Reflection over bridge methods.
   - `org.springframework.core.CollectionFactory` (1, proposed): Creating Java collections by type; Dart collection literals.
   - `org.springframework.core.ConfigurableObjectInputStream` (1, proposed): Java serialization.
@@ -804,7 +803,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.core.task.VirtualThreadTaskExecutor` (1, proposed): Java virtual threads.
   - `org.springframework.core.task.support` (4, proposed): Adapters to java.util.concurrent executors and task decorators; Dart zones carry context into a task.
   - `org.springframework.lang` (6, proposed): Static-analysis annotations for Java tools; Dart has null safety and package:meta.
-  - `org.springframework.util.AlternativeJdkIdGenerator` (1, proposed): A UUID generator of the JDK; Dart code makes its own ids.
+  - `org.springframework.util.AlternativeJdkIdGenerator` (1, proposed): A faster, less random UUID generator of the JDK; RandomIdGenerator, the port's JdkIdGenerator, uses a secure generator only.
   - `org.springframework.util.ClassUtils` (1, proposed): Reflection and class loading.
   - `org.springframework.util.CommonsLogWriter` (1, proposed): A java.io.Writer over Commons Logging.
   - `org.springframework.util.ConcurrentLruCache` (1, proposed): A cache shared by concurrent threads; an isolate has one thread.
@@ -819,7 +818,6 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.util.*ByteArrayOutputStream` (2, proposed): java.io streams; Dart's BytesBuilder.
   - `org.springframework.util.FileCopyUtils` (1, proposed): java.io and java.nio file helpers; dart:io.
   - `org.springframework.util.FileSystemUtils` (1, proposed): java.io and java.nio file helpers; dart:io.
-  - `org.springframework.util.JdkIdGenerator` (1, proposed): A UUID generator of the JDK; Dart code makes its own ids.
   - `org.springframework.util.MethodInvoker` (1, proposed): Reflection.
   - `org.springframework.util.MultiValueMapCollector` (1, proposed): A Java stream collector; Dart's collection literals build a Map<String, List<String>>.
   - `org.springframework.util.ReflectionUtils*` (5, proposed): Reflection.

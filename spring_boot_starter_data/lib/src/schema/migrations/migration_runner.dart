@@ -364,7 +364,8 @@ class MigrationRunner {
               script: row.script,
             );
           }
-        } else if (row.checksum != null && row.checksum != migration.checksum) {
+        } else if (row.checksum case final applied?
+            when !migration.hasChecksum(applied)) {
           throw MigrationException(
             'Validate failed: the checksum of ${migration.script} '
             '(${migration.file.description}) changed after it was applied: '
@@ -430,7 +431,9 @@ class MigrationRunner {
         final last = appliedRepeatable
             .where((r) => r.description == migration.description)
             .lastOrNull;
-        if (last == null || last.checksum != migration.checksum) {
+        if (last == null ||
+            last.checksum == null ||
+            !migration.hasChecksum(last.checksum!)) {
           pending.add(migration);
         }
       }

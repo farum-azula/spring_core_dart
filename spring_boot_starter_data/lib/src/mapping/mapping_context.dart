@@ -281,6 +281,14 @@ class RelationalMappingContext {
         'the aggregate root; its version covers its children',
       );
     }
+    final sequenced = properties.where((p) => p.hasSequence).firstOrNull;
+    if (isChild && sequenced != null) {
+      throw MappingException(
+        '$className.${sequenced.name}: @Sequence is only allowed on the id '
+        'of an aggregate root; the id of a child is given by the database '
+        '(an identity column) or by the application',
+      );
+    }
   }
 
   PersistentProperty _property(
@@ -299,6 +307,26 @@ class RelationalMappingContext {
       throw MappingException(
         '$where: @Version must be an int or a DateTime, not ${type.type}',
       );
+    }
+    final sequence = annotations.whereType<Sequence>().firstOrNull;
+    if (sequence != null) {
+      if (!isId) {
+        throw MappingException(
+          '$where: @Sequence is only allowed on the @Id, whose value it '
+          'gives to a new entity',
+        );
+      }
+      if (type.type != int) {
+        throw MappingException(
+          '$where: @Sequence must be on an int id, not ${type.type}: a '
+          'sequence gives integers',
+        );
+      }
+      if (sequence.value.trim().isEmpty) {
+        throw MappingException(
+          '$where: @Sequence needs the name of the sequence',
+        );
+      }
     }
     final audits = <AuditKind>[
       if (annotations.any((a) => a is CreatedDate)) AuditKind.createdDate,
@@ -450,6 +478,7 @@ class RelationalMappingContext {
       isUnique: unique,
       hasDefaultValue: hasDefault,
       defaultValue: defaultValue,
+      sequence: sequence,
     );
   }
 

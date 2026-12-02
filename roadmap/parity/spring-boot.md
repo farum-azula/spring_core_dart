@@ -1310,7 +1310,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 |---|---|---|---|
 | `spring.flyway.baseline-description` | `<< Flyway Baseline >>` | `<< Baseline >>` | A neutral name, << Baseline >>. (decided (docs/configuration.md)) |
 | `spring.flyway.connect-retries-interval` | `120s` | `10s` | The same wait between attempts each time (10 s); Flyway's is the longest of doubling waits. (decided (docs/configuration.md)) |
-| `spring.flyway.table` | `flyway_schema_history` | `schema_history` | A neutral name, schema_history (with Flyway's columns, not its checksums). (decided (docs/configuration.md)) |
+| `spring.flyway.table` | `flyway_schema_history` | `schema_history` | A neutral name, schema_history, with Flyway's columns and checksums. (decided (docs/configuration.md)) |
 
 ### Auto-configurations (2), compared by their beans and properties
 

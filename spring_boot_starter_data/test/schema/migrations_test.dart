@@ -272,21 +272,63 @@ void main() {
       expect(result.count, 0);
     });
 
-    test('line endings and a trailing newline do not change the checksum', () {
+    test("Flyway's checksum: line endings, empty lines and a byte order "
+        'mark at the start do not change it; signed', () {
+      final ab = ResolvedMigration.checksumOf('ab');
+      for (final text in ['a\r\nb\r\n', 'a\nb', '\uFEFFa\rb', 'a\n\n\nb\n']) {
+        expect(ResolvedMigration.checksumOf(text), ab, reason: text);
+      }
+      expect(ResolvedMigration.checksumOf('a\uFEFFb'), isNot(ab));
+      // CRC32 of "123456789" is 0xCBF43926, a negative int in Flyway.
+      expect(ResolvedMigration.checksumOf('123456789'), -873187034);
+    });
+
+    test(r'the checksum stored before 0.11.1: line endings as \n, the last '
+        'one dropped, unsigned', () {
       expect(
-        ResolvedMigration.checksumOf('a\r\nb\r\n'),
-        ResolvedMigration.checksumOf('a\nb'),
+        ResolvedMigration.previousChecksumOf('a\r\nb\r\n'),
+        ResolvedMigration.previousChecksumOf('a\nb'),
       );
       expect(
-        ResolvedMigration.checksumOf('\uFEFFa\rb'),
-        ResolvedMigration.checksumOf('a\nb\n'),
+        ResolvedMigration.previousChecksumOf('ab'),
+        isNot(ResolvedMigration.previousChecksumOf('a\nb')),
       );
+      expect(ResolvedMigration.previousChecksumOf('123456789'), 0xCBF43926);
+    });
+
+    test('a history of the checksums stored before 0.11.1 goes on: '
+        'unchanged files pass, repeatable ones do not run again, a changed '
+        'file still stops the start', () async {
+      final db = await memorySource();
+      const view = 'CREATE VIEW titles AS SELECT title FROM book;';
+      final files = {..._files, 'R__titles_view.sql': view};
+      await runnerOf(db, files).migrate();
+      for (final MapEntry(key: script, value: text) in files.entries) {
+        await run(
+          db,
+          'UPDATE schema_history SET checksum = '
+          '${ResolvedMigration.previousChecksumOf(text)} '
+          "WHERE script = '$script'",
+        );
+      }
+      final again = await runnerOf(db, files).migrate();
+      expect(again.count, 0);
+      final error = await failure<MigrationException>(
+        () => runnerOf(db, {
+          ...files,
+          'V2__add_year.sql': '$_v2 -- edited',
+        }).migrate(),
+      );
+      expect(error.script, 'V2__add_year.sql');
+    });
+
+    test("new rows store Flyway's checksum", () async {
+      final db = await memorySource();
+      await runnerOf(db, {'V1__create_books.sql': _v1}).migrate();
       expect(
-        ResolvedMigration.checksumOf('ab'),
-        isNot(ResolvedMigration.checksumOf('a\nb')),
+        await value(db, 'SELECT checksum FROM schema_history'),
+        ResolvedMigration.checksumOf(_v1),
       );
-      // CRC32 of "123456789" is 0xCBF43926.
-      expect(ResolvedMigration.checksumOf('123456789'), 0xCBF43926);
     });
 
     test(

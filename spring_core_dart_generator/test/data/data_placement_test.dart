@@ -82,6 +82,40 @@ void main() {
         "@Table() @UniqueConstraint(['nope']) class Book { @Id() int? id; }",
         ['@UniqueConstraint names nope, which is no property of Book'],
       ),
+      '@Sequence on a property that is no @Id': (
+        "@Table() class Invoice { @Id() int? id; @Sequence('number_seq') "
+            'int? number; }',
+        [
+          'Invoice.number: @Sequence is only allowed on the @Id,',
+          'whose value it gives to a new entity',
+        ],
+      ),
+      '@Sequence on a String id': (
+        "@Table() class Invoice { @Id() @Sequence('invoice_seq') String? id; "
+            '}',
+        [
+          'Invoice.id: @Sequence must be on an int id, not String:',
+          'a sequence gives integers',
+        ],
+      ),
+      '@Sequence on a double id': (
+        "@Table() class Invoice { @Id() @Sequence('invoice_seq') double? id; "
+            '}',
+        ['Invoice.id: @Sequence must be on an int id, not double'],
+      ),
+      '@Sequence without a name': (
+        "@Table() class Invoice { @Id() @Sequence(' ') int? id; }",
+        ['Invoice.id: @Sequence needs the name of the sequence'],
+      ),
+      '@Sequence on a class that is no entity': (
+        "class Dto { @Id() @Sequence('dto_seq') int? id; }",
+        ['@Sequence on the field Dto.id: Dto is no entity'],
+      ),
+      '@Sequence on a static field': (
+        "@Table() class Invoice { @Id() int? id; @Sequence('s') static int? "
+            'next; }',
+        ['@Sequence on the field Invoice.next', 'a static member'],
+      ),
       '@Scope on a repository': (
         '@Table() class Book { @Id() int? id; }\n'
             "@Scope('prototype') abstract interface class Books implements "
@@ -123,6 +157,25 @@ class Shelf {
   @Transactional()
   Future<void> move() async {}
 }
+''');
+
+  placedCase('@Sequence on an int id builds', '''
+@Table()
+class Invoice {
+  @Id()
+  @Sequence('invoice_seq', schema: 'billing')
+  int? id;
+  String number = '';
+}
+
+@Table()
+class Receipt {
+  @Id()
+  @Sequence('invoice_seq', schema: 'billing')
+  int id = 0;
+}
+
+abstract interface class Invoices implements CrudRepository<Invoice, int> {}
 ''');
 
   group('auditing, test and store annotations', () {

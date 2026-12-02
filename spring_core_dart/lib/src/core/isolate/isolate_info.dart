@@ -1,3 +1,6 @@
+import 'dart:math';
+import 'dart:typed_data';
+
 /// The isolate the code runs in: its name, as the logs show it
 /// (`%thread`), and its place in the application's pool of isolates.
 ///
@@ -42,6 +45,31 @@ final class IsolateInfo {
   /// starts, before the application starts there.
   static IsolateInfo current = const IsolateInfo();
 
+  /// Random bytes drawn once for the process (32, from a secure
+  /// generator): the same in every isolate of a pool, which gives its own
+  /// to each isolate it starts, before the application starts there.
+  ///
+  /// A key derived from it opens in one isolate what another sealed,
+  /// where the application configures no secret of its own (the request
+  /// states of the MCP server); another process, or the same one after a
+  /// restart, has others, so instances behind a load balancer still need
+  /// a configured secret. Derive a key of its own for each use (an HMAC of
+  /// a name over these bytes), so that no two uses share one.
+  static Uint8List get processSecret => _processSecret ??= _draw();
+
+  /// Gives this isolate the [processSecret] of the isolate that started
+  /// it: a pool does it before the application starts there.
+  static set processSecret(Uint8List secret) => _processSecret = secret;
+
+  static Uint8List? _processSecret;
+
+  static Uint8List _draw() {
+    final random = Random.secure();
+    return Uint8List.fromList([
+      for (var i = 0; i < 32; i++) random.nextInt(256),
+    ]);
+  }
+
   @override
   String toString() => name;
 }
@@ -56,7 +84,9 @@ final class IsolateInfo {
 /// state where all isolates see it (a database, a shared store), or
 /// accept one copy per isolate (a cache often can).
 abstract interface class IsolateLocalState {
-  /// What is kept, for the warning: `sessions`, `the cache`.
+  /// What is kept, for the warning: `sessions`, `the cache`. Empty when
+  /// nothing is: a bean that keeps state in some configurations only (an
+  /// MCP transport without sessions) is left out of the warning.
   String get isolateLocalState;
 }
 

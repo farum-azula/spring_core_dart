@@ -7,19 +7,19 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | Artifact | Decision | Types found / in scope | Gaps | Untriaged | Members missing / compared | Properties present / in scope |
 |---|---|---|---|---|---|---|
 | `spring-data-cassandra` | out (integration), proposed: An integration with Cassandra, which the port has no client for. |  |  |  |  |  |
-| `spring-data-commons` | in | 54 / 196 | 142 | 0 | 208 / 346 | 0 / 0 |
+| `spring-data-commons` | in | 58 / 196 | 138 | 0 | 212 / 353 | 0 / 0 |
 | `spring-data-couchbase` | out (integration), proposed: An integration with Couchbase, which the port has no client for. |  |  |  |  |  |
 | `spring-data-elasticsearch` | out (integration), proposed: An integration with Elasticsearch, which the port has no client for. |  |  |  |  |  |
 | `spring-data-envers` | out (differs), decided (roadmap/spring_boot_starter_data.md): Hibernate Envers, of JPA; the port follows Spring Data JDBC's model, not JPA. |  |  |  |  |  |
 | `spring-data-jdbc` | in | 22 / 25 | 3 | 0 | 135 / 186 | 0 / 0 |
 | `spring-data-jpa` | out (differs), decided (roadmap/spring_boot_starter_data.md): JPA, a Java API; the port follows Spring Data JDBC's model, not JPA. |  |  |  |  |  |
-| `spring-data-keyvalue` | in | 0 / 23 | 23 | 0 | 0 / 0 | 0 / 0 |
+| `spring-data-keyvalue` | in | 2 / 23 | 21 | 0 | 0 / 0 | 0 / 0 |
 | `spring-data-ldap` | out (integration), proposed: LDAP; no LDAP client in Dart. |  |  |  |  |  |
 | `spring-data-mongodb` | in | 0 / 875 | 875 | 0 | 0 / 0 | 0 / 0 |
 | `spring-data-neo4j` | out (integration), proposed: An integration with Neo4j, which the port has no client for. |  |  |  |  |  |
 | `spring-data-r2dbc` | out (differs), proposed: Reactive database access. |  |  |  |  |  |
 | `spring-data-redis` | in | 0 / 475 | 475 | 0 | 0 / 0 | 0 / 0 |
-| `spring-data-relational` | in | 18 / 50 | 32 | 0 | 98 / 120 | 0 / 0 |
+| `spring-data-relational` | in | 37 / 50 | 13 | 0 | 103 / 145 | 0 / 0 |
 | `spring-data-rest-core` | in | 0 / 88 | 88 | 0 | 0 / 0 | 0 / 0 |
 | `spring-data-rest-hal-explorer` | in | 0 / 0 | 0 | 0 | 0 / 0 | 0 / 0 |
 | `spring-data-rest-webmvc` | in | 0 / 111 | 111 | 0 | 0 / 0 | 0 / 0 |
@@ -66,10 +66,6 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.domain`: `Limit`, `Limit.Limited`, `Limit.Unlimited`
 
-### Gap `org.springframework.data.domain.Persistable`, planned in unplanned: An entity deciding itself whether it is new (Persistable.isNew); the port's rule is IsNewStrategy's, by version and id. (1)
-
-- `org.springframework.data.domain`: `Persistable`
-
 ### Gap `org.springframework.data.domain.Range*`, planned in roadmap/spring_boot_starter_data.md: Ranges of values with bounds, used by the Redis API (sorted sets); with Redis, postponed indefinitely. (3)
 
 - `org.springframework.data.domain`: `Range`, `Range.Bound`, `Range.RangeBuilder`
@@ -82,10 +78,6 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.geo`: `Box`, `Circle`, `CustomMetric`, `Distance`, `GeoJacksonModule`, `GeoPage`, `GeoResult`, `GeoResults`, `Metric`, `Metrics`, `Point`, `Polygon`, `Shape`
 - `org.springframework.data.geo.format`: `DistanceFormatter`, `PointFormatter`
-
-### Gap `org.springframework.data.mapping.callback`, planned in unplanned: Entity callbacks (BeforeConvertCallback, BeforeSaveCallback, AfterConvertCallback...), beans called around each save, delete and load. (2)
-
-- `org.springframework.data.mapping.callback`: `EntityCallback`, `EntityCallbacks`
 
 ### Gap `org.springframework.data.projection`, planned in unplanned: Projections of derived queries (interface and DTO projections, dynamic projections with a Class parameter); the port maps DTOs of @Query methods only, and a derived find must return the entity. (10)
 
@@ -164,10 +156,6 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.support`: `ExampleMatcherAccessor`
 
-### Gap `org.springframework.data.support.PersistableIsNewStrategy`, planned in unplanned: An entity deciding itself whether it is new (Persistable.isNew); the port's rule is IsNewStrategy's, by version and id. (1)
-
-- `org.springframework.data.support`: `PersistableIsNewStrategy`
-
 ### Gap `org.springframework.data.support.WindowIterator*`, planned in unplanned: Scrolling (ScrollPosition, offset and keyset positions, Window, WindowIterator) as a repository method parameter and result. (2)
 
 - `org.springframework.data.support`: `WindowIterator`, `WindowIterator.WindowIteratorBuilder`
@@ -194,7 +182,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.web`: `ProxyingHandlerMethodArgumentResolver`
 
-### Found types with members missing (34)
+### Found types with members missing (36)
 
 - `org.springframework.data.annotation.Reference`, 2 of 2: `to`, `value`
 - `org.springframework.data.auditing.AuditingHandler`, 2 of 5: `afterPropertiesSet`, `from`
@@ -211,6 +199,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.data.mapping.PersistentEntity`, 24 of 31: `doWithAll`, `doWithAssociations`, `doWithProperties`, `findAnnotation`, `getIdentifierAccessor`, `getInstanceCreatorMetadata`, `getName`, `getPersistentProperties`, `getPersistentProperty`, `getPropertyAccessor`, `getPropertyPathAccessor`, `getRequiredAnnotation`, `getRequiredIdProperty`, `getRequiredPersistentProperty`, `getRequiredVersionProperty`, `getTransientProperty`, `getTypeAlias`, `getTypeInformation`, `isAnnotationPresent`, `isCreatorArgument`, `isImmutable`, `isNew`, `isTransient`, `requiresPropertyPopulation`
 - `org.springframework.data.mapping.PersistentProperty`, 36 of 40: `findAnnotation`, `findPropertyOrOwnerAnnotation`, `getAccessorForOwner`, `getActualType`, `getAssociation`, `getAssociationTargetType`, `getAssociationTargetTypeInformation`, `getComponentType`, `getField`, `getGetter`, `getMapValueType`, `getPersistentEntityTypeInformation`, `getRawType`, `getRequiredAnnotation`, `getRequiredAssociation`, `getRequiredField`, `getRequiredGetter`, `getRequiredSetter`, `getRequiredWither`, `getSetter`, `getSpelExpression`, `getTypeInformation`, `getWither`, `hasActualTypeAnnotation`, `isAnnotationPresent`, `isArray`, `isAssociation`, `isCollectionLike`, `isEntity`, `isIdProperty`, `isImmutable`, `isMap`, `isReadable`, `isTransient`, `isVersionProperty`, `usePropertyAccess`
 - `org.springframework.data.mapping.PersistentPropertyAccessor` (Dart `EntityConverter`), 3 of 3: `getBean`, `getProperty`, `setProperty`
+- `org.springframework.data.mapping.callback.EntityCallbacks`, 3 of 3: `addEntityCallback`, `callback`, `create`
 - `org.springframework.data.mapping.context.MappingContext` (Dart `RelationalMappingContext`), 5 of 7: `findPersistentPropertyPaths`, `getManagedTypes`, `getPersistentEntities`, `getPersistentPropertyPath`, `hasPersistentEntityFor`
 - `org.springframework.data.repository.ListPagingAndSortingRepository`, 1 of 1: `findAll`
 - `org.springframework.data.repository.PagingAndSortingRepository`, 1 of 1: `findAll`
@@ -223,6 +212,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.data.repository.query.parser.PartTree`, 8 of 11: `getMaxResults`, `getResultLimit`, `isCountProjection`, `isDelete`, `isDistinct`, `isExistsProjection`, `isLimiting`, `iterator`
 - `org.springframework.data.repository.query.parser.PartTree$OrPart` (Dart `OrPart`), 1 of 1: `iterator`
 - `org.springframework.data.spel.EvaluationContextProvider` (Dart `QueryExpressionContext`), 2 of 2: `DEFAULT`, `getEvaluationContext`
+- `org.springframework.data.support.PersistableIsNewStrategy` (Dart `IsNewStrategy`), 1 of 2: `INSTANCE`
 - `org.springframework.data.web.PageableArgumentResolver` (Dart `WebPaging`), 1 of 1: `resolveArgument`
 - `org.springframework.data.web.PageableDefault`, 1 of 5: `value`
 - `org.springframework.data.web.PageableHandlerMethodArgumentResolver` (Dart `WebPaging`), 2 of 2: `resolveArgument`, `supportsParameter`
@@ -410,11 +400,11 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 ## spring-data-keyvalue
 
-### Gap `org.springframework.data.keyvalue`, planned in roadmap/spring_boot_starter_data.md: The key-value layer under Redis repositories (KeyValueTemplate, @KeySpace, KeyValueAdapter, KeyValueRepository, key-value events), planned with Redis's @RedisHash repositories, postponed indefinitely. (23)
+### Gap `org.springframework.data.keyvalue`, planned in roadmap/spring_boot_starter_data.md: The key-value layer under Redis repositories (KeyValueTemplate, @KeySpace, KeyValueAdapter, KeyValueRepository, key-value events), planned with Redis's @RedisHash repositories, postponed indefinitely. (21)
 
 - `org.springframework.data.keyvalue.annotation`: `KeySpace`
 - `org.springframework.data.keyvalue.core`: `AbstractKeyValueAdapter`, `IdentifierGenerator`, `KeyValueAdapter`, `KeyValueCallback`, `KeyValueOperations`, `KeyValuePersistenceExceptionTranslator`, `KeyValueTemplate`, `UncategorizedKeyValueException`
-- `org.springframework.data.keyvalue.core.event`: `KeyValueEvent`, `KeyValueEvent.AfterDeleteEvent`, `KeyValueEvent.AfterDropKeySpaceEvent`, `KeyValueEvent.AfterGetEvent`, `KeyValueEvent.AfterInsertEvent`, `KeyValueEvent.AfterUpdateEvent`, `KeyValueEvent.BeforeDeleteEvent`, `KeyValueEvent.BeforeDropKeySpaceEvent`, `KeyValueEvent.BeforeGetEvent`, `KeyValueEvent.BeforeInsertEvent`, `KeyValueEvent.BeforeUpdateEvent`
+- `org.springframework.data.keyvalue.core.event`: `KeyValueEvent`, `KeyValueEvent.AfterDropKeySpaceEvent`, `KeyValueEvent.AfterGetEvent`, `KeyValueEvent.AfterInsertEvent`, `KeyValueEvent.AfterUpdateEvent`, `KeyValueEvent.BeforeDropKeySpaceEvent`, `KeyValueEvent.BeforeGetEvent`, `KeyValueEvent.BeforeInsertEvent`, `KeyValueEvent.BeforeUpdateEvent`
 - `org.springframework.data.keyvalue.core.query`: `KeyValueQuery`
 - `org.springframework.data.keyvalue.repository`: `KeyValueRepository`
 - `org.springframework.data.keyvalue.repository.support`: `SimpleKeyValueRepository`
@@ -547,10 +537,6 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 ## spring-data-relational
 
-### Gap `org.springframework.data.relational.core.EntityLifecycleEventDelegate`, planned in unplanned: Entity callbacks and the application events of each save, delete and load. (1)
-
-- `org.springframework.data.relational.core`: `EntityLifecycleEventDelegate`
-
 ### Gap `org.springframework.data.relational.core.mapping.Embedded*`, planned in unplanned: Embedded entities (@Embedded, with a prefix and an on-empty rule), stored in the columns of the owning table. (4)
 
 - `org.springframework.data.relational.core.mapping`: `Embedded`, `Embedded.Empty`, `Embedded.Nullable`, `Embedded.OnEmpty`
@@ -559,13 +545,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.relational.core.mapping`: `InsertOnlyProperty`
 
-### Gap `org.springframework.data.relational.core.mapping.Sequence`, planned in unplanned: Ids taken from a named database sequence (@Sequence); the port's generated ids come from identity columns (PostgreSQL) and the rowid (SQLite). (1)
+### Gap `org.springframework.data.relational.core.mapping.event`, planned in unplanned: Entity callbacks (BeforeConvertCallback, BeforeSaveCallback, AfterSaveCallback, AfterConvertCallback, BeforeDeleteCallback, AfterDeleteCallback) and the matching application events of each save, delete and load. (5)
 
-- `org.springframework.data.relational.core.mapping`: `Sequence`
-
-### Gap `org.springframework.data.relational.core.mapping.event`, planned in unplanned: Entity callbacks (BeforeConvertCallback, BeforeSaveCallback, AfterSaveCallback, AfterConvertCallback, BeforeDeleteCallback, AfterDeleteCallback) and the matching application events of each save, delete and load. (22)
-
-- `org.springframework.data.relational.core.mapping.event`: `AbstractRelationalEvent`, `AbstractRelationalEventListener`, `AfterConvertCallback`, `AfterConvertEvent`, `AfterDeleteCallback`, `AfterDeleteEvent`, `AfterSaveCallback`, `AfterSaveEvent`, `BeforeConvertCallback`, `BeforeConvertEvent`, `BeforeDeleteCallback`, `BeforeDeleteEvent`, `BeforeSaveCallback`, `BeforeSaveEvent`, `Identifier`, `RelationalDeleteEvent`, `RelationalEvent`, `RelationalEventWithEntity`, `RelationalSaveEvent`, `WithAggregateChange`, `WithEntity`, `WithId`
+- `org.springframework.data.relational.core.mapping.event`: `AbstractRelationalEvent`, `AbstractRelationalEventListener`, `WithAggregateChange`, `WithEntity`, `WithId`
 
 ### Gap `org.springframework.data.relational.domain.SqlSort*`, planned in unplanned: Sort orders given as SQL expressions (SqlSort.unsafe); the port sorts by properties only. (2)
 
@@ -575,8 +557,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.relational.repository.query`: `RelationalExampleMapper`
 
-### Found types with members missing (14)
+### Found types with members missing (20)
 
+- `org.springframework.data.relational.core.EntityLifecycleEventDelegate`, 1 of 4: `setPublisher`
 - `org.springframework.data.relational.core.conversion.MappingRelationalConverter` (Dart `EntityConverter`), 18 of 19: `doReadProjection`, `getConversionContext`, `getEnvironment`, `getPotentiallyConvertedSimpleRead`, `getPotentiallyConvertedSimpleWrite`, `getPropertyAccessor`, `introspectProjection`, `newProjectingConversionContext`, `newValueProvider`, `project`, `readAggregate`, `readAssociation`, `readCollectionOrArray`, `readMap`, `readValue`, `setApplicationContext`, `unwrap`, `writeValue`
 - `org.springframework.data.relational.core.conversion.RelationalConverter` (Dart `EntityConverter`), 8 of 9: `getConversionService`, `getEntityInstantiators`, `getMappingContext`, `getPropertyAccessor`, `introspectProjection`, `project`, `readValue`, `writeValue`
 - `org.springframework.data.relational.core.dialect.Dialect` (Dart `SqlDialect`), 14 of 15: `getArraySupport`, `getConverters`, `getExistsFunction`, `getIdGeneration`, `getIdentifierProcessing`, `getInsertRenderContext`, `getLikeEscaper`, `getSelectContext`, `getUpsertRenderContext`, `limit`, `lock`, `orderByNullHandling`, `simpleTypes`, `supportsSingleQueryLoading`
@@ -585,8 +568,13 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.data.relational.core.mapping.NamingStrategy`, 2 of 5: `getKeyColumn`, `getSchema`
 - `org.springframework.data.relational.core.mapping.RelationalMappingContext`, 11 of 13: `applyDefaults`, `createPersistentEntity`, `createPersistentProperty`, `getAggregatePath`, `isForceQuote`, `isSingleQueryLoadingEnabled`, `setApplicationContext`, `setEnvironment`, `setForceQuote`, `setSingleQueryLoadingEnabled`, `setSqlIdentifierSanitizer`
 - `org.springframework.data.relational.core.mapping.RelationalPersistentEntity` (Dart `PersistentEntity`), 1 of 2: `getQualifiedTableName`
-- `org.springframework.data.relational.core.mapping.RelationalPersistentProperty` (Dart `PersistentProperty`), 12 of 14: `getEmbeddedPrefix`, `getKeyColumn`, `getQualifierColumnType`, `getReverseColumnName`, `getSequence`, `hasExplicitColumnName`, `hasSequence`, `isEmbedded`, `isInsertOnly`, `isOrdered`, `isQualified`, `shouldCreateEmptyEmbedded`
+- `org.springframework.data.relational.core.mapping.RelationalPersistentProperty` (Dart `PersistentProperty`), 10 of 14: `getEmbeddedPrefix`, `getKeyColumn`, `getQualifierColumnType`, `getReverseColumnName`, `hasExplicitColumnName`, `isEmbedded`, `isInsertOnly`, `isOrdered`, `isQualified`, `shouldCreateEmptyEmbedded`
+- `org.springframework.data.relational.core.mapping.Sequence`, 1 of 3: `sequence`
 - `org.springframework.data.relational.core.mapping.Table`, 1 of 3: `name`
+- `org.springframework.data.relational.core.mapping.event.Identifier` (Dart `RelationalDeleteEvent`), 2 of 2: `getValue`, `of`
+- `org.springframework.data.relational.core.mapping.event.RelationalDeleteEvent`, 1 of 4: `getAggregateChange`
+- `org.springframework.data.relational.core.mapping.event.RelationalEvent`, 1 of 3: `getResolvableType`
+- `org.springframework.data.relational.core.mapping.event.RelationalSaveEvent`, 1 of 1: `getAggregateChange`
 - `org.springframework.data.relational.core.query.Criteria`, 14 of 16: `and`, `from`, `getColumn`, `getCombinator`, `getComparator`, `getGroup`, `getPrevious`, `getValue`, `hasPrevious`, `ignoreCase`, `isGroup`, `isIgnoreCase`, `or`, `where`
 - `org.springframework.data.relational.core.sql.render.SqlRenderer` (Dart `SqlGenerator`), 2 of 2: `create`, `render`
 - `org.springframework.data.relational.core.sqlgeneration.SqlGenerator`, 2 of 2: `findAll`, `getAliasFactory`

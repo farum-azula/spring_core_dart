@@ -14,7 +14,9 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_definition.
 ///
 /// SQLite has no row locks: a `@Lock` query takes the write lock of the
 /// whole database when its transaction begins (`BEGIN IMMEDIATE`), and the
-/// only isolation level is serializable.
+/// only isolation level is serializable. It has no sequences either: an
+/// entity with a `@Sequence` id is refused (its id is an `INTEGER PRIMARY
+/// KEY`, which the database gives, or the application's).
 ///
 /// How values are stored:
 ///

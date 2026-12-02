@@ -50,6 +50,17 @@ Spring Security 7.2.0), the versions the Dart packages follow
 ([roadmap/spring_parity.md](../../roadmap/spring_parity.md)); every
 differential test passed against it on 1 December 2026.
 
+## Flyway's checksums
+
+Flyway (the version Spring Boot manages) writes the checksums of
+migration files; the data starter's migrations must give the same
+(`spring_boot_starter_data/test/schema/flyway_checksums_test.dart`), so a
+history Flyway wrote goes on there:
+
+```sh
+run FlywayChecksums write ../../spring_boot_starter_data/test/vectors/flyway_checksums.json
+```
+
 ## Static resources
 
 `spring_boot_starter_web/test/static_resources_differential_test.dart`

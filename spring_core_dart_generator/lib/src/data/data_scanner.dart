@@ -35,6 +35,12 @@ const _annotations = 'package:spring_boot_starter_data/src/annotations.dart';
 
 // spring_boot_starter_data's marker of repositories, matched by URL so the
 // generator does not depend on the starter.
+// The interface of spring_boot_starter_data's entity callbacks.
+const TypeChecker _entityCallback = TypeChecker.fromUrl(
+  'package:spring_boot_starter_data/src/mapping/entity_callbacks.dart'
+  '#EntityCallback',
+);
+
 const TypeChecker _dataRepository = TypeChecker.fromUrl(
   'package:spring_boot_starter_data/src/repository/repository.dart'
   '#DataRepository',
@@ -75,6 +81,31 @@ final class DataScanner {
   /// stores.
   static bool isEntity(ClassElement element) => _table.hasAnnotationOf(element);
 
+  /// Keeps the entity type of [element] when it implements an entity
+  /// callback interface (`BeforeSaveCallback<Book>`): the runtime calls a
+  /// callback for the instances of that type, and cannot read it from the
+  /// class. A private or generic class, or one whose type argument cannot
+  /// be named (a type parameter), is left out: the runtime refuses its
+  /// callbacks with what to change.
+  void scanCallbackClass(ClassElement element) {
+    if (!element.isPublic || element.typeParameters.isNotEmpty) {
+      return;
+    }
+    final callback = element.allSupertypes
+        .where(_entityCallback.isExactlyType)
+        .firstOrNull;
+    if (callback?.typeArguments.single case final InterfaceType entityType
+        when _canName(entityType)) {
+      data.callbackClasses.add((element, entityType));
+    }
+  }
+
+  // Whether generated code can name [type]: public classes all through.
+  static bool _canName(DartType type) =>
+      type is InterfaceType &&
+      type.element.isPublic &&
+      type.typeArguments.every(_canName);
+
   /// Describes [element] for the data layer when it is a `@Table` class:
   /// the data layer reads and writes it.
   void describeClass(ClassElement element) {
@@ -86,11 +117,12 @@ final class DataScanner {
 
   /// The rules of the starter's mapping that the build can check, with the
   /// texts of the start's `MappingException`: one `@Id` and one `@Version`
-  /// at most, a `@Version` that is an `int` or a `DateTime`, one audit
-  /// annotation per property, a `@CreatedDate` or `@LastModifiedDate` that
-  /// is a `DateTime`, and a `@UniqueConstraint` over properties the class
-  /// has. Checked at start only, an entity no repository uses would never
-  /// be.
+  /// at most, a `@Version` that is an `int` or a `DateTime`, a `@Sequence`
+  /// on the `@Id` only, which is an `int`, and names its sequence, one
+  /// audit annotation per property, a `@CreatedDate` or
+  /// `@LastModifiedDate` that is a `DateTime`, and a `@UniqueConstraint`
+  /// over properties the class has. Checked at start only, an entity no
+  /// repository uses would never be.
   void checkEntityRules(ClassElement element) {
     final className = element.name!;
     final fields = scan.describedFields(element).toList();
@@ -114,6 +146,9 @@ final class DataScanner {
     }
     for (final field in fields) {
       final where = '$className.${field.name}';
+      if (_sequenceProblem(field, where, has, typeOf) case final problem?) {
+        _fail(problem, field);
+      }
       if (has(field, 'Version') &&
           !const {'int', 'DateTime'}.contains(typeOf(field))) {
         _fail(
@@ -163,6 +198,38 @@ final class DataScanner {
       }
     }
   }
+
+  // What is wrong with the `@Sequence` of [field], or null: the texts of
+  // the start's `MappingException`.
+  static String? _sequenceProblem(
+    FieldElement field,
+    String where,
+    bool Function(FieldElement field, String name) has,
+    String Function(FieldElement field) typeOf,
+  ) {
+    final annotation = [
+      field,
+      ?field.getter,
+    ].map(_sequence.firstAnnotationOf).nonNulls.firstOrNull;
+    if (annotation == null) {
+      return null;
+    }
+    if (!has(field, 'Id')) {
+      return '$where: @Sequence is only allowed on the @Id, whose value it '
+          'gives to a new entity';
+    }
+    if (typeOf(field) != 'int') {
+      return '$where: @Sequence must be on an int id, not ${typeOf(field)}: '
+          'a sequence gives integers';
+    }
+    final name = annotation.getField('value')?.toStringValue();
+    if (name != null && name.trim().isEmpty) {
+      return '$where: @Sequence needs the name of the sequence';
+    }
+    return null;
+  }
+
+  static const _sequence = TypeChecker.fromUrl('$_annotations#Sequence');
 
   /// Whether [element] is a repository ([isRepository]): its bean is added
   /// with the class the build writes for it, and the DTOs of its `@Query`

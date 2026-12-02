@@ -1,3 +1,4 @@
+import 'package:spring_boot_starter_data/src/annotations.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 import 'package:spring_boot_starter_data/src/transaction/platform_transaction_manager.dart';
@@ -52,6 +53,15 @@ enum DataStoreCapability {
     'a store that reports the changes of its rows',
     'use a store that does (the memory store), or return a Future and '
         'query again when the data may have changed',
+  ),
+
+  /// Database sequences, the ids of `@Sequence`.
+  sequences(
+    '@Sequence',
+    'a store with database sequences',
+    'use a store that has them (PostgreSQL, the memory store), or let the '
+        'database give the id (an identity column: remove @Sequence) or '
+        'the application (a BeforeConvertCallback)',
   );
 
   DataStoreCapability(this.usedBy, this.need, this.fix);
@@ -87,6 +97,7 @@ final class DataStoreCapabilities {
     this.queries = false,
     this.functions = false,
     this.changes = false,
+    this.sequences = false,
   });
 
   /// Whether the store has transactions (`@Transactional`, the atomic
@@ -108,6 +119,10 @@ final class DataStoreCapabilities {
   /// `ChangeStreamDataStore`.
   final bool changes;
 
+  /// Whether the store takes ids from database sequences (`@Sequence`).
+  /// Such a store is a [SequenceDataStore].
+  final bool sequences;
+
   /// Whether the store has [capability].
   bool supports(DataStoreCapability capability) => switch (capability) {
     DataStoreCapability.transactions => transactions,
@@ -115,6 +130,7 @@ final class DataStoreCapabilities {
     DataStoreCapability.queries => queries,
     DataStoreCapability.functions => functions,
     DataStoreCapability.changes => changes,
+    DataStoreCapability.sequences => sequences,
   };
 
   @override
@@ -232,4 +248,21 @@ abstract interface class EntityCheckingDataStore implements DataStore {
   /// store cannot keep: a sentence each, naming the entity, the property
   /// and the fix; empty when all is well.
   List<String> mappingProblems(PersistentEntity<Object> entity);
+}
+
+/// A [DataStore] whose database has sequences: it gives the next value of
+/// one, the id of a new entity whose id property has a `@Sequence`. A
+/// store that implements it says `DataStoreCapabilities.sequences`.
+///
+/// The repository asks for the value before the insert, when the entity
+/// is new and its id is null (Spring Data JDBC's
+/// `IdGeneratingEntityCallback`, a `BeforeSaveCallback`), and sets it on
+/// the entity; the insert then writes the id as any other.
+///
+/// Spring (Java): `Dialect.getIdGeneration()` with
+/// `IdGeneration.createSequenceQuery`, run by `IdGeneratingEntityCallback`.
+abstract interface class SequenceDataStore implements DataStore {
+  /// The next value of [sequence] (in the schema of [sequence], else the
+  /// connection's default), in the caller's transaction when there is one.
+  Future<int> nextSequenceValue(Sequence sequence);
 }

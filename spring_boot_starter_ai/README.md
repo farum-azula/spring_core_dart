@@ -695,9 +695,17 @@ request's method, its tool, resource or prompt, a digest of its
 arguments, the transport's principal and an expiry; a retry whose state
 does not open is refused (`-32602`). It bounds a replay, it does not
 make a state single-use. Without `request-state-secret` each process has
-a random key (a warning the first time it seals): a retry must reach the
-instance that sealed its state, so instances behind a load balancer
-share the secret. A retry's read is marked not to be kept (`ttlMs: 0`,
+a random key (a warning the first time it seals), the same in every
+isolate of the web server's pool (`server.isolates.count`): a retry must
+reach the process that sealed its state, so instances behind a load
+balancer share the secret. On a cloud platform (`CloudPlatform`:
+Kubernetes, Cloud Foundry, Heroku...), where an application usually runs
+as replicas, the `modern` server without the secret warns when it
+starts. With a pool, the sessions of the earlier
+revisions (`protocol: streamable`) and the `subscriptions/listen` streams
+are kept in the isolate that has them, and the pool's warning names them:
+another isolate does not know a session, and a notification raised in
+one isolate reaches its own streams only. A retry's read is marked not to be kept (`ttlMs: 0`,
 `private`). A client asks again at most 10 times
 (`McpClient.maxInputRounds`), each round within `request-timeout`; an
 input request it has no handler for fails the call.

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:spring_core_dart/src/core/env/environment.dart';
 import 'package:spring_core_dart/src/core/env/property_source.dart';
 import 'package:spring_core_dart/src/core/env/system_environment_property_source.dart';
+import 'package:spring_core_dart/src/core/id_generator.dart';
 
 /// A property source that makes up a new random value for every key that
 /// starts with `random.`.
@@ -154,15 +155,9 @@ final class RandomValuePropertySource extends AbstractPropertySource<Object> {
     return (_random.nextInt(_two32) << 32) | _random.nextInt(_two32);
   }
 
-  String _uuid() {
-    final bytes = [for (var i = 0; i < 16; i++) _random.nextInt(256)];
-    bytes[6] = (bytes[6] & 0x0f) | 0x40; // Version 4.
-    bytes[8] = (bytes[8] & 0x3f) | 0x80; // IETF variant.
-    final hex = [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')];
-    return '${hex.sublist(0, 4).join()}-${hex.sublist(4, 6).join()}-'
-        '${hex.sublist(6, 8).join()}-${hex.sublist(8, 10).join()}-'
-        '${hex.sublist(10).join()}';
-  }
+  String _uuid() => _ids.generateId();
+
+  late final RandomIdGenerator _ids = RandomIdGenerator(_random);
 
   String _hex(int length) => [
     for (var i = 0; i < length; i++)

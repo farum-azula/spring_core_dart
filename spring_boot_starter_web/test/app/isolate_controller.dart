@@ -49,6 +49,12 @@ class IsolateController {
   @GetMapping('/name')
   String name() => isolate.name;
 
+  // The isolate and a digest of the process's random bytes, which every
+  // isolate of the pool shares.
+  @GetMapping('/secret')
+  String secret() =>
+      '${isolate.name} ${Sha256.hex(Sha256.digest(IsolateInfo.processSecret))}';
+
   // Answers after [ms], the isolate free meanwhile.
   @GetMapping('/slow')
   Future<String> slow(@RequestParam() int ms) async {

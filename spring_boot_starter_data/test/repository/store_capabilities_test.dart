@@ -65,22 +65,24 @@ void main() {
       expect('$some', 'DataStoreCapabilities(locks, changes)');
     });
 
-    test('the memory store: transactions, locks, changes', () {
+    test('the memory store: transactions, locks, changes, sequences', () {
       expect(
         memory.capabilities,
         const DataStoreCapabilities(
           transactions: true,
           locks: true,
           changes: true,
+          sequences: true,
         ),
       );
       expect(memory, isA<TransactionalDataStore>());
       expect(memory, isA<ChangeStreamDataStore>());
+      expect(memory, isA<SequenceDataStore>());
       expect(memory, isNot(isA<FunctionDataStore>()));
     });
 
-    test('the JDBC store: transactions, locks, queries; functions by the '
-        'dialect', () {
+    test('the JDBC store: transactions, locks, queries; functions and '
+        'sequences by the dialect', () {
       JdbcDataStore store(SqlDialect dialect) => JdbcDataStore(
         dataSource: fakePool(FakeJdbcDriver(dialect: dialect)),
         converter: converter,
@@ -98,12 +100,17 @@ void main() {
         isFalse,
       );
       expect(
+        store(const SqliteDialect()).capabilities.sequences,
+        isFalse,
+      );
+      expect(
         store(const PostgresDialect()).capabilities,
         const DataStoreCapabilities(
           transactions: true,
           locks: true,
           queries: true,
           functions: true,
+          sequences: true,
         ),
       );
     });

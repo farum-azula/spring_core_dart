@@ -7,11 +7,15 @@ import 'package:spring_boot_starter_ai/src/model/random_uuid.dart';
 /// metadata).
 ///
 /// ```dart
-/// final page = Document('Dune', idGenerator: const Sha256IdGenerator());
+/// final page = Document(
+///   'Dune',
+///   idGenerator: const Sha256DocumentIdGenerator(),
+/// );
 /// ```
 ///
-/// Spring AI (Java): `IdGenerator`.
-abstract interface class IdGenerator {
+/// Spring AI (Java): `org.springframework.ai.document.id.IdGenerator`
+/// (a name the core's `IdGenerator`, Spring Framework's, has here).
+abstract interface class DocumentIdGenerator {
   /// An id for [contents].
   String generateId(List<Object?> contents);
 }
@@ -20,9 +24,9 @@ abstract interface class IdGenerator {
 /// documents. The default.
 ///
 /// Spring AI (Java): `RandomIdGenerator`.
-final class RandomIdGenerator implements IdGenerator {
+final class RandomDocumentIdGenerator implements DocumentIdGenerator {
   /// The generator.
-  const RandomIdGenerator();
+  const RandomDocumentIdGenerator();
 
   @override
   String generateId(List<Object?> contents) => randomUuid();
@@ -37,9 +41,9 @@ final class RandomIdGenerator implements IdGenerator {
 /// Spring AI (Java): `JdkSha256HexIdGenerator` (whose ids differ: it
 /// hashes the contents as Java serialises them, then makes a UUID of the
 /// hash's text).
-final class Sha256IdGenerator implements IdGenerator {
+final class Sha256DocumentIdGenerator implements DocumentIdGenerator {
   /// The generator.
-  const Sha256IdGenerator();
+  const Sha256DocumentIdGenerator();
 
   @override
   String generateId(List<Object?> contents) {

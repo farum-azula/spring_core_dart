@@ -81,7 +81,9 @@ final class InstanceStateEdgeWarning implements EdgeWarningContributor {
     for (final name in beans.singletonNames) {
       final bean = beans.getSingleton(name);
       // The rate limiter has a line of its own.
-      if (bean is IsolateLocalState && bean is! RateLimitStore) {
+      if (bean is IsolateLocalState &&
+          bean is! RateLimitStore &&
+          bean.isolateLocalState.isNotEmpty) {
         yield "${bean.isolateLocalState} (bean '$name'): kept in the memory "
             'of each short-lived instance, not shared between instances';
       }

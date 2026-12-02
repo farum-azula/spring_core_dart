@@ -418,6 +418,32 @@ void main() {
       timeout: const Timeout(Duration(minutes: 2)),
     );
 
+    test('every isolate of the pool has the random bytes of the process, '
+        "the first one's", () async {
+      final context = await _start(const [
+        'server.isolates.count=3',
+        'server.isolates.max=3',
+      ]);
+      final port = _port(context);
+      final answers = await Isolate.run(() async {
+        final byIsolate = <String, String>{};
+        for (var i = 0; i < 600 && byIsolate.length < 3; i++) {
+          final [name, digest] = (await _fetch(
+            port,
+            '/isolate/secret',
+          )).split(' ');
+          byIsolate[name] = digest;
+        }
+        return byIsolate;
+      });
+      expect(answers.keys.toSet(), _three);
+      expect(
+        answers.values.toSet(),
+        {Sha256.hex(Sha256.digest(IsolateInfo.processSecret))},
+        reason: 'one process, one secret',
+      );
+    }, timeout: const Timeout(Duration(minutes: 2)));
+
     test('one warning names what each isolate keeps for itself', () async {
       final warnings = <String>[];
       final stop = SpringLog.listen((record) {

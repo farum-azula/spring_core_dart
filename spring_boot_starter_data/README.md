@@ -346,6 +346,102 @@ are shared with the instance that was saved), and a store over a REST API
 sends a plain map or list as JSON and reads it back, but cannot build classes
 from it: neither is checked.
 
+## Ids
+
+Every way of Spring Data JDBC, on every store:
+
+| The id | How | The entity |
+|---|---|---|
+| The database gives it (an identity column, SQLite's rowid) | `save` of an entity whose id is null inserts it; the id is read back | `@Id() int? id;` |
+| A sequence of the database gives it | `@Sequence('order_seq')` on the id: the repository asks for the next value before the insert | `@Id() @Sequence('order_seq') int? id;` |
+| The database makes a UUID (`DEFAULT gen_random_uuid()`, Supabase's usual key) | as an identity: null at the insert, read back with `RETURNING` | `@Id() String? id;` |
+| The application makes it | a `BeforeConvertCallback` sets it while it is null, with an `IdGenerator` | `@Id() String? id;` |
+| It arrives set (made on a device, a natural key) | `JdbcAggregateTemplate.insert`, or the entity is `Persistable`, or it has a `@Version` (0 or null: new) | `@Id() String id;` |
+
+```dart
+@Table('orders')
+class Order {
+  @Id()
+  @Sequence('order_seq') // PostgreSQL and the memory store have sequences
+  int? id;
+  String item;
+}
+
+@Table('notes')
+class Note {
+  Note({required this.text, this.id});
+
+  @Id()
+  String? id; // a UUID, set by the callback below
+  String text;
+}
+
+@Configuration()
+class NoteIds {
+  @Bean()
+  IdGenerator idGenerator() => RandomIdGenerator(); // random version 4 UUIDs
+
+  @Bean()
+  BeforeConvertCallback<Note> noteIds(IdGenerator ids) =>
+      BeforeConvertCallback((note) => note..id ??= ids.generateId());
+}
+```
+
+Whether an entity is new is decided before the callbacks run, so an id
+the callback sets is inserted, not updated. An entity that arrives with
+its id (a note made on a device, sent to the server) is inserted with
+`JdbcAggregateTemplate.insert`, whatever its id and version say
+(`update` updates); a repository's `save` would update it:
+
+```dart
+@Service()
+class NoteSync {
+  NoteSync(this.aggregates);
+
+  final JdbcAggregateTemplate aggregates;
+
+  Future<Note> received(Note note) => aggregates.insert(note);
+}
+```
+
+Or the entity says itself whether it is new, as a `Persistable`:
+
+```dart
+@Table('currencies')
+class Currency implements Persistable<String> {
+  Currency(this.id, this.name);
+
+  @Id()
+  @override
+  final String id; // 'EUR', a natural key
+  String name;
+
+  @Transient() // not stored, as Spring's @Transient boolean isNew
+  @override
+  bool isNew = false;
+}
+
+await currencies.save(Currency('EUR', 'Euro')..isNew = true); // INSERT
+```
+
+A `String` id the database makes needs a column default
+(`id uuid PRIMARY KEY DEFAULT gen_random_uuid()`), written in a
+migration: the tables of `spring.data.jdbc.schema=create` give a `String`
+id none, so there the application gives it (the callback above). The
+memory store gives a null `String` id a random UUID. A non-nullable `int`
+id of 0 counts as no id yet, as Spring Data's primitive ids.
+
+`@Sequence` needs a store with sequences (`DataStoreCapability.sequences`):
+PostgreSQL and the memory store; on SQLite (or Supabase) the repository
+fails when it is created, naming the entity. With
+`spring.data.jdbc.schema=validate` the sequence must exist, `create`
+creates it, and with migrations a migration creates it
+(`CREATE SEQUENCE order_seq`). A sequence's values are not given back
+when a transaction rolls back, as in PostgreSQL. `IdGenerator` (in
+`spring_core_dart`): `RandomIdGenerator` makes random version 4 UUIDs from
+a secure random number generator, `SimpleIdGenerator` counts up from
+`00000000-0000-0000-0000-000000000001` for tests.
+
 ## Auditing
 
 `@EnableDataAuditing()` on a `@Configuration` class (Spring Data JDBC's
@@ -373,6 +469,87 @@ final class CurrentUserAuditor implements AuditorAware<String> {
       SecurityContextHolder.getContext().authentication?.name;
 }
 ```
+
+## Entity callbacks and events
+
+A save, a read and a delete go through Spring Data JDBC's steps. At each
+one the repository publishes an event and then calls the entity
+callbacks of that step; a callback may return another instance (an
+immutable entity is copied), and the next one goes on with it:
+
+| Step | Event | Callback |
+|---|---|---|
+| a save, before the entity is converted to rows | `BeforeConvertEvent` | `BeforeConvertCallback` (the auditing is one, at order 100) |
+| a save, before the write (after a `@Sequence` id) | `BeforeSaveEvent` | `BeforeSaveCallback` |
+| a save, after the write | `AfterSaveEvent` | `AfterSaveCallback` (what it returns, `save` returns) |
+| every entity read (finds, derived queries, pages, streams, `@Query` methods that return the entity) | `AfterConvertEvent` | `AfterConvertCallback` |
+| a delete of an instance | `BeforeDeleteEvent`, then `AfterDeleteEvent` | `BeforeDeleteCallback`, `AfterDeleteCallback` |
+| a delete by id | the same two events, with the id and no entity | none |
+
+`deleteAll()` and the derived deletes (`deleteByTitle`) run one statement
+and publish nothing, as Spring Data JDBC's `deleteAll(Class)`.
+
+A callback is a bean: a class that implements the interface, or a
+`@Bean` method that makes one from a function.
+
+```dart
+// As a class.
+@Component()
+class TitleCase implements BeforeSaveCallback<Book> {
+  @override
+  Book onBeforeSave(Book book) => book..title = book.title.trim();
+}
+
+// From a function; `order:` places it among the others (lower first),
+// as Ordered and @Order do.
+@Configuration()
+class BookCallbacks {
+  @Bean()
+  AfterConvertCallback<Book> defaultSubtitle() =>
+      AfterConvertCallback((book) => book..subtitle ??= '');
+
+  // Every aggregate, before the auditing (order 100).
+  @Bean()
+  BeforeConvertCallback<Object> tenant(TenantContext tenants) =>
+      BeforeConvertCallback((aggregate) => tenants.stamp(aggregate), order: 50);
+}
+```
+
+An event is heard as any other, with `@EventListener` or a listener added
+in code:
+
+```dart
+@Component()
+class BookAudit {
+  @EventListener()
+  void saved(AfterSaveEvent<Book> event) => print('saved ${event.entity.id}');
+
+  @EventListener()
+  void deleted(AfterDeleteEvent<Book> event) => print('deleted ${event.id}');
+}
+
+context.addApplicationListener(
+  ApplicationListenerAdapter.of<AfterSaveEvent<Book>>(
+    (event) => print(event.entity.title),
+  ),
+);
+```
+
+A callback is called for the aggregates that are instances of its type
+argument, as Spring Data decides by the aggregate's class: one of `Book`
+for books (a subclass's instances too), one of `Object` for every
+aggregate. The build reads the type argument of each public, non-generic
+callback class of the libraries it generates for, as Dart cannot read it
+at run time; a callback of another class (private, generic, or in a
+library the build does not read) is refused when the callbacks are first
+looked up, with what to change. A function constructor keeps the type it
+is given.
+
+The callbacks and the listeners run in the repository's transaction: one
+that throws fails the call, its error reaching the caller as it is (an
+auditor's too), and on a store with transactions the write is rolled
+back. The callbacks are looked up when the first aggregate needs them, so
+a callback may depend on a repository.
 
 ## Transactions
 
@@ -1032,6 +1209,17 @@ written as functions.
 - `JdbcSessionHook` beans prepare the connections' sessions; Spring has
   `DataSourceTransactionManager.prepareTransactionalConnection` to
   override and `DataSource` adapters.
+- Entity callbacks: the type argument of a callback class is read by the
+  build (Spring reads it by reflection), so a class it does not read is
+  refused, with what to change. `@Order` on a `@Bean` method orders its
+  callback (as `ObjectProvider.orderedStream` does; Spring Data's lookup
+  of callbacks ignores it). The save and delete callbacks and events
+  carry no `AggregateChange`. The auditing of
+  `JdbcAggregateTemplate.insert` marks the aggregate created, whatever its
+  id says (Spring's marks an aggregate with an id modified only).
+- `JdbcAggregateTemplate` works on any store of the application (Spring's
+  on its JDBC data source only); its entity type is a type argument
+  (`findById<Note>(id)`), not a `Class` parameter.
 - `@DataTest` replaces `@DataJdbcTest` with `@AutoConfigureTestDatabase`: it
   is transactional by itself, and the database is always an in-memory SQLite
   one (`replaceDatabase: false` keeps yours).

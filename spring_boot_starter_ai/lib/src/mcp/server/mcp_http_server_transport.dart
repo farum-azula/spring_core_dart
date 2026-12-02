@@ -63,11 +63,20 @@ enum McpHttpProtocol {
 /// those of no request (the roots of a client that said they changed) on
 /// the session's `GET` streams; the client posts its answers.
 ///
+/// The sessions ([McpHttpProtocol.streamable]) and the
+/// `subscriptions/listen` streams ([McpHttpProtocol.modern]) are kept in
+/// the memory of the isolate, so with a pool of server isolates
+/// (`server.isolates.count`) a session opened in one is unknown to the
+/// others, and a notification raised in one reaches only its own streams:
+/// the pool names them in its warning ([IsolateLocalState]).
+/// [McpHttpProtocol.stateless] keeps nothing.
+///
 /// Spring AI (Java): the MCP Java SDK's
 /// `WebMvcStreamableServerTransportProvider`,
 /// `WebMvcStatelessServerTransport` and its modern transport
 /// (`spring.ai.mcp.server.protocol`).
-final class McpHttpServerTransport implements HandlerMapping {
+final class McpHttpServerTransport
+    implements HandlerMapping, IsolateLocalState {
   /// The transport of [server] on [endpoint].
   McpHttpServerTransport(
     this.server, {
@@ -156,6 +165,14 @@ final class McpHttpServerTransport implements HandlerMapping {
 
   /// The sessions open now.
   int get sessionCount => _sessions.length;
+
+  @override
+  String get isolateLocalState => switch (protocol) {
+    McpHttpProtocol.streamable => 'MCP sessions',
+    McpHttpProtocol.modern when subscriptions =>
+      'MCP subscriptions/listen streams',
+    _ => '',
+  };
 
   @override
   HttpHandler? getHandler(ServerHttpRequest request) =>

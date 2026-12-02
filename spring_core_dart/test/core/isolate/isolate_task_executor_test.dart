@@ -26,6 +26,8 @@ Never _fail(String message) => throw FormatException(message);
 
 Object _unsendable(int _) => ReceivePort();
 
+List<int> _processSecret(int _) => IsolateInfo.processSecret;
+
 void main() {
   late IsolateTaskExecutor executor;
 
@@ -55,6 +57,16 @@ void main() {
     expect(await executor.submitWith(_square, 7), 49);
     expect(await executor.submitWith(_name, 0), 'task-1');
     expect(executor.poolSize, 1);
+  });
+
+  test('its isolates have the random bytes of the process', () async {
+    pool(core: 1);
+    expect(IsolateInfo.processSecret, hasLength(32));
+    expect(IsolateInfo.processSecret, same(IsolateInfo.processSecret));
+    expect(
+      await executor.submitWith(_processSecret, 0),
+      IsolateInfo.processSecret,
+    );
   });
 
   test('runs a closure, copying what it uses', () async {

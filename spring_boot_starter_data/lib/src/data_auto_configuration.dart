@@ -8,6 +8,7 @@ import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/naming_strategy.dart';
 import 'package:spring_boot_starter_data/src/properties/data_properties.dart';
 import 'package:spring_boot_starter_data/src/properties_binding.dart';
+import 'package:spring_boot_starter_data/src/repository/jdbc_aggregate_template.dart';
 import 'package:spring_boot_starter_data/src/repository/repository_factory.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 import 'package:spring_boot_starter_data/src/store/in_memory_data_sources.dart';
@@ -355,6 +356,17 @@ final dataAutoConfiguration = <BeanDefinition<Object>>[
         beanFactory: beans,
       );
     },
+  ),
+  BeanDefinition<JdbcAggregateTemplate>(
+    name: 'jdbcAggregateTemplate',
+    factoryMethodName: 'jdbcAggregateTemplate',
+    source: _source,
+    conditions: const [
+      ConditionGroup('$_source.jdbcAggregateTemplate', [
+        ConditionalOnMissingBean(JdbcAggregateTemplate),
+      ]),
+    ],
+    create: (r) => JdbcAggregateTemplate(r.dependency<RepositoryFactory>()),
   ),
   BeanDefinition<TransactionInterceptor>(
     name: 'transactionInterceptor',

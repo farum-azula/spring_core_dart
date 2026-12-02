@@ -43,6 +43,7 @@ final List<AnnotationPlacement> dataPlacements = [
   _RepositoryClassPlacement([_data('UseStore'), _data('UseDataSource')]),
   _EntityPropertyPlacement([
     _data('Id'),
+    _data('Sequence'),
     _data('Column'),
     _data('Transient'),
     _data('Json'),

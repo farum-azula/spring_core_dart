@@ -6670,10 +6670,14 @@ Three of its defaults differ from Flyway's:
   the same each time. Flyway's (120 s) is the longest of waits that
   double from one second.
 
-The history table has Flyway's columns, but not its checksums: here
-the CRC32 counts the line breaks (as `\n`, whatever the file has),
-Flyway's leaves them out and stores a signed number. A Flyway history
-cannot be continued as it is: its files would look changed.
+The history table has Flyway's columns and checksums (the CRC32 of a
+file's lines without their line endings, a signed number), so a history
+Flyway wrote goes on here: an application that moves from Spring Boot
+names Flyway's table (`spring.sql.migration.table=flyway_schema_history`).
+The other way is not there yet: the table the runner creates has no
+default for `installed_on`, which Flyway's inserts leave out. Rows
+written before 0.11.1 carry the runner's earlier checksum, which it
+still accepts.
 
 ### PostgreSQL
 

@@ -103,12 +103,15 @@ abstract interface class DataStore {
   /// Inserts [instance] as a new aggregate, with its children, and returns
   /// the instance as stored.
   ///
-  /// A null `@Id` that the store can generate (an `int`, counted per
-  /// table from 1; an identity column in SQL) is generated; an id that is
-  /// set is used as it is. A `@Version` becomes 1 for an `int` and the
-  /// current time for a `DateTime`. The returned instance carries both (it
-  /// is a copy when the properties are `final`): callers must use it and
-  /// not [instance].
+  /// A null `@Id` that the store can generate is generated (in memory: an
+  /// `int` counted per table from 1, a `String` as a random UUID; in SQL:
+  /// left out of the insert and read back, an identity column or the
+  /// column's default); an id that is set is used as it is. The id of a
+  /// `@Sequence` is not the store's to generate here: the repository takes
+  /// it from a `SequenceDataStore` before the insert. A `@Version` becomes
+  /// 1 for an `int` and the current time for a `DateTime`. The returned
+  /// instance carries both (it is a copy when the properties are `final`):
+  /// callers must use it and not [instance].
   ///
   /// Throws `DuplicateKeyException` when the id exists, and
   /// `InvalidDataAccessApiUsageException` when the id is null and cannot

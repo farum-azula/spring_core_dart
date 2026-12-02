@@ -66,6 +66,7 @@ class _$McpServerConfigurationConfiguration extends _i5.McpServerConfiguration {
     _i12.ToolCallingProperties? toolCalling,
     List<_i13.ToolCallConfirmationPolicy>? confirmationPolicies,
     _i14.McpRequestStateCodec? requestStateCodec,
+    _i1.Environment environment,
   ) {
     final _$args = <Object?>[
       properties,
@@ -82,6 +83,7 @@ class _$McpServerConfigurationConfiguration extends _i5.McpServerConfiguration {
       toolCalling,
       confirmationPolicies,
       requestStateCodec,
+      environment,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'mcpServer'] = _$args;
@@ -111,6 +113,7 @@ class _$McpServerConfigurationConfiguration extends _i5.McpServerConfiguration {
         (_$args[11] as _i12.ToolCallingProperties?),
         (_$args[12] as List<_i13.ToolCallConfirmationPolicy>?),
         (_$args[13] as _i14.McpRequestStateCodec?),
+        (_$args[14] as _i1.Environment),
       );
     }
     return super.mcpServer(
@@ -132,6 +135,7 @@ class _$McpServerConfigurationConfiguration extends _i5.McpServerConfiguration {
       r.optionalDependency<_i14.McpRequestStateCodec>(
         name: r'requestStateCodec',
       ),
+      r.dependency<_i1.Environment>(name: r'environment'),
     );
   }
 
@@ -176,7 +180,7 @@ class _$McpServerConfigurationConfiguration extends _i5.McpServerConfiguration {
 const _$target0 = _i1.AopTarget(r'McpServer', types: [r'McpServer']);
 const _$target1 = _i1.AopTarget(
   r'McpHttpServerTransport',
-  types: [r'McpHttpServerTransport', r'HandlerMapping'],
+  types: [r'McpHttpServerTransport', r'HandlerMapping', r'IsolateLocalState'],
 );
 const _$target2 = _i1.AopTarget(
   r'McpServerProperties',
@@ -298,6 +302,7 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
           optional: true,
           name: r'requestStateCodec',
         ),
+        _i1.Dependency(_i1.Environment, name: r'environment'),
       ],
       create: (r) => (r.dependency<_i5.McpServerConfiguration>(
         qualifier: r'mcpServerConfiguration',
@@ -619,7 +624,11 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
     _i1.BeanDefinition<_i3.McpHttpServerTransport>(
       name: r'mcpHttpServerTransport',
       source: r'package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_configuration.dart#McpServerConfiguration.mcpHttpServerTransport',
-      types: const [_i3.McpHttpServerTransport, _i16.HandlerMapping],
+      types: const [
+        _i3.McpHttpServerTransport,
+        _i16.HandlerMapping,
+        _i1.IsolateLocalState,
+      ],
       factoryBeanName: r'mcpServerConfiguration',
       factoryMethodName: r'mcpHttpServerTransport',
       conditions: [
@@ -673,6 +682,13 @@ _i1.BeanModule get $mcpServerAutoconfigureBeans => _i1.BeanModule(
             returnType: r'HttpHandler',
             parameterTypes: [r'ServerHttpRequest'],
             parameterNames: [r'request'],
+          ),
+          _i1.MethodSignature.of(
+            r'isolateLocalState',
+            _$target1,
+            declaringType: r'IsolateLocalState',
+            kind: _i1.MemberKind.getter,
+            returnType: r'String',
           ),
         ],
       ),

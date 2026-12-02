@@ -121,6 +121,7 @@ final class PersistentProperty {
     this.isUnique = false,
     this.hasDefaultValue = false,
     this.defaultValue,
+    this.sequence,
   });
 
   /// The Dart property name.
@@ -197,6 +198,25 @@ final class PersistentProperty {
 
   /// The default value (see [hasDefaultValue]), as the property holds it.
   final Object? defaultValue;
+
+  /// The [Sequence] the id of a new entity is taken from, or null: set on
+  /// the `@Id` of an aggregate root only, an `int` (the mapping refuses it
+  /// anywhere else).
+  ///
+  /// Spring (Java): `RelationalPersistentProperty.getSequence()`.
+  final Sequence? sequence;
+
+  /// Whether the id of a new entity comes from a database sequence.
+  ///
+  /// Spring (Java): `RelationalPersistentProperty.hasSequence()`.
+  bool get hasSequence => sequence != null;
+
+  /// Whether [value], a value of this id property, means the entity has
+  /// no id yet: null, or 0 for a non-nullable `int` (Spring Data's rule for
+  /// an id of a primitive type, Java's `long`). Such an entity is new, and
+  /// its id comes from the store (or its `@Sequence`).
+  bool isUnsetId(Object? value) =>
+      value == null || (value == 0 && !isNullable && type.type == int);
 
   /// Whether it references another aggregate by id, in either form.
   bool get isReference => referencedEntityType != null;

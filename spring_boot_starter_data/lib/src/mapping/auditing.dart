@@ -83,26 +83,32 @@ class DateTimeProvider {
 /// non-nullable `int`, Java's `long`); a nullable `int?` (Java's `Long`) is
 /// new only when null, so a row stored at version 0 can be updated; a
 /// `DateTime` version is new only when null. Without a version, an entity is
-/// new when its id is null.
+/// new when its id is null, or 0 for a non-nullable `int` id (Java's
+/// primitive `long`).
 /// A class with neither a version nor an id cannot be saved: a
-/// [MappingException].
+/// [MappingException]. An entity that implements [Persistable] decides
+/// itself ([Persistable.isNew]), before any of these rules.
 ///
 /// Spring (Java):
 /// `org.springframework.data.support.IsNewStrategy` (the default is
-/// `PersistentEntityIsNewStrategy`).
+/// `PersistentEntityIsNewStrategy`, and `PersistableIsNewStrategy` for a
+/// `Persistable`).
 class IsNewStrategy {
   /// The default rule.
   const IsNewStrategy();
 
   /// Whether [instance] of [entity]'s class has not been stored yet.
   bool isNew(PersistentEntity<Object> entity, Object instance) {
+    if (instance is Persistable<Object>) {
+      return instance.isNew;
+    }
     if (entity.versionProperty case final version?) {
       final value = version.getValue(instance);
       return value == null ||
           (value is int && value == 0 && !version.isNullable);
     }
     if (entity.idProperty case final id?) {
-      return id.getValue(instance) == null;
+      return id.isUnsetId(id.getValue(instance));
     }
     throw MappingException(
       '${entity.introspection.className} has neither an @Id nor a @Version '
@@ -207,4 +213,42 @@ class AuditingHandler {
     // ignore: async_return_with_no_await
     return converter.withValues(entity, instance, changes);
   }
+}
+
+/// An entity that says itself whether it is new, for an id the
+/// application gives (a natural key, an id made on a device): `save`
+/// inserts it when [isNew], else updates it, whatever its id and version.
+///
+/// ```dart
+/// @Table('currencies')
+/// class Currency implements Persistable<String> {
+///   Currency(this.id, this.name);
+///
+///   @Id()
+///   @override
+///   final String id; // 'EUR', a natural key
+///
+///   String name;
+///
+///   // Not stored, as Spring's `@Transient boolean isNew`.
+///   @Transient()
+///   @override
+///   bool isNew = false;
+/// }
+///
+/// await currencies.save(Currency('EUR', 'Euro')..isNew = true); // INSERT
+/// await currencies.save(Currency('EUR', 'Euro (EUR)'));         // UPDATE
+/// ```
+///
+/// Mark the flag `@Transient`: a field or a constructor parameter named
+/// like a stored property is one, and would get a column.
+///
+/// Spring (Java): `org.springframework.data.domain.Persistable` (its
+/// `getId()` and `isNew()`).
+abstract interface class Persistable<ID extends Object> {
+  /// The id; null while the store has not given it.
+  ID? get id;
+
+  /// Whether the entity is to be inserted rather than updated.
+  bool get isNew;
 }

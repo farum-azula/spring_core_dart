@@ -5,9 +5,11 @@ import 'package:spring_boot_starter_data/src/annotations.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
 import 'package:spring_boot_starter_data/src/log_values.dart';
 import 'package:spring_boot_starter_data/src/mapping/auditing.dart';
+import 'package:spring_boot_starter_data/src/mapping/entity_callbacks.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
+import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
 import 'package:spring_boot_starter_data/src/query/part_tree.dart';
 import 'package:spring_boot_starter_data/src/repository/page.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
@@ -90,6 +92,20 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_template.da
 /// emitted when the stream is listened to and again after every such
 /// change.
 ///
+/// **The aggregate's life.** A save runs Spring Data JDBC's steps: whether
+/// the aggregate is new is decided first ([isNewStrategy], or the entity's
+/// `Persistable.isNew`); then a `BeforeConvertEvent` and the
+/// `BeforeConvertCallback`s (the auditing among them, at order 100); then a
+/// `BeforeSaveEvent`, the id of a `@Sequence` when the aggregate is new and
+/// its id null, and the `BeforeSaveCallback`s; the write; an
+/// `AfterSaveEvent` and the `AfterSaveCallback`s. A delete of an instance
+/// publishes a `BeforeDeleteEvent` and runs the `BeforeDeleteCallback`s,
+/// then an `AfterDeleteEvent` and the `AfterDeleteCallback`s; a delete by
+/// id publishes the two events with the id only. Every aggregate read
+/// publishes an `AfterConvertEvent` and runs the `AfterConvertCallback`s.
+/// [deleteAll] and the derived deletes ([deleteBy]) run one statement and
+/// publish nothing, as Spring Data JDBC's `deleteAll(Class)`.
+///
 /// What the store throws (all `DataAccessException` instances) reaches the
 /// caller unchanged; any other error is wrapped in one with the original as its
 /// cause (`InvalidDataAccessApiUsageException` for a misuse such as an
@@ -121,11 +137,15 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     this.beanFactory,
     this.introspector,
     this.mappingContext,
+    EntityCallbacks? callbacks,
+    EntityLifecycleEventDelegate? events,
     List<QueryMethod> queries = const [],
     List<ProcedureMethod> functions = const [],
     List<StoreRequirement> requirements = const [],
     List<String> problems = const [],
-  }) : _log = SpringLog('spring.data.repository.$typeName') {
+  }) : callbacks = callbacks ?? EntityCallbacks.none,
+       events = events ?? EntityLifecycleEventDelegate.none,
+       _log = SpringLog('spring.data.repository.$typeName') {
     final found = [...problems];
     if (entity.idProperty == null) {
       found.add(
@@ -135,6 +155,17 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     }
     if (store case final EntityCheckingDataStore checking) {
       found.addAll(checking.mappingProblems(entity));
+    }
+    if (_sequence != null) {
+      final problem = StoreRequirement.ofInterface(
+        DataStoreCapability.sequences,
+        usedBy:
+            '@Sequence on ${entity.introspection.className}.'
+            '${entity.idProperty!.name}',
+      ).problemWith(typeName, store);
+      if (problem != null) {
+        found.add(problem);
+      }
     }
     for (final requirement in requirements) {
       final problem = requirement.problemWith(typeName, store);
@@ -177,6 +208,16 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
       'method(s)',
     );
   }
+
+  /// The callbacks run at each step of an aggregate's life (see the class
+  /// documentation).
+  final EntityCallbacks callbacks;
+
+  /// Publishes the events of an aggregate's life.
+  final EntityLifecycleEventDelegate events;
+
+  // The @Sequence of the id property, when it has one.
+  late final Sequence? _sequence = entity.idProperty?.sequence;
 
   /// The name of the interface, such as `BookRepository`; the logger is
   /// `spring.data.repository.<typeName>`.
@@ -252,18 +293,69 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     });
   }
 
+  /// Inserts [instance] whatever its id and version say, with the steps of
+  /// [save]; returns it inserted. For an aggregate whose id the
+  /// application gives (an id made on a device) without a `@Version` or a
+  /// `Persistable`.
+  ///
+  /// Spring (Java): `JdbcAggregateTemplate.insert`.
+  Future<T> insert(T instance) {
+    _called('insert', const ['entity'], [instance]);
+    return _write(() => _store(instance, isNew: true));
+  }
+
+  /// Inserts each of [instances] as [insert] does, atomically.
+  ///
+  /// Spring (Java): `JdbcAggregateTemplate.insertAll`.
+  Future<List<T>> insertAll(Iterable<T> instances) {
+    _called('insertAll', const ['entities'], [instances]);
+    return _write(() async {
+      final inserted = <T>[];
+      for (final instance in instances) {
+        inserted.add(await _store(instance, isNew: true));
+      }
+      return inserted;
+    });
+  }
+
+  /// Updates [instance] whatever its id and version say, with the steps of
+  /// [save]; returns it updated. A row that is not there is an
+  /// `IncorrectUpdateSemanticsDataAccessException`, a stale version an
+  /// `OptimisticLockingFailureException`.
+  ///
+  /// Spring (Java): `JdbcAggregateTemplate.update`.
+  Future<T> update(T instance) {
+    _called('update', const ['entity'], [instance]);
+    return _write(() => _store(instance, isNew: false));
+  }
+
+  /// Updates each of [instances] as [update] does, atomically.
+  ///
+  /// Spring (Java): `JdbcAggregateTemplate.updateAll`.
+  Future<List<T>> updateAll(Iterable<T> instances) {
+    _called('updateAll', const ['entities'], [instances]);
+    return _write(() async {
+      final updated = <T>[];
+      for (final instance in instances) {
+        updated.add(await _store(instance, isNew: false));
+      }
+      return updated;
+    });
+  }
+
   /// The aggregate with id [id], or null; read with [lock] when given.
   Future<T?> findById(ID id, {Lock? lock}) {
     _called('findById', const ['id'], [id]);
-    return _guarded(() {
+    return _guarded(() async {
       _requireLocks(lock, 'findById');
-      return store.findById<T>(
+      final found = await store.findById<T>(
         entity,
         id,
         lock: lock?.value,
         lockTimeout: lock?.timeout,
         skipLocked: lock?.skipLocked ?? false,
       );
+      return found == null ? null : await _afterConvert(found);
     });
   }
 
@@ -276,13 +368,17 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
   /// Every aggregate.
   Future<List<T>> findAll() {
     _called('findAll', const [], const []);
-    return _guarded(() => store.find<T>(entity));
+    return _guarded(
+      () async => await _converted(await store.find<T>(entity)),
+    );
   }
 
   /// The aggregates whose ids are among [ids].
   Future<List<T>> findAllById(Iterable<ID> ids) {
     _called('findAllById', const ['ids'], [ids]);
-    return _guarded(() => store.findAllById<T>(entity, ids));
+    return _guarded(
+      () async => await _converted(await store.findAllById<T>(entity, ids)),
+    );
   }
 
   /// The number of aggregates.
@@ -294,9 +390,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
   /// Deletes the aggregate with id [id], with its children.
   Future<void> deleteById(ID id) {
     _called('deleteById', const ['id'], [id]);
-    return _write(() async {
-      await store.deleteById<T>(entity, id);
-    });
+    return _write(() => _deleteById(id));
   }
 
   /// Deletes [instance] with its children, checking its version.
@@ -310,7 +404,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     _called('deleteAllById', const ['ids'], [ids]);
     return _write(() async {
       for (final id in ids) {
-        await store.deleteById<T>(entity, id);
+        await _deleteById(id);
       }
     });
   }
@@ -336,9 +430,9 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
   /// Every aggregate, ordered by [sort].
   Future<List<T>> findAllSorted(Sort sort) {
     _called('findAllSorted', const ['sort'], [sort]);
-    return _guarded(() {
+    return _guarded(() async {
       _refuseJson('findAllSorted', const [], sort);
-      return store.find<T>(entity, sort: sort);
+      return await _converted(await store.find<T>(entity, sort: sort));
     });
   }
 
@@ -348,11 +442,13 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     return _guarded(() async {
       _refuseJson('findAllPaged', const [], pageable.sort);
       final window = _Window.of(pageable, null);
-      final content = await store.find<T>(
-        entity,
-        sort: pageable.sort,
-        offset: window.offset,
-        limit: window.limit,
+      final content = await _converted(
+        await store.find<T>(
+          entity,
+          sort: pageable.sort,
+          offset: window.offset,
+          limit: window.limit,
+        ),
       );
       final total = pageable.isPaged
           ? await store.count<T>(entity)
@@ -593,8 +689,9 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
       );
     }
     return _guarded<R>(
-      () async =>
-          await Future<Object?>.sync(() => compiled.call(arguments)) as R,
+      () async => await _convertedResult(
+        await Future<Object?>.sync(() => compiled.call(arguments)),
+      ) as R,
     );
   }
 
@@ -607,7 +704,24 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         '$typeName.${method.name} returns a Future: call query',
       );
     }
-    return compiled.call(arguments)! as Stream<E>;
+    return _convertedStream(compiled.call(arguments)! as Stream<E>);
+  }
+
+  // [rows], each after _afterConvert when it is an aggregate; what a
+  // callback or a listener throws reaches the listener as it is.
+  Stream<E> _convertedStream<E>(Stream<E> rows) {
+    if (!_needsAfterConvert) {
+      return rows;
+    }
+    return rows
+        .asyncMap((row) async => await _convertedResult(row) as E)
+        .handleError(
+          (Object error) {
+            final failure = error as _LifecycleFailure;
+            Error.throwWithStackTrace(failure.error, failure.stackTrace);
+          },
+          test: (error) => error is _LifecycleFailure,
+        );
   }
 
   StringBasedJdbcQuery _compiled(QueryMethod method, List<Object?> arguments) {
@@ -679,8 +793,9 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
       );
     }
     return _guarded<R>(
-      () async =>
-          await Future<Object?>.sync(() => compiled.call(arguments)) as R,
+      () async => await _convertedResult(
+        await Future<Object?>.sync(() => compiled.call(arguments)),
+      ) as R,
     );
   }
 
@@ -703,7 +818,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         '$typeName.${method.name} returns a Future: call procedure',
       );
     }
-    return compiled.call(arguments)! as Stream<E>;
+    return _convertedStream(compiled.call(arguments)! as Stream<E>);
   }
 
   FunctionQuery _function(ProcedureMethod method, List<Object?> arguments) {
@@ -948,17 +1063,19 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     if (limit == 0) {
       return Future.value(<T>[]);
     }
-    return store.find<T>(
-      entity,
-      criteria: criteria,
-      sort: sort,
-      offset: window.offset,
-      limit: limit == null ? null : limit + extraRows,
-      distinct: tree.subject.distinct,
-      lock: lock?.value,
-      lockTimeout: lock?.timeout,
-      skipLocked: lock?.skipLocked ?? false,
-    );
+    return store
+        .find<T>(
+          entity,
+          criteria: criteria,
+          sort: sort,
+          offset: window.offset,
+          limit: limit == null ? null : limit + extraRows,
+          distinct: tree.subject.distinct,
+          lock: lock?.value,
+          lockTimeout: lock?.timeout,
+          skipLocked: lock?.skipLocked ?? false,
+        )
+        .then(_converted);
   }
 
   // A read with a lock never runs unlocked: on a store without locks it
@@ -1006,6 +1123,10 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
       rethrow;
     } on TransactionException {
       rethrow;
+    } on _LifecycleFailure catch (failure) {
+      // A callback's or a listener's own error reaches the caller as it
+      // is (Spring translates only what it knows), after the rollback.
+      Error.throwWithStackTrace(failure.error, failure.stackTrace);
     } on Object catch (error, stackTrace) {
       Error.throwWithStackTrace(_translate(error), stackTrace);
     }
@@ -1048,17 +1169,138 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
 
   Criteria _byId(ID id) => Criteria(_idPredicate, [id]);
 
-  Future<T> _save(T instance) async {
-    final isNew = isNewStrategy.isNew(entity, instance);
-    var toSave = instance;
-    if (auditing case final handler?) {
-      toSave = isNew
-          ? await handler.markCreated<T>(entity, toSave)
-          : await handler.markModified<T>(entity, toSave);
+  Future<T> _save(T instance) =>
+      _store(instance, isNew: isNewStrategy.isNew(entity, instance));
+
+  // The order of the auditing among the BeforeConvertCallbacks, Spring
+  // Data's RelationalAuditingCallback's.
+  static const _auditingOrder = 100;
+
+  // The steps of a save (Spring Data JDBC's JdbcAggregateTemplate): whether
+  // the aggregate is new was decided before any callback runs.
+  Future<T> _store(T instance, {required bool isNew}) async {
+    var aggregate = instance;
+    _publish(() => BeforeConvertEvent<T>(aggregate));
+    var audited = auditing == null;
+    for (final (order, callback, only) in _beforeConvert) {
+      if (!audited && order > _auditingOrder) {
+        aggregate = await _audit(aggregate, isNew: isNew);
+        audited = true;
+      }
+      if (_takes(only, aggregate)) {
+        aggregate = await _call(() => callback.onBeforeConvert(aggregate));
+      }
     }
-    return await (isNew
-        ? store.insert<T>(entity, toSave)
-        : store.update<T>(entity, toSave));
+    if (!audited) {
+      aggregate = await _audit(aggregate, isNew: isNew);
+    }
+    _publish(() => BeforeSaveEvent<T>(aggregate));
+    if (isNew && _sequence != null) {
+      aggregate = await _withSequenceId(aggregate, _sequence);
+    }
+    for (final (_, callback, only) in _beforeSave) {
+      if (_takes(only, aggregate)) {
+        aggregate = await _call(() => callback.onBeforeSave(aggregate));
+      }
+    }
+    var saved = await (isNew
+        ? store.insert<T>(entity, aggregate)
+        : store.update<T>(entity, aggregate));
+    _publish(() => AfterSaveEvent<T>(saved));
+    for (final (_, callback, only) in _afterSave) {
+      if (_takes(only, saved)) {
+        saved = await _call(() => callback.onAfterSave(saved));
+      }
+    }
+    return saved;
+  }
+
+  // The callbacks of the aggregates of T, each kind in order (see
+  // EntityCallback for which ones).
+  late final List<(int, BeforeConvertCallback<Object>, TypeInfo<Object>?)>
+  _beforeConvert = callbacks.forAggregates<BeforeConvertCallback<Object>, T>();
+  late final List<(int, BeforeSaveCallback<Object>, TypeInfo<Object>?)>
+  _beforeSave = callbacks.forAggregates<BeforeSaveCallback<Object>, T>();
+  late final List<(int, AfterSaveCallback<Object>, TypeInfo<Object>?)>
+  _afterSave = callbacks.forAggregates<AfterSaveCallback<Object>, T>();
+  late final List<(int, AfterConvertCallback<Object>, TypeInfo<Object>?)>
+  _afterConverts = callbacks.forAggregates<AfterConvertCallback<Object>, T>();
+  late final List<(int, BeforeDeleteCallback<Object>, TypeInfo<Object>?)>
+  _beforeDelete = callbacks.forAggregates<BeforeDeleteCallback<Object>, T>();
+  late final List<(int, AfterDeleteCallback<Object>, TypeInfo<Object>?)>
+  _afterDelete = callbacks.forAggregates<AfterDeleteCallback<Object>, T>();
+
+  // Whether a callback for the instances of [only] (every aggregate when
+  // null) is called for [aggregate], by its class as in Spring Data.
+  static bool _takes(TypeInfo<Object>? only, Object aggregate) =>
+      only == null || only.isInstance(aggregate);
+
+  // What a callback returns, as T; what it throws, a _LifecycleFailure.
+  Future<T> _call(FutureOr<Object> Function() callback) async {
+    final Object result;
+    try {
+      result = await callback();
+    } on Object catch (error, stackTrace) {
+      throw _LifecycleFailure(error, stackTrace);
+    }
+    if (result is! T) {
+      throw _LifecycleFailure(
+        InvalidDataAccessApiUsageException(
+          '$typeName: an entity callback returned a ${result.runtimeType}, '
+          'not a ${entity.introspection.className}',
+        ),
+        StackTrace.current,
+      );
+    }
+    return result;
+  }
+
+  // Publishes an event; what a listener throws, a _LifecycleFailure.
+  void _publish(RelationalEvent<Object> Function() event) {
+    try {
+      events.publishEvent(event);
+    } on Object catch (error, stackTrace) {
+      throw _LifecycleFailure(error, stackTrace);
+    }
+  }
+
+  // The auditing is a callback: what an auditor throws reaches the caller
+  // as it is.
+  Future<T> _audit(T aggregate, {required bool isNew}) {
+    final handler = auditing!;
+    return _call(
+      () => isNew
+          ? handler.markCreated<T>(entity, aggregate)
+          : handler.markModified<T>(entity, aggregate),
+    );
+  }
+
+  // The id of a new aggregate from its @Sequence, when it has none
+  // (Spring Data JDBC's IdGeneratingEntityCallback).
+  Future<T> _withSequenceId(T aggregate, Sequence sequence) {
+    if (!entity.idProperty!.isUnsetId(converter.idOf(entity, aggregate))) {
+      return Future.value(aggregate);
+    }
+    final source = store;
+    if (source is! SequenceDataStore) {
+      throw InvalidDataAccessApiUsageException(
+        StoreRequirement.ofInterface(
+          DataStoreCapability.sequences,
+          usedBy:
+              '@Sequence on ${entity.introspection.className}.'
+              '${entity.idProperty!.name}',
+        ).problemWith(typeName, store)!,
+      );
+    }
+    return source
+        .nextSequenceValue(sequence)
+        .then((id) => converter.withId(entity, aggregate, id));
+  }
+
+  Future<void> _deleteById(Object id) async {
+    _publish(() => BeforeDeleteEvent<T>(id, null));
+    await store.deleteById<T>(entity, id);
+    _publish(() => AfterDeleteEvent<T>(id, null));
   }
 
   Future<void> _delete(T instance) async {
@@ -1068,8 +1310,81 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         'Cannot delete ${entity.introspection.className}: its id is null',
       );
     }
+    // The delete is of the instance given, as Spring Data JDBC makes it
+    // before the callbacks run; what they return goes on to the AfterDelete
+    // event and callbacks.
     final version = entity.versionProperty?.getValue(instance);
+    _publish(() => BeforeDeleteEvent<T>(id, instance));
+    var aggregate = instance;
+    for (final (_, callback, only) in _beforeDelete) {
+      if (_takes(only, aggregate)) {
+        aggregate = await _call(() => callback.onBeforeDelete(aggregate));
+      }
+    }
     await store.deleteById<T>(entity, id, expectedVersion: version);
+    _publish(() => AfterDeleteEvent<T>(id, aggregate));
+    for (final (_, callback, only) in _afterDelete) {
+      if (_takes(only, aggregate)) {
+        aggregate = await _call(() => callback.onAfterDelete(aggregate));
+      }
+    }
+  }
+
+  // Whether reading an aggregate publishes an event or runs a callback.
+  bool get _needsAfterConvert =>
+      events.eventsEnabled || _afterConverts.isNotEmpty;
+
+  // [aggregate] after the AfterConvertEvent and AfterConvertCallbacks.
+  Future<T> _afterConvert(T aggregate) async {
+    _publish(() => AfterConvertEvent<T>(aggregate));
+    var result = aggregate;
+    for (final (_, callback, only) in _afterConverts) {
+      if (_takes(only, result)) {
+        result = await _call(() => callback.onAfterConvert(result));
+      }
+    }
+    return result;
+  }
+
+  // [rows], each after _afterConvert.
+  Future<List<T>> _converted(List<T> rows) async {
+    if (!_needsAfterConvert || rows.isEmpty) {
+      return rows;
+    }
+    if (_afterConverts.isEmpty) {
+      // Only the events: no await for each row.
+      for (final row in rows) {
+        _publish(() => AfterConvertEvent<T>(row));
+      }
+      return rows;
+    }
+    return [for (final row in rows) await _afterConvert(row)];
+  }
+
+  // The result of a @Query or @Procedure method, its aggregates after
+  // _afterConvert: an aggregate, or a List, Set, Page or Slice of them;
+  // other results (projections, scalars) as they are.
+  Future<Object?> _convertedResult(Object? result) async {
+    if (!_needsAfterConvert) {
+      return result;
+    }
+    return switch (result) {
+      final T aggregate => await _afterConvert(aggregate),
+      final List<T> list => await _converted(list),
+      final Set<T> set => (await _converted(set.toList())).toSet(),
+      final Page<T> page => page.map(_next(await _converted(page.content))),
+      final Slice<T> slice => slice.map(
+        _next(await _converted(slice.content)),
+      ),
+      _ => result,
+    };
+  }
+
+  // A function that returns the next of [converted] each time it is
+  // called: Page.map and Slice.map go through the content in its order.
+  static E Function(E) _next<E>(List<E> converted) {
+    final rows = converted.iterator;
+    return (_) => (rows..moveNext()).current;
   }
 
   // --------------------------------------------------------------- logging
@@ -1178,4 +1493,13 @@ final class _Window {
 
   /// The page size; null when unpaged.
   final int? size;
+}
+
+// An error a callback or a listener threw, carried through the
+// transaction (which rolls back) to reach the caller unchanged.
+final class _LifecycleFailure implements Exception {
+  _LifecycleFailure(this.error, this.stackTrace);
+
+  final Object error;
+  final StackTrace stackTrace;
 }

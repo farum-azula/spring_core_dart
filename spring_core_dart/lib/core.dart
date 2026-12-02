@@ -82,6 +82,7 @@ export 'package:spring_core_dart/src/core/env/property_source.dart';
 export 'package:spring_core_dart/src/core/env/random_value_property_source.dart';
 export 'package:spring_core_dart/src/core/env/system_environment_property_source.dart';
 export 'package:spring_core_dart/src/core/error_handler.dart';
+export 'package:spring_core_dart/src/core/id_generator.dart';
 export 'package:spring_core_dart/src/core/io/cache_store.dart';
 export 'package:spring_core_dart/src/core/io/file_system_resource.dart';
 export 'package:spring_core_dart/src/core/io/path_matcher.dart';

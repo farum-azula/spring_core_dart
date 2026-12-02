@@ -136,8 +136,11 @@ abstract interface class JdbcConnection {
 
   /// Runs the change [sql] (insert, update, delete) and returns the rows
   /// changed and, with [returnGeneratedKey], the key the database gave an
-  /// inserted row: SQLite's `rowid`; PostgreSQL's `RETURNING` of
-  /// [keyColumn] (the first column of the row without it).
+  /// inserted row: the value of [keyColumn] through `RETURNING` (SQLite
+  /// 3.35 or later, PostgreSQL), so a key that is no integer (a `uuid` with
+  /// a default) comes back too; without [keyColumn], SQLite's `rowid` and
+  /// PostgreSQL's first column of the row (SQLite before 3.35: the `rowid`
+  /// always).
   Future<JdbcUpdate> update(
     String sql, [
     List<Object?> parameters = const [],
@@ -283,8 +286,8 @@ final class JdbcUpdate {
   /// The number of rows changed.
   final int affectedRows;
 
-  /// The key the database gave the inserted row (SQLite's `rowid`, a
-  /// PostgreSQL identity through `RETURNING`), when asked for.
+  /// The key the database gave the inserted row (the key column through
+  /// `RETURNING`, or SQLite's `rowid`), when asked for.
   final Object? generatedKey;
 }
 

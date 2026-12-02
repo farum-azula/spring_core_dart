@@ -4,9 +4,11 @@ import 'package:spring_boot_starter_data/src/annotations.dart';
 import 'package:spring_boot_starter_data/src/jdbc/data_source.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sql_logging.dart';
 import 'package:spring_boot_starter_data/src/mapping/auditing.dart';
+import 'package:spring_boot_starter_data/src/mapping/entity_callbacks.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
+import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/repository_operations.dart';
@@ -91,7 +93,23 @@ final class RepositoryFactory {
     this.jdbcLogSettings = const JdbcLogSettings(),
     this.environment,
     this.beanFactory,
+    EntityCallbacks? callbacks,
+    EntityLifecycleEventDelegate? events,
   }) : stores = {for (final store in stores) store.name: store},
+       callbacks =
+           callbacks ??
+           (beanFactory == null
+               ? EntityCallbacks.none
+               : EntityCallbacks.of(beanFactory)),
+       events =
+           events ??
+           (beanFactory == null
+               ? EntityLifecycleEventDelegate.none
+               : EntityLifecycleEventDelegate(
+                   () => beanFactory
+                       .getBeanProvider<ApplicationEventPublisher>()
+                       .getIfAvailable(),
+                 )),
        dataSources = dataSources ?? InMemoryDataSources(converter: converter),
        jdbcDataSources = Map.of(jdbcDataSources) {
     this.stores.putIfAbsent(
@@ -143,6 +161,14 @@ final class RepositoryFactory {
   /// Gives the SpEL of `@Query` methods their `@bean` references; null for
   /// none.
   final BeanFactory? beanFactory;
+
+  /// The `EntityCallback` beans every repository runs: those of
+  /// [beanFactory], found when the first aggregate needs them.
+  final EntityCallbacks callbacks;
+
+  /// Publishes the events of the aggregates' lives: to the
+  /// `ApplicationEventPublisher` of [beanFactory].
+  final EntityLifecycleEventDelegate events;
 
   // The SQL stores, one for each data source name.
   final _jdbcStores = <String, JdbcDataStore>{};
@@ -220,6 +246,8 @@ final class RepositoryFactory {
       beanFactory: beanFactory,
       introspector: converter.introspector,
       mappingContext: mappingContext,
+      callbacks: callbacks,
+      events: events,
       queries: queries,
       functions: functions,
       requirements: [

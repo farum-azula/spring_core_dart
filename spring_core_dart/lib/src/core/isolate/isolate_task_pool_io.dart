@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:io' show Platform;
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:spring_core_dart/src/core/isolate/isolate_info.dart';
 import 'package:spring_core_dart/src/core/isolate/isolate_load.dart';
@@ -231,7 +232,7 @@ final class _Worker {
     unawaited(
       Isolate.spawn(
         _main,
-        (_results.sendPort, name),
+        (_results.sendPort, name, IsolateInfo.processSecret),
         debugName: name,
         onExit: _exits.sendPort,
         onError: _errors.sendPort,
@@ -333,9 +334,10 @@ final class _Worker {
   }
 
   // The isolate: takes one task after another and answers each.
-  static void _main((SendPort, String) start) {
-    final (results, name) = start;
+  static void _main((SendPort, String, Uint8List) start) {
+    final (results, name, secret) = start;
     IsolateInfo.current = IsolateInfo(name: name, primary: false);
+    IsolateInfo.processSecret = secret;
     final tasks = ReceivePort();
     results.send(tasks.sendPort);
     tasks.listen((Object? message) async {

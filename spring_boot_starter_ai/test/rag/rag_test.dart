@@ -336,14 +336,14 @@ void main() {
 
   group('document ids', () {
     test('a random UUID by default; the same for the same contents with '
-        'Sha256IdGenerator', () {
+        'Sha256DocumentIdGenerator', () {
       final uuid = RegExp(
         '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}'
         r'-[0-9a-f]{12}$',
       );
       expect(Document('a').id, matches(uuid));
       expect(Document('a').id, isNot(Document('a').id));
-      const sha = Sha256IdGenerator();
+      const sha = Sha256DocumentIdGenerator();
       final one = Document('a', metadata: {'x': 1, 'y': 2}, idGenerator: sha);
       final two = Document('a', metadata: {'y': 2, 'x': 1}, idGenerator: sha);
       expect(one.id, two.id);

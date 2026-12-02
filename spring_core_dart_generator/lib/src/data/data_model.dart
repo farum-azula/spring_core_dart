@@ -44,6 +44,11 @@ final class DataModuleModel {
 
   /// The repositories whose `@Query` texts wait for the end of the scan.
   final repositoryChecks = <RepositoryCheck>[];
+
+  /// The public, non-generic classes of the module that implement an
+  /// entity callback interface, each with its entity type (the interface's
+  /// type argument), which the runtime cannot read from the class.
+  final callbackClasses = <(ClassElement, InterfaceType)>[];
 }
 
 /// The texts of one `@Query` method, kept to be checked once the whole

@@ -312,9 +312,13 @@ class JdbcTemplate {
   }
 
   /// Runs the insert [sql], puts the generated key in [holder] and returns
-  /// the rows changed. [keyColumn] names the column that holds the key, for
-  /// a database that returns a column (PostgreSQL); without it the first
-  /// column of the inserted row is the key.
+  /// the rows changed. [keyColumn] names the column that holds the key,
+  /// read back through `RETURNING` (PostgreSQL, SQLite 3.35 or later), a
+  /// key that is no integer too; without it the key is SQLite's `rowid`,
+  /// or the first column of the row PostgreSQL inserted. The `RETURNING`
+  /// clause is added to [sql] after its last token (a `;` or a comment
+  /// after the statement is left out), as the JDBC drivers add it for
+  /// Spring's `KeyHolder` with column names: [sql] must not have one.
   Future<int> updateWithKeyHolder(
     String sql,
     List<Object?> params,

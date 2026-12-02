@@ -242,8 +242,9 @@ class McpServerModernProperties {
   /// The secret that seals the `requestState` of an input-required
   /// result (HMAC-SHA-256), at least 32 bytes in UTF-8, or the startup
   /// stops. Set the same one on every instance behind a load balancer.
-  /// Default: none, a random key of each process (a retry then reaches the
-  /// instance that sealed its state, or is refused). An
+  /// Default: none, a random key of each process, shared by its isolates
+  /// (`server.isolates.count`); a retry that reaches another instance, or
+  /// the same one after a restart, is refused. An
   /// `McpRequestStateCodec` bean replaces the codec of these properties.
   String? requestStateSecret;
 

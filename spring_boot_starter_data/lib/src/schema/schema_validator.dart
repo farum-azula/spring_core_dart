@@ -51,6 +51,11 @@ final class SchemaValidationReport {
 ///   constraint as an `sqlite_autoindex_*` index, which counts); a missing
 ///   one is an error.
 ///
+/// The sequence of each `@Sequence` id must exist (the dialect's
+/// `sequenceExists`; a dialect that cannot tell is skipped, with a line in
+/// the debug log); in a database without sequences (SQLite) such an id is
+/// an error.
+///
 /// One error lists every problem, not the first.
 ///
 /// Spring (Java): Hibernate's `hbm2ddl.auto=validate` (Spring Data JDBC
@@ -104,6 +109,7 @@ class SchemaValidator {
           await _checkKeys(connection, dialect, table, problems, warnings);
         }
       }
+      await _checkSequences(connection, dialect, model, problems);
     });
     warnings.forEach(_log.warning);
     return SchemaValidationReport(problems, warnings);
@@ -183,6 +189,42 @@ class SchemaValidator {
             );
           }
         }
+      }
+    }
+  }
+
+  Future<void> _checkSequences(
+    JdbcConnection connection,
+    SqlDialect dialect,
+    SchemaModel model,
+    List<String> problems,
+  ) async {
+    for (final sequence in model.sequences) {
+      if (!dialect.supportsSequences) {
+        problems.add(sequence.unsupportedIn(dialect.name));
+        continue;
+      }
+      final exists = await dialect.sequenceExists(
+        connection,
+        sequence.name,
+        sequence.schema,
+      );
+      if (exists == null) {
+        _log.debug(
+          'The ${dialect.name} dialect cannot describe sequences: the '
+          'sequence "${sequence.qualified}" is not checked',
+        );
+      } else if (!exists) {
+        final create = dialect.createSequenceStatement(
+          sequence.name,
+          schema: sequence.schema,
+        );
+        problems.add(
+          'Missing sequence "${sequence.qualified}" for '
+          '${sequence.users.join(', ')} (@Sequence): expected a sequence '
+          'named "${sequence.qualified}" that the user may use, found none '
+          '(create it: $create)',
+        );
       }
     }
   }

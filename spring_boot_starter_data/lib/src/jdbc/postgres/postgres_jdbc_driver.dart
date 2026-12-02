@@ -505,10 +505,9 @@ final class _PostgresConnection implements JdbcConnection {
     bool returnGeneratedKey = false,
     String? keyColumn,
   ]) => _mutex.run(() async {
-    final returning = keyColumn == null
-        ? '*'
-        : const PostgresDialect().quote(keyColumn);
-    final keyed = returnGeneratedKey ? '$sql RETURNING $returning' : sql;
+    final keyed = returnGeneratedKey
+        ? const PostgresDialect().returning(sql, keyColumn)
+        : sql;
     final text = _text(keyed, parameters);
     final result = await _run(
       () => _session.execute(text, parameters: parameters, timeout: _timeout),

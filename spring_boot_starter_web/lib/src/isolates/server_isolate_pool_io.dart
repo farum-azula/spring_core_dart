@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_web/src/config/web_properties.dart';
@@ -118,13 +119,21 @@ final class PrimaryIsolateLink {
 
 // What an isolate of the pool is started with.
 final class _Start {
-  const _Start(this.launch, this.name, this.index, this.port, this.toPrimary);
+  const _Start(
+    this.launch,
+    this.name,
+    this.index,
+    this.port,
+    this.toPrimary,
+    this.processSecret,
+  );
 
   final ApplicationLaunch launch;
   final String name;
   final int index;
   final int port;
   final SendPort toPrimary;
+  final Uint8List processSecret;
 }
 
 // An isolate of the pool: the whole application again, on the same port.
@@ -134,6 +143,8 @@ Future<void> _serverIsolateMain(_Start start) async {
     index: start.index,
     primary: false,
   );
+  // One process, one secret: what one isolate seals the others open.
+  IsolateInfo.processSecret = start.processSecret;
   final link = _link = PrimaryIsolateLink(start.toPrimary);
   // Questions for the first isolate go there from now on.
   PrimaryIsolate.remote = link.ask;
@@ -454,6 +465,7 @@ final class ServerIsolatePool
           index,
           _port,
           isolate.messages.sendPort,
+          IsolateInfo.processSecret,
         ),
         debugName: isolate.name,
         onExit: isolate.exits.sendPort,
@@ -601,7 +613,7 @@ final class ServerIsolatePool
     _warned = true;
     final kept = {
       for (final bean in localState?.call() ?? const <IsolateLocalState>[])
-        bean.isolateLocalState,
+        if (bean.isolateLocalState.isNotEmpty) bean.isolateLocalState,
     };
     if (kept.isEmpty) {
       return;

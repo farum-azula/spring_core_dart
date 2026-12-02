@@ -48,6 +48,13 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-actuator</artifactId>
     </dependency>
+    <!-- The checksums of migration files (FlywayChecksums), the Flyway
+         version Spring Boot manages; no auto-configuration without
+         spring-boot-flyway. -->
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
     <!-- Argon2 and scrypt of Spring Security's encoders. -->
     <dependency>
       <groupId>org.bouncycastle</groupId>

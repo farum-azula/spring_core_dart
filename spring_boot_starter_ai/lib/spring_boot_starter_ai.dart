@@ -65,7 +65,7 @@ export 'src/deepseek/deepseek_messages.dart';
 export 'src/deepseek/deepseek_properties.dart';
 export 'src/document/content_formatter.dart';
 export 'src/document/document.dart';
-export 'src/document/id_generator.dart';
+export 'src/document/document_id_generator.dart';
 export 'src/embedding/document_embedding_model.dart';
 export 'src/embedding/embedding_model.dart';
 export 'src/embedding/embedding_model_observation.dart';

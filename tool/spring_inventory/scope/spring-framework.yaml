@@ -780,14 +780,8 @@ types:
     out: A java.io.Writer over Commons Logging.
     kind: jvm
   - match: org.springframework.util.AlternativeJdkIdGenerator
-    out: A UUID generator of the JDK; Dart code makes its own ids.
+    out: A faster, less random UUID generator of the JDK; RandomIdGenerator, the port's JdkIdGenerator, uses a secure generator only.
     kind: jvm
-  - match: org.springframework.util.JdkIdGenerator
-    out: A UUID generator of the JDK; Dart code makes its own ids.
-    kind: jvm
-  - match: org.springframework.util.SimpleIdGenerator
-    out: A counter of ids for tests; IdGenerator is implemented directly.
-    kind: internal
   - match: org.springframework.util.MimeTypeUtils
     out: MediaType's constants and MediaType.parse.
     kind: differs

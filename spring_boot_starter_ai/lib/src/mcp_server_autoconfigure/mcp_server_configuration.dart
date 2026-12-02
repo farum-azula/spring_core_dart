@@ -57,6 +57,7 @@ class McpServerConfiguration {
     ToolCallingProperties? toolCalling,
     List<ToolCallConfirmationPolicy>? confirmationPolicies,
     McpRequestStateCodec? requestStateCodec,
+    Environment environment,
   ) {
     final capabilities = properties.capabilities;
     final confirmation = ToolCallingConfiguration.confirmationPolicy(
@@ -114,7 +115,9 @@ class McpServerConfiguration {
           ..toolExecutionExceptionProcessor =
               toolExecutionExceptionProcessor ??
               const DefaultToolExecutionExceptionProcessor()
-          ..requestStateCodec = requestStateCodec ?? _requestStateCodec(modern);
+          ..requestStateCodec =
+              requestStateCodec ??
+              _requestStateCodec(modern, properties, environment);
     for (final customizer in customizers ?? const <McpServerCustomizer>[]) {
       customizer.customize(spec);
     }
@@ -163,17 +166,52 @@ class McpServerConfiguration {
   static const _log = SpringLog('spring.ai.mcp.server');
 
   // The HMAC codec of `request-state-secret` (32 bytes or more, or the
-  // startup stops) and `request-state-ttl`; without a secret, a random key
-  // of the process.
+  // startup stops) and `request-state-ttl`; without a secret, the random
+  // key of the process, shared by its isolates.
   //
   // Spring AI (Java): `McpServerModernAutoConfiguration.requestStateCodec`.
   static McpRequestStateCodec _requestStateCodec(
     McpServerModernProperties modern,
-  ) => switch (modern.requestStateSecret) {
-    final secret? when secret.trim().isNotEmpty =>
-      McpHmacRequestStateCodec.ofSecret(secret, ttl: modern.requestStateTtl),
-    _ => McpHmacRequestStateCodec(ttl: modern.requestStateTtl),
-  };
+    McpServerProperties properties,
+    Environment environment,
+  ) {
+    if (modern.requestStateSecret case final secret?
+        when secret.trim().isNotEmpty) {
+      return McpHmacRequestStateCodec.ofSecret(
+        secret,
+        ttl: modern.requestStateTtl,
+      );
+    }
+    _warnOfReplicas(properties, environment);
+    return McpHmacRequestStateCodec(ttl: modern.requestStateTtl);
+  }
+
+  // On a cloud platform an application usually runs as several replicas,
+  // each a process with a key of its own: said when the server starts,
+  // not only when it first seals a state. Only the 2026-07-28 revision
+  // seals states, and only over HTTP.
+  static void _warnOfReplicas(
+    McpServerProperties properties,
+    Environment environment,
+  ) {
+    if (properties.stdio || properties.protocol != McpHttpProtocol.modern) {
+      return;
+    }
+    final platform = CloudPlatform.getActive(environment);
+    if (platform == null || platform == CloudPlatform.none) {
+      return;
+    }
+    _log.warning(
+      'The MCP server runs on ${platform.name} without '
+      'spring.ai.mcp.server.modern.request-state-secret: each replica seals '
+      'the request states of input-required results with a random key of '
+      'its own process, so a retry that reaches another replica, or this '
+      'one after a restart, is refused (-32602). Set the same secret (32 '
+      'bytes or more) on every replica, for example the environment '
+      'variable SPRING_AI_MCP_SERVER_MODERN_REQUESTSTATESECRET from a '
+      'secret store',
+    );
+  }
 
   // The application's tools, without those of its MCP clients unless
   // [exposeMcpClientTools], and without those [confirmation] names unless

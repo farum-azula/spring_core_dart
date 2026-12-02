@@ -12,9 +12,10 @@ import 'package:spring_boot_starter_data/src/schema/schema_support.dart';
 /// Writes the tables of the entities (`spring.data.jdbc.schema=create` or
 /// `create-drop`), for tests, prototypes and on-device caches.
 ///
-/// For each root entity a table (an `int?` id as the dialect's identity
-/// column, any other id as its column type and `PRIMARY KEY`; `NOT NULL`
-/// for a property that is not nullable; the `@Version`), and for each
+/// For each root entity a table (an `int` id, nullable or not, as the
+/// dialect's identity column, any other id as its column type and
+/// `PRIMARY KEY`; `NOT NULL` for a property that is not nullable; the
+/// `@Version`), and for each
 /// mapped collection a child table in dependency order (the reverse
 /// column, `NOT NULL`, referencing the root and `ON DELETE CASCADE`; the
 /// key column of a `List` or `Map`; the child's columns). A reference to
@@ -31,6 +32,10 @@ import 'package:spring_boot_starter_data/src/schema/schema_support.dart';
 /// `drop` removes the tables in the reverse order, what `create-drop` does
 /// when the context closes (with a cycle, the dialect's
 /// [SqlDialect.beforeDropStatements] first, so the order does not matter).
+/// The sequence of each `@Sequence` id comes before the tables (`CREATE
+/// SEQUENCE IF NOT EXISTS`, once when entities share it) and is dropped
+/// after them; such an id is a plain key column, not an identity. A
+/// database without sequences (SQLite) refuses such an entity.
 /// There is no `update`: it never drops or renames, and the schema drifts.
 ///
 /// Spring (Java): Hibernate's `hbm2ddl.auto=create` / `create-drop`;
@@ -54,13 +59,15 @@ class SchemaCreator {
 
   SqlDialect get _dialect => dataSource.dialect;
 
-  /// The `CREATE TABLE` statements for [entities], parents first, then the
+  /// The `CREATE SEQUENCE` statements of the `@Sequence` ids, then the
+  /// `CREATE TABLE` statements for [entities], parents first, then the
   /// `ALTER TABLE` statements of the foreign keys the dialect cannot write
   /// in `CREATE TABLE` (a key to a table that comes later), then the
   /// `CREATE INDEX` statements.
   ///
   /// Throws a [SchemaException] naming each property the dialect has no
-  /// column type for.
+  /// column type for, and each `@Sequence` id of a dialect without
+  /// sequences.
   List<String> createStatements(Iterable<PersistentEntity<Object>> entities) {
     final model = SchemaModel.of(entities, naming: naming);
     final problems = [
@@ -69,6 +76,18 @@ class SchemaCreator {
         ...CollectionColumns(_dialect).problemsOf(entity),
     ];
     final statements = <String>[];
+    for (final sequence in model.sequences) {
+      if (_dialect.supportsSequences) {
+        statements.add(
+          _dialect.createSequenceStatement(
+            sequence.name,
+            schema: sequence.schema,
+          ),
+        );
+      } else {
+        problems.add(sequence.unsupportedIn(_dialect.name));
+      }
+    }
     final later = <String>[];
     for (final (index, table) in model.tables.indexed) {
       statements.add(_create(model, index, table, problems, later));
@@ -91,8 +110,9 @@ class SchemaCreator {
   }
 
   /// The `DROP TABLE IF EXISTS` statements for [entities], children
-  /// first; when tables reference each other in a cycle, the dialect's
-  /// [SqlDialect.beforeDropStatements] come first.
+  /// first, then the `DROP SEQUENCE IF EXISTS` statements of their
+  /// `@Sequence` ids; when tables reference each other in a cycle, the
+  /// dialect's [SqlDialect.beforeDropStatements] come first.
   List<String> dropStatements(Iterable<PersistentEntity<Object>> entities) {
     final model = SchemaModel.of(entities, naming: naming);
     return [
@@ -103,6 +123,12 @@ class SchemaCreator {
           schema: table.schema,
           referenced: model.isReferenced(table),
         ),
+      if (_dialect.supportsSequences)
+        for (final sequence in model.sequences)
+          _dialect.dropSequenceStatement(
+            sequence.name,
+            schema: sequence.schema,
+          ),
     ];
   }
 

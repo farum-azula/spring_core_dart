@@ -32,7 +32,9 @@ import 'package:spring_core_dart_generator/src/data/open_sort_warning.dart';
 ///   methods against the entities and the schema the resources say, and
 ///   the `@Transactional` beans against the default store.
 /// - The module gets the class of each repository, its `EntityIntrospections`
-///   bean and the drivers' beans, and the drivers' code after its getter.
+///   bean, its `EntityCallbackTypes` bean (the entity type of each entity
+///   callback class) and the drivers' beans, and the drivers' code after
+///   its getter.
 ///
 /// Its share of `spring_metadata.json` is [DataMetadataGeneration]'s.
 ///
@@ -94,8 +96,10 @@ final class DataGeneration extends PackageGeneration {
   ) => DataScanner(scan).initialValueClasses(element);
 
   @override
-  void scanClass(ClassElement element, ModuleScan scan) =>
-      warnAboutOpenSort(element);
+  void scanClass(ClassElement element, ModuleScan scan) {
+    warnAboutOpenSort(element);
+    DataScanner(scan).scanCallbackClass(element);
+  }
 
   @override
   Future<void> checkModule(ModuleBuild build) async =>

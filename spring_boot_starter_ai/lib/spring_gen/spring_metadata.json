@@ -1955,11 +1955,11 @@
     {
       "name": "spring.ai.mcp.server.modern.request-state-secret",
       "type": "String?",
-      "description": "The secret that seals the `requestState` of an input-required result (HMAC-SHA-256), at least 32 bytes in UTF-8, or the startup stops. Set the same one on every instance behind a load balancer. Default: none, a random key of each process (a retry then reaches the instance that sealed its state, or is refused). An `McpRequestStateCodec` bean replaces the codec of these properties.",
+      "description": "The secret that seals the `requestState` of an input-required result (HMAC-SHA-256), at least 32 bytes in UTF-8, or the startup stops. Set the same one on every instance behind a load balancer. Default: none, a random key of each process, shared by its isolates (`server.isolates.count`); a retry that reaches another instance, or the same one after a restart, is refused. An `McpRequestStateCodec` bean replaces the codec of these properties.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 248,
+      "line": 249,
       "class": "McpServerModernProperties"
     },
     {
@@ -1969,7 +1969,7 @@
       "default": "10m",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
-      "line": 252,
+      "line": 253,
       "class": "McpServerModernProperties"
     },
     {
@@ -10484,7 +10484,8 @@
       "type": "McpHttpServerTransport",
       "types": [
         "McpHttpServerTransport",
-        "HandlerMapping"
+        "HandlerMapping",
+        "IsolateLocalState"
       ],
       "scope": "singleton",
       "primary": false,
@@ -10499,7 +10500,7 @@
         "springBootStarterAiMcpServerAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_configuration.dart",
-      "line": 133,
+      "line": 136,
       "injects": [
         {
           "parameter": "server",
@@ -10545,6 +10546,11 @@
           "parameters": [
             "ServerHttpRequest request"
           ]
+        },
+        {
+          "name": "isolateLocalState",
+          "kind": "getter",
+          "type": "String"
         },
         {
           "name": "keepAliveInterval",
@@ -10696,6 +10702,11 @@
         {
           "parameter": "requestStateCodec",
           "type": "McpRequestStateCodec",
+          "qualifier": null
+        },
+        {
+          "parameter": "environment",
+          "type": "Environment",
           "qualifier": null
         }
       ],
@@ -11021,7 +11032,8 @@
             "ToolExecutionExceptionProcessor? toolExecutionExceptionProcessor",
             "ToolCallingProperties? toolCalling",
             "List<ToolCallConfirmationPolicy>? confirmationPolicies",
-            "McpRequestStateCodec? requestStateCodec"
+            "McpRequestStateCodec? requestStateCodec",
+            "Environment environment"
           ]
         }
       ]

@@ -16,6 +16,9 @@ targets:
           - test/postgres/app/**
           - test/autoconfig/app/**
           - test/repository/jdbc/app/**
+          - test/ids/app/**
+          - test/ids/sequence_app/**
+          - test/ids/callback_classes/**
           - test/data_test/app/**
           - test/data_test/create_app/**
           - test/data_test/memory_app/**

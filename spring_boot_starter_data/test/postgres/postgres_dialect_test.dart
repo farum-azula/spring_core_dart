@@ -47,6 +47,43 @@ void main() {
     );
   });
 
+  test('sequences: nextval of the quoted name in an escaped literal', () {
+    expect(dialect.supportsSequences, isTrue);
+    expect(
+      dialect.nextSequenceValueQuery('order_seq'),
+      '''SELECT nextval('"order_seq"')''',
+    );
+    expect(
+      dialect.nextSequenceValueQuery('Order_Seq', schema: 'Billing'),
+      '''SELECT nextval('"Billing"."Order_Seq"')''',
+    );
+    // A double quote doubled in the name, a single quote doubled in the
+    // literal; a backslash, a `?` and `--` are plain characters there.
+    expect(
+      dialect.nextSequenceValueQuery('''it's "x"''', schema: "o'k"),
+      '''SELECT nextval('"o''k"."it''s ""x"""')''',
+    );
+    expect(
+      dialect.nextSequenceValueQuery(r'a\b ? -- c'),
+      r'''SELECT nextval('"a\b ? -- c"')''',
+    );
+    expect(
+      dialect.createSequenceStatement('order_seq', schema: 'shop'),
+      'CREATE SEQUENCE IF NOT EXISTS "shop"."order_seq"',
+    );
+    expect(
+      dialect.dropSequenceStatement('a"b'),
+      'DROP SEQUENCE IF EXISTS "a""b"',
+    );
+  });
+
+  test('the markers leave the literal of a sequence alone', () {
+    final query = dialect.nextSequenceValueQuery("what's ?");
+    final rewritten = PostgresMarkers.rewrite(query);
+    expect(rewritten.count, 0);
+    expect(rewritten.sql, query);
+  });
+
   test('row locks, NOWAIT, SKIP LOCKED and the lock timeout', () {
     expect(dialect.lockStrategy, LockStrategy.rowLocks);
     expect(dialect.lockClause(LockMode.pessimisticWrite), 'FOR UPDATE');

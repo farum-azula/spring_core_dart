@@ -35,7 +35,8 @@ final class ColumnSpec {
   /// Whether the column is the primary key.
   final bool primaryKey;
 
-  /// Whether the database generates the key (an `int?` id).
+  /// Whether the database generates the key (an `int?` id without a
+  /// `@Sequence`).
   final bool identity;
 
   /// The column it references (the reverse column of a child table).
@@ -118,6 +119,35 @@ final class IndexSpec {
   final List<String> columns;
 }
 
+/// A sequence the entities ask of the database: the one a `@Sequence` id
+/// takes its values from.
+final class SequenceSpec {
+  /// The sequence [name] in [schema], used by [users].
+  SequenceSpec(this.name, this.schema, this.users);
+
+  /// The sequence name, as the annotation writes it.
+  final String name;
+
+  /// The schema of the sequence, null for the default.
+  final String? schema;
+
+  /// The ids that take their values from it, for messages: `Invoice.id`.
+  final List<String> users;
+
+  /// The name with its schema, for messages: `billing.invoice_seq`.
+  String get qualified => schema == null ? name : '$schema.$name';
+
+  /// The problem of the ids that take their values from this sequence in a
+  /// database without sequences ([database] names it): the validation's and
+  /// the creation's.
+  String unsupportedIn(String database) =>
+      "${users.join(', ')}: @Sequence('$qualified') takes the id from a "
+      'database sequence, and $database has no sequences: use a database '
+      'that has them (PostgreSQL), or let the database give the id (an '
+      'identity column: remove @Sequence) or the application (a '
+      'BeforeConvertCallback)';
+}
+
 /// A table the entities ask of the database: a root's table or the table
 /// of a mapped collection's children.
 final class TableSpec {
@@ -162,7 +192,7 @@ final class TableSpec {
 /// Spring (Java): `org.springframework.data.relational.core.mapping.
 /// schema.SchemaDiff`'s model, kept to the little the two need.
 final class SchemaModel {
-  SchemaModel._(this.tables, this.problems, this.hasCycle);
+  SchemaModel._(this.tables, this.sequences, this.problems, this.hasCycle);
 
   /// Builds the model of [entities] (the roots; the children come with
   /// them), with the names of [naming] for the reverse and key columns.
@@ -173,11 +203,20 @@ final class SchemaModel {
     final builder = _Builder(naming);
     entities.forEach(builder.addRoot);
     final tables = builder.ordered();
-    return SchemaModel._(tables, builder.problems, builder.hasCycle);
+    return SchemaModel._(
+      tables,
+      builder.sequences.values.toList(),
+      builder.problems,
+      builder.hasCycle,
+    );
   }
 
   /// The tables, parents first.
   final List<TableSpec> tables;
+
+  /// The sequences of the `@Sequence` ids, each once (two entities may
+  /// share one), in the order the entities name them.
+  final List<SequenceSpec> sequences;
 
   /// What cannot be mapped to a table, such as a mapped collection under
   /// an entity without an `@Id`.
@@ -213,6 +252,9 @@ class _Builder {
 
   final NamingStrategy naming;
   final tables = <String, TableSpec>{};
+  // By schema and name, as the database tells them apart (quoted, so the
+  // case counts).
+  final sequences = <(String?, String), SequenceSpec>{};
   final problems = <String>[];
   bool hasCycle = false;
 
@@ -237,6 +279,16 @@ class _Builder {
     for (final p in entity.columns) {
       final type = p.referencedType ?? p.type;
       final id = p.isId;
+      if (p.sequence case final sequence?) {
+        final users = sequences.putIfAbsent(
+          (sequence.schema, sequence.value),
+          () => SequenceSpec(sequence.value, sequence.schema, []),
+        ).users;
+        final user = '$entityName.${p.name}';
+        if (!users.contains(user)) {
+          users.add(user);
+        }
+      }
       ForeignKeySpec? references;
       if (p.referencedEntity case final resolve?) {
         final target = resolve();
@@ -257,7 +309,8 @@ class _Builder {
           type: type,
           nullable: !id && p.isNullable,
           primaryKey: id,
-          identity: id && type.type == int && p.isNullable,
+          // An int id, null or 0 while it is new, is the database's to give.
+          identity: id && type.type == int && !p.hasSequence,
           references: references,
           // A JSON column has no DEFAULT: the property's default is used
           // when the entity is created.

@@ -1216,7 +1216,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 308,
+      "line": 309,
       "injects": [],
       "members": [
         {
@@ -1595,7 +1595,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 297,
+      "line": 298,
       "injects": [],
       "members": [
         {
@@ -1660,7 +1660,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 241,
+      "line": 242,
       "injects": [],
       "members": [
         {
@@ -1817,7 +1817,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 270,
+      "line": 271,
       "injects": [],
       "members": [
         {
@@ -1852,7 +1852,8 @@
         "InMemoryDataStore",
         "TransactionalDataStore",
         "DataStore",
-        "ChangeStreamDataStore"
+        "ChangeStreamDataStore",
+        "SequenceDataStore"
       ],
       "scope": "singleton",
       "primary": false,
@@ -1865,7 +1866,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 255,
+      "line": 256,
       "injects": [],
       "members": [
         {
@@ -2036,6 +2037,14 @@
           "type": "String"
         },
         {
+          "name": "nextSequenceValue",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "Sequence sequence"
+          ]
+        },
+        {
           "name": "releaseSavepoint",
           "kind": "method",
           "type": "void",
@@ -2094,6 +2103,171 @@
           "name": "waitingCount",
           "kind": "getter",
           "type": "int"
+        }
+      ]
+    },
+    {
+      "name": "jdbcAggregateTemplate",
+      "type": "JdbcAggregateTemplate",
+      "types": [
+        "JdbcAggregateTemplate"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(JdbcAggregateTemplate)"
+      ],
+      "modules": [
+        "springBootStarterDataAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
+      "line": 360,
+      "injects": [],
+      "members": [
+        {
+          "name": "count",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": []
+        },
+        {
+          "name": "delete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "T instance"
+          ]
+        },
+        {
+          "name": "deleteAll",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "deleteAllById",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Iterable<Object> ids"
+          ]
+        },
+        {
+          "name": "deleteAllOf",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Iterable<T> instances"
+          ]
+        },
+        {
+          "name": "deleteById",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Object id"
+          ]
+        },
+        {
+          "name": "existsById",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "Object id"
+          ]
+        },
+        {
+          "name": "factory",
+          "kind": "field",
+          "type": "RepositoryFactory"
+        },
+        {
+          "name": "findAll",
+          "kind": "method",
+          "type": "Future<List<T>>",
+          "parameters": []
+        },
+        {
+          "name": "findAllById",
+          "kind": "method",
+          "type": "Future<List<T>>",
+          "parameters": [
+            "Iterable<Object> ids"
+          ]
+        },
+        {
+          "name": "findAllPaged",
+          "kind": "method",
+          "type": "Future<Page<T>>",
+          "parameters": [
+            "Pageable pageable"
+          ]
+        },
+        {
+          "name": "findAllSorted",
+          "kind": "method",
+          "type": "Future<List<T>>",
+          "parameters": [
+            "Sort sort"
+          ]
+        },
+        {
+          "name": "findById",
+          "kind": "method",
+          "type": "Future<T?>",
+          "parameters": [
+            "Object id"
+          ]
+        },
+        {
+          "name": "insert",
+          "kind": "method",
+          "type": "Future<T>",
+          "parameters": [
+            "T instance"
+          ]
+        },
+        {
+          "name": "insertAll",
+          "kind": "method",
+          "type": "Future<List<T>>",
+          "parameters": [
+            "Iterable<T> instances"
+          ]
+        },
+        {
+          "name": "save",
+          "kind": "method",
+          "type": "Future<T>",
+          "parameters": [
+            "T instance"
+          ]
+        },
+        {
+          "name": "saveAll",
+          "kind": "method",
+          "type": "Future<List<T>>",
+          "parameters": [
+            "Iterable<T> instances"
+          ]
+        },
+        {
+          "name": "update",
+          "kind": "method",
+          "type": "Future<T>",
+          "parameters": [
+            "T instance"
+          ]
+        },
+        {
+          "name": "updateAll",
+          "kind": "method",
+          "type": "Future<List<T>>",
+          "parameters": [
+            "Iterable<T> instances"
+          ]
         }
       ]
     },
@@ -2780,7 +2954,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 220,
+      "line": 221,
       "injects": [],
       "members": [
         {
@@ -2868,7 +3042,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 323,
+      "line": 324,
       "injects": [],
       "members": [
         {
@@ -2880,6 +3054,11 @@
           "name": "beanFactory",
           "kind": "field",
           "type": "BeanFactory?"
+        },
+        {
+          "name": "callbacks",
+          "kind": "field",
+          "type": "EntityCallbacks"
         },
         {
           "name": "converter",
@@ -2900,6 +3079,11 @@
           "name": "environment",
           "kind": "field",
           "type": "Environment?"
+        },
+        {
+          "name": "events",
+          "kind": "field",
+          "type": "EntityLifecycleEventDelegate"
         },
         {
           "name": "isNewStrategy",
@@ -3001,7 +3185,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 368,
+      "line": 380,
       "injects": [],
       "members": [
         {
@@ -3043,7 +3227,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 359,
+      "line": 371,
       "injects": [],
       "members": [
         {
@@ -3105,7 +3289,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 206,
+      "line": 207,
       "injects": [],
       "members": [
         {
@@ -3143,7 +3327,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 284,
+      "line": 285,
       "injects": [],
       "members": [
         {
@@ -3448,7 +3632,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 378,
+      "line": 390,
       "injects": [],
       "members": [
         {

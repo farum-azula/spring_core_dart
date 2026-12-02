@@ -1,3 +1,7 @@
+## Unreleased
+
+- The warning about what an instance keeps in memory leaves out a bean that keeps nothing (an empty `IsolateLocalState.isolateLocalState`: an MCP transport without sessions).
+
 ## 0.11.0
 
 - No changes of its own: its generated code (`lib/spring_gen/`) is regenerated with spring_core_dart_generator 0.11.0.

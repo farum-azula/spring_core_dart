@@ -102,18 +102,46 @@ final class SqliteSession {
   SqliteRows select(String sql, List<Object?> parameters) =>
       _database.select(sql, parameters);
 
-  /// Runs the change [sql]; with [returnGeneratedKey], the new row's key.
+  /// Runs the change [sql]; with [returnGeneratedKey], the new row's key:
+  /// the value of [keyColumn] through `RETURNING` (SQLite 3.35 or later;
+  /// the text of a `TEXT` key with a default, the integer of an `INTEGER
+  /// PRIMARY KEY`), else (no [keyColumn], or an older SQLite) the `rowid`.
   JdbcUpdate update(
     String sql,
     List<Object?> parameters,
-    bool returnGeneratedKey,
-  ) {
+    bool returnGeneratedKey, [
+    String? keyColumn,
+  ]) {
+    if (returnGeneratedKey && keyColumn != null && _hasReturning) {
+      final result = _database.select(
+        const SqliteDialect().returning(sql, keyColumn),
+        parameters,
+      );
+      // One row returned for each row inserted.
+      return JdbcUpdate(
+        result.rows.length,
+        result.rows.isEmpty ? null : result.rows.first.first,
+      );
+    }
     _database.execute(sql, parameters);
     return JdbcUpdate(
       _database.updatedRows,
       returnGeneratedKey ? _database.lastInsertRowId : null,
     );
   }
+
+  // Whether the library has `RETURNING` (3.35.0, March 2021; the bundled
+  // one of the `sqlite3` package is far newer), asked once.
+  late final bool _hasReturning = () {
+    final version = _database.select('SELECT sqlite_version()').rows;
+    final parts = [
+      for (final part in '${version.first.first}'.split('.'))
+        int.tryParse(part) ?? 0,
+    ];
+    final major = parts.isEmpty ? 0 : parts[0];
+    final minor = parts.length < 2 ? 0 : parts[1];
+    return major > 3 || (major == 3 && minor >= 35);
+  }();
 
   /// Runs [sql] for each of [batch]; returns the rows each changed.
   List<int> batch(String sql, List<List<Object?>> batch) => [
@@ -242,7 +270,12 @@ final class SelectCommand extends SqliteCommand<SqliteRows> {
 /// Runs an insert, update or delete.
 final class UpdateCommand extends SqliteCommand<JdbcUpdate> {
   /// Runs [sql] with [parameters].
-  const UpdateCommand(this.sql, this.parameters, this.returnGeneratedKey);
+  const UpdateCommand(
+    this.sql,
+    this.parameters,
+    this.returnGeneratedKey, [
+    this.keyColumn,
+  ]);
 
   /// The statement.
   final String sql;
@@ -253,9 +286,12 @@ final class UpdateCommand extends SqliteCommand<JdbcUpdate> {
   /// Whether to return the key of the inserted row.
   final bool returnGeneratedKey;
 
+  /// The column whose value is the key; null for the `rowid`.
+  final String? keyColumn;
+
   @override
   JdbcUpdate run(SqliteSession session) =>
-      session.update(sql, parameters, returnGeneratedKey);
+      session.update(sql, parameters, returnGeneratedKey, keyColumn);
 }
 
 /// Runs one statement for several lists of values.

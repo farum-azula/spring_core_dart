@@ -1,6 +1,6 @@
 import 'package:spring_boot_starter_ai/src/chat/messages/media.dart';
 import 'package:spring_boot_starter_ai/src/document/content_formatter.dart';
-import 'package:spring_boot_starter_ai/src/document/id_generator.dart';
+import 'package:spring_boot_starter_ai/src/document/document_id_generator.dart';
 
 /// A piece of content to search or to give a model: text (or a file), its
 /// metadata (where it is from, a page, a tag) and, once found, its score.
@@ -27,7 +27,7 @@ final class Document {
     this.media,
     this.score,
     this.contentFormatter = defaultContentFormatter,
-    IdGenerator idGenerator = const RandomIdGenerator(),
+    DocumentIdGenerator idGenerator = const RandomDocumentIdGenerator(),
   }) : id = id ?? idGenerator.generateId([text, metadata]),
        metadata = Map.unmodifiable(metadata);
 

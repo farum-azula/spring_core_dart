@@ -54,6 +54,40 @@ class Id {
   const Id();
 }
 
+/// Takes the id of a new entity from the database sequence [value]: on the
+/// `@Id` property, the repository asks the database for the sequence's
+/// next value before it inserts an entity whose id is null, and inserts
+/// it with that id. An entity with an id keeps it.
+///
+/// ```dart
+/// @Table('orders')
+/// class Order {
+///   @Id()
+///   @Sequence('order_seq')
+///   int? id;
+/// }
+/// ```
+///
+/// The store must have sequences (`DataStoreCapability.sequences`):
+/// PostgreSQL and the memory store do; SQLite does not, and a repository
+/// of such an entity on SQLite fails when it is created. With
+/// `spring.data.jdbc.schema=validate` the sequence must exist, `create`
+/// creates it; with migrations, a migration creates it
+/// (`CREATE SEQUENCE order_seq`).
+///
+/// Spring (Java): `org.springframework.data.relational.core.mapping.Sequence`
+/// (its `value` and its alias `sequence` are one [value] here).
+class Sequence {
+  /// The sequence [value], in [schema] when given.
+  const Sequence(this.value, {this.schema});
+
+  /// The name of the sequence.
+  final String value;
+
+  /// The schema of the sequence; null for the connection's default.
+  final String? schema;
+}
+
 /// Names the column of a property, when it is not the property's name in
 /// snake case.
 ///

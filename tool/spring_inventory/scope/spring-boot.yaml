@@ -2284,7 +2284,7 @@ properties:
 
 defaults:
   - match: spring.flyway.table
-    reason: A neutral name, schema_history (with Flyway's columns, not its checksums).
+    reason: A neutral name, schema_history, with Flyway's columns and checksums.
     decided: docs/configuration.md
   - match: spring.flyway.baseline-description
     reason: A neutral name, << Baseline >>.

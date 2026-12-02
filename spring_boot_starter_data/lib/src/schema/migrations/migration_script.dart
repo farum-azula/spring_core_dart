@@ -16,7 +16,8 @@ final class ResolvedMigration {
     required this.version,
     required this.description,
     required this.checksum,
-  });
+    int? previousChecksum,
+  }) : previousChecksum = previousChecksum ?? checksum;
 
   /// Reads the name of [file]: `V<version>__<description>.sql` or
   /// `R__<description>.sql`; underscores of the description become spaces.
@@ -58,6 +59,7 @@ final class ResolvedMigration {
       version: version,
       description: description.replaceAll('_', ' '),
       checksum: checksumOf(file.content),
+      previousChecksum: previousChecksumOf(file.content),
     );
   }
 
@@ -70,8 +72,17 @@ final class ResolvedMigration {
   /// The description from the file name.
   final String description;
 
-  /// The CRC32 checksum of the normalized content of the file.
+  /// Flyway's checksum of the file, which the history stores.
   final int checksum;
+
+  /// The checksum this runner stored before 0.11.1 ([previousChecksumOf]).
+  final int previousChecksum;
+
+  /// Whether [applied], the checksum of a row of the history, is this
+  /// file's: Flyway's, or the one this runner stored before 0.11.1, so a
+  /// history Flyway wrote and one of an earlier version both go on.
+  bool hasChecksum(int applied) =>
+      applied == checksum || applied == previousChecksum;
 
   /// Whether the migration runs again whenever its checksum changes.
   bool get isRepeatable => version == null;
@@ -88,25 +99,35 @@ final class ResolvedMigration {
   @override
   String toString() => script;
 
-  /// The CRC32 checksum of [content], normalized so that the same file
-  /// checks the same everywhere: a leading byte order mark and the last
-  /// line ending are dropped, and the line endings do not matter (`\r\n`,
-  /// `\r` and `\n` alike, each summed as `\n`). Not Flyway's checksum,
-  /// which leaves the line endings out and is a signed number.
+  /// Flyway's checksum of [content] (its `ChecksumCalculator`): the CRC32
+  /// of the file's lines without their line endings, a byte order mark at
+  /// the start dropped, as a signed 32-bit number. The line endings do
+  /// not matter, nor do empty lines; a change that only joins or splits
+  /// lines does not change it either, as in Flyway.
   static int checksumOf(String content) {
-    var text = content.startsWith('﻿') ? content.substring(1) : content;
+    final text = content.startsWith('\uFEFF') ? content.substring(1) : content;
+    final crc = _crc32(utf8.encode(text.replaceAll(RegExp('[\r\n]'), '')));
+    return crc.toSigned(32);
+  }
+
+  /// The checksum this runner stored before 0.11.1: the CRC32 of the
+  /// file with each line ending (`\r\n`, `\r`, `\n`) as `\n`, the last
+  /// one and a byte order mark at the start dropped, unsigned. Still
+  /// accepted ([hasChecksum]); Flyway does not know it.
+  static int previousChecksumOf(String content) {
+    var text = content.startsWith('\uFEFF') ? content.substring(1) : content;
     if (text.endsWith('\n') || text.endsWith('\r')) {
       text = text.endsWith('\r\n')
           ? text.substring(0, text.length - 2)
           : text.substring(0, text.length - 1);
     }
+    return _crc32(utf8.encode(text.split(RegExp(r'\r\n|\r|\n')).join('\n')));
+  }
+
+  static int _crc32(List<int> bytes) {
     var crc = 0xFFFFFFFF;
-    var first = true;
-    for (final line in text.split(RegExp(r'\r\n|\r|\n'))) {
-      for (final byte in [if (!first) 10, ...utf8.encode(line)]) {
-        crc = _table[(crc ^ byte) & 0xFF] ^ (crc >> 8);
-      }
-      first = false;
+    for (final byte in bytes) {
+      crc = _table[(crc ^ byte) & 0xFF] ^ (crc >> 8);
     }
     return (crc ^ 0xFFFFFFFF) & 0xFFFFFFFF;
   }

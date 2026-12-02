@@ -26,6 +26,22 @@ void main() {
     );
   });
 
+  test('no sequences', () {
+    expect(dialect.supportsSequences, isFalse);
+    expect(
+      () => dialect.nextSequenceValueQuery('order_seq'),
+      throwsUnsupportedError,
+    );
+    expect(
+      () => dialect.createSequenceStatement('order_seq'),
+      throwsUnsupportedError,
+    );
+    expect(
+      () => dialect.dropSequenceStatement('order_seq'),
+      throwsUnsupportedError,
+    );
+  });
+
   test('column types', () {
     final types = <TypeInfo<Object?>, String?>{
       const ClassType<int>(): 'INTEGER',

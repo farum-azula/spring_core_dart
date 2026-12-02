@@ -35,11 +35,18 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_synchroniza
 ///
 /// **Ids.** A null `int` id is generated per table, counting up from 1
 /// (an id that is set moves the counter past it); the ids of children
-/// that are `int?` are generated the same way, in the stored rows. An id
-/// of another type must be set by the application; a duplicate id on
-/// insert is a `DuplicateKeyException`. A generated id is taken at the
-/// insert and never given again, even when the transaction is rolled back
-/// (like a sequence).
+/// that are `int?` are generated the same way, in the stored rows. A null
+/// `String` id (a child's too) is a random version 4 UUID
+/// (`RandomIdGenerator`), as a PostgreSQL `uuid` column with `DEFAULT
+/// gen_random_uuid()` gives it. An id of another type must be set by the
+/// application; a duplicate id on insert is a `DuplicateKeyException`. A
+/// generated id is taken at the insert and never given again, even when
+/// the transaction is rolled back (like a sequence).
+///
+/// **Sequences** ([nextSequenceValue], the ids of `@Sequence`): one counter
+/// for each sequence (its name and schema), starting at 1 and shared by
+/// every entity that names it; like PostgreSQL's `nextval`, a value taken
+/// is never given back, even when the transaction is rolled back.
 ///
 /// **`@Version`.** Insert sets it to 1 (an `int`) or to the current time (a
 /// `DateTime`, made strictly greater at each write). Update checks the
@@ -153,7 +160,10 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_synchroniza
 /// transactions are what `DataSourceTransactionManager` gets from the
 /// connection.
 final class InMemoryDataStore
-    implements TransactionalDataStore, ChangeStreamDataStore {
+    implements
+        TransactionalDataStore,
+        ChangeStreamDataStore,
+        SequenceDataStore {
   /// A store that converts entities with [converter]. [name] is what
   /// `@UseStore` selects (`memory`) and what the log shows; a store per
   /// `@UseDataSource` name is named `memory:<data source>`. [lockTimeout]
@@ -171,13 +181,14 @@ final class InMemoryDataStore
   @override
   final String name;
 
-  /// Transactions, row locks and the changes of the rows; no SQL and no
-  /// database functions.
+  /// Transactions, row locks, the changes of the rows and sequences; no
+  /// SQL and no database functions.
   @override
   DataStoreCapabilities get capabilities => const DataStoreCapabilities(
     transactions: true,
     locks: true,
     changes: true,
+    sequences: true,
   );
 
   /// A manager of the store's transactions, the one its repositories run
@@ -218,6 +229,12 @@ final class InMemoryDataStore
 
   final _tables = <String, _Table>{};
   final _entities = <String, PersistentEntity<Object>>{};
+
+  // The last value given of each sequence, by schema and name.
+  final _sequences = <(String?, String), int>{};
+
+  // The random UUIDs of null `String` ids.
+  final _uuids = RandomIdGenerator();
   List<_Node>? _nodeList;
   final _locks = RowLockManager();
   var _transactionCount = 0;
@@ -236,8 +253,9 @@ final class InMemoryDataStore
   /// How many statements wait for a row lock now, for tests and logs.
   int get waitingCount => _locks.waiting;
 
-  /// Removes every committed row of every table and starts the ids again
-  /// from 1. Each removed row is reported to [changes] as a delete.
+  /// Removes every committed row of every table and starts the ids and the
+  /// sequences again from 1. Each removed row is reported to [changes] as a
+  /// delete.
   void clear() {
     final removed = <_CommittedChange>[
       for (final MapEntry(key: table, value: _Table(:rows)) in _tables.entries)
@@ -246,6 +264,7 @@ final class InMemoryDataStore
             (table: table, id: id, before: before, after: null),
     ];
     _tables.clear();
+    _sequences.clear();
     _log.debug('$name: cleared');
     // After the rows are gone, so a listener that reads finds none.
     for (final change in removed) {
@@ -641,16 +660,10 @@ final class InMemoryDataStore
     final idProperty = _requireId(entity);
     final table = _table(entity);
     var id = converter.toColumnValue(idProperty.getValue(instance));
-    final generated = id == null;
+    // A null id, or 0 for a non-nullable int, is given by the store.
+    final generated = idProperty.isUnsetId(id);
     if (generated) {
-      if (idProperty.type.type != int) {
-        throw InvalidDataAccessApiUsageException(
-          'The id ${_where(entity, idProperty)} is null and a '
-          '${idProperty.type.type} cannot be generated: set it before '
-          'saving',
-        );
-      }
-      id = table.nextId++;
+      id = _generatedId(entity, idProperty, table);
     } else if (id is int && id >= table.nextId) {
       table.nextId = id + 1;
     }
@@ -687,6 +700,50 @@ final class InMemoryDataStore
       versionProperty,
       version,
     );
+  }
+
+  // Whether a null [id] is generated: an `int` (counted) or a `String` (a
+  // random UUID).
+  static bool _generates(PersistentProperty id) =>
+      id.type.type == int || id.type.type == String;
+
+  // The id of a new row of [table] whose [id] is null: the table's next
+  // number, a random UUID, or an error for another type.
+  Object _generatedId(
+    PersistentEntity<Object> entity,
+    PersistentProperty id,
+    _Table table,
+  ) {
+    if (id.type.type == int) {
+      return table.nextId++;
+    }
+    if (id.type.type == String) {
+      return _uuids.generateId();
+    }
+    throw InvalidDataAccessApiUsageException(
+      'The id ${_where(entity, id)} is null and the $name store generates '
+      'an int (counting) or a String (a random UUID), not a ${id.type.type}: '
+      'set the id before saving (e.g. a BeforeConvertCallback)',
+    );
+  }
+
+  // ------------------------------------------------------------ sequences
+
+  /// The next value of [sequence]: its counter (one for each schema and
+  /// name, shared by every entity naming it) raised by one, from 1. It is
+  /// not part of any transaction: a rollback does not give it back, as in
+  /// PostgreSQL.
+  @override
+  Future<int> nextSequenceValue(Sequence sequence) {
+    final key = (sequence.schema, sequence.value);
+    final value = (_sequences[key] ?? 0) + 1;
+    _sequences[key] = value;
+    _log.debug(
+      '$name: next value of sequence '
+      '${sequence.schema == null ? '' : '${sequence.schema}.'}'
+      '${sequence.value}',
+    );
+    return Future.value(value);
   }
 
   @override
@@ -1580,8 +1637,12 @@ final class InMemoryDataStore
         final stored = _store(child, element);
         if (childId != null) {
           final id = stored.values[childId.columnName];
-          if (id == null && childId.type.type == int) {
-            stored.values[childId.columnName] = childTable.nextId++;
+          if (id == null && _generates(childId)) {
+            stored.values[childId.columnName] = _generatedId(
+              child,
+              childId,
+              childTable,
+            );
           } else if (id is int && id >= childTable.nextId) {
             childTable.nextId = id + 1;
           }

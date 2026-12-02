@@ -646,12 +646,22 @@ class _$IsolateControllerProxy
     original: (args) => this._target.name(),
   ) as String);
 
+  /// secret: no advice of its own found by the build
+  @override
+  String secret() => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 5,
+    arguments: const [],
+    original: (args) => this._target.secret(),
+  ) as String);
+
   /// slow: no advice of its own found by the build
   @override
   _i3.Future<String> slow(int ms) => this.aopInvoker.invokeAsync<String>(
     proxy: this,
     target: this._target,
-    methodIndex: 5,
+    methodIndex: 6,
     arguments: [ms],
     original: (args) => this._target.slow((args[0] as int)),
   );
@@ -661,7 +671,7 @@ class _$IsolateControllerProxy
   String spin(int ms) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 6,
+    methodIndex: 7,
     arguments: [ms],
     original: (args) => this._target.spin((args[0] as int)),
   ) as String);
@@ -672,7 +682,7 @@ class _$IsolateControllerProxy
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 7,
+      methodIndex: 8,
       arguments: const [],
       original: (args) {
         this._target.exit();
@@ -686,7 +696,7 @@ class _$IsolateControllerProxy
   _i1.IsolateInfo get isolate => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 8,
+    methodIndex: 9,
     arguments: const [],
     original: (_) => this._target.isolate,
   ) as _i1.IsolateInfo);
@@ -696,7 +706,7 @@ class _$IsolateControllerProxy
   _i1.PrimaryIsolate get primary => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 9,
+    methodIndex: 10,
     arguments: const [],
     original: (_) => this._target.primary,
   ) as _i1.PrimaryIsolate);
@@ -706,7 +716,7 @@ class _$IsolateControllerProxy
   _i1.ObjectProvider<_i17.IsolateScaler> get scaler => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 10,
+    methodIndex: 11,
     arguments: const [],
     original: (_) => this._target.scaler,
   ) as _i1.ObjectProvider<_i17.IsolateScaler>);

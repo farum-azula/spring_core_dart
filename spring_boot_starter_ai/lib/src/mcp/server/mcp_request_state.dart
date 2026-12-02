@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' show Sha256, SpringLog;
+import 'package:spring_boot_dart/spring_boot_dart.dart'
+    show IsolateInfo, Sha256, SpringLog;
 
 /// What the state of an input-required result is bound to: the request
 /// it answered ([method], the tool, resource or prompt [name], its
@@ -72,10 +72,14 @@ abstract interface class McpRequestStateCodec {
 /// make it single-use (a handler that must enforce one use keeps that
 /// itself).
 ///
-/// Without a `key` it draws a random one of 32 bytes for the process, and
-/// warns the first time it seals: a state sealed by one instance then
-/// cannot be opened by another, so instances behind a load balancer share
-/// a key (`spring.ai.mcp.server.modern.request-state-secret`).
+/// Without a `key` it takes the key of the process, derived from random
+/// bytes drawn once for it (`IsolateInfo.processSecret`), and warns the
+/// first time it
+/// seals. Every isolate of the process has that key, so with a pool of
+/// server isolates (`server.isolates.count`) a retry that reaches another
+/// isolate still opens its state; another process (an instance behind a
+/// load balancer, a restart) has another, so instances share a key
+/// (`spring.ai.mcp.server.modern.request-state-secret`).
 ///
 /// ```dart
 /// // Programmatic: a server of its own.
@@ -99,13 +103,14 @@ abstract interface class McpRequestStateCodec {
 /// auto-configured codec binds the method and the primitive only; the
 /// principal and the arguments are bound here as well).
 final class McpHmacRequestStateCodec implements McpRequestStateCodec {
-  /// The codec of [key] (at least [minKeyLength] bytes; a random one when
-  /// none) with states valid for [ttl] (more than zero).
+  /// The codec of [key] (at least [minKeyLength] bytes; without one, the
+  /// key of the process: see the class) with states valid for [ttl] (more
+  /// than zero).
   McpHmacRequestStateCodec({
     List<int>? key,
     this.ttl = defaultTtl,
     DateTime Function()? clock,
-  }) : _key = key == null ? _randomKey() : Uint8List.fromList(key),
+  }) : _key = key == null ? _processKey() : Uint8List.fromList(key),
        _randomKeyUsed = key == null,
        _clock = clock ?? DateTime.now {
     if (key != null && key.length < minKeyLength) {
@@ -155,12 +160,13 @@ final class McpHmacRequestStateCodec implements McpRequestStateCodec {
   final DateTime Function() _clock;
   bool _randomKeyUsed;
 
-  static Uint8List _randomKey() {
-    final random = Random.secure();
-    return Uint8List.fromList([
-      for (var i = 0; i < minKeyLength; i++) random.nextInt(256),
-    ]);
-  }
+  // The key of a codec without one: an HMAC of the codec's name over the
+  // process's random bytes, the same in every isolate of the process and
+  // in no other process.
+  static Uint8List _processKey() => Sha256.hmac(
+    IsolateInfo.processSecret,
+    utf8.encode('spring.ai.mcp.server.request-state'),
+  );
 
   @override
   String seal(McpRequestStateBinding binding, String state) {
@@ -169,8 +175,9 @@ final class McpHmacRequestStateCodec implements McpRequestStateCodec {
       _log.warning(
         'No spring.ai.mcp.server.modern.request-state-secret: the request '
         'states of input-required results are sealed with a random key of '
-        'this process, which another instance cannot open; set the same '
-        'secret on every instance behind a load balancer',
+        'this process (shared by its isolates), which another instance, or '
+        'this one after a restart, cannot open; set the same secret on '
+        'every instance behind a load balancer',
       );
     }
     final payload = base64Url
