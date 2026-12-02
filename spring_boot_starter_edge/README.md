@@ -1,5 +1,7 @@
 # spring_boot_starter_edge
 
+**Documentation:** [farum-azula.org/components/spring-boot-starter-edge](https://farum-azula.org/components/spring-boot-starter-edge)
+
 The same Spring Boot for Dart application as a **function**: on Supabase
 Edge Functions, Cloudflare Workers, AWS Lambda, Deno Deploy, Netlify Edge
 Functions and Vercel Functions. The application is compiled to JavaScript

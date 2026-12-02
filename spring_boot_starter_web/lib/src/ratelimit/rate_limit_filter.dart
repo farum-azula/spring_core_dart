@@ -2,6 +2,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_web/src/dispatcher.dart';
 import 'package:spring_boot_starter_web/src/handler_method.dart';
 import 'package:spring_boot_starter_web/src/ratelimit/rate_limiter.dart';
+import 'package:spring_boot_starter_web/src/request_mapping.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
 
 /// The filter that applies the rules of `spring.web.rate-limit.rules`.
@@ -155,9 +156,10 @@ final class RateLimiterInterceptor
   }
 }
 
-/// The `@RateLimiter` annotations of the controllers of [beanFactory]:
-/// for each annotated method, the controller's class name, the method and
-/// its annotations (those of the class first, marked `true`).
+/// The `@RateLimiter` annotations of the routes of [beanFactory]'s
+/// `RequestMappingHandlerMapping`: for each handler method with any, the
+/// controller's class name, the method and its annotations (those of the
+/// class first, marked `true`).
 Iterable<
   ({
     String type,
@@ -166,27 +168,21 @@ Iterable<
   })
 >
 controllerRateLimiters(ListableBeanFactory beanFactory) sync* {
-  final registry = beanFactory as BeanDefinitionRegistry;
-  for (final name in beanFactory.getBeanNamesForAnnotation<Controller>()) {
-    if (!registry.containsBeanDefinition(name)) {
-      continue;
-    }
-    final definition = registry.getBeanDefinition(name);
-    final onClass = definition.annotations.whereType<RateLimiter>();
-    for (final method in definition.annotatedMethods) {
-      if (method.annotations.whereType<Mapping>().isEmpty &&
-          method.annotations.whereType<HttpExchange>().isEmpty) {
-        continue;
-      }
+  for (final routes
+      in beanFactory.getBeansOfType<RequestMappingHandlerMapping>().values) {
+    for (final handler in routes.handlerMethods) {
       final annotations = [
-        for (final annotation in onClass) (annotation, true),
-        for (final annotation in method.annotations.whereType<RateLimiter>())
+        for (final annotation
+            in handler.classAnnotations.whereType<RateLimiter>())
+          (annotation, true),
+        for (final annotation
+            in handler.method.annotations.whereType<RateLimiter>())
           (annotation, false),
       ];
       if (annotations.isNotEmpty) {
         yield (
-          type: '${definition.beanType}',
-          method: method,
+          type: handler.beanTypeName,
+          method: handler.method,
           annotations: annotations,
         );
       }

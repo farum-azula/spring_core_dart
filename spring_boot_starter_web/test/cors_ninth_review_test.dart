@@ -429,7 +429,7 @@ void main() {
         environment: StandardEnvironment(),
       );
       expect(
-        mapping.initialize,
+        mapping.afterPropertiesSet,
         throwsA(
           isA<StateError>().having(
             (e) => e.message,

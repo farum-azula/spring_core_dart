@@ -174,7 +174,6 @@ final webMvcAutoConfiguration = <BeanDefinition<Object>>[
       RequestMappingHandlerMapping,
       HandlerMapping,
       Ordered,
-      SmartInitializingSingleton,
     ],
     source: _source,
     create: (r) {

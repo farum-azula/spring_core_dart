@@ -137,7 +137,7 @@ void main() {
           ],
         ),
         method('own', const [PostExchange('/own')]),
-      ])..initialize();
+      ])..afterPropertiesSet();
       expect(
         mapped.mappings,
         unorderedEquals([
@@ -159,42 +159,42 @@ void main() {
             declaringTypeAnnotations: const [HttpExchange('/interface')],
           ),
         ],
-      )..initialize();
+      )..afterPropertiesSet();
       expect(mapped.mappings, ['GET /own/items -> _Api.find']);
     });
 
     test('a method with a mapping and an exchange annotation stops the '
-        'start', () {
+        'start, as two mappings do', () {
       expect(
         mapping(const [], [
           method('both', const [GetMapping('/a'), GetExchange('/a')]),
-        ]).initialize,
-        failsWith('has a mapping and an exchange annotation'),
+        ]).afterPropertiesSet,
+        failsWith('_Api.both has several mapping annotations'),
       );
     });
 
-    test("@RequestMapping on the class and the interface's @HttpExchange "
-        'stop the start', () {
-      expect(
-        mapping(
-          const [RequestMapping('/api')],
-          [
-            method(
-              'find',
-              const [GetExchange('/{id}')],
-              declaringTypeAnnotations: const [HttpExchange('/notes')],
-            ),
-          ],
-        ).initialize,
-        failsWith('its class has @RequestMapping and @HttpExchange'),
-      );
+    test("the class's own @RequestMapping comes before the interface's "
+        '@HttpExchange, as in Spring (the nearest wins)', () {
+      final mapped = mapping(
+        const [RequestMapping.of(path: '/api', method: HttpMethod.post)],
+        [
+          method(
+            'find',
+            const [HttpExchange('/items')],
+            declaringTypeAnnotations: const [
+              HttpExchange.of(url: '/notes', method: HttpMethod.put),
+            ],
+          ),
+        ],
+      )..afterPropertiesSet();
+      expect(mapped.mappings, ['POST /api/items -> _Api.find']);
     });
 
     test("a whole URL is a client's and stops the start", () {
       expect(
         mapping(const [], [
           method('remote', const [GetExchange('https://other.example/a')]),
-        ]).initialize,
+        ]).afterPropertiesSet,
         failsWith('a whole URL in @HttpExchange'),
       );
       expect(
@@ -206,7 +206,7 @@ void main() {
               HttpExchange('http://other.example'),
             ],
           ),
-        ]).initialize,
+        ]).afterPropertiesSet,
         failsWith('a whole URL in @HttpExchange'),
       );
     });

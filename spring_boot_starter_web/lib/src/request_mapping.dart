@@ -46,7 +46,7 @@ final class RequestMappingHandlerMapping
     implements
         HandlerMapping,
         Ordered,
-        SmartInitializingSingleton,
+        InitializingBean,
         DescribableHandlerMapping {
   /// The router of the controller beans of [beanFactory]. Without a
   /// [multipartResolver], one with the default limits is used.
@@ -132,16 +132,24 @@ final class RequestMappingHandlerMapping
   final _advice = <_Advice>[];
   // The controllers' definitions, for the selectors of narrowed advice.
   final _controllers = <String, BeanDefinition<Object>>{};
-  var _initialized = false;
 
   @override
   int get order => 0;
 
   /// Every mapping as text, such as
   /// `GET /api/books/{isbn} -> BookController.find`, in matching order;
-  /// for diagnostics. Empty before [initialize].
+  /// for diagnostics.
   List<String> get mappings => [
     for (final mapping in _mappings) mapping.toString(),
+  ];
+
+  /// The controllers' methods that handle requests, one per mapping, in
+  /// matching order; read for what applies to the routes (the rate
+  /// limiter's `@RateLimiter`).
+  ///
+  /// Spring (Java): `AbstractHandlerMethodMapping.getHandlerMethods()`.
+  List<HandlerMethod> get handlerMethods => [
+    for (final mapping in _mappings) mapping.handler,
   ];
 
   /// Every mapping for the actuator's `mappings` endpoint, in matching
@@ -150,9 +158,6 @@ final class RequestMappingHandlerMapping
   /// in Spring WebFlux's shape ([describeRequestMapping]).
   @override
   List<Map<String, Object?>> describeHandlers() {
-    if (!_initialized) {
-      initialize();
-    }
     return [
       for (final mapping in _mappings)
         describeRequestMapping(
@@ -193,20 +198,16 @@ final class RequestMappingHandlerMapping
   static String _typeText(TypeInfo<Object?> type) =>
       '${type.type}${type.nullable ? '?' : ''}';
 
-  /// Calls [initialize] once every singleton exists, so an invalid
-  /// controller stops the startup instead of the first request.
-  @override
-  void afterSingletonsInstantiated() => initialize();
-
   /// Finds the controllers and the controller advice, builds the
-  /// mappings and checks them. Throws a [StateError] that lists every
-  /// problem found. Later calls do nothing; the lookup methods call it
-  /// when it has not run yet.
-  void initialize() {
-    if (_initialized) {
-      return;
-    }
-    _initialized = true;
+  /// mappings and checks them, as soon as the container has made the
+  /// router: an invalid controller stops the startup (the router's
+  /// creation fails) with a [StateError] that lists every problem found.
+  /// A router made by hand gets its mappings by a call to this.
+  ///
+  /// Spring (Java): `AbstractHandlerMethodMapping.afterPropertiesSet()`,
+  /// which calls `initHandlerMethods()`.
+  @override
+  void afterPropertiesSet() {
     final problems = <String>[];
     final registry = beanFactory as BeanDefinitionRegistry;
     final local = <String, List<ExceptionHandlerMethod>>{};
@@ -217,12 +218,14 @@ final class RequestMappingHandlerMapping
       final definition = registry.getBeanDefinition(name);
       _controllers[name] = definition;
       final typeName = _typeName(definition.beanType);
-      final ownClassMapping = definition.annotations
-          .whereType<Mapping>()
-          .firstOrNull;
-      final ownClassExchange = definition.annotations
-          .whereType<HttpExchange>()
-          .firstOrNull;
+      // The class's own mapping; a method it inherits takes the mapping of
+      // the interface or class declaring it when the class has none (the
+      // nearest wins, as in Spring).
+      final ownTypeMapping = _mappingOf(
+        definition.annotations,
+        typeName,
+        problems,
+      );
       final handlers = <ExceptionHandlerMethod>[];
       for (final method in definition.annotatedMethods) {
         final handler = HandlerMethod(
@@ -235,59 +238,19 @@ final class RequestMappingHandlerMapping
         if (method.annotations.whereType<ExceptionHandler>().isNotEmpty) {
           handlers.add(_exceptionHandler(handler, problems));
         }
-        final mappings = method.annotations.whereType<Mapping>().toList();
-        final exchanges = method.annotations.whereType<HttpExchange>().toList();
-        if (mappings.isEmpty && exchanges.isEmpty) {
+        final typeMapping =
+            ownTypeMapping ??
+            _mappingOf(method.declaringTypeAnnotations, typeName, problems);
+        final mapping = _mappingOf(
+          method.annotations,
+          handler.description,
+          problems,
+          type: typeMapping,
+        );
+        if (mapping == null) {
           continue;
         }
-        if (mappings.length + exchanges.length > 1) {
-          problems.add(
-            mappings.isNotEmpty && exchanges.isNotEmpty
-                ? '${handler.description} has a mapping and an exchange '
-                      'annotation (@GetMapping and @GetExchange, ...); use '
-                      'one of them'
-                : '${handler.description} has several mapping annotations; '
-                      'use one (@RequestMapping.of for other methods)',
-          );
-          continue;
-        }
-        // The class's mapping: its own @RequestMapping or @HttpExchange, or
-        // the @HttpExchange of the interface that declares the method.
-        final classExchange =
-            ownClassExchange ??
-            method.declaringTypeAnnotations
-                .whereType<HttpExchange>()
-                .firstOrNull;
-        if (ownClassMapping != null && classExchange != null) {
-          problems.add(
-            '${handler.description}: its class has @RequestMapping and '
-            '@HttpExchange (on the class or the interface it implements); '
-            'use one of them',
-          );
-          continue;
-        }
-        final Mapping mapping;
-        if (exchanges.isEmpty) {
-          mapping = mappings.single;
-        } else {
-          final exchanged = _ExchangeMapping.of(
-            exchanges.single,
-            classExchange,
-            handler,
-            problems,
-          );
-          if (exchanged == null) {
-            continue;
-          }
-          mapping = exchanged;
-        }
-        final classMapping =
-            ownClassMapping ??
-            switch (classExchange) {
-              final exchange? => _ExchangeMapping.ofClass(exchange),
-              null => null,
-            };
-        final compiled = _compile(handler, classMapping, mapping, problems);
+        final compiled = _compile(handler, typeMapping, mapping, problems);
         if (compiled != null) {
           _mappings.add(compiled);
         }
@@ -358,8 +321,10 @@ final class RequestMappingHandlerMapping
       }
     }
     if (problems.isNotEmpty) {
+      // An interface's problem comes with each of its methods: once.
+      final distinct = {...problems};
       throw StateError(
-        'Invalid controllers:\n${problems.map((p) => '  - $p').join('\n')}',
+        'Invalid controllers:\n${distinct.map((p) => '  - $p').join('\n')}',
       );
     }
     _mappings.sort((a, b) => a.compareTo(b));
@@ -375,6 +340,40 @@ final class RequestMappingHandlerMapping
     final text = '$type';
     final generic = text.indexOf('<');
     return generic < 0 ? text : text.substring(0, generic);
+  }
+
+  // The mapping [annotations] declare (a method's, or without [type] a
+  // class's or an interface's), as Spring's `createRequestMappingInfo`: a
+  // request mapping annotation, or an HTTP service interface's exchange
+  // annotation read as one, with [type]'s method when it names none. More
+  // than one is a problem of [subject]; null then, and when there is none.
+  static Mapping? _mappingOf(
+    List<Object> annotations,
+    String subject,
+    List<String> problems, {
+    Mapping? type,
+  }) {
+    final mappings = [
+      for (final annotation in annotations)
+        ?switch (annotation) {
+          final Mapping mapping => mapping,
+          final HttpExchange exchange => _ExchangeMapping.of(
+            exchange,
+            type,
+            subject,
+            problems,
+          ),
+          _ => null,
+        },
+    ];
+    if (mappings.length > 1) {
+      problems.add(
+        '$subject has several mapping annotations (@GetMapping, '
+        '@GetExchange, ...); use one (@RequestMapping.of for other methods)',
+      );
+      return null;
+    }
+    return mappings.singleOrNull;
   }
 
   _Mapping? _compile(
@@ -1257,9 +1256,6 @@ final class RequestMappingHandlerMapping
     Object error, {
     HandlerMethod? handler,
   }) {
-    if (!_initialized) {
-      initialize();
-    }
     if (handler != null) {
       final mapping = _mappings
           .where((m) => m.handler.beanName == handler.beanName)
@@ -1385,9 +1381,6 @@ final class RequestMappingHandlerMapping
 
   @override
   HttpHandler? getHandler(ServerHttpRequest request) {
-    if (!_initialized) {
-      initialize();
-    }
     return switch (_lookup(request)) {
       null => null,
       _PreFlightLookup(:final mapping?) => _PreFlightHandler(
@@ -1591,9 +1584,6 @@ final class RequestMappingHandlerMapping
   /// takes (the WebSocket handshakes). Spring uses its
   /// `HandlerMappingIntrospector` for the same purpose.
   CorsConfiguration? corsConfigurationFor(ServerHttpRequest request) {
-    if (!_initialized) {
-      initialize();
-    }
     final _Lookup? lookup;
     try {
       lookup = _lookup(request);
@@ -1624,9 +1614,6 @@ final class RequestMappingHandlerMapping
     List<HandlerMapping> mappings,
     ServerHttpRequest request,
   ) async {
-    if (!_initialized) {
-      initialize();
-    }
     for (final handlerMapping in mappings) {
       if (identical(handlerMapping, this)) {
         final _Lookup? lookup;
@@ -1957,9 +1944,9 @@ final class ExceptionHandlerMethod {
 // An exchange annotation of an HTTP service interface read as a mapping,
 // as Spring MVC reads `@HttpExchange` on a controller: the URL is the path,
 // `contentType` what the method consumes, `accept` what it produces, the
-// headers conditions, the version the API version. A method with no HTTP
-// method takes the interface's, else `GET`, as the client calls it
-// (Spring maps every method).
+// headers conditions. A method with no HTTP method takes its class's or
+// interface's, else `GET`, as the client calls it (Spring maps every
+// method).
 final class _ExchangeMapping implements Mapping {
   const _ExchangeMapping({
     required this.method,
@@ -1970,49 +1957,31 @@ final class _ExchangeMapping implements Mapping {
     required this.version,
   });
 
-  // The mapping of a method's [exchange], [classExchange] the interface's;
-  // null, with a problem, for a whole URL (a client's, not a path).
+  // The mapping of [exchange], within [type]; null, with a problem of
+  // [subject], for a whole URL (a client's, not a path).
   static _ExchangeMapping? of(
     HttpExchange exchange,
-    HttpExchange? classExchange,
-    HandlerMethod handler,
+    Mapping? type,
+    String subject,
     List<String> problems,
   ) {
-    if (_isWhole(exchange.url) ||
-        (classExchange != null && _isWhole(classExchange.url))) {
+    final url = exchange.url;
+    if (url.startsWith('http://') || url.startsWith('https://')) {
       problems.add(
-        '${handler.description}: a whole URL in @HttpExchange '
-        '("${classExchange?.url ?? ''}${exchange.url}") is a client\'s; a '
+        '$subject: a whole URL in @HttpExchange ("$url") is a client\'s; a '
         'controller serves paths',
       );
       return null;
     }
     return _ExchangeMapping(
-      method: exchange.method ?? classExchange?.method ?? HttpMethod.get,
-      path: exchange.url,
+      method: exchange.method ?? type?.method ?? HttpMethod.get,
+      path: url,
       headers: exchange.headers,
-      produces: _join(exchange.accept),
+      produces: exchange.accept.isEmpty ? null : exchange.accept.join(', '),
       consumes: exchange.contentType,
-      version: exchange.version ?? classExchange?.version,
+      version: exchange.version,
     );
   }
-
-  // The interface's (or the class's) @HttpExchange as the class mapping:
-  // the URL prefix and the defaults of every method.
-  static _ExchangeMapping ofClass(HttpExchange exchange) => _ExchangeMapping(
-    method: exchange.method ?? HttpMethod.get,
-    path: exchange.url,
-    headers: exchange.headers,
-    produces: _join(exchange.accept),
-    consumes: exchange.contentType,
-    version: exchange.version,
-  );
-
-  static bool _isWhole(String url) =>
-      url.startsWith('http://') || url.startsWith('https://');
-
-  static String? _join(List<String> types) =>
-      types.isEmpty ? null : types.join(', ');
 
   @override
   final HttpMethod method;

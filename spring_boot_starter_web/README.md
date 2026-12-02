@@ -366,10 +366,11 @@ method; the controller adds its own, on the method (`@ResponseStatus`,
 `@HttpExchange` and its shortcuts can also go on the controller class
 and its own methods, instead of `@RequestMapping` and `@GetMapping`.
 
-The start stops when a method has both a mapping and an exchange
-annotation, when the class has `@RequestMapping` and the interface
-`@HttpExchange`, or when a URL is whole (`https://...`: a client's, not a
-path).
+As in Spring, the class's own `@RequestMapping` or `@HttpExchange` comes
+before the interface's (the nearest wins). The start stops when a method
+or a class has more than one mapping annotation (a `@GetMapping` and a
+`@GetExchange` too), or when a URL is whole (`https://...`: a client's,
+not a path).
 
 Spring (Java):
 
