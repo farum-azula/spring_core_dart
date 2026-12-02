@@ -43,6 +43,11 @@ final class HttpServiceModuleModel {
   /// The interfaces of the scanned libraries with an exchange annotation
   /// (on the interface or a method), in scan order.
   final declared = <ClassElement>[];
+
+  /// The supertypes of the scanned libraries' classes that can be created:
+  /// an interface among them is implemented (by a controller serving its
+  /// calls), not only a client the build writes.
+  final implemented = <InterfaceElement>{};
 }
 
 /// What carries an `@ImportHttpServices`: the application's `main` (or a

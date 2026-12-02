@@ -129,8 +129,16 @@ final class HttpServiceScanner {
   HttpServiceModuleModel get _model => HttpServiceModuleModel.of(scan.module);
 
   /// Keeps [element] among the module's interfaces with calls when it or
-  /// one of its methods has an exchange annotation.
+  /// one of its methods has an exchange annotation; a class that can be
+  /// created (a controller serving calls) is no such interface, and its
+  /// supertypes are implemented.
   void remember(ClassElement element) {
+    if (!element.isAbstract) {
+      _model.implemented.addAll([
+        for (final supertype in element.allSupertypes) supertype.element,
+      ]);
+      return;
+    }
     if (declaresCalls(element)) {
       _model.declared.add(element);
     }

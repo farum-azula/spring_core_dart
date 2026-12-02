@@ -171,10 +171,19 @@ final class AnnotationSite {
   };
 
   /// Whether [element] (for a parameter: its method) carries an
-  /// annotation one of [checkers] matches.
-  bool has(List<TypeChecker> checkers, {Element? on}) {
+  /// annotation one of [checkers] matches; with [inherited], or a method of
+  /// a supertype it overrides does (an HTTP service interface's
+  /// `@PostExchange` for the controller's method implementing it).
+  bool has(List<TypeChecker> checkers, {Element? on, bool inherited = false}) {
     final target = on ?? element;
-    return checkers.any((checker) => checker.hasAnnotationOf(target));
+    return [
+      target,
+      if (inherited && target is ExecutableElement)
+        ...overriddenMethods(target),
+    ].any(
+      (declaration) =>
+          checkers.any((checker) => checker.hasAnnotationOf(declaration)),
+    );
   }
 
   /// Whether the owner carries an annotation one of [checkers] matches.
@@ -606,13 +615,66 @@ const TypeChecker _beanMethodAnnotation = TypeChecker.typeNamedLiterally(
   inPackage: 'spring_core_dart',
 );
 
-/// Whether [executable] carries an annotation marked
-/// `@BeanMethodAnnotation()`: the framework calls it with its arguments.
+/// Whether [executable], or a method of a supertype it overrides, carries
+/// an annotation marked `@BeanMethodAnnotation()`: the framework calls it
+/// with its arguments (a controller's method implementing an HTTP service
+/// interface's `@GetExchange` method is a handler).
 bool calledByFramework(ExecutableElement executable) =>
-    executable.metadata.annotations.any((annotation) {
-      final element = annotation.computeConstantValue()?.type?.element;
-      return element != null && _beanMethodAnnotation.hasAnnotationOf(element);
-    });
+    [executable, ...overriddenMethods(executable)].any(
+      (method) => method.metadata.annotations.any((annotation) {
+        final element = annotation.computeConstantValue()?.type?.element;
+        return element != null &&
+            _beanMethodAnnotation.hasAnnotationOf(element);
+      }),
+    );
+
+/// The methods of the supertypes of [executable]'s class that it
+/// overrides (same name); none for a function, a constructor or a static
+/// method.
+Iterable<MethodElement> overriddenMethods(ExecutableElement executable) {
+  final owner = executable.enclosingElement;
+  final name = executable.name;
+  if (executable is! MethodElement ||
+      executable.isStatic ||
+      owner is! InterfaceElement ||
+      name == null) {
+    return const [];
+  }
+  return [
+    for (final supertype in owner.allSupertypes)
+      ?supertype.element.getMethod(name),
+  ];
+}
+
+/// The parameters that the [index]th parameter of [executable] overrides,
+/// in its [overriddenMethods]: an interface's `@RequestBody()` for the
+/// controller's `@Valid()` parameter.
+Iterable<FormalParameterElement> overriddenParameters(
+  ExecutableElement executable,
+  int index,
+) => [
+  for (final method in overriddenMethods(executable))
+    ?correspondingParameter(method, executable.formalParameters[index], index),
+];
+
+/// The parameter of [other] (an overriding or overridden method) that
+/// matches [parameter], the [index]th of its method: a named one by its
+/// name, a positional one by its place.
+FormalParameterElement? correspondingParameter(
+  ExecutableElement other,
+  FormalParameterElement parameter,
+  int index,
+) {
+  final parameters = other.formalParameters;
+  if (parameter.isNamed) {
+    return parameters
+        .where((p) => p.isNamed && p.name == parameter.name)
+        .firstOrNull;
+  }
+  return index < parameters.length && parameters[index].isPositional
+      ? parameters[index]
+      : null;
+}
 
 bool _isModuleVariable(Element element) {
   final target = element is PropertyAccessorElement

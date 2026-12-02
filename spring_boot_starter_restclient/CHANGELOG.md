@@ -1,3 +1,7 @@
+## Unreleased
+
+- The README says that a `@RestController` implementing an HTTP service interface serves its calls (the web starter), so a client and a server share one interface.
+
 ## 0.11.0
 
 - **Security:** `spring.http.clients.allowed-addresses` and `AllowedAddressesContributor` entries may name a port (`localhost:11434`, `*.neon.books:8443`, `203.0.113.7:8080`, `[2001:db8::7]:9000`), allowed on that port only (spring_web_dart's `AllowedAddresses`); an entry without a port is allowed on every port, as before.

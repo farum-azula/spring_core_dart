@@ -1,3 +1,5 @@
+import 'package:spring_core_dart/spring_core_dart.dart'
+    show BeanMethodAnnotation;
 import 'package:spring_web_dart/src/http_method.dart';
 
 /// Declares an HTTP call on a method of an HTTP service interface, or the
@@ -13,6 +15,11 @@ import 'package:spring_web_dart/src/http_method.dart';
 /// ([GetExchange], [PostExchange], ...) are shorter; on the interface,
 /// [url] is put before every method's and the other settings are the
 /// methods' defaults.
+///
+/// A `@RestController` implementing the interface serves its calls (the
+/// web starter maps each as a route, as with `@RequestMapping`), so a
+/// client and a server share one interface; the annotations also map the
+/// routes of a controller's own methods.
 ///
 /// ```dart
 /// @HttpExchange('/books')
@@ -33,6 +40,7 @@ import 'package:spring_web_dart/src/http_method.dart';
 ///   Book find(@PathVariable String isbn);
 /// }
 /// ```
+@BeanMethodAnnotation()
 class HttpExchange {
   /// A call (or, on an interface, a URL prefix) of [url], with no method
   /// set: on a method that is `GET` unless the interface sets one.
@@ -85,6 +93,7 @@ class HttpExchange {
 /// ```
 ///
 /// Spring (Java): `@GetExchange`.
+@BeanMethodAnnotation()
 class GetExchange extends HttpExchange {
   /// A `GET` of [url].
   const GetExchange([String url = '']) : super.of(url: url, method: _get);
@@ -108,6 +117,7 @@ class GetExchange extends HttpExchange {
 /// ```
 ///
 /// Spring (Java): `@PostExchange`.
+@BeanMethodAnnotation()
 class PostExchange extends HttpExchange {
   /// A `POST` to [url].
   const PostExchange([String url = '']) : super.of(url: url, method: _post);
@@ -127,6 +137,7 @@ class PostExchange extends HttpExchange {
 /// A `PUT` call: [HttpExchange] with the method set.
 ///
 /// Spring (Java): `@PutExchange`.
+@BeanMethodAnnotation()
 class PutExchange extends HttpExchange {
   /// A `PUT` to [url].
   const PutExchange([String url = '']) : super.of(url: url, method: _put);
@@ -146,6 +157,7 @@ class PutExchange extends HttpExchange {
 /// A `PATCH` call: [HttpExchange] with the method set.
 ///
 /// Spring (Java): `@PatchExchange`.
+@BeanMethodAnnotation()
 class PatchExchange extends HttpExchange {
   /// A `PATCH` of [url].
   const PatchExchange([String url = '']) : super.of(url: url, method: _patch);
@@ -165,6 +177,7 @@ class PatchExchange extends HttpExchange {
 /// A `DELETE` call: [HttpExchange] with the method set.
 ///
 /// Spring (Java): `@DeleteExchange`.
+@BeanMethodAnnotation()
 class DeleteExchange extends HttpExchange {
   /// A `DELETE` of [url].
   const DeleteExchange([String url = '']) : super.of(url: url, method: _delete);

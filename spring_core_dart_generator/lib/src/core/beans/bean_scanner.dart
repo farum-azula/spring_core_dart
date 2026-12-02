@@ -5390,9 +5390,13 @@ class BeanScanner {
 
   // Methods of the class and its supertypes carrying an annotation whose
   // class is marked `@BeanMethodAnnotation()` (subclass declarations win,
-  // one per method name).
+  // one per method name). A method marked on a supertype only (an HTTP
+  // service interface's `@GetExchange`) keeps the annotations of the
+  // overriding declarations below it too, on itself and its parameters, as
+  // Spring merges them (`@RateLimiter` on a controller's override).
   List<AnnotatedMethodModel> _annotatedMethods(InterfaceType type) {
     final result = <String, AnnotatedMethodModel>{};
+    final overrides = <String, List<MethodElement>>{};
     for (final element in _hierarchy(type)) {
       for (final method in element.methods) {
         final name = method.name;
@@ -5409,8 +5413,10 @@ class BeanScanner {
               annotationType,
         ];
         if (markedTypes.isEmpty) {
+          (overrides[name] ??= []).add(method);
           continue;
         }
+        final below = overrides[name] ?? const <MethodElement>[];
         final what =
             '@${markedTypes.first.element.name} method ${element.name}.$name';
         if (method.isStatic || method.isPrivate) {
@@ -5428,7 +5434,7 @@ class BeanScanner {
             ? returnType.typeArguments.single
             : returnType;
         final parameters = [
-          for (final parameter in method.formalParameters)
+          for (final (index, parameter) in method.formalParameters.indexed)
             ConstructorParameterModel(
               name: parameter.name ?? '_',
               type: parameter.type,
@@ -5442,22 +5448,39 @@ class BeanScanner {
                 final value? when _isRecreatable(value) => value,
                 _ => null,
               },
-              annotations: _userAnnotations(parameter),
+              annotations: [
+                for (final override in below)
+                  if (correspondingParameter(override, parameter, index)
+                      case final mine?)
+                    ..._userAnnotations(mine),
+                ..._userAnnotations(parameter),
+              ],
             ),
         ];
         // The classes of the bean's package the method's types are made of
         // are introspected for what its annotations do with them (a
         // controller's bodies are read in, its answers written out).
+        // An override's parameter annotations count too (`@Valid()` on a
+        // controller's body, the interface's method has none).
         final owner = type.element;
         if (owner is ClassElement) {
           final needs = _annotatedMethodNeeds(method, markedTypes);
-          introspection.need(valueType, owner, needs.result);
+          var result = needs.result;
+          final parameterNeeds = [...needs.parameters];
+          for (final override in below) {
+            final mine = _annotatedMethodNeeds(override, markedTypes);
+            result |= mine.result;
+            for (final (index, parameter) in method.formalParameters.indexed) {
+              if (correspondingParameter(override, parameter, index)
+                  case final p?) {
+                parameterNeeds[index] |=
+                    mine.parameters[override.formalParameters.indexOf(p)];
+              }
+            }
+          }
+          introspection.need(valueType, owner, result);
           for (final (index, parameter) in parameters.indexed) {
-            introspection.need(
-              parameter.type,
-              owner,
-              needs.parameters[index],
-            );
+            introspection.need(parameter.type, owner, parameterNeeds[index]);
           }
         }
         result[name] = AnnotatedMethodModel(
@@ -5478,12 +5501,30 @@ class BeanScanner {
                   _ => null,
                 },
           ],
-          annotations: _userAnnotations(method),
+          annotations: [
+            for (final override in below) ..._userAnnotations(override),
+            ..._userAnnotations(method),
+          ],
+          declaringTypeAnnotations: element == type.element
+              ? const []
+              : _beanMethodAnnotationsOf(element),
         );
       }
     }
     return result.values.toList();
   }
+
+  // The annotations of [element] (a supertype declaring an annotated
+  // method) whose class is marked `@BeanMethodAnnotation()`: the type-level
+  // mapping of a handler mapping (an interface's `@HttpExchange`).
+  List<DartObject> _beanMethodAnnotationsOf(Element element) => [
+    for (final annotation in element.metadata.annotations)
+      if (annotation.computeConstantValue() case final value?)
+        if (value.type case final InterfaceType type
+            when _beanMethodAnnotation.hasAnnotationOf(type.element) &&
+                _isRecreatable(value))
+          value,
+  ];
 
   // ---------------------------------------------------------------------
   // Helpers

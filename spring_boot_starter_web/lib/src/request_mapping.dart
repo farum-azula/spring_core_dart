@@ -217,8 +217,11 @@ final class RequestMappingHandlerMapping
       final definition = registry.getBeanDefinition(name);
       _controllers[name] = definition;
       final typeName = _typeName(definition.beanType);
-      final classMapping = definition.annotations
+      final ownClassMapping = definition.annotations
           .whereType<Mapping>()
+          .firstOrNull;
+      final ownClassExchange = definition.annotations
+          .whereType<HttpExchange>()
           .firstOrNull;
       final handlers = <ExceptionHandlerMethod>[];
       for (final method in definition.annotatedMethods) {
@@ -233,24 +236,60 @@ final class RequestMappingHandlerMapping
           handlers.add(_exceptionHandler(handler, problems));
         }
         final mappings = method.annotations.whereType<Mapping>().toList();
-        if (mappings.isEmpty) {
+        final exchanges = method.annotations.whereType<HttpExchange>().toList();
+        if (mappings.isEmpty && exchanges.isEmpty) {
           continue;
         }
-        if (mappings.length > 1) {
+        if (mappings.length + exchanges.length > 1) {
           problems.add(
-            '${handler.description} has several mapping annotations; use '
-            'one (@RequestMapping.of for other methods)',
+            mappings.isNotEmpty && exchanges.isNotEmpty
+                ? '${handler.description} has a mapping and an exchange '
+                      'annotation (@GetMapping and @GetExchange, ...); use '
+                      'one of them'
+                : '${handler.description} has several mapping annotations; '
+                      'use one (@RequestMapping.of for other methods)',
           );
           continue;
         }
-        final mapping = _compile(
-          handler,
-          classMapping,
-          mappings.single,
-          problems,
-        );
-        if (mapping != null) {
-          _mappings.add(mapping);
+        // The class's mapping: its own @RequestMapping or @HttpExchange, or
+        // the @HttpExchange of the interface that declares the method.
+        final classExchange =
+            ownClassExchange ??
+            method.declaringTypeAnnotations
+                .whereType<HttpExchange>()
+                .firstOrNull;
+        if (ownClassMapping != null && classExchange != null) {
+          problems.add(
+            '${handler.description}: its class has @RequestMapping and '
+            '@HttpExchange (on the class or the interface it implements); '
+            'use one of them',
+          );
+          continue;
+        }
+        final Mapping mapping;
+        if (exchanges.isEmpty) {
+          mapping = mappings.single;
+        } else {
+          final exchanged = _ExchangeMapping.of(
+            exchanges.single,
+            classExchange,
+            handler,
+            problems,
+          );
+          if (exchanged == null) {
+            continue;
+          }
+          mapping = exchanged;
+        }
+        final classMapping =
+            ownClassMapping ??
+            switch (classExchange) {
+              final exchange? => _ExchangeMapping.ofClass(exchange),
+              null => null,
+            };
+        final compiled = _compile(handler, classMapping, mapping, problems);
+        if (compiled != null) {
+          _mappings.add(compiled);
         }
       }
       local[name] = handlers;
@@ -1913,6 +1952,85 @@ final class ExceptionHandlerMethod {
 
   static bool _isSubtype(TypeInfo<Object?> a, TypeInfo<Object?> b) =>
       a.capture(<A>() => b.capture(<B>() => <A>[] is List<B>));
+}
+
+// An exchange annotation of an HTTP service interface read as a mapping,
+// as Spring MVC reads `@HttpExchange` on a controller: the URL is the path,
+// `contentType` what the method consumes, `accept` what it produces, the
+// headers conditions, the version the API version. A method with no HTTP
+// method takes the interface's, else `GET`, as the client calls it
+// (Spring maps every method).
+final class _ExchangeMapping implements Mapping {
+  const _ExchangeMapping({
+    required this.method,
+    required this.path,
+    required this.headers,
+    required this.produces,
+    required this.consumes,
+    required this.version,
+  });
+
+  // The mapping of a method's [exchange], [classExchange] the interface's;
+  // null, with a problem, for a whole URL (a client's, not a path).
+  static _ExchangeMapping? of(
+    HttpExchange exchange,
+    HttpExchange? classExchange,
+    HandlerMethod handler,
+    List<String> problems,
+  ) {
+    if (_isWhole(exchange.url) ||
+        (classExchange != null && _isWhole(classExchange.url))) {
+      problems.add(
+        '${handler.description}: a whole URL in @HttpExchange '
+        '("${classExchange?.url ?? ''}${exchange.url}") is a client\'s; a '
+        'controller serves paths',
+      );
+      return null;
+    }
+    return _ExchangeMapping(
+      method: exchange.method ?? classExchange?.method ?? HttpMethod.get,
+      path: exchange.url,
+      headers: exchange.headers,
+      produces: _join(exchange.accept),
+      consumes: exchange.contentType,
+      version: exchange.version ?? classExchange?.version,
+    );
+  }
+
+  // The interface's (or the class's) @HttpExchange as the class mapping:
+  // the URL prefix and the defaults of every method.
+  static _ExchangeMapping ofClass(HttpExchange exchange) => _ExchangeMapping(
+    method: exchange.method ?? HttpMethod.get,
+    path: exchange.url,
+    headers: exchange.headers,
+    produces: _join(exchange.accept),
+    consumes: exchange.contentType,
+    version: exchange.version,
+  );
+
+  static bool _isWhole(String url) =>
+      url.startsWith('http://') || url.startsWith('https://');
+
+  static String? _join(List<String> types) =>
+      types.isEmpty ? null : types.join(', ');
+
+  @override
+  final HttpMethod method;
+
+  @override
+  final String path;
+
+  @override
+  final List<String> headers;
+
+  @override
+  final String? produces;
+
+  @override
+  final String? consumes;
+
+  @override
+  final String? version;
 }
 
 final class _Mapping implements Comparable<_Mapping> {

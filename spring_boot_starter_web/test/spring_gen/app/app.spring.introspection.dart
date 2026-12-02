@@ -11,13 +11,14 @@
 
 import 'dart:async' as _i6;
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i7;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i8;
 import 'package:spring_boot_starter_web/src/response_writer.dart' as _i5;
 import 'package:spring_boot_starter_web/src/sse_emitter.dart' as _i2;
 
 import '../../app/echo_endpoint.dart' as _i3;
 import '../../app/files_controller.dart' as _i4;
 import '../../app/models.dart' as _i1;
+import '../../app/note_controller.dart' as _i7;
 
 Object? _$get0(_i1.Book object) => object.isbn;
 Object? _$get1(_i1.Book object) => object.title;
@@ -76,62 +77,74 @@ _i5.StreamingResponseBody _$create24(
 ) => _i5.StreamingResponseBody(
   (positional[0] as _i6.Future<void> Function(_i5.ResponseBodySink)),
 );
+Object? _$get25(_i7.Note object) => object.id;
+Object? _$get26(_i7.Note object) => object.text;
+Object? _$get27(_i7.Note object) => object.done;
+_i7.Note _$create28(List<Object?> positional, Map<Symbol, Object?> named) =>
+    _i7.Note(
+      id: (named[#id] as int),
+      text: (named[#text] as String),
+      done: named.argumentOr(#done, false),
+    );
+Object? _$get29(_i7.NewNote object) => object.text;
+_i7.NewNote _$create30(List<Object?> positional, Map<Symbol, Object?> named) =>
+    _i7.NewNote(text: (named[#text] as String));
 
 /// The descriptions of the classes the module `webTestBeans` uses: its
 /// `@Introspected` classes, and those its beans read, write or call by
 /// name. The module hands them to the context; a unit test registers them
 /// without one (`Introspector.shared.registerAll(...)`).
-List<_i7.Introspection<Object>> get $webTestBeansIntrospections => [
-  const _i7.Introspection<_i1.Book>(
+List<_i8.Introspection<Object>> get $webTestBeansIntrospections => [
+  const _i8.Introspection<_i1.Book>(
     className: r'Book',
     properties: [
-      _i7.IntrospectedProperty<_i1.Book>(
+      _i8.IntrospectedProperty<_i1.Book>(
         r'isbn',
-        typeInfo: _i7.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get0,
       ),
-      _i7.IntrospectedProperty<_i1.Book>(
+      _i8.IntrospectedProperty<_i1.Book>(
         r'title',
-        typeInfo: _i7.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get1,
       ),
-      _i7.IntrospectedProperty<_i1.Book>(
+      _i8.IntrospectedProperty<_i1.Book>(
         r'stock',
-        typeInfo: _i7.ClassType<int>(),
+        typeInfo: _i8.ClassType<int>(),
         get: _$get2,
       ),
-      _i7.IntrospectedProperty<_i1.Book>(
+      _i8.IntrospectedProperty<_i1.Book>(
         r'genre',
-        typeInfo: _i7.EnumType<_i1.Genre>(_i1.Genre.values),
+        typeInfo: _i8.EnumType<_i1.Genre>(_i1.Genre.values),
         get: _$get3,
       ),
     ],
     library: r'asset:spring_boot_starter_web/test/app/models.dart',
-    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
-    constructor: _i7.IntrospectedConstructor<_i1.Book>(
+    parts: {_i8.IntrospectionPart.read, _i8.IntrospectionPart.write},
+    constructor: _i8.IntrospectedConstructor<_i1.Book>(
       parameters: [
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'isbn',
-          type: _i7.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #isbn,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'title',
-          type: _i7.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #title,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'stock',
-          type: _i7.ClassType<int>(),
+          type: _i8.ClassType<int>(),
           symbol: #stock,
           hasDefaultValue: true,
           defaultValue: 0,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'genre',
-          type: _i7.EnumType<_i1.Genre>(_i1.Genre.values),
+          type: _i8.EnumType<_i1.Genre>(_i1.Genre.values),
           symbol: #genre,
           hasDefaultValue: true,
           defaultValue: _i1.Genre.fiction,
@@ -140,47 +153,47 @@ List<_i7.Introspection<Object>> get $webTestBeansIntrospections => [
       create: _$create4,
     ),
   ),
-  const _i7.Introspection<_i1.NewBook>(
+  const _i8.Introspection<_i1.NewBook>(
     className: r'NewBook',
     properties: [
-      _i7.IntrospectedProperty<_i1.NewBook>(
+      _i8.IntrospectedProperty<_i1.NewBook>(
         r'isbn',
-        typeInfo: _i7.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get5,
-        annotations: [_i7.NotBlank(), _i7.Length(min: 4, max: 13)],
+        annotations: [_i8.NotBlank(), _i8.Length(min: 4, max: 13)],
       ),
-      _i7.IntrospectedProperty<_i1.NewBook>(
+      _i8.IntrospectedProperty<_i1.NewBook>(
         r'title',
-        typeInfo: _i7.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get6,
-        annotations: [_i7.NotBlank()],
+        annotations: [_i8.NotBlank()],
       ),
-      _i7.IntrospectedProperty<_i1.NewBook>(
+      _i8.IntrospectedProperty<_i1.NewBook>(
         r'stock',
-        typeInfo: _i7.ClassType<int>(),
+        typeInfo: _i8.ClassType<int>(),
         get: _$get7,
-        annotations: [_i7.PositiveOrZero()],
+        annotations: [_i8.PositiveOrZero()],
       ),
     ],
     library: r'asset:spring_boot_starter_web/test/app/models.dart',
-    parts: {_i7.IntrospectionPart.write},
-    constructor: _i7.IntrospectedConstructor<_i1.NewBook>(
+    parts: {_i8.IntrospectionPart.write},
+    constructor: _i8.IntrospectedConstructor<_i1.NewBook>(
       parameters: [
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'isbn',
-          type: _i7.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #isbn,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'title',
-          type: _i7.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #title,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'stock',
-          type: _i7.ClassType<int>(),
+          type: _i8.ClassType<int>(),
           symbol: #stock,
           hasDefaultValue: true,
           defaultValue: 0,
@@ -189,120 +202,120 @@ List<_i7.Introspection<Object>> get $webTestBeansIntrospections => [
       create: _$create8,
     ),
   ),
-  const _i7.Introspection<_i2.SseEmitter>(
+  const _i8.Introspection<_i2.SseEmitter>(
     className: r'SseEmitter',
     properties: [
-      _i7.IntrospectedProperty<_i2.SseEmitter>(
+      _i8.IntrospectedProperty<_i2.SseEmitter>(
         r'timeout',
         nullable: true,
-        typeInfo: _i7.ClassType<Duration>(nullable: true),
+        typeInfo: _i8.ClassType<Duration>(nullable: true),
         get: _$get9,
       ),
-      _i7.IntrospectedProperty<_i2.SseEmitter>(
+      _i8.IntrospectedProperty<_i2.SseEmitter>(
         r'isComplete',
-        typeInfo: _i7.ClassType<bool>(),
+        typeInfo: _i8.ClassType<bool>(),
         get: _$get10,
       ),
     ],
     library: r'package:spring_boot_starter_web/src/sse_emitter.dart',
-    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
+    parts: {_i8.IntrospectionPart.read, _i8.IntrospectionPart.write},
     instantiate: _i2.SseEmitter.new,
-    constructor: _i7.IntrospectedConstructor<_i2.SseEmitter>(
+    constructor: _i8.IntrospectedConstructor<_i2.SseEmitter>(
       parameters: [
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'timeout',
-          type: _i7.ClassType<Duration>(nullable: true),
+          type: _i8.ClassType<Duration>(nullable: true),
           symbol: #timeout,
         ),
       ],
       create: _$create11,
     ),
   ),
-  const _i7.Introspection<_i3.Shout>(
+  const _i8.Introspection<_i3.Shout>(
     className: r'Shout',
     properties: [
-      _i7.IntrospectedProperty<_i3.Shout>(
+      _i8.IntrospectedProperty<_i3.Shout>(
         r'text',
-        typeInfo: _i7.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get12,
       ),
     ],
     library: r'asset:spring_boot_starter_web/test/app/echo_endpoint.dart',
-    parts: {_i7.IntrospectionPart.read},
+    parts: {_i8.IntrospectionPart.read},
   ),
-  const _i7.Introspection<_i4.Upload>(
+  const _i8.Introspection<_i4.Upload>(
     className: r'Upload',
     properties: [
-      _i7.IntrospectedProperty<_i4.Upload>(
+      _i8.IntrospectedProperty<_i4.Upload>(
         r'name',
-        typeInfo: _i7.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get13,
       ),
-      _i7.IntrospectedProperty<_i4.Upload>(
+      _i8.IntrospectedProperty<_i4.Upload>(
         r'filename',
         nullable: true,
-        typeInfo: _i7.ClassType<String>(nullable: true),
+        typeInfo: _i8.ClassType<String>(nullable: true),
         get: _$get14,
       ),
-      _i7.IntrospectedProperty<_i4.Upload>(
+      _i8.IntrospectedProperty<_i4.Upload>(
         r'size',
-        typeInfo: _i7.ClassType<int>(),
+        typeInfo: _i8.ClassType<int>(),
         get: _$get15,
       ),
-      _i7.IntrospectedProperty<_i4.Upload>(
+      _i8.IntrospectedProperty<_i4.Upload>(
         r'contentType',
         nullable: true,
-        typeInfo: _i7.ClassType<String>(nullable: true),
+        typeInfo: _i8.ClassType<String>(nullable: true),
         get: _$get16,
       ),
-      _i7.IntrospectedProperty<_i4.Upload>(
+      _i8.IntrospectedProperty<_i4.Upload>(
         r'note',
-        typeInfo: _i7.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get17,
       ),
-      _i7.IntrospectedProperty<_i4.Upload>(
+      _i8.IntrospectedProperty<_i4.Upload>(
         r'text',
-        typeInfo: _i7.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get18,
       ),
     ],
     library: r'asset:spring_boot_starter_web/test/app/files_controller.dart',
-    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
-    constructor: _i7.IntrospectedConstructor<_i4.Upload>(
+    parts: {_i8.IntrospectionPart.read, _i8.IntrospectionPart.write},
+    constructor: _i8.IntrospectedConstructor<_i4.Upload>(
       parameters: [
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'name',
-          type: _i7.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #name,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'filename',
-          type: _i7.ClassType<String>(nullable: true),
+          type: _i8.ClassType<String>(nullable: true),
           symbol: #filename,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'size',
-          type: _i7.ClassType<int>(),
+          type: _i8.ClassType<int>(),
           symbol: #size,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'contentType',
-          type: _i7.ClassType<String>(nullable: true),
+          type: _i8.ClassType<String>(nullable: true),
           symbol: #contentType,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'note',
-          type: _i7.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #note,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'text',
-          type: _i7.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #text,
           isRequired: true,
         ),
@@ -310,65 +323,135 @@ List<_i7.Introspection<Object>> get $webTestBeansIntrospections => [
       create: _$create19,
     ),
   ),
-  const _i7.Introspection<_i4.Stored>(
+  const _i8.Introspection<_i4.Stored>(
     className: r'Stored',
     properties: [
-      _i7.IntrospectedProperty<_i4.Stored>(
+      _i8.IntrospectedProperty<_i4.Stored>(
         r'title',
-        typeInfo: _i7.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get20,
       ),
-      _i7.IntrospectedProperty<_i4.Stored>(
+      _i8.IntrospectedProperty<_i4.Stored>(
         r'files',
-        typeInfo: _i7.ListType<String>(_i7.ClassType<String>()),
+        typeInfo: _i8.ListType<String>(_i8.ClassType<String>()),
         get: _$get21,
       ),
-      _i7.IntrospectedProperty<_i4.Stored>(
+      _i8.IntrospectedProperty<_i4.Stored>(
         r'cover',
         nullable: true,
-        typeInfo: _i7.ClassType<int>(nullable: true),
+        typeInfo: _i8.ClassType<int>(nullable: true),
         get: _$get22,
       ),
     ],
     library: r'asset:spring_boot_starter_web/test/app/files_controller.dart',
-    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
-    constructor: _i7.IntrospectedConstructor<_i4.Stored>(
+    parts: {_i8.IntrospectionPart.read, _i8.IntrospectionPart.write},
+    constructor: _i8.IntrospectedConstructor<_i4.Stored>(
       parameters: [
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'title',
-          type: _i7.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #title,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'files',
-          type: _i7.ListType<String>(_i7.ClassType<String>()),
+          type: _i8.ListType<String>(_i8.ClassType<String>()),
           symbol: #files,
           isRequired: true,
         ),
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'cover',
-          type: _i7.ClassType<int>(nullable: true),
+          type: _i8.ClassType<int>(nullable: true),
           symbol: #cover,
         ),
       ],
       create: _$create23,
     ),
   ),
-  const _i7.Introspection<_i5.StreamingResponseBody>(
+  const _i8.Introspection<_i5.StreamingResponseBody>(
     className: r'StreamingResponseBody',
     properties: [],
     library: r'package:spring_boot_starter_web/src/response_writer.dart',
-    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
-    constructor: _i7.IntrospectedConstructor<_i5.StreamingResponseBody>(
+    parts: {_i8.IntrospectionPart.read, _i8.IntrospectionPart.write},
+    constructor: _i8.IntrospectedConstructor<_i5.StreamingResponseBody>(
       parameters: [
-        _i7.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'writeTo',
-          type: _i7.DynamicType(),
+          type: _i8.DynamicType(),
           isRequired: true,
         ),
       ],
       create: _$create24,
+    ),
+  ),
+  const _i8.Introspection<_i7.Note>(
+    className: r'Note',
+    properties: [
+      _i8.IntrospectedProperty<_i7.Note>(
+        r'id',
+        typeInfo: _i8.ClassType<int>(),
+        get: _$get25,
+      ),
+      _i8.IntrospectedProperty<_i7.Note>(
+        r'text',
+        typeInfo: _i8.ClassType<String>(),
+        get: _$get26,
+      ),
+      _i8.IntrospectedProperty<_i7.Note>(
+        r'done',
+        typeInfo: _i8.ClassType<bool>(),
+        get: _$get27,
+      ),
+    ],
+    library: r'asset:spring_boot_starter_web/test/app/note_controller.dart',
+    parts: {_i8.IntrospectionPart.read, _i8.IntrospectionPart.write},
+    constructor: _i8.IntrospectedConstructor<_i7.Note>(
+      parameters: [
+        _i8.IntrospectedParameter(
+          r'id',
+          type: _i8.ClassType<int>(),
+          symbol: #id,
+          isRequired: true,
+        ),
+        _i8.IntrospectedParameter(
+          r'text',
+          type: _i8.ClassType<String>(),
+          symbol: #text,
+          isRequired: true,
+        ),
+        _i8.IntrospectedParameter(
+          r'done',
+          type: _i8.ClassType<bool>(),
+          symbol: #done,
+          hasDefaultValue: true,
+          defaultValue: false,
+        ),
+      ],
+      create: _$create28,
+    ),
+  ),
+  const _i8.Introspection<_i7.NewNote>(
+    className: r'NewNote',
+    properties: [
+      _i8.IntrospectedProperty<_i7.NewNote>(
+        r'text',
+        typeInfo: _i8.ClassType<String>(),
+        get: _$get29,
+        annotations: [_i8.NotBlank()],
+      ),
+    ],
+    library: r'asset:spring_boot_starter_web/test/app/note_controller.dart',
+    parts: {_i8.IntrospectionPart.write},
+    constructor: _i8.IntrospectedConstructor<_i7.NewNote>(
+      parameters: [
+        _i8.IntrospectedParameter(
+          r'text',
+          type: _i8.ClassType<String>(),
+          symbol: #text,
+          isRequired: true,
+        ),
+      ],
+      create: _$create30,
     ),
   ),
 ];

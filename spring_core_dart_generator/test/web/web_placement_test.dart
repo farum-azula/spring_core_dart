@@ -103,7 +103,10 @@ class Derived extends BaseApi {}
             "{ @GetExchange('/x') @ResponseStatus(HttpStatus.created) "
             'Future<void> x(); } '
             '@Configuration() @ImportHttpServices(types: [Api]) class C {}',
-        ['@ResponseStatus on Api.x: it sets the status of a handler'],
+        [
+          '@ResponseStatus on Api.x: it sets the status a server answers '
+              'with, and the build writes this interface as a client',
+        ],
       ),
       '@RateLimiter in a mixin of a class that is no controller': (
         "mixin M { @RateLimiter('10/1s') void m() {} } "

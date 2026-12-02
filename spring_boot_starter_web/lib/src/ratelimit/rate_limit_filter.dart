@@ -174,7 +174,8 @@ controllerRateLimiters(ListableBeanFactory beanFactory) sync* {
     final definition = registry.getBeanDefinition(name);
     final onClass = definition.annotations.whereType<RateLimiter>();
     for (final method in definition.annotatedMethods) {
-      if (method.annotations.whereType<Mapping>().isEmpty) {
+      if (method.annotations.whereType<Mapping>().isEmpty &&
+          method.annotations.whereType<HttpExchange>().isEmpty) {
         continue;
       }
       final annotations = [

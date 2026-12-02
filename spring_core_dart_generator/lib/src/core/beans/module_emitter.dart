@@ -1205,6 +1205,11 @@ class ModuleEmitter {
           for (final annotation in method.annotations)
             _constant(annotation, element),
         ]),
+      if (method.declaringTypeAnnotations.isNotEmpty)
+        'declaringTypeAnnotations': literalConstList([
+          for (final annotation in method.declaringTypeAnnotations)
+            _constant(annotation, element),
+        ]),
     };
     return isConst
         ? _spring('IntrospectedMethod')

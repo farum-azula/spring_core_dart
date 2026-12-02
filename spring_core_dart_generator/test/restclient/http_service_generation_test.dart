@@ -857,6 +857,46 @@ void main(List<String> args) => runApplication(args);
       },
     );
 
+    test('an interface a controller implements is served, not imported; a '
+        "controller's own exchange annotations map its routes", () async {
+      final result = await _application(
+        r'''
+$api
+abstract interface class Books {
+  @PostExchange('/books/{isbn}')
+  Future<Book> save(@PathVariable() String isbn, @RequestBody() Book book);
+}
+
+@RestController()
+class ApiController implements Api {
+  @override
+  @ResponseStatus(HttpStatus.accepted)
+  Future<String> ping() async => 'pong';
+}
+
+@RestController()
+class BooksController implements Books {
+  @override
+  Future<Book> save(@PathVariable() String isbn, @Valid() Book book) async =>
+      book;
+}
+
+@RestController()
+@HttpExchange('/own')
+class OwnController {
+  @GetExchange('/ping')
+  String ping() => 'pong';
+}
+
+@SpringBootApplication()
+void main(List<String> args) => runApplication(args);
+'''
+            .replaceFirst(r'$api', api),
+      );
+      expect(result.errors, isEmpty);
+      expect(result.succeeded, isTrue);
+    });
+
     test(
       'a library module leaves its interfaces to the applications',
       () async {

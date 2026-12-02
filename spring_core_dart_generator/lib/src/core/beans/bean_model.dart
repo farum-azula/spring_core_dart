@@ -2765,6 +2765,7 @@ class AnnotatedMethodModel {
     required this.isFuture,
     required this.isVoid,
     required this.annotations,
+    this.declaringTypeAnnotations = const [],
   });
 
   /// The method name.
@@ -2791,6 +2792,12 @@ class AnnotatedMethodModel {
   /// All user annotations of the method; starters read their own
   /// annotation from them.
   final List<DartObject> annotations;
+
+  /// The annotations marked `@BeanMethodAnnotation()` of the supertype
+  /// that declares the method (an HTTP service interface's
+  /// `@HttpExchange`); empty for a method of the bean's own class, whose
+  /// annotations are the bean's.
+  final List<DartObject> declaringTypeAnnotations;
 }
 
 /// An abstract class with an annotation marked `@InterfaceProxy()` (such

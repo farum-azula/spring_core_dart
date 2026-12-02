@@ -300,7 +300,10 @@ a group: the generator writes the class that makes each call with the
 group's `RestClient`, and registers it as a bean. As Spring's HTTP
 service clients (`@HttpExchange` with `@ImportHttpServices`), with the
 implementation written by the build: no proxy is made when the
-application starts and no annotation is read then.
+application starts and no annotation is read then. The same interface can
+be the server's: a `@RestController` of the web starter that implements
+it serves its calls (see the web starter's README, "HTTP service
+interfaces").
 
 ```dart
 @HttpExchange('/books')

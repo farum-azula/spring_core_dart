@@ -109,9 +109,10 @@ final class HttpServiceGeneration extends PackageGeneration {
   Future<void> scanModule(ModuleBuild build) =>
       HttpServiceScanner(build).importClasses(build);
 
-  // An interface with calls that no `@ImportHttpServices` imports is no
-  // bean: nothing would implement it. Only an application's module says
-  // so; a library's interfaces are imported by the applications using it.
+  // An interface with calls that no `@ImportHttpServices` imports and no
+  // class implements is no bean: nothing would implement it. Only an
+  // application's module says so; a library's interfaces are imported by
+  // the applications using it, or served by their controllers.
   @override
   Future<void> checkModule(ModuleBuild build) async {
     final library = await build.buildStep.inputLibrary;
@@ -121,7 +122,8 @@ final class HttpServiceGeneration extends PackageGeneration {
     }
     final model = HttpServiceModuleModel.of(build.module);
     for (final element in model.declared) {
-      if (model.groupOf.containsKey(element)) {
+      if (model.groupOf.containsKey(element) ||
+          model.implemented.contains(element)) {
         continue;
       }
       final name = element.name;
@@ -131,7 +133,8 @@ final class HttpServiceGeneration extends PackageGeneration {
           '@ImportHttpServices imports it, so it is no bean and nothing '
           'implements it. Import it, on the application: '
           '@ImportHttpServices(types: [$name]) (or with the group whose '
-          'spring.http.serviceclient.<group>.* it calls).',
+          'spring.http.serviceclient.<group>.* it calls); or serve its '
+          'calls with a @RestController that implements it.',
           element: element,
         ),
       );
@@ -162,6 +165,11 @@ final class HttpServiceGeneration extends PackageGeneration {
 // `@HttpExchange` and its shortcuts: on an HTTP service interface (its
 // URL prefix and defaults) or on one of its methods, which the generated
 // class implements; elsewhere nothing reads them.
+const _controller = TypeChecker.typeNamedLiterally(
+  'Controller',
+  inPackage: 'spring_core_dart',
+);
+
 final class _ExchangePlacement extends CheckedPlacement {
   const _ExchangePlacement() : super(const [httpExchangeChecker]);
 
@@ -172,18 +180,23 @@ final class _ExchangePlacement extends CheckedPlacement {
       PlaceKind.classDeclaration
           when element is ClassElement && element.isAbstract =>
         null,
+      // A controller maps its routes with them, as with @RequestMapping.
+      PlaceKind.classDeclaration when site.has(const [_controller]) => null,
       PlaceKind.classDeclaration =>
         '${site.name} on ${site.subject}: it describes the calls of an HTTP '
             'service interface, whose class the build writes, and '
             '${element.displayName} is a class of its own. Declare it '
             '`abstract interface class ${element.displayName}` and import '
-            'it with @ImportHttpServices.',
+            'it with @ImportHttpServices, or make ${element.displayName} a '
+            '@RestController() to serve the calls.',
       PlaceKind.method when element is MethodElement && element.isAbstract =>
         null,
+      PlaceKind.method when site.ownerHas(const [_controller]) => null,
       PlaceKind.method =>
         '${site.name} on ${site.subject}: a method with a body is not a '
             'call; the build implements the abstract methods of an HTTP '
-            'service interface. Remove the body, or the annotation.',
+            'service interface, and a @RestController serves the methods '
+            'it maps. Remove the body, or the annotation.',
       _ =>
         '${site.name} on ${site.subject}: it goes on an HTTP service '
             'interface or on one of its methods.',

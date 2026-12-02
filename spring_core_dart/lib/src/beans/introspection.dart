@@ -320,6 +320,7 @@ final class IntrospectedMethod<T extends Object> {
     this.isFuture = false,
     this.isVoid = false,
     this.annotations = const [],
+    this.declaringTypeAnnotations = const [],
   });
 
   /// The method's name.
@@ -353,6 +354,17 @@ final class IntrospectedMethod<T extends Object> {
 
   /// The const annotations on the method.
   final List<Object> annotations;
+
+  /// The annotations marked `@BeanMethodAnnotation()` on the class or
+  /// interface that declares the method, when it is a supertype of the
+  /// bean's class: an HTTP service interface's `@HttpExchange('/notes')`
+  /// for a controller that implements it. Written by the generator for the
+  /// methods of `BeanDefinition.annotatedMethods`; the bean's own class
+  /// annotations are `BeanDefinition.annotations`.
+  ///
+  /// Spring (Java): what `MergedAnnotations` finds on the type hierarchy
+  /// (`SearchStrategy.TYPE_HIERARCHY`).
+  final List<Object> declaringTypeAnnotations;
   final Object? Function(T object, List<Object?> arguments) _invoke;
   final Object? Function(
     T object,

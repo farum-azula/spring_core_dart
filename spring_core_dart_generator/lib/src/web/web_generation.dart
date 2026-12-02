@@ -10,6 +10,11 @@ import 'package:spring_core_dart_generator/src/core/builder/package_generation.d
 // the web starter).
 const _annotations = 'package:spring_web_dart/src/annotations.dart';
 const _mapping = TypeChecker.fromUrl('$_annotations#Mapping');
+// An HTTP service interface's call, which a controller implementing the
+// interface serves as a route.
+const _httpExchange = TypeChecker.fromUrl(
+  'package:spring_web_dart/src/service/http_exchange.dart#HttpExchange',
+);
 const _requestBody = TypeChecker.fromUrl('$_annotations#RequestBody');
 const _requestPart = TypeChecker.fromUrl('$_annotations#RequestPart');
 const _exceptionHandler = TypeChecker.fromUrl(
@@ -123,26 +128,30 @@ final class WebGeneration extends PackageGeneration {
     ModuleScan scan,
   ) {
     if (!_mapping.isAssignableFromType(annotation) &&
+        !_httpExchange.isAssignableFromType(annotation) &&
         !_exceptionHandler.isExactlyType(annotation)) {
       return null;
     }
     return (
       result: IntrospectionNeed.read | IntrospectionNeed.write,
       parameters: [
-        for (final parameter in method.formalParameters) _bodyNeed(parameter),
+        for (final (index, parameter) in method.formalParameters.indexed)
+          _bodyNeed([parameter, ...overriddenParameters(method, index)]),
       ],
     );
   }
 
-  // What is done with [parameter]: a body or a part is read in, and
-  // checked with `@Valid()`; any other is not read from JSON.
-  static IntrospectionNeed _bodyNeed(FormalParameterElement parameter) {
-    if (!_requestBody.hasAnnotationOf(parameter) &&
-        !_requestPart.hasAnnotationOf(parameter)) {
+  // What is done with a parameter, by its [declarations] (its own and those
+  // it overrides, an HTTP service interface's): a body or a part is read
+  // in, and checked with `@Valid()`; any other is not read from JSON.
+  static IntrospectionNeed _bodyNeed(
+    List<FormalParameterElement> declarations,
+  ) {
+    bool any(TypeChecker checker) => declarations.any(checker.hasAnnotationOf);
+    if (!any(_requestBody) && !any(_requestPart)) {
       return IntrospectionNeed.none;
     }
-    return _valid.hasAnnotationOf(parameter) ||
-            _validated.hasAnnotationOf(parameter)
+    return any(_valid) || any(_validated)
         ? IntrospectionNeed.write | IntrospectionNeed.validate
         : IntrospectionNeed.write;
   }
@@ -210,7 +219,11 @@ final class _ResponseStatusPlacement extends CheckedPlacement {
             'Throw ResponseStatusException(status) instead, or write an '
             '@ExceptionHandler that answers with the status.';
       case PlaceKind.method
-          when site.has([..._requestMappings, _exceptionHandler]):
+          when site.has([
+            ..._requestMappings,
+            _httpExchange,
+            _exceptionHandler,
+          ], inherited: true):
         return null;
       case PlaceKind.mixin ||
           PlaceKind.enumDeclaration ||

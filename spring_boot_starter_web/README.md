@@ -323,6 +323,69 @@ Invalid controllers:
 Set `logging.level.spring.web.mvc=debug` to see every mapping
 (`Mapped GET /api/books/{isbn} -> BookController.find`).
 
+### HTTP service interfaces: `@HttpExchange`
+
+A controller that implements an HTTP service interface serves its calls,
+as Spring MVC does: the interface's `@HttpExchange` is the class's
+mapping (the path prefix and the defaults), and each `@GetExchange`,
+`@PostExchange`... of its methods is a route. A client and a server can
+then share one interface and its classes: the restclient starter's
+`@ImportHttpServices` writes the client, the controller implements the
+server.
+
+```dart
+@HttpExchange('/api/notes')
+abstract interface class NoteApi {
+  @GetExchange('/{id}')
+  Future<Note> find(@PathVariable() int id);
+
+  @PostExchange.of(contentType: MediaType.applicationJson)
+  Future<Note> add(@RequestBody() NewNote note);
+}
+
+@RestController()
+class NoteController implements NoteApi {
+  NoteController(this.notes);
+
+  final NoteRepository notes;
+
+  @override
+  Future<Note> find(int id) => notes.findById(id);
+
+  @override
+  @ResponseStatus(HttpStatus.created)
+  Future<Note> add(@Valid() NewNote note) => notes.save(note.toNote());
+}
+```
+
+The parameter annotations of the interface hold for the controller's
+method; the controller adds its own, on the method (`@ResponseStatus`,
+`@RateLimiter`, `@CrossOrigin`, `@PreAuthorize`) and on the parameters
+(`@Valid()`). An exchange's `accept` is the route's `produces`, its
+`contentType` the route's `consumes`, its `headers` header conditions.
+`@HttpExchange` and its shortcuts can also go on the controller class
+and its own methods, instead of `@RequestMapping` and `@GetMapping`.
+
+The start stops when a method has both a mapping and an exchange
+annotation, when the class has `@RequestMapping` and the interface
+`@HttpExchange`, or when a URL is whole (`https://...`: a client's, not a
+path).
+
+Spring (Java):
+
+```java
+@HttpExchange("/api/notes")
+interface NoteApi {
+  @GetExchange("/{id}")
+  Note find(@PathVariable long id);
+}
+
+@RestController
+class NoteController implements NoteApi {
+  public Note find(long id) { ... }
+}
+```
+
 ### The QUERY method
 
 `QUERY` (RFC 10008) is a safe, idempotent read whose query travels in the
@@ -1869,6 +1932,8 @@ the bean as the context holds it, so AOP advice on a controller
   [Rate limiting](#rate-limiting).
 - **`server.request-timeout` is 60 seconds by default**, where Spring
   never times out a synchronous request.
+- **An `@HttpExchange` without a method maps `GET`** (or the interface's
+  method), as the client sends it; Spring maps every method for it.
 - **`server.request-timeout` and `RequestDeadline`** are extensions: Spring
   times out connections (Tomcat) and asynchronous requests
   (`spring.mvc.async.request-timeout`), not the handling of a synchronous

@@ -801,14 +801,101 @@ class _$LimitedControllerProxy
   ) as String);
 }
 
+/// `NoteController` as its own proxy: once advice matches it at run time, each
+/// call runs that advice (each member says what the build found for it).
+class _$NoteControllerProxy extends _i19.NoteController
+    with _i1.AdvisedSubclass {
+  _$NoteControllerProxy();
+
+  /// notes: no advice of its own found by the build
+  @override
+  List<_i19.Note> notes({bool? done}) {
+    final _$invoker = this.aopInvoker;
+    return _$invoker == null
+        ? super.notes(done: done)
+        : (_$invoker.invoke(
+            proxy: this,
+            target: this,
+            methodIndex: 0,
+            arguments: [done],
+            original: (args) => super.notes(done: (args[0] as bool?)),
+          ) as List<_i19.Note>);
+  }
+
+  /// find: no advice of its own found by the build
+  @override
+  _i19.Note find(int id) {
+    final _$invoker = this.aopInvoker;
+    return _$invoker == null
+        ? super.find(id)
+        : (_$invoker.invoke(
+            proxy: this,
+            target: this,
+            methodIndex: 1,
+            arguments: [id],
+            original: (args) => super.find((args[0] as int)),
+          ) as _i19.Note);
+  }
+
+  /// add: no advice of its own found by the build
+  @override
+  _i19.Note add(_i19.NewNote note) {
+    final _$invoker = this.aopInvoker;
+    return _$invoker == null
+        ? super.add(note)
+        : (_$invoker.invoke(
+            proxy: this,
+            target: this,
+            methodIndex: 2,
+            arguments: [note],
+            original: (args) => super.add((args[0] as _i19.NewNote)),
+          ) as _i19.Note);
+  }
+
+  /// markDone: no advice of its own found by the build
+  @override
+  _i19.Note markDone(int id) {
+    final _$invoker = this.aopInvoker;
+    return _$invoker == null
+        ? super.markDone(id)
+        : (_$invoker.invoke(
+            proxy: this,
+            target: this,
+            methodIndex: 3,
+            arguments: [id],
+            original: (args) => super.markDone((args[0] as int)),
+          ) as _i19.Note);
+  }
+
+  /// remove: no advice of its own found by the build
+  @override
+  void remove(int id) {
+    final _$invoker = this.aopInvoker;
+    if (_$invoker == null) {
+      super.remove(id);
+    } else {
+      _$invoker.invoke(
+        proxy: this,
+        target: this,
+        methodIndex: 4,
+        arguments: [id],
+        original: (args) {
+          super.remove((args[0] as int));
+          return null;
+        },
+      );
+    }
+  }
+}
+
 /// Wraps `PlainController`: each call runs the advice that matches it at run
 /// time (each member says what the build found for it).
 class _$PlainControllerProxy
     with _i1.AdvisedWrapper
-    implements _i19.PlainController {
+    implements _i20.PlainController {
   _$PlainControllerProxy(this._target, this.aopInvoker);
 
-  final _i19.PlainController _target;
+  final _i20.PlainController _target;
 
   @override
   final _i1.ProxyInvoker aopInvoker;
@@ -844,10 +931,10 @@ class _$PlainControllerProxy
 /// time (each member says what the build found for it).
 class _$ReviewControllerProxy
     with _i1.AdvisedWrapper
-    implements _i20.ReviewController {
+    implements _i21.ReviewController {
   _$ReviewControllerProxy(this._target, this.aopInvoker);
 
-  final _i20.ReviewController _target;
+  final _i21.ReviewController _target;
 
   @override
   final _i1.ProxyInvoker aopInvoker;
@@ -924,10 +1011,10 @@ class _$ReviewControllerProxy
 /// time (each member says what the build found for it).
 class _$ReviewFirstErrorsProxy
     with _i1.AdvisedWrapper
-    implements _i20.ReviewFirstErrors {
+    implements _i21.ReviewFirstErrors {
   _$ReviewFirstErrorsProxy(this._target, this.aopInvoker);
 
-  final _i20.ReviewFirstErrors _target;
+  final _i21.ReviewFirstErrors _target;
 
   @override
   final _i1.ProxyInvoker aopInvoker;
@@ -953,10 +1040,10 @@ class _$ReviewFirstErrorsProxy
 /// time (each member says what the build found for it).
 class _$ReviewSecondErrorsProxy
     with _i1.AdvisedWrapper
-    implements _i20.ReviewSecondErrors {
+    implements _i21.ReviewSecondErrors {
   _$ReviewSecondErrorsProxy(this._target, this.aopInvoker);
 
-  final _i20.ReviewSecondErrors _target;
+  final _i21.ReviewSecondErrors _target;
 
   @override
   final _i1.ProxyInvoker aopInvoker;
@@ -994,10 +1081,10 @@ class _$ReviewSecondErrorsProxy
 /// time (each member says what the build found for it).
 class _$ReviewThirdErrorsProxy
     with _i1.AdvisedWrapper
-    implements _i20.ReviewThirdErrors {
+    implements _i21.ReviewThirdErrors {
   _$ReviewThirdErrorsProxy(this._target, this.aopInvoker);
 
-  final _i20.ReviewThirdErrors _target;
+  final _i21.ReviewThirdErrors _target;
 
   @override
   final _i1.ProxyInvoker aopInvoker;
@@ -1025,10 +1112,10 @@ class _$ReviewThirdErrorsProxy
 /// time (each member says what the build found for it).
 class _$SessionControllerProxy
     with _i1.AdvisedWrapper
-    implements _i21.SessionController {
+    implements _i22.SessionController {
   _$SessionControllerProxy(this._target, this.aopInvoker);
 
-  final _i21.SessionController _target;
+  final _i22.SessionController _target;
 
   @override
   final _i1.ProxyInvoker aopInvoker;
@@ -1091,10 +1178,10 @@ class _$SessionControllerProxy
 /// (each member says what the build found for it).
 class _$TraceFilterProxy
     with _i1.AdvisedWrapper
-    implements _i22.TraceFilter, _i23.WebFilter {
+    implements _i23.TraceFilter, _i24.WebFilter {
   _$TraceFilterProxy(this._target, this.aopInvoker);
 
-  final _i22.TraceFilter _target;
+  final _i23.TraceFilter _target;
 
   @override
   final _i1.ProxyInvoker aopInvoker;
@@ -1109,8 +1196,8 @@ class _$TraceFilterProxy
   @override
   _i3.Future<void> doFilter(
     _i9.ServerHttpRequest request,
-    _i24.ServerHttpResponse response,
-    _i23.WebFilterChain chain,
+    _i25.ServerHttpResponse response,
+    _i24.WebFilterChain chain,
   ) => this.aopInvoker.invokeAsync<void>(
     proxy: this,
     target: this._target,
@@ -1118,8 +1205,8 @@ class _$TraceFilterProxy
     arguments: [request, response, chain],
     original: (args) => this._target.doFilter(
       (args[0] as _i9.ServerHttpRequest),
-      (args[1] as _i24.ServerHttpResponse),
-      (args[2] as _i23.WebFilterChain),
+      (args[1] as _i25.ServerHttpResponse),
+      (args[2] as _i24.WebFilterChain),
     ),
   );
 }

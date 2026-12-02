@@ -118,6 +118,57 @@ class Config {
       expect(await compileErrors({'lib/src/service.dart': source}), isEmpty);
     });
 
+    test("a method marked on an interface keeps the interface's marked "
+        "annotations and the override's own, on itself and its "
+        'parameters', () async {
+      const source = r"""
+@BeanMethodAnnotation()
+class Route {
+  const Route(this.path);
+  final String path;
+}
+
+class Tag {
+  const Tag(this.name);
+  final String name;
+}
+
+@Route('/api')
+@Tag('on the interface, not marked')
+abstract interface class Api {
+  @Route('/items')
+  Future<String> item(@Tag('interface') int id, {@Tag('named') int? size});
+}
+
+@Component()
+class ApiImpl implements Api {
+  @Tag('override')
+  @override
+  Future<String> item(@Tag('positional') int key, {@Tag('mine') int? size}) async => '$key';
+}
+""";
+      final output = await generateModule(source);
+      expect(
+        output,
+        hasCode(
+          "IntrospectedParameter(r'id', type: ClassType<int>(), isRequired: "
+          "true, annotations: [Tag(r'positional'), Tag(r'interface')]), "
+          "IntrospectedParameter(r'size', type: ClassType<int>(nullable: "
+          "true), symbol: #size, annotations: [Tag(r'mine'), Tag(r'named')])",
+        ),
+      );
+      expect(
+        output,
+        matches(
+          RegExp(
+            r"annotations:\[Tag\(r'override'\),Route\(r'/items'\)\],"
+            r"declaringTypeAnnotations:\[Route\(r'/api'\)\]\)",
+          ),
+        ),
+      );
+      expect(await compileErrors({'lib/src/service.dart': source}), isEmpty);
+    });
+
     test(
       'named parameters, the result type and annotated parameters',
       () async {

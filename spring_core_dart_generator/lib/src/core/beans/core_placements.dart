@@ -764,9 +764,9 @@ final class _ConstraintPlacement extends AnnotationPlacement {
     }
   }
 
-  // A parameter of a component's method the framework does not call is
-  // checked by method validation: on a class with `@Validated`, or on a
-  // base of one.
+  // A parameter of a component's method the framework does not call (nor
+  // a method it overrides, an HTTP service interface's call) is checked by
+  // method validation: on a class with `@Validated`, or on a base of one.
   @override
   PlacementOwner? owner(AnnotationSite site) {
     final executable = site.executable;
@@ -778,11 +778,7 @@ final class _ConstraintPlacement extends AnnotationPlacement {
         executable.isStatic ||
         owner is! ClassElement ||
         !_component.hasAnnotationOf(owner) ||
-        executable.metadata.annotations.any((annotation) {
-          final element = annotation.computeConstantValue()?.type?.element;
-          return element != null &&
-              _beanMethodAnnotation.hasAnnotationOf(element);
-        })) {
+        calledByFramework(executable)) {
       return null;
     }
     return const PredicateOwner(_isValidatedClass);
