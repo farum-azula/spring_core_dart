@@ -352,7 +352,13 @@ class InboxHealthIndicator extends HealthIndicator {
   test('/actuator/health through the web starter, with an indicator', () async {
     await app.mockMvc
         .get('/actuator/health')
-        .andExpect(status: 200, json: {'status': 'UP'});
+        .andExpect(
+          status: 200,
+          json: {
+            'status': 'UP',
+            'groups': ['liveness', 'readiness'],
+          },
+        );
     expect(app, hasSingleBean<InboxHealthIndicator>());
   });
 ''',

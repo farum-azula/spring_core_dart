@@ -469,7 +469,7 @@ final class CacheInterceptor implements MethodInterceptor {
     );
     if (hit != null && !hasPut) {
       call.afterInvocation(hit.value, const {});
-      return isAsync ? Future<Object?>.value(hit.value) : hit.value;
+      return isAsync ? Future<Object?>.syncValue(hit.value) : hit.value;
     }
 
     final missed = hit == null ? keys : const <CacheableOperation, Object?>{};

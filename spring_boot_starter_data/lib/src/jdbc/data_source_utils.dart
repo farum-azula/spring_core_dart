@@ -182,7 +182,7 @@ abstract final class DataSourceUtils {
   static Future<JdbcConnection> getConnection(DataSource dataSource) {
     final holder = currentHolder(dataSource);
     if (holder != null) {
-      return Future.value(holder.connection);
+      return Future.syncValue(holder.connection);
     }
     if (dataSource.sessionHooks.isEmpty) {
       return dataSource.getConnection();

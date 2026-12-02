@@ -595,9 +595,11 @@ void main() {
               200,
               reason: '${answer.headers['www-authenticate']}',
             );
+            // The role of the token, and the factor of the bearer
+            // authentication (Spring Security 7's FACTOR_BEARER).
             expect(answer.json, {
               'name': user.id,
-              'authorities': ['ROLE_editor'],
+              'authorities': ['ROLE_editor', 'FACTOR_BEARER'],
             });
 
             // Signed tokens too, of another role.

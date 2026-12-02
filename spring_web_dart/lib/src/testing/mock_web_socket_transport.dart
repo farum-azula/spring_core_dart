@@ -58,7 +58,7 @@ class MockWebSocketTransport implements WebSocketTransport {
   /// it does. This is how a test waits for a (re)connection.
   Future<MockWebSocket> get nextConnection {
     if (_taken < _connections.length) {
-      return Future.value(_connections[_taken++]);
+      return Future.syncValue(_connections[_taken++]);
     }
     final waiting = Completer<MockWebSocket>();
     _waiting.add(waiting);

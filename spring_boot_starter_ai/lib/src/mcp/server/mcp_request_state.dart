@@ -165,7 +165,7 @@ final class McpHmacRequestStateCodec implements McpRequestStateCodec {
   // in no other process.
   static Uint8List _processKey() => Sha256.hmac(
     IsolateInfo.processSecret,
-    utf8.encode('spring.ai.mcp.server.request-state'),
+    utf8.encode('MCP request states'),
   );
 
   @override

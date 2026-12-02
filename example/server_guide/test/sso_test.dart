@@ -98,7 +98,7 @@ final class FakeKeycloak {
 final class TrustingIdTokenDecoder implements OidcIdTokenDecoder {
   @override
   Future<OidcIdToken> decode(ClientRegistration registration, String value) =>
-      Future.value(OidcIdToken.parse(value));
+      Future.syncValue(OidcIdToken.parse(value));
 }
 
 /// The native apps' access tokens: a few known ones, as Keycloak would

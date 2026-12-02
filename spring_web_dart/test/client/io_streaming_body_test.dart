@@ -198,7 +198,7 @@ void main() {
   test('a stream is listened to only when it is written', () async {
     var listened = false;
     final body = StreamingBody(
-      Stream.fromFuture(Future.value(<int>[1, 2, 3])).map((chunk) {
+      Stream.fromFuture(Future.syncValue(<int>[1, 2, 3])).map((chunk) {
         listened = true;
         return chunk;
       }),

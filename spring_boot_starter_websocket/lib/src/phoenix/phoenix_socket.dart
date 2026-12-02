@@ -514,7 +514,7 @@ final class PhoenixChannelSession {
       return Future.error(_endedError());
     }
     if (_state == PhoenixChannelState.joined) {
-      return Future.value(_response);
+      return Future.syncValue(_response);
     }
     final waiting = _join;
     if (waiting != null && !waiting.isCompleted) {

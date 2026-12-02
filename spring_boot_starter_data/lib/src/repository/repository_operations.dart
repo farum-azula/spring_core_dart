@@ -1061,7 +1061,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     _requireLocks(lock, tree.methodName);
     final limit = window.limit;
     if (limit == 0) {
-      return Future.value(<T>[]);
+      return Future.syncValue(<T>[]);
     }
     return store
         .find<T>(
@@ -1279,7 +1279,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
   // (Spring Data JDBC's IdGeneratingEntityCallback).
   Future<T> _withSequenceId(T aggregate, Sequence sequence) {
     if (!entity.idProperty!.isUnsetId(converter.idOf(entity, aggregate))) {
-      return Future.value(aggregate);
+      return Future.syncValue(aggregate);
     }
     final source = store;
     if (source is! SequenceDataStore) {

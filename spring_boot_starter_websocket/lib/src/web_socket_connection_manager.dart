@@ -201,7 +201,7 @@ final class WebSocketConnectionManager {
   Future<WebSocketSession> _awaitConnection() {
     final connection = _connection;
     if (connection != null) {
-      return Future.value(connection);
+      return Future.syncValue(connection);
     }
     final waiter = Completer<WebSocketSession>();
     _waiters.add(waiter);
@@ -282,7 +282,7 @@ final class WebSocketConnectionManager {
     }
     final connection = _connection;
     if (connection != null) {
-      return Future.value(connection);
+      return Future.syncValue(connection);
     }
     final pending = _pending;
     if (pending != null) {

@@ -743,7 +743,7 @@ final class InMemoryDataStore
       '${sequence.schema == null ? '' : '${sequence.schema}.'}'
       '${sequence.value}',
     );
-    return Future.value(value);
+    return Future.syncValue(value);
   }
 
   @override
