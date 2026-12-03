@@ -12,8 +12,12 @@ import 'package:spring_boot_starter_telegram/src/chats/chats.dart';
 import 'package:spring_boot_starter_telegram/src/client/client.dart';
 import 'package:spring_boot_starter_telegram/src/commands/commands.dart';
 import 'package:spring_boot_starter_telegram/src/dispatch/dispatch.dart';
+import 'package:spring_boot_starter_telegram/src/health/health.dart';
+import 'package:spring_boot_starter_telegram/src/observation/observation.dart';
+import 'package:spring_boot_starter_telegram/src/ratelimit/rate_limit.dart';
 import 'package:spring_boot_starter_telegram/src/security/security.dart';
 import 'package:spring_boot_starter_telegram/src/security/telegram_scope.dart';
+import 'package:spring_boot_starter_telegram/src/settings/settings.dart';
 import 'package:spring_boot_starter_telegram/src/updates/polling/polling.dart';
 import 'package:spring_boot_starter_telegram/src/updates/webhook/webhook.dart';
 
@@ -137,4 +141,84 @@ final BeanModule springBootStarterTelegramCommandsAutoConfiguration =
       'springBootStarterTelegramCommandsAutoConfiguration',
       const [],
       imports: [telegramCommandsBeans],
+    );
+
+/// The bot's profile (`spring.telegram.bot.profile.*`: its name and
+/// descriptions per language) and settings (`spring.telegram.bot
+/// .settings.*`, `setMySettings`), set at the start where they differ. In
+/// the build unless `spring.telegram.bot.settings.register` is `false`.
+@AutoConfigurationModule(
+  after: ['springBootStarterTelegramAutoConfiguration'],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'spring.telegram.bot.settings.register',
+    whenMissing: BuildInclusion.always,
+  ),
+)
+final BeanModule springBootStarterTelegramSettingsAutoConfiguration =
+    BeanModule(
+      'springBootStarterTelegramSettingsAutoConfiguration',
+      const [],
+      imports: [telegramSettingsBeans],
+    );
+
+/// The bot's observations in the application's `ObservationRegistry`:
+/// `telegram.bot.updates` (by kind and outcome, the handler's time) and
+/// `telegram.bot.api.calls` (by method and error). Nothing is recorded
+/// while the registry has no handler. In the build unless
+/// `spring.telegram.bot.observations.enabled` is `false`.
+@AutoConfigurationModule(
+  after: ['springBootStarterTelegramAutoConfiguration'],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'spring.telegram.bot.observations.enabled',
+    whenMissing: BuildInclusion.always,
+  ),
+)
+final BeanModule springBootStarterTelegramObservationAutoConfiguration =
+    BeanModule(
+      'springBootStarterTelegramObservationAutoConfiguration',
+      const [],
+      imports: [telegramObservationBeans],
+    );
+
+/// The actuator's `telegram` health: `getMe` (cached), and with a webhook
+/// its waiting updates and last delivery error. In the build unless
+/// `management.health.telegram.enabled` is `false`.
+@AutoConfigurationModule(
+  after: [
+    'springBootStarterTelegramAutoConfiguration',
+    'springBootStarterTelegramPollingAutoConfiguration',
+    'springBootStarterTelegramWebhookAutoConfiguration',
+  ],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'management.health.telegram.enabled',
+    whenMissing: BuildInclusion.always,
+  ),
+)
+final BeanModule springBootStarterTelegramHealthAutoConfiguration = BeanModule(
+  'springBootStarterTelegramHealthAutoConfiguration',
+  const [],
+  imports: [telegramHealthBeans],
+);
+
+/// The limits of `@RateLimiter` on the bot's handlers (a press past one
+/// gets an alert, a message a reply), in the application's
+/// `RateLimitStore` or in memory. In the build unless
+/// `spring.telegram.bot.rate-limit.enabled` is `false`, and then a
+/// `@RateLimiter` on a bot's handler stops the start.
+@AutoConfigurationModule(
+  after: ['springBootStarterTelegramSecurityAutoConfiguration'],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'spring.telegram.bot.rate-limit.enabled',
+    whenMissing: BuildInclusion.always,
+  ),
+)
+final BeanModule springBootStarterTelegramRateLimitAutoConfiguration =
+    BeanModule(
+      'springBootStarterTelegramRateLimitAutoConfiguration',
+      const [],
+      imports: [telegramRateLimitBeans],
     );

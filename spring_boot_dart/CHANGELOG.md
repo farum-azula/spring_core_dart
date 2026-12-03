@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `@RateLimiter` is here (it was the web starter's): the web starter reads it on controllers, the Telegram starter on a bot's handlers. `spring_boot_starter_web` re-exports it, so its users' imports stay; regenerate.
+
 - `spring.json.factory.constraints.read.*` (`max-nesting-depth` 500, `max-document-length` and `max-token-count` -1, `max-number-length` 1000, `max-string-length` 100000000, `max-name-length` 50000) and `spring.json.factory.constraints.write.max-nesting-depth` (500), Spring Boot 4.1's `spring.jackson.factory.constraints.*`, set the `ObjectMapper`'s read and write constraints.
 - `SPRING_APPLICATION_JSON` / `spring.application.json`: a `null`, `{}` or `[]` value gives its key an empty value (`""`), as Spring Boot 4.2, where it was the value itself (an empty map or list, or no value); an empty object adds no property source.
 - `@DefaultValue` resolves `${...}` placeholders before converting, as Spring Boot 4.2 (`@DefaultValue(r'${shop.timeout:10s}')`); an unresolvable one is kept as written, as in a property value.

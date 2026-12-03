@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
+import 'package:spring_boot_starter_telegram/src/client/bot_api_interceptor.dart';
 import 'package:spring_boot_starter_telegram/src/client/bot_api_transport.dart';
 import 'package:spring_boot_starter_telegram/src/client/bot_token.dart';
 import 'package:spring_boot_starter_telegram/src/client/http_bot_api_transport.dart';
@@ -77,9 +78,11 @@ class TelegramClientConfiguration {
     BotApiTransport transport,
     TelegramBotProperties properties,
     List<TelegramErrorClassifier> classifiers,
+    List<BotApiInterceptor> interceptors,
   ) => TelegramClient(
     transport,
     classifiers: classifiers,
+    interceptors: interceptors,
     limiter: MessageSendLimiter(
       messagesPerSecond: properties.client.messagesPerSecond,
     ),

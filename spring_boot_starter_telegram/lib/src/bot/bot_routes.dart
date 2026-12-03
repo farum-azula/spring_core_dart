@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_annotations.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
+import 'package:spring_boot_starter_telegram/src/bot/media_group.dart';
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
 import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
 import 'package:spring_boot_starter_telegram/src/messaging/destination_pattern.dart';
@@ -240,6 +241,7 @@ final class MenuCommand {
     required this.scope,
     required this.filters,
     required this.handler,
+    this.ephemeral = false,
   });
 
   /// The command, with its `/`.
@@ -248,6 +250,9 @@ final class MenuCommand {
   /// What the menu says of it: a text, or a message key (`{commands.note}`);
   /// `null`: the command stays out of the menu.
   final String? description;
+
+  /// Whether it answers with a message only its sender sees.
+  final bool ephemeral;
 
   /// The scope it was given; `null`: derived from [filters].
   final BotCommandScope? scope;
@@ -272,7 +277,8 @@ final class BotRoute implements MessageRoute {
     required this.conditions,
     required this.matcher,
     this.menu,
-  });
+    Set<Object>? routingKeys,
+  }) : routingKeys = routingKeys ?? (kinds.isEmpty ? null : kinds);
 
   @override
   final int order;
@@ -306,9 +312,10 @@ final class BotRoute implements MessageRoute {
     {for (final condition in conditions) condition.key}.join('|'),
   );
 
-  /// Its kinds of update; `null` (any kind) for a route of every kind.
+  /// Its kinds of update (`MediaGroup` for an album's); `null` (any) for
+  /// a route of every kind.
   @override
-  late final Set<Object>? routingKeys = kinds.isEmpty ? null : kinds;
+  final Set<Object>? routingKeys;
 
   @override
   FutureOr<Map<String, String>?> match(GenericMessage<Object?> message) {
@@ -406,7 +413,29 @@ abstract base class _BotRouteCompiler<A extends BotMapping>
       for (final factory in factories)
         ?factory.create(filters, endpoint, problems),
     ];
-    return route(mapping, controller, endpoint, filters, conditions, problems);
+    final built = route(
+      mapping,
+      controller,
+      endpoint,
+      filters,
+      conditions,
+      problems,
+    );
+    if (built != null &&
+        (filters.chats.isNotEmpty ||
+            filters.channels.isNotEmpty ||
+            filters.topic != null) &&
+        built.kinds.isNotEmpty &&
+        built.kinds.every((k) => chatlessPayloads.contains(k.payloadType))) {
+      problems.add(
+        '${endpoint.description}: '
+        '${built.kinds.map((k) => k.apiName).join(' and ')} updates come '
+        "from no chat, so its filters on chats (its own or its class's) "
+        'never hold; put them on the routes that have a chat',
+      );
+      return null;
+    }
+    return built;
   }
 
   /// Whether the updates of this kind have a sender (a channel post has
@@ -487,6 +516,7 @@ final class CommandRouteCompiler extends _BotRouteCompiler<CommandMapping> {
           ? MenuCommand(
               command: name,
               description: mapping.description,
+              ephemeral: mapping.ephemeral,
               scope: mapping.scope ?? controller?.commandScope,
               filters: filters,
               handler: endpoint.description,
@@ -689,6 +719,8 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
         kinds: const {},
         conditions: conditions,
         matcher: (message, context) => const {},
+        // Any update's, an album's only through its MediaGroup routes.
+        routingKeys: UpdateKind.values.toSet(),
       );
     }
     for (final parameter in endpoint.parameters) {
@@ -710,6 +742,20 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
           kinds: picked,
           conditions: conditions,
           matcher: (message, context) => const {},
+        );
+      }
+      if (type == MediaGroup) {
+        final kind = mapping.update ?? UpdateKind.message;
+        return BotRoute(
+          order: BotRouteOrder.byType,
+          specificity: 10,
+          kindKey: ('album', kind.apiName),
+          description: '@UpdateMapping() of MediaGroup',
+          kinds: {kind},
+          conditions: conditions,
+          matcher: (message, context) =>
+              context.mediaGroup == null ? null : const {},
+          routingKeys: const {MediaGroup},
         );
       }
       final content = messageContents[type];
@@ -736,7 +782,8 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
     problems.add(
       '${endpoint.description}: @UpdateMapping() needs a parameter of an '
       "update's type (CallbackQuery, PollAnswer, ...) or of a message's "
-      'content (Contact, Location, List<PhotoSize>, String, ...)',
+      'content (Contact, Location, List<PhotoSize>, String, ...), or a '
+      'MediaGroup',
     );
     return null;
   }

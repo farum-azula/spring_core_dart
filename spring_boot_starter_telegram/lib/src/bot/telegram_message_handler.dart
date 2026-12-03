@@ -6,12 +6,14 @@ import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_returns.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_router.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_routes.dart';
+import 'package:spring_boot_starter_telegram/src/bot/media_group.dart';
 import 'package:spring_boot_starter_telegram/src/bot/update_interceptor.dart';
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
 import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
 import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
 import 'package:spring_boot_starter_telegram/src/messaging/method_message_handler.dart';
+import 'package:spring_boot_starter_telegram/src/ratelimit/bot_rate_limit_interceptor.dart';
 import 'package:spring_boot_starter_telegram/src/security/sender_conditions.dart';
 import 'package:spring_security_core/spring_security_core.dart'
     show MethodSecurityExpressionHandler;
@@ -125,15 +127,31 @@ final class TelegramMessageHandler implements InitializingBean {
          ],
          // The empty answer of a press first, so its afterCompletion runs
          // last: the interceptors' answers (a denial's alert) before it.
-         interceptors: [const CallbackAutoAnswer(), ...interceptors],
+         interceptors: [
+           const CallbackAutoAnswer(),
+           ...interceptors,
+           if (!interceptors.any((i) => i is BotRateLimitInterceptor))
+             const UnreadRateLimits(),
+         ],
          conversionService: conversionService,
          validator: validator,
        );
 
+  /// The kinds of update whose albums a route takes (`MediaGroup`): only
+  /// theirs are collected.
+  late final Set<UpdateKind> mediaGroupKinds = {
+    for (final mapped in handler.handlers)
+      if (mapped.route case BotRoute(:final kinds, :final routingKeys?)
+          when routingKeys.contains(MediaGroup))
+        ...kinds,
+  };
+
   // The routing key of an update: its kind (the routes of other kinds are
-  // never asked).
-  static Object? _kindOf(GenericMessage<Object?> message) =>
-      BotContext.of(message).kind;
+  // never asked), or `MediaGroup` for an album.
+  static Object? _kindOf(GenericMessage<Object?> message) {
+    final context = BotContext.of(message);
+    return context.mediaGroup == null ? context.kind : MediaGroup;
+  }
 
   static List<MessageRouteCompiler> _compilers(
     List<RouteConditionFactory> factories,
@@ -197,9 +215,22 @@ final class TelegramMessageHandler implements InitializingBean {
   /// Handles [update] in its zone (`BotContext.current`), through the
   /// [updateInterceptors]: `false` when no route takes it (logged at
   /// debug). An exception no `@MessageExceptionHandler` takes is thrown,
-  /// after the press of a button was answered.
-  Future<bool> handleUpdate(Update update) {
-    final message = botMessageOf(update, client, botUsername: botUsername);
+  /// after the press of a button was answered. [received] runs from when
+  /// the update came (`BotContext.age`); from now without one. With
+  /// [mediaGroup], [update] (its first message's) is the album's: only
+  /// the routes of a `MediaGroup` take it.
+  Future<bool> handleUpdate(
+    Update update, {
+    Stopwatch? received,
+    MediaGroup? mediaGroup,
+  }) {
+    final message = botMessageOf(
+      update,
+      client,
+      botUsername: botUsername,
+      received: received,
+      mediaGroup: mediaGroup,
+    );
     final context = BotContext.of(message);
     Future<bool> proceed(int index) => index < updateInterceptors.length
         ? updateInterceptors[index].intercept(

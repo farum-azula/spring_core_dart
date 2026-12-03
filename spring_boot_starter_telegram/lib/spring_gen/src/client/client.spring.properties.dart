@@ -9,7 +9,9 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i3;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i4;
+import 'package:spring_boot_dart/src/properties/rate_limit_properties.dart'
+    as _i3;
 import 'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart'
     as _i1;
 import 'package:spring_boot_starter_telegram/src/dispatch/update_dispatcher.dart'
@@ -42,142 +44,259 @@ void _$set15(_i1.TelegramBotProperties object, Object? value) =>
 Object? _$get16(_i1.TelegramBotProperties object) => object.commands;
 void _$set17(_i1.TelegramBotProperties object, Object? value) =>
     object.commands = (value as _i1.TelegramCommandsProperties);
-Object? _$get18(_i1.TelegramBotProperties object) => object.ordering;
+Object? _$get18(_i1.TelegramBotProperties object) => object.languages;
 void _$set19(_i1.TelegramBotProperties object, Object? value) =>
-    object.ordering = (value as _i2.UpdateOrdering);
-Object? _$get20(_i1.TelegramBotProperties object) => object.concurrency;
+    object.languages = (value as List<String>);
+Object? _$get20(_i1.TelegramBotProperties object) => object.profile;
 void _$set21(_i1.TelegramBotProperties object, Object? value) =>
-    object.concurrency = (value as int);
-Object? _$get22(_i1.TelegramBotProperties object) => object.admins;
+    object.profile = (value as _i1.TelegramProfileProperties);
+Object? _$get22(_i1.TelegramBotProperties object) => object.settings;
 void _$set23(_i1.TelegramBotProperties object, Object? value) =>
-    object.admins = (value as List<int>);
-Object? _$get24(_i1.TelegramBotProperties object) => object.security;
+    object.settings = (value as _i1.TelegramSettingsProperties);
+Object? _$get24(_i1.TelegramBotProperties object) => object.ordering;
 void _$set25(_i1.TelegramBotProperties object, Object? value) =>
-    object.security = (value as _i1.TelegramSecurityProperties);
-Object? _$get26(_i1.TelegramBotProperties object) => object.chats;
+    object.ordering = (value as _i2.UpdateOrdering);
+Object? _$get26(_i1.TelegramBotProperties object) => object.concurrency;
 void _$set27(_i1.TelegramBotProperties object, Object? value) =>
+    object.concurrency = (value as int);
+Object? _$get28(_i1.TelegramBotProperties object) => object.mediaGroupWindow;
+void _$set29(_i1.TelegramBotProperties object, Object? value) =>
+    object.mediaGroupWindow = (value as Duration);
+Object? _$get30(_i1.TelegramBotProperties object) => object.admins;
+void _$set31(_i1.TelegramBotProperties object, Object? value) =>
+    object.admins = (value as List<int>);
+Object? _$get32(_i1.TelegramBotProperties object) => object.security;
+void _$set33(_i1.TelegramBotProperties object, Object? value) =>
+    object.security = (value as _i1.TelegramSecurityProperties);
+Object? _$get34(_i1.TelegramBotProperties object) => object.chats;
+void _$set35(_i1.TelegramBotProperties object, Object? value) =>
     object.chats = (value as _i1.TelegramChatsProperties);
-_i1.TelegramBotProperties _$create28(
+Object? _$get36(_i1.TelegramBotProperties object) => object.rateLimit;
+void _$set37(_i1.TelegramBotProperties object, Object? value) =>
+    object.rateLimit = (value as _i1.TelegramRateLimitProperties);
+Object? _$get38(_i1.TelegramBotProperties object) => object.observations;
+void _$set39(_i1.TelegramBotProperties object, Object? value) =>
+    object.observations = (value as _i1.TelegramObservationsProperties);
+_i1.TelegramBotProperties _$create40(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.TelegramBotProperties();
-Object? _$get29(_i1.TelegramClientProperties object) => object.baseUrl;
-void _$set30(_i1.TelegramClientProperties object, Object? value) =>
+Object? _$get41(_i1.TelegramClientProperties object) => object.baseUrl;
+void _$set42(_i1.TelegramClientProperties object, Object? value) =>
     object.baseUrl = (value as String);
-Object? _$get31(_i1.TelegramClientProperties object) => object.maxRetries;
-void _$set32(_i1.TelegramClientProperties object, Object? value) =>
+Object? _$get43(_i1.TelegramClientProperties object) => object.maxRetries;
+void _$set44(_i1.TelegramClientProperties object, Object? value) =>
     object.maxRetries = (value as int);
-Object? _$get33(_i1.TelegramClientProperties object) =>
+Object? _$get45(_i1.TelegramClientProperties object) =>
     object.messagesPerSecond;
-void _$set34(_i1.TelegramClientProperties object, Object? value) =>
+void _$set46(_i1.TelegramClientProperties object, Object? value) =>
     object.messagesPerSecond = (value as int);
-Object? _$get35(_i1.TelegramClientProperties object) => object.readTimeout;
-void _$set36(_i1.TelegramClientProperties object, Object? value) =>
+Object? _$get47(_i1.TelegramClientProperties object) => object.readTimeout;
+void _$set48(_i1.TelegramClientProperties object, Object? value) =>
     object.readTimeout = (value as Duration);
-_i1.TelegramClientProperties _$create37(
+_i1.TelegramClientProperties _$create49(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.TelegramClientProperties();
-Object? _$get38(_i1.TelegramPollingProperties object) => object.timeout;
-void _$set39(_i1.TelegramPollingProperties object, Object? value) =>
+Object? _$get50(_i1.TelegramPollingProperties object) => object.timeout;
+void _$set51(_i1.TelegramPollingProperties object, Object? value) =>
     object.timeout = (value as Duration);
-Object? _$get40(_i1.TelegramPollingProperties object) => object.limit;
-void _$set41(_i1.TelegramPollingProperties object, Object? value) =>
+Object? _$get52(_i1.TelegramPollingProperties object) => object.limit;
+void _$set53(_i1.TelegramPollingProperties object, Object? value) =>
     object.limit = (value as int);
-Object? _$get42(_i1.TelegramPollingProperties object) =>
+Object? _$get54(_i1.TelegramPollingProperties object) =>
     object.dropPendingUpdates;
-void _$set43(_i1.TelegramPollingProperties object, Object? value) =>
+void _$set55(_i1.TelegramPollingProperties object, Object? value) =>
     object.dropPendingUpdates = (value as bool);
-_i1.TelegramPollingProperties _$create44(
+_i1.TelegramPollingProperties _$create56(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.TelegramPollingProperties();
-Object? _$get45(_i1.TelegramWebhookProperties object) => object.path;
-void _$set46(_i1.TelegramWebhookProperties object, Object? value) =>
-    object.path = (value as String);
-Object? _$get47(_i1.TelegramWebhookProperties object) => object.secretToken;
-void _$set48(_i1.TelegramWebhookProperties object, Object? value) =>
-    object.secretToken = (value as String?);
-Object? _$get49(_i1.TelegramWebhookProperties object) => object.url;
-void _$set50(_i1.TelegramWebhookProperties object, Object? value) =>
-    object.url = (value as String?);
-Object? _$get51(_i1.TelegramWebhookProperties object) => object.register;
-void _$set52(_i1.TelegramWebhookProperties object, Object? value) =>
-    object.register = (value as bool);
-Object? _$get53(_i1.TelegramWebhookProperties object) => object.allowedNetworks;
-void _$set54(_i1.TelegramWebhookProperties object, Object? value) =>
-    object.allowedNetworks = (value as List<String>);
-Object? _$get55(_i1.TelegramWebhookProperties object) => object.replyInResponse;
-void _$set56(_i1.TelegramWebhookProperties object, Object? value) =>
-    object.replyInResponse = (value as bool);
-Object? _$get57(_i1.TelegramWebhookProperties object) => object.maxConnections;
+Object? _$get57(_i1.TelegramWebhookProperties object) => object.path;
 void _$set58(_i1.TelegramWebhookProperties object, Object? value) =>
-    object.maxConnections = (value as int);
-Object? _$get59(_i1.TelegramWebhookProperties object) =>
-    object.dropPendingUpdates;
+    object.path = (value as String);
+Object? _$get59(_i1.TelegramWebhookProperties object) => object.secretToken;
 void _$set60(_i1.TelegramWebhookProperties object, Object? value) =>
+    object.secretToken = (value as String?);
+Object? _$get61(_i1.TelegramWebhookProperties object) => object.url;
+void _$set62(_i1.TelegramWebhookProperties object, Object? value) =>
+    object.url = (value as String?);
+Object? _$get63(_i1.TelegramWebhookProperties object) => object.register;
+void _$set64(_i1.TelegramWebhookProperties object, Object? value) =>
+    object.register = (value as bool);
+Object? _$get65(_i1.TelegramWebhookProperties object) => object.allowedNetworks;
+void _$set66(_i1.TelegramWebhookProperties object, Object? value) =>
+    object.allowedNetworks = (value as List<String>);
+Object? _$get67(_i1.TelegramWebhookProperties object) => object.replyInResponse;
+void _$set68(_i1.TelegramWebhookProperties object, Object? value) =>
+    object.replyInResponse = (value as bool);
+Object? _$get69(_i1.TelegramWebhookProperties object) => object.maxConnections;
+void _$set70(_i1.TelegramWebhookProperties object, Object? value) =>
+    object.maxConnections = (value as int);
+Object? _$get71(_i1.TelegramWebhookProperties object) =>
+    object.dropPendingUpdates;
+void _$set72(_i1.TelegramWebhookProperties object, Object? value) =>
     object.dropPendingUpdates = (value as bool);
-_i1.TelegramWebhookProperties _$create61(
+_i1.TelegramWebhookProperties _$create73(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.TelegramWebhookProperties();
-Object? _$get62(_i1.TelegramCommandsProperties object) => object.register;
-void _$set63(_i1.TelegramCommandsProperties object, Object? value) =>
+Object? _$get74(_i1.TelegramCommandsProperties object) => object.register;
+void _$set75(_i1.TelegramCommandsProperties object, Object? value) =>
     object.register = (value as bool);
-Object? _$get64(_i1.TelegramCommandsProperties object) => object.languages;
-void _$set65(_i1.TelegramCommandsProperties object, Object? value) =>
-    object.languages = (value as List<String>);
-_i1.TelegramCommandsProperties _$create66(
+_i1.TelegramCommandsProperties _$create76(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.TelegramCommandsProperties();
-Object? _$get67(_i1.TelegramSecurityProperties object) => object.enabled;
-void _$set68(_i1.TelegramSecurityProperties object, Object? value) =>
+Object? _$get77(_i1.TelegramProfileProperties object) => object.name;
+void _$set78(_i1.TelegramProfileProperties object, Object? value) =>
+    object.name = (value as String?);
+Object? _$get79(_i1.TelegramProfileProperties object) => object.description;
+void _$set80(_i1.TelegramProfileProperties object, Object? value) =>
+    object.description = (value as String?);
+Object? _$get81(_i1.TelegramProfileProperties object) =>
+    object.shortDescription;
+void _$set82(_i1.TelegramProfileProperties object, Object? value) =>
+    object.shortDescription = (value as String?);
+_i1.TelegramProfileProperties _$create83(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.TelegramProfileProperties();
+Object? _$get84(_i1.TelegramSettingsProperties object) => object.register;
+void _$set85(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.register = (value as bool);
+Object? _$get86(_i1.TelegramSettingsProperties object) =>
+    object.supportsInlineQueries;
+void _$set87(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.supportsInlineQueries = (value as bool?);
+Object? _$get88(_i1.TelegramSettingsProperties object) =>
+    object.inlineQueryPlaceholder;
+void _$set89(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.inlineQueryPlaceholder = (value as String?);
+Object? _$get90(_i1.TelegramSettingsProperties object) =>
+    object.needsInlineQueryLocation;
+void _$set91(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.needsInlineQueryLocation = (value as bool?);
+Object? _$get92(_i1.TelegramSettingsProperties object) =>
+    object.inlineFeedbackShareDenominator;
+void _$set93(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.inlineFeedbackShareDenominator = (value as int?);
+Object? _$get94(_i1.TelegramSettingsProperties object) => object.canJoinGroups;
+void _$set95(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.canJoinGroups = (value as bool?);
+Object? _$get96(_i1.TelegramSettingsProperties object) =>
+    object.canReadAllGroupMessages;
+void _$set97(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.canReadAllGroupMessages = (value as bool?);
+Object? _$get98(_i1.TelegramSettingsProperties object) =>
+    object.canConnectToBusiness;
+void _$set99(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.canConnectToBusiness = (value as bool?);
+Object? _$get100(_i1.TelegramSettingsProperties object) => object.canManageBots;
+void _$set101(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.canManageBots = (value as bool?);
+Object? _$get102(_i1.TelegramSettingsProperties object) =>
+    object.supportsGuestQueries;
+void _$set103(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.supportsGuestQueries = (value as bool?);
+Object? _$get104(_i1.TelegramSettingsProperties object) =>
+    object.supportsJoinRequestQueries;
+void _$set105(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.supportsJoinRequestQueries = (value as bool?);
+Object? _$get106(_i1.TelegramSettingsProperties object) =>
+    object.hasTopicsEnabled;
+void _$set107(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.hasTopicsEnabled = (value as bool?);
+Object? _$get108(_i1.TelegramSettingsProperties object) =>
+    object.allowsUsersToCreateTopics;
+void _$set109(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.allowsUsersToCreateTopics = (value as bool?);
+Object? _$get110(_i1.TelegramSettingsProperties object) =>
+    object.hasTopicSidebar;
+void _$set111(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.hasTopicSidebar = (value as bool?);
+Object? _$get112(_i1.TelegramSettingsProperties object) =>
+    object.canCommunicateWithBots;
+void _$set113(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.canCommunicateWithBots = (value as bool?);
+Object? _$get114(_i1.TelegramSettingsProperties object) =>
+    object.callbackQueryMode;
+void _$set115(_i1.TelegramSettingsProperties object, Object? value) =>
+    object.callbackQueryMode = (value as String?);
+Object? _$get116(_i1.TelegramSettingsProperties object) => object.isSet;
+_i1.TelegramSettingsProperties _$create117(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.TelegramSettingsProperties();
+Object? _$get118(_i1.TelegramSecurityProperties object) => object.enabled;
+void _$set119(_i1.TelegramSecurityProperties object, Object? value) =>
     object.enabled = (value as bool);
-_i1.TelegramSecurityProperties _$create69(
+_i1.TelegramSecurityProperties _$create120(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.TelegramSecurityProperties();
-Object? _$get70(_i1.TelegramChatsProperties object) => object.cacheTtl;
-void _$set71(_i1.TelegramChatsProperties object, Object? value) =>
+Object? _$get121(_i1.TelegramChatsProperties object) => object.cacheTtl;
+void _$set122(_i1.TelegramChatsProperties object, Object? value) =>
     object.cacheTtl = (value as Duration);
-Object? _$get72(_i1.TelegramChatsProperties object) => object.adminCache;
-void _$set73(_i1.TelegramChatsProperties object, Object? value) =>
+Object? _$get123(_i1.TelegramChatsProperties object) => object.adminCache;
+void _$set124(_i1.TelegramChatsProperties object, Object? value) =>
     object.adminCache = (value as Duration);
-Object? _$get74(_i1.TelegramChatsProperties object) => object.resolveAtStart;
-void _$set75(_i1.TelegramChatsProperties object, Object? value) =>
+Object? _$get125(_i1.TelegramChatsProperties object) => object.resolveAtStart;
+void _$set126(_i1.TelegramChatsProperties object, Object? value) =>
     object.resolveAtStart = (value as bool);
-_i1.TelegramChatsProperties _$create76(
+_i1.TelegramChatsProperties _$create127(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.TelegramChatsProperties();
+Object? _$get128(_i1.TelegramRateLimitProperties object) => object.enabled;
+void _$set129(_i1.TelegramRateLimitProperties object, Object? value) =>
+    object.enabled = (value as bool);
+Object? _$get130(_i1.TelegramRateLimitProperties object) =>
+    object.onStoreFailure;
+void _$set131(_i1.TelegramRateLimitProperties object, Object? value) =>
+    object.onStoreFailure = (value as _i3.RateLimitStoreFailure);
+Object? _$get132(_i1.TelegramRateLimitProperties object) =>
+    object.memoryMaxEntries;
+void _$set133(_i1.TelegramRateLimitProperties object, Object? value) =>
+    object.memoryMaxEntries = (value as int);
+_i1.TelegramRateLimitProperties _$create134(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.TelegramRateLimitProperties();
+Object? _$get135(_i1.TelegramObservationsProperties object) => object.enabled;
+void _$set136(_i1.TelegramObservationsProperties object, Object? value) =>
+    object.enabled = (value as bool);
+_i1.TelegramObservationsProperties _$create137(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.TelegramObservationsProperties();
 
 /// The binding of the `@ConfigurationProperties` classes of the module
 /// `telegramClientBeans`: the descriptions only its binder uses. The module
 /// hands them to the context.
-List<_i3.Introspection<Object>>
+List<_i4.Introspection<Object>>
 get $telegramClientBeansPropertiesIntrospections => [
-  const _i3.Introspection<_i1.TelegramBotProperties>(
+  const _i4.Introspection<_i1.TelegramBotProperties>(
     className: r'TelegramBotProperties',
     properties: [
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
         r'enabled',
-        typeInfo: _i3.ClassType<bool>(),
+        typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
         get: _$get0,
         set: _$set1,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
         r'token',
         nullable: true,
-        typeInfo: _i3.ClassType<String>(nullable: true),
+        typeInfo: _i4.ClassType<String>(nullable: true),
         get: _$get2,
         set: _$set3,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
         r'environment',
-        typeInfo: _i3.EnumType<_i1.TelegramEnvironment>(
+        typeInfo: _i4.EnumType<_i1.TelegramEnvironment>(
           _i1.TelegramEnvironment.values,
         ),
         hasInitialValue: true,
@@ -185,302 +304,280 @@ get $telegramClientBeansPropertiesIntrospections => [
         get: _$get4,
         set: _$set5,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
         r'client',
-        typeInfo: _i3.ClassType<_i1.TelegramClientProperties>(),
+        typeInfo: _i4.ClassType<_i1.TelegramClientProperties>(),
         get: _$get6,
         set: _$set7,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
         r'hosting',
-        typeInfo: _i3.EnumType<_i1.TelegramHosting>(_i1.TelegramHosting.values),
+        typeInfo: _i4.EnumType<_i1.TelegramHosting>(_i1.TelegramHosting.values),
         hasInitialValue: true,
         initialValue: _i1.TelegramHosting.self,
         get: _$get8,
         set: _$set9,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
         r'updates',
-        typeInfo: _i3.EnumType<_i1.TelegramUpdates>(_i1.TelegramUpdates.values),
+        typeInfo: _i4.EnumType<_i1.TelegramUpdates>(_i1.TelegramUpdates.values),
         hasInitialValue: true,
         initialValue: _i1.TelegramUpdates.polling,
         get: _$get10,
         set: _$set11,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
         r'polling',
-        typeInfo: _i3.ClassType<_i1.TelegramPollingProperties>(),
+        typeInfo: _i4.ClassType<_i1.TelegramPollingProperties>(),
         get: _$get12,
         set: _$set13,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
         r'webhook',
-        typeInfo: _i3.ClassType<_i1.TelegramWebhookProperties>(),
+        typeInfo: _i4.ClassType<_i1.TelegramWebhookProperties>(),
         get: _$get14,
         set: _$set15,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
         r'commands',
-        typeInfo: _i3.ClassType<_i1.TelegramCommandsProperties>(),
+        typeInfo: _i4.ClassType<_i1.TelegramCommandsProperties>(),
         get: _$get16,
         set: _$set17,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
-        r'ordering',
-        typeInfo: _i3.EnumType<_i2.UpdateOrdering>(_i2.UpdateOrdering.values),
-        hasInitialValue: true,
-        initialValue: _i2.UpdateOrdering.perChat,
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'languages',
+        typeInfo: _i4.ListType<String>(_i4.ClassType<String>()),
         get: _$get18,
         set: _$set19,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
-        r'concurrency',
-        typeInfo: _i3.ClassType<int>(),
-        hasInitialValue: true,
-        initialValue: 64,
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'profile',
+        typeInfo: _i4.ClassType<_i1.TelegramProfileProperties>(),
         get: _$get20,
         set: _$set21,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
-        r'admins',
-        typeInfo: _i3.ListType<int>(_i3.ClassType<int>()),
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'settings',
+        typeInfo: _i4.ClassType<_i1.TelegramSettingsProperties>(),
         get: _$get22,
         set: _$set23,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
-        r'security',
-        typeInfo: _i3.ClassType<_i1.TelegramSecurityProperties>(),
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'ordering',
+        typeInfo: _i4.EnumType<_i2.UpdateOrdering>(_i2.UpdateOrdering.values),
+        hasInitialValue: true,
+        initialValue: _i2.UpdateOrdering.perChat,
         get: _$get24,
         set: _$set25,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramBotProperties>(
-        r'chats',
-        typeInfo: _i3.ClassType<_i1.TelegramChatsProperties>(),
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'concurrency',
+        typeInfo: _i4.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 64,
         get: _$get26,
         set: _$set27,
       ),
-    ],
-    annotations: [_i3.ConfigurationProperties(r'spring.telegram.bot')],
-    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
-    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
-    instantiate: _i1.TelegramBotProperties.new,
-    constructor: _i3.IntrospectedConstructor<_i1.TelegramBotProperties>(
-      parameters: [],
-      create: _$create28,
-    ),
-  ),
-  const _i3.Introspection<_i1.TelegramClientProperties>(
-    className: r'TelegramClientProperties',
-    properties: [
-      _i3.IntrospectedProperty<_i1.TelegramClientProperties>(
-        r'baseUrl',
-        typeInfo: _i3.ClassType<String>(),
-        hasInitialValue: true,
-        initialValue: r'https://api.telegram.org',
-        get: _$get29,
-        set: _$set30,
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'mediaGroupWindow',
+        typeInfo: _i4.ClassType<Duration>(),
+        get: _$get28,
+        set: _$set29,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramClientProperties>(
-        r'maxRetries',
-        typeInfo: _i3.ClassType<int>(),
-        hasInitialValue: true,
-        initialValue: 3,
-        get: _$get31,
-        set: _$set32,
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'admins',
+        typeInfo: _i4.ListType<int>(_i4.ClassType<int>()),
+        get: _$get30,
+        set: _$set31,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramClientProperties>(
-        r'messagesPerSecond',
-        typeInfo: _i3.ClassType<int>(),
-        hasInitialValue: true,
-        initialValue: 30,
-        get: _$get33,
-        set: _$set34,
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'security',
+        typeInfo: _i4.ClassType<_i1.TelegramSecurityProperties>(),
+        get: _$get32,
+        set: _$set33,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramClientProperties>(
-        r'readTimeout',
-        typeInfo: _i3.ClassType<Duration>(),
-        get: _$get35,
-        set: _$set36,
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'chats',
+        typeInfo: _i4.ClassType<_i1.TelegramChatsProperties>(),
+        get: _$get34,
+        set: _$set35,
       ),
-    ],
-    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
-    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
-    instantiate: _i1.TelegramClientProperties.new,
-    constructor: _i3.IntrospectedConstructor<_i1.TelegramClientProperties>(
-      parameters: [],
-      create: _$create37,
-    ),
-  ),
-  const _i3.Introspection<_i1.TelegramPollingProperties>(
-    className: r'TelegramPollingProperties',
-    properties: [
-      _i3.IntrospectedProperty<_i1.TelegramPollingProperties>(
-        r'timeout',
-        typeInfo: _i3.ClassType<Duration>(),
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'rateLimit',
+        typeInfo: _i4.ClassType<_i1.TelegramRateLimitProperties>(),
+        get: _$get36,
+        set: _$set37,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramBotProperties>(
+        r'observations',
+        typeInfo: _i4.ClassType<_i1.TelegramObservationsProperties>(),
         get: _$get38,
         set: _$set39,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramPollingProperties>(
-        r'limit',
-        typeInfo: _i3.ClassType<int>(),
-        hasInitialValue: true,
-        initialValue: 100,
-        get: _$get40,
-        set: _$set41,
-      ),
-      _i3.IntrospectedProperty<_i1.TelegramPollingProperties>(
-        r'dropPendingUpdates',
-        typeInfo: _i3.ClassType<bool>(),
-        hasInitialValue: true,
-        initialValue: false,
-        get: _$get42,
-        set: _$set43,
-      ),
     ],
+    annotations: [_i4.ConfigurationProperties(r'spring.telegram.bot')],
     library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
-    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
-    instantiate: _i1.TelegramPollingProperties.new,
-    constructor: _i3.IntrospectedConstructor<_i1.TelegramPollingProperties>(
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramBotProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramBotProperties>(
       parameters: [],
-      create: _$create44,
+      create: _$create40,
     ),
   ),
-  const _i3.Introspection<_i1.TelegramWebhookProperties>(
-    className: r'TelegramWebhookProperties',
+  const _i4.Introspection<_i1.TelegramClientProperties>(
+    className: r'TelegramClientProperties',
     properties: [
-      _i3.IntrospectedProperty<_i1.TelegramWebhookProperties>(
-        r'path',
-        typeInfo: _i3.ClassType<String>(),
+      _i4.IntrospectedProperty<_i1.TelegramClientProperties>(
+        r'baseUrl',
+        typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
-        initialValue: r'/telegram',
+        initialValue: r'https://api.telegram.org',
+        get: _$get41,
+        set: _$set42,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramClientProperties>(
+        r'maxRetries',
+        typeInfo: _i4.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 3,
+        get: _$get43,
+        set: _$set44,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramClientProperties>(
+        r'messagesPerSecond',
+        typeInfo: _i4.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 30,
         get: _$get45,
         set: _$set46,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramWebhookProperties>(
-        r'secretToken',
-        nullable: true,
-        typeInfo: _i3.ClassType<String>(nullable: true),
+      _i4.IntrospectedProperty<_i1.TelegramClientProperties>(
+        r'readTimeout',
+        typeInfo: _i4.ClassType<Duration>(),
         get: _$get47,
         set: _$set48,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramWebhookProperties>(
-        r'url',
-        nullable: true,
-        typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get49,
-        set: _$set50,
+    ],
+    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramClientProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramClientProperties>(
+      parameters: [],
+      create: _$create49,
+    ),
+  ),
+  const _i4.Introspection<_i1.TelegramPollingProperties>(
+    className: r'TelegramPollingProperties',
+    properties: [
+      _i4.IntrospectedProperty<_i1.TelegramPollingProperties>(
+        r'timeout',
+        typeInfo: _i4.ClassType<Duration>(),
+        get: _$get50,
+        set: _$set51,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramWebhookProperties>(
-        r'register',
-        typeInfo: _i3.ClassType<bool>(),
+      _i4.IntrospectedProperty<_i1.TelegramPollingProperties>(
+        r'limit',
+        typeInfo: _i4.ClassType<int>(),
         hasInitialValue: true,
-        initialValue: true,
-        get: _$get51,
-        set: _$set52,
+        initialValue: 100,
+        get: _$get52,
+        set: _$set53,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramWebhookProperties>(
-        r'allowedNetworks',
-        typeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
-        get: _$get53,
-        set: _$set54,
-      ),
-      _i3.IntrospectedProperty<_i1.TelegramWebhookProperties>(
-        r'replyInResponse',
-        typeInfo: _i3.ClassType<bool>(),
+      _i4.IntrospectedProperty<_i1.TelegramPollingProperties>(
+        r'dropPendingUpdates',
+        typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
-        initialValue: true,
-        get: _$get55,
-        set: _$set56,
+        initialValue: false,
+        get: _$get54,
+        set: _$set55,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramWebhookProperties>(
-        r'maxConnections',
-        typeInfo: _i3.ClassType<int>(),
+    ],
+    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramPollingProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramPollingProperties>(
+      parameters: [],
+      create: _$create56,
+    ),
+  ),
+  const _i4.Introspection<_i1.TelegramWebhookProperties>(
+    className: r'TelegramWebhookProperties',
+    properties: [
+      _i4.IntrospectedProperty<_i1.TelegramWebhookProperties>(
+        r'path',
+        typeInfo: _i4.ClassType<String>(),
         hasInitialValue: true,
-        initialValue: 40,
+        initialValue: r'/telegram',
         get: _$get57,
         set: _$set58,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramWebhookProperties>(
-        r'dropPendingUpdates',
-        typeInfo: _i3.ClassType<bool>(),
-        hasInitialValue: true,
-        initialValue: false,
+      _i4.IntrospectedProperty<_i1.TelegramWebhookProperties>(
+        r'secretToken',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
         get: _$get59,
         set: _$set60,
       ),
-    ],
-    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
-    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
-    instantiate: _i1.TelegramWebhookProperties.new,
-    constructor: _i3.IntrospectedConstructor<_i1.TelegramWebhookProperties>(
-      parameters: [],
-      create: _$create61,
-    ),
-  ),
-  const _i3.Introspection<_i1.TelegramCommandsProperties>(
-    className: r'TelegramCommandsProperties',
-    properties: [
-      _i3.IntrospectedProperty<_i1.TelegramCommandsProperties>(
+      _i4.IntrospectedProperty<_i1.TelegramWebhookProperties>(
+        r'url',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get61,
+        set: _$set62,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramWebhookProperties>(
         r'register',
-        typeInfo: _i3.ClassType<bool>(),
+        typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get62,
-        set: _$set63,
+        get: _$get63,
+        set: _$set64,
       ),
-      _i3.IntrospectedProperty<_i1.TelegramCommandsProperties>(
-        r'languages',
-        typeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
-        get: _$get64,
-        set: _$set65,
+      _i4.IntrospectedProperty<_i1.TelegramWebhookProperties>(
+        r'allowedNetworks',
+        typeInfo: _i4.ListType<String>(_i4.ClassType<String>()),
+        get: _$get65,
+        set: _$set66,
       ),
-    ],
-    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
-    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
-    instantiate: _i1.TelegramCommandsProperties.new,
-    constructor: _i3.IntrospectedConstructor<_i1.TelegramCommandsProperties>(
-      parameters: [],
-      create: _$create66,
-    ),
-  ),
-  const _i3.Introspection<_i1.TelegramSecurityProperties>(
-    className: r'TelegramSecurityProperties',
-    properties: [
-      _i3.IntrospectedProperty<_i1.TelegramSecurityProperties>(
-        r'enabled',
-        typeInfo: _i3.ClassType<bool>(),
+      _i4.IntrospectedProperty<_i1.TelegramWebhookProperties>(
+        r'replyInResponse',
+        typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
         get: _$get67,
         set: _$set68,
       ),
+      _i4.IntrospectedProperty<_i1.TelegramWebhookProperties>(
+        r'maxConnections',
+        typeInfo: _i4.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 40,
+        get: _$get69,
+        set: _$set70,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramWebhookProperties>(
+        r'dropPendingUpdates',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: false,
+        get: _$get71,
+        set: _$set72,
+      ),
     ],
     library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
-    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
-    instantiate: _i1.TelegramSecurityProperties.new,
-    constructor: _i3.IntrospectedConstructor<_i1.TelegramSecurityProperties>(
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramWebhookProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramWebhookProperties>(
       parameters: [],
-      create: _$create69,
+      create: _$create73,
     ),
   ),
-  const _i3.Introspection<_i1.TelegramChatsProperties>(
-    className: r'TelegramChatsProperties',
+  const _i4.Introspection<_i1.TelegramCommandsProperties>(
+    className: r'TelegramCommandsProperties',
     properties: [
-      _i3.IntrospectedProperty<_i1.TelegramChatsProperties>(
-        r'cacheTtl',
-        typeInfo: _i3.ClassType<Duration>(),
-        get: _$get70,
-        set: _$set71,
-      ),
-      _i3.IntrospectedProperty<_i1.TelegramChatsProperties>(
-        r'adminCache',
-        typeInfo: _i3.ClassType<Duration>(),
-        get: _$get72,
-        set: _$set73,
-      ),
-      _i3.IntrospectedProperty<_i1.TelegramChatsProperties>(
-        r'resolveAtStart',
-        typeInfo: _i3.ClassType<bool>(),
+      _i4.IntrospectedProperty<_i1.TelegramCommandsProperties>(
+        r'register',
+        typeInfo: _i4.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
         get: _$get74,
@@ -488,11 +585,285 @@ get $telegramClientBeansPropertiesIntrospections => [
       ),
     ],
     library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
-    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
-    instantiate: _i1.TelegramChatsProperties.new,
-    constructor: _i3.IntrospectedConstructor<_i1.TelegramChatsProperties>(
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramCommandsProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramCommandsProperties>(
       parameters: [],
       create: _$create76,
     ),
+  ),
+  const _i4.Introspection<_i1.TelegramProfileProperties>(
+    className: r'TelegramProfileProperties',
+    properties: [
+      _i4.IntrospectedProperty<_i1.TelegramProfileProperties>(
+        r'name',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get77,
+        set: _$set78,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramProfileProperties>(
+        r'description',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get79,
+        set: _$set80,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramProfileProperties>(
+        r'shortDescription',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get81,
+        set: _$set82,
+      ),
+    ],
+    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramProfileProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramProfileProperties>(
+      parameters: [],
+      create: _$create83,
+    ),
+  ),
+  const _i4.Introspection<_i1.TelegramSettingsProperties>(
+    className: r'TelegramSettingsProperties',
+    properties: [
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'register',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get84,
+        set: _$set85,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'supportsInlineQueries',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get86,
+        set: _$set87,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'inlineQueryPlaceholder',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get88,
+        set: _$set89,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'needsInlineQueryLocation',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get90,
+        set: _$set91,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'inlineFeedbackShareDenominator',
+        nullable: true,
+        typeInfo: _i4.ClassType<int>(nullable: true),
+        get: _$get92,
+        set: _$set93,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'canJoinGroups',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get94,
+        set: _$set95,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'canReadAllGroupMessages',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get96,
+        set: _$set97,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'canConnectToBusiness',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get98,
+        set: _$set99,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'canManageBots',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get100,
+        set: _$set101,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'supportsGuestQueries',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get102,
+        set: _$set103,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'supportsJoinRequestQueries',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get104,
+        set: _$set105,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'hasTopicsEnabled',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get106,
+        set: _$set107,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'allowsUsersToCreateTopics',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get108,
+        set: _$set109,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'hasTopicSidebar',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get110,
+        set: _$set111,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'canCommunicateWithBots',
+        nullable: true,
+        typeInfo: _i4.ClassType<bool>(nullable: true),
+        get: _$get112,
+        set: _$set113,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'callbackQueryMode',
+        nullable: true,
+        typeInfo: _i4.ClassType<String>(nullable: true),
+        get: _$get114,
+        set: _$set115,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramSettingsProperties>(
+        r'isSet',
+        typeInfo: _i4.ClassType<bool>(),
+        get: _$get116,
+      ),
+    ],
+    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramSettingsProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramSettingsProperties>(
+      parameters: [],
+      create: _$create117,
+    ),
+  ),
+  const _i4.Introspection<_i1.TelegramSecurityProperties>(
+    className: r'TelegramSecurityProperties',
+    properties: [
+      _i4.IntrospectedProperty<_i1.TelegramSecurityProperties>(
+        r'enabled',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get118,
+        set: _$set119,
+      ),
+    ],
+    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramSecurityProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramSecurityProperties>(
+      parameters: [],
+      create: _$create120,
+    ),
+  ),
+  const _i4.Introspection<_i1.TelegramChatsProperties>(
+    className: r'TelegramChatsProperties',
+    properties: [
+      _i4.IntrospectedProperty<_i1.TelegramChatsProperties>(
+        r'cacheTtl',
+        typeInfo: _i4.ClassType<Duration>(),
+        get: _$get121,
+        set: _$set122,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramChatsProperties>(
+        r'adminCache',
+        typeInfo: _i4.ClassType<Duration>(),
+        get: _$get123,
+        set: _$set124,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramChatsProperties>(
+        r'resolveAtStart',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get125,
+        set: _$set126,
+      ),
+    ],
+    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramChatsProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramChatsProperties>(
+      parameters: [],
+      create: _$create127,
+    ),
+  ),
+  const _i4.Introspection<_i1.TelegramRateLimitProperties>(
+    className: r'TelegramRateLimitProperties',
+    properties: [
+      _i4.IntrospectedProperty<_i1.TelegramRateLimitProperties>(
+        r'enabled',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get128,
+        set: _$set129,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramRateLimitProperties>(
+        r'onStoreFailure',
+        typeInfo: _i4.EnumType<_i3.RateLimitStoreFailure>(
+          _i3.RateLimitStoreFailure.values,
+        ),
+        hasInitialValue: true,
+        initialValue: _i3.RateLimitStoreFailure.deny,
+        get: _$get130,
+        set: _$set131,
+      ),
+      _i4.IntrospectedProperty<_i1.TelegramRateLimitProperties>(
+        r'memoryMaxEntries',
+        typeInfo: _i4.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 100000,
+        get: _$get132,
+        set: _$set133,
+      ),
+    ],
+    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramRateLimitProperties.new,
+    constructor: _i4.IntrospectedConstructor<_i1.TelegramRateLimitProperties>(
+      parameters: [],
+      create: _$create134,
+    ),
+  ),
+  const _i4.Introspection<_i1.TelegramObservationsProperties>(
+    className: r'TelegramObservationsProperties',
+    properties: [
+      _i4.IntrospectedProperty<_i1.TelegramObservationsProperties>(
+        r'enabled',
+        typeInfo: _i4.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get135,
+        set: _$set136,
+      ),
+    ],
+    library: r'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart',
+    parts: {_i4.IntrospectionPart.read, _i4.IntrospectionPart.write},
+    instantiate: _i1.TelegramObservationsProperties.new,
+    constructor:
+        _i4.IntrospectedConstructor<_i1.TelegramObservationsProperties>(
+          parameters: [],
+          create: _$create137,
+        ),
   ),
 ];

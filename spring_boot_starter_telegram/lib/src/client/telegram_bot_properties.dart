@@ -66,11 +66,26 @@ class TelegramBotProperties {
   /// The command menu.
   TelegramCommandsProperties commands = TelegramCommandsProperties();
 
+  /// The languages (`ru`, `pt-br`) the menu and the profile are set for
+  /// besides the default one: a text that is a message key
+  /// (`{commands.note}`) is read from the message source in each.
+  List<String> languages = [];
+
+  /// The bot's name and descriptions: `spring.telegram.bot.profile.*`.
+  TelegramProfileProperties profile = TelegramProfileProperties();
+
+  /// The bot's settings (`setMySettings`): `spring.telegram.bot.settings.*`.
+  TelegramSettingsProperties settings = TelegramSettingsProperties();
+
   /// How the updates of one chat are handled: in order, or as they come.
   UpdateOrdering ordering = UpdateOrdering.perChat;
 
   /// The most updates handled at once.
   int concurrency = 64;
+
+  /// How long the parts of an album (a `MediaGroup` handler's) are waited
+  /// for after the last one came.
+  Duration mediaGroupWindow = const Duration(milliseconds: 500);
 
   /// The ids of the users who get `ROLE_ADMIN` (besides `ROLE_USER`).
   List<int> admins = [];
@@ -80,6 +95,39 @@ class TelegramBotProperties {
 
   /// What the bot keeps of chats: `spring.telegram.bot.chats.*`.
   TelegramChatsProperties chats = TelegramChatsProperties();
+
+  /// The limits of `@RateLimiter` on the bot's handlers:
+  /// `spring.telegram.bot.rate-limit.*`.
+  TelegramRateLimitProperties rateLimit = TelegramRateLimitProperties();
+
+  /// The bot's observations: `spring.telegram.bot.observations.*`.
+  TelegramObservationsProperties observations =
+      TelegramObservationsProperties();
+}
+
+/// The bot's observations: `spring.telegram.bot.observations.*`.
+class TelegramObservationsProperties {
+  /// Whether the observations of the updates and of the Bot API calls are
+  /// in the build (read by the generator, not when the application runs).
+  bool enabled = true;
+}
+
+/// The limits of `@RateLimiter` on the bot's handlers:
+/// `spring.telegram.bot.rate-limit.*`.
+class TelegramRateLimitProperties {
+  /// Whether the limits are in the build: `false` leaves them out, and a
+  /// `@RateLimiter` on a bot's handler then stops the start (read by the
+  /// generator, not when the application runs).
+  bool enabled = true;
+
+  /// What an update gets when the store cannot be reached, unless its
+  /// limit says: refused (the default: a limit must not open when the
+  /// store is down), or let through.
+  RateLimitStoreFailure onStoreFailure = RateLimitStoreFailure.deny;
+
+  /// The most subjects the store in memory keeps (when the application
+  /// has no `RateLimitStore`).
+  int memoryMaxEntries = 100000;
 }
 
 /// The bot's security: `spring.telegram.bot.security.*`.
@@ -150,11 +198,92 @@ class TelegramCommandsProperties {
   /// Whether the start sets the menu from the `@CommandMapping`s
   /// (`setMyCommands`), only where it differs from Telegram's.
   bool register = true;
+}
 
-  /// The languages (`ru`, `pt-br`) the menu is set for besides the
-  /// default one: a description that is a message key (`{commands.note}`)
-  /// is read from the message source in each.
-  List<String> languages = [];
+/// The bot's name and descriptions, set at the start where they differ
+/// from Telegram's, in the default language and in each of
+/// `spring.telegram.bot.languages`; each a text or a message key
+/// (`{bot.name}`). Unset: left as BotFather has them.
+class TelegramProfileProperties {
+  /// The bot's name (0 to 64 characters).
+  String? name;
+
+  /// What the empty chat with the bot shows (0 to 512 characters).
+  String? description;
+
+  /// What its profile page and shares show (0 to 120 characters).
+  String? shortDescription;
+}
+
+/// The bot's settings, set at the start with `setMySettings` when one is
+/// set (unset: left as they are).
+class TelegramSettingsProperties {
+  /// Whether the start applies them (the module that does is in the
+  /// build).
+  bool register = true;
+
+  /// Whether the bot takes inline queries.
+  bool? supportsInlineQueries;
+
+  /// What the field shows before an inline query is typed.
+  String? inlineQueryPlaceholder;
+
+  /// Whether inline queries carry the user's location.
+  bool? needsInlineQueryLocation;
+
+  /// One chosen inline result in this many is reported (0: none).
+  int? inlineFeedbackShareDenominator;
+
+  /// Whether the bot may be added to groups.
+  bool? canJoinGroups;
+
+  /// Whether it reads every message of its groups (privacy mode off).
+  bool? canReadAllGroupMessages;
+
+  /// Whether it may be connected to a business account.
+  bool? canConnectToBusiness;
+
+  /// Whether it may manage other bots.
+  bool? canManageBots;
+
+  /// Whether it takes guest queries.
+  bool? supportsGuestQueries;
+
+  /// Whether it takes join request queries.
+  bool? supportsJoinRequestQueries;
+
+  /// Whether its private chats have topics.
+  bool? hasTopicsEnabled;
+
+  /// Whether users may create topics in its private chats.
+  bool? allowsUsersToCreateTopics;
+
+  /// Whether the topics show in a sidebar.
+  bool? hasTopicSidebar;
+
+  /// Whether it may talk with other bots.
+  bool? canCommunicateWithBots;
+
+  /// How its callback queries are delivered (`callback_query_mode`).
+  String? callbackQueryMode;
+
+  /// Whether any setting is set.
+  bool get isSet =>
+      supportsInlineQueries != null ||
+      inlineQueryPlaceholder != null ||
+      needsInlineQueryLocation != null ||
+      inlineFeedbackShareDenominator != null ||
+      canJoinGroups != null ||
+      canReadAllGroupMessages != null ||
+      canConnectToBusiness != null ||
+      canManageBots != null ||
+      supportsGuestQueries != null ||
+      supportsJoinRequestQueries != null ||
+      hasTopicsEnabled != null ||
+      allowsUsersToCreateTopics != null ||
+      hasTopicSidebar != null ||
+      canCommunicateWithBots != null ||
+      callbackQueryMode != null;
 }
 
 /// Long polling: `spring.telegram.bot.polling.*`.

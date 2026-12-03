@@ -10,6 +10,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
+import 'package:spring_boot_starter_telegram/src/bot/bot_messages.dart' as _i12;
 import 'package:spring_boot_starter_telegram/src/bot/bot_router.dart' as _i8;
 import 'package:spring_boot_starter_telegram/src/bot/bot_routes.dart' as _i10;
 import 'package:spring_boot_starter_telegram/src/bot/telegram_message_handler.dart'
@@ -19,13 +20,13 @@ import 'package:spring_boot_starter_telegram/src/bot/update_interceptor.dart'
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart'
     as _i5;
 import 'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart'
-    as _i13;
+    as _i14;
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart'
     as _i4;
 import 'package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart'
     as _i1;
 import 'package:spring_boot_starter_telegram/src/dispatch/update_dispatcher.dart'
-    as _i12;
+    as _i13;
 import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart'
     as _i9;
 import 'package:spring_boot_starter_telegram/src/security/telegram_security_interceptor.dart'
@@ -137,33 +138,57 @@ class _$TelegramBotConfigurationConfiguration
   }
 
   @override
-  _i12.UpdateDispatcher updateDispatcher(
+  _i12.BotMessages botMessages(_i2.MessageSource? messages) {
+    final _$args = <Object?>[messages];
+    if (!_$args.contains(null)) {
+      this._$arguments[r'botMessages'] = _$args;
+    }
+    try {
+      return (this._$beanFactory.getBeanByName(r'botMessages')
+          as _i12.BotMessages);
+    } finally {
+      this._$arguments.remove(r'botMessages');
+    }
+  }
+
+  _i12.BotMessages _$botMessages(_i2.DependencyResolver r) {
+    final _$args = this._$arguments.remove(r'botMessages');
+    if (_$args != null) {
+      return super.botMessages((_$args[0] as _i2.MessageSource?));
+    }
+    return super.botMessages(
+      r.optionalDependency<_i2.MessageSource>(name: r'messages'),
+    );
+  }
+
+  @override
+  _i13.UpdateDispatcher updateDispatcher(
     _i3.TelegramMessageHandler handler,
-    _i13.TelegramBotProperties properties,
+    _i14.TelegramBotProperties properties,
     _i2.ApplicationEventPublisher publisher,
   ) {
     final _$args = <Object?>[handler, properties, publisher];
     this._$arguments[r'updateDispatcher'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'updateDispatcher')
-          as _i12.UpdateDispatcher);
+          as _i13.UpdateDispatcher);
     } finally {
       this._$arguments.remove(r'updateDispatcher');
     }
   }
 
-  _i12.UpdateDispatcher _$updateDispatcher(_i2.DependencyResolver r) {
+  _i13.UpdateDispatcher _$updateDispatcher(_i2.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'updateDispatcher');
     if (_$args != null) {
       return super.updateDispatcher(
         (_$args[0] as _i3.TelegramMessageHandler),
-        (_$args[1] as _i13.TelegramBotProperties),
+        (_$args[1] as _i14.TelegramBotProperties),
         (_$args[2] as _i2.ApplicationEventPublisher),
       );
     }
     return super.updateDispatcher(
       r.dependency<_i3.TelegramMessageHandler>(name: r'handler'),
-      r.dependency<_i13.TelegramBotProperties>(name: r'properties'),
+      r.dependency<_i14.TelegramBotProperties>(name: r'properties'),
       r.dependency<_i2.ApplicationEventPublisher>(name: r'publisher'),
     );
   }
@@ -173,7 +198,8 @@ const _$target0 = _i2.AopTarget(
   r'TelegramMessageHandler',
   types: [r'TelegramMessageHandler', r'InitializingBean'],
 );
-const _$target1 = _i2.AopTarget(
+const _$target1 = _i2.AopTarget(r'BotMessages', types: [r'BotMessages']);
+const _$target2 = _i2.AopTarget(
   r'UpdateDispatcher',
   types: [r'UpdateDispatcher'],
 );
@@ -237,7 +263,52 @@ get $telegramDispatchBeans => _i2.BeanModule(r'telegramDispatchBeans', [
       ],
     ),
   ),
-  _i2.BeanDefinition<_i12.UpdateDispatcher>(
+  _i2.BeanDefinition<_i12.BotMessages>(
+    name: r'botMessages',
+    source: r'package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart#TelegramBotConfiguration.botMessages',
+    factoryBeanName: r'telegramBotConfiguration',
+    factoryMethodName: r'botMessages',
+    dependencies: const [
+      _i2.Dependency(
+        _i1.TelegramBotConfiguration,
+        qualifier: r'telegramBotConfiguration',
+      ),
+      _i2.Dependency(_i2.MessageSource, optional: true, name: r'messages'),
+    ],
+    create: (r) => (r.dependency<_i1.TelegramBotConfiguration>(
+      qualifier: r'telegramBotConfiguration',
+    ) as _$TelegramBotConfigurationConfiguration)._$botMessages(r),
+    annotations: const [_i2.Bean()],
+    aopProxy: _i2.AopProxyFactory.unavailable(
+      signatures: const [
+        _i2.MethodSignature.of(
+          r'get',
+          _$target1,
+          declaringTypes: [],
+          returnType: r'String',
+          parameterTypes: [r'String', r'List', r'String', r'String'],
+          parameterNames: [r'code', r'args', r'defaultMessage', r'language'],
+        ),
+        _i2.MethodSignature.of(
+          r'text',
+          _$target1,
+          declaringTypes: [],
+          returnType: r'String',
+          parameterTypes: [r'String', r'String'],
+          parameterNames: [r'text', r'language'],
+        ),
+        _i2.MethodSignature.of(
+          r'messages',
+          _$target1,
+          declaringTypes: [],
+          kind: _i2.MemberKind.getter,
+          returnType: r'MessageSource',
+        ),
+      ],
+      reason: r'BotMessages cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
+    ),
+  ),
+  _i2.BeanDefinition<_i13.UpdateDispatcher>(
     name: r'updateDispatcher',
     source: r'package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart#TelegramBotConfiguration.updateDispatcher',
     factoryBeanName: r'telegramBotConfiguration',
@@ -248,7 +319,7 @@ get $telegramDispatchBeans => _i2.BeanModule(r'telegramDispatchBeans', [
         qualifier: r'telegramBotConfiguration',
       ),
       _i2.Dependency(_i3.TelegramMessageHandler, name: r'handler'),
-      _i2.Dependency(_i13.TelegramBotProperties, name: r'properties'),
+      _i2.Dependency(_i14.TelegramBotProperties, name: r'properties'),
       _i2.Dependency(_i2.ApplicationEventPublisher, name: r'publisher'),
     ],
     create: (r) => (r.dependency<_i1.TelegramBotConfiguration>(
@@ -259,7 +330,7 @@ get $telegramDispatchBeans => _i2.BeanModule(r'telegramDispatchBeans', [
       signatures: const [
         _i2.MethodSignature.of(
           r'dispatch',
-          _$target1,
+          _$target2,
           declaringTypes: [],
           returnType: r'Future',
           parameterTypes: [r'Update'],
@@ -267,35 +338,42 @@ get $telegramDispatchBeans => _i2.BeanModule(r'telegramDispatchBeans', [
         ),
         _i2.MethodSignature.of(
           r'handler',
-          _$target1,
+          _$target2,
           declaringTypes: [],
           kind: _i2.MemberKind.getter,
           returnType: r'TelegramMessageHandler',
         ),
         _i2.MethodSignature.of(
           r'ordering',
-          _$target1,
+          _$target2,
           declaringTypes: [],
           kind: _i2.MemberKind.getter,
           returnType: r'UpdateOrdering',
         ),
         _i2.MethodSignature.of(
           r'concurrency',
-          _$target1,
+          _$target2,
           declaringTypes: [],
           kind: _i2.MemberKind.getter,
           returnType: r'int',
         ),
         _i2.MethodSignature.of(
           r'publisher',
-          _$target1,
+          _$target2,
           declaringTypes: [],
           kind: _i2.MemberKind.getter,
           returnType: r'ApplicationEventPublisher',
         ),
         _i2.MethodSignature.of(
+          r'mediaGroupWindow',
+          _$target2,
+          declaringTypes: [],
+          kind: _i2.MemberKind.getter,
+          returnType: r'Duration',
+        ),
+        _i2.MethodSignature.of(
           r'idle',
-          _$target1,
+          _$target2,
           declaringTypes: [],
           kind: _i2.MemberKind.getter,
           returnType: r'Future',

@@ -98,6 +98,137 @@ const Map<String, String> _$dartDefines = {
     ),
   if (bool.hasEnvironment('LOGGING_THRESHOLD_FILE'))
     'LOGGING_THRESHOLD_FILE': String.fromEnvironment('LOGGING_THRESHOLD_FILE'),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINTS_ACCESS_DEFAULT'))
+    'MANAGEMENT_ENDPOINTS_ACCESS_DEFAULT': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINTS_ACCESS_DEFAULT',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINTS_ACCESS_MAXPERMITTED'))
+    'MANAGEMENT_ENDPOINTS_ACCESS_MAXPERMITTED': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINTS_ACCESS_MAXPERMITTED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_HEALTH_ACCESS'))
+    'MANAGEMENT_ENDPOINT_HEALTH_ACCESS': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINT_HEALTH_ACCESS',
+    ),
+  if (bool.hasEnvironment(
+    'MANAGEMENT_ENDPOINT_HEALTH_LOGGING_SLOWINDICATORTHRESHOLD',
+  ))
+    'MANAGEMENT_ENDPOINT_HEALTH_LOGGING_SLOWINDICATORTHRESHOLD':
+        String.fromEnvironment(
+          'MANAGEMENT_ENDPOINT_HEALTH_LOGGING_SLOWINDICATORTHRESHOLD',
+        ),
+  if (bool.hasEnvironment(
+    'MANAGEMENT_ENDPOINT_HEALTH_PROBES_ADDADDITIONALPATHS',
+  ))
+    'MANAGEMENT_ENDPOINT_HEALTH_PROBES_ADDADDITIONALPATHS':
+        String.fromEnvironment(
+          'MANAGEMENT_ENDPOINT_HEALTH_PROBES_ADDADDITIONALPATHS',
+        ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED'))
+    'MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_HEALTH_ROLES'))
+    'MANAGEMENT_ENDPOINT_HEALTH_ROLES': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINT_HEALTH_ROLES',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_HEALTH_SHOWCOMPONENTS'))
+    'MANAGEMENT_ENDPOINT_HEALTH_SHOWCOMPONENTS': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINT_HEALTH_SHOWCOMPONENTS',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_HEALTH_SHOWDETAILS'))
+    'MANAGEMENT_ENDPOINT_HEALTH_SHOWDETAILS': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINT_HEALTH_SHOWDETAILS',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_HEALTH_STATUS_ORDER'))
+    'MANAGEMENT_ENDPOINT_HEALTH_STATUS_ORDER': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINT_HEALTH_STATUS_ORDER',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_HEALTH_VALIDATEGROUPMEMBERSHIP'))
+    'MANAGEMENT_ENDPOINT_HEALTH_VALIDATEGROUPMEMBERSHIP':
+        String.fromEnvironment(
+          'MANAGEMENT_ENDPOINT_HEALTH_VALIDATEGROUPMEMBERSHIP',
+        ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_INFO_ACCESS'))
+    'MANAGEMENT_ENDPOINT_INFO_ACCESS': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINT_INFO_ACCESS',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_ENDPOINT_MAPPINGS_ACCESS'))
+    'MANAGEMENT_ENDPOINT_MAPPINGS_ACCESS': String.fromEnvironment(
+      'MANAGEMENT_ENDPOINT_MAPPINGS_ACCESS',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_DB_ENABLED'))
+    'MANAGEMENT_HEALTH_DB_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_DB_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_DEFAULTS_ENABLED'))
+    'MANAGEMENT_HEALTH_DEFAULTS_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_DEFAULTS_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_DISKSPACE_ENABLED'))
+    'MANAGEMENT_HEALTH_DISKSPACE_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_DISKSPACE_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_DISKSPACE_PATH'))
+    'MANAGEMENT_HEALTH_DISKSPACE_PATH': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_DISKSPACE_PATH',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_DISKSPACE_THRESHOLD'))
+    'MANAGEMENT_HEALTH_DISKSPACE_THRESHOLD': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_DISKSPACE_THRESHOLD',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_LIVENESSSTATE_ENABLED'))
+    'MANAGEMENT_HEALTH_LIVENESSSTATE_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_LIVENESSSTATE_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_PING_ENABLED'))
+    'MANAGEMENT_HEALTH_PING_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_PING_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_READINESSSTATE_ENABLED'))
+    'MANAGEMENT_HEALTH_READINESSSTATE_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_READINESSSTATE_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_TELEGRAM_ENABLED'))
+    'MANAGEMENT_HEALTH_TELEGRAM_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_TELEGRAM_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_TELEGRAM_IDENTITYTTL'))
+    'MANAGEMENT_HEALTH_TELEGRAM_IDENTITYTTL': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_TELEGRAM_IDENTITYTTL',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_HEALTH_TELEGRAM_WEBHOOKERRORWINDOW'))
+    'MANAGEMENT_HEALTH_TELEGRAM_WEBHOOKERRORWINDOW': String.fromEnvironment(
+      'MANAGEMENT_HEALTH_TELEGRAM_WEBHOOKERRORWINDOW',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_INFO_BUILD_ENABLED'))
+    'MANAGEMENT_INFO_BUILD_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_INFO_BUILD_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_INFO_DART_ENABLED'))
+    'MANAGEMENT_INFO_DART_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_INFO_DART_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_INFO_DEFAULTS_ENABLED'))
+    'MANAGEMENT_INFO_DEFAULTS_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_INFO_DEFAULTS_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_INFO_ENV_ENABLED'))
+    'MANAGEMENT_INFO_ENV_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_INFO_ENV_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_INFO_GIT_ENABLED'))
+    'MANAGEMENT_INFO_GIT_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_INFO_GIT_ENABLED',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_INFO_GIT_MODE'))
+    'MANAGEMENT_INFO_GIT_MODE': String.fromEnvironment(
+      'MANAGEMENT_INFO_GIT_MODE',
+    ),
+  if (bool.hasEnvironment('MANAGEMENT_INFO_OS_ENABLED'))
+    'MANAGEMENT_INFO_OS_ENABLED': String.fromEnvironment(
+      'MANAGEMENT_INFO_OS_ENABLED',
+    ),
   if (bool.hasEnvironment('SPRING_APPLICATION_GROUP'))
     'SPRING_APPLICATION_GROUP': String.fromEnvironment(
       'SPRING_APPLICATION_GROUP',
@@ -161,6 +292,22 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_HTTP_CLIENTS_REDIRECTS'))
     'SPRING_HTTP_CLIENTS_REDIRECTS': String.fromEnvironment(
       'SPRING_HTTP_CLIENTS_REDIRECTS',
+    ),
+  if (bool.hasEnvironment('SPRING_INFO_BUILD_ENCODING'))
+    'SPRING_INFO_BUILD_ENCODING': String.fromEnvironment(
+      'SPRING_INFO_BUILD_ENCODING',
+    ),
+  if (bool.hasEnvironment('SPRING_INFO_BUILD_LOCATION'))
+    'SPRING_INFO_BUILD_LOCATION': String.fromEnvironment(
+      'SPRING_INFO_BUILD_LOCATION',
+    ),
+  if (bool.hasEnvironment('SPRING_INFO_GIT_ENCODING'))
+    'SPRING_INFO_GIT_ENCODING': String.fromEnvironment(
+      'SPRING_INFO_GIT_ENCODING',
+    ),
+  if (bool.hasEnvironment('SPRING_INFO_GIT_LOCATION'))
+    'SPRING_INFO_GIT_LOCATION': String.fromEnvironment(
+      'SPRING_INFO_GIT_LOCATION',
     ),
   if (bool.hasEnvironment(
     'SPRING_JSON_DATATYPE_DATETIME_READDATETIMESTAMPSASNANOSECONDS',
@@ -476,10 +623,6 @@ const Map<String, String> _$dartDefines = {
     'SPRING_TELEGRAM_BOT_CLIENT_READTIMEOUT': String.fromEnvironment(
       'SPRING_TELEGRAM_BOT_CLIENT_READTIMEOUT',
     ),
-  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_COMMANDS_LANGUAGES'))
-    'SPRING_TELEGRAM_BOT_COMMANDS_LANGUAGES': String.fromEnvironment(
-      'SPRING_TELEGRAM_BOT_COMMANDS_LANGUAGES',
-    ),
   if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_COMMANDS_REGISTER'))
     'SPRING_TELEGRAM_BOT_COMMANDS_REGISTER': String.fromEnvironment(
       'SPRING_TELEGRAM_BOT_COMMANDS_REGISTER',
@@ -500,6 +643,18 @@ const Map<String, String> _$dartDefines = {
     'SPRING_TELEGRAM_BOT_HOSTING': String.fromEnvironment(
       'SPRING_TELEGRAM_BOT_HOSTING',
     ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_LANGUAGES'))
+    'SPRING_TELEGRAM_BOT_LANGUAGES': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_LANGUAGES',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_MEDIAGROUPWINDOW'))
+    'SPRING_TELEGRAM_BOT_MEDIAGROUPWINDOW': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_MEDIAGROUPWINDOW',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_OBSERVATIONS_ENABLED'))
+    'SPRING_TELEGRAM_BOT_OBSERVATIONS_ENABLED': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_OBSERVATIONS_ENABLED',
+    ),
   if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_ORDERING'))
     'SPRING_TELEGRAM_BOT_ORDERING': String.fromEnvironment(
       'SPRING_TELEGRAM_BOT_ORDERING',
@@ -516,10 +671,120 @@ const Map<String, String> _$dartDefines = {
     'SPRING_TELEGRAM_BOT_POLLING_TIMEOUT': String.fromEnvironment(
       'SPRING_TELEGRAM_BOT_POLLING_TIMEOUT',
     ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_PROFILE_DESCRIPTION'))
+    'SPRING_TELEGRAM_BOT_PROFILE_DESCRIPTION': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_PROFILE_DESCRIPTION',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_PROFILE_NAME'))
+    'SPRING_TELEGRAM_BOT_PROFILE_NAME': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_PROFILE_NAME',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_PROFILE_SHORTDESCRIPTION'))
+    'SPRING_TELEGRAM_BOT_PROFILE_SHORTDESCRIPTION': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_PROFILE_SHORTDESCRIPTION',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_RATELIMIT_ENABLED'))
+    'SPRING_TELEGRAM_BOT_RATELIMIT_ENABLED': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_RATELIMIT_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_RATELIMIT_MEMORYMAXENTRIES'))
+    'SPRING_TELEGRAM_BOT_RATELIMIT_MEMORYMAXENTRIES': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_RATELIMIT_MEMORYMAXENTRIES',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_RATELIMIT_ONSTOREFAILURE'))
+    'SPRING_TELEGRAM_BOT_RATELIMIT_ONSTOREFAILURE': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_RATELIMIT_ONSTOREFAILURE',
+    ),
   if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SECURITY_ENABLED'))
     'SPRING_TELEGRAM_BOT_SECURITY_ENABLED': String.fromEnvironment(
       'SPRING_TELEGRAM_BOT_SECURITY_ENABLED',
     ),
+  if (bool.hasEnvironment(
+    'SPRING_TELEGRAM_BOT_SETTINGS_ALLOWSUSERSTOCREATETOPICS',
+  ))
+    'SPRING_TELEGRAM_BOT_SETTINGS_ALLOWSUSERSTOCREATETOPICS':
+        String.fromEnvironment(
+          'SPRING_TELEGRAM_BOT_SETTINGS_ALLOWSUSERSTOCREATETOPICS',
+        ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SETTINGS_CALLBACKQUERYMODE'))
+    'SPRING_TELEGRAM_BOT_SETTINGS_CALLBACKQUERYMODE': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_SETTINGS_CALLBACKQUERYMODE',
+    ),
+  if (bool.hasEnvironment(
+    'SPRING_TELEGRAM_BOT_SETTINGS_CANCOMMUNICATEWITHBOTS',
+  ))
+    'SPRING_TELEGRAM_BOT_SETTINGS_CANCOMMUNICATEWITHBOTS':
+        String.fromEnvironment(
+          'SPRING_TELEGRAM_BOT_SETTINGS_CANCOMMUNICATEWITHBOTS',
+        ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SETTINGS_CANCONNECTTOBUSINESS'))
+    'SPRING_TELEGRAM_BOT_SETTINGS_CANCONNECTTOBUSINESS': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_SETTINGS_CANCONNECTTOBUSINESS',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SETTINGS_CANJOINGROUPS'))
+    'SPRING_TELEGRAM_BOT_SETTINGS_CANJOINGROUPS': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_SETTINGS_CANJOINGROUPS',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SETTINGS_CANMANAGEBOTS'))
+    'SPRING_TELEGRAM_BOT_SETTINGS_CANMANAGEBOTS': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_SETTINGS_CANMANAGEBOTS',
+    ),
+  if (bool.hasEnvironment(
+    'SPRING_TELEGRAM_BOT_SETTINGS_CANREADALLGROUPMESSAGES',
+  ))
+    'SPRING_TELEGRAM_BOT_SETTINGS_CANREADALLGROUPMESSAGES':
+        String.fromEnvironment(
+          'SPRING_TELEGRAM_BOT_SETTINGS_CANREADALLGROUPMESSAGES',
+        ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SETTINGS_HASTOPICSENABLED'))
+    'SPRING_TELEGRAM_BOT_SETTINGS_HASTOPICSENABLED': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_SETTINGS_HASTOPICSENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SETTINGS_HASTOPICSIDEBAR'))
+    'SPRING_TELEGRAM_BOT_SETTINGS_HASTOPICSIDEBAR': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_SETTINGS_HASTOPICSIDEBAR',
+    ),
+  if (bool.hasEnvironment(
+    'SPRING_TELEGRAM_BOT_SETTINGS_INLINEFEEDBACKSHAREDENOMINATOR',
+  ))
+    'SPRING_TELEGRAM_BOT_SETTINGS_INLINEFEEDBACKSHAREDENOMINATOR':
+        String.fromEnvironment(
+          'SPRING_TELEGRAM_BOT_SETTINGS_INLINEFEEDBACKSHAREDENOMINATOR',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_TELEGRAM_BOT_SETTINGS_INLINEQUERYPLACEHOLDER',
+  ))
+    'SPRING_TELEGRAM_BOT_SETTINGS_INLINEQUERYPLACEHOLDER':
+        String.fromEnvironment(
+          'SPRING_TELEGRAM_BOT_SETTINGS_INLINEQUERYPLACEHOLDER',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_TELEGRAM_BOT_SETTINGS_NEEDSINLINEQUERYLOCATION',
+  ))
+    'SPRING_TELEGRAM_BOT_SETTINGS_NEEDSINLINEQUERYLOCATION':
+        String.fromEnvironment(
+          'SPRING_TELEGRAM_BOT_SETTINGS_NEEDSINLINEQUERYLOCATION',
+        ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SETTINGS_REGISTER'))
+    'SPRING_TELEGRAM_BOT_SETTINGS_REGISTER': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_SETTINGS_REGISTER',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SETTINGS_SUPPORTSGUESTQUERIES'))
+    'SPRING_TELEGRAM_BOT_SETTINGS_SUPPORTSGUESTQUERIES': String.fromEnvironment(
+      'SPRING_TELEGRAM_BOT_SETTINGS_SUPPORTSGUESTQUERIES',
+    ),
+  if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_SETTINGS_SUPPORTSINLINEQUERIES'))
+    'SPRING_TELEGRAM_BOT_SETTINGS_SUPPORTSINLINEQUERIES':
+        String.fromEnvironment(
+          'SPRING_TELEGRAM_BOT_SETTINGS_SUPPORTSINLINEQUERIES',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_TELEGRAM_BOT_SETTINGS_SUPPORTSJOINREQUESTQUERIES',
+  ))
+    'SPRING_TELEGRAM_BOT_SETTINGS_SUPPORTSJOINREQUESTQUERIES':
+        String.fromEnvironment(
+          'SPRING_TELEGRAM_BOT_SETTINGS_SUPPORTSJOINREQUESTQUERIES',
+        ),
   if (bool.hasEnvironment('SPRING_TELEGRAM_BOT_TOKEN'))
     'SPRING_TELEGRAM_BOT_TOKEN': String.fromEnvironment(
       'SPRING_TELEGRAM_BOT_TOKEN',
@@ -697,6 +962,139 @@ const Map<String, String> _$dartDefines = {
     ),
   if (bool.hasEnvironment('logging.threshold.file'))
     'logging.threshold.file': String.fromEnvironment('logging.threshold.file'),
+  if (bool.hasEnvironment('management.endpoint.health.access'))
+    'management.endpoint.health.access': String.fromEnvironment(
+      'management.endpoint.health.access',
+    ),
+  if (bool.hasEnvironment(
+    'management.endpoint.health.logging.slow-indicator-threshold',
+  ))
+    'management.endpoint.health.logging.slow-indicator-threshold':
+        String.fromEnvironment(
+          'management.endpoint.health.logging.slow-indicator-threshold',
+        ),
+  if (bool.hasEnvironment(
+    'management.endpoint.health.probes.add-additional-paths',
+  ))
+    'management.endpoint.health.probes.add-additional-paths':
+        String.fromEnvironment(
+          'management.endpoint.health.probes.add-additional-paths',
+        ),
+  if (bool.hasEnvironment('management.endpoint.health.probes.enabled'))
+    'management.endpoint.health.probes.enabled': String.fromEnvironment(
+      'management.endpoint.health.probes.enabled',
+    ),
+  if (bool.hasEnvironment('management.endpoint.health.roles'))
+    'management.endpoint.health.roles': String.fromEnvironment(
+      'management.endpoint.health.roles',
+    ),
+  if (bool.hasEnvironment('management.endpoint.health.show-components'))
+    'management.endpoint.health.show-components': String.fromEnvironment(
+      'management.endpoint.health.show-components',
+    ),
+  if (bool.hasEnvironment('management.endpoint.health.show-details'))
+    'management.endpoint.health.show-details': String.fromEnvironment(
+      'management.endpoint.health.show-details',
+    ),
+  if (bool.hasEnvironment('management.endpoint.health.status.order'))
+    'management.endpoint.health.status.order': String.fromEnvironment(
+      'management.endpoint.health.status.order',
+    ),
+  if (bool.hasEnvironment(
+    'management.endpoint.health.validate-group-membership',
+  ))
+    'management.endpoint.health.validate-group-membership':
+        String.fromEnvironment(
+          'management.endpoint.health.validate-group-membership',
+        ),
+  if (bool.hasEnvironment('management.endpoint.info.access'))
+    'management.endpoint.info.access': String.fromEnvironment(
+      'management.endpoint.info.access',
+    ),
+  if (bool.hasEnvironment('management.endpoint.mappings.access'))
+    'management.endpoint.mappings.access': String.fromEnvironment(
+      'management.endpoint.mappings.access',
+    ),
+  if (bool.hasEnvironment('management.endpoints.access.default'))
+    'management.endpoints.access.default': String.fromEnvironment(
+      'management.endpoints.access.default',
+    ),
+  if (bool.hasEnvironment('management.endpoints.access.max-permitted'))
+    'management.endpoints.access.max-permitted': String.fromEnvironment(
+      'management.endpoints.access.max-permitted',
+    ),
+  if (bool.hasEnvironment('management.health.db.enabled'))
+    'management.health.db.enabled': String.fromEnvironment(
+      'management.health.db.enabled',
+    ),
+  if (bool.hasEnvironment('management.health.defaults.enabled'))
+    'management.health.defaults.enabled': String.fromEnvironment(
+      'management.health.defaults.enabled',
+    ),
+  if (bool.hasEnvironment('management.health.diskspace.enabled'))
+    'management.health.diskspace.enabled': String.fromEnvironment(
+      'management.health.diskspace.enabled',
+    ),
+  if (bool.hasEnvironment('management.health.diskspace.path'))
+    'management.health.diskspace.path': String.fromEnvironment(
+      'management.health.diskspace.path',
+    ),
+  if (bool.hasEnvironment('management.health.diskspace.threshold'))
+    'management.health.diskspace.threshold': String.fromEnvironment(
+      'management.health.diskspace.threshold',
+    ),
+  if (bool.hasEnvironment('management.health.livenessstate.enabled'))
+    'management.health.livenessstate.enabled': String.fromEnvironment(
+      'management.health.livenessstate.enabled',
+    ),
+  if (bool.hasEnvironment('management.health.ping.enabled'))
+    'management.health.ping.enabled': String.fromEnvironment(
+      'management.health.ping.enabled',
+    ),
+  if (bool.hasEnvironment('management.health.readinessstate.enabled'))
+    'management.health.readinessstate.enabled': String.fromEnvironment(
+      'management.health.readinessstate.enabled',
+    ),
+  if (bool.hasEnvironment('management.health.telegram.enabled'))
+    'management.health.telegram.enabled': String.fromEnvironment(
+      'management.health.telegram.enabled',
+    ),
+  if (bool.hasEnvironment('management.health.telegram.identity-ttl'))
+    'management.health.telegram.identity-ttl': String.fromEnvironment(
+      'management.health.telegram.identity-ttl',
+    ),
+  if (bool.hasEnvironment('management.health.telegram.webhook-error-window'))
+    'management.health.telegram.webhook-error-window': String.fromEnvironment(
+      'management.health.telegram.webhook-error-window',
+    ),
+  if (bool.hasEnvironment('management.info.build.enabled'))
+    'management.info.build.enabled': String.fromEnvironment(
+      'management.info.build.enabled',
+    ),
+  if (bool.hasEnvironment('management.info.dart.enabled'))
+    'management.info.dart.enabled': String.fromEnvironment(
+      'management.info.dart.enabled',
+    ),
+  if (bool.hasEnvironment('management.info.defaults.enabled'))
+    'management.info.defaults.enabled': String.fromEnvironment(
+      'management.info.defaults.enabled',
+    ),
+  if (bool.hasEnvironment('management.info.env.enabled'))
+    'management.info.env.enabled': String.fromEnvironment(
+      'management.info.env.enabled',
+    ),
+  if (bool.hasEnvironment('management.info.git.enabled'))
+    'management.info.git.enabled': String.fromEnvironment(
+      'management.info.git.enabled',
+    ),
+  if (bool.hasEnvironment('management.info.git.mode'))
+    'management.info.git.mode': String.fromEnvironment(
+      'management.info.git.mode',
+    ),
+  if (bool.hasEnvironment('management.info.os.enabled'))
+    'management.info.os.enabled': String.fromEnvironment(
+      'management.info.os.enabled',
+    ),
   if (bool.hasEnvironment('spring.application.group'))
     'spring.application.group': String.fromEnvironment(
       'spring.application.group',
@@ -760,6 +1158,22 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.http.clients.redirects'))
     'spring.http.clients.redirects': String.fromEnvironment(
       'spring.http.clients.redirects',
+    ),
+  if (bool.hasEnvironment('spring.info.build.encoding'))
+    'spring.info.build.encoding': String.fromEnvironment(
+      'spring.info.build.encoding',
+    ),
+  if (bool.hasEnvironment('spring.info.build.location'))
+    'spring.info.build.location': String.fromEnvironment(
+      'spring.info.build.location',
+    ),
+  if (bool.hasEnvironment('spring.info.git.encoding'))
+    'spring.info.git.encoding': String.fromEnvironment(
+      'spring.info.git.encoding',
+    ),
+  if (bool.hasEnvironment('spring.info.git.location'))
+    'spring.info.git.location': String.fromEnvironment(
+      'spring.info.git.location',
     ),
   if (bool.hasEnvironment(
     'spring.json.datatype.datetime.read-date-timestamps-as-nanoseconds',
@@ -1084,10 +1498,6 @@ const Map<String, String> _$dartDefines = {
     'spring.telegram.bot.client.read-timeout': String.fromEnvironment(
       'spring.telegram.bot.client.read-timeout',
     ),
-  if (bool.hasEnvironment('spring.telegram.bot.commands.languages'))
-    'spring.telegram.bot.commands.languages': String.fromEnvironment(
-      'spring.telegram.bot.commands.languages',
-    ),
   if (bool.hasEnvironment('spring.telegram.bot.commands.register'))
     'spring.telegram.bot.commands.register': String.fromEnvironment(
       'spring.telegram.bot.commands.register',
@@ -1108,6 +1518,18 @@ const Map<String, String> _$dartDefines = {
     'spring.telegram.bot.hosting': String.fromEnvironment(
       'spring.telegram.bot.hosting',
     ),
+  if (bool.hasEnvironment('spring.telegram.bot.languages'))
+    'spring.telegram.bot.languages': String.fromEnvironment(
+      'spring.telegram.bot.languages',
+    ),
+  if (bool.hasEnvironment('spring.telegram.bot.media-group-window'))
+    'spring.telegram.bot.media-group-window': String.fromEnvironment(
+      'spring.telegram.bot.media-group-window',
+    ),
+  if (bool.hasEnvironment('spring.telegram.bot.observations.enabled'))
+    'spring.telegram.bot.observations.enabled': String.fromEnvironment(
+      'spring.telegram.bot.observations.enabled',
+    ),
   if (bool.hasEnvironment('spring.telegram.bot.ordering'))
     'spring.telegram.bot.ordering': String.fromEnvironment(
       'spring.telegram.bot.ordering',
@@ -1124,10 +1546,128 @@ const Map<String, String> _$dartDefines = {
     'spring.telegram.bot.polling.timeout': String.fromEnvironment(
       'spring.telegram.bot.polling.timeout',
     ),
+  if (bool.hasEnvironment('spring.telegram.bot.profile.description'))
+    'spring.telegram.bot.profile.description': String.fromEnvironment(
+      'spring.telegram.bot.profile.description',
+    ),
+  if (bool.hasEnvironment('spring.telegram.bot.profile.name'))
+    'spring.telegram.bot.profile.name': String.fromEnvironment(
+      'spring.telegram.bot.profile.name',
+    ),
+  if (bool.hasEnvironment('spring.telegram.bot.profile.short-description'))
+    'spring.telegram.bot.profile.short-description': String.fromEnvironment(
+      'spring.telegram.bot.profile.short-description',
+    ),
+  if (bool.hasEnvironment('spring.telegram.bot.rate-limit.enabled'))
+    'spring.telegram.bot.rate-limit.enabled': String.fromEnvironment(
+      'spring.telegram.bot.rate-limit.enabled',
+    ),
+  if (bool.hasEnvironment('spring.telegram.bot.rate-limit.memory-max-entries'))
+    'spring.telegram.bot.rate-limit.memory-max-entries': String.fromEnvironment(
+      'spring.telegram.bot.rate-limit.memory-max-entries',
+    ),
+  if (bool.hasEnvironment('spring.telegram.bot.rate-limit.on-store-failure'))
+    'spring.telegram.bot.rate-limit.on-store-failure': String.fromEnvironment(
+      'spring.telegram.bot.rate-limit.on-store-failure',
+    ),
   if (bool.hasEnvironment('spring.telegram.bot.security.enabled'))
     'spring.telegram.bot.security.enabled': String.fromEnvironment(
       'spring.telegram.bot.security.enabled',
     ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.allows-users-to-create-topics',
+  ))
+    'spring.telegram.bot.settings.allows-users-to-create-topics':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.allows-users-to-create-topics',
+        ),
+  if (bool.hasEnvironment('spring.telegram.bot.settings.callback-query-mode'))
+    'spring.telegram.bot.settings.callback-query-mode': String.fromEnvironment(
+      'spring.telegram.bot.settings.callback-query-mode',
+    ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.can-communicate-with-bots',
+  ))
+    'spring.telegram.bot.settings.can-communicate-with-bots':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.can-communicate-with-bots',
+        ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.can-connect-to-business',
+  ))
+    'spring.telegram.bot.settings.can-connect-to-business':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.can-connect-to-business',
+        ),
+  if (bool.hasEnvironment('spring.telegram.bot.settings.can-join-groups'))
+    'spring.telegram.bot.settings.can-join-groups': String.fromEnvironment(
+      'spring.telegram.bot.settings.can-join-groups',
+    ),
+  if (bool.hasEnvironment('spring.telegram.bot.settings.can-manage-bots'))
+    'spring.telegram.bot.settings.can-manage-bots': String.fromEnvironment(
+      'spring.telegram.bot.settings.can-manage-bots',
+    ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.can-read-all-group-messages',
+  ))
+    'spring.telegram.bot.settings.can-read-all-group-messages':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.can-read-all-group-messages',
+        ),
+  if (bool.hasEnvironment('spring.telegram.bot.settings.has-topic-sidebar'))
+    'spring.telegram.bot.settings.has-topic-sidebar': String.fromEnvironment(
+      'spring.telegram.bot.settings.has-topic-sidebar',
+    ),
+  if (bool.hasEnvironment('spring.telegram.bot.settings.has-topics-enabled'))
+    'spring.telegram.bot.settings.has-topics-enabled': String.fromEnvironment(
+      'spring.telegram.bot.settings.has-topics-enabled',
+    ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.inline-feedback-share-denominator',
+  ))
+    'spring.telegram.bot.settings.inline-feedback-share-denominator':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.inline-feedback-share-denominator',
+        ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.inline-query-placeholder',
+  ))
+    'spring.telegram.bot.settings.inline-query-placeholder':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.inline-query-placeholder',
+        ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.needs-inline-query-location',
+  ))
+    'spring.telegram.bot.settings.needs-inline-query-location':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.needs-inline-query-location',
+        ),
+  if (bool.hasEnvironment('spring.telegram.bot.settings.register'))
+    'spring.telegram.bot.settings.register': String.fromEnvironment(
+      'spring.telegram.bot.settings.register',
+    ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.supports-guest-queries',
+  ))
+    'spring.telegram.bot.settings.supports-guest-queries':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.supports-guest-queries',
+        ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.supports-inline-queries',
+  ))
+    'spring.telegram.bot.settings.supports-inline-queries':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.supports-inline-queries',
+        ),
+  if (bool.hasEnvironment(
+    'spring.telegram.bot.settings.supports-join-request-queries',
+  ))
+    'spring.telegram.bot.settings.supports-join-request-queries':
+        String.fromEnvironment(
+          'spring.telegram.bot.settings.supports-join-request-queries',
+        ),
   if (bool.hasEnvironment('spring.telegram.bot.token'))
     'spring.telegram.bot.token': String.fromEnvironment(
       'spring.telegram.bot.token',

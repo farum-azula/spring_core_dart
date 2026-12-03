@@ -160,6 +160,11 @@ final class MethodMessageHandler implements InitializingBean {
     for (final registration in [...found, ...registrations]) {
       _map(registration, problems);
     }
+    for (final interceptor in interceptors) {
+      for (final mapped in _handlers) {
+        interceptor.check(mapped.endpoint, problems);
+      }
+    }
     for (final mapped in _handlers) {
       mapped._local = switch (mapped.endpoint.beanName) {
         final name? => local[name] ?? const [],

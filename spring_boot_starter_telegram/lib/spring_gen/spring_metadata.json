@@ -3,13 +3,43 @@
   "package": "spring_boot_starter_telegram",
   "properties": [
     {
+      "name": "management.health.telegram.enabled",
+      "type": "bool",
+      "description": "Whether the `telegram` health is on: `false` leaves it out of the build too.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/health/telegram_health_properties.dart",
+      "line": 8,
+      "class": "TelegramHealthProperties"
+    },
+    {
+      "name": "management.health.telegram.identity-ttl",
+      "type": "Duration",
+      "description": "How long an answer of `getMe` is kept between checks.",
+      "default": "1m",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/health/telegram_health_properties.dart",
+      "line": 11,
+      "class": "TelegramHealthProperties"
+    },
+    {
+      "name": "management.health.telegram.webhook-error-window",
+      "type": "Duration",
+      "description": "How recent a webhook's delivery error with updates waiting makes the bot `DOWN`.",
+      "default": "5m",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/health/telegram_health_properties.dart",
+      "line": 15,
+      "class": "TelegramHealthProperties"
+    },
+    {
       "name": "spring.telegram.bot.admins",
       "type": "List<int>",
       "description": "The ids of the users who get `ROLE_ADMIN` (besides `ROLE_USER`).",
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 76,
+      "line": 91,
       "class": "TelegramBotProperties"
     },
     {
@@ -19,7 +49,7 @@
       "default": "1m",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 103,
+      "line": 151,
       "class": "TelegramChatsProperties"
     },
     {
@@ -29,7 +59,7 @@
       "default": "1h",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 100,
+      "line": 148,
       "class": "TelegramChatsProperties"
     },
     {
@@ -39,7 +69,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 108,
+      "line": 156,
       "class": "TelegramChatsProperties"
     },
     {
@@ -49,7 +79,7 @@
       "default": "https://api.telegram.org",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 175,
+      "line": 304,
       "class": "TelegramClientProperties"
     },
     {
@@ -59,7 +89,7 @@
       "default": 3,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 179,
+      "line": 308,
       "class": "TelegramClientProperties"
     },
     {
@@ -69,7 +99,7 @@
       "default": 30,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 182,
+      "line": 311,
       "class": "TelegramClientProperties"
     },
     {
@@ -79,18 +109,8 @@
       "default": "60s",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 185,
+      "line": 314,
       "class": "TelegramClientProperties"
-    },
-    {
-      "name": "spring.telegram.bot.commands.languages",
-      "type": "List<String>",
-      "description": "The languages (`ru`, `pt-br`) the menu is set for besides the default one: a description that is a message key (`{commands.note}`) is read from the message source in each.",
-      "default": [],
-      "deprecated": null,
-      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 157,
-      "class": "TelegramCommandsProperties"
     },
     {
       "name": "spring.telegram.bot.commands.register",
@@ -99,7 +119,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 152,
+      "line": 200,
       "class": "TelegramCommandsProperties"
     },
     {
@@ -109,7 +129,7 @@
       "default": 64,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 73,
+      "line": 84,
       "class": "TelegramBotProperties"
     },
     {
@@ -143,13 +163,43 @@
       "class": "TelegramBotProperties"
     },
     {
+      "name": "spring.telegram.bot.languages",
+      "type": "List<String>",
+      "description": "The languages (`ru`, `pt-br`) the menu and the profile are set for besides the default one: a text that is a message key (`{commands.note}`) is read from the message source in each.",
+      "default": [],
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 72,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.media-group-window",
+      "type": "Duration",
+      "description": "How long the parts of an album (a `MediaGroup` handler's) are waited for after the last one came.",
+      "default": "500ms",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 88,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.observations.enabled",
+      "type": "bool",
+      "description": "Whether the observations of the updates and of the Bot API calls are in the build (read by the generator, not when the application runs).",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 112,
+      "class": "TelegramObservationsProperties"
+    },
+    {
       "name": "spring.telegram.bot.ordering",
       "type": "UpdateOrdering",
       "description": "How the updates of one chat are handled: in order, or as they come.",
       "default": "per-chat",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 70,
+      "line": 81,
       "class": "TelegramBotProperties"
     },
     {
@@ -159,7 +209,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 169,
+      "line": 298,
       "class": "TelegramPollingProperties"
     },
     {
@@ -169,7 +219,7 @@
       "default": 100,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 166,
+      "line": 295,
       "class": "TelegramPollingProperties"
     },
     {
@@ -179,8 +229,68 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 163,
+      "line": 292,
       "class": "TelegramPollingProperties"
+    },
+    {
+      "name": "spring.telegram.bot.profile.description",
+      "type": "String?",
+      "description": "What the empty chat with the bot shows (0 to 512 characters).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 212,
+      "class": "TelegramProfileProperties"
+    },
+    {
+      "name": "spring.telegram.bot.profile.name",
+      "type": "String?",
+      "description": "The bot's name (0 to 64 characters).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 209,
+      "class": "TelegramProfileProperties"
+    },
+    {
+      "name": "spring.telegram.bot.profile.short-description",
+      "type": "String?",
+      "description": "What its profile page and shares show (0 to 120 characters).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 215,
+      "class": "TelegramProfileProperties"
+    },
+    {
+      "name": "spring.telegram.bot.rate-limit.enabled",
+      "type": "bool",
+      "description": "Whether the limits are in the build: `false` leaves them out, and a `@RateLimiter` on a bot's handler then stops the start (read by the generator, not when the application runs).",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 121,
+      "class": "TelegramRateLimitProperties"
+    },
+    {
+      "name": "spring.telegram.bot.rate-limit.memory-max-entries",
+      "type": "int",
+      "description": "The most subjects the store in memory keeps (when the application has no `RateLimitStore`).",
+      "default": 100000,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 130,
+      "class": "TelegramRateLimitProperties"
+    },
+    {
+      "name": "spring.telegram.bot.rate-limit.on-store-failure",
+      "type": "RateLimitStoreFailure",
+      "description": "What an update gets when the store cannot be reached, unless its limit says: refused (the default: a limit must not open when the store is down), or let through.",
+      "default": "deny",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 126,
+      "class": "TelegramRateLimitProperties"
     },
     {
       "name": "spring.telegram.bot.security.enabled",
@@ -189,8 +299,168 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 92,
+      "line": 140,
       "class": "TelegramSecurityProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.allows-users-to-create-topics",
+      "type": "bool?",
+      "description": "Whether users may create topics in its private chats.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 259,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.callback-query-mode",
+      "type": "String?",
+      "description": "How its callback queries are delivered (`callback_query_mode`).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 268,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.can-communicate-with-bots",
+      "type": "bool?",
+      "description": "Whether it may talk with other bots.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 265,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.can-connect-to-business",
+      "type": "bool?",
+      "description": "Whether it may be connected to a business account.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 244,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.can-join-groups",
+      "type": "bool?",
+      "description": "Whether the bot may be added to groups.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 238,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.can-manage-bots",
+      "type": "bool?",
+      "description": "Whether it may manage other bots.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 247,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.can-read-all-group-messages",
+      "type": "bool?",
+      "description": "Whether it reads every message of its groups (privacy mode off).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 241,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.has-topic-sidebar",
+      "type": "bool?",
+      "description": "Whether the topics show in a sidebar.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 262,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.has-topics-enabled",
+      "type": "bool?",
+      "description": "Whether its private chats have topics.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 256,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.inline-feedback-share-denominator",
+      "type": "int?",
+      "description": "One chosen inline result in this many is reported (0: none).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 235,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.inline-query-placeholder",
+      "type": "String?",
+      "description": "What the field shows before an inline query is typed.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 229,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.needs-inline-query-location",
+      "type": "bool?",
+      "description": "Whether inline queries carry the user's location.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 232,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.register",
+      "type": "bool",
+      "description": "Whether the start applies them (the module that does is in the build).",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 223,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.supports-guest-queries",
+      "type": "bool?",
+      "description": "Whether it takes guest queries.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 250,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.supports-inline-queries",
+      "type": "bool?",
+      "description": "Whether the bot takes inline queries.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 226,
+      "class": "TelegramSettingsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.settings.supports-join-request-queries",
+      "type": "bool?",
+      "description": "Whether it takes join request queries.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 253,
+      "class": "TelegramSettingsProperties"
     },
     {
       "name": "spring.telegram.bot.token",
@@ -222,7 +492,7 @@
       ],
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 135,
+      "line": 183,
       "class": "TelegramWebhookProperties"
     },
     {
@@ -232,7 +502,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 145,
+      "line": 193,
       "class": "TelegramWebhookProperties"
     },
     {
@@ -242,7 +512,7 @@
       "default": 40,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 142,
+      "line": 190,
       "class": "TelegramWebhookProperties"
     },
     {
@@ -252,7 +522,7 @@
       "default": "/telegram",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 116,
+      "line": 164,
       "class": "TelegramWebhookProperties"
     },
     {
@@ -262,7 +532,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 130,
+      "line": 178,
       "class": "TelegramWebhookProperties"
     },
     {
@@ -272,7 +542,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 139,
+      "line": 187,
       "class": "TelegramWebhookProperties"
     },
     {
@@ -282,7 +552,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 121,
+      "line": 169,
       "class": "TelegramWebhookProperties"
     },
     {
@@ -292,7 +562,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
-      "line": 126,
+      "line": 174,
       "class": "TelegramWebhookProperties"
     }
   ],
@@ -337,6 +607,19 @@
       ]
     },
     {
+      "name": "spring.telegram.bot.rate-limit.on-store-failure",
+      "values": [
+        {
+          "value": "deny",
+          "description": "The request is refused with a 503 and `Retry-After`. The default: a limit that guards a login must not open when the database is down."
+        },
+        {
+          "value": "allow",
+          "description": "The request goes on, not counted."
+        }
+      ]
+    },
+    {
       "name": "spring.telegram.bot.updates",
       "values": [
         {
@@ -366,7 +649,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 55,
+      "line": 56,
       "injects": [
         {
           "parameter": "api",
@@ -395,6 +678,57 @@
           "parameters": [
             "String method",
             "Map<String, Object?> parameters"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "botMessages",
+      "type": "BotMessages",
+      "types": [
+        "BotMessages"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart",
+      "line": 62,
+      "injects": [
+        {
+          "parameter": "messages",
+          "type": "MessageSource",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "get",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "String code",
+            "{List<Object?> args}",
+            "{String? defaultMessage}",
+            "{String? language}"
+          ]
+        },
+        {
+          "name": "messages",
+          "kind": "field",
+          "type": "MessageSource?"
+        },
+        {
+          "name": "text",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "String text",
+            "{String? language}"
           ]
         }
       ]
@@ -600,6 +934,15 @@
           ]
         },
         {
+          "name": "check",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "MessageEndpoint endpoint",
+            "List<String> problems"
+          ]
+        },
+        {
           "name": "postHandle",
           "kind": "method",
           "type": "FutureOr<void>",
@@ -640,7 +983,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 46,
+      "line": 47,
       "injects": [
         {
           "parameter": "properties",
@@ -654,6 +997,48 @@
           "kind": "method",
           "type": "Iterable<String>",
           "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "telegramApiObservation",
+      "type": "TelegramApiObservation",
+      "types": [
+        "TelegramApiObservation",
+        "BotApiInterceptor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramObservationAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/observation/observation_configuration.dart",
+      "line": 15,
+      "injects": [
+        {
+          "parameter": "registry",
+          "type": "ObservationRegistry",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "intercept",
+          "kind": "method",
+          "type": "Future<Object?>",
+          "parameters": [
+            "String method",
+            "Map<String, Object?> parameters",
+            "Future<Object?> Function() proceed"
+          ]
+        },
+        {
+          "name": "registry",
+          "kind": "field",
+          "type": "ObservationRegistry"
         }
       ]
     },
@@ -672,9 +1057,17 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart",
-      "line": 17,
+      "line": 18,
       "injects": [],
       "members": [
+        {
+          "name": "botMessages",
+          "kind": "method",
+          "type": "BotMessages",
+          "parameters": [
+            "MessageSource? messages"
+          ]
+        },
         {
           "name": "telegramMessageHandler",
           "kind": "method",
@@ -768,6 +1161,21 @@
           "type": "TelegramHosting"
         },
         {
+          "name": "languages",
+          "kind": "field",
+          "type": "List<String>"
+        },
+        {
+          "name": "mediaGroupWindow",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "observations",
+          "kind": "field",
+          "type": "TelegramObservationsProperties"
+        },
+        {
           "name": "ordering",
           "kind": "field",
           "type": "UpdateOrdering"
@@ -778,9 +1186,24 @@
           "type": "TelegramPollingProperties"
         },
         {
+          "name": "profile",
+          "kind": "field",
+          "type": "TelegramProfileProperties"
+        },
+        {
+          "name": "rateLimit",
+          "kind": "field",
+          "type": "TelegramRateLimitProperties"
+        },
+        {
           "name": "security",
           "kind": "field",
           "type": "TelegramSecurityProperties"
+        },
+        {
+          "name": "settings",
+          "kind": "field",
+          "type": "TelegramSettingsProperties"
         },
         {
           "name": "token",
@@ -1021,6 +1444,15 @@
           ]
         },
         {
+          "name": "check",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "MessageEndpoint endpoint",
+            "List<String> problems"
+          ]
+        },
+        {
           "name": "directory",
           "kind": "field",
           "type": "TelegramChatDirectory"
@@ -1229,7 +1661,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 76,
+      "line": 77,
       "injects": [
         {
           "parameter": "transport",
@@ -1244,6 +1676,11 @@
         {
           "parameter": null,
           "type": "TelegramErrorClassifier",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "BotApiInterceptor",
           "qualifier": null
         }
       ],
@@ -2303,6 +2740,11 @@
           "parameters": [
             "{Object chatId}"
           ]
+        },
+        {
+          "name": "interceptors",
+          "kind": "field",
+          "type": "List<BotApiInterceptor>"
         },
         {
           "name": "leaveChat",
@@ -3656,7 +4098,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 18,
+      "line": 19,
       "injects": [],
       "members": [
         {
@@ -3683,7 +4125,8 @@
           "parameters": [
             "BotApiTransport transport",
             "TelegramBotProperties properties",
-            "List<TelegramErrorClassifier> classifiers"
+            "List<TelegramErrorClassifier> classifiers",
+            "List<BotApiInterceptor> interceptors"
           ]
         },
         {
@@ -3824,7 +4267,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 26,
+      "line": 27,
       "injects": [
         {
           "parameter": "properties",
@@ -3844,6 +4287,151 @@
       ]
     },
     {
+      "name": "telegramHealthConfiguration",
+      "type": "TelegramHealthConfiguration",
+      "types": [
+        "TelegramHealthConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramHealthAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/health/health_configuration.dart",
+      "line": 12,
+      "injects": [],
+      "members": [
+        {
+          "name": "telegramHealthContributor",
+          "kind": "method",
+          "type": "HealthContributor",
+          "parameters": [
+            "TelegramMessageHandler handler",
+            "UpdateSource? source",
+            "TelegramHealthProperties properties"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramHealthContributor",
+      "type": "TelegramHealthIndicator",
+      "types": [
+        "TelegramHealthIndicator",
+        "AbstractHealthIndicator",
+        "HealthIndicator",
+        "HealthContributor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnEnabledHealthIndicator('telegram')"
+      ],
+      "modules": [
+        "springBootStarterTelegramHealthAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/health/health_configuration.dart",
+      "line": 17,
+      "injects": [
+        {
+          "parameter": "handler",
+          "type": "TelegramMessageHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "source",
+          "type": "UpdateSource",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramHealthProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "doHealthCheck",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "HealthBuilder builder"
+          ]
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "TelegramMessageHandler"
+        },
+        {
+          "name": "health",
+          "kind": "method",
+          "type": "Future<Health>",
+          "parameters": []
+        },
+        {
+          "name": "healthCheckFailedMessage",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "identityTtl",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "webhook",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "webhookErrorWindow",
+          "kind": "field",
+          "type": "Duration"
+        }
+      ]
+    },
+    {
+      "name": "telegramHealthProperties",
+      "type": "TelegramHealthProperties",
+      "types": [
+        "TelegramHealthProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramHealthAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/health/telegram_health_properties.dart",
+      "line": 5,
+      "injects": [],
+      "members": [
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "identityTtl",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "webhookErrorWindow",
+          "kind": "field",
+          "type": "Duration"
+        }
+      ]
+    },
+    {
       "name": "telegramMessageHandler",
       "type": "TelegramMessageHandler",
       "types": [
@@ -3859,7 +4447,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart",
-      "line": 26,
+      "line": 27,
       "injects": [
         {
           "parameter": "beanFactory",
@@ -3964,13 +4552,20 @@
           "kind": "method",
           "type": "Future<bool>",
           "parameters": [
-            "Update update"
+            "Update update",
+            "{Stopwatch? received}",
+            "{MediaGroup? mediaGroup}"
           ]
         },
         {
           "name": "handler",
           "kind": "field",
           "type": "MethodMessageHandler"
+        },
+        {
+          "name": "mediaGroupKinds",
+          "kind": "field",
+          "type": "Set<UpdateKind>"
         },
         {
           "name": "updateInterceptors",
@@ -3981,6 +4576,191 @@
           "name": "updateKinds",
           "kind": "getter",
           "type": "Set<UpdateKind>"
+        }
+      ]
+    },
+    {
+      "name": "telegramObservationConfiguration",
+      "type": "TelegramObservationConfiguration",
+      "types": [
+        "TelegramObservationConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramObservationAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/observation/observation_configuration.dart",
+      "line": 6,
+      "injects": [],
+      "members": [
+        {
+          "name": "telegramApiObservation",
+          "kind": "method",
+          "type": "TelegramApiObservation",
+          "parameters": [
+            "ObservationRegistry registry"
+          ]
+        },
+        {
+          "name": "telegramUpdateObservation",
+          "kind": "method",
+          "type": "TelegramUpdateObservation",
+          "parameters": [
+            "ObservationRegistry registry"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramRateLimitConfiguration",
+      "type": "TelegramRateLimitConfiguration",
+      "types": [
+        "TelegramRateLimitConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramRateLimitAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/ratelimit/rate_limit_configuration.dart",
+      "line": 10,
+      "injects": [],
+      "members": [
+        {
+          "name": "telegramRateLimitInterceptor",
+          "kind": "method",
+          "type": "BotRateLimitInterceptor",
+          "parameters": [
+            "RateLimitStore? store",
+            "List<BotRateLimitKeyResolver> keys",
+            "BotMessages messages",
+            "TelegramBotProperties properties",
+            "Environment environment",
+            "MethodSecurityExpressionHandler expressions",
+            "TelegramSecurityInterceptor? security"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramRateLimitInterceptor",
+      "type": "BotRateLimitInterceptor",
+      "types": [
+        "BotRateLimitInterceptor",
+        "MessageHandlerInterceptor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramRateLimitAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/ratelimit/rate_limit_configuration.dart",
+      "line": 15,
+      "injects": [
+        {
+          "parameter": "store",
+          "type": "RateLimitStore",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "BotRateLimitKeyResolver",
+          "qualifier": null
+        },
+        {
+          "parameter": "messages",
+          "type": "BotMessages",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": "environment",
+          "type": "Environment",
+          "qualifier": null
+        },
+        {
+          "parameter": "expressions",
+          "type": "MethodSecurityExpressionHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "security",
+          "type": "TelegramSecurityInterceptor",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "afterCompletion",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "MessageEndpoint endpoint",
+            "Object? error"
+          ]
+        },
+        {
+          "name": "check",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "MessageEndpoint endpoint",
+            "List<String> problems"
+          ]
+        },
+        {
+          "name": "keys",
+          "kind": "field",
+          "type": "List<BotRateLimitKeyResolver>"
+        },
+        {
+          "name": "messages",
+          "kind": "field",
+          "type": "BotMessages"
+        },
+        {
+          "name": "onStoreFailure",
+          "kind": "field",
+          "type": "RateLimitStoreFailure"
+        },
+        {
+          "name": "postHandle",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "MessageEndpoint endpoint",
+            "Object? result"
+          ]
+        },
+        {
+          "name": "preHandle",
+          "kind": "method",
+          "type": "FutureOr<bool>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "MessageEndpoint endpoint"
+          ]
+        },
+        {
+          "name": "store",
+          "kind": "field",
+          "type": "RateLimitStore"
         }
       ]
     },
@@ -4175,6 +4955,156 @@
       ]
     },
     {
+      "name": "telegramSettings",
+      "type": "BotSettingsRegistrar",
+      "types": [
+        "BotSettingsRegistrar",
+        "InitializingBean",
+        "ApplicationRunner",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSettingsAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/settings/settings_configuration.dart",
+      "line": 12,
+      "injects": [
+        {
+          "parameter": "handler",
+          "type": "TelegramMessageHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": "messages",
+          "type": "BotMessages",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "afterPropertiesSet",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "TelegramMessageHandler"
+        },
+        {
+          "name": "messages",
+          "kind": "field",
+          "type": "BotMessages"
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "properties",
+          "kind": "field",
+          "type": "TelegramBotProperties"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments arguments"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramSettingsConfiguration",
+      "type": "TelegramSettingsConfiguration",
+      "types": [
+        "TelegramSettingsConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSettingsAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/settings/settings_configuration.dart",
+      "line": 9,
+      "injects": [],
+      "members": [
+        {
+          "name": "telegramSettings",
+          "kind": "method",
+          "type": "BotSettingsRegistrar",
+          "parameters": [
+            "TelegramMessageHandler handler",
+            "TelegramBotProperties properties",
+            "BotMessages messages"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramUpdateObservation",
+      "type": "TelegramUpdateObservation",
+      "types": [
+        "TelegramUpdateObservation",
+        "UpdateInterceptor",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramObservationAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/observation/observation_configuration.dart",
+      "line": 9,
+      "injects": [
+        {
+          "parameter": "registry",
+          "type": "ObservationRegistry",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "intercept",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "Future<bool> Function() proceed"
+          ]
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "registry",
+          "kind": "field",
+          "type": "ObservationRegistry"
+        }
+      ]
+    },
+    {
       "name": "telegramUser",
       "type": "TelegramUser",
       "types": [
@@ -4307,7 +5237,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart",
-      "line": 61,
+      "line": 67,
       "injects": [
         {
           "parameter": "handler",
@@ -4348,6 +5278,11 @@
           "name": "idle",
           "kind": "getter",
           "type": "Future<void>"
+        },
+        {
+          "name": "mediaGroupWindow",
+          "kind": "field",
+          "type": "Duration"
         },
         {
           "name": "ordering",

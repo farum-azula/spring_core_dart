@@ -13,7 +13,8 @@ import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
 /// `CallbackMapping`, ...) with a function to call, and the routes go the
 /// way the annotated ones do: the same compilers, filters (`chats`,
 /// `channels`, `from`, `topic`), security, command menu, replies and
-/// exception advice. The annotations are this, written on methods.
+/// exception advice; `rateLimit:` is a `@RateLimiter` on the route. The
+/// annotations are this, written on methods.
 ///
 /// A `BotRouter` bean is read at the start, after the annotated
 /// controllers; several are read in their order (`@Order`). A function
@@ -64,10 +65,12 @@ final class BotRouter {
     String? description,
     BotCommandScope? scope,
     bool menu = true,
+    bool ephemeral = false,
     List<ChatType> chats = const [],
     List<String> channels = const [],
     String? from,
     int? topic,
+    RateLimiter? rateLimit,
   }) => _add(
     "command('$name')",
     CommandMapping(
@@ -75,6 +78,7 @@ final class BotRouter {
       description: description,
       scope: scope,
       menu: menu,
+      ephemeral: ephemeral,
       chats: chats,
       channels: channels,
       from: from,
@@ -82,6 +86,7 @@ final class BotRouter {
     ),
     _resultType<R>(),
     _context(handler),
+    rateLimit: rateLimit,
   );
 
   /// A press of an inline button whose `callback_data` matches [pattern]
@@ -93,6 +98,7 @@ final class BotRouter {
     List<String> channels = const [],
     String? from,
     int? topic,
+    RateLimiter? rateLimit,
   }) => _add(
     "callback('$pattern')",
     CallbackMapping(
@@ -104,6 +110,7 @@ final class BotRouter {
     ),
     _resultType<R>(),
     _context(handler),
+    rateLimit: rateLimit,
   );
 
   /// A press of the game button (`callback_game`) of the game
@@ -115,6 +122,7 @@ final class BotRouter {
     List<String> channels = const [],
     String? from,
     int? topic,
+    RateLimiter? rateLimit,
   }) => _add(
     "game('$shortName')",
     CallbackMapping.game(
@@ -126,6 +134,7 @@ final class BotRouter {
     ),
     _resultType<R>(),
     _context(handler),
+    rateLimit: rateLimit,
   );
 
   /// An inline query whose text matches [query] (`find {term}`:
@@ -135,11 +144,13 @@ final class BotRouter {
     FutureOr<R> Function(BotContext context) handler, {
     String? query,
     String? from,
+    RateLimiter? rateLimit,
   }) => _add(
     "inlineQuery('${query ?? ''}')",
     InlineQueryMapping(query: query, from: from),
     _resultType<R>(),
     _context(handler),
+    rateLimit: rateLimit,
   );
 
   /// A query of an HTML widget whose `data` matches [data]; any query
@@ -151,6 +162,7 @@ final class BotRouter {
     List<String> channels = const [],
     String? from,
     int? topic,
+    RateLimiter? rateLimit,
   }) => _add(
     "widgetQuery('${data ?? ''}')",
     WidgetQueryMapping(
@@ -162,6 +174,7 @@ final class BotRouter {
     ),
     _resultType<R>(),
     _context(handler),
+    rateLimit: rateLimit,
   );
 
   /// A message whose whole text is [text] (a reply keyboard's button).
@@ -172,6 +185,7 @@ final class BotRouter {
     List<String> channels = const [],
     String? from,
     int? topic,
+    RateLimiter? rateLimit,
   }) => _add(
     "text('$text')",
     TextMapping(
@@ -183,6 +197,7 @@ final class BotRouter {
     ),
     _resultType<R>(),
     _context(handler),
+    rateLimit: rateLimit,
   );
 
   /// A message whose whole text matches the regular expression [pattern].
@@ -193,6 +208,7 @@ final class BotRouter {
     List<String> channels = const [],
     String? from,
     int? topic,
+    RateLimiter? rateLimit,
   }) => _add(
     "textMatching('$pattern')",
     TextMapping.matching(
@@ -204,6 +220,7 @@ final class BotRouter {
     ),
     _resultType<R>(),
     _context(handler),
+    rateLimit: rateLimit,
   );
 
   /// An update by the type of [handler]'s first parameter: a kind's
@@ -222,6 +239,7 @@ final class BotRouter {
     List<String> channels = const [],
     String? from,
     int? topic,
+    RateLimiter? rateLimit,
   }) => _add(
     'on<$T>()',
     UpdateMapping(
@@ -234,6 +252,7 @@ final class BotRouter {
     _resultType<R>(),
     (context, value) => handler(value as T, context),
     parameters: [IntrospectedParameter('value', type: ClassType<T>())],
+    rateLimit: rateLimit,
   );
 
   /// A post of a channel the bot administers (of [channels], all when
@@ -245,6 +264,7 @@ final class BotRouter {
     String? text,
     String? pattern,
     bool edited = false,
+    RateLimiter? rateLimit,
   }) => _add(
     'channelPost()',
     ChannelPostMapping(
@@ -255,6 +275,7 @@ final class BotRouter {
     ),
     _resultType<R>(),
     _context(handler),
+    rateLimit: rateLimit,
   );
 
   /// What no other route took.
@@ -264,6 +285,7 @@ final class BotRouter {
     List<String> channels = const [],
     String? from,
     int? topic,
+    RateLimiter? rateLimit,
   }) => _add(
     'fallback()',
     UpdateMapping(
@@ -275,6 +297,7 @@ final class BotRouter {
     ),
     _resultType<R>(),
     _context(handler),
+    rateLimit: rateLimit,
   );
 
   BotRouter _add(
@@ -283,13 +306,14 @@ final class BotRouter {
     TypeInfo<Object?>? resultType,
     FutureOr<Object?> Function(BotContext context, Object? value) call, {
     List<IntrospectedParameter> parameters = const [],
+    RateLimiter? rateLimit,
   }) {
     _registrations.add(
       MessageHandlerRegistration(
         mapping,
         _FunctionEndpoint(
           'BotRouter.$description',
-          mapping,
+          [mapping, ?rateLimit],
           resultType,
           parameters,
           call,
@@ -322,7 +346,7 @@ final class BotRouter {
 final class _FunctionEndpoint implements MessageEndpoint {
   _FunctionEndpoint(
     this.description,
-    this.mapping,
+    this.annotations,
     this.resultType,
     this.parameters,
     this._call,
@@ -330,8 +354,6 @@ final class _FunctionEndpoint implements MessageEndpoint {
 
   @override
   final String description;
-
-  final MessageMapping mapping;
 
   @override
   final TypeInfo<Object?>? resultType;
@@ -342,7 +364,7 @@ final class _FunctionEndpoint implements MessageEndpoint {
   final FutureOr<Object?> Function(BotContext context, Object? value) _call;
 
   @override
-  List<Object> get annotations => [mapping];
+  final List<Object> annotations;
 
   @override
   List<Object> get classAnnotations => const [];

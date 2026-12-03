@@ -20,7 +20,9 @@ import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i8;
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart'
-    as _i16;
+    as _i17;
+import 'package:spring_boot_starter_telegram/src/client/bot_api_interceptor.dart'
+    as _i14;
 import 'package:spring_boot_starter_telegram/src/client/bot_api_transport.dart'
     as _i11;
 import 'package:spring_boot_starter_telegram/src/client/telegram_api.dart'
@@ -33,12 +35,12 @@ import 'package:spring_boot_starter_telegram/src/client/telegram_client_configur
     as _i7;
 import 'package:spring_boot_starter_telegram/src/client/telegram_error_classifier.dart'
     as _i13;
-import 'package:spring_web_dart/src/annotations.dart' as _i17;
+import 'package:spring_web_dart/src/annotations.dart' as _i18;
 import 'package:spring_web_dart/src/multipart/multipart.dart' as _i4;
-import 'package:spring_web_dart/src/service/http_exchange.dart' as _i14;
-import 'package:spring_web_dart/src/service/import_http_services.dart' as _i15;
+import 'package:spring_web_dart/src/service/http_exchange.dart' as _i15;
+import 'package:spring_web_dart/src/service/import_http_services.dart' as _i16;
 
-import 'client.spring.properties.dart' as _i18;
+import 'client.spring.properties.dart' as _i19;
 
 part 'client.spring.proxies.dart';
 
@@ -195,8 +197,9 @@ class _$TelegramClientConfigurationConfiguration
     _i11.BotApiTransport transport,
     _i9.TelegramBotProperties properties,
     List<_i13.TelegramErrorClassifier> classifiers,
+    List<_i14.BotApiInterceptor> interceptors,
   ) {
-    final _$args = <Object?>[transport, properties, classifiers];
+    final _$args = <Object?>[transport, properties, classifiers, interceptors];
     this._$arguments[r'telegramClient'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'telegramClient')
@@ -213,6 +216,7 @@ class _$TelegramClientConfigurationConfiguration
         (_$args[0] as _i11.BotApiTransport),
         (_$args[1] as _i9.TelegramBotProperties),
         (_$args[2] as List<_i13.TelegramErrorClassifier>),
+        (_$args[3] as List<_i14.BotApiInterceptor>),
       );
     }
     return super.telegramClient(
@@ -220,6 +224,8 @@ class _$TelegramClientConfigurationConfiguration
       r.dependency<_i9.TelegramBotProperties>(name: r'properties'),
       r.optionalDependencyList<_i13.TelegramErrorClassifier>() ??
           <_i13.TelegramErrorClassifier>[],
+      r.optionalDependencyList<_i14.BotApiInterceptor>() ??
+          <_i14.BotApiInterceptor>[],
     );
   }
 }
@@ -250,7 +256,7 @@ const _$target5 = _i1.AopTarget(
   r'TelegramApi',
   types: [r'TelegramApi'],
   annotations: [
-    _i14.HttpExchange.of(accept: [r'application/json']),
+    _i15.HttpExchange.of(accept: [r'application/json']),
   ],
   annotationTypes: [r'HttpExchange'],
 );
@@ -321,6 +327,24 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
             returnType: r'TelegramCommandsProperties',
           ),
           _i1.MethodSignature.of(
+            r'languages',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'List',
+          ),
+          _i1.MethodSignature.of(
+            r'profile',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'TelegramProfileProperties',
+          ),
+          _i1.MethodSignature.of(
+            r'settings',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'TelegramSettingsProperties',
+          ),
+          _i1.MethodSignature.of(
             r'ordering',
             _$target0,
             kind: _i1.MemberKind.getter,
@@ -331,6 +355,12 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
             _$target0,
             kind: _i1.MemberKind.getter,
             returnType: r'int',
+          ),
+          _i1.MethodSignature.of(
+            r'mediaGroupWindow',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
             r'admins',
@@ -349,6 +379,18 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
             _$target0,
             kind: _i1.MemberKind.getter,
             returnType: r'TelegramChatsProperties',
+          ),
+          _i1.MethodSignature.of(
+            r'rateLimit',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'TelegramRateLimitProperties',
+          ),
+          _i1.MethodSignature.of(
+            r'observations',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'TelegramObservationsProperties',
           ),
           _i1.MethodSignature.of(
             r'enabled',
@@ -405,6 +447,24 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
             returnType: r'TelegramCommandsProperties',
           ),
           _i1.MethodSignature.of(
+            r'languages',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'List',
+          ),
+          _i1.MethodSignature.of(
+            r'profile',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'TelegramProfileProperties',
+          ),
+          _i1.MethodSignature.of(
+            r'settings',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'TelegramSettingsProperties',
+          ),
+          _i1.MethodSignature.of(
             r'ordering',
             _$target0,
             kind: _i1.MemberKind.setter,
@@ -415,6 +475,12 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
             _$target0,
             kind: _i1.MemberKind.setter,
             returnType: r'int',
+          ),
+          _i1.MethodSignature.of(
+            r'mediaGroupWindow',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
             r'admins',
@@ -434,6 +500,18 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
             kind: _i1.MemberKind.setter,
             returnType: r'TelegramChatsProperties',
           ),
+          _i1.MethodSignature.of(
+            r'rateLimit',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'TelegramRateLimitProperties',
+          ),
+          _i1.MethodSignature.of(
+            r'observations',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'TelegramObservationsProperties',
+          ),
         ],
       ),
     ),
@@ -443,7 +521,7 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
       create: (r) => _$TelegramClientConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i15.ImportHttpServices(group: r'telegram', types: [_i2.TelegramApi]),
+        _i16.ImportHttpServices(group: r'telegram', types: [_i2.TelegramApi]),
       ],
     ),
     _i1.BeanDefinition<_i8.RestClientHttpServiceGroupConfigurer>(
@@ -539,7 +617,7 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
     _i1.BeanDefinition<_i12.TelegramClient>(
       name: r'telegramClient',
       source: r'package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart#TelegramClientConfiguration.telegramClient',
-      types: const [_i12.TelegramClient, _i16.TelegramBotApiMethods],
+      types: const [_i12.TelegramClient, _i17.TelegramBotApiMethods],
       factoryBeanName: r'telegramClientConfiguration',
       factoryMethodName: r'telegramClient',
       dependencies: const [
@@ -550,6 +628,7 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
         _i1.Dependency(_i11.BotApiTransport, name: r'transport'),
         _i1.Dependency(_i9.TelegramBotProperties, name: r'properties'),
         _i1.Dependency.collection(_i13.TelegramErrorClassifier, optional: true),
+        _i1.Dependency.collection(_i14.BotApiInterceptor, optional: true),
       ],
       create: (r) => (r.dependency<_i7.TelegramClientConfiguration>(
         qualifier: r'telegramClientConfiguration',
@@ -4347,7 +4426,7 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
         r.dependency<_i6.HttpServiceGroups>().restClient(r'telegram'),
       ),
       annotations: const [
-        _i14.HttpExchange.of(accept: [r'application/json']),
+        _i15.HttpExchange.of(accept: [r'application/json']),
       ],
       aopProxy: _i1.AopProxyFactory(
         signatures: const [
@@ -4358,11 +4437,11 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
             parameterTypes: [r'String', r'Map'],
             parameterNames: [r'method', r'parameters'],
             parameterAnnotations: [
-              [_i17.PathVariable()],
-              [_i17.RequestBody()],
+              [_i18.PathVariable()],
+              [_i18.RequestBody()],
             ],
             annotations: [
-              _i14.PostExchange.of(
+              _i15.PostExchange.of(
                 url: r'/{method}',
                 contentType: r'application/json',
               ),
@@ -4376,10 +4455,10 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
             parameterTypes: [r'String', r'MultipartBody'],
             parameterNames: [r'method', r'parameters'],
             parameterAnnotations: [
-              [_i17.PathVariable()],
-              [_i17.RequestBody()],
+              [_i18.PathVariable()],
+              [_i18.RequestBody()],
             ],
-            annotations: [_i14.PostExchange(r'/{method}')],
+            annotations: [_i15.PostExchange(r'/{method}')],
             annotationTypes: [r'PostExchange'],
           ),
           _i1.MethodSignature.of(
@@ -4388,7 +4467,7 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'Uri'],
             parameterNames: [r'url'],
-            annotations: [_i14.GetExchange()],
+            annotations: [_i15.GetExchange()],
             annotationTypes: [r'GetExchange'],
           ),
         ],
@@ -4405,7 +4484,7 @@ _i1.BeanModule get $telegramClientBeans => _i1.BeanModule(
           const _i6.HttpServiceGroup(r'telegram', types: [_i2.TelegramApi]),
     ),
   ],
-  introspections: [..._i18.$telegramClientBeansPropertiesIntrospections],
+  introspections: [..._i19.$telegramClientBeansPropertiesIntrospections],
   typeTests: {_i2.TelegramApi: (value) => value is _i2.TelegramApi},
   typeDepths: {_i2.TelegramApi: 1},
 );

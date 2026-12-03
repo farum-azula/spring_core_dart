@@ -25,8 +25,13 @@ void runSpringTests() {
       _app0.springApplication,
       overrides: [_sbt.BeanOverride<BotApiTransport>($instance.telegram)],
     );
+    _sbt.setUp(() {
+      $instance.dispatcher = $app.getBean();
+    });
     _sbt.test('/note saves the text after it', () => $instance.note());
     _sbt.test('/ping, from the BotRouter', () => $instance.ping());
     _sbt.test('a press on Done answers the press', () => $instance.done());
+    _sbt.test('an album is saved at once', () => $instance.album());
+    _sbt.test('/donate: the checkout answered', () => $instance.donate());
   });
 }

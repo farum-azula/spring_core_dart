@@ -147,6 +147,7 @@ public address needed.
 | `@ChannelPostMapping(channels: ['@news'])` | a post (or, with `edited: true`, an edited post) of a channel the bot administers |
 | `@CallbackMapping.game('tetris')` | the press of a game's button |
 | `@InlineQueryMapping(query: 'find {term}')` | an inline query (`@bot find cats` in any chat); without `query:`, any |
+| `@UpdateMapping()` of a `MediaGroup` | an album: its photos, collected and handled once |
 | `@WidgetQueryMapping(data: 'vote:{option}')` | a query of an HTML widget of the bot's messages |
 
 `BotRouter`'s `command`, `callback`, `game`, `text`/`textMatching`,
@@ -176,7 +177,9 @@ channel), `@AuthenticationPrincipal()`, `@CurrentSecurityContext()`,
 `MarkdownV2.escape` for a parse mode), a `Stream` of replies (sent as
 they come),
 `CallbackAnswer`, `Reply` (replying to the message), `EditMessage` (the
-pressed message), any Bot API method value (`SendPhoto`, ...) or a list of
+pressed message), `Ephemeral` (to a press: a message only the presser
+sees), `InlineQueryAnswer`, `PreCheckoutAnswer`, `ShippingAnswer`, any
+Bot API method value (`SendPhoto`, `SendInvoice`, ...) or a list of
 them; `void` sends nothing. A press nobody answered is answered empty.
 `@MessageExceptionHandler` methods (in the controller, then in
 `@BotControllerAdvice` beans) answer a handler's exception the same way.
@@ -186,6 +189,132 @@ Each step is a chain of beans: `MessageArgumentResolver`,
 `UpdateInterceptor` (around an update, its routing included),
 `RouteConditionFactory` (a filter), `MessageRouteCompiler` (a kind of
 route).
+
+## Inline mode, payments, ephemeral replies, albums
+
+```dart
+@BotController()
+class NoteSearch {
+  // `@bot milk` in any chat.
+  @InlineQueryMapping()
+  InlineQueryAnswer find(InlineQuery query) => InlineQueryAnswer([
+    for (final note in notes.matching(query.query))
+      InlineQueryResultArticle(
+        id: '${note.id}',
+        title: note.text,
+        inputMessageContent: InputTextMessageContent(messageText: note.text),
+      ),
+  ], personal: true);
+}
+
+@BotController()
+class Donations {
+  // Telegram Stars: currency XTR, no payment provider.
+  @CommandMapping('/donate', chats: [ChatType.private])
+  SendInvoice donate(Chat chat) => SendInvoice(
+    chatId: chat.id,
+    title: 'Donation',
+    description: 'Five stars',
+    payload: 'donation',
+    currency: 'XTR',
+    prices: [const LabeledPrice(label: 'Donation', amount: 5)],
+  );
+
+  // Telegram waits 10 s; an answer after 8 s is warned about.
+  @UpdateMapping()
+  PreCheckoutAnswer check(PreCheckoutQuery query) =>
+      const PreCheckoutAnswer.ok();
+
+  @UpdateMapping()
+  String paid(SuccessfulPayment payment) => 'Thank you!';
+}
+
+// In a @BotController: a reply only the presser sees, an album at once.
+@CallbackMapping('peek:{id}')
+Ephemeral peek(@DestinationVariable() int id) => Ephemeral('Note #$id');
+
+@UpdateMapping()
+String album(MediaGroup album) => 'Saved ${album.messages.length} photos';
+```
+
+The same as functions:
+
+```dart
+BotRouter()
+  ..inlineQuery((context) => InlineQueryAnswer(results(context.text)))
+  ..on((PreCheckoutQuery query, BotContext context) =>
+      const PreCheckoutAnswer.ok())
+  ..callback('peek:{id}', (context) => Ephemeral('Note ${context.variable('id')}'))
+  ..on((MediaGroup album, BotContext context) => 'Saved an album');
+```
+
+A filter on chats over updates that come from no chat (pre-checkout and
+inline queries, ...) fails the build and the start: it would never hold.
+The parts of an album are collected while a `MediaGroup` route exists,
+until none came for `spring.telegram.bot.media-group-window` (500 ms),
+in memory; the album keeps its chat's place, and one no route takes goes
+as its messages. `CommandMapping(ephemeral: true)` marks a command
+`is_ephemeral` in the menu.
+
+## Languages, the profile, the settings
+
+`BotMessages` reads the application's messages
+(`lib/resources/messages*.properties`) in the sender's language
+(`BotContext.language`):
+
+```dart
+@CommandMapping('/start', description: '{commands.start}')
+String start() => messages.get('start.greeting');
+```
+
+```yaml
+spring:
+  telegram:
+    bot:
+      languages: [de, pt-br]   # the menu and the profile in these too
+      profile:
+        name: Notes
+        description: '{bot.description}'   # a key: set per language
+      settings:                # setMySettings, applied when one is set
+        supports-inline-queries: true
+        inline-query-placeholder: Search your notes
+```
+
+The profile's texts are set where they differ from Telegram's; one over
+Telegram's limit, or a key without a message, stops the start.
+
+## Rate limits
+
+`@RateLimiter` (the web starter's, from `spring_boot_dart`) on a handler
+or its controller, or `rateLimit:` on a `BotRouter` route:
+
+```dart
+@CommandMapping('/export')
+@RateLimiter('2/1m')                     // each sender, twice a minute
+String export() => reports.export();
+
+@BotController(chats: [ChatType.group])
+@RateLimiter('30/1m', key: 'chat')       // a whole group together
+class Polls { ... }
+
+router.command('/ping', (_) => 'pong', rateLimit: const RateLimiter('5/1m'));
+```
+
+Keys: `user` (the default), `chat`, `#{...}` (SpEL over the sender's
+authentication), or a `BotRateLimitKeyResolver` bean's. A press past a
+limit gets an alert, a message a reply: "Too many requests: try again in
+N s" (`telegram.bot.rate-limited` in the messages). The buckets live in
+the application's `RateLimitStore`, else in memory.
+
+## Observations and health
+
+The updates (`telegram.bot.updates`: kind, outcome, the handler's time)
+and the Bot API calls (`telegram.bot.api.calls`: method, error) are
+observations in the application's `ObservationRegistry`, recorded only
+when it has a handler. With `spring_boot_starter_actuator`, the health
+endpoint has `telegram`: `UP` with the bot's username while `getMe`
+answers (asked once a minute), with a webhook its waiting updates and
+last delivery error.
 
 ## The Bot API
 
@@ -250,7 +379,7 @@ at the start, where they differ from Telegram's: in the scope given
 private chats, the groups, their administrators with `from:
 'isChatAdmin()'`), each list holding what the less specific ones show. A
 description in braces (`{commands.note}`) is a message key, set in each
-language of `commands.languages`.
+language of `spring.telegram.bot.languages`.
 
 ## Chats
 
@@ -305,8 +434,10 @@ class NotesBotTest {
 void main() => runSpringTests();
 ```
 
-`write`, `command`, `press`, `pressData`, `contact`, `location` and
-`update` feed updates (`from:` another user, `chat:` another chat);
+`write`, `command`, `press`, `pressData`, `contact`, `location`,
+`inlineQuery`, `preCheckout`, `pay` and `update` feed updates (`from:`
+another user, `chat:` another chat); `album` sends an album (await the
+`UpdateDispatcher`'s `idle` for its handling);
 `calls`, `callsOf`, `messages`, `lastMessage`, `texts`, `callbackAnswer`
 and `edits` read what the bot did; `respond` and `fail` script
 Telegram's answers.
@@ -322,10 +453,16 @@ Telegram's answers.
 | `spring.telegram.bot.updates` | `polling` | `webhook`; the other way is not in the build |
 | `spring.telegram.bot.ordering` | `per-chat` | one chat's updates in order; `none` |
 | `spring.telegram.bot.concurrency` | `64` | the most updates handled at once |
+| `spring.telegram.bot.media-group-window` | `500ms` | how long an album's parts are waited for |
 | `spring.telegram.bot.admins` | | the ids that get `ROLE_ADMIN` |
 | `spring.telegram.bot.security.enabled` | `true` | the bot's security in the build |
 | `spring.telegram.bot.commands.register` | `true` | the command menu in the build |
-| `spring.telegram.bot.commands.languages` | | the menu's languages besides the default |
+| `spring.telegram.bot.languages` | | the languages of the menu and the profile besides the default |
+| `spring.telegram.bot.profile.*` | | `name`, `description`, `short-description`: a text or a `{key}` |
+| `spring.telegram.bot.settings.*` | | every field of `setMySettings`; `register` (`true`): the profile and the settings in the build |
+| `spring.telegram.bot.observations.enabled` | `true` | the observations in the build |
+| `spring.telegram.bot.rate-limit.*` | | `enabled` (`true`: in the build), `on-store-failure` (`deny`), `memory-max-entries` (100000) |
+| `management.health.telegram.*` | | `enabled` (`true`: the `telegram` health, in the build), `identity-ttl` (1 min), `webhook-error-window` (5 min) |
 | `spring.telegram.bot.client.*` | | `base-url`, `max-retries` (3), `messages-per-second` (30), `read-timeout` (60 s) |
 | `spring.telegram.bot.polling.*` | | `timeout` (30 s), `limit` (100), `drop-pending-updates` |
 | `spring.telegram.bot.webhook.*` | | `path` (`/telegram`), `secret-token`, `url`, `register`, `allowed-networks`, `reply-in-response`, `max-connections`, `drop-pending-updates` |

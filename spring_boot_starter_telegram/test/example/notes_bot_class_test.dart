@@ -37,6 +37,26 @@ class NotesBotTest {
     await telegram.press('○ jam');
     expect(telegram.callbackAnswer?.text, 'Done');
   }
+
+  /// Waits for the albums being collected.
+  @Autowired()
+  late UpdateDispatcher dispatcher;
+
+  @Test('an album is saved at once')
+  Future<void> album() async {
+    await telegram.album(2);
+    await dispatcher.idle;
+    expect(telegram.lastMessage?.text, startsWith('Saved 2 photos as note #'));
+  }
+
+  @Test('/donate: the checkout answered')
+  Future<void> donate() async {
+    await telegram.preCheckout('donation', amount: 5);
+    expect(
+      telegram.callsOf('answerPreCheckoutQuery').single.parameters['ok'],
+      isTrue,
+    );
+  }
 }
 
 void main() => runSpringTests();

@@ -213,6 +213,95 @@ final class TelegramTester implements BotApiTransport {
     chat: chat,
   );
 
+  /// Types the inline query [query] in any chat (`@bot query`), from
+  /// [from]; completes once the bot handled it (its answer in
+  /// `callsOf('answerInlineQuery')`).
+  Future<void> inlineQuery(String query, {User? from, String offset = ''}) =>
+      update(
+        Update.fromJson({
+          'update_id': _nextUpdate++,
+          'inline_query': {
+            'id': '${_nextQuery++}',
+            'from': (from ?? user).toJson(),
+            'query': query,
+            'offset': offset,
+          },
+        }),
+      );
+
+  /// Sends an album of [photos] photos (one `media_group_id`), [caption]
+  /// on the first; completes once the bot took every part. The album is
+  /// handled once `spring.telegram.bot.media-group-window` passed: await
+  /// the `UpdateDispatcher`'s `idle` for it.
+  Future<void> album(int photos, {String? caption, User? from, Chat? chat}) {
+    final group = 'album$_nextUpdate';
+    return Future.wait([
+      for (var i = 0; i < photos; i++)
+        _message(
+          {
+            'media_group_id': group,
+            if (i == 0) 'caption': ?caption,
+            'photo': [
+              {
+                'file_id': 'photo$_nextMessage',
+                'file_unique_id': 'unique$_nextMessage',
+                'width': 1280,
+                'height': 960,
+              },
+            ],
+          },
+          from: from,
+          chat: chat,
+        ),
+    ]);
+  }
+
+  /// Confirms a payment of [amount] (Telegram Stars, `XTR`, by default)
+  /// for the invoice of [payload]: the pre-checkout query the bot must
+  /// answer within 10 s; completes once the bot handled it (its answer in
+  /// `callsOf('answerPreCheckoutQuery')`).
+  Future<void> preCheckout(
+    String payload, {
+    int amount = 1,
+    String currency = 'XTR',
+    User? from,
+  }) => update(
+    Update.fromJson({
+      'update_id': _nextUpdate++,
+      'pre_checkout_query': {
+        'id': '${_nextQuery++}',
+        'from': (from ?? user).toJson(),
+        'currency': currency,
+        'total_amount': amount,
+        'invoice_payload': payload,
+      },
+    }),
+  );
+
+  /// The message of a successful payment of [amount] for the invoice of
+  /// [payload], as Telegram sends after the pre-checkout query was
+  /// answered; completes once the bot handled it.
+  Future<void> pay(
+    String payload, {
+    int amount = 1,
+    String currency = 'XTR',
+    String chargeId = 'charge',
+    User? from,
+    Chat? chat,
+  }) => _message(
+    {
+      'successful_payment': {
+        'currency': currency,
+        'total_amount': amount,
+        'invoice_payload': payload,
+        'telegram_payment_charge_id': chargeId,
+        'provider_payment_charge_id': '',
+      },
+    },
+    from: from,
+    chat: chat,
+  );
+
   /// Presses the inline button [text] of the last message of the bot that
   /// has it; completes once the bot handled the press. Throws a
   /// [StateError] listing the buttons when none has that text.

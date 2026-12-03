@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
 import 'package:spring_boot_starter_telegram/src/api/telegram_api_exception.dart';
+import 'package:spring_boot_starter_telegram/src/client/bot_api_interceptor.dart';
 import 'package:spring_boot_starter_telegram/src/client/bot_api_transport.dart';
 import 'package:spring_boot_starter_telegram/src/client/message_send_limiter.dart';
 import 'package:spring_boot_starter_telegram/src/client/telegram_error_classifier.dart';
@@ -10,9 +11,10 @@ import 'package:spring_boot_starter_telegram/src/client/telegram_error_classifie
 /// ([TelegramBotApiMethods]), [execute] for any method value, [call] for
 /// a method newer than the model, [download] for a file's bytes.
 ///
-/// Around each call: the [limiter] spaces out the messages, a refusal
-/// becomes the exception the [classifiers] choose, and a "too many
-/// requests" is waited out and repeated up to [maxRetries] times.
+/// Around each call: the [interceptors] (beans of `BotApiInterceptor`),
+/// the [limiter] spaces out the messages, a refusal becomes the exception
+/// the [classifiers] choose, and a "too many requests" is waited out and
+/// repeated up to [maxRetries] times.
 ///
 /// ```dart
 /// final sent = await client.sendMessage(chatId: chat.id, text: 'Saved');
@@ -26,7 +28,9 @@ class TelegramClient with TelegramBotApiMethods {
     MessageSendLimiter? limiter,
     this.maxRetries = 3,
     Future<void> Function(Duration)? wait,
+    List<BotApiInterceptor> interceptors = const [],
   }) : classifiers = [...classifiers, ...TelegramErrorClassifier.defaults],
+       interceptors = List.unmodifiable(interceptors),
        limiter = limiter ?? MessageSendLimiter(),
        _wait = wait ?? Future<void>.delayed;
 
@@ -41,6 +45,9 @@ class TelegramClient with TelegramBotApiMethods {
 
   /// How many times a call refused with a wait is repeated.
   final int maxRetries;
+
+  /// Run around each call, in order.
+  final List<BotApiInterceptor> interceptors;
 
   final Future<void> Function(Duration) _wait;
 
@@ -71,7 +78,21 @@ class TelegramClient with TelegramBotApiMethods {
     return await transport.download(path);
   }
 
-  Future<Object?> _send(String method, Map<String, Object?> parameters) async {
+  Future<Object?> _send(String method, Map<String, Object?> parameters) {
+    if (interceptors.isEmpty) {
+      return _call(method, parameters);
+    }
+    Future<Object?> proceed(int index) => index < interceptors.length
+        ? interceptors[index].intercept(
+            method,
+            parameters,
+            () => proceed(index + 1),
+          )
+        : _call(method, parameters);
+    return proceed(0);
+  }
+
+  Future<Object?> _call(String method, Map<String, Object?> parameters) async {
     for (var attempt = 0; ; attempt++) {
       await limiter.acquire(method);
       final answer = await transport.send(method, parameters);

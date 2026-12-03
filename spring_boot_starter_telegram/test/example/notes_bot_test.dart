@@ -9,7 +9,7 @@ import '../../example/spring_gen/example.spring.dart';
 
 void main() {
   final telegram = TelegramTester();
-  springBootTest(
+  final app = springBootTest(
     springApplication,
     properties: {'spring.telegram.bot.admins': '42'},
     overrides: [BeanOverride<BotApiTransport>(telegram)],
@@ -99,5 +99,83 @@ void main() {
       chat: const Chat(id: -100, type: 'supergroup'),
     );
     expect(telegram.messages, isEmpty);
+  });
+
+  test('/start in a language without messages: the default ones', () async {
+    const other = User(
+      id: 9,
+      isBot: false,
+      firstName: 'Ana',
+      languageCode: 'pt-br',
+    );
+    await telegram.command('/start', from: other);
+    expect(
+      telegram.lastMessage?.text,
+      'Send /note <text> to add a note, /list to see them.',
+    );
+  });
+
+  test('Peek: a reply only the presser sees', () async {
+    const peeker = User(id: 78, isBot: false, firstName: 'Peeker');
+    await telegram.command('/note secret', from: peeker);
+    await telegram.command('/list', from: peeker);
+    await telegram.press('Peek', from: peeker);
+    final reply = telegram.callsOf('sendMessage').last.parameters;
+    expect(reply['text'], endsWith(': secret'));
+    expect(reply['ephemeral_message_parameters'], {
+      'callback_query_id': isA<String>(),
+    });
+  });
+
+  test('/note: ten a minute for each user', () async {
+    const busy = User(id: 77, isBot: false, firstName: 'Busy');
+    for (var i = 0; i < 11; i++) {
+      await telegram.command('/note n$i', from: busy);
+    }
+    expect(
+      telegram.lastMessage?.text,
+      startsWith('Too many requests: try again in '),
+    );
+  });
+
+  test('an album is saved at once', () async {
+    await telegram.album(3, caption: 'Trip');
+    await app.getBean<UpdateDispatcher>().idle;
+    expect(telegram.messages, hasLength(1));
+    expect(telegram.lastMessage?.text, startsWith('Saved 3 photos as note #'));
+  });
+
+  test('inline mode finds the sender’s notes', () async {
+    await telegram.command('/note buy milk');
+    await telegram.inlineQuery('milk');
+    final answer = telegram.callsOf('answerInlineQuery').single.parameters;
+    expect(answer['is_personal'], isTrue);
+    expect(answer['results'], [
+      {
+        'type': 'article',
+        'id': isA<String>(),
+        'title': 'buy milk',
+        'input_message_content': {'message_text': 'buy milk'},
+      },
+    ]);
+  });
+
+  test('/donate: an invoice in Stars, the checkout, the thanks', () async {
+    await telegram.command('/donate');
+    final invoice = telegram.callsOf('sendInvoice').single.parameters;
+    expect(invoice['currency'], 'XTR');
+    expect(invoice['payload'], 'donation');
+    await telegram.preCheckout('donation', amount: 5);
+    expect(telegram.callsOf('answerPreCheckoutQuery').single.parameters, {
+      'pre_checkout_query_id': isA<String>(),
+      'ok': true,
+    });
+    await telegram.preCheckout('other');
+    expect(
+      telegram.callsOf('answerPreCheckoutQuery').last.parameters['ok'],
+      isFalse,
+    );
+    await telegram.pay('donation', amount: 5);
+    expect(telegram.lastMessage?.text, 'Thank you for 5 stars!');
   });
 }

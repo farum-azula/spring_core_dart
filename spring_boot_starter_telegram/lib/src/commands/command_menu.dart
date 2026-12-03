@@ -28,6 +28,7 @@ final class _Entry {
     this.scope,
     this.administrators = false,
     this.channels = const [],
+    this.ephemeral = false,
   });
 
   final String command;
@@ -36,6 +37,7 @@ final class _Entry {
   final BotCommandScope? scope;
   final bool administrators;
   final List<String> channels;
+  final bool ephemeral;
 }
 
 /// The command menu of the bot's `@CommandMapping`s, set at the start
@@ -197,8 +199,18 @@ final class CommandMenuRegistrar
     }
     if (menu.scope case final scope?) {
       return switch (_levelOfScope[scope.type]) {
-        final level? => _Entry(command, description, level: level),
-        null => _Entry(command, description, scope: scope),
+        final level? => _Entry(
+          command,
+          description,
+          level: level,
+          ephemeral: menu.ephemeral,
+        ),
+        null => _Entry(
+          command,
+          description,
+          scope: scope,
+          ephemeral: menu.ephemeral,
+        ),
       };
     }
     final filters = menu.filters;
@@ -230,6 +242,7 @@ final class CommandMenuRegistrar
         level: level,
         administrators: administrators,
         channels: filters.channels.toList(),
+        ephemeral: menu.ephemeral,
       ),
       null => null,
     };
@@ -378,6 +391,7 @@ final class CommandMenuRegistrar
         BotCommand(
           command: entry.command,
           description: _describe(entry, language, [])!,
+          isEphemeral: entry.ephemeral ? true : null,
         ),
     ];
     try {
@@ -418,7 +432,8 @@ final class CommandMenuRegistrar
     }
     for (var i = 0; i < a.length; i++) {
       if (a[i].command != b[i].command ||
-          a[i].description != b[i].description) {
+          a[i].description != b[i].description ||
+          (a[i].isEphemeral ?? false) != (b[i].isEphemeral ?? false)) {
         return false;
       }
     }

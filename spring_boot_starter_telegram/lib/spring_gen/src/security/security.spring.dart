@@ -322,6 +322,17 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
       aopProxy: const _i2.AopProxyFactory.deferred(
         signatures: [
           _i2.MethodSignature.of(
+            r'check',
+            _$target2,
+            declaringType: r'MessageHandlerInterceptor',
+            returnType: r'void',
+            parameterTypes: [r'MessageEndpoint', r'List'],
+            parameterNames: [r'endpoint', r'problems'],
+            implementingTypes: [r'MessageHandlerInterceptor'],
+            implementingTypeAnnotations: [],
+            implementingTypeAnnotationTypes: [],
+          ),
+          _i2.MethodSignature.of(
             r'preHandle',
             _$target2,
             declaringType: r'MessageHandlerInterceptor',
@@ -378,6 +389,17 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
       annotations: const [_i2.Bean()],
       aopProxy: const _i2.AopProxyFactory.deferred(
         signatures: [
+          _i2.MethodSignature.of(
+            r'check',
+            _$target3,
+            declaringType: r'MessageHandlerInterceptor',
+            returnType: r'void',
+            parameterTypes: [r'MessageEndpoint', r'List'],
+            parameterNames: [r'endpoint', r'problems'],
+            implementingTypes: [r'MessageHandlerInterceptor'],
+            implementingTypeAnnotations: [],
+            implementingTypeAnnotationTypes: [],
+          ),
           _i2.MethodSignature.of(
             r'preHandle',
             _$target3,

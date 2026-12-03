@@ -261,6 +261,10 @@ abstract interface class MessageReturnValueHandler {
 
 /// Runs around every handler call.
 abstract mixin class MessageHandlerInterceptor {
+  /// At the start, for each endpoint it runs around: adds to [problems]
+  /// what stops the start (an annotation it reads that cannot work).
+  void check(MessageEndpoint endpoint, List<String> problems) {}
+
   /// Before the endpoint; `false` stops the message there.
   FutureOr<bool> preHandle(
     GenericMessage<Object?> message,

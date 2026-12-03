@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' show SimpleMapScope;
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
+import 'package:spring_boot_starter_telegram/src/bot/media_group.dart';
 import 'package:spring_boot_starter_telegram/src/bot/webhook_reply.dart';
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
 import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
@@ -34,7 +35,9 @@ final class BotContext {
     this.message,
     this.reply,
     this.text,
-  });
+    this.mediaGroup,
+    Stopwatch? received,
+  }) : _age = received ?? (Stopwatch()..start());
 
   /// The header of the context in a handled message.
   static const String header = 'telegramBotContext';
@@ -103,6 +106,17 @@ final class BotContext {
   /// Whether the callback query was answered already.
   bool callbackAnswered = false;
 
+  final Stopwatch _age;
+
+  /// The album handled as this update (its first message's); `null` for
+  /// one update.
+  final MediaGroup? mediaGroup;
+
+  /// How long since the update came (its time in its chat's queue too):
+  /// an answer Telegram waits for (a pre-checkout query's, an ephemeral
+  /// reply's) is warned about when it comes late.
+  Duration get age => _age.elapsed;
+
   /// Makes [method], the answer's: a call deferred into the webhook's
   /// response ([reply]) is made first, then [method] is deferred there
   /// when it can be, else made now. The return value handlers send
@@ -122,6 +136,10 @@ final class BotContext {
       await client.execute(pending);
     }
   }
+
+  /// The language of the update's sender (`en`, `pt-br`), as their client
+  /// says; `null` when unknown. `BotMessages` reads messages in it.
+  String? get language => from?.languageCode;
 
   /// The payload of the update's kind (a `Message`, a `CallbackQuery`).
   Object? get payload => kind?.payloadOf(update);
@@ -159,6 +177,18 @@ final Map<Type, (Chat?, User?) Function(Object payload)> _parties = {
   SharedWidgetQuery: (p) => (null, (p as SharedWidgetQuery).from),
 };
 
+/// The payloads of the updates that come from no chat (`_parties` reads
+/// none from them): a route of only those never meets a filter on chats.
+const Set<Type> chatlessPayloads = {
+  InlineQuery,
+  ChosenInlineResult,
+  ShippingQuery,
+  PreCheckoutQuery,
+  PollAnswer,
+  PaidMediaPurchased,
+  SharedWidgetQuery,
+};
+
 /// What orders the updates of one conversation: the chat's id, else the
 /// sender's (an inline query has no chat); `null` when the update has
 /// neither.
@@ -180,6 +210,8 @@ GenericMessage<Object?> botMessageOf(
   Update update,
   TelegramClient client, {
   String? botUsername,
+  Stopwatch? received,
+  MediaGroup? mediaGroup,
 }) {
   final kind = UpdateKind.of(update);
   final payload = kind?.payloadOf(update);
@@ -212,6 +244,8 @@ GenericMessage<Object?> botMessageOf(
     message: message,
     reply: WebhookReply.current,
     text: text,
+    mediaGroup: mediaGroup,
+    received: received,
   );
   return GenericMessage<Object?>(text, {BotContext.header: context});
 }

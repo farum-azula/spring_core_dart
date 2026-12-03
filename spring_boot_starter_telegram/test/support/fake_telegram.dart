@@ -18,6 +18,10 @@ final class FakeTelegram implements BotApiTransport {
   /// The last parameters of each method.
   final bodies = <String, Map<String, Object?>>{};
 
+  /// Telegram's whole answer to a method (`ok`, then `result` or the
+  /// refusal), instead of the one it gets by default.
+  final answers = <String, Map<String, Object?>>{};
+
   /// What `getChat` answers, by the `chat_id` asked (an id or a
   /// `@username`); another chat is not found.
   final chats = <Object, Map<String, Object?>>{};
@@ -29,6 +33,16 @@ final class FakeTelegram implements BotApiTransport {
   /// The command menus, by [menuKey] of a scope and a language: the
   /// commands as `/command description`.
   final menus = <String, List<String>>{};
+
+  /// The bot's profile: its `name`, `description` and
+  /// `short_description`, by [menuKey] of the field and a language.
+  final profile = <String, String>{};
+
+  static const Map<String, String> _profileFields = {
+    'Name': 'name',
+    'Description': 'description',
+    'ShortDescription': 'short_description',
+  };
 
   /// The key of [menus] for [scope] (its JSON type, a chat's id after a
   /// colon) and [language].
@@ -59,6 +73,9 @@ final class FakeTelegram implements BotApiTransport {
           as Map<String, Object?>,
     );
     bodies[method] = parameters;
+    if (answers[method] case final answer?) {
+      return answer;
+    }
     final chatId = parameters['chat_id'];
     return switch (method) {
       'getChat' => switch (chats[chatId!]) {
@@ -102,6 +119,7 @@ final class FakeTelegram implements BotApiTransport {
         ],
       },
       'setMyCommands' => _set(parameters),
+      _ when _profileField(method) != null => _profile(method, parameters),
       'deleteMyCommands' => _delete(parameters),
       _ when method.startsWith('send') || method.startsWith('edit') => {
         'ok': true,
@@ -125,6 +143,28 @@ final class FakeTelegram implements BotApiTransport {
           '/$name $description',
     ];
     return const {'ok': true, 'result': true};
+  }
+
+  static String? _profileField(String method) =>
+      method.length > 5 &&
+          (method.startsWith('getMy') || method.startsWith('setMy'))
+      ? _profileFields[method.substring(5)]
+      : null;
+
+  Map<String, Object?> _profile(
+    String method,
+    Map<String, Object?> parameters,
+  ) {
+    final field = _profileField(method)!;
+    final key = menuKey(field, parameters['language_code'] as String? ?? '');
+    if (method.startsWith('set')) {
+      profile[key] = parameters[field]! as String;
+      return const {'ok': true, 'result': true};
+    }
+    return {
+      'ok': true,
+      'result': {field: profile[key] ?? ''},
+    };
   }
 
   Map<String, Object?> _delete(Map<String, Object?> parameters) {
@@ -226,3 +266,26 @@ Update press(String data) => Update.fromJson({
     },
   },
 });
+
+/// What `getMe` tells of the bot [username].
+Map<String, Object?> botInfo({String username = 'notes_bot'}) => {
+  'id': 123456,
+  'is_bot': true,
+  'first_name': 'Notes',
+  'username': username,
+  for (final flag in const [
+    'can_join_groups',
+    'can_read_all_group_messages',
+    'supports_guest_queries',
+    'supports_inline_queries',
+    'needs_inline_query_location',
+    'can_connect_to_business',
+    'has_main_web_app',
+    'has_topics_enabled',
+    'allows_users_to_create_topics',
+    'has_topic_sidebar',
+    'can_manage_bots',
+    'supports_join_request_queries',
+  ])
+    flag: false,
+};

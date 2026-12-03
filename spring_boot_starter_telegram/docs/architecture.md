@@ -78,6 +78,10 @@ bot is built on; it stays in this starter and is shaped for the bot.
 | `chats/` | `TelegramChatDirectory` (an observer of the updates), `TelegramChatResolver`, `KnownChat` | server |
 | `security/` | `TelegramUser`, `TelegramAuthentication`, the converters and authorities, the update interceptor, `from:` and `isChatAdmin()`, the principal arguments, the `telegramUpdate` scope | server |
 | `commands/` | the command menu kept in sync with the annotations | server |
+| `settings/` | `BotSettingsRegistrar`: the profile (per language) and the settings set at the start | server |
+| `observation/` | the observations of the updates and of the Bot API calls | server |
+| `health/` | `TelegramHealthIndicator`, the actuator's `telegram` | server |
+| `ratelimit/` | `@RateLimiter` on handlers: `BotRateLimitInterceptor`, the key resolvers | server |
 | `mini_app/server/` | init data verification, its filter, the `TelegramInitData` argument | server |
 | `mini_app/client/` | the `Telegram.WebApp` bridge, the init data on outgoing calls, the services | web |
 | `serverless/` | phase 4: the platform's `api`, `fetch` and `db` behind the same interfaces | server |
@@ -152,12 +156,17 @@ application's own kind of mapping is its own `MessageRouteCompiler` bean.
   `Update`, the payload by type, `Chat` and `User`,
   `@AuthenticationPrincipal()`, `@Payload()` (through the
   `ConversionService`, `@Valid` through the `Validator`),
-  `@DestinationVariable()`, `Locale`, `TelegramClient`, `BotContext`.
+  `@DestinationVariable()`, `MediaGroup`, `TelegramClient`, `BotContext`.
+  The framework has no locale type: the sender's language is
+  `BotContext.language`, which `BotMessages` reads messages in.
 - **`BotReturnValueHandler`**: `void`, `String` and `FormattedText` (a
   message to the chat, or a callback's answer text), a Bot API method
   value (executed), a list of them, `CallbackAnswer`, `EditMessage`,
-  `Reply`, `Stream` of any of them, and, in phase 2, `Ephemeral`,
-  `InlineQueryAnswer`, `PreCheckoutAnswer`, `ShippingAnswer`. They send
+  `Reply`, `Stream` of any of them, `Ephemeral`, `InlineQueryAnswer`,
+  `PreCheckoutAnswer`, `ShippingAnswer`. The answers Telegram waits for
+  warn when they come late, by `BotContext.age`: the time since the
+  update came, its wait in its chat's queue included (the dispatcher's
+  stopwatch). They send
   through `BotContext.send`: with the webhook's `reply-in-response`, the
   last call of the answer goes into the HTTP response (`WebhookReply`, in
   the update's zone) and a call that follows makes it first, so the calls
@@ -166,11 +175,15 @@ application's own kind of mapping is its own `MessageRouteCompiler` bean.
   then of the `@BotControllerAdvice` beans by `@Order`, chosen by the
   nearest exception type and cached per type, as the web router does;
   their results go through the same return value handlers.
-- **`BotHandlerInterceptor`** (`preHandle`, `postHandle`,
-  `afterCompletion`), the built-in ones as beans like any other: the
-  empty `answerCallbackQuery` when a callback's handler gave none, the
-  warnings near the pre-checkout and ephemeral time limits, metrics,
-  per-user rate limits.
+- **`MessageHandlerInterceptor`** (`check` at the start for each
+  endpoint, `preHandle`, `postHandle`, `afterCompletion`), the built-in
+  ones as beans like any other: the empty `answerCallbackQuery` when a
+  callback's handler gave none, the rate limits (`BotRateLimitInterceptor`
+  reads `@RateLimiter` on the endpoint and its class, its `check` stops
+  the start for a limit or a key that cannot work; without it,
+  `UnreadRateLimits` stops the start for any `@RateLimiter`).
+- **`UpdateInterceptor`** around each update: the security context, and
+  the update's observation (`TelegramUpdateObservation`, first).
 
 ## `client/`: `TelegramClient` and its transport
 
@@ -251,6 +264,16 @@ dispatcher takes whichever is there.
   `from:`, `@PreAuthorize` proxies and `SecurityContextHolder` see them
   without being passed anything; two updates handled at once never see
   each other's.
+- **Albums:** while a `MediaGroup` route exists, a message of its kinds
+  with a `media_group_id` is collected (keyed by chat and group) until
+  none came for `media-group-window`; its update is confirmed at once,
+  so long polling fetches the next parts. The album's run is queued in
+  its chat at the first part, waits for the window, then hands the first
+  message's update with the `MediaGroup` to the handler: the routing key
+  is `MediaGroup`, taken only by its routes (the fallback's keys are the
+  update kinds); an album no route takes is handled as its messages. The
+  window's timer and the run are in the root zone, apart from a webhook
+  request's reply.
 - **After:** `TelegramUpdateEvent<T>` (the payload typed) is published;
   the source is told the update is done; a failure no exception handler
   took is logged with the update's id, kind and chat, never its text.
@@ -342,7 +365,7 @@ dispatcher takes whichever is there.
 - At the start (`ApplicationRunner`), each list in each language is set
   only where `getMyCommands` differs; a description in braces is a
   message key, read in the default language and in each of
-  `commands.languages` (a menu without keys is set once). A key without
+  `spring.telegram.bot.languages` (a menu without keys is set once). A key without
   a message, a description over 256 characters or more than 100 commands
   in a list stop the start (`InitializingBean`); Telegram out of reach is
   a warning.
@@ -402,6 +425,8 @@ bean, not an edit of a class that exists.
 | Around each update, its routing included (the security context) | `UpdateInterceptor` chain, in bean order |
 | `@PreAuthorize` on handlers | an advisor (the bean's AOP proxy) |
 | A refusal of the Bot API | `TelegramErrorClassifier` chain |
+| Around each Bot API call (its observation) | `BotApiInterceptor` chain, in bean order |
+| A rate limit's key (`user`, `chat`, `#{...}`) | `BotRateLimitKeyResolver` chain, the application's first |
 | How a call travels | `BotApiTransport` strategy (HTTP, Serverless, a test's double) |
 
 The command menu, `allowed_updates` and the metrics ask the table of
@@ -416,6 +441,10 @@ routes, never the annotations.
 | `springBootStarterTelegramWebhookAutoConfiguration` | server | `updates: webhook` (not in the build otherwise) with `hosting: self` | `WebhookUpdateSource` (the source and the handler mapping), the runner |
 | `springBootStarterTelegramSecurityAutoConfiguration` | server | `spring.telegram.bot.security.enabled` (default on) | the security interceptor (converters, authorities), `TelegramSecurityExpressions` (`isChatAdmin()`), the principal resolver, the denial's alert, the administrators' preload, the `telegramUpdate` scope and the `telegramUser` bean |
 | `springBootStarterTelegramCommandsAutoConfiguration` | server | `spring.telegram.bot.commands.register` (default on) | `CommandMenuRegistrar` |
+| `springBootStarterTelegramSettingsAutoConfiguration` | server | `spring.telegram.bot.settings.register` (default on) | `BotSettingsRegistrar` (the profile and the settings) |
+| `springBootStarterTelegramObservationAutoConfiguration` | server | `spring.telegram.bot.observations.enabled` (default on) | `TelegramUpdateObservation`, `TelegramApiObservation` |
+| `springBootStarterTelegramHealthAutoConfiguration` | server | `management.health.telegram.enabled` (default on) | the `telegram` `HealthContributor` |
+| `springBootStarterTelegramRateLimitAutoConfiguration` | server | `spring.telegram.bot.rate-limit.enabled` (default on) | `BotRateLimitInterceptor` |
 | `springBootStarterTelegramMiniAppServerAutoConfiguration` | server | `spring.telegram.mini-app.enabled` | the init data filter and argument |
 | `springBootStarterTelegramMiniAppClientAutoConfiguration` | web | `spring.telegram.mini-app.enabled` | the bridge, the client customizer, the services |
 | `springBootStarterTelegramServerlessAutoConfiguration` | server | `hosting: telegram` (phase 4) | the Serverless transport and source |
@@ -500,6 +529,10 @@ Found while designing; each goes into the framework, not around it:
 3. **`AutoConfigurationBuild.named` with a single value** (`hosting:
    self`): to be checked in phase 1; if it reads only lists, the value
    form is added there.
+4. **`@RateLimiter` moves to `spring_boot_dart`** (phase 2): the web
+   starter reads it on controllers, this starter on a bot's handlers;
+   `spring_boot_starter_web` re-exports it through `spring_boot_dart`,
+   and the generator places it by its new URL.
 
 ## Order of work (phase 1)
 

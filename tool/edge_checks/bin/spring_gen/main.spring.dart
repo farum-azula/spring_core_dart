@@ -12,38 +12,40 @@
 import 'dart:async' as _i9;
 import 'dart:typed_data' as _i10;
 
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i16;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i17;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i3;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
-    as _i17;
-import 'package:spring_boot_starter_cache/src/annotations.dart' as _i12;
-import 'package:spring_boot_starter_edge/spring_auto_configuration.dart'
     as _i18;
+import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart'
+    as _i11;
+import 'package:spring_boot_starter_cache/src/annotations.dart' as _i13;
+import 'package:spring_boot_starter_edge/spring_auto_configuration.dart'
+    as _i19;
 import 'package:spring_boot_starter_edge/spring_boot_starter_edge.dart' as _i6;
 import 'package:spring_boot_starter_edge/src/cloudflare/cloudflare.dart'
-    as _i14;
+    as _i15;
 import 'package:spring_boot_starter_edge/src/edge_runtime.dart' as _i8;
-import 'package:spring_boot_starter_edge/src/edge_scheduled.dart' as _i13;
-import 'package:spring_boot_starter_edge/src/edge_warnings.dart' as _i15;
+import 'package:spring_boot_starter_edge/src/edge_scheduled.dart' as _i14;
+import 'package:spring_boot_starter_edge/src/edge_warnings.dart' as _i16;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i19;
-import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
     as _i20;
-import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
+import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
     as _i21;
-import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart'
+import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
     as _i22;
-import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i11;
-import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
+import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart'
     as _i23;
+import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i12;
+import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
+    as _i24;
 import 'package:spring_boot_starter_security/spring_boot_starter_security.dart'
     as _i7;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
     as _i5;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i4;
-import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i24;
+import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i25;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i2;
-import 'package:spring_security_core/spring_auto_configuration.dart' as _i25;
+import 'package:spring_security_core/spring_auto_configuration.dart' as _i26;
 
 import '../controllers.dart' as _i1;
 
@@ -386,7 +388,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
           invoke: _$invoke16,
           annotations: [
             _i6.GetMapping(r'/limited'),
-            _i6.RateLimiter(r'2/1m', key: "#{headers['x-client']}"),
+            _i11.RateLimiter(r'2/1m', key: "#{headers['x-client']}"),
           ],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
@@ -457,7 +459,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
           isVoid: true,
           invoke: _$invoke21,
           annotations: [
-            _i11.Scheduled(fixedRateString: r'1h', initialDelayString: r'1h'),
+            _i12.Scheduled(fixedRateString: r'1h', initialDelayString: r'1h'),
           ],
         ),
       ],
@@ -470,7 +472,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
             returnType: r'int',
             parameterTypes: [r'String'],
             parameterNames: [r'currency'],
-            annotations: [_i12.Cacheable(r'rates')],
+            annotations: [_i13.Cacheable(r'rates')],
             annotationTypes: [r'Cacheable'],
           ),
         ],
@@ -510,7 +512,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
     _i2.BeanDefinition<_i1.ScheduleLog>(
       name: r'scheduleLog',
       source: r'asset:edge_checks/bin/controllers.dart#ScheduleLog',
-      types: const [_i1.ScheduleLog, _i13.EdgeScheduledHandler],
+      types: const [_i1.ScheduleLog, _i14.EdgeScheduledHandler],
       create: (r) => _i1.ScheduleLog(),
       annotations: const [_i2.Component()],
       aopProxy: const _i2.AopProxyFactory.pruned(
@@ -523,16 +525,16 @@ _i2.BeanModule get $application => _i2.BeanModule(
       dependencies: const [
         _i2.Dependency(_i1.ScheduleLog, name: r'schedule'),
         _i2.Dependency(
-          _i14.CloudflareBindings,
+          _i15.CloudflareBindings,
           optional: true,
           name: r'bindings',
         ),
-        _i2.Dependency(_i15.EdgeWarnings, optional: true, name: r'warnings'),
+        _i2.Dependency(_i16.EdgeWarnings, optional: true, name: r'warnings'),
       ],
       create: (r) => _i1.BindingsController(
         r.dependency<_i1.ScheduleLog>(name: r'schedule'),
-        r.optionalDependency<_i14.CloudflareBindings>(name: r'bindings'),
-        r.optionalDependency<_i15.EdgeWarnings>(name: r'warnings'),
+        r.optionalDependency<_i15.CloudflareBindings>(name: r'bindings'),
+        r.optionalDependency<_i16.EdgeWarnings>(name: r'warnings'),
       ),
       annotatedMethods: [
         const _i2.IntrospectedMethod<_i1.BindingsController>(
@@ -688,35 +690,35 @@ _i2.BeanModule get $application => _i2.BeanModule(
 _i3.SpringApplication get springApplication => _i3.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i16.springBootAutoConfiguration,
-    _i17.springBootStarterCacheAutoConfiguration,
-    _i17.springBootStarterCacheStartupChecksAutoConfiguration,
-    _i18.springBootStarterEdgeAutoConfiguration,
-    _i18.springBootStarterEdgeStartupChecksAutoConfiguration,
-    _i19.springBootStarterLoggingAutoConfiguration,
-    _i20.springBootStarterOauth2ClientAutoConfiguration,
-    _i21.springBootStarterRestclientAutoConfiguration,
-    _i22.springBootStarterSchedulingAutoConfiguration,
+    _i17.springBootAutoConfiguration,
+    _i18.springBootStarterCacheAutoConfiguration,
+    _i18.springBootStarterCacheStartupChecksAutoConfiguration,
+    _i19.springBootStarterEdgeAutoConfiguration,
+    _i19.springBootStarterEdgeStartupChecksAutoConfiguration,
+    _i20.springBootStarterLoggingAutoConfiguration,
+    _i21.springBootStarterOauth2ClientAutoConfiguration,
+    _i22.springBootStarterRestclientAutoConfiguration,
+    _i23.springBootStarterSchedulingAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i23.springBootStarterSecurityAutoConfiguration,
+      _i24.springBootStarterSecurityAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i23.springBootStarterSecurityOAuth2ClientAutoConfiguration,
+      _i24.springBootStarterSecurityOAuth2ClientAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i24.springBootStarterWebAutoConfiguration,
+      _i25.springBootStarterWebAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i24.springBootStarterWebRateLimitAutoConfiguration,
-    _i25.springSecurityCoreAutoConfiguration,
+      _i25.springBootStarterWebRateLimitAutoConfiguration,
+    _i26.springSecurityCoreAutoConfiguration,
   ],
   autoConfigurationMetadata: {
-    _i17.springBootStarterCacheStartupChecksAutoConfiguration:
+    _i18.springBootStarterCacheStartupChecksAutoConfiguration:
         const _i3.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),
-    _i18.springBootStarterEdgeAutoConfiguration:
+    _i19.springBootStarterEdgeAutoConfiguration:
         const _i3.AutoConfigurationModule(
           before: [
             r'springBootStarterWebAutoConfiguration',
@@ -725,25 +727,25 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
             r'springBootStarterSupabaseServerAutoConfiguration',
           ],
         ),
-    _i21.springBootStarterRestclientAutoConfiguration:
+    _i22.springBootStarterRestclientAutoConfiguration:
         const _i3.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i23.springBootStarterSecurityAutoConfiguration:
+      _i24.springBootStarterSecurityAutoConfiguration:
           const _i3.AutoConfigurationModule(
             after: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i23.springBootStarterSecurityOAuth2ClientAutoConfiguration:
+      _i24.springBootStarterSecurityOAuth2ClientAutoConfiguration:
           const _i3.AutoConfigurationModule(
             before: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i24.springBootStarterWebRateLimitAutoConfiguration:
+      _i25.springBootStarterWebRateLimitAutoConfiguration:
           const _i3.AutoConfigurationModule(
             after: [
               r'springBootStarterDataAutoConfiguration',

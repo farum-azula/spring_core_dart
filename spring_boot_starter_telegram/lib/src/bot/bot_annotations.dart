@@ -100,6 +100,7 @@ class CommandMapping extends BotMapping {
     this.description,
     this.scope,
     this.menu = true,
+    this.ephemeral = false,
     super.chats,
     super.channels,
     super.from,
@@ -115,6 +116,10 @@ class CommandMapping extends BotMapping {
 
   /// Whether it is in the menu.
   final bool menu;
+
+  /// Whether the menu marks it as answered with a message only its sender
+  /// sees (`is_ephemeral`).
+  final bool ephemeral;
 }
 
 /// A press of an inline button whose `callback_data` matches the pattern

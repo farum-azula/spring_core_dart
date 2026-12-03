@@ -159,7 +159,7 @@ void main() {
   test('message keys in the default language and in each one', () async {
     final messages = StaticMessageSource()
       ..addMessages({'commands.note': 'Add a note'}, '')
-      ..addMessages({'commands.note': 'Добавить заметку'}, 'ru');
+      ..addMessages({'commands.note': '[ru] Add a note'}, 'ru');
     final registrar = menu(
       const [CommandMapping('/note', description: '{commands.note}')],
       messages: messages,
@@ -167,7 +167,7 @@ void main() {
     );
     await start(registrar);
     expect(telegram.menus['default'], ['/note Add a note']);
-    expect(telegram.menus['default (ru)'], ['/note Добавить заметку']);
+    expect(telegram.menus['default (ru)'], ['/note [ru] Add a note']);
   });
 
   test('a menu without keys is set once, for every language', () async {
@@ -271,7 +271,7 @@ void main() {
         )
         .withPropertyValues([
           'spring.telegram.bot.token=123456:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw',
-          'spring.telegram.bot.commands.languages=ru,pt-br',
+          'spring.telegram.bot.languages=ru,pt-br',
         ])
         .runAsync((context) async {
           expect(context.startupFailure, isNull);

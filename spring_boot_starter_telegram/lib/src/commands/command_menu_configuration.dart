@@ -16,6 +16,6 @@ class TelegramCommandsConfiguration {
   ) => CommandMenuRegistrar(
     handler,
     messages: messages,
-    languages: properties.commands.languages,
+    languages: properties.languages,
   );
 }

@@ -29,6 +29,18 @@ const _commandMapping = TypeChecker.fromUrl('$_bot#CommandMapping');
 const _callbackMapping = TypeChecker.fromUrl('$_bot#CallbackMapping');
 const _textMapping = TypeChecker.fromUrl('$_bot#TextMapping');
 const _inlineQueryMapping = TypeChecker.fromUrl('$_bot#InlineQueryMapping');
+const _updateMapping = TypeChecker.fromUrl('$_bot#UpdateMapping');
+// The payloads of the updates that come from no chat (the starter's
+// chatlessPayloads): a route of one never meets a filter on chats.
+const List<String> _chatlessPayloads = [
+  'InlineQuery',
+  'ChosenInlineResult',
+  'ShippingQuery',
+  'PreCheckoutQuery',
+  'PollAnswer',
+  'PaidMediaPurchased',
+  'SharedWidgetQuery',
+];
 const _widgetQueryMapping = TypeChecker.fromUrl('$_bot#WidgetQueryMapping');
 const _channelPostMapping = TypeChecker.fromUrl('$_bot#ChannelPostMapping');
 const _linkedChannel = TypeChecker.fromUrl('$_bot#LinkedChannel');
@@ -297,6 +309,17 @@ final class TelegramGeneration extends PackageGeneration {
       problems,
     );
     _checkFrom(filters.from, isPost, model, handler, problems);
+    if (filters.chats.isNotEmpty ||
+        filters.channels.isNotEmpty ||
+        (isBot && reader.peek('topic')?.intValue != null)) {
+      if (_chatlessOf(type, method) case final payload?) {
+        problems.add(
+          '$handler: $payload updates come from no chat, so its filters on '
+          "chats (its own or its class's) never hold; put them on the "
+          'routes that have a chat',
+        );
+      }
+    }
     final onlyInComments =
         !isPost &&
         (filters.channels.isNotEmpty ||
@@ -372,6 +395,29 @@ final class TelegramGeneration extends PackageGeneration {
       return _parse(destination, handler, problems)?.variables ?? const {};
     }
     return const {};
+  }
+
+  // The payload of a route that only takes updates without a chat: an
+  // inline query's, or an `@UpdateMapping()` of such a payload.
+  static String? _chatlessOf(DartType type, MethodElement method) {
+    if (_inlineQueryMapping.isExactlyType(type)) {
+      return 'InlineQuery';
+    }
+    if (!_updateMapping.isExactlyType(type)) {
+      return null;
+    }
+    for (final parameter in method.formalParameters) {
+      final element = parameter.type.element;
+      if (element != null &&
+          _chatlessPayloads.contains(element.name) &&
+          element.library?.uri.toString().startsWith(
+                'package:spring_boot_starter_telegram/',
+              ) ==
+              true) {
+        return element.name;
+      }
+    }
+    return null;
   }
 
   // `from:` needs the bot's security, and a sender.

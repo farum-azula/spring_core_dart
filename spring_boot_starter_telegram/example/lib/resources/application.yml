@@ -7,6 +7,18 @@ spring:
     bot:
       token: ${TELEGRAM_BOT_TOKEN:}
       environment: test
+      # The menu and the profile in more languages: add
+      # lib/resources/messages_<language>.properties and list them here
+      # (the texts in braces are keys of the messages).
+      # languages: [de, pt-br]
+      profile:
+        name: Notes
+        description: '{bot.description}'
+        short-description: '{bot.short-description}'
+      # The bot's settings (setMySettings), applied when one is set:
+      # settings:
+      #   supports-inline-queries: true
+      #   inline-query-placeholder: Search your notes
       # The users who may send /stats (their Telegram ids):
       # admins: [123456789]
       # A webhook instead of long polling (add spring_boot_starter_web to

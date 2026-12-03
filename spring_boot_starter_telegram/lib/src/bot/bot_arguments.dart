@@ -2,6 +2,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_annotations.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
+import 'package:spring_boot_starter_telegram/src/bot/media_group.dart';
 import 'package:spring_boot_starter_telegram/src/chats/known_chat.dart';
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
@@ -10,7 +11,8 @@ import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
 
 /// The built-in argument resolvers of the bot, asked before the
 /// messaging base's: the update, its context, the client, its chat and
-/// sender, its message, its kind's payload, a message's content, and the
+/// sender, its message, its album, its kind's payload, a message's
+/// content, and the
 /// channel of comments ([LinkedChannel]) through [directory].
 List<MessageArgumentResolver> botArgumentResolvers(
   TelegramChatDirectory directory,
@@ -21,6 +23,7 @@ List<MessageArgumentResolver> botArgumentResolvers(
   const _ByType(Chat, _chat),
   const _ByType(User, _user),
   const _ByType(Message, _message),
+  const _ByType(MediaGroup, _mediaGroup),
   const _KindPayload(),
   const _MessageContent(),
   _LinkedChannelArgument(directory),
@@ -32,6 +35,7 @@ Object? _client(BotContext c) => c.client;
 Object? _chat(BotContext c) => c.chat;
 Object? _user(BotContext c) => c.from;
 Object? _message(BotContext c) => c.message;
+Object? _mediaGroup(BotContext c) => c.mediaGroup;
 
 // A parameter of exactly [type], read from the context.
 final class _ByType implements MessageArgumentResolver {

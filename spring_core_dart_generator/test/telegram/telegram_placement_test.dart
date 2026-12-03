@@ -143,11 +143,14 @@ class Notes {
   @CallbackMapping.game('tetris')
   void play() {}
 
-  @InlineQueryMapping(query: 'find {term}')
-  void find(@DestinationVariable() String term) {}
-
   @WidgetQueryMapping(data: 'vote:{option}')
   void vote(@DestinationVariable() String option) {}
+}
+
+@BotController()
+class Search {
+  @InlineQueryMapping(query: 'find {term}')
+  void find(@DestinationVariable() String term) {}
 }
 
 @BotController(chats: [ChatType.discussion])
@@ -164,9 +167,39 @@ class Failures {
 ''');
       expect(result.errors, isEmpty);
     });
+    test('@RateLimiter on a handler and its controller builds', () async {
+      final result = await _build('''
+@BotController()
+@RateLimiter('30/1m', key: 'chat')
+class Exports {
+  @CommandMapping('/export')
+  @RateLimiter('2/1m')
+  String export() => 'Done';
+}
+''');
+      expect(result.errors, isEmpty);
+    });
   });
 
   group('routes', () {
+    _fails(
+      'a filter on chats over updates without a chat',
+      '''
+@BotController(chats: [ChatType.private])
+class Payments {
+  @UpdateMapping()
+  PreCheckoutAnswer check(PreCheckoutQuery query) =>
+      const PreCheckoutAnswer.ok();
+
+  @InlineQueryMapping()
+  void find() {}
+}
+''',
+      [
+        'Payments.check: PreCheckoutQuery updates come from no chat',
+        'Payments.find: InlineQuery updates come from no chat',
+      ],
+    );
     _fails(
       "a command that breaks Telegram's syntax",
       "@BotController() class Notes { @CommandMapping('/Note') String "

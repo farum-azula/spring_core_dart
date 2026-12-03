@@ -19,8 +19,111 @@ const List<MessageReturnValueHandler> _replies = [
   _Returns<CallbackAnswer>(_callbackAnswer),
   _Returns<Reply>(_reply),
   _Returns<EditMessage>(_edit),
+  _Returns<InlineQueryAnswer>(_inlineAnswer),
+  _Returns<PreCheckoutAnswer>(_preCheckoutAnswer),
+  _Returns<ShippingAnswer>(_shippingAnswer),
+  _Returns<Ephemeral>(_ephemeral),
   _Methods(),
 ];
+
+const _log = SpringLog('spring.telegram.bot');
+
+// Warns when an answer Telegram waits for [limit] comes after [warnAfter].
+void _late(
+  BotContext context,
+  String what, {
+  required Duration warnAfter,
+  required Duration limit,
+}) {
+  final age = context.age;
+  if (age > warnAfter) {
+    _log.warning(
+      '$what came after ${age.inMilliseconds} ms '
+      '(update ${context.update.updateId}): Telegram waits '
+      '${limit.inSeconds} s',
+    );
+  }
+}
+
+Future<void> _inlineAnswer(Object value, BotContext context) async {
+  final answer = value as InlineQueryAnswer;
+  final query =
+      context.update.inlineQuery ??
+      (throw StateError('An InlineQueryAnswer answers an inline query only'));
+  await context.send(
+    AnswerInlineQuery(
+      inlineQueryId: query.id,
+      results: answer.results,
+      cacheTime: answer.cacheTime,
+      isPersonal: answer.personal ? true : null,
+      nextOffset: answer.nextOffset,
+      button: answer.button,
+    ),
+  );
+}
+
+Future<void> _preCheckoutAnswer(Object value, BotContext context) async {
+  final answer = value as PreCheckoutAnswer;
+  final query =
+      context.update.preCheckoutQuery ??
+      (throw StateError(
+        'A PreCheckoutAnswer answers a pre-checkout query only',
+      ));
+  _late(
+    context,
+    'The pre-checkout answer',
+    warnAfter: const Duration(seconds: 8),
+    limit: const Duration(seconds: 10),
+  );
+  await context.send(
+    AnswerPreCheckoutQuery(
+      preCheckoutQueryId: query.id,
+      ok: answer.error == null,
+      errorMessage: answer.error,
+    ),
+  );
+}
+
+Future<void> _shippingAnswer(Object value, BotContext context) async {
+  final answer = value as ShippingAnswer;
+  final query =
+      context.update.shippingQuery ??
+      (throw StateError('A ShippingAnswer answers a shipping query only'));
+  await context.send(
+    AnswerShippingQuery(
+      shippingQueryId: query.id,
+      ok: answer.error == null,
+      shippingOptions: answer.options,
+      errorMessage: answer.error,
+    ),
+  );
+}
+
+Future<void> _ephemeral(Object value, BotContext context) async {
+  final ephemeral = value as Ephemeral;
+  final query =
+      context.callbackQuery ??
+      (throw StateError('An Ephemeral replies to a press of a button only'));
+  _late(
+    context,
+    'The ephemeral reply',
+    warnAfter: const Duration(seconds: 12),
+    limit: const Duration(seconds: 15),
+  );
+  final text = ephemeral.text;
+  await context.send(
+    SendMessage(
+      chatId: _chatOf(context).id,
+      text: '$text',
+      entities: text is FormattedText ? text.entities : null,
+      replyMarkup: ephemeral.replyMarkup,
+      ephemeralMessageParameters: EphemeralMessageParameters(
+        callbackQueryId: query.id,
+        replaceCallbackQueryMessage: ephemeral.replace ? true : null,
+      ),
+    ),
+  );
+}
 
 // Whether a result declared as [type] (nullable or not) is a [T]; `Null`
 // alone is no result.

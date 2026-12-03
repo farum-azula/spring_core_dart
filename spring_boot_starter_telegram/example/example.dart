@@ -1,9 +1,15 @@
-// A notes bot: /note adds a note, /list shows them with buttons to mark
-// one done or delete it, the reply keyboard's Help button explains, a
-// shared contact is noted, and /stats answers the admins only
-// (spring.telegram.bot.admins). The same routes as functions sit beside
-// it: /ping and a shared location, in a BotRouter. Long polling against
-// Telegram's test environment, so no public address is needed:
+// A notes bot: /note adds a note (ten a minute for each user), /list
+// shows them with buttons to mark one done, peek at it (a reply only the
+// presser sees) or delete it, the reply keyboard's Help button explains,
+// a shared contact is noted, an album of photos is saved at once, and
+// /stats answers the admins only (spring.telegram.bot.admins). `@bot
+// milk` in any chat finds the sender's notes (inline mode), and /donate
+// sends an invoice in Telegram Stars. The answers are messages
+// (lib/resources/messages.properties), read in the sender's language
+// once a messages_<language>.properties is there.
+// The same routes as functions sit beside it: /ping and a shared
+// location, in a BotRouter. Long polling against Telegram's test
+// environment, so no public address is needed:
 //
 //   TELEGRAM_BOT_TOKEN=<the test bot's token> dart run example/example.dart
 import 'package:spring_boot_starter_telegram/spring_boot_starter_telegram.dart';
@@ -45,9 +51,11 @@ class Notes {
 /// The bot's handlers; every press's data starts with `notes:`.
 @BotController(chats: [ChatType.private], callbackPrefix: 'notes')
 class NotesBot {
-  NotesBot(this.notes);
+  NotesBot(this.notes, this.messages);
 
   final Notes notes;
+
+  final BotMessages messages;
 
   static const _keyboard = ReplyKeyboardMarkup(
     keyboard: [
@@ -57,14 +65,15 @@ class NotesBot {
     resizeKeyboard: true,
   );
 
-  @CommandMapping('/start', description: 'Start')
+  @CommandMapping('/start', description: '{commands.start}')
   SendMessage start(Chat chat) => SendMessage(
     chatId: chat.id,
-    text: 'Send /note <text> to add a note, /list to see them.',
+    text: messages.get('start.greeting'),
     replyMarkup: _keyboard,
   );
 
-  @CommandMapping('/note', description: 'Add a note')
+  @CommandMapping('/note', description: '{commands.note}')
+  @RateLimiter('10/1m')
   String note(
     @Payload() String text,
     @AuthenticationPrincipal() TelegramUser user,
@@ -91,6 +100,10 @@ class NotesBot {
                 callbackData: 'notes:done:${note.id}',
               ),
               InlineKeyboardButton(
+                text: 'Peek',
+                callbackData: 'notes:peek:${note.id}',
+              ),
+              InlineKeyboardButton(
                 text: 'Delete',
                 callbackData: 'notes:delete:${note.id}',
               ),
@@ -111,6 +124,14 @@ class NotesBot {
     note.done = !note.done;
     return CallbackAnswer(note.done ? 'Done' : 'Not done');
   }
+
+  // Shown to the presser only, in place of nothing in the chat.
+  @CallbackMapping('peek:{id}')
+  Ephemeral peek(@DestinationVariable() int id, User user) =>
+      Ephemeral(switch (notes.find(user.id, id)) {
+        final note? => 'Note #${note.id}: ${note.text}',
+        null => 'Not your note',
+      });
 
   @CallbackMapping('delete:{id}')
   EditMessage delete(@DestinationVariable() int id, User user) {
@@ -134,6 +155,80 @@ class NotesBot {
   @UpdateMapping()
   String contact(Contact contact) =>
       'Noted the contact of ${contact.firstName}';
+
+  // The photos of one album come as one update each; they are collected
+  // (spring.telegram.bot.media-group-window) and handled here once.
+  @UpdateMapping()
+  String album(MediaGroup album, User user) {
+    final note = notes.add(
+      user.id,
+      album.caption ?? 'An album of ${album.messages.length} photos',
+    );
+    return messages.get('album.saved', args: [album.messages.length, note.id]);
+  }
+}
+
+/// Inline mode: `@bot milk` in any chat lists the sender's notes that
+/// have the text; choosing one sends it there.
+@BotController()
+class NoteSearch {
+  NoteSearch(this.notes);
+
+  final Notes notes;
+
+  @InlineQueryMapping()
+  InlineQueryAnswer find(InlineQuery query) => InlineQueryAnswer(
+    [
+      for (final note in notes.of(query.from.id))
+        if (note.text.contains(query.query))
+          InlineQueryResultArticle(
+            id: '${note.id}',
+            title: note.text,
+            inputMessageContent: InputTextMessageContent(
+              messageText: note.text,
+            ),
+          ),
+    ],
+    cacheTime: 0,
+    personal: true,
+  );
+}
+
+/// /donate: an invoice in Telegram Stars (no payment provider), the
+/// pre-checkout query answered (it comes from no chat, so the class has
+/// no filter on chats), the payment thanked for.
+@BotController()
+class Donations {
+  Donations(this.messages);
+
+  final BotMessages messages;
+
+  static const _payload = 'donation';
+
+  @CommandMapping(
+    '/donate',
+    description: '{commands.donate}',
+    chats: [ChatType.private],
+  )
+  SendInvoice donate(Chat chat) => SendInvoice(
+    chatId: chat.id,
+    title: messages.get('donation.title'),
+    description: messages.get('donation.description'),
+    payload: _payload,
+    currency: 'XTR',
+    prices: [LabeledPrice(label: messages.get('donation.title'), amount: 5)],
+  );
+
+  // Telegram waits 10 s for this answer; a slower one is warned about.
+  @UpdateMapping()
+  PreCheckoutAnswer check(PreCheckoutQuery query) =>
+      query.invoicePayload == _payload
+      ? const PreCheckoutAnswer.ok()
+      : PreCheckoutAnswer.error(messages.get('donation.unknown'));
+
+  @UpdateMapping()
+  String paid(SuccessfulPayment payment) =>
+      messages.get('donation.thanks', args: [payment.totalAmount]);
 }
 
 /// Routes registered as functions: the imperative form of a

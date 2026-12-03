@@ -1,4 +1,5 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_telegram/src/bot/bot_messages.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_router.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_routes.dart';
 import 'package:spring_boot_starter_telegram/src/bot/telegram_message_handler.dart';
@@ -56,7 +57,12 @@ class TelegramBotConfiguration {
     validator: validator,
   );
 
-  /// The dispatcher: `spring.telegram.bot.ordering` and `concurrency`.
+  /// The application's messages in the language of the update's sender.
+  @Bean()
+  BotMessages botMessages(MessageSource? messages) => BotMessages(messages);
+
+  /// The dispatcher: `spring.telegram.bot.ordering`, `concurrency` and
+  /// `media-group-window`.
   @Bean()
   UpdateDispatcher updateDispatcher(
     TelegramMessageHandler handler,
@@ -67,5 +73,6 @@ class TelegramBotConfiguration {
     ordering: properties.ordering,
     concurrency: properties.concurrency,
     publisher: publisher,
+    mediaGroupWindow: properties.mediaGroupWindow,
   );
 }

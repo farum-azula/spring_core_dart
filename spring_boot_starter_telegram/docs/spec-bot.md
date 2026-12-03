@@ -264,7 +264,7 @@ listeners that only observe.
 | `@Payload() T` | the payload: a command's or text's rest, a callback's data, converted by the ConversionService; `@Valid` checks it |
 | `@DestinationVariable('name') T` | a variable of the matched pattern, converted |
 | `@LinkedChannel() Chat` | in a channel's comments, the channel; a non-nullable one on a route that may run elsewhere stops the start, a `Chat?` is `null` there |
-| `Locale` | from the sender's `language_code`: with the languages of BOT-17 (phase 2), the framework having no locale type yet |
+| `MediaGroup` | the album handled as one update (BOT-16) |
 | `TelegramClient` | the client |
 | `BotContext` | the update's chat, user, `reply()` helpers |
 
@@ -361,7 +361,7 @@ New handlers are beans (`BotReturnValueHandler`).
   hold every chat's commands, the administrators' the groups'); a general
   scope with nothing of its own gets no list.
 - `description` is a message key (`{commands.note}`) resolved in the
-  default language and in each of `spring.telegram.bot.commands.languages`
+  default language and in each of `spring.telegram.bot.languages`
   (`[ru, pt-br]`), a plain text otherwise (set once, for every language).
   A key without a message, a description over 256 characters or more than
   100 commands in one list stop the start.
@@ -388,32 +388,87 @@ New handlers are beans (`BotReturnValueHandler`).
 
 ## Phase 2
 
-- **BOT-13. Inline mode:** `@InlineQueryMapping` with `InlineQueryAnswer`
-  (results, `cacheTime`, `personal`, `nextOffset`, `button`);
-  `ChosenInlineResult` by type; builders for the 20 result kinds.
-- **BOT-14. Payments:** `SendInvoice` and `createInvoiceLink`;
-  `PreCheckoutAnswer.ok()`/`.error(…)` and `ShippingAnswer`; a warning
-  when a pre-checkout handler takes more than 8 s (Telegram's limit is
-  10); `SuccessfulPayment`, `RefundedPayment`, subscriptions by type.
-- **BOT-15. Ephemeral replies:** `Ephemeral(…)` returned from a callback
-  handler sends with `EphemeralMessageParameters(callbackQueryId)`, and a
-  warning past 12 s (limit 15); `CommandMapping(ephemeral: true)` sets
-  `is_ephemeral`.
-- **BOT-16. Albums:** a handler of `MediaGroup` gets the messages of one
-  `media_group_id`, collected for
-  `spring.telegram.bot.media-group-window` (default 500 ms) in memory
-  (self-hosted).
-- **BOT-17. Languages:** `Locale` resolution, message keys in replies
-  (`BotMessages.get('key')`), `setMyName`/`setMyDescription` per language
-  from properties.
-- **BOT-18. Bot settings:** `spring.telegram.bot.settings.*` mapped to
-  `setMySettings` (privacy, inline placeholder, topics,
-  `callback-query-mode`, …), applied on start only when set.
-- **BOT-19. Metrics and health:** with the actuator: updates by kind,
-  handler time, API calls by method and error; a health indicator
-  (`getMe` cached, the webhook's `last_error_date`).
-- **BOT-20. Rate limits per user:** the rate limit starter's
-  `@RateLimited` on handlers, keyed by the principal.
+- **BOT-13. Inline mode:** `@InlineQueryMapping` (and
+  `BotRouter.inlineQuery`) returns `InlineQueryAnswer(results, cacheTime:,
+  personal:, nextOffset:, button:)`, sent as `answerInlineQuery`; another
+  update answered with one fails it. `ChosenInlineResult` by type
+  (`@UpdateMapping()`, `BotRouter.on`). The 20 result kinds are the
+  model's `InlineQueryResult*` classes, whose constructors set the
+  `type`: no builders of their own.
+- **BOT-14. Payments:** `SendInvoice` and `createInvoiceLink` are the
+  model's methods (Telegram Stars: `currency: 'XTR'`, no provider);
+  `PreCheckoutAnswer.ok()`/`.error(…)` and `ShippingAnswer.ok(options)`/
+  `.error(…)` answer their queries, with a warning when a pre-checkout
+  answer comes after 8 s (Telegram waits 10). `SuccessfulPayment` (a
+  subscription's has `subscriptionExpirationDate`, `isRecurring`) and
+  `RefundedPayment` by type. A filter on chats over updates that come
+  from no chat (pre-checkout and shipping queries, inline queries,
+  chosen results, poll answers, purchased paid media, shared widget
+  queries) stops the start and the build: it would never hold.
+- **BOT-15. Ephemeral replies:** `Ephemeral(text, replyMarkup:,
+  replace:)` returned to a press sends with
+  `EphemeralMessageParameters(callbackQueryId)` (the press still gets its
+  empty answer), with a warning past 12 s (Telegram waits 15); to any
+  other update it fails it. `CommandMapping(ephemeral: true)` (and
+  `BotRouter.command(ephemeral:)`) sets the menu's `is_ephemeral`.
+- **BOT-16. Albums:** while a handler of `MediaGroup` exists
+  (`@UpdateMapping()` of it, `BotRouter.on`), the dispatcher collects the
+  parts of one `media_group_id` of its kinds until none came for
+  `spring.telegram.bot.media-group-window` (500 ms), in memory: each
+  part's update is confirmed once collected (so long polling fetches the
+  next parts; an album in the window is lost to a crash), and the album,
+  holding its chat's place in the queue from its first part, is handled
+  once, apart from the webhook request that brought it. Only the
+  `MediaGroup` routes take an album; one none takes goes as its
+  messages, one by one. `MediaGroup` has its `id`, its `messages` (by
+  `message_id`) and the first `caption`.
+- **BOT-17. Languages:** the framework has no locale type: the sender's
+  language is `BotContext.language` (the client's `language_code`).
+  `BotMessages.get('key', args:)` reads the message source in it
+  (`pt-br` falls back to `pt`, then the default file); `text('{key}')`
+  reads a text that is a key. `spring.telegram.bot.languages` (moved
+  from `commands.languages`) are the languages of the menu and of the
+  profile: `spring.telegram.bot.profile.name`, `description` and
+  `short-description` (a text, or a key in braces read in the default
+  language and each of the languages) are set with `setMyName`,
+  `setMyDescription` and `setMyShortDescription` where they differ from
+  `getMy…`'s; a text over Telegram's limit (64, 512, 120) or a key
+  without a message stops the start.
+- **BOT-18. Bot settings:** `spring.telegram.bot.settings.*` (every field
+  of `setMySettings`: inline queries and their placeholder, groups,
+  privacy, business, topics, `callback-query-mode`, …) are applied once
+  at the start, only when one is set. The profile and the settings are
+  one module, in the build unless `spring.telegram.bot.settings.register`
+  is `false`; a bot without routes sets neither.
+- **BOT-19. Metrics and health:** observations in the application's
+  `ObservationRegistry` (nothing while it has no handler):
+  `telegram.bot.updates` by `kind` (`album` for an album) and `outcome`
+  (`handled`, `unhandled`, `error`), its duration the handler's time;
+  `telegram.bot.api.calls` by `method` and `error` (Telegram's code,
+  `io`, `none`), through `BotApiInterceptor`, a new extension point of
+  the client. In the build unless
+  `spring.telegram.bot.observations.enabled` is `false`. The actuator's
+  `telegram` health (`spring_boot_actuator`): `UP` with the `username`
+  while `getMe` answers (asked once a minute), `DOWN` with its error;
+  with a webhook, the waiting updates and the last delivery error, and
+  `DOWN` while updates wait after an error of the last 5 minutes;
+  `UNKNOWN` for a bot without routes. `management.health.telegram
+  .enabled=false` switches it off and leaves it out of the build.
+- **BOT-20. Rate limits per user:** the web starter's `@RateLimiter`
+  moved to `spring_boot_dart` (the web starter re-exports it) and is read
+  on a bot's handlers too: on the method, its class (one bucket for all
+  its methods), or a `BotRouter` route's `rateLimit:`. Keys: `user` (the
+  sender; the chat without one), `chat`, `#{...}` (SpEL over the
+  sender's authentication, with the bot's security), or the
+  application's `BotRateLimitKeyResolver`s. A press past a limit gets an
+  alert, a message a reply, "Too many requests: try again in N s"
+  (`telegram.bot.rate-limited` in the messages, in the sender's
+  language). The buckets live in the application's `RateLimitStore`,
+  else in memory; a store out of reach refuses the update
+  (`spring.telegram.bot.rate-limit.on-store-failure: deny`) or lets it
+  through. A limit or a key that cannot work stops the start; with the
+  limits out of the build (`spring.telegram.bot.rate-limit.enabled:
+  false`) a `@RateLimiter` on a bot's handler stops it too.
 
 ## Tests
 
@@ -423,10 +478,13 @@ and `@SpringBootTest` (`@TestBean(type: BotApiTransport)`) alike:
 - replaces the Bot API, the application's `BotApiTransport` (no network,
   no token: without a token only the transport would stop the start);
 - `write(text, from:, chat:)`, `command('/note text')`, `press(button)`,
-  `pressData(data)`, `contact(…)`, `location(…)`, `update(Update)` feed
-  updates through the bot's long polling, each completing once the bot
-  handled it (its next `getUpdates` confirms it); a bot that does not
-  poll fails the test with what to do;
+  `pressData(data)`, `contact(…)`, `location(…)`, `inlineQuery(query)`,
+  `preCheckout(payload, amount:)`, `pay(payload, amount:)`,
+  `update(Update)` feed updates through the bot's long polling, each
+  completing once the bot handled it (its next `getUpdates` confirms
+  it); `album(photos, caption:)` completes once the parts were
+  collected (the `UpdateDispatcher`'s `idle` once the album was
+  handled); a bot that does not poll fails the test with what to do;
 - records the calls: `calls`, `callsOf('sendMessage')`, `messages` (as
   Telegram answered them, edits applied), `lastMessage`, `texts`,
   `callbackAnswer`, `edits`; the inline buttons of the bot's messages can

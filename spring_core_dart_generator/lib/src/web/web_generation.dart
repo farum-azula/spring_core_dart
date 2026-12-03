@@ -33,10 +33,10 @@ const _requestMappings = [
 const _crossOrigin = TypeChecker.fromUrl('$_controllers#CrossOrigin');
 const _responseStatus = TypeChecker.fromUrl('$_controllers#ResponseStatus');
 const _controllerAdvice = TypeChecker.fromUrl('$_controllers#ControllerAdvice');
-// The web starter has no part of its own: its rate limits are read on the
-// controllers' handlers, so they are placed here, by URL.
+// The rate limits (spring_boot_dart's, read by the web starter on the
+// controllers' handlers) are placed here, by URL.
 const _rateLimiter = TypeChecker.fromUrl(
-  'package:spring_boot_starter_web/src/ratelimit/rate_limiter.dart#RateLimiter',
+  'package:spring_boot_dart/src/ratelimit/rate_limiter.dart#RateLimiter',
 );
 const _controller = TypeChecker.typeNamedLiterally(
   'Controller',
