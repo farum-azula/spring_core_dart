@@ -42,6 +42,7 @@ const flutterLocks = [
   'example/scene/pubspec.lock',
   'example/bloc/pubspec.lock',
   'example/supabase/app/pubspec.lock',
+  'example/telegram_notes_app/pubspec.lock',
   'tool/signals_checks/pubspec.lock',
 ];
 

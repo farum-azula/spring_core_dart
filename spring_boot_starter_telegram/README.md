@@ -385,7 +385,7 @@ MiniAppButtons(
 With the web security starter, the Mini App's authentication goes into
 every Spring Security chain (the generator writes a
 `Customizer<HttpSecurity>`): the chain's rules see the Telegram user
-(`.requestMatchers(['/api/**']).hasRole('USER')`), its other logins keep
+(`.requestMatchers('/api/**').hasRole('USER')`), its other logins keep
 working, and the requests with init data need no CSRF token.
 
 `TelegramInitDataVerifier` checks init data by hand (with the bot's

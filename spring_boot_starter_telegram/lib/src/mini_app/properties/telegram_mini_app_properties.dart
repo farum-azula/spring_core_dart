@@ -13,12 +13,15 @@ class TelegramMiniAppProperties {
   /// The public address of the front, the one Telegram opens (the buttons
   /// and the menu): a server does not know the address it is reached at
   /// from outside, so it is always set, usually from an environment
-  /// variable. A Mini App button or `menu-button: true` without it stops
-  /// the start.
+  /// variable. A Mini App button made without it throws a `StateError`
+  /// naming this property; `menu-button: true` without it stops the start.
   String? url;
 
-  /// The path of the Mini App's endpoints: every request under it needs
-  /// valid init data (`Authorization: tma <initData>`), else `401`.
+  /// The path of the Mini App's endpoints. Without the web security
+  /// starter, every request under it needs valid init data
+  /// (`Authorization: tma <initData>`), else `401`; with it, a request with
+  /// valid init data runs as its Telegram user, one with init data that are
+  /// not valid is `401`, and the chains' rules decide the others.
   String path = '/api';
 
   /// How old init data may be (its `auth_date`).

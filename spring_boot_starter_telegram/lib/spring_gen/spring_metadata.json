@@ -572,7 +572,7 @@
       "default": "1h",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
-      "line": 25,
+      "line": 28,
       "class": "TelegramMiniAppProperties"
     },
     {
@@ -582,7 +582,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
-      "line": 45,
+      "line": 48,
       "class": "TelegramMiniAppProperties"
     },
     {
@@ -602,7 +602,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
-      "line": 38,
+      "line": 41,
       "class": "TelegramMiniAppProperties"
     },
     {
@@ -612,7 +612,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
-      "line": 28,
+      "line": 31,
       "class": "TelegramMiniAppProperties"
     },
     {
@@ -622,17 +622,17 @@
       "default": "Open",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
-      "line": 31,
+      "line": 34,
       "class": "TelegramMiniAppProperties"
     },
     {
       "name": "spring.telegram.mini-app.path",
       "type": "String",
-      "description": "The path of the Mini App's endpoints: every request under it needs valid init data (`Authorization: tma <initData>`), else `401`.",
+      "description": "The path of the Mini App's endpoints. Without the web security starter, every request under it needs valid init data (`Authorization: tma <initData>`), else `401`; with it, a request with valid init data runs as its Telegram user, one with init data that are not valid is `401`, and the chains' rules decide the others.",
       "default": "/api",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
-      "line": 22,
+      "line": 25,
       "class": "TelegramMiniAppProperties"
     },
     {
@@ -642,7 +642,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
-      "line": 49,
+      "line": 52,
       "class": "TelegramMiniAppProperties"
     },
     {
@@ -652,13 +652,13 @@
       "default": "build/web",
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
-      "line": 35,
+      "line": 38,
       "class": "TelegramMiniAppProperties"
     },
     {
       "name": "spring.telegram.mini-app.url",
       "type": "String?",
-      "description": "The public address of the front, the one Telegram opens (the buttons and the menu): a server does not know the address it is reached at from outside, so it is always set, usually from an environment variable. A Mini App button or `menu-button: true` without it stops the start.",
+      "description": "The public address of the front, the one Telegram opens (the buttons and the menu): a server does not know the address it is reached at from outside, so it is always set, usually from an environment variable. A Mini App button made without it throws a `StateError` naming this property; `menu-button: true` without it stops the start.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
@@ -672,7 +672,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
-      "line": 42,
+      "line": 45,
       "class": "TelegramMiniAppProperties"
     }
   ],
