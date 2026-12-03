@@ -469,8 +469,10 @@ it. A `@JsonView` class is only known. A class with
 described for creation, since the mapper compares each value with the one
 of a new instance. A method of a custom `@BeanMethodAnnotation()` keeps
 everything of its types; `@Scheduled`, `@Secured`, the JSR-250
-`@RolesAllowed`, `@PermitAll` and `@DenyAll`, and a WebSocket
-`@OnOpen`, `@OnClose` or `@OnError` describe nothing.
+`@RolesAllowed`, `@PermitAll` and `@DenyAll`, a WebSocket
+`@OnOpen`, `@OnClose` or `@OnError`, and a Telegram bot's mappings and
+`@MessageExceptionHandler` describe nothing but a `@Payload()` with
+`@Valid()` (validated).
 
 The description says what it holds (`Introspection.parts`). What the
 build did not see used is left out, and code that needs it anyway, such as
@@ -1060,8 +1062,8 @@ introspections, and checks them; it names no other package's part. What a
 package (a starter, or a library such as `spring_web_dart`) adds to a
 module's generation is its part, a `PackageGeneration` in
 `lib/src/<part>/` (`data/`, `flutter/`, `navigation/`, `signals/`,
-`web/`, `websocket/`, `scheduling/`, `security/`, `cache/`, `actuator/`,
-`restclient/`;
+`web/`, `websocket/`, `telegram/`, `scheduling/`, `security/`, `cache/`,
+`actuator/`, `restclient/`;
 `search/` and `test/` hold their builders' code). What `spring_core_dart`
 brings itself (the JSON Schemas of `spring.json.schemas`) is the core's.
 
@@ -1095,8 +1097,8 @@ test/<part>/                generated output and every rejected declaration
 - **The parts are listed once**, in `lib/src/packages.dart`, in the order
   the builders ask them (the order of what they write and of the errors
   they report): the data starter's metadata, Flutter, navigation, the
-  change notifier (Flutter), signals, web, WebSocket, scheduling,
-  security, cache, the actuator's, Supabase, the RestClient
+  change notifier (Flutter), signals, web, WebSocket, Telegram,
+  scheduling, security, cache, the actuator's, Supabase, the RestClient
   starter's and the data starter's module part.
   The core's own part file (the JSON Schemas' classes) comes after the
   parts'.
@@ -1104,7 +1106,8 @@ test/<part>/                generated output and every rejected declaration
   parts write code of their own (widget bindings, the `ScreenRoutes`
   bean, the HTTP service clients and their groups, repositories and
   entity introspections, the drivers' glue); the web,
-  WebSocket, scheduling, security, cache and signals parts write nothing
+  WebSocket, Telegram, scheduling, security, cache and signals parts write
+  nothing
   and say what their annotations do with the values of a bean's methods
   (which classes the build describes, for what) or fail the build for
   what cannot work; the actuator's adds `build-info.properties` to an

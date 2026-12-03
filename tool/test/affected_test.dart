@@ -244,6 +244,9 @@ targets:
         // The application of its tests (test/app/) is generated, and it
         // depends on the AI starter.
         'spring_boot_starter_flutter_ai',
+        // Its client module (the Bot API's HTTP service client, its typed
+        // properties) is generated.
+        'spring_boot_starter_telegram',
       });
     });
 

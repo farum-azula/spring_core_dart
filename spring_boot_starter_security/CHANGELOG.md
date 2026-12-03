@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `@AuthenticationPrincipal` and `@CurrentSecurityContext` moved to spring_security_core, which this package exports: an import of this package keeps working.
 - **Breaking:** the Problem Details of the security errors (401, 403) no longer carry the request's path as `instance`, as Spring Framework 7.1 no longer fills it.
 - **Breaking:** DPoP-bound tokens are opt-in, as in Spring Security 7.1: `oauth2ResourceServer((s) => s.jwt().dPoP())`, with `DPoPConfigurer.dPoPProofVerifierFactory` (Spring Security 7.2), else the `DPoPProofJwtDecoderFactory` bean, else a default. A chain without `dPoP()` (the default chain of the `issuer-uri` / `jwk-set-uri` properties included) has no `DPoPAuthenticationFilter`, answers a `DPoP` request as one without a token, and exempts only `Bearer` requests from CSRF; a DPoP-bound token sent as `Bearer` is still refused.
 - **Breaking:** `JwtAuthenticationConverter` adds `FACTOR_BEARER` (a `FactorGrantedAuthority`) to the authorities of every token, and `oauth2Login()` adds `FACTOR_AUTHORIZATION_CODE` to the authenticated user (OAuth 2.0 and OpenID Connect; Spring Security 7.2.0 leaves out the latter, spring-security issue 19140).

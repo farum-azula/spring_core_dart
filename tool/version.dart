@@ -29,6 +29,7 @@ const family = [
   'spring_boot_starter_cache',
   'spring_boot_starter_data',
   'spring_boot_starter_restclient',
+  'spring_boot_starter_telegram',
   'spring_boot_starter_websocket',
   'spring_boot_starter_supabase',
   'spring_boot_starter_web',

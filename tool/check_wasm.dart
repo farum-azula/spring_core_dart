@@ -32,6 +32,7 @@ const wasmPackages = [
   'spring_boot_starter_data',
   'spring_security_core',
   'spring_search_dart',
+  'spring_boot_starter_telegram',
   // The server's: their modules are left out of a browser build
   // (`ModulePlatform.native`), but an application that shares its code
   // between a server and a Flutter web app lists them, and its generated

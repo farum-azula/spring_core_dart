@@ -18,8 +18,10 @@ const _secured = TypeChecker.fromUrl('$_annotations#Secured');
 const _rolesAllowed = TypeChecker.fromUrl('$_annotations#RolesAllowed');
 const _permitAll = TypeChecker.fromUrl('$_annotations#PermitAll');
 const _denyAll = TypeChecker.fromUrl('$_annotations#DenyAll');
-const _webArguments =
-    'package:spring_boot_starter_security/src/web/arguments.dart';
+// The annotations of the current user's parameters, in
+// spring_security_core since a bot's handlers take them too.
+const _principalAnnotations =
+    'package:spring_security_core/src/core/principal_annotations.dart';
 
 const List<TypeChecker> _expressions = [
   _preAuthorize,
@@ -61,9 +63,9 @@ final class SecurityGeneration extends PackageGeneration {
   String get package => 'spring_security_core';
 
   // The method security annotations are advice: where the proxy cannot
-  // run them, the method would run unchecked, for anyone. The web
-  // arguments of the security starter (by URL: it has no part) are read on
-  // handler parameters only.
+  // run them, the method would run unchecked, for anyone. The current
+  // user's parameters are read on handler parameters only (a web
+  // controller's, a bot's).
   @override
   List<AnnotationPlacement> get placements => const [
     AdvicePlacement([
@@ -78,10 +80,12 @@ final class SecurityGeneration extends PackageGeneration {
     ], effect: 'the method would run unchecked, for anyone'),
     ParameterPlacement(
       [
-        TypeChecker.fromUrl('$_webArguments#AuthenticationPrincipal'),
-        TypeChecker.fromUrl('$_webArguments#CurrentSecurityContext'),
+        TypeChecker.fromUrl('$_principalAnnotations#AuthenticationPrincipal'),
+        TypeChecker.fromUrl('$_principalAnnotations#CurrentSecurityContext'),
       ],
-      methodNoun: 'a handler method (@GetMapping, @PostMapping...)',
+      methodNoun:
+          'a handler method (@GetMapping, @PostMapping..., or a bot '
+          "handler's @CommandMapping...)",
     ),
   ];
 

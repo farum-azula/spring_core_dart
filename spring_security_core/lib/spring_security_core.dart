@@ -58,6 +58,7 @@ export 'package:spring_security_core/src/context/security_context.dart';
 export 'package:spring_security_core/src/core/authentication.dart';
 export 'package:spring_security_core/src/core/authority.dart';
 export 'package:spring_security_core/src/core/exceptions.dart';
+export 'package:spring_security_core/src/core/principal_annotations.dart';
 export 'package:spring_security_core/src/crypto/password_encoder.dart';
 export 'package:spring_security_core/src/crypto/sha256.dart';
 export 'package:spring_security_core/src/method/annotations.dart';

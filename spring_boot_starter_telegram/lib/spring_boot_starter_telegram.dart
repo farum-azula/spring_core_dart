@@ -1,0 +1,74 @@
+/// Telegram bots for Spring for Dart.
+///
+/// The starter is being built: for now it has the Telegram Bot API as Dart
+/// classes (every object and method, `fromJson` and `toJson`), the
+/// client that calls it ([TelegramClient]), the spring-messaging base
+/// its handlers are built on ([MethodMessageHandler],
+/// `@MessageMapping`), bot controllers (`@BotController`,
+/// `@CommandMapping`, ...), long polling and the webhook
+/// ([WebhookUpdateSource]), the command menu, the bot's security
+/// ([TelegramAuthentication], `from:`, `isChatAdmin()`) and the chat
+/// directory ([TelegramChatDirectory]). What Telegram's bots can do, the
+/// specification and the architecture are in its `docs/` folder.
+///
+/// It exports `spring_security_core` (for `@PreAuthorize`,
+/// `@AuthenticationPrincipal()` and the rest) with its `User` hidden:
+/// `User` here is the Bot API's.
+library;
+
+import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
+import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
+import 'package:spring_boot_starter_telegram/src/messaging/method_message_handler.dart';
+import 'package:spring_boot_starter_telegram/src/security/telegram_authentication.dart';
+import 'package:spring_boot_starter_telegram/src/updates/webhook/webhook_update_source.dart';
+
+export 'package:spring_security_core/spring_security_core.dart' hide User;
+
+export 'spring_gen/telegram_bot_api/telegram_bot_api.dart';
+export 'src/api/formatting.dart';
+export 'src/api/telegram_api_exception.dart';
+export 'src/bot/bot_annotations.dart';
+export 'src/bot/bot_context.dart' show BotCommandCall, BotContext;
+export 'src/bot/bot_replies.dart';
+export 'src/bot/bot_returns.dart' show CallbackAutoAnswer;
+export 'src/bot/bot_router.dart';
+export 'src/bot/bot_routes.dart';
+export 'src/bot/telegram_message_handler.dart';
+export 'src/bot/update_interceptor.dart';
+export 'src/bot/webhook_reply.dart';
+export 'src/chats/known_chat.dart';
+export 'src/chats/telegram_chat_directory.dart';
+export 'src/chats/telegram_chat_resolver.dart';
+export 'src/client/bot_api_transport.dart';
+export 'src/client/bot_token.dart';
+export 'src/client/http_bot_api_transport.dart';
+export 'src/client/message_send_limiter.dart';
+export 'src/client/telegram_bot_properties.dart';
+export 'src/client/telegram_client.dart';
+export 'src/client/telegram_error_classifier.dart';
+export 'src/commands/command_menu.dart';
+export 'src/dispatch/telegram_bot_runner.dart';
+export 'src/dispatch/update_dispatcher.dart';
+export 'src/messaging/annotations.dart';
+export 'src/messaging/argument_resolvers.dart';
+export 'src/messaging/destination_pattern.dart';
+export 'src/messaging/destination_route_compiler.dart';
+export 'src/messaging/handler_contracts.dart';
+export 'src/messaging/message.dart';
+export 'src/messaging/messaging_exception.dart';
+export 'src/messaging/method_message_handler.dart';
+export 'src/security/security_arguments.dart';
+export 'src/security/sender_conditions.dart';
+export 'src/security/telegram_authentication.dart';
+export 'src/security/telegram_authentication_converter.dart';
+export 'src/security/telegram_scope.dart'
+    show
+        TelegramScopeRegistrar,
+        TelegramScopes,
+        TelegramUpdateScope,
+        currentTelegramUser;
+export 'src/security/telegram_security_interceptor.dart';
+export 'src/security/telegram_user.dart';
+export 'src/updates/polling/long_polling_update_source.dart';
+export 'src/updates/update_source.dart';
+export 'src/updates/webhook/webhook_update_source.dart';

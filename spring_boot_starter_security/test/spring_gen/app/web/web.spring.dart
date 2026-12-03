@@ -11,10 +11,11 @@
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i13;
-import 'package:spring_boot_starter_security/src/web/arguments.dart' as _i10;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i12;
 import 'package:spring_security_core/src/context/security_context.dart' as _i5;
 import 'package:spring_security_core/src/core/authentication.dart' as _i3;
+import 'package:spring_security_core/src/core/principal_annotations.dart'
+    as _i10;
 import 'package:spring_security_core/src/method/annotations.dart' as _i11;
 import 'package:spring_security_core/src/userdetails/user_details.dart' as _i4;
 import 'package:spring_web_dart/src/annotations.dart' as _i9;

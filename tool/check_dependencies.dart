@@ -42,6 +42,7 @@ const repositoryOnly = {
   'spring_boot_starter_data',
   'spring_web_dart',
   'spring_search_dart',
+  'spring_boot_starter_telegram',
   'spring_boot_starter_restclient',
   'spring_boot_starter_ai',
   'spring_boot_starter_websocket',

@@ -13,6 +13,7 @@ import 'package:spring_core_dart_generator/src/scheduling/scheduling_generation.
 import 'package:spring_core_dart_generator/src/security/security_generation.dart';
 import 'package:spring_core_dart_generator/src/signals/signals_generation.dart';
 import 'package:spring_core_dart_generator/src/supabase/supabase_generation.dart';
+import 'package:spring_core_dart_generator/src/telegram/telegram_generation.dart';
 import 'package:spring_core_dart_generator/src/web/web_generation.dart';
 import 'package:spring_core_dart_generator/src/websocket/websocket_generation.dart';
 
@@ -56,6 +57,7 @@ const List<PackageGeneration> packageGenerations = [
   SignalsGeneration(),
   WebGeneration(),
   WebSocketGeneration(),
+  TelegramGeneration(),
   SchedulingGeneration(),
   SecurityGeneration(),
   CacheGeneration(),

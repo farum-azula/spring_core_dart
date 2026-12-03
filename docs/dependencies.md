@@ -111,8 +111,8 @@ draws with Skwasm. One library that cannot be compiled to Wasm makes the
 whole app fall back to JavaScript, so the rule holds for every package an
 app can use there: `spring_core_dart`, `spring_boot_dart`, the logging,
 scheduling, cache, RestClient, WebSocket, data and Supabase starters,
-`spring_security_core`, `spring_search_dart`, the AI starter and the
-Flutter starters (the scene and generative UI ones included), and for
+`spring_security_core`, `spring_search_dart`, the Telegram starter, the
+AI starter and the Flutter starters (the scene and generative UI ones included), and for
 every dependency they bring (a new one is checked the
 same way before it is added). The server's packages (the web, actuator,
 OAuth2 client and security starters, `spring_boot_actuator`) compile to
@@ -327,6 +327,7 @@ in its `pubspec.yaml`.
 | `spring_boot_dart` | Spring Boot: `@SpringBootApplication`, auto-configuration | yes | `spring_core_dart` | `build_runner`, `spring_core_dart_generator`, `test` |
 | `spring_web_dart` | Spring Web: `@GetMapping`, `ResponseEntity`, server-sent events, HTTP and WebSocket client transports | yes | `spring_core_dart` | `test` |
 | `spring_search_dart` | Full-text search: `SearchService`, documents from `SearchDocumentSource` beans and Markdown resources, analyzers per language, BM25 with prefixes and typos, highlights | yes | `spring_boot_dart` | `build_runner`, `spring_core_dart_generator`, `spring_boot_starter_test`, `test` |
+| `spring_boot_starter_telegram` | Telegram bots: the Bot API as Dart classes and its client (an HTTP service of the RestClient starter), bot controllers (commands, buttons, texts, updates by type, channel posts), long polling and the webhook, the bot's security (each update's authentication, `from:`, `isChatAdmin()`), the chat directory and the command menu | not yet: a git dependency | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_boot_starter_restclient`, `spring_security_core`, `spring_web_dart` | `build_runner`, `dart_style`, `html`, `spring_boot_starter_test`, `spring_core_dart_generator`, `test` |
 | `spring_boot_starter_logging` | Logging: console, files, `logging.*` properties (the base starter) | yes | `spring_boot_dart` | `build_runner`, `spring_core_dart_generator`, `spring_boot_starter_test`, `test` |
 | `spring_boot_starter_scheduling` | `@Scheduled`, `TaskScheduler` | yes | `spring_boot_dart`, `spring_boot_starter_logging`, `clock` | same as logging, plus `fake_async` |
 | `spring_boot_starter_cache` | `@Cacheable`, `@CachePut`, `@CacheEvict`, `CacheManager` | yes | `spring_boot_dart`, `spring_boot_starter_logging` | same as logging |

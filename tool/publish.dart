@@ -30,10 +30,12 @@ import 'version.dart' as family;
 /// Packages of the family kept in the repository, not on pub.dev yet: a
 /// git dependency until they are released (their version stays the
 /// family's). `spring_search_dart` waits for its first release to be
-/// decided; an experimental package (`publish_to: none`, tool/version.dart's
+/// decided, `spring_boot_starter_telegram` for its first API; an
+/// experimental package (`publish_to: none`, tool/version.dart's
 /// `experimental`) waits until it is tested against the real services.
 const Set<String> notPublished = {
   'spring_search_dart',
+  'spring_boot_starter_telegram',
   ...family.experimental,
 };
 

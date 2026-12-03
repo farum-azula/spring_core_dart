@@ -1,0 +1,17 @@
+# The example's bot: its token from the environment, never from a file
+# of the repository; Telegram's test environment.
+spring:
+  application:
+    name: notes-bot
+  telegram:
+    bot:
+      token: ${TELEGRAM_BOT_TOKEN:}
+      environment: test
+      # The users who may send /stats (their Telegram ids):
+      # admins: [123456789]
+      # A webhook instead of long polling (add spring_boot_starter_web to
+      # the dependencies; Telegram needs a public HTTPS address):
+      # updates: webhook
+      # webhook:
+      #   url: https://bot.example.com/telegram
+      #   secret-token: ${TELEGRAM_WEBHOOK_SECRET}

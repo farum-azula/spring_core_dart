@@ -1,0 +1,140 @@
+/// The beans the Telegram starter adds to an application.
+///
+/// The generator finds this library in every dependency that has one and
+/// registers its modules (they are marked `@AutoConfigurationModule()`),
+/// so listing the starter in `pubspec.yaml` is enough. Applications do
+/// not import it; a test that builds a context by hand may name the
+/// modules.
+library;
+
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_telegram/src/chats/chats.dart';
+import 'package:spring_boot_starter_telegram/src/client/client.dart';
+import 'package:spring_boot_starter_telegram/src/commands/commands.dart';
+import 'package:spring_boot_starter_telegram/src/dispatch/dispatch.dart';
+import 'package:spring_boot_starter_telegram/src/security/security.dart';
+import 'package:spring_boot_starter_telegram/src/security/telegram_scope.dart';
+import 'package:spring_boot_starter_telegram/src/updates/polling/polling.dart';
+import 'package:spring_boot_starter_telegram/src/updates/webhook/webhook.dart';
+
+// The auto-configurations this starter builds on (the RestClient
+// starter's and spring_security_core's, and through them logging and
+// spring_boot_dart's), so a test of an application that lists only this
+// starter can name them.
+export 'package:spring_boot_starter_restclient/spring_auto_configuration.dart';
+export 'package:spring_security_core/spring_auto_configuration.dart';
+
+// The modules of a bot on a server of its own (`hosting: self`, the
+// default): not in a Telegram Serverless build.
+const AutoConfigurationBuild _selfHosted = AutoConfigurationBuild.named(
+  'spring.telegram.bot.hosting',
+  'self',
+  whenMissing: BuildInclusion.always,
+);
+
+/// The bot: the client of the Bot API (the `telegram` group's
+/// `TelegramApi`, the transport, the `TelegramClient`), the handlers of
+/// the application's bot controllers and the dispatcher, and the chat
+/// directory, from `spring.telegram.bot.*`.
+///
+/// Only on a server ([ModulePlatform.server]): the token never ships in an
+/// app or a browser. In the build unless `spring.telegram.bot.enabled` is
+/// `false`.
+@AutoConfigurationModule(
+  after: [
+    'springBootStarterRestclientAutoConfiguration',
+    'springSecurityCoreAutoConfiguration',
+  ],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'spring.telegram.bot.enabled',
+    whenMissing: BuildInclusion.always,
+  ),
+)
+final BeanModule springBootStarterTelegramAutoConfiguration = BeanModule(
+  'springBootStarterTelegramAutoConfiguration',
+  const [],
+  imports: [telegramClientBeans, telegramChatsBeans, telegramDispatchBeans],
+);
+
+/// The bot's security: each update runs with its sender's
+/// `TelegramAuthentication` (`ROLE_USER`, `ROLE_ADMIN` for
+/// `spring.telegram.bot.admins`), `from:` and `@PreAuthorize` know
+/// `isChatAdmin()` and the sender's properties, handlers take
+/// `@AuthenticationPrincipal()`, a denied press gets an alert, and the
+/// `telegramUser` bean is the sender of the update being handled. In the
+/// build unless `spring.telegram.bot.security.enabled` is `false`.
+@AutoConfigurationModule(
+  after: ['springBootStarterTelegramAutoConfiguration'],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'spring.telegram.bot.security.enabled',
+    whenMissing: BuildInclusion.always,
+  ),
+)
+final BeanModule springBootStarterTelegramSecurityAutoConfiguration =
+    BeanModule(
+      'springBootStarterTelegramSecurityAutoConfiguration',
+      telegramScopeBeans,
+      imports: [telegramSecurityBeans],
+    );
+
+/// Long polling (`spring.telegram.bot.updates: polling`, the default) and
+/// the runner that starts the bot with the application. In the build
+/// unless `updates` names another way.
+@AutoConfigurationModule(
+  after: ['springBootStarterTelegramAutoConfiguration'],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild.named(
+    'spring.telegram.bot.updates',
+    'polling',
+    whenMissing: BuildInclusion.always,
+    parents: [_selfHosted],
+  ),
+)
+final BeanModule springBootStarterTelegramPollingAutoConfiguration = BeanModule(
+  'springBootStarterTelegramPollingAutoConfiguration',
+  const [],
+  imports: [telegramPollingBeans],
+);
+
+/// The webhook (`spring.telegram.bot.updates: webhook`): a mapping of the
+/// web starter's server at `spring.telegram.bot.webhook.path`, and the
+/// runner that starts the bot with the application (setting the webhook
+/// when `webhook.url` is set). In the build only when `updates` is
+/// `webhook`; it needs the web starter (the start stops without it).
+@AutoConfigurationModule(
+  after: ['springBootStarterTelegramAutoConfiguration'],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild.named(
+    'spring.telegram.bot.updates',
+    'webhook',
+    whenMissing: BuildInclusion.never,
+    parents: [_selfHosted],
+  ),
+)
+final BeanModule springBootStarterTelegramWebhookAutoConfiguration = BeanModule(
+  'springBootStarterTelegramWebhookAutoConfiguration',
+  const [],
+  imports: [telegramWebhookBeans],
+);
+
+/// The command menu: the `@CommandMapping`s set with `setMyCommands` at
+/// the start where they differ from Telegram's, in each scope and
+/// language, and in the menu of each discussion group the bot first sees.
+/// In the build unless `spring.telegram.bot.commands.register` is
+/// `false`.
+@AutoConfigurationModule(
+  after: ['springBootStarterTelegramAutoConfiguration'],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'spring.telegram.bot.commands.register',
+    whenMissing: BuildInclusion.always,
+  ),
+)
+final BeanModule springBootStarterTelegramCommandsAutoConfiguration =
+    BeanModule(
+      'springBootStarterTelegramCommandsAutoConfiguration',
+      const [],
+      imports: [telegramCommandsBeans],
+    );

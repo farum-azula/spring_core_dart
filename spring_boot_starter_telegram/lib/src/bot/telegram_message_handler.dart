@@ -1,0 +1,227 @@
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
+import 'package:spring_boot_starter_telegram/src/bot/bot_annotations.dart';
+import 'package:spring_boot_starter_telegram/src/bot/bot_arguments.dart';
+import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
+import 'package:spring_boot_starter_telegram/src/bot/bot_returns.dart';
+import 'package:spring_boot_starter_telegram/src/bot/bot_router.dart';
+import 'package:spring_boot_starter_telegram/src/bot/bot_routes.dart';
+import 'package:spring_boot_starter_telegram/src/bot/update_interceptor.dart';
+import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
+import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
+import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
+import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_boot_starter_telegram/src/messaging/method_message_handler.dart';
+import 'package:spring_boot_starter_telegram/src/security/sender_conditions.dart';
+import 'package:spring_security_core/spring_security_core.dart'
+    show MethodSecurityExpressionHandler;
+
+const _log = SpringLog('spring.telegram.bot');
+
+/// The bot's handlers: the methods of its `@BotController`s (and plain
+/// `@Controller`s) with `@CommandMapping`, `@CallbackMapping`,
+/// `@TextMapping`, `@UpdateMapping` or `@ChannelPostMapping`, called for
+/// each update.
+///
+/// It is the messaging base's [MethodMessageHandler] with the bot's route
+/// compilers, filters, argument resolvers and return value handlers (the
+/// application's beans before them), and the empty answer to a press no
+/// handler answered. What it does when the container makes it, and the
+/// problems that stop the start, are the base's.
+///
+/// Spring (Java): `SimpAnnotationMethodMessageHandler`, as the web's
+/// router is `RequestMappingHandlerMapping`.
+final class TelegramMessageHandler implements InitializingBean {
+  /// The handlers of [beanFactory], answering through [client].
+  ///
+  /// [routers] add routes registered as functions, after the annotated
+  /// ones; [directory] knows the chats the routes name (a new one by
+  /// default),
+  /// [expressions] reads their `from:` (`null` without the bot's
+  /// security: a `from:` stops the start), [placeholders] resolves the
+  /// `${...}` of their `channels:`, and [updateInterceptors] run around
+  /// each update, the first outermost.
+  TelegramMessageHandler({
+    required ListableBeanFactory beanFactory,
+    required TelegramClient client,
+    String? botUsername,
+    TelegramChatDirectory? directory,
+    MethodSecurityExpressionHandler? expressions,
+    String Function(String text)? placeholders,
+    List<BotRouter> routers = const [],
+    List<MessageRouteCompiler> routeCompilers = const [],
+    List<RouteConditionFactory> conditionFactories = const [],
+    List<MessageArgumentResolver> argumentResolvers = const [],
+    List<MessageReturnValueHandler> returnValueHandlers = const [],
+    List<MessageHandlerInterceptor> interceptors = const [],
+    List<UpdateInterceptor> updateInterceptors = const [],
+    ConversionService? conversionService,
+    Validator? validator,
+  }) : this._(
+         beanFactory: beanFactory,
+         client: client,
+         botUsername: botUsername,
+         directory: directory ?? TelegramChatDirectory(client),
+         expressions: expressions,
+         placeholders: placeholders,
+         routers: routers,
+         routeCompilers: routeCompilers,
+         conditionFactories: conditionFactories,
+         argumentResolvers: argumentResolvers,
+         returnValueHandlers: returnValueHandlers,
+         interceptors: interceptors,
+         updateInterceptors: updateInterceptors,
+         conversionService: conversionService,
+         validator: validator,
+       );
+
+  TelegramMessageHandler._({
+    required ListableBeanFactory beanFactory,
+    required this.client,
+    required this.botUsername,
+    required this.directory,
+    required MethodSecurityExpressionHandler? expressions,
+    required String Function(String text)? placeholders,
+    required List<BotRouter> routers,
+    required List<MessageRouteCompiler> routeCompilers,
+    required List<RouteConditionFactory> conditionFactories,
+    required List<MessageArgumentResolver> argumentResolvers,
+    required List<MessageReturnValueHandler> returnValueHandlers,
+    required List<MessageHandlerInterceptor> interceptors,
+    required List<UpdateInterceptor> updateInterceptors,
+    required ConversionService? conversionService,
+    required Validator? validator,
+  }) : updateInterceptors = List.unmodifiable(updateInterceptors),
+       handler = MethodMessageHandler(
+         beanFactory: beanFactory,
+         registrations: [
+           for (final router in routers) ...router.registrations,
+         ],
+         routingKeyOf: _kindOf,
+         routeCompilers: [
+           ...routeCompilers,
+           ..._compilers([
+             ...conditionFactories,
+             ...RouteConditionFactory.defaults(
+               directory,
+               placeholders: placeholders,
+             ),
+             switch (expressions) {
+               final expressions? => SenderConditionFactory(
+                 expressions,
+                 directory,
+               ),
+               null => const SenderConditionFactory.missing(),
+             },
+           ]),
+         ],
+         argumentResolvers: [
+           ...argumentResolvers,
+           ...botArgumentResolvers(directory),
+         ],
+         returnValueHandlers: [
+           ...returnValueHandlers,
+           ...botReturnValueHandlers,
+         ],
+         // The empty answer of a press first, so its afterCompletion runs
+         // last: the interceptors' answers (a denial's alert) before it.
+         interceptors: [const CallbackAutoAnswer(), ...interceptors],
+         conversionService: conversionService,
+         validator: validator,
+       );
+
+  // The routing key of an update: its kind (the routes of other kinds are
+  // never asked).
+  static Object? _kindOf(GenericMessage<Object?> message) =>
+      BotContext.of(message).kind;
+
+  static List<MessageRouteCompiler> _compilers(
+    List<RouteConditionFactory> factories,
+  ) => [
+    CommandRouteCompiler(factories),
+    CallbackRouteCompiler(factories),
+    TextRouteCompiler(factories),
+    QueryRouteCompiler<InlineQueryMapping>(
+      factories,
+      kind: UpdateKind.inlineQuery,
+      separator: '\n',
+      name: '@InlineQueryMapping',
+    ),
+    QueryRouteCompiler<WidgetQueryMapping>(
+      factories,
+      kind: UpdateKind.widgetQuery,
+      separator: ':',
+      name: '@WidgetQueryMapping',
+    ),
+    UpdateRouteCompiler(factories),
+    ChannelPostRouteCompiler(factories),
+  ];
+
+  /// The client the handlers answer through.
+  final TelegramClient client;
+
+  /// The bot's `@username`, to leave commands for other bots
+  /// (`/note@other_bot`) alone; `null`: every command is the bot's.
+  String? botUsername;
+
+  /// The messaging base's handler, with the bot's chains.
+  final MethodMessageHandler handler;
+
+  /// What the bot knows of the chats its routes name.
+  final TelegramChatDirectory directory;
+
+  /// Run around each update, the first outermost.
+  final List<UpdateInterceptor> updateInterceptors;
+
+  @override
+  void afterPropertiesSet() => handler.afterPropertiesSet();
+
+  /// The update kinds to ask Telegram for (`allowed_updates`), in the
+  /// Bot API's order: those the routes take and those the chat directory
+  /// listens to; every kind when a fallback takes any.
+  Set<UpdateKind> get updateKinds {
+    final kinds = {...TelegramChatDirectory.observedKinds};
+    for (final mapped in handler.handlers) {
+      final route = mapped.route;
+      if (route is BotRoute) {
+        if (route.kinds.isEmpty) return {...UpdateKind.values};
+        kinds.addAll(route.kinds);
+      }
+    }
+    return {
+      for (final kind in UpdateKind.values)
+        if (kinds.contains(kind)) kind,
+    };
+  }
+
+  /// Handles [update] in its zone (`BotContext.current`), through the
+  /// [updateInterceptors]: `false` when no route takes it (logged at
+  /// debug). An exception no `@MessageExceptionHandler` takes is thrown,
+  /// after the press of a button was answered.
+  Future<bool> handleUpdate(Update update) {
+    final message = botMessageOf(update, client, botUsername: botUsername);
+    final context = BotContext.of(message);
+    Future<bool> proceed(int index) => index < updateInterceptors.length
+        ? updateInterceptors[index].intercept(
+            message,
+            () => proceed(index + 1),
+          )
+        : _route(message, context);
+    return context.runAsCurrent(() => proceed(0));
+  }
+
+  Future<bool> _route(
+    GenericMessage<Object?> message,
+    BotContext context,
+  ) async {
+    final handled = await handler.handleMessage(message);
+    if (!handled) {
+      _log.debug(
+        () =>
+            'No route for update ${context.update.updateId} '
+            '(${context.kind?.apiName ?? 'unknown kind'})',
+      );
+    }
+    return handled;
+  }
+}

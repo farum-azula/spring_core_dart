@@ -1,0 +1,19 @@
+# The generator writes the starter's modules (lib/src/<feature>/: the
+# HTTP service client of the Bot API, the typed properties) with
+# `spring_properties`, the applications of the tests and the example, and
+# the bootstrap of the example's @SpringBootTest class
+# (test/spring_gen/example/*.test.spring.dart); the rest of the package is
+# written by hand or by tool/telegram_bot_api.dart.
+targets:
+  $default:
+    builders:
+      spring_core_dart_generator:spring_core_dart:
+        generate_for:
+          - example/**
+          - test/app/**
+      spring_core_dart_generator:spring_properties:
+        enabled: true
+        generate_for: [lib/src/**]
+      spring_core_dart_generator:spring_test:
+        generate_for:
+          - test/example/**

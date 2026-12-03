@@ -26,7 +26,6 @@ import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
     as _i21;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
     as _i6;
-import 'package:spring_boot_starter_security/src/web/arguments.dart' as _i13;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i5;
 import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i22;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i14;
@@ -34,6 +33,8 @@ import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
     as _i23;
 import 'package:spring_security_core/spring_auto_configuration.dart' as _i24;
 import 'package:spring_security_core/src/core/authentication.dart' as _i8;
+import 'package:spring_security_core/src/core/principal_annotations.dart'
+    as _i13;
 import 'package:spring_security_core/src/method/annotations.dart' as _i10;
 import 'package:spring_security_core/src/userdetails/user_details.dart' as _i9;
 import 'package:spring_security_core/src/userdetails/user_details_service.dart'

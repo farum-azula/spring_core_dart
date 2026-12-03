@@ -1,0 +1,4492 @@
+{
+  "version": 1,
+  "package": "spring_boot_starter_telegram",
+  "properties": [
+    {
+      "name": "spring.telegram.bot.admins",
+      "type": "List<int>",
+      "description": "The ids of the users who get `ROLE_ADMIN` (besides `ROLE_USER`).",
+      "default": [],
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 76,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.chats.admin-cache",
+      "type": "Duration",
+      "description": "How long the administrators of a chat are kept (`isChatAdmin()`).",
+      "default": "1m",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 103,
+      "class": "TelegramChatsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.chats.cache-ttl",
+      "type": "Duration",
+      "description": "How long what `getChat` told of a chat is kept (the channel of a discussion group).",
+      "default": "1h",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 100,
+      "class": "TelegramChatsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.chats.resolve-at-start",
+      "type": "bool",
+      "description": "Whether the chats the routes name (`channels:`) are resolved at the start: a name that does not exist stops it, Telegram out of reach is a warning and a retry when a route needs the chat.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 108,
+      "class": "TelegramChatsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.client.base-url",
+      "type": "String",
+      "description": "The Bot API's address; another one for a local Bot API server.",
+      "default": "https://api.telegram.org",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 175,
+      "class": "TelegramClientProperties"
+    },
+    {
+      "name": "spring.telegram.bot.client.max-retries",
+      "type": "int",
+      "description": "How many times a call refused with \"too many requests\" is repeated after the wait Telegram asks for.",
+      "default": 3,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 179,
+      "class": "TelegramClientProperties"
+    },
+    {
+      "name": "spring.telegram.bot.client.messages-per-second",
+      "type": "int",
+      "description": "The most messages sent a second, in all.",
+      "default": 30,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 182,
+      "class": "TelegramClientProperties"
+    },
+    {
+      "name": "spring.telegram.bot.client.read-timeout",
+      "type": "Duration",
+      "description": "How long an answer may take: more than a long poll's wait.",
+      "default": "60s",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 185,
+      "class": "TelegramClientProperties"
+    },
+    {
+      "name": "spring.telegram.bot.commands.languages",
+      "type": "List<String>",
+      "description": "The languages (`ru`, `pt-br`) the menu is set for besides the default one: a description that is a message key (`{commands.note}`) is read from the message source in each.",
+      "default": [],
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 157,
+      "class": "TelegramCommandsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.commands.register",
+      "type": "bool",
+      "description": "Whether the start sets the menu from the `@CommandMapping`s (`setMyCommands`), only where it differs from Telegram's.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 152,
+      "class": "TelegramCommandsProperties"
+    },
+    {
+      "name": "spring.telegram.bot.concurrency",
+      "type": "int",
+      "description": "The most updates handled at once.",
+      "default": 64,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 73,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.enabled",
+      "type": "bool",
+      "description": "Whether the bot is in the build at all: `false` leaves the starter's bot out of it (read by the generator, not when the application runs).",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 40,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.environment",
+      "type": "TelegramEnvironment",
+      "description": "Which Telegram the bot lives in.",
+      "default": "production",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 47,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.hosting",
+      "type": "TelegramHosting",
+      "description": "Where the bot runs; read by the generator too: the modules of the other hosting are not in the build.",
+      "default": "self",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 54,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.ordering",
+      "type": "UpdateOrdering",
+      "description": "How the updates of one chat are handled: in order, or as they come.",
+      "default": "per-chat",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 70,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.polling.drop-pending-updates",
+      "type": "bool",
+      "description": "Whether the updates waiting when the bot starts are dropped.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 169,
+      "class": "TelegramPollingProperties"
+    },
+    {
+      "name": "spring.telegram.bot.polling.limit",
+      "type": "int",
+      "description": "The most updates a call brings (1–100).",
+      "default": 100,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 166,
+      "class": "TelegramPollingProperties"
+    },
+    {
+      "name": "spring.telegram.bot.polling.timeout",
+      "type": "Duration",
+      "description": "How long a call waits for updates (at most 50 s).",
+      "default": "30s",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 163,
+      "class": "TelegramPollingProperties"
+    },
+    {
+      "name": "spring.telegram.bot.security.enabled",
+      "type": "bool",
+      "description": "Whether each update runs with its sender's authentication, with `from:`, `isChatAdmin()`, `@AuthenticationPrincipal()` and the `telegramUser` bean (the security module). `false` leaves all of it out of the build: a `from:` or an `@AuthenticationPrincipal()` then stops the start.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 92,
+      "class": "TelegramSecurityProperties"
+    },
+    {
+      "name": "spring.telegram.bot.token",
+      "type": "String?",
+      "description": "The bot's token from BotFather; set it from an environment variable (`${TELEGRAM_BOT_TOKEN}`), never in a file of the repository.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 44,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.updates",
+      "type": "TelegramUpdates",
+      "description": "How the bot receives its updates; read by the generator too: the other way is not in the build.",
+      "default": "polling",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 58,
+      "class": "TelegramBotProperties"
+    },
+    {
+      "name": "spring.telegram.bot.webhook.allowed-networks",
+      "type": "List<String>",
+      "description": "The networks Telegram calls from; a call from elsewhere is refused with `403`. Empty turns the check off. Behind a proxy, the web starter's forwarded headers rules give the caller's address.",
+      "default": [
+        "149.154.160.0/20",
+        "91.108.4.0/22"
+      ],
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 135,
+      "class": "TelegramWebhookProperties"
+    },
+    {
+      "name": "spring.telegram.bot.webhook.drop-pending-updates",
+      "type": "bool",
+      "description": "Whether the updates waiting when the webhook is set are dropped.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 145,
+      "class": "TelegramWebhookProperties"
+    },
+    {
+      "name": "spring.telegram.bot.webhook.max-connections",
+      "type": "int",
+      "description": "The most calls Telegram makes at once (1 to 100).",
+      "default": 40,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 142,
+      "class": "TelegramWebhookProperties"
+    },
+    {
+      "name": "spring.telegram.bot.webhook.path",
+      "type": "String",
+      "description": "The path Telegram posts the updates to.",
+      "default": "/telegram",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 116,
+      "class": "TelegramWebhookProperties"
+    },
+    {
+      "name": "spring.telegram.bot.webhook.register",
+      "type": "bool",
+      "description": "Whether the start sets the webhook (`setWebhook`) when [url] is set; `false` leaves it to the operator.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 130,
+      "class": "TelegramWebhookProperties"
+    },
+    {
+      "name": "spring.telegram.bot.webhook.reply-in-response",
+      "type": "bool",
+      "description": "Whether the last call of a handler's answer goes into the webhook's response, saving a request (its result is not known).",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 139,
+      "class": "TelegramWebhookProperties"
+    },
+    {
+      "name": "spring.telegram.bot.webhook.secret-token",
+      "type": "String?",
+      "description": "The secret Telegram sends in each call (`X-Telegram-Bot-Api-Secret-Token`): 1 to 256 of `A-Za-z0-9_-`, from an environment variable. Without it the start stops.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 121,
+      "class": "TelegramWebhookProperties"
+    },
+    {
+      "name": "spring.telegram.bot.webhook.url",
+      "type": "String?",
+      "description": "The public HTTPS address of the webhook (`https://bot.example.com/telegram`), set with `setWebhook` at the start; unset, the webhook is left as it is.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 126,
+      "class": "TelegramWebhookProperties"
+    }
+  ],
+  "hints": [
+    {
+      "name": "spring.telegram.bot.environment",
+      "values": [
+        {
+          "value": "production",
+          "description": "Telegram itself."
+        },
+        {
+          "value": "test",
+          "description": "Telegram's test environment: other accounts, other bots, plain HTTP for Mini Apps (`/bot<token>/test/<method>`)."
+        }
+      ]
+    },
+    {
+      "name": "spring.telegram.bot.hosting",
+      "values": [
+        {
+          "value": "self",
+          "description": "On a server of the application's own: long polling or a webhook, the token among its properties."
+        },
+        {
+          "value": "telegram",
+          "description": "On Telegram Serverless (phase 4 of the starter; until then the build and the start stop)."
+        }
+      ]
+    },
+    {
+      "name": "spring.telegram.bot.ordering",
+      "values": [
+        {
+          "value": "per-chat",
+          "description": "One after the other, in the order they came; chats in parallel."
+        },
+        {
+          "value": "none",
+          "description": "As they come, in parallel."
+        }
+      ]
+    },
+    {
+      "name": "spring.telegram.bot.updates",
+      "values": [
+        {
+          "value": "polling",
+          "description": "Long polling: `getUpdates` in a loop, no public address needed."
+        },
+        {
+          "value": "webhook",
+          "description": "A webhook: Telegram posts each update to the application."
+        }
+      ]
+    }
+  ],
+  "beans": [
+    {
+      "name": "botApiTransport",
+      "type": "BotApiTransport",
+      "types": [
+        "BotApiTransport"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
+      "line": 55,
+      "injects": [
+        {
+          "parameter": "api",
+          "type": "TelegramApi",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "download",
+          "kind": "method",
+          "type": "Future<Uint8List>",
+          "parameters": [
+            "String filePath"
+          ]
+        },
+        {
+          "name": "send",
+          "kind": "method",
+          "type": "Future<Map<String, Object?>>",
+          "parameters": [
+            "String method",
+            "Map<String, Object?> parameters"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "botSecurityArgumentResolver",
+      "type": "BotSecurityArgumentResolver",
+      "types": [
+        "BotSecurityArgumentResolver",
+        "MessageArgumentResolver"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSecurityAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart",
+      "line": 37,
+      "injects": [],
+      "members": [
+        {
+          "name": "resolveArgument",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "IntrospectedParameter parameter",
+            "GenericMessage<Object?> message"
+          ]
+        },
+        {
+          "name": "supportsParameter",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "IntrospectedParameter parameter"
+          ]
+        },
+        {
+          "name": "trustResolver",
+          "kind": "field",
+          "type": "AuthenticationTrustResolver"
+        }
+      ]
+    },
+    {
+      "name": "longPollingConfiguration",
+      "type": "LongPollingConfiguration",
+      "types": [
+        "LongPollingConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramPollingAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/updates/polling/long_polling_configuration.dart",
+      "line": 11,
+      "injects": [],
+      "members": [
+        {
+          "name": "longPollingUpdateSource",
+          "kind": "method",
+          "type": "LongPollingUpdateSource",
+          "parameters": [
+            "TelegramClient client",
+            "TelegramBotProperties properties",
+            "TelegramMessageHandler handler"
+          ]
+        },
+        {
+          "name": "telegramBotRunner",
+          "kind": "method",
+          "type": "TelegramBotRunner",
+          "parameters": [
+            "TelegramClient client",
+            "TelegramMessageHandler handler",
+            "UpdateDispatcher dispatcher",
+            "LongPollingUpdateSource source",
+            "TelegramBotProperties properties"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "longPollingUpdateSource",
+      "type": "LongPollingUpdateSource",
+      "types": [
+        "LongPollingUpdateSource",
+        "UpdateSource"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramPollingAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/updates/polling/long_polling_configuration.dart",
+      "line": 15,
+      "injects": [
+        {
+          "parameter": "client",
+          "type": "TelegramClient",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": "handler",
+          "type": "TelegramMessageHandler",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "allowedUpdates",
+          "kind": "field",
+          "type": "List<String>? Function()?"
+        },
+        {
+          "name": "client",
+          "kind": "field",
+          "type": "TelegramClient"
+        },
+        {
+          "name": "dropPendingUpdates",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "failure",
+          "kind": "getter",
+          "type": "Object?"
+        },
+        {
+          "name": "isRunning",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "limit",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "start",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Future<void> Function(Update) deliver"
+          ]
+        },
+        {
+          "name": "stop",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "timeout",
+          "kind": "field",
+          "type": "Duration"
+        }
+      ]
+    },
+    {
+      "name": "telegramAccessDeniedAnswer",
+      "type": "AccessDeniedAnswer",
+      "types": [
+        "AccessDeniedAnswer",
+        "MessageHandlerInterceptor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSecurityAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart",
+      "line": 42,
+      "injects": [],
+      "members": [
+        {
+          "name": "afterCompletion",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "MessageEndpoint endpoint",
+            "Object? error"
+          ]
+        },
+        {
+          "name": "postHandle",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "MessageEndpoint endpoint",
+            "Object? result"
+          ]
+        },
+        {
+          "name": "preHandle",
+          "kind": "method",
+          "type": "FutureOr<bool>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "MessageEndpoint endpoint"
+          ]
+        },
+        {
+          "name": "text",
+          "kind": "field",
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "telegramAddresses",
+      "type": "AllowedAddressesContributor",
+      "types": [
+        "AllowedAddressesContributor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
+      "line": 46,
+      "injects": [
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "allowedAddresses",
+          "kind": "method",
+          "type": "Iterable<String>",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "telegramBotConfiguration",
+      "type": "TelegramBotConfiguration",
+      "types": [
+        "TelegramBotConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart",
+      "line": 17,
+      "injects": [],
+      "members": [
+        {
+          "name": "telegramMessageHandler",
+          "kind": "method",
+          "type": "TelegramMessageHandler",
+          "parameters": [
+            "ListableBeanFactory beanFactory",
+            "TelegramClient client",
+            "TelegramChatDirectory directory",
+            "MethodSecurityExpressionHandler expressions",
+            "TelegramSecurityInterceptor? security",
+            "Environment environment",
+            "List<BotRouter> routers",
+            "List<MessageRouteCompiler> routeCompilers",
+            "List<RouteConditionFactory> conditionFactories",
+            "List<MessageArgumentResolver> argumentResolvers",
+            "List<MessageReturnValueHandler> returnValueHandlers",
+            "List<MessageHandlerInterceptor> interceptors",
+            "List<UpdateInterceptor> updateInterceptors",
+            "ConversionService? conversionService",
+            "Validator? validator"
+          ]
+        },
+        {
+          "name": "updateDispatcher",
+          "kind": "method",
+          "type": "UpdateDispatcher",
+          "parameters": [
+            "TelegramMessageHandler handler",
+            "TelegramBotProperties properties",
+            "ApplicationEventPublisher publisher"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramBotProperties",
+      "type": "TelegramBotProperties",
+      "types": [
+        "TelegramBotProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
+      "line": 36,
+      "injects": [],
+      "members": [
+        {
+          "name": "admins",
+          "kind": "field",
+          "type": "List<int>"
+        },
+        {
+          "name": "chats",
+          "kind": "field",
+          "type": "TelegramChatsProperties"
+        },
+        {
+          "name": "client",
+          "kind": "field",
+          "type": "TelegramClientProperties"
+        },
+        {
+          "name": "commands",
+          "kind": "field",
+          "type": "TelegramCommandsProperties"
+        },
+        {
+          "name": "concurrency",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "environment",
+          "kind": "field",
+          "type": "TelegramEnvironment"
+        },
+        {
+          "name": "hosting",
+          "kind": "field",
+          "type": "TelegramHosting"
+        },
+        {
+          "name": "ordering",
+          "kind": "field",
+          "type": "UpdateOrdering"
+        },
+        {
+          "name": "polling",
+          "kind": "field",
+          "type": "TelegramPollingProperties"
+        },
+        {
+          "name": "security",
+          "kind": "field",
+          "type": "TelegramSecurityProperties"
+        },
+        {
+          "name": "token",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "updates",
+          "kind": "field",
+          "type": "TelegramUpdates"
+        },
+        {
+          "name": "webhook",
+          "kind": "field",
+          "type": "TelegramWebhookProperties"
+        }
+      ]
+    },
+    {
+      "name": "telegramBotRunner",
+      "type": "TelegramBotRunner",
+      "types": [
+        "TelegramBotRunner",
+        "ApplicationRunner",
+        "DisposableBean",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramPollingAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/updates/polling/long_polling_configuration.dart",
+      "line": 31,
+      "injects": [
+        {
+          "parameter": "client",
+          "type": "TelegramClient",
+          "qualifier": null
+        },
+        {
+          "parameter": "handler",
+          "type": "TelegramMessageHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "dispatcher",
+          "type": "UpdateDispatcher",
+          "qualifier": null
+        },
+        {
+          "parameter": "source",
+          "type": "LongPollingUpdateSource",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "client",
+          "kind": "field",
+          "type": "TelegramClient"
+        },
+        {
+          "name": "destroy",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": []
+        },
+        {
+          "name": "dispatcher",
+          "kind": "field",
+          "type": "UpdateDispatcher"
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "TelegramMessageHandler"
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "resolveChatsAtStart",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments arguments"
+          ]
+        },
+        {
+          "name": "source",
+          "kind": "field",
+          "type": "UpdateSource"
+        }
+      ]
+    },
+    {
+      "name": "telegramBotRunner",
+      "type": "TelegramBotRunner",
+      "types": [
+        "TelegramBotRunner",
+        "ApplicationRunner",
+        "DisposableBean",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramWebhookAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/updates/webhook/webhook_configuration.dart",
+      "line": 61,
+      "injects": [
+        {
+          "parameter": "client",
+          "type": "TelegramClient",
+          "qualifier": null
+        },
+        {
+          "parameter": "handler",
+          "type": "TelegramMessageHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "dispatcher",
+          "type": "UpdateDispatcher",
+          "qualifier": null
+        },
+        {
+          "parameter": "source",
+          "type": "WebhookUpdateSource",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "client",
+          "kind": "field",
+          "type": "TelegramClient"
+        },
+        {
+          "name": "destroy",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": []
+        },
+        {
+          "name": "dispatcher",
+          "kind": "field",
+          "type": "UpdateDispatcher"
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "TelegramMessageHandler"
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "resolveChatsAtStart",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments arguments"
+          ]
+        },
+        {
+          "name": "source",
+          "kind": "field",
+          "type": "UpdateSource"
+        }
+      ]
+    },
+    {
+      "name": "telegramChatAdministratorsPreload",
+      "type": "ChatAdministratorsPreload",
+      "types": [
+        "ChatAdministratorsPreload",
+        "MessageHandlerInterceptor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSecurityAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart",
+      "line": 47,
+      "injects": [
+        {
+          "parameter": "directory",
+          "type": "TelegramChatDirectory",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "afterCompletion",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "MessageEndpoint endpoint",
+            "Object? error"
+          ]
+        },
+        {
+          "name": "directory",
+          "kind": "field",
+          "type": "TelegramChatDirectory"
+        },
+        {
+          "name": "postHandle",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "MessageEndpoint endpoint",
+            "Object? result"
+          ]
+        },
+        {
+          "name": "preHandle",
+          "kind": "method",
+          "type": "FutureOr<bool>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "MessageEndpoint endpoint"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramChatDirectory",
+      "type": "TelegramChatDirectory",
+      "types": [
+        "TelegramChatDirectory",
+        "ApplicationListener<TelegramUpdateEvent>",
+        "ApplicationListener<Object>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/chats/telegram_chats_configuration.dart",
+      "line": 13,
+      "injects": [
+        {
+          "parameter": "client",
+          "type": "TelegramClient",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "TelegramChatResolver",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "adminCache",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "administrators",
+          "kind": "method",
+          "type": "Future<Set<int>>",
+          "parameters": [
+            "int chatId"
+          ]
+        },
+        {
+          "name": "cacheTtl",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "chat",
+          "kind": "method",
+          "type": "Future<KnownChat?>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "client",
+          "kind": "field",
+          "type": "TelegramClient"
+        },
+        {
+          "name": "currentId",
+          "kind": "method",
+          "type": "int",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "expect",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String reference"
+          ]
+        },
+        {
+          "name": "idOf",
+          "kind": "method",
+          "type": "int?",
+          "parameters": [
+            "String username"
+          ]
+        },
+        {
+          "name": "isAdministrator",
+          "kind": "method",
+          "type": "bool?",
+          "parameters": [
+            "int chatId",
+            "int userId"
+          ]
+        },
+        {
+          "name": "onApplicationEvent",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "TelegramUpdateEvent event"
+          ]
+        },
+        {
+          "name": "resolve",
+          "kind": "method",
+          "type": "Future<KnownChat?>",
+          "parameters": [
+            "String reference"
+          ]
+        },
+        {
+          "name": "resolveExpected",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "resolved",
+          "kind": "method",
+          "type": "KnownChat?",
+          "parameters": [
+            "String reference"
+          ]
+        },
+        {
+          "name": "resolvers",
+          "kind": "field",
+          "type": "List<TelegramChatResolver>"
+        }
+      ]
+    },
+    {
+      "name": "telegramChatsConfiguration",
+      "type": "TelegramChatsConfiguration",
+      "types": [
+        "TelegramChatsConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/chats/telegram_chats_configuration.dart",
+      "line": 9,
+      "injects": [],
+      "members": [
+        {
+          "name": "telegramChatDirectory",
+          "kind": "method",
+          "type": "TelegramChatDirectory",
+          "parameters": [
+            "TelegramClient client",
+            "TelegramBotProperties properties",
+            "List<TelegramChatResolver> resolvers"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramClient",
+      "type": "TelegramClient",
+      "types": [
+        "TelegramClient",
+        "TelegramBotApiMethods"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
+      "line": 76,
+      "injects": [
+        {
+          "parameter": "transport",
+          "type": "BotApiTransport",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "TelegramErrorClassifier",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "addStickerToSet",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{String name}",
+            "{InputSticker sticker}"
+          ]
+        },
+        {
+          "name": "answerCallbackQuery",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String callbackQueryId}",
+            "{String? text}",
+            "{bool? showAlert}",
+            "{String? url}",
+            "{int? cacheTime}"
+          ]
+        },
+        {
+          "name": "answerChatJoinRequestQuery",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String chatJoinRequestQueryId}",
+            "{String result}"
+          ]
+        },
+        {
+          "name": "answerGuestQuery",
+          "kind": "method",
+          "type": "Future<SentGuestMessage>",
+          "parameters": [
+            "{String guestQueryId}",
+            "{InlineQueryResult result}"
+          ]
+        },
+        {
+          "name": "answerInlineQuery",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String inlineQueryId}",
+            "{List<InlineQueryResult> results}",
+            "{int? cacheTime}",
+            "{bool? isPersonal}",
+            "{String? nextOffset}",
+            "{InlineQueryResultsButton? button}"
+          ]
+        },
+        {
+          "name": "answerPreCheckoutQuery",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String preCheckoutQueryId}",
+            "{bool ok}",
+            "{String? errorMessage}"
+          ]
+        },
+        {
+          "name": "answerShippingQuery",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String shippingQueryId}",
+            "{bool ok}",
+            "{List<ShippingOption>? shippingOptions}",
+            "{String? errorMessage}"
+          ]
+        },
+        {
+          "name": "answerWebAppQuery",
+          "kind": "method",
+          "type": "Future<SentWebAppMessage>",
+          "parameters": [
+            "{String webAppQueryId}",
+            "{InlineQueryResult result}"
+          ]
+        },
+        {
+          "name": "answerWidgetQuery",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String widgetQueryId}",
+            "{String? data}"
+          ]
+        },
+        {
+          "name": "approveChatJoinRequest",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}"
+          ]
+        },
+        {
+          "name": "approveSuggestedPost",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int chatId}",
+            "{int messageId}",
+            "{int? sendDate}"
+          ]
+        },
+        {
+          "name": "banChatMember",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}",
+            "{int? untilDate}",
+            "{bool? revokeMessages}"
+          ]
+        },
+        {
+          "name": "banChatSenderChat",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int senderChatId}"
+          ]
+        },
+        {
+          "name": "call",
+          "kind": "method",
+          "type": "Future<Object?>",
+          "parameters": [
+            "String method",
+            "Map<String, Object?> parameters"
+          ]
+        },
+        {
+          "name": "classifiers",
+          "kind": "field",
+          "type": "List<TelegramErrorClassifier>"
+        },
+        {
+          "name": "close",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": []
+        },
+        {
+          "name": "closeForumTopic",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageThreadId}"
+          ]
+        },
+        {
+          "name": "closeGeneralForumTopic",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "convertGiftToStars",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{String ownedGiftId}"
+          ]
+        },
+        {
+          "name": "copyMessage",
+          "kind": "method",
+          "type": "Future<MessageId>",
+          "parameters": [
+            "{Object chatId}",
+            "{Object fromChatId}",
+            "{int messageId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{int? videoStartTimestamp}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "copyMessages",
+          "kind": "method",
+          "type": "Future<List<MessageId>>",
+          "parameters": [
+            "{Object chatId}",
+            "{Object fromChatId}",
+            "{List<int> messageIds}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? removeCaption}"
+          ]
+        },
+        {
+          "name": "createChatInviteLink",
+          "kind": "method",
+          "type": "Future<ChatInviteLink>",
+          "parameters": [
+            "{Object chatId}",
+            "{String? name}",
+            "{int? expireDate}",
+            "{int? memberLimit}",
+            "{bool? createsJoinRequest}"
+          ]
+        },
+        {
+          "name": "createChatSubscriptionInviteLink",
+          "kind": "method",
+          "type": "Future<ChatInviteLink>",
+          "parameters": [
+            "{Object chatId}",
+            "{int subscriptionPeriod}",
+            "{int subscriptionPrice}",
+            "{String? name}"
+          ]
+        },
+        {
+          "name": "createForumTopic",
+          "kind": "method",
+          "type": "Future<ForumTopic>",
+          "parameters": [
+            "{Object chatId}",
+            "{String name}",
+            "{int? iconColor}",
+            "{String? iconCustomEmojiId}"
+          ]
+        },
+        {
+          "name": "createInvoiceLink",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "{String title}",
+            "{String description}",
+            "{String payload}",
+            "{String currency}",
+            "{List<LabeledPrice> prices}",
+            "{String? businessConnectionId}",
+            "{String? providerToken}",
+            "{int? subscriptionPeriod}",
+            "{int? maxTipAmount}",
+            "{List<int>? suggestedTipAmounts}",
+            "{String? providerData}",
+            "{String? photoUrl}",
+            "{int? photoSize}",
+            "{int? photoWidth}",
+            "{int? photoHeight}",
+            "{bool? needName}",
+            "{bool? needPhoneNumber}",
+            "{bool? needEmail}",
+            "{bool? needShippingAddress}",
+            "{bool? sendPhoneNumberToProvider}",
+            "{bool? sendEmailToProvider}",
+            "{bool? isFlexible}"
+          ]
+        },
+        {
+          "name": "createNewStickerSet",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{String name}",
+            "{String title}",
+            "{List<InputSticker> stickers}",
+            "{String? stickerType}",
+            "{bool? needsRepainting}"
+          ]
+        },
+        {
+          "name": "declineChatJoinRequest",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}"
+          ]
+        },
+        {
+          "name": "declineSuggestedPost",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int chatId}",
+            "{int messageId}",
+            "{String? comment}"
+          ]
+        },
+        {
+          "name": "deleteAllMessageReactions",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int? userId}",
+            "{int? actorChatId}"
+          ]
+        },
+        {
+          "name": "deleteBusinessAccountGift",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{String ownedGiftId}"
+          ]
+        },
+        {
+          "name": "deleteBusinessMessages",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{List<int> messageIds}"
+          ]
+        },
+        {
+          "name": "deleteChatPhoto",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "deleteChatStickerSet",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "deleteEphemeralMessage",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int receiverUserId}",
+            "{int ephemeralMessageId}"
+          ]
+        },
+        {
+          "name": "deleteForumTopic",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageThreadId}"
+          ]
+        },
+        {
+          "name": "deleteMessage",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageId}"
+          ]
+        },
+        {
+          "name": "deleteMessageReaction",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageId}",
+            "{int? userId}",
+            "{int? actorChatId}"
+          ]
+        },
+        {
+          "name": "deleteMessages",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{List<int> messageIds}"
+          ]
+        },
+        {
+          "name": "deleteMyCommands",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{BotCommandScope? scope}",
+            "{String? languageCode}"
+          ]
+        },
+        {
+          "name": "deleteStickerFromSet",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String sticker}"
+          ]
+        },
+        {
+          "name": "deleteStickerSet",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String name}"
+          ]
+        },
+        {
+          "name": "deleteStory",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{int storyId}"
+          ]
+        },
+        {
+          "name": "deleteWebhook",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{bool? dropPendingUpdates}"
+          ]
+        },
+        {
+          "name": "download",
+          "kind": "method",
+          "type": "Future<Uint8List>",
+          "parameters": [
+            "String fileId"
+          ]
+        },
+        {
+          "name": "editChatInviteLink",
+          "kind": "method",
+          "type": "Future<ChatInviteLink>",
+          "parameters": [
+            "{Object chatId}",
+            "{String inviteLink}",
+            "{String? name}",
+            "{int? expireDate}",
+            "{int? memberLimit}",
+            "{bool? createsJoinRequest}"
+          ]
+        },
+        {
+          "name": "editChatSubscriptionInviteLink",
+          "kind": "method",
+          "type": "Future<ChatInviteLink>",
+          "parameters": [
+            "{Object chatId}",
+            "{String inviteLink}",
+            "{String? name}"
+          ]
+        },
+        {
+          "name": "editEphemeralMessageCaption",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int receiverUserId}",
+            "{int ephemeralMessageId}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editEphemeralMessageMedia",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int receiverUserId}",
+            "{int ephemeralMessageId}",
+            "{InputMedia media}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editEphemeralMessageReplyMarkup",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int receiverUserId}",
+            "{int ephemeralMessageId}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editEphemeralMessageText",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int receiverUserId}",
+            "{int ephemeralMessageId}",
+            "{String? text}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? entities}",
+            "{InputRichMessage? richMessage}",
+            "{LinkPreviewOptions? linkPreviewOptions}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editForumTopic",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageThreadId}",
+            "{String? name}",
+            "{String? iconCustomEmojiId}"
+          ]
+        },
+        {
+          "name": "editGeneralForumTopic",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{String name}"
+          ]
+        },
+        {
+          "name": "editMessageCaption",
+          "kind": "method",
+          "type": "Future<Message?>",
+          "parameters": [
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageId}",
+            "{String? inlineMessageId}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editMessageChecklist",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{Object chatId}",
+            "{int messageId}",
+            "{InputChecklist checklist}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editMessageLiveLocation",
+          "kind": "method",
+          "type": "Future<Message?>",
+          "parameters": [
+            "{double latitude}",
+            "{double longitude}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageId}",
+            "{String? inlineMessageId}",
+            "{int? livePeriod}",
+            "{double? horizontalAccuracy}",
+            "{int? heading}",
+            "{int? proximityAlertRadius}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editMessageMedia",
+          "kind": "method",
+          "type": "Future<Message?>",
+          "parameters": [
+            "{InputMedia media}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageId}",
+            "{String? inlineMessageId}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editMessageReplyMarkup",
+          "kind": "method",
+          "type": "Future<Message?>",
+          "parameters": [
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageId}",
+            "{String? inlineMessageId}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editMessageText",
+          "kind": "method",
+          "type": "Future<Message?>",
+          "parameters": [
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageId}",
+            "{String? inlineMessageId}",
+            "{String? text}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? entities}",
+            "{LinkPreviewOptions? linkPreviewOptions}",
+            "{InputRichMessage? richMessage}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "editMessageWidgetData",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object? chatId}",
+            "{int? messageId}",
+            "{String? inlineMessageId}",
+            "{String? publicData}",
+            "{String? chatData}"
+          ]
+        },
+        {
+          "name": "editSharedWidgetData",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String widgetId}",
+            "{String publicData}",
+            "{int? cacheTime}"
+          ]
+        },
+        {
+          "name": "editStory",
+          "kind": "method",
+          "type": "Future<Story>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{int storyId}",
+            "{InputStoryContent content}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{List<StoryArea>? areas}"
+          ]
+        },
+        {
+          "name": "editUserStarSubscription",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{String telegramPaymentChargeId}",
+            "{bool isCanceled}"
+          ]
+        },
+        {
+          "name": "execute",
+          "kind": "method",
+          "type": "Future<R>",
+          "parameters": [
+            "BotApiMethod<R> method"
+          ]
+        },
+        {
+          "name": "exportChatInviteLink",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "forwardMessage",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{Object chatId}",
+            "{Object fromChatId}",
+            "{int messageId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{int? videoStartTimestamp}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}"
+          ]
+        },
+        {
+          "name": "forwardMessages",
+          "kind": "method",
+          "type": "Future<List<MessageId>>",
+          "parameters": [
+            "{Object chatId}",
+            "{Object fromChatId}",
+            "{List<int> messageIds}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}"
+          ]
+        },
+        {
+          "name": "getAvailableGifts",
+          "kind": "method",
+          "type": "Future<Gifts>",
+          "parameters": []
+        },
+        {
+          "name": "getBusinessAccountGifts",
+          "kind": "method",
+          "type": "Future<OwnedGifts>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{bool? excludeUnsaved}",
+            "{bool? excludeSaved}",
+            "{bool? excludeUnlimited}",
+            "{bool? excludeLimitedUpgradable}",
+            "{bool? excludeLimitedNonUpgradable}",
+            "{bool? excludeUnique}",
+            "{bool? excludeFromBlockchain}",
+            "{bool? sortByPrice}",
+            "{String? offset}",
+            "{int? limit}"
+          ]
+        },
+        {
+          "name": "getBusinessAccountStarBalance",
+          "kind": "method",
+          "type": "Future<StarAmount>",
+          "parameters": [
+            "{String businessConnectionId}"
+          ]
+        },
+        {
+          "name": "getBusinessConnection",
+          "kind": "method",
+          "type": "Future<BusinessConnection>",
+          "parameters": [
+            "{String businessConnectionId}"
+          ]
+        },
+        {
+          "name": "getChat",
+          "kind": "method",
+          "type": "Future<ChatFullInfo>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "getChatAdministrators",
+          "kind": "method",
+          "type": "Future<List<ChatMember>>",
+          "parameters": [
+            "{Object chatId}",
+            "{bool? returnBots}"
+          ]
+        },
+        {
+          "name": "getChatGifts",
+          "kind": "method",
+          "type": "Future<OwnedGifts>",
+          "parameters": [
+            "{Object chatId}",
+            "{bool? excludeUnsaved}",
+            "{bool? excludeSaved}",
+            "{bool? excludeUnlimited}",
+            "{bool? excludeLimitedUpgradable}",
+            "{bool? excludeLimitedNonUpgradable}",
+            "{bool? excludeFromBlockchain}",
+            "{bool? excludeUnique}",
+            "{bool? sortByPrice}",
+            "{String? offset}",
+            "{int? limit}"
+          ]
+        },
+        {
+          "name": "getChatMember",
+          "kind": "method",
+          "type": "Future<ChatMember>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}"
+          ]
+        },
+        {
+          "name": "getChatMemberCount",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "getChatMenuButton",
+          "kind": "method",
+          "type": "Future<MenuButton>",
+          "parameters": [
+            "{int? chatId}"
+          ]
+        },
+        {
+          "name": "getChatShareThemeBackdrops",
+          "kind": "method",
+          "type": "Future<ChatShareThemeBackdrops>",
+          "parameters": []
+        },
+        {
+          "name": "getCustomEmojiStickers",
+          "kind": "method",
+          "type": "Future<List<Sticker>>",
+          "parameters": [
+            "{List<String> customEmojiIds}"
+          ]
+        },
+        {
+          "name": "getFile",
+          "kind": "method",
+          "type": "Future<File>",
+          "parameters": [
+            "{String fileId}"
+          ]
+        },
+        {
+          "name": "getForumTopicIconStickers",
+          "kind": "method",
+          "type": "Future<List<Sticker>>",
+          "parameters": []
+        },
+        {
+          "name": "getGameHighScores",
+          "kind": "method",
+          "type": "Future<List<GameHighScore>>",
+          "parameters": [
+            "{int userId}",
+            "{int? chatId}",
+            "{int? messageId}",
+            "{String? inlineMessageId}"
+          ]
+        },
+        {
+          "name": "getManagedBotAccessSettings",
+          "kind": "method",
+          "type": "Future<BotAccessSettings>",
+          "parameters": [
+            "{int userId}"
+          ]
+        },
+        {
+          "name": "getManagedBotToken",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "{int userId}"
+          ]
+        },
+        {
+          "name": "getMe",
+          "kind": "method",
+          "type": "Future<BotFullInfo>",
+          "parameters": []
+        },
+        {
+          "name": "getMyCommands",
+          "kind": "method",
+          "type": "Future<List<BotCommand>>",
+          "parameters": [
+            "{BotCommandScope? scope}",
+            "{String? languageCode}"
+          ]
+        },
+        {
+          "name": "getMyDefaultAdministratorRights",
+          "kind": "method",
+          "type": "Future<ChatAdministratorRights>",
+          "parameters": [
+            "{bool? forChannels}"
+          ]
+        },
+        {
+          "name": "getMyDescription",
+          "kind": "method",
+          "type": "Future<BotDescription>",
+          "parameters": [
+            "{String? languageCode}"
+          ]
+        },
+        {
+          "name": "getMyName",
+          "kind": "method",
+          "type": "Future<BotName>",
+          "parameters": [
+            "{String? languageCode}"
+          ]
+        },
+        {
+          "name": "getMyShortDescription",
+          "kind": "method",
+          "type": "Future<BotShortDescription>",
+          "parameters": [
+            "{String? languageCode}"
+          ]
+        },
+        {
+          "name": "getMyStarBalance",
+          "kind": "method",
+          "type": "Future<StarAmount>",
+          "parameters": []
+        },
+        {
+          "name": "getStarTransactions",
+          "kind": "method",
+          "type": "Future<StarTransactions>",
+          "parameters": [
+            "{int? offset}",
+            "{int? limit}"
+          ]
+        },
+        {
+          "name": "getStickerSet",
+          "kind": "method",
+          "type": "Future<StickerSet>",
+          "parameters": [
+            "{String name}"
+          ]
+        },
+        {
+          "name": "getUniqueGift",
+          "kind": "method",
+          "type": "Future<UniqueGift>",
+          "parameters": [
+            "{String name}"
+          ]
+        },
+        {
+          "name": "getUpdates",
+          "kind": "method",
+          "type": "Future<List<Update>>",
+          "parameters": [
+            "{int? offset}",
+            "{int? limit}",
+            "{int? timeout}",
+            "{List<String>? allowedUpdates}"
+          ]
+        },
+        {
+          "name": "getUserChatBoosts",
+          "kind": "method",
+          "type": "Future<UserChatBoosts>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}"
+          ]
+        },
+        {
+          "name": "getUserGifts",
+          "kind": "method",
+          "type": "Future<OwnedGifts>",
+          "parameters": [
+            "{int userId}",
+            "{bool? excludeUnlimited}",
+            "{bool? excludeLimitedUpgradable}",
+            "{bool? excludeLimitedNonUpgradable}",
+            "{bool? excludeFromBlockchain}",
+            "{bool? excludeUnique}",
+            "{bool? sortByPrice}",
+            "{String? offset}",
+            "{int? limit}"
+          ]
+        },
+        {
+          "name": "getUserPersonalChatMessages",
+          "kind": "method",
+          "type": "Future<List<Message>>",
+          "parameters": [
+            "{int userId}",
+            "{int limit}"
+          ]
+        },
+        {
+          "name": "getUserProfileAudios",
+          "kind": "method",
+          "type": "Future<UserProfileAudios>",
+          "parameters": [
+            "{int userId}",
+            "{int? offset}",
+            "{int? limit}"
+          ]
+        },
+        {
+          "name": "getUserProfilePhotos",
+          "kind": "method",
+          "type": "Future<UserProfilePhotos>",
+          "parameters": [
+            "{int userId}",
+            "{int? offset}",
+            "{int? limit}"
+          ]
+        },
+        {
+          "name": "getWebhookInfo",
+          "kind": "method",
+          "type": "Future<WebhookInfo>",
+          "parameters": []
+        },
+        {
+          "name": "giftPremiumSubscription",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{int monthCount}",
+            "{int starCount}",
+            "{String? text}",
+            "{String? textParseMode}",
+            "{List<MessageEntity>? textEntities}"
+          ]
+        },
+        {
+          "name": "hideGeneralForumTopic",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "leaveChat",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "limiter",
+          "kind": "field",
+          "type": "MessageSendLimiter"
+        },
+        {
+          "name": "logOut",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": []
+        },
+        {
+          "name": "maxRetries",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "pinChatMessage",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageId}",
+            "{String? businessConnectionId}",
+            "{bool? disableNotification}"
+          ]
+        },
+        {
+          "name": "postStory",
+          "kind": "method",
+          "type": "Future<Story>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{InputStoryContent content}",
+            "{int activePeriod}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{List<StoryArea>? areas}",
+            "{bool? postToChatPage}",
+            "{bool? protectContent}"
+          ]
+        },
+        {
+          "name": "promoteChatMember",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}",
+            "{bool? isAnonymous}",
+            "{bool? canManageChat}",
+            "{bool? canDeleteMessages}",
+            "{bool? canManageVideoChats}",
+            "{bool? canRestrictMembers}",
+            "{bool? canPromoteMembers}",
+            "{bool? canChangeInfo}",
+            "{bool? canInviteUsers}",
+            "{bool? canPostStories}",
+            "{bool? canEditStories}",
+            "{bool? canDeleteStories}",
+            "{bool? canPostMessages}",
+            "{bool? canEditMessages}",
+            "{bool? canPinMessages}",
+            "{bool? canManageTopics}",
+            "{bool? canManageDirectMessages}",
+            "{bool? canManageTags}",
+            "{bool? canSendWelcomeMessages}"
+          ]
+        },
+        {
+          "name": "readBusinessMessage",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{int chatId}",
+            "{int messageId}"
+          ]
+        },
+        {
+          "name": "refundStarPayment",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{String telegramPaymentChargeId}"
+          ]
+        },
+        {
+          "name": "removeBusinessAccountProfilePhoto",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{bool? isPublic}"
+          ]
+        },
+        {
+          "name": "removeChatVerification",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "removeMyProfilePhoto",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": []
+        },
+        {
+          "name": "removeUserVerification",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}"
+          ]
+        },
+        {
+          "name": "reopenForumTopic",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageThreadId}"
+          ]
+        },
+        {
+          "name": "reopenGeneralForumTopic",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "replaceManagedBotToken",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "{int userId}"
+          ]
+        },
+        {
+          "name": "replaceStickerInSet",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{String name}",
+            "{String oldSticker}",
+            "{InputSticker sticker}"
+          ]
+        },
+        {
+          "name": "repostStory",
+          "kind": "method",
+          "type": "Future<Story>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{int fromChatId}",
+            "{int fromStoryId}",
+            "{int activePeriod}",
+            "{bool? postToChatPage}",
+            "{bool? protectContent}"
+          ]
+        },
+        {
+          "name": "restrictChatMember",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}",
+            "{ChatPermissions permissions}",
+            "{bool? useIndependentChatPermissions}",
+            "{int? untilDate}"
+          ]
+        },
+        {
+          "name": "revokeChatInviteLink",
+          "kind": "method",
+          "type": "Future<ChatInviteLink>",
+          "parameters": [
+            "{Object chatId}",
+            "{String inviteLink}"
+          ]
+        },
+        {
+          "name": "savePreparedInlineMessage",
+          "kind": "method",
+          "type": "Future<PreparedInlineMessage>",
+          "parameters": [
+            "{int userId}",
+            "{InlineQueryResult result}",
+            "{bool? allowUserChats}",
+            "{bool? allowBotChats}",
+            "{bool? allowGroupChats}",
+            "{bool? allowChannelChats}"
+          ]
+        },
+        {
+          "name": "savePreparedKeyboardButton",
+          "kind": "method",
+          "type": "Future<PreparedKeyboardButton>",
+          "parameters": [
+            "{int userId}",
+            "{KeyboardButton button}"
+          ]
+        },
+        {
+          "name": "sendAnimation",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputFile animation}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{int? duration}",
+            "{int? width}",
+            "{int? height}",
+            "{InputFile? thumbnail}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{bool? hasSpoiler}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendAudio",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputFile audio}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{int? duration}",
+            "{String? performer}",
+            "{String? title}",
+            "{InputFile? thumbnail}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendChatAction",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{String action}",
+            "{String? businessConnectionId}",
+            "{int? messageThreadId}"
+          ]
+        },
+        {
+          "name": "sendChatJoinRequestWebApp",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String chatJoinRequestQueryId}",
+            "{String webAppUrl}"
+          ]
+        },
+        {
+          "name": "sendChecklist",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{Object chatId}",
+            "{InputChecklist checklist}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{String? messageEffectId}",
+            "{ReplyParameters? replyParameters}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendContact",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{String phoneNumber}",
+            "{String firstName}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{String? lastName}",
+            "{String? vcard}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendDice",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{Object chatId}",
+            "{String? businessConnectionId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{String? emoji}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendDocument",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputFile document}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{InputFile? thumbnail}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? disableContentTypeDetection}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendGame",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{Object chatId}",
+            "{String gameShortName}",
+            "{String? businessConnectionId}",
+            "{int? messageThreadId}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{ReplyParameters? replyParameters}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendGift",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String giftId}",
+            "{int? userId}",
+            "{Object? chatId}",
+            "{bool? payForUpgrade}",
+            "{String? text}",
+            "{String? textParseMode}",
+            "{List<MessageEntity>? textEntities}"
+          ]
+        },
+        {
+          "name": "sendInvoice",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{Object chatId}",
+            "{String title}",
+            "{String description}",
+            "{String payload}",
+            "{String currency}",
+            "{List<LabeledPrice> prices}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{String? providerToken}",
+            "{int? maxTipAmount}",
+            "{List<int>? suggestedTipAmounts}",
+            "{String? startParameter}",
+            "{String? providerData}",
+            "{String? photoUrl}",
+            "{int? photoSize}",
+            "{int? photoWidth}",
+            "{int? photoHeight}",
+            "{bool? needName}",
+            "{bool? needPhoneNumber}",
+            "{bool? needEmail}",
+            "{bool? needShippingAddress}",
+            "{bool? sendPhoneNumberToProvider}",
+            "{bool? sendEmailToProvider}",
+            "{bool? isFlexible}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendLivePhoto",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputFile livePhoto}",
+            "{InputFile photo}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{bool? hasSpoiler}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendLocation",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{double latitude}",
+            "{double longitude}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{double? horizontalAccuracy}",
+            "{int? livePeriod}",
+            "{int? heading}",
+            "{int? proximityAlertRadius}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendMediaGroup",
+          "kind": "method",
+          "type": "Future<List<Message>>",
+          "parameters": [
+            "{Object chatId}",
+            "{List<InputMedia> media}",
+            "{String? businessConnectionId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{ReplyParameters? replyParameters}"
+          ]
+        },
+        {
+          "name": "sendMessage",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{String text}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? entities}",
+            "{LinkPreviewOptions? linkPreviewOptions}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendMessageDraft",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int chatId}",
+            "{int draftId}",
+            "{int? messageThreadId}",
+            "{String? text}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? entities}",
+            "{bool? canStop}",
+            "{bool? keepOnStop}"
+          ]
+        },
+        {
+          "name": "sendPaidMedia",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{Object chatId}",
+            "{int starCount}",
+            "{List<InputPaidMedia> media}",
+            "{String? businessConnectionId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{String? payload}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendPhoto",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputFile photo}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{bool? hasSpoiler}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendPoll",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{Object chatId}",
+            "{String question}",
+            "{List<InputPollOption> options}",
+            "{String? businessConnectionId}",
+            "{int? messageThreadId}",
+            "{String? questionParseMode}",
+            "{List<MessageEntity>? questionEntities}",
+            "{bool? isAnonymous}",
+            "{String? type}",
+            "{bool? allowsMultipleAnswers}",
+            "{bool? allowsRevoting}",
+            "{bool? shuffleOptions}",
+            "{bool? allowAddingOptions}",
+            "{bool? hideResultsUntilCloses}",
+            "{bool? membersOnly}",
+            "{List<String>? countryCodes}",
+            "{List<int>? correctOptionIds}",
+            "{String? explanation}",
+            "{String? explanationParseMode}",
+            "{List<MessageEntity>? explanationEntities}",
+            "{InputPollMedia? explanationMedia}",
+            "{int? openPeriod}",
+            "{int? closeDate}",
+            "{bool? isClosed}",
+            "{String? description}",
+            "{String? descriptionParseMode}",
+            "{List<MessageEntity>? descriptionEntities}",
+            "{InputPollMedia? media}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendRichMessage",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputRichMessage richMessage}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendRichMessageDraft",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int chatId}",
+            "{int draftId}",
+            "{InputRichMessage richMessage}",
+            "{int? messageThreadId}",
+            "{bool? canStop}",
+            "{bool? keepOnStop}"
+          ]
+        },
+        {
+          "name": "sendSharedWidget",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{Object chatId}",
+            "{String widgetId}",
+            "{int? messageThreadId}",
+            "{String? chatData}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendSticker",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputFile sticker}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{String? emoji}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendVenue",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{double latitude}",
+            "{double longitude}",
+            "{String title}",
+            "{String address}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{String? foursquareId}",
+            "{String? foursquareType}",
+            "{String? googlePlaceId}",
+            "{String? googlePlaceType}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendVideo",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputFile video}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{int? duration}",
+            "{int? width}",
+            "{int? height}",
+            "{InputFile? thumbnail}",
+            "{InputFile? cover}",
+            "{int? startTimestamp}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{bool? hasSpoiler}",
+            "{bool? supportsStreaming}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendVideoNote",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputFile videoNote}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{int? duration}",
+            "{int? length}",
+            "{InputFile? thumbnail}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendVoice",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{InputFile voice}",
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageThreadId}",
+            "{int? directMessagesTopicId}",
+            "{EphemeralMessageParameters? ephemeralMessageParameters}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{int? duration}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{SuggestedPostParameters? suggestedPostParameters}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "sendWidget",
+          "kind": "method",
+          "type": "Future<Message>",
+          "parameters": [
+            "{Object chatId}",
+            "{String html}",
+            "{int? messageThreadId}",
+            "{int? width}",
+            "{int? height}",
+            "{String? publicData}",
+            "{String? chatData}",
+            "{String? caption}",
+            "{String? parseMode}",
+            "{List<MessageEntity>? captionEntities}",
+            "{bool? showCaptionAboveMedia}",
+            "{bool? allowQueries}",
+            "{bool? isShared}",
+            "{bool? disableNotification}",
+            "{bool? protectContent}",
+            "{bool? allowPaidBroadcast}",
+            "{String? messageEffectId}",
+            "{ReplyParameters? replyParameters}",
+            "{ReplyMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "setBusinessAccountBio",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{String? bio}"
+          ]
+        },
+        {
+          "name": "setBusinessAccountGiftSettings",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{bool showGiftButton}",
+            "{AcceptedGiftTypes acceptedGiftTypes}"
+          ]
+        },
+        {
+          "name": "setBusinessAccountName",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{String firstName}",
+            "{String? lastName}"
+          ]
+        },
+        {
+          "name": "setBusinessAccountProfilePhoto",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{InputProfilePhoto photo}",
+            "{bool? isPublic}"
+          ]
+        },
+        {
+          "name": "setBusinessAccountUsername",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{String? username}"
+          ]
+        },
+        {
+          "name": "setChatAdministratorCustomTitle",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}",
+            "{String customTitle}"
+          ]
+        },
+        {
+          "name": "setChatDescription",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{String? description}"
+          ]
+        },
+        {
+          "name": "setChatMemberTag",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}",
+            "{String? tag}"
+          ]
+        },
+        {
+          "name": "setChatMenuButton",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int? chatId}",
+            "{MenuButton? menuButton}"
+          ]
+        },
+        {
+          "name": "setChatPermissions",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{ChatPermissions permissions}",
+            "{bool? useIndependentChatPermissions}"
+          ]
+        },
+        {
+          "name": "setChatPhoto",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{InputFile photo}"
+          ]
+        },
+        {
+          "name": "setChatStickerSet",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{String stickerSetName}"
+          ]
+        },
+        {
+          "name": "setChatTitle",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{String title}"
+          ]
+        },
+        {
+          "name": "setCustomEmojiStickerSetThumbnail",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String name}",
+            "{String? customEmojiId}"
+          ]
+        },
+        {
+          "name": "setGameScore",
+          "kind": "method",
+          "type": "Future<Message?>",
+          "parameters": [
+            "{int userId}",
+            "{int score}",
+            "{bool? force}",
+            "{bool? disableEditMessage}",
+            "{int? chatId}",
+            "{int? messageId}",
+            "{String? inlineMessageId}"
+          ]
+        },
+        {
+          "name": "setManagedBotAccessSettings",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{bool isAccessRestricted}",
+            "{List<int>? addedUserIds}"
+          ]
+        },
+        {
+          "name": "setMessageReaction",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageId}",
+            "{List<ReactionType>? reaction}",
+            "{bool? isBig}"
+          ]
+        },
+        {
+          "name": "setMyCommands",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{List<BotCommand> commands}",
+            "{BotCommandScope? scope}",
+            "{String? languageCode}"
+          ]
+        },
+        {
+          "name": "setMyDefaultAdministratorRights",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{ChatAdministratorRights? rights}",
+            "{bool? forChannels}"
+          ]
+        },
+        {
+          "name": "setMyDescription",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String? description}",
+            "{String? languageCode}"
+          ]
+        },
+        {
+          "name": "setMyName",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String? name}",
+            "{String? languageCode}"
+          ]
+        },
+        {
+          "name": "setMyProfilePhoto",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{InputProfilePhoto photo}"
+          ]
+        },
+        {
+          "name": "setMySettings",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{bool? supportsInlineQueries}",
+            "{String? inlineQueryPlaceholder}",
+            "{bool? needsInlineQueryLocation}",
+            "{int? inlineFeedbackShareDenominator}",
+            "{bool? canJoinGroups}",
+            "{bool? canReadAllGroupMessages}",
+            "{bool? canConnectToBusiness}",
+            "{bool? canManageBots}",
+            "{bool? supportsGuestQueries}",
+            "{bool? supportsJoinRequestQueries}",
+            "{bool? hasTopicsEnabled}",
+            "{bool? allowsUsersToCreateTopics}",
+            "{bool? hasTopicSidebar}",
+            "{bool? canCommunicateWithBots}",
+            "{String? callbackQueryMode}"
+          ]
+        },
+        {
+          "name": "setMyShortDescription",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String? shortDescription}",
+            "{String? languageCode}"
+          ]
+        },
+        {
+          "name": "setPassportDataErrors",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{List<PassportElementError> errors}"
+          ]
+        },
+        {
+          "name": "setStickerEmojiList",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String sticker}",
+            "{List<String> emojiList}"
+          ]
+        },
+        {
+          "name": "setStickerKeywords",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String sticker}",
+            "{List<String>? keywords}"
+          ]
+        },
+        {
+          "name": "setStickerMaskPosition",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String sticker}",
+            "{MaskPosition? maskPosition}"
+          ]
+        },
+        {
+          "name": "setStickerPositionInSet",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String sticker}",
+            "{int position}"
+          ]
+        },
+        {
+          "name": "setStickerSetThumbnail",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String name}",
+            "{int userId}",
+            "{String format}",
+            "{InputFile? thumbnail}"
+          ]
+        },
+        {
+          "name": "setStickerSetTitle",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String name}",
+            "{String title}"
+          ]
+        },
+        {
+          "name": "setUserEmojiStatus",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{String? emojiStatusCustomEmojiId}",
+            "{int? emojiStatusExpirationDate}"
+          ]
+        },
+        {
+          "name": "setWebhook",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String url}",
+            "{InputFile? certificate}",
+            "{String? ipAddress}",
+            "{int? maxConnections}",
+            "{List<String>? allowedUpdates}",
+            "{bool? dropPendingUpdates}",
+            "{String? secretToken}"
+          ]
+        },
+        {
+          "name": "stopMessageLiveLocation",
+          "kind": "method",
+          "type": "Future<Message?>",
+          "parameters": [
+            "{String? businessConnectionId}",
+            "{Object? chatId}",
+            "{int? messageId}",
+            "{String? inlineMessageId}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "stopPoll",
+          "kind": "method",
+          "type": "Future<Poll>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageId}",
+            "{String? businessConnectionId}",
+            "{InlineKeyboardMarkup? replyMarkup}"
+          ]
+        },
+        {
+          "name": "transferBusinessAccountStars",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{int starCount}"
+          ]
+        },
+        {
+          "name": "transferGift",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{String ownedGiftId}",
+            "{int newOwnerChatId}",
+            "{int? starCount}"
+          ]
+        },
+        {
+          "name": "transport",
+          "kind": "field",
+          "type": "BotApiTransport"
+        },
+        {
+          "name": "unbanChatMember",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int userId}",
+            "{bool? onlyIfBanned}"
+          ]
+        },
+        {
+          "name": "unbanChatSenderChat",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int senderChatId}"
+          ]
+        },
+        {
+          "name": "unhideGeneralForumTopic",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "unpinAllChatMessages",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "unpinAllForumTopicMessages",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{int messageThreadId}"
+          ]
+        },
+        {
+          "name": "unpinAllGeneralForumTopicMessages",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}"
+          ]
+        },
+        {
+          "name": "unpinChatMessage",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{String? businessConnectionId}",
+            "{int? messageId}"
+          ]
+        },
+        {
+          "name": "upgradeGift",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{String businessConnectionId}",
+            "{String ownedGiftId}",
+            "{bool? keepOriginalDetails}",
+            "{int? starCount}"
+          ]
+        },
+        {
+          "name": "uploadStickerFile",
+          "kind": "method",
+          "type": "Future<File>",
+          "parameters": [
+            "{int userId}",
+            "{InputFile sticker}",
+            "{String stickerFormat}"
+          ]
+        },
+        {
+          "name": "verifyChat",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{Object chatId}",
+            "{String? customDescription}",
+            "{String? customDescriptionParseMode}",
+            "{List<MessageEntity>? customDescriptionEntities}"
+          ]
+        },
+        {
+          "name": "verifyUser",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "{int userId}",
+            "{String? customDescription}",
+            "{String? customDescriptionParseMode}",
+            "{List<MessageEntity>? customDescriptionEntities}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramClientConfiguration",
+      "type": "TelegramClientConfiguration",
+      "types": [
+        "TelegramClientConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
+      "line": 18,
+      "injects": [],
+      "members": [
+        {
+          "name": "botApiTransport",
+          "kind": "method",
+          "type": "BotApiTransport",
+          "parameters": [
+            "TelegramApi api",
+            "TelegramBotProperties properties"
+          ]
+        },
+        {
+          "name": "telegramAddresses",
+          "kind": "method",
+          "type": "AllowedAddressesContributor",
+          "parameters": [
+            "TelegramBotProperties properties"
+          ]
+        },
+        {
+          "name": "telegramClient",
+          "kind": "method",
+          "type": "TelegramClient",
+          "parameters": [
+            "BotApiTransport transport",
+            "TelegramBotProperties properties",
+            "List<TelegramErrorClassifier> classifiers"
+          ]
+        },
+        {
+          "name": "telegramGroup",
+          "kind": "method",
+          "type": "RestClientHttpServiceGroupConfigurer",
+          "parameters": [
+            "TelegramBotProperties properties"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramCommandMenu",
+      "type": "CommandMenuRegistrar",
+      "types": [
+        "CommandMenuRegistrar",
+        "InitializingBean",
+        "ApplicationRunner",
+        "Ordered",
+        "ApplicationListener<TelegramUpdateEvent>",
+        "ApplicationListener<Object>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramCommandsAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/commands/command_menu_configuration.dart",
+      "line": 12,
+      "injects": [
+        {
+          "parameter": "handler",
+          "type": "TelegramMessageHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": "messages",
+          "type": "MessageSource",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "afterPropertiesSet",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "TelegramMessageHandler"
+        },
+        {
+          "name": "languages",
+          "kind": "field",
+          "type": "List<String>"
+        },
+        {
+          "name": "messages",
+          "kind": "field",
+          "type": "MessageSource?"
+        },
+        {
+          "name": "onApplicationEvent",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "TelegramUpdateEvent event"
+          ]
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments arguments"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramCommandsConfiguration",
+      "type": "TelegramCommandsConfiguration",
+      "types": [
+        "TelegramCommandsConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramCommandsAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/commands/command_menu_configuration.dart",
+      "line": 8,
+      "injects": [],
+      "members": [
+        {
+          "name": "telegramCommandMenu",
+          "kind": "method",
+          "type": "CommandMenuRegistrar",
+          "parameters": [
+            "TelegramMessageHandler handler",
+            "TelegramBotProperties properties",
+            "MessageSource? messages"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramGroup",
+      "type": "RestClientHttpServiceGroupConfigurer",
+      "types": [
+        "RestClientHttpServiceGroupConfigurer"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
+      "line": 26,
+      "injects": [
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "configureGroups",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "HttpServiceGroupBuilders groups"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramMessageHandler",
+      "type": "TelegramMessageHandler",
+      "types": [
+        "TelegramMessageHandler",
+        "InitializingBean"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart",
+      "line": 26,
+      "injects": [
+        {
+          "parameter": "beanFactory",
+          "type": "ListableBeanFactory",
+          "qualifier": null
+        },
+        {
+          "parameter": "client",
+          "type": "TelegramClient",
+          "qualifier": null
+        },
+        {
+          "parameter": "directory",
+          "type": "TelegramChatDirectory",
+          "qualifier": null
+        },
+        {
+          "parameter": "expressions",
+          "type": "MethodSecurityExpressionHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "security",
+          "type": "TelegramSecurityInterceptor",
+          "qualifier": null
+        },
+        {
+          "parameter": "environment",
+          "type": "Environment",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "BotRouter",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "MessageRouteCompiler",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "RouteConditionFactory",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "MessageArgumentResolver",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "MessageReturnValueHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "MessageHandlerInterceptor",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "UpdateInterceptor",
+          "qualifier": null
+        },
+        {
+          "parameter": "conversionService",
+          "type": "ConversionService",
+          "qualifier": null
+        },
+        {
+          "parameter": "validator",
+          "type": "Validator",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "afterPropertiesSet",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "botUsername",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "client",
+          "kind": "field",
+          "type": "TelegramClient"
+        },
+        {
+          "name": "directory",
+          "kind": "field",
+          "type": "TelegramChatDirectory"
+        },
+        {
+          "name": "handleUpdate",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "Update update"
+          ]
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "MethodMessageHandler"
+        },
+        {
+          "name": "updateInterceptors",
+          "kind": "field",
+          "type": "List<UpdateInterceptor>"
+        },
+        {
+          "name": "updateKinds",
+          "kind": "getter",
+          "type": "Set<UpdateKind>"
+        }
+      ]
+    },
+    {
+      "name": "telegramScopeRegistrar",
+      "type": "TelegramScopeRegistrar",
+      "types": [
+        "TelegramScopeRegistrar",
+        "BeanFactoryPostProcessor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSecurityAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/security/telegram_scope.dart",
+      "line": 87,
+      "injects": [],
+      "members": [
+        {
+          "name": "postProcessBeanFactory",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "ConfigurableListableBeanFactory beanFactory"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramSecurityConfiguration",
+      "type": "TelegramSecurityConfiguration",
+      "types": [
+        "TelegramSecurityConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSecurityAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart",
+      "line": 12,
+      "injects": [],
+      "members": [
+        {
+          "name": "botSecurityArgumentResolver",
+          "kind": "method",
+          "type": "BotSecurityArgumentResolver",
+          "parameters": []
+        },
+        {
+          "name": "telegramAccessDeniedAnswer",
+          "kind": "method",
+          "type": "AccessDeniedAnswer",
+          "parameters": []
+        },
+        {
+          "name": "telegramChatAdministratorsPreload",
+          "kind": "method",
+          "type": "ChatAdministratorsPreload",
+          "parameters": [
+            "TelegramChatDirectory directory"
+          ]
+        },
+        {
+          "name": "telegramSecurityExpressions",
+          "kind": "method",
+          "type": "TelegramSecurityExpressions",
+          "parameters": [
+            "ObjectProvider<TelegramChatDirectory> directory"
+          ]
+        },
+        {
+          "name": "telegramSecurityInterceptor",
+          "kind": "method",
+          "type": "TelegramSecurityInterceptor",
+          "parameters": [
+            "List<TelegramAuthenticationConverter> converters",
+            "List<TelegramAuthoritiesMapper> mappers",
+            "TelegramBotProperties properties",
+            "GrantedAuthorityDefaults? authorityDefaults"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "telegramSecurityExpressions",
+      "type": "TelegramSecurityExpressions",
+      "types": [
+        "TelegramSecurityExpressions",
+        "SecurityExpressionContextCustomizer"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSecurityAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart",
+      "line": 55,
+      "injects": [
+        {
+          "parameter": "directory",
+          "type": "TelegramChatDirectory",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "customize",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "StandardEvaluationContext context"
+          ]
+        },
+        {
+          "name": "directory",
+          "kind": "field",
+          "type": "TelegramChatDirectory"
+        }
+      ]
+    },
+    {
+      "name": "telegramSecurityInterceptor",
+      "type": "TelegramSecurityInterceptor",
+      "types": [
+        "TelegramSecurityInterceptor",
+        "UpdateInterceptor",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSecurityAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart",
+      "line": 18,
+      "injects": [
+        {
+          "parameter": null,
+          "type": "TelegramAuthenticationConverter",
+          "qualifier": null
+        },
+        {
+          "parameter": null,
+          "type": "TelegramAuthoritiesMapper",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": "authorityDefaults",
+          "type": "GrantedAuthorityDefaults",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "converters",
+          "kind": "field",
+          "type": "List<TelegramAuthenticationConverter>"
+        },
+        {
+          "name": "intercept",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "GenericMessage<Object?> message",
+            "Future<bool> Function() proceed"
+          ]
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "name": "telegramUser",
+      "type": "TelegramUser",
+      "types": [
+        "TelegramUser",
+        "Principal"
+      ],
+      "scope": "update",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSecurityAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/security/telegram_scope.dart",
+      "line": 93,
+      "injects": [],
+      "members": [
+        {
+          "name": "==",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object other"
+          ]
+        },
+        {
+          "name": "firstName",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "id",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "isBot",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "isPremium",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "languageCode",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "lastName",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "name",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "toString",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
+        },
+        {
+          "name": "username",
+          "kind": "field",
+          "type": "String?"
+        }
+      ]
+    },
+    {
+      "name": "telegramWebhookConfiguration",
+      "type": "TelegramWebhookConfiguration",
+      "types": [
+        "TelegramWebhookConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramWebhookAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/updates/webhook/webhook_configuration.dart",
+      "line": 12,
+      "injects": [],
+      "members": [
+        {
+          "name": "telegramBotRunner",
+          "kind": "method",
+          "type": "TelegramBotRunner",
+          "parameters": [
+            "TelegramClient client",
+            "TelegramMessageHandler handler",
+            "UpdateDispatcher dispatcher",
+            "WebhookUpdateSource source",
+            "TelegramBotProperties properties"
+          ]
+        },
+        {
+          "name": "webhookUpdateSource",
+          "kind": "method",
+          "type": "WebhookUpdateSource",
+          "parameters": [
+            "TelegramClient client",
+            "TelegramBotProperties properties",
+            "TelegramMessageHandler handler",
+            "ListableBeanFactory beanFactory"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "updateDispatcher",
+      "type": "UpdateDispatcher",
+      "types": [
+        "UpdateDispatcher"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart",
+      "line": 61,
+      "injects": [
+        {
+          "parameter": "handler",
+          "type": "TelegramMessageHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": "publisher",
+          "type": "ApplicationEventPublisher",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "concurrency",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "dispatch",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Update update"
+          ]
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "TelegramMessageHandler"
+        },
+        {
+          "name": "idle",
+          "kind": "getter",
+          "type": "Future<void>"
+        },
+        {
+          "name": "ordering",
+          "kind": "field",
+          "type": "UpdateOrdering"
+        },
+        {
+          "name": "publisher",
+          "kind": "field",
+          "type": "ApplicationEventPublisher?"
+        }
+      ]
+    },
+    {
+      "name": "webhookUpdateSource",
+      "type": "WebhookUpdateSource",
+      "types": [
+        "WebhookUpdateSource",
+        "UpdateSource",
+        "HandlerMapping",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramWebhookAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/updates/webhook/webhook_configuration.dart",
+      "line": 17,
+      "injects": [
+        {
+          "parameter": "client",
+          "type": "TelegramClient",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": "handler",
+          "type": "TelegramMessageHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "beanFactory",
+          "type": "ListableBeanFactory",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "allowedNetworks",
+          "kind": "field",
+          "type": "List<String>"
+        },
+        {
+          "name": "allowedUpdates",
+          "kind": "field",
+          "type": "List<String>? Function()?"
+        },
+        {
+          "name": "client",
+          "kind": "field",
+          "type": "TelegramClient"
+        },
+        {
+          "name": "dropPendingUpdates",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "getHandler",
+          "kind": "method",
+          "type": "HttpHandler?",
+          "parameters": [
+            "ServerHttpRequest request"
+          ]
+        },
+        {
+          "name": "maxBodySize",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "maxConnections",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "path",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "register",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "replyInResponse",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "secretToken",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "start",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Future<void> Function(Update) deliver"
+          ]
+        },
+        {
+          "name": "stop",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "url",
+          "kind": "field",
+          "type": "String?"
+        }
+      ]
+    }
+  ],
+  "profiles": []
+}
