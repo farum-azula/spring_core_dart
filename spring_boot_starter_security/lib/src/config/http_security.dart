@@ -1723,6 +1723,17 @@ final class CsrfConfigurer {
     ]);
     return this;
   }
+
+  /// Exempts the requests [matchers] match from the CSRF check, for
+  /// requests that carry their credentials in a header rather than a
+  /// cookie (a library's token, as the bearer tokens are exempted). Can be
+  /// called several times.
+  ///
+  /// Spring (Java): `ignoringRequestMatchers(RequestMatcher...)`.
+  CsrfConfigurer ignoringRequestMatchersOf(List<RequestMatcher> matchers) {
+    _ignoring.addAll(matchers);
+    return this;
+  }
 }
 
 /// The settings of CORS handling, in [HttpSecurity.cors].

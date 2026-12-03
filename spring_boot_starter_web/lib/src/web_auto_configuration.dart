@@ -182,7 +182,11 @@ final webMvcAutoConfiguration = <BeanDefinition<Object>>[
           const <WebMvcConfigurer>[];
       final interceptors = InterceptorRegistry();
       final cors = CorsRegistry();
-      final resolvers = <HandlerMethodArgumentResolver>[];
+      // The resolver beans (a library's, which cannot reach a
+      // WebMvcConfigurer), then the configurers'.
+      final resolvers = <HandlerMethodArgumentResolver>[
+        ...?r.optionalDependencyList<HandlerMethodArgumentResolver>(),
+      ];
       for (final configurer in configurers) {
         configurer
           ..addInterceptors(interceptors)
@@ -238,7 +242,13 @@ final webMvcAutoConfiguration = <BeanDefinition<Object>>[
         final cache = resources.cache;
         registry
             .addResourceHandler([pattern])
-            .addResourceLocations(resources.staticLocations)
+            .addResourceLocations([
+              ...resources.staticLocations,
+              for (final contributed
+                  in r.optionalDependencyList<StaticResourceLocations>() ??
+                      const <StaticResourceLocations>[])
+                ...contributed.locations,
+            ])
             .setCachePeriod(cache.period?.inSeconds)
             .setCacheControl(_cacheControl(cache.cachecontrol))
             .setUseLastModified(cache.useLastModified)

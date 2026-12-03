@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:spring_boot_starter_web/src/handler_method.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
 
 /// Turns an error into an answer, for the errors no `@ExceptionHandler`

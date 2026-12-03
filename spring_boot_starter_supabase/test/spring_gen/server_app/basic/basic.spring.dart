@@ -15,8 +15,6 @@ import 'dart:io' as _i12;
 import 'package:postgres/postgres.dart' as _i11;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i9;
-import 'package:spring_boot_starter_security/spring_boot_starter_security.dart'
-    as _i4;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
     as _i8;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i2;
@@ -25,6 +23,7 @@ import 'package:spring_security_core/src/userdetails/user_details.dart' as _i6;
 import 'package:spring_security_core/src/userdetails/user_details_service.dart'
     as _i5;
 import 'package:spring_web_dart/src/server/server_http_request.dart' as _i3;
+import 'package:spring_web_dart/src/server/web_filter.dart' as _i4;
 
 import '../../../server_app/basic/basic.dart' as _i7;
 

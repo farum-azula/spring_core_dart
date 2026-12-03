@@ -1,7 +1,6 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_web/src/config/config.dart';
 import 'package:spring_boot_starter_web/src/config/web_properties.dart';
-import 'package:spring_boot_starter_web/src/dispatcher.dart';
 import 'package:spring_boot_starter_web/src/handler_method.dart';
 import 'package:spring_boot_starter_web/src/isolates/server_isolate_pool.dart';
 import 'package:spring_boot_starter_web/src/ratelimit/client_address.dart';

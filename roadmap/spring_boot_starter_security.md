@@ -149,8 +149,7 @@ Left:
     Cross-Origin-*-Policy, CSP report-only and `Clear-Site-Data` on
     logout, `redirectToHttps()`;
   - rules: an IP address matcher (`hasIpAddress`), SpEL in request rules
-    (`WebExpressionAuthorizationManager`), `WebSecurityCustomizer` and
-    `Customizer<HttpSecurity>` beans, Boot's `PathRequest` (and
+    (`WebExpressionAuthorizationManager`), `WebSecurityCustomizer` beans, Boot's `PathRequest` (and
     `EndpointRequest` once there is an actuator);
   - observability of the filters and of authorization;
   - tests: `oauth2Login()`, `oidcLogin()`, `oauth2Client()` and

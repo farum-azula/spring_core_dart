@@ -94,7 +94,7 @@ final class TelegramMessageHandler implements InitializingBean {
     required ConversionService? conversionService,
     required Validator? validator,
   }) : updateInterceptors = List.unmodifiable(updateInterceptors),
-       handler = MethodMessageHandler(
+       messageHandler = MethodMessageHandler(
          beanFactory: beanFactory,
          registrations: [
            for (final router in routers) ...router.registrations,
@@ -140,7 +140,7 @@ final class TelegramMessageHandler implements InitializingBean {
   /// The kinds of update whose albums a route takes (`MediaGroup`): only
   /// theirs are collected.
   late final Set<UpdateKind> mediaGroupKinds = {
-    for (final mapped in handler.handlers)
+    for (final mapped in routes)
       if (mapped.route case BotRoute(:final kinds, :final routingKeys?)
           when routingKeys.contains(MediaGroup))
         ...kinds,
@@ -182,8 +182,17 @@ final class TelegramMessageHandler implements InitializingBean {
   /// (`/note@other_bot`) alone; `null`: every command is the bot's.
   String? botUsername;
 
-  /// The messaging base's handler, with the bot's chains.
-  final MethodMessageHandler handler;
+  /// The messaging base's handler, with the bot's chains: the engine
+  /// that routes and calls.
+  final MethodMessageHandler messageHandler;
+
+  /// The bot's routes (each with its handler method), in the order they
+  /// are asked.
+  List<MappedMessageHandler> get routes => messageHandler.handlerMethods;
+
+  /// Whether the bot has a route; without one there is no bot (no
+  /// polling, no menu, nothing set at the start).
+  bool get hasRoutes => routes.isNotEmpty;
 
   /// What the bot knows of the chats its routes name.
   final TelegramChatDirectory directory;
@@ -192,14 +201,14 @@ final class TelegramMessageHandler implements InitializingBean {
   final List<UpdateInterceptor> updateInterceptors;
 
   @override
-  void afterPropertiesSet() => handler.afterPropertiesSet();
+  void afterPropertiesSet() => messageHandler.afterPropertiesSet();
 
   /// The update kinds to ask Telegram for (`allowed_updates`), in the
   /// Bot API's order: those the routes take and those the chat directory
   /// listens to; every kind when a fallback takes any.
   Set<UpdateKind> get updateKinds {
     final kinds = {...TelegramChatDirectory.observedKinds};
-    for (final mapped in handler.handlers) {
+    for (final mapped in routes) {
       final route = mapped.route;
       if (route is BotRoute) {
         if (route.kinds.isEmpty) return {...UpdateKind.values};
@@ -245,7 +254,7 @@ final class TelegramMessageHandler implements InitializingBean {
     GenericMessage<Object?> message,
     BotContext context,
   ) async {
-    final handled = await handler.handleMessage(message);
+    final handled = await messageHandler.handleMessage(message);
     if (!handled) {
       _log.debug(
         () =>

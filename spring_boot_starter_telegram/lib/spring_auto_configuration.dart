@@ -13,6 +13,9 @@ import 'package:spring_boot_starter_telegram/src/client/client.dart';
 import 'package:spring_boot_starter_telegram/src/commands/commands.dart';
 import 'package:spring_boot_starter_telegram/src/dispatch/dispatch.dart';
 import 'package:spring_boot_starter_telegram/src/health/health.dart';
+import 'package:spring_boot_starter_telegram/src/mini_app/client/client.dart';
+import 'package:spring_boot_starter_telegram/src/mini_app/properties/properties.dart';
+import 'package:spring_boot_starter_telegram/src/mini_app/server/server.dart';
 import 'package:spring_boot_starter_telegram/src/observation/observation.dart';
 import 'package:spring_boot_starter_telegram/src/ratelimit/rate_limit.dart';
 import 'package:spring_boot_starter_telegram/src/security/security.dart';
@@ -33,6 +36,12 @@ export 'package:spring_security_core/spring_auto_configuration.dart';
 const AutoConfigurationBuild _selfHosted = AutoConfigurationBuild.named(
   'spring.telegram.bot.hosting',
   'self',
+  whenMissing: BuildInclusion.always,
+);
+
+// The modules that need the bot's security.
+const AutoConfigurationBuild _botSecurity = AutoConfigurationBuild(
+  'spring.telegram.bot.security.enabled',
   whenMissing: BuildInclusion.always,
 );
 
@@ -221,4 +230,54 @@ final BeanModule springBootStarterTelegramRateLimitAutoConfiguration =
       'springBootStarterTelegramRateLimitAutoConfiguration',
       const [],
       imports: [telegramRateLimitBeans],
+    );
+
+/// The Mini App's server side, with the web starter's server: a request
+/// under `spring.telegram.mini-app.path` without valid init data is
+/// `401`, a valid one runs with the user's `TelegramAuthentication`
+/// (the bot's security), through the server's filters or, with the web
+/// security starter, in Spring Security's chain; `TelegramInitData` and
+/// `@AuthenticationPrincipal() TelegramUser` in the controllers;
+/// `TelegramMiniApp` (the address and the buttons), the menu button, and
+/// the front's build served. In the
+/// build with `spring.telegram.mini-app.enabled: true`, `hosting: self`
+/// and the bot's security.
+@AutoConfigurationModule(
+  after: [
+    'springBootStarterTelegramSecurityAutoConfiguration',
+    'springBootStarterSecurityAutoConfiguration',
+  ],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'spring.telegram.mini-app.enabled',
+    whenMissing: BuildInclusion.never,
+    parents: [_selfHosted, _botSecurity],
+  ),
+)
+final BeanModule springBootStarterTelegramMiniAppServerAutoConfiguration =
+    BeanModule(
+      'springBootStarterTelegramMiniAppServerAutoConfiguration',
+      const [],
+      imports: [telegramMiniAppPropertiesBeans, telegramMiniAppServerBeans],
+    );
+
+/// The Mini App's client side, in the browser (a Flutter web app): the
+/// `TelegramWebApp` bridge, its services (popups, haptics, links,
+/// permissions, the three storages), the start (`expand`, the vertical
+/// swipe kept inside the app), and the init data on the calls of the HTTP
+/// service groups to the page's origin. In the build with
+/// `spring.telegram.mini-app.enabled: true`.
+@AutoConfigurationModule(
+  after: ['springBootStarterRestclientAutoConfiguration'],
+  platform: ModulePlatform.web,
+  build: AutoConfigurationBuild(
+    'spring.telegram.mini-app.enabled',
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule springBootStarterTelegramMiniAppClientAutoConfiguration =
+    BeanModule(
+      'springBootStarterTelegramMiniAppClientAutoConfiguration',
+      const [],
+      imports: [telegramMiniAppPropertiesBeans, telegramMiniAppClientBeans],
     );

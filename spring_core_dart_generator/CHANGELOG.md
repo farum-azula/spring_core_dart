@@ -1,5 +1,11 @@
 ## Unreleased
 
+- A web page extension point (`WebPagePart`, `webPageParts`): a package's part writes a block into a Flutter app's `web/index.html` head (before the swipe block, rewritten each build, removed when it gives none), with what the development server's Content-Security-Policy must allow for it, and may require the swipe block.
+- The Telegram part's page block (`spring.telegram.mini-app.enabled`): Telegram's script, an early script that expands the app and turns off the vertical swipe that closes it before Flutter loads, and the swipe block whatever `swipe-to-close` says; the policy allows them.
+- The Telegram part writes, into a server application with the Mini App and the web security starter, the `telegramMiniAppSecurity` bean (a `Customizer<HttpSecurity>`): the Mini App's authentication filter before HTTP Basic in every chain, and its requests with init data exempt from the CSRF check.
+- The Telegram part fails the build for `spring.telegram.mini-app.enabled: true` in a server application without the web starter (a Flutter app, the Mini App's front, needs none).
+- Regenerate: the web filter and argument resolver contracts moved to spring_web_dart.
+
 - Regenerate: the web part places `@RateLimiter` from spring_boot_dart, where it moved; on a bot controller and its handlers it builds too.
 - The Telegram part fails the build for a filter on chats (`chats`, `channels`, `topic`) over a route of updates that come from no chat (an inline query, an `@UpdateMapping()` of a `PreCheckoutQuery`, ...), as the start does.
 

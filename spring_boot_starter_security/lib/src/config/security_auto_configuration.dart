@@ -172,7 +172,9 @@ String _generatedPassword() {
 /// application secure by default and let it change one part at a time.
 ///
 /// - `httpSecurity`: a new [HttpSecurity] for every `SecurityFilterChain`
-///   bean method (a prototype).
+///   bean method (a prototype), with the `Customizer<HttpSecurity>` beans
+///   applied to it first, in their order: how a library adds itself to
+///   every chain (Spring Security 7's modular configuration).
 /// - `defaultSecurityFilterChain`, unless the application declares a
 ///   `SecurityFilterChain`: every request needs a login, with
 ///   `oauth2Login()` when OAuth2 clients are configured (a
@@ -238,12 +240,18 @@ final securityAutoConfiguration = <BeanDefinition<Object>>[
     create: (r) {
       final environment = r.dependency<Environment>();
       final properties = r.dependency<SecurityProperties>();
-      return HttpSecurity(
+      final http = HttpSecurity(
         r.dependency<BeanFactory>(),
         contextPath: ServerProperties.of(environment).contextPath,
         maximumSessions: properties.maximumSessions,
         maxSessionsPreventsLogin: properties.maxSessionsPreventsLogin,
       );
+      for (final customize
+          in r.optionalDependencyList<Customizer<HttpSecurity>>() ??
+              const <Customizer<HttpSecurity>>[]) {
+        customize(http);
+      }
+      return http;
     },
   ),
   BeanDefinition<CookieSigner>(

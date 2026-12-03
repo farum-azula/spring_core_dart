@@ -169,7 +169,8 @@ on the client's registrations, token clients and authorized clients; see
 | [JSP taglib](https://docs.spring.io/spring-security/reference/servlet/integrations/jsp-taglibs.html) | out of scope | no JSP |
 | [Observability](https://docs.spring.io/spring-security/reference/servlet/integrations/observability.html) (Micrometer observations of filters and authorization) | missing | the family's observation API (`spring_core_dart`'s `observation.dart`) is not used by the security filters yet |
 | [Java configuration](https://docs.spring.io/spring-security/reference/servlet/configuration/java.html): `HttpSecurity`, several chains, `securityMatcher`, `addFilterBefore/After/At` | done | starter |
-| `WebSecurityCustomizer` (`web.ignoring()`), `Customizer<HttpSecurity>` beans (7.0 modular configuration) | missing | a chain with `permitAll()` and its own `securityMatcher` instead |
+| `Customizer<HttpSecurity>` beans (7.0 modular configuration) | done | starter: the `httpSecurity` bean applies them, in their order, before the chain's own configuration |
+| `WebSecurityCustomizer` (`web.ignoring()`) | missing | a chain with `permitAll()` and its own `securityMatcher` instead |
 | [Kotlin DSL](https://docs.spring.io/spring-security/reference/servlet/configuration/kotlin.html), [XML namespace](https://docs.spring.io/spring-security/reference/servlet/configuration/xml-namespace.html) | out of scope | Java/Kotlin only |
 
 ## Testing

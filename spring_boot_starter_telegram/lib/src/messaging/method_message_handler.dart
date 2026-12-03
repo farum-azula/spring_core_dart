@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
@@ -124,8 +125,13 @@ final class MethodMessageHandler implements InitializingBean {
   final _advice = <_Advice>[];
   final _controllers = <String, BeanDefinition<Object>>{};
 
-  /// The mapped handlers, in the order they are asked.
-  List<MappedMessageHandler> get handlers => List.unmodifiable(_handlers);
+  /// The handler methods (an annotated method or a router's function,
+  /// with its route), in the order they are asked; a view, not a copy.
+  ///
+  /// Spring (Java): `AbstractMethodMessageHandler.getHandlerMethods()`.
+  late final List<MappedMessageHandler> handlerMethods = UnmodifiableListView(
+    _handlers,
+  );
 
   @override
   void afterPropertiesSet() {

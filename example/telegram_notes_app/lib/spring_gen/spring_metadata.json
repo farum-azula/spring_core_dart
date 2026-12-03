@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "package": "telegram_notes_app",
+  "properties": [],
+  "hints": [],
+  "beans": [],
+  "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterFlutterAutoConfiguration",
+    "springBootStarterFlutterDebugAutoConfiguration",
+    "springBootStarterFlutterDebugBeansGraphAutoConfiguration",
+    "springBootStarterFlutterDebugFlutterToolsAutoConfiguration",
+    "springBootStarterFlutterDebugFrameMeterAutoConfiguration",
+    "springBootStarterFlutterDebugIsolatesAutoConfiguration",
+    "springBootStarterFlutterDebugLogsExportAutoConfiguration",
+    "springBootStarterFlutterDebugMotionAutoConfiguration",
+    "springBootStarterFlutterDebugTimelineAutoConfiguration",
+    "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration",
+    "springBootStarterFlutterMaterialAutoConfiguration",
+    "springBootStarterFlutterNavigationAutoConfiguration",
+    "springBootStarterFlutterNavigationDebugGraphAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration",
+    "springBootStarterTelegramAutoConfiguration",
+    "springBootStarterTelegramCommandsAutoConfiguration",
+    "springBootStarterTelegramHealthAutoConfiguration",
+    "springBootStarterTelegramMiniAppClientAutoConfiguration",
+    "springBootStarterTelegramMiniAppServerAutoConfiguration",
+    "springBootStarterTelegramObservationAutoConfiguration",
+    "springBootStarterTelegramPollingAutoConfiguration",
+    "springBootStarterTelegramRateLimitAutoConfiguration",
+    "springBootStarterTelegramSecurityAutoConfiguration",
+    "springBootStarterTelegramSettingsAutoConfiguration",
+    "springSecurityCoreAutoConfiguration"
+  ],
+  "routes": [
+    {
+      "path": "/",
+      "name": "notes-page",
+      "class": "NotesPage",
+      "source": "package:telegram_notes_app/src/notes/notes_page.dart#NotesPage",
+      "title": "Notes"
+    }
+  ]
+}

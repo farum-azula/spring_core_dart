@@ -83,6 +83,7 @@ const dependents = [
   'tool/load_bench',
   'tool/edge_checks',
   'tool/signals_checks',
+  'tool/telegram_security_checks',
 ];
 
 const _versionFile = 'spring_boot_dart/lib/src/version.dart';

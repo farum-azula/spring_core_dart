@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
 import 'package:spring_boot_starter_telegram/src/security/telegram_user.dart';
 import 'package:spring_security_core/spring_security_core.dart';
@@ -6,10 +8,22 @@ const _source = 'package:spring_boot_starter_telegram#TelegramScope';
 
 /// The scopes of the Telegram starter.
 abstract final class TelegramScopes {
-  /// The update being handled: a bean of this scope is made once per
-  /// update and ended with it. Outside an update it is an error that
-  /// says so.
+  /// The update being handled (or the Mini App's request): a bean of
+  /// this scope is made once per update and ended with it. Outside an
+  /// update it is an error that says so.
   static const String update = 'telegramUpdate';
+
+  static final Object _zone = Object();
+
+  /// Runs [body] in a scope of its own, a request of the Mini App: the
+  /// beans of [update] made in it are its own and ended after it.
+  static Future<R> run<R>(Future<R> Function() body) {
+    final beans = SimpleMapScope();
+    return runZoned(
+      body,
+      zoneValues: {_zone: beans},
+    ).whenComplete(beans.destroy);
+  }
 }
 
 /// The [TelegramScopes.update] scope: the beans of the update handled in
@@ -22,6 +36,7 @@ final class TelegramUpdateScope implements CustomScope {
 
   SimpleMapScope get _current =>
       BotContext.current?.scopedBeans ??
+      Zone.current[TelegramScopes._zone] as SimpleMapScope? ??
       (throw StateError(
         'No Telegram update is handled here: a bean of the '
         "'${TelegramScopes.update}' scope (TelegramUser) exists only "
@@ -56,19 +71,20 @@ final class TelegramScopeRegistrar implements BeanFactoryPostProcessor {
       );
 }
 
-/// The sender of the update being handled: the principal of the update's
-/// authentication when it is a [TelegramUser], else the sender.
+/// The sender of the update being handled (or the user of the Mini App's
+/// request): the principal of the authentication when it is a
+/// [TelegramUser], else the update's sender.
 ///
-/// Throws a [StateError] outside an update, or for an update without a
-/// sender (a channel post).
+/// Throws a [StateError] outside an update and a Mini App's request, or
+/// for an update without a sender (a channel post).
 TelegramUser currentTelegramUser() {
-  final context =
-      BotContext.current ??
-      (throw StateError('No Telegram update is handled here'));
   if (SecurityContextHolder.getContext().authentication?.principal
       case final TelegramUser user) {
     return user;
   }
+  final context =
+      BotContext.current ??
+      (throw StateError('No Telegram update is handled here'));
   final from =
       context.from ??
       (throw StateError(

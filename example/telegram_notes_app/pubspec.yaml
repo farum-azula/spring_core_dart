@@ -1,0 +1,39 @@
+name: telegram_notes_app
+description: "The notes Mini App of the Telegram starter's example: the notes of the bot's user, in an app Telegram opens; its endpoints are the bot's server's."
+publish_to: none
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Material's widgets, which the screen uses (Flutter 3.50 has them in
+  # this package, not in the SDK).
+  material_ui: ^1.11.0
+  # The HTTP service interfaces (NotesApi) and their groups.
+  spring_boot_starter_restclient: ^0.11.0
+  # The MaterialApp, its theme and the screens' routes from spring.flutter.*
+  # in lib/resources/application.yml.
+  spring_boot_starter_flutter_material: ^0.11.0
+  # The screens' routes (@ScreenRoute); Telegram's back button follows
+  # them.
+  spring_boot_starter_flutter_navigation: ^0.11.0
+  # The Mini App's client: the Telegram.WebApp bridge, the init data on
+  # the calls to the server, the start, the services. A git dependency
+  # (the starter is not on pub.dev); inside this repository it comes from
+  # its folder (pubspec_overrides.yaml).
+  spring_boot_starter_telegram: ^0.11.0
+
+dev_dependencies:
+  build_runner: ^2.17.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  spring_boot_starter_test: ^0.11.0
+  spring_core_dart_generator: ^0.11.0
+
+flutter:
+  uses-material-design: true

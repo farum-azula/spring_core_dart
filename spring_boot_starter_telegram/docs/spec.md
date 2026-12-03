@@ -106,9 +106,10 @@ Telegram needing the owner's bot or access).
   declarative, and routes of its own as functions in a `BotRouter`
   beside it (`/ping`, a shared location; the same commands twice would be
   two handlers of one route) (phase 1); then the notes Mini App (Flutter: a list, add, done,
-  delete) in the same package, served by the same server, calling its
-  endpoints through an HTTP service interface of the shared folder that
-  the server's controller implements (phase 3).
+  delete) in `example/telegram_notes_app`, served by the same server and
+  calling its endpoints (`/api/notes`) through an HTTP service interface
+  (phase 3; one package for both waits for the generator to scan each
+  entry's own roots, see spec-mini-app.md, "As built").
 
 ## To confirm (the owner)
 

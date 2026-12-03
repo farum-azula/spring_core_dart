@@ -14,8 +14,9 @@ webhook, with Spring Security's checks on the sender.
 What Telegram's bots can do, read from Telegram's documentation, the
 specification and the architecture of the starter are in
 [docs/](docs/README.md); a notes bot is in
-[example/](example/example.dart). Mini Apps and Telegram Serverless come
-in the next phases.
+[example/](example/example.dart), its Mini App in
+[example/telegram_notes_app](../example/telegram_notes_app). Telegram
+Serverless comes in the next phase.
 
 ## Install
 
@@ -316,6 +317,82 @@ endpoint has `telegram`: `UP` with the bot's username while `getMe`
 answers (asked once a minute), with a webhook its waiting updates and
 last delivery error.
 
+## Mini App
+
+A Mini App is a Flutter web app (`flutter build web --wasm`) Telegram
+opens; its endpoints are controllers of the bot's server, which serves
+its build too: one origin, no CORS, nobody logs in.
+
+```yaml
+# The server (with spring_boot_starter_web)
+spring:
+  telegram:
+    mini-app:
+      enabled: true
+      url: ${TELEGRAM_MINI_APP_URL}      # the address Telegram opens
+      static-location: ../app/build/web  # the front's build
+      menu-button: true                  # the menu button opens it
+```
+
+```dart
+// A request under /api without Telegram's valid init data is 401; the
+// user is the bot's TelegramUser, with the bot's roles.
+@RestController()
+@RequestMapping('/api/notes')
+class NotesController {
+  @GetMapping()
+  List<Note> mine(@AuthenticationPrincipal() TelegramUser user) =>
+      notes.of(user.id);
+}
+
+// The bot opens it.
+@CommandMapping('/app')
+SendMessage app(Chat chat) => SendMessage(
+  chatId: chat.id,
+  text: 'Your notes',
+  replyMarkup: InlineKeyboardMarkup(inlineKeyboard: [
+    [miniApp.inlineButton('Open', path: '/notes')],
+  ]),
+);
+```
+
+In the Flutter app (`spring.telegram.mini-app.enabled: true` in its
+configuration too), an HTTP service interface without a base URL calls
+the page's origin with the init data (`Authorization: tma …`, to that
+origin only); a `401` (expired init data) shows the prompt to reopen the
+app. `TelegramWebApp` is Telegram's `Telegram.WebApp` (its fields, its
+46 events as streams, its callbacks as futures); `MiniAppPopups`,
+`MiniAppHaptics`, `MiniAppLinks`, `MiniAppPermissions` and the cloud,
+device and secure storages are beans. The build writes Telegram's script
+into `web/index.html`, with a script that expands the app and keeps a
+vertical swipe from closing it before Flutter loads, and the swipe
+block: a swipe scrolls the app, never closes it. The generator binds
+Telegram's theme, safe areas and back button to the Flutter app, calls
+`ready()` after its first frame and opens the start parameter's route;
+a screen declares Telegram's buttons with `MiniAppButtons`, from the
+app's generated library:
+
+```dart
+import 'package:notes_app/spring_gen/main.spring.dart'
+    show MainButton, MiniAppButtons;
+
+MiniAppButtons(
+  main: MainButton('Save', onPressed: save, progress: saving),
+  child: const NoteForm(),
+)
+```
+
+With the web security starter, the Mini App's authentication goes into
+every Spring Security chain (the generator writes a
+`Customizer<HttpSecurity>`): the chain's rules see the Telegram user
+(`.requestMatchers(['/api/**']).hasRole('USER')`), its other logins keep
+working, and the requests with init data need no CSRF token.
+
+`TelegramInitDataVerifier` checks init data by hand (with the bot's
+token); `TelegramTester.initData()`
+signs init data for a test's requests (`MockMvc`), `FakeTelegramWebApp`
+plays Telegram in the app's widget tests.
+
 ## The Bot API
 
 `TelegramClient` has every method of the Bot API 10.5
@@ -462,6 +539,7 @@ Telegram's answers.
 | `spring.telegram.bot.settings.*` | | every field of `setMySettings`; `register` (`true`): the profile and the settings in the build |
 | `spring.telegram.bot.observations.enabled` | `true` | the observations in the build |
 | `spring.telegram.bot.rate-limit.*` | | `enabled` (`true`: in the build), `on-store-failure` (`deny`), `memory-max-entries` (100000) |
+| `spring.telegram.mini-app.*` | | `enabled` (`false`: the Mini App in the build, its server and its client side), `url`, `path` (`/api`), `auth-max-age` (1 h), `menu-button`, `menu-button-text`, `static-location` (`build/web`), `expand`, `vertical-swipes` (`false`), `closing-confirmation`, `settings-route` |
 | `management.health.telegram.*` | | `enabled` (`true`: the `telegram` health, in the build), `identity-ttl` (1 min), `webhook-error-window` (5 min) |
 | `spring.telegram.bot.client.*` | | `base-url`, `max-retries` (3), `messages-per-second` (30), `read-timeout` (60 s) |
 | `spring.telegram.bot.polling.*` | | `timeout` (30 s), `limit` (100), `drop-pending-updates` |

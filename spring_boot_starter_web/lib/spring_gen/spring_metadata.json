@@ -1031,7 +1031,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 237,
+      "line": 236,
       "injects": [],
       "members": [
         {
@@ -1077,7 +1077,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 326,
+      "line": 336,
       "injects": [],
       "members": [
         {
@@ -1150,7 +1150,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 442,
+      "line": 452,
       "injects": [],
       "members": [
         {
@@ -1189,7 +1189,7 @@
         "springBootStarterWebResilienceAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/spring_auto_configuration.dart",
-      "line": 100,
+      "line": 99,
       "injects": [],
       "members": [
         {
@@ -1229,7 +1229,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 300,
+      "line": 310,
       "injects": [],
       "members": [
         {
@@ -1284,7 +1284,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 320,
+      "line": 330,
       "injects": [],
       "members": [
         {
@@ -1324,7 +1324,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 289,
+      "line": 299,
       "injects": [],
       "members": [
         {
@@ -1365,7 +1365,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 270,
+      "line": 280,
       "injects": [],
       "members": [
         {
@@ -1419,7 +1419,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 116,
+      "line": 115,
       "injects": [],
       "members": [
         {
@@ -1715,7 +1715,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 436,
+      "line": 446,
       "injects": [],
       "members": [
         {
@@ -1746,7 +1746,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 97,
+      "line": 96,
       "injects": [],
       "members": [
         {
@@ -1784,7 +1784,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 130,
+      "line": 129,
       "injects": [],
       "members": [
         {
@@ -1816,7 +1816,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 224,
+      "line": 223,
       "injects": [],
       "members": [
         {
@@ -1865,7 +1865,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 81,
+      "line": 80,
       "injects": [],
       "members": [
         {
@@ -1908,7 +1908,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 164,
+      "line": 163,
       "injects": [],
       "members": [
         {
@@ -1944,7 +1944,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 267,
+      "line": 266,
       "injects": [],
       "members": [
         {
@@ -2012,7 +2012,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 279,
+      "line": 278,
       "injects": [],
       "members": [
         {
@@ -2047,7 +2047,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 252,
+      "line": 251,
       "injects": [],
       "members": [
         {
@@ -2265,7 +2265,7 @@
         "springBootStarterWebDebugQpsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/spring_auto_configuration.dart",
-      "line": 136,
+      "line": 135,
       "injects": [],
       "members": [
         {
@@ -2319,7 +2319,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 183,
+      "line": 182,
       "injects": [],
       "members": [
         {
@@ -2408,7 +2408,7 @@
         "springBootStarterWebDebugQpsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/spring_auto_configuration.dart",
-      "line": 142,
+      "line": 141,
       "injects": [],
       "members": [
         {
@@ -2510,7 +2510,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 221,
+      "line": 225,
       "injects": [],
       "members": [
         {
@@ -2700,7 +2700,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 376,
+      "line": 386,
       "injects": [],
       "members": [
         {
@@ -2829,7 +2829,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 414,
+      "line": 424,
       "injects": [],
       "members": [
         {
@@ -3158,7 +3158,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 369,
+      "line": 379,
       "injects": [],
       "members": [
         {
@@ -3194,7 +3194,7 @@
         "springBootStarterWebAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/web_auto_configuration.dart",
-      "line": 347,
+      "line": 357,
       "injects": [],
       "members": [
         {

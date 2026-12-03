@@ -23,14 +23,17 @@ void runSpringTests() {
     final $instance = NotesBotTest();
     final $app = _sbt.springBootTest(
       _app0.springApplication,
+      properties: {'spring.telegram.bot.token': TelegramTester.token},
       overrides: [_sbt.BeanOverride<BotApiTransport>($instance.telegram)],
     );
     _sbt.setUp(() {
+      $instance.mvc = $app.mockMvc;
       $instance.dispatcher = $app.getBean();
     });
     _sbt.test('/note saves the text after it', () => $instance.note());
     _sbt.test('/ping, from the BotRouter', () => $instance.ping());
     _sbt.test('a press on Done answers the press', () => $instance.done());
+    _sbt.test("the Mini App's notes need init data", () => $instance.miniApp());
     _sbt.test('an album is saved at once', () => $instance.album());
     _sbt.test('/donate: the checkout answered', () => $instance.donate());
   });

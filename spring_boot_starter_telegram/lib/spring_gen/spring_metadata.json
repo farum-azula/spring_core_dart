@@ -564,6 +564,116 @@
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",
       "line": 174,
       "class": "TelegramWebhookProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.auth-max-age",
+      "type": "Duration",
+      "description": "How old init data may be (its `auth_date`).",
+      "default": "1h",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 25,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.closing-confirmation",
+      "type": "bool",
+      "description": "Whether Telegram asks the user before closing the app.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 45,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.enabled",
+      "type": "bool",
+      "description": "Whether the Mini App is in the build, its server side and its client side: off until set (read by the generator, not when the application runs).",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 11,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.expand",
+      "type": "bool",
+      "description": "Whether the app asks Telegram for the full height when it starts.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 38,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.menu-button",
+      "type": "bool",
+      "description": "Whether the start sets the bot's menu button to open the Mini App.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 28,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.menu-button-text",
+      "type": "String",
+      "description": "The text of the menu button.",
+      "default": "Open",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 31,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.path",
+      "type": "String",
+      "description": "The path of the Mini App's endpoints: every request under it needs valid init data (`Authorization: tma <initData>`), else `401`.",
+      "default": "/api",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 22,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.settings-route",
+      "type": "String?",
+      "description": "The route the settings button opens; no settings button without one.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 49,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.static-location",
+      "type": "String",
+      "description": "The directory of the front's build the server serves (after `spring.web.resources.static-locations`).",
+      "default": "build/web",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 35,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.url",
+      "type": "String?",
+      "description": "The public address of the front, the one Telegram opens (the buttons and the menu): a server does not know the address it is reached at from outside, so it is always set, usually from an environment variable. A Mini App button or `menu-button: true` without it stops the start.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 18,
+      "class": "TelegramMiniAppProperties"
+    },
+    {
+      "name": "spring.telegram.mini-app.vertical-swipes",
+      "type": "bool",
+      "description": "Whether a vertical swipe may collapse or close the app: off, so a swipe scrolls the app and never closes it.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 42,
+      "class": "TelegramMiniAppProperties"
     }
   ],
   "hints": [
@@ -901,6 +1011,844 @@
           "name": "timeout",
           "kind": "field",
           "type": "Duration"
+        }
+      ]
+    },
+    {
+      "name": "miniAppArgumentResolver",
+      "type": "MiniAppArgumentResolver",
+      "types": [
+        "MiniAppArgumentResolver",
+        "HandlerMethodArgumentResolver"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppServerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/server/mini_app_server_configuration.dart",
+      "line": 64,
+      "injects": [],
+      "members": [
+        {
+          "name": "resolveArgument",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "MethodParameter parameter",
+            "ServerHttpRequest request",
+            "ServerHttpResponse response"
+          ]
+        },
+        {
+          "name": "supportsParameter",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "MethodParameter parameter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "miniAppAuthentication",
+      "type": "MiniAppAuthentication",
+      "types": [
+        "MiniAppAuthentication"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppServerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/server/mini_app_server_configuration.dart",
+      "line": 28,
+      "injects": [
+        {
+          "parameter": "bot",
+          "type": "TelegramBotProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": "security",
+          "type": "TelegramSecurityInterceptor",
+          "qualifier": null
+        },
+        {
+          "parameter": "miniApp",
+          "type": "TelegramMiniAppProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "authenticate",
+          "kind": "method",
+          "type": "Future<(TelegramAuthentication, TelegramInitData)>",
+          "parameters": [
+            "ServerHttpRequest request"
+          ]
+        },
+        {
+          "name": "authentication",
+          "kind": "field",
+          "type": "SenderAuthenticationConverter"
+        },
+        {
+          "name": "covers",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "ServerHttpRequest request"
+          ]
+        },
+        {
+          "name": "path",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "verifier",
+          "kind": "field",
+          "type": "TelegramInitDataVerifier?"
+        }
+      ]
+    },
+    {
+      "name": "miniAppAuthenticationFilter",
+      "type": "MiniAppAuthenticationFilter",
+      "types": [
+        "MiniAppAuthenticationFilter",
+        "OncePerRequestFilter",
+        "WebFilter",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnMissingBean.named('securityFilterChain')"
+      ],
+      "modules": [
+        "springBootStarterTelegramMiniAppServerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/server/mini_app_server_configuration.dart",
+      "line": 57,
+      "injects": [
+        {
+          "parameter": "authentication",
+          "type": "MiniAppAuthentication",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "authentication",
+          "kind": "field",
+          "type": "MiniAppAuthentication"
+        },
+        {
+          "name": "doFilter",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ServerHttpRequest request",
+            "ServerHttpResponse response",
+            "WebFilterChain chain"
+          ]
+        },
+        {
+          "name": "doFilterInternal",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ServerHttpRequest request",
+            "ServerHttpResponse response",
+            "WebFilterChain chain"
+          ]
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "refuseWithout",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "shouldNotFilter",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "ServerHttpRequest request"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "miniAppCloudStorage",
+      "type": "MiniAppCloudStorage",
+      "types": [
+        "MiniAppCloudStorage"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 57,
+      "injects": [
+        {
+          "parameter": "app",
+          "type": "TelegramWebApp",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "isSupported",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "keys",
+          "kind": "method",
+          "type": "Future<List<String>>",
+          "parameters": []
+        },
+        {
+          "name": "read",
+          "kind": "method",
+          "type": "Future<String?>",
+          "parameters": [
+            "String key"
+          ]
+        },
+        {
+          "name": "readAll",
+          "kind": "method",
+          "type": "Future<Map<String, String>>",
+          "parameters": [
+            "Iterable<String> keys"
+          ]
+        },
+        {
+          "name": "remove",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String key"
+          ]
+        },
+        {
+          "name": "removeAll",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Iterable<String> keys"
+          ]
+        },
+        {
+          "name": "write",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String key",
+            "String value"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "miniAppDeviceStorage",
+      "type": "MiniAppDeviceStorage",
+      "types": [
+        "MiniAppDeviceStorage"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 62,
+      "injects": [
+        {
+          "parameter": "app",
+          "type": "TelegramWebApp",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "clear",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "isSupported",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "read",
+          "kind": "method",
+          "type": "Future<String?>",
+          "parameters": [
+            "String key"
+          ]
+        },
+        {
+          "name": "remove",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String key"
+          ]
+        },
+        {
+          "name": "write",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String key",
+            "String value"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "miniAppFront",
+      "type": "StaticResourceLocations",
+      "types": [
+        "StaticResourceLocations"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppServerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/server/mini_app_server_configuration.dart",
+      "line": 91,
+      "injects": [
+        {
+          "parameter": "miniApp",
+          "type": "TelegramMiniAppProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "locations",
+          "kind": "field",
+          "type": "List<String>"
+        }
+      ]
+    },
+    {
+      "name": "miniAppHaptics",
+      "type": "MiniAppHaptics",
+      "types": [
+        "MiniAppHaptics"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 44,
+      "injects": [
+        {
+          "parameter": "app",
+          "type": "TelegramWebApp",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "impact",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "[MiniAppImpactStyle style]"
+          ]
+        },
+        {
+          "name": "isSupported",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "notify",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "MiniAppNotificationType type"
+          ]
+        },
+        {
+          "name": "selection",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "miniAppLinks",
+      "type": "MiniAppLinks",
+      "types": [
+        "MiniAppLinks"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 48,
+      "injects": [
+        {
+          "parameter": "app",
+          "type": "TelegramWebApp",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "openInvoice",
+          "kind": "method",
+          "type": "Future<MiniAppInvoiceStatus>",
+          "parameters": [
+            "String url"
+          ]
+        },
+        {
+          "name": "openLink",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String url",
+            "{bool tryInstantView}"
+          ]
+        },
+        {
+          "name": "openTelegramLink",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String url"
+          ]
+        },
+        {
+          "name": "sendData",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String data"
+          ]
+        },
+        {
+          "name": "shareMessage",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "String preparedMessageId"
+          ]
+        },
+        {
+          "name": "switchInlineQuery",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String query",
+            "{List<MiniAppChatType> chooseChatTypes}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "miniAppMenuButton",
+      "type": "MiniAppMenuButtonRegistrar",
+      "types": [
+        "MiniAppMenuButtonRegistrar",
+        "InitializingBean",
+        "ApplicationRunner",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppServerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/server/mini_app_server_configuration.dart",
+      "line": 77,
+      "injects": [
+        {
+          "parameter": "handler",
+          "type": "TelegramMessageHandler",
+          "qualifier": null
+        },
+        {
+          "parameter": "miniApp",
+          "type": "TelegramMiniApp",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramMiniAppProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "afterPropertiesSet",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "handler",
+          "kind": "field",
+          "type": "TelegramMessageHandler"
+        },
+        {
+          "name": "miniApp",
+          "kind": "field",
+          "type": "TelegramMiniApp"
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationArguments arguments"
+          ]
+        },
+        {
+          "name": "text",
+          "kind": "field",
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "miniAppPermissions",
+      "type": "MiniAppPermissions",
+      "types": [
+        "MiniAppPermissions"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 52,
+      "injects": [
+        {
+          "parameter": "app",
+          "type": "TelegramWebApp",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "isSupported",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "requestContact",
+          "kind": "method",
+          "type": "Future<MiniAppContact>",
+          "parameters": []
+        },
+        {
+          "name": "requestWriteAccess",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "miniAppPopups",
+      "type": "MiniAppPopups",
+      "types": [
+        "MiniAppPopups"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 40,
+      "injects": [
+        {
+          "parameter": "app",
+          "type": "TelegramWebApp",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "alert",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String message"
+          ]
+        },
+        {
+          "name": "confirm",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "String message"
+          ]
+        },
+        {
+          "name": "isSupported",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "popup",
+          "kind": "method",
+          "type": "Future<String?>",
+          "parameters": [
+            "MiniAppPopupParams params"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "miniAppSecureStorage",
+      "type": "MiniAppSecureStorage",
+      "types": [
+        "MiniAppSecureStorage"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 67,
+      "injects": [
+        {
+          "parameter": "app",
+          "type": "TelegramWebApp",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "canRestore",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "String key"
+          ]
+        },
+        {
+          "name": "clear",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "isSupported",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "read",
+          "kind": "method",
+          "type": "Future<String?>",
+          "parameters": [
+            "String key",
+            "{bool restore}"
+          ]
+        },
+        {
+          "name": "remove",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String key"
+          ]
+        },
+        {
+          "name": "restore",
+          "kind": "method",
+          "type": "Future<String?>",
+          "parameters": [
+            "String key"
+          ]
+        },
+        {
+          "name": "write",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String key",
+            "String value"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "miniAppServiceGroups",
+      "type": "MiniAppServiceGroups",
+      "types": [
+        "MiniAppServiceGroups",
+        "RestClientHttpServiceGroupConfigurer"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 74,
+      "injects": [
+        {
+          "parameter": "app",
+          "type": "TelegramWebApp",
+          "qualifier": null
+        },
+        {
+          "parameter": "popups",
+          "type": "MiniAppPopups",
+          "qualifier": null
+        },
+        {
+          "parameter": "messages",
+          "type": "MessageSource",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "configureGroups",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "HttpServiceGroupBuilders groups"
+          ]
+        },
+        {
+          "name": "interceptor",
+          "kind": "field",
+          "type": "MiniAppInitDataInterceptor"
+        }
+      ]
+    },
+    {
+      "name": "miniAppStart",
+      "type": "MiniAppStart",
+      "types": [
+        "MiniAppStart"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 28,
+      "injects": [
+        {
+          "parameter": "app",
+          "type": "TelegramWebApp",
+          "qualifier": null
+        },
+        {
+          "parameter": "properties",
+          "type": "TelegramMiniAppProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "firstFrame",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "start",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "{bool expand}",
+            "{bool verticalSwipes}",
+            "{bool closingConfirmation}"
+          ]
+        },
+        {
+          "name": "stop",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
         }
       ]
     },
@@ -4558,14 +5506,24 @@
           ]
         },
         {
-          "name": "handler",
-          "kind": "field",
-          "type": "MethodMessageHandler"
+          "name": "hasRoutes",
+          "kind": "getter",
+          "type": "bool"
         },
         {
           "name": "mediaGroupKinds",
           "kind": "field",
           "type": "Set<UpdateKind>"
+        },
+        {
+          "name": "messageHandler",
+          "kind": "field",
+          "type": "MethodMessageHandler"
+        },
+        {
+          "name": "routes",
+          "kind": "getter",
+          "type": "List<MappedMessageHandler>"
         },
         {
           "name": "updateInterceptors",
@@ -4576,6 +5534,319 @@
           "name": "updateKinds",
           "kind": "getter",
           "type": "Set<UpdateKind>"
+        }
+      ]
+    },
+    {
+      "name": "telegramMiniApp",
+      "type": "TelegramMiniApp",
+      "types": [
+        "TelegramMiniApp"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppServerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/server/mini_app_server_configuration.dart",
+      "line": 69,
+      "injects": [
+        {
+          "parameter": "miniApp",
+          "type": "TelegramMiniAppProperties",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "address",
+          "kind": "method",
+          "type": "Uri",
+          "parameters": [
+            "[String path]"
+          ]
+        },
+        {
+          "name": "inlineButton",
+          "kind": "method",
+          "type": "InlineKeyboardButton",
+          "parameters": [
+            "String text",
+            "{String path}"
+          ]
+        },
+        {
+          "name": "keyboardButton",
+          "kind": "method",
+          "type": "KeyboardButton",
+          "parameters": [
+            "String text",
+            "{String path}"
+          ]
+        },
+        {
+          "name": "menuButton",
+          "kind": "method",
+          "type": "MenuButtonWebApp",
+          "parameters": [
+            "String text",
+            "{String path}"
+          ]
+        },
+        {
+          "name": "url",
+          "kind": "field",
+          "type": "String?"
+        }
+      ]
+    },
+    {
+      "name": "telegramMiniAppClientConfiguration",
+      "type": "TelegramMiniAppClientConfiguration",
+      "types": [
+        "TelegramMiniAppClientConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 19,
+      "injects": [],
+      "members": [
+        {
+          "name": "miniAppCloudStorage",
+          "kind": "method",
+          "type": "MiniAppCloudStorage",
+          "parameters": [
+            "TelegramWebApp app"
+          ]
+        },
+        {
+          "name": "miniAppDeviceStorage",
+          "kind": "method",
+          "type": "MiniAppDeviceStorage",
+          "parameters": [
+            "TelegramWebApp app"
+          ]
+        },
+        {
+          "name": "miniAppHaptics",
+          "kind": "method",
+          "type": "MiniAppHaptics",
+          "parameters": [
+            "TelegramWebApp app"
+          ]
+        },
+        {
+          "name": "miniAppLinks",
+          "kind": "method",
+          "type": "MiniAppLinks",
+          "parameters": [
+            "TelegramWebApp app"
+          ]
+        },
+        {
+          "name": "miniAppPermissions",
+          "kind": "method",
+          "type": "MiniAppPermissions",
+          "parameters": [
+            "TelegramWebApp app"
+          ]
+        },
+        {
+          "name": "miniAppPopups",
+          "kind": "method",
+          "type": "MiniAppPopups",
+          "parameters": [
+            "TelegramWebApp app"
+          ]
+        },
+        {
+          "name": "miniAppSecureStorage",
+          "kind": "method",
+          "type": "MiniAppSecureStorage",
+          "parameters": [
+            "TelegramWebApp app"
+          ]
+        },
+        {
+          "name": "miniAppServiceGroups",
+          "kind": "method",
+          "type": "MiniAppServiceGroups",
+          "parameters": [
+            "TelegramWebApp app",
+            "MiniAppPopups popups",
+            "MessageSource? messages"
+          ]
+        },
+        {
+          "name": "miniAppStart",
+          "kind": "method",
+          "type": "MiniAppStart",
+          "parameters": [
+            "TelegramWebApp app",
+            "TelegramMiniAppProperties properties"
+          ]
+        },
+        {
+          "name": "telegramWebApp",
+          "kind": "method",
+          "type": "TelegramWebApp",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "telegramMiniAppProperties",
+      "type": "TelegramMiniAppProperties",
+      "types": [
+        "TelegramMiniAppProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration",
+        "springBootStarterTelegramMiniAppServerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/properties/telegram_mini_app_properties.dart",
+      "line": 7,
+      "injects": [],
+      "members": [
+        {
+          "name": "authMaxAge",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "closingConfirmation",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "expand",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "menuButton",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "menuButtonText",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "path",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "settingsRoute",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "staticLocation",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "url",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "verticalSwipes",
+          "kind": "field",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "telegramMiniAppServerConfiguration",
+      "type": "TelegramMiniAppServerConfiguration",
+      "types": [
+        "TelegramMiniAppServerConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppServerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/server/mini_app_server_configuration.dart",
+      "line": 22,
+      "injects": [],
+      "members": [
+        {
+          "name": "miniAppArgumentResolver",
+          "kind": "method",
+          "type": "MiniAppArgumentResolver",
+          "parameters": []
+        },
+        {
+          "name": "miniAppAuthentication",
+          "kind": "method",
+          "type": "MiniAppAuthentication",
+          "parameters": [
+            "TelegramBotProperties bot",
+            "TelegramSecurityInterceptor security",
+            "TelegramMiniAppProperties miniApp"
+          ]
+        },
+        {
+          "name": "miniAppAuthenticationFilter",
+          "kind": "method",
+          "type": "MiniAppAuthenticationFilter",
+          "parameters": [
+            "MiniAppAuthentication authentication"
+          ]
+        },
+        {
+          "name": "miniAppFront",
+          "kind": "method",
+          "type": "StaticResourceLocations",
+          "parameters": [
+            "TelegramMiniAppProperties miniApp"
+          ]
+        },
+        {
+          "name": "miniAppMenuButton",
+          "kind": "method",
+          "type": "MiniAppMenuButtonRegistrar",
+          "parameters": [
+            "TelegramMessageHandler handler",
+            "TelegramMiniApp miniApp",
+            "TelegramMiniAppProperties properties"
+          ]
+        },
+        {
+          "name": "telegramMiniApp",
+          "kind": "method",
+          "type": "TelegramMiniApp",
+          "parameters": [
+            "TelegramMiniAppProperties miniApp"
+          ]
         }
       ]
     },
@@ -4780,7 +6051,7 @@
         "springBootStarterTelegramSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/security/telegram_scope.dart",
-      "line": 87,
+      "line": 103,
       "injects": [],
       "members": [
         {
@@ -5120,7 +6391,7 @@
         "springBootStarterTelegramSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/security/telegram_scope.dart",
-      "line": 93,
+      "line": 109,
       "injects": [],
       "members": [
         {
@@ -5176,6 +6447,358 @@
           "name": "username",
           "kind": "field",
           "type": "String?"
+        }
+      ]
+    },
+    {
+      "name": "telegramWebApp",
+      "type": "TelegramWebApp",
+      "types": [
+        "TelegramWebApp"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramMiniAppClientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/mini_app/client/mini_app_client_configuration.dart",
+      "line": 22,
+      "injects": [],
+      "members": [
+        {
+          "name": "backButton",
+          "kind": "getter",
+          "type": "TelegramBackButton"
+        },
+        {
+          "name": "backgroundColor",
+          "kind": "getter",
+          "type": "int?"
+        },
+        {
+          "name": "bottomBarColor",
+          "kind": "getter",
+          "type": "int?"
+        },
+        {
+          "name": "close",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "{bool returnBack}"
+          ]
+        },
+        {
+          "name": "cloudStorage",
+          "kind": "getter",
+          "type": "TelegramCloudStorage"
+        },
+        {
+          "name": "colorScheme",
+          "kind": "getter",
+          "type": "MiniAppColorScheme"
+        },
+        {
+          "name": "contentSafeAreaInset",
+          "kind": "getter",
+          "type": "MiniAppInsets"
+        },
+        {
+          "name": "deviceStorage",
+          "kind": "getter",
+          "type": "TelegramDeviceStorage"
+        },
+        {
+          "name": "disableClosingConfirmation",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "disableVerticalSwipes",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "enableClosingConfirmation",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "enableVerticalSwipes",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "events",
+          "kind": "getter",
+          "type": "Stream<MiniAppEvent>"
+        },
+        {
+          "name": "exitFullscreen",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "expand",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "hapticFeedback",
+          "kind": "getter",
+          "type": "TelegramHapticFeedback"
+        },
+        {
+          "name": "headerColor",
+          "kind": "getter",
+          "type": "int?"
+        },
+        {
+          "name": "hideKeyboard",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "initData",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "isActive",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "isClosingConfirmationEnabled",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "isExpanded",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "isFullscreen",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "isOrientationLocked",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "isVersionAtLeast",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "String version"
+          ]
+        },
+        {
+          "name": "isVerticalSwipesEnabled",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "lockOrientation",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "mainButton",
+          "kind": "getter",
+          "type": "TelegramBottomButton"
+        },
+        {
+          "name": "openInvoice",
+          "kind": "method",
+          "type": "Future<MiniAppInvoiceStatus>",
+          "parameters": [
+            "String url"
+          ]
+        },
+        {
+          "name": "openLink",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String url",
+            "{bool tryInstantView}"
+          ]
+        },
+        {
+          "name": "openTelegramLink",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String url"
+          ]
+        },
+        {
+          "name": "platform",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "ready",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "requestContact",
+          "kind": "method",
+          "type": "Future<MiniAppContact>",
+          "parameters": []
+        },
+        {
+          "name": "requestFullscreen",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "requestWriteAccess",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": []
+        },
+        {
+          "name": "safeAreaInset",
+          "kind": "getter",
+          "type": "MiniAppInsets"
+        },
+        {
+          "name": "secondaryButton",
+          "kind": "getter",
+          "type": "TelegramBottomButton"
+        },
+        {
+          "name": "secureStorage",
+          "kind": "getter",
+          "type": "TelegramSecureStorage"
+        },
+        {
+          "name": "sendData",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String data"
+          ]
+        },
+        {
+          "name": "setBackgroundColor",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "MiniAppColor color"
+          ]
+        },
+        {
+          "name": "setBottomBarColor",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "MiniAppColor color"
+          ]
+        },
+        {
+          "name": "setHeaderColor",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "MiniAppColor color"
+          ]
+        },
+        {
+          "name": "settingsButton",
+          "kind": "getter",
+          "type": "TelegramSettingsButton"
+        },
+        {
+          "name": "shareMessage",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "String preparedMessageId"
+          ]
+        },
+        {
+          "name": "showAlert",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String message"
+          ]
+        },
+        {
+          "name": "showConfirm",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "String message"
+          ]
+        },
+        {
+          "name": "showPopup",
+          "kind": "method",
+          "type": "Future<String?>",
+          "parameters": [
+            "MiniAppPopupParams params"
+          ]
+        },
+        {
+          "name": "startParam",
+          "kind": "getter",
+          "type": "String?"
+        },
+        {
+          "name": "switchInlineQuery",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String query",
+            "{List<MiniAppChatType> chooseChatTypes}"
+          ]
+        },
+        {
+          "name": "themeParams",
+          "kind": "getter",
+          "type": "MiniAppThemeParams"
+        },
+        {
+          "name": "unlockOrientation",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "version",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "viewportHeight",
+          "kind": "getter",
+          "type": "double"
+        },
+        {
+          "name": "viewportStableHeight",
+          "kind": "getter",
+          "type": "double"
         }
       ]
     },

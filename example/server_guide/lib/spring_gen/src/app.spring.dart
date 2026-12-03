@@ -20,7 +20,7 @@ import 'package:neon_books_server/src/advanced/bean_init_timer.dart' as _i52;
 import 'package:neon_books_server/src/advanced/import_batch.dart' as _i53;
 import 'package:neon_books_server/src/advanced/lifecycle_probe.dart' as _i28;
 import 'package:neon_books_server/src/advanced/stock_report_printer.dart'
-    as _i77;
+    as _i76;
 import 'package:neon_books_server/src/aop/aspects.dart' as _i55;
 import 'package:neon_books_server/src/aop/handler_metrics.dart' as _i29;
 import 'package:neon_books_server/src/aop/timed.dart' as _i56;
@@ -66,7 +66,7 @@ import 'package:neon_books_server/src/support/support_endpoint.dart' as _i44;
 import 'package:neon_books_server/src/support/support_sessions.dart' as _i59;
 import 'package:neon_books_server/src/web/api_errors.dart' as _i48;
 import 'package:neon_books_server/src/web/request_id_filter.dart' as _i71;
-import 'package:neon_books_server/src/web/web_config.dart' as _i73;
+import 'package:neon_books_server/src/web/web_config.dart' as _i72;
 import 'package:spring_boot_starter_cache/src/annotations.dart' as _i57;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i27;
@@ -81,8 +81,7 @@ import 'package:spring_boot_starter_security/src/config/http_security.dart'
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i32;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i8;
 import 'package:spring_boot_starter_web/src/cors.dart' as _i35;
-import 'package:spring_boot_starter_web/src/dispatcher.dart' as _i72;
-import 'package:spring_boot_starter_web/src/handler_method.dart' as _i74;
+import 'package:spring_boot_starter_web/src/handler_method.dart' as _i73;
 import 'package:spring_boot_starter_web/src/sse_emitter.dart' as _i4;
 import 'package:spring_boot_starter_web/src/web_exceptions.dart' as _i49;
 import 'package:spring_boot_starter_web/src/web_server.dart' as _i64;
@@ -96,8 +95,8 @@ import 'package:spring_boot_starter_websocket/src/web_socket_client.dart'
     as _i70;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 
-import 'app.spring.introspection.dart' as _i75;
-import 'app.spring.properties.dart' as _i76;
+import 'app.spring.introspection.dart' as _i74;
+import 'app.spring.properties.dart' as _i75;
 
 part 'app.spring.proxies.dart';
 
@@ -3631,8 +3630,8 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       source: r'package:neon_books_server/src/web/request_id_filter.dart#RequestIdFilter',
       types: const [
         _i71.RequestIdFilter,
-        _i72.OncePerRequestFilter,
-        _i72.WebFilter,
+        _i8.OncePerRequestFilter,
+        _i8.WebFilter,
       ],
       order: -2147483648,
       create: (r) => _i71.RequestIdFilter(),
@@ -3644,7 +3643,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
     _i1.BeanDefinition<_i71.AccessLogFilter>(
       name: r'accessLogFilter',
       source: r'package:neon_books_server/src/web/request_id_filter.dart#AccessLogFilter',
-      types: const [_i71.AccessLogFilter, _i72.WebFilter],
+      types: const [_i71.AccessLogFilter, _i8.WebFilter],
       order: -2147483647,
       create: (r) => _i71.AccessLogFilter(),
       annotations: const [
@@ -3656,11 +3655,11 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         knownAdvisors: _$knownAdvisors7,
       ),
     ),
-    _i1.BeanDefinition<_i73.WebConfig>(
+    _i1.BeanDefinition<_i72.WebConfig>(
       name: r'webConfig',
       source: r'package:neon_books_server/src/web/web_config.dart#WebConfig',
-      types: const [_i73.WebConfig, _i74.WebMvcConfigurer],
-      create: (r) => _i73.WebConfig(),
+      types: const [_i72.WebConfig, _i73.WebMvcConfigurer],
+      create: (r) => _i72.WebConfig(),
       annotations: const [_i1.Configuration()],
     ),
     _i1.BeanDefinition<_i25.SupplierOffers>(
@@ -3807,12 +3806,12 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i75.$appBeansIntrospections,
-    ..._i76.$appBeansPropertiesIntrospections,
+    ..._i74.$appBeansIntrospections,
+    ..._i75.$appBeansPropertiesIntrospections,
   ],
   configurers: {
-    _i77.StockReportPrinter: (bean, r) {
-      final target = (bean as _i77.StockReportPrinter);
+    _i76.StockReportPrinter: (bean, r) {
+      final target = (bean as _i76.StockReportPrinter);
       target.stock = r.dependency<_i66.StockService>(name: r'stock');
       target.shopName = r.value<String>(r'${neon.shop.name}');
     },

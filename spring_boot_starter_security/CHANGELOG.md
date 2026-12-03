@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `Customizer<HttpSecurity>` beans, Spring Security 7's modular configuration: the `httpSecurity` bean applies them, in their order, before the chain's own configuration, so a library adds its filter or its CSRF exemption to every chain (the default one too). The Telegram starter's Mini App uses it.
+- `CsrfConfigurer.ignoringRequestMatchersOf(matchers)`: exempts the requests some `RequestMatcher`s match from the CSRF check (Spring's `ignoringRequestMatchers(RequestMatcher...)`).
+
 - `@AuthenticationPrincipal` and `@CurrentSecurityContext` moved to spring_security_core, which this package exports: an import of this package keeps working.
 - **Breaking:** the Problem Details of the security errors (401, 403) no longer carry the request's path as `instance`, as Spring Framework 7.1 no longer fills it.
 - **Breaking:** DPoP-bound tokens are opt-in, as in Spring Security 7.1: `oauth2ResourceServer((s) => s.jwt().dPoP())`, with `DPoPConfigurer.dPoPProofVerifierFactory` (Spring Security 7.2), else the `DPoPProofJwtDecoderFactory` bean, else a default. A chain without `dPoP()` (the default chain of the `issuer-uri` / `jwk-set-uri` properties included) has no `DPoPAuthenticationFilter`, answers a `DPoP` request as one without a token, and exempts only `Bearer` requests from CSRF; a DPoP-bound token sent as `Bearer` is still refused.

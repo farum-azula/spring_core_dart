@@ -58,7 +58,7 @@ abstract interface class TelegramAuthenticationConverter {
 ///   @override
 ///   Future<Iterable<GrantedAuthority>> authoritiesOf(
 ///     TelegramUser user,
-///     BotContext context,
+///     BotContext? context,
 ///   ) async => [
 ///     if (await store.isModerator(user.id))
 ///       SimpleGrantedAuthority('ROLE_MODERATOR'),
@@ -66,10 +66,11 @@ abstract interface class TelegramAuthenticationConverter {
 /// }
 /// ```
 abstract interface class TelegramAuthoritiesMapper {
-  /// The authorities [user] gets for the update of [context].
+  /// The authorities [user] gets for the update of [context]; [context]
+  /// is `null` for a request of the Mini App.
   FutureOr<Iterable<GrantedAuthority>> authoritiesOf(
     TelegramUser user,
-    BotContext context,
+    BotContext? context,
   );
 
   /// The built-in mappers: `<prefix>USER` for every sender, `<prefix>ADMIN`
@@ -99,10 +100,17 @@ final class SenderAuthenticationConverter
   @override
   Future<Authentication?> convert(BotContext context) async {
     final from = context.from;
-    if (from == null) {
-      return null;
-    }
-    final user = TelegramUser.of(from);
+    return from == null
+        ? null
+        : await authenticate(TelegramUser.of(from), context);
+  }
+
+  /// The authentication of [user], with the authorities of the [mappers]
+  /// for the update of [context] (`null` for a Mini App's request).
+  Future<TelegramAuthentication> authenticate(
+    TelegramUser user, [
+    BotContext? context,
+  ]) async {
     final authorities = <GrantedAuthority>{};
     for (final mapper in mappers) {
       authorities.addAll(await mapper.authoritiesOf(user, context));
@@ -119,7 +127,7 @@ final class _Everyone implements TelegramAuthoritiesMapper {
   @override
   Iterable<GrantedAuthority> authoritiesOf(
     TelegramUser user,
-    BotContext context,
+    BotContext? context,
   ) => [authority];
 }
 
@@ -132,6 +140,6 @@ final class _Admins implements TelegramAuthoritiesMapper {
   @override
   Iterable<GrantedAuthority> authoritiesOf(
     TelegramUser user,
-    BotContext context,
+    BotContext? context,
   ) => [if (ids.contains(user.id)) authority];
 }

@@ -54,7 +54,7 @@ final class TelegramBotRunner
 
   @override
   Future<void> run(ApplicationArguments arguments) async {
-    if (handler.handler.handlers.isEmpty) {
+    if (!handler.hasRoutes) {
       _log.debug(
         () =>
             'No route of a bot (@BotController, BotRouter): the bot does '

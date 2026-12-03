@@ -129,7 +129,7 @@ final class BotSettingsRegistrar
 
   @override
   Future<void> run(ApplicationArguments arguments) async {
-    if (handler.handler.handlers.isEmpty) {
+    if (!handler.hasRoutes) {
       return;
     }
     final client = handler.client;

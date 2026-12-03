@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `WebFilter`, `WebFilterChain`, `OncePerRequestFilter`, `HandlerMethod`, `MethodParameter` and `HandlerMethodArgumentResolver` moved to spring_web_dart, which this starter re-exports: imports stay, regenerate.
+- `HandlerMethodArgumentResolver` beans are used besides the resolvers of `WebMvcConfigurer.addArgumentResolvers`, before them (as `WebFilter` beans are).
+- The default static resources also serve the locations of the `StaticResourceLocations` beans (spring_web_dart), after `spring.web.resources.static-locations`.
+
 - `@RateLimiter` moved to spring_boot_dart, which this starter re-exports: imports stay, regenerate (the generated code imports it from its new library).
 
 - **Breaking:** `RequestMappingHandlerMapping` builds and checks its mappings in `afterPropertiesSet()` (an `InitializingBean`, as Spring's `AbstractHandlerMethodMapping`), as soon as the container makes it, where it waited for every singleton (`SmartInitializingSingleton`) and its lookups built them on first use; `initialize()` is gone: a router made by hand calls `afterPropertiesSet()`. An invalid controller still stops the start, now as the router's creation failing.

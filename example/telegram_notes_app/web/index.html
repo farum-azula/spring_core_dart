@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="The notes of the Telegram starter's example bot.">
+
+  <!--
+    Uncomment the tag below to lay the app out underneath the parts of the
+    screen that the device obstructs, such as a display cutout, the rounded
+    corners of the screen, or a home indicator.
+
+    Without it, the browser keeps the app clear of them, and `SafeArea` and
+    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
+    screen, and it is up to the app to keep its own content out of the way,
+    which is what `SafeArea` is for.
+  -->
+  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Notes">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Notes</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- spring:page:background:start -->
+  <style>html,body{background-color:#f7f9fe}@media (prefers-color-scheme:dark){html,body{background-color:#101417}}</style>
+  <!-- spring:page:background:end -->
+  <!-- spring:page:theme-color:start -->
+  <meta name="theme-color" content="#256489" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#94cdf7" media="(prefers-color-scheme: dark)">
+  <!-- spring:page:theme-color:end -->
+  <!-- spring:page:touch:start -->
+  <style>html,body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}#spring-content{-webkit-user-select:none;user-select:none;pointer-events:none}</style>
+  <!-- spring:page:touch:end -->
+  <!-- spring:page:telegram:start -->
+  <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+  <script>(function(){var w=window.Telegram&&window.Telegram.WebApp;if(!w)return;w.expand();if(w.isVersionAtLeast('7.7')){w.disableVerticalSwipes();}})();</script>
+  <!-- spring:page:telegram:end -->
+  <!-- spring:page:swipe:start -->
+  <style>@media (pointer: coarse){html{scrollbar-width:none}html::-webkit-scrollbar{display:none}body{height:1000vh!important;position:static!important;overscroll-behavior:none}flutter-view{position:fixed!important;inset:0!important;width:auto!important;height:auto!important}}</style>
+  <script>(function(){if(!(window.matchMedia&&matchMedia('(pointer: coarse)').matches))return;function end(){window.scrollTo(0,document.body.scrollHeight);}addEventListener('DOMContentLoaded',end);addEventListener('load',end);addEventListener('resize',end);document.addEventListener('touchmove',function(e){e.preventDefault();var t=window.TelegramWebviewProxy;if(t&&t.postEvent){t.postEvent('cancellingTouch','{}');}},{passive:false});})();</script>
+  <!-- spring:page:swipe:end -->
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

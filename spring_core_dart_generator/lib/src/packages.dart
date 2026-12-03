@@ -7,6 +7,7 @@ import 'package:spring_core_dart_generator/src/flutter/change_notifier_generatio
 import 'package:spring_core_dart_generator/src/flutter/debug_console_generation.dart';
 import 'package:spring_core_dart_generator/src/flutter/debug_widget_fields_generation.dart';
 import 'package:spring_core_dart_generator/src/flutter/flutter_generation.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
 import 'package:spring_core_dart_generator/src/navigation/navigation_generation.dart';
 import 'package:spring_core_dart_generator/src/restclient/http_service_generation.dart';
 import 'package:spring_core_dart_generator/src/scheduling/scheduling_generation.dart';
@@ -14,6 +15,7 @@ import 'package:spring_core_dart_generator/src/security/security_generation.dart
 import 'package:spring_core_dart_generator/src/signals/signals_generation.dart';
 import 'package:spring_core_dart_generator/src/supabase/supabase_generation.dart';
 import 'package:spring_core_dart_generator/src/telegram/telegram_generation.dart';
+import 'package:spring_core_dart_generator/src/telegram/telegram_web_page.dart';
 import 'package:spring_core_dart_generator/src/web/web_generation.dart';
 import 'package:spring_core_dart_generator/src/websocket/websocket_generation.dart';
 
@@ -67,3 +69,8 @@ const List<PackageGeneration> packageGenerations = [
   AiGeneration(),
   DataGeneration(),
 ];
+
+/// The packages' parts of a Flutter app's `web/index.html` (blocks in its
+/// head and what its policy allows for them), in the order they are
+/// written.
+const List<WebPagePart> webPageParts = [TelegramWebPage()];

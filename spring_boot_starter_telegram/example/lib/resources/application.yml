@@ -27,3 +27,12 @@ spring:
       # webhook:
       #   url: https://bot.example.com/telegram
       #   secret-token: ${TELEGRAM_WEBHOOK_SECRET}
+    # The notes Mini App (example/telegram_notes_app, built with
+    # `flutter build web --wasm`): its endpoints under /api need
+    # Telegram's init data; this server serves its build too. Its public
+    # address is what Telegram opens (a tunnel to this machine in
+    # development; Telegram's test environment allows plain HTTP).
+    mini-app:
+      enabled: true
+      url: ${TELEGRAM_MINI_APP_URL:}
+      static-location: ../example/telegram_notes_app/build/web

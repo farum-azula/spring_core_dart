@@ -1,13 +1,18 @@
 // spring_boot_starter_telegram's part of the module build: where the
-// bot's annotations go, the checks of its routes, and what its handlers
-// do with their values.
+// bot's annotations go, the checks of its routes, what its handlers do
+// with their values, and the Mini App's Flutter glue of a Flutter
+// application (telegram_flutter_glue.dart).
 import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:code_builder/code_builder.dart' show Expression, Spec;
 import 'package:source_gen/source_gen.dart';
+import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
+import 'package:spring_core_dart_generator/src/telegram/telegram_flutter_glue.dart';
+import 'package:spring_core_dart_generator/src/telegram/telegram_security_glue.dart';
 
 // The bot's annotations, matched by URL (the generator does not depend on
 // the starter).
@@ -89,6 +94,22 @@ final class TelegramModuleModel {
   /// Whether the bot's security is in the build
   /// (`spring.telegram.bot.security.enabled`).
   bool security = true;
+
+  /// Whether the Mini App is in the build
+  /// (`spring.telegram.mini-app.enabled`).
+  bool miniApp = false;
+
+  /// The route the Mini App's settings button opens
+  /// (`spring.telegram.mini-app.settings-route`).
+  String? settingsRoute;
+
+  /// The Mini App's Flutter glue, for a Flutter application with
+  /// [miniApp]; `null` for any other module.
+  TelegramFlutterGlue? flutterGlue;
+
+  /// The Mini App in Spring Security's chains, when the server reaches the
+  /// web security starter.
+  TelegramSecurityGlue? securityGlue;
 
   /// The handler of each route's key, to find two of one route.
   final routes = <String, String>{};
@@ -176,11 +197,28 @@ final class TelegramGeneration extends PackageGeneration {
       }
     }
 
-    build.module.packageModel(TelegramModuleModel.new)
+    final model = build.module.packageModel(TelegramModuleModel.new)
       ..hosting = property('spring.telegram.bot.hosting')
       ..updates = property('spring.telegram.bot.updates')
-      ..security = property('spring.telegram.bot.security.enabled') != 'false';
+      ..security = property('spring.telegram.bot.security.enabled') != 'false'
+      ..miniApp = property('spring.telegram.mini-app.enabled') == 'true'
+      ..settingsRoute = property('spring.telegram.mini-app.settings-route');
+    if (model.miniApp) {
+      model.flutterGlue = await TelegramFlutterGlue.of(build);
+      if (model.flutterGlue == null &&
+          await _isApplication(build) &&
+          model.hosting != 'telegram') {
+        model.securityGlue = TelegramSecurityGlue.of(build);
+      }
+    }
   }
+
+  // Whether the module of [build] is an application's (`main` with
+  // `@SpringBootApplication`).
+  static Future<bool> _isApplication(ModuleBuild build) async =>
+      (await build.buildStep.inputLibrary).topLevelFunctions.any(
+        _springBootApplication.hasAnnotationOf,
+      );
 
   @override
   void scanClass(ClassElement element, ModuleScan scan) {
@@ -200,12 +238,27 @@ final class TelegramGeneration extends PackageGeneration {
   }
 
   // In the application's module: Telegram Serverless is not there yet,
-  // and a webhook needs the web starter's server, which the Telegram
-  // starter does not bring.
+  // and a webhook and the Mini App's endpoints need the web starter's
+  // server, which the Telegram starter does not bring (a Flutter app, the
+  // Mini App's front, needs none); the Mini App's settings button opens a
+  // route of the navigation starter.
   @override
   Future<void> checkModule(ModuleBuild build) async {
     final model = build.module.packageModel(TelegramModuleModel.new);
-    if (model.hosting != 'telegram' && model.updates != 'webhook') {
+    if (model.flutterGlue case final glue?
+        when !glue.navigation && (model.settingsRoute ?? '').isNotEmpty) {
+      build.collectErrors(
+        () => throw InvalidGenerationSource(
+          'spring.telegram.mini-app.settings-route: ${model.settingsRoute} '
+          'is opened by the navigation starter, and the application does '
+          'not have it: add $navigationStarterPackage to its dependencies, '
+          'or remove the property.',
+        ),
+      );
+    }
+    if (model.hosting != 'telegram' &&
+        model.updates != 'webhook' &&
+        !model.miniApp) {
       return;
     }
     final library = await build.buildStep.inputLibrary;
@@ -225,7 +278,17 @@ final class TelegramGeneration extends PackageGeneration {
       return;
     }
     final packages = build.importablePackages ?? build.dependencies;
-    if (packages != null && !packages.contains('spring_boot_starter_web')) {
+    if (packages == null || packages.contains('spring_boot_starter_web')) {
+      return;
+    }
+    final flutterApp =
+        model.flutterGlue != null ||
+        library.firstFragment.libraryImports.any(
+          (import) => '${import.importedLibrary?.uri}'.startsWith(
+            'package:flutter/',
+          ),
+        );
+    if (model.updates == 'webhook') {
       build.collectErrors(
         () => throw InvalidGenerationSource(
           'spring.telegram.bot.updates: webhook needs a web server to answer '
@@ -234,7 +297,35 @@ final class TelegramGeneration extends PackageGeneration {
           'polling.',
         ),
       );
+    } else if (!flutterApp) {
+      build.collectErrors(
+        () => throw InvalidGenerationSource(
+          'spring.telegram.mini-app.enabled: true needs a web server for the '
+          "Mini App's endpoints and its front, and the application has "
+          'none: add spring_boot_starter_web to its dependencies.',
+        ),
+      );
     }
+  }
+
+  // The Mini App's Flutter glue: the customizer's bean in the application's
+  // module, and its classes after the module getter.
+  @override
+  Iterable<Expression> beanDefinitions(ModuleEmission emission) {
+    final model = emission.module.packageModel(TelegramModuleModel.new);
+    return [
+      ?model.flutterGlue?.beanDefinition(emission),
+      ?model.securityGlue?.beanDefinition(emission),
+    ];
+  }
+
+  @override
+  Iterable<Spec> declarations(ModuleEmission emission) {
+    final model = emission.module.packageModel(TelegramModuleModel.new);
+    return [
+      ?model.flutterGlue?.declarations(),
+      ?model.securityGlue?.declarations(),
+    ];
   }
 
   // A handler's result and parameters are no JSON; a payload with

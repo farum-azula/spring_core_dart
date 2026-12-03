@@ -36,6 +36,42 @@ class TelegramUser implements Principal {
         isBot: user.isBot,
       );
 
+  /// The user of a Mini App's init data: a `WebAppUser` object as its
+  /// JSON has it (`id`, `first_name`, `last_name`, `username`,
+  /// `language_code`, `is_premium`, `is_bot`). Throws a [FormatException]
+  /// when `id` or `first_name` is missing or a field is of another type.
+  ///
+  /// ```dart
+  /// final user = TelegramUser.fromWebAppUser(
+  ///   jsonDecode(initData.fields['user']!) as Map<String, Object?>,
+  /// );
+  /// ```
+  factory TelegramUser.fromWebAppUser(Map<String, Object?> json) {
+    if (json case {'id': final int id, 'first_name': final String firstName}) {
+      final lastName = json['last_name'];
+      final username = json['username'];
+      final languageCode = json['language_code'];
+      final isPremium = json['is_premium'];
+      final isBot = json['is_bot'];
+      if (lastName is String? &&
+          username is String? &&
+          languageCode is String? &&
+          isPremium is bool? &&
+          isBot is bool?) {
+        return TelegramUser(
+          id: id,
+          firstName: firstName,
+          lastName: lastName,
+          username: username,
+          languageCode: languageCode,
+          isPremium: isPremium ?? false,
+          isBot: isBot ?? false,
+        );
+      }
+    }
+    throw const FormatException('The user of the init data is not a user');
+  }
+
   /// The user's id.
   final int id;
 

@@ -9,32 +9,40 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i13;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i19;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/ratelimit/rate_limiter.dart' as _i11;
+import 'package:spring_boot_dart/src/ratelimit/rate_limiter.dart' as _i14;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i14;
+    as _i20;
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
-    as _i15;
+    as _i21;
 import 'package:spring_boot_starter_telegram/spring_auto_configuration.dart'
-    as _i16;
+    as _i22;
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart'
     as _i4;
 import 'package:spring_boot_starter_telegram/src/bot/bot_annotations.dart'
-    as _i8;
-import 'package:spring_boot_starter_telegram/src/bot/bot_messages.dart' as _i7;
-import 'package:spring_boot_starter_telegram/src/bot/bot_replies.dart' as _i12;
+    as _i11;
+import 'package:spring_boot_starter_telegram/src/bot/bot_messages.dart' as _i9;
+import 'package:spring_boot_starter_telegram/src/bot/bot_replies.dart' as _i15;
 import 'package:spring_boot_starter_telegram/src/bot/bot_router.dart' as _i3;
 import 'package:spring_boot_starter_telegram/src/bot/media_group.dart' as _i6;
 import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart'
-    as _i9;
+    as _i12;
+import 'package:spring_boot_starter_telegram/src/mini_app/server/telegram_mini_app.dart'
+    as _i10;
 import 'package:spring_boot_starter_telegram/src/security/telegram_user.dart'
     as _i5;
-import 'package:spring_security_core/spring_auto_configuration.dart' as _i17;
+import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i23;
+import 'package:spring_security_core/spring_auto_configuration.dart' as _i24;
 import 'package:spring_security_core/src/core/principal_annotations.dart'
-    as _i10;
+    as _i13;
+import 'package:spring_web_dart/src/annotations.dart' as _i16;
+import 'package:spring_web_dart/src/controller_annotations.dart' as _i17;
 
 import '../example.dart' as _i2;
+import '../notes.dart' as _i8;
+import '../notes_controller.dart' as _i7;
+import 'example.spring.introspection.dart' as _i18;
 
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
@@ -53,15 +61,10 @@ class _$PingRoutesConfiguration extends _i2.PingRoutes {
   _i3.BotRouter _$pingRouter(_i1.DependencyResolver r) => super.pingRouter();
 }
 
-const _$knownAdvisors0 = {
-  r'package:spring_boot_dart',
-  r'package:spring_boot_starter_logging',
-  r'package:spring_boot_starter_restclient',
-  r'package:spring_boot_starter_telegram',
-  r'package:spring_security_core',
-};
-Object? _$invoke1(_i2.NotesBot bean, List<Object?> arguments) =>
+Object? _$invoke0(_i2.NotesBot bean, List<Object?> arguments) =>
     bean.start((arguments[0] as _i4.Chat));
+Object? _$invoke1(_i2.NotesBot bean, List<Object?> arguments) =>
+    bean.app((arguments[0] as _i4.Chat));
 Object? _$invoke2(_i2.NotesBot bean, List<Object?> arguments) =>
     bean.note((arguments[0] as String), (arguments[1] as _i5.TelegramUser));
 Object? _$invoke3(_i2.NotesBot bean, List<Object?> arguments) =>
@@ -78,40 +81,51 @@ Object? _$invoke9(_i2.NotesBot bean, List<Object?> arguments) =>
     bean.contact((arguments[0] as _i4.Contact));
 Object? _$invoke10(_i2.NotesBot bean, List<Object?> arguments) =>
     bean.album((arguments[0] as _i6.MediaGroup), (arguments[1] as _i4.User));
-Object? _$invoke11(_i2.NoteSearch bean, List<Object?> arguments) =>
+const _$knownAdvisors11 = {
+  r'package:spring_boot_dart',
+  r'package:spring_boot_starter_logging',
+  r'package:spring_boot_starter_restclient',
+  r'package:spring_boot_starter_telegram',
+  r'package:spring_boot_starter_web',
+  r'package:spring_security_core',
+};
+Object? _$invoke12(_i2.NoteSearch bean, List<Object?> arguments) =>
     bean.find((arguments[0] as _i4.InlineQuery));
-Object? _$invoke12(_i2.Donations bean, List<Object?> arguments) =>
-    bean.donate((arguments[0] as _i4.Chat));
 Object? _$invoke13(_i2.Donations bean, List<Object?> arguments) =>
-    bean.check((arguments[0] as _i4.PreCheckoutQuery));
+    bean.donate((arguments[0] as _i4.Chat));
 Object? _$invoke14(_i2.Donations bean, List<Object?> arguments) =>
+    bean.check((arguments[0] as _i4.PreCheckoutQuery));
+Object? _$invoke15(_i2.Donations bean, List<Object?> arguments) =>
     bean.paid((arguments[0] as _i4.SuccessfulPayment));
-const _$target15 = _i1.AopTarget(r'BotRouter', types: [r'BotRouter']);
+const _$target16 = _i1.AopTarget(r'BotRouter', types: [r'BotRouter']);
+Object? _$invoke17(_i7.NotesController bean, List<Object?> arguments) =>
+    bean.mine((arguments[0] as _i5.TelegramUser));
+Object? _$invoke18(_i7.NotesController bean, List<Object?> arguments) =>
+    bean.add((arguments[0] as _i8.NewNote), (arguments[1] as _i5.TelegramUser));
+Object? _$invoke19(_i7.NotesController bean, List<Object?> arguments) =>
+    bean.done((arguments[0] as int), (arguments[1] as _i5.TelegramUser));
+Object? _$invoke20(_i7.NotesController bean, List<Object?> arguments) {
+  bean.delete((arguments[0] as int), (arguments[1] as _i5.TelegramUser));
+  return null;
+}
 
 /// Beans found by `@ComponentScan` in `example/`.
 _i1.BeanModule get $application => _i1.BeanModule(
   r'application',
   [
-    _i1.BeanDefinition<_i2.Notes>(
-      name: r'notes',
-      source: r'asset:spring_boot_starter_telegram/example/example.dart#Notes',
-      create: (r) => _i2.Notes(),
-      annotations: const [_i1.Service()],
-      aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
-      ),
-    ),
     _i1.BeanDefinition<_i2.NotesBot>(
       name: r'notesBot',
       source:
           r'asset:spring_boot_starter_telegram/example/example.dart#NotesBot',
       dependencies: const [
-        _i1.Dependency(_i2.Notes, name: r'notes'),
-        _i1.Dependency(_i7.BotMessages, name: r'messages'),
+        _i1.Dependency(_i8.Notes, name: r'notes'),
+        _i1.Dependency(_i9.BotMessages, name: r'messages'),
+        _i1.Dependency(_i10.TelegramMiniApp, name: r'miniApp'),
       ],
       create: (r) => _i2.NotesBot(
-        r.dependency<_i2.Notes>(name: r'notes'),
-        r.dependency<_i7.BotMessages>(name: r'messages'),
+        r.dependency<_i8.Notes>(name: r'notes'),
+        r.dependency<_i9.BotMessages>(name: r'messages'),
+        r.dependency<_i10.TelegramMiniApp>(name: r'miniApp'),
       ),
       annotatedMethods: [
         const _i1.IntrospectedMethod<_i2.NotesBot>(
@@ -125,9 +139,25 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i4.SendMessage>(),
+          invoke: _$invoke0,
+          annotations: [
+            _i11.CommandMapping(r'/start', description: r'{commands.start}'),
+          ],
+        ),
+        const _i1.IntrospectedMethod<_i2.NotesBot>(
+          r'app',
+          parameterTypes: [_i4.Chat],
+          parameters: [
+            _i1.IntrospectedParameter(
+              r'chat',
+              type: _i1.ClassType<_i4.Chat>(),
+              isRequired: true,
+            ),
+          ],
+          returnTypeInfo: _i1.ClassType<_i4.SendMessage>(),
           invoke: _$invoke1,
           annotations: [
-            _i8.CommandMapping(r'/start', description: r'{commands.start}'),
+            _i11.CommandMapping(r'/app', description: r'{commands.app}'),
           ],
         ),
         const _i1.IntrospectedMethod<_i2.NotesBot>(
@@ -138,20 +168,20 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'text',
               type: _i1.ClassType<String>(),
               isRequired: true,
-              annotations: [_i9.Payload()],
+              annotations: [_i12.Payload()],
             ),
             _i1.IntrospectedParameter(
               r'user',
               type: _i1.ClassType<_i5.TelegramUser>(),
               isRequired: true,
-              annotations: [_i10.AuthenticationPrincipal()],
+              annotations: [_i13.AuthenticationPrincipal()],
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke2,
           annotations: [
-            _i8.CommandMapping(r'/note', description: r'{commands.note}'),
-            _i11.RateLimiter(r'10/1m'),
+            _i11.CommandMapping(r'/note', description: r'{commands.note}'),
+            _i14.RateLimiter(r'10/1m'),
           ],
         ),
         const _i1.IntrospectedMethod<_i2.NotesBot>(
@@ -172,7 +202,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           returnTypeInfo: _i1.ClassType<_i4.SendMessage>(),
           invoke: _$invoke3,
           annotations: [
-            _i8.CommandMapping(r'/list', description: r'Your notes'),
+            _i11.CommandMapping(r'/list', description: r'Your notes'),
           ],
         ),
         const _i1.IntrospectedMethod<_i2.NotesBot>(
@@ -183,7 +213,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'id',
               type: _i1.ClassType<int>(),
               isRequired: true,
-              annotations: [_i9.DestinationVariable()],
+              annotations: [_i12.DestinationVariable()],
             ),
             _i1.IntrospectedParameter(
               r'user',
@@ -191,9 +221,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.CallbackAnswer>(),
+          returnTypeInfo: _i1.ClassType<_i15.CallbackAnswer>(),
           invoke: _$invoke4,
-          annotations: [_i8.CallbackMapping(r'done:{id}')],
+          annotations: [_i11.CallbackMapping(r'done:{id}')],
         ),
         const _i1.IntrospectedMethod<_i2.NotesBot>(
           r'peek',
@@ -203,7 +233,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'id',
               type: _i1.ClassType<int>(),
               isRequired: true,
-              annotations: [_i9.DestinationVariable()],
+              annotations: [_i12.DestinationVariable()],
             ),
             _i1.IntrospectedParameter(
               r'user',
@@ -211,9 +241,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.Ephemeral>(),
+          returnTypeInfo: _i1.ClassType<_i15.Ephemeral>(),
           invoke: _$invoke5,
-          annotations: [_i8.CallbackMapping(r'peek:{id}')],
+          annotations: [_i11.CallbackMapping(r'peek:{id}')],
         ),
         const _i1.IntrospectedMethod<_i2.NotesBot>(
           r'delete',
@@ -223,7 +253,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'id',
               type: _i1.ClassType<int>(),
               isRequired: true,
-              annotations: [_i9.DestinationVariable()],
+              annotations: [_i12.DestinationVariable()],
             ),
             _i1.IntrospectedParameter(
               r'user',
@@ -231,16 +261,16 @@ _i1.BeanModule get $application => _i1.BeanModule(
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.EditMessage>(),
+          returnTypeInfo: _i1.ClassType<_i15.EditMessage>(),
           invoke: _$invoke6,
-          annotations: [_i8.CallbackMapping(r'delete:{id}')],
+          annotations: [_i11.CallbackMapping(r'delete:{id}')],
         ),
         const _i1.IntrospectedMethod<_i2.NotesBot>(
           r'stats',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke7,
           annotations: [
-            _i8.CommandMapping(
+            _i11.CommandMapping(
               r'/stats',
               description: r'How many notes',
               menu: false,
@@ -252,7 +282,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           r'help',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke8,
-          annotations: [_i8.TextMapping(r'Help')],
+          annotations: [_i11.TextMapping(r'Help')],
         ),
         const _i1.IntrospectedMethod<_i2.NotesBot>(
           r'contact',
@@ -266,7 +296,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke9,
-          annotations: [_i8.UpdateMapping()],
+          annotations: [_i11.UpdateMapping()],
         ),
         const _i1.IntrospectedMethod<_i2.NotesBot>(
           r'album',
@@ -285,25 +315,25 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke10,
-          annotations: [_i8.UpdateMapping()],
+          annotations: [_i11.UpdateMapping()],
         ),
       ],
       annotations: const [
-        _i8.BotController(
-          chats: [_i8.ChatType.private],
+        _i11.BotController(
+          chats: [_i11.ChatType.private],
           callbackPrefix: r'notes',
         ),
       ],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors11,
       ),
     ),
     _i1.BeanDefinition<_i2.NoteSearch>(
       name: r'noteSearch',
       source:
           r'asset:spring_boot_starter_telegram/example/example.dart#NoteSearch',
-      dependencies: const [_i1.Dependency(_i2.Notes, name: r'notes')],
-      create: (r) => _i2.NoteSearch(r.dependency<_i2.Notes>(name: r'notes')),
+      dependencies: const [_i1.Dependency(_i8.Notes, name: r'notes')],
+      create: (r) => _i2.NoteSearch(r.dependency<_i8.Notes>(name: r'notes')),
       annotatedMethods: [
         const _i1.IntrospectedMethod<_i2.NoteSearch>(
           r'find',
@@ -315,23 +345,23 @@ _i1.BeanModule get $application => _i1.BeanModule(
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.InlineQueryAnswer>(),
-          invoke: _$invoke11,
-          annotations: [_i8.InlineQueryMapping()],
+          returnTypeInfo: _i1.ClassType<_i15.InlineQueryAnswer>(),
+          invoke: _$invoke12,
+          annotations: [_i11.InlineQueryMapping()],
         ),
       ],
-      annotations: const [_i8.BotController()],
+      annotations: const [_i11.BotController()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors11,
       ),
     ),
     _i1.BeanDefinition<_i2.Donations>(
       name: r'donations',
       source:
           r'asset:spring_boot_starter_telegram/example/example.dart#Donations',
-      dependencies: const [_i1.Dependency(_i7.BotMessages, name: r'messages')],
+      dependencies: const [_i1.Dependency(_i9.BotMessages, name: r'messages')],
       create: (r) =>
-          _i2.Donations(r.dependency<_i7.BotMessages>(name: r'messages')),
+          _i2.Donations(r.dependency<_i9.BotMessages>(name: r'messages')),
       annotatedMethods: [
         const _i1.IntrospectedMethod<_i2.Donations>(
           r'donate',
@@ -344,12 +374,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i4.SendInvoice>(),
-          invoke: _$invoke12,
+          invoke: _$invoke13,
           annotations: [
-            _i8.CommandMapping(
+            _i11.CommandMapping(
               r'/donate',
               description: r'{commands.donate}',
-              chats: [_i8.ChatType.private],
+              chats: [_i11.ChatType.private],
             ),
           ],
         ),
@@ -363,9 +393,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.PreCheckoutAnswer>(),
-          invoke: _$invoke13,
-          annotations: [_i8.UpdateMapping()],
+          returnTypeInfo: _i1.ClassType<_i15.PreCheckoutAnswer>(),
+          invoke: _$invoke14,
+          annotations: [_i11.UpdateMapping()],
         ),
         const _i1.IntrospectedMethod<_i2.Donations>(
           r'paid',
@@ -378,13 +408,13 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke14,
-          annotations: [_i8.UpdateMapping()],
+          invoke: _$invoke15,
+          annotations: [_i11.UpdateMapping()],
         ),
       ],
-      annotations: const [_i8.BotController()],
+      annotations: const [_i11.BotController()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors11,
       ),
     ),
     _i1.BeanDefinition<_i2.PingRoutes>(
@@ -410,7 +440,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'command',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [
@@ -442,7 +472,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'callback',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [
@@ -466,7 +496,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'game',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [
@@ -490,7 +520,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'inlineQuery',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [r'Function', r'String', r'String', r'RateLimiter'],
@@ -498,7 +528,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'widgetQuery',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [
@@ -522,7 +552,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'text',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [
@@ -546,7 +576,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'textMatching',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [
@@ -570,7 +600,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'on',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [
@@ -594,7 +624,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'channelPost',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [
@@ -616,7 +646,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'fallback',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
             parameterTypes: [
@@ -638,7 +668,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'registrations',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'List',
@@ -647,15 +677,119 @@ _i1.BeanModule get $application => _i1.BeanModule(
         reason: r'BotRouter cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
       ),
     ),
+    _i1.BeanDefinition<_i8.Notes>(
+      name: r'notes',
+      source: r'asset:spring_boot_starter_telegram/example/notes.dart#Notes',
+      create: (r) => _i8.Notes(),
+      annotations: const [_i1.Service()],
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors11,
+      ),
+    ),
+    _i1.BeanDefinition<_i7.NotesController>(
+      name: r'notesController',
+      source: r'asset:spring_boot_starter_telegram/example/notes_controller.dart#NotesController',
+      dependencies: const [_i1.Dependency(_i8.Notes, name: r'notes')],
+      create: (r) =>
+          _i7.NotesController(r.dependency<_i8.Notes>(name: r'notes')),
+      annotatedMethods: [
+        const _i1.IntrospectedMethod<_i7.NotesController>(
+          r'mine',
+          parameterTypes: [_i5.TelegramUser],
+          parameters: [
+            _i1.IntrospectedParameter(
+              r'user',
+              type: _i1.ClassType<_i5.TelegramUser>(),
+              isRequired: true,
+              annotations: [_i13.AuthenticationPrincipal()],
+            ),
+          ],
+          returnTypeInfo: _i1.ListType<_i8.Note>(_i1.ClassType<_i8.Note>()),
+          invoke: _$invoke17,
+          annotations: [_i16.GetMapping()],
+        ),
+        const _i1.IntrospectedMethod<_i7.NotesController>(
+          r'add',
+          parameterTypes: [_i8.NewNote, _i5.TelegramUser],
+          parameters: [
+            _i1.IntrospectedParameter(
+              r'note',
+              type: _i1.ClassType<_i8.NewNote>(),
+              isRequired: true,
+              annotations: [_i16.RequestBody(), _i1.Valid()],
+            ),
+            _i1.IntrospectedParameter(
+              r'user',
+              type: _i1.ClassType<_i5.TelegramUser>(),
+              isRequired: true,
+              annotations: [_i13.AuthenticationPrincipal()],
+            ),
+          ],
+          returnTypeInfo: _i1.ClassType<_i8.Note>(),
+          invoke: _$invoke18,
+          annotations: [_i16.PostMapping(), _i17.ResponseStatus(201)],
+        ),
+        const _i1.IntrospectedMethod<_i7.NotesController>(
+          r'done',
+          parameterTypes: [int, _i5.TelegramUser],
+          parameters: [
+            _i1.IntrospectedParameter(
+              r'id',
+              type: _i1.ClassType<int>(),
+              isRequired: true,
+              annotations: [_i16.PathVariable()],
+            ),
+            _i1.IntrospectedParameter(
+              r'user',
+              type: _i1.ClassType<_i5.TelegramUser>(),
+              isRequired: true,
+              annotations: [_i13.AuthenticationPrincipal()],
+            ),
+          ],
+          returnTypeInfo: _i1.ClassType<_i8.Note>(),
+          invoke: _$invoke19,
+          annotations: [_i16.PostMapping(r'/{id}/done')],
+        ),
+        const _i1.IntrospectedMethod<_i7.NotesController>(
+          r'delete',
+          parameterTypes: [int, _i5.TelegramUser],
+          parameters: [
+            _i1.IntrospectedParameter(
+              r'id',
+              type: _i1.ClassType<int>(),
+              isRequired: true,
+              annotations: [_i16.PathVariable()],
+            ),
+            _i1.IntrospectedParameter(
+              r'user',
+              type: _i1.ClassType<_i5.TelegramUser>(),
+              isRequired: true,
+              annotations: [_i13.AuthenticationPrincipal()],
+            ),
+          ],
+          isVoid: true,
+          invoke: _$invoke20,
+          annotations: [_i16.DeleteMapping(r'/{id}'), _i17.ResponseStatus(204)],
+        ),
+      ],
+      annotations: const [
+        _i17.RestController(),
+        _i16.RequestMapping(r'/api/notes'),
+      ],
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors11,
+      ),
+    ),
   ],
   resources: const {
     r'application.yml': _i1.EmbeddedResource.text(
-      '# The example\'s bot: its token from the environment, never from a file\n# of the repository; Telegram\'s test environment.\nspring:\n  application:\n    name: notes-bot\n  telegram:\n    bot:\n      token: \${TELEGRAM_BOT_TOKEN:}\n      environment: test\n      # The menu and the profile in more languages: add\n      # lib/resources/messages_<language>.properties and list them here\n      # (the texts in braces are keys of the messages).\n      # languages: [de, pt-br]\n      profile:\n        name: Notes\n        description: \'{bot.description}\'\n        short-description: \'{bot.short-description}\'\n      # The bot\'s settings (setMySettings), applied when one is set:\n      # settings:\n      #   supports-inline-queries: true\n      #   inline-query-placeholder: Search your notes\n      # The users who may send /stats (their Telegram ids):\n      # admins: [123456789]\n      # A webhook instead of long polling (add spring_boot_starter_web to\n      # the dependencies; Telegram needs a public HTTPS address):\n      # updates: webhook\n      # webhook:\n      #   url: https://bot.example.com/telegram\n      #   secret-token: \${TELEGRAM_WEBHOOK_SECRET}\n',
+      '# The example\'s bot: its token from the environment, never from a file\n# of the repository; Telegram\'s test environment.\nspring:\n  application:\n    name: notes-bot\n  telegram:\n    bot:\n      token: \${TELEGRAM_BOT_TOKEN:}\n      environment: test\n      # The menu and the profile in more languages: add\n      # lib/resources/messages_<language>.properties and list them here\n      # (the texts in braces are keys of the messages).\n      # languages: [de, pt-br]\n      profile:\n        name: Notes\n        description: \'{bot.description}\'\n        short-description: \'{bot.short-description}\'\n      # The bot\'s settings (setMySettings), applied when one is set:\n      # settings:\n      #   supports-inline-queries: true\n      #   inline-query-placeholder: Search your notes\n      # The users who may send /stats (their Telegram ids):\n      # admins: [123456789]\n      # A webhook instead of long polling (add spring_boot_starter_web to\n      # the dependencies; Telegram needs a public HTTPS address):\n      # updates: webhook\n      # webhook:\n      #   url: https://bot.example.com/telegram\n      #   secret-token: \${TELEGRAM_WEBHOOK_SECRET}\n    # The notes Mini App (example/telegram_notes_app, built with\n    # `flutter build web --wasm`): its endpoints under /api need\n    # Telegram\'s init data; this server serves its build too. Its public\n    # address is what Telegram opens (a tunnel to this machine in\n    # development; Telegram\'s test environment allows plain HTTP).\n    mini-app:\n      enabled: true\n      url: \${TELEGRAM_MINI_APP_URL:}\n      static-location: ../example/telegram_notes_app/build/web\n',
     ),
     r'messages.properties': _i1.EmbeddedResource.text(
-      'start.greeting=Send /note <text> to add a note, /list to see them.\ncommands.start=Start\ncommands.note=Add a note\ncommands.donate=Support the bot\nbot.description=Keeps your notes: /note adds one, /list shows them.\nbot.short-description=Your notes, in a chat.\nalbum.saved=Saved {0} photos as note #{1}\ndonation.title=Donation\ndonation.description=Five stars for the notes bot\ndonation.unknown=This invoice is unknown\ndonation.thanks=Thank you for {0} stars!\n',
+      "start.greeting=Send /note <text> to add a note, /list to see them.\ncommands.start=Start\ncommands.note=Add a note\ncommands.donate=Support the bot\nbot.description=Keeps your notes: /note adds one, /list shows them.\nbot.short-description=Your notes, in a chat.\nalbum.saved=Saved {0} photos as note #{1}\ndonation.title=Donation\ndonation.description=Five stars for the notes bot\ndonation.unknown=This invoice is unknown\ndonation.thanks=Thank you for {0} stars!\ncommands.app=Your notes, in an app\napp.open=Your notes, in an app:\napp.button=Open\napp.unset=The Mini App's address is not set (TELEGRAM_MINI_APP_URL).\n",
     ),
   },
+  introspections: [..._i18.$applicationIntrospections],
 );
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
@@ -663,52 +797,65 @@ _i1.BeanModule get $application => _i1.BeanModule(
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i13.springBootAutoConfiguration,
-    _i14.springBootStarterLoggingAutoConfiguration,
-    _i15.springBootStarterRestclientAutoConfiguration,
+    _i19.springBootAutoConfiguration,
+    _i20.springBootStarterLoggingAutoConfiguration,
+    _i21.springBootStarterRestclientAutoConfiguration,
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramAutoConfiguration,
+      _i22.springBootStarterTelegramAutoConfiguration,
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramCommandsAutoConfiguration,
+      _i22.springBootStarterTelegramCommandsAutoConfiguration,
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramHealthAutoConfiguration,
+      _i22.springBootStarterTelegramHealthAutoConfiguration,
+    if ((const bool.fromEnvironment('dart.library.js_interop') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i22.springBootStarterTelegramMiniAppClientAutoConfiguration,
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramObservationAutoConfiguration,
+      _i22.springBootStarterTelegramMiniAppServerAutoConfiguration,
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramPollingAutoConfiguration,
+      _i22.springBootStarterTelegramObservationAutoConfiguration,
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramRateLimitAutoConfiguration,
+      _i22.springBootStarterTelegramPollingAutoConfiguration,
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramSecurityAutoConfiguration,
+      _i22.springBootStarterTelegramRateLimitAutoConfiguration,
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramSettingsAutoConfiguration,
-    _i17.springSecurityCoreAutoConfiguration,
+      _i22.springBootStarterTelegramSecurityAutoConfiguration,
+    if (((const bool.fromEnvironment('dart.library.io') &&
+            !const bool.fromEnvironment('dart.library.ui')) ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i22.springBootStarterTelegramSettingsAutoConfiguration,
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i23.springBootStarterWebAutoConfiguration,
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i23.springBootStarterWebRateLimitAutoConfiguration,
+    _i24.springSecurityCoreAutoConfiguration,
   ],
   autoConfigurationMetadata: {
-    _i15.springBootStarterRestclientAutoConfiguration:
+    _i21.springBootStarterRestclientAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramAutoConfiguration:
+      _i22.springBootStarterTelegramAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [
               r'springBootStarterRestclientAutoConfiguration',
@@ -718,14 +865,14 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramCommandsAutoConfiguration:
+      _i22.springBootStarterTelegramCommandsAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [r'springBootStarterTelegramAutoConfiguration'],
           ),
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramHealthAutoConfiguration:
+      _i22.springBootStarterTelegramHealthAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [
               r'springBootStarterTelegramAutoConfiguration',
@@ -733,40 +880,65 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
               r'springBootStarterTelegramWebhookAutoConfiguration',
             ],
           ),
+    if ((const bool.fromEnvironment('dart.library.js_interop') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i22.springBootStarterTelegramMiniAppClientAutoConfiguration:
+          const _i1.AutoConfigurationModule(
+            after: [r'springBootStarterRestclientAutoConfiguration'],
+          ),
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramObservationAutoConfiguration:
+      _i22.springBootStarterTelegramMiniAppServerAutoConfiguration:
+          const _i1.AutoConfigurationModule(
+            after: [
+              r'springBootStarterTelegramSecurityAutoConfiguration',
+              r'springBootStarterSecurityAutoConfiguration',
+            ],
+          ),
+    if (((const bool.fromEnvironment('dart.library.io') &&
+            !const bool.fromEnvironment('dart.library.ui')) ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i22.springBootStarterTelegramObservationAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [r'springBootStarterTelegramAutoConfiguration'],
           ),
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramPollingAutoConfiguration:
+      _i22.springBootStarterTelegramPollingAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [r'springBootStarterTelegramAutoConfiguration'],
           ),
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramRateLimitAutoConfiguration:
+      _i22.springBootStarterTelegramRateLimitAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [r'springBootStarterTelegramSecurityAutoConfiguration'],
           ),
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramSecurityAutoConfiguration:
+      _i22.springBootStarterTelegramSecurityAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [r'springBootStarterTelegramAutoConfiguration'],
           ),
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterTelegramSettingsAutoConfiguration:
+      _i22.springBootStarterTelegramSettingsAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [r'springBootStarterTelegramAutoConfiguration'],
+          ),
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i23.springBootStarterWebRateLimitAutoConfiguration:
+          const _i1.AutoConfigurationModule(
+            after: [
+              r'springBootStarterDataAutoConfiguration',
+              r'springBootStarterSupabaseAutoConfiguration',
+            ],
           ),
   },
   dartDefines: _$dartDefines,

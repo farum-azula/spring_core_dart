@@ -12,7 +12,9 @@ import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_wasm_allow_list.dart';
+import 'package:spring_core_dart_generator/src/packages.dart';
 
 /// Writes the Flutter web dev server's `web_dev_config.yaml` from the
 /// `spring.flutter.web.*` properties in `lib/resources/`.
@@ -238,7 +240,9 @@ final class WebDevConfigBuilder implements Builder {
 // policy of spa mode lets them run: the page loader's when the app has a
 // splash (or the script of `wasm-allow-list` without one), the swipe
 // block's with `spring.flutter.web.page.swipe-to-close:
-// false`, the pixel ratio block's with `max-pixel-ratio`.
+// false` (or a page part that keeps the page open), the pixel ratio
+// block's with `max-pixel-ratio`, and what the packages' page parts need
+// (Telegram's script and its early script).
 Future<List<String>> _pageLoaderHashes(
   BuildStep buildStep,
   Map<String, String> texts,
@@ -276,16 +280,25 @@ Future<List<String>> _pageLoaderHashes(
   } on Exception {
     wasmAllowList = null;
   }
-  return [
+  Environment? environment;
+  try {
+    environment = readPlatformEnvironment(texts, profiles: const ['web']);
+  } on Exception {
+    environment = null;
+  }
+  final parts = await WebPageParts.of(buildStep, environment, webPageParts);
+  final keepsPageOpen = parts.any((p) => p.block?.keepsPageOpen ?? false);
+  return {
+    for (final (part: _, :block) in parts) ...?block?.scriptSources,
     if (set != null && WebPageLoader.hasSplash(set))
       WebPageHead.hashOf(WebPageLoader.scriptFor(wasmAllowList: wasmAllowList))
     else if (wasmAllowList != null)
       WebPageHead.hashOf(WebPageLoader.wasmScript(wasmAllowList)),
-    if (page('swipe-to-close') == 'false')
+    if (page('swipe-to-close') == 'false' || keepsPageOpen)
       WebPageHead.hashOf(WebPageHead.swipeScript),
     if (max != null && max >= 1)
       WebPageHead.hashOf(WebPageHead.pixelRatioScript(max)),
-  ];
+  }.toList();
 }
 
 /// Reads, writes and deletes the `web_dev_config.yaml` of a package for

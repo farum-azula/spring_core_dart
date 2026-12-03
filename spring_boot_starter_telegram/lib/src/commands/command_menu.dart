@@ -122,7 +122,7 @@ final class CommandMenuRegistrar
   /// than 100 commands in one list.
   @override
   void afterPropertiesSet() {
-    final routes = [...handler.handler.handlers]
+    final routes = [...handler.routes]
       ..sort((a, b) => a.index.compareTo(b.index));
     for (final mapped in routes) {
       if (mapped.route case BotRoute(:final menu?)) {
@@ -164,7 +164,7 @@ final class CommandMenuRegistrar
   // Without a bot's routes there is no bot, and no menu to keep.
   @override
   Future<void> run(ApplicationArguments arguments) async {
-    if (handler.handler.handlers.isEmpty) {
+    if (!handler.hasRoutes) {
       return;
     }
     await Future.wait([

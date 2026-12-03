@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
-import 'package:spring_boot_starter_web/src/dispatcher.dart';
 import 'package:spring_boot_starter_web/src/ip_range.dart';
 import 'package:spring_boot_starter_web/src/web_logging.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';

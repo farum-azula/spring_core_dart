@@ -42,6 +42,8 @@
 //   supabase_example example/supabase/app affected (its widget tests; the
 //                    server of the example is a workspace package, tested
 //                    with `packages`)
+//   telegram_notes_app example/telegram_notes_app or the Telegram starter
+//                    affected (the Mini App's widget tests)
 //   flutter          any Flutter package
 //   family           a published Dart package of the family (the
 //                    applications of tool/check_app_dependencies.dart)
@@ -77,6 +79,7 @@ const flutterPackages = [
   'example/static_site/app',
   'example/seo_site',
   'example/supabase/app',
+  'example/telegram_notes_app',
 ];
 
 /// Changed paths (prefixes) that affect every package.
@@ -181,6 +184,9 @@ Future<void> main(List<String> args) async {
         has('example/static_site/app') || has('example/static_site/server');
     final seoSite = has('example/seo_site');
     final supabaseExample = has('example/supabase/app');
+    final telegramNotesApp =
+        has('example/telegram_notes_app') ||
+        has('spring_boot_starter_telegram');
     final anyFlutter =
         starter ||
         material ||
@@ -197,7 +203,8 @@ Future<void> main(List<String> args) async {
         showcaseCupertino ||
         staticSite ||
         seoSite ||
-        supabaseExample;
+        supabaseExample ||
+        telegramNotesApp;
     final dartPackages = ordered
         .where((p) => !flutterPackages.contains(p))
         .join(',');
@@ -224,6 +231,7 @@ Future<void> main(List<String> args) async {
         'static_site=$staticSite',
         'seo_site=$seoSite',
         'supabase_example=$supabaseExample',
+        'telegram_notes_app=$telegramNotesApp',
         'flutter=$anyFlutter',
         'family=${familyAffected(affected)}',
         'test_paths=${testPaths.join(',')}',

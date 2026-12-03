@@ -1,0 +1,6 @@
+spring:
+  telegram:
+    bot:
+      token: 123456:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw
+    mini-app:
+      enabled: true

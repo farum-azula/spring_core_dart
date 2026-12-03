@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
+
+import 'package:spring_boot_dart/spring_boot_dart.dart' show Sha256;
 
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
 import 'package:spring_boot_starter_telegram/src/client/bot_api_transport.dart';
@@ -129,6 +132,52 @@ final class TelegramTester implements BotApiTransport {
     for (final call in _calls)
       if (call.method.startsWith('editMessage')) call,
   ];
+
+  /// A token for the application in its tests
+  /// (`spring.telegram.bot.token`): [initData] signs with it.
+  static const String token = '123456:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw';
+
+  /// The init data of the Mini App opened by [from] (the [user]), signed
+  /// with [signedWith] ([token]) as Telegram signs it, for the
+  /// `Authorization: tma <initData>` of a test's request to the Mini
+  /// App's endpoints; [authDate] (now by default), [queryId],
+  /// [startParam] and [fields] go in as given.
+  ///
+  /// ```dart
+  /// final response = await mockMvc.get(
+  ///   '/api/notes',
+  ///   headers: {'Authorization': 'tma ${telegram.initData()}'},
+  /// );
+  /// ```
+  String initData({
+    User? from,
+    String signedWith = token,
+    DateTime? authDate,
+    String? queryId,
+    String? startParam,
+    Map<String, String> fields = const {},
+  }) {
+    final values = <String, String>{
+      'query_id': ?queryId,
+      'user': jsonEncode((from ?? user).toJson()),
+      'start_param': ?startParam,
+      'auth_date':
+          '${(authDate ?? DateTime.now()).millisecondsSinceEpoch ~/ 1000}',
+      ...fields,
+    };
+    final checked = (values.keys.toList()..sort())
+        .map((key) => '$key=${values[key]}')
+        .join('\n');
+    final secret = Sha256.hmac(
+      utf8.encode('WebAppData'),
+      utf8.encode(signedWith),
+    );
+    final hash = Sha256.hex(Sha256.hmac(secret, utf8.encode(checked)));
+    return [
+      for (final MapEntry(:key, :value) in {...values, 'hash': hash}.entries)
+        '${Uri.encodeQueryComponent(key)}=${Uri.encodeQueryComponent(value)}',
+    ].join('&');
+  }
 
   /// Completes when the bot first polls: it receives updates.
   Future<void> get polled => _polled.future;

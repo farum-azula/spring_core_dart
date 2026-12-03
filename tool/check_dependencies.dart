@@ -90,6 +90,7 @@ const flutterPackages = [
   'example/seo_site',
   'example/supabase/app',
   'example/ai_chat',
+  'example/telegram_notes_app',
 ];
 
 /// Dart-team packages that [repositoryOnly] packages may depend on anyway,
@@ -342,6 +343,7 @@ const allowedPackages = {
       'seo_site_app',
       'supabase_example_app',
       'ai_chat',
+      'telegram_notes_app',
     },
   ),
   'pointycastle': AllowedPackage(

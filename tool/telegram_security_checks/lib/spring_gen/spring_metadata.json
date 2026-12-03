@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "package": "telegram_security_checks",
+  "properties": [],
+  "hints": [],
+  "beans": [
+    {
+      "name": "adminController",
+      "type": "AdminController",
+      "types": [
+        "AdminController"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "bin/main.dart",
+      "line": 30,
+      "injects": [],
+      "members": [
+        {
+          "name": "admin",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "meController",
+      "type": "MeController",
+      "types": [
+        "MeController"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "bin/main.dart",
+      "line": 15,
+      "injects": [],
+      "members": [
+        {
+          "name": "me",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": [
+            "TelegramUser user"
+          ]
+        },
+        {
+          "name": "post",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": [
+            "TelegramUser user"
+          ]
+        }
+      ]
+    }
+  ],
+  "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterOauth2ClientAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration",
+    "springBootStarterSecurityAutoConfiguration",
+    "springBootStarterSecurityOAuth2ClientAutoConfiguration",
+    "springBootStarterTelegramAutoConfiguration",
+    "springBootStarterTelegramCommandsAutoConfiguration",
+    "springBootStarterTelegramHealthAutoConfiguration",
+    "springBootStarterTelegramMiniAppClientAutoConfiguration",
+    "springBootStarterTelegramMiniAppServerAutoConfiguration",
+    "springBootStarterTelegramObservationAutoConfiguration",
+    "springBootStarterTelegramPollingAutoConfiguration",
+    "springBootStarterTelegramRateLimitAutoConfiguration",
+    "springBootStarterTelegramSecurityAutoConfiguration",
+    "springBootStarterTelegramSettingsAutoConfiguration",
+    "springBootStarterWebAutoConfiguration",
+    "springBootStarterWebRateLimitAutoConfiguration",
+    "springSecurityCoreAutoConfiguration"
+  ]
+}

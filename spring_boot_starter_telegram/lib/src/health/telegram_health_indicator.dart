@@ -51,7 +51,7 @@ final class TelegramHealthIndicator extends AbstractHealthIndicator {
 
   @override
   Future<void> doHealthCheck(HealthBuilder builder) async {
-    if (handler.handler.handlers.isEmpty) {
+    if (!handler.hasRoutes) {
       builder.unknown().withDetail('reason', 'the bot has no routes');
       return;
     }

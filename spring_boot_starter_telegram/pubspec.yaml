@@ -30,5 +30,8 @@ dev_dependencies:
   dart_style: ^3.1.0
   html: ^0.15.7
   spring_boot_starter_test: ^0.11.0
+  # The example's server: the Mini App's endpoints and its front, and the
+  # webhook's tests.
+  spring_boot_starter_web: ^0.11.0
   spring_core_dart_generator: ^0.11.0
   test: ^1.33.0

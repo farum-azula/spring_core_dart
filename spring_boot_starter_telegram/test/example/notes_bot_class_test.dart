@@ -12,7 +12,10 @@ import 'package:test/test.dart';
 
 import '../spring_gen/example/notes_bot_class.test.spring.dart';
 
-@SpringBootTest(application: 'example/example.dart')
+@SpringBootTest(
+  application: 'example/example.dart',
+  properties: {'spring.telegram.bot.token': TelegramTester.token},
+)
 class NotesBotTest {
   /// Replaces the Bot API: no network, no token.
   @TestBean(type: BotApiTransport)
@@ -36,6 +39,21 @@ class NotesBotTest {
     await telegram.command('/list');
     await telegram.press('○ jam');
     expect(telegram.callbackAnswer?.text, 'Done');
+  }
+
+  /// The Mini App's endpoints, in memory.
+  @Autowired()
+  late MockMvc mvc;
+
+  @Test("the Mini App's notes need init data")
+  Future<void> miniApp() async {
+    await mvc.get('/api/notes').andExpect(status: 401);
+    await mvc
+        .get(
+          '/api/notes',
+          headers: {'Authorization': 'tma ${telegram.initData()}'},
+        )
+        .andExpect(status: 200);
   }
 
   /// Waits for the albums being collected.

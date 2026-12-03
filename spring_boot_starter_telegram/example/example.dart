@@ -4,7 +4,9 @@
 // a shared contact is noted, an album of photos is saved at once, and
 // /stats answers the admins only (spring.telegram.bot.admins). `@bot
 // milk` in any chat finds the sender's notes (inline mode), and /donate
-// sends an invoice in Telegram Stars. The answers are messages
+// sends an invoice in Telegram Stars; /app opens the notes Mini App
+// (example/telegram_notes_app), whose endpoints are this server's
+// (/api/notes, the same notes). The answers are messages
 // (lib/resources/messages.properties), read in the sender's language
 // once a messages_<language>.properties is there.
 // The same routes as functions sit beside it: /ping and a shared
@@ -14,48 +16,22 @@
 //   TELEGRAM_BOT_TOKEN=<the test bot's token> dart run example/example.dart
 import 'package:spring_boot_starter_telegram/spring_boot_starter_telegram.dart';
 
+import 'notes.dart';
 import 'spring_gen/example.spring.dart';
 
 @SpringBootApplication()
 void main(List<String> args) => runApplication(args);
 
-/// A note of a user.
-final class Note {
-  Note(this.id, this.text);
-
-  final int id;
-  final String text;
-  bool done = false;
-}
-
-/// The notes of every user, in memory.
-@Service()
-class Notes {
-  final _byUser = <int, List<Note>>{};
-  var _next = 1;
-
-  List<Note> of(int user) => _byUser[user] ??= [];
-
-  Note add(int user, String text) {
-    final note = Note(_next++, text);
-    of(user).add(note);
-    return note;
-  }
-
-  Note? find(int user, int id) =>
-      of(user).where((note) => note.id == id).firstOrNull;
-
-  int get count => _byUser.values.fold(0, (sum, list) => sum + list.length);
-}
-
 /// The bot's handlers; every press's data starts with `notes:`.
 @BotController(chats: [ChatType.private], callbackPrefix: 'notes')
 class NotesBot {
-  NotesBot(this.notes, this.messages);
+  NotesBot(this.notes, this.messages, this.miniApp);
 
   final Notes notes;
 
   final BotMessages messages;
+
+  final TelegramMiniApp miniApp;
 
   static const _keyboard = ReplyKeyboardMarkup(
     keyboard: [
@@ -70,6 +46,23 @@ class NotesBot {
     chatId: chat.id,
     text: messages.get('start.greeting'),
     replyMarkup: _keyboard,
+  );
+
+  // The Mini App (example/telegram_notes_app), at
+  // spring.telegram.mini-app.url.
+  @CommandMapping('/app', description: '{commands.app}')
+  SendMessage app(Chat chat) => SendMessage(
+    chatId: chat.id,
+    text: miniApp.url == null
+        ? messages.get('app.unset')
+        : messages.get('app.open'),
+    replyMarkup: miniApp.url == null
+        ? null
+        : InlineKeyboardMarkup(
+            inlineKeyboard: [
+              [miniApp.inlineButton(messages.get('app.button'))],
+            ],
+          ),
   );
 
   @CommandMapping('/note', description: '{commands.note}')

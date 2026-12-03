@@ -113,9 +113,12 @@ export 'package:spring_web_dart/src/server/allowed_origins.dart'
 export 'package:spring_web_dart/src/server/api_version_deprecation.dart';
 export 'package:spring_web_dart/src/server/api_version_resolvers.dart';
 export 'package:spring_web_dart/src/server/api_version_strategy.dart';
+export 'package:spring_web_dart/src/server/handler_method.dart';
 export 'package:spring_web_dart/src/server/http_handler.dart';
 export 'package:spring_web_dart/src/server/server_http_request.dart';
 export 'package:spring_web_dart/src/server/server_http_response.dart';
+export 'package:spring_web_dart/src/server/static_resource_locations.dart';
+export 'package:spring_web_dart/src/server/web_filter.dart';
 export 'package:spring_web_dart/src/service/http_exchange.dart';
 export 'package:spring_web_dart/src/service/http_request_attribute.dart';
 export 'package:spring_web_dart/src/service/import_http_services.dart';

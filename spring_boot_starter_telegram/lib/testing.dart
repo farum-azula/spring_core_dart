@@ -13,4 +13,5 @@
 /// ```
 library;
 
+export 'src/mini_app/client/fake_telegram_web_app.dart';
 export 'src/testing/telegram_tester.dart';

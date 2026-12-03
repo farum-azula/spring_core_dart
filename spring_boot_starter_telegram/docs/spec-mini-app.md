@@ -31,10 +31,9 @@ App's path carries Telegram's raw init data in
 key `HMAC_SHA256(key: "WebAppData", message: token)`, the
 data-check-string of every field but `hash`, sorted, joined with `\n`),
 compared in constant time; the order of the arguments and the exclusion
-of `hash` checked against vectors written by Telegram's own clients.
-`TelegramInitDataVerifier.thirdParty(botId)` verifies the Ed25519
-`signature` with Telegram's production or test public key, for services
-without the token.
+of `hash` checked against vectors written by Telegram's own clients. The
+Ed25519 `signature` (for services without the token) is not checked:
+this is the bot's starter, and the bot has its token.
 
 **APP-4. Freshness.** `auth_date` older than
 `spring.telegram.mini-app.auth-max-age` (default 1 hour) is `401`.
@@ -149,6 +148,55 @@ first frame and again after `activated`; by hand in the test
 environment on iOS and Android, a long list scrolls down and up, and a
 swipe at the top of the list does not close the app.
 
+### As built (phase 3)
+
+Where the starter differs from the requirements above, and why:
+
+- **The build switch** `spring.telegram.mini-app.enabled` is off until
+  set (the build cannot tell that other `spring.telegram.mini-app.*`
+  keys are there); the server module also needs `hosting: self` and the
+  bot's security, and a server without the web starter fails the build.
+- **No token:** every request of the Mini App is `401` and the start
+  logs why once, as a bot without a token starts and fails at its first
+  call; it does not stop the start.
+- **APP-2, the init data goes to the page's origin only**, never to a
+  group with a base URL elsewhere (a front on another host sets the
+  group's base URL and serves the app from the server's origin, or waits
+  for a property naming the server).
+- **APP-3, vectors:** the tests sign with a token of their own and check
+  the data-check-string written out by hand; vectors of Telegram's
+  clients were checked once and are not kept (they hold a third party's
+  bot token and user). Telegram's Ed25519 `signature`, for services
+  without the token, is not checked (decided 2026-12-03).
+- **APP-2 with the web security starter:** the Mini App's authentication
+  goes into every Spring Security chain (a `Customizer<HttpSecurity>` the
+  generator writes; the starter gained those beans, Spring Security 7's
+  modular configuration): the chain's rules see the Telegram user, a
+  request without init data goes on to the chain's other logins and
+  rules, and the requests with init data are exempt from the CSRF check.
+  `tool/telegram_security_checks` tests the two together.
+- **APP-5:** the contracts the filter and the resolver implement moved
+  to spring_web_dart (a dependency on the web starter would put a web
+  server into every bot); the web starter uses the resolver beans.
+- **APP-6:** `answerWebAppQuery`, `savePreparedInlineMessage`,
+  `savePreparedKeyboardButton` are the client's methods and `WebAppData`
+  a message's content by type, as the model already had them.
+- **APP-7:** the address and the buttons are a bean, `TelegramMiniApp`
+  (`inlineButton`, `keyboardButton`, `menuButton`), not static
+  constructors: the address is a property; `menu-button-text` names the
+  menu button.
+- **APP-14:** the QR scanner, biometrics, location, sensors, the home
+  screen, the emoji status and downloads are not beans yet.
+- **The example** is two packages: the bot and the endpoints in the
+  starter's `example/`, the Flutter front in
+  `example/telegram_notes_app`. One package with `bin/main.dart` and
+  `lib/main.dart` needs the generator to scan each entry's own roots (both
+  scan the whole `lib/` today, so the front would reach the server and
+  the server Flutter); left for later.
+- **Acceptance on devices** (the menu button in the test environment,
+  the live theme, the swipe on iOS and Android) is by hand with the
+  owner's bot.
+
 ## Phase 4 (Telegram Serverless)
 
 **APP-15.** With `hosting: telegram` the front is the `static/` of the
@@ -161,7 +209,7 @@ not change.
 ## Tests
 
 - Server side: init data vectors (valid, changed, expired, another bot's
-  token, missing `hash`, the Ed25519 path with the test key); endpoints
+  token, missing `hash`); endpoints
   through `MockMvc` with a signed init data helper
   (`TelegramTester.initData(user:)`).
 - Flutter side: widget tests with a fake bridge (theme changes, back and

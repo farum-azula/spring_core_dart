@@ -14,7 +14,6 @@ import 'dart:typed_data' as _i11;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_dart/src/ratelimit/rate_limiter.dart' as _i29;
-import 'package:spring_boot_starter_web/src/dispatcher.dart' as _i24;
 import 'package:spring_boot_starter_web/src/handler_method.dart' as _i32;
 import 'package:spring_boot_starter_web/src/isolates/isolate_scaler.dart'
     as _i17;
@@ -31,6 +30,7 @@ import 'package:spring_web_dart/src/problem_detail.dart' as _i8;
 import 'package:spring_web_dart/src/response_entity.dart' as _i5;
 import 'package:spring_web_dart/src/server/server_http_request.dart' as _i9;
 import 'package:spring_web_dart/src/server/server_http_response.dart' as _i25;
+import 'package:spring_web_dart/src/server/web_filter.dart' as _i24;
 import 'package:spring_web_dart/src/service/http_exchange.dart' as _i31;
 import 'package:spring_web_dart/src/sse/event_stream.dart' as _i6;
 

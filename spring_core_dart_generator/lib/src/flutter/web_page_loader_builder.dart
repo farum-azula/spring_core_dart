@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:build/build.dart' hide Resource;
 import 'package:spring_core_dart/core.dart'
     show
+        Environment,
         InsecureConnectionException,
         RemoteAddress,
         RemoteAddressPolicy,
@@ -18,7 +19,9 @@ import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_cache_headers.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_wasm_allow_list.dart';
+import 'package:spring_core_dart_generator/src/packages.dart';
 import 'package:yaml/yaml.dart';
 
 /// Reads and writes the files of the app's own directory (not `lib/`)
@@ -253,21 +256,32 @@ final class WebPageLoaderBuilder implements Builder {
     final colors = set == null
         ? null
         : WebPageLoader.pageColors(set, diagnostics);
+    // The blocks of the packages' parts (Telegram's script), before the
+    // swipe block, which one of them may require.
+    final parts = await WebPageParts.of(
+      buildStep,
+      _browserEnvironment(texts),
+      webPageParts,
+    );
+    final keepsPageOpen = parts.any((p) => p.block?.keepsPageOpen ?? false);
     final updated = loaded == null
         ? null
         : WebPageHead.translate(
             WebPageHead.pixelRatio(
               WebPageHead.swipe(
-                WebPageHead.html(
-                  loaded,
-                  title: app.title,
-                  description: app.description,
-                  themeColor: colors?.primary,
-                  backgroundColor: colors?.surface,
-                  darkThemeColor: colors?.darkPrimary,
-                  darkBackgroundColor: colors?.darkSurface,
+                WebPageParts.apply(
+                  WebPageHead.html(
+                    loaded,
+                    title: app.title,
+                    description: app.description,
+                    themeColor: colors?.primary,
+                    backgroundColor: colors?.surface,
+                    darkThemeColor: colors?.darkPrimary,
+                    darkBackgroundColor: colors?.darkSurface,
+                  ),
+                  parts,
                 ),
-                swipeToClose: app.swipeToClose,
+                swipeToClose: app.swipeToClose && !keepsPageOpen,
               ),
               max: app.maxPixelRatio,
             ),
@@ -288,6 +302,16 @@ final class WebPageLoaderBuilder implements Builder {
           'Wrote ${WasmAllowList.property} into $pagePath.',
         _ => 'Wrote the page loader of the splash into $pagePath.',
       });
+    }
+  }
+
+  // The configuration as the app reads it in a browser; `null` when it
+  // cannot be read (its own builders say why).
+  static Environment? _browserEnvironment(Map<String, String> texts) {
+    try {
+      return readPlatformEnvironment(texts, profiles: const ['web']);
+    } on Exception {
+      return null;
     }
   }
 

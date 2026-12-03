@@ -309,6 +309,22 @@ class Payments {
       );
     });
 
+    test('the Mini App without the web starter fails the build', () async {
+      final result = await _build(
+        bot,
+        configuration:
+            'spring:\n  telegram:\n    mini-app:\n      enabled: true\n',
+        pubspec:
+            'name: pkg\npublish_to: none\ndependencies:\n'
+            '  spring_boot_starter_telegram: any\n',
+      );
+      expect(result.succeeded, isFalse);
+      expect(
+        result.errors,
+        contains('spring.telegram.mini-app.enabled: true needs a web server'),
+      );
+    });
+
     test('hosting: telegram fails the build until phase 4', () async {
       final result = await _build(
         bot,

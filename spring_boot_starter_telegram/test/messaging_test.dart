@@ -291,7 +291,7 @@ void main() {
         expect(notes.calls, ['fresh []', 'byId []', 'any []']);
         expect(
           [
-            for (final h in messages.handlers)
+            for (final h in messages.handlerMethods)
               h.endpoint.description.split('.').last,
           ],
           [

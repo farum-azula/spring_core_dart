@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
-import 'package:spring_boot_starter_web/src/dispatcher.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
 
 const _log = SpringLog('spring.web.qps');

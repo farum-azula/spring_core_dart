@@ -379,24 +379,55 @@ dispatcher takes whichever is there.
 - **One server:** the bot, the endpoints and the Flutter build as
   static resources in one process and on one origin; the app's client
   calls the origin of its page unless a base URL is set.
-- **Server** (`mini_app/server/`, with the web starter): a `WebFilter`
-  on `spring.telegram.mini-app.path` verifies `Authorization: tma …`
-  (HMAC with the bot's token, or Ed25519 for third parties), checks
-  `auth_date`, and sets the request's principal to the same
-  `TelegramAuthentication` the bot uses; `TelegramInitData` is an
-  argument of the web starter's handlers (a `HandlerMethodArgumentResolver`
-  bean). The endpoints are ordinary controllers; an HTTP service
-  interface (`@HttpExchange`) can be both the controller's contract and
-  the app's client, as the web starter serves such interfaces.
+- **Server** (`mini_app/server/`, with the web starter, whose contracts
+  are spring_web_dart's): `MiniAppAuthenticationFilter`, a
+  `OncePerRequestFilter` on `spring.telegram.mini-app.path`, verifies
+  `Authorization: tma …` through `MiniAppAuthentication` (Spring's
+  converter and provider in one: `TelegramInitDataVerifier`, HMAC-SHA-256
+  under a key made from the bot's token, `Sha256` of the core; the age;
+  the bot's mappers), and runs the chain with
+  the user's `TelegramAuthentication` (the bot's
+  `SenderAuthenticationConverter`, so the same mappers give the
+  authorities) in a `telegramUpdate` scope of its own
+  (`TelegramScopes.run`); without the token every request is `401`.
+  `MiniAppArgumentResolver` (a `HandlerMethodArgumentResolver` bean)
+  gives `TelegramInitData`, `@AuthenticationPrincipal() TelegramUser` and
+  `TelegramAuthentication` to the controllers. With the web security
+  starter the filter is not on the server's filters (its bean is
+  `@ConditionalOnMissingBean.named('securityFilterChain')`): the
+  generator writes a `Customizer<HttpSecurity>` that puts it into every
+  Spring Security chain before HTTP Basic (a request without init data
+  goes on there) and exempts the requests with init data from CSRF. `TelegramMiniApp` builds
+  the address and the buttons; `MiniAppMenuButtonRegistrar` sets the menu
+  button; a `StaticResourceLocations` bean serves the front's build.
 - **Client** (`mini_app/client/`, `ModulePlatform.web`): `TelegramWebApp`
-  over `window.Telegram.WebApp` (`dart:js_interop`), its events as
-  streams; a `RestClient` customizer that adds the init data to the calls
-  of the Mini App's group; the services (popups, haptics, the three
-  storages) as beans.
-- **Flutter glue**, written by the generator into a Flutter
-  application's generated code (the starter has no Flutter): theme
-  tokens from `themeParams`, the back button bound to the navigation,
-  the main and secondary buttons as widgets, safe areas.
+  over `window.Telegram.WebApp` (`dart:js_interop` behind a conditional
+  import, a stub on the VM, `FakeTelegramWebApp` for tests), its 46
+  events as one stream with typed getters, its callback methods as
+  futures; a method a client is too old for does nothing (or fails with
+  `MiniAppUnsupportedError` when it answers). `MiniAppStart` applies the
+  start policy (expand, the vertical swipe, closing confirmation) and
+  `ready()` after the first frame. `MiniAppServiceGroups` (a
+  `RestClientHttpServiceGroupConfigurer`): a group without a base URL
+  calls the page's origin; `MiniAppInitDataInterceptor` adds the init
+  data to the calls to that origin only, and a `401` there shows the
+  prompt to reopen the app once. The services (popups, haptics, links,
+  permissions, the three storages with Telegram's limits) are beans.
+- **Flutter glue**, written by the generator's Telegram part
+  (`telegram_flutter_glue.dart`) into a Flutter application's module
+  library (the starter has no Flutter): the `TelegramMiniAppCustomizer`
+  bean, a `FlutterAppCustomizer` that wraps the app's builder, its
+  Telegram beans optional (nothing on another platform). Telegram's
+  colors become the theme `telegram` (`SpringThemes.applySource`, chosen
+  while the app follows the system), the header, background and bottom
+  bar colors follow the theme shown; the insets become `MediaQuery`
+  padding, the stable height caps the app's; `MiniAppStart.firstFrame()`
+  after the first frame; the start parameter opens the route of that
+  name (or path); with the navigation starter the back button shows
+  while `Navigation.canPop` and pops through the router, the settings
+  button opens `settings-route` (which without it fails the build).
+  `MiniAppButtons`, `MainButton` and `SecondaryButton` are classes of the
+  generated library: a screen imports it for them.
 - **The page:** Telegram's script, the early script (`expand`,
   `disableVerticalSwipes`) and the Flutter starter's swipe block, written
   into `web/index.html` with their hashes in the page's
@@ -533,6 +564,22 @@ Found while designing; each goes into the framework, not around it:
    starter reads it on controllers, this starter on a bot's handlers;
    `spring_boot_starter_web` re-exports it through `spring_boot_dart`,
    and the generator places it by its new URL.
+5. **The server's filter and argument resolver contracts move to
+   `spring_web_dart`** (phase 3): `WebFilter`, `WebFilterChain`,
+   `OncePerRequestFilter`, `HandlerMethod`, `MethodParameter`,
+   `HandlerMethodArgumentResolver`. A dependency on the web starter would
+   put a web server into every bot (an application gets the
+   auto-configuration of every package it reaches); the web starter
+   re-exports them and now uses `HandlerMethodArgumentResolver` beans
+   besides its `WebMvcConfigurer`s'.
+6. **`StaticResourceLocations`** (spring_web_dart, phase 3): a bean adds
+   directories to the web starter's default static resources; the Mini
+   App's build (`spring.telegram.mini-app.static-location`) is served
+   that way.
+7. **A web page extension point in the generator** (phase 3, item 2):
+   `WebPagePart`s write blocks into a Flutter app's `web/index.html` with
+   what its policy allows; the Telegram part's is Telegram's script, the
+   early script and the required swipe block.
 
 ## Order of work (phase 1)
 

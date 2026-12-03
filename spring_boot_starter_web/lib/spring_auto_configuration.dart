@@ -14,7 +14,6 @@ import 'package:spring_boot_starter_web/src/api_versioning.dart';
 import 'package:spring_boot_starter_web/src/config/config.dart';
 import 'package:spring_boot_starter_web/src/config/web_properties.dart';
 import 'package:spring_boot_starter_web/src/debug/request_rate.dart';
-import 'package:spring_boot_starter_web/src/dispatcher.dart';
 import 'package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart';
 import 'package:spring_boot_starter_web/src/web_auto_configuration.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';

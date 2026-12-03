@@ -1,0 +1,17 @@
+# The notes Mini App. Telegram's script, the early script that keeps a
+# swipe from closing the app and the swipe block go into web/index.html
+# at each build (spring.telegram.mini-app.enabled).
+spring:
+  application:
+    name: telegram-notes-app
+  telegram:
+    mini-app:
+      enabled: true
+  flutter:
+    app:
+      type: material
+      title: Notes
+      description: The notes of the Telegram starter's example bot.
+      debug-banner: false
+    theme:
+      seed-color: '#2AABEE'

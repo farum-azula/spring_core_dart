@@ -1,0 +1,21 @@
+name: telegram_security_checks
+description: "An application with the Telegram starter's Mini App and the web security starter together, which the tests of their working together run (test/)."
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+resolution: workspace
+
+# The Mini App's endpoints (the Telegram and web starters) and Spring
+# Security's filter chain (the security starter), in one application.
+dependencies:
+  spring_boot_starter_security: ^0.11.0
+  spring_boot_starter_telegram: ^0.11.0
+  spring_boot_starter_web: ^0.11.0
+
+dev_dependencies:
+  build_runner: ^2.17.0
+  spring_boot_starter_test: ^0.11.0
+  spring_core_dart_generator: ^0.11.0
+  test: ^1.33.0

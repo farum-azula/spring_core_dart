@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_web/src/cors.dart' show addVary;
-import 'package:spring_boot_starter_web/src/handler_method.dart';
 import 'package:spring_boot_starter_web/src/request_timeout.dart';
 import 'package:spring_boot_starter_web/src/sse_emitter.dart';
 import 'package:spring_boot_starter_web/src/web_exceptions.dart';

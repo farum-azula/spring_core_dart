@@ -1,5 +1,4 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
-import 'package:spring_boot_starter_web/src/dispatcher.dart';
 import 'package:spring_boot_starter_web/src/handler_method.dart';
 import 'package:spring_boot_starter_web/src/ratelimit/rate_limiter.dart';
 import 'package:spring_boot_starter_web/src/request_mapping.dart';
