@@ -260,7 +260,7 @@ Provide the query variants separated by newlines.
 
 Original query: {query}
 
-RagQuery variants:
+Query variants:
 ''';
 
   /// The model's client.
@@ -421,7 +421,7 @@ Follow these rules:
 1. If the answer is not in the context, just say that you don't know.
 2. Avoid statements like "Based on the context..." or "The provided information...".
 
-RagQuery: {query}
+Query: {query}
 
 Answer:
 ''';

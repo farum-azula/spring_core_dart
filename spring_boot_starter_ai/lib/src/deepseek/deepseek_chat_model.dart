@@ -148,6 +148,7 @@ final class DeepSeekChatModel implements ChatModel {
         'default), and topP is mostly ignored: disable thinking to use them',
       );
     }
+    final tools = openAiTools(options.toolCallbacks) ?? options.tools;
     return DeepSeekChatRequest(
       model: model,
       messages: deepSeekMessages(prompt.messages),
@@ -159,8 +160,9 @@ final class DeepSeekChatModel implements ChatModel {
       topP: options.topP,
       logprobs: options.logprobs,
       topLogprobs: options.topLogprobs,
-      tools: openAiTools(options.toolCallbacks) ?? options.tools,
-      toolChoice: options.toolChoice?.value,
+      tools: tools,
+      // A choice without tools is refused: sent only with them.
+      toolChoice: tools?.isEmpty ?? true ? null : options.toolChoice?.value,
       thinking: options.thinking,
       reasoningEffort: options.reasoningEffort,
     );

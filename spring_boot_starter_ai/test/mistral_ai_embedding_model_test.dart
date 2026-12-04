@@ -153,14 +153,17 @@ void main() {
       );
     await _runner(server, [
       'spring.ai.mistralai.embedding.encoding-format=base64',
+      'spring.ai.mistralai.embedding.dimensions=256',
     ]).runAsync((context) async {
       expect(context.startupFailure, isNull);
       final model = context.getBean<EmbeddingModel>();
+      expect(await model.dimensions(), 256);
       final response = await model.embedForResponse(['Dune']);
       expect(_json(server.lastRequest), {
         'model': 'mistral-embed',
         'input': ['Dune'],
         'encoding_format': 'base64',
+        'output_dimension': 256,
       });
       expect(response.results.single.output, [0.5, -2.0]);
 

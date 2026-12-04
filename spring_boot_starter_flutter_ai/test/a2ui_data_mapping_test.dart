@@ -170,4 +170,47 @@ void main() {
     expect(find.text('Paperback'), findsOneWidget);
     expect(errors, isEmpty);
   });
+
+  testWidgets("ui.child of data that is no child of this component (its "
+      "parent's) throws, instead of drawing the parent inside it", (
+    tester,
+  ) async {
+    final failures = <Object>[];
+    final catalog = A2uiCatalog(
+      [
+        A2uiComponent<BookCard>(
+          (card, ui) => Column(
+            children: [Text(card.title), ...ui.children(card.editions)],
+          ),
+        ),
+        A2uiComponent<BookEdition>((edition, ui) {
+          try {
+            return ui.child(ui.parent<BookCard>()!);
+          } on ArgumentError catch (error) {
+            failures.add(error);
+            return Text(edition.format);
+          }
+        }),
+      ],
+      ObjectMapper(
+        introspector: Introspector(introspections: $application.introspections),
+      ),
+      id: 'own:a2ui/v1',
+    );
+    SurfaceModel<ComponentImplementation>? surface;
+    final processor = processorOf(
+      catalog,
+      created: (created) => surface = created,
+    );
+    addTearDown(processor.dispose);
+    processor.processMessages([createSurface(catalog.id, _card())]);
+    await showSurface(tester, surface!);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Hardcover'), findsOneWidget);
+    expect(failures, hasLength(2));
+    expect(
+      '${failures.first}',
+      contains("is not the data of one of this component's children"),
+    );
+  });
 }

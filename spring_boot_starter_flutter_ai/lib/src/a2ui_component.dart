@@ -199,6 +199,8 @@ final class A2uiComponentContext {
     void Function()? Function(Object action)? run,
     bool Function(Object data)? write,
     this._parent,
+    this._owner,
+    this._parents,
   }) : _runner = run,
        _writer = write;
 
@@ -211,6 +213,11 @@ final class A2uiComponentContext {
   final void Function()? Function(Object action)? _runner;
   final bool Function(Object data)? _writer;
   final Object? _parent;
+
+  // The data of the component built, and the parent data of each node:
+  // what tells this component's children from other components' data.
+  final Object? _owner;
+  final Expando<Object>? _parents;
 
   /// Writes the `@A2uiBinding` fields of [data] that changed since the
   /// component was built to the paths the model bound them to in the
@@ -261,11 +268,14 @@ final class A2uiComponentContext {
   /// of another component's class (`ui.child(shelf.featured)` in the
   /// class's example), drawn by that component's builder and keyed by its
   /// node. [child] must be the data of one of this component's children:
-  /// an object the catalog did not build as a component's data throws an
-  /// [ArgumentError].
+  /// any other object (one the catalog did not build, the data of this
+  /// component's parent or of a component elsewhere) throws an
+  /// [ArgumentError], instead of drawing that component inside this one.
   Widget child(Object child) {
     final node = _nodes[child];
-    if (node == null) {
+    final parents = _parents;
+    if (node == null ||
+        (parents != null && !identical(parents[node], _owner))) {
       throw ArgumentError.value(
         child,
         'child',

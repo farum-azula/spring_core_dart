@@ -550,13 +550,19 @@ void main() {
           helper.prompts.first.userMessage!.text,
           contains('books about dunes'),
         );
+        // The expander's prompt, Spring AI's text.
+        expect(
+          helper.lastPrompt.userMessage!.text,
+          endsWith('Original query: sand desert\n\nQuery variants:\n'),
+        );
         final documents =
             response!.metadata.values[RetrievalAugmentationAdvisor
                     .documentContextKey]!
                 as List<Document>;
         expect(documents.map((d) => d.id), ['dune', 'moby']);
         final user = model.lastPrompt.userMessage!.text;
-        expect(user, contains('RagQuery: books about dunes'));
+        expect(user, contains('Query: books about dunes'));
+        expect(user, isNot(contains('RagQuery')));
         expect(user, contains('Context information is below.'));
       },
     );

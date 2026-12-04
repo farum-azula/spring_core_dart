@@ -565,6 +565,12 @@ _i1.BeanModule get $mistralAiEmbeddingBeans => _i1.BeanModule(
             returnType: r'MistralAiEmbeddingEncodingFormat',
           ),
           _i1.MethodSignature.of(
+            r'dimensions',
+            _$target4,
+            kind: _i1.MemberKind.getter,
+            returnType: r'int',
+          ),
+          _i1.MethodSignature.of(
             r'metadataMode',
             _$target4,
             kind: _i1.MemberKind.getter,
@@ -593,6 +599,12 @@ _i1.BeanModule get $mistralAiEmbeddingBeans => _i1.BeanModule(
             _$target4,
             kind: _i1.MemberKind.setter,
             returnType: r'MistralAiEmbeddingEncodingFormat',
+          ),
+          _i1.MethodSignature.of(
+            r'dimensions',
+            _$target4,
+            kind: _i1.MemberKind.setter,
+            returnType: r'int',
           ),
           _i1.MethodSignature.of(
             r'metadataMode',

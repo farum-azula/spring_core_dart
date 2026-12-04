@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Fix: `ui.child` (and `ui.children`) throws an `ArgumentError` for data that is no child of the component (its parent's, a component's elsewhere); it drew that component inside this one, its parent recursing into itself.
+- An `A2uiActionHandler` of a context class no component has an `@A2uiAction` field of stops the start: it would never run.
+- Fix: the start-up errors of `@A2uiBinding` and `@A2uiAction` fields name the class, also of a component given a `name:`, and the one of a data class that is no `@Introspected` class names `A2uiComponent<T>` (it printed an empty name).
+- Fix: the `sent` entry of a surface's function call says `function <name>`; it was the message's runtime type, minified in a release web build.
 - Docs: the README is a guide: a quick start (the weather card on a local Ollama), then a section per feature (why, examples written both ways, what fails or is refused, the properties, a link to the site's page), every example checked by the analyzer; the example's README is the whole app, with the same catalog built in code. The dartdoc's examples are complete (no `BookCardView`, `...` or `mapper` from nowhere), and its statements that the code contradicted are corrected (constraints go into a property's description; the catalog bean takes the action handlers, the `ObjectMapper` and the validator too; text after an A2UI block starts a new entry; and others).
 
 ## 0.11.0

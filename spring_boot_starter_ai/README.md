@@ -1652,8 +1652,9 @@ Groq needs). A whole answer's rate limits are in
 **The Responses API** is always stateless (`store: false`, the
 reasoning's encrypted content asked for and sent back), its first system
 message the `instructions`. It takes PDFs and other files, the tool
-choice, `include`, `truncation`, `verbosity`, `metadata` and the tools
-OpenAI runs on its servers (`WebSearchTool`, `FileSearchTool`,
+choice, strict function tools (`strict: true`: each schema made strict,
+as for Chat Completions), `include`, `truncation`, `verbosity`,
+`metadata` and the tools OpenAI runs on its servers (`WebSearchTool`, `FileSearchTool`,
 `CodeInterpreterTool`, `RemoteMcpTool`, `ImageGenerationTool`,
 `hosted-tools.*`), whose calls come back as `UnknownPart`s.
 
@@ -1890,7 +1891,9 @@ DeepSeek in OpenAI's format (`DeepSeekApi`), as the `deepSeekChatModel`
 bean. `reasoning_content` is read back and sent back (DeepSeek needs it
 after a tool call); thinking and its effort, tools (the application's
 own too) and the tool choice, images, JSON mode and log probabilities
-are options; the penalties and top-k are not sent. Chat prefix
+are options (the tool choice also a property, `chat.tool-choice`:
+`auto`, `none` or `required`, sent only with tools); the penalties and
+top-k are not sent. Chat prefix
 completion (DeepSeek's beta) goes to `/beta` for a last
 `AssistantMessage` marked `DeepSeekChatModel.prefixMetadataKey`; both
 paths are properties (`chat.completions-path`, `chat.beta-prefix-path`).
@@ -2999,7 +3002,7 @@ checks an adapter ([Testing](#testing), [Local models](#local-models)).
 | `spring.ai.openai.embedding.model` | none (required) | Such as `text-embedding-3-small`; also `dimensions`, `encoding-format`, `user`, and `base-url`, `api-key` over `spring.ai.openai.*` |
 | `spring.ai.openai.embedding.metadata-mode` | `embed` | The metadata a document is embedded with (Mistral AI's too) |
 | `spring.ai.ollama.embedding.model` | none (required) | Such as `nomic-embed-text`; also `truncate`, `keep-alive` (Ollama's defaults) |
-| `spring.ai.mistralai.embedding.model` | none (required) | Such as `mistral-embed`; also `encoding-format` |
+| `spring.ai.mistralai.embedding.model` | none (required) | Such as `mistral-embed`; also `encoding-format`, and `dimensions` (sent as `output_dimension`, for models that take it, such as `codestral-embed`) |
 | `spring.ai.google.genai.embedding.text.model` | none (required) | Such as `gemini-embedding-001`; also `task-type`, `title`, `dimensions`, `auto-truncate` (unsent unless set) |
 
 More: [Embeddings](https://farum-azula.org/components/spring-boot-starter-ai/embeddings).

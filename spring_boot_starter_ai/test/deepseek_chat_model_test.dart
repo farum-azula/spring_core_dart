@@ -774,6 +774,44 @@ void main() {
     });
   });
 
+  test('the tool choice of the properties: sent with tools, not without; '
+      'another value stops the start', () async {
+    const chat = 'spring.ai.deepseek.chat';
+    final server = MockHttpTransport()
+      ..when(
+        HttpMethod.post,
+        'https://api.deepseek.com/chat/completions',
+      ).respond(200, json: _completion());
+    await _runner(server, [
+      '$chat.model=deepseek-v4-pro',
+      '$chat.tool-choice=required',
+    ]).runAsync((context) async {
+      expect(context.startupFailure, isNull);
+      final chatModel = context.getBean<ChatModel>();
+      await chatModel.call(Prompt.text('x'));
+      expect(_json(server.lastRequest), isNot(contains('tool_choice')));
+      await ChatClient.create(chatModel)
+          .prompt('Find a book')
+          .tools([_FindBooks()])
+          .advisors(
+            [],
+            params: {AdvisorParams.toolCallingAdvisorAutoRegister: false},
+          )
+          .call()
+          .chatResponse();
+      expect(_json(server.lastRequest)['tool_choice'], 'required');
+    });
+    await _runner(server, [
+      '$chat.model=deepseek-v4-pro',
+      '$chat.tool-choice=sometimes',
+    ]).runAsync((context) async {
+      expect(
+        '${context.startupFailure}',
+        contains('is auto, none or required'),
+      );
+    });
+  });
+
   test('without a model the call fails naming the property', () async {
     await const ApplicationContextRunner()
         .withAutoConfiguration(springBootAutoConfiguration)

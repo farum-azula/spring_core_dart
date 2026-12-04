@@ -74,21 +74,24 @@ void _$set36(_i1.DeepSeekChatProperties object, Object? value) =>
 Object? _$get37(_i1.DeepSeekChatProperties object) => object.reasoningEffort;
 void _$set38(_i1.DeepSeekChatProperties object, Object? value) =>
     object.reasoningEffort = (value as String?);
-_i1.DeepSeekChatProperties _$create39(
+Object? _$get39(_i1.DeepSeekChatProperties object) => object.toolChoice;
+void _$set40(_i1.DeepSeekChatProperties object, Object? value) =>
+    object.toolChoice = (value as String?);
+_i1.DeepSeekChatProperties _$create41(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DeepSeekChatProperties();
-Object? _$get40(_i1.DeepSeekResponseFormatProperties object) => object.type;
-void _$set41(_i1.DeepSeekResponseFormatProperties object, Object? value) =>
+Object? _$get42(_i1.DeepSeekResponseFormatProperties object) => object.type;
+void _$set43(_i1.DeepSeekResponseFormatProperties object, Object? value) =>
     object.type = (value as String?);
-_i1.DeepSeekResponseFormatProperties _$create42(
+_i1.DeepSeekResponseFormatProperties _$create44(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DeepSeekResponseFormatProperties();
-Object? _$get43(_i1.DeepSeekThinkingProperties object) => object.type;
-void _$set44(_i1.DeepSeekThinkingProperties object, Object? value) =>
+Object? _$get45(_i1.DeepSeekThinkingProperties object) => object.type;
+void _$set46(_i1.DeepSeekThinkingProperties object, Object? value) =>
     object.type = (value as String?);
-_i1.DeepSeekThinkingProperties _$create45(
+_i1.DeepSeekThinkingProperties _$create47(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DeepSeekThinkingProperties();
@@ -247,6 +250,13 @@ List<_i2.Introspection<Object>> get $deepSeekBeansPropertiesIntrospections => [
         get: _$get37,
         set: _$set38,
       ),
+      _i2.IntrospectedProperty<_i1.DeepSeekChatProperties>(
+        r'toolChoice',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
+        get: _$get39,
+        set: _$set40,
+      ),
     ],
     library:
         r'package:spring_boot_starter_ai/src/deepseek/deepseek_properties.dart',
@@ -254,7 +264,7 @@ List<_i2.Introspection<Object>> get $deepSeekBeansPropertiesIntrospections => [
     instantiate: _i1.DeepSeekChatProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.DeepSeekChatProperties>(
       parameters: [],
-      create: _$create39,
+      create: _$create41,
     ),
   ),
   const _i2.Introspection<_i1.DeepSeekResponseFormatProperties>(
@@ -264,8 +274,8 @@ List<_i2.Introspection<Object>> get $deepSeekBeansPropertiesIntrospections => [
         r'type',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get40,
-        set: _$set41,
+        get: _$get42,
+        set: _$set43,
       ),
     ],
     library:
@@ -275,7 +285,7 @@ List<_i2.Introspection<Object>> get $deepSeekBeansPropertiesIntrospections => [
     constructor:
         _i2.IntrospectedConstructor<_i1.DeepSeekResponseFormatProperties>(
           parameters: [],
-          create: _$create42,
+          create: _$create44,
         ),
   ),
   const _i2.Introspection<_i1.DeepSeekThinkingProperties>(
@@ -285,8 +295,8 @@ List<_i2.Introspection<Object>> get $deepSeekBeansPropertiesIntrospections => [
         r'type',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get43,
-        set: _$set44,
+        get: _$get45,
+        set: _$set46,
       ),
     ],
     library:
@@ -295,7 +305,7 @@ List<_i2.Introspection<Object>> get $deepSeekBeansPropertiesIntrospections => [
     instantiate: _i1.DeepSeekThinkingProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.DeepSeekThinkingProperties>(
       parameters: [],
-      create: _$create45,
+      create: _$create47,
     ),
   ),
 ];

@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:a2ui_agent/a2ui_agent.dart' as agent;
+import 'package:a2ui_core/a2ui_core.dart' show FunctionCall;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart';
@@ -629,5 +630,39 @@ void main() {
     final whole = await prompt(null);
     expect(whole, contains('Row and Column'));
     expect(whole, isNot(contains('Dynamic list with templates')));
+  });
+
+  testWidgets("a surface's call of the agent's function is a turn, shown as "
+      'words, not as a class name (minified in a release web build)', (
+    tester,
+  ) async {
+    late A2uiCatalog catalog;
+    await tester.runAsync(() async => catalog = await _catalog());
+    final model = MockChatModel()
+      ..respondStream([_reply(catalog.id)])
+      ..respondStream(['Twelve euros.']);
+    final conversation = A2uiConversation(
+      ChatClient.builder(model).build(),
+      catalog,
+    );
+    addTearDown(conversation.dispose);
+    await tester.runAsync(() => conversation.send('A book'));
+    final surface = conversation.entries[2].surface!;
+    await tester.runAsync(() async {
+      unawaited(
+        conversation.processor
+            .callAgentFunction(
+              surface.id,
+              FunctionCall(call: 'lookupPrice', args: const {}),
+            )
+            .then<Object?>((value) => value, onError: (Object _) => null),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    final sent = [
+      for (final entry in conversation.entries)
+        if (entry.kind == A2uiEntryKind.sent) entry.text,
+    ];
+    expect(sent, ['function lookupPrice']);
   });
 }

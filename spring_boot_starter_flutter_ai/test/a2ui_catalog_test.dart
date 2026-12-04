@@ -213,6 +213,52 @@ void main() {
     },
   );
 
+  test('the start-up errors name the class, also of a component given a '
+      'name; a handler of a context no action has fails', () async {
+    final catalog = await _catalog();
+    String failure(void Function() make) {
+      try {
+        make();
+      } on StateError catch (error) {
+        return error.message;
+      }
+      fail('The catalog was made');
+    }
+
+    expect(
+      failure(
+        () => A2uiCatalog([
+          A2uiComponent<_Plain>((plain, ui) => const SizedBox()),
+        ], catalog.mapper),
+      ),
+      'The data of the A2uiComponent<_Plain> is no @Introspected class '
+      'with a constructor',
+    );
+    expect(
+      failure(
+        () => A2uiCatalog([
+          A2uiComponent<FixedRating>(
+            (rating, ui) => const SizedBox(),
+            name: 'Stars',
+          ),
+        ], catalog.mapper),
+      ),
+      '@A2uiBinding FixedRating.stars: the field is final, so the widget '
+      'cannot change it',
+    );
+    expect(
+      failure(
+        () => A2uiCatalog(
+          [A2uiComponent<BookCard>((card, ui) => const SizedBox())],
+          catalog.mapper,
+          handlers: [A2uiActionHandler<RenewLoan>((renew, event) {})],
+        ),
+      ),
+      'The A2uiActionHandler of RenewLoan handles no action: no component '
+      'of the catalog has an @A2uiAction field of class RenewLoan',
+    );
+  });
+
   test('two components of one name fail the catalog', () async {
     final catalog = await _catalog();
     expect(
@@ -418,3 +464,5 @@ void main() {
     processor.dispose();
   });
 }
+
+final class _Plain {}

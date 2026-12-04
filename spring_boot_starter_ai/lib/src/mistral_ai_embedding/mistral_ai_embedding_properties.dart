@@ -37,11 +37,19 @@ class MistralAiEmbeddingProperties {
   /// (Mistral AI's, `float`).
   MistralAiEmbeddingEncodingFormat? encodingFormat;
 
+  /// The length of the vectors, sent as `output_dimension` (models that
+  /// take it, such as `codestral-embed`), and what `dimensions()` answers
+  /// without asking the model. Default: none (the model's own).
+  int? dimensions;
+
   /// The metadata a document is embedded with: `all`, `embed`,
   /// `inference` or `none`. Default: `embed`, as in Spring AI.
   MetadataMode metadataMode = MetadataMode.embed;
 
   /// The embedding model's default options of these properties.
-  MistralAiEmbeddingOptions toOptions() =>
-      MistralAiEmbeddingOptions(model: model, encodingFormat: encodingFormat);
+  MistralAiEmbeddingOptions toOptions() => MistralAiEmbeddingOptions(
+    model: model,
+    dimensions: dimensions,
+    encodingFormat: encodingFormat,
+  );
 }

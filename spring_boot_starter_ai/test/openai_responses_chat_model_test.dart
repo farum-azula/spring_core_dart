@@ -10,6 +10,7 @@ import 'dart:convert';
 
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+import 'package:spring_boot_starter_ai/src/openai/openai_responses_mapping.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
@@ -760,5 +761,25 @@ void main() {
             ),
           );
         });
+  });
+
+  test('strict function tools: each schema made strict, as for Chat '
+      'Completions; not strict, as it is', () {
+    final strict = openAiResponsesTools([_FindBooks()], strict: true)!;
+    expect((strict.single as OpenAiResponsesTool).parameters, {
+      'type': 'object',
+      'properties': {
+        'q': {
+          'type': ['string', 'null'],
+        },
+      },
+      'additionalProperties': false,
+      'required': ['q'],
+    });
+    final open = openAiResponsesTools([_FindBooks()])!;
+    expect(
+      (open.single as OpenAiResponsesTool).parameters,
+      _FindBooks().definition.inputSchema,
+    );
   });
 }

@@ -111,7 +111,9 @@ final class A2uiCatalog {
   /// (a `@JsonProperty('display-label')`, a kebab case naming strategy);
   /// an `@A2uiBinding` field that is final; an `@A2uiAction` field whose
   /// type is no `@Introspected` class with a constructor; two action
-  /// context classes of one name; two handlers of one context class. An
+  /// context classes of one name; two handlers of one context class; a
+  /// handler of a class no component has an `@A2uiAction` field of (it
+  /// would never run). An
   /// origin with another scheme, a path, user information, a query or a
   /// fragment (a trailing `/` aside) throws an `ArgumentError`.
   A2uiCatalog(
@@ -134,8 +136,9 @@ final class A2uiCatalog {
       final introspection = mapper.introspector.forType(component.dataType);
       if (introspection == null || introspection.constructor == null) {
         throw StateError(
-          'The data of the A2uiComponent ${component.name ?? ''} is no '
-          '@Introspected class with a constructor: ${component.dataType}',
+          'The data of the A2uiComponent<${component.dataType}>'
+          '${component.name == null ? '' : ' "${component.name}"'} is no '
+          '@Introspected class with a constructor',
         );
       }
       final entry = _Component(
@@ -166,10 +169,15 @@ final class A2uiCatalog {
     }
     for (final handler in handlers) {
       final type = handler.contextType;
+      final name = mapper.introspector.forType(type)?.className ?? '$type';
       if (_handlers.containsKey(type)) {
+        throw StateError('Two A2uiActionHandler beans handle $name');
+      }
+      // A handler of a context no component's action has would never run.
+      if (!_contexts.containsKey(type)) {
         throw StateError(
-          'Two A2uiActionHandler beans handle '
-          '${mapper.introspector.forType(type)?.className ?? type}',
+          'The A2uiActionHandler of $name handles no action: no component '
+          'of the catalog has an @A2uiAction field of class $name',
         );
       }
       _handlers[type] = handler;
@@ -575,7 +583,8 @@ final class A2uiCatalog {
       if (_isBinding(introspection, parameter) &&
           !(introspection.getProperty(parameter.name)?.isWritable ?? false)) {
         throw StateError(
-          '@A2uiBinding ${entry.name}.${parameter.name}: the field is '
+          '@A2uiBinding ${introspection.className}.${parameter.name}: the '
+          'field is '
           'final, so the widget cannot change it',
         );
       }
@@ -586,7 +595,8 @@ final class A2uiCatalog {
       final context = mapper.introspector.forType(type);
       if (context == null || context.constructor == null) {
         throw StateError(
-          '@A2uiAction ${entry.name}.${parameter.name}: its type $type is '
+          '@A2uiAction ${introspection.className}.${parameter.name}: its '
+          'type $type is '
           'no @Introspected class with a constructor',
         );
       }
@@ -729,6 +739,8 @@ final class A2uiCatalog {
         run: _runner,
         write: _write,
         parent: _parents[node],
+        owner: data,
+        parents: _parents,
       ),
     );
   }

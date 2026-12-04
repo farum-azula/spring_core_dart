@@ -5,10 +5,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart'
         BeanDefinitionRegistry,
         BeanFactory,
         BeanFactoryAware,
-        IntrospectedMethod,
-        SpringLog;
+        IntrospectedMethod;
 import 'package:spring_boot_starter_ai/src/mcp/annotation/mcp_annotations.dart';
-import 'package:spring_boot_starter_ai/src/mcp/client/mcp_client.dart';
 import 'package:spring_boot_starter_ai/src/mcp/client/mcp_client_spec.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_client_schema.dart';
 import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart';
@@ -22,14 +20,12 @@ import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart';
 ///
 /// Two `@McpSampling` (or two `@McpElicitation`) methods for one
 /// connection are an [ArgumentError] at startup. A 2026-07-28 connection
-/// gets no sampling or elicitation (the revision asks in multi round-trip
-/// results, which the client does not answer), and a warning says so.
+/// gets them too: that revision asks for input in multi round-trip
+/// results, which the client fulfils with the same handlers.
 ///
 /// Spring AI (Java): `ClientMcpAsyncHandlersRegistry`
 /// (`spring.ai.mcp.client.annotation-scanner.enabled`).
 final class McpClientHandlerRegistry implements BeanFactoryAware {
-  static const _log = SpringLog('spring.ai.mcp.client');
-
   BeanFactory? _beanFactory;
   final _handlers = <_Handler>[];
 
@@ -84,14 +80,6 @@ final class McpClientHandlerRegistry implements BeanFactoryAware {
   void apply(McpClientSpec spec) {
     for (final handler in _handlers) {
       if (!handler.names(spec.name)) {
-        continue;
-      }
-      if (spec.protocol == McpClientProtocol.modern && handler.kind.single) {
-        _log.warning(
-          'The @${handler.kind.annotation} methods for the MCP connection '
-          "'${spec.name}' are not called: the connection uses the MODERN "
-          'protocol, whose requests for input this client does not answer',
-        );
         continue;
       }
       handler.kind.apply(spec, (value) => _call(handler, value));

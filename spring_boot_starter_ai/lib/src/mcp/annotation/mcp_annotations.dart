@@ -330,9 +330,8 @@ class McpProgressToken {
 /// `McpCreateMessageResult` (or a `Future` of it). The clients declare the
 /// `sampling` capability. One method per client; a second fails the
 /// startup with an [ArgumentError]. A connection of the 2026-07-28
-/// revision (`protocol: modern`) does not call it: a warning says so when
-/// its client is made (an `McpClientSpec.sampling` set by an
-/// `McpClientCustomizer` answers its sampling input requests).
+/// revision (`protocol: modern`) calls it too, for the sampling input
+/// requests of a multi round-trip result.
 ///
 /// The 2026-07-28 revision deprecates sampling: it stays at least until
 /// the first revision on or after 2027-07-28, which may remove it.
@@ -376,9 +375,8 @@ class McpSampling {
 /// form mode; URL mode through an `McpClientCustomizer`'s capabilities).
 /// One method per client; a second fails the startup with an
 /// [ArgumentError]. A connection of the 2026-07-28 revision
-/// (`protocol: modern`) does not call it: a warning says so when its
-/// client is made (an `McpClientSpec.elicitation` set by an
-/// `McpClientCustomizer` answers its elicitation input requests).
+/// (`protocol: modern`) calls it too, for the elicitation input requests
+/// of a multi round-trip result.
 ///
 /// Spring AI (Java): `@McpElicitation`.
 @BeanMethodAnnotation()

@@ -93,6 +93,17 @@ void main() {
       expect(names, isNot(contains('app.shop.fixed')));
     });
 
+    test('a nested value of several constructors: its unnamed '
+        "constructor's parameters", () {
+      final type = namedEntry(json, 'properties', 'app.shop.format.type');
+      expect(type['type'], 'String');
+      expect(type['description'], '`text` or `json`.');
+      expect(
+        [for (final p in entriesOf(json, 'properties')) p['name']],
+        contains('app.shop.format.schema-name'),
+      );
+    });
+
     test('constructor binding reads the parameters', () {
       final url = namedEntry(json, 'properties', 'db.url');
       expect(url['description'], 'The URL of the database.');

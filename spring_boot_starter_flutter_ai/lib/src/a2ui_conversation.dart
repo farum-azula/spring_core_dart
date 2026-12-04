@@ -806,7 +806,11 @@ catalog.
           switch (message) {
             ActionMessage(:final action) => 'action ${action.name}',
             ErrorMessage(:final error) => 'error ${error.code}',
-            _ => '${message.runtimeType}',
+            // Words, not class names, which a release web build minifies.
+            CallAgentFunctionMessage(:final callFunction) =>
+              'function ${callFunction['@call'] ?? callFunction['call']}',
+            RendererFunctionResponseMessage() => 'function response',
+            _ => 'message',
           },
       ].join(', '),
     );

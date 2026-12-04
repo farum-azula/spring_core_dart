@@ -709,7 +709,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/deepseek/deepseek_properties.dart",
-      "line": 135,
+      "line": 141,
       "class": "DeepSeekResponseFormatProperties"
     },
     {
@@ -739,8 +739,18 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/deepseek/deepseek_properties.dart",
-      "line": 142,
+      "line": 148,
       "class": "DeepSeekThinkingProperties"
+    },
+    {
+      "name": "spring.ai.deepseek.chat.tool-choice",
+      "type": "String?",
+      "description": "How the model picks tools: `auto`, `none` or `required` (one function by its name is chosen in code, `DeepSeekToolChoice.function`). Sent only with tools. Default: none (DeepSeek's: `auto` with tools).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/deepseek/deepseek_properties.dart",
+      "line": 112,
+      "class": "DeepSeekChatProperties"
     },
     {
       "name": "spring.ai.deepseek.chat.top-logprobs",
@@ -2385,6 +2395,16 @@
       "class": "MistralAiEmbeddingProperties"
     },
     {
+      "name": "spring.ai.mistralai.embedding.dimensions",
+      "type": "int?",
+      "description": "The length of the vectors, sent as `output_dimension` (models that take it, such as `codestral-embed`), and what `dimensions()` answers without asking the model. Default: none (the model's own).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/mistral_ai_embedding/mistral_ai_embedding_properties.dart",
+      "line": 43,
+      "class": "MistralAiEmbeddingProperties"
+    },
+    {
       "name": "spring.ai.mistralai.embedding.encoding-format",
       "type": "MistralAiEmbeddingEncodingFormat?",
       "description": "How the vectors are written: `float` or `base64`. Default: none (Mistral AI's, `float`).",
@@ -2401,7 +2421,7 @@
       "default": "embed",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mistral_ai_embedding/mistral_ai_embedding_properties.dart",
-      "line": 42,
+      "line": 47,
       "class": "MistralAiEmbeddingProperties"
     },
     {
@@ -3735,6 +3755,56 @@
       "class": "OpenAiChatProperties"
     },
     {
+      "name": "spring.ai.openai.chat.response-format.json-schema.description",
+      "type": "String?",
+      "description": "What the format is for.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 457,
+      "class": "OpenAiJsonSchema"
+    },
+    {
+      "name": "spring.ai.openai.chat.response-format.json-schema.name",
+      "type": "String",
+      "description": "The schema's name.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 447,
+      "class": "OpenAiJsonSchema"
+    },
+    {
+      "name": "spring.ai.openai.chat.response-format.json-schema.schema.*",
+      "type": "Object?",
+      "description": "The JSON Schema.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 450,
+      "class": "OpenAiJsonSchema"
+    },
+    {
+      "name": "spring.ai.openai.chat.response-format.json-schema.strict",
+      "type": "bool?",
+      "description": "Whether the answer must follow [schema] exactly (OpenAI's strict mode, which takes only closed schemas).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 454,
+      "class": "OpenAiJsonSchema"
+    },
+    {
+      "name": "spring.ai.openai.chat.response-format.type",
+      "type": "String",
+      "description": "`text`, `json_object` or `json_schema`.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 428,
+      "class": "OpenAiResponseFormat"
+    },
+    {
       "name": "spring.ai.openai.chat.safety-identifier",
       "type": "String?",
       "description": "A stable, hashed id of the end user, for OpenAI's abuse checks. Default: none.",
@@ -4833,6 +4903,56 @@
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
       "line": 87,
       "class": "OpenAiResponsesProperties"
+    },
+    {
+      "name": "spring.ai.openai.responses.response-format.json-schema.description",
+      "type": "String?",
+      "description": "What the format is for.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 457,
+      "class": "OpenAiJsonSchema"
+    },
+    {
+      "name": "spring.ai.openai.responses.response-format.json-schema.name",
+      "type": "String",
+      "description": "The schema's name.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 447,
+      "class": "OpenAiJsonSchema"
+    },
+    {
+      "name": "spring.ai.openai.responses.response-format.json-schema.schema.*",
+      "type": "Object?",
+      "description": "The JSON Schema.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 450,
+      "class": "OpenAiJsonSchema"
+    },
+    {
+      "name": "spring.ai.openai.responses.response-format.json-schema.strict",
+      "type": "bool?",
+      "description": "Whether the answer must follow [schema] exactly (OpenAI's strict mode, which takes only closed schemas).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 454,
+      "class": "OpenAiJsonSchema"
+    },
+    {
+      "name": "spring.ai.openai.responses.response-format.type",
+      "type": "String",
+      "description": "`text`, `json_object` or `json_schema`.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/openai/openai_messages.dart",
+      "line": 428,
+      "class": "OpenAiResponseFormat"
     },
     {
       "name": "spring.ai.openai.responses.safety-identifier",
@@ -12136,6 +12256,11 @@
           "name": "baseUrl",
           "kind": "field",
           "type": "String?"
+        },
+        {
+          "name": "dimensions",
+          "kind": "field",
+          "type": "int?"
         },
         {
           "name": "encodingFormat",

@@ -534,6 +534,10 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_DEEPSEEK_CHAT_THINKING_TYPE': String.fromEnvironment(
       'SPRING_AI_DEEPSEEK_CHAT_THINKING_TYPE',
     ),
+  if (bool.hasEnvironment('SPRING_AI_DEEPSEEK_CHAT_TOOLCHOICE'))
+    'SPRING_AI_DEEPSEEK_CHAT_TOOLCHOICE': String.fromEnvironment(
+      'SPRING_AI_DEEPSEEK_CHAT_TOOLCHOICE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_DEEPSEEK_CHAT_TOPLOGPROBS'))
     'SPRING_AI_DEEPSEEK_CHAT_TOPLOGPROBS': String.fromEnvironment(
       'SPRING_AI_DEEPSEEK_CHAT_TOPLOGPROBS',
@@ -1085,6 +1089,10 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_MISTRALAI_EMBEDDING_BASEURL': String.fromEnvironment(
       'SPRING_AI_MISTRALAI_EMBEDDING_BASEURL',
     ),
+  if (bool.hasEnvironment('SPRING_AI_MISTRALAI_EMBEDDING_DIMENSIONS'))
+    'SPRING_AI_MISTRALAI_EMBEDDING_DIMENSIONS': String.fromEnvironment(
+      'SPRING_AI_MISTRALAI_EMBEDDING_DIMENSIONS',
+    ),
   if (bool.hasEnvironment('SPRING_AI_MISTRALAI_EMBEDDING_ENCODINGFORMAT'))
     'SPRING_AI_MISTRALAI_EMBEDDING_ENCODINGFORMAT': String.fromEnvironment(
       'SPRING_AI_MISTRALAI_EMBEDDING_ENCODINGFORMAT',
@@ -1603,6 +1611,31 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_OPENAI_CHAT_REPLAYREASONINGCONTENT': String.fromEnvironment(
       'SPRING_AI_OPENAI_CHAT_REPLAYREASONINGCONTENT',
     ),
+  if (bool.hasEnvironment(
+    'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_JSONSCHEMA_DESCRIPTION',
+  ))
+    'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_JSONSCHEMA_DESCRIPTION':
+        String.fromEnvironment(
+          'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_JSONSCHEMA_DESCRIPTION',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_JSONSCHEMA_NAME',
+  ))
+    'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_JSONSCHEMA_NAME':
+        String.fromEnvironment(
+          'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_JSONSCHEMA_NAME',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_JSONSCHEMA_STRICT',
+  ))
+    'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_JSONSCHEMA_STRICT':
+        String.fromEnvironment(
+          'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_JSONSCHEMA_STRICT',
+        ),
+  if (bool.hasEnvironment('SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_TYPE'))
+    'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_TYPE': String.fromEnvironment(
+      'SPRING_AI_OPENAI_CHAT_RESPONSEFORMAT_TYPE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_OPENAI_CHAT_SAFETYIDENTIFIER'))
     'SPRING_AI_OPENAI_CHAT_SAFETYIDENTIFIER': String.fromEnvironment(
       'SPRING_AI_OPENAI_CHAT_SAFETYIDENTIFIER',
@@ -2049,6 +2082,31 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_AI_OPENAI_RESPONSES_REASONINGSUMMARY'))
     'SPRING_AI_OPENAI_RESPONSES_REASONINGSUMMARY': String.fromEnvironment(
       'SPRING_AI_OPENAI_RESPONSES_REASONINGSUMMARY',
+    ),
+  if (bool.hasEnvironment(
+    'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_JSONSCHEMA_DESCRIPTION',
+  ))
+    'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_JSONSCHEMA_DESCRIPTION':
+        String.fromEnvironment(
+          'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_JSONSCHEMA_DESCRIPTION',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_JSONSCHEMA_NAME',
+  ))
+    'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_JSONSCHEMA_NAME':
+        String.fromEnvironment(
+          'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_JSONSCHEMA_NAME',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_JSONSCHEMA_STRICT',
+  ))
+    'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_JSONSCHEMA_STRICT':
+        String.fromEnvironment(
+          'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_JSONSCHEMA_STRICT',
+        ),
+  if (bool.hasEnvironment('SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_TYPE'))
+    'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_TYPE': String.fromEnvironment(
+      'SPRING_AI_OPENAI_RESPONSES_RESPONSEFORMAT_TYPE',
     ),
   if (bool.hasEnvironment('SPRING_AI_OPENAI_RESPONSES_SAFETYIDENTIFIER'))
     'SPRING_AI_OPENAI_RESPONSES_SAFETYIDENTIFIER': String.fromEnvironment(
@@ -3873,6 +3931,10 @@ const Map<String, String> _$dartDefines = {
     'spring.ai.deepseek.chat.thinking.type': String.fromEnvironment(
       'spring.ai.deepseek.chat.thinking.type',
     ),
+  if (bool.hasEnvironment('spring.ai.deepseek.chat.tool-choice'))
+    'spring.ai.deepseek.chat.tool-choice': String.fromEnvironment(
+      'spring.ai.deepseek.chat.tool-choice',
+    ),
   if (bool.hasEnvironment('spring.ai.deepseek.chat.top-logprobs'))
     'spring.ai.deepseek.chat.top-logprobs': String.fromEnvironment(
       'spring.ai.deepseek.chat.top-logprobs',
@@ -4426,6 +4488,10 @@ const Map<String, String> _$dartDefines = {
     'spring.ai.mistralai.embedding.base-url': String.fromEnvironment(
       'spring.ai.mistralai.embedding.base-url',
     ),
+  if (bool.hasEnvironment('spring.ai.mistralai.embedding.dimensions'))
+    'spring.ai.mistralai.embedding.dimensions': String.fromEnvironment(
+      'spring.ai.mistralai.embedding.dimensions',
+    ),
   if (bool.hasEnvironment('spring.ai.mistralai.embedding.encoding-format'))
     'spring.ai.mistralai.embedding.encoding-format': String.fromEnvironment(
       'spring.ai.mistralai.embedding.encoding-format',
@@ -4943,6 +5009,31 @@ const Map<String, String> _$dartDefines = {
     'spring.ai.openai.chat.replay-reasoning-content': String.fromEnvironment(
       'spring.ai.openai.chat.replay-reasoning-content',
     ),
+  if (bool.hasEnvironment(
+    'spring.ai.openai.chat.response-format.json-schema.description',
+  ))
+    'spring.ai.openai.chat.response-format.json-schema.description':
+        String.fromEnvironment(
+          'spring.ai.openai.chat.response-format.json-schema.description',
+        ),
+  if (bool.hasEnvironment(
+    'spring.ai.openai.chat.response-format.json-schema.name',
+  ))
+    'spring.ai.openai.chat.response-format.json-schema.name':
+        String.fromEnvironment(
+          'spring.ai.openai.chat.response-format.json-schema.name',
+        ),
+  if (bool.hasEnvironment(
+    'spring.ai.openai.chat.response-format.json-schema.strict',
+  ))
+    'spring.ai.openai.chat.response-format.json-schema.strict':
+        String.fromEnvironment(
+          'spring.ai.openai.chat.response-format.json-schema.strict',
+        ),
+  if (bool.hasEnvironment('spring.ai.openai.chat.response-format.type'))
+    'spring.ai.openai.chat.response-format.type': String.fromEnvironment(
+      'spring.ai.openai.chat.response-format.type',
+    ),
   if (bool.hasEnvironment('spring.ai.openai.chat.safety-identifier'))
     'spring.ai.openai.chat.safety-identifier': String.fromEnvironment(
       'spring.ai.openai.chat.safety-identifier',
@@ -5390,6 +5481,31 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.ai.openai.responses.reasoning-summary'))
     'spring.ai.openai.responses.reasoning-summary': String.fromEnvironment(
       'spring.ai.openai.responses.reasoning-summary',
+    ),
+  if (bool.hasEnvironment(
+    'spring.ai.openai.responses.response-format.json-schema.description',
+  ))
+    'spring.ai.openai.responses.response-format.json-schema.description':
+        String.fromEnvironment(
+          'spring.ai.openai.responses.response-format.json-schema.description',
+        ),
+  if (bool.hasEnvironment(
+    'spring.ai.openai.responses.response-format.json-schema.name',
+  ))
+    'spring.ai.openai.responses.response-format.json-schema.name':
+        String.fromEnvironment(
+          'spring.ai.openai.responses.response-format.json-schema.name',
+        ),
+  if (bool.hasEnvironment(
+    'spring.ai.openai.responses.response-format.json-schema.strict',
+  ))
+    'spring.ai.openai.responses.response-format.json-schema.strict':
+        String.fromEnvironment(
+          'spring.ai.openai.responses.response-format.json-schema.strict',
+        ),
+  if (bool.hasEnvironment('spring.ai.openai.responses.response-format.type'))
+    'spring.ai.openai.responses.response-format.type': String.fromEnvironment(
+      'spring.ai.openai.responses.response-format.type',
     ),
   if (bool.hasEnvironment('spring.ai.openai.responses.safety-identifier'))
     'spring.ai.openai.responses.safety-identifier': String.fromEnvironment(

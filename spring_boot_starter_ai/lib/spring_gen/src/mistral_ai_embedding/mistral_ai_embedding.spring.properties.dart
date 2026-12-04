@@ -30,10 +30,13 @@ Object? _$get6(_i1.MistralAiEmbeddingProperties object) =>
     object.encodingFormat;
 void _$set7(_i1.MistralAiEmbeddingProperties object, Object? value) =>
     object.encodingFormat = (value as _i2.MistralAiEmbeddingEncodingFormat?);
-Object? _$get8(_i1.MistralAiEmbeddingProperties object) => object.metadataMode;
+Object? _$get8(_i1.MistralAiEmbeddingProperties object) => object.dimensions;
 void _$set9(_i1.MistralAiEmbeddingProperties object, Object? value) =>
+    object.dimensions = (value as int?);
+Object? _$get10(_i1.MistralAiEmbeddingProperties object) => object.metadataMode;
+void _$set11(_i1.MistralAiEmbeddingProperties object, Object? value) =>
     object.metadataMode = (value as _i3.MetadataMode);
-_i1.MistralAiEmbeddingProperties _$create10(
+_i1.MistralAiEmbeddingProperties _$create12(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiEmbeddingProperties();
@@ -78,12 +81,19 @@ get $mistralAiEmbeddingBeansPropertiesIntrospections => [
         set: _$set7,
       ),
       _i4.IntrospectedProperty<_i1.MistralAiEmbeddingProperties>(
+        r'dimensions',
+        nullable: true,
+        typeInfo: _i4.ClassType<int>(nullable: true),
+        get: _$get8,
+        set: _$set9,
+      ),
+      _i4.IntrospectedProperty<_i1.MistralAiEmbeddingProperties>(
         r'metadataMode',
         typeInfo: _i4.EnumType<_i3.MetadataMode>(_i3.MetadataMode.values),
         hasInitialValue: true,
         initialValue: _i3.MetadataMode.embed,
-        get: _$get8,
-        set: _$set9,
+        get: _$get10,
+        set: _$set11,
       ),
     ],
     annotations: [
@@ -94,7 +104,7 @@ get $mistralAiEmbeddingBeansPropertiesIntrospections => [
     instantiate: _i1.MistralAiEmbeddingProperties.new,
     constructor: _i4.IntrospectedConstructor<_i1.MistralAiEmbeddingProperties>(
       parameters: [],
-      create: _$create10,
+      create: _$create12,
     ),
   ),
 ];

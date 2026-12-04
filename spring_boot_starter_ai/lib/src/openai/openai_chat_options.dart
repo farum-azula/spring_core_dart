@@ -55,7 +55,6 @@ class OpenAiChatOptions extends ChatOptions
     super.toolContext,
     this.maxCompletionTokens,
     this.reasoningEffort,
-    this.reasoningSummary,
     this.verbosity,
     this.responseFormat,
     this.outputSchema,
@@ -89,11 +88,6 @@ class OpenAiChatOptions extends ChatOptions
   /// `none`, `minimal`, `low`, `medium`, `high`, `xhigh` or `max` (the
   /// values a model takes vary).
   final String? reasoningEffort;
-
-  /// The summary of the reasoning: `auto`, `concise` or `detailed`. Not
-  /// sent: Chat Completions has no such parameter (the Responses API's is
-  /// `OpenAiResponsesChatOptions.reasoningSummary`).
-  final String? reasoningSummary;
 
   /// How long the answer is: `low`, `medium` or `high`.
   final String? verbosity;
@@ -235,7 +229,6 @@ class OpenAiChatOptions extends ChatOptions
           (maxCompletionTokens == null ? null : over.maxTokens) ??
           maxCompletionTokens,
       reasoningEffort: own?.reasoningEffort ?? reasoningEffort,
-      reasoningSummary: own?.reasoningSummary ?? reasoningSummary,
       verbosity: own?.verbosity ?? verbosity,
       responseFormat: own?.responseFormat ?? responseFormat,
       outputSchema: own?.outputSchema ?? outputSchema,
@@ -297,7 +290,6 @@ class OpenAiChatOptions extends ChatOptions
     toolContext: toolContext,
     maxCompletionTokens: maxCompletionTokens,
     reasoningEffort: reasoningEffort,
-    reasoningSummary: reasoningSummary,
     verbosity: verbosity,
     responseFormat: responseFormat,
     outputSchema: outputSchema ?? this.outputSchema,

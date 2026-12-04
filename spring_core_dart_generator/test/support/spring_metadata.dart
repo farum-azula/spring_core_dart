@@ -112,6 +112,18 @@ class Route {
   String path = '/';
 }
 
+/// A value of several constructors, bound through its unnamed one.
+class Format {
+  const Format({required this.type, this.schemaName});
+
+  const Format.text() : type = 'text', schemaName = null;
+
+  /// `text` or `json`.
+  final String type;
+
+  final String? schemaName;
+}
+
 enum OnLimit {
   /// Ends the loop.
   throw_,
@@ -148,6 +160,7 @@ class ShopProperties {
   Pool pool = Pool();
   List<Route> routes = [];
   Map<String, Route> byHost = {};
+  Format? format;
 
   final String fixed = 'x';
 

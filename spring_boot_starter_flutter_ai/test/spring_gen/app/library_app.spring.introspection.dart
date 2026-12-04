@@ -86,9 +86,14 @@ _i1.DashedLabel _$create29(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DashedLabel(text: (named[#text] as String));
-Object? _$get30(_i1.Rating object) => object.stars;
-void _$set31(_i1.Rating object, Object? value) => object.stars = (value as int);
-_i1.Rating _$create32(List<Object?> positional, Map<Symbol, Object?> named) =>
+Object? _$get30(_i1.FixedRating object) => object.stars;
+_i1.FixedRating _$create31(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.FixedRating(stars: (named[#stars] as int));
+Object? _$get32(_i1.Rating object) => object.stars;
+void _$set33(_i1.Rating object, Object? value) => object.stars = (value as int);
+_i1.Rating _$create34(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i1.Rating(stars: (named[#stars] as int));
 
 /// The descriptions of the classes the module `application` uses: its
@@ -467,14 +472,37 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
       create: _$create29,
     ),
   ),
+  const _i2.Introspection<_i1.FixedRating>(
+    className: r'FixedRating',
+    properties: [
+      _i2.IntrospectedProperty<_i1.FixedRating>(
+        r'stars',
+        typeInfo: _i2.ClassType<int>(),
+        get: _$get30,
+        annotations: [_i3.A2uiBinding()],
+      ),
+    ],
+    library: r'asset:spring_boot_starter_flutter_ai/test/app/library_app.dart',
+    constructor: _i2.IntrospectedConstructor<_i1.FixedRating>(
+      parameters: [
+        _i2.IntrospectedParameter(
+          r'stars',
+          type: _i2.ClassType<int>(),
+          symbol: #stars,
+          isRequired: true,
+        ),
+      ],
+      create: _$create31,
+    ),
+  ),
   const _i2.Introspection<_i1.Rating>(
     className: r'Rating',
     properties: [
       _i2.IntrospectedProperty<_i1.Rating>(
         r'stars',
         typeInfo: _i2.ClassType<int>(),
-        get: _$get30,
-        set: _$set31,
+        get: _$get32,
+        set: _$set33,
         annotations: [_i3.A2uiBinding(), _i2.Min(0), _i2.Max(5)],
       ),
     ],
@@ -488,7 +516,7 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
           isRequired: true,
         ),
       ],
-      create: _$create32,
+      create: _$create34,
     ),
   ),
 ];

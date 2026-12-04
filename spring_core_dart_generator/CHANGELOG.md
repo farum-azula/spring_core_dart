@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Fix, regenerate: `spring_metadata.json` describes a nested property class of several constructors whose fields are final (the AI starter's OpenAI `response-format`) by the parameters of the constructor its introspection makes it with (its `@JsonCreator` one, else the unnamed one); it had no keys.
 - A web page extension point (`WebPagePart`, `webPageParts`): a package's part writes a block into a Flutter app's `web/index.html` head (before the swipe block, rewritten each build, removed when it gives none), with what the development server's Content-Security-Policy must allow for it, and may require the swipe block.
 - The Telegram part's page block (`spring.telegram.mini-app.enabled`): Telegram's script, an early script that expands the app and turns off the vertical swipe that closes it before Flutter loads, and the swipe block whatever `swipe-to-close` says; the policy allows them.
 - The Telegram part writes, into a server application with the Mini App and the web security starter, the `telegramMiniAppSecurity` bean (a `Customizer<HttpSecurity>`): the Mini App's authentication filter before HTTP Basic in every chain, and its requests with init data exempt from the CSRF check.

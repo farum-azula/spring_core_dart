@@ -106,6 +106,11 @@ class DeepSeekChatProperties {
   /// none (DeepSeek's, `high`).
   String? reasoningEffort;
 
+  /// How the model picks tools: `auto`, `none` or `required` (one function
+  /// by its name is chosen in code, `DeepSeekToolChoice.function`). Sent
+  /// only with tools. Default: none (DeepSeek's: `auto` with tools).
+  String? toolChoice;
+
   /// The chat model's default options of these properties.
   DeepSeekChatOptions toOptions() => DeepSeekChatOptions(
     model: model,
@@ -126,6 +131,7 @@ class DeepSeekChatProperties {
       null => null,
     },
     reasoningEffort: reasoningEffort,
+    toolChoice: DeepSeekToolChoice.parse(toolChoice),
   );
 }
 

@@ -180,6 +180,17 @@ class DashedLabel {
   final String text;
 }
 
+/// A rating whose binding is final (no bean: a catalog of it fails).
+@Introspected()
+class FixedRating {
+  /// The rating.
+  const FixedRating({required this.stars});
+
+  /// How many stars.
+  @A2uiBinding()
+  final int stars;
+}
+
 /// A rating the user changes: bound two ways.
 @Introspected()
 class Rating {

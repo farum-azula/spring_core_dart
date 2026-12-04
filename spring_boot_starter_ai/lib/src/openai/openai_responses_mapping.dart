@@ -237,7 +237,9 @@ Map<String, Object?> _rawPart(OpenAiResponsesContent part) => {
 };
 
 /// [tools] as the Responses API's function tools, [strict] or not (sent
-/// as `false` unless `true`), then the JSON of [hosted]; `null` for none.
+/// as `false` unless `true`; strict, each schema made as strict mode
+/// demands, [openAiStrictToolSchema], as for Chat Completions), then the
+/// JSON of [hosted]; `null` for none.
 ///
 /// Spring AI (Java): `ResponsesRequestBuilder.tools`.
 List<Object>? openAiResponsesTools(
@@ -250,7 +252,9 @@ List<Object>? openAiResponsesTools(
       OpenAiResponsesTool(
         name: tool.definition.name,
         description: tool.definition.description,
-        parameters: tool.definition.inputSchema,
+        parameters: strict ?? false
+            ? openAiStrictToolSchema(tool.definition.inputSchema)
+            : tool.definition.inputSchema,
         strict: strict ?? false,
       ),
     for (final tool in hosted ?? const <HostedTool>[]) tool.toJson(),

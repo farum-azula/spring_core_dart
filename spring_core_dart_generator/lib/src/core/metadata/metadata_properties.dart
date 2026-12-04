@@ -30,6 +30,11 @@ const _autowired = TypeChecker.fromUrl(
   'package:spring_core_dart/src/context/annotations.dart#Autowired',
 );
 
+const _jsonCreator = TypeChecker.typeNamedLiterally(
+  'JsonCreator',
+  inPackage: 'spring_core_dart',
+);
+
 /// Reads the properties the `@ConfigurationProperties` classes of a library
 /// bind: `prefix.field-name` for each field, constructor parameter or
 /// setter, with nested classes (`prefix.nested.field`), lists
@@ -224,37 +229,60 @@ final class PropertyScanner {
 
   // The bound members of [element]: the parameters of the one public
   // constructor with parameters (constructor binding), else the writable
-  // fields and the setters of the class and its superclasses.
+  // fields and the setters of the class and its superclasses, else (an
+  // immutable class of several constructors, such as a value with named
+  // ones) the parameters of the constructor its introspection makes it
+  // with: the `@JsonCreator` one, else the unnamed one.
   Future<List<_Member>> _members(ClassElement element) async {
     final constructors = [
       for (final c in element.constructors)
         if (c.isPublic && !c.isFactory) c,
     ];
-    if (constructors.length == 1 &&
-        constructors.single.formalParameters.isNotEmpty &&
-        !_autowired.hasAnnotationOf(constructors.single)) {
-      return [
-        for (final parameter in constructors.single.formalParameters)
-          if (parameter.name case final name?)
-            if (!name.startsWith('_'))
-              _Member(
-                name,
-                parameter.type,
-                element,
-                parameter is FieldFormalParameterElement
-                    ? (parameter.field ?? parameter)
-                    : parameter,
-                parameter.defaultValueCode == null
-                    ? null
-                    : literalOf(parameter.defaultValueCode!, parameter.type),
-                annotated: [
-                  parameter,
-                  if (parameter is FieldFormalParameterElement)
-                    ?parameter.field,
-                ],
-              ),
-      ];
+    if (constructors.length == 1 && _binds(constructors.single)) {
+      return _parametersOf(element, constructors.single);
     }
+    final result = await _writable(element);
+    if (result.isEmpty) {
+      final made =
+          constructors.where(_jsonCreator.hasAnnotationOf).firstOrNull ??
+          constructors.where((c) => (c.name ?? 'new') == 'new').firstOrNull;
+      if (made != null && _binds(made)) {
+        return _parametersOf(element, made);
+      }
+    }
+    return result;
+  }
+
+  static bool _binds(ConstructorElement constructor) =>
+      constructor.formalParameters.isNotEmpty &&
+      !_autowired.hasAnnotationOf(constructor);
+
+  static List<_Member> _parametersOf(
+    ClassElement element,
+    ConstructorElement constructor,
+  ) => [
+    for (final parameter in constructor.formalParameters)
+      if (parameter.name case final name?)
+        if (!name.startsWith('_'))
+          _Member(
+            name,
+            parameter.type,
+            element,
+            parameter is FieldFormalParameterElement
+                ? (parameter.field ?? parameter)
+                : parameter,
+            parameter.defaultValueCode == null
+                ? null
+                : literalOf(parameter.defaultValueCode!, parameter.type),
+            annotated: [
+              parameter,
+              if (parameter is FieldFormalParameterElement) ?parameter.field,
+            ],
+          ),
+  ];
+
+  // The writable fields and the setters of [element] and its superclasses.
+  Future<List<_Member>> _writable(ClassElement element) async {
     final result = <_Member>[];
     final seen = <String>{};
     for (final cls in [element, ..._superclasses(element)]) {

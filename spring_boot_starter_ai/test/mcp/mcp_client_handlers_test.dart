@@ -1,8 +1,8 @@
 // The registry of the MCP client's handler methods: a prototype bean's
 // methods are not handlers (Spring AI scans the singletons only), two
-// @McpSampling methods for one connection fail the startup, a method of a
-// connection of 2026-07-28 that asks for input is left out, the bean is
-// looked up when a server asks.
+// @McpSampling methods for one connection fail the startup, a connection
+// of 2026-07-28 gets the handlers too, the bean is looked up when a server
+// asks.
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:test/test.dart';
 
@@ -85,14 +85,18 @@ void main() {
     );
   });
 
-  test('a 2026-07-28 connection gets no sampling', () {
+  test('a 2026-07-28 connection gets the handlers too: it asks in multi '
+      'round-trip results, which the client fulfils with them', () async {
     final factory = DefaultListableBeanFactory()
       ..registerBeanDefinition(_sampler('sampler'));
     final spec = _spec(protocol: McpClientProtocol.modern);
     McpClientHandlerRegistry()
       ..setBeanFactory(factory)
       ..apply(spec);
-    expect(spec.sampling, isNull);
+    final result = await spec.sampling!(
+      const McpCreateMessageRequest([], maxTokens: 3),
+    );
+    expect(result.model, 'm');
   });
 }
 

@@ -698,7 +698,7 @@ reading its data:
 | Member | What it does |
 |---|---|
 | `ui.children(list)` | The widgets of a list of this component's children, in order. Each is keyed by its node, so it keeps its state when the list changes |
-| `ui.child(data)` | The widget of one child. An `ArgumentError` for data that is no child of this component |
+| `ui.child(data)` | The widget of one child. An `ArgumentError` for data that is no child of this component (its parent's, another component's elsewhere), instead of drawing that component inside this one |
 | `ui.parent<P>()` | The data of the component whose child this one is, when it is a `P`; otherwise `null` |
 | `ui.run(action)` | What runs one of this component's actions from a gesture; `null` when the model gave none (see [Actions](#actions-and-action-handlers)) |
 | `ui.write(data)` | Writes this component's changed two-way fields to the surface's data (see [Bindings](#bindings)) |
@@ -851,7 +851,7 @@ screen):
 
 | Mistake | Message |
 |---|---|
-| A data class that is no `@Introspected` class with a constructor | `The data of the A2uiComponent <name> is no @Introspected class with a constructor: <class>` |
+| A data class that is no `@Introspected` class with a constructor | `The data of the A2uiComponent<Plain> is no @Introspected class with a constructor` (with the component's `name:` after it, when it has one) |
 | A name that is no A2UI identifier | `The A2uiComponent name "Book-Card" is no A2UI identifier (UAX #31: a letter or "_" first, then letters, digits or "_")`, and, for a class's name, the advice to give another with `name:` |
 | Two components of one name | `Two A2uiComponent beans are named BookCard` |
 
@@ -1460,6 +1460,7 @@ conversation sends it to the model.
 | An `@A2uiAction` field whose type is no `@Introspected` class with a constructor | `@A2uiAction BookEdition.onReserve: its type <type> is no @Introspected class with a constructor` |
 | Two action context classes of one name, in different libraries | `Two action context classes are named ReserveEdition` |
 | Two handlers of one context class | `Two A2uiActionHandler beans handle ReserveEdition` |
+| A handler of a context class no component has an `@A2uiAction` field of (it would never run) | `The A2uiActionHandler of RenewLoan handles no action: no component of the catalog has an @A2uiAction field of class RenewLoan` |
 
 More: [Actions](https://farum-azula.org/components/spring-boot-starter-flutter-ai/actions).
 
@@ -1584,7 +1585,7 @@ history.
 
 `@A2uiBinding` on a `final` field, which the widget could not change:
 `@A2uiBinding Rating.stars: the field is final, so the widget cannot
-change it`.
+change it` (the class's name, also for a component given a `name:`).
 
 More: [Bindings](https://farum-azula.org/components/spring-boot-starter-flutter-ai/bindings).
 
@@ -1920,7 +1921,7 @@ grows as it streams), or its `surface`.
 | `user` | The user's text | always |
 | `model` | The model's text | always |
 | `surface` | A surface the model made (`entry.surface`) | always |
-| `sent` | An action or an error sent to the model | in debug builds |
+| `sent` | What went to the model: an action (`action SendRating`), an error (`error VALIDATION_FAILED`), a surface's call of a function (`function lookupPrice`) | in debug builds |
 | `error` | An error met in the model's reply, sent to it to correct; or the details of a handler's failure | in debug builds |
 | `failure` | What failed: the request, an empty reply, the session, an action handler | always |
 
