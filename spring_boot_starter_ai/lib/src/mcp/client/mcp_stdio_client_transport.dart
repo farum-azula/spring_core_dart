@@ -35,8 +35,9 @@ import 'package:spring_boot_starter_ai/src/mcp/schema/mcp_json_rpc.dart';
 /// a new client starts it.
 ///
 /// On Windows a command such as `npx` is a `.cmd` script that a process
-/// is not started from directly: run it through the shell,
-/// `McpStdioClientTransport('cmd.exe', arguments: ['/c', 'npx', ...])`.
+/// is not started from directly: run it through the shell, as in
+/// `McpStdioClientTransport('cmd.exe', arguments: ['/c', 'npx', '-y',
+/// 'notes-mcp-server'])`.
 ///
 /// Spring AI (Java): the MCP Java SDK's `StdioClientTransport`
 /// (`spring.ai.mcp.client.stdio.connections.*`).

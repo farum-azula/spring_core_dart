@@ -18,12 +18,16 @@ import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
 /// JSON in the prompt.
 ///
 /// ```dart
-/// chat.prompt('Hello').options(
-///   const DeepSeekChatOptions(
-///     thinking: DeepSeekThinking.disabled,
-///     temperature: 0.2,
-///   ),
-/// );
+/// Future<String?> titleNote(ChatClient chat, String note) => chat
+///     .prompt('Give this note a short title: $note')
+///     .options(
+///       const DeepSeekChatOptions(
+///         thinking: DeepSeekThinking.disabled,
+///         temperature: 0.2,
+///       ),
+///     )
+///     .call()
+///     .content();
 /// ```
 ///
 /// Spring AI (Java): `DeepSeekChatOptions`.
@@ -163,7 +167,8 @@ final class DeepSeekToolChoice {
   /// The model calls one tool or more.
   static const required = DeepSeekToolChoice._('required');
 
-  /// The choice of a property value: `auto`, `none` or `required`.
+  /// The choice named by [text]: `auto`, `none` or `required` (in any
+  /// case); `null` for no text, an [ArgumentError] for another name.
   static DeepSeekToolChoice? parse(String? text) =>
       switch (text?.trim().toLowerCase()) {
         null || '' => null,

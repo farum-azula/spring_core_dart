@@ -13,9 +13,12 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// that is not one, is not read.
 ///
 /// ```dart
-/// final response = await chatModel.call(prompt);
-/// if (response.metadata.rateLimit case final AnthropicRateLimit limit) {
-///   print('${limit.outputTokensRemaining} output tokens left');
+/// Future<int?> outputTokensLeft(AnthropicChatModel model) async {
+///   final response = await model.call(Prompt.text('Summarize my notes'));
+///   return switch (response.metadata.rateLimit) {
+///     final AnthropicRateLimit limit => limit.outputTokensRemaining,
+///     _ => null,
+///   };
 /// }
 /// ```
 ///

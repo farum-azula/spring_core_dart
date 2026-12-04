@@ -155,14 +155,15 @@ final class GoogleGenAiTextEmbeddingModel extends EmbeddingModel {
 /// truncation of long texts.
 ///
 /// ```dart
-/// embeddings.call(
-///   EmbeddingRequest(
-///     ['What is Dune about?'],
-///     options: const GoogleGenAiTextEmbeddingOptions(
-///       taskType: GoogleGenAiTaskType.retrievalQuery,
-///     ),
-///   ),
-/// );
+/// Future<EmbeddingResponse> embedQuery(EmbeddingModel embeddings) =>
+///     embeddings.call(
+///       EmbeddingRequest(
+///         ['Which books are about deserts?'],
+///         options: const GoogleGenAiTextEmbeddingOptions(
+///           taskType: GoogleGenAiTaskType.retrievalQuery,
+///         ),
+///       ),
+///     );
 /// ```
 ///
 /// Spring AI (Java): `GoogleGenAiTextEmbeddingOptions`.

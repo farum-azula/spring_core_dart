@@ -23,8 +23,11 @@ const _passageField = 'passage';
 /// the judged ones.
 ///
 /// ```dart
-/// RetrievalAugmentationAdvisor(
-///   documentRetriever: VectorStoreDocumentRetriever(store, topK: 20),
+/// RetrievalAugmentationAdvisor rerankedSearch(
+///   VectorStore books,
+///   DecisionModel decisionModel,
+/// ) => RetrievalAugmentationAdvisor(
+///   documentRetriever: VectorStoreDocumentRetriever(books, topK: 20),
 ///   documentPostProcessors: [
 ///     DecisionDocumentReranker(decisionModel, topK: 5),
 ///   ],
@@ -215,12 +218,16 @@ final class DocumentFilterPolicy {
 }
 
 /// Screens the documents found with four questions a decision model
-/// answers about each (one call a document): prompt injections and the
-/// irrelevant are left out, a document that contradicts the query's
-/// premise is kept marked [DocumentClassification.conflicting], the rest
-/// kept as [DocumentClassification.included] (the metadata
-/// [classificationMetadataKey]). A document the model could not screen
-/// for injection is withheld when [failClosed], else passed unscreened.
+/// answers about each (one call a document), in this order: a prompt
+/// injection is left out; a document that contradicts the query's
+/// premise is kept marked [DocumentClassification.conflicting]; an
+/// irrelevant one, or a relevant one without evidence of an answer, is
+/// left out; the rest is kept as [DocumentClassification.included]. A
+/// kept document's classification is its metadata
+/// [classificationMetadataKey], the name in capitals (`INCLUDED`,
+/// `CONFLICTING`). A document the model could not screen for injection is
+/// withheld when [failClosed], else passed unscreened; one it screened
+/// but could not classify is kept without a classification.
 ///
 /// Spring AI (Java): `DecisionDocumentFilter` (2.1: `QUESTIONS`,
 /// `Policy.defaults()`, `failClosed` false, 4 at a time, 60 seconds).

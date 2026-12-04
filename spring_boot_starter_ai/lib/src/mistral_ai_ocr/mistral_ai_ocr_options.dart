@@ -2,8 +2,8 @@
 /// the images taken out of the document.
 ///
 /// ```dart
-/// MistralOcrRequest.of(
-///   const MistralOcrDocument.documentUrl('https://files.example/a.pdf'),
+/// MistralOcrRequest firstTwoPages(String pdfUrl) => MistralOcrRequest.of(
+///   MistralOcrDocument.documentUrl(pdfUrl),
 ///   const MistralAiOcrOptions(pages: [0, 1], includeImageBase64: true),
 /// );
 /// ```

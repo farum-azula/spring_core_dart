@@ -78,13 +78,15 @@ final class SystemMessage extends Message {
 /// What the user says, with files when the model takes them.
 ///
 /// ```dart
-/// UserMessage('What is on this cover?', media: [Media.png(cover)]);
-/// // Text and files in an order of their own:
-/// UserMessage.parts([
-///   TextPart('Compare'),
-///   MediaPart(a),
-///   TextPart('with'),
-///   MediaPart(b),
+/// UserMessage coverQuestion(List<int> cover) =>
+///     UserMessage('What is on this cover?', media: [Media.png(cover)]);
+///
+/// // Text and files in an order of their own.
+/// UserMessage comparison(Media first, Media second) => UserMessage.parts([
+///   const TextPart('Compare'),
+///   MediaPart(first),
+///   const TextPart('with'),
+///   MediaPart(second),
 /// ]);
 /// ```
 final class UserMessage extends Message {

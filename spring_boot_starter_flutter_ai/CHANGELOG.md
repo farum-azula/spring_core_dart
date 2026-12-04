@@ -1,3 +1,7 @@
+## Unreleased
+
+- Docs: the README is a guide: a quick start (the weather card on a local Ollama), then a section per feature (why, examples written both ways, what fails or is refused, the properties, a link to the site's page), every example checked by the analyzer; the example's README is the whole app, with the same catalog built in code. The dartdoc's examples are complete (no `BookCardView`, `...` or `mapper` from nowhere), and its statements that the code contradicted are corrected (constraints go into a property's description; the catalog bean takes the action handlers, the `ObjectMapper` and the validator too; text after an A2UI block starts a new entry; and others).
+
 ## 0.11.0
 
 - The application's own `A2uiCatalog` bean replaces the starter's

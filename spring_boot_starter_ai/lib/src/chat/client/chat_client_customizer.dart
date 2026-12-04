@@ -4,11 +4,13 @@ import 'package:spring_boot_starter_ai/src/chat/client/chat_client.dart';
 /// advisor, a default system text, the tools every client has.
 ///
 /// ```dart
-/// @Bean()
-/// ChatClientBuilderCustomizer logging() =>
-///     ChatClientBuilderCustomizer.of(
-///       (builder) => builder.defaultAdvisors([SimpleLoggerAdvisor()]),
-///     );
+/// @Configuration()
+/// class ChatClientSetup {
+///   @Bean()
+///   ChatClientBuilderCustomizer logging() => ChatClientBuilderCustomizer.of(
+///     (builder) => builder.defaultAdvisors([const SimpleLoggerAdvisor()]),
+///   );
+/// }
 /// ```
 ///
 /// Spring AI (Java): `ChatClientCustomizer`.
@@ -36,11 +38,14 @@ final class _FunctionCustomizer implements ChatClientBuilderCustomizer {
 /// of another model than the main one:
 ///
 /// ```dart
-/// @Bean()
-/// ChatClient groqChat(
-///   ChatClientBuilderConfigurer configurer,
-///   @Qualifier('openAiChatModel') ChatModel model,
-/// ) => configurer.configure(ChatClient.builder(model)).build();
+/// @Configuration()
+/// class ChatClients {
+///   @Bean()
+///   ChatClient ollamaChat(
+///     ChatClientBuilderConfigurer configurer,
+///     @Qualifier('ollamaChatModel') ChatModel model,
+///   ) => configurer.configure(ChatClient.builder(model)).build();
+/// }
 /// ```
 ///
 /// A bare `ChatClient.builder(model)` has none of the customizers.

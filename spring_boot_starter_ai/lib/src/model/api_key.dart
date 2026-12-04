@@ -13,18 +13,31 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// `googleGenAiApiKey`, `ollamaApiKey`, `mistralAiApiKey`,
 /// `deepSeekApiKey`, `systemOneApiKey`.
 ///
-/// Declarative, a bean:
+/// Declarative, a bean (here the key a user entered, kept by a service of
+/// the application; with the Flutter security starter, a `SecretTemplate`
+/// read does the same):
 ///
 /// ```dart
-/// @Bean()
-/// ApiKey anthropicApiKey(SecretTemplate secrets) =>
-///     ApiKey.of(() => secrets.read<String>('anthropic'));
+/// @Service()
+/// class UserKeys {
+///   String? anthropicKey;
+/// }
+///
+/// @Configuration()
+/// class AiKeys {
+///   @Bean()
+///   ApiKey anthropicApiKey(UserKeys keys) =>
+///       ApiKey.of(() => keys.anthropicKey);
+/// }
 /// ```
 ///
 /// Programmatic, on a client builder:
 ///
 /// ```dart
-/// ApiKeys.applyTo(builder, ApiKey.of(() => tokens.current()), null);
+/// void sendToken(
+///   RestClientBuilder builder,
+///   Future<String?> Function() currentToken,
+/// ) => ApiKeys.applyTo(builder, ApiKey.of(currentToken), null);
 /// ```
 ///
 /// Spring AI (Java): `ApiKey` (`getValue()`; here it may be a `Future`,

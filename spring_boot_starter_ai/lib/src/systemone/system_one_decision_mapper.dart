@@ -14,8 +14,9 @@ import 'package:spring_boot_starter_ai/src/systemone/system_one_messages.dart';
 /// conversation as `{"messages": [...]}`, each message with its `role`,
 /// its text as `content`, its `tool_calls` and `tool_results` (a call's
 /// JSON arguments as an object), a message with nothing of these left
-/// out. The protocol judges text: a media part fails the call; reasoning
-/// and unknown parts are not sent.
+/// out. The protocol judges text: a media part fails the call (an
+/// [ArgumentError]); a conversation's reasoning and unknown parts are not
+/// sent, and in a text input or a field any part but text fails too.
 ///
 /// A [YesNoQuestion] is a `noul` (its `whenYes` and `whenNo` the `true`
 /// and `false` criteria), a [ChoiceQuestion] a `choice` (each option with
@@ -27,7 +28,7 @@ abstract final class SystemOneDecisionMapper {
   /// The key of a conversation's messages in the state.
   static const messagesField = 'messages';
 
-  /// The state of [input].
+  /// The state of [input]; an [ArgumentError] for a part it cannot send.
   static Object state(DecisionInput input) => switch (input) {
     TextInput(:final parts) => _text(parts, 'the input'),
     FieldsInput(:final fields) => {

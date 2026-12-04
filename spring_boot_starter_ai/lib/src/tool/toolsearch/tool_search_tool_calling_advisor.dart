@@ -18,7 +18,10 @@ import 'package:spring_boot_starter_ai/src/tool/toolsearch/tool_index_eviction.d
 /// when they change); the session is the advisor param [sessionIdKeyName].
 ///
 /// ```dart
-/// final chat = chatClientBuilder
+/// ChatClient searchingClient(
+///   ChatClientBuilder builder,
+///   List<ToolCallback> manyTools,
+/// ) => builder
 ///     .toolCallingAdvisor(
 ///       ToolSearchToolCallingAdvisor(toolIndex: RegexToolIndex()),
 ///     )

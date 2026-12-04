@@ -10,9 +10,13 @@ import 'package:spring_boot_starter_ai/src/etl/etl.dart';
 /// [UnsupportedError] there).
 ///
 /// ```dart
-/// final pages = await reader.read();
-/// await FileDocumentWriter('pages.txt', withDocumentMarkers: true)
-///     .write(pages);
+/// Future<void> dumpPages(DocumentReader reader) async {
+///   final pages = await reader.read();
+///   await FileDocumentWriter(
+///     'pages.txt',
+///     withDocumentMarkers: true,
+///   ).write(pages);
+/// }
 /// ```
 ///
 /// Spring AI (Java): `FileDocumentWriter` (`METADATA_START_PAGE_NUMBER`,

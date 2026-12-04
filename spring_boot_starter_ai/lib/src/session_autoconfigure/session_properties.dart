@@ -24,6 +24,7 @@ class SessionProperties {
   Duration timeToLive = const Duration(days: 60);
 
   /// Whether system messages may be stored in a session's log (a system
-  /// prompt is configuration, given on every request). Default: `false`.
+  /// prompt is configuration, given on every request); without it,
+  /// appending one fails. Default: `false`.
   bool allowSystemMessages = false;
 }

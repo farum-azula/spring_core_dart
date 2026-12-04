@@ -35,14 +35,23 @@ abstract interface class ToolExecutionExceptionProcessor {
 /// message (without its type: `Exception: no stock` is `no stock`; none,
 /// or only Dart's `Instance of '<type>'` of a class without a `toString`,
 /// `Exception occurred in tool: <name> (<type>)`), an `Error` (a bug)
-/// fails the call; with [alwaysThrow] every failure fails it
-/// (`spring.ai.tools.throw-exception-on-error`), and the failures
-/// [rethrowIf] picks are thrown as they are.
+/// fails the call in a [ToolExecutionException]; with [alwaysThrow] every
+/// failure fails it (`spring.ai.tools.throw-exception-on-error`), and the
+/// `Exception`s [rethrowIf] picks are thrown as they are.
+///
+/// An application's processor bean replaces the starter's:
 ///
 /// ```dart
-/// DefaultToolExecutionExceptionProcessor(
-///   rethrowIf: (error) => error is PaymentRequiredException,
-/// );
+/// class QuotaExceededException implements Exception {}
+///
+/// @Configuration()
+/// class ToolSetup {
+///   @Bean()
+///   ToolExecutionExceptionProcessor toolFailures() =>
+///       DefaultToolExecutionExceptionProcessor(
+///         rethrowIf: (error) => error is QuotaExceededException,
+///       );
+/// }
 /// ```
 ///
 /// Spring AI (Java): `DefaultToolExecutionExceptionProcessor` (a

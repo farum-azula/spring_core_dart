@@ -47,14 +47,23 @@ ChatClientResponse _withMetadata(
 /// The simple retrieval: searches [vectorStore] with the user's text and
 /// adds what it finds to the user message, by [promptTemplate].
 ///
-/// One request's filter is the advisor param [filterExpressionKey] (a
-/// `FilterExpression` or its text; blank text, the [searchRequest]'s
-/// own); the documents found are in the
+/// The search's query is the text of the prompt's user message; the user
+/// message is replaced by [promptTemplate] filled with that text
+/// (`{query}`) and the documents' texts, one per line
+/// (`{question_answer_context}`). One request's filter is the advisor
+/// param [filterExpressionKey] (a [FilterExpression] or its text; blank
+/// text, the [searchRequest]'s own); the documents found are in the
 /// response's metadata and the context under [retrievedDocumentsKey].
 ///
 /// ```dart
-/// chat.prompt('Which books are about sand?')
-///     .advisors([QuestionAnswerAdvisor(store)])
+/// Future<String?> askLibrary(ChatClient chat, VectorStore books) => chat
+///     .prompt('Which books of the library are about the sea?')
+///     .advisors(
+///       [QuestionAnswerAdvisor(books)],
+///       params: {
+///         QuestionAnswerAdvisor.filterExpressionKey: "genre == 'novel'",
+///       },
+///     )
 ///     .call()
 ///     .content();
 /// ```
@@ -162,17 +171,25 @@ the user that you can't answer the question.
 /// ([documentPostProcessors]), and put into the user message
 /// ([queryAugmenter]).
 ///
-/// The documents are in the response's metadata and the context under
-/// [documentContextKey].
+/// The post-processors and the augmenter get the original query (before
+/// the transformers). The documents are in the response's metadata and
+/// the context under [documentContextKey].
 ///
 /// ```dart
-/// RetrievalAugmentationAdvisor(
-///   queryTransformers: [RewriteQueryTransformer(chat)],
-///   documentRetriever: VectorStoreDocumentRetriever(
-///     store,
-///     similarityThreshold: 0.5,
-///   ),
-/// );
+/// Future<String?> askLibrary(ChatClient chat, VectorStore books) {
+///   final rag = RetrievalAugmentationAdvisor(
+///     queryTransformers: [RewriteQueryTransformer(chat)],
+///     documentRetriever: VectorStoreDocumentRetriever(
+///       books,
+///       similarityThreshold: 0.5,
+///     ),
+///   );
+///   return chat
+///       .prompt('Which books of the library are about the sea?')
+///       .advisors([rag])
+///       .call()
+///       .content();
+/// }
 /// ```
 ///
 /// Spring AI (Java): `RetrievalAugmentationAdvisor`.

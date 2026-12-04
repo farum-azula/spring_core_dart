@@ -21,13 +21,19 @@ import 'package:spring_boot_starter_ai/src/openai_decision/openai_decision_model
 /// OpenAI's API besides.
 @ConfigurationProperties('spring.ai.openai.decision')
 class OpenAiDecisionProperties {
-  /// Where the API is, with its version: the path `/decisions` is added
-  /// to it. Default: `spring.ai.openai.base-url`, else
+  /// Where the API is, with its version: the path `/decisions` is added to
+  /// it. Default: `spring.ai.openai.base-url` (the application's
+  /// `OpenAiConnectionDetails` bean's instead, when it has one), else the
+  /// environment's `AZURE_OPENAI_BASE_URL` or `OPENAI_BASE_URL`, else
   /// `https://api.openai.com/v1`.
   String? baseUrl;
 
-  /// The API key, sent as `Authorization: Bearer` (blank sends none).
-  /// Default: `spring.ai.openai.api-key`, else none.
+  /// The API key, sent as `Authorization: Bearer` (as `api-key` on
+  /// Microsoft Foundry; blank sends none). Default:
+  /// `spring.ai.openai.api-key` (the application's
+  /// `OpenAiConnectionDetails` bean's instead, when it has one), else the
+  /// provider's environment variable for its own host (`OPENAI_API_KEY`
+  /// for `https://api.openai.com`), else none.
   String? apiKey;
 
   /// The organization, sent as `OpenAI-Organization`. Default:

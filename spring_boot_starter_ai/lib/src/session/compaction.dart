@@ -487,8 +487,10 @@ final class TokenCountTrigger implements CompactionTrigger {
 }
 
 /// An event or a message as one line a summarizer or a counter reads:
-/// `User: ...`, `Assistant [tool calls: find(...)]`, `Tool [responses:
-/// find -> ...]`.
+/// `User: Which notes mention Paris?`, an assistant's text with
+/// `[tool calls: findNotes({"query":"Paris"})]` after it (or
+/// `Assistant [tool calls: findNotes({"query":"Paris"})]` without text),
+/// `Tool [responses: findNotes -> 2 notes]`.
 ///
 /// Spring AI (Java): `EventText`.
 abstract final class EventText {
@@ -538,10 +540,11 @@ abstract final class EventText {
 /// out).
 ///
 /// ```dart
-/// WindowCompactionStrategy(
-///   window: const CompactionWindow.lastTurns(10),
-///   summarizer: ChatModelSummarizer(chatModel),
-/// );
+/// WindowCompactionStrategy lastTenTurns(ChatModel chatModel) =>
+///     WindowCompactionStrategy(
+///       window: const CompactionWindow.lastTurns(10),
+///       summarizer: ChatModelSummarizer(chatModel),
+///     );
 /// ```
 ///
 /// Spring AI (Java): `WindowCompactionStrategy` (`lastEvents(20)`,

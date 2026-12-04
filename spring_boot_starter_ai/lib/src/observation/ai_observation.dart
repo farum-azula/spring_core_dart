@@ -21,11 +21,14 @@ import 'package:spring_boot_dart/spring_boot_dart.dart'
 ///
 /// ```dart
 /// class TokenLog extends ObservationHandler {
+///   static const _log = SpringLog('notes.tokens');
+///
 ///   @override
 ///   void onStop(ObservationContext context) {
 ///     final chat = ChatModelObservationContext.of(context);
 ///     if (chat != null) {
-///       log.info(chat.highCardinalityKeyValues['gen_ai.usage.total_tokens']);
+///       final keys = chat.highCardinalityKeyValues;
+///       _log.info('Tokens: ${keys['gen_ai.usage.total_tokens']}');
 ///     }
 ///   }
 /// }
@@ -245,7 +248,8 @@ abstract final class AiObservations {
 ///
 /// Spring AI (Java): `ObservabilityHelper`.
 abstract final class ObservabilityHelper {
-  /// `["key":"value", ...]`.
+  /// [keyValues] as one text: `{'genre': 'poetry', 'limit': 5}` is
+  /// `["genre":"poetry", "limit":"5"]`.
   static String concatenateEntries(Map<String, Object?> keyValues) {
     final entries = [
       for (final MapEntry(:key, :value) in keyValues.entries) '"$key":"$value"',
@@ -253,7 +257,8 @@ abstract final class ObservabilityHelper {
     return '[${entries.join(', ')}]';
   }
 
-  /// `["a", "b"]`.
+  /// [strings] as one text: `['poetry', 'prose']` is
+  /// `["poetry", "prose"]`.
   static String concatenateStrings(Iterable<String> strings) =>
       '[${strings.map((string) => '"$string"').join(', ')}]';
 }

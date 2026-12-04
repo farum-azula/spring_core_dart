@@ -13,9 +13,16 @@ import 'package:spring_boot_starter_ai/src/local/local_chat_model.dart';
 /// call: a test of the adapter calls [verify].
 ///
 /// ```dart
-/// test('my adapter keeps the ChatModel contract', () async {
-///   await ChatModelContract.verify(await MyEngineChatModel.open());
-/// });
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+/// import 'package:spring_boot_starter_ai/testing.dart';
+/// import 'package:test/test.dart';
+///
+/// // Called by the test of an adapter with the adapter's model.
+/// void testChatModelContract(Future<ChatModel> Function() openModel) {
+///   test('the adapter keeps the ChatModel contract', () async {
+///     await ChatModelContract.verify(await openModel());
+///   });
+/// }
 /// ```
 abstract final class ChatModelContract {
   /// The broken rules of [model] on [prompt] (a short question unless

@@ -119,7 +119,8 @@ final class AnthropicSkillRecord {
 
 /// The Agent Skills a request loads into its code execution container (8
 /// at most): sent as the body's `container`, with the code execution tool
-/// (unless the application has a tool of that name). The Claude API needs
+/// (unless one of the application's tools has `code_execution` in its
+/// name). The Claude API needs
 /// no `anthropic-beta` for them since Agent Skills, the Files API and the
 /// code execution left the beta (August 2026); Spring AI 2.1 still sends
 /// `skills-2025-10-02`, `code-execution-2025-08-25` and

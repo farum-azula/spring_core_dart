@@ -9,7 +9,8 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// replace it with a `@Primary` bean of its own that delegates to this
 /// one (`@Qualifier('googleGenAiTranscriptionApi')`).
 ///
-/// Spring AI (Java): Google's SDK `client.models.generateContent(...)`.
+/// Spring AI (Java): Google's SDK
+/// `client.models.generateContent(model, contents, config)`.
 @HttpExchange.of(
   contentType: MediaType.applicationJson,
   accept: [MediaType.applicationJson],

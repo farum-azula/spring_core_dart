@@ -24,8 +24,9 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// [stream] sends `stream=true` and gives each event as it comes: a
 /// piece of the text (`transcript.text.delta`), a speaker's segment
 /// (`transcript.text.segment`, a diarized stream also has the pieces), and
-/// at the end `transcript.text.done` with no text and the usage; each
-/// response's metadata says its `type`.
+/// at the end `transcript.text.done`, its text empty (the whole text in
+/// its metadata `text`) and the usage; each response's metadata says its
+/// `type`.
 ///
 /// A call is tried again by [retryTemplate]; a stream is not. Each call
 /// and each listen of a stream is an observation

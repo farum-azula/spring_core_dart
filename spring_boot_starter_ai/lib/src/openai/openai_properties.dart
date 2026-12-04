@@ -27,17 +27,20 @@ import 'package:spring_boot_starter_ai/src/openai/openai_messages.dart';
 /// spring:
 ///   ai:
 ///     openai:
-///       base-url: https://neon-books.openai.azure.com
+///       base-url: https://my-library.openai.azure.com
 ///       api-key: ${MICROSOFT_FOUNDRY_API_KEY}
 ///       microsoft-deployment-name: books-gpt-5-mini
 ///       chat:
 ///         model: gpt-5-mini
 /// ```
 ///
-/// The key not set, the environment variable `OPENAI_API_KEY` is read
-/// (`MICROSOFT_FOUNDRY_API_KEY`, else `OPENAI_API_KEY`, on Microsoft
-/// Foundry; `GITHUB_TOKEN` on GitHub Models), and `AZURE_OPENAI_BASE_URL`,
-/// else `OPENAI_BASE_URL`, for the address, as Spring AI's `OpenAiSetup`.
+/// The key not set, an environment variable is read, and sent only to
+/// the provider's own host: `OPENAI_API_KEY` for `https://api.openai.com`
+/// (not for a compatible server), `MICROSOFT_FOUNDRY_API_KEY` on
+/// Microsoft Foundry (`*.openai.azure.com`,
+/// `*.cognitiveservices.azure.com`), `GITHUB_TOKEN` on GitHub Models.
+/// The address not set, `AZURE_OPENAI_BASE_URL`, else `OPENAI_BASE_URL`,
+/// as Spring AI's `OpenAiSetup`.
 /// Spring AI's `credential` (an Azure `TokenCredential`, Microsoft Entra
 /// ID) is not supported: Microsoft Foundry takes a key, of the properties,
 /// of the variables, or of the application's `openAiApiKey` bean.
@@ -46,14 +49,16 @@ import 'package:spring_boot_starter_ai/src/openai/openai_messages.dart';
 /// (`spring.ai.openai.chat.*`, without the `.options` segment of 1.x).
 @ConfigurationProperties('spring.ai.openai')
 class OpenAiProperties {
-  /// Where the API is, with its version: the paths `/chat/completions`
-  /// and `/responses` are added to it. Default:
+  /// Where the API is, with its version: each model's path
+  /// (`/chat/completions`, `/responses`, `/embeddings`, ...) is added to
+  /// it. Default:
   /// `https://api.openai.com/v1` (`https://models.github.ai/inference` on
   /// GitHub Models; Microsoft Foundry's must be set).
   String baseUrl = 'https://api.openai.com/v1';
 
   /// The API key, sent as `Authorization: Bearer` (as `api-key` on
-  /// Microsoft Foundry). Default: none.
+  /// Microsoft Foundry). Default: none (the provider's environment
+  /// variable, for the provider's own host).
   String? apiKey;
 
   /// The organization the calls are billed to, sent as
@@ -97,7 +102,8 @@ class OpenAiProperties {
 
   /// The Microsoft Foundry API version (`api-version`), such as
   /// `2025-04-01-preview`; set, it means Microsoft Foundry. Default: none
-  /// (`2024-10-21` on a deployment's path, none sent on `/openai/v1`).
+  /// (`2024-10-21` on a deployment's path, `2025-04-01-preview` for the
+  /// Responses API, none sent on `/openai/v1`).
   String? microsoftFoundryServiceVersion;
 
   /// The chat model's settings.
@@ -172,8 +178,9 @@ class OpenAiChatProperties {
   int? maxTokens;
 
   /// The most tokens of an answer, reasoning included, sent as
-  /// `max_completion_tokens` (`max_output_tokens` on the Responses API);
-  /// when set, `max-tokens` is not sent. Default: none.
+  /// `max_completion_tokens`; when set, `max-tokens` is not sent (the
+  /// Responses API's is `spring.ai.openai.responses.max-output-tokens`).
+  /// Default: none.
   int? maxCompletionTokens;
 
   /// How random the answer is, 0 to 2. Some reasoning models refuse any
@@ -235,8 +242,9 @@ class OpenAiChatProperties {
   OpenAiStreamOptions? streamOptions;
 
   /// Which tool the model calls: `auto`, `none`, `required`, or the JSON
-  /// of a function (`{"type": "function", "function": {"name": ...}}`).
-  /// Default: none (`auto` with tools).
+  /// of a function, such as
+  /// `{"type": "function", "function": {"name": "find_book"}}`. Default:
+  /// none (`auto` with tools).
   String? toolChoice;
 
   /// Whether the model may call several tools at once. Default: none

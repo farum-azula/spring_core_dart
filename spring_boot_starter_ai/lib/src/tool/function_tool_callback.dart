@@ -11,19 +11,37 @@ import 'package:spring_boot_starter_ai/src/tool/tool_metadata.dart';
 /// the model's arguments, its result written as JSON.
 ///
 /// ```dart
-/// final weather = FunctionToolCallback<WeatherQuery, Weather>(
+/// @Introspected()
+/// class WeatherQuery {
+///   WeatherQuery(this.city);
+///   final String city;
+/// }
+///
+/// @Introspected()
+/// class Weather {
+///   Weather(this.city, {required this.rain});
+///   final String city;
+///   final bool rain;
+/// }
+///
+/// final currentWeather = FunctionToolCallback<WeatherQuery, Weather>(
 ///   name: 'currentWeather',
 ///   description: 'The weather now in a city',
-///   function: (query, context) => service.now(query.city),
+///   function: (query, context) => Weather(query.city, rain: true),
 /// );
-/// chat.prompt('Do I need an umbrella in Lyon?').tools([weather]).call();
+///
+/// Future<String?> needUmbrella(ChatClient chat) => chat
+///     .prompt('Do I need an umbrella in Lyon?')
+///     .tools([currentWeather])
+///     .call()
+///     .content();
 /// ```
 ///
 /// The schema is `JsonSchemaGenerator`'s of the input type unless an
 /// input schema is given.
 ///
-/// Spring AI (Java): `FunctionToolCallback.builder(name, function)
-/// .description(...).inputType(...).build()`.
+/// Spring AI (Java): `FunctionToolCallback.builder(name, function)`, with
+/// `description(String)` and `inputType(Type)`.
 final class FunctionToolCallback<I, O> implements ToolCallback {
   /// The tool [name] that runs [function].
   FunctionToolCallback({

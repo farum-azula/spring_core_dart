@@ -19,9 +19,19 @@ import 'package:spring_boot_starter_ai/src/tool/toolsearch/tool_index.dart';
 /// for hundreds, shortlist them with a cheaper index first.
 ///
 /// ```dart
-/// ToolSearchToolCallingAdvisor(
-///   toolIndex: DecisionToolIndex(decisionModel, applicabilityThreshold: 0.7),
-/// );
+/// ChatClient searchingClient(
+///   ChatClientBuilder builder,
+///   DecisionModel decisionModel,
+/// ) => builder
+///     .toolCallingAdvisor(
+///       ToolSearchToolCallingAdvisor(
+///         toolIndex: DecisionToolIndex(
+///           decisionModel,
+///           applicabilityThreshold: 0.7,
+///         ),
+///       ),
+///     )
+///     .build();
 /// ```
 ///
 /// Spring AI (Java): `DecisionToolIndex` (2.1; `SELECTION_QUESTION`,

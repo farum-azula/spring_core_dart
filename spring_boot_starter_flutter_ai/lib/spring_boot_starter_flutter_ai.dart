@@ -1,6 +1,74 @@
-/// Generative UI in Spring Boot Flutter apps: A2UI
-/// components as beans over introspected data, and the application's
-/// catalog of them for the renderer and the model.
+/// Generative UI in Spring Boot Flutter apps: the model answers with a
+/// sentence and a surface, a small piece of UI made of the app's own
+/// widgets. The model writes the surface as data in A2UI, a protocol for
+/// agents that describe UI, and the Flutter team's A2UI packages draw it.
+///
+/// Each component the model may use is an [A2uiComponent] over an
+/// `@Introspected` class: the class's fields are what the model fills in,
+/// their descriptions and constraints are what the model is told, and the
+/// component's builder gets an instance of the class, typed and checked,
+/// never a map of JSON. The parts:
+///
+/// - [A2uiComponent]: one component, a function from its data to a
+///   widget.
+/// - [A2uiCatalog]: the app's components and A2UI's basic catalog, their
+///   schemas for the model, their renderer. The starter makes it as the
+///   `a2uiCatalog` bean, of every `A2uiComponent` bean.
+/// - [A2uiAction] and [A2uiActionHandler]: what a tap on a component
+///   does, handled in the app or sent to the model.
+/// - [A2uiBinding]: an input the user sets, written back to the surface's
+///   data.
+/// - [A2uiConversation]: the turns with a `ChatClient`, which also sends
+///   the model the actions and the errors it should know of.
+/// - [A2uiConversationView]: the widget that shows a conversation.
+///
+/// ```dart
+/// @Introspected()
+/// @JsonClassDescription("A card with one city's weather")
+/// class WeatherCard {
+///   const WeatherCard({required this.city, required this.temperature});
+///
+///   @NotBlank()
+///   final String city;
+///
+///   @JsonPropertyDescription('The temperature in degrees Celsius')
+///   @Min(-90)
+///   @Max(60)
+///   final int temperature;
+/// }
+///
+/// @Configuration()
+/// class WeatherComponents {
+///   @Bean()
+///   A2uiComponent<WeatherCard> weatherCard() => A2uiComponent(
+///     (card, ui) => Text('${card.city}: ${card.temperature} °C'),
+///   );
+/// }
+///
+/// @Component()
+/// class Assistant {
+///   Assistant(ChatClientBuilder builder, A2uiCatalog catalog)
+///     : conversation = A2uiConversation(builder.build(), catalog);
+///
+///   final A2uiConversation conversation;
+///
+///   @PreDestroy()
+///   void close() => conversation.dispose();
+/// }
+/// ```
+///
+/// A page shows the `Assistant`'s conversation in an
+/// [A2uiConversationView] and passes what the user typed to its `send`.
+/// The whole app, with its configuration and a local model: the README's
+/// "Quick start".
+///
+/// This library also exports the AI starter (`spring_boot_starter_ai`),
+/// the Flutter starter (`spring_boot_starter_flutter`) and the A2UI types
+/// its API takes and returns, so an app lists and imports this package
+/// alone. Three names are left out: the AI starter's `Image` and
+/// `TextInput`, which clash with Flutter's `Image` widget and `TextInput`
+/// service (import the AI starter with a prefix for them), and the core's
+/// AOP `Advisor` (`Advisor` here is Spring AI's).
 library;
 
 // Of the A2UI packages, the types this package's API takes and returns:

@@ -19,8 +19,11 @@ import 'package:spring_boot_starter_ai/src/tokenizer/tokenizer.dart';
 /// writes a special token's id as its text.
 ///
 /// ```dart
-/// final tokens = TokenEncoding.o200kBase.encode('Hello world!');
-/// TokenEncoding.o200kBase.decode(tokens); // Hello world!
+/// // 'Hello world!' again.
+/// String roundTrip(String text) {
+///   final tokens = TokenEncoding.o200kBase.encode(text);
+///   return TokenEncoding.o200kBase.decode(tokens);
+/// }
 /// ```
 ///
 /// Spring AI (Java): jtokkit's `Encoding` of `EncodingType.CL100K_BASE`

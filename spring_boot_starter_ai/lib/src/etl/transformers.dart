@@ -13,9 +13,11 @@ import 'package:spring_boot_starter_ai/src/etl/etl.dart';
 /// [disableTemplateRewrite]).
 ///
 /// ```dart
-/// const ContentFormatTransformer(
-///   DefaultContentFormatter(excludedEmbedMetadataKeys: ['source']),
-/// ).transform(documents);
+/// // The `source` metadata left out of the embeddings.
+/// Future<List<Document>> withoutSource(List<Document> documents) =>
+///     const ContentFormatTransformer(
+///       DefaultContentFormatter(excludedEmbedMetadataKeys: ['source']),
+///     ).transform(documents);
 /// ```
 ///
 /// Spring AI (Java): `ContentFormatTransformer`.
@@ -68,7 +70,10 @@ final class ContentFormatTransformer implements DocumentTransformer {
 /// metadata [excerptKeywordsMetadataKey].
 ///
 /// ```dart
-/// KeywordMetadataEnricher(chatModel, 5).transform(documents);
+/// Future<List<Document>> withKeywords(
+///   ChatModel chatModel,
+///   List<Document> documents,
+/// ) => KeywordMetadataEnricher(chatModel, 5).transform(documents);
 /// ```
 ///
 /// Spring AI (Java): `KeywordMetadataEnricher` (`keywordCount`,
@@ -141,10 +146,14 @@ enum SummaryType {
 /// neighbours.
 ///
 /// ```dart
-/// SummaryMetadataEnricher(
-///   chatModel,
-///   [SummaryType.previous, SummaryType.current, SummaryType.next],
-/// ).transform(documents);
+/// Future<List<Document>> withSummaries(
+///   ChatModel chatModel,
+///   List<Document> chapters,
+/// ) => SummaryMetadataEnricher(chatModel, [
+///   SummaryType.previous,
+///   SummaryType.current,
+///   SummaryType.next,
+/// ]).transform(chapters);
 /// ```
 ///
 /// Spring AI (Java): `SummaryMetadataEnricher` (`summaryTypes`, its own

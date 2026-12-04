@@ -2,9 +2,10 @@ import 'package:spring_boot_dart/spring_boot_dart.dart'
     show BeanMethodAnnotation;
 import 'package:spring_boot_starter_ai/src/tool/tool_call_result_converter.dart';
 
-/// Makes a method of a bean a tool a model may call: give the bean to
-/// `ChatClient.tools(...)` (or `defaultTools`) and the model sees the
-/// method's [name], [description] and the JSON Schema of its parameters.
+/// Makes a method of a bean a tool a model may call: give the bean to a
+/// request's tools (`ChatClientRequestSpec.tools`) or a client's
+/// (`ChatClientBuilder.defaultTools`) and the model sees the method's
+/// [name], [description] and the JSON Schema of its parameters.
 ///
 /// The generator writes the schema and the call from the method, without
 /// reflection: each parameter's type, nullability and default, its
@@ -13,20 +14,33 @@ import 'package:spring_boot_starter_ai/src/tool/tool_call_result_converter.dart'
 /// is not in the schema. The method may return a `Future`.
 ///
 /// ```dart
+/// @Introspected()
+/// class Book {
+///   Book(this.title, this.author);
+///   final String title;
+///   final String author;
+/// }
+///
 /// @Component()
 /// class CatalogTools {
-///   CatalogTools(this._catalog);
-///   final CatalogService _catalog;
+///   final List<Book> _books = [
+///     Book('Solaris', 'Stanislaw Lem'),
+///     Book('The Left Hand of Darkness', 'Ursula K. Le Guin'),
+///   ];
 ///
 ///   @Tool(description: 'Finds books in the catalog by a phrase')
-///   Future<List<Book>> findBooks(
+///   List<Book> findBooks(
 ///     @ToolParam(description: 'Words of the title or the author')
 ///     String phrase, {
 ///     @Min(1) int limit = 5,
-///   }) => _catalog.search(phrase, limit: limit);
+///   }) => _books
+///       .where((book) => '${book.title} ${book.author}'.contains(phrase))
+///       .take(limit)
+///       .toList();
 /// }
 ///
-/// chat.prompt('Something about space').tools([catalogTools]).call();
+/// Future<String?> recommend(ChatClient chat, CatalogTools tools) =>
+///     chat.prompt('Something about space').tools([tools]).call().content();
 /// ```
 ///
 /// Spring AI (Java): `@Tool` (`name`, `description`, `returnDirect`,

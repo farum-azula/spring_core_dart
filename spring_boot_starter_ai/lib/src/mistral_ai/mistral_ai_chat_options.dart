@@ -13,12 +13,13 @@ import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
 /// a warning once): Mistral AI's API has no `top_k`.
 ///
 /// ```dart
-/// chat.prompt('Hello').options(
-///   const MistralAiChatOptions(
-///     reasoningEffort: 'high',
-///     toolChoice: MistralAiToolChoice.any,
-///   ),
-/// );
+/// Future<String?> planReading(ChatClient chat) => chat
+///     .prompt('Plan my reading for next week: three short novels.')
+///     .options(
+///       const MistralAiChatOptions(reasoningEffort: 'high', randomSeed: 42),
+///     )
+///     .call()
+///     .content();
 /// ```
 ///
 /// Spring AI (Java): `MistralAiChatOptions`.

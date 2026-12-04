@@ -49,17 +49,21 @@ typedef AugmentedArgumentConsumer<T> = FutureOr<void> Function(
 /// @Introspected()
 /// class Reasoning {
 ///   const Reasoning({required this.innerThought});
+///
 ///   @JsonPropertyDescription('Why you call this tool, step by step')
 ///   final String innerThought;
 /// }
 ///
-/// final tool = AugmentedToolCallback<Reasoning>(
-///   weatherTool,
-///   mapper: mapper,
-///   argumentConsumer: (event) =>
-///       log.info('${event.toolDefinition.name}: '
-///           '${event.arguments?.innerThought}'),
-/// );
+/// const _log = SpringLog('weather.tools');
+///
+/// ToolCallback explained(ToolCallback weatherTool, ObjectMapper mapper) =>
+///     AugmentedToolCallback<Reasoning>(
+///       weatherTool,
+///       mapper: mapper,
+///       argumentConsumer: (event) => _log.info(
+///         '${event.toolDefinition.name}: ${event.arguments?.innerThought}',
+///       ),
+///     );
 /// ```
 ///
 /// With [removeExtraArgumentsAfterProcessing] (the default) the added
@@ -175,13 +179,31 @@ final class AugmentedToolCallback<T> implements ToolCallback {
 /// the model for [T] too.
 ///
 /// ```dart
-/// chat.prompt('Weather in Lyon?').tools([
-///   AugmentedToolCallbackProvider<Reasoning>(
-///     weatherTools,
-///     mapper: mapper,
-///     argumentConsumer: (event) => thoughts.add(event.arguments),
-///   ),
-/// ]).call();
+/// @Introspected()
+/// class Reasoning {
+///   const Reasoning({required this.innerThought});
+///
+///   @JsonPropertyDescription('Why you call this tool, step by step')
+///   final String innerThought;
+/// }
+///
+/// // [weatherTools]: a bean with `@Tool` methods, a provider or a tool.
+/// Future<String?> weatherWithThoughts(
+///   ChatClient chat,
+///   Object weatherTools,
+///   ObjectMapper mapper,
+///   List<Reasoning?> thoughts,
+/// ) => chat
+///     .prompt('Weather in Lyon?')
+///     .tools([
+///       AugmentedToolCallbackProvider<Reasoning>(
+///         weatherTools,
+///         mapper: mapper,
+///         argumentConsumer: (event) => thoughts.add(event.arguments),
+///       ),
+///     ])
+///     .call()
+///     .content();
 /// ```
 ///
 /// Spring AI (Java): `AugmentedToolCallbackProvider<T extends Record>`

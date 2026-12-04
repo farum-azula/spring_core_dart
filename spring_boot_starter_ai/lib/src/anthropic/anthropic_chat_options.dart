@@ -60,7 +60,8 @@ class AnthropicChatOptions extends ChatOptions
   /// Extended thinking, such as `AnthropicThinking.adaptive()`.
   final AnthropicThinking? thinking;
 
-  /// `low`, `medium`, `high`, `xhigh` or `max`.
+  /// How much effort the model spends on the answer
+  /// (`output_config.effort`): `low`, `medium`, `high`, `xhigh` or `max`.
   final String? effort;
 
   @override
@@ -78,7 +79,8 @@ class AnthropicChatOptions extends ChatOptions
   final bool? disableParallelToolUse;
 
   /// The documents the model reads and cites, before the first user
-  /// message; all enable citations or none.
+  /// message; all enable citations or none (else the request fails with
+  /// an [ArgumentError], [validateCitationConsistency]).
   final List<AnthropicCitationDocument>? citationDocuments;
 
   /// Prompt caching: none unless a strategy is set.

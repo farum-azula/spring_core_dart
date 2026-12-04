@@ -50,10 +50,12 @@ import 'package:spring_boot_starter_ai/src/tool/tool_calling_advisor.dart';
 /// ```
 ///
 /// Dart has no overloads: where Spring takes a `Consumer<UserSpec>`
-/// (`user(u -> u.text(...).param(...).media(...))`), the methods take
-/// named arguments (`user(text, params:, media:)`), `prompt(Prompt)` is
-/// [promptOf], and `system(Resource)` / `user(Resource)` are
-/// `systemResource` / `userResource`.
+/// (`user(u -> u.text(text).param("mood", mood).media(media))`), the
+/// methods take named arguments (`user(text, params: {'mood': mood},
+/// media: media)`), `prompt(Prompt)` is [ChatClient.promptOf], and
+/// `system(Resource)` / `user(Resource)` are
+/// [ChatClientRequestSpec.systemResource] /
+/// [ChatClientRequestSpec.userResource].
 ///
 /// A text from a `Resource` is read when the request first runs (a
 /// resource is read asynchronously in Dart; Spring reads it at once), and
@@ -85,10 +87,19 @@ abstract interface class ChatClient {
     advisorObservationConvention: advisorObservationConvention,
   );
 
-  /// A new request, with [userText] as its user text when given.
+  /// A new request from this client's defaults.
+  ///
+  /// [userText], when given, is a user message of the request's
+  /// [ChatClientRequestSpec.messages] (Spring AI's `prompt(String)`, a
+  /// `new Prompt(content)`): the client's default user text, if any,
+  /// still follows it, and [ChatClientRequestSpec.user] sets that text
+  /// apart from it. A blank [userText] is an [ArgumentError].
   ChatClientRequestSpec prompt([String? userText]);
 
-  /// A new request starting from [prompt]: its messages and options.
+  /// A new request from this client's defaults, starting with the
+  /// messages of [prompt] and its options merged over the client's.
+  ///
+  /// Spring AI (Java): `prompt(Prompt)`.
   ChatClientRequestSpec promptOf(Prompt prompt);
 
   /// A builder holding this client's defaults, for a client that differs.
@@ -383,12 +394,13 @@ final class CallResponseSpec {
   }
 
   /// The answer as a value of [T]: the model is told the JSON Schema of
-  /// [T] ([type] for a generic one, `ListType(ClassType<Book>())`) and its
-  /// JSON is read with the client's `ObjectMapper`.
+  /// [T] and its JSON is read with the client's `ObjectMapper`. A generic
+  /// [T] needs its [type]: `ListType(ClassType<Book>())` for a
+  /// `List<Book>` of an application's `@Introspected` class `Book`.
   ///
   /// With [validateSchema], an answer that does not fit the schema goes
-  /// back to the model with what is wrong (3 attempts,
-  /// `StructuredOutputValidationAdvisor`). With
+  /// back to the model with what is wrong, up to 3 more times (a
+  /// [StructuredOutputValidationAdvisor] is added to the call). With
   /// [useProviderStructuredOutput], a model that answers in a schema's
   /// JSON itself (its options are `StructuredOutputChatOptions`) is given
   /// the schema instead of the instructions; another model ignores it.
@@ -457,9 +469,10 @@ final class CallResponseSpec {
   /// a filter stopped that has no text or cannot be read (the response
   /// says why).
   ///
-  /// Spring AI (Java): `responseEntity(...)`, a `ResponseEntity<ChatResponse,
-  /// T>`; here [ChatResponseEntity], the web's `ResponseEntity` being
-  /// another class.
+  /// Spring AI (Java): `responseEntity(Class<T>)` and
+  /// `responseEntity(ParameterizedTypeReference<T>)`, a
+  /// `ResponseEntity<ChatResponse, T>`; here [ChatResponseEntity], the
+  /// web's `ResponseEntity` being another class.
   Future<ChatResponseEntity<T>> responseEntity<T>({
     TypeInfo<T>? type,
     bool validateSchema = false,

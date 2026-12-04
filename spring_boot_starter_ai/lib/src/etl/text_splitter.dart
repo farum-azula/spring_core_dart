@@ -68,8 +68,10 @@ abstract class TextSplitter implements DocumentTransformer {
 /// `spring.ai.tokenizer.encoding`.
 ///
 /// ```dart
-/// TokenTextSplitter(tokenizer: TokenEncoding.cl100kBase, chunkOverlap: 40)
-///     .transform(documents);
+/// Future<List<Document>> split(List<Document> documents) => TokenTextSplitter(
+///   tokenizer: TokenEncoding.cl100kBase,
+///   chunkOverlap: 40,
+/// ).transform(documents);
 /// ```
 ///
 /// Spring AI (Java): `TokenTextSplitter` (`chunkSize` 800, `chunkOverlap`

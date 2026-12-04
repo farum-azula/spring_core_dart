@@ -17,39 +17,58 @@ import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
         UserMessage;
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart';
 
-/// What a conversation shows: the user's text, the model's text, a
-/// surface the model made, what was sent back to it, an error it was
-/// asked to correct, a failure.
+/// What an [A2uiEntry] of a conversation is: the user's text, the model's
+/// text, a surface the model made, what was sent back to it, an error it
+/// was asked to correct, a failure. The view shows [sent] and [error]
+/// (the diagnostics) in debug builds only, and the others always.
 enum A2uiEntryKind {
-  /// The user's text.
+  /// The user's text, added as soon as [A2uiConversation.send] is called.
   user,
 
-  /// The model's text.
+  /// The model's text, which grows as the reply streams. The text a reply
+  /// has after one of its A2UI blocks is a new entry.
   model,
 
-  /// A surface the model made.
+  /// A surface the model made, in [A2uiEntry.surface]. The entry goes when
+  /// the model deletes the surface.
   surface,
 
-  /// An action or an error sent to the model: a diagnostic.
+  /// A turn the conversation sent the model on its own: an action that no
+  /// handler handled, the errors met, a function call of the renderer.
+  /// Its text names them (`action SendRating`, `error VALIDATION_FAILED`).
+  /// A diagnostic.
   sent,
 
-  /// An error met in the model's reply (sent to the model to correct
-  /// it), or the details of an action handler's failure: a diagnostic.
+  /// An error a surface met, in the model's reply or caused by the user (a
+  /// value refused as they set it, an action refused as they tapped it),
+  /// its text `<code> on "<surfaceId>": <message>`. It is sent to the
+  /// model to correct, at most [A2uiConversation.maxErrorTurns] error
+  /// turns in a row. Or the details of an action handler's failure, not
+  /// sent. A diagnostic.
   error,
 
-  /// What failed: the request (the model's server unreachable, a bad
-  /// key), an empty reply, the session not read or not saved, an action
-  /// handler (its details an [error] entry). For the user.
+  /// What failed, for the user. Its text says what:
+  ///
+  /// - the request (the model's server unreachable, a bad key):
+  ///   `The request failed: <error>`;
+  /// - an empty reply: `The model gave no reply.`;
+  /// - the session not saved:
+  ///   `The reply is shown, but the session did not save it, so the model will not see it again: <error>`;
+  /// - an action handler: `The action <Name> failed.`, its details an
+  ///   [error] entry;
+  /// - anything else of a turn, such as the session not read:
+  ///   `The turn failed: <error>`.
   failure,
 }
 
-/// One entry of an [A2uiConversation]: its [kind] and [text], or its
-/// [surface].
+/// One entry of an [A2uiConversation]: its [kind] and [text], or, for a
+/// surface, its [surface].
 final class A2uiEntry {
-  /// An entry of [text].
+  /// An entry of [kind] with [text]; its [surface] is `null`.
   A2uiEntry(this.kind, this.text) : surface = null;
 
-  /// The entry of [surface].
+  /// The entry of [surface]: its [kind] is [A2uiEntryKind.surface], its
+  /// [text] empty.
   A2uiEntry.surface(SurfaceModel<ComponentImplementation> this.surface)
     : kind = A2uiEntryKind.surface,
       text = '';
@@ -57,10 +76,12 @@ final class A2uiEntry {
   /// What it is.
   final A2uiEntryKind kind;
 
-  /// Its text (the model's grows as it streams).
+  /// Its text: the model's grows as the reply streams; empty for a
+  /// surface.
   String text;
 
-  /// The surface, for [A2uiEntryKind.surface].
+  /// The surface, for [A2uiEntryKind.surface], drawn with an
+  /// `A2uiSurface`; `null` for every other kind.
   final SurfaceModel<ComponentImplementation>? surface;
 }
 
@@ -75,60 +96,121 @@ typedef _Met = ({
 });
 
 /// A conversation with a model that answers with the [catalog]'s
-/// surfaces: each turn the user's text (and images) and the history go
-/// to [chat] with the catalog's prompt, and the reply is read as it
-/// streams, its text and its surfaces in [entries] as they come. An
-/// action without a handler of the application goes back to the model
-/// as the next turn, with the surfaces' data; so does a surface the
-/// renderer could not take, at most [maxErrorTurns] times in a row.
+/// surfaces: the loop of turns on the AI starter's [ChatClient], so the
+/// client's advisors, options and retries apply.
 ///
-/// What the renderer meets while a reply streams waits for the reply's
-/// end: a component checked half written (a card before its answers, a
-/// text not yet streamed) is checked again then, with
-/// [A2uiCatalog.validate], and only what still fails is shown and sent; a
-/// block the A2UI state refused (a value of the wrong type, an unknown
-/// component) is shown and sent then, unless the reply deleted its
-/// surface after. A surface the model sends again whole to correct it (a
-/// `createSurface` of a surface an error named) replaces it. A reply cut
-/// off ([cancel], or its request failed) shows and sends nothing it met:
-/// the surfaces it named are unfinished, and report nothing (not A2UI's
-/// own errors either, nor a component of them first built later, off
-/// screen until then) until a complete reply names them again. What the
-/// user does on them is still reported: a value refused as they changed
-/// it, an action refused as they ran it. The model's text of a reply stays
-/// in one entry, an error shown meanwhile after it.
-///
-/// Turns are queued: one runs at a time; [cancel] stops the one running.
-/// Listen to it (a `ChangeNotifier`) to rebuild the view, or show it in
-/// an `A2uiConversationView`.
-///
-/// With [sessions] and [sessionId] the history is the session's (Spring
-/// AI's session API: the turns appended to it, those before read from
-/// it); without, it is kept in memory. A turn is kept once the model
-/// replied: the user's message and the reply together (an empty reply
-/// keeps neither), also a reply cut off, as far as it came. The two are
-/// appended to the session in one append (`SessionService.appendEvents`,
-/// again at the log's new version when another writer appended
-/// meanwhile), then kept in memory, so the two hold the same: when the
-/// session did not save them, neither is kept (a failure entry says so).
-/// The surfaces' data (for those with `sendDataModel`) goes with the
-/// latest user message only, not into the history.
-///
-/// For a model with a small window (a `contextWindow` under [smallWindow]
-/// tokens in `capabilities`) the prompt is A2UI's compact Express format;
-/// `components` prunes the catalogs to the components named: the basic
-/// catalog keeps only the guidance and examples of the components kept,
-/// and is left out of the prompt when none of them is. The basic
-/// catalog's media components ([A2uiCatalog.mediaComponents]) are left out
-/// unless the catalog allows a media origin.
+/// Each turn, the user's text (and media, such as a photo) and the
+/// history go to [chat] with a system text of the conversation's own:
+/// [instructions], then the catalog's prompt (A2UI's, from `a2ui_agent`:
+/// the components, their schemas, the format and its rules). That text
+/// replaces the client's `defaultSystem`. The reply is read as it
+/// streams: its text and its surfaces are added to [entries] as they
+/// come. The conversation also sends turns of its own, a user message of
+/// JSON whose `a2ui` holds the renderer's messages: for an action that no
+/// handler of the application handled, for the errors the surfaces met
+/// (at most [maxErrorTurns] such turns in a row), and for a function call
+/// of the renderer.
 ///
 /// ```dart
-/// final conversation = A2uiConversation(chatClient, catalog);
-/// await conversation.send('Recommend three books for a rainy evening');
+/// // Declarative: a bean holds the conversation and disposes it with the
+/// // application.
+/// @Component()
+/// class Librarian {
+///   Librarian(ChatClientBuilder builder, A2uiCatalog catalog)
+///     : conversation = A2uiConversation(builder.build(), catalog);
+///
+///   final A2uiConversation conversation;
+///
+///   Future<void> recommend() =>
+///       conversation.send('Recommend three books for a rainy evening');
+///
+///   @PreDestroy()
+///   void close() => conversation.dispose();
+/// }
+///
+/// // Programmatic: a client of a model, and a conversation for a model of
+/// // a small window, told only of the app's own components.
+/// A2uiConversation libraryConversation(
+///   ChatModel model,
+///   A2uiCatalog catalog,
+/// ) => A2uiConversation(
+///   ChatClient.create(model),
+///   catalog,
+///   capabilities: const ModelCapabilities(contextWindow: 8192),
+///   components: {
+///     for (final component in catalog.components) catalog.nameOf(component),
+///   },
+/// );
 /// ```
+///
+/// Show it in an `A2uiConversationView`, or listen to it (a
+/// `ChangeNotifier`) and draw [entries] yourself. Turns are queued: one
+/// runs at a time, and [cancel] stops the one running.
+///
+/// What the renderer meets while a reply streams waits for the reply's
+/// end, since the reply's surfaces are half written meanwhile: a
+/// component checked half written (a card before its editions, a text
+/// not yet streamed) is checked again then, with [A2uiCatalog.validate],
+/// and only what still fails is shown and sent; a block the A2UI state
+/// refused (a value of the wrong type, an unknown component) is shown and
+/// sent then, unless the reply deleted or replaced its surface after.
+/// What another surface meets meanwhile does not wait. A surface the
+/// model sends again whole to correct it (a `createSurface` of a surface
+/// an error named) replaces it. An error shown while the model's text
+/// streams does not split that text: it goes on in its entry, the error
+/// after it.
+///
+/// A reply cut off ([cancel], or its request failed) shows and sends
+/// nothing it met: the surfaces it named are unfinished, and report
+/// nothing (not A2UI's own errors either, nor a component of them first
+/// built later, off screen until then) until a complete reply names them
+/// again. What the user does on them is still reported: a value refused
+/// as they changed it, an action refused as they ran it.
+///
+/// With [sessions] and [sessionId] the history is the session's (Spring
+/// AI's session API: the turns appended to it, those before read from it
+/// before the first turn, and again on the next turn after a read that
+/// failed); without, it is kept in memory. A turn is kept
+/// once the model replied: the user's message and the reply together (an
+/// empty reply keeps neither), also a reply cut off, as far as it came.
+/// The two are appended to the session in one append
+/// (`SessionService.appendEvents`, again at the log's new version when
+/// another writer appended meanwhile, three tries at most), then kept in
+/// memory, so the two hold the same: when the session did not save them,
+/// neither is kept (a failure entry says so). The surfaces' data model
+/// (of those with `sendDataModel`) goes with the latest message only, not
+/// into the history.
+///
+/// For a model with a small window (a `contextWindow` under [smallWindow]
+/// tokens in `capabilities`) the format is A2UI's compact Express, unless
+/// `format` says otherwise. `components` prunes both catalogs to the
+/// components named: the model is told only of those, and a reply that
+/// uses another is refused like an unknown component. The basic catalog
+/// keeps only the paragraphs and examples of its guidance that name none
+/// of the components left out, and is left out of the prompt, functions
+/// and guidance included, when none of its components is named. The
+/// basic catalog's media components ([A2uiCatalog.mediaComponents]) are
+/// left out unless the catalog allows a media origin.
+///
+/// More: the README's "The conversation", "Sessions and history" and
+/// "Small models".
 final class A2uiConversation extends ChangeNotifier {
-  /// The conversation of [chat] in [catalog]'s components; [instructions]
-  /// go before the catalog's prompt.
+  /// The conversation of [chat] in [catalog]'s components.
+  ///
+  /// - [instructions]: how the model is told to answer, before the
+  ///   catalog's prompt; [defaultInstructions] by default. Add to them
+  ///   rather than replace them.
+  /// - [format]: the format the model writes its surfaces in. By default
+  ///   A2UI's compact Express (`ExpressFormatFactory`) when [capabilities]
+  ///   give a `contextWindow` under [smallWindow] tokens, and
+  ///   [defaultFormat], A2UI's JSON, otherwise.
+  /// - [capabilities]: what the model can do; only its `contextWindow` is
+  ///   read. The conversation does not ask the model for it.
+  /// - [components]: the names of the components the model may use, of
+  ///   both catalogs; every component by default.
+  /// - [sessions] and [sessionId]: the Spring AI session that keeps the
+  ///   history; the history is kept in memory without both.
+  /// - [maxErrorTurns]: the most error turns in a row, 2 by default.
   A2uiConversation(
     this.chat,
     this.catalog, {
@@ -168,7 +250,23 @@ final class A2uiConversation extends ChangeNotifier {
     processor.model.onSurfaceDeleted.subscribe(_removeSurface);
   }
 
-  /// How the model is told to answer, before the catalog's prompt.
+  /// The default [instructions]: answer in a sentence or two, and show
+  /// forms, choices, lists and cards as surfaces of the app's catalog; a
+  /// new `surfaceId` for each new surface, and `"sendDataModel": true` on
+  /// a surface with inputs; a user turn of JSON whose `a2ui` holds the
+  /// renderer's messages is an action or an error; an action is answered
+  /// by updating its surface or with a new one, and an error by
+  /// correcting its surface under the same `surfaceId`.
+  ///
+  /// Instructions of your own add to these:
+  ///
+  /// ```dart
+  /// const libraryInstructions =
+  ///     '''
+  /// ${A2uiConversation.defaultInstructions}
+  /// You are the assistant of a small town library.
+  /// ''';
+  /// ```
   static const defaultInstructions = '''
 You are the assistant of an app that renders A2UI. Answer in a sentence or
 two, and show forms, choices, lists and cards as A2UI surfaces of the app's
@@ -185,41 +283,63 @@ catalog.
   give the corrected surface a new surfaceId.
 ''';
 
-  /// Direct JSON, the text and labels shown as they stream.
+  /// The format of a conversation whose window is not small: A2UI's JSON,
+  /// written in the reply (`DirectJsonFormatFactory`), its `text` and
+  /// `label` values drawn as they stream.
   static const agent.InferenceFormatFactory defaultFormat =
       agent.DirectJsonFormatFactory(progressiveKeys: {'text', 'label'});
 
   static final String _version = A2uiProtocolVersion.v1_0.jsonValue;
 
-  /// The context window, in tokens, under which the prompt is Express.
+  /// The context window, in tokens, under which a conversation's format is
+  /// Express, unless the constructor's `format` says otherwise.
   static const smallWindow = 32000;
 
-  /// Where the history is kept, or `null` for memory.
+  /// Where the history is kept, with [sessionId]: a Spring AI
+  /// [SessionService]. `null` for memory.
   final SessionService? sessions;
 
-  /// The session of the history (it must exist), with [sessions].
+  /// The id of the session that keeps the history, with [sessions]. The
+  /// session must exist when the first turn runs: create it first.
   final String? sessionId;
 
-  /// The model's client.
+  /// The client each turn's request goes to. Its advisors, options and
+  /// retries apply; the system text is the conversation's own
+  /// ([instructions], then the catalog's prompt), which replaces the
+  /// client's `defaultSystem`.
   final ChatClient chat;
 
-  /// The components the model may use.
+  /// The catalog of the model's surfaces: its components (those the
+  /// constructor's `components` names, when it does) are what the model
+  /// is told of, and its [A2uiCatalog.processor] draws and checks the
+  /// surfaces.
   final A2uiCatalog catalog;
 
-  /// How the model is told to answer.
+  /// How the model is told to answer: the system text before the
+  /// catalog's prompt.
   final String instructions;
 
-  /// The most turns of errors in a row sent back to the model.
+  /// The most error turns in a row: turns that send the model the errors
+  /// met, for it to correct its surfaces. Past it, errors are still shown
+  /// as [A2uiEntryKind.error] entries, and not sent. The count starts
+  /// again when the user sends a text, when an action or a function call
+  /// goes to the model, and when the user causes a refusal.
   final int maxErrorTurns;
 
-  /// The renderer of the model's surfaces.
+  /// The renderer of the model's surfaces, made by the catalog's
+  /// [A2uiCatalog.processor]. The conversation sends the model its
+  /// unhandled actions, its errors and its function calls, and the data
+  /// model it gives (`getRendererDataModel()`) with the next turn.
   late final MessageProcessor<ComponentImplementation> processor;
 
   final agent.A2uiRequestProcessor _agent;
   late final agent.RendererState _state = _agent.createState();
   late final String _system = '$instructions\n${_agent.promptSnippet}';
 
-  /// What the conversation shows, in order.
+  /// What the conversation shows, in order: the texts, the surfaces, the
+  /// diagnostics and the failures. The conversation adds to it (and
+  /// removes a surface's entry when the model deletes the surface), then
+  /// notifies its listeners; read it, do not change it.
   final List<A2uiEntry> entries = [];
 
   final List<Message> _history = [];
@@ -249,10 +369,19 @@ catalog.
   // (but the user's doing) until a complete reply names them again.
   final _unfinished = Expando<bool>('A2UI unfinished surface');
 
-  /// Whether a turn is running or waiting.
+  /// Whether a turn is running or waiting: the user's, an action's, an
+  /// error turn. A field to ask may be disabled while it is `true`.
   bool get busy => _queued > 0;
 
-  /// Sends the user's [text], with [media] (such as a photo), as a turn.
+  /// Sends the user's [text], with [media] (such as a photo, for a model
+  /// that sees images), as a turn: its [A2uiEntryKind.user] entry is added
+  /// at once, and the turn is queued behind those waiting. The data model
+  /// of the surfaces that send it goes with this message only, not into
+  /// the history.
+  ///
+  /// The future completes when the turn has ended, never with an error (a
+  /// failure is an entry); an error turn the reply causes is queued after
+  /// it. After [dispose], it does nothing.
   Future<void> send(String text, {List<Media> media = const []}) {
     if (_disposed) {
       return Future.value();
@@ -271,14 +400,15 @@ catalog.
     });
   }
 
-  /// Stops the turn running: its request is cancelled, the model's text so
-  /// far stays (and goes into the history, the session's too), its
-  /// surfaces stay as drawn, and nothing the reply met is shown or sent to
-  /// the model, not even by a component of it first built later, until a
-  /// complete reply names its surface again. The turns queued behind it
-  /// run, and an error the user caused (a value refused as they changed
-  /// it, an action refused as they ran it), meanwhile or later, on any
-  /// surface, is still sent.
+  /// Stops the turn running, for a stop button: its request is cancelled,
+  /// the model's text so far stays (and goes into the history, the
+  /// session's too), its surfaces stay as drawn, and nothing the reply
+  /// met is shown or sent to the model, not even by a component of it
+  /// first built later, until a complete reply names its surface again.
+  /// The turns queued behind it run, and an error the user caused (a value
+  /// refused as they changed it, an action refused as they ran it),
+  /// meanwhile or later, on any surface, is still sent. With no turn
+  /// running, it does nothing.
   void cancel() {
     if (_disposed) {
       return;
@@ -787,8 +917,9 @@ catalog.
 
   /// Cancels the turn running as [cancel] does (its text so far goes into
   /// the session, so a conversation on it later has what the user saw),
-  /// drops the turns queued, and lets the renderer and its surfaces go;
-  /// once is enough, again does nothing.
+  /// drops the turns queued, and lets the renderer and its surfaces go.
+  /// Once is enough; again does nothing. A conversation held by a bean is
+  /// disposed in its `@PreDestroy` method.
   @override
   void dispose() {
     if (_disposed) {

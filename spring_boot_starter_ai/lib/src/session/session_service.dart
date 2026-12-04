@@ -106,7 +106,7 @@ abstract interface class SessionServiceDecorator {
 }
 
 /// The service on a [SessionRepository]: sessions live [defaultTimeToLive]
-/// unless asked; system messages are not stored unless
+/// unless asked; appending a system message is an [ArgumentError] unless
 /// [allowSystemMessages] (a system prompt is configuration, given on
 /// every request); a compaction that a write overtakes is redone on the
 /// new events, at most [maxRebases] times.

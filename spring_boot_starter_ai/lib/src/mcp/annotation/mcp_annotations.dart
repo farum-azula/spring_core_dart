@@ -8,20 +8,31 @@ import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server_features.dart';
 /// their types, nullability, defaults, `@McpToolParam` descriptions and
 /// validation constraints), its result the call's content.
 ///
-/// A parameter of type `McpRequestContext` gets the request (progress, log
-/// messages, the client), one of type `McpMeta` its `_meta`, one marked
+/// A parameter of type [McpRequestContext] gets the request (progress, log
+/// messages, the client), one of type [McpMeta] its `_meta`, one marked
 /// `@McpProgressToken()` its progress token. The method may return a
-/// `Future`. Its result: an
-/// `McpCallToolResult` as it is, a `String` as text, anything else as its
-/// JSON (and as `structuredContent` with [generateOutputSchema]).
+/// `Future`. Its result: an [McpCallToolResult] (or another
+/// [McpCallToolOutcome]) as it is, a `String` as text, `null` (or `void`)
+/// as the text `Done`, anything else as its JSON (and as
+/// `structuredContent` with [generateOutputSchema]). An argument the model
+/// left out that the method requires is the error `-32602`
+/// (`Missing argument: <name>`).
 ///
 /// ```dart
+/// class Book {
+///   Book(this.isbn, this.title);
+///   final String isbn;
+///   final String title;
+/// }
+///
 /// @Service()
 /// class BookTools {
+///   final _books = {'9780141439518': Book('9780141439518', 'Emma')};
+///
 ///   @McpTool(description: 'Find a book by its ISBN')
-///   Future<Book> findBook(
+///   Book? findBook(
 ///     @McpToolParam(description: 'ISBN-10 or ISBN-13') String isbn,
-///   ) => books.find(isbn);
+///   ) => _books[isbn];
 /// }
 /// ```
 ///
@@ -107,13 +118,21 @@ class McpToolParam {
 /// when [uri] has `{variables}`, a resource template whose variables are
 /// the method's parameters of their names.
 ///
-/// The method's result: an `McpReadResourceResult` as it is, a `String`
-/// as the text of [uri] in [mimeType], bytes (`List<int>`) as its blob,
-/// anything else as its JSON.
+/// The method's result: an [McpReadResourceResult] (or another
+/// [McpReadResourceOutcome]) as it is, one [McpResourceContents] as the
+/// only contents, a `String` as the text of [uri] in [mimeType], bytes
+/// (`List<int>`) as its blob, anything else as its JSON
+/// (`application/json`). A template variable for a parameter that is not
+/// a `String` is read as JSON (`42`, `true`), else as text.
 ///
 /// ```dart
-/// @McpResource(uri: 'books://{isbn}', description: 'A book')
-/// Future<Book> book(String isbn) => books.find(isbn);
+/// @Service()
+/// class BookResources {
+///   final _summaries = {'9780141439518': 'A young woman plays matchmaker.'};
+///
+///   @McpResource(uri: 'books://{isbn}', description: 'A book by its ISBN')
+///   String book(String isbn) => _summaries[isbn] ?? 'No such book: $isbn';
+/// }
 /// ```
 ///
 /// Spring AI (Java): `@McpResource`.
@@ -182,15 +201,20 @@ class McpResource {
 
 /// Makes a bean's method a prompt of the application's MCP server: its
 /// `String` parameters are the prompt's arguments (described by
-/// `@McpArg`).
+/// [McpArg]; an argument without one is optional).
 ///
-/// The method's result: an `McpGetPromptResult` as it is, a list of
-/// `McpPromptMessage`s as its messages, a `String` as a user's message.
+/// The method's result: an [McpGetPromptResult] (or another
+/// [McpGetPromptOutcome]) as it is, a list of [McpPromptMessage]s (or one)
+/// as its messages, anything else (a `String`) as the text of one user's
+/// message.
 ///
 /// ```dart
-/// @McpPrompt(description: 'Summarize a book for a reader')
-/// String summarize(@McpArg(required: true) String isbn) =>
-///     'Summarize the book $isbn in three sentences.';
+/// @Service()
+/// class BookPrompts {
+///   @McpPrompt(description: 'Summarize a book for a reader')
+///   String summarize(@McpArg(required: true) String isbn) =>
+///       'Summarize the book $isbn in three sentences.';
+/// }
 /// ```
 ///
 /// Spring AI (Java): `@McpPrompt`.
@@ -262,9 +286,16 @@ class McpArg {
 /// list of strings.
 ///
 /// ```dart
-/// @McpComplete(prompt: 'summarize')
-/// Future<List<String>> isbns(String prefix) =>
-///     books.isbnsStartingWith(prefix);
+/// @Service()
+/// class BookCompletions {
+///   final _isbns = ['9780141439518', '9780141439587', '9780199535569'];
+///
+///   @McpComplete(prompt: 'summarize')
+///   List<String> isbns(String prefix) => [
+///     for (final isbn in _isbns)
+///       if (isbn.startsWith(prefix)) isbn,
+///   ];
+/// }
 /// ```
 ///
 /// Spring AI (Java): `@McpComplete`.
@@ -298,17 +329,34 @@ class McpProgressToken {
 /// gets the `McpCreateMessageRequest`, it returns the
 /// `McpCreateMessageResult` (or a `Future` of it). The clients declare the
 /// `sampling` capability. One method per client; a second fails the
-/// startup. A 2026-07-28 connection's client answers the sampling input
-/// requests of a multi round-trip request with it (Spring AI 2.1's modern
-/// client does not sample).
+/// startup with an [ArgumentError]. A connection of the 2026-07-28
+/// revision (`protocol: modern`) does not call it: a warning says so when
+/// its client is made (an `McpClientSpec.sampling` set by an
+/// `McpClientCustomizer` answers its sampling input requests).
 ///
 /// The 2026-07-28 revision deprecates sampling: it stays at least until
 /// the first revision on or after 2027-07-28, which may remove it.
 ///
 /// ```dart
-/// @McpSampling(clients: ['books'])
-/// Future<McpCreateMessageResult> sample(McpCreateMessageRequest request) =>
-///     chat.answer(request);
+/// @Service()
+/// class BooksSampling {
+///   BooksSampling(ChatClientBuilder builder) : _chat = builder.build();
+///
+///   final ChatClient _chat;
+///
+///   @McpSampling(clients: ['books'])
+///   Future<McpCreateMessageResult> sample(
+///     McpCreateMessageRequest request,
+///   ) async {
+///     final question = [
+///       for (final message in request.messages)
+///         for (final block in message.content)
+///           if (block case McpTextContent(:final text)) text,
+///     ].join('\n');
+///     final answer = await _chat.prompt(question).call().content();
+///     return McpCreateMessageResult.text(answer ?? '', model: 'notes');
+///   }
+/// }
 /// ```
 ///
 /// Spring AI (Java): `@McpSampling`.
@@ -326,10 +374,11 @@ class McpSampling {
 /// gets the `McpElicitRequest`, it returns the `McpElicitResult` (or a
 /// `Future` of it). The clients declare the `elicitation` capability (its
 /// form mode; URL mode through an `McpClientCustomizer`'s capabilities).
-/// One method per client; a second fails the startup. A 2026-07-28
-/// connection's client answers the elicitation input requests of a multi
-/// round-trip request with it (the server's input-required result), and
-/// asks again with the answer.
+/// One method per client; a second fails the startup with an
+/// [ArgumentError]. A connection of the 2026-07-28 revision
+/// (`protocol: modern`) does not call it: a warning says so when its
+/// client is made (an `McpClientSpec.elicitation` set by an
+/// `McpClientCustomizer` answers its elicitation input requests).
 ///
 /// Spring AI (Java): `@McpElicitation`.
 @BeanMethodAnnotation()
@@ -376,7 +425,8 @@ class McpProgress {
 /// Makes a bean's method a consumer of the tools of the servers of
 /// [clients] each time they change: its one parameter gets the
 /// `List<McpToolDefinition>` listed again. A 2026-07-28 connection hears
-/// of a change only with `listen: true`.
+/// of a change only with `listen: true`. An empty [clients] is every
+/// connection.
 ///
 /// Spring AI (Java): `@McpToolListChanged`.
 @BeanMethodAnnotation()

@@ -34,7 +34,8 @@ import 'package:spring_boot_starter_ai/src/chat/messages/message.dart';
 /// `.options` segment of 1.x).
 @ConfigurationProperties('spring.ai.anthropic')
 class AnthropicProperties {
-  /// Where the Messages API is. Default: `https://api.anthropic.com`.
+  /// Where the Messages API is. Default: the environment variable
+  /// `ANTHROPIC_BASE_URL`, else `https://api.anthropic.com`.
   String baseUrl = 'https://api.anthropic.com';
 
   /// The API key, sent as `x-api-key`. Default: none (the environment

@@ -2,8 +2,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_ai/src/mistral_ai_ocr/mistral_ai_ocr_options.dart';
 
 /// The `spring.ai.mistralai.ocr.*` properties: the connection of the OCR
-/// API (the chat model's `spring.ai.mistralai.base-url` and `api-key`
-/// when not set) and the options of its requests, which `toOptions()`
+/// API (the shared `spring.ai.mistralai.base-url` and `api-key` when
+/// not set) and the options of its requests, which `toOptions()`
 /// gives.
 ///
 /// ```yaml

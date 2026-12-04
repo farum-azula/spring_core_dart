@@ -9,7 +9,8 @@ import 'package:spring_boot_starter_ai/src/etl/etl.dart';
 /// URI, else the description).
 ///
 /// ```dart
-/// TextReader(resource, customMetadata: {'shelf': 'novels'}).read();
+/// Future<List<Document>> readNovel(Resource novel) =>
+///     TextReader(novel, customMetadata: {'shelf': 'novels'}).read();
 /// ```
 ///
 /// Spring AI (Java): `TextReader` (`charset`, `customMetadata`,
@@ -82,9 +83,15 @@ final class EmptyJsonMetadataGenerator implements JsonMetadataGenerator {
 /// [jsonKeysToUse] it has, or the whole object as JSON when it has none;
 /// its metadata the [metadataGenerator]'s.
 ///
+/// For a resource of `{"shelf": {"books": [{"title": "Dune", "summary":
+/// "A desert planet."}]}}`, one document of `title: Dune` and
+/// `summary: A desert planet.`:
+///
 /// ```dart
-/// JsonReader(resource, jsonKeysToUse: ['title', 'summary'])
-///     .readAt('/shelf/books');
+/// Future<List<Document>> readBooks(Resource catalog) => JsonReader(
+///   catalog,
+///   jsonKeysToUse: ['title', 'summary'],
+/// ).readAt('/shelf/books');
 /// ```
 ///
 /// Spring AI (Java): `JsonReader` (`jsonKeysToUse`,

@@ -10,14 +10,25 @@ import 'package:spring_boot_starter_ai/src/tool/tool_metadata.dart';
 
 /// The tool `conversation_search`: the model searches the session's whole
 /// log by keywords, the messages a compaction took out of its view too.
-/// The session id comes from the tool context
-/// (`SessionAdvisors.of(..., sessionIdInToolContext: true)`).
+/// The session id comes from the tool context, where the session advisors
+/// put it with `sessionIdInToolContext: true` ([SessionAdvisors.of]);
+/// without it the tool answers the model with an error text.
 ///
 /// ```dart
-/// chat.prompt(question)
-///     .tools([SessionRecallTools(sessionService)])
-///     .advisors([], params: SessionAdvisors.session(id))
-///     .call();
+/// Future<String?> askWithRecall(
+///   ChatClient chat,
+///   SessionService sessions,
+///   String sessionId,
+///   String question,
+/// ) => chat
+///     .prompt(question)
+///     .advisors(
+///       SessionAdvisors.of(sessions, sessionIdInToolContext: true),
+///       params: SessionAdvisors.session(sessionId),
+///     )
+///     .tools([SessionRecallTools(sessions)])
+///     .call()
+///     .content();
 /// ```
 ///
 /// Spring AI (Java): `SessionRecallTools` (`pageSize` 10, `maxTextLength`

@@ -459,10 +459,12 @@ class AnthropicThinking {
   /// `adaptive`, `enabled` or `disabled`.
   final String type;
 
-  /// The budget of `enabled` thinking.
+  /// The budget of `enabled` thinking, in tokens (at least 1024, below
+  /// `max-tokens`).
   final int? budgetTokens;
 
-  /// `summarized` or `omitted`.
+  /// How the thinking is shown: `summarized` or `omitted`. Default: none
+  /// (not sent).
   final String? display;
 }
 
@@ -491,10 +493,14 @@ class AnthropicOutputFormat {
     this.type = 'json_schema',
   });
 
+  /// The kind of format: `json_schema`, the only one. Default:
   /// `json_schema`.
   final String type;
 
-  /// The JSON Schema of the answer.
+  /// The JSON Schema of the answer. From the properties
+  /// (`output-config.format.schema`) or the options' `outputSchema`, it
+  /// is sent without its `$schema` and with every object closed
+  /// (`AnthropicChatOptions.outputConfig`).
   final Map<String, Object?> schema;
 }
 

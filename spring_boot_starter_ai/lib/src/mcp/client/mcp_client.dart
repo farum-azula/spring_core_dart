@@ -115,14 +115,23 @@ typedef McpClientConsumer<T> = FutureOr<void> Function(T value);
 /// fails the call. Each round waits [requestTimeout] at most.
 ///
 /// ```dart
-/// final client = McpClient(
-///   'books',
-///   McpStreamableHttpClientTransport(Uri.parse('http://localhost:8080/mcp'), http),
-///   clientInfo: const McpImplementation(name: 'shop', version: '1.0.0'),
-///   roots: [const McpRoot('file:///srv/books', name: 'books')],
-/// );
-/// await client.initialize();
-/// final result = await client.callTool('find_book', {'isbn': '978'});
+/// Future<McpCallToolResult> findBook(HttpTransport http) async {
+///   final client = McpClient(
+///     'books',
+///     McpStreamableHttpClientTransport(
+///       Uri.parse('http://localhost:8080/mcp'),
+///       http,
+///     ),
+///     clientInfo: const McpImplementation(name: 'shop', version: '1.0.0'),
+///     roots: [const McpRoot('file:///srv/books', name: 'books')],
+///   );
+///   try {
+///     await client.initialize();
+///     return await client.callTool('find_book', {'isbn': '9780141439518'});
+///   } finally {
+///     await client.close();
+///   }
+/// }
 /// ```
 ///
 /// Spring AI (Java): the MCP Java SDK's `McpAsyncClient` (and the modern

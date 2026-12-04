@@ -179,8 +179,11 @@ final class GoogleGenAiTranscriptionModel extends TranscriptionModel {
 /// instruction), and the sampling of the answer.
 ///
 /// ```dart
-/// transcriptionModel.transcribe(
-///   audio,
+/// Future<String> transcribeNote(
+///   TranscriptionModel transcriptions,
+///   Resource voiceNote,
+/// ) => transcriptions.transcribe(
+///   voiceNote,
 ///   const GoogleGenAiAudioTranscriptionOptions(language: 'en-US'),
 /// );
 /// ```

@@ -4,12 +4,18 @@
 /// the text aligned to the left.
 ///
 /// ```dart
-/// const formatter = ExtractedTextFormatter(
+/// // The running header and the page number of every page but the cover
+/// // (page 0) deleted.
+/// const pageFormatter = ExtractedTextFormatter(
 ///   numberOfTopTextLinesToDelete: 1,
 ///   numberOfBottomTextLinesToDelete: 1,
 ///   numberOfTopPagesToSkipBeforeDelete: 1,
 /// );
-/// final text = formatter.format(pageText, pageNumber);
+///
+/// List<String> tidyPages(List<String> pages) => [
+///   for (final (number, page) in pages.indexed)
+///     pageFormatter.format(page, number),
+/// ];
 /// ```
 ///
 /// Spring AI (Java): `ExtractedTextFormatter` (its builder's settings

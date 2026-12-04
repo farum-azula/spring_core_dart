@@ -56,10 +56,18 @@ final class DeepSeekChatModel implements ChatModel {
   /// from (DeepSeek's chat prefix completion, a beta).
   ///
   /// ```dart
-  /// AssistantMessage.text(
-  ///   'def quick_sort(items):',
-  ///   metadata: {DeepSeekChatModel.prefixMetadataKey: true},
-  /// );
+  /// Future<String> continueCode(ChatModel deepSeek) async {
+  ///   final response = await deepSeek.call(
+  ///     Prompt([
+  ///       UserMessage('Write a quick sort in Python.'),
+  ///       AssistantMessage.text(
+  ///         'def quick_sort(items):',
+  ///         metadata: {DeepSeekChatModel.prefixMetadataKey: true},
+  ///       ),
+  ///     ]),
+  ///   );
+  ///   return response.text;
+  /// }
   /// ```
   ///
   /// Spring AI (Java): `DeepSeekChatModel.PREFIX_METADATA_KEY`.

@@ -12,8 +12,12 @@ import 'package:spring_boot_starter_ai/src/mcp/server/mcp_server.dart';
 /// the client once it is initialized.
 ///
 /// ```dart
-/// await McpStdioServerTransport(server, input: stdin, output: stdout)
-///     .serve();
+/// import 'dart:io';
+///
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+///
+/// Future<void> serveOverStdio(McpServer server) =>
+///     McpStdioServerTransport(server, input: stdin, output: stdout).serve();
 /// ```
 ///
 /// Spring AI (Java): the MCP Java SDK's

@@ -2,31 +2,39 @@ import 'package:spring_boot_starter_ai/src/chat/prompt/chat_options.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_messages.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
 
-/// The options of OpenAI's chat models (`OpenAiChatModel` on Chat
-/// Completions, `OpenAiResponsesChatModel` on the Responses API): the
-/// portable ones, and the reasoning effort, the completion tokens, the
-/// format, length and modalities of the answer (an audio model's voice),
-/// the sampling seed, the log probabilities and the logit bias, the number
-/// of answers, the tool choice, strict tools and parallel tool calls, the
-/// service tier, the cache key, the end user's ids, `store` and its
-/// metadata, the stream's options, the request's headers and the body of
-/// a compatible server.
+/// The options of OpenAI's chat model on Chat Completions
+/// (`OpenAiChatModel`, and a compatible server's): the portable ones, and
+/// the reasoning effort, the completion tokens, the format, length and
+/// modalities of the answer (an audio model's voice), the sampling seed,
+/// the log probabilities and the logit bias, the number of answers, the
+/// tool choice, strict tools and parallel tool calls, the service tier,
+/// the cache key, the end user's ids, `store` and its metadata, the
+/// stream's options, the role of the system messages, the request's
+/// headers and the body of a compatible server. The model on the
+/// Responses API (`OpenAiResponsesChatModel`) has options of its own,
+/// `OpenAiResponsesChatOptions`: of these it reads only the portable ones.
 ///
 /// [maxCompletionTokens] and `maxTokens` are exclusive: with
 /// [maxCompletionTokens] set, `max_tokens` is not sent (OpenAI's reasoning
 /// models refuse it). `temperature`, `topP` and the penalties are sent;
 /// some reasoning models refuse any value but the default. `topK` is not
-/// sent (OpenAI has no such parameter; a compatible server that has one
-/// gets it through [extraBody]). Every option not set is not sent.
+/// sent (OpenAI has no such parameter, a warning is logged once; a
+/// compatible server that has one gets it through [extraBody]). An option
+/// not set is not sent, but [strict] (`false` on each tool) and
+/// [replayReasoningContent] (on unless `false`).
 ///
 /// ```dart
-/// chat.prompt('Hello').options(
-///   const OpenAiChatOptions(
-///     reasoningEffort: 'low',
-///     maxCompletionTokens: 2048,
-///     extraBody: {'reasoning_format': 'parsed'}, // a Groq parameter
-///   ),
-/// );
+/// Future<String?> summarize(ChatClient chat, String notes) => chat
+///     .prompt('Summarize these notes: $notes')
+///     .options(
+///       const OpenAiChatOptions(
+///         reasoningEffort: 'low',
+///         maxCompletionTokens: 2048,
+///         extraBody: {'reasoning_format': 'parsed'}, // a Groq parameter
+///       ),
+///     )
+///     .call()
+///     .content();
 /// ```
 ///
 /// Spring AI (Java): `OpenAiChatOptions` (its connection settings, the
@@ -75,16 +83,16 @@ class OpenAiChatOptions extends ChatOptions
   });
 
   /// The most tokens of the answer, reasoning included
-  /// (`max_completion_tokens`, `max_output_tokens` on the Responses API).
+  /// (`max_completion_tokens`); set, `maxTokens` is not sent.
   final int? maxCompletionTokens;
 
   /// `none`, `minimal`, `low`, `medium`, `high`, `xhigh` or `max` (the
   /// values a model takes vary).
   final String? reasoningEffort;
 
-  /// The Responses API's summary of the reasoning, shown as the answer's
-  /// reasoning: `auto`, `concise` or `detailed`. Not sent to Chat
-  /// Completions.
+  /// The summary of the reasoning: `auto`, `concise` or `detailed`. Not
+  /// sent: Chat Completions has no such parameter (the Responses API's is
+  /// `OpenAiResponsesChatOptions.reasoningSummary`).
   final String? reasoningSummary;
 
   /// How long the answer is: `low`, `medium` or `high`.
@@ -131,8 +139,9 @@ class OpenAiChatOptions extends ChatOptions
 
   /// Which tool the model calls: `auto`, `none`, `required`, or a function
   /// (`{"type": "function", "function": {"name": "findBooks"}}`, as JSON
-  /// text or a map; the Responses API's `{"type": "function", "name":
-  /// ...}` is taken too).
+  /// text or a map; the Responses API's form,
+  /// `{"type": "function", "name": "findBooks"}`, is taken too). Anything
+  /// else fails the request with an [ArgumentError].
   final Object? toolChoice;
 
   /// Whether the tools' arguments must follow their schemas exactly
@@ -158,10 +167,9 @@ class OpenAiChatOptions extends ChatOptions
   /// [safetyIdentifier] and [promptCacheKey].
   final String? user;
 
-  /// Whether OpenAI keeps the answer, sent by the Chat Completions model
-  /// only when set. The Responses model is stateless and always sends
-  /// `false`, whatever this says: nothing is kept on OpenAI's servers, and
-  /// each call sends the whole conversation.
+  /// Whether OpenAI keeps the answer (`store`), to be found later in its
+  /// dashboard with its [metadata]; sent only when set. (The model on the
+  /// Responses API always sends `false`.)
   final bool? store;
 
   /// Up to 16 key-value pairs kept with a stored answer, to find it in
@@ -172,20 +180,21 @@ class OpenAiChatOptions extends ChatOptions
   /// for unless [OpenAiStreamOptions.includeUsage] is `false`.
   final OpenAiStreamOptions? streamOptions;
 
-  /// Whether the reasoning of an earlier answer (its `ReasoningPart`s of
-  /// no other provider, joined) goes back as the `reasoning_content` of
-  /// its message, which DeepSeek's thinking mode needs and Groq refuses
-  /// (set `false` for Groq). Default: sent unless `false`, as in Spring
-  /// AI.
+  /// Whether the reasoning of an earlier answer (its `ReasoningPart`s,
+  /// joined, when no provider signed them) goes back as the
+  /// `reasoning_content` of its message, which DeepSeek's thinking mode
+  /// needs and Groq refuses (set `false` for Groq). Default: sent unless
+  /// `false`, as in Spring AI.
   final bool? replayReasoningContent;
 
   /// The role of the prompt's system messages: `system` (the default,
   /// which every compatible server takes) or `developer` (OpenAI's name
   /// for it since its reasoning models; OpenAI reads `system` as
-  /// `developer` for them).
+  /// `developer` for them). Not a property: set on the options only.
   final String? systemRole;
 
-  /// Headers sent with the request, over the connection's own.
+  /// Headers sent with the request, after the connection's
+  /// `custom-headers` (a header of both: this value).
   final Map<String, String> customHeaders;
 
   /// Properties written into the request body as they are, for a

@@ -9,7 +9,10 @@ import 'package:spring_boot_starter_ai/src/chat/prompt/prompt.dart';
 /// What a model can do: how much it reads, whether it sees images, calls
 /// tools, answers in the JSON of a schema.
 ///
-/// A prompt a model cannot take fails at once, before the engine runs.
+/// A prompt with images or tools the model cannot take fails at once,
+/// before the engine runs (an [ArgumentError] from
+/// [LocalChatModel.stream] or `call`); the sizes and [jsonSchema] are not
+/// checked: they tell the application what the model can do.
 final class ModelCapabilities {
   /// The capabilities; `null` sizes are unknown.
   const ModelCapabilities({
@@ -33,9 +36,9 @@ final class ModelCapabilities {
   final bool tools;
 
   /// Whether it answers in the JSON of a schema. It describes the
-  /// adapter: `entity<T>()` hands the schema to options that take one
-  /// (`StructuredOutputChatOptions`, with `useProviderStructuredOutput()`)
-  /// and puts the format in the prompt otherwise.
+  /// adapter: `entity<T>(useProviderStructuredOutput: true)` hands the
+  /// schema to options that take one (`StructuredOutputChatOptions`), and
+  /// `entity<T>()` puts the format in the prompt otherwise.
   final bool jsonSchema;
 }
 
@@ -85,19 +88,28 @@ final class ModelUnavailable extends ModelReadiness {
 /// prompt the model cannot take refused at once by its [capabilities].
 ///
 /// ```dart
+/// /// The application's binding of an on-device engine: it loads a model
+/// /// file and gives the whole answer so far, again and again.
+/// abstract interface class TextEngine {
+///   Future<void> load(String path, {ProgressSink? onProgress});
+///
+///   Stream<String> snapshots(String prompt);
+/// }
+///
 /// @Component()
-/// class GemmaChatModel extends LocalChatModel {
-///   GemmaChatModel(this._engine);
-///   final GemmaEngine _engine;
+/// class OnDeviceChatModel extends LocalChatModel {
+///   OnDeviceChatModel(this._engine);
+///
+///   final TextEngine _engine;
 ///
 ///   @override
 ///   ModelCapabilities get capabilities =>
-///       const ModelCapabilities(contextWindow: 8192, images: true);
+///       const ModelCapabilities(contextWindow: 8192);
 ///
 ///   @override
 ///   Future<void> prepare([ProgressSink? progress]) async {
 ///     readiness = const ModelPreparing();
-///     await _engine.load('assets/models/gemma.task', onProgress: progress);
+///     await _engine.load('assets/models/notes.task', onProgress: progress);
 ///     readiness = const ModelAvailable();
 ///   }
 ///
@@ -155,7 +167,9 @@ abstract class LocalChatModel with StreamAggregatingChatModel {
 
   /// The answer to [prompt], one generation at a time: the stream takes
   /// its turn when it is listened to, so one nobody listens to holds up
-  /// no other.
+  /// no other. A [StateError] at once while the model is not
+  /// [ModelAvailable], an [ArgumentError] for images or tools its
+  /// [capabilities] do not take.
   @override
   Stream<ChatResponse> stream(Prompt prompt) {
     _check(prompt);

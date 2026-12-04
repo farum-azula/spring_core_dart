@@ -17,10 +17,10 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 @Configuration()
 @ImportHttpServices(group: 'openai-image', types: [OpenAiImageApi])
 class OpenAiImageConfiguration {
-  /// The group's base URL, key, organization and project, so
-  /// `spring.http.serviceclient.openai-image.*` is never needed (and
-  /// still changes them, after); its errors become Spring AI's
-  /// exceptions by [errorHandler].
+  /// The group's base URL, key, organization, project, headers and timeout, so
+  /// `spring.http.serviceclient.openai-image.*` is never needed (and still
+  /// changes them, after); its errors become Spring AI's exceptions by
+  /// [errorHandler].
   @Bean()
   RestClientHttpServiceGroupConfigurer openAiImageGroup(
     OpenAiImageProperties properties,

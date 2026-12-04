@@ -155,13 +155,27 @@ abstract class EmbeddingModel {
 /// An [EmbeddingModel] written as one method, [embedBatch].
 ///
 /// ```dart
+/// import 'dart:typed_data';
+///
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+///
+/// // How often each letter appears: a stand-in for an engine on the device.
 /// @Component()
-/// class LocalEmbeddings extends BatchingEmbeddingModel {
-///   LocalEmbeddings(this._engine);
-///   final OnDeviceEngine _engine;
+/// class LetterEmbeddings extends BatchingEmbeddingModel {
 ///   @override
-///   Future<List<Float32List>> embedBatch(List<String> texts) =>
-///       _engine.embed(texts);
+///   Future<List<Float32List>> embedBatch(List<String> texts) async => [
+///     for (final text in texts) _letters(text.toLowerCase()),
+///   ];
+///
+///   static Float32List _letters(String text) {
+///     final counts = Float32List(26);
+///     for (final unit in text.codeUnits) {
+///       if (unit >= 0x61 && unit <= 0x7a) {
+///         counts[unit - 0x61]++;
+///       }
+///     }
+///     return counts;
+///   }
 /// }
 /// ```
 abstract class BatchingEmbeddingModel extends EmbeddingModel {
@@ -193,14 +207,25 @@ abstract interface class BatchingStrategy {
   List<List<Document>> batch(List<Document> documents);
 }
 
-/// Batches of at most [maxInputTokenCount] tokens (less a reserve,
-/// `reservePercentage` of them), each document counted by
+/// Batches of at most `maxInputTokenCount` tokens less a reserve
+/// (`reservePercentage` of them; what is left is [maxInputTokenCount]),
+/// each document counted by
 /// [tokenCountEstimator] as [contentFormatter] writes it with the metadata
 /// of [metadataMode]. A document over the limit alone is refused.
 ///
 /// ```dart
-/// TokenCountBatchingStrategy(
-///   TokenizerTokenCountEstimator(TokenEncoding.cl100kBase),
+/// import 'dart:typed_data';
+///
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+///
+/// Future<List<Float32List>> embedChapters(
+///   EmbeddingModel model,
+///   List<Document> chapters,
+/// ) => model.embedDocuments(
+///   chapters,
+///   batchingStrategy: TokenCountBatchingStrategy(
+///     TokenizerTokenCountEstimator(TokenEncoding.cl100kBase),
+///   ),
 /// );
 /// ```
 ///

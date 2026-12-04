@@ -249,15 +249,18 @@ final class GoogleGenAiTextToSpeechModel extends TextToSpeechModel {
 /// style prompt sets the pace).
 ///
 /// ```dart
-/// speechModel.call(
-///   const TextToSpeechPrompt(
-///     'Have a wonderful day!',
-///     options: GoogleGenAiAudioSpeechOptions(
-///       voice: 'Puck',
-///       stylePrompt: 'Say cheerfully',
-///     ),
-///   ),
-/// );
+/// import 'dart:typed_data';
+///
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+///
+/// Future<Uint8List> readAloud(TextToSpeechModel speech, String note) =>
+///     speech.speak(
+///       note,
+///       const GoogleGenAiAudioSpeechOptions(
+///         voice: 'Puck',
+///         stylePrompt: 'Say cheerfully',
+///       ),
+///     );
 /// ```
 ///
 /// Spring AI (Java): `GoogleGenAiAudioSpeechOptions` (a prompt's options
@@ -372,8 +375,9 @@ final class GoogleGenAiReplicatedVoice {
   /// The sample's media type; `audio/wav` when `null`.
   final String? mimeType;
 
-  /// The signature of a consent checked before, sent instead of the
-  /// recorded consent.
+  /// The signature of a consent checked before
+  /// (`voiceConsentSignature`), so that the recorded consent need not be
+  /// sent again; sent when set, as the recorded consent is.
   final String? consentSignature;
 }
 

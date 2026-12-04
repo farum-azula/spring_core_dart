@@ -17,8 +17,8 @@ import 'package:spring_boot_starter_ai/src/etl/etl.dart';
 /// joined with a space. Every document has [additionalMetadata].
 ///
 /// ```dart
-/// MarkdownDocumentReader(
-///   resource,
+/// Future<List<Document>> readGuide(Resource guide) => MarkdownDocumentReader(
+///   guide,
 ///   horizontalRuleCreateDocument: true,
 ///   additionalMetadata: {'shelf': 'guides'},
 /// ).read();

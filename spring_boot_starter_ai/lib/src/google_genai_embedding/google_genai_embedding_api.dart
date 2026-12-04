@@ -8,6 +8,9 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// `GoogleGenAiTextEmbeddingModel` is built on it; an application may
 /// replace it with a `@Primary` bean of its own that delegates to this one
 /// (`@Qualifier('googleGenAiEmbeddingApi')`).
+///
+/// Spring AI (Java): Google's SDK
+/// `client.models.embedContent(model, texts, config)`.
 @HttpExchange.of(
   contentType: MediaType.applicationJson,
   accept: [MediaType.applicationJson],

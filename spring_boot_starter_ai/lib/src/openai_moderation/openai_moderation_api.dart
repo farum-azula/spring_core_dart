@@ -8,7 +8,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// replace it with a `@Primary` bean of its own that delegates to this
 /// one (`@Qualifier('openAiModerationApi')`).
 ///
-/// Spring AI (Java): the OpenAI SDK's `moderations().create(...)`.
+/// Spring AI (Java): the OpenAI SDK's `moderations().create`.
 @HttpExchange.of(
   contentType: MediaType.applicationJson,
   accept: [MediaType.applicationJson],

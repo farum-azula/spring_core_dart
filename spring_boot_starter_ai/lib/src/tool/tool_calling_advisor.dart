@@ -125,8 +125,8 @@ class ToolCallingAdvisor implements CallAdvisor, StreamAdvisor, ToolAdvisor {
   /// `ChatClient` turns it off when a memory advisor runs inside the
   /// loop); a subclass returns its own kind.
   ///
-  /// Spring AI (Java): `ToolCallingAdvisor.Builder.copy()
-  /// .conversationHistoryEnabled(...)`.
+  /// Spring AI (Java): `ToolCallingAdvisor.Builder`'s `copy()` and
+  /// `conversationHistoryEnabled(boolean)`.
   ToolCallingAdvisor withConversationHistory({required bool enabled}) =>
       enabled == conversationHistoryEnabled
       ? this

@@ -6,12 +6,12 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 /// spring:
 ///   ai:
 ///     a2ui:
-///       catalog-id: my_app:a2ui/v1
+///       catalog-id: library:a2ui/v1
 /// ```
 @ConfigurationProperties('spring.ai.a2ui')
 class A2uiProperties {
-  /// The id of the application's catalog, which the model names in its
-  /// components. Default: `<spring.application.name>:a2ui/v1`
+  /// The id of the application's catalog, named by each surface the model
+  /// writes (its `catalogId`). Default: `<spring.application.name>:a2ui/v1`
   /// (`app:a2ui/v1` without a name).
   String? catalogId;
 }

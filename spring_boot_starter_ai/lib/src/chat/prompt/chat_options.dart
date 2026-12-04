@@ -9,11 +9,11 @@ import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
 /// settings below.
 ///
 /// ```dart
-/// final options = ChatOptions.builder()
+/// final ChatOptions options = ChatOptions.builder()
 ///     .model('claude-sonnet-5-5')
 ///     .maxTokens(1024)
 ///     .build();
-/// final shorter = options.mutate().maxTokens(256).build();
+/// final ChatOptions shorter = options.mutate().maxTokens(256).build();
 /// ```
 ///
 /// Spring AI (Java): `ChatOptions` and `ToolCallingChatOptions`, immutable
@@ -163,7 +163,8 @@ class ChatOptions {
 
 /// Options of a model that answers in the JSON of a schema itself (the
 /// provider's own structured output): `entity<T>()` gives it the schema
-/// with `useProviderStructuredOutput()`.
+/// with `useProviderStructuredOutput: true` (or
+/// `AdvisorParams.enableNativeStructuredOutput`).
 ///
 /// Spring AI (Java): `StructuredOutputChatOptions`.
 abstract interface class StructuredOutputChatOptions implements ChatOptions {

@@ -89,7 +89,7 @@ class OpenAiResponsesRequest {
   /// A stable, hashed id of the end user, for OpenAI's abuse checks.
   final String? safetyIdentifier;
 
-  /// Key-value pairs kept with the answer.
+  /// Key-value pairs sent with the request.
   final Map<String, String>? metadata;
 
   /// Whether OpenAI keeps the answer (`false`: stateless).

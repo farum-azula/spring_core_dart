@@ -25,23 +25,38 @@ abstract final class ChatClientAttributes {
 /// Spring AI (Java): `AdvisorParams`.
 abstract final class AdvisorParams {
   /// The params that ask for the provider's own structured output, as
-  /// `entity<T>(useProviderStructuredOutput: true)` does:
+  /// `entity<T>(useProviderStructuredOutput: true)` does; set on a
+  /// client's defaults, they ask for it on every `entity<T>()` call:
   ///
   /// ```dart
-  /// chat
-  ///     .prompt('x')
-  ///     .advisors([], params: AdvisorParams.enableNativeStructuredOutput);
+  /// @Introspected()
+  /// class Book {
+  ///   Book(this.title, this.author);
+  ///   final String title;
+  ///   final String author;
+  /// }
+  ///
+  /// Future<Book> suggestBook(ChatClient chat) => chat
+  ///     .prompt('Suggest a book about the sea')
+  ///     .advisors([], params: AdvisorParams.enableNativeStructuredOutput)
+  ///     .call()
+  ///     .entity<Book>();
   /// ```
   static const Map<String, Object?> enableNativeStructuredOutput = {
     ChatClientAttributes.structuredOutputNative: true,
   };
 
   /// `false` leaves the client's `ToolCallingAdvisor` out of this call:
+  /// the tool calls the model asks for come back in the response, unrun.
   ///
   /// ```dart
-  /// chat.prompt('x').advisors([], params: {
-  ///   AdvisorParams.toolCallingAdvisorAutoRegister: false,
-  /// });
+  /// Future<ChatResponse?> askWithoutToolLoop(ChatClient chat) => chat
+  ///     .prompt('What is the weather in Paris?')
+  ///     .advisors([], params: {
+  ///       AdvisorParams.toolCallingAdvisorAutoRegister: false,
+  ///     })
+  ///     .call()
+  ///     .chatResponse();
   /// ```
   static const String toolCallingAdvisorAutoRegister =
       ChatClientAttributes.toolCallingAdvisorAutoRegister;

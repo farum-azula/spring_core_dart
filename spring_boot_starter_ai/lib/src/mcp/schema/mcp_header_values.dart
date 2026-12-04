@@ -1,9 +1,10 @@
 import 'dart:convert';
 
 /// The values of the headers of the 2026-07-28 revision that repeat what
-/// the body says (`Mcp-Name`, `Mcp-Param-<name>`): printable ASCII as it
-/// is, any other text as `=?base64?<UTF-8 in base64>?=`, a number or a
-/// boolean as JSON writes it.
+/// the body says (`Mcp-Name`, `Mcp-Param-<name>`): printable ASCII
+/// without a space at either end as it is, any other text (or text that
+/// reads as an encoded value) as `=?base64?<UTF-8 in base64>?=`, a number
+/// or a boolean as JSON writes it.
 ///
 /// MCP: the header encoding of Streamable HTTP (2026-07-28). Spring AI
 /// (Java): the MCP Java SDK's `McpHeaderEncoder` and `McpHeaderDecoder`.

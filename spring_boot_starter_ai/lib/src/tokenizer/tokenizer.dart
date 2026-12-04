@@ -36,9 +36,13 @@ abstract interface class TokenCountEstimator {
 /// and content (its URI, or its bytes in base64).
 ///
 /// ```dart
-/// final estimator = TokenizerTokenCountEstimator(TokenEncoding.o200kBase);
-/// estimator.estimate('How many tokens is this?');
+/// int countTokens(String text) =>
+///     TokenizerTokenCountEstimator(TokenEncoding.o200kBase).estimate(text);
 /// ```
+///
+/// With `spring.ai.tokenizer.encoding` (`cl100k_base` or `o200k_base`)
+/// the starter gives a `Tokenizer` and a `TokenCountEstimator` bean of
+/// that encoding.
 ///
 /// Spring AI (Java): `JTokkitTokenCountEstimator` (`CL100K_BASE` unless
 /// given).

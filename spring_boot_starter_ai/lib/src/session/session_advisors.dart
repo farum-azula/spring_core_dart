@@ -60,19 +60,33 @@ abstract final class SessionContexts {
 /// of the tool loop (the history in, the messages written).
 ///
 /// ```dart
-/// final chat = chatClientBuilder
-///     .defaultAdvisors(SessionAdvisors.of(
-///       sessionService,
-///       compactionTrigger: TurnCountTrigger(20),
-///       compactionStrategy: WindowCompactionStrategy(
-///         summarizer: ChatModelSummarizer(chatModel),
-///       ),
-///     ))
-///     .build();
-/// await chat.prompt('Hello')
-///     .advisors([], params: SessionAdvisors.session('user-42'))
-///     .call()
-///     .content();
+/// @Service()
+/// class NotesAssistant {
+///   NotesAssistant(
+///     ChatClientBuilder builder,
+///     SessionService sessions,
+///     ChatModel chatModel,
+///   ) : _chat = builder
+///           .defaultAdvisors(
+///             SessionAdvisors.of(
+///               sessions,
+///               compactionTrigger: TurnCountTrigger(20),
+///               compactionStrategy: WindowCompactionStrategy(
+///                 summarizer: ChatModelSummarizer(chatModel),
+///               ),
+///             ),
+///           )
+///           .build();
+///
+///   final ChatClient _chat;
+///
+///   /// The answer to [question], in the session of [userId].
+///   Future<String?> ask(String userId, String question) => _chat
+///       .prompt(question)
+///       .advisors([], params: SessionAdvisors.session(userId))
+///       .call()
+///       .content();
+/// }
 /// ```
 ///
 /// Spring AI (Java): `SessionAdvisors` (`builder(service)`, `compaction`,
@@ -351,7 +365,9 @@ final class SessionTurnAdvisor implements CallAdvisor, StreamAdvisor {
   /// How it is compacted.
   final CompactionStrategy? compactionStrategy;
 
-  /// Whether the compaction runs after the answer, not before it.
+  /// Whether the compaction runs in the background (the call returns
+  /// without waiting for it; one at a time for a session), instead of
+  /// before the call returns.
   final bool asyncCompaction;
 
   /// Whether tools get the session id in their context.

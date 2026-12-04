@@ -26,7 +26,8 @@ import 'package:spring_boot_starter_ai/src/mcp/client/mcp_client.dart';
 /// ```
 ///
 /// On Windows `npx` is a `.cmd` script a process cannot be started from:
-/// `command: cmd.exe` with `args: [/c, npx, -y, ...]`.
+/// `command: cmd.exe` with
+/// `args: [/c, npx, -y, '@modelcontextprotocol/server-filesystem', /tmp]`.
 ///
 /// Spring AI (Java): `McpClientCommonProperties` (without `type`
 /// (`SYNC` or `ASYNC`): every client here is one asynchronous client, and
@@ -123,7 +124,8 @@ class McpStreamableHttpClientProperties {
 ///
 /// Spring AI (Java): `McpStreamableHttpClientProperties.ConnectionParameters`.
 class McpStreamableHttpConnection {
-  /// The server, such as `http://localhost:8080`.
+  /// The server, such as `http://localhost:8080`; a connection without
+  /// one stops the startup.
   String? url;
 
   /// The path of its endpoint. Default: `/mcp`.
@@ -169,15 +171,17 @@ class McpStreamableHttpConnection {
 /// Spring AI (Java): `McpStdioClientProperties`.
 @ConfigurationProperties('spring.ai.mcp.client.stdio')
 class McpStdioClientProperties {
-  /// The connections by name; one of the name of a server of
-  /// [serversConfiguration] replaces it.
+  /// The connections by name; a connection named as a server of
+  /// [serversConfiguration] replaces that server.
   Map<String, McpStdioConnection> connections = {};
 
   /// Where a JSON file of servers is, in Claude Desktop's format
-  /// (`{"mcpServers": {"files": {"command": "npx", "args": [...], "env":
-  /// {...}}}}`), such as `file:mcp-servers.json` or
-  /// `resources:mcp-servers.json`: each server a connection. It is read
-  /// at startup, so it is a file or an embedded resource (`resources:`).
+  /// (`{"mcpServers": {"notes": {"command": "npx", "args": ["-y",
+  /// "notes-mcp-server"], "env": {"NOTES_DIR": "/srv/notes"}}}}`; the
+  /// servers are those of its first key, whatever its name), such as
+  /// `file:mcp-servers.json` or `resources:mcp-servers.json`: each server
+  /// a connection. It is read at startup, so it is a file or an embedded
+  /// resource (`resources:`); another location stops the startup.
   /// Default: none.
   String? serversConfiguration;
 
@@ -197,11 +201,12 @@ class McpStdioClientProperties {
 
 /// A process connection: the server's [command], [args] and [env]. On
 /// Windows a script such as `npx` runs through the shell: `command:
-/// cmd.exe`, `args: [/c, npx, ...]`.
+/// cmd.exe`, `args: [/c, npx, -y, notes-mcp-server]`.
 ///
 /// Spring AI (Java): `McpStdioClientProperties.Parameters`.
 class McpStdioConnection {
-  /// The server's executable.
+  /// The server's executable; a connection without one stops the
+  /// startup with a [StateError] that names its `command` key.
   String? command;
 
   /// Its arguments.
@@ -216,8 +221,9 @@ class McpStdioConnection {
   Map<String, String> env = {};
 }
 
-/// The `spring.ai.mcp.client.modern.*` properties: those of every
-/// connection of the 2026-07-28 revision (`protocol: modern`).
+/// The `spring.ai.mcp.client.modern.*` properties: those of the
+/// connections of the 2026-07-28 revision (`protocol: modern`), and the
+/// cool-down of every server.
 ///
 /// Spring AI (Java): `McpClientModernProperties`.
 @ConfigurationProperties('spring.ai.mcp.client.modern')
@@ -227,6 +233,7 @@ class McpClientModernProperties {
   Duration? callTimeout;
 
   /// How long a server that did not answer is left before its tools are
-  /// listed again. Default: 30 seconds.
+  /// listed again: a 2026-07-28 connection's, and one of an earlier
+  /// revision too. Default: 30 seconds.
   Duration unreachableCoolDown = const Duration(seconds: 30);
 }

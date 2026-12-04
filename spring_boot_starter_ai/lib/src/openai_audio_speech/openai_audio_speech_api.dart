@@ -12,7 +12,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// with a `@Primary` bean of its own that delegates to this one
 /// (`@Qualifier('openAiAudioSpeechApi')`).
 ///
-/// Spring AI (Java): the OpenAI SDK's `audio().speech().create(...)`.
+/// Spring AI (Java): the OpenAI SDK's `audio().speech().create`.
 @HttpExchange.of(
   contentType: MediaType.applicationJson,
   accept: [MediaType.applicationOctetStream],

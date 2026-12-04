@@ -3,7 +3,7 @@ import 'package:spring_boot_starter_ai/src/document/content_formatter.dart';
 import 'package:spring_boot_starter_ai/src/mistral_ai_embedding/mistral_ai_embedding_model.dart';
 
 /// The `spring.ai.mistralai.embedding.*` properties: the connection of the
-/// embedding model (the chat model's `spring.ai.mistralai.base-url` and
+/// embedding model (the shared `spring.ai.mistralai.base-url` and
 /// `api-key` when not set) and its settings.
 ///
 /// ```yaml

@@ -74,16 +74,19 @@ abstract interface class McpRequestStateCodec {
 ///
 /// Without a `key` it takes the key of the process, derived from random
 /// bytes drawn once for it (`IsolateInfo.processSecret`), and warns the
-/// first time it
-/// seals. Every isolate of the process has that key, so with a pool of
-/// server isolates (`server.isolates.count`) a retry that reaches another
-/// isolate still opens its state; another process (an instance behind a
-/// load balancer, a restart) has another, so instances share a key
-/// (`spring.ai.mcp.server.modern.request-state-secret`).
+/// first time it seals. Every isolate of the process has that key, so
+/// with a pool of server isolates (`server.isolates.count`) a retry that
+/// reaches another isolate still opens its state; another process (an
+/// instance behind a load balancer, a restart) has another, so instances
+/// share a key (`spring.ai.mcp.server.modern.request-state-secret`).
 ///
 /// ```dart
+/// import 'dart:io';
+///
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+///
 /// // Programmatic: a server of its own.
-/// final server = McpServer(
+/// McpServer libraryServer() => McpServer(
 ///   const McpImplementation(name: 'library', version: '1.0.0'),
 ///   requestStateCodec: McpHmacRequestStateCodec.ofSecret(
 ///     Platform.environment['MCP_REQUEST_STATE_SECRET']!,

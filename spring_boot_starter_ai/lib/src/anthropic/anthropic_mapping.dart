@@ -23,8 +23,9 @@ const anthropicProvider = 'anthropic';
 /// documents before the first user message, the application's tools and
 /// Anthropic's (the web search, the code execution of the Agent Skills),
 /// the tool choice, and the prompt cache breakpoints the cache options
-/// allow, in Anthropic's order (the system prompt, the messages, the
-/// tools), 4 at most.
+/// allow, 4 at most, counted in this order: the system prompt, the
+/// citation documents, the last user text, the last tool result, the last
+/// tool (past the 4th, the later ones are left out).
 ///
 /// Spring AI (Java): `AnthropicChatModel.createRequest`.
 AnthropicRequest anthropicRequest(

@@ -23,12 +23,16 @@ import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
 /// the server-side tools' steps).
 ///
 /// ```dart
-/// chat.prompt('Hello').options(
-///   const GoogleGenAiChatOptions(
-///     thinkingLevel: GoogleGenAiThinkingLevel.low,
-///     includeThoughts: true,
-///   ),
-/// );
+/// Future<String?> recommend(ChatClient chat) => chat
+///     .prompt('Recommend a book for a rainy evening.')
+///     .options(
+///       const GoogleGenAiChatOptions(
+///         thinkingLevel: GoogleGenAiThinkingLevel.low,
+///         includeThoughts: true,
+///       ),
+///     )
+///     .call()
+///     .content();
 /// ```
 ///
 /// Spring AI (Java): `GoogleGenAiChatOptions`.
@@ -219,9 +223,11 @@ enum GoogleGenAiServiceTier {
 /// How the model picks tools, and the tools it may pick.
 ///
 /// ```dart
-/// const GoogleGenAiToolChoice(
-///   GoogleGenAiToolChoiceMode.any,
-///   allowedFunctionNames: ['findBooks'],
+/// const mustFindBooks = GoogleGenAiChatOptions(
+///   toolChoice: GoogleGenAiToolChoice(
+///     GoogleGenAiToolChoiceMode.any,
+///     allowedFunctionNames: ['findBooks'],
+///   ),
 /// );
 /// ```
 ///

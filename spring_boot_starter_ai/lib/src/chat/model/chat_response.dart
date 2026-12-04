@@ -258,7 +258,7 @@ final class ChatResponseMetadata {
   /// Spring AI (Java): `getRateLimit()`.
   final AiRateLimit rateLimit;
 
-  /// Other values (the provider's request id, ...), by name.
+  /// Other values of the provider (its request id, for one), by name.
   final Map<String, Object?> values;
 
   /// This metadata with [usage].
@@ -285,7 +285,8 @@ final class ChatResponseMetadata {
 /// for) and its metadata.
 ///
 /// Spring AI (Java): `ChatResponse` (`getResult()`, `getResults()`,
-/// `getMetadata()`, `hasToolCalls()`, `hasFinishReasonCategory(...)`).
+/// `getMetadata()`, `hasToolCalls()`,
+/// `hasFinishReasonCategory(FinishReasonCategory)`).
 final class ChatResponse {
   /// The response of [results] with [metadata].
   ChatResponse(

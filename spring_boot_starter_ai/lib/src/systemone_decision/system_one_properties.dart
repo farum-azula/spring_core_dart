@@ -19,8 +19,10 @@ import 'package:spring_boot_starter_ai/src/systemone_decision/system_one_decisio
 /// (`spring.ai.systemone.*`).
 @ConfigurationProperties('spring.ai.systemone')
 class SystemOneConnectionProperties {
-  /// The API key, sent as `Authorization: Bearer`. Default: none (Laya and
-  /// llmman may need none; TypeSafe does).
+  /// The API key, sent as `Authorization: Bearer`. Default: none: on
+  /// TypeSafe's server the application then fails at startup (`No System
+  /// One API key configured. Set spring.ai.systemone.api-key.`), unless a
+  /// `systemOneApiKey` bean gives the key; Laya and llmman may need none.
   String? apiKey;
 
   /// The API root: TypeSafe's, or that of Laya, llmman or another server

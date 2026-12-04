@@ -180,15 +180,41 @@ final class ToolCallDecision {
 /// The decisions on every tool call of a paused reply, and how a paused
 /// reply is recognized.
 ///
+/// A reply pauses when one of its calls is of a tool marked
+/// `requiresConfirmation`; the application decides on every call of it
+/// (here `approve` asks the person) and the manager runs the reply:
+///
 /// ```dart
-/// final reply = await chat.prompt('Book VX205').call().chatResponse();
-/// if (ToolCallDecisions.isAwaitingDecision(reply)) {
-///   final result = await toolCallingManager.executeToolCalls(
-///     prompt,
-///     reply!,
-///     ToolCallDecisions([ToolCallDecision.allow(callId)]),
+/// Future<String?> cancelOrder(
+///   ChatClient chat,
+///   ToolCallingManager manager,
+///   List<ToolCallback> orderTools,
+///   bool Function(ToolCallPart call) approve,
+/// ) async {
+///   final prompt = Prompt(
+///     [UserMessage('Cancel my order 1042')],
+///     options: ChatOptions(toolCallbacks: orderTools),
 ///   );
-///   // Send result.conversationHistory to the model as the next request.
+///   final reply = await chat.promptOf(prompt).call().chatResponse();
+///   if (reply == null || !ToolCallDecisions.isAwaitingDecision(reply)) {
+///     return reply?.text;
+///   }
+///   final message = reply.result!.output;
+///   final keys = ToolCallDecisions.toolCallKeys(message);
+///   final decisions = ToolCallDecisions([
+///     for (final (i, call) in message.toolCalls.indexed)
+///       if (approve(call))
+///         ToolCallDecision.allow(keys[i])
+///       else
+///         ToolCallDecision.deny(keys[i]),
+///   ]);
+///   final result = await manager.executeToolCalls(prompt, reply, decisions);
+///   return await chat
+///       .prompt()
+///       .messages(result.conversationHistory)
+///       .tools(orderTools)
+///       .call()
+///       .content();
 /// }
 /// ```
 ///

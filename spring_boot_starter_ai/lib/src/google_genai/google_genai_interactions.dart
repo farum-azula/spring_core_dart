@@ -290,9 +290,13 @@ class GoogleGenAiResponseFormat {
 /// [threshold].
 ///
 /// ```dart
-/// const GoogleGenAiSafetySetting(
-///   category: 'harassment',
-///   threshold: 'block_only_high',
+/// const blockHarassment = GoogleGenAiChatOptions(
+///   safetySettings: [
+///     GoogleGenAiSafetySetting(
+///       category: 'harassment',
+///       threshold: 'block_only_high',
+///     ),
+///   ],
 /// );
 /// ```
 ///

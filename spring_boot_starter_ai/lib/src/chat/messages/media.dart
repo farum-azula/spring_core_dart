@@ -9,7 +9,8 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// ([uri]), which only some providers fetch themselves.
 ///
 /// ```dart
-/// chat.prompt()
+/// Future<String?> describeCover(ChatClient chat, List<int> cover) => chat
+///     .prompt()
 ///     .user('What is on this cover?', media: [Media.png(cover)])
 ///     .call()
 ///     .content();

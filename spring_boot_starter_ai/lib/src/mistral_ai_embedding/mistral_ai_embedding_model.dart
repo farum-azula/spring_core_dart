@@ -18,9 +18,9 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// vector each, put back in the order of the texts. A vector in base64
 /// (the `base64` encoding format) is read as the bytes of little-endian
 /// 32-bit floats. A document is embedded as its text with the metadata
-/// of [metadataMode]. A call is
-/// tried again by [retryTemplate] and observed
-/// (`gen_ai.client.operation`) in the registry the model is given.
+/// of [metadataMode]. A call is tried again by [retryTemplate] and
+/// observed (`gen_ai.client.operation`) in the registry the model is
+/// given.
 ///
 /// Spring AI (Java): `MistralAiEmbeddingModel`.
 final class MistralAiEmbeddingModel extends EmbeddingModel {

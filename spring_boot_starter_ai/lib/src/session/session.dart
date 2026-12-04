@@ -234,7 +234,8 @@ final class SessionEvent {
   /// The type's data (a compaction's boundary, an application's values).
   final Map<String, Object?> payload;
 
-  /// Values about it ([metadataSynthetic], ...).
+  /// Values about it: [metadataSynthetic], [metadataCompactionSource],
+  /// [metadataCompactionId], [metadataCarriedOver] or the application's.
   final Map<String, Object?> metadata;
 
   /// Whether it carries a message.

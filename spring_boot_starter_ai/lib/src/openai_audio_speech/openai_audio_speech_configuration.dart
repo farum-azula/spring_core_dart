@@ -21,10 +21,10 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
   types: [OpenAiAudioSpeechApi],
 )
 class OpenAiAudioSpeechConfiguration {
-  /// The group's base URL, key, organization and project, so
-  /// `spring.http.serviceclient.openai-audio-speech.*` is never needed
-  /// (and still changes them, after); its errors become Spring AI's
-  /// exceptions by [errorHandler].
+  /// The group's base URL, key, organization, project, headers and timeout, so
+  /// `spring.http.serviceclient.openai-audio-speech.*` is never needed (and
+  /// still changes them, after); its errors become Spring AI's exceptions by
+  /// [errorHandler].
   @Bean()
   RestClientHttpServiceGroupConfigurer openAiAudioSpeechGroup(
     OpenAiAudioSpeechProperties properties,

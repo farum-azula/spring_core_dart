@@ -29,7 +29,8 @@ import 'package:spring_boot_starter_ai/src/google_genai/google_genai_interaction
 @ConfigurationProperties('spring.ai.google.genai')
 class GoogleGenAiProperties {
   /// Where the Gemini API is, with its version: the path `/interactions`
-  /// is added to it (`.../v1beta` for the preview version). Default:
+  /// is added to it (`https://generativelanguage.googleapis.com/v1beta`
+  /// for the preview version). Default:
   /// `https://generativelanguage.googleapis.com/v1`, where the
   /// Interactions API is generally available.
   String baseUrl = 'https://generativelanguage.googleapis.com/v1';

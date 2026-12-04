@@ -245,7 +245,8 @@ class OllamaInitializationProperties {
       );
 }
 
-/// The `spring.ai.ollama.init.chat.*` and `.embedding.*` properties.
+/// The `spring.ai.ollama.init.chat.*`, `.embedding.*` and `.decision.*`
+/// properties.
 ///
 /// Spring AI (Java): `OllamaInitializationProperties.ModelTypeInit`.
 class OllamaModelTypeInit {

@@ -34,20 +34,29 @@ import 'package:spring_boot_starter_data/spring_boot_starter_data.dart'
 /// of its own, which a search reads) and a JSON payload.
 ///
 /// `event_version` grows with every [appendEvent] that appends and every
-/// [appendEvents] that succeeds, which claims the version with
-/// `UPDATE ... WHERE event_version = ?` before it inserts. [appendEvent]
-/// looks the event's id up under that row's lock before it inserts, so a
-/// replay does nothing instead of failing on the key. A read of the active
-/// view selects the newest `COMPACTION` row, reads the rows it names and
-/// every row from it on, and lets [EventFilter.apply] order, filter and
-/// window them. Every change runs in a transaction of the data source's
-/// manager.
+/// [appendEvents] that succeeds, which claims the version (an `UPDATE`
+/// whose `WHERE` names the version it expects) before it inserts.
+/// [appendEvent] looks the event's id up under that row's lock before it
+/// inserts, so a replay does nothing instead of failing on the key. A read
+/// of the active view selects the newest `COMPACTION` row, reads the rows
+/// it names and every row from it on, and lets [EventFilter.apply] order,
+/// filter and window them. Every change runs in a transaction of the data
+/// source's manager.
 ///
 /// ```dart
-/// final sessions = JdbcSessionRepository(
-///   dataSource,
-///   indexedAttributes: {SessionAttributes.agentName},
-/// );
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+/// import 'package:spring_boot_starter_data/spring_boot_starter_data.dart'
+///     show DataSource;
+///
+/// @Configuration()
+/// class SessionStore {
+///   @Bean()
+///   SessionRepository sessionRepository(DataSource dataSource) =>
+///       JdbcSessionRepository(
+///         dataSource,
+///         indexedAttributes: {SessionAttributes.agentName},
+///       );
+/// }
 /// ```
 ///
 /// Spring AI (Java): `JdbcSessionRepository` (its builder's `dataSource`,

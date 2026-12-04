@@ -3,13 +3,25 @@
 /// markdown code fence, spaces).
 ///
 /// ```dart
-/// final converter = BeanOutputConverter<Book>(
-///   mapper,
-///   textCleaner: const CompositeResponseTextCleaner([
-///     WhitespaceCleaner(),
-///     MarkdownCodeBlockCleaner(),
-///   ]),
-/// );
+/// @Introspected()
+/// class Book {
+///   Book(this.title, this.author);
+///   final String title;
+///   final String author;
+/// }
+///
+/// Future<Book> suggestBook(ChatClient chat, ObjectMapper mapper) => chat
+///     .prompt('Suggest a book about the sea')
+///     .call()
+///     .entityWith(
+///       BeanOutputConverter<Book>(
+///         mapper,
+///         textCleaner: const CompositeResponseTextCleaner([
+///           WhitespaceCleaner(),
+///           MarkdownCodeBlockCleaner(),
+///         ]),
+///       ),
+///     );
 /// ```
 ///
 /// Spring AI (Java): `ResponseTextCleaner` (`clean(String)`, which takes
@@ -89,11 +101,16 @@ final class MarkdownCodeBlockCleaner implements ResponseTextCleaner {
 /// once, so it costs nothing as a default for models that write no tags.
 ///
 /// ```dart
-/// final plan = ThinkingTagCleaner.pattern(r'(?s)<plan>.*?</plan>\s*');
+/// final RegExp plan = ThinkingTagCleaner.pattern(r'(?s)<plan>.*?</plan>\s*');
+///
 /// // The defaults and a tag of the application's model.
-/// ThinkingTagCleaner(patterns: [plan]);
+/// final withPlans = ThinkingTagCleaner(patterns: [plan]);
+///
 /// // Only the application's tag.
-/// ThinkingTagCleaner(patterns: [plan], useDefaultPatterns: false);
+/// final onlyPlans = ThinkingTagCleaner(
+///   patterns: [plan],
+///   useDefaultPatterns: false,
+/// );
 /// ```
 ///
 /// Spring AI (Java): `ThinkingTagCleaner` (its default patterns, all case

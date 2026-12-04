@@ -12,9 +12,9 @@ abstract interface class ToolCallbackProvider {
 /// A [ToolCallbackProvider] whose tools are resolved again for each
 /// request, which may take a wait: those of a 2026-07-28 MCP connection,
 /// listed (or found kept) through the client of the request.
-/// `ChatClient.tools(...)` and `ChatClientBuilder.defaultTools(...)` keep
-/// it and resolve it each time a request runs; [toolCallbacks] are the
-/// tools known without waiting.
+/// A request's `ChatClientRequestSpec.tools` and a client's
+/// `ChatClientBuilder.defaultTools` keep it and resolve it each time a
+/// request runs; [toolCallbacks] are the tools known without waiting.
 ///
 /// Spring AI (Java): `ToolCallbackProvider.getToolCallbacks()`, which a
 /// `ChatClient` calls for each request and which blocks while it lists;
@@ -25,7 +25,8 @@ abstract interface class AsyncToolCallbackProvider
   Future<List<ToolCallback>> resolveToolCallbacks();
 }
 
-/// What turns an object given to `ChatClient.tools(...)` into tools: a
+/// What turns an object given to a request's tools
+/// (`ChatClientRequestSpec.tools`) into tools: a
 /// [ToolCallback] is itself, a [ToolCallbackProvider] its tools, and a
 /// bean with `@Tool` methods the callbacks the generator wrote for it
 /// (registered with [registerBeanTools]).

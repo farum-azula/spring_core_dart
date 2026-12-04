@@ -69,11 +69,23 @@ abstract class Evaluator {
 /// Whether an answer is in line with the context it was given, as a
 /// model judges it (`YES` passes, with the score 1).
 ///
+/// In a test of a RAG pipeline:
+///
 /// ```dart
-/// final verdict = await RelevancyEvaluator(chatClientBuilder).evaluate(
-///   EvaluationRequest(answer, userText: question, dataList: documents),
-/// );
-/// expect(verdict.pass, isTrue);
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+/// import 'package:test/test.dart';
+///
+/// Future<void> expectRelevant(
+///   ChatClientBuilder judge,
+///   String question,
+///   String answer,
+///   List<Document> documents,
+/// ) async {
+///   final verdict = await RelevancyEvaluator(judge).evaluate(
+///     EvaluationRequest(answer, userText: question, dataList: documents),
+///   );
+///   expect(verdict.pass, isTrue);
+/// }
 /// ```
 ///
 /// Spring AI (Java): `RelevancyEvaluator` (its prompt template).

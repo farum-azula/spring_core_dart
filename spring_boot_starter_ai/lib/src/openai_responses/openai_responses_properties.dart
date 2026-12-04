@@ -69,7 +69,7 @@ class OpenAiResponsesProperties {
   String? model;
 
   /// The most tokens of an answer, reasoning included
-  /// (`max_output_tokens`). Default: none.
+  /// (`max_output_tokens`). Default: none (the model's).
   int? maxOutputTokens;
 
   /// How random the answer is, 0 to 2. Default: none (the model's).
@@ -99,7 +99,8 @@ class OpenAiResponsesProperties {
   bool? strict;
 
   /// Which tool the model calls: `auto`, `none`, `required`, or the JSON
-  /// of a function or a hosted tool. Default: none (`auto`).
+  /// of a function (`{"type": "function", "name": "find_book"}`) or of a
+  /// hosted tool (`{"type": "web_search"}`). Default: none (`auto`).
   String? toolChoice;
 
   /// Whether the model may call several tools at once. Default: none
@@ -126,7 +127,8 @@ class OpenAiResponsesProperties {
   /// A stable, hashed id of the end user. Default: none.
   String? safetyIdentifier;
 
-  /// Key-value pairs kept with each answer. Default: none.
+  /// Up to 16 key-value pairs sent with each request (`metadata`).
+  /// Default: none.
   Map<String, String>? metadata;
 
   /// Properties written into each request body as they are. Default:
@@ -207,7 +209,7 @@ class OpenAiHostedToolsProperties {
   }
 }
 
-/// The `...hosted-tools.web-search.*` properties.
+/// The `spring.ai.openai.responses.hosted-tools.web-search.*` properties.
 class OpenAiWebSearchProperties {
   /// Whether the model may search the web. Default: `false`.
   bool enabled = false;
@@ -220,7 +222,8 @@ class OpenAiWebSearchProperties {
   List<String>? allowedDomains;
 }
 
-/// The `...hosted-tools.file-search.*` properties.
+/// The `spring.ai.openai.responses.hosted-tools.file-search.*`
+/// properties.
 class OpenAiFileSearchProperties {
   /// The vector stores searched; the tool is offered when there is one.
   /// Default: none.
@@ -230,7 +233,8 @@ class OpenAiFileSearchProperties {
   int? maxNumResults;
 }
 
-/// The `...hosted-tools.code-interpreter.*` properties.
+/// The `spring.ai.openai.responses.hosted-tools.code-interpreter.*`
+/// properties.
 class OpenAiCodeInterpreterProperties {
   /// Whether the model may run Python. Default: `false`.
   bool enabled = false;
@@ -239,7 +243,8 @@ class OpenAiCodeInterpreterProperties {
   String? containerId;
 }
 
-/// The `...hosted-tools.image-generation.*` properties.
+/// The `spring.ai.openai.responses.hosted-tools.image-generation.*`
+/// properties.
 class OpenAiImageGenerationProperties {
   /// Whether the model may make images. Default: `false`.
   bool enabled = false;

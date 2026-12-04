@@ -12,9 +12,11 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// count that is not a number, is not read.
 ///
 /// ```dart
-/// final response = await chatModel.call(prompt);
-/// final limit = response.metadata.rateLimit;
-/// print('${limit.tokensRemaining} tokens left for ${limit.tokensReset}');
+/// Future<void> printTokensLeft(OpenAiChatModel model) async {
+///   final response = await model.call(Prompt.text('Summarize my notes'));
+///   final limit = response.metadata.rateLimit;
+///   print('${limit.tokensRemaining} tokens left for ${limit.tokensReset}');
+/// }
 /// ```
 ///
 /// Spring AI (Java): `OpenAiRateLimit`.

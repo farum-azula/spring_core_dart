@@ -7,10 +7,17 @@ import 'package:spring_boot_starter_ai/src/chat/model/guardrail_refusal.dart';
 /// one of [sensitiveWords] (case ignored): the model is not called.
 ///
 /// ```dart
-/// chat.prompt(question)
-///     .advisors([SafeGuardAdvisor(['password', 'card number'])])
-///     .call();
+/// Future<String?> answer(ChatClient chat, String question) => chat
+///     .prompt(question)
+///     .advisors([
+///       const SafeGuardAdvisor(['password', 'card number']),
+///     ])
+///     .call()
+///     .content();
 /// ```
+///
+/// A question naming a card number gets [defaultFailureResponse] back,
+/// marked as a guard's refusal (`GuardrailRefusal`).
 ///
 /// Spring AI (Java): `SafeGuardAdvisor` (its failure response, order 0,
 /// a `GuardrailRefusal` answer).

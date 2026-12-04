@@ -8,7 +8,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 
 /// Mistral AI's OCR beans: the `MistralOcrApi` client of the group
 /// `mistral-ai-ocr` (the bean `mistralOcrApi`), set from
-/// `spring.ai.mistralai.ocr.*` (else the chat model's
+/// `spring.ai.mistralai.ocr.*` (else the shared
 /// `spring.ai.mistralai.base-url` and `api-key`), and the properties whose
 /// `toOptions()` the requests take.
 ///

@@ -16,12 +16,16 @@ import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
 /// model's thinking goes back with the next turn.
 ///
 /// ```dart
-/// chat.prompt('What changed in Dart 3.10?').options(
-///   const OpenAiResponsesChatOptions(
-///     reasoningEffort: 'low',
-///     hostedTools: [WebSearchTool()],
-///   ),
-/// );
+/// Future<String?> releaseNotes(ChatClient chat) => chat
+///     .prompt('What changed in the latest Dart release?')
+///     .options(
+///       const OpenAiResponsesChatOptions(
+///         reasoningEffort: 'low',
+///         hostedTools: [WebSearchTool()],
+///       ),
+///     )
+///     .call()
+///     .content();
 /// ```
 ///
 /// Spring AI (Java): `OpenAiResponsesChatOptions` (its connection
@@ -80,14 +84,17 @@ class OpenAiResponsesChatOptions extends ChatOptions
   /// `OpenAiResponseFormat.jsonObject()`. [outputSchema] wins over it.
   final OpenAiResponseFormat? responseFormat;
 
-  /// The JSON Schema of the answer, sent as a `json_schema` format,
-  /// strict when the schema is closed.
+  /// The JSON Schema of the answer, sent as the `json_schema` format
+  /// `custom_schema` of `text.format`, strict when the schema is closed
+  /// (every object with `additionalProperties: false` and all of its
+  /// properties required).
   @override
   final Map<String, Object?>? outputSchema;
 
   /// Whether the function tools' arguments must follow their schemas
-  /// exactly (OpenAI's strict mode, which needs closed schemas). Default:
-  /// `false`, sent as such.
+  /// exactly (OpenAI's strict mode, which needs closed schemas: the
+  /// schemas are sent as they are, not made strict). Default: `false`,
+  /// sent as such on each function tool.
   final bool? strict;
 
   /// Which tool the model calls: `auto`, `none`, `required`, a function
@@ -124,10 +131,11 @@ class OpenAiResponsesChatOptions extends ChatOptions
   /// A stable, hashed id of the end user, for OpenAI's abuse checks.
   final String? safetyIdentifier;
 
-  /// Up to 16 key-value pairs kept with the answer.
+  /// Up to 16 key-value pairs sent with the request (`metadata`).
   final Map<String, String>? metadata;
 
-  /// Headers sent with each request.
+  /// Headers sent with each request, after the connection's
+  /// `custom-headers` (a header of both: this value).
   final Map<String, String> customHeaders;
 
   /// Properties written into the request body as they are, for a

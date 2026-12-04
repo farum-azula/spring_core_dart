@@ -11,15 +11,26 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// one (`@Qualifier('mistralOcrApi')`) when the API changes.
 ///
 /// ```dart
-/// final options = ocrProperties.toOptions();
-/// final response = await mistralOcrApi.ocr(
-///   MistralOcrRequest.of(
-///     const MistralOcrDocument.documentUrl('https://files.example/a.pdf'),
-///     options,
-///   ),
-/// );
-/// for (final page in response.body!.pages) {
-///   print(page.markdown);
+/// @Service()
+/// class ScannedBooks {
+///   ScannedBooks(this.ocr, this.properties);
+///
+///   final MistralOcrApi ocr;
+///   final MistralAiOcrProperties properties;
+///
+///   /// The text of each page of the PDF at [url], as Markdown.
+///   Future<List<String>> pages(String url) async {
+///     final response = await ocr.ocr(
+///       MistralOcrRequest.of(
+///         MistralOcrDocument.documentUrl(url),
+///         properties.toOptions(),
+///       ),
+///     );
+///     return [
+///       for (final page in response.body?.pages ?? const <MistralOcrPage>[])
+///         page.markdown,
+///     ];
+///   }
 /// }
 /// ```
 ///

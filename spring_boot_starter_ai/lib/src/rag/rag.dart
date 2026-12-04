@@ -330,7 +330,8 @@ final class VectorStoreDocumentRetriever implements DocumentRetriever {
   /// The lowest score kept.
   final double similarityThreshold;
 
-  /// The filter of every search, or a function giving it for each.
+  /// Gives the filter of each search (of the query searched for), or
+  /// `null` for none; one request's [filterExpressionKey] comes first.
   final FutureOr<FilterExpression?> Function(RagQuery query)? filterExpression;
 
   @override

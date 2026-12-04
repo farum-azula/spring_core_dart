@@ -34,9 +34,22 @@ abstract interface class ChatModel {
 /// For a model whose engine only streams (most local engines).
 ///
 /// ```dart
-/// class LocalModel with StreamAggregatingChatModel implements ChatModel {
+/// // Answers with the user's words, one response per word.
+/// class EchoChatModel with StreamAggregatingChatModel implements ChatModel {
 ///   @override
-///   Stream<ChatResponse> stream(Prompt prompt) => ...;
+///   Stream<ChatResponse> stream(Prompt prompt) async* {
+///     final words = (prompt.userMessage?.text ?? '').split(' ');
+///     for (final word in words) {
+///       yield ChatResponse([Generation(AssistantMessage.text('$word '))]);
+///     }
+///     yield ChatResponse([
+///       Generation(
+///         AssistantMessage.text(''),
+///         metadata: const ChatGenerationMetadata(finishReason: 'stop'),
+///       ),
+///     ]);
+///   }
+///
 ///   @override
 ///   ChatOptions get defaultOptions => const ChatOptions();
 /// }

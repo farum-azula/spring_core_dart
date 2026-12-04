@@ -9,17 +9,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 42,
+      "line": 43,
       "class": "AnthropicProperties"
     },
     {
       "name": "spring.ai.anthropic.base-url",
       "type": "String",
-      "description": "Where the Messages API is. Default: `https://api.anthropic.com`.",
+      "description": "Where the Messages API is. Default: the environment variable `ANTHROPIC_BASE_URL`, else `https://api.anthropic.com`.",
       "default": "https://api.anthropic.com",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 38,
+      "line": 39,
       "class": "AnthropicProperties"
     },
     {
@@ -29,7 +29,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 180,
+      "line": 181,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -39,7 +39,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 172,
+      "line": 173,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 168,
+      "line": 169,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -59,7 +59,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 176,
+      "line": 177,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -69,7 +69,7 @@
       "default": "none",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 163,
+      "line": 164,
       "class": "AnthropicCacheProperties"
     },
     {
@@ -79,7 +79,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 95,
+      "line": 96,
       "class": "AnthropicChatProperties"
     },
     {
@@ -89,7 +89,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 122,
+      "line": 123,
       "class": "AnthropicChatProperties"
     },
     {
@@ -99,7 +99,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 115,
+      "line": 116,
       "class": "AnthropicChatProperties"
     },
     {
@@ -109,7 +109,7 @@
       "default": 4096,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 64,
+      "line": 65,
       "class": "AnthropicChatProperties"
     },
     {
@@ -129,7 +129,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 61,
+      "line": 62,
       "class": "AnthropicChatProperties"
     },
     {
@@ -139,27 +139,27 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_messages.dart",
-      "line": 479,
+      "line": 481,
       "class": "AnthropicOutputConfig"
     },
     {
       "name": "spring.ai.anthropic.chat.output-config.format.schema.*",
       "type": "Object?",
-      "description": "The JSON Schema of the answer.",
+      "description": "The JSON Schema of the answer. From the properties (`output-config.format.schema`) or the options' `outputSchema`, it is sent without its `$schema` and with every object closed (`AnthropicChatOptions.outputConfig`).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_messages.dart",
-      "line": 498,
+      "line": 504,
       "class": "AnthropicOutputFormat"
     },
     {
       "name": "spring.ai.anthropic.chat.output-config.format.type",
       "type": "String",
-      "description": "`json_schema`.",
+      "description": "The kind of format: `json_schema`, the only one. Default: `json_schema`.",
       "default": "json_schema",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_messages.dart",
-      "line": 495,
+      "line": 498,
       "class": "AnthropicOutputFormat"
     },
     {
@@ -169,7 +169,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 112,
+      "line": 113,
       "class": "AnthropicChatProperties"
     },
     {
@@ -179,7 +179,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 71,
+      "line": 72,
       "class": "AnthropicChatProperties"
     },
     {
@@ -189,27 +189,27 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 75,
+      "line": 76,
       "class": "AnthropicChatProperties"
     },
     {
       "name": "spring.ai.anthropic.chat.thinking.budget-tokens",
       "type": "int?",
-      "description": "The budget of `enabled` thinking.",
+      "description": "The budget of `enabled` thinking, in tokens (at least 1024, below `max-tokens`).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_messages.dart",
-      "line": 463,
+      "line": 464,
       "class": "AnthropicThinking"
     },
     {
       "name": "spring.ai.anthropic.chat.thinking.display",
       "type": "String?",
-      "description": "`summarized` or `omitted`.",
+      "description": "How the thinking is shown: `summarized` or `omitted`. Default: none (not sent).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_messages.dart",
-      "line": 466,
+      "line": 468,
       "class": "AnthropicThinking"
     },
     {
@@ -259,7 +259,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 81,
+      "line": 82,
       "class": "AnthropicChatProperties"
     },
     {
@@ -269,7 +269,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 78,
+      "line": 79,
       "class": "AnthropicChatProperties"
     },
     {
@@ -369,7 +369,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 49,
+      "line": 50,
       "class": "AnthropicProperties"
     },
     {
@@ -379,7 +379,7 @@
       "default": "60s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/anthropic/anthropic_properties.dart",
-      "line": 46,
+      "line": 47,
       "class": "AnthropicProperties"
     },
     {
@@ -559,7 +559,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/observation_properties.dart",
-      "line": 20,
+      "line": 21,
       "class": "ChatObservationProperties"
     },
     {
@@ -569,7 +569,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/observation_properties.dart",
-      "line": 12,
+      "line": 13,
       "class": "ChatObservationProperties"
     },
     {
@@ -579,7 +579,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/observation_properties.dart",
-      "line": 16,
+      "line": 17,
       "class": "ChatObservationProperties"
     },
     {
@@ -769,17 +769,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 38,
+      "line": 39,
       "class": "GoogleGenAiProperties"
     },
     {
       "name": "spring.ai.google.genai.base-url",
       "type": "String",
-      "description": "Where the Gemini API is, with its version: the path `/interactions` is added to it (`.../v1beta` for the preview version). Default: `https://generativelanguage.googleapis.com/v1`, where the Interactions API is generally available.",
+      "description": "Where the Gemini API is, with its version: the path `/interactions` is added to it (`https://generativelanguage.googleapis.com/v1beta` for the preview version). Default: `https://generativelanguage.googleapis.com/v1`, where the Interactions API is generally available.",
       "default": "https://generativelanguage.googleapis.com/v1",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 35,
+      "line": 36,
       "class": "GoogleGenAiProperties"
     },
     {
@@ -789,7 +789,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 78,
+      "line": 79,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -799,7 +799,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 116,
+      "line": 117,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -809,7 +809,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 128,
+      "line": 129,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -819,7 +819,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 95,
+      "line": 96,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -829,7 +829,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 123,
+      "line": 124,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -839,7 +839,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 57,
+      "line": 58,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -849,7 +849,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 53,
+      "line": 54,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -859,7 +859,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 82,
+      "line": 83,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -869,7 +869,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 99,
+      "line": 100,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -879,7 +879,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 87,
+      "line": 88,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -889,7 +889,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 193,
+      "line": 194,
       "class": "GoogleGenAiSafetySettingProperties"
     },
     {
@@ -899,7 +899,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 200,
+      "line": 201,
       "class": "GoogleGenAiSafetySettingProperties"
     },
     {
@@ -909,7 +909,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 197,
+      "line": 198,
       "class": "GoogleGenAiSafetySettingProperties"
     },
     {
@@ -919,7 +919,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 103,
+      "line": 104,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -929,7 +929,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 60,
+      "line": 61,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -939,7 +939,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 108,
+      "line": 109,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -949,7 +949,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 64,
+      "line": 65,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -959,7 +959,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 91,
+      "line": 92,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -969,7 +969,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 237,
+      "line": 238,
       "class": "GoogleGenAiToolChoiceProperties"
     },
     {
@@ -979,7 +979,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 233,
+      "line": 234,
       "class": "GoogleGenAiToolChoiceProperties"
     },
     {
@@ -989,7 +989,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 73,
+      "line": 74,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -999,7 +999,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart",
-      "line": 68,
+      "line": 69,
       "class": "GoogleGenAiChatProperties"
     },
     {
@@ -1499,7 +1499,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 91,
+      "line": 92,
       "class": "McpClientAnnotationScannerProperties"
     },
     {
@@ -1509,7 +1509,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 42,
+      "line": 43,
       "class": "McpClientProperties"
     },
     {
@@ -1519,7 +1519,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 55,
+      "line": 56,
       "class": "McpClientProperties"
     },
     {
@@ -1529,7 +1529,7 @@
       "default": 16777216,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 71,
+      "line": 72,
       "class": "McpClientProperties"
     },
     {
@@ -1539,17 +1539,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 227,
+      "line": 233,
       "class": "McpClientModernProperties"
     },
     {
       "name": "spring.ai.mcp.client.modern.unreachable-cool-down",
       "type": "Duration",
-      "description": "How long a server that did not answer is left before its tools are listed again. Default: 30 seconds.",
+      "description": "How long a server that did not answer is left before its tools are listed again: a 2026-07-28 connection's, and one of an earlier revision too. Default: 30 seconds.",
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 231,
+      "line": 238,
       "class": "McpClientModernProperties"
     },
     {
@@ -1559,7 +1559,7 @@
       "default": "spring-ai-mcp-client",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 47,
+      "line": 48,
       "class": "McpClientProperties"
     },
     {
@@ -1569,7 +1569,7 @@
       "default": "20s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 62,
+      "line": 63,
       "class": "McpClientProperties"
     },
     {
@@ -1579,7 +1579,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 77,
+      "line": 78,
       "class": "McpClientProperties"
     },
     {
@@ -1589,17 +1589,17 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 208,
+      "line": 213,
       "class": "McpStdioConnection"
     },
     {
       "name": "spring.ai.mcp.client.stdio.connections.*.command",
       "type": "String?",
-      "description": "The server's executable.",
+      "description": "The server's executable; a connection without one stops the startup with a [StateError] that names its `command` key.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 205,
+      "line": 210,
       "class": "McpStdioConnection"
     },
     {
@@ -1609,7 +1609,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 216,
+      "line": 221,
       "class": "McpStdioConnection"
     },
     {
@@ -1619,17 +1619,17 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 195,
+      "line": 199,
       "class": "McpStdioClientProperties"
     },
     {
       "name": "spring.ai.mcp.client.stdio.servers-configuration",
       "type": "String?",
-      "description": "Where a JSON file of servers is, in Claude Desktop's format (`{\"mcpServers\": {\"files\": {\"command\": \"npx\", \"args\": [...], \"env\": {...}}}}`), such as `file:mcp-servers.json` or `resources:mcp-servers.json`: each server a connection. It is read at startup, so it is a file or an embedded resource (`resources:`). Default: none.",
+      "description": "Where a JSON file of servers is, in Claude Desktop's format (`{\"mcpServers\": {\"notes\": {\"command\": \"npx\", \"args\": [\"-y\", \"notes-mcp-server\"], \"env\": {\"NOTES_DIR\": \"/srv/notes\"}}}}`; the servers are those of its first key, whatever its name), such as `file:mcp-servers.json` or `resources:mcp-servers.json`: each server a connection. It is read at startup, so it is a file or an embedded resource (`resources:`); another location stops the startup. Default: none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 182,
+      "line": 186,
       "class": "McpStdioClientProperties"
     },
     {
@@ -1639,7 +1639,7 @@
       "default": "per-request",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 145,
+      "line": 147,
       "class": "McpStreamableHttpConnection"
     },
     {
@@ -1649,7 +1649,7 @@
       "default": "/mcp",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 130,
+      "line": 132,
       "class": "McpStreamableHttpConnection"
     },
     {
@@ -1659,7 +1659,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 151,
+      "line": 153,
       "class": "McpStreamableHttpConnection"
     },
     {
@@ -1669,17 +1669,17 @@
       "default": "legacy",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 134,
+      "line": 136,
       "class": "McpStreamableHttpConnection"
     },
     {
       "name": "spring.ai.mcp.client.streamable-http.connections.*.url",
       "type": "String?",
-      "description": "The server, such as `http://localhost:8080`.",
+      "description": "The server, such as `http://localhost:8080`; a connection without one stops the startup.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 127,
+      "line": 129,
       "class": "McpStreamableHttpConnection"
     },
     {
@@ -1689,7 +1689,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 99,
+      "line": 100,
       "class": "McpToolCallbackProperties"
     },
     {
@@ -1699,7 +1699,7 @@
       "default": "1.0.0",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 50,
+      "line": 51,
       "class": "McpClientProperties"
     },
     {
@@ -2127,7 +2127,7 @@
     {
       "name": "spring.ai.mcp.server.tool-response-mime-type.*",
       "type": "String",
-      "description": "The MIME type of the result of a tool of `tool-callback-converter`, by the tool's name: an `image/...` type sends the tool's text as an image's base64, any other as text. Default: none (text).",
+      "description": "The MIME type of the result of a tool of `tool-callback-converter`, by the tool's name: an image type (`image/png`) sends the tool's text as an image's base64, any other as text. Default: none (text).",
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_properties.dart",
@@ -3041,7 +3041,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/ollama/ollama_properties.dart",
-      "line": 257,
+      "line": 258,
       "class": "OllamaModelTypeInit"
     },
     {
@@ -3051,7 +3051,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/ollama/ollama_properties.dart",
-      "line": 254,
+      "line": 255,
       "class": "OllamaModelTypeInit"
     },
     {
@@ -3061,7 +3061,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/ollama/ollama_properties.dart",
-      "line": 257,
+      "line": 258,
       "class": "OllamaModelTypeInit"
     },
     {
@@ -3071,7 +3071,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/ollama/ollama_properties.dart",
-      "line": 254,
+      "line": 255,
       "class": "OllamaModelTypeInit"
     },
     {
@@ -3081,7 +3081,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/ollama/ollama_properties.dart",
-      "line": 257,
+      "line": 258,
       "class": "OllamaModelTypeInit"
     },
     {
@@ -3091,7 +3091,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/ollama/ollama_properties.dart",
-      "line": 254,
+      "line": 255,
       "class": "OllamaModelTypeInit"
     },
     {
@@ -3127,31 +3127,31 @@
     {
       "name": "spring.ai.openai.api-key",
       "type": "String?",
-      "description": "The API key, sent as `Authorization: Bearer` (as `api-key` on Microsoft Foundry). Default: none.",
+      "description": "The API key, sent as `Authorization: Bearer` (as `api-key` on Microsoft Foundry). Default: none (the provider's environment variable, for the provider's own host).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 57,
+      "line": 62,
       "class": "OpenAiProperties"
     },
     {
       "name": "spring.ai.openai.audio.speech.api-key",
       "type": "String?",
-      "description": "The API key, sent as `Authorization: Bearer` (blank sends none). Default: `spring.ai.openai.api-key`, else none.",
+      "description": "The API key, sent as `Authorization: Bearer` (as `api-key` on Microsoft Foundry; blank sends none). Default: `spring.ai.openai.api-key` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the provider's environment variable for its own host (`OPENAI_API_KEY` for `https://api.openai.com`), else none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 35,
+      "line": 41,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
       "name": "spring.ai.openai.audio.speech.base-url",
       "type": "String?",
-      "description": "Where the API is, with its version: the path `/audio/speech` is added to it. Default: `spring.ai.openai.base-url`, else `https://api.openai.com/v1`.",
+      "description": "Where the API is, with its version: the path `/audio/speech` is added to it. Default: `spring.ai.openai.base-url` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the environment's `AZURE_OPENAI_BASE_URL` or `OPENAI_BASE_URL`, else `https://api.openai.com/v1`.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 31,
+      "line": 33,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3161,7 +3161,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 55,
+      "line": 61,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3171,7 +3171,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 88,
+      "line": 94,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3181,7 +3181,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 85,
+      "line": 91,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3191,7 +3191,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 60,
+      "line": 66,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3201,7 +3201,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 50,
+      "line": 56,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3211,7 +3211,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 65,
+      "line": 71,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3221,7 +3221,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 68,
+      "line": 74,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3231,7 +3231,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 39,
+      "line": 45,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3241,7 +3241,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 43,
+      "line": 49,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3251,7 +3251,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 78,
+      "line": 84,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3261,7 +3261,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 81,
+      "line": 87,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3271,27 +3271,27 @@
       "default": "alloy",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 74,
+      "line": 80,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
       "name": "spring.ai.openai.audio.transcription.api-key",
       "type": "String?",
-      "description": "The API key, sent as `Authorization: Bearer` (blank sends none). Default: `spring.ai.openai.api-key`, else none.",
+      "description": "The API key, sent as `Authorization: Bearer` (as `api-key` on Microsoft Foundry; blank sends none). Default: `spring.ai.openai.api-key` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the provider's environment variable for its own host (`OPENAI_API_KEY` for `https://api.openai.com`), else none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 38,
+      "line": 45,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
       "name": "spring.ai.openai.audio.transcription.base-url",
       "type": "String?",
-      "description": "Where the API is, with its version: the path `/audio/transcriptions` is added to it. Default: `spring.ai.openai.base-url`, else `https://api.openai.com/v1`.",
+      "description": "Where the API is, with its version: the path `/audio/transcriptions` is added to it. Default: `spring.ai.openai.base-url` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the environment's `AZURE_OPENAI_BASE_URL` or `OPENAI_BASE_URL`, else `https://api.openai.com/v1`.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 34,
+      "line": 37,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3301,7 +3301,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 103,
+      "line": 110,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3311,7 +3311,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 58,
+      "line": 65,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3321,7 +3321,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 98,
+      "line": 105,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3331,7 +3331,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 106,
+      "line": 113,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3341,7 +3341,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 110,
+      "line": 117,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3351,7 +3351,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 87,
+      "line": 94,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3361,7 +3361,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 63,
+      "line": 70,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3371,7 +3371,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 53,
+      "line": 60,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3381,7 +3381,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 68,
+      "line": 75,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3391,7 +3391,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 71,
+      "line": 78,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3401,7 +3401,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 42,
+      "line": 49,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3411,7 +3411,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 46,
+      "line": 53,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3421,7 +3421,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 81,
+      "line": 88,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3431,7 +3431,7 @@
       "default": "text",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 76,
+      "line": 83,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3441,7 +3441,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 90,
+      "line": 97,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
@@ -3451,17 +3451,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_properties.dart",
-      "line": 94,
+      "line": 101,
       "class": "OpenAiAudioTranscriptionProperties"
     },
     {
       "name": "spring.ai.openai.base-url",
       "type": "String",
-      "description": "Where the API is, with its version: the paths `/chat/completions` and `/responses` are added to it. Default: `https://api.openai.com/v1` (`https://models.github.ai/inference` on GitHub Models; Microsoft Foundry's must be set).",
+      "description": "Where the API is, with its version: each model's path (`/chat/completions`, `/responses`, `/embeddings`, ...) is added to it. Default: `https://api.openai.com/v1` (`https://models.github.ai/inference` on GitHub Models; Microsoft Foundry's must be set).",
       "default": "https://api.openai.com/v1",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 53,
+      "line": 57,
       "class": "OpenAiProperties"
     },
     {
@@ -3471,7 +3471,7 @@
       "default": "chat-completions",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 124,
+      "line": 130,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3481,7 +3481,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 132,
+      "line": 138,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3491,7 +3491,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 128,
+      "line": 134,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3501,7 +3501,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 146,
+      "line": 152,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3511,7 +3511,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 287,
+      "line": 295,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3521,7 +3521,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 188,
+      "line": 195,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3531,7 +3531,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 156,
+      "line": 162,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3541,7 +3541,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 203,
+      "line": 210,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3551,17 +3551,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 207,
+      "line": 214,
       "class": "OpenAiChatProperties"
     },
     {
       "name": "spring.ai.openai.chat.max-completion-tokens",
       "type": "int?",
-      "description": "The most tokens of an answer, reasoning included, sent as `max_completion_tokens` (`max_output_tokens` on the Responses API); when set, `max-tokens` is not sent. Default: none.",
+      "description": "The most tokens of an answer, reasoning included, sent as `max_completion_tokens`; when set, `max-tokens` is not sent (the Responses API's is `spring.ai.openai.responses.max-output-tokens`). Default: none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 177,
+      "line": 184,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3571,7 +3571,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 172,
+      "line": 178,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3581,7 +3581,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 283,
+      "line": 291,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3591,7 +3591,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 161,
+      "line": 167,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3601,7 +3601,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 151,
+      "line": 157,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3611,7 +3611,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 165,
+      "line": 171,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3621,7 +3621,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 168,
+      "line": 174,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3631,7 +3631,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 214,
+      "line": 221,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3641,7 +3641,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 135,
+      "line": 141,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3671,7 +3671,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 219,
+      "line": 226,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3681,7 +3681,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 244,
+      "line": 252,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3691,7 +3691,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 192,
+      "line": 199,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3701,7 +3701,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 138,
+      "line": 144,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3711,7 +3711,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 267,
+      "line": 275,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3721,7 +3721,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 249,
+      "line": 257,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3731,7 +3731,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 259,
+      "line": 267,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3741,7 +3741,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 271,
+      "line": 279,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3751,7 +3751,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 199,
+      "line": 206,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3761,7 +3761,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 263,
+      "line": 271,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3771,7 +3771,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 195,
+      "line": 202,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3781,7 +3781,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 280,
+      "line": 288,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3821,7 +3821,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 181,
+      "line": 188,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3831,17 +3831,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 142,
+      "line": 148,
       "class": "OpenAiChatProperties"
     },
     {
       "name": "spring.ai.openai.chat.tool-choice",
       "type": "String?",
-      "description": "Which tool the model calls: `auto`, `none`, `required`, or the JSON of a function (`{\"type\": \"function\", \"function\": {\"name\": ...}}`). Default: none (`auto` with tools).",
+      "description": "Which tool the model calls: `auto`, `none`, `required`, or the JSON of a function, such as `{\"type\": \"function\", \"function\": {\"name\": \"find_book\"}}`. Default: none (`auto` with tools).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 240,
+      "line": 248,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3851,7 +3851,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 211,
+      "line": 218,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3861,7 +3861,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 184,
+      "line": 191,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3871,7 +3871,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 275,
+      "line": 283,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3881,7 +3881,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 253,
+      "line": 261,
       "class": "OpenAiChatProperties"
     },
     {
@@ -3891,27 +3891,27 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 77,
+      "line": 82,
       "class": "OpenAiProperties"
     },
     {
       "name": "spring.ai.openai.decision.api-key",
       "type": "String?",
-      "description": "The API key, sent as `Authorization: Bearer` (blank sends none). Default: `spring.ai.openai.api-key`, else none.",
+      "description": "The API key, sent as `Authorization: Bearer` (as `api-key` on Microsoft Foundry; blank sends none). Default: `spring.ai.openai.api-key` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the provider's environment variable for its own host (`OPENAI_API_KEY` for `https://api.openai.com`), else none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 31,
+      "line": 37,
       "class": "OpenAiDecisionProperties"
     },
     {
       "name": "spring.ai.openai.decision.base-url",
       "type": "String?",
-      "description": "Where the API is, with its version: the path `/decisions` is added to it. Default: `spring.ai.openai.base-url`, else `https://api.openai.com/v1`.",
+      "description": "Where the API is, with its version: the path `/decisions` is added to it. Default: `spring.ai.openai.base-url` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the environment's `AZURE_OPENAI_BASE_URL` or `OPENAI_BASE_URL`, else `https://api.openai.com/v1`.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 27,
+      "line": 29,
       "class": "OpenAiDecisionProperties"
     },
     {
@@ -3921,7 +3921,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 51,
+      "line": 57,
       "class": "OpenAiDecisionProperties"
     },
     {
@@ -3931,7 +3931,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 56,
+      "line": 62,
       "class": "OpenAiDecisionProperties"
     },
     {
@@ -3941,7 +3941,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 46,
+      "line": 52,
       "class": "OpenAiDecisionProperties"
     },
     {
@@ -3951,7 +3951,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 61,
+      "line": 67,
       "class": "OpenAiDecisionProperties"
     },
     {
@@ -3961,7 +3961,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 65,
+      "line": 71,
       "class": "OpenAiDecisionProperties"
     },
     {
@@ -3971,7 +3971,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 35,
+      "line": 41,
       "class": "OpenAiDecisionProperties"
     },
     {
@@ -3981,7 +3981,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 39,
+      "line": 45,
       "class": "OpenAiDecisionProperties"
     },
     {
@@ -3991,7 +3991,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 73,
+      "line": 79,
       "class": "OpenAiDecisionProperties"
     },
     {
@@ -4001,27 +4001,27 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_decision/openai_decision_properties.dart",
-      "line": 69,
+      "line": 75,
       "class": "OpenAiDecisionProperties"
     },
     {
       "name": "spring.ai.openai.embedding.api-key",
       "type": "String?",
-      "description": "The API key, sent as `Authorization: Bearer` (blank sends none). Default: `spring.ai.openai.api-key`, else none.",
+      "description": "The API key, sent as `Authorization: Bearer` (as `api-key` on Microsoft Foundry; blank sends none). Default: `spring.ai.openai.api-key` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the provider's environment variable for its own host (`OPENAI_API_KEY` for `https://api.openai.com`), else none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 33,
+      "line": 39,
       "class": "OpenAiEmbeddingProperties"
     },
     {
       "name": "spring.ai.openai.embedding.base-url",
       "type": "String?",
-      "description": "Where the API is, with its version: the path `/embeddings` is added to it. Default: `spring.ai.openai.base-url`, else `https://api.openai.com/v1`.",
+      "description": "Where the API is, with its version: the path `/embeddings` is added to it. Default: `spring.ai.openai.base-url` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the environment's `AZURE_OPENAI_BASE_URL` or `OPENAI_BASE_URL`, else `https://api.openai.com/v1`.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 29,
+      "line": 31,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4031,7 +4031,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 71,
+      "line": 77,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4041,7 +4041,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 75,
+      "line": 81,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4051,7 +4051,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 53,
+      "line": 59,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4061,7 +4061,7 @@
       "default": "embed",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 83,
+      "line": 89,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4071,7 +4071,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 58,
+      "line": 64,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4081,7 +4081,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 48,
+      "line": 54,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4091,7 +4091,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 63,
+      "line": 69,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4101,7 +4101,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 67,
+      "line": 73,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4111,7 +4111,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 37,
+      "line": 43,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4121,7 +4121,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 41,
+      "line": 47,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4131,7 +4131,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_embedding/openai_embedding_properties.dart",
-      "line": 79,
+      "line": 85,
       "class": "OpenAiEmbeddingProperties"
     },
     {
@@ -4141,17 +4141,17 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 91,
+      "line": 96,
       "class": "OpenAiProperties"
     },
     {
       "name": "spring.ai.openai.image.api-key",
       "type": "String?",
-      "description": "The API key, sent as `Authorization: Bearer` (blank sends none). Default: `spring.ai.openai.api-key`, else none.",
+      "description": "The API key, sent as `Authorization: Bearer` (as `api-key` on Microsoft Foundry; blank sends none). Default: `spring.ai.openai.api-key` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the provider's environment variable for its own host (`OPENAI_API_KEY` for `https://api.openai.com`), else none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 33,
+      "line": 40,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4161,17 +4161,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 97,
+      "line": 104,
       "class": "OpenAiImageProperties"
     },
     {
       "name": "spring.ai.openai.image.base-url",
       "type": "String?",
-      "description": "Where the API is, with its version: the path `/images/generations` is added to it. Default: `spring.ai.openai.base-url`, else `https://api.openai.com/v1`.",
+      "description": "Where the API is, with its version: the path `/images/generations` is added to it. Default: `spring.ai.openai.base-url` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the environment's `AZURE_OPENAI_BASE_URL` or `OPENAI_BASE_URL`, else `https://api.openai.com/v1`.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 29,
+      "line": 32,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4181,7 +4181,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 117,
+      "line": 124,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4191,7 +4191,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 120,
+      "line": 127,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4201,7 +4201,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 124,
+      "line": 131,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4211,7 +4211,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 53,
+      "line": 60,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4221,7 +4221,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 75,
+      "line": 82,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4231,7 +4231,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 58,
+      "line": 65,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4241,7 +4241,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 48,
+      "line": 55,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4251,7 +4251,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 63,
+      "line": 70,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4261,7 +4261,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 66,
+      "line": 73,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4271,7 +4271,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 101,
+      "line": 108,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4281,7 +4281,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 69,
+      "line": 76,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4291,7 +4291,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 37,
+      "line": 44,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4301,7 +4301,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 109,
+      "line": 116,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4311,7 +4311,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 105,
+      "line": 112,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4321,7 +4321,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 41,
+      "line": 48,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4331,7 +4331,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 83,
+      "line": 90,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4341,7 +4341,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 86,
+      "line": 93,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4351,7 +4351,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 113,
+      "line": 120,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4361,7 +4361,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 79,
+      "line": 86,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4371,7 +4371,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 89,
+      "line": 96,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4381,7 +4381,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 93,
+      "line": 100,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4391,7 +4391,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
-      "line": 72,
+      "line": 79,
       "class": "OpenAiImageProperties"
     },
     {
@@ -4401,7 +4401,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 96,
+      "line": 101,
       "class": "OpenAiProperties"
     },
     {
@@ -4411,17 +4411,17 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 85,
+      "line": 90,
       "class": "OpenAiProperties"
     },
     {
       "name": "spring.ai.openai.microsoft-foundry-service-version",
       "type": "String?",
-      "description": "The Microsoft Foundry API version (`api-version`), such as `2025-04-01-preview`; set, it means Microsoft Foundry. Default: none (`2024-10-21` on a deployment's path, none sent on `/openai/v1`).",
+      "description": "The Microsoft Foundry API version (`api-version`), such as `2025-04-01-preview`; set, it means Microsoft Foundry. Default: none (`2024-10-21` on a deployment's path, `2025-04-01-preview` for the Responses API, none sent on `/openai/v1`).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 101,
+      "line": 107,
       "class": "OpenAiProperties"
     },
     {
@@ -4431,27 +4431,27 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 70,
+      "line": 75,
       "class": "OpenAiProperties"
     },
     {
       "name": "spring.ai.openai.moderation.api-key",
       "type": "String?",
-      "description": "The API key, sent as `Authorization: Bearer` (blank sends none). Default: `spring.ai.openai.api-key`, else none.",
+      "description": "The API key, sent as `Authorization: Bearer` (as `api-key` on Microsoft Foundry; blank sends none). Default: `spring.ai.openai.api-key` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the provider's environment variable for its own host (`OPENAI_API_KEY` for `https://api.openai.com`), else none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
-      "line": 29,
+      "line": 35,
       "class": "OpenAiModerationProperties"
     },
     {
       "name": "spring.ai.openai.moderation.base-url",
       "type": "String?",
-      "description": "Where the API is, with its version: the path `/moderations` is added to it. Default: `spring.ai.openai.base-url`, else `https://api.openai.com/v1`.",
+      "description": "Where the API is, with its version: the path `/moderations` is added to it. Default: `spring.ai.openai.base-url` (the application's `OpenAiConnectionDetails` bean's instead, when it has one), else the environment's `AZURE_OPENAI_BASE_URL` or `OPENAI_BASE_URL`, else `https://api.openai.com/v1`.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
-      "line": 25,
+      "line": 27,
       "class": "OpenAiModerationProperties"
     },
     {
@@ -4461,7 +4461,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
-      "line": 49,
+      "line": 55,
       "class": "OpenAiModerationProperties"
     },
     {
@@ -4471,7 +4471,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
-      "line": 54,
+      "line": 60,
       "class": "OpenAiModerationProperties"
     },
     {
@@ -4481,7 +4481,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
-      "line": 44,
+      "line": 50,
       "class": "OpenAiModerationProperties"
     },
     {
@@ -4491,7 +4491,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
-      "line": 59,
+      "line": 65,
       "class": "OpenAiModerationProperties"
     },
     {
@@ -4501,7 +4501,7 @@
       "default": "omni-moderation-latest",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
-      "line": 63,
+      "line": 69,
       "class": "OpenAiModerationProperties"
     },
     {
@@ -4511,7 +4511,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
-      "line": 33,
+      "line": 39,
       "class": "OpenAiModerationProperties"
     },
     {
@@ -4521,7 +4521,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart",
-      "line": 37,
+      "line": 43,
       "class": "OpenAiModerationProperties"
     },
     {
@@ -4531,7 +4531,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 61,
+      "line": 66,
       "class": "OpenAiProperties"
     },
     {
@@ -4541,7 +4541,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 65,
+      "line": 70,
       "class": "OpenAiProperties"
     },
     {
@@ -4581,7 +4581,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 134,
+      "line": 136,
       "class": "OpenAiResponsesProperties"
     },
     {
@@ -4601,7 +4601,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 239,
+      "line": 243,
       "class": "OpenAiCodeInterpreterProperties"
     },
     {
@@ -4611,7 +4611,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 236,
+      "line": 240,
       "class": "OpenAiCodeInterpreterProperties"
     },
     {
@@ -4621,7 +4621,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 230,
+      "line": 233,
       "class": "OpenAiFileSearchProperties"
     },
     {
@@ -4631,7 +4631,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 227,
+      "line": 230,
       "class": "OpenAiFileSearchProperties"
     },
     {
@@ -4641,7 +4641,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 245,
+      "line": 250,
       "class": "OpenAiImageGenerationProperties"
     },
     {
@@ -4651,7 +4651,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 248,
+      "line": 253,
       "class": "OpenAiImageGenerationProperties"
     },
     {
@@ -4661,7 +4661,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 251,
+      "line": 256,
       "class": "OpenAiImageGenerationProperties"
     },
     {
@@ -4671,7 +4671,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 220,
+      "line": 222,
       "class": "OpenAiWebSearchProperties"
     },
     {
@@ -4681,7 +4681,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 213,
+      "line": 215,
       "class": "OpenAiWebSearchProperties"
     },
     {
@@ -4691,7 +4691,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 217,
+      "line": 219,
       "class": "OpenAiWebSearchProperties"
     },
     {
@@ -4701,13 +4701,13 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 114,
+      "line": 115,
       "class": "OpenAiResponsesProperties"
     },
     {
       "name": "spring.ai.openai.responses.max-output-tokens",
       "type": "int?",
-      "description": "The most tokens of an answer, reasoning included (`max_output_tokens`). Default: none.",
+      "description": "The most tokens of an answer, reasoning included (`max_output_tokens`). Default: none (the model's).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
@@ -4721,17 +4721,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 110,
+      "line": 111,
       "class": "OpenAiResponsesProperties"
     },
     {
       "name": "spring.ai.openai.responses.metadata.*",
       "type": "String",
-      "description": "Key-value pairs kept with each answer. Default: none.",
+      "description": "Up to 16 key-value pairs sent with each request (`metadata`). Default: none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 130,
+      "line": 132,
       "class": "OpenAiResponsesProperties"
     },
     {
@@ -4791,7 +4791,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 107,
+      "line": 108,
       "class": "OpenAiResponsesProperties"
     },
     {
@@ -4811,7 +4811,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 124,
+      "line": 125,
       "class": "OpenAiResponsesProperties"
     },
     {
@@ -4841,7 +4841,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 127,
+      "line": 128,
       "class": "OpenAiResponsesProperties"
     },
     {
@@ -4851,7 +4851,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 120,
+      "line": 121,
       "class": "OpenAiResponsesProperties"
     },
     {
@@ -4887,11 +4887,11 @@
     {
       "name": "spring.ai.openai.responses.tool-choice",
       "type": "String?",
-      "description": "Which tool the model calls: `auto`, `none`, `required`, or the JSON of a function or a hosted tool. Default: none (`auto`).",
+      "description": "Which tool the model calls: `auto`, `none`, `required`, or the JSON of a function (`{\"type\": \"function\", \"name\": \"find_book\"}`) or of a hosted tool (`{\"type\": \"web_search\"}`). Default: none (`auto`).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 103,
+      "line": 104,
       "class": "OpenAiResponsesProperties"
     },
     {
@@ -4911,7 +4911,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
-      "line": 117,
+      "line": 118,
       "class": "OpenAiResponsesProperties"
     },
     {
@@ -4931,7 +4931,7 @@
       "default": "60s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 74,
+      "line": 79,
       "class": "OpenAiProperties"
     },
     {
@@ -5007,11 +5007,11 @@
     {
       "name": "spring.ai.session.allow-system-messages",
       "type": "bool",
-      "description": "Whether system messages may be stored in a session's log (a system prompt is configuration, given on every request). Default: `false`.",
+      "description": "Whether system messages may be stored in a session's log (a system prompt is configuration, given on every request); without it, appending one fails. Default: `false`.",
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/session_autoconfigure/session_properties.dart",
-      "line": 28,
+      "line": 29,
       "class": "SessionProperties"
     },
     {
@@ -5097,11 +5097,11 @@
     {
       "name": "spring.ai.systemone.api-key",
       "type": "String?",
-      "description": "The API key, sent as `Authorization: Bearer`. Default: none (Laya and llmman may need none; TypeSafe does).",
+      "description": "The API key, sent as `Authorization: Bearer`. Default: none: on TypeSafe's server the application then fails at startup (`No System One API key configured. Set spring.ai.systemone.api-key.`), unless a `systemOneApiKey` bean gives the key; Laya and llmman may need none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 24,
+      "line": 26,
       "class": "SystemOneConnectionProperties"
     },
     {
@@ -5111,7 +5111,7 @@
       "default": "https://api.typesafe.ai",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 28,
+      "line": 30,
       "class": "SystemOneConnectionProperties"
     },
     {
@@ -5121,7 +5121,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 65,
+      "line": 67,
       "class": "SystemOneDecisionProperties"
     },
     {
@@ -5131,7 +5131,7 @@
       "default": "systemone",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 69,
+      "line": 71,
       "class": "SystemOneDecisionProperties"
     },
     {
@@ -5141,7 +5141,7 @@
       "default": "500ms",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 48,
+      "line": 50,
       "class": "SystemOneRetryProperties"
     },
     {
@@ -5151,7 +5151,7 @@
       "default": "5s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 51,
+      "line": 53,
       "class": "SystemOneRetryProperties"
     },
     {
@@ -5161,7 +5161,7 @@
       "default": 2,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 45,
+      "line": 47,
       "class": "SystemOneRetryProperties"
     },
     {
@@ -5171,7 +5171,7 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 55,
+      "line": 57,
       "class": "SystemOneRetryProperties"
     },
     {
@@ -5181,7 +5181,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 32,
+      "line": 34,
       "class": "SystemOneConnectionProperties"
     },
     {
@@ -5301,7 +5301,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/observation_properties.dart",
-      "line": 31,
+      "line": 32,
       "class": "VectorStoreObservationProperties"
     }
   ],
@@ -6974,7 +6974,7 @@
         "springBootStarterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/autoconfigure/observation_properties.dart",
-      "line": 9,
+      "line": 10,
       "injects": [],
       "members": [
         {
@@ -10075,7 +10075,7 @@
         "springBootStarterAiMcpServerAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 778,
+      "line": 784,
       "injects": [],
       "members": [
         {
@@ -10155,7 +10155,7 @@
         "springBootStarterAiMcpClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 87,
+      "line": 88,
       "injects": [],
       "members": [
         {
@@ -10298,7 +10298,7 @@
         "springBootStarterAiMcpClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 224,
+      "line": 230,
       "injects": [],
       "members": [
         {
@@ -10328,7 +10328,7 @@
         "springBootStarterAiMcpClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 38,
+      "line": 39,
       "injects": [],
       "members": [
         {
@@ -11053,7 +11053,7 @@
         "springBootStarterAiMcpServerBrowserAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 851,
+      "line": 857,
       "injects": [],
       "members": []
     },
@@ -11327,7 +11327,7 @@
         "springBootStarterAiMcpClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 171,
+      "line": 173,
       "injects": [],
       "members": [
         {
@@ -11447,7 +11447,7 @@
         "springBootStarterAiMcpClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_properties.dart",
-      "line": 107,
+      "line": 108,
       "injects": [],
       "members": [
         {
@@ -16281,7 +16281,7 @@
         "springBootStarterAiOpenAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
-      "line": 48,
+      "line": 51,
       "injects": [],
       "members": [
         {
@@ -17738,7 +17738,7 @@
         "springBootStarterAiSystemOneDecisionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_properties.dart",
-      "line": 62,
+      "line": 64,
       "injects": [],
       "members": [
         {
@@ -18693,7 +18693,7 @@
         "springBootStarterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 75,
+      "line": 81,
       "injects": [],
       "members": [
         {
@@ -19148,7 +19148,7 @@
         "springBootStarterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/autoconfigure/observation_properties.dart",
-      "line": 27,
+      "line": 28,
       "injects": [],
       "members": [
         {

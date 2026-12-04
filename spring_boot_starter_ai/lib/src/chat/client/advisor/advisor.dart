@@ -26,7 +26,9 @@ abstract interface class MemoryAdvisor implements Advisor {}
 /// [CallAdvisorChain.nextCall] (or answers itself), sees the response.
 ///
 /// ```dart
-/// final class Timing implements CallAdvisor {
+/// final class TimingAdvisor implements CallAdvisor {
+///   static const _log = SpringLog('notes.timing');
+///
 ///   @override
 ///   Future<ChatClientResponse> adviseCall(
 ///     ChatClientRequest request,
@@ -34,15 +36,21 @@ abstract interface class MemoryAdvisor implements Advisor {}
 ///   ) async {
 ///     final started = DateTime.now();
 ///     final response = await chain.nextCall(request);
-///     log.info('${DateTime.now().difference(started)}');
+///     final took = DateTime.now().difference(started);
+///     _log.info('The model answered in $took');
 ///     return response;
 ///   }
+///
 ///   @override
 ///   String get name => 'Timing';
+///
 ///   @override
 ///   int get order => 0;
 /// }
 /// ```
+///
+/// A client runs it with `ChatClientBuilder.defaultAdvisors` or a
+/// request's `ChatClientRequestSpec.advisors`.
 ///
 /// Spring AI (Java): `CallAdvisor`.
 abstract interface class CallAdvisor implements Advisor {

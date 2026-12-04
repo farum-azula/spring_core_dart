@@ -8,10 +8,12 @@ import 'package:spring_boot_starter_ai/src/chat/prompt/chat_options.dart';
 /// (`ChatOptions.mergedWith`).
 ///
 /// ```dart
-/// final answer = await chatModel.call(Prompt([
-///   SystemMessage('You recommend books.'),
-///   UserMessage('Something for a rainy evening'),
-/// ]));
+/// Future<ChatResponse> recommend(ChatModel chatModel) => chatModel.call(
+///   Prompt([
+///     SystemMessage('You recommend books.'),
+///     UserMessage('Something for a rainy evening'),
+///   ]),
+/// );
 /// ```
 ///
 /// Spring AI (Java): `Prompt`.
@@ -59,13 +61,14 @@ final class Prompt {
   /// made of an empty one put first when there is none).
   ///
   /// ```dart
-  /// prompt.augmentSystemMessage(
+  /// Prompt briefly(Prompt prompt) => prompt.augmentSystemMessage(
   ///   (system) => system.copyWith(text: '${system.text}\nBe brief.'),
   /// );
   /// ```
   ///
   /// Spring AI (Java): `augmentSystemMessage(Function)`, and
-  /// `augmentSystemMessage(String)` as `(s) => s.copyWith(text: ...)`.
+  /// `augmentSystemMessage(String text)` as
+  /// `(system) => system.copyWith(text: text)`.
   Prompt augmentSystemMessage(
     SystemMessage Function(SystemMessage system) augment,
   ) {
@@ -84,7 +87,8 @@ final class Prompt {
   /// prompt of no messages).
   ///
   /// Spring AI (Java): `augmentUserMessage(Function)`, and
-  /// `augmentUserMessage(String)` as `(u) => u.copyWith(text: ...)`.
+  /// `augmentUserMessage(String text)` as
+  /// `(user) => user.copyWith(text: text)`.
   Prompt augmentUserMessage(UserMessage Function(UserMessage user) augment) {
     if (messages.isEmpty) {
       return this;

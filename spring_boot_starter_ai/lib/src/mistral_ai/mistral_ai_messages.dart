@@ -160,12 +160,22 @@ class MistralAiFunctionCall {
 /// A tool the model may call: a `function`.
 ///
 /// ```dart
-/// const MistralAiTool(
-///   function: MistralAiFunction(
-///     name: 'findBooks',
-///     description: 'Finds books',
-///     parameters: {'type': 'object'},
-///   ),
+/// const withFindBooks = MistralAiChatOptions(
+///   tools: [
+///     MistralAiTool(
+///       function: MistralAiFunction(
+///         name: 'findBooks',
+///         description: 'Finds books in the catalog by a phrase',
+///         parameters: {
+///           'type': 'object',
+///           'properties': {
+///             'phrase': {'type': 'string'},
+///           },
+///           'required': ['phrase'],
+///         },
+///       ),
+///     ),
+///   ],
 /// );
 /// ```
 ///

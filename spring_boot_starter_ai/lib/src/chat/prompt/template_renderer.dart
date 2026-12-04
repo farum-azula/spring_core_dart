@@ -28,10 +28,17 @@ enum TemplateValidation {
 /// which is not ported.
 ///
 /// ```dart
-/// const StTemplateRenderer().render('About {topic}', {'topic': 'space'});
-/// // Books about space
-/// const StTemplateRenderer(start: '<', end: '>')
-///     .render('Hi <name>', {'name': 'Ann'});
+/// // 'Books about space' for 'space'.
+/// String booksAbout(String topic) =>
+///     const StTemplateRenderer().render('Books about {topic}', {
+///       'topic': topic,
+///     });
+///
+/// // 'Hello, Ann!' for 'Ann'.
+/// String greeting(String name) => const StTemplateRenderer(
+///   start: '<',
+///   end: '>',
+/// ).render('Hello, <name>!', {'name': name});
 /// ```
 ///
 /// Spring AI (Java): `StTemplateRenderer` (`startDelimiterToken`,

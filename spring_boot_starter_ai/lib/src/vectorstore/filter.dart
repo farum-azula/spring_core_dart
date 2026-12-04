@@ -117,8 +117,12 @@ final class FilterGroup extends FilterOperand {
 /// Builds filter expressions in code.
 ///
 /// ```dart
+/// // country == 'UK' && year >= 2020
 /// const b = FilterExpressionBuilder();
-/// final filter = b.and(b.eq('country', 'UK'), b.gte('year', 2020));
+/// final FilterExpression recentUkBooks = b.and(
+///   b.eq('country', 'UK'),
+///   b.gte('year', 2020),
+/// );
 /// ```
 ///
 /// Spring AI (Java): `FilterExpressionBuilder` (`in` and `nin` are
@@ -199,8 +203,9 @@ final class FilterExpressionBuilder {
 /// decimal (`-15.6`, `.5`), `true` or `false`.
 ///
 /// ```dart
-/// const FilterExpressionTextParser()
-///     .parse("country == 'UK' AND year >= 2020 AND genre IN ['drama', 'sf']");
+/// FilterExpression recentBooks() => const FilterExpressionTextParser().parse(
+///   "country == 'UK' AND year >= 2020 AND genre IN ['drama', 'poetry']",
+/// );
 /// ```
 ///
 /// `AND` binds tighter than `OR`; a `NOT` takes all that follows it to the

@@ -10,7 +10,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 
 /// Mistral AI's embedding beans: the `MistralAiEmbeddingApi` client of the
 /// group `mistral-ai-embedding`, set from `spring.ai.mistralai.embedding.*`
-/// (else the chat model's `spring.ai.mistralai.base-url` and `api-key`),
+/// (else the shared `spring.ai.mistralai.base-url` and `api-key`),
 /// and the embedding model on it.
 ///
 /// Spring AI (Java): `MistralAiEmbeddingAutoConfiguration`.

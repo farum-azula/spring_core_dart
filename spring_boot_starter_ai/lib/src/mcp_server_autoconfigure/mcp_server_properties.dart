@@ -86,8 +86,8 @@ class McpServerProperties {
   Duration requestTimeout = const Duration(seconds: 20);
 
   /// The MIME type of the result of a tool of `tool-callback-converter`,
-  /// by the tool's name: an `image/...` type sends the tool's text as an
-  /// image's base64, any other as text. Default: none (text).
+  /// by the tool's name: an image type (`image/png`) sends the tool's text
+  /// as an image's base64, any other as text. Default: none (text).
   Map<String, String> toolResponseMimeType = {};
 
   /// The browser origins the HTTP server takes requests from (a request

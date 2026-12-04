@@ -10,7 +10,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// that delegates to this one (`@Qualifier('openAiDecisionApi')`).
 ///
 /// Spring AI (Java): the OpenAI SDK's
-/// `decisions().withRawResponse().create(...)`.
+/// `decisions().withRawResponse().create`.
 @HttpExchange.of(
   contentType: MediaType.applicationJson,
   accept: [MediaType.applicationJson],

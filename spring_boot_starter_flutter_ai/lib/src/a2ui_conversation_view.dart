@@ -3,35 +3,67 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_conversation.dart';
 
-/// The entries of an [A2uiConversation], rebuilt as it changes: each text
-/// by [textBuilder] (the user's, the model's, what was sent, an error),
-/// each surface as an `A2uiSurface`, keyed by its model so it keeps its
-/// state. No design library: [textBuilder] draws the bubbles.
+/// The entries of an [A2uiConversation] as a scrolling list, rebuilt as
+/// the conversation changes. Each surface is an `A2uiSurface`, keyed by
+/// its surface model so it keeps its state (a text field's text, a
+/// scroll) while the list around it changes. Every other entry (the
+/// user's text, the model's, a failure, and the diagnostics below) is
+/// drawn by [textBuilder]. The view knows no design library:
+/// [textBuilder] draws the texts, [defaultText] as plain text.
 ///
 /// It follows the conversation: as entries come and the model's text
-/// grows, it scrolls to the newest, unless the user has scrolled up (it
-/// follows again once they scroll back to the end, or send a text).
+/// grows, it scrolls to the newest. Once the user scrolls up it stops,
+/// so the text that comes does not move what they read; it follows again
+/// when they scroll back to the end, or send a text.
 ///
-/// What was sent to the model and the errors it was asked to correct
-/// ([A2uiEntryKind.sent], [A2uiEntryKind.error]: "error
-/// VALIDATION_FAILED", the renderer's errors in the model's reply, the
-/// details of an action handler's failure) are for the developer: shown
-/// in debug builds only, unless [showDiagnostics] says otherwise. A
-/// failure ([A2uiEntryKind.failure]: the model's server unreachable, a bad
-/// key, no reply, the session not saved, an action that failed) is the
-/// user's to know: always shown.
+/// The diagnostics are for whoever builds the app: what was sent to the
+/// model ([A2uiEntryKind.sent]: "action SendRating", "error
+/// VALIDATION_FAILED"), and the errors it was asked to correct and the
+/// details of an action handler's failure ([A2uiEntryKind.error]). They
+/// are shown in debug builds only, unless [showDiagnostics] says
+/// otherwise. A failure ([A2uiEntryKind.failure]: the model's server
+/// unreachable, a bad key, no reply, the session not saved, an action
+/// that failed) is the user's to know: always shown.
+///
+/// The view is a `ListView`: give it a bounded height, such as an
+/// `Expanded` in a `Column`.
 ///
 /// ```dart
-/// A2uiConversationView(
-///   conversation,
-///   textBuilder: (context, entry) => ChatBubble(
-///     entry.text,
-///     mine: entry.kind == A2uiEntryKind.user,
-///   ),
-/// )
+/// class LibraryChat extends StatelessWidget {
+///   const LibraryChat(this.conversation, {super.key});
+///
+///   final A2uiConversation conversation;
+///
+///   @override
+///   Widget build(BuildContext context) => A2uiConversationView(
+///     conversation,
+///     padding: const EdgeInsets.all(16),
+///     textBuilder: (context, entry) => Align(
+///       alignment: entry.kind == A2uiEntryKind.user
+///           ? AlignmentDirectional.centerEnd
+///           : AlignmentDirectional.centerStart,
+///       child: Container(
+///         margin: const EdgeInsets.symmetric(vertical: 4),
+///         padding: const EdgeInsets.all(12),
+///         decoration: BoxDecoration(
+///           color: entry.kind == A2uiEntryKind.failure
+///               ? const Color(0xFFFFDAD6)
+///               : const Color(0xFFEEEEEE),
+///           borderRadius: BorderRadius.circular(12),
+///         ),
+///         child: Text(entry.text),
+///       ),
+///     ),
+///   );
+/// }
 /// ```
+///
+/// More: the README's "The view".
 final class A2uiConversationView extends StatefulWidget {
-  /// The view of [conversation].
+  /// The view of [conversation]: its texts drawn by [textBuilder]
+  /// ([defaultText] by default), [padding] around the entries
+  /// (`EdgeInsets.all(8)` by default), its diagnostics shown as
+  /// [showDiagnostics] says (`kDebugMode` by default).
   const A2uiConversationView(
     this.conversation, {
     this.textBuilder = defaultText,
@@ -40,13 +72,17 @@ final class A2uiConversationView extends StatefulWidget {
     super.key,
   });
 
-  /// What it shows.
+  /// The conversation it shows and listens to. When a rebuild gives the
+  /// view another conversation, it shows that one and follows its newest
+  /// entry.
   final A2uiConversation conversation;
 
-  /// Draws a text entry.
+  /// Draws an entry that is no surface: the user's text, the model's, a
+  /// failure, and the diagnostics while they are shown; the entry's
+  /// [A2uiEntry.kind] tells which.
   final Widget Function(BuildContext context, A2uiEntry entry) textBuilder;
 
-  /// Around the entries.
+  /// The padding of the list around the entries.
   final EdgeInsets padding;
 
   /// Whether the entries of what was sent to the model and of the errors
@@ -55,7 +91,9 @@ final class A2uiConversationView extends StatefulWidget {
   /// shown either way.
   final bool showDiagnostics;
 
-  /// A text entry as plain text, the user's to the end.
+  /// The default [textBuilder]: the entry's text as a plain `Text`, the
+  /// user's at the end of the line (the right in a left-to-right
+  /// language) and every other at its start, 4 pixels above and below.
   static Widget defaultText(BuildContext context, A2uiEntry entry) => Align(
     alignment: entry.kind == A2uiEntryKind.user
         ? AlignmentDirectional.centerEnd

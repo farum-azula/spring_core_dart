@@ -2,8 +2,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_ai/src/mistral_ai_moderation/mistral_ai_moderation_model.dart';
 
 /// The `spring.ai.mistralai.moderation.*` properties: the connection of
-/// the moderation model (the chat model's `spring.ai.mistralai.base-url`
-/// and `api-key` when not set) and its model.
+/// the moderation model (the shared `spring.ai.mistralai.base-url` and
+/// `api-key` when not set) and its model.
 ///
 /// ```yaml
 /// spring:

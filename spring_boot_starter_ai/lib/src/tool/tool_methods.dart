@@ -125,7 +125,8 @@ Future<Object?> _invoke(
 }
 
 /// Makes the tools of every bean with `@Tool` methods, so that the bean
-/// itself can be given to `ChatClient.tools(...)`.
+/// itself can be given to a request's tools (`ChatClientRequestSpec.tools`)
+/// or a client's (`ChatClientBuilder.defaultTools`).
 ///
 /// Spring AI (Java): `MethodToolCallbackProvider` and
 /// `ToolCallbacks.from(Object...)`, which find the methods by reflection;

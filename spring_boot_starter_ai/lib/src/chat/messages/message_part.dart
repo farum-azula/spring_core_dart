@@ -93,12 +93,23 @@ final class ToolCallPart extends MessagePart {
 /// [result] text.
 ///
 /// ```dart
-/// ToolResponseMessage([
-///   ToolResultPart(id: call.id, name: call.name, result: '{"rain": true}'),
+/// ToolResponseMessage weatherResults(
+///   ToolCallPart forecastCall,
+///   ToolCallPart radarCall,
+///   List<int> radarMap,
+/// ) => ToolResponseMessage([
 ///   ToolResultPart(
-///     id: other.id,
-///     name: other.name,
-///     content: [TextPart('The radar map'), MediaPart(Media.png(map))],
+///     id: forecastCall.id,
+///     name: forecastCall.name,
+///     result: '{"rain": true}',
+///   ),
+///   ToolResultPart(
+///     id: radarCall.id,
+///     name: radarCall.name,
+///     content: [
+///       const TextPart('The radar map'),
+///       MediaPart(Media.png(radarMap)),
+///     ],
 ///   ),
 /// ]);
 /// ```

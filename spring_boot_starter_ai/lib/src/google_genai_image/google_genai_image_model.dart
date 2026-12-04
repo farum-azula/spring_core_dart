@@ -198,10 +198,10 @@ final class GoogleGenAiImageModel implements ImageModel {
 /// sent only when set.
 ///
 /// ```dart
-/// imageModel.call(
+/// Future<ImageResponse> drawCover(ImageModel images) => images.call(
 ///   ImagePrompt.text(
-///     'A lighthouse at dawn',
-///     options: const GoogleGenAiImageOptions(aspectRatio: '16:9'),
+///     'A book cover: a lighthouse at dawn',
+///     options: const GoogleGenAiImageOptions(aspectRatio: '3:4'),
 ///   ),
 /// );
 /// ```

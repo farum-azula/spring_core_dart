@@ -1,5 +1,11 @@
-/// The beans the AI starter adds to an application: one module per model
-/// provider, each in the build only when `spring.ai.model.chat` names it.
+/// The beans the AI starter adds to an application, as modules: the
+/// starter's own (the `ChatClientBuilder`, the tools of `@Tool` methods),
+/// one per provider and kind of model, each in the build only when its
+/// `spring.ai.model.*` key names it (`spring.ai.model.chat: anthropic`,
+/// `spring.ai.model.embedding: openai`), and the features a property
+/// switches on (sessions, tool search, the MCP server and client, the
+/// logging observation handlers, a tokenizer's data). A module left out
+/// is no code at all in the application.
 ///
 /// The generator finds this library in every dependency that has one and
 /// registers its modules (they are marked `@AutoConfigurationModule()`),

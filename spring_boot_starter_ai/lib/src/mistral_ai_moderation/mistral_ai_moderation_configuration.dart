@@ -9,7 +9,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 
 /// Mistral AI's moderation beans: the `MistralAiModerationApi` client of
 /// the group `mistral-ai-moderation`, set from
-/// `spring.ai.mistralai.moderation.*` (else the chat model's
+/// `spring.ai.mistralai.moderation.*` (else the shared
 /// `spring.ai.mistralai.base-url` and `api-key`), and the moderation
 /// model on it.
 ///

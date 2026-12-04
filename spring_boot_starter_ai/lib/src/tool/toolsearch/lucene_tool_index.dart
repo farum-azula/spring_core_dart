@@ -13,7 +13,11 @@ import 'package:spring_boot_starter_ai/src/tool/toolsearch/tool_index.dart';
 /// (10 results unless the search asks for another number).
 ///
 /// ```dart
-/// ToolSearchToolCallingAdvisor(toolIndex: LuceneToolIndex());
+/// ChatClient searchingClient(ChatClientBuilder builder) => builder
+///     .toolCallingAdvisor(
+///       ToolSearchToolCallingAdvisor(toolIndex: LuceneToolIndex()),
+///     )
+///     .build();
 /// ```
 ///
 /// Spring AI (Java): `LuceneToolIndex` (2.0; its `StandardAnalyzer`,
@@ -23,9 +27,8 @@ import 'package:spring_boot_starter_ai/src/tool/toolsearch/tool_index.dart';
 /// rules as `StandardAnalyzer` cuts them (letters and digits joined by
 /// `_`, by `.`, `'` or `:` between letters and by `.`, `,` or `;`
 /// between digits; each Han ideograph and Hiragana letter a word of its
-/// own), and
-/// the lengths are exact where Lucene rounds them, so the scores of long
-/// descriptions differ from Lucene's a little. What is added is
+/// own), and the lengths are exact where Lucene rounds them, so the
+/// scores of long descriptions differ from Lucene's a little. What is added is
 /// searchable at once (no `commit`).
 final class LuceneToolIndex implements ToolIndex {
   /// An empty index keeping the hits that score [minScoreThreshold] or

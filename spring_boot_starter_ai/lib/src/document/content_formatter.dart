@@ -32,10 +32,12 @@ abstract interface class ContentFormatter {
 /// [excludedEmbedMetadataKeys] and [excludedInferenceMetadataKeys].
 ///
 /// ```dart
-/// const formatter = DefaultContentFormatter(
-///   excludedEmbedMetadataKeys: ['source'],
+/// // A document of 'A desert planet.' with the metadata `title: Dune` and
+/// // `source: books.md` gives 'title: Dune\n\nA desert planet.'.
+/// String textToEmbed(Document document) => document.formattedContentWith(
+///   const DefaultContentFormatter(excludedEmbedMetadataKeys: ['source']),
+///   MetadataMode.embed,
 /// );
-/// document.formattedContentWith(formatter, MetadataMode.embed);
 /// ```
 ///
 /// Spring AI (Java): `DefaultContentFormatter` (`{key}: {value}`, a new

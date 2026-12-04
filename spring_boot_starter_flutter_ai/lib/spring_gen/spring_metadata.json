@@ -5,7 +5,7 @@
     {
       "name": "spring.ai.a2ui.catalog-id",
       "type": "String?",
-      "description": "The id of the application's catalog, which the model names in its components. Default: `<spring.application.name>:a2ui/v1` (`app:a2ui/v1` without a name).",
+      "description": "The id of the application's catalog, named by each surface the model writes (its `catalogId`). Default: `<spring.application.name>:a2ui/v1` (`app:a2ui/v1` without a name).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter_ai/src/properties/a2ui_properties.dart",

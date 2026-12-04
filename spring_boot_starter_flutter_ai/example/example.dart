@@ -7,8 +7,9 @@
 //
 //   ollama pull qwen3:1.7b
 //
-// The full app (a chat with run-time settings, book cards whose editions are reserved with an action, a
-// rating bound two ways) is the repository's example/ai_chat.
+// The full app (a chat with run-time settings, book cards whose editions
+// are reserved with an action, a rating bound two ways) is the
+// repository's example/ai_chat.
 import 'package:material_ui/material_ui.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
@@ -44,9 +45,8 @@ class WeatherCard {
 
 /// The component, declared as a bean: the starter's `a2uiCatalog` bean
 /// gathers every `A2uiComponent` bean into the catalog the model is told
-/// of. (Programmatic, without beans:
-/// `A2uiCatalog([A2uiComponent<WeatherCard>(...)], mapper)`, see the
-/// README.)
+/// about. The same catalog built in code, without beans, is in this
+/// example's README.
 @Configuration()
 class WeatherComponents {
   /// The card's widget, built from its data.

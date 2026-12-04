@@ -9,7 +9,8 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// with a `@Primary` bean of its own that delegates to this one
 /// (`@Qualifier('googleGenAiImageApi')`).
 ///
-/// Spring AI (Java): Google's SDK `client.models.generateContent(...)`.
+/// Spring AI (Java): Google's SDK
+/// `client.models.generateContent(model, contents, config)`.
 @HttpExchange.of(
   contentType: MediaType.applicationJson,
   accept: [MediaType.applicationJson],

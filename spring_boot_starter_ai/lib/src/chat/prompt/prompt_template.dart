@@ -52,8 +52,11 @@ abstract interface class PromptTemplateChatActions {
 /// A text with `{name}` placeholders that becomes a message or a prompt.
 ///
 /// ```dart
-/// final template = PromptTemplate('Five books about {topic}, {style}.');
-/// final prompt = template.create({'topic': 'space', 'style': 'short'});
+/// const template = PromptTemplate('Five books about {topic}, {style}.');
+/// final Prompt prompt = template.create({
+///   'topic': 'space',
+///   'style': 'short',
+/// });
 /// ```
 ///
 /// A template is often a resource: `@Value('classpath:prompts/books.st')`
@@ -62,9 +65,10 @@ abstract interface class PromptTemplateChatActions {
 ///
 /// A value that is a `Resource` is rendered as its text: the resource is
 /// read synchronously (a file, an embedded resource, bytes), an empty
-/// text when it does not exist, `[Unable to render resource: ...]` when
-/// reading fails. A resource that cannot be read synchronously (a URL, a
-/// Flutter asset) is a `StateError`: read its text and give the text.
+/// text when it does not exist, `[Unable to render resource: <its
+/// description>]` when reading fails. A resource that cannot be read
+/// synchronously (a URL, a Flutter asset) is a `StateError`: read its
+/// text and give the text.
 ///
 /// Spring AI (Java): `PromptTemplate` (`PromptTemplate(Resource)`,
 /// `render`, `createMessage`, `create`, `mutate()`; `add(name, value)`
@@ -84,7 +88,7 @@ class PromptTemplate
   /// empty text is an [ArgumentError].
   ///
   /// Spring AI (Java): `new PromptTemplate(Resource)`,
-  /// `PromptTemplate.builder().resource(...)`.
+  /// `PromptTemplate.builder().resource(Resource)`.
   static Future<PromptTemplate> fromResource(
     Resource resource, {
     Map<String, Object?> variables = const {},
@@ -289,7 +293,10 @@ class AssistantPromptTemplate extends PromptTemplate {
 ///   const SystemPromptTemplate('You recommend {genre} books.'),
 ///   const PromptTemplate('Something for a {mood} evening'),
 /// ]);
-/// final prompt = chat.create({'genre': 'science fiction', 'mood': 'calm'});
+/// final Prompt prompt = chat.create({
+///   'genre': 'science fiction',
+///   'mood': 'calm',
+/// });
 /// ```
 ///
 /// Spring AI (Java): `ChatPromptTemplate`.

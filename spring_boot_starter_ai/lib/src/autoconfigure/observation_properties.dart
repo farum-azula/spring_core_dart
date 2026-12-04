@@ -2,7 +2,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 
 /// The `spring.ai.chat.observations.*` properties: what the chat models'
 /// observations log besides being measured. Each switch puts its handler
-/// in the build (none is by default) and logs a warning at the start.
+/// in the build (none is by default); the two that log prompts and
+/// answers also log a warning at the start.
 ///
 /// Spring AI (Java): `ChatObservationProperties`.
 @ConfigurationProperties('spring.ai.chat.observations')

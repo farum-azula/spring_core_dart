@@ -17,10 +17,10 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 @Configuration()
 @ImportHttpServices(group: 'openai-decision', types: [OpenAiDecisionApi])
 class OpenAiDecisionConfiguration {
-  /// The group's base URL, key, organization and project, so
-  /// `spring.http.serviceclient.openai-decision.*` is never needed (and
-  /// still changes them, after); its errors become Spring AI's
-  /// exceptions by [errorHandler].
+  /// The group's base URL, key, organization, project, headers and timeout, so
+  /// `spring.http.serviceclient.openai-decision.*` is never needed (and still
+  /// changes them, after); its errors become Spring AI's exceptions by
+  /// [errorHandler].
   @Bean()
   RestClientHttpServiceGroupConfigurer openAiDecisionGroup(
     OpenAiDecisionProperties properties,

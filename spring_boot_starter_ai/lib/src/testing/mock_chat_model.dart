@@ -12,15 +12,30 @@ import 'package:spring_boot_starter_ai/src/chat/prompt/prompt.dart';
 /// and keeps every prompt it was asked.
 ///
 /// ```dart
-/// final model = MockChatModel()
-///   ..respond('Dune')
-///   ..respondToolCalls([
-///     ToolCallPart(id: '1', name: 'findBooks', arguments: '{"q":"x"}'),
-///   ])
-///   ..respondStream(['Du', 'ne']);
-/// final chat = ChatClient.create(model);
-/// expect(await chat.prompt('A book?').call().content(), 'Dune');
-/// expect(model.prompts.single.userMessage!.text, 'A book?');
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+/// import 'package:spring_boot_starter_ai/testing.dart';
+/// import 'package:test/test.dart';
+///
+/// void main() {
+///   test('the client answers with the model text', () async {
+///     final model = MockChatModel()..respond('Dune');
+///     final chat = ChatClient.create(model);
+///     expect(await chat.prompt('A book?').call().content(), 'Dune');
+///     expect(model.prompts.single.userMessage!.text, 'A book?');
+///   });
+///
+///   test('a script of several answers, in order', () async {
+///     final model = MockChatModel()
+///       ..respondToolCalls([
+///         const ToolCallPart(id: '1', name: 'findBooks', arguments: '{}'),
+///       ])
+///       ..respondStream(['Du', 'ne']);
+///     final first = await model.call(Prompt.text('Find a book'));
+///     expect(first.hasToolCalls, isTrue);
+///     final pieces = model.stream(Prompt.text('Its title?'));
+///     expect(await pieces.map((r) => r.text).join(), 'Dune');
+///   });
+/// }
 /// ```
 ///
 /// The last answer repeats once the script is used up; a call without any

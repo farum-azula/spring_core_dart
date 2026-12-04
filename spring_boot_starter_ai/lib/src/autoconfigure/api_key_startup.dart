@@ -25,16 +25,28 @@ final class AiApiKey {
 /// warning of a key comes with the module that reads it and is in no
 /// other build.
 ///
+/// A module of the application's own, with a key of its own provider:
+///
 /// ```dart
-/// @Bean()
-/// AiApiKeyContributor anthropicApiKeys(AnthropicProperties properties) =>
-///     AiApiKeyContributor.of([
-///       AiApiKey(
-///         'spring.ai.anthropic.api-key',
-///         properties.apiKey,
-///         consequence: 'whoever has the app can call ...',
-///       ),
-///     ]);
+/// @ConfigurationProperties('weather.ai')
+/// class WeatherAiProperties {
+///   String? apiKey;
+/// }
+///
+/// @Configuration()
+/// class WeatherAiConfiguration {
+///   @Bean()
+///   AiApiKeyContributor weatherAiApiKeys(WeatherAiProperties properties) =>
+///       AiApiKeyContributor.of([
+///         AiApiKey(
+///           'weather.ai.api-key',
+///           properties.apiKey,
+///           consequence:
+///               'whoever has the app can call the weather model on your '
+///               'account and spend its quota',
+///         ),
+///       ]);
+/// }
 /// ```
 ///
 /// Spring AI (Java): no counterpart; Spring AI runs on servers.

@@ -167,14 +167,20 @@ final class McpModernConnectionInfo {
 /// with its handlers and the application's customizers).
 ///
 /// ```dart
-/// McpClient weather() => McpClient(
-///   'weather',
-///   McpStreamableHttpClientTransport(url, http, modern: true),
-///   clientInfo: const McpImplementation(name: 'forecast', version: '1.0.0'),
-///   protocol: McpClientProtocol.modern,
-/// );
-/// final connection = McpModernConnection(weather(), newClient: weather);
-/// final tools = McpModernToolCallbackProvider([connection]);
+/// McpModernToolCallbackProvider weatherTools(HttpTransport http) {
+///   McpClient weather() => McpClient(
+///     'weather',
+///     McpStreamableHttpClientTransport(
+///       Uri.parse('https://weather.example.com/mcp'),
+///       http,
+///       modern: true,
+///     ),
+///     clientInfo: const McpImplementation(name: 'forecast', version: '1.0.0'),
+///     protocol: McpClientProtocol.modern,
+///   );
+///   final connection = McpModernConnection(weather(), newClient: weather);
+///   return McpModernToolCallbackProvider([connection]);
+/// }
 /// ```
 ///
 /// Spring AI (Java): `SyncModernMcpConnection` (`perRequest`, `shared`,
@@ -238,15 +244,23 @@ final class McpModernConnection {
 /// key what it keeps by the connection's name too.
 ///
 /// ```dart
-/// @Bean()
-/// McpModernClientScope perUser(CurrentUser user) {
-///   final clients = <String, McpClient>{};
-///   return McpModernClientScope.of(
-///     (connection, clientFactory) => clients.putIfAbsent(
-///       '${connection.name}/${user.name}',
-///       clientFactory,
-///     ),
-///   );
+/// /// The user of the current request (the application's own bean).
+/// abstract interface class CurrentUser {
+///   String get name;
+/// }
+///
+/// @Configuration()
+/// class McpScopes {
+///   @Bean()
+///   McpModernClientScope perUser(CurrentUser user) {
+///     final clients = <String, McpClient>{};
+///     return McpModernClientScope.of(
+///       (connection, clientFactory) => clients.putIfAbsent(
+///         '${connection.name}/${user.name}',
+///         clientFactory,
+///       ),
+///     );
+///   }
 /// }
 /// ```
 ///
@@ -421,18 +435,22 @@ final class _FunctionModernNames implements McpModernToolNamePrefixGenerator {
 /// [defaultConverter], Spring AI's default.
 ///
 /// ```dart
-/// // Declarative: a bean.
-/// @Bean()
-/// ToolContextToMcpMetaConverter mcpMeta() =>
-///     ToolContextToMcpMetaConverter.of(
-///       (context) => {'tenant': ?context.values['tenant']},
-///     );
+/// // Declarative: a bean, for every auto-configured connection.
+/// @Configuration()
+/// class McpMeta {
+///   @Bean()
+///   ToolContextToMcpMetaConverter mcpMeta() =>
+///       ToolContextToMcpMetaConverter.of(
+///         (context) => {'tenant': ?context.values['tenant']},
+///       );
+/// }
 ///
 /// // Programmatic: the provider of a client of its own.
-/// McpToolCallbackProvider(
-///   [client],
-///   metaConverter: ToolContextToMcpMetaConverter.defaultConverter,
-/// );
+/// McpToolCallbackProvider bookTools(McpClient books) =>
+///     McpToolCallbackProvider(
+///       [books],
+///       metaConverter: ToolContextToMcpMetaConverter.defaultConverter,
+///     );
 /// ```
 ///
 /// Spring AI (Java): `ToolContextToMcpMetaConverter` (whose default
@@ -493,9 +511,11 @@ final class _FunctionMetaConverter implements ToolContextToMcpMetaConverter {
 /// JSON (a result with no content but `structuredContent` gives that as
 /// a text block, the backwards-compatible form MCP asks servers to send
 /// with it); a result marked as an error is a [ToolExecutionException] (the
-/// model sees it as the tool's failure: `Error calling tool: ...`), and so
-/// is a protocol error or a result that is not of the schema (an
-/// [McpError], which the model sees too).
+/// model sees it as the tool's failure: `Error calling tool: ` and the
+/// result's content as JSON), and so is a server that cannot be reached
+/// or does not answer in time; a protocol error or a result that is not
+/// of the schema is thrown as the [McpError] it is (which the model sees
+/// too).
 ///
 /// Spring AI (Java): `AsyncMcpToolCallback`.
 final class McpToolCallback implements ToolCallback {
@@ -836,7 +856,8 @@ final class McpModernToolCallbackProvider
 
   /// The tools known without waiting: those of a listing kept for every
   /// request, or by a shared client; a connection without one gives none
-  /// (give the provider to `ChatClient.tools(...)`, which resolves it).
+  /// (give the provider to `ChatClientRequestSpec.tools`, which resolves
+  /// it).
   @override
   List<ToolCallback> get toolCallbacks => _unique([
     for (final connection in connections)
@@ -990,7 +1011,7 @@ final class McpModernToolCallbackProvider
 
 /// The tools of MCP servers of the revisions before 2026-07-28
 /// ([clients]), and those of [modern], as tools of the chat models, for
-/// `ChatClient.tools(...)`: the legacy servers' listed when the provider
+/// `ChatClientRequestSpec.tools`: the legacy servers' listed when the provider
 /// starts (a server that does not answer is left out, and tried again
 /// after [unreachableCoolDown]), again when a server says its tools
 /// changed; the 2026-07-28 connections' resolved for each request
@@ -1000,7 +1021,12 @@ final class McpModernToolCallbackProvider
 /// [StateError].
 ///
 /// ```dart
-/// final answer = await chat.prompt('Find Dune').tools([mcpTools]).call();
+/// Future<String?> ask(ChatClient chat, McpToolCallbackProvider tools) =>
+///     chat
+///         .prompt('Which novels by Jane Austen does the library have?')
+///         .tools([tools])
+///         .call()
+///         .content();
 /// ```
 ///
 /// Spring AI (Java): `AsyncMcpToolCallbackProvider` (whose tools are

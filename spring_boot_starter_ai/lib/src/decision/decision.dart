@@ -21,8 +21,15 @@ sealed class DecisionQuestion {
 /// not say.
 ///
 /// ```dart
-/// YesNoQuestion('Is the `review` about the product?',
-///     whenYes: 'It describes using the product');
+/// final aboutTheBook = DecisionPrompt(
+///   FieldsInput({'review': 'The plot drags, but the ending is worth it'}),
+///   {
+///     'aboutTheBook': YesNoQuestion(
+///       'Is the `review` about the book itself?',
+///       whenYes: 'It judges the story, the writing or the characters',
+///     ),
+///   },
+/// );
 /// ```
 ///
 /// Spring AI (Java): `YesNoQuestion`.

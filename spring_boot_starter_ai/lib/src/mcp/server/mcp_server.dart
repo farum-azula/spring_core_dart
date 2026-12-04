@@ -103,19 +103,29 @@ final class McpServerSession {
 /// A tool that throws an `Exception` answers its client with the message
 /// [toolExecutionExceptionProcessor] makes of it, marked as an error (the
 /// default: the exception's message, without its type); one that throws
-/// an `Error`, or whose processor throws, answers with an internal error
+/// an [McpError] answers with that JSON-RPC error; one that throws an
+/// `Error`, or whose processor throws, answers with an internal error
 /// that says nothing more. The whole failure is logged on the server.
 ///
 /// ```dart
-/// final server = McpServer(
+/// McpServer booksServer() => McpServer(
 ///   const McpImplementation(name: 'books', version: '1.0.0'),
 ///   tools: [
 ///     McpToolSpecification(
 ///       const McpToolDefinition(
 ///         name: 'find_book',
-///         inputSchema: {'type': 'object'},
+///         description: 'Finds a book of the library by its ISBN',
+///         inputSchema: {
+///           'type': 'object',
+///           'properties': {
+///             'isbn': {'type': 'string'},
+///           },
+///           'required': ['isbn'],
+///         },
 ///       ),
-///       (context, arguments) => McpCallToolResult.text('Dune'),
+///       (context, arguments) => McpCallToolResult.text(
+///         arguments['isbn'] == '9780141439518' ? 'Emma' : 'Not found',
+///       ),
 ///     ),
 ///   ],
 /// );

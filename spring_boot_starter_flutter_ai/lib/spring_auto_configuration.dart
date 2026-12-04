@@ -1,5 +1,5 @@
 /// The beans the A2UI starter adds to an application: `a2uiCatalog`, the
-/// catalog of its `A2uiComponent` beans.
+/// catalog of its `A2uiComponent` and `A2uiActionHandler` beans.
 ///
 /// The generator finds this library in every dependency that has one and
 /// registers its module (marked `@AutoConfigurationModule()`). A test
@@ -19,11 +19,11 @@ export 'package:spring_boot_starter_flutter/spring_auto_configuration.dart';
 const _source =
     'package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart';
 
-/// The starter's module: `a2uiCatalog` (unless the application has its
-/// own `A2uiCatalog` bean), of every `A2uiComponent` bean,
-/// its id `spring.ai.a2ui.catalog-id` (by default
-/// `<spring.application.name>:a2ui/v1`), the origins its media components
-/// load `spring.ai.a2ui.media.allowed-origins` (none by default).
+/// The starter's module: `a2uiCatalog`, unless the app has an `A2uiCatalog`
+/// bean. Its components and handlers are the `A2uiComponent` and
+/// `A2uiActionHandler` beans, its mapper the `ObjectMapper` bean, its id
+/// `spring.ai.a2ui.catalog-id` (default `<spring.application.name>:a2ui/v1`),
+/// its media origins `spring.ai.a2ui.media.allowed-origins` (default none).
 @AutoConfigurationModule()
 final BeanModule springBootStarterFlutterAiAutoConfiguration = BeanModule(
   'springBootStarterFlutterAiAutoConfiguration',

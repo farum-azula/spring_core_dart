@@ -14,9 +14,13 @@ import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
 /// `penalize_newline`): they are here for a server that still reads them.
 ///
 /// ```dart
-/// chat.prompt('Hello').options(
-///   const OllamaChatOptions(numCtx: 8192, think: OllamaThinkOption.high),
-/// );
+/// Future<String?> summarize(ChatClient chat, String longNote) => chat
+///     .prompt('Summarize this note in three lines: $longNote')
+///     .options(
+///       const OllamaChatOptions(numCtx: 8192, think: OllamaThinkOption.high),
+///     )
+///     .call()
+///     .content();
 /// ```
 ///
 /// Spring AI (Java): `OllamaChatOptions`.

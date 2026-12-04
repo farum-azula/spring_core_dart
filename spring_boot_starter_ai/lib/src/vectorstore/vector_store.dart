@@ -18,13 +18,17 @@ import 'package:spring_boot_starter_ai/src/vectorstore/vector_store_observation.
 /// passes [filterExpression].
 ///
 /// ```dart
-/// const parser = FilterExpressionTextParser();
-/// SearchRequest(
-///   query: 'space opera',
-///   topK: 3,
-///   similarityThreshold: 0.6,
-///   filterExpression: parser.parse('year >= 1960'),
-/// );
+/// Future<List<Document>> findClassics(VectorStore books) =>
+///     books.similaritySearch(
+///       SearchRequest(
+///         query: 'a novel about manners and marriage',
+///         topK: 3,
+///         similarityThreshold: 0.6,
+///         filterExpression: const FilterExpressionTextParser().parse(
+///           'year < 1900',
+///         ),
+///       ),
+///     );
 /// ```
 ///
 /// A search refuses a negative [topK] and a [similarityThreshold] out of
@@ -97,9 +101,9 @@ abstract interface class VectorStoreRetriever {
 /// are added with their vectors (from an `EmbeddingModel`) and found by
 /// the closeness of their vectors to a query's.
 ///
-/// No store of a database ships in 1.0: an application writes its own on
-/// [AbstractVectorStore] (and checks it with the contract tests), or uses
-/// [SimpleVectorStore] in memory.
+/// No store of a database ships with the starter: an application writes
+/// its own on [AbstractVectorStore] (and checks it with the contract
+/// tests), or uses [SimpleVectorStore] in memory.
 ///
 /// It is a [DocumentWriter]: an ETL pipeline's documents are written to
 /// it with [add].
@@ -180,9 +184,45 @@ final class EmbeddedDocument {
 /// from [observationContext]; with none, nothing is observed.
 ///
 /// ```dart
+/// import 'dart:typed_data';
+///
+/// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+///
+/// /// The notes' vectors, kept in a map (a database in a real store).
 /// final class NotesStore extends AbstractVectorStore {
-///   NotesStore(super.embeddingModel, this.jdbc);
-///   ...
+///   NotesStore(super.embeddingModel);
+///
+///   final _notes = <String, EmbeddedDocument>{};
+///
+///   @override
+///   Future<void> doUpsert(List<EmbeddedDocument> documents) async {
+///     for (final note in documents) {
+///       _notes[note.document.id] = note;
+///     }
+///   }
+///
+///   @override
+///   Future<void> doDelete(List<String> ids) async =>
+///       ids.forEach(_notes.remove);
+///
+///   @override
+///   Future<List<Document>> doSearch(
+///     Float32List vector,
+///     SearchRequest request,
+///   ) async {
+///     final filter = request.filterExpression;
+///     final found = [
+///       for (final EmbeddedDocument(:document, vector: noteVector)
+///           in _notes.values)
+///         if (filter == null || filterMatches(filter, document.metadata))
+///           document.copyWith(score: cosineSimilarity(vector, noteVector)),
+///     ];
+///     return (found
+///           ..removeWhere((note) => note.score! < request.similarityThreshold)
+///           ..sort((a, b) => b.score!.compareTo(a.score!)))
+///         .take(request.topK)
+///         .toList();
+///   }
 /// }
 /// ```
 ///
@@ -357,11 +397,17 @@ abstract class AbstractVectorStore implements VectorStore {
 /// media and content formatter are not saved, as in Spring AI.
 ///
 /// ```dart
-/// await store.save(FileSystemResource('vector-store.json'));
-/// await store.load(FileSystemResource('vector-store.json'));
-/// // Where there are no files (the web), the JSON itself:
-/// preferences.setString('store', store.contentAsJson());
-/// store.loadJson(preferences.getString('store')!);
+/// Future<void> saveAndLoad(SimpleVectorStore store) async {
+///   await store.save(FileSystemResource('vector-store.json'));
+///   await store.load(FileSystemResource('vector-store.json'));
+/// }
+///
+/// // Where there are no files (the web), the JSON itself, kept where the
+/// // application keeps text.
+/// void keepAndRestore(SimpleVectorStore store, Map<String, String> storage) {
+///   storage['notes'] = store.contentAsJson();
+///   store.loadJson(storage['notes']!);
+/// }
 /// ```
 ///
 /// Spring AI (Java): `SimpleVectorStore` ("for testing only" there too;
