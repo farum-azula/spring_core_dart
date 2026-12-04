@@ -286,7 +286,10 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
       _i19.springBootStarterTelegramMiniAppServerAutoConfiguration:
           const _i1.AutoConfigurationModule(
-            after: [r'springBootStarterTelegramSecurityAutoConfiguration'],
+            after: [
+              r'springBootStarterTelegramSecurityAutoConfiguration',
+              r'springBootStarterSecurityAutoConfiguration',
+            ],
           ),
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
