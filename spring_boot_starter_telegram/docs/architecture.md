@@ -133,8 +133,11 @@ built-in kind is one compiler:
 | `ChannelPostRouteCompiler` | channel posts, 50 | a `channel_post` (or an edited one) of the route's channels |
 
 An update becomes one `GenericMessage<Object?>` before routing: the payload is
-the update's field (`Message`, `CallbackQuery`, …), the headers its id,
-kind, chat, sender, topic and, per kind, the destination text. Routing
+the text a route reads (the rest of a command, a message's text or
+caption, a press's data, a query; `null` for the other kinds), and its one
+header, `telegramBotContext`, is the update's `BotContext` (the update,
+its kind, chat, sender, command and message); a route's match adds
+`destinationVariables`. Routing
 asks the kinds in their order; within a kind, the destination index
 (exact commands and texts in a map, patterns in a list) gives the route,
 then the filters (`chats:`, `topic:`, `from:` as a compiled SpEL

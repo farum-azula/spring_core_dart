@@ -454,7 +454,8 @@ The `@CommandMapping`s with a `description` are set with `setMyCommands`
 at the start, where they differ from Telegram's: in the scope given
 (`scope:`, the class's `commandScope`) or derived from the route (the
 private chats, the groups, their administrators with `from:
-'isChatAdmin()'`), each list holding what the less specific ones show. A
+'isChatAdmin()'`; a command of both kinds of chat in both lists), each
+list holding what the less specific ones show. A
 description in braces (`{commands.note}`) is a message key, set in each
 language of `spring.telegram.bot.languages`.
 
@@ -471,8 +472,10 @@ updates (a group that became a supergroup, the bot added or removed). A
 `TelegramTester` (`package:spring_boot_starter_telegram/testing.dart`)
 replaces the Bot API: no network, no token. It feeds the bot updates
 through its long polling, each call completing once the bot handled it,
-records the calls, answers the messages as Telegram would, and presses
-their buttons.
+records the calls, answers each with a value of the type its method
+returns (the messages as Telegram would), and presses their buttons; a
+method whose result it does not make up (`getWebhookInfo`) needs a
+scripted `respond(...)`.
 
 ```dart
 import 'package:spring_boot_starter_telegram/testing.dart';

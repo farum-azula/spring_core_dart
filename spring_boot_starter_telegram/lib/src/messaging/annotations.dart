@@ -72,7 +72,7 @@ class Headers {
 /// Marks a method that handles the exceptions of message handlers: of
 /// its controller's handlers, or of every controller's in a
 /// `@ControllerAdvice` bean. [value] lists the exception types; empty,
-/// the type of its exception parameter.
+/// the type of its exception parameter, which its subtypes match too.
 ///
 /// Spring (Java): `@MessageExceptionHandler`.
 @BeanMethodAnnotation()
@@ -80,6 +80,9 @@ class MessageExceptionHandler {
   /// Handles the exceptions of [value] (or of its parameter's type).
   const MessageExceptionHandler([this.value = const []]);
 
-  /// The exception types handled.
+  /// The exception types handled, matched by their exact runtime type: a
+  /// subtype does not match, because Dart cannot test whether one `Type`
+  /// is a subtype of another at runtime. Use an exception parameter to
+  /// match subtypes. Empty: the parameter's type decides.
   final List<Type> value;
 }

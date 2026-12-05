@@ -181,7 +181,32 @@ final class _Writer {
       ..writeln()
       ..writeln('/// The version of the Bot API the model is written from.')
       ..writeln("const telegramBotApiVersion = '${schema.version}';");
-    return {'telegram_bot_api.dart': library.toString(), ...parts};
+    return {
+      'telegram_bot_api.dart': library.toString(),
+      ...parts,
+      'telegram_bot_api_results.dart': _results(),
+    };
+  }
+
+  // What each method returns, as the page says: a library of its own,
+  // for the test transport, not part of the model.
+  String _results() {
+    final buffer = StringBuffer()
+      ..writeln('// Written by tool/telegram_bot_api.dart: do not edit.')
+      ..writeln()
+      ..writeln("/// What each method of the Bot API returns, as Telegram's")
+      ..writeln('/// page says (`Message`, `True`, `Array of Message`,')
+      ..writeln('/// `Message or True`), for a fake transport that answers')
+      ..writeln('/// each method with a value of its type.')
+      ..writeln('library;')
+      ..writeln()
+      ..writeln("/// The result of each method, by the method's name.")
+      ..writeln('const Map<String, String> telegramBotApiResults = {');
+    for (final method in schema.methods) {
+      buffer.writeln("  '${method.name}': '${method.returns}',");
+    }
+    buffer.writeln('};');
+    return buffer.toString();
   }
 
   // --- objects ---------------------------------------------------------

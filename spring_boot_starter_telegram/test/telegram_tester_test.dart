@@ -130,6 +130,48 @@ void main() {
     });
   });
 
+  test('each method is answered with a value of the type it returns', () async {
+    final telegram = TelegramTester();
+    final client = TelegramClient(telegram);
+    expect(await client.sendChatAction(chatId: 7, action: 'typing'), isTrue);
+    final album = await client.sendMediaGroup(
+      chatId: 7,
+      media: const [
+        InputMediaPhoto(media: InputFileId('a'), caption: 'One'),
+        InputMediaPhoto(media: InputFileId('b')),
+      ],
+    );
+    expect([for (final message in album) message.caption], ['One', null]);
+    expect((await client.getMyName()).name, '');
+    expect((await client.getMyDescription()).description, '');
+    expect((await client.getMyShortDescription()).shortDescription, '');
+    expect(await client.getChatMenuButton(), isA<MenuButtonDefault>());
+    expect(
+      (await client.getMyDefaultAdministratorRights()).canManageChat,
+      isFalse,
+    );
+    final copy = await client.copyMessage(
+      chatId: 7,
+      fromChatId: 8,
+      messageId: 1,
+    );
+    expect(telegram.messages.last.messageId, copy.messageId);
+    expect((await client.getFile(fileId: 'abc')).filePath, 'files/abc');
+    expect(await client.getMyCommands(), isEmpty);
+    await expectLater(
+      client.getWebhookInfo(),
+      throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          'TelegramTester has no answer of its own to getWebhookInfo, which '
+              'returns a WebhookInfo: script one with '
+              "respond('getWebhookInfo', ...)",
+        ),
+      ),
+    );
+  });
+
   test("the bot's buttons are pressed; an edit changes the message", () async {
     final telegram = TelegramTester();
     await withBot(telegram, () async {

@@ -18,13 +18,13 @@ final RegExp _chatAdmin = RegExp(r'^\s*isChatAdmin\s*\(\s*\)\s*$');
 /// Who sees a part of the menu, from the most general.
 enum _Level { everyone, privateChats, groups, administrators, discussion }
 
-/// A command of the menu: its level, or the scope of one chat it was
+/// A command of the menu: its levels, or the scope of one chat it was
 /// given; its description (a text or a message key).
 final class _Entry {
   _Entry(
     this.command,
     this.description, {
-    this.level,
+    this.levels = const {},
     this.scope,
     this.administrators = false,
     this.channels = const [],
@@ -33,7 +33,7 @@ final class _Entry {
 
   final String command;
   final String description;
-  final _Level? level;
+  final Set<_Level> levels;
   final BotCommandScope? scope;
   final bool administrators;
   final List<String> channels;
@@ -44,18 +44,18 @@ final class _Entry {
 /// with `setMyCommands` where it differs from Telegram's (`getMyCommands`),
 /// in each scope and language (`spring.telegram.bot.commands.*`).
 ///
-/// A command's scope is the one it was given (the method's `scope`, else
-/// its class's `commandScope`), else derived from its route: `chats:
-/// [ChatType.private]` the private chats, `ChatType.group` the groups,
-/// with `from: 'isChatAdmin()'` their administrators, no chats every
-/// chat. Telegram shows a user the first list set for them, so the list
-/// of the private chats holds the commands of every chat too, the
-/// administrators' those of the groups, and so on. Telegram has no scope
-/// for the discussion groups: a command of `ChatType.discussion` (or of
-/// `channels:`) goes into the menu of each discussion group when the bot
-/// first sees it. A command whose `from:` is not `isChatAdmin()` stays
-/// out of the menu (no scope says who meets it) unless it was given a
-/// scope; one without a description stays out too.
+/// A command's scope is the one it was given (the method's `scope`, else its
+/// class's `commandScope`), else derived from its route: `chats:
+/// [ChatType.private]` the private chats, `ChatType.group` the groups (with
+/// `from: 'isChatAdmin()'` their administrators), both of them both lists, no
+/// chats every chat. Telegram shows a user the first list set for them, so the
+/// list of the private chats holds the commands of every chat too, the
+/// administrators' those of the groups, and so on. Telegram has no scope for
+/// the discussion groups: a command of `ChatType.discussion` (or of
+/// `channels:`) goes into the menu of each discussion group when the bot first
+/// sees it. A command whose `from:` is not `isChatAdmin()` stays out of the
+/// menu (no scope says who meets it) unless it was given a scope; one without a
+/// description stays out too.
 ///
 /// A description in braces (`{commands.note}`) is a message key, read
 /// from the message source in the default language and in each of
@@ -175,7 +175,7 @@ final class CommandMenuRegistrar
 
   @override
   void onApplicationEvent(TelegramUpdateEvent event) {
-    if (!_entries.any((entry) => entry.level == _Level.discussion)) {
+    if (!_entries.any((entry) => entry.levels.contains(_Level.discussion))) {
       return;
     }
     final chat = event.update.message?.chat;
@@ -202,7 +202,7 @@ final class CommandMenuRegistrar
         final level? => _Entry(
           command,
           description,
-          level: level,
+          levels: {level},
           ephemeral: menu.ephemeral,
         ),
         null => _Entry(
@@ -224,27 +224,42 @@ final class CommandMenuRegistrar
       );
       return null;
     }
-    final chats = filters.chats;
-    final level = switch (chats) {
-      _ when filters.channels.isNotEmpty => _Level.discussion,
-      _ when chats.contains(ChatType.group) =>
-        administrators ? _Level.administrators : _Level.groups,
-      _ when chats.contains(ChatType.discussion) => _Level.discussion,
-      _ when chats.isEmpty =>
-        administrators ? _Level.administrators : _Level.everyone,
-      _ when !administrators => _Level.privateChats,
-      _ => null,
-    };
-    return switch (level) {
-      final level? => _Entry(
-        command,
-        description,
-        level: level,
-        administrators: administrators,
-        channels: filters.channels.toList(),
-        ephemeral: menu.ephemeral,
-      ),
-      null => null,
+    final levels = _levelsOf(filters.chats, filters.channels, administrators);
+    return levels.isEmpty
+        ? null
+        : _Entry(
+            command,
+            description,
+            levels: levels,
+            administrators: administrators,
+            channels: filters.channels.toList(),
+            ephemeral: menu.ephemeral,
+          );
+  }
+
+  // The lists a command of [chats] goes into: one per kind of chat (the
+  // groups' covers the discussion groups, which are groups); none for
+  // the private chats of a command for the administrators.
+  static Set<_Level> _levelsOf(
+    Set<ChatType> chats,
+    Set<String> channels,
+    bool administrators,
+  ) {
+    if (channels.isNotEmpty) {
+      return {_Level.discussion};
+    }
+    if (chats.isEmpty) {
+      return {if (administrators) _Level.administrators else _Level.everyone};
+    }
+    final group = chats.contains(ChatType.group);
+    return {
+      if (chats.contains(ChatType.private) && !administrators)
+        _Level.privateChats,
+      if (group && administrators)
+        _Level.administrators
+      else if (group)
+        _Level.groups,
+      if (chats.contains(ChatType.discussion) && !group) _Level.discussion,
     };
   }
 
@@ -262,10 +277,10 @@ final class CommandMenuRegistrar
       for (final (scope, covered, own) in _general)
         (
           scope,
-          _entries.any((entry) => entry.level == own)
+          _entries.any((entry) => entry.levels.contains(own))
               ? _unique([
                   for (final entry in _entries)
-                    if (covered.contains(entry.level)) entry,
+                    if (entry.levels.any(covered.contains)) entry,
                 ])
               : const <_Entry>[],
         ),
@@ -323,7 +338,7 @@ final class CommandMenuRegistrar
       }
       final own = <_Entry>[
         for (final entry in _entries)
-          if (entry.level == _Level.discussion &&
+          if (entry.levels.contains(_Level.discussion) &&
               await _ofChannel(entry, channel))
             entry,
       ];
@@ -332,7 +347,7 @@ final class CommandMenuRegistrar
       }
       List<_Entry> of(Set<_Level> levels) => [
         for (final entry in _entries)
-          if (levels.contains(entry.level)) entry,
+          if (entry.levels.any(levels.contains)) entry,
       ];
       final groups = of({_Level.everyone, _Level.groups});
       final administrators = of({_Level.administrators});

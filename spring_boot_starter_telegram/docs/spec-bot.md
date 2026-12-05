@@ -178,7 +178,7 @@ that matches handles it:
    `@CallbackMapping.game('name')`.
 3. **Text** — `@TextMapping('Help')`: a `message` whose whole text equals
    the value (the reply keyboard's text buttons) or matches
-   `@TextMapping(pattern: '...')`.
+   `@TextMapping.matching('...')`.
 4. **Inline and widget queries** — `@InlineQueryMapping(query:
    'find {term}')` (`inline_query.query`; a variable takes the rest of the
    line; without `query:`, any query), `@WidgetQueryMapping(data:
@@ -268,7 +268,7 @@ listeners that only observe.
 | `TelegramClient` | the client |
 | `BotContext` | the update's chat, user, `reply()` helpers |
 
-New resolvers are beans (`BotArgumentResolver`), tried before the
+New resolvers are beans (`MessageArgumentResolver`), tried before the
 built-in ones.
 
 ### BOT-8. Formatting

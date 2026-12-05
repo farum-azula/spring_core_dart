@@ -136,7 +136,7 @@ class TelegramSecurityProperties {
   /// `from:`, `isChatAdmin()`, `@AuthenticationPrincipal()` and the
   /// `telegramUser` bean (the security module). `false` leaves all of it
   /// out of the build: a `from:` or an `@AuthenticationPrincipal()` then
-  /// stops the start.
+  /// fails the build, and a `BotRouter` route's `from:` stops the start.
   bool enabled = true;
 }
 

@@ -673,7 +673,7 @@ final class TextRouteCompiler extends _BotRouteCompiler<TextMapping> {
     try {
       expression = pattern == null ? null : RegExp('^(?:$pattern)\$');
     } on FormatException catch (error) {
-      problems.add('${endpoint.description}: ${error.message}');
+      problems.add(_noExpression(endpoint, pattern!, error));
       return null;
     }
     return BotRoute(
@@ -730,10 +730,15 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
           if (kind.payloadType == type) kind,
       };
       if (type != Message && kinds.isNotEmpty) {
-        final picked = switch (mapping.update) {
-          final kind? => {kind},
-          null => kinds,
-        };
+        final update = mapping.update;
+        if (update != null && !kinds.contains(update)) {
+          problems.add(
+            '${endpoint.description}: update: ${update.apiName} brings no '
+            '$type (${kinds.map((k) => k.apiName).join(', ')} do)',
+          );
+          return null;
+        }
+        final picked = update == null ? kinds : {update};
         return BotRoute(
           order: BotRouteOrder.byType,
           specificity: 5,
@@ -745,7 +750,10 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
         );
       }
       if (type == MediaGroup) {
-        final kind = mapping.update ?? UpdateKind.message;
+        final kind = _messageKind(mapping, endpoint, type, problems);
+        if (kind == null) {
+          return null;
+        }
         return BotRoute(
           order: BotRouteOrder.byType,
           specificity: 10,
@@ -760,7 +768,10 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
       }
       final content = messageContents[type];
       if (content != null || type == String) {
-        final kind = mapping.update ?? UpdateKind.message;
+        final kind = _messageKind(mapping, endpoint, type, problems);
+        if (kind == null) {
+          return null;
+        }
         return BotRoute(
           order: BotRouteOrder.byType,
           specificity: 10,
@@ -788,6 +799,38 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
     return null;
   }
 }
+
+// The kind of message update a message's content comes in: `update:`
+// (one whose payload is a message), else `message`.
+UpdateKind? _messageKind(
+  UpdateMapping mapping,
+  MessageEndpoint endpoint,
+  Type content,
+  List<String> problems,
+) {
+  final kind = mapping.update ?? UpdateKind.message;
+  if (kind.payloadType == Message) {
+    return kind;
+  }
+  final messages = [
+    for (final kind in UpdateKind.values)
+      if (kind.payloadType == Message) kind.apiName,
+  ];
+  problems.add(
+    '${endpoint.description}: update: ${kind.apiName} brings no message, '
+    'so no $content; a message comes in ${messages.join(', ')}',
+  );
+  return null;
+}
+
+// A pattern that is no regular expression.
+String _noExpression(
+  MessageEndpoint endpoint,
+  String pattern,
+  FormatException error,
+) =>
+    '${endpoint.description}: "$pattern" is no regular expression '
+    '(${error.message})';
 
 /// `@ChannelPostMapping`: a post (or an edited one) of a channel.
 final class ChannelPostRouteCompiler
@@ -820,7 +863,13 @@ final class ChannelPostRouteCompiler
     }
     final text = mapping.text;
     final pattern = mapping.pattern;
-    final expression = pattern == null ? null : RegExp(pattern);
+    final RegExp? expression;
+    try {
+      expression = pattern == null ? null : RegExp(pattern);
+    } on FormatException catch (error) {
+      problems.add(_noExpression(endpoint, pattern!, error));
+      return null;
+    }
     return BotRoute(
       order: BotRouteOrder.byType,
       specificity: text != null ? 20 : (pattern != null ? 15 : 1),

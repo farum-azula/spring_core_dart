@@ -13,7 +13,7 @@ const List<MessageReturnValueHandler> botReturnValueHandlers = [
   _Streams(_replies),
 ];
 
-const List<MessageReturnValueHandler> _replies = [
+const List<_Reply> _replies = [
   _Returns<String>(_text),
   _Returns<FormattedText>(_formatted),
   _Returns<CallbackAnswer>(_callbackAnswer),
@@ -130,11 +130,19 @@ Future<void> _ephemeral(Object value, BotContext context) async {
 bool _isA<T>(TypeInfo<Object?> type) =>
     type.type != Null && type.capture(<X>() => <X>[] is List<T?>);
 
+// A built-in reply, with the types of the stream elements it sends.
+abstract interface class _Reply implements MessageReturnValueHandler {
+  List<TypeInfo<Object?>> get elements;
+}
+
 // A result declared as a [T] (or a `T?`), sent by [send].
-final class _Returns<T> implements MessageReturnValueHandler {
+final class _Returns<T> implements _Reply {
   const _Returns(this.send);
 
   final Future<void> Function(Object value, BotContext context) send;
+
+  @override
+  List<TypeInfo<Object?>> get elements => [ClassType<T>(nullable: true)];
 
   @override
   bool supportsReturnType(TypeInfo<Object?> type) => _isA<T>(type);
@@ -254,8 +262,14 @@ Chat _chatOf(BotContext context) =>
     ));
 
 // A method of the Bot API, or a list of them: executed in order.
-final class _Methods implements MessageReturnValueHandler {
+final class _Methods implements _Reply {
   const _Methods();
+
+  @override
+  List<TypeInfo<Object?>> get elements => const [
+    ClassType<BotApiMethod<Object?>>(nullable: true),
+    ClassType<List<BotApiMethod<Object?>>>(nullable: true),
+  ];
 
   @override
   bool supportsReturnType(TypeInfo<Object?> type) =>
@@ -283,9 +297,10 @@ final class _Methods implements MessageReturnValueHandler {
   }
 }
 
-/// Answers a press of an inline button the handler did not answer, so
-/// the user's client stops waiting (Telegram expects an answer to every
-/// press).
+/// Answers a press of an inline button nobody answered, so the user's
+/// client stops waiting (Telegram expects an answer to every press):
+/// right after a handler that did not answer it, and after the update for
+/// a press no route took (or an `UpdateInterceptor` did not pass on).
 final class CallbackAutoAnswer with MessageHandlerInterceptor {
   /// The interceptor.
   const CallbackAutoAnswer();
@@ -297,8 +312,11 @@ final class CallbackAutoAnswer with MessageHandlerInterceptor {
     GenericMessage<Object?> message,
     MessageEndpoint endpoint,
     Object? error,
-  ) async {
-    final context = BotContext.of(message);
+  ) => answer(BotContext.of(message));
+
+  /// Answers the press of [context] empty, unless it was answered or the
+  /// update is no press; a failure is logged at debug.
+  Future<void> answer(BotContext context) async {
     final query = context.callbackQuery;
     if (query == null || context.callbackAnswered) {
       return;
@@ -312,24 +330,38 @@ final class CallbackAutoAnswer with MessageHandlerInterceptor {
   }
 }
 
-// A stream of replies, declared with the type of its elements
-// (`Stream<String>`): each element handled as it comes, by the reply of
-// that type.
+// A stream of replies (`Stream<String>`): each element handled as it
+// comes, by the reply of its type. A method's result is described with
+// the stream's elements; a `BotRouter` function's only as a whole, whose
+// elements are then the first type of a reply they all are.
 final class _Streams implements MessageReturnValueHandler {
   const _Streams(this.replies);
 
-  final List<MessageReturnValueHandler> replies;
+  final List<_Reply> replies;
 
-  MessageReturnValueHandler? _replyOf(TypeInfo<Object?> type) {
-    if (type is! GenericType<Object?> ||
-        !type.isSubtypeOf<Stream<Object?>?>() ||
-        type.arguments.isEmpty) {
+  (MessageReturnValueHandler, TypeInfo<Object?>)? _replyOf(
+    TypeInfo<Object?> type,
+  ) {
+    if (type.type == Null || !_isA<Stream<Object?>>(type)) {
       return null;
     }
-    final element = type.arguments.first;
+    if (type case GenericType<Object?>(:final arguments)
+        when arguments.isNotEmpty) {
+      final element = arguments.first;
+      for (final reply in replies) {
+        if (reply.supportsReturnType(element)) {
+          return (reply, element);
+        }
+      }
+      return null;
+    }
     for (final reply in replies) {
-      if (reply.supportsReturnType(element)) {
-        return reply;
+      for (final element in reply.elements) {
+        if (type.capture(
+          <S>() => element.capture(<E>() => <S>[] is List<Stream<E>?>),
+        )) {
+          return (reply, element);
+        }
       }
     }
     return null;
@@ -347,8 +379,7 @@ final class _Streams implements MessageReturnValueHandler {
     if (value is! Stream<Object?>) {
       return;
     }
-    final reply = _replyOf(type)!;
-    final element = (type as GenericType<Object?>).arguments.first;
+    final (reply, element) = _replyOf(type)!;
     await for (final item in value) {
       await reply.handleReturnValue(item, element, message);
     }

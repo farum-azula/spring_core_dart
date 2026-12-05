@@ -1,3 +1,7 @@
+## Unreleased
+
+- Fix: the Telegram part's check of two handlers of one route counts the annotations of the application's own on a handler and its class (none of the framework's, Dart's or `meta`'s), which a `RouteConditionFactory` bean may read as filters: two `@CommandMapping('/x')` handlers that differ only in them build, as the start accepts them.
+
 ## 0.11.1
 
 - Fix, regenerate: `spring_metadata.json` describes a nested property class of several constructors whose fields are final (the AI starter's OpenAI `response-format`) by the parameters of the constructor its introspection makes it with (its `@JsonCreator` one, else the unnamed one); it had no keys.

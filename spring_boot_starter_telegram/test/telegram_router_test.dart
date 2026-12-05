@@ -183,6 +183,79 @@ void main() {
     );
   });
 
+  test('a function returning a stream: each reply as it comes', () async {
+    final bot = handlers([
+      BotRouter()
+        ..command('/export', (context) async* {
+          yield 'Exporting...';
+          yield 'Exported';
+        })
+        ..command(
+          '/both',
+          (context) => Stream.fromIterable([
+            SendMessage(chatId: context.chat!.id, text: 'one'),
+            SendMessage(chatId: context.chat!.id, text: 'two'),
+          ]),
+        ),
+    ]);
+    await bot.handleUpdate(message('/export', command: true));
+    await bot.handleUpdate(message('/both', command: true));
+    expect(
+      [for (final call in telegram.callsOf('sendMessage')) call['text']],
+      ['Exporting...', 'Exported', 'one', 'two'],
+    );
+  });
+
+  test('a stream of what no reply takes: the start stops', () {
+    expect(
+      problemsOf(
+        () => handlers([
+          BotRouter()..command('/odd', (_) => Stream.value(Object())),
+        ]),
+      ),
+      [
+        contains(
+          "BotRouter.command('/odd') returns Stream<Object>, which no "
+          'return value handler takes',
+        ),
+      ],
+    );
+  });
+
+  test('a pattern that is no regular expression, an update: that brings no '
+      'such payload: the start stops', () {
+    expect(
+      problemsOf(
+        () => handlers([
+          BotRouter()
+            ..textMatching('(', (_) {})
+            ..channelPost((_) {}, pattern: '[a')
+            ..on(
+              (PollAnswer answer, BotContext context) {},
+              update: UpdateKind.callbackQuery,
+            )
+            ..on(
+              (Contact contact, BotContext context) {},
+              update: UpdateKind.callbackQuery,
+            ),
+        ]),
+      ),
+      [
+        contains("BotRouter.textMatching('('): \"(\" is no regular expression"),
+        contains('BotRouter.channelPost(): "[a" is no regular expression'),
+        contains(
+          'BotRouter.on<PollAnswer>(): update: callback_query brings no '
+          'PollAnswer (poll_answer do)',
+        ),
+        contains(
+          'BotRouter.on<Contact>(): update: callback_query brings no '
+          'message, so no Contact; a message comes in message, '
+          'edited_message, channel_post',
+        ),
+      ],
+    );
+  });
+
   test("a router's failure goes to the advice beans", () async {
     final failures = _Failures();
     final bot = handlers(

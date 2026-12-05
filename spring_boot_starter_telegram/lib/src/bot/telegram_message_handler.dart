@@ -27,9 +27,10 @@ const _log = SpringLog('spring.telegram.bot');
 ///
 /// It is the messaging base's [MethodMessageHandler] with the bot's route
 /// compilers, filters, argument resolvers and return value handlers (the
-/// application's beans before them), and the empty answer to a press no
-/// handler answered. What it does when the container makes it, and the
-/// problems that stop the start, are the base's.
+/// application's beans before them), and the empty answer to a press nobody
+/// answered (a handler, an interceptor, or no route at all). What it does when
+/// the container makes it, and the problems that stop the start, are the
+/// base's.
 ///
 /// Spring (Java): `SimpAnnotationMethodMessageHandler`, as the web's
 /// router is `RequestMappingHandlerMapping`.
@@ -222,12 +223,12 @@ final class TelegramMessageHandler implements InitializingBean {
   }
 
   /// Handles [update] in its zone (`BotContext.current`), through the
-  /// [updateInterceptors]: `false` when no route takes it (logged at
-  /// debug). An exception no `@MessageExceptionHandler` takes is thrown,
-  /// after the press of a button was answered. [received] runs from when
-  /// the update came (`BotContext.age`); from now without one. With
-  /// [mediaGroup], [update] (its first message's) is the album's: only
-  /// the routes of a `MediaGroup` take it.
+  /// [updateInterceptors]: `false` when no route takes it (logged at debug). A
+  /// press nobody answered is answered empty, and an exception no
+  /// `@MessageExceptionHandler` takes is thrown after that. [received] runs
+  /// from when the update came (`BotContext.age`); from now without one. With
+  /// [mediaGroup], [update] (its first message's) is the album's: only the
+  /// routes of a `MediaGroup` take it.
   Future<bool> handleUpdate(
     Update update, {
     Stopwatch? received,
@@ -247,7 +248,13 @@ final class TelegramMessageHandler implements InitializingBean {
             () => proceed(index + 1),
           )
         : _route(message, context);
-    return context.runAsCurrent(() => proceed(0));
+    return context.runAsCurrent(() async {
+      try {
+        return await proceed(0);
+      } finally {
+        await const CallbackAutoAnswer().answer(context);
+      }
+    });
   }
 
   Future<bool> _route(

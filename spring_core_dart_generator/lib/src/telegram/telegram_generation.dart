@@ -426,7 +426,14 @@ final class TelegramGeneration extends PackageGeneration {
         problems,
       );
     }
-    if (_routeKey(type, reader, destination, classReader, filters)
+    if (_routeKey(
+          type,
+          reader,
+          destination,
+          classReader,
+          filters,
+          _ownAnnotations(owner, method),
+        )
         case final key?) {
       switch (model.routes[key]) {
         case final other?:
@@ -591,6 +598,7 @@ final class TelegramGeneration extends PackageGeneration {
     String? destination,
     ConstantReader? controller,
     _Filters filters,
+    List<String> own,
   ) {
     final String what;
     if (_commandMapping.isExactlyType(type)) {
@@ -617,8 +625,28 @@ final class TelegramGeneration extends PackageGeneration {
         'channels: ${[...filters.channels]..sort()}',
       if (filters.from.isNotEmpty) 'from: ${filters.from.join(' and ')}',
       if (topic != null) 'topic: $topic',
+      if (own.isNotEmpty) 'with ${own.join(' ')}',
     ].join(', ');
   }
+
+  // The annotations of [method] and its class that may be filters of the
+  // application's own (a `RouteConditionFactory` bean reads them): those
+  // of no package of the framework, of Dart or of `meta`. Two routes that
+  // differ in them may take different updates, which the start decides.
+  static List<String> _ownAnnotations(
+    ClassElement owner,
+    MethodElement method,
+  ) => [
+    for (final annotation in [
+      ...owner.metadata.annotations,
+      ...method.metadata.annotations,
+    ])
+      if (annotation.element?.library?.uri case final uri?
+          when !uri.isScheme('dart') &&
+              !uri.path.startsWith('spring_') &&
+              !uri.path.startsWith('meta/'))
+        annotation.toSource(),
+  ]..sort();
 
   static List<String> _narrowed(
     List<String> outer,

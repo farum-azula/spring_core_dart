@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:spring_boot_dart/spring_boot_dart.dart' show Sha256;
 
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
+import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api_results.dart';
 import 'package:spring_boot_starter_telegram/src/client/bot_api_transport.dart';
 
 /// A call the bot made to the Bot API: its [method] and [parameters] (as
@@ -34,9 +35,13 @@ final class BotApiCall {
 /// Each update a test sends ([write], [command], [press], [update]) is
 /// handed to the bot's `getUpdates`, and the future completes once the bot
 /// handled it (its next `getUpdates` confirms it), so the test reads the
-/// calls right after. The bot's messages are answered as Telegram would
-/// (a message with an id, its text and its inline keyboard), and their
-/// buttons can be pressed. [respond] and [fail] script an answer.
+/// calls right after. Each call is answered with a value of the type its
+/// method returns: the bot's messages as Telegram would (a message with
+/// an id, its text and its inline keyboard), whose buttons can be
+/// pressed, `true`, an empty list, the bot's empty name and descriptions,
+/// the default menu button, rights all off. [respond] and [fail] script
+/// an answer; a method whose result has no such value (a `WebhookInfo`
+/// is one) needs a scripted one, and fails with a `StateError` saying so.
 ///
 /// ```dart
 /// final telegram = TelegramTester();
@@ -459,13 +464,11 @@ final class TelegramTester implements BotApiTransport {
     );
   }
 
-  // What Telegram would answer when no answer is scripted.
+  // What Telegram would answer when no answer is scripted: a value of
+  // the type the method returns.
   Object? _answer(String method, Map<String, Object?> parameters) {
     if (method == 'getMe') {
       return {..._botFlags, ...bot.toJson()};
-    }
-    if (method == 'getMyCommands' || method == 'getChatAdministrators') {
-      return const <Object?>[];
     }
     if (method == 'getChat') {
       final id = parameters['chat_id'];
@@ -477,17 +480,70 @@ final class TelegramTester implements BotApiTransport {
         'accepted_gift_types': _noGifts,
       };
     }
-    if (method.startsWith('send') ||
-        method == 'copyMessage' ||
-        method == 'forwardMessage') {
-      return _sent(parameters).toJson();
-    }
-    if (method.startsWith('editMessage') &&
-        parameters['inline_message_id'] == null) {
-      return _edited(parameters)?.toJson() ?? true;
-    }
-    return true;
+    final result = telegramBotApiResults[method];
+    return switch (result) {
+      'Message' when method.startsWith('edit') =>
+        (_edited(parameters) ?? _sent(parameters)).toJson(),
+      'Message' => _sent(parameters).toJson(),
+      'Message or True' =>
+        parameters['inline_message_id'] == null
+            ? _edited(parameters)?.toJson() ?? true
+            : true,
+      'Array of Message' => [
+        for (final media in parameters['media'] as List<Object?>? ?? const [])
+          _sent({
+            ...parameters,
+            'caption': ?(media is Map<String, Object?>
+                ? media['caption']
+                : null),
+          }).toJson(),
+      ],
+      'MessageId' => {'message_id': _sent(parameters).messageId},
+      'Array of MessageId' => [
+        for (final _ in parameters['message_ids'] as List<Object?>? ?? const [])
+          {'message_id': _sent(parameters).messageId},
+      ],
+      'File' => {
+        'file_id': parameters['file_id'],
+        'file_unique_id': parameters['file_id'],
+        'file_path': 'files/${parameters['file_id']}',
+      },
+      'True' || 'Boolean' || null => true,
+      'Integer' => 0,
+      'String' => '',
+      final type when type.startsWith('Array of ') => const <Object?>[],
+      final type =>
+        _empty[type] ??
+            (throw StateError(
+              'TelegramTester has no answer of its own to $method, which '
+              "returns a $type: script one with respond('$method', ...)",
+            )),
+    };
   }
+
+  // The empty value of the objects the bot's start reads.
+  static const Map<String, Object?> _empty = {
+    'BotName': {'name': ''},
+    'BotDescription': {'description': ''},
+    'BotShortDescription': {'short_description': ''},
+    'MenuButton': {'type': 'default'},
+    'ChatAdministratorRights': {
+      'is_anonymous': false,
+      'can_manage_chat': false,
+      'can_delete_messages': false,
+      'can_manage_video_chats': false,
+      'can_restrict_members': false,
+      'can_promote_members': false,
+      'can_change_info': false,
+      'can_invite_users': false,
+      'can_post_stories': false,
+      'can_edit_stories': false,
+      'can_delete_stories': false,
+      'can_send_welcome_messages': false,
+    },
+    'BotAccessSettings': {'is_access_restricted': false},
+    'StarAmount': {'amount': 0},
+  };
 
   Message _sent(Map<String, Object?> parameters) {
     final chatId = parameters['chat_id'];

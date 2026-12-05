@@ -295,7 +295,7 @@
     {
       "name": "spring.telegram.bot.security.enabled",
       "type": "bool",
-      "description": "Whether each update runs with its sender's authentication, with `from:`, `isChatAdmin()`, `@AuthenticationPrincipal()` and the `telegramUser` bean (the security module). `false` leaves all of it out of the build: a `from:` or an `@AuthenticationPrincipal()` then stops the start.",
+      "description": "Whether each update runs with its sender's authentication, with `from:`, `isChatAdmin()`, `@AuthenticationPrincipal()` and the `telegramUser` bean (the security module). `false` leaves all of it out of the build: a `from:` or an `@AuthenticationPrincipal()` then fails the build, and a `BotRouter` route's `from:` stops the start.",
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart",

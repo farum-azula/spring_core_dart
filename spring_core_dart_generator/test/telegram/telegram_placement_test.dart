@@ -246,6 +246,31 @@ class Payments {
           "b() => ''; }",
       ["take the same updates (@CommandMapping('/note'))"],
     );
+    test("one command with filters of the application's own builds; "
+        'with the same ones, it fails', () async {
+      const filters = '''
+class Weekdays { const Weekdays(); }
+class Weekends { const Weekends(); }
+''';
+      final result = await _build(
+        '$filters@BotController() class Notes { '
+        "@Weekdays() @CommandMapping('/plan') String work() => ''; "
+        "@Weekends() @CommandMapping('/plan') String rest() => ''; }",
+      );
+      expect(result.errors, isEmpty);
+      final same = await _build(
+        '$filters@BotController() class Notes { '
+        "@Weekdays() @CommandMapping('/plan') String work() => ''; "
+        "@Weekdays() @CommandMapping('/plan') String rest() => ''; }",
+      );
+      expect(
+        same.errors,
+        contains(
+          "take the same updates (@CommandMapping('/plan'), with "
+          '@Weekdays())',
+        ),
+      );
+    });
     test('one command in two kinds of chat builds', () async {
       final result = await _build(
         '@BotController() class Notes { '

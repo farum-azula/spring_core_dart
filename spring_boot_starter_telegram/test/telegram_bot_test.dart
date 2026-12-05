@@ -102,6 +102,17 @@ Update _press(String data) => Update.fromJson({
   },
 });
 
+// Passes no update on.
+final class _Dropping implements UpdateInterceptor {
+  const _Dropping();
+
+  @override
+  Future<bool> intercept(
+    GenericMessage<Object?> message,
+    Future<bool> Function() proceed,
+  ) async => false;
+}
+
 IntrospectedMethod<_Bot> _method(
   String name,
   Object mapping, {
@@ -138,6 +149,7 @@ void main() {
   TelegramMessageHandler handlers(
     List<IntrospectedMethod<_Bot>> methods, {
     BotController controller = const BotController(),
+    List<UpdateInterceptor> updateInterceptors = const [],
   }) {
     bot = _Bot();
     recorder = _Recorder();
@@ -157,6 +169,7 @@ void main() {
         limiter: MessageSendLimiter(messagesPerSecond: 1000),
       ),
       botUsername: 'notes_bot',
+      updateInterceptors: updateInterceptors,
     )..afterPropertiesSet();
   }
 
@@ -256,13 +269,37 @@ void main() {
         controller: const BotController(callbackPrefix: 'notes'),
       );
       expect(await telegram.handleUpdate(_press('notes:delete:3')), isTrue);
-      expect(await telegram.handleUpdate(_press('delete:3')), isFalse);
       expect(recorder.calls.single.$1, 'answerCallbackQuery');
       expect(recorder.calls.single.$2, {
         'callback_query_id': 'q1',
         'text': 'Deleted 3',
       });
+      // Without the class's prefix, no route: answered empty.
+      expect(await telegram.handleUpdate(_press('delete:3')), isFalse);
+      expect(recorder.calls.last.$2, {'callback_query_id': 'q1'});
     });
+
+    test('a press no route takes is answered empty', () async {
+      final telegram = handlers([
+        _method('pressed', const CallbackMapping('ping')),
+      ]);
+      expect(await telegram.handleUpdate(_press('other')), isFalse);
+      expect(recorder.calls.single.$1, 'answerCallbackQuery');
+      expect(recorder.calls.single.$2, {'callback_query_id': 'q1'});
+    });
+
+    test(
+      'a press an UpdateInterceptor did not pass on is answered empty',
+      () async {
+        final telegram = handlers(
+          [_method('pressed', const CallbackMapping('ping'))],
+          updateInterceptors: [const _Dropping()],
+        );
+        expect(await telegram.handleUpdate(_press('ping')), isFalse);
+        expect(bot.calls, isEmpty);
+        expect(recorder.calls.single.$2, {'callback_query_id': 'q1'});
+      },
+    );
 
     test('a press no handler answered is answered empty', () async {
       final telegram = handlers([

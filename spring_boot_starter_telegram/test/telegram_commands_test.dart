@@ -80,6 +80,31 @@ void main() {
     });
   });
 
+  test('a command of private chats and groups: in both lists', () async {
+    final registrar = menu(const [
+      CommandMapping(
+        '/list',
+        description: 'The list',
+        chats: [ChatType.private, ChatType.group],
+      ),
+      CommandMapping(
+        '/note',
+        description: 'Add a note',
+        chats: [ChatType.private],
+      ),
+      CommandMapping(
+        '/comment',
+        description: 'Comment',
+        chats: [ChatType.group, ChatType.discussion],
+      ),
+    ]);
+    await start(registrar);
+    expect(telegram.menus, {
+      'all_private_chats': ['/list The list', '/note Add a note'],
+      'all_group_chats': ['/list The list', '/comment Comment'],
+    });
+  });
+
   test('out of the menu: no description, menu: false, a from: no scope '
       'expresses', () async {
     final registrar = menu(const [
