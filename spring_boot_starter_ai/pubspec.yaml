@@ -1,7 +1,7 @@
 name: spring_boot_starter_ai
 description: >-
   Spring AI for spring_boot_dart: ChatClient, advisors, tools, structured output and every model provider on HTTP service clients.
-version: 0.11.1
+version: 0.11.2
 repository: https://github.com/farum-azula/spring_core_dart/tree/main/spring_boot_starter_ai
 documentation: https://farum-azula.org/components
 issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
@@ -16,19 +16,19 @@ environment:
 resolution: workspace
 
 dependencies:
-  spring_boot_dart: ^0.11.1
+  spring_boot_dart: ^0.11.2
   # The JDBC SessionRepository (spring.ai.session.repository.jdbc.*): its
   # DataSource, JdbcTemplate and transactions; no driver inside.
-  spring_boot_starter_data: ^0.11.1
+  spring_boot_starter_data: ^0.11.2
   # Like every Spring Boot starter: logging comes with it.
-  spring_boot_starter_logging: ^0.11.1
+  spring_boot_starter_logging: ^0.11.2
   # Every provider is an HTTP service client of a group of its own.
-  spring_boot_starter_restclient: ^0.11.1
+  spring_boot_starter_restclient: ^0.11.2
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_boot_starter_test: ^0.11.1
-  spring_core_dart_generator: ^0.11.1
+  spring_boot_starter_test: ^0.11.2
+  spring_core_dart_generator: ^0.11.2
   # The SQLite driver of the JDBC SessionRepository's tests: the generator
   # writes its glue into the application of the tests (test/app/).
   sqlite3: ^3.8.0

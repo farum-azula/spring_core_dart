@@ -31,11 +31,11 @@ URI templates, exceptions, interceptors) is in
 
 ```yaml
 dependencies:
-  spring_boot_starter_restclient: ^0.11.1
+  spring_boot_starter_restclient: ^0.11.2
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.11.1   # required: reads your beans and properties
+  spring_core_dart_generator: ^0.11.2   # required: reads your beans and properties
 ```
 
 ```bash

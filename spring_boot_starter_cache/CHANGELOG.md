@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - A cached value an async method returns is wrapped with `Future.syncValue` (faster than `Future.value`, as the analyzer of Dart 3.14.2 asks); nothing changes for its users.

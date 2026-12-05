@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - The README says that a `@RestController` implementing an HTTP service interface serves its calls (the web starter), so a client and a server share one interface.

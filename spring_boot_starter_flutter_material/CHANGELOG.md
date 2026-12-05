@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - No changes of its own; released with the family version 0.11.1.

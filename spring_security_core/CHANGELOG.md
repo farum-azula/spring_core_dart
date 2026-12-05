@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - `@AuthenticationPrincipal` and `@CurrentSecurityContext` are in this package (they were in spring_boot_starter_security, which exports them still): handlers that are not web handlers, a bot's, take them too.

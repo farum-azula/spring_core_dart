@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - **Breaking:** the server half's default for the roles is `spring.security.oauth2.resourceserver.jwt.authorities-claim-expressions=[app_metadata][roles]` (Spring Boot 4.1's key), where it was `authorities-claim-name=app_metadata.roles` (a dotted path the security starter no longer reads); it is left out when the application sets `authorities-claim-name` or `authorities-claim-delimiter`.

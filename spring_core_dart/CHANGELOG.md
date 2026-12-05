@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - `IntrospectedMethod.declaringTypeAnnotations`: the annotations marked `@BeanMethodAnnotation()` on the interface or class that declares a method of a bean's supertype (an HTTP service interface's `@HttpExchange('/notes')` for the controller implementing it), as Spring's `MergedAnnotations` reads the type hierarchy.

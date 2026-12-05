@@ -105,11 +105,11 @@ chapter 7 (single sign-on with Keycloak).
 dependencies:
   flutter:
     sdk: flutter
-  spring_boot_starter_flutter_security: ^0.11.1
+  spring_boot_starter_flutter_security: ^0.11.2
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.11.1
+  spring_core_dart_generator: ^0.11.2
 ```
 
 **One package, one import.** It depends on and re-exports

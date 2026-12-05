@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - `WebFilter`, `WebFilterChain`, `OncePerRequestFilter`, `HandlerMethod`, `MethodParameter` and `HandlerMethodArgumentResolver` moved to spring_web_dart, which this starter re-exports: imports stay, regenerate.

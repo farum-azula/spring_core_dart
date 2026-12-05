@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.2
 
 - Fix: a `BotRouter` function that returns a `Stream` (`async*`) sends each reply as it comes; it stopped the start ("no return value handler takes"), since the router describes a result without its elements: the elements are the first type of a built-in reply they all are.
 - Fix: a press of an inline button no route takes, or that an `UpdateInterceptor` did not pass on, is answered empty after the update, so the user's button stops waiting (`CallbackAutoAnswer.answer`); only a press a handler took was.

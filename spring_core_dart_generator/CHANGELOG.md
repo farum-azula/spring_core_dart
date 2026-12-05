@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.2
 
 - Fix: the Telegram part's check of two handlers of one route counts the annotations of the application's own on a handler and its class (none of the framework's, Dart's or `meta`'s), which a `RouteConditionFactory` bean may read as filters: two `@CommandMapping('/x')` handlers that differ only in them build, as the start accepts them.
 - Fix: a file of `lib/resources/` too large to embed (over 1 MiB) is warned about only when the app cannot read it otherwise: not when `pubspec.yaml` declares it as a Flutter asset (its directory or the file), nor, in an app without Flutter, when `spring.resources.embed.exclude` leaves it out. A file of an excluded directory listed under `flutter: assets:` got "is larger than 1048576 bytes and is not embedded".

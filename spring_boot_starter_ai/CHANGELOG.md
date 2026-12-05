@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - Fix: `LocalChatModel` and `MockChatModel` are observed: their tokens reach the meters and handlers. Each call and each listen of a stream is a `gen_ai.client.operation` observation (provider `local` / `mock`), as the providers' models make, a call once (no longer a stream gathered by `StreamAggregatingChatModel`): in the `observationRegistry:` the constructor is given; else, for a bean, in the context's `ObservationRegistry`, which the model takes itself through `BeanFactoryAware` and finds at its first call; else in none, which costs nothing. A singleton registered by hand (`registerSingleton`) gets no callback: give it `observationRegistry:`. `MockChatModel.respondStream` takes `usage:`, on its last response, as a provider's stream ends.

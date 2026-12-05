@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - `WebFilter`, `WebFilterChain`, `OncePerRequestFilter`, `HandlerMethod`, `MethodParameter` and `HandlerMethodArgumentResolver` are here (they were the web starter's, which re-exports them): a library that does not depend on the web starter (the Telegram starter's Mini App) declares a filter or an argument resolver for the server. Regenerate.

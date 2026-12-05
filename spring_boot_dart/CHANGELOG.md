@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.2
 
 - Docs: `SpringApplication.reload`'s documentation says that a context with asynchronous destroy callbacks (a Flutter app's) restarts with `reloadAsync`; its example no longer calls the synchronous form from Flutter's `reassemble()`.
 

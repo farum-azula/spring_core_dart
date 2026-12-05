@@ -1,3 +1,7 @@
+## 0.11.2
+
+- No changes of its own; released with the family version 0.11.2.
+
 ## 0.11.1
 
 - `Customizer<HttpSecurity>` beans, Spring Security 7's modular configuration: the `httpSecurity` bean applies them, in their order, before the chain's own configuration, so a library adds its filter or its CSRF exemption to every chain (the default one too). The Telegram starter's Mini App uses it.

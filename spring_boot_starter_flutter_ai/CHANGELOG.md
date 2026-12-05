@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.2
 
 - Docs: the README's JSON examples are pretty-printed.
 
