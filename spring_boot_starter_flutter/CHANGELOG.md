@@ -1,3 +1,7 @@
+## 0.11.1
+
+- No changes of its own; released with the family version 0.11.1.
+
 ## 0.11.0
 
 - **Breaking:** `Length` comes from the core; `SizeConstraint`, `DebugOverlayCorner` and `FrameMeterPosition` are removed (`DebugCorner` is the one name).

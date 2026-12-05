@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - The README links its page on farum-azula.org, as the other packages do.
 - The warning about what an instance keeps in memory leaves out a bean that keeps nothing (an empty `IsolateLocalState.isolateLocalState`: an MCP transport without sessions).

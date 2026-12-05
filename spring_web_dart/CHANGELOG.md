@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - `WebFilter`, `WebFilterChain`, `OncePerRequestFilter`, `HandlerMethod`, `MethodParameter` and `HandlerMethodArgumentResolver` are here (they were the web starter's, which re-exports them): a library that does not depend on the web starter (the Telegram starter's Mini App) declares a filter or an argument resolver for the server. Regenerate.
 - `StaticResourceLocations`: a bean of it adds directories to the server's default static resources, after `spring.web.resources.static-locations` (a library's built front).

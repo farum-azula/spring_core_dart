@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - **Breaking:** `management.endpoint.<id>.enabled` and `management.endpoints.enabled-by-default` are no longer read (they stop the start, naming the `access` key, see spring_boot_dart), as Spring Boot 4 replaced them with `management.endpoint.<id>.access` and `management.endpoints.access.default`; `EndpointsProperties.enabledByDefault` and the `enabled` of `HealthEndpointProperties`, `InfoEndpointProperties` and `MappingsEndpointProperties` are gone.
 - **Breaking:** `@Endpoint(enableByDefault: false)` is `@Endpoint(defaultAccess: EndpointAccess.none)`, Spring Boot 4's `defaultAccess`; `ExposableEndpoint.enableByDefault` is `defaultAccess`, and `isEndpointEnabled` takes `defaultAccess`.

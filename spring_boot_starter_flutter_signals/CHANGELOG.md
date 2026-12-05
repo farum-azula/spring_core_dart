@@ -1,3 +1,7 @@
+## 0.11.1
+
+- No changes of its own; released with the family version 0.11.1.
+
 ## 0.11.0
 
 - No changes of its own: its generated code (`lib/spring_gen/`) is regenerated with spring_core_dart_generator 0.11.0.

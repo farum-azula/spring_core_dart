@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - `Customizer<HttpSecurity>` beans, Spring Security 7's modular configuration: the `httpSecurity` bean applies them, in their order, before the chain's own configuration, so a library adds its filter or its CSRF exemption to every chain (the default one too). The Telegram starter's Mini App uses it.
 - `CsrfConfigurer.ignoringRequestMatchersOf(matchers)`: exempts the requests some `RequestMatcher`s match from the CSRF check (Spring's `ignoringRequestMatchers(RequestMatcher...)`).

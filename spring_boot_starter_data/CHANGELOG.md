@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - Ids as Spring Data JDBC gives them, on every store (README, "Ids"):
   - `@Sequence('order_seq', schema:)` on the `@Id`: the repository asks for the sequence's next value before it inserts a new entity whose id is unset (`SequenceDataStore.nextSequenceValue`, `DataStoreCapability.sequences`: PostgreSQL and the memory store; on SQLite and Supabase the repository fails when it is created). `spring.data.jdbc.schema=validate` checks the sequence exists, `create` creates it (`create-drop` drops it). Values are not given back by a rollback. The build refuses `@Sequence` off the `@Id`, on an id that is not an `int`, or with an empty name.

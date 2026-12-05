@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - **Breaking:** `NativeOAuth2LoginService` and `SpaOAuth2LoginService` verify the ID token's signature with the provider's JWK Set by default (a `JwkSetOidcIdTokenDecoder`; the package's beans take the OAuth2 client's `oidcIdTokenDecoder`, which does the same), as Spring's `OidcIdTokenDecoderFactory`; they trusted the token endpoint's TLS before. In a browser (`spa` mode) the provider's JWK Set endpoint must allow the app's origin.
 - **Breaking:** the OAuth 2.0 logins' authentication has `FACTOR_AUTHORIZATION_CODE` (a `FactorGrantedAuthority` issued at the login), as Spring Security 7's `oauth2Login()`; `NativeOAuth2LoginService.restore()` brings it back with the time of the login (the login record keeps it; records written before keep none).

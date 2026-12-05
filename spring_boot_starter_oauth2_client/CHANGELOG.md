@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - **Breaking:** the ID tokens of logins and refreshes are verified by default with the provider's JWK Set, as Spring's `OidcIdTokenDecoderFactory`: the `oidcIdTokenDecoder` bean is a `JwkSetOidcIdTokenDecoder` on the `httpTransport` bean (the JWK Set's host on its allow list: the provider properties' hosts and a discovered provider's `jwks_uri`), and so is the default of `RefreshTokenOAuth2AuthorizedClientProvider` (on the builder's transport with `OAuth2AuthorizedClientProviderBuilder`, else a client per JWK Set host). `TokenEndpointOidcIdTokenDecoder`, which trusted the token endpoint's TLS instead of the signature, is removed. A registration without a `jwk-set-uri` (nor an `issuer-uri` to discover it) now fails its logins with an ID token (`missing_signature_verifier`).
 - `JwkSetOidcIdTokenDecoder` takes a `null` transport (a `RestClient` per JWK Set host) and a `validatorFactory` (Spring's `setJwtValidatorFactory`); a registration without a JWK Set URI fails with `missing_signature_verifier` (`JwkSetOidcIdTokenDecoder.missingSignatureVerifierErrorCode`), as Spring, where it was `invalid_id_token`.

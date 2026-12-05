@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - `IntrospectedMethod.declaringTypeAnnotations`: the annotations marked `@BeanMethodAnnotation()` on the interface or class that declares a method of a bean's supertype (an HTTP service interface's `@HttpExchange('/notes')` for the controller implementing it), as Spring's `MergedAnnotations` reads the type hierarchy.
 - `IsolateInfo.processSecret`: random bytes drawn once for the process, the same in every isolate of a pool (the `IsolateTaskExecutor`'s and the web server's give theirs to each isolate they start), for a key that must open in one isolate what another sealed when no secret is configured. `IsolateLocalState.isolateLocalState` may be empty: a bean that keeps nothing in its configuration is left out of the warnings.

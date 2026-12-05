@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - **Breaking:** `logging.file.max-size`, `logging.file.max-history`, `logging.file.total-size-cap` and `logging.file.clean-history-on-start` stop the start, naming the `logging.file.rolling-policy.*` key each is now, as the other renamed keys do (spring_boot_dart), where they were ignored with a warning.
 

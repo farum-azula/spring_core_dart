@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - `@RateLimiter` is here (it was the web starter's): the web starter reads it on controllers, the Telegram starter on a bot's handlers. `spring_boot_starter_web` re-exports it, so its users' imports stay; regenerate.
 

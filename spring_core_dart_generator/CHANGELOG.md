@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - Fix, regenerate: `spring_metadata.json` describes a nested property class of several constructors whose fields are final (the AI starter's OpenAI `response-format`) by the parameters of the constructor its introspection makes it with (its `@JsonCreator` one, else the unnamed one); it had no keys.
 - A web page extension point (`WebPagePart`, `webPageParts`): a package's part writes a block into a Flutter app's `web/index.html` head (before the swipe block, rewritten each build, removed when it gives none), with what the development server's Content-Security-Policy must allow for it, and may require the swipe block.

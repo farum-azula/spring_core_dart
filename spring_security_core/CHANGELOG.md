@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - `@AuthenticationPrincipal` and `@CurrentSecurityContext` are in this package (they were in spring_boot_starter_security, which exports them still): handlers that are not web handlers, a bot's, take them too.
 - `FactorGrantedAuthority` and `FactorGrantedAuthorityBuilder`, Spring Security 7's multi-factor authorities (`withAuthority`, `withFactor`, `fromAuthority`, `fromFactor`, `issuedAt`, the `FACTOR_*` constants; equal by name and time; `toString` as Spring's).

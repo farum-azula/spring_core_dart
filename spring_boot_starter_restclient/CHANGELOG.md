@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - The README says that a `@RestController` implementing an HTTP service interface serves its calls (the web starter), so a client and a server share one interface.
 

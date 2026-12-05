@@ -1,3 +1,7 @@
+## 0.11.1
+
+- No changes of its own; released with the family version 0.11.1.
+
 ## 0.11.0
 
 - **Breaking:** the validation constraint `Size` is `Length` (see spring_core_dart).

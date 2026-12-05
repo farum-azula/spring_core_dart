@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - `WebFilter`, `WebFilterChain`, `OncePerRequestFilter`, `HandlerMethod`, `MethodParameter` and `HandlerMethodArgumentResolver` moved to spring_web_dart, which this starter re-exports: imports stay, regenerate.
 - `HandlerMethodArgumentResolver` beans are used besides the resolvers of `WebMvcConfigurer.addArgumentResolvers`, before them (as `WebFilter` beans are).

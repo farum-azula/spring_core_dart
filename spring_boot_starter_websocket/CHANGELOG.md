@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.1
 
 - A connection or reply that is already there is wrapped with `Future.syncValue` (faster than `Future.value`, as the analyzer of Dart 3.14.2 asks); nothing changes for its users.
 
