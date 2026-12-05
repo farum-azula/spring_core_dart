@@ -47,6 +47,10 @@
 //   flutter          any Flutter package
 //   family           a published Dart package of the family (the
 //                    applications of tool/check_app_dependencies.dart)
+//   code             any package affected, a Flutter one too: `false`
+//                    when only documentation changed, which builds and
+//                    tests nothing (the generated code and the coverage
+//                    are not checked again)
 //   test_paths       the test folders to run instead of a package's whole
 //                    test/ (comma-separated `<package>/test/<part>`, for
 //                    tool/test_all.dart --test-paths): the parts of the
@@ -234,6 +238,7 @@ Future<void> main(List<String> args) async {
         'telegram_notes_app=$telegramNotesApp',
         'flutter=$anyFlutter',
         'family=${familyAffected(affected)}',
+        'code=${affected.isNotEmpty}',
         'test_paths=${testPaths.join(',')}',
         '',
       ].join('\n'),

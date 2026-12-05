@@ -57,6 +57,7 @@ jobs:
       supabase_example: ${{ steps.affected.outputs.supabase_example }}
       telegram_notes_app: ${{ steps.affected.outputs.telegram_notes_app }}
       family: ${{ steps.affected.outputs.family }}
+      code: ${{ steps.affected.outputs.code }}
       test_paths: ${{ steps.affected.outputs.test_paths }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,8 +79,11 @@ jobs:
 
   # The quality gate (a required status check: keep the job's name):
   # formatting, the analyzer with very_good_analysis, and the tests of the
-  # published Dart packages with line coverage that may not drop.
+  # published Dart packages with line coverage that may not drop. The job
+  # always runs and reports; its tests (about two hours) only when a
+  # workspace package is affected, not for a change of documentation.
   quality:
+    needs: changes
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,6 +129,7 @@ jobs:
       # drop: --min-coverage fails the step below the minimum, or when no
       # line was found.
       - name: Tests with coverage
+        if: needs.changes.outputs.packages != ''
         # The coverage of today (89.94 % of the lines on a local run, the
         # generated code left out by tool/coverage.dart): it may rise, not
         # drop. Raise it to CI's own figure, rounded down, once a run shows
@@ -228,8 +233,11 @@ jobs:
   # with all the others, against local servers. The packages' own examples
   # (example/example.dart on pub.dev) are Spring Boot applications written
   # by the generator. Two machines, about 2 minutes of builds each.
+  # Not for a change of documentation alone, which generates nothing.
   generated:
     name: Generated code is up to date (${{ matrix.part }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-26.04
     strategy:
       fail-fast: false

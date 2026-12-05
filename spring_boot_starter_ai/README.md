@@ -627,7 +627,8 @@ bills by them): `promptTokens` (cached ones included),
 `cacheReadInputTokens` and `cacheWriteInputTokens` (`null` when the
 provider does not say), and `nativeUsage`, the provider's own object.
 The usage of a call that ran tools is every round of the tool loop added
-up. A stream's usage is in its last response.
+up. A stream's usage is in its last response. Streams, every call and
+the totals: [How many tokens were spent](#how-many-tokens-were-spent).
 
 `rateLimit` is an `AiRateLimit` (`requestsLimit`, `requestsRemaining`,
 `requestsReset`, `tokensLimit`, `tokensRemaining`, `tokensReset`, each
@@ -1977,7 +1978,10 @@ the adapter is your own, a few dozen lines on `LocalChatModel`, and as a
 - **one generation at a time**: `stream` queues the generations, and a
   stream takes its turn when it is listened to, so a stream nobody
   listens to holds up no other; `call` is the stream gathered;
-- **a prompt it cannot take refused at once**, before the engine runs.
+- **a prompt it cannot take refused at once**, before the engine runs;
+- **observations** as the providers' models make (provider `local`): a
+  `Usage` on the last response of `generate` reaches the meters
+  ([How many tokens were spent](#how-many-tokens-were-spent)).
 
 `SnapshotsToDeltas` turns an engine that writes growing snapshots of its
 answer (`He`, `Hello`, `Hello wor`) into the deltas a `ChatModel` streams
@@ -5320,16 +5324,233 @@ class TokenLog extends ObservationHandler {
 }
 ```
 
-### The token usage metric
+### How many tokens were spent
 
-With an `AiMeterRegistry` bean, every chat, embedding, image,
-transcription, speech and decision model call adds its tokens to the
-counter `gen_ai.client.token.usage`, tagged by `gen_ai.token.type`
-(`input`, `output`, `total`) and the observation's tags. Without one,
-nothing is counted. A `SimpleAiMeterRegistry` bean keeps the counters in
-memory (`counters`, each an `AiCounter` with `name`, `tags` and `count`);
-a registry of your own implements `increment` to send them to your
-metrics.
+| To know | Read |
+|---|---|
+| One answer's tokens | `metadata.usage` of `call().chatResponse()`, every tool round added up |
+| One stream's | `metadata.usage` of its last response |
+| Each model call's, as it ends | An `ObservationHandler` bean |
+| The totals since the start | An `AiMeterRegistry` bean |
+
+**A stream.** Providers tell the usage at the end: the last response
+holds it, with tools every round added up (a response before it may
+hold one round's):
+
+```dart
+import 'dart:io';
+
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+Future<Usage> tellAStory(ChatClient chat) async {
+  var usage = Usage.empty;
+  final responses = chat.prompt('Tell a short story.').stream().chatResponse();
+  await for (final response in responses) {
+    stdout.write(response.text);
+    usage = response.metadata.usage; // the last response's is the stream's
+  }
+  return usage;
+}
+```
+
+OpenAI's Chat Completions asks for it (`stream_options.include_usage`)
+unless `spring.ai.openai.chat.stream-options.include-usage` is `false`
+(`OpenAiStreamOptions(includeUsage: false)` in code). The Responses API, Anthropic, Google GenAI and Ollama send it
+unasked. DeepSeek and Mistral AI are asked nothing; the usage on their
+last chunk is read. A server that sends none leaves `Usage.empty`. A
+stream cancelled or failed before its end has no usage: nothing counts
+it.
+
+**Each call.** An `ObservationHandler` is told of each model call as it
+stops: a stream once, at its end; a tool loop once per round. `TokenLog`
+above reads the keys; `ChatModelObservationContext.of(context)?.response?.metadata.usage`
+is the same as a `Usage`. A bean sees the starter's models; a model made
+in code reports to the registry it is given:
+
+```dart
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+/// Ollama made in code: logged by TokenLog (above), counted into meters.
+OllamaChatModel countedOllama(
+  OllamaApi api,
+  OllamaProperties properties,
+  ObjectMapper mapper,
+  SimpleAiMeterRegistry meters,
+) => OllamaChatModel(
+  api,
+  properties.chat.toOptions(),
+  mapper,
+  observationRegistry: ObservationRegistry(
+    handlers: [TokenLog(), ChatModelMeterObservationHandler(meters)],
+  ),
+);
+```
+
+**The totals.** With an `AiMeterRegistry` bean, every chat, embedding,
+image, transcription, speech and decision model call adds its tokens to
+the counter `gen_ai.client.token.usage`, once per `gen_ai.token.type`
+(`input`, `output`, `total`), tagged with its observation's
+low-cardinality tags (above). Without one, no meter handler is made and
+nothing is counted. `SimpleAiMeterRegistry` keeps the counters in memory:
+`count(name, [tags])` adds up those whose tags include the ones given;
+`counters` lists each `AiCounter` (`name`, `tags`, `count`).
+
+```dart
+// lib/token_report.dart
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+@Configuration()
+class TokenMeters {
+  @Bean()
+  SimpleAiMeterRegistry aiMeters() => SimpleAiMeterRegistry();
+}
+
+@Component()
+class TokenReport {
+  TokenReport(this._meters);
+
+  final SimpleAiMeterRegistry _meters;
+
+  static const _usage = 'gen_ai.client.token.usage';
+
+  num get total => _meters.count(_usage, {'gen_ai.token.type': 'total'});
+
+  num outputOf(String provider) => _meters.count(_usage, {
+    'gen_ai.token.type': 'output',
+    'gen_ai.operation.name': 'chat',
+    'gen_ai.system': provider, // anthropic, openai, ollama, ...
+  });
+}
+```
+
+A registry of your own sends the counts to your metrics:
+
+```dart
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+/// Stands for your metrics library's API, a bean of yours.
+abstract interface class Metrics {
+  void add(String name, num value, Map<String, String> tags);
+}
+
+@Component()
+class MetricsAiMeterRegistry implements AiMeterRegistry {
+  MetricsAiMeterRegistry(this._metrics);
+
+  final Metrics _metrics;
+
+  @override
+  void increment(
+    String name,
+    num amount, {
+    required Map<String, String> tags,
+    String? description,
+  }) => _metrics.add(name, amount, tags);
+}
+```
+
+**Models of your own.** `LocalChatModel` (provider `local`) and
+`MockChatModel` (`mock`) are observed like the providers' models: in the
+`observationRegistry:` they are given, else, as beans, in the context's,
+else in none. An on-device adapter reports its engine's counts with a
+`Usage` on the last response of `generate`; a test scripts them with
+`respond(text, usage:)` or `respondStream(chunks, usage:)`. A
+`ChatModel` written from scratch runs its calls in
+`ChatModelObservations`, as the providers' models do:
+
+```dart
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+/// Stands for your backend's client, a bean of yours.
+abstract interface class LibraryApi {
+  Future<ChatResponse> call(Prompt prompt);
+  Stream<ChatResponse> stream(Prompt prompt);
+}
+
+@Component()
+class BackendChatModel implements ChatModel {
+  BackendChatModel(this._api, ObservationRegistry registry)
+    : _observations = ChatModelObservations('backend', registry: registry);
+
+  final LibraryApi _api;
+  final ChatModelObservations _observations;
+
+  @override
+  ChatOptions get defaultOptions => const ChatOptions();
+
+  @override
+  Future<ChatResponse> call(Prompt prompt) =>
+      _observations.call(prompt, defaultOptions, () => _api.call(prompt));
+
+  @override
+  Stream<ChatResponse> stream(Prompt prompt) =>
+      _observations.stream(prompt, defaultOptions, () => _api.stream(prompt));
+}
+```
+
+A test, with the `Librarian` of [Testing](#testing) and `TokenReport` in
+`lib/token_report.dart`, as a function:
+
+```dart
+// test/token_report_test.dart
+import 'package:library_app/librarian.dart';
+import 'package:library_app/token_report.dart';
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import '../bin/spring_gen/main.spring.dart'; // springApplication
+
+void main() {
+  final model = MockChatModel();
+  final app = springBootTest(
+    springApplication,
+    overrides: [BeanOverride<ChatModel>(model)],
+  );
+
+  test('the report counts what a recommendation spent', () async {
+    model.respond('Dune.', usage: const Usage(promptTokens: 9));
+    await app.getBean<Librarian>().recommend('rainy');
+    expect(app.getBean<TokenReport>().total, 9);
+  });
+}
+```
+
+As a class:
+
+```dart
+// test/token_report_class_test.dart
+import 'package:library_app/librarian.dart';
+import 'package:library_app/token_report.dart';
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/token_report_class.test.spring.dart'; // generated
+
+@SpringBootTest()
+class TokenReportTest {
+  @TestBean(type: ChatModel)
+  final model = MockChatModel();
+
+  @Autowired()
+  late Librarian librarian;
+
+  @Autowired()
+  late TokenReport report;
+
+  @Test()
+  Future<void> countsAStreamedRecommendation() async {
+    model.respondStream(['Du', 'ne'], usage: const Usage(promptTokens: 9));
+    await librarian.recommendStreaming('quiet').drain<void>();
+    expect(report.total, 9);
+  }
+}
+
+void main() => runSpringTests();
+```
 
 ### Logging the content
 
@@ -5564,7 +5785,7 @@ form) uses `springBootTest(...)` with `testWidgets`.
 |---|---|
 | `respond(text, {category, usage})` | Scripts a text answer, ended for `category` (`completed` by default) |
 | `respondToolCalls(calls)` | Scripts tool calls (`ToolCallPart`s), ended for `toolCall` |
-| `respondStream(chunks, {category})` | Scripts a stream of text pieces; a call gets them gathered |
+| `respondStream(chunks, {category, usage})` | Scripts a stream of text pieces, `usage` on the last; a call gets them gathered |
 | `respondWith(response)` / `respondBy((prompt) => ...)` | A `ChatResponse` as it is / computed from the prompt |
 | `prompts` / `lastPrompt` | Every prompt asked / the last (a `StateError` before the first) |
 | `reset()` | Forgets the script and the prompts |

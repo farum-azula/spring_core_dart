@@ -38,6 +38,7 @@ validated, never a map of JSON.
 - [The conversation](#the-conversation)
 - [The view](#the-view)
 - [Sessions and history](#sessions-and-history)
+- [The tokens a conversation spent](#the-tokens-a-conversation-spent)
 - [Small models](#small-models)
 - [Media](#media)
 - [An agent elsewhere](#an-agent-elsewhere)
@@ -2161,6 +2162,410 @@ The surfaces' data model goes with the latest user message only, so the
 history does not grow with it.
 
 More: [The conversation](https://farum-azula.org/components/spring-boot-starter-flutter-ai/conversation).
+
+## The tokens a conversation spent
+
+**Why.** A provider bills by tokens, and every turn sends the catalog's
+prompt and the history again, so the count of input tokens grows with
+each turn (the catalog's prompt alone is about 4k tokens for the example
+app's four components, the basic catalog left out). The AI starter
+counts the tokens of every model call into the application's
+`AiMeterRegistry` bean, when there is one
+(see the AI starter's
+[How many tokens were spent](../spring_boot_starter_ai/README.md#how-many-tokens-were-spent)).
+Make that bean a state bean of the Flutter starter, and a Spring widget
+shows the counts as they grow.
+
+What is counted, and when:
+
+- Every model call of the application, as its reply ends: each turn the
+  user sends, each turn the conversation sends on its own (an action, an
+  error turn), each round of tools, and any other call of the app (an
+  embedding of a RAG advisor too: its `gen_ai.operation.name` tag is
+  `embedding`, a turn's is `chat`).
+- The counts change when a reply ends, not while it streams: the
+  providers tell the usage at the end of the stream (Ollama in its last
+  line, so a local model's counts are real too). An on-device
+  `LocalChatModel` adapter is counted the same way, from the `Usage` its
+  last response carries.
+- A reply cut off (`cancel()`, a request that failed) has no usage, and
+  is not counted.
+- The meter has no tag of the conversation: in an app whose only model
+  calls are the conversation's, the counts are the conversation's.
+  `reset()` below starts again at zero, for a new conversation.
+
+### Example
+
+Declarative: the counter is a `@ChangeNotifierComponent` that implements
+`AiMeterRegistry`. The starter's meter handler calls `increment` on the
+bean the container hands out, its proxy, which notifies after it; a
+`SpringStatelessWidget` whose `build` reads the getters rebuilds then.
+
+```dart
+// lib/library/conversation_tokens.dart
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+/// The tokens the models spent since the last reset.
+@ChangeNotifierComponent()
+class ConversationTokens implements AiMeterRegistry {
+  int _input = 0;
+  int _output = 0;
+  int _total = 0;
+
+  /// The tokens the models read: the prompts, cached ones included.
+  int get input => _input;
+
+  /// The tokens the models wrote, reasoning included.
+  int get output => _output;
+
+  /// Both, as the providers count them.
+  int get total => _total;
+
+  @override
+  void increment(
+    String name,
+    num amount, {
+    required Map<String, String> tags,
+    String? description,
+  }) {
+    if (name != 'gen_ai.client.token.usage') {
+      return;
+    }
+    switch (tags['gen_ai.token.type']) {
+      case 'input':
+        _input += amount.toInt();
+      case 'output':
+        _output += amount.toInt();
+      case 'total':
+        _total += amount.toInt();
+    }
+  }
+
+  /// Starts again at zero, for a new conversation.
+  void reset() {
+    _input = 0;
+    _output = 0;
+    _total = 0;
+  }
+}
+```
+
+```dart
+// lib/library/token_bar.dart
+import 'package:library_app/library/conversation_tokens.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+/// The tokens spent, and a button that starts again at zero.
+class TokenBar extends SpringStatelessWidget<(ConversationTokens,)> {
+  const TokenBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final (tokens,) = beans;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '${tokens.input} in · ${tokens.output} out · '
+          '${tokens.total} tokens',
+        ),
+        IconButton(
+          tooltip: 'Reset',
+          icon: const Icon(Icons.restart_alt),
+          onPressed: tokens.reset,
+        ),
+      ],
+    );
+  }
+}
+```
+
+The bar goes anywhere under the application, here in the app bar of a
+page that shows the `Librarian`'s conversation of
+[The conversation](#the-conversation):
+
+```dart
+// lib/library/library_page.dart
+import 'package:library_app/library/librarian.dart';
+import 'package:library_app/library/token_bar.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+/// The conversation, with the tokens it spent in the app bar.
+class LibraryPage extends SpringStatelessWidget<(Librarian,)> {
+  const LibraryPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final (librarian,) = beans;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Library'), actions: const [TokenBar()]),
+      body: Column(
+        children: [
+          Expanded(child: A2uiConversationView(librarian.conversation)),
+          TextField(onSubmitted: librarian.conversation.send),
+        ],
+      ),
+    );
+  }
+}
+```
+
+A count rebuilds the bar only: the page does not list the counter. With
+the `ConversationTokens` bean in the app, the AI starter makes its
+`chatModelMeterObservationHandler`, and the models of `spring.ai.*`
+report to it.
+
+Programmatic: a `ChangeNotifier` of your own, and a model made in code
+whose own registry counts into it. The page makes the model from the AI
+starter's Ollama beans (`spring.ai.model.chat: ollama`, as in the
+[Quick start](#quick-start)) and shows the counts with a
+`ListenableBuilder`:
+
+```dart
+// lib/library/token_count.dart
+import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+/// The same counts in a ChangeNotifier of its own, made in code.
+class TokenCount extends ChangeNotifier implements AiMeterRegistry {
+  int input = 0, output = 0, total = 0;
+
+  @override
+  void increment(
+    String name,
+    num amount, {
+    required Map<String, String> tags,
+    String? description,
+  }) {
+    if (name != 'gen_ai.client.token.usage') {
+      return;
+    }
+    switch (tags['gen_ai.token.type']) {
+      case 'input':
+        input += amount.toInt();
+      case 'output':
+        output += amount.toInt();
+      case 'total':
+        total += amount.toInt();
+    }
+    notifyListeners();
+  }
+
+  void reset() {
+    input = output = total = 0;
+    notifyListeners();
+  }
+}
+```
+
+```dart
+// lib/library/counted_library_page.dart
+import 'package:library_app/library/token_count.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+/// The beans of [CountedLibraryPage].
+typedef CountedLibraryPageBeans = (
+  OllamaApi,
+  OllamaProperties,
+  ObjectMapper,
+  A2uiCatalog,
+);
+
+/// A page that makes its own model, conversation and counter.
+class CountedLibraryPage extends SpringStatefulWidget<CountedLibraryPageBeans> {
+  const CountedLibraryPage({super.key});
+
+  @override
+  State<CountedLibraryPage> createState() => _CountedLibraryPageState();
+}
+
+class _CountedLibraryPageState
+    extends SpringState<CountedLibraryPage, CountedLibraryPageBeans> {
+  final tokens = TokenCount();
+  late final A2uiConversation conversation;
+
+  @override
+  void initState() {
+    super.initState();
+    final (
+      api,
+      properties,
+      mapper,
+      catalog,
+    ) = beans;
+    // The model's own registry: its calls are counted into tokens.
+    final model = OllamaChatModel(
+      api,
+      properties.chat.toOptions(),
+      mapper,
+      observationRegistry: ObservationRegistry(
+        handlers: [ChatModelMeterObservationHandler(tokens)],
+      ),
+    );
+    conversation = A2uiConversation(ChatClient.create(model), catalog);
+  }
+
+  @override
+  void dispose() {
+    conversation.dispose();
+    tokens.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: ListenableBuilder(
+        listenable: tokens,
+        builder: (context, _) => Text(
+          '${tokens.input} in · ${tokens.output} out · '
+          '${tokens.total} tokens',
+        ),
+      ),
+      actions: [
+        IconButton(
+          tooltip: 'Reset',
+          icon: const Icon(Icons.restart_alt),
+          onPressed: tokens.reset,
+        ),
+      ],
+    ),
+    body: Column(
+      children: [
+        Expanded(child: A2uiConversationView(conversation)),
+        TextField(onSubmitted: conversation.send),
+      ],
+    ),
+  );
+}
+```
+
+The model's own registry sees this page's model only: the application's
+`AiMeterRegistry` bean, if any, does not count its calls, and this
+counter counts no other model's.
+
+### Tests
+
+`MockChatModel` is observed like a provider's model (as a
+`LocalChatModel` adapter is): replacing the `ChatModel` bean, it reports
+to the application's `ObservationRegistry`, where the starter's meter
+handler counts into the `ConversationTokens` bean.
+`respondStream(chunks, usage:)` scripts a streamed reply with its usage
+on the last response, as a provider's stream ends. A widget test checks
+the numbers on screen, with the `Librarian` of
+[The conversation](#the-conversation):
+
+```dart
+// test/token_bar_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:library_app/library/librarian.dart';
+import 'package:library_app/library/token_bar.dart';
+import 'package:library_app/spring_gen/main.spring.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+
+void main() {
+  final model = MockChatModel();
+  final app = springBootTest(
+    springApplication,
+    overrides: [BeanOverride<ChatModel>(model)], // in place of the provider's
+  );
+
+  setUp(() {
+    app.markDirty(); // fresh beans for every test: the counts at zero
+    model.reset();
+  });
+
+  testWidgets('the tokens of each reply on screen, and a reset', (
+    tester,
+  ) async {
+    final conversation = app.getBean<Librarian>().conversation;
+    await tester.pumpWidget(
+      SpringScope(
+        applicationContext: app.context,
+        child: const MaterialApp(home: Scaffold(body: TokenBar())),
+      ),
+    );
+    expect(find.text('0 in · 0 out · 0 tokens'), findsOneWidget);
+
+    model.respondStream(
+      ['Dune, ', 'by Frank Herbert.'],
+      usage: const Usage(promptTokens: 1200, completionTokens: 80),
+    );
+    await tester.runAsync(() => conversation.send('A book for the rain?'));
+    await tester.pump();
+    expect(find.text('1200 in · 80 out · 1280 tokens'), findsOneWidget);
+
+    await tester.runAsync(() => conversation.send('And another?'));
+    await tester.pump();
+    expect(find.text('2400 in · 160 out · 2560 tokens'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Reset'));
+    await tester.pump();
+    expect(find.text('0 in · 0 out · 0 tokens'), findsOneWidget);
+  });
+}
+```
+
+`send` completes when the turn has ended, so the counts are in once it
+does; the second reply is the script's last answer, repeated.
+
+A widget test has no class form, but the counter does. As a
+`@SpringBootTest` class, the generator writing its runner into
+`test/spring_gen/`:
+
+```dart
+// test/conversation_tokens_class_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:library_app/library/conversation_tokens.dart';
+import 'package:library_app/library/librarian.dart';
+import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+
+import 'spring_gen/conversation_tokens_class.test.spring.dart';
+
+@SpringBootTest()
+class ConversationTokensTest {
+  @TestBean(type: ChatModel) // in place of the provider's
+  final model = MockChatModel();
+
+  @Autowired()
+  late Librarian librarian;
+
+  @Autowired()
+  late ConversationTokens tokens;
+
+  @BeforeEach()
+  void reset() {
+    model.reset();
+    tokens.reset();
+  }
+
+  @Test()
+  Future<void> countsEachStreamedReply() async {
+    model.respondStream(
+      ['Dune, ', 'by Frank Herbert.'],
+      usage: const Usage(promptTokens: 1200, completionTokens: 80),
+    );
+    await librarian.conversation.send('A book for the rain?');
+    expect((tokens.input, tokens.output, tokens.total), (1200, 80, 1280));
+  }
+}
+
+void main() {
+  // No testWidgets in the file: set up Flutter's binding for the beans.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  runSpringTests();
+}
+```
+
+More: [The tokens a conversation spent](https://farum-azula.org/components/spring-boot-starter-flutter-ai/conversation#the-tokens-a-conversation-spent).
 
 ## Small models
 
