@@ -71,7 +71,22 @@ management.endpoint.health.show-details=always
 
 ```console
 $ curl localhost:8080/actuator/health
-{"status":"UP","components":{"diskSpace":{"status":"UP","details":{"total":499963174912,"free":91300605952,"threshold":10485760,"path":"/srv/shop/.","exists":true}},"ping":{"status":"UP"}}}
+{
+  "status": "UP",
+  "components": {
+    "diskSpace": {
+      "status": "UP",
+      "details": {
+        "total": 499963174912,
+        "free": 91300605952,
+        "threshold": 10485760,
+        "path": "/srv/shop/.",
+        "exists": true
+      }
+    },
+    "ping": {"status": "UP"}
+  }
+}
 ```
 
 ## The endpoints
@@ -111,11 +126,26 @@ and `HEAD` is a `405`.
 ### The discovery page
 
 ```json
-{"_links": {
-  "self": {"href": "http://localhost:8080/actuator", "templated": false},
-  "health": {"href": "http://localhost:8080/actuator/health", "templated": false},
-  "health-path": {"href": "http://localhost:8080/actuator/health/{*path}", "templated": true},
-  "info": {"href": "http://localhost:8080/actuator/info", "templated": false}}}
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/actuator",
+      "templated": false
+    },
+    "health": {
+      "href": "http://localhost:8080/actuator/health",
+      "templated": false
+    },
+    "health-path": {
+      "href": "http://localhost:8080/actuator/health/{*path}",
+      "templated": true
+    },
+    "info": {
+      "href": "http://localhost:8080/actuator/info",
+      "templated": false
+    }
+  }
+}
 ```
 
 ## Health
@@ -225,24 +255,58 @@ follow `management.info.defaults.enabled`. The `BuildProperties` and
 `InfoContributor` bean of the application adds its own details.
 
 ```json
-{"git": {"branch": "main", "commit": {"id": "4faa522", "time": "2026-11-04T18:02:11Z"}},
- "build": {"name": "shop", "version": "1.4.0", "time": "2026-11-05T09:12:44Z"}}
+{
+  "git": {
+    "branch": "main",
+    "commit": {"id": "4faa522", "time": "2026-11-04T18:02:11Z"}
+  },
+  "build": {
+    "name": "shop",
+    "version": "1.4.0",
+    "time": "2026-11-05T09:12:44Z"
+  }
+}
 ```
 
 ## Mappings
 
 ```json
-{"contexts": {"application": {"mappings": {
-  "dispatcherHandlers": {"webHandler": [
-    {"predicate": "{GET [/api/books/{isbn}], produces [application/json]}",
-     "handler": "BookController#find(String)",
-     "details": {"handlerMethod": {"className": "BookController", "name": "find",
-       "descriptor": "(String isbn) -> Future<Book>"},
-       "requestMappingConditions": {"consumes": [], "headers": [], "methods": ["GET"],
-       "params": [], "patterns": ["/api/books/{isbn}"],
-       "produces": [{"mediaType": "application/json", "negated": false}]}}},
-    {"predicate": "/**", "handler": "ResourceWebHandler [resources:static/, resources:public/]"}]}},
-  "parentId": null}}}
+{
+  "contexts": {
+    "application": {
+      "mappings": {
+        "dispatcherHandlers": {
+          "webHandler": [
+            {
+              "predicate": "{GET [/api/books/{isbn}], produces [application/json]}",
+              "handler": "BookController#find(String)",
+              "details": {
+                "handlerMethod": {
+                  "className": "BookController",
+                  "name": "find",
+                  "descriptor": "(String isbn) -> Future<Book>"
+                },
+                "requestMappingConditions": {
+                  "consumes": [],
+                  "headers": [],
+                  "methods": ["GET"],
+                  "params": [],
+                  "patterns": ["/api/books/{isbn}"],
+                  "produces": [{"mediaType": "application/json", "negated": false}]
+                }
+              }
+            },
+            {
+              "predicate": "/**",
+              "handler": "ResourceWebHandler [resources:static/, resources:public/]"
+            }
+          ]
+        }
+      },
+      "parentId": null
+    }
+  }
+}
 ```
 
 Every `MappingDescriptions` bean adds its key: the web starter's

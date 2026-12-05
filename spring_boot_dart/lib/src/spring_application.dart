@@ -764,13 +764,15 @@ class SpringApplication {
   /// `false` to skip them. The default `true` matches Spring Boot
   /// DevTools, which runs them after every restart.
   ///
+  /// [running] is closed with `close()`, which cannot await a destroy
+  /// callback that returns a `Future`: a context with such beans (a
+  /// Flutter app's starters have them) restarts with [reloadAsync]
+  /// instead, as `SpringApplicationWidget` does after a hot reload.
+  ///
   /// ```dart
-  /// // Flutter, in the root widget's State:
-  /// @override
-  /// void reassemble() {
-  ///   super.reassemble();
-  ///   context = reloadApplication(context); // generated
-  /// }
+  /// context = reloadApplication(context); // generated
+  /// // or, for beans whose destroy callbacks are asynchronous:
+  /// context = await reloadApplicationAsync(context); // generated
   /// ```
   ConfigurableApplicationContext reload(
     ConfigurableApplicationContext running, {

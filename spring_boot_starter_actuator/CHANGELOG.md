@@ -1,3 +1,7 @@
+## Unreleased
+
+- Docs: the README's JSON examples are pretty-printed.
+
 ## 0.11.1
 
 - **Breaking:** the liveness and readiness probes are on by default on every platform, as in Spring Boot 4 (`management.endpoint.health.probes.enabled`, before only on Kubernetes and Cloud Foundry): the health report lists the `liveness` and `readiness` groups, and its status includes the `livenessState` and `readinessState` indicators.

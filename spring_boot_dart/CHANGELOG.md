@@ -1,3 +1,7 @@
+## Unreleased
+
+- Docs: `SpringApplication.reload`'s documentation says that a context with asynchronous destroy callbacks (a Flutter app's) restarts with `reloadAsync`; its example no longer calls the synchronous form from Flutter's `reassemble()`.
+
 ## 0.11.1
 
 - `@RateLimiter` is here (it was the web starter's): the web starter reads it on controllers, the Telegram starter on a bot's handlers. `spring_boot_starter_web` re-exports it, so its users' imports stay; regenerate.

@@ -666,10 +666,7 @@ class SpringBuilder implements Builder {
     if (assets != null) {
       final missing = {
         for (final path in left)
-          if (!assets.contains('lib/resources/$path') &&
-              !assets.contains(
-                '${p.url.dirname('lib/resources/$path')}/',
-              ))
+          if (!_isFlutterAsset(assets, 'lib/resources/$path'))
             '${p.url.dirname('lib/resources/$path')}/',
       }.toList()..sort();
       if (missing.isNotEmpty) {
@@ -774,6 +771,12 @@ class SpringBuilder implements Builder {
     ];
   }
 
+  // Whether pubspec.yaml's flutter: assets: has the file at [path]
+  // (package-relative): the file, or its directory (whose own files only
+  // are assets, not its subdirectories').
+  static bool _isFlutterAsset(Set<String> assets, String path) =>
+      assets.contains(path) || assets.contains('${p.url.dirname(path)}/');
+
   // The configuration the start reads at once: never left out.
   static bool _isConfiguration(String path) =>
       path.startsWith('config/') ||
@@ -825,9 +828,10 @@ class SpringBuilder implements Builder {
   /// templates, messages). Embedding them makes `resources:` work on every
   /// platform without declaring Flutter assets. Text files are kept as
   /// text, other files are base64-encoded, and files above
-  /// [_maxEmbeddedBytes] are skipped, with a warning unless [warn] is
-  /// `false` (another builder reading the same files, which the main
-  /// builder already warns about).
+  /// [_maxEmbeddedBytes] are skipped, with a warning when the app cannot
+  /// read them otherwise (see [_warnTooLarge]) unless [warn] is `false`
+  /// (another builder reading the same files, which the main builder
+  /// already warns about).
   ///
   /// An application whose `main` is outside `lib/` (`example/`,
   /// `example/shop/bin/`, `tool/demo/`) also gets the `lib/resources/` of
@@ -842,6 +846,7 @@ class SpringBuilder implements Builder {
     bool warn = true,
   }) async {
     final result = <String, ({String? text, String? base64})>{};
+    final tooLarge = <({String directory, String path})>[];
     for (final directory in resourceDirectories(entryDirectory)) {
       final assets = await buildStep
           .findAssets(Glob('$directory**'))
@@ -850,29 +855,55 @@ class SpringBuilder implements Builder {
           .where((asset) => !asset.path.startsWith('${directory}spring_gen/'))
           .toList();
       assets.sort((a, b) => a.path.compareTo(b.path));
-      await _embed(buildStep, assets, directory, result, warn: warn);
+      await _embed(buildStep, assets, directory, result, tooLarge);
+    }
+    if (warn && tooLarge.isNotEmpty) {
+      await _warnTooLarge(buildStep, tooLarge, textsOf(result));
     }
     return result;
+  }
+
+  // Warns about the files of [tooLarge] the app cannot read without them
+  // embedded. A Flutter app reads a file pubspec.yaml declares as a
+  // Flutter asset (excluded from embedding or not); an app without
+  // Flutter reads a file of `spring.resources.embed.exclude` (in the
+  // configuration [texts]) from disk. The configuration is never
+  // excluded.
+  static Future<void> _warnTooLarge(
+    BuildStep buildStep,
+    List<({String directory, String path})> tooLarge,
+    Map<String, String> texts,
+  ) async {
+    final assets = await flutterAssets(buildStep);
+    final excluded = [
+      for (final pattern in embedExclusions(texts)) Glob(pattern),
+    ];
+    for (final (:directory, :path) in tooLarge) {
+      final readable = assets != null
+          ? _isFlutterAsset(assets, '$directory$path')
+          : !_isConfiguration(path) && excluded.any((g) => g.matches(path));
+      if (readable) {
+        continue;
+      }
+      log.warning(
+        '$directory$path is larger than $_maxEmbeddedBytes bytes and '
+        'is not embedded; ship it as a Flutter asset or a file instead.',
+      );
+    }
   }
 
   static Future<void> _embed(
     BuildStep buildStep,
     List<AssetId> assets,
     String directory,
-    Map<String, ({String? text, String? base64})> result, {
-    required bool warn,
-  }) async {
+    Map<String, ({String? text, String? base64})> result,
+    List<({String directory, String path})> tooLarge,
+  ) async {
     for (final asset in assets) {
       final bytes = await buildStep.readAsBytes(asset);
       final path = asset.path.substring(directory.length);
       if (bytes.length > _maxEmbeddedBytes) {
-        if (!warn) {
-          continue;
-        }
-        log.warning(
-          '$directory$path is larger than $_maxEmbeddedBytes bytes and '
-          'is not embedded; ship it as a Flutter asset or a file instead.',
-        );
+        tooLarge.add((directory: directory, path: path));
         continue;
       }
       try {

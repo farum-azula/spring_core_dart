@@ -918,8 +918,15 @@ and the domain serves `https://books.neon.example/.well-known/apple-app-site-ass
 
 ```json
 {
-  "webcredentials": { "apps": ["ABCDE12345.books.neon.app"] },
-  "applinks": { "details": [{ "appIDs": ["ABCDE12345.books.neon.app"], "components": [{ "/": "/oauth2/callback" }] }] }
+  "webcredentials": {"apps": ["ABCDE12345.books.neon.app"]},
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["ABCDE12345.books.neon.app"],
+        "components": [{"/": "/oauth2/callback"}]
+      }
+    ]
+  }
 }
 ```
 

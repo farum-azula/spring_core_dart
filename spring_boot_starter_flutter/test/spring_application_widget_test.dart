@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart'
+    show captureLogs;
 
 class Greeter {
   Greeter(this.greeting);
@@ -432,6 +434,140 @@ void main() {
       );
     });
 
+    group('asynchronous destroy callbacks', () {
+      final logs = captureLogs();
+
+      for (final (form, channel) in _channels) {
+        testWidgets('the old context closes before the new one starts, '
+            'the splash meanwhile ($form)', (tester) async {
+          final steps = <String>[];
+          final released = Completer<void>();
+          var fingerprint = 'one';
+          var greeting = 'Hello';
+          await tester.pumpWidget(
+            SpringApplicationWidget(
+              application: () => app(
+                fingerprint: fingerprint,
+                definitions: [channel(steps, released.future)],
+                resources: {'application.properties': 'greeting=$greeting'},
+              ),
+              splash: (_) =>
+                  const Text('starting', textDirection: TextDirection.ltr),
+              child: const Greeting(),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final before = SpringScope.of(
+            tester.element(find.byType(Greeting)),
+          ) as ConfigurableApplicationContext;
+          expect(steps, ['open']);
+
+          fingerprint = 'two';
+          greeting = 'Hi';
+          unawaited(tester.binding.reassembleApplication());
+          await tester.pumpAndSettle();
+          expect(steps, ['open', 'closing']);
+          expect(before.isClosed, isFalse);
+          expect(find.text('starting'), findsOneWidget);
+
+          released.complete();
+          await tester.pumpAndSettle();
+          expect(steps, ['open', 'closing', 'closed', 'open']);
+          expect(before.isClosed, isTrue);
+          expect(find.text('Hi'), findsOneWidget);
+          expect(logs.atLevel(SpringLogLevel.warning), isEmpty);
+        });
+
+        testWidgets('removing the widget closes the context to the end '
+            '($form)', (tester) async {
+          final steps = <String>[];
+          final released = Completer<void>();
+          final context = await pumpApp(
+            tester,
+            () => app(definitions: [channel(steps, released.future)]),
+          );
+
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpAndSettle();
+          expect(steps, ['open', 'closing']);
+          expect((context as ConfigurableApplicationContext).isClosed, isFalse);
+
+          released.complete();
+          await tester.pumpAndSettle();
+          expect(steps, ['open', 'closing', 'closed']);
+          expect(context.isClosed, isTrue);
+          expect(logs.atLevel(SpringLogLevel.warning), isEmpty);
+        });
+      }
+
+      testWidgets('a hot reload during a restart restarts again with its '
+          'code', (tester) async {
+        final steps = <String>[];
+        final released = Completer<void>();
+        var fingerprint = 'one';
+        var greeting = 'Hello';
+        await pumpApp(
+          tester,
+          () => app(
+            fingerprint: fingerprint,
+            definitions: [_channels.first.$2(steps, released.future)],
+            resources: {'application.properties': 'greeting=$greeting'},
+          ),
+        );
+
+        fingerprint = 'two';
+        greeting = 'Hi';
+        unawaited(tester.binding.reassembleApplication());
+        await tester.pumpAndSettle();
+        fingerprint = 'three';
+        greeting = 'Hey';
+        unawaited(tester.binding.reassembleApplication());
+        await tester.pumpAndSettle();
+        expect(steps, ['open', 'closing']);
+
+        released.complete();
+        await tester.pumpAndSettle();
+        expect(steps, [
+          'open',
+          'closing',
+          'closed',
+          'open',
+          'closing',
+          'closed',
+          'open',
+        ]);
+        expect(find.text('Hey'), findsOneWidget);
+      });
+
+      testWidgets('a destroy callback failing after the widget is removed '
+          'is logged', (tester) async {
+        final failed = Completer<void>();
+        await pumpApp(
+          tester,
+          () => app(
+            definitions: [
+              BeanDefinition<Clock>(
+                name: 'clock',
+                types: const [Clock],
+                create: (_) => Clock(),
+                preDestroy: (_) async {
+                  await failed.future;
+                  throw StateError('flush failed');
+                },
+              ),
+            ],
+          ),
+        );
+        await tester.pumpWidget(const SizedBox());
+        failed.complete();
+        await tester.pumpAndSettle();
+        expect(
+          logs.atLevel(SpringLogLevel.warning).map((r) => r.message),
+          [contains("Destroy callback of bean 'clock' failed")],
+        );
+      });
+    });
+
     testWidgets('after a failed start, tries again', (tester) async {
       var fail = true;
       await tester.pumpWidget(
@@ -534,6 +670,55 @@ class _StatefulState extends State<_Stateful> {
     ),
   );
 }
+
+/// A connection that flushes when it closes: [close] goes on until
+/// [released] completes; [steps] records what it did.
+class Channel {
+  Channel(this.steps, this.released) {
+    steps.add('open');
+  }
+  final List<String> steps;
+  final Future<void> released;
+
+  Future<void> close() async {
+    steps.add('closing');
+    await released;
+    steps.add('closed');
+  }
+}
+
+/// [Channel] closed through Spring's `DisposableBean` interface.
+class DisposableChannel extends Channel implements DisposableBean {
+  DisposableChannel(super.steps, super.released);
+
+  @override
+  Future<void> destroy() => close();
+}
+
+/// A channel bean with an asynchronous destroy callback, written both
+/// ways: programmatically through `DisposableBean`, and declared as
+/// `@PreDestroy() Future<void> close()`, which the generator writes as the
+/// definition's `preDestroy`.
+final _channels =
+    <(String, BeanDefinition<Object> Function(List<String>, Future<void>))>[
+      (
+        'DisposableBean',
+        (steps, released) => BeanDefinition<DisposableChannel>(
+          name: 'channel',
+          types: const [DisposableChannel],
+          create: (_) => DisposableChannel(steps, released),
+        ),
+      ),
+      (
+        '@PreDestroy',
+        (steps, released) => BeanDefinition<Channel>(
+          name: 'channel',
+          types: const [Channel],
+          create: (_) => Channel(steps, released),
+          preDestroy: (channel) => channel.close(),
+        ),
+      ),
+    ];
 
 /// Records every context the application starts.
 class _ContextTracker implements ApplicationContextAware {

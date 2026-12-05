@@ -1,3 +1,7 @@
+## Unreleased
+
+- Fix: a hot reload that restarts the application context closes the old one with `closeAsync()` and awaits it before the new one starts, so asynchronous destroy callbacks (`@PreDestroy`, `DisposableBean.destroy`) run to the end and in order; `SpringApplicationWidget` shows the splash meanwhile, and a hot reload during the restart is checked once it ends. A context restart logged `Destroy callback of bean 'resourceCache' failed` (`A destroy callback returned a Future that is not awaited`) for each such bean. A context closed when the widget is removed (or after a failed start or restart) reports what its close throws to `FlutterError`.
+
 ## 0.11.1
 
 - No changes of its own; released with the family version 0.11.1.

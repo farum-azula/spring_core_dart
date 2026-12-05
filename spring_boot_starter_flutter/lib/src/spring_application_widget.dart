@@ -76,11 +76,13 @@ const _log = SpringLog('spring_boot_starter_flutter.SpringApplicationWidget');
 ///   `spring.flutter.scan-os-environment=true` reads it.
 /// - A hot reload restarts the context when the generated code changed
 ///   (new or changed beans, annotations, `lib/resources/`), like Spring
-///   Boot DevTools' restart, and builds the widgets below afresh. When only
-///   method bodies changed, the context and the beans' state stay. After
-///   such a restart the runners run again only with
-///   [rerunRunnersOnReload]; `spring.devtools.restart.enabled=false` turns
-///   the restarts off.
+///   Boot DevTools' restart, and builds the widgets below afresh: the old
+///   context is closed with `closeAsync()`, its asynchronous destroy
+///   callbacks awaited, before the new one starts, and [splash] shows
+///   meanwhile. When only method bodies changed, the context and the
+///   beans' state stay. After such a restart the runners run again only
+///   with [rerunRunnersOnReload]; `spring.devtools.restart.enabled=false`
+///   turns the restarts off.
 /// - A SQL database (`spring.datasource.url`, or `spring.datasources.<name>`)
 ///   on SQLite finds its file in the app's own directory, and its calls run
 ///   on an isolate of their own, not the UI's: the starter sets
@@ -100,7 +102,8 @@ const _log = SpringLog('spring_boot_starter_flutter.SpringApplicationWidget');
 ///   (`@Scheduled` tasks and WebSocket connections stop) and it restarts
 ///   when the app comes back, unless
 ///   `spring.flutter.lifecycle.pause-in-background=false`.
-/// - the context is closed when this widget is removed.
+/// - the context is closed with `closeAsync()` when this widget is
+///   removed; what fails while it closes is reported to `FlutterError`.
 ///
 /// Spring (Java) has no widget; the nearest is the `main` method of a
 /// Spring Boot app, `SpringApplication.run(App.class, args)`.
@@ -139,9 +142,9 @@ class SpringApplicationWidget extends StatefulWidget {
   /// both, the [SpringApp] uses the application's router.
   final Widget? home;
 
-  /// Builds what is shown while the application starts, such as a logo.
-  /// It wins over the theme's `splash`; without either an empty box is
-  /// shown.
+  /// Builds what is shown while the application starts (and while a hot
+  /// reload restarts it), such as a logo. It wins over the theme's
+  /// `splash`; without either an empty box is shown.
   final WidgetBuilder? splash;
 
   /// Builds what is shown when the start (or a restart after a hot reload)
@@ -195,6 +198,13 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
   late final SplashStages _stages = SplashStages(reached: _pageStages());
   final _splashKey = GlobalKey();
   final _appKey = GlobalKey();
+  // The fingerprint of the generated code the running context was built
+  // from: a hot reload restarts the context when it changed.
+  String? _fingerprint;
+  // A hot reload's restart is running; a hot reload meanwhile checks the
+  // code again once it is over.
+  bool _restarting = false;
+  bool _reloadedWhileRestarting = false;
 
   @override
   void initState() {
@@ -270,8 +280,9 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
   // `spring.flutter.splash.*`.
   void _contextInitialized(ApplicationContextInitializedEvent event) {
     // The listener stays on the application: a later run of the same
-    // application by another widget is not this one's.
-    if (!mounted || _context != null) {
+    // application by another widget, or a hot reload's restart, is not the
+    // start's.
+    if (!mounted || _context != null || _restarting) {
       return;
     }
     final context = event.applicationContext;
@@ -443,22 +454,23 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
       _checkApp(context);
       await _loadFonts(context);
       if (!mounted) {
-        await context.closeAsync();
+        await _closeQuietly(context, _removedDuringStart);
         return;
       }
       _window = await _windowSetup.settle();
       if (!mounted) {
-        await context.closeAsync();
+        await _closeQuietly(context, _removedDuringStart);
         return;
       }
       await _runSplashTasks(context);
       if (!mounted) {
-        await context.closeAsync();
+        await _closeQuietly(context, _removedDuringStart);
         return;
       }
       _stages
         ..enter(SplashStage.ready)
         ..publishTo(context);
+      _fingerprint = application.fingerprint;
       setState(() => _context = context);
       if (_splashTheme != null) {
         _handOffAfterAppFrames();
@@ -473,7 +485,7 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
       // runners and scheduled tasks must not go on behind the failure
       // screen (and a hot reload's retry starts a new one).
       if (started != null) {
-        await _closeQuietly(started);
+        await _closeQuietly(started, _failedStart);
       }
       if (mounted) {
         setState(() => _error = error);
@@ -484,8 +496,26 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
     }
   }
 
+  static const _failedStart =
+      'while closing the application context after a failed start';
+  static const _removedDuringStart =
+      'while closing the application context of a SpringApplicationWidget '
+      'removed during the start';
+  static const _failedRestart =
+      'while closing the application context after a failed restart';
+  static const _removedDuringRestart =
+      'while closing the application context of a SpringApplicationWidget '
+      'removed during a restart';
+  static const _removed =
+      'while closing the application context of a removed '
+      'SpringApplicationWidget';
+
+  // Closes [context] with closeAsync(), so its asynchronous destroy
+  // callbacks run to the end; what the close throws is reported, [doing]
+  // saying when.
   static Future<void> _closeQuietly(
     ConfigurableApplicationContext context,
+    String doing,
   ) async {
     if (!context.isActive) {
       return;
@@ -498,9 +528,7 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
           exception: error,
           stack: stackTrace,
           library: 'spring_boot_starter_flutter',
-          context: ErrorDescription(
-            'while closing the application context after a failed start',
-          ),
+          context: ErrorDescription(doing),
         ),
       );
     }
@@ -549,6 +577,14 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
   @override
   void reassemble() {
     super.reassemble();
+    if (_restarting) {
+      _reloadedWhileRestarting = true;
+      return;
+    }
+    _reload();
+  }
+
+  void _reload() {
     final running = _context;
     if (running == null) {
       if (_error != null) {
@@ -561,46 +597,88 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
     if (!_restartEnabled(running)) {
       return;
     }
-    ConfigurableApplicationContext? restarted;
+    final SpringApplication application;
     try {
-      final application = widget.application();
-      _directories?.provideTo(application);
-      _windowSetup.provideTo(application);
-      final context = application.reload(
-        running,
-        runners: widget.rerunRunnersOnReload,
-      );
-      if (!identical(context, running)) {
-        restarted = context;
-        SpringWidgetBindings.check(context);
-        _checkApp(context);
-        _paused = false;
-        // A changed window property is applied by the new context's
-        // start; its answer replaces the data.
-        unawaited(
-          _windowSetup.settle().then((data) {
-            if (mounted && data != _window) {
-              setState(() => _window = data);
-            }
-          }),
-        );
-        setState(() => _context = context);
-      }
+      application = widget.application();
     } catch (error) {
-      // The new context started, then a check failed: it is closed, and
-      // so is the old one (reload closes it first; not when the reload
-      // failed before), so the next reload's retry (_start) runs the
-      // only context.
-      if (restarted != null) {
-        unawaited(_closeQuietly(restarted));
-      }
-      if (running.isActive) {
-        unawaited(_closeQuietly(running));
-      }
+      unawaited(_closeQuietly(running, _failedRestart));
       setState(() {
         _context = null;
         _error = error;
       });
+      return;
+    }
+    if (!_changed(application, running)) {
+      return;
+    }
+    // The splash until the new context runs: no widget is built on the
+    // context being closed.
+    _restarting = true;
+    setState(() => _context = null);
+    unawaited(_restart(running, application));
+  }
+
+  // Whether [application], the hot reload's code, builds other beans than
+  // [running]'s, as SpringApplication.reloadAsync decides: a different (or
+  // no) fingerprint of the generated code.
+  bool _changed(
+    SpringApplication application,
+    ConfigurableApplicationContext running,
+  ) =>
+      !running.isActive ||
+      application.fingerprint == null ||
+      application.fingerprint != _fingerprint;
+
+  // reloadAsync closes [running] with closeAsync(), awaiting its
+  // asynchronous destroy callbacks, before [application] starts again.
+  Future<void> _restart(
+    ConfigurableApplicationContext running,
+    SpringApplication application,
+  ) async {
+    ConfigurableApplicationContext? restarted;
+    try {
+      _directories?.provideTo(application);
+      _windowSetup.provideTo(application);
+      final context = restarted = await application.reloadAsync(
+        running,
+        runners: widget.rerunRunnersOnReload,
+      );
+      SpringWidgetBindings.check(context);
+      _checkApp(context);
+      if (!mounted) {
+        await _closeQuietly(context, _removedDuringRestart);
+        return;
+      }
+      _fingerprint = application.fingerprint;
+      _paused = false;
+      // A changed window property is applied by the new context's start;
+      // its answer replaces the data.
+      unawaited(
+        _windowSetup.settle().then((data) {
+          if (mounted && data != _window) {
+            setState(() => _window = data);
+          }
+        }),
+      );
+      setState(() => _context = context);
+    } catch (error) {
+      // The new context started, then a check failed: it is closed, and
+      // so is the old one (reloadAsync closes it first; not when the
+      // reload failed before), so the next reload's retry (_start) runs
+      // the only context.
+      if (restarted != null) {
+        await _closeQuietly(restarted, _failedRestart);
+      }
+      await _closeQuietly(running, _failedRestart);
+      if (mounted) {
+        setState(() => _error = error);
+      }
+    } finally {
+      _restarting = false;
+      if (mounted && _reloadedWhileRestarting) {
+        _reloadedWhileRestarting = false;
+        _reload();
+      }
     }
   }
 
@@ -666,8 +744,12 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
     _lifecycle.dispose();
     final context = _context;
     _context = null;
-    if (context != null && context.isActive) {
-      unawaited(context.closeAsync());
+    if (context != null) {
+      // dispose() cannot wait: the close goes on after the widget is gone,
+      // its asynchronous destroy callbacks awaited, and what it throws is
+      // reported (a restart or a start still running closes its own
+      // context once it sees the widget gone).
+      unawaited(_closeQuietly(context, _removed));
     }
     super.dispose();
   }

@@ -664,10 +664,24 @@ card, the editions by their ids.
     "surfaceId": "dune",
     "catalogId": "library:a2ui/v1",
     "components": [
-      {"id": "root", "component": "BookCard", "title": "Dune",
-       "author": "Frank Herbert", "editions": ["e1", "e2"]},
-      {"id": "e1", "component": "BookEdition", "format": "Hardcover", "available": true},
-      {"id": "e2", "component": "BookEdition", "format": "Paperback"}
+      {
+        "id": "root",
+        "component": "BookCard",
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "editions": ["e1", "e2"]
+      },
+      {
+        "id": "e1",
+        "component": "BookEdition",
+        "format": "Hardcover",
+        "available": true
+      },
+      {
+        "id": "e2",
+        "component": "BookEdition",
+        "format": "Paperback"
+      }
     ]
   }
 }
@@ -785,12 +799,22 @@ components. A template's bindings are relative to the item:
   "createSurface": {
     "surfaceId": "dune",
     "catalogId": "library:a2ui/v1",
-    "dataModel": {"editions": [{"format": "Hardcover"}, {"format": "Paperback"}]},
+    "dataModel": {
+      "editions": [{"format": "Hardcover"}, {"format": "Paperback"}]
+    },
     "components": [
-      {"id": "root", "component": "BookCard", "title": "Dune",
-       "author": "Frank Herbert",
-       "editions": {"componentId": "edition", "path": "/editions"}},
-      {"id": "edition", "component": "BookEdition", "format": {"@path": "format"}}
+      {
+        "id": "root",
+        "component": "BookCard",
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "editions": {"componentId": "edition", "path": "/editions"}
+      },
+      {
+        "id": "edition",
+        "component": "BookEdition",
+        "format": {"@path": "format"}
+      }
     ]
   }
 }
@@ -1372,8 +1396,17 @@ A2uiCatalog libraryCatalog(
 What the model writes on an edition:
 
 ```json
-{"id": "e1", "component": "BookEdition", "format": "Hardcover",
- "onReserve": {"event": {"name": "ReserveEdition", "context": {"note": "for Friday"}}}}
+{
+  "id": "e1",
+  "component": "BookEdition",
+  "format": "Hardcover",
+  "onReserve": {
+    "event": {
+      "name": "ReserveEdition",
+      "context": {"note": "for Friday"}
+    }
+  }
+}
 ```
 
 A context value may also be a data binding (`{"@path": "/note"}`). The
@@ -1546,10 +1579,24 @@ What the model writes: the property is a binding, and the value is in
 the surface's data model.
 
 ```json
-{"version": "1.0", "createSurface": {"surfaceId": "rate-dune", "catalogId": "library:a2ui/v1",
-  "sendDataModel": true, "dataModel": {"stars": 3},
-  "components": [{"id": "root", "component": "Rating", "label": "Dune",
-    "stars": {"@path": "/stars"}, "onSend": {"event": {"name": "SendRating"}}}]}}
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "rate-dune",
+    "catalogId": "library:a2ui/v1",
+    "sendDataModel": true,
+    "dataModel": {"stars": 3},
+    "components": [
+      {
+        "id": "root",
+        "component": "Rating",
+        "label": "Dune",
+        "stars": {"@path": "/stars"},
+        "onSend": {"event": {"name": "SendRating"}}
+      }
+    ]
+  }
+}
 ```
 
 ### ui.write
@@ -2581,14 +2628,37 @@ A model writes its surfaces in one of A2UI's two formats, inside its
 reply. **JSON** is the default (`A2uiConversation.defaultFormat`, which
 also shows the `text` and `label` values as they stream):
 
-```text
+```a2ui
 Here is a book for a rainy evening.
 <a2ui-json>
-[{"version": "1.0", "createSurface": {"surfaceId": "dune", "catalogId": "library:a2ui/v1",
-  "components": [{"id": "root", "component": "BookCard", "title": "Dune",
-    "author": "Frank Herbert", "editions": ["e1", "e2"]},
-    {"id": "e1", "component": "BookEdition", "format": "Hardcover"},
-    {"id": "e2", "component": "BookEdition", "format": "Paperback"}]}}]
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dune",
+      "catalogId": "library:a2ui/v1",
+      "components": [
+        {
+          "id": "root",
+          "component": "BookCard",
+          "title": "Dune",
+          "author": "Frank Herbert",
+          "editions": ["e1", "e2"]
+        },
+        {
+          "id": "e1",
+          "component": "BookEdition",
+          "format": "Hardcover"
+        },
+        {
+          "id": "e2",
+          "component": "BookEdition",
+          "format": "Paperback"
+        }
+      ]
+    }
+  }
+]
 </a2ui-json>
 ```
 

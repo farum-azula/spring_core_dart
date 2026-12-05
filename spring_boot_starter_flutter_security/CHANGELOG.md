@@ -1,3 +1,7 @@
+## Unreleased
+
+- Docs: the README's JSON examples are pretty-printed.
+
 ## 0.11.1
 
 - **Breaking:** `NativeOAuth2LoginService` and `SpaOAuth2LoginService` verify the ID token's signature with the provider's JWK Set by default (a `JwkSetOidcIdTokenDecoder`; the package's beans take the OAuth2 client's `oidcIdTokenDecoder`, which does the same), as Spring's `OidcIdTokenDecoderFactory`; they trusted the token endpoint's TLS before. In a browser (`spa` mode) the provider's JWK Set endpoint must allow the app's origin.

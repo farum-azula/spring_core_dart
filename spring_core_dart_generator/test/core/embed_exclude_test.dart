@@ -1,6 +1,7 @@
 // spring.resources.embed.exclude: the files it names are left out of the
 // module's resources, the configuration never; a file left out that is no
-// Flutter asset is reported with the lines for pubspec.yaml.
+// Flutter asset is reported with the lines for pubspec.yaml. A file too
+// large to embed is reported only when the app cannot read it otherwise.
 import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
@@ -17,7 +18,10 @@ import 'spring_gen/main.spring.dart';
 void main(List<String> args) => springApplication.run(args);
 ''';
 
-Future<(String, List<String>)> _module(String pubspec) async {
+Future<(String, List<String>)> _module(
+  String pubspec, {
+  Map<String, String> resources = const {},
+}) async {
   final readerWriter = TestReaderWriter(
     rootPackage: 'pkg',
     flattenOutput: true,
@@ -39,6 +43,8 @@ spring:
       'pkg|lib/resources/content/a.md': '# A',
       'pkg|lib/resources/content/deep/b.md': '# B',
       'pkg|lib/resources/banner.txt': 'BANNER',
+      for (final MapEntry(:key, :value) in resources.entries)
+        'pkg|lib/resources/$key': value,
     },
     rootPackage: 'pkg',
     readerWriter: readerWriter,
@@ -76,6 +82,72 @@ flutter:
     // The subdirectory: an asset directory has its own files only.
     expect(warning, contains('    - lib/resources/content/deep/'));
     expect(warning, isNot(contains('    - lib/resources/content/\n')));
+  });
+
+  group('a file too large to embed', () {
+    final large = 'x' * (1024 * 1024 + 1);
+    String flutterAssets(List<String> assets) => [
+      'name: pkg',
+      'flutter:',
+      '  assets:',
+      for (final asset in assets) '    - $asset',
+      '',
+    ].join('\n');
+    Iterable<String> tooLarge(List<String> logs) =>
+        logs.where((m) => m.contains('is larger than'));
+    Matcher warning(String path) => endsWith(
+      '\n$path is larger than 1048576 bytes and is not embedded; ship it '
+      'as a Flutter asset or a file instead.',
+    );
+
+    test('excluded, a Flutter asset: no warning', () async {
+      final (_, logs) = await _module(
+        flutterAssets([
+          'lib/resources/content/',
+          'lib/resources/content/deep/',
+        ]),
+        resources: {'content/background.jpg': large},
+      );
+      expect(tooLarge(logs), isEmpty);
+      expect(logs.where((m) => m.contains('embed.exclude')), isEmpty);
+    });
+
+    test('excluded, without Flutter: no warning', () async {
+      final (_, logs) = await _module(
+        'name: pkg\n',
+        resources: {'content/background.jpg': large},
+      );
+      expect(tooLarge(logs), isEmpty);
+    });
+
+    test('excluded, but no Flutter asset: warned about', () async {
+      final (_, logs) = await _module(
+        flutterAssets(['lib/resources/content/deep/']),
+        resources: {'content/background.jpg': large},
+      );
+      expect(tooLarge(logs), [
+        warning('lib/resources/content/background.jpg'),
+      ]);
+    });
+
+    test('not excluded: warned about, unless it is a Flutter asset', () async {
+      for (final (pubspec, warned) in [
+        ('name: pkg\n', true),
+        (flutterAssets(['lib/resources/content/']), true),
+        (flutterAssets(['lib/resources/images/']), false),
+        (flutterAssets(['lib/resources/images/background.jpg']), false),
+      ]) {
+        final (_, logs) = await _module(
+          pubspec,
+          resources: {'images/background.jpg': large},
+        );
+        expect(
+          tooLarge(logs),
+          warned ? [warning('lib/resources/images/background.jpg')] : isEmpty,
+          reason: pubspec,
+        );
+      }
+    });
   });
 
   test('every file left out an asset: no warning', () async {

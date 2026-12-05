@@ -1,3 +1,7 @@
+## Unreleased
+
+- Docs: the README's JSON examples are pretty-printed.
+
 ## 0.11.1
 
 - Fix: `ui.child` (and `ui.children`) throws an `ArgumentError` for data that is no child of the component (its parent's, a component's elsewhere); it drew that component inside this one, its parent recursing into itself.
