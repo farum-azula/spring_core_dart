@@ -1,3 +1,7 @@
+## Unreleased
+
+- Fix: the address shown already, which Flutter's `Router` hands the router delegate again whenever what it inherits changes (a `MediaQuery` as the keyboard or the insets move, a theme, a locale), is no longer taken for a link: the stack and the top screen's state stay. On a device it went through `openLink` and `go`, which builds the stack from the address's path: a screen pushed over one that is not its parent (`/note` over `/`) lost the screen under it and was made anew, its state lost (`Navigated to /note` twice, a second screen).
+
 ## 0.11.2
 
 - No changes of its own; released with the family version 0.11.2.

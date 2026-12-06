@@ -108,6 +108,13 @@ final class SpringRouterDelegate extends RouterDelegate<RouteLocation>
 
   @override
   Future<void> setNewRoutePath(RouteLocation configuration) {
+    // The address shown already: the Router hands it again whenever what it
+    // inherits changes (a MediaQuery, a theme, a locale), so it is no link
+    // and no new address; going there would build the stack anew, the top
+    // screen a new one with its state lost.
+    if (configuration == currentConfiguration) {
+      return SynchronousFuture(null);
+    }
     if (!kIsWeb) {
       return navigation.openLink(configuration);
     }
