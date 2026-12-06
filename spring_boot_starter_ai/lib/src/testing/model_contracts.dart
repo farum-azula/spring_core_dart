@@ -12,6 +12,14 @@ import 'package:spring_boot_starter_ai/src/local/local_chat_model.dart';
 /// (an adapter over a local engine, its own backend), checked on a real
 /// call: a test of the adapter calls [verify].
 ///
+/// The rules: `call` answers a generation and no half-written tool call;
+/// `stream` gives something, and text where `call` does; the usage is not
+/// negative. A [LocalChatModel] also refuses an image at once unless it
+/// sees images, and gets the whole conversation: asked for three code
+/// words, one in the system text, one two turns before and one in the
+/// question, its answer names the first two (an adapter that hands its
+/// engine the last user message alone names only the last).
+///
 /// ```dart
 /// import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 /// import 'package:spring_boot_starter_ai/testing.dart';
@@ -77,6 +85,32 @@ abstract final class ChatModelContract {
 
   static Future<List<String>> _localViolations(LocalChatModel model) async {
     final broken = <String>[];
+    // A code word in the system text, one two turns before, one in the
+    // question: an adapter that hands its engine the last user message
+    // alone names only the last.
+    final conversation = Prompt([
+      SystemMessage('The third code word is cedar.'),
+      UserMessage('The first code word is amber. Remember it.'),
+      AssistantMessage.text('I will remember it.'),
+      UserMessage(
+        'The second code word is violet. Name the three code words, '
+        'nothing else.',
+      ),
+    ]);
+    final answer = (await model.call(conversation)).text.toLowerCase();
+    if (!answer.contains('amber')) {
+      broken.add(
+        'the earlier turns of a prompt did not reach the model (it did not '
+        'name a code word said two turns before; hand the engine the whole '
+        'conversation, as ConversationText writes it)',
+      );
+    }
+    if (!answer.contains('cedar')) {
+      broken.add(
+        'the system text of a prompt did not reach the model (it did not '
+        'name the code word of the system message)',
+      );
+    }
     if (!model.capabilities.images) {
       final withImage = Prompt([
         UserMessage(

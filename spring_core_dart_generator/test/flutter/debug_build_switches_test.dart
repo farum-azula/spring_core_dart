@@ -9,7 +9,10 @@
 // The panel's switch beside it, not set: in debug builds only (a profile
 // build has it only with `true`); a tab of the panel leaves with the panel
 // whatever its own switch says, and the Console tab needs both the panel
-// and the console.
+// and the console. The debug themes (the default theme's palette with
+// them) are made only in the panel's module and the console's, so they
+// leave the build with both.
+import 'dart:io';
 import 'dart:isolate';
 
 import 'package:build_test/build_test.dart';
@@ -403,7 +406,63 @@ void main() {
       });
     }
   });
+
+  group('the debug themes leave with the panel and the console', () {
+    final source = starterSource(_flutter);
+
+    test("they are made only in the panel's module and the console's", () {
+      expect(
+        RegExp(r'\.\.\._debugThemes\(').allMatches(source).length,
+        2,
+      );
+      expect(
+        source,
+        contains('..._debugThemes(const ConditionalOnBean(DebugPanel))'),
+      );
+      expect(
+        source,
+        contains('..._debugThemes(const ConditionalOnBean(DebugConsole))'),
+      );
+      final start = source.indexOf(
+        'List<BeanDefinition<Object>> _debugThemes(',
+      );
+      final end = source.indexOf('\n];\n', start);
+      expect(start, isNonNegative);
+      for (final made in [
+        'const DefaultDebugTheme()',
+        'const AppDebugTheme()',
+        'ConfiguredDebugTheme.declaredIn(',
+      ]) {
+        final at = [
+          for (final match in made.allMatches(source)) match.start,
+        ];
+        expect(at, hasLength(1), reason: made);
+        expect(at.single, inExclusiveRange(start, end), reason: made);
+      }
+    });
+
+    test("the default theme's palette is read by the debug themes alone and "
+        'not exported', () {
+      final lib = _starterLib(_flutter);
+      final readers = [
+        for (final file in lib.listSync(recursive: true).whereType<File>())
+          if (file.path.endsWith('.dart') &&
+              file.readAsStringSync().contains('default_debug_palette.dart'))
+            file.uri.pathSegments.last,
+      ];
+      expect(
+        readers,
+        unorderedEquals(['debug_theme.dart', 'configured_debug_theme.dart']),
+      );
+    });
+  });
 }
+
+// The lib folder of [package], from the generator's folder or the
+// repository's root.
+Directory _starterLib(String package) => [
+  for (final base in ['..', '.']) Directory('$base/$package/lib'),
+].firstWhere((folder) => folder.existsSync());
 
 // Whether [code] has [module] in every build.
 bool _always(String code, String module) =>

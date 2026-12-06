@@ -7,9 +7,10 @@ import 'package:spring_boot_starter_flutter/src/spring_app.dart';
 
 /// The debug themes of the app by name, and the one selected (the
 /// `debugThemes` bean): the `DebugTheme` beans, those declared under
-/// `spring.flutter.debug.themes` and the built-in `default`. The first of
-/// a name is kept: a declared theme replaces a bean of its name, either
-/// replaces `default`. The debug panel's Theme tab selects another live;
+/// `spring.flutter.debug.themes` and the built-in `default` and `app`. The
+/// first of a name is kept: a declared theme replaces a bean of its name,
+/// either replaces `default` or `app`. The debug panel's Theme tab selects
+/// another live;
 /// the selection lasts while the app runs.
 final class DebugThemes extends ChangeNotifier
     implements ValueListenable<DebugTheme> {

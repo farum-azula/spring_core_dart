@@ -98,6 +98,7 @@ export 'src/google_genai_tts/google_genai_tts_model.dart';
 export 'src/google_genai_tts/google_genai_tts_properties.dart';
 export 'src/image/image_model.dart';
 export 'src/image/image_model_observation.dart';
+export 'src/local/conversation_text.dart';
 export 'src/local/local_chat_model.dart';
 export 'src/mcp/annotation/mcp_annotated_methods.dart';
 export 'src/mcp/annotation/mcp_annotation_post_processor.dart';

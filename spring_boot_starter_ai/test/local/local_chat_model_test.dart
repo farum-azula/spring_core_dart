@@ -118,7 +118,11 @@ void main() {
   test('the contracts', () async {
     final engine = _Engine();
     await engine.prepare();
-    expect(await ChatModelContract.violations(engine), isEmpty);
+    // Its fixed answer reads no conversation: every other rule holds.
+    expect(await ChatModelContract.violations(engine), [
+      contains('the earlier turns of a prompt did not reach the model'),
+      contains('the system text of a prompt did not reach the model'),
+    ]);
     await ChatModelContract.verify(MockChatModel()..respond('Hi'));
     await EmbeddingModelContract.verify(_Vectors());
     await expectLater(

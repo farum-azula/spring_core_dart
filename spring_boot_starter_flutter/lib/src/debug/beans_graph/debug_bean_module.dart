@@ -134,13 +134,18 @@ final class DebugBeanModules {
 
   /// The group of an application bean of [source]: its package and the
   /// first folder under `lib/src` (`package:shop/src/basket/basket.dart`
-  /// is `shop/basket`), or the package alone for a file at the top.
+  /// is `shop/basket`), or the package alone for a file at the top and for
+  /// a source that names no file (`package:shop_starter#Catalog`, what the
+  /// generator writes for a bean it makes of the application's classes).
   static String applicationGroupOf(String? source) {
     final path = _packagePath(source);
     if (path == null) {
       return 'application';
     }
     final parts = path.split('/');
+    if (parts.length < 2) {
+      return parts.first;
+    }
     final folders = [
       for (final part in parts.sublist(1, parts.length - 1))
         if (part != 'src') part,

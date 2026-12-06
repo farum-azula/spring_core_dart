@@ -4418,7 +4418,10 @@ the layer's bean, shared by every view.
   big enough again the graph is where it was. A wheel or a drag pans, ⌘
   or Ctrl with the wheel and a pinch zoom; the wheel is the graph's
   alone, nothing around it scrolls (the graph never sits in a scroll
-  view).
+  view). A wheel moves it as far as it scrolls and a finger keeps it
+  under the finger; two fingers on a trackpad move it half the distance
+  they scroll (`DebugGraphView.trackpadPanSpeed`), as a trackpad's scroll
+  is sped up by the system and the plates are small.
 - **Scope.** *On screen* (the default): the nodes of the widgets whose
   box is in the app's window (not offstage, not transparent, not scrolled
   out of a list; the debug panel over the app does not hide them), every
@@ -4787,19 +4790,41 @@ hidden, the container has none. Its data is the `debugBeanGraph` bean
 ### Debug themes
 
 Every color and font of the debug tools (the panel, the console, the
-frame meter over the app) comes from a debug theme. The built-in one,
-`default`, is the look the tools always had: the app theme's colors and
-its `code` font, the logs and the console's states in a terminal's palette
-for a dark background, or for a light one by the background's luminance
-(so the default stays readable on a light app theme), and the commands
-orange. The frame meter keeps the app theme's `frame-meter` look but for
-what a theme sets.
+frame meter over the app) comes from a debug theme. Two are built in:
+
+- `default`, selected unless `spring.flutter.debug.theme` says otherwise:
+  a dark panel of its own, the same in every app, whatever the app's theme
+  sets. Its fill is `#0D1017`, its text a light grey (`#C8CCD5`),
+  secondary text and the records' times a dimmer grey (`#7C8290`), what is
+  selected, the numbers and the warnings yellow (`#D4C664`), what is fine
+  and the info level green (`#76C48E`), errors red (`#FF5C7A`), the loggers
+  and the methods that read cyan (`#58B6C2`), the commands and the methods
+  that write pink (`#CC5C87`), the debug level and the graph's hot branches
+  lavender (`#938AD6`). Every text color reads on the fill (4.5:1 or
+  more). The fonts are the app theme's (`code` for the logs and the
+  console), and the frame meter takes the theme's colors too.
+- `app`: the app theme's colors (the panel in its `surface`, the text in
+  `on-surface`, secondary text in `on-surface-variant`, what is selected
+  in `primary`), the logs and the console's states in a terminal's palette
+  for a dark background or a light one, the commands orange. A color of
+  the app's that does not read on the panel's fill (under 4.5:1) is
+  replaced: an app that sets `on-surface: white` and leaves `surface`
+  light gets dark text, not white on white; the lines are the app's
+  `outline-variant` while it is seen and does not glare, else a mix of the
+  fill and the text. The frame meter keeps the app theme's `frame-meter`
+  look.
 
 A theme of your own is declared under `spring.flutter.debug.themes.<name>`
-and selected by `spring.flutter.debug.theme`; what it does not set is the
-built-in theme's, worked out on its own background (a light one gets the
-light palette). The debug panel's Theme tab switches them live, in a row
-under the app's themes; the choice lasts while the app runs.
+and selected by `spring.flutter.debug.theme`. What it does not set is the
+`default` theme's while its background is dark (its own, or `default`'s
+when it sets none); on a light background of its own, the rest is worked
+out as the `app` theme works it out for that background, each color
+readable on it. A color it sets is kept as set; one that does not read on
+its background is logged as a warning at the start, naming the key and
+the contrast (`spring.flutter.debug.themes.night.dim: #1A2230 on #101820
+is 1.1:1, under 4.5:1; it may not read`). The debug panel's Theme tab
+switches the themes live, in a row under the app's themes; the choice
+lasts while the app runs.
 
 ```yaml
 spring:
@@ -4819,25 +4844,31 @@ spring:
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `spring.flutter.debug.theme` | name | `default` | The debug theme the tools start with: `default`, one of `themes`, or a `DebugTheme` bean's name. A name no theme has fails the start, naming the property |
-| `spring.flutter.debug.themes.<name>.background` | color | the app theme's surface | The fill of the panel, the console and the frame meter (85% opaque there; the console's own `opacity` applies to it) |
-| `….text` | color | the app theme's on-surface | The text |
-| `….dim` | color | the app theme's on-surface-variant | Labels, hints, the echo of a command typed |
-| `….accent` | color | the app theme's primary | What is selected or on: a chip, the input's `>` |
-| `….number` | color | `accent` | The numbers of the console's header, the frame meter's rate |
-| `….good`, `….warning`, `….bad` | color | terminal green, amber, red | The states of the console's header, the loads of the Isolates tab, the frame meter's bars |
-| `….error` | color | terminal red | What a command reports as gone wrong |
-| `….line` | color | the app theme's outline-variant | Lines between rows, borders, the divider |
-| `….level-error`, `….level-warning`, `….level-info`, `….level-debug` | color | terminal red, yellow, green, green | A record's level (`level-debug` for debug and trace) |
-| `….time` | color | `text`, faint | A record's time and the `:` after its logger |
-| `….logger` | color | terminal cyan | A record's logger |
-| `….command` | color | orange | A command's word, in the commands pane |
-| `….argument` | color | `command`, faint | How a command's arguments are written, in `help` |
-| `….graph-flash` | color | terminal yellow | What lights a node of the [application graph](#the-application-graph) that just changed or ran: its border, its glow, at most a quarter of its fill, the pulse along its edges |
-| `….graph-beans`, `….graph-widgets`, `….graph-signals` (the `graph-<layer id>` of the built-in layers) | color | `good`'s green, `logger`'s cyan blue, `command`'s orange | The nodes of the graph's beans, widgets and signals layers, and their squares in the toolbar and the legend |
-| `….graph-hot` | color | terminal magenta | The outline of a hot branch of the graph (a widget that rebuilds often and the branch above it); a hue no layer has |
+The defaults below are those of a theme on a dark background (the
+`default` theme's colors); on a light background of its own, a key it does
+not set is the `app` theme's color for that background.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `spring.flutter.debug.theme` | name | `default` | The debug theme the tools start with: `default`, `app`, one of `themes`, or a `DebugTheme` bean's name. A name no theme has fails the start, naming the property |
+| `spring.flutter.debug.themes.<name>.background` | color | `#0D1017` | The fill of the panel, the console and the frame meter (85% opaque there; the console's own `opacity` applies to it) |
+| `….text` | color | `#C8CCD5` | The text |
+| `….dim` | color | `#7C8290` | Labels, hints, the echo of a command typed |
+| `….accent` | color | `#D4C664` | What is selected or on: a chip, the input's `>` |
+| `….number` | color | `#D4C664` | The numbers of the console's header, the frame meter's rate |
+| `….good`, `….warning`, `….bad` | color | `#76C48E`, `#D4C664`, `#FF5C7A` | The states of the console's header, the loads of the Isolates tab, the frame meter's bars |
+| `….error` | color | `#FF5C7A` | What a command reports as gone wrong |
+| `….line` | color | `#3A4150` | Lines between rows, borders, the divider |
+| `….level-error`, `….level-warning`, `….level-info`, `….level-debug` | color | `#FF5C7A`, `#D4C664`, `#76C48E`, `#938AD6` | A record's level (`level-debug` for debug and trace) |
+| `….time` | color | `#7C8290` | A record's time and the `:` after its logger |
+| `….logger` | color | `#58B6C2` | A record's logger |
+| `….command` | color | `#CC5C87` | A command's word, in the commands pane |
+| `….argument` | color | `#7C8290` | How a command's arguments are written, in `help` |
+| `….graph-flash` | color | `#D4C664` | What lights a node of the [application graph](#the-application-graph) that just changed or ran: its border, its glow, at most a quarter of its fill, the pulse along its edges |
+| `….graph-beans`, `….graph-widgets`, `….graph-signals` (the `graph-<layer id>` of the built-in layers) | color | `good`, `logger`, `command` | The nodes of the graph's beans, widgets and signals layers, and their squares in the toolbar and the legend |
+| `….graph-hot` | color | `#938AD6` | The outline of a hot branch of the graph (a widget that rebuilds often and the branch above it); a hue no layer has |
 | `….graph-<layer id>` | color | a palette colour, picked by the id | The nodes of a graph layer of the app's (`graph-routes`); any key of this form is a theme's |
-| `….method-read`, `….method-write` | color | terminal cyan, `command`'s orange | The methods in the Network tab: those that read (`GET`, `HEAD`, `OPTIONS`, `TRACE`) and those that write (`POST`, `PUT`, `PATCH`, `DELETE`); its statuses are `good`, `warning` and `bad` |
+| `….method-read`, `….method-write` | color | `#58B6C2`, `#CC5C87` | The methods in the Network tab: those that read (`GET`, `HEAD`, `OPTIONS`, `TRACE`) and those that write (`POST`, `PUT`, `PATCH`, `DELETE`); its statuses are `good`, `warning` and `bad` |
 | `….font-family` | family | the app theme's | The font of every debug tool's text |
 | `….font-size` | number | `11` | The size of the logs and the console's text |
 
@@ -4846,10 +4877,12 @@ not have, or a value that is not a color, fails the start with the
 property's name.
 
 A theme built in code is a `DebugTheme` bean: a `name` and a
-`styleOf(context)` returning a `DebugStyle`, usually the built-in look with
-some values of its own (`DebugStyle.fromApp(context, background: ...)`).
-A theme declared in the configuration replaces a bean of its name; either
-replaces `default`.
+`styleOf(context)` returning a `DebugStyle`, usually the `app` look with
+some values of its own (`DebugStyle.fromApp(context, background: ...)`:
+what it gives is kept, the rest is taken of the app's theme and kept only
+while it reads on that background). `DebugStyle.contrast(a, b)` measures
+two colors as WCAG does. A theme declared in the configuration replaces a
+bean of its name; either replaces `default` or `app`.
 
 ```dart
 @Component()
@@ -4868,10 +4901,12 @@ class SolarizedDebugTheme implements DebugTheme {
 ```
 
 Debug themes are part of the debug build: their beans (`debugThemes`,
-`defaultDebugTheme`, `debugThemeCustomizer`) come with the panel's module
-and with the console's, the first making them, so a build with neither
-has none of their code, and does not read these keys. `DebugStyle.of`
-then gives the built-in look.
+`defaultDebugTheme`, `appDebugTheme`, `debugThemeCustomizer`) come with
+the panel's module and with the console's, the first making them, so a
+build with neither has none of their code (the `default` theme's palette
+included: it is no theme of the app's, and the app's themes never see it),
+and does not read these keys. A frame meter alone in such a build then
+draws in the app theme's look (`DebugStyle.of` gives `DebugStyle.fromApp`).
 
 ### Keyboard shortcuts
 

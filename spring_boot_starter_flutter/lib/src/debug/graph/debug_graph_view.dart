@@ -107,6 +107,14 @@ class DebugGraphView extends StatefulWidget {
   /// The scale over which neither a fit nor a zoom goes.
   static const double maxScale = 4;
 
+  /// How far the graph moves for the distance two fingers scroll on a
+  /// trackpad (a pan-zoom, or a browser's scroll): half of it. A
+  /// trackpad's scroll is the system's, sped up as the fingers go faster,
+  /// and the graph's plates are small, so the whole distance threw the
+  /// graph past what was looked for. A wheel moves it as far as it
+  /// scrolls, and a finger on the screen keeps it under the finger.
+  static const double trackpadPanSpeed = 0.5;
+
   @override
   State<DebugGraphView> createState() => DebugGraphViewState();
 }
@@ -145,6 +153,7 @@ class DebugGraphViewState extends State<DebugGraphView>
   DebugGraphScene? _sighted;
   late bool _fitPending = _memory.autoFit || _memory.transform == null;
   bool _gesture = false;
+  PointerDeviceKind? _gestureKind;
   Matrix4 _gestureStart = Matrix4.identity();
   Offset _gestureFocal = Offset.zero;
 
@@ -613,17 +622,22 @@ class DebugGraphViewState extends State<DebugGraphView>
     );
   }
 
-  // The wheel pans, with ⌘ or Ctrl it zooms; a browser's pinch zooms. The
-  // signal is the graph's alone: nothing around it scrolls.
+  // The wheel pans (a trackpad's scroll at [DebugGraphView.trackpadPanSpeed]),
+  // with ⌘ or Ctrl it zooms; a browser's pinch zooms. The signal is the
+  // graph's alone: nothing around it scrolls.
   void _signal(PointerSignalEvent event) {
     GestureBinding.instance.pointerSignalResolver.register(event, (event) {
       switch (event) {
-        case PointerScrollEvent(:final scrollDelta, :final localPosition):
+        case PointerScrollEvent(
+          :final scrollDelta,
+          :final localPosition,
+          :final kind,
+        ):
           final keys = HardwareKeyboard.instance;
           if (keys.isControlPressed || keys.isMetaPressed) {
             _zoom(localPosition, math.exp(-scrollDelta.dy / 300));
           } else {
-            _pan(-scrollDelta);
+            _pan(-scrollDelta * _panSpeedOf(kind));
           }
         case PointerScaleEvent(:final scale, :final localPosition):
           _zoom(localPosition, scale);
@@ -633,15 +647,22 @@ class DebugGraphViewState extends State<DebugGraphView>
     });
   }
 
+  // How far the graph moves for the distance a pointer of [kind] goes.
+  static double _panSpeedOf(PointerDeviceKind? kind) =>
+      kind == PointerDeviceKind.trackpad ? DebugGraphView.trackpadPanSpeed : 1;
+
   void _scaleStart(ScaleStartDetails details) {
     _gesture = true;
+    _gestureKind = details.kind;
     _gestureStart = _transform.value.clone();
     _gestureFocal = details.localFocalPoint;
   }
 
   void _scaleUpdate(ScaleUpdateDetails details) {
     _manual();
-    final focal = details.localFocalPoint;
+    final focal =
+        _gestureFocal +
+        (details.localFocalPoint - _gestureFocal) * _panSpeedOf(_gestureKind);
     final current = _gestureStart.getMaxScaleOnAxis();
     final target = (current * details.scale).clamp(
       DebugGraphView.minScale,

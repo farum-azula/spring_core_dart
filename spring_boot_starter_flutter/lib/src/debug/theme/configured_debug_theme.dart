@@ -2,12 +2,18 @@ import 'package:flutter/widgets.dart';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_flutter/src/debug/debug_style.dart';
 import 'package:spring_boot_starter_flutter/src/debug/theme/debug_theme.dart';
+import 'package:spring_boot_starter_flutter/src/debug/theme/default_debug_palette.dart';
 import 'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart';
 import 'package:spring_boot_starter_flutter/src/theme/theme_values.dart';
 
 /// A debug theme declared in the configuration,
 /// `spring.flutter.debug.themes.<name>.*`: the colours and the font it
-/// sets, the rest as the built-in theme makes them ([DebugStyle.fromApp]).
+/// sets, the rest the built-in `default` theme's ([DefaultDebugTheme])
+/// while its background is dark, or, on a light background it sets, as
+/// [DebugStyle.fromApp] makes them for that background (each readable on
+/// it). A colour it sets is kept as set; one that does not read on the
+/// background (under [DebugStyle.minimumContrast]) is logged as a warning
+/// at the start, naming its key.
 final class ConfiguredDebugTheme implements DebugTheme {
   /// The theme [name] of these values.
   const ConfiguredDebugTheme(
@@ -41,6 +47,13 @@ final class ConfiguredDebugTheme implements DebugTheme {
 
   /// The prefix of the declared themes.
   static const prefix = 'spring.flutter.debug.themes';
+
+  static const _log = SpringLog(
+    'spring_boot_starter_flutter.ConfiguredDebugTheme',
+  );
+
+  static String _hex(Color color) =>
+      '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
 
   /// The keys of a declared theme, as written.
   static const keys = [
@@ -117,6 +130,17 @@ final class ConfiguredDebugTheme implements DebugTheme {
         'debugThemes',
         errors,
       );
+    }
+    for (final theme in declared) {
+      for (final MapEntry(:key, value: color) in theme._unreadable.entries) {
+        _log.warning(
+          () =>
+              '$prefix.${theme.name}.$key: ${_hex(color)} on '
+              '${_hex(theme._fill)} is '
+              '${DebugStyle.contrast(color, theme._fill).toStringAsFixed(1)}'
+              ':1, under ${DebugStyle.minimumContrast}:1; it may not read',
+        );
+      }
     }
     return declared;
   }
@@ -261,33 +285,71 @@ final class ConfiguredDebugTheme implements DebugTheme {
   /// The size of the logs and the console's text.
   final double? fontSize;
 
+  // The fill: the one set, else the `default` theme's.
+  Color get _fill => background ?? DefaultDebugPalette.background;
+
+  // Whether the rest is the `default` theme's: on a dark fill.
+  bool get _onDefault =>
+      identical(DebugConsoleColors.of(_fill), DebugConsoleColors.dark);
+
   @override
-  DebugStyle styleOf(BuildContext context) => DebugStyle.fromApp(
-    context,
-    background: background,
-    foreground: text,
-    muted: dim,
-    accent: accent,
-    number: number,
-    good: good,
-    warning: warning,
-    bad: bad,
-    error: error,
-    line: line,
-    levelError: levelError,
-    levelWarning: levelWarning,
-    levelInfo: levelInfo,
-    levelDebug: levelDebug,
-    time: time,
-    logger: logger,
-    command: command,
-    argument: argument,
-    methodRead: methodRead,
-    methodWrite: methodWrite,
-    graphFlash: graphFlash,
-    graphHot: graphHot,
-    graphLayers: graphLayers,
-    fontFamily: fontFamily,
-    fontSize: fontSize,
-  );
+  DebugStyle styleOf(BuildContext context) {
+    final rest = _onDefault;
+    Color? or(Color? set, Color builtIn) => set ?? (rest ? builtIn : null);
+    return DebugStyle.fromApp(
+      context,
+      background: _fill,
+      foreground: or(text, DefaultDebugPalette.text),
+      muted: or(dim, DefaultDebugPalette.dim),
+      accent: or(accent, DefaultDebugPalette.yellow),
+      number: or(number, DefaultDebugPalette.yellow),
+      good: or(good, DefaultDebugPalette.green),
+      warning: or(warning, DefaultDebugPalette.yellow),
+      bad: or(bad, DefaultDebugPalette.red),
+      error: or(error, DefaultDebugPalette.red),
+      line: or(line, DefaultDebugPalette.line),
+      levelError: or(levelError, DefaultDebugPalette.red),
+      levelWarning: or(levelWarning, DefaultDebugPalette.yellow),
+      levelInfo: or(levelInfo, DefaultDebugPalette.green),
+      levelDebug: or(levelDebug, DefaultDebugPalette.lavender),
+      time: or(time, DefaultDebugPalette.dim),
+      logger: or(logger, DefaultDebugPalette.cyan),
+      command: or(command, DefaultDebugPalette.pink),
+      argument: or(argument, DefaultDebugPalette.dim),
+      methodRead: or(methodRead, DefaultDebugPalette.cyan),
+      methodWrite: or(methodWrite, DefaultDebugPalette.pink),
+      graphFlash: or(graphFlash, DefaultDebugPalette.yellow),
+      graphHot: or(graphHot, DefaultDebugPalette.lavender),
+      graphLayers: graphLayers,
+      fontFamily: fontFamily,
+      fontSize: fontSize,
+    );
+  }
+
+  // The text colours it sets that do not read on its fill, by key.
+  Map<String, Color> get _unreadable => {
+    for (final (key, color) in [
+      ('text', text),
+      ('dim', dim),
+      ('accent', accent),
+      ('number', number),
+      ('good', good),
+      ('warning', warning),
+      ('bad', bad),
+      ('error', error),
+      ('level-error', levelError),
+      ('level-warning', levelWarning),
+      ('level-info', levelInfo),
+      ('level-debug', levelDebug),
+      ('time', time),
+      ('logger', logger),
+      ('command', command),
+      ('argument', argument),
+      ('method-read', methodRead),
+      ('method-write', methodWrite),
+    ])
+      if (color != null &&
+          DebugStyle.contrast(color, _fill) < DebugStyle.minimumContrast)
+        key: color,
+  };
 }

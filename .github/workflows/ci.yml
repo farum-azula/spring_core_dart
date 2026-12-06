@@ -56,6 +56,7 @@ jobs:
       seo_site: ${{ steps.affected.outputs.seo_site }}
       supabase_example: ${{ steps.affected.outputs.supabase_example }}
       telegram_notes_app: ${{ steps.affected.outputs.telegram_notes_app }}
+      debug_tour: ${{ steps.affected.outputs.debug_tour }}
       family: ${{ steps.affected.outputs.family }}
       code: ${{ steps.affected.outputs.code }}
       test_paths: ${{ steps.affected.outputs.test_paths }}
@@ -115,7 +116,7 @@ jobs:
         # `generated` job checks it is up to date instead.
         run: |
           git ls-files '*.dart' \
-            | grep -v -e '^example/flutter_guide/' -e '^example/themes/' -e '^example/static_site/app/' -e '^example/seo_site/' -e '^example/scene/' -e '^example/bloc/' -e '^example/supabase/app/' -e '^example/ai_chat/' -e '^example/telegram_notes_app/' \
+            | grep -v -e '^example/flutter_guide/' -e '^example/themes/' -e '^example/static_site/app/' -e '^example/seo_site/' -e '^example/scene/' -e '^example/bloc/' -e '^example/supabase/app/' -e '^example/ai_chat/' -e '^example/telegram_notes_app/' -e '^example/debug_tour/' \
                       -e '/spring_gen/' -e '\.spring\.dart$' \
             | xargs dart format --output=none --set-exit-if-changed
 
@@ -749,6 +750,7 @@ jobs:
           (cd example/supabase/app && flutter pub get)
           (cd example/ai_chat && flutter pub get)
           (cd example/telegram_notes_app && flutter pub get)
+          (cd example/debug_tour && flutter pub get)
 
       - name: Dependencies only from this repository and the Dart / Flutter teams
         run: dart run tool/check_dependencies.dart --flutter
@@ -784,7 +786,7 @@ jobs:
 
       - name: Generated code is up to date (Flutter guide, theme examples and packages)
         run: |
-          for example in example/flutter_guide example/themes/neon_ui example/themes/neon example/themes/material example/themes/cupertino example/static_site/app example/seo_site example/scene example/bloc example/supabase/app example/ai_chat example/telegram_notes_app spring_boot_starter_flutter spring_boot_starter_flutter_material spring_boot_starter_flutter_cupertino spring_boot_starter_flutter_security spring_boot_starter_flutter_navigation spring_boot_starter_flutter_scene spring_boot_starter_flutter_signals spring_boot_starter_flutter_ai tool/signals_checks; do
+          for example in example/flutter_guide example/themes/neon_ui example/themes/neon example/themes/material example/themes/cupertino example/static_site/app example/seo_site example/scene example/bloc example/supabase/app example/ai_chat example/telegram_notes_app example/debug_tour spring_boot_starter_flutter spring_boot_starter_flutter_material spring_boot_starter_flutter_cupertino spring_boot_starter_flutter_security spring_boot_starter_flutter_navigation spring_boot_starter_flutter_scene spring_boot_starter_flutter_signals spring_boot_starter_flutter_ai tool/signals_checks; do
             (cd $example && dart run build_runner build)
             git diff --exit-code -- $example
             test -z "$(git status --porcelain -- $example)"
@@ -794,7 +796,7 @@ jobs:
         # Generated code is checked by the step above, not formatted here
         # (the generator's dart_style may differ from the SDK's).
         run: |
-          git ls-files example/flutter_guide example/themes example/static_site/app example/seo_site example/scene example/bloc example/supabase/app example/ai_chat example/telegram_notes_app \
+          git ls-files example/flutter_guide example/themes example/static_site/app example/seo_site example/scene example/bloc example/supabase/app example/ai_chat example/telegram_notes_app example/debug_tour \
             | grep '\.dart$' | grep -v -e '/spring_gen/' -e '\.spring\.dart$' \
             | xargs dart format --output=none --set-exit-if-changed
 
@@ -821,6 +823,7 @@ jobs:
           (cd example/supabase/app && flutter analyze --fatal-infos)
           (cd example/ai_chat && flutter analyze --fatal-infos)
           (cd example/telegram_notes_app && flutter analyze --fatal-infos)
+          (cd example/debug_tour && flutter analyze --fatal-infos)
 
       # The component pages and the table in docs/configuration.md are made
       # from tool/theme_metadata.json: regenerate them and fail on a change.
@@ -1025,6 +1028,16 @@ jobs:
       - name: Tests of the Telegram notes Mini App
         if: needs.changes.outputs.telegram_notes_app == 'true'
         working-directory: example/telegram_notes_app
+        run: flutter test
+
+      # Every Flutter-side starter in one app (example/debug_tour): every
+      # tab of the debug panel in every debug theme, the Graph tab with
+      # every option, every overlay (the console with all its panes, the
+      # frame meter); any Flutter error fails it. Only when the app or a
+      # package it uses is affected.
+      - name: Tests of the debug tour
+        if: needs.changes.outputs.debug_tour == 'true'
+        working-directory: example/debug_tour
         run: flutter test
 
       # The Supabase example's app (example/supabase/app): its screen on a

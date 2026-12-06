@@ -1841,19 +1841,25 @@ A layer of your own, its nodes, edges, kinds and switch:
 
 **Debug themes.** Every color and font of the panel, the console and the
 frame meter over the app comes from a debug theme. The built-in
-`default` is the app theme's colors and `code` font, the logs in a
-terminal's palette for a dark or a light background, the commands orange.
-Declare your own under `spring.flutter.debug.themes.<name>` (colors:
+`default` is a dark panel of its own, the same in every app whatever the
+app's theme sets, each text color readable on it (4.5:1 or more). The
+built-in `app` takes the app theme's colors (`surface`, `on-surface`,
+`primary`) and replaces any that does not read on the panel, so an app
+that sets `on-surface: white` on a light `surface` still gets readable
+text. Declare your own under `spring.flutter.debug.themes.<name>` (colors:
 `background`, `text`, `dim`, `accent`, `number`, `good`, `warning`, `bad`,
 `error`, `line`, `level-error`, `level-warning`, `level-info`,
 `level-debug`, `time`, `logger`, `command`, `argument`, `method-read`,
 `method-write`, `graph-flash`; fonts:
 `font-family`, `font-size`), select one with `spring.flutter.debug.theme`,
-or build one in code as a `DebugTheme` bean. The panel's Theme tab
-switches them live, in a row under the app's themes. An unknown key, a
-value that is not a color or a theme no one has fails the start, naming
-the property. Debug themes come only with the panel or the console: a
-build with neither has none of their code.
+or build one in code as a `DebugTheme` bean. What a declared theme does
+not set is the `default` theme's (on a dark background), and a color it
+sets that does not read is logged as a warning at the start. The panel's
+Theme tab switches them live, in a row under the app's themes. An unknown
+key, a value that is not a color or a theme no one has fails the start,
+naming the property. Debug themes come only with the panel or the
+console: a build with neither has none of their code, the `default`
+theme's palette included.
 
 ```yaml
 spring:

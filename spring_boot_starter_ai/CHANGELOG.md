@@ -1,3 +1,9 @@
+## Unreleased
+
+- **Added:** `ConversationText`: a `Prompt` written for an engine that takes one text and the system's instructions apart (an operating system's model called once per answer, most model files). `instructionsOf(prompt)` is the system text; `textOf(prompt)` the rest as one text: one user message alone as it was, with earlier turns every message in order, the model's answers after `Your previous answer:` and the tools' results after `The tools answered:` (the lines and the separator are the constructor's). An A2UI conversation correcting a model's answer, or a session's history, reaches such an engine with it.
+- Docs: the `LocalChatModel` adapter of the README and of its dartdoc handed the engine `prompt.userMessage` alone, which drops the system text and every earlier turn (a model asked to correct its answer saw the error without the answer); it hands the whole conversation with `ConversationText`, and `generate`'s dartdoc says the prompt is the whole conversation.
+- **Changed:** `ChatModelContract` checks that a `LocalChatModel` gets the whole conversation: asked for three code words, one in the system text, one two turns before and one in the question, its answer names the first two. An adapter that hands its engine the last user message alone, or a fake engine whose answer is fixed, now reports `the earlier turns of a prompt did not reach the model` and `the system text of a prompt did not reach the model`.
+
 ## 0.11.2
 
 - No changes of its own; released with the family version 0.11.2.

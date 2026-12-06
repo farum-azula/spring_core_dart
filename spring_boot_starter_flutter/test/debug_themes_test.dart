@@ -1,9 +1,13 @@
-// Debug themes: the built-in `default`; one declared under
-// spring.flutter.debug.themes drawing the console, the panel and the frame
-// meter; a DebugTheme bean; the Theme tab switching them live in a row of
+// Debug themes: the built-in `default`, a dark panel of its own whatever
+// the app's theme sets, and `app`, the app theme's colours kept readable;
+// one declared under spring.flutter.debug.themes drawing the console, the
+// panel and the frame meter, the rest the default theme's, or readable on
+// a light background of its own, a colour of its own that does not read
+// logged; a DebugTheme bean; the Theme tab switching them live in a row of
 // their own; an unknown key, a bad colour and a missing selected theme
-// failing the start, naming the property; no debug themes in a build
-// without the panel and the console.
+// failing the start, naming the property; the terminal palettes readable
+// on their backgrounds; no debug themes in a build without the panel and
+// the console.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart';
@@ -42,6 +46,43 @@ spring.flutter.debug.themes.night.font-size=13
 
 const _nightBackground = Color(0xFF101820);
 const _nightText = Color(0xFFF2AA4C);
+
+// The built-in `default` theme's colours.
+const _defaultBackground = Color(0xFF0D1017);
+const _defaultText = Color(0xFFC8CCD5);
+const _defaultDim = Color(0xFF7C8290);
+const _defaultRed = Color(0xFFFF5C7A);
+const _defaultPink = Color(0xFFCC5C87);
+
+// The text colours of [style], by name: each must read on its background.
+Map<String, Color> _texts(DebugStyle style) => {
+  'foreground': style.foreground,
+  'muted': style.muted,
+  'accent': style.accent,
+  'number': style.number,
+  'good': style.good,
+  'warning': style.warning,
+  'bad': style.bad,
+  'error': style.error,
+  'levelError': style.levelError,
+  'levelWarning': style.levelWarning,
+  'levelInfo': style.levelInfo,
+  'levelDebug': style.levelDebug,
+  'logger': style.logger,
+  'command': style.command,
+  'methodRead': style.methodRead,
+  'methodWrite': style.methodWrite,
+};
+
+void _expectReadable(DebugStyle style) {
+  for (final MapEntry(key: name, value: color) in _texts(style).entries) {
+    expect(
+      DebugStyle.contrast(color, style.background),
+      greaterThanOrEqualTo(DebugStyle.minimumContrast),
+      reason: '$name $color on ${style.background}',
+    );
+  }
+}
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -143,26 +184,178 @@ Future<String> _failedStart(WidgetTester tester, String properties) async {
 }
 
 void main() {
-  testWidgets('default: the built-in look, selected and offered', (
-    tester,
-  ) async {
+  testWidgets('default: a dark panel of its own, selected and offered, '
+      'beside app', (tester) async {
     final context = await _start(tester);
     final themes = context.getBean<DebugThemes>();
     expect(themes.selected, 'default');
-    expect(themes.names, ['default']);
+    expect(themes.names, ['default', 'app']);
+    context.getBean<DebugConsole>().shown = true;
+    await tester.pump();
+    final style = DebugStyle.of(tester.element(_console));
+    expect(style.background, _defaultBackground);
+    expect(style.foreground, _defaultText);
+    expect(style.muted, _defaultDim);
+    expect(style.time, _defaultDim);
+    expect(style.command, _defaultPink);
+    expect(_consoleFill(tester), _defaultBackground.withValues(alpha: 0.9));
+    _expectReadable(style);
+    expect(
+      DebugStyle.contrast(style.time, style.background),
+      greaterThanOrEqualTo(DebugStyle.minimumContrast),
+    );
+  });
+
+  testWidgets('the titles and the text have a size where the app theme sets '
+      'none: 16 and 12, not the inherited fallback', (tester) async {
+    final context = await _start(tester);
+    context.getBean<DebugConsole>().shown = true;
+    await tester.pump();
+    for (final name in ['default', 'app']) {
+      context.getBean<DebugThemes>().select(name);
+      await tester.pump();
+      final style = DebugStyle.of(tester.element(_console));
+      expect(style.title.fontSize, 16, reason: name);
+      expect(style.text.fontSize, 12, reason: name);
+      expect(style.code.fontSize, 11, reason: name);
+    }
+  });
+
+  testWidgets('default takes no colour of the app\'s theme', (tester) async {
+    final context = await _start(
+      tester,
+      properties:
+          'spring.flutter.theme.colors.surface=white\n'
+          'spring.flutter.theme.colors.on-surface=white\n'
+          'spring.flutter.theme.colors.primary=white\n',
+    );
+    context.getBean<DebugConsole>().shown = true;
+    await tester.pump();
+    final style = DebugStyle.of(tester.element(_console));
+    expect(style.background, _defaultBackground);
+    expect(style.foreground, _defaultText);
+    _expectReadable(style);
+  });
+
+  testWidgets('app: the app theme\'s colours; on-surface white on a light '
+      'surface still reads', (tester) async {
+    final context = await _start(
+      tester,
+      properties:
+          'spring.flutter.debug.theme=app\n'
+          'spring.flutter.theme.colors.on-surface=white\n',
+    );
+    expect(context.getBean<DebugThemes>().selected, 'app');
     context.getBean<DebugConsole>().shown = true;
     await tester.pump();
     final element = tester.element(_console);
     final style = DebugStyle.of(element);
-    final builtIn = DebugStyle.fromApp(element);
-    expect(style.background, builtIn.background);
-    expect(style.command, builtIn.command);
-    expect(
-      style.command,
-      style.background.computeLuminance() < 0.5
-          ? DebugConsoleColors.dark.orange
-          : DebugConsoleColors.light.orange,
+    expect(style.background, DebugStyle.fromApp(element).background);
+    expect(style.background.computeLuminance(), greaterThan(0.5));
+    expect(style.foreground, isNot(const Color(0xFFFFFFFF)));
+    _expectReadable(style);
+  });
+
+  testWidgets('app: surface black and on-surface white, the rest of the '
+      'scheme light: the secondary text and the accent read, the lines do '
+      'not glare', (tester) async {
+    final context = await _start(
+      tester,
+      properties:
+          'spring.flutter.debug.theme=app\n'
+          'spring.flutter.theme.colors.surface=black\n'
+          'spring.flutter.theme.colors.on-surface=white\n',
     );
+    context.getBean<DebugConsole>().shown = true;
+    await tester.pump();
+    final style = DebugStyle.of(tester.element(_console));
+    expect(style.background, const Color(0xFF000000));
+    expect(style.foreground, const Color(0xFFFFFFFF));
+    _expectReadable(style);
+    expect(
+      DebugStyle.contrast(style.line, style.background),
+      inInclusiveRange(1.2, 3),
+    );
+  });
+
+  testWidgets('a declared theme on a light background: the rest reads on it', (
+    tester,
+  ) async {
+    final context = await _start(
+      tester,
+      properties:
+          'spring.flutter.debug.themes.paper.background=#FAFAFA\n'
+          'spring.flutter.debug.theme=paper\n'
+          'spring.flutter.theme.colors.on-surface=white\n',
+    );
+    context.getBean<DebugConsole>().shown = true;
+    await tester.pump();
+    final style = DebugStyle.of(tester.element(_console));
+    expect(style.background, const Color(0xFFFAFAFA));
+    _expectReadable(style);
+  });
+
+  testWidgets('a declared colour that does not read is kept, and logged at '
+      'the start naming its key', (tester) async {
+    final context = await _start(
+      tester,
+      properties:
+          'spring.flutter.debug.themes.night.background=#101820\n'
+          'spring.flutter.debug.themes.night.dim=#1A2230\n'
+          'spring.flutter.debug.theme=night\n',
+    );
+    context.getBean<DebugConsole>().shown = true;
+    await tester.pump();
+    expect(
+      DebugStyle.of(tester.element(_console)).muted,
+      const Color(0xFF1A2230),
+    );
+    final warnings = [
+      for (final record in context.getBean<LogBuffer>().records)
+        if (record.level == SpringLogLevel.warning) record.message,
+    ];
+    expect(
+      warnings,
+      contains(
+        allOf(
+          contains('spring.flutter.debug.themes.night.dim'),
+          contains('#1A2230 on #101820'),
+          contains('it may not read'),
+        ),
+      ),
+    );
+  });
+
+  test('the terminal palettes read on their backgrounds', () {
+    for (final (palette, backgrounds) in [
+      (
+        DebugConsoleColors.dark,
+        [const Color(0xFF000000), const Color(0xFF2B2B2B)],
+      ),
+      (
+        DebugConsoleColors.light,
+        [const Color(0xFFFFFFFF), const Color(0xFFE8E8E8)],
+      ),
+    ]) {
+      for (final background in backgrounds) {
+        expect(DebugConsoleColors.of(background), same(palette));
+        for (final color in [
+          palette.red,
+          palette.green,
+          palette.yellow,
+          palette.cyan,
+          palette.amber,
+          palette.orange,
+          palette.magenta,
+        ]) {
+          expect(
+            DebugStyle.contrast(color, background),
+            greaterThanOrEqualTo(DebugStyle.minimumContrast),
+            reason: '$color on $background',
+          );
+        }
+      }
+    }
   });
 
   testWidgets('a declared theme draws the console: its fill, records, '
@@ -171,7 +364,7 @@ void main() {
       tester,
       properties: '${_night}spring.flutter.debug.theme=night\n',
     );
-    expect(context.getBean<DebugThemes>().names, ['night', 'default']);
+    expect(context.getBean<DebugThemes>().names, ['night', 'default', 'app']);
     context.getBean<LogBuffer>().write(
       SpringLogRecord(SpringLogLevel.info, 'probe', 'an info'),
     );
@@ -186,8 +379,8 @@ void main() {
     expect(style.code.fontFamily, 'NightMono');
     expect(style.code.fontSize, 13);
     expect(style.text.fontFamily, 'NightMono');
-    expect(style.time, DebugConsoleColors.faint(_nightText));
-    expect(style.command, DebugConsoleColors.dark.orange, reason: 'not set');
+    expect(style.time, _defaultDim, reason: "not set: the default theme's");
+    expect(style.command, _defaultPink, reason: "not set: the default theme's");
     expect(_consoleFill(tester), _nightBackground.withValues(alpha: 0.9));
 
     final record = tester.widget<Text>(find.textContaining('an info'));
@@ -211,7 +404,11 @@ void main() {
     expect(gauge.look!.background, _nightBackground.withValues(alpha: 0.85));
     expect(gauge.look!.foreground, _nightText);
     expect(gauge.look!.good, const Color(0xFF00FF7F));
-    expect(gauge.look!.bad, isNull, reason: "not set: the app theme's");
+    expect(
+      gauge.look!.bad,
+      _defaultRed,
+      reason: "not set: the default theme's",
+    );
     expect(gauge.textStyle!.fontFamily, 'NightMono');
 
     context.getBean<DebugPanel>().toggle();
@@ -227,13 +424,19 @@ void main() {
     );
   });
 
-  testWidgets('without its own theme the frame meter keeps the app\'s look', (
-    tester,
-  ) async {
+  testWidgets('the frame meter: the default theme\'s look, the app\'s own '
+      'with the app theme', (tester) async {
     final context = await _start(tester);
     context.getBean<DebugFrameMeter>().on = true;
     await tester.pump();
-    final gauge = tester.widget<FrameMeterGauge>(find.byType(FrameMeterGauge));
+    var gauge = tester.widget<FrameMeterGauge>(find.byType(FrameMeterGauge));
+    expect(gauge.look!.background, _defaultBackground.withValues(alpha: 0.85));
+    expect(gauge.look!.foreground, _defaultText);
+    expect(gauge.textStyle, isNull);
+
+    context.getBean<DebugThemes>().select('app');
+    await tester.pump();
+    gauge = tester.widget<FrameMeterGauge>(find.byType(FrameMeterGauge));
     expect(gauge.look, const FrameMeterTheme());
     expect(gauge.textStyle, isNull);
   });
@@ -247,7 +450,7 @@ void main() {
       properties: 'spring.flutter.debug.theme=mint\n',
     );
     final themes = context.getBean<DebugThemes>();
-    expect(themes.names, ['mint', 'default']);
+    expect(themes.names, ['mint', 'default', 'app']);
     context.getBean<DebugConsole>().shown = true;
     await tester.pump();
     expect(_consoleFill(tester), _Mint.background.withValues(alpha: 0.9));
@@ -266,7 +469,7 @@ void main() {
     await tester.pump();
     final row = find.byKey(const ValueKey('debug-themes'));
     expect(find.text('Debug theme: default'), findsOneWidget);
-    for (final name in ['night', 'mint', 'default']) {
+    for (final name in ['night', 'mint', 'default', 'app']) {
       expect(
         find.descendant(of: row, matching: find.text(name)),
         findsOneWidget,
@@ -348,7 +551,7 @@ void main() {
     tester,
   ) async {
     final context = await _start(tester, panel: false, properties: _night);
-    expect(context.getBean<DebugThemes>().names, ['night', 'default']);
+    expect(context.getBean<DebugThemes>().names, ['night', 'default', 'app']);
   });
 
   testWidgets('without the panel and the console: no debug themes', (

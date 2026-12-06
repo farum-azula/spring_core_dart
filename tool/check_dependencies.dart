@@ -91,6 +91,7 @@ const flutterPackages = [
   'example/supabase/app',
   'example/ai_chat',
   'example/telegram_notes_app',
+  'example/debug_tour',
 ];
 
 /// Dart-team packages that [repositoryOnly] packages may depend on anyway,
@@ -298,12 +299,15 @@ const allowedPackages = {
     'SQLite does. And a dev dependency of spring_boot_starter_ai, for the '
     'tests of its JDBC SessionRepository on SQLite (the generator writes '
     "the same glue into its tests' application); its runtime never "
-    'depends on it.',
+    'depends on it. And a dependency of debug_tour (example/debug_tour, '
+    'not published): its notes are on SQLite, as an application on SQLite '
+    'lists the driver itself.',
     onlyIn: {
       'spring_boot_starter_data',
       'spring_boot_starter_ai',
       'spring_core_dart_workspace',
       'load_bench',
+      'debug_tour',
     },
   ),
   'very_good_analysis': AllowedPackage(
@@ -344,6 +348,7 @@ const allowedPackages = {
       'supabase_example_app',
       'ai_chat',
       'telegram_notes_app',
+      'debug_tour',
     },
   ),
   'pointycastle': AllowedPackage(

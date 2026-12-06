@@ -1992,10 +1992,11 @@ follows the part both share.
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 
 /// Stands for an engine package's API: it loads a model file and writes
-/// its answer as growing snapshots.
+/// its answer to one text, with the system's instructions apart, as
+/// growing snapshots. It keeps no history between calls.
 abstract interface class TextEngine {
   Future<void> load(String path, {ProgressSink? onProgress});
-  Stream<String> snapshots(String prompt);
+  Stream<String> snapshots(String prompt, {String? instructions});
   Future<void> unload();
 }
 
@@ -2020,12 +2021,48 @@ class OnDeviceChatModel extends LocalChatModel {
   Future<void> release() => _engine.unload();
 
   @override
-  Stream<ChatResponse> generate(Prompt prompt) => _engine
-      .snapshots(prompt.userMessage?.text ?? '')
-      .transform(const SnapshotsToDeltas())
-      .map((delta) => ChatResponse([Generation(AssistantMessage.text(delta))]));
+  Stream<ChatResponse> generate(Prompt prompt) {
+    // The whole conversation as one text, the system text apart.
+    const conversation = ConversationText();
+    return _engine
+        .snapshots(
+          conversation.textOf(prompt),
+          instructions: conversation.instructionsOf(prompt),
+        )
+        .transform(const SnapshotsToDeltas())
+        .map(
+          (delta) => ChatResponse([Generation(AssistantMessage.text(delta))]),
+        );
+  }
 }
 ```
+
+**The whole conversation.** `generate` gets the whole `Prompt`: the
+system text, the earlier turns a session or an A2UI conversation adds,
+the model's own answers, and the errors it is asked to correct. An
+engine called once per answer (an operating system's model, most model
+files) keeps no history, so hand it the conversation, never
+`prompt.userMessage` alone: that drops the system text and every earlier
+turn, and a model asked to correct its answer sees the error without the
+answer. `ConversationText` writes it for such an engine:
+`instructionsOf(prompt)` is the system text, `textOf(prompt)` the rest as
+one text (one user message alone as it was; with earlier turns, every
+message in order, the model's answers after `Your previous answer:`, the
+tools' results after `The tools answered:`):
+
+```text
+Show a card of the note.
+
+Your previous answer:
+<a2ui>card(title=</a2ui>
+
+PARSE_ERROR at line 1, column 18
+```
+
+The lines and the separator are the constructor's (`previousAnswer:`,
+`toolResults:`, `separator:`). An engine that takes the messages with
+their roles, or keeps a session of turns itself, reads `prompt.messages`
+instead.
 
 The engine itself is a bean of yours (`TextEngine` above). With no
 provider in `spring.ai.model.chat`, the adapter is the application's
@@ -2055,8 +2092,11 @@ method, `embedBatch`; see [Embeddings](#embeddings)).
 `package:spring_boot_starter_ai/testing.dart`, check on a real call what
 everything built on models expects: `call` answers a generation and no
 half-written tool call, `stream` gives text where `call` does, the usage
-is not negative, and a `LocalChatModel` without `images` refuses an
-image at once. `ChatModelContract.violations(model, prompt: ...)` lists
+is not negative, a `LocalChatModel` without `images` refuses an
+image at once, and a `LocalChatModel` gets the whole conversation (asked
+for three code words, one in the system text, one two turns before and
+one in the question, it names the first two: an adapter that hands its
+engine `prompt.userMessage` alone names only the last). `ChatModelContract.violations(model, prompt: ...)` lists
 the broken rules instead of failing (the prompt is `Say hello in one
 word.` unless given). Continuing the class above:
 

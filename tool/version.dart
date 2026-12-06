@@ -76,6 +76,7 @@ const dependents = [
   'example/seo_site',
   'example/scene',
   'example/bloc',
+  'example/debug_tour',
   'example/supabase/server',
   'example/supabase/function',
   'example/supabase/app',

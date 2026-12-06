@@ -1,0 +1,56 @@
+# DEBUG TOUR: a small notes app that exists to show every debug tool at
+# once. The build switches below are read by the generator (in this file,
+# without a profile): `true` puts a tool in every build, a release build
+# included, which is right for this app and for no app that ships.
+spring:
+  application:
+    # Names the A2UI catalog the model is told of: debug_tour:a2ui/v1.
+    name: debug_tour
+  main:
+    banner-mode: off
+
+  flutter:
+    app:
+      type: material
+      title: Debug Tour
+      debug-banner: false
+    navigation:
+      initial: /
+    debug:
+      # The panel and each of its tabs that has a switch of its own.
+      enabled: true
+      frame-meter:
+        enabled: true
+      motion:
+        enabled: true
+      flutter-tools:
+        enabled: true
+      isolates:
+        enabled: true
+      timeline:
+        enabled: true
+      network:
+        enabled: true
+      logs:
+        export:
+          enabled: true
+      graph:
+        enabled: true
+      # The console with every segment and every pane in the build.
+      console:
+        enabled: true
+        segments: ['*']
+        panes: ['*']
+      # A light debug theme beside the built-in `default`: the tools on a
+      # light background get the light palette.
+      themes:
+        paper:
+          background: '#FAF7F0'
+          text: '#2B2B2B'
+    signals:
+      debug:
+        enabled: true
+
+  # The notes on SQLite; lib/resources/db/migration/ makes the table.
+  datasource:
+    url: sqlite:file:notes.db

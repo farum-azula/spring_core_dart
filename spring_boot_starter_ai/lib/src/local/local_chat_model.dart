@@ -9,6 +9,7 @@ import 'package:spring_boot_starter_ai/src/chat/model/message_aggregator.dart';
 import 'package:spring_boot_starter_ai/src/chat/observation/chat_model_observation.dart';
 import 'package:spring_boot_starter_ai/src/chat/prompt/chat_options.dart';
 import 'package:spring_boot_starter_ai/src/chat/prompt/prompt.dart';
+import 'package:spring_boot_starter_ai/src/local/conversation_text.dart';
 
 /// What a model can do: how much it reads, whether it sees images, calls
 /// tools, answers in the JSON of a schema.
@@ -101,11 +102,12 @@ final class ModelUnavailable extends ModelReadiness {
 ///
 /// ```dart
 /// /// The application's binding of an on-device engine: it loads a model
-/// /// file and gives the whole answer so far, again and again.
+/// /// file and gives the whole answer so far, again and again, to one text
+/// /// and the system's instructions apart; it keeps no history.
 /// abstract interface class TextEngine {
 ///   Future<void> load(String path, {ProgressSink? onProgress});
 ///
-///   Stream<String> snapshots(String prompt);
+///   Stream<String> snapshots(String prompt, {String? instructions});
 ///
 ///   int countTokens(String text);
 ///
@@ -131,9 +133,12 @@ final class ModelUnavailable extends ModelReadiness {
 ///
 ///   @override
 ///   Stream<ChatResponse> generate(Prompt prompt) async* {
-///     final text = prompt.userMessage?.text ?? '';
+///     // The whole conversation as one text (never the last user message
+///     // alone), the system text apart.
+///     const conversation = ConversationText();
+///     final text = conversation.textOf(prompt);
 ///     yield* _engine
-///         .snapshots(text)
+///         .snapshots(text, instructions: conversation.instructionsOf(prompt))
 ///         .transform(const SnapshotsToDeltas())
 ///         .map(
 ///           (delta) =>
@@ -219,6 +224,12 @@ abstract class LocalChatModel implements ChatModel, BeanFactoryAware {
 
   /// The engine's answer to [prompt] as it is written: deltas, as
   /// [ChatModel.stream] gives them.
+  ///
+  /// [prompt] is the whole conversation: the system text, the earlier
+  /// turns (of a session, of an A2UI conversation correcting its answer)
+  /// and the last message. Hand the engine all of it: an engine of one
+  /// text and instructions takes [ConversationText]'s `textOf` and
+  /// `instructionsOf`; `prompt.userMessage` alone drops the rest.
   Stream<ChatResponse> generate(Prompt prompt);
 
   /// The whole answer to [prompt]: [stream]'s gathered into one response,

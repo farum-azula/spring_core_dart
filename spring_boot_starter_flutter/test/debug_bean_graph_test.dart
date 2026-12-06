@@ -105,6 +105,42 @@ void main() {
     expect(all['shop/basket']!.application, isTrue);
   });
 
+  test('every source the generator writes has a group: a bean of the '
+      "application's whose source names no file goes in its package's", () {
+    final modules = DebugBeanModules(
+      application: [
+        BeanModule('application', [
+          BeanDefinition<Object>(
+            name: 'catalog#application',
+            source: 'package:shop_starter#Catalog',
+            create: (_) => Object(),
+          ),
+          BeanDefinition<Object>(
+            name: 'shelf',
+            source: 'package:shop_starter',
+            create: (_) => Object(),
+          ),
+        ]),
+      ],
+    );
+    final catalog = modules.originOf('catalog#application', null);
+    expect(catalog.module, 'shop_starter');
+    expect(catalog.application, isTrue);
+    expect(modules.originOf('shelf', null).module, 'shop_starter');
+
+    String groupOf(String? source) =>
+        DebugBeanModules.applicationGroupOf(source);
+    expect(
+      groupOf('package:shop/src/basket/basket.dart#Basket'),
+      'shop/basket',
+    );
+    expect(groupOf('package:shop/main.dart#widgetBindings'), 'shop');
+    expect(groupOf('package:shop_starter#Catalog'), 'shop_starter');
+    expect(groupOf('package:shop_starter'), 'shop_starter');
+    expect(groupOf('registerSingleton'), 'application');
+    expect(groupOf(null), 'application');
+  });
+
   test('roles from the stereotypes and the @Bean methods', () {
     final snapshot = shop.graph.snapshot;
     DebugBeanRole roleOf(String name) => snapshot.bean(name)!.role;

@@ -44,6 +44,9 @@
 //                    with `packages`)
 //   telegram_notes_app example/telegram_notes_app or the Telegram starter
 //                    affected (the Mini App's widget tests)
+//   debug_tour       example/debug_tour or any package it uses affected
+//                    (every tab of the debug panel, in every debug theme,
+//                    and every overlay, with every Flutter-side starter)
 //   flutter          any Flutter package
 //   family           a published Dart package of the family (the
 //                    applications of tool/check_app_dependencies.dart)
@@ -84,6 +87,7 @@ const flutterPackages = [
   'example/seo_site',
   'example/supabase/app',
   'example/telegram_notes_app',
+  'example/debug_tour',
 ];
 
 /// Changed paths (prefixes) that affect every package.
@@ -191,6 +195,9 @@ Future<void> main(List<String> args) async {
     final telegramNotesApp =
         has('example/telegram_notes_app') ||
         has('spring_boot_starter_telegram');
+    // Its dependents are added above: a change of any package the app
+    // uses (the Flutter starters, data, AI, logging, the core) affects it.
+    final debugTour = has('example/debug_tour');
     final anyFlutter =
         starter ||
         material ||
@@ -208,7 +215,8 @@ Future<void> main(List<String> args) async {
         staticSite ||
         seoSite ||
         supabaseExample ||
-        telegramNotesApp;
+        telegramNotesApp ||
+        debugTour;
     final dartPackages = ordered
         .where((p) => !flutterPackages.contains(p))
         .join(',');
@@ -236,6 +244,7 @@ Future<void> main(List<String> args) async {
         'seo_site=$seoSite',
         'supabase_example=$supabaseExample',
         'telegram_notes_app=$telegramNotesApp',
+        'debug_tour=$debugTour',
         'flutter=$anyFlutter',
         'family=${familyAffected(affected)}',
         'code=${affected.isNotEmpty}',

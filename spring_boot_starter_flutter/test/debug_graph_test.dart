@@ -540,6 +540,67 @@ void main() {
       expect(outer.offset, 0);
     });
 
+    testWidgets('two fingers on a trackpad pan it at half the distance they '
+        'scroll, a pan-zoom and a scroll alike; a wheel and a touch drag '
+        'move it as far as they go', (tester) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: SizedBox(
+            height: 400,
+            child: DebugGraphView(layers: [layer], settings: all),
+          ),
+        ),
+      );
+      final state = stateOf(tester);
+      final at = tester.getCenter(graphPaint);
+      double y() => state.transform.getTranslation().y;
+
+      // A pan-zoom (a trackpad on iOS, macOS, Android, desktops).
+      var before = y();
+      final trackpad = TestPointer(1, PointerDeviceKind.trackpad);
+      await tester.sendEventToBinding(trackpad.panZoomStart(at));
+      for (var pan = 20.0; pan <= 200; pan += 20) {
+        await tester.sendEventToBinding(
+          trackpad.panZoomUpdate(at, pan: Offset(0, pan)),
+        );
+      }
+      await tester.sendEventToBinding(trackpad.panZoomEnd());
+      await tester.pump();
+      expect(
+        y() - before,
+        closeTo(200 * DebugGraphView.trackpadPanSpeed, 0.01),
+      );
+
+      // A trackpad's scroll (a browser's).
+      before = y();
+      final scroll = TestPointer(2, PointerDeviceKind.trackpad);
+      await tester.sendEventToBinding(scroll.hover(at));
+      await tester.sendEventToBinding(scroll.scroll(const Offset(0, 60)));
+      await tester.pump();
+      expect(
+        y() - before,
+        closeTo(-60 * DebugGraphView.trackpadPanSpeed, 0.01),
+      );
+
+      // A wheel: as far as it scrolls.
+      before = y();
+      final mouse = TestPointer(3, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(mouse.hover(at));
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, 60)));
+      await tester.pump();
+      expect(y() - before, closeTo(-60, 0.01));
+
+      // A finger on the screen: under the finger.
+      before = y();
+      final gesture = await tester.startGesture(at);
+      await gesture.moveBy(const Offset(0, 40));
+      await gesture.moveBy(const Offset(0, 60));
+      await gesture.up();
+      await tester.pump(kDoubleTapTimeout);
+      expect(y() - before, closeTo(60, 0.01), reason: 'past the touch slop');
+    });
+
     testWidgets('the legend: each layer in its colour, each kind in its '
         'shape; plates in their layer\'s colour and kind\'s shape', (
       tester,

@@ -1,0 +1,511 @@
+{
+  "version": 1,
+  "package": "debug_tour",
+  "properties": [],
+  "hints": [],
+  "beans": [
+    {
+      "name": "assistant",
+      "type": "Assistant",
+      "types": [
+        "Assistant"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:debug_tour/src/assistant/assistant.dart",
+      "line": 6,
+      "injects": [
+        {
+          "parameter": "builder",
+          "type": "ChatClientBuilder",
+          "qualifier": null
+        },
+        {
+          "parameter": "catalog",
+          "type": "A2uiCatalog",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "close",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "conversation",
+          "kind": "field",
+          "type": "A2uiConversation"
+        }
+      ]
+    },
+    {
+      "name": "echoChatModel",
+      "type": "EchoChatModel",
+      "types": [
+        "EchoChatModel",
+        "LocalChatModel",
+        "ChatModel",
+        "BeanFactoryAware",
+        "Aware"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:debug_tour/src/assistant/echo_chat_model.dart",
+      "line": 8,
+      "injects": [],
+      "members": [
+        {
+          "name": "call",
+          "kind": "method",
+          "type": "Future<ChatResponse>",
+          "parameters": [
+            "Prompt prompt"
+          ]
+        },
+        {
+          "name": "capabilities",
+          "kind": "getter",
+          "type": "ModelCapabilities"
+        },
+        {
+          "name": "defaultOptions",
+          "kind": "getter",
+          "type": "ChatOptions"
+        },
+        {
+          "name": "generate",
+          "kind": "method",
+          "type": "Stream<ChatResponse>",
+          "parameters": [
+            "Prompt prompt"
+          ]
+        },
+        {
+          "name": "prepare",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "[void Function(double)? progress]"
+          ]
+        },
+        {
+          "name": "readiness",
+          "kind": "getter",
+          "type": "ModelReadiness"
+        },
+        {
+          "name": "readinessChanges",
+          "kind": "getter",
+          "type": "Stream<ModelReadiness>"
+        },
+        {
+          "name": "release",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "setBeanFactory",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "BeanFactory beanFactory"
+          ]
+        },
+        {
+          "name": "stream",
+          "kind": "method",
+          "type": "Stream<ChatResponse>",
+          "parameters": [
+            "Prompt prompt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "noteCard",
+      "type": "A2uiComponent<NoteCard>",
+      "types": [
+        "A2uiComponent<NoteCard>",
+        "A2uiComponent<Object>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:debug_tour/src/assistant/note_components.dart",
+      "line": 11,
+      "injects": [],
+      "members": [
+        {
+          "name": "accepts",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object? data"
+          ]
+        },
+        {
+          "name": "build",
+          "kind": "method",
+          "type": "Widget",
+          "parameters": [
+            "Object data",
+            "A2uiComponentContext ui"
+          ]
+        },
+        {
+          "name": "builder",
+          "kind": "field",
+          "type": "Widget Function(T, A2uiComponentContext)"
+        },
+        {
+          "name": "dataType",
+          "kind": "getter",
+          "type": "Type"
+        },
+        {
+          "name": "description",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "name",
+          "kind": "field",
+          "type": "String?"
+        }
+      ]
+    },
+    {
+      "name": "noteComponents",
+      "type": "NoteComponents",
+      "types": [
+        "NoteComponents"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:debug_tour/src/assistant/note_components.dart",
+      "line": 8,
+      "injects": [],
+      "members": [
+        {
+          "name": "noteCard",
+          "kind": "method",
+          "type": "A2uiComponent<NoteCard>",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "noteRepository",
+      "type": "NoteRepository",
+      "types": [
+        "NoteRepository",
+        "ListCrudRepository<Note, int>",
+        "CrudRepository<Note, int>",
+        "DataRepository<Note, int>",
+        "ListCrudRepository<dynamic, dynamic>",
+        "CrudRepository<dynamic, dynamic>",
+        "DataRepository<dynamic, dynamic>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:debug_tour/src/notes/note_repository.dart",
+      "line": 5,
+      "injects": [],
+      "members": [
+        {
+          "name": "count",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": []
+        },
+        {
+          "name": "delete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Note entity"
+          ]
+        },
+        {
+          "name": "deleteAll",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "deleteAllById",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Iterable<int> ids"
+          ]
+        },
+        {
+          "name": "deleteAllOf",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Iterable<Note> entities"
+          ]
+        },
+        {
+          "name": "deleteById",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "existsById",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "findAll",
+          "kind": "method",
+          "type": "Future<List<Note>>",
+          "parameters": []
+        },
+        {
+          "name": "findAllById",
+          "kind": "method",
+          "type": "Future<List<Note>>",
+          "parameters": [
+            "Iterable<int> ids"
+          ]
+        },
+        {
+          "name": "findById",
+          "kind": "method",
+          "type": "Future<Note?>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "findByTextContainingIgnoreCase",
+          "kind": "method",
+          "type": "Future<List<Note>>",
+          "parameters": [
+            "String text"
+          ]
+        },
+        {
+          "name": "save",
+          "kind": "method",
+          "type": "Future<Note>",
+          "parameters": [
+            "Note entity"
+          ]
+        },
+        {
+          "name": "saveAll",
+          "kind": "method",
+          "type": "Future<List<Note>>",
+          "parameters": [
+            "Iterable<Note> entities"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "notes",
+      "type": "Notes",
+      "types": [
+        "Notes"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:debug_tour/src/notes/notes.dart",
+      "line": 8,
+      "injects": [
+        {
+          "parameter": "repository",
+          "type": "NoteRepository",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "add",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String text"
+          ]
+        },
+        {
+          "name": "all",
+          "kind": "field",
+          "type": "List<Note>"
+        },
+        {
+          "name": "count",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "load",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "onReady",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationReadyEvent event"
+          ]
+        },
+        {
+          "name": "repository",
+          "kind": "field",
+          "type": "NoteRepository"
+        }
+      ]
+    }
+  ],
+  "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterAiAutoConfiguration",
+    "springBootStarterDataAutoConfiguration",
+    "springBootStarterDataSqlLoggingAutoConfiguration",
+    "springBootStarterDataStartupChecksAutoConfiguration",
+    "springBootStarterFlutterAiAutoConfiguration",
+    "springBootStarterFlutterAutoConfiguration",
+    "springBootStarterFlutterDebugAutoConfiguration",
+    "springBootStarterFlutterDebugBeansGraphAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleBeansGraphPaneAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleCommandsAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleExportCommandAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleFilterAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleFpsAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleIsolatesAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleLogsAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleMemoryAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleNetworkPaneAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleNetworkSegmentAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleSectionAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleTimelineAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleWidgetsGraphPaneAutoConfiguration",
+    "springBootStarterFlutterDebugFlutterToolsAutoConfiguration",
+    "springBootStarterFlutterDebugFrameMeterAutoConfiguration",
+    "springBootStarterFlutterDebugIsolatesAutoConfiguration",
+    "springBootStarterFlutterDebugLogsExportAutoConfiguration",
+    "springBootStarterFlutterDebugMotionAutoConfiguration",
+    "springBootStarterFlutterDebugNetworkAutoConfiguration",
+    "springBootStarterFlutterDebugTimelineAutoConfiguration",
+    "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration",
+    "springBootStarterFlutterMaterialAutoConfiguration",
+    "springBootStarterFlutterNavigationAutoConfiguration",
+    "springBootStarterFlutterNavigationDebugConsoleGraphAutoConfiguration",
+    "springBootStarterFlutterNavigationDebugGraphAutoConfiguration",
+    "springBootStarterFlutterSignalsAutoConfiguration",
+    "springBootStarterFlutterSignalsDebugAutoConfiguration",
+    "springBootStarterFlutterSignalsDebugConsoleAutoConfiguration",
+    "springBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration",
+    "springBootStarterFlutterSignalsDebugGraphAutoConfiguration",
+    "springBootStarterFlutterSignalsDebugGraphPaneAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration"
+  ],
+  "entities": [
+    {
+      "class": "Note",
+      "table": "notes",
+      "source": "package:debug_tour/src/notes/note.dart",
+      "line": 6,
+      "id": "id",
+      "properties": [
+        {
+          "name": "id",
+          "type": "int?",
+          "kind": "column",
+          "column": "id",
+          "relation": null,
+          "source": "package:debug_tour/src/notes/note.dart",
+          "line": 12
+        },
+        {
+          "name": "text",
+          "type": "String",
+          "kind": "column",
+          "column": "text",
+          "relation": null,
+          "source": "package:debug_tour/src/notes/note.dart",
+          "line": 15
+        }
+      ]
+    }
+  ],
+  "repositories": [
+    {
+      "name": "NoteRepository",
+      "entity": "Note",
+      "id": "int",
+      "source": "package:debug_tour/src/notes/note_repository.dart",
+      "line": 5,
+      "methods": [
+        {
+          "name": "findByTextContainingIgnoreCase",
+          "kind": "derived",
+          "query": null,
+          "countQuery": null,
+          "parameters": [
+            {
+              "name": "text",
+              "type": "String"
+            }
+          ],
+          "returns": "Future<List<Note>>",
+          "line": 8
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "path": "/",
+      "name": "notes-page",
+      "class": "NotesPage",
+      "source": "package:debug_tour/src/pages/notes_page.dart#NotesPage",
+      "title": "Notes"
+    },
+    {
+      "path": "/assistant",
+      "name": "assistant-page",
+      "class": "AssistantPage",
+      "source": "package:debug_tour/src/pages/assistant_page.dart#AssistantPage",
+      "title": "Assistant"
+    }
+  ]
+}

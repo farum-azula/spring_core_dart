@@ -532,12 +532,13 @@ final BeanModule springBootStarterFlutterDebugAutoConfiguration = BeanModule(
   ],
 );
 
-/// The debug themes (`debugThemes`, `defaultDebugTheme`,
+/// The debug themes (`debugThemes`, `defaultDebugTheme`, `appDebugTheme`,
 /// `debugThemeCustomizer`), in the debug panel's module and the
 /// console's: the first makes them, so they are in the build only with
 /// the panel or the console, and no code of them is without both. The
 /// themes are the `DebugTheme` beans, those declared under
-/// `spring.flutter.debug.themes` and the built-in `default`;
+/// `spring.flutter.debug.themes` and the built-in `default` (a dark panel
+/// of its own) and `app` (the app theme's colours);
 /// `spring.flutter.debug.theme` selects one. Each module passes its
 /// [viewer], so a panel or a console turned off in a running app has no
 /// themes either.
@@ -553,6 +554,18 @@ List<BeanDefinition<Object>> _debugThemes(Condition viewer) => [
       ]),
     ],
     create: (_) => const DefaultDebugTheme(),
+  ),
+  BeanDefinition<AppDebugTheme>(
+    name: 'appDebugTheme',
+    types: const [AppDebugTheme, DebugTheme, Ordered],
+    source: _debugSource,
+    conditions: [
+      viewer,
+      const ConditionGroup('$_debugSource#appDebugTheme', [
+        ConditionalOnMissingBean(AppDebugTheme),
+      ]),
+    ],
+    create: (_) => const AppDebugTheme(),
   ),
   BeanDefinition<DebugThemes>(
     name: 'debugThemes',
