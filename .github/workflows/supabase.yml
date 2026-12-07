@@ -160,7 +160,7 @@ jobs:
       # and the CLI wants every declared function there.
       - name: Build the Dart functions
         run: |
-          functions="$PWD/spring_boot_starter_supabase/test/stack/supabase/functions"
+          functions="$PWD/framework/starters/integrations/spring_boot_starter_supabase/test/stack/supabase/functions"
           (cd tool/edge_checks && dart run spring_boot_starter_edge:build \
             --platform supabase --name edge-test --output "$functions/edge-test")
           (cd tool/edge_checks && dart run spring_boot_starter_edge:build \
