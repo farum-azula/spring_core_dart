@@ -95,7 +95,8 @@ void main() {
     final repository = Directory('${examples.path}/..')
         .resolveSymbolicLinksSync();
     final workspace = SpringWorkspace([repository])..refresh(force: true);
-    final path = '$repository/framework/starters/data/spring_boot_starter_data/example/example.dart';
+    final path =
+        '$repository/framework/starters/data/spring_boot_starter_data/example/example.dart';
     final reported = [
       for (final problem in workspace.problems(path))
         if (problem.message.contains('property') ||

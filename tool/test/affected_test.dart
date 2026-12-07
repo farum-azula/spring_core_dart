@@ -263,18 +263,25 @@ targets:
 
     test('the Flutter starter reaches the design starters and the Flutter '
         'security, navigation, scene, signals and AI packages', () {
-      expect(affected('framework/starters/flutter/spring_boot_starter_flutter/lib/x.dart'), {
-        'spring_boot_starter_flutter',
-        'spring_boot_starter_flutter_material',
-        'spring_boot_starter_flutter_cupertino',
-        'spring_boot_starter_flutter_security',
-        'spring_boot_starter_flutter_navigation',
-        'spring_boot_starter_flutter_scene',
-        'spring_boot_starter_flutter_signals',
-        'spring_boot_starter_flutter_ai',
-      });
       expect(
-        affected('framework/starters/security/spring_boot_starter_oauth2_client/lib/x.dart'),
+        affected(
+          'framework/starters/flutter/spring_boot_starter_flutter/lib/x.dart',
+        ),
+        {
+          'spring_boot_starter_flutter',
+          'spring_boot_starter_flutter_material',
+          'spring_boot_starter_flutter_cupertino',
+          'spring_boot_starter_flutter_security',
+          'spring_boot_starter_flutter_navigation',
+          'spring_boot_starter_flutter_scene',
+          'spring_boot_starter_flutter_signals',
+          'spring_boot_starter_flutter_ai',
+        },
+      );
+      expect(
+        affected(
+          'framework/starters/security/spring_boot_starter_oauth2_client/lib/x.dart',
+        ),
         {
           'spring_boot_starter_oauth2_client',
           'spring_boot_starter_security',
@@ -310,7 +317,8 @@ targets:
           isTrue,
           reason: 'framework/core/spring_core_dart_generator/test/$part',
         );
-        final path = 'framework/core/spring_core_dart_generator/lib/src/$part/x.dart';
+        final path =
+            'framework/core/spring_core_dart_generator/lib/src/$part/x.dart';
         expect(
           partTestPaths(
             [path],
@@ -356,7 +364,10 @@ targets:
       );
       expect(tested.where(family.experimental.contains), isEmpty);
       expect(
-        testedPackages(all, affected('framework/starters/ai/spring_boot_starter_ai/lib/x.dart')),
+        testedPackages(
+          all,
+          affected('framework/starters/ai/spring_boot_starter_ai/lib/x.dart'),
+        ),
         containsAll([
           'spring_boot_starter_ai',
           'spring_boot_starter_flutter_ai',
@@ -370,16 +381,25 @@ targets:
     });
 
     test('a core change reaches everything', () {
-      expect(affected('framework/core/spring_core_dart/lib/x.dart'), packages.toSet());
+      expect(
+        affected('framework/core/spring_core_dart/lib/x.dart'),
+        packages.toSet(),
+      );
     });
 
     test("the starters' applications are checked when the family changes", () {
       expect(
-        familyAffected(affected('framework/starters/data/spring_boot_starter_cache/lib/x.dart')),
+        familyAffected(
+          affected(
+            'framework/starters/data/spring_boot_starter_cache/lib/x.dart',
+          ),
+        ),
         isTrue,
       );
       expect(
-        familyAffected(affected('framework/core/spring_core_dart_generator/lib/x.dart')),
+        familyAffected(
+          affected('framework/core/spring_core_dart_generator/lib/x.dart'),
+        ),
         isTrue,
       );
       expect(
@@ -388,13 +408,17 @@ targets:
       );
       expect(
         familyAffected(
-          affected('framework/starters/flutter/spring_boot_starter_flutter/lib/x.dart'),
+          affected(
+            'framework/starters/flutter/spring_boot_starter_flutter/lib/x.dart',
+          ),
         ),
         isFalse,
       );
       expect(
         familyAffected(
-          affected('framework/starters/flutter/spring_boot_starter_flutter_security/lib/x.dart'),
+          affected(
+            'framework/starters/flutter/spring_boot_starter_flutter_security/lib/x.dart',
+          ),
         ),
         isFalse,
       );

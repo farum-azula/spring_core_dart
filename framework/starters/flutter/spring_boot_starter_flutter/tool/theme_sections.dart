@@ -252,7 +252,8 @@ List<ThemeProp> _root() => [
 
 // The role tables of colors.md: "| `role` | what it is used for |".
 List<ThemeProp> _colors() {
-  final lines = File('../../../../docs/flutter/theme/colors.md').readAsLinesSync();
+  final lines = File('../../../../docs/flutter/theme/colors.md')
+      .readAsLinesSync();
   final start = lines.indexWhere((l) => l.startsWith('## The color roles'));
   final row = RegExp(r'^\| `([a-z-]+)` \| ([^|]+) \|$');
   final found = <String, String>{};

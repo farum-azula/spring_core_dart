@@ -282,7 +282,9 @@ void updateChangelog(String path, String version, PackageChange change) {
 }
 
 String _currentVersion() => RegExp(r'^version: (.*)$', multiLine: true)
-    .firstMatch(File('framework/core/spring_core_dart/pubspec.yaml').readAsStringSync())!
+    .firstMatch(
+      File('framework/core/spring_core_dart/pubspec.yaml').readAsStringSync(),
+    )!
     .group(1)!
     .trim();
 

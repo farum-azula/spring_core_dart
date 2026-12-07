@@ -21,7 +21,7 @@ import 'package:spring_boot_starter_test/src/containers/wait.dart';
 /// @Container()
 /// @ServiceConnection()
 /// static final keycloak = KeycloakContainer('quay.io/keycloak/keycloak:26.8')
-///     .withRealmImport('../../../../example/keycloak/neon-realm.json');
+///     .withRealmImport('../example/keycloak/neon-realm.json');
 /// ```
 ///
 /// Testcontainers (Java): `KeycloakContainer` of the community module

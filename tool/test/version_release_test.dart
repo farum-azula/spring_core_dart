@@ -112,7 +112,9 @@ dev_dependencies:
         PackageChange.own,
       );
       expect(
-        packageChange('spring_web_dart', ['framework/core/spring_web_dart/pubspec.yaml']),
+        packageChange('spring_web_dart', [
+          'framework/core/spring_web_dart/pubspec.yaml',
+        ]),
         PackageChange.own,
       );
     });

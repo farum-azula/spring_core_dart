@@ -174,7 +174,9 @@ void main() {
         expect(app.resourceDirectories, [
           allOf(
             startsWith('/'),
-            endsWith('framework/starters/core/spring_boot_starter_test/test/resources'),
+            endsWith(
+              'framework/starters/core/spring_boot_starter_test/test/resources',
+            ),
           ),
         ]);
         expect(Resources.directories, app.resourceDirectories);

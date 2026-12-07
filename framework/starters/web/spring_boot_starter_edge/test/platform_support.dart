@@ -36,7 +36,7 @@ Future<Directory> buildFunction(
   final result = await EdgeBuild(
     platform: platform,
     name: name,
-    application: Directory('$packageRoot/../tool/edge_checks'),
+    application: Directory('$packageRoot/../../../../tool/edge_checks'),
     output: directory,
     streaming: streaming,
     target: target,

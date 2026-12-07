@@ -161,12 +161,12 @@ jobs:
       - name: Build the Dart functions
         run: |
           functions="$PWD/spring_boot_starter_supabase/test/stack/supabase/functions"
-          (cd tool/edge_checks && dart run framework/starters/web/spring_boot_starter_edge:build \
+          (cd tool/edge_checks && dart run spring_boot_starter_edge:build \
             --platform supabase --name edge-test --output "$functions/edge-test")
-          (cd tool/edge_checks && dart run framework/starters/web/spring_boot_starter_edge:build \
+          (cd tool/edge_checks && dart run spring_boot_starter_edge:build \
             --platform supabase --name edge-test-wasm --target wasm \
             --dart "$EDGE_WASM_DART" --output "$functions/edge-test-wasm")
-          (cd example/supabase/function && dart run framework/starters/web/spring_boot_starter_edge:build \
+          (cd example/supabase/function && dart run spring_boot_starter_edge:build \
             --platform supabase --name api --output "$functions/api")
           echo "SUPABASE_FUNCTIONS=$functions" >> "$GITHUB_ENV"
 
