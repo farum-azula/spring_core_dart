@@ -2368,7 +2368,8 @@
         "morph"
       ],
       "description": "How a part of a screen shows other content in its place (another page in `RouteContentView`, `ContentChange`): at once, a cross-fade, a cross-fade rising a little, or `morph`, the new page typing itself in line after line; a kind of the app's own with `ContentTransitions.register`. A kind, or a map of `type`, `duration`, `curve`, `stagger`, `delay`.",
-      "default": "none"
+      "default": "none",
+      "extendedBy": "ContentTransitions.register"
     },
     {
       "name": "motion.content-change.type",
@@ -2381,7 +2382,8 @@
         "morph"
       ],
       "description": "The map form's kind; a kind of the app's own too.",
-      "default": "none"
+      "default": "none",
+      "extendedBy": "ContentTransitions.register"
     },
     {
       "name": "motion.content-change.duration",
@@ -2863,7 +2865,8 @@
         "skeleton"
       ],
       "description": "What the loader looks like: a built-in kind, or a kind of the app's own (`@ThemeLoaderKind`). Required. An unknown kind stops the start.",
-      "default": null
+      "default": null,
+      "extendedBy": "@ThemeLoaderKind or ThemeLoaderKinds.register"
     },
     {
       "name": "loaders.*.color",

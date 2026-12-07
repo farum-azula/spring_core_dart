@@ -5,7 +5,6 @@ import 'package:dart_spring_language_server/src/config/key_completion.dart';
 import 'package:dart_spring_language_server/src/config/property_hover.dart';
 import 'package:dart_spring_language_server/src/config/values/loader_value.dart';
 import 'package:dart_spring_language_server/src/config/values/navigation_value.dart';
-import 'package:dart_spring_language_server/src/config/values/own_value.dart';
 import 'package:dart_spring_language_server/src/config/values/schema_value.dart';
 import 'package:dart_spring_language_server/src/config/values/template_value.dart';
 import 'package:dart_spring_language_server/src/config/values/theme_reference_value.dart';
@@ -20,7 +19,6 @@ List<ConfigValueRole> configValueRoles(ProjectModel model) => [
   NavigationValue(model),
   ThemeReferenceValue(model),
   LoaderValue(model),
-  OwnValue(model),
   SchemaValue(model),
 ];
 

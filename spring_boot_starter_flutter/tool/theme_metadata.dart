@@ -31,7 +31,8 @@
 //     "types": { "<type name>": <type>, ... }, // the type schema, below
 //     "properties": [ { "name": "components.app-bar.background-color",
 //                       "type", "states", "values", "description",
-//                       "default", "flutter"?, "scope"?, "open"? } ],
+//                       "default", "flutter"?, "scope"?, "open"?,
+//                       "extendedBy"? } ],
 //     "components": [ { "name", "title", "flutterClass", "themeDataField",
 //                       "description", "ownRoot", "base",
 //                       "properties": [ { "key", "component", "type",
@@ -44,7 +45,10 @@
 // (the sections first, then each component). `*` stands for a free name.
 // `scope` is `root` (only at the root) or `theme` (only in `themes.<name>`);
 // without it the key works in both. `open: true` means anything may follow
-// (tokens, styles). The sections come from the reader's rules and the
+// (tokens, styles). `extendedBy` on a `choice` names how the app adds
+// values of its own at run time (`ContentTransitions.register`): `values`
+// are the built-in ones, not all of them. The sections come from the
+// reader's rules and the
 // hand-written pages in docs/flutter/theme.
 //
 // A property's `type` is a name in `types`, or `choice` (then `values`

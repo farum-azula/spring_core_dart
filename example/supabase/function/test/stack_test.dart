@@ -281,26 +281,30 @@ void main() {
       final (_, ada) = await signUp();
       final (_, bob) = await signUp();
       final list = _unique('limit-');
-      final statuses = <int>[];
+      final answers = <_Answer>[];
       for (var i = 0; i < 11; i++) {
-        statuses.add(
-          (await api(
+        answers.add(
+          await api(
             'POST',
             '/todos',
             token: ada,
             body: {'title': 'todo $i', 'listId': list},
-          )).status,
+          ),
         );
       }
-      expect(statuses, [...List.filled(10, 201), 429]);
-      final refused = await api(
-        'POST',
-        '/todos',
-        token: ada,
-        body: {'title': 'one more', 'listId': list},
+      expect(
+        [for (final answer in answers) answer.status],
+        [
+          ...List.filled(10, 201),
+          429,
+        ],
       );
-      expect(refused.status, 429);
-      expect(int.parse(refused.headers.value('retry-after')!), greaterThan(0));
+      // The refusal's own header: a later request may find a permit given
+      // back already (10/1m gives one back every six seconds).
+      expect(
+        int.parse(answers.last.headers.value('retry-after')!),
+        greaterThan(0),
+      );
       // Bob has his own count.
       expect(
         (await api(

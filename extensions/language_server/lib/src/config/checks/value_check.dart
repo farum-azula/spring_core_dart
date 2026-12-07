@@ -5,9 +5,9 @@ import 'package:dart_spring_language_server/src/did_you_mean.dart';
 import 'package:dart_spring_language_server/src/schema.dart';
 import 'package:dart_spring_language_server/src/symbols/source_range.dart';
 
-/// Why a value is not one of its type, and the value it was probably
-/// meant to be, if one is near.
-typedef _Rejection = ({String message, String? guess});
+/// Why a value is not one of its type, the value it was probably meant to
+/// be, if one is near, and whether it is an error (else a warning).
+typedef _Rejection = ({String message, String? guess, bool error});
 
 /// What a value of a type must look like: why when [value] is not one,
 /// `null` when it is.
@@ -29,14 +29,18 @@ final Map<String, _TypeRule> _typeRules = {
 _Rejection? _wholeNumber(String value, SchemaProp prop) =>
     RegExp(r'^[+-]?\d+$').hasMatch(value)
     ? null
-    : (message: "Expected a whole number, got '$value'", guess: null);
+    : (
+        message: "Expected a whole number, got '$value'",
+        guess: null,
+        error: true,
+      );
 
 _Rejection? _number(String value, SchemaProp prop) =>
     num.tryParse(value) != null ||
         RegExp(r'^level\d$').hasMatch(value) ||
         value.toLowerCase() == 'infinity'
     ? null
-    : (message: "Expected a number, got '$value'", guess: null);
+    : (message: "Expected a number, got '$value'", guess: null, error: true);
 
 _Rejection? _boolean(String value, SchemaProp prop) =>
     {'true', 'false'}.contains(value.toLowerCase())
@@ -44,6 +48,7 @@ _Rejection? _boolean(String value, SchemaProp prop) =>
     : (
         message: "Expected true or false, got '$value'",
         guess: didYouMean(value, const ['true', 'false']),
+        error: true,
       );
 
 _Rejection? _choice(String value, SchemaProp prop) {
@@ -53,13 +58,26 @@ _Rejection? _choice(String value, SchemaProp prop) {
     return null;
   }
   final guess = didYouMean(value, allowed);
+  // A choice the app adds values to at run time: a value the metadata does
+  // not list may be one of them; only a near miss of a known one is told.
+  if (prop.extendedBy case final how?) {
+    return guess == null
+        ? null
+        : (
+            message:
+                "'$value' is no value the editor knows. Did you mean "
+                "'$guess'? (The app adds values of its own: $how)",
+            guess: guess,
+            error: false,
+          );
+  }
   return (
     message:
         "'$value' is not allowed here. Expected one of: "
         '${allowed.join(', ')}'
-        "${guess == null ? '' : ". Did you mean '$guess'?"}"
-        "${prop.addedBy == null ? '' : '. ${prop.addedBy!(value)}'}",
+        "${guess == null ? '' : ". Did you mean '$guess'?"}",
     guess: guess,
+    error: true,
   );
 }
 
@@ -116,7 +134,7 @@ final class ValueCheck implements ConfigKeyCheck {
         Problem(
           range,
           rejected.message,
-          error: true,
+          error: rejected.error,
           fixes: Fix.suggesting(range, rejected.guess),
         ),
       );

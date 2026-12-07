@@ -37,6 +37,9 @@ String propertyHover(String key, SchemaProp prop, {String? value}) {
   } else if (prop.values.isNotEmpty) {
     section('Values: ${[for (final v in prop.values) '`${v.$1}`'].join(', ')}');
   }
+  if (prop.extendedBy case final how?) {
+    section('The app adds values of its own: $how');
+  }
   if (prop.flutter case final field?) {
     section('Sets: `$field`');
   }

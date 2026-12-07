@@ -1,6 +1,5 @@
 ## Unreleased
 
-- `spring_metadata.json` lists the application's own content change kinds, `contentTransitions` (`{name, source, line}`: each `ContentTransitions.register('glitch', ...)` call with a string literal), and the language server takes them as values of `motion.content-change` and its `type`: it proposes them, goes to the call, and for a kind nobody registers says how to add one; `content-change: glitch` was an error ("not allowed here") although the app registers it. A loader kind of the app's own (`kind: doors`) goes to its class too.
 - **Breaking:** the application's `@ConsoleSegment`, `@ConsolePane` and `@ConsoleCommand` classes follow `spring.flutter.debug.console.enabled` as the console does: not set, they are in debug builds only; `true`, in every build; `false`, in none. Not set left them out of every build.
 - Fix: a derived query's build error names the operator once, as the method name writes it: `must be a List, Set or Iterable for In on 'year' (int?)`, `does not fit 'year' (int) with LessThan`; it said `for in_ on 'year' (int?) with in_`, with the enum's Dart name. A plain equality names no operator (it said `with simpleProperty`).
 - Fix: the data part's messages that name a type put `an` before a name that starts with a vowel sound (`the rowMapper is an int Function(int)`).

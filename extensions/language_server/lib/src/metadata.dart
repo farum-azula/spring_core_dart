@@ -387,29 +387,6 @@ final class MetaLoaderKind {
   final List<String>? props;
 }
 
-/// A content change kind of the app's own
-/// (`ContentTransitions.register('glitch', ...)`), from
-/// `contentTransitions` of a metadata file.
-final class MetaContentTransition {
-  const MetaContentTransition({required this.name, this.source, this.line});
-
-  factory MetaContentTransition.fromJson(Map<String, Object?> json) =>
-      MetaContentTransition(
-        name: json['name']! as String,
-        source: json['source'] as String?,
-        line: json['line'] as int?,
-      );
-
-  /// The value of `motion.content-change` in a theme.
-  final String name;
-
-  /// `package:` URI of the library of the call.
-  final String? source;
-
-  /// The 1-based line of the call.
-  final int? line;
-}
-
 /// A theme property of the metadata (`theme.properties`), named relative
 /// to a theme (`components.app-bar.background-color`).
 final class MetaThemeProperty {
@@ -423,6 +400,7 @@ final class MetaThemeProperty {
     this.defaultValue,
     this.scope,
     this.open = false,
+    this.extendedBy,
   });
 
   factory MetaThemeProperty.fromJson(Map<String, Object?> json) =>
@@ -436,10 +414,15 @@ final class MetaThemeProperty {
         defaultValue: json['default'],
         scope: json['scope'] as String?,
         open: json['open'] == true,
+        extendedBy: json['extendedBy'] as String?,
       );
 
   final String name;
   final String type;
+
+  /// A choice the app adds values to at run time: how
+  /// (`ContentTransitions.register`); its `values` are the built-in ones.
+  final String? extendedBy;
 
   /// `root` (only at the root of the theme), `theme` (only inside
   /// `themes.<name>`) or `null` (both).
@@ -522,7 +505,6 @@ final class SpringMetadata {
     required this.themeTypes,
     required this.themeProperties,
     required this.loaderKinds,
-    this.contentTransitions = const [],
     this.routes = const [],
     this.shellBranches = const [],
     this.autoConfigurations,
@@ -564,11 +546,6 @@ final class SpringMetadata {
         for (final k in (json['loaderKinds'] as List?) ?? const [])
           if (k is Map)
             MetaLoaderKind.fromJson(k.cast<String, Object?>(), package),
-      ],
-      contentTransitions: [
-        for (final t in (json['contentTransitions'] as List?) ?? const [])
-          if (t is Map)
-            MetaContentTransition.fromJson(t.cast<String, Object?>()),
       ],
       routes: [
         for (final r in (json['routes'] as List?) ?? const [])
@@ -614,9 +591,6 @@ final class SpringMetadata {
 
   /// The `@ThemeLoaderKind` classes of the package.
   final List<MetaLoaderKind> loaderKinds;
-
-  /// The `ContentTransitions.register` calls of the package.
-  final List<MetaContentTransition> contentTransitions;
 
   /// The screens of the package (`spring_boot_starter_flutter_navigation`).
   final List<MetaRoute> routes;
@@ -707,12 +681,6 @@ final class MetadataView {
   /// dependencies declare.
   List<MetaLoaderKind> get loaderKinds => [
     for (final m in metadata) ...m.loaderKinds,
-  ];
-
-  /// The content change kinds of the app's own that the package and its
-  /// dependencies register.
-  List<MetaContentTransition> get contentTransitions => [
-    for (final m in metadata) ...m.contentTransitions,
   ];
 
   /// The profile names the metadata lists.

@@ -20,6 +20,7 @@ ThemeProp _p(
   bool states = false,
   String? scope,
   bool open = false,
+  String? extendedBy,
 }) => {
   'name': name,
   'type': type,
@@ -29,6 +30,7 @@ ThemeProp _p(
   'default': defaultValue,
   'scope': ?scope,
   if (open) 'open': true,
+  'extendedBy': ?extendedBy,
 };
 
 /// The components as flat properties: `components.app-bar.elevation`, and
@@ -623,6 +625,7 @@ List<ThemeProp> _motion() => [
         '`duration`, `curve`, `stagger`, `delay`.',
     defaultValue: 'none',
     values: ['none', 'fade', 'fade-up', 'morph'],
+    extendedBy: 'ContentTransitions.register',
   ),
   _p(
     'motion.content-change.type',
@@ -630,6 +633,7 @@ List<ThemeProp> _motion() => [
     'The map form\'s kind; a kind of the app\'s own too.',
     defaultValue: 'none',
     values: ['none', 'fade', 'fade-up', 'morph'],
+    extendedBy: 'ContentTransitions.register',
   ),
   _p(
     'motion.content-change.duration',
@@ -854,6 +858,7 @@ List<ThemeProp> _loaders() => [
         'own (`@ThemeLoaderKind`). Required. An unknown kind stops the '
         'start.',
     values: ['spinner', 'dots', 'pulse', 'bar', 'skeleton'],
+    extendedBy: '@ThemeLoaderKind or ThemeLoaderKinds.register',
   ),
   _p(
     'loaders.*.color',

@@ -192,12 +192,6 @@ compares the class with the reader.
   (`kind: doors` needs no class of its own). The `splash` and `loaders.*`
   keys of a theme are `theme` properties like the others (`loaders.*.*` is
   `open`: a kind of the app's own takes keys the metadata cannot list).
-- `contentTransitions`: only for a package that calls
-  `ContentTransitions.register('name', ...)` with a string literal
-  (`spring_boot_starter_flutter`): `{name, source, line}`, where `name` is
-  a value of `motion.content-change` (and its `type`) and `source`/`line`
-  the call. The language server takes, completes and goes to these kinds; a
-  name that is no literal is not listed.
 - `theme`: only in `spring_boot_starter_flutter`'s file (from
   `tool/theme_metadata.json`: `types`, the type schema incl. the color
   object, and `properties`). `properties` lists every key below
@@ -210,8 +204,12 @@ compares the class with the reader.
   under `background.screens.*`), `cupertino.*`, `components.<name>.*`, and
   the free maps `styles.*` and `tokens.*` (`open: true`: anything may
   follow). `scope` is `root` (only at the root of the theme) or `theme`
-  (only inside `themes.<name>`); without it the key works in both. Editors
-  read all of it from here: nothing about the theme is built into them.
+  (only inside `themes.<name>`); without it the key works in both.
+  `extendedBy` on a `choice` names how the app adds values of its own at
+  run time (`ContentTransitions.register`): `values` are the built-in ones,
+  so an editor takes any value of it and warns only of a near miss of a
+  known one. Editors read all of it from here: nothing about the theme is
+  built into them.
 - Keys read without `@ConfigurationProperties`: the generator adds the
   `${key:default}` placeholders of annotation arguments (`@Value`) and the
   names of `@ConditionalOnProperty` / `@ConditionalOnBooleanProperty`

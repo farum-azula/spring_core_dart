@@ -1,7 +1,6 @@
 // The fields mirror the metadata format (roadmap/spring_metadata.md).
 // ignore_for_file: public_member_api_docs
 import 'package:dart_spring_language_server/src/metadata.dart';
-import 'package:dart_spring_language_server/src/own_theme_values.dart';
 
 /// The prefix of the theme keys in `application.yml`.
 const themePrefix = ['spring', 'flutter', 'theme'];
@@ -29,7 +28,7 @@ final class SchemaProp {
     this.hint,
     this.theme = false,
     this.fromCode = false,
-    this.addedBy,
+    this.extendedBy,
   });
 
   /// The full key, or for a theme key the name relative to a theme.
@@ -55,9 +54,9 @@ final class SchemaProp {
   /// Known only because some code reads it (`@Value`, ...): no description.
   final bool fromCode;
 
-  /// How the app adds a value of its own (a theme key of
-  /// [OwnThemeValues]), told with the error of an unknown value.
-  final String Function(String value)? addedBy;
+  /// A choice the app adds values to at run time, and how
+  /// (`ContentTransitions.register`): [values] are the ones known, not all.
+  final String? extendedBy;
 
   SchemaProp withHint(MetaHint hint) => SchemaProp(
     name: name,
@@ -75,7 +74,7 @@ final class SchemaProp {
     hint: hint,
     theme: theme,
     fromCode: fromCode,
-    addedBy: addedBy,
+    extendedBy: extendedBy,
   );
 }
 
@@ -250,14 +249,12 @@ final class Schema {
       themes.open = true;
       return;
     }
+    final kinds = [for (final k in view.loaderKinds) k.name];
     for (final property in view.themeProperties) {
       var key = _ThemeKey.from(property);
-      // A value of the app's own is a value too.
-      if (OwnThemeValues.of(key.path) case final own?) {
-        key = key.withOwn(
-          {...key.values, for (final v in own.valuesOf(view)) v.name}.toList(),
-          own.addedBy,
-        );
+      // A kind of the app's own is a kind too.
+      if (key.path.join('.') == 'loaders.*.kind') {
+        key = key.withValues([...key.values, ...kinds]);
       }
       if (property.scope != 'theme') {
         _addThemeKey(themeRoot, key);
@@ -284,7 +281,7 @@ final class Schema {
         values: [for (final v in key.values) (v, null)],
         flutter: key.flutter,
         theme: true,
-        addedBy: key.addedBy,
+        extendedBy: key.extendedBy,
       );
   }
 
@@ -343,7 +340,7 @@ class _ThemeKey {
     this.open = false,
     this.flutter,
     this.defaultValue,
-    this.addedBy,
+    this.extendedBy,
   });
 
   factory _ThemeKey.from(MetaThemeProperty p) => _ThemeKey(
@@ -358,12 +355,10 @@ class _ThemeKey {
     flutter: p.flutter,
     defaultValue: p.defaultValue,
     open: p.open,
+    extendedBy: p.extendedBy,
   );
 
-  _ThemeKey withOwn(
-    List<String> more,
-    String Function(String value)? addedBy,
-  ) => _ThemeKey(
+  _ThemeKey withValues(List<String> more) => _ThemeKey(
     path,
     type,
     values: more,
@@ -372,7 +367,7 @@ class _ThemeKey {
     open: open,
     flutter: flutter,
     defaultValue: defaultValue,
-    addedBy: addedBy,
+    extendedBy: extendedBy,
   );
 
   final List<String> path;
@@ -383,7 +378,7 @@ class _ThemeKey {
   final bool open;
   final String? flutter;
   final Object? defaultValue;
-  final String Function(String value)? addedBy;
+  final String? extendedBy;
 }
 
 /// The names of the 46 Material 3 color roles.
