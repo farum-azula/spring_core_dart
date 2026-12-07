@@ -7,7 +7,7 @@
 //   dart run tool/affected.dart --base <sha> --github-output
 //
 // Everything is affected when the base cannot be compared (a new branch,
-// a force push) or a shared file changed: tool/, the root pubspec.yaml
+// a force push, a run started by hand) or a shared file changed: tool/, the root pubspec.yaml
 // and pubspec.lock, analysis_options.yaml, dart_test.yaml, the CI
 // workflows. Documentation (`*.md`, roadmap/) and the Zed extension affect
 // no package. With --github-output the result goes to $GITHUB_OUTPUT:
@@ -398,8 +398,9 @@ String? _owner(String path, List<String> packages, String root) {
 /// Files changed between [base] and HEAD (from their merge base, as a pull
 /// request shows them), or `null` when they cannot be compared.
 List<String>? _changedFiles(String base) {
-  if (RegExp(r'^0+$').hasMatch(base)) {
-    return null; // GitHub's "before" of a new branch
+  // GitHub's "before" of a new branch, or none (a run started by hand).
+  if (base.trim().isEmpty || RegExp(r'^0+$').hasMatch(base)) {
+    return null;
   }
   final result = Process.runSync('git', [
     'diff',
