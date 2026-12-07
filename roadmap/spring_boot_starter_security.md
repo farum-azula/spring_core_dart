@@ -4,7 +4,7 @@ Spring Security for incoming requests, on the
 [web starter](spring_boot_starter_web.md): a filter chain in front of the
 controllers. The security context and `@PreAuthorize` come from
 [spring_security_core](spring_security_core.md). Usage: the
-[README](../spring_boot_starter_security/README.md); how it is shown to
+[README](../framework/starters/security/spring_boot_starter_security/README.md); how it is shown to
 be safe: [security_verification.md](security_verification.md) and
 [docs/security.md](../docs/security.md).
 
@@ -39,7 +39,7 @@ be safe: [security_verification.md](security_verification.md) and
 
 Done (October 2026), on [spring_boot_starter_oauth2_client](spring_boot_starter_oauth2_client.md)
 (part 2 there; usage in the
-[README](../spring_boot_starter_security/README.md#single-sign-on-oauth2login)):
+[README](../framework/starters/security/spring_boot_starter_security/README.md#single-sign-on-oauth2login)):
 
 - `HttpSecurity.oauth2Login()` with Spring's configurer: `loginPage`,
   `defaultSuccessUrl` (a path or an absolute URL, such as a Flutter web

@@ -12,7 +12,7 @@ behind a `WebServerFactory` so another server can replace it
 ([Replaceable server](#replaceable-server)). The starter's core (routing,
 binding, errors, `MockMvc`) never imports `dart:io`.
 
-How to use it: the starter's [README](../spring_boot_starter_web/README.md),
+How to use it: the starter's [README](../framework/starters/web/spring_boot_starter_web/README.md),
 [docs/testing.md](../docs/testing.md#17-web-tests-mockmvc) and the
 [configuration reference](../docs/configuration.md#18-reference-web-server).
 
@@ -173,7 +173,7 @@ Left: STOMP (`@MessageMapping`, `@SendTo`), shared with the client side
 
 Done (it was the first priority of the [roadmap](README.md)); how to use
 it: the starter's
-[Files](../spring_boot_starter_web/README.md#files-uploads-and-downloads)
+[Files](../framework/starters/web/spring_boot_starter_web/README.md#files-uploads-and-downloads)
 section.
 
 - **Multipart uploads:** `MultipartFile` (name, original filename,
@@ -260,7 +260,7 @@ Spring Boot's static resources (`ResourceHttpRequestHandler`), so a
 server can hand out files and a built Flutter web app. The documentation
 site itself is on Cloudflare Pages (static hosting), so this is for the
 applications, not for the site. How to use it: the starter's
-[Static resources](../spring_boot_starter_web/README.md#static-resources)
+[Static resources](../framework/starters/web/spring_boot_starter_web/README.md#static-resources)
 section.
 
 Done (after 0.7.0):

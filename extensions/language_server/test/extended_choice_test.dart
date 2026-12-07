@@ -29,15 +29,15 @@ void main() {
   );
 
   test('a value of the app own, however it is registered, is no error', () {
-    expect(problemsOf(_change('glitch')), isEmpty);
-    expect(problemsOf(_change('{ type: glitch, duration: 500ms }')), isEmpty);
+    expect(problemsOf(_change('blinds')), isEmpty);
+    expect(problemsOf(_change('{ type: blinds, duration: 500ms }')), isEmpty);
     expect(
       problemsOf('''
 spring:
   flutter:
     theme:
       loaders:
-        a: { kind: neon-wave }
+        a: { kind: stripes }
 '''),
       isEmpty,
     );
@@ -61,9 +61,9 @@ spring:
   flutter:
     theme:
       motion:
-        page-transition: glitch
+        page-transition: blinds
 '''),
-      [contains("'glitch' is not allowed here")],
+      [contains("'blinds' is not allowed here")],
     );
   });
 

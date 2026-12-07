@@ -18,6 +18,8 @@
 // the docs' rule asks for and the tests of each package run.
 import 'dart:io';
 
+import 'package_dirs.dart';
+
 /// The packages of the repository an app can run in a browser.
 const wasmPackages = [
   'spring_core_dart',
@@ -105,7 +107,7 @@ Future<void> main(List<String> args) async {
 // `import 'package:p/x.dart' as _x;` for every public library of [package].
 String _imports(String package) {
   final libraries =
-      Directory('$package/lib')
+      Directory('${packageDir(package)}/lib')
           .listSync()
           .whereType<File>()
           .map((file) => file.uri.pathSegments.last)

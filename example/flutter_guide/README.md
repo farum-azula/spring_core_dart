@@ -21,17 +21,17 @@ and it uses everything the family offers a Flutter app:
 Read it chapter by chapter. Each chapter says what it shows, which files
 to open, what to try and which test proves it. The packages' READMEs
 have the details:
-[`spring_boot_starter_flutter`](../../spring_boot_starter_flutter/README.md),
-[`spring_boot_starter_flutter_material`](../../spring_boot_starter_flutter_material/README.md),
-[`spring_boot_starter_flutter_security`](../../spring_boot_starter_flutter_security/README.md),
-[`spring_boot_starter_restclient`](../../spring_boot_starter_restclient/README.md),
-[`spring_boot_starter_websocket`](../../spring_boot_starter_websocket/README.md),
-[`spring_security_core`](../../spring_security_core/README.md),
-[`spring_boot_starter_cache`](../../spring_boot_starter_cache/README.md),
-[`spring_boot_starter_scheduling`](../../spring_boot_starter_scheduling/README.md),
-[`spring_boot_starter_logging`](../../spring_boot_starter_logging/README.md),
-[`spring_boot_starter_test`](../../spring_boot_starter_test/README.md),
-[`spring_web_dart`](../../spring_web_dart/README.md) and
+[`spring_boot_starter_flutter`](../../framework/starters/flutter/spring_boot_starter_flutter/README.md),
+[`spring_boot_starter_flutter_material`](../../framework/starters/flutter/spring_boot_starter_flutter_material/README.md),
+[`spring_boot_starter_flutter_security`](../../framework/starters/flutter/spring_boot_starter_flutter_security/README.md),
+[`spring_boot_starter_restclient`](../../framework/starters/web/spring_boot_starter_restclient/README.md),
+[`spring_boot_starter_websocket`](../../framework/starters/web/spring_boot_starter_websocket/README.md),
+[`spring_security_core`](../../framework/core/spring_security_core/README.md),
+[`spring_boot_starter_cache`](../../framework/starters/data/spring_boot_starter_cache/README.md),
+[`spring_boot_starter_scheduling`](../../framework/starters/core/spring_boot_starter_scheduling/README.md),
+[`spring_boot_starter_logging`](../../framework/starters/core/spring_boot_starter_logging/README.md),
+[`spring_boot_starter_test`](../../framework/starters/core/spring_boot_starter_test/README.md),
+[`spring_web_dart`](../../framework/core/spring_web_dart/README.md) and
 [Flutter testing](../../docs/flutter-testing.md). The code follows the
 [code style](../../docs/style.md) of the family.
 
@@ -185,7 +185,7 @@ the pages import (`package:material_ui/material_ui.dart`).
   `macos/Runner/Info.plist` and `android/app/src/main/AndroidManifest.xml`
   (a marked block it keeps up to date; an edit by hand inside it fails the
   build). See the navigation starter's
-  [README](../../spring_boot_starter_flutter_navigation/README.md).
+  [README](../../framework/starters/flutter/spring_boot_starter_flutter_navigation/README.md).
 - **`NavigatorObserver` beans** observe the app's navigators:
   `RouteLog` (`lib/src/app/route_log.dart`) logs every screen opened and
   closed (`open /books/9780441013593`).
@@ -522,7 +522,7 @@ the Admin form).
 ## 7. Login & roles
 
 The app lists one package for all of it,
-[`spring_boot_starter_flutter_security`](../../spring_boot_starter_flutter_security/README.md):
+[`spring_boot_starter_flutter_security`](../../framework/starters/flutter/spring_boot_starter_flutter_security/README.md):
 it brings and re-exports the Flutter and navigation starters, the OAuth2
 client and `spring_security_core`, and adds the platform code of logins
 and secrets (an app without a login lists only the Flutter starter and
@@ -723,7 +723,7 @@ Test: `test/sso_test.dart`, group "the web app in spa mode": the profile
 starts the spa login, "Sign in with Keycloak" leaves for Keycloak as
 `neon-web` with PKCE, back to the page, nothing in `localStorage`. The
 login against the real Keycloak:
-`spring_boot_starter_flutter_security/test/spa_keycloak_e2e_test.dart`.
+`framework/starters/flutter/spring_boot_starter_flutter_security/test/spa_keycloak_e2e_test.dart`.
 
 ## 8. Cache & scheduling
 

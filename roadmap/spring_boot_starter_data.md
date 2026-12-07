@@ -281,7 +281,7 @@ the application adds the driver it wants, the generator sees it.
      queries, references, injection, `@Query`) beside the in-memory store
      and SQLite. CI runs them on a `postgres:17` service container.
    - done (November 2026): the transaction matrix on PostgreSQL, compared
-     with Spring. `spring_boot_starter_data/test/transaction_matrix` (tag
+     with Spring. `framework/starters/data/spring_boot_starter_data/test/transaction_matrix` (tag
      `postgres`) has 304 scenarios, each giving a normalized outcome (the rows
      committed, the values read, the exception kinds with their SQL states):
      every outer propagation (and none) against every inner one in four

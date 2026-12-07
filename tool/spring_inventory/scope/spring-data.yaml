@@ -4,7 +4,7 @@
 #
 # The data starter follows Spring Data JDBC's model, asynchronous, with the
 # repositories, the entity metadata and the derived queries written by the
-# generator at build time (spring_boot_starter_data/README.md,
+# generator at build time (framework/starters/data/spring_boot_starter_data/README.md,
 # roadmap/spring_boot_starter_data.md). Redis is postponed indefinitely
 # (the roadmap's step 5): its types are gaps, except the parts that are
 # Java only or bindings of a Java client.

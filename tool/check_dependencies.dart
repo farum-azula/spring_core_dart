@@ -17,6 +17,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package_dirs.dart';
 import 'version.dart' show experimental;
 
 /// pub.dev publishers whose packages are allowed: the Dart and Google
@@ -400,10 +401,11 @@ const allowedPackages = {
 Future<void> main(List<String> args) async {
   Directory.current = File.fromUri(Platform.script).parent.parent;
   if (args.contains('--flutter')) {
-    for (final directory in flutterPackages) {
+    for (final package in flutterPackages) {
+      final directory = packageDir(package);
       // An experimental package is out of CI, which does not resolve it:
       // it is checked where it is resolved (`flutter pub get` there).
-      if (experimental.contains(directory) &&
+      if (experimental.contains(package) &&
           !File('$directory/.dart_tool/package_config.json').existsSync()) {
         stdout.writeln(
           '$directory: experimental and not resolved, skipped '
@@ -457,9 +459,13 @@ Future<void> _check(String directory, {required bool standalone}) async {
   final flutterNames = {
     for (final path in flutterPackages)
       RegExp(
-        r'^name:\s*(\S+)',
-        multiLine: true,
-      ).firstMatch(File('$path/pubspec.yaml').readAsStringSync())!.group(1)!,
+            r'^name:\s*(\S+)',
+            multiLine: true,
+          )
+          .firstMatch(
+            File('${packageDir(path)}/pubspec.yaml').readAsStringSync(),
+          )!
+          .group(1)!,
   };
   final unusedExceptions = {
     for (final MapEntry(:key, :value) in allowedPackages.entries)

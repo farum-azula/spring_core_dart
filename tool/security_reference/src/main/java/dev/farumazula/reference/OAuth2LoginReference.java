@@ -11,7 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * The Spring twin of the oauth2Login() application of
- * spring_boot_starter_security/test/differential_test.dart (profile
+ * framework/starters/security/spring_boot_starter_security/test/differential_test.dart (profile
  * {@code oauth2}): one registration, {@code fake}, discovered from the
  * {@code issuer-uri} the test passes (its fake OpenID Connect provider), the
  * registration itself in application-oauth2.properties. Public

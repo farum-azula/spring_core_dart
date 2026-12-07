@@ -7,7 +7,7 @@
 //   dart run build_runner build      # after changing beans
 //   flutter build web --wasm          # served by the bot's server
 //
-// The bot (../../spring_boot_starter_telegram/example) serves build/web
+// The bot (../../framework/starters/integrations/spring_boot_starter_telegram/example) serves build/web
 // and opens it from /app, at spring.telegram.mini-app.url (README).
 import 'package:flutter/widgets.dart';
 import 'package:spring_boot_starter_flutter_material/spring_boot_starter_flutter_material.dart';

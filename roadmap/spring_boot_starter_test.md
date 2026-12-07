@@ -64,9 +64,9 @@ void main() => runSpringTests();
   app.getBean();`). Finds the `@SpringBootApplication` entry point of the
   package, or the one named by `application:`. Build errors with the
   file, line and column (docs/testing.md section 16).
-- **Tests**: `spring_core_dart_generator/test/test/spring_test_builder_test.dart`
+- **Tests**: `framework/core/spring_core_dart_generator/test/test/spring_test_builder_test.dart`
   (the generated code for every annotation, every build error),
-  `spring_boot_starter_test/test/test_class_support_test.dart` (the
+  `framework/starters/core/spring_boot_starter_test/test/test_class_support_test.dart` (the
   runtime), and running classes in `example/server_guide/test/`
   (`boot_class_test.dart`, the class version of `boot_test.dart`;
   `lifecycle_class_test.dart`, every annotation and the order they run in).
@@ -178,7 +178,7 @@ class BookRepositoryTest {
   Keycloak smoke test; without a daemon the tar archives, the endpoint, the
   configuration, the wait strategies against a fake container and the
   modules' properties; the builder's output and errors
-  (`spring_core_dart_generator/test/test/spring_test_builder_test.dart`); and in
+  (`framework/core/spring_core_dart_generator/test/test/spring_test_builder_test.dart`); and in
   the data starter a `@DataTest` and a `@SpringBootTest` class on containers.
 
 Left:

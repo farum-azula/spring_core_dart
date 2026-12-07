@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../package_dirs.dart';
 import '../publish.dart' show acceptedDryRun, invalidTopics;
 import '../version.dart' as family;
 
@@ -56,7 +57,13 @@ void main() {
 
     test('every package of the family has topics pub.dev takes', () {
       for (final package in family.family) {
-        final pubspec = File(p.join(_repository, package, 'pubspec.yaml'));
+        final pubspec = File(
+          p.join(
+            _repository,
+            packageDir(package, root: _repository),
+            'pubspec.yaml',
+          ),
+        );
         expect(
           invalidTopics(pubspec.readAsStringSync()),
           isEmpty,

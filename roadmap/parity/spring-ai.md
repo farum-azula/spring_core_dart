@@ -202,7 +202,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - **differs** (5)
   - `org.springframework.ai.mcp.server.webmvc.transport.*$Builder` (3, proposed): A builder of the HTTP transport; McpHttpServerTransport takes the server and its limits as named parameters.
-  - `org.springframework.ai.mcp.*Sse*` (2, decided (spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
+  - `org.springframework.ai.mcp.*Sse*` (2, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
 
 ## spring-ai-anthropic
 
@@ -249,7 +249,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 | Property | Spring | Port | Why |
 |---|---|---|---|
-| `spring.ai.mcp.client.enabled` | `true` | `false` | The MCP client is off unless enabled. (decided (spring_boot_starter_ai/README.md)) |
+| `spring.ai.mcp.client.enabled` | `true` | `false` | The MCP client is off unless enabled. (decided (framework/starters/ai/spring_boot_starter_ai/README.md)) |
 
 ### Auto-configurations (5), compared by their beans and properties
 
@@ -259,10 +259,10 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - **differs** (9)
   - `org.springframework.ai.mcp.client.common.autoconfigure.Mcp*ToolsChangeEventEmmiter` (2, proposed): Publishes McpToolsChangedEvent; a legacy server's tools are listed again, and @McpToolListChanged methods and McpClientSpec's change consumers are told.
-  - `org.springframework.ai.mcp.*Sse*` (4, decided (spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
-  - `org.springframework.ai.mcp.client.common.autoconfigure.configurer.McpSyncClientConfigurer` (1, decided (spring_boot_starter_ai/README.md)): The synchronous client configurer; the port is asynchronous everywhere (McpClientCustomizer).
-  - `org.springframework.ai.mcp.client.common.autoconfigure.properties.McpClientCommonProperties$ClientType` (1, decided (spring_boot_starter_ai/README.md)): The sync or async choice of spring.ai.mcp.client.type; the client is asynchronous, with no type.
-  - `spring.ai.mcp.client.type` (1, decided (spring_boot_starter_ai/README.md)): The sync or async choice; the client is asynchronous, with no type.
+  - `org.springframework.ai.mcp.*Sse*` (4, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
+  - `org.springframework.ai.mcp.client.common.autoconfigure.configurer.McpSyncClientConfigurer` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The synchronous client configurer; the port is asynchronous everywhere (McpClientCustomizer).
+  - `org.springframework.ai.mcp.client.common.autoconfigure.properties.McpClientCommonProperties$ClientType` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The sync or async choice of spring.ai.mcp.client.type; the client is asynchronous, with no type.
+  - `spring.ai.mcp.client.type` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The sync or async choice; the client is asynchronous, with no type.
 - **internal** (5)
   - `org.springframework.ai.mcp.client.common.autoconfigure.McpClientAutoConfiguration$Closeable*` (2, proposed): The list of clients closed with the context; McpClients holds the clients and closes them.
   - `org.springframework.ai.*Condition` (1, proposed): A condition of an auto-configuration; the port's are build switches (AutoConfigurationBuild) and its own conditions.
@@ -281,7 +281,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 ### Left out
 
 - **differs** (1)
-  - `org.springframework.ai.mcp.*Sse*` (1, decided (spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
+  - `org.springframework.ai.mcp.*Sse*` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
 - **generator** (1)
   - `org.springframework.ai.*RuntimeHints` (1, proposed): Native image hints; the generator is the port's AOT.
 
@@ -305,7 +305,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 | Property | Spring | Port | Why |
 |---|---|---|---|
-| `spring.ai.mcp.server.enabled` | `true` | `false` | The MCP server is off unless enabled (Spring AI's starter serves as soon as it is a dependency), and a browser build has none of its code. (decided (spring_boot_starter_ai/README.md)) |
+| `spring.ai.mcp.server.enabled` | `true` | `false` | The MCP server is off unless enabled (Spring AI's starter serves as soon as it is a dependency), and a browser build has none of its code. (decided (framework/starters/ai/spring_boot_starter_ai/README.md)) |
 
 ### Auto-configurations (11), compared by their beans and properties
 
@@ -320,9 +320,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.ai.*AotProcessor` (1, proposed): Ahead-of-time scanning of annotated beans; the generator finds the annotated methods at build time.
   - `org.springframework.ai.*McpAnnotatedBeans` (1, proposed): The registry of beans with MCP annotations, filled by scanning; the generator lists the annotated methods (McpAnnotatedSpecifications).
 - **differs** (3)
-  - `org.springframework.ai.mcp.server.common.autoconfigure.properties.McpServerProperties$ApiType` (1, decided (spring_boot_starter_ai/README.md)): The sync or async choice of spring.ai.mcp.server.type; every server is asynchronous, with no type.
-  - `org.springframework.ai.mcp.*Sse*` (1, decided (spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
-  - `spring.ai.mcp.server.type` (1, decided (spring_boot_starter_ai/README.md)): The sync or async choice; every server is asynchronous, with no type.
+  - `org.springframework.ai.mcp.server.common.autoconfigure.properties.McpServerProperties$ApiType` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The sync or async choice of spring.ai.mcp.server.type; every server is asynchronous, with no type.
+  - `org.springframework.ai.mcp.*Sse*` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
+  - `spring.ai.mcp.server.type` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The sync or async choice; every server is asynchronous, with no type.
 
 ## spring-ai-autoconfigure-mcp-server-webmvc
 
@@ -333,7 +333,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 ### Left out
 
 - **differs** (1)
-  - `org.springframework.ai.mcp.*Sse*` (1, decided (spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
+  - `org.springframework.ai.mcp.*Sse*` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
 
 ## spring-ai-autoconfigure-model-anthropic
 
@@ -366,7 +366,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - **jvm** (1)
   - `spring.ai.*connection-pool-metrics-enabled` (1, decided (roadmap/spring_ai.md)): Metrics of the OkHttp connection pool of the vendor's Java SDK; the port has no vendor SDK.
 - **differs** (1)
-  - `spring.ai.anthropic.max-retries` (1, decided (spring_boot_starter_ai/README.md)): The SDK's retries; every model retries with spring.ai.retry.*.
+  - `spring.ai.anthropic.max-retries` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The SDK's retries; every model retries with spring.ai.retry.*.
 
 ## spring-ai-autoconfigure-model-audio-observation
 
@@ -547,13 +547,13 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.ai.model.*Properties$Options` (2, proposed): The holder of a model's options under its properties; the keys are compared on their own.
   - `org.springframework.ai.model.google.genai.autoconfigure.chat.GoogleGenAiChatProperties$ToolChoiceProperties` (1, proposed): The holder of spring.ai.google.genai.chat.tool-choice.*; the keys are compared on their own.
 - **differs** (7)
-  - `spring.ai.google.genai.chat.auto-cache-threshold` (1, decided (spring_boot_starter_ai/README.md)): Gemini's explicit context cache; the Interactions API has none.
-  - `spring.ai.google.genai.chat.auto-cache-ttl` (1, decided (spring_boot_starter_ai/README.md)): Gemini's explicit context cache; the Interactions API has none.
-  - `spring.ai.google.genai.chat.cached-content-name` (1, decided (spring_boot_starter_ai/README.md)): Gemini's explicit context cache; the Interactions API has none.
-  - `spring.ai.google.genai.chat.candidate-count` (1, decided (spring_boot_starter_ai/README.md)): Several candidates of generateContent; the Interactions API has no counterpart.
-  - `spring.ai.google.genai.chat.include-server-side-tool-invocations` (1, decided (spring_boot_starter_ai/README.md)): The server-side tools' steps on request; on the Interactions API they always come (serverSideToolInvocations).
-  - `spring.ai.google.genai.chat.thinking-budget` (1, decided (spring_boot_starter_ai/README.md)): generateContent's thinking budget; the Interactions API has thinking-level.
-  - `spring.ai.google.genai.chat.use-cached-content` (1, decided (spring_boot_starter_ai/README.md)): Gemini's explicit context cache; the Interactions API has none.
+  - `spring.ai.google.genai.chat.auto-cache-threshold` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Gemini's explicit context cache; the Interactions API has none.
+  - `spring.ai.google.genai.chat.auto-cache-ttl` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Gemini's explicit context cache; the Interactions API has none.
+  - `spring.ai.google.genai.chat.cached-content-name` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Gemini's explicit context cache; the Interactions API has none.
+  - `spring.ai.google.genai.chat.candidate-count` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Several candidates of generateContent; the Interactions API has no counterpart.
+  - `spring.ai.google.genai.chat.include-server-side-tool-invocations` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The server-side tools' steps on request; on the Interactions API they always come (serverSideToolInvocations).
+  - `spring.ai.google.genai.chat.thinking-budget` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): generateContent's thinking budget; the Interactions API has thinking-level.
+  - `spring.ai.google.genai.chat.use-cached-content` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Gemini's explicit context cache; the Interactions API has none.
 
 ## spring-ai-autoconfigure-model-image-observation
 
@@ -696,9 +696,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - **jvm** (9)
   - `spring.ai.*connection-pool-metrics-enabled` (9, decided (roadmap/spring_ai.md)): Metrics of the OkHttp connection pool of the vendor's Java SDK; the port has no vendor SDK.
 - **integration** (10)
-  - `spring.ai.openai.*credential` (10, decided (spring_boot_starter_ai/README.md)): Azure's TokenCredential (Microsoft Entra ID) for Microsoft Foundry; a key or the openAiApiKey bean only.
+  - `spring.ai.openai.*credential` (10, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Azure's TokenCredential (Microsoft Entra ID) for Microsoft Foundry; a key or the openAiApiKey bean only.
 - **differs** (11)
-  - `spring.ai.openai.*max-retries` (10, decided (spring_boot_starter_ai/README.md)): The SDK's retries; every model retries with spring.ai.retry.*.
+  - `spring.ai.openai.*max-retries` (10, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The SDK's retries; every model retries with spring.ai.retry.*.
   - `spring.ai.openai.audio.transcription.diarized-json-workaround-enabled` (1, proposed): A workaround for OpenAI's Java SDK, which cannot read diarized_json; the port's client reads it.
 
 ## spring-ai-autoconfigure-model-session
@@ -827,15 +827,15 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - **differs** (28)
   - `org.springframework.ai.chat.client.ChatClient$AdvisorSpec` (1, proposed): The Consumer of an advisor spec; advisors(list, params:) takes the advisors and their parameters.
   - `org.springframework.ai.chat.client.ChatClient$EntityParamSpec` (1, proposed): The Consumer of entity's options; entity<T>(validateSchema:, useProviderStructuredOutput:) takes them as named parameters.
-  - `org.springframework.ai.chat.client.ChatClient$Prompt*Spec` (2, decided (spring_boot_starter_ai/README.md)): The Consumer of a system or user spec; Dart has no overloads, so system(text, params:) and user(text, params:, media:) take them as named parameters.
+  - `org.springframework.ai.chat.client.ChatClient$Prompt*Spec` (2, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The Consumer of a system or user spec; Dart has no overloads, so system(text, params:) and user(text, params:, media:) take them as named parameters.
   - `org.springframework.ai.chat.client.ChatClientMessageAggregator` (1, proposed): Aggregates a Flux of ChatClientResponse for a consumer; MessageAggregator.aggregating reads a Stream of ChatResponse as it passes.
   - `org.springframework.ai.chat.client.ChatClientRe*$Builder` (2, proposed): A builder; the Dart class takes named constructor parameters.
   - `org.springframework.ai.chat.client.advisor.*$Builder` (9, proposed): A builder; the Dart class takes named constructor parameters.
   - `org.springframework.ai.chat.client.advisor.LastMaxTokenSizeContentPurger` (1, proposed): Trims a message history to a token budget for the chat memory advisors; a session's WindowCompactionStrategy with CompactionWindow.tokenBudget keeps a history within a budget.
-  - `org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor*` (2, decided (spring_boot_starter_ai/README.md)): An advisor of the deprecated ChatMemory; SessionMemoryAdvisor replaces it.
+  - `org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor*` (2, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): An advisor of the deprecated ChatMemory; SessionMemoryAdvisor replaces it.
   - `org.springframework.ai.chat.client.advisor.UsageAccumulator` (1, proposed): Adds up the usage of a tool loop's rounds; Usage has +, and ToolCallingAdvisor adds every round's usage to its answer.
   - `org.springframework.ai.chat.client.advisor.api.BaseAdvisorChain*` (2, proposed): One chain for calls and streams; DefaultCallAdvisorChain and DefaultStreamAdvisorChain are two chains made by the client.
-  - `org.springframework.ai.chat.client.advisor.api.BaseChatMemoryAdvisor` (1, decided (spring_boot_starter_ai/README.md)): The base of the deprecated ChatMemory's advisors; the session advisors replace them.
+  - `org.springframework.ai.chat.client.advisor.api.BaseChatMemoryAdvisor` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The base of the deprecated ChatMemory's advisors; the session advisors replace them.
   - `org.springframework.ai.chat.client.advisor.observation.AdvisorObservationDocumentation` (1, proposed): The observation's documentation enum; its name is DefaultAdvisorObservationConvention's, its keys AdvisorLowCardinalityKeyNames and AdvisorHighCardinalityKeyNames.
   - `org.springframework.ai.chat.client.observation.*$Builder` (1, proposed): A builder; the Dart class takes named constructor parameters.
   - `org.springframework.ai.chat.client.observation.ChatClientObservationDocumentation` (1, proposed): The observation's documentation enum; its name is DefaultChatClientObservationConvention's, its keys ChatClientLowCardinalityKeyNames and ChatClientHighCardinalityKeyNames.
@@ -940,9 +940,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - **differs** (20)
   - `org.springframework.ai.google.*$Builder` (4, proposed): A builder; the Dart class takes named constructor parameters.
   - `org.springframework.ai.google.genai.GoogleGenAiChatModel$ChatModel` (1, proposed): An enum of Gemini's model names; a model is a String (spring.ai.google.genai.chat.model).
-  - `org.springframework.ai.google.genai.GoogleGenAiChatModel$Gemini*` (2, decided (spring_boot_starter_ai/README.md)): The request of Google's SDK (generateContent) inside the chat model; the chat model is on the Interactions API.
+  - `org.springframework.ai.google.genai.GoogleGenAiChatModel$Gemini*` (2, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The request of Google's SDK (generateContent) inside the chat model; the chat model is on the Interactions API.
   - `org.springframework.ai.*Options$AbstractBuilder` (1, proposed): A builder; the Dart class takes named constructor parameters (and mutate where Spring has it).
-  - `org.springframework.ai.google.genai.cache.*` (9, decided (spring_boot_starter_ai/README.md)): Gemini's explicit context cache (GoogleGenAiCachedContentService); the Interactions API has no explicit context caching.
+  - `org.springframework.ai.google.genai.cache.*` (9, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Gemini's explicit context cache (GoogleGenAiCachedContentService); the Interactions API has no explicit context caching.
   - `org.springframework.ai.google.genai.common.GoogleGenAiSafetySetting$Harm*` (3, proposed): Enums of the safety categories, thresholds and methods; GoogleGenAiSafetySetting holds them as Strings.
 - **internal** (4)
   - `org.springframework.ai.google.genai.MimeTypeDetector` (1, proposed): Guesses a MIME type from a file name for Google's SDK; a Media has its MIME type.
@@ -1051,15 +1051,15 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.ai.mcp.Async*$Builder` (2, proposed): A builder; the Dart class takes named constructor parameters.
   - `org.springframework.ai.mcp.McpConnectionInfo*` (2, proposed): The client's capabilities, info and initialize result given to McpToolFilter and McpToolNamePrefixGenerator; they get the McpClient itself.
   - `org.springframework.ai.mcp.McpToolsChangedEvent` (1, proposed): An application event when a server's tools change; a legacy server's tools are listed again, and @McpToolListChanged methods and McpClientSpec's change consumers are told.
-  - `org.springframework.ai.mcp.SyncMcpToolCallback*` (4, decided (spring_boot_starter_ai/README.md)): The synchronous MCP tool callback and provider; the port is asynchronous everywhere (McpToolCallback, McpToolCallbackProvider).
+  - `org.springframework.ai.mcp.SyncMcpToolCallback*` (4, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The synchronous MCP tool callback and provider; the port is asynchronous everywhere (McpToolCallback, McpToolCallbackProvider).
   - `org.springframework.ai.mcp.modern.*Registration` (4, proposed): A resource or template with its handler and required capabilities for the repositories; McpResourceSpecification and McpResourceTemplateSpecification serve every revision.
   - `org.springframework.ai.mcp.modern.InMemory*` (12, proposed): The 2026-07-28 server's tool, resource and prompt repositories; one McpServer holds the features of every revision, changed at runtime with addTool, removeTool, addResource, addPrompt and the others.
   - `org.springframework.ai.mcp.modern.McpTransportContexts` (1, proposed): Reads the request's headers from the transport context; McpRequestContext.transport has the headers and the principal.
   - `org.springframework.ai.mcp.modern.client.*ModernMcpChange*` (6, proposed): Listeners of a 2026-07-28 server's change notifications; a connection with listen true passes them to McpClientSpec's change consumers and the @Mcp*ListChanged methods.
-  - `org.springframework.ai.mcp.modern.client.*ModernMcpToolCallCustomizer` (2, decided (spring_boot_starter_ai/README.md)): Changes each 2026-07-28 tool call; there is none, a client customizer reads the caller when a per-request client is made, in the request's zone.
+  - `org.springframework.ai.mcp.modern.client.*ModernMcpToolCallCustomizer` (2, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Changes each 2026-07-28 tool call; there is none, a client customizer reads the caller when a per-request client is made, in the request's zone.
   - `org.springframework.ai.mcp.modern.client.Async*$Builder` (2, proposed): A builder; the Dart class takes named constructor parameters.
-  - `org.springframework.ai.mcp.modern.client.*ModernMcpTransportContextProvider` (1, decided (spring_boot_starter_ai/README.md)): The transportContextProvider of a 2026-07-28 client; there is none, a client customizer reads the caller when a per-request client is made, in the request's zone.
-  - `org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallback` (1, decided (spring_boot_starter_ai/README.md)): The synchronous 2026-07-28 tool callback; the port is asynchronous everywhere (McpModernToolCallback).
+  - `org.springframework.ai.mcp.modern.client.*ModernMcpTransportContextProvider` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The transportContextProvider of a 2026-07-28 client; there is none, a client customizer reads the caller when a per-request client is made, in the request's zone.
+  - `org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallback` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The synchronous 2026-07-28 tool callback; the port is asynchronous everywhere (McpModernToolCallback).
   - `org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallback*$Builder` (2, proposed): A builder of the synchronous 2026-07-28 tool callback or provider; McpModernToolCallback and McpModernToolCallbackProvider take named constructor parameters.
 - **generator** (1)
   - `org.springframework.ai.mcp.aot.McpHints` (1, proposed): Native image hints; the generator is the port's AOT.
@@ -1097,15 +1097,15 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.ai.mcp.annotation.common` (7, proposed): Helpers of the MCP annotation processing (reflection predicates, icons, meta, legacy and modern conversion); the generator and the port's MCP server do that.
   - `org.springframework.ai.mcp.annotation.context.DefaultMcp*RequestContext*` (6, proposed): The request contexts' implementations; McpRequestContext is a concrete class.
 - **differs** (43)
-  - `org.springframework.ai.mcp.annotation.common.McpRequiredCapabilities` (1, decided (spring_boot_starter_ai/README.md)): Warns that requiredCapabilities is ignored by a legacy server; one server answers every revision, and the earlier ones ignore requiredCapabilities without a warning.
-  - `org.springframework.ai.mcp.annotation.common.McpResourceCacheHints` (1, decided (spring_boot_starter_ai/README.md)): Warns that a resource's cache hints are ignored by a legacy server; one server answers every revision, and the earlier ones ignore the hints without a warning.
+  - `org.springframework.ai.mcp.annotation.common.McpRequiredCapabilities` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Warns that requiredCapabilities is ignored by a legacy server; one server answers every revision, and the earlier ones ignore requiredCapabilities without a warning.
+  - `org.springframework.ai.mcp.annotation.common.McpResourceCacheHints` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Warns that a resource's cache hints are ignored by a legacy server; one server answers every revision, and the earlier ones ignore the hints without a warning.
   - `org.springframework.ai.mcp.annotation.context.Default*Spec*` (5, proposed): The Consumer specs of a request context's requests; McpRequestContext's methods take the request or named parameters.
   - `org.springframework.ai.mcp.annotation.context.*MetaProvider` (2, proposed): A class whose getMeta() gives a feature's _meta; meta is a constant map on the annotation (meta:).
-  - `org.springframework.ai.mcp.annotation.context.Mcp*SyncRequestContext` (2, decided (spring_boot_starter_ai/README.md)): The synchronous request context; the port is asynchronous everywhere, and McpRequestContext serves every handler.
+  - `org.springframework.ai.mcp.annotation.context.Mcp*SyncRequestContext` (2, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The synchronous request context; the port is asynchronous everywhere, and McpRequestContext serves every handler.
   - `org.springframework.ai.mcp.annotation.context.McpRequestContextTypes*` (6, proposed): The Consumer specs of a request context's requests; McpRequestContext's methods take the request (createMessage(McpCreateMessageRequest), elicit(McpElicitRequest)) or named parameters (progress, log).
   - `org.springframework.ai.mcp.annotation.method.*Specification` (24, proposed): Records of a client handler (its clients and function) made from annotated methods; a client's handlers are set on McpClientSpec (an McpClientCustomizer bean) or are @McpLogging, @McpSampling, @McpElicitation, @McpProgress and @Mcp*ListChanged methods.
-  - `org.springframework.ai.mcp.annotation.spring.ClientMcpSyncHandlersRegistry` (1, decided (spring_boot_starter_ai/README.md)): The synchronous client handlers' registry; the port is asynchronous everywhere, and McpClientHandlerRegistry serves both.
-  - `org.springframework.ai.mcp.annotation.spring.SyncMcpAnnotationProviders` (1, decided (spring_boot_starter_ai/README.md)): The synchronous specifications of annotated methods; the port is asynchronous everywhere, and McpAnnotatedSpecifications serves both.
+  - `org.springframework.ai.mcp.annotation.spring.ClientMcpSyncHandlersRegistry` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The synchronous client handlers' registry; the port is asynchronous everywhere, and McpClientHandlerRegistry serves both.
+  - `org.springframework.ai.mcp.annotation.spring.SyncMcpAnnotationProviders` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The synchronous specifications of annotated methods; the port is asynchronous everywhere, and McpAnnotatedSpecifications serves both.
 
 ## spring-ai-mistral-ai
 
@@ -1299,7 +1299,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.ai.audio.*Metadata` (3, proposed): Typed metadata of a transcription or speech answer; AudioTranscriptionResponse and TextToSpeechResponse carry their metadata as a map.
   - `org.springframework.ai.audio.*$Builder` (4, proposed): A builder; the Dart class takes named constructor parameters.
   - `org.springframework.ai.*ModelObservationDocumentation$*CardinalityKeyNames` (12, proposed): A model observation's key names; every model observation's keys are AiObservationAttributes (Spring AI's key names take their values from it too).
-  - `org.springframework.ai.chat.memory.*` (5, decided (spring_boot_starter_ai/README.md)): The deprecated ChatMemory and its repositories; sessions (SessionService, SessionAdvisors) replace them.
+  - `org.springframework.ai.chat.memory.*` (5, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): The deprecated ChatMemory and its repositories; sessions (SessionService, SessionAdvisors) replace them.
   - `org.springframework.ai.chat.messages.*$Builder` (4, proposed): A builder; the Dart class takes named constructor parameters.
   - `org.springframework.ai.chat.messages.part.StreamingPart*` (2, proposed): The partial-part attributes of a stream; a streamed tool call's pieces are ToolCallParts marked partial, joined by MessageAggregator.
   - `org.springframework.ai.chat.metadata.*Builder` (2, proposed): A builder; the Dart class takes named constructor parameters.
@@ -1455,7 +1455,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.ai.openai.responses.OpenAiResponsesMetadata` (1, proposed): The keys of the Responses API's metadata; the mapping writes its own keys.
   - `org.springframework.ai.openai.setup` (2, proposed): The setup of OpenAI's Java SDK client (environment variables, provider, base URL); OpenAiConnection resolves a model's connection, as README "OpenAI connection details" says.
 - **integration** (1)
-  - `org.springframework.ai.openai.setup.AzureOpenAiCredentials` (1, decided (spring_boot_starter_ai/README.md)): Azure's TokenCredential (Microsoft Entra ID) for Microsoft Foundry; a key or the openAiApiKey bean only.
+  - `org.springframework.ai.openai.setup.AzureOpenAiCredentials` (1, decided (framework/starters/ai/spring_boot_starter_ai/README.md)): Azure's TokenCredential (Microsoft Entra ID) for Microsoft Foundry; a key or the openAiApiKey bean only.
 
 ## spring-ai-rag
 

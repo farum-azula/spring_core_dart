@@ -19,6 +19,8 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
+import '../package_dirs.dart';
+
 /// Literals that look like keys but are not properties, by
 /// "package:key", with the reason. (Names in capitals are environment
 /// variables and are skipped by the rules below; a literal on a line with
@@ -167,12 +169,11 @@ final _placeholder = RegExp(r'\$\{([A-Za-z][A-Za-z0-9_.\-]*)(?::[^}]*)?\}');
 
 void main() {
   final packages = [
-    for (final entity in Directory(_root).listSync())
-      if (entity is Directory &&
-          File('${entity.path}/lib/spring_gen/spring_metadata.json')
-              .existsSync())
-        entity,
-  ]..sort((a, b) => a.path.compareTo(b.path));
+    for (final directory in packageDirs(root: _root).values)
+      if (File('$_root/$directory/lib/spring_gen/spring_metadata.json')
+          .existsSync())
+        Directory('$_root/$directory'),
+  ]..sort((a, b) => a.path.split('/').last.compareTo(b.path.split('/').last));
 
   test('there are packages to check', () {
     expect(packages.length, greaterThan(10));
@@ -188,7 +189,8 @@ void main() {
           ..._propertyNames(
             jsonDecode(
               File(
-                '$_root/$dependency/lib/spring_gen/spring_metadata.json',
+                '$_root/${packageDir(dependency, root: _root)}'
+                '/lib/spring_gen/spring_metadata.json',
               ).readAsStringSync(),
             ) as Map<String, Object?>,
           ),
@@ -235,7 +237,9 @@ Set<String> _closure(String name) {
     if (!result.add(package)) {
       return;
     }
-    final pubspec = File('$_root/$package/pubspec.yaml');
+    final pubspec = File(
+      '$_root/${packageDir(package, root: _root)}/pubspec.yaml',
+    );
     if (!pubspec.existsSync()) {
       return;
     }
@@ -247,7 +251,8 @@ Set<String> _closure(String name) {
       multiLine: true,
     ).allMatches(dependencies)) {
       if (File(
-        '$_root/${m[1]}/lib/spring_gen/spring_metadata.json',
+        '$_root/${packageDir(m[1]!, root: _root)}'
+        '/lib/spring_gen/spring_metadata.json',
       ).existsSync()) {
         visit(m[1]!);
       }

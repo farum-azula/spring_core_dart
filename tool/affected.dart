@@ -55,7 +55,8 @@
 //                    tests nothing (the generated code and the coverage
 //                    are not checked again)
 //   test_paths       the test folders to run instead of a package's whole
-//                    test/ (comma-separated `<package>/test/<part>`, for
+//                    test/ (comma-separated `<package directory>/test/<part>`,
+//                    from the root, for
 //                    tool/test_all.dart --test-paths): the parts of the
 //                    generator a change touched (see partedTests)
 import 'dart:io';
@@ -63,6 +64,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import 'package_dirs.dart';
 import 'test_all.dart' show workspacePackages;
 import 'version.dart' as version;
 
@@ -277,13 +279,14 @@ bool familyAffected(Set<String> affected) => version.family.any(
       affected.contains(package),
 );
 
-/// The packages [changed] affects, given each package's local
-/// [dependencies] (package directory → directories it depends on).
+/// The packages [changed] affects (paths relative to [root]), given each
+/// package's local [dependencies] (package → packages it depends on).
 Set<String> affectedPackages(
   List<String> changed,
   List<String> packages,
-  Map<String, Set<String>> dependencies,
-) {
+  Map<String, Set<String>> dependencies, {
+  String root = '.',
+}) {
   final direct = <String>{};
   for (final path in changed) {
     if (_shared(path)) {
@@ -297,7 +300,7 @@ Set<String> affectedPackages(
     if (_ignored(path)) {
       continue;
     }
-    if (_owner(path, packages) case final owner?) {
+    if (_owner(path, packages, root) case final owner?) {
       direct.add(owner);
     }
   }
@@ -316,7 +319,8 @@ Set<String> affectedPackages(
   return affected;
 }
 
-/// The test folders (`<package>/test/<part>`, sorted) of the [partedTests]
+/// The test folders (`<package directory>/test/<part>`, from [root],
+/// sorted) of the [partedTests]
 /// packages in [affected] that [changed] reaches through their parts only;
 /// such a package missing here (as every other package) runs its whole
 /// `test/`. A part is a folder of `lib/src/` that has a folder of the same
@@ -340,25 +344,26 @@ List<String> partTestPaths(
         changed.any((path) => _checkedBy(path) == package)) {
       continue;
     }
+    final directory = packageDir(package, root: root);
     final parts = <String>{};
     for (final path in changed) {
-      if (_ignored(path) || _owner(path, packages) != package) {
+      if (_ignored(path) || _owner(path, packages, root) != package) {
         continue;
       }
-      final part = switch (p.split(path.substring(package.length + 1))) {
+      final part = switch (p.split(path.substring(directory.length + 1))) {
         ['lib', 'src', final part, _, ...] when part != core => part,
         ['test', final part, _, ...] => part,
         _ => null,
       };
       bool exists(String folder) =>
-          Directory(p.join(root, package, folder, part)).existsSync();
+          Directory(p.join(root, directory, folder, part)).existsSync();
       if (part == null || !exists('lib/src') || !exists('test')) {
         parts.clear();
         break;
       }
       parts.add(part);
     }
-    paths.addAll([for (final part in parts) '$package/test/$part']);
+    paths.addAll([for (final part in parts) '$directory/test/$part']);
   }
   return paths..sort();
 }
@@ -374,13 +379,17 @@ String? _checkedBy(String path) => _testedBy.entries
     .map((e) => e.value)
     .firstOrNull;
 
-/// The innermost of [packages] holding [path] (example/x before example/).
-String? _owner(String path, List<String> packages) {
+/// The innermost of [packages] holding [path] (example/x before example/),
+/// by their directories under [root].
+String? _owner(String path, List<String> packages, String root) {
   String? owner;
+  var ownerDirectory = '';
   for (final package in packages) {
-    if (path.startsWith('$package/') &&
-        (owner == null || package.length > owner.length)) {
+    final directory = packageDir(package, root: root);
+    if (path.startsWith('$directory/') &&
+        (owner == null || directory.length > ownerDirectory.length)) {
       owner = package;
+      ownerDirectory = directory;
     }
   }
   return owner;
@@ -407,10 +416,10 @@ List<String>? _changedFiles(String base) {
   ];
 }
 
-/// For each package directory, the directories of the [packages] its
-/// tests depend on: every package it lists under `dependencies:`, and a
-/// `dev_dependencies:` one when [testsUse] says the tests use it. Paths are
-/// relative to [root].
+/// For each of [packages], those of [packages] its tests depend on: every
+/// package it lists under `dependencies:`, and a `dev_dependencies:` one
+/// when [testsUse] says the tests use it. Their directories are found under
+/// [root] (`packageDir`).
 Map<String, Set<String>> localDependencies(
   List<String> packages, {
   String root = '.',
@@ -418,7 +427,9 @@ Map<String, Set<String>> localDependencies(
   final byName = <String, String>{};
   final pubspecs = <String, YamlMap>{};
   for (final package in packages) {
-    final file = File(p.join(root, package, 'pubspec.yaml'));
+    final file = File(
+      p.join(root, packageDir(package, root: root), 'pubspec.yaml'),
+    );
     if (!file.existsSync()) {
       continue;
     }
@@ -439,7 +450,8 @@ Map<String, Set<String>> localDependencies(
         for (final name in {
           ...names(pubspec['dependencies']),
           for (final name in names(pubspec['dev_dependencies']))
-            if (testsUse(p.join(root, package), name)) name,
+            if (testsUse(p.join(root, packageDir(package, root: root)), name))
+              name,
         })
           if (byName[name] case final directory? when directory != package)
             directory,

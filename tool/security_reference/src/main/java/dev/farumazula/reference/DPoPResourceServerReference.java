@@ -9,7 +9,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * The Spring twin of the starter's default resource server chain for the
- * DPoP comparison of spring_boot_starter_security/test/differential_test.dart
+ * DPoP comparison of framework/starters/security/spring_boot_starter_security/test/differential_test.dart
  * (profile {@code dpop}): Spring Boot's chain plus {@code dPoP()}, which
  * Spring Security 7.1 needs to accept DPoP-bound tokens (the starter accepts
  * them by default). The keys come from

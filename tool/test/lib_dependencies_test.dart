@@ -9,12 +9,13 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
+import '../package_dirs.dart';
 import '../version.dart' as family;
 
 void main() {
   final root = p.dirname(p.dirname(p.dirname(Platform.script.toFilePath())));
-  String repo(String path) =>
-      Directory(path).existsSync() ? path : p.join(root, path);
+  // The repository: the working directory when the tests run from it.
+  final base = Directory('tool').existsSync() ? '.' : root;
 
   final directive = RegExp(
     r"^\s*(?:import|export)\s+'package:([a-z_0-9]+)/",
@@ -23,7 +24,7 @@ void main() {
 
   for (final package in family.family) {
     test('$package declares every package its lib/ uses', () {
-      final directory = repo(package);
+      final directory = p.join(base, packageDir(package, root: base));
       final pubspec = loadYaml(
         File(p.join(directory, 'pubspec.yaml')).readAsStringSync(),
       ) as YamlMap;
@@ -50,7 +51,8 @@ void main() {
         missing,
         isEmpty,
         reason:
-            'add to the dependencies of $package/pubspec.yaml '
+            'add to the dependencies of '
+            '${packageDir(package, root: base)}/pubspec.yaml '
             '(package: first file that uses it)',
       );
     });

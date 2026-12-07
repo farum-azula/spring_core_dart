@@ -2,20 +2,20 @@
 # app is not in the pub workspace, because flutter_test pins test_api).
 dependency_overrides:
   spring_boot_dart:
-    path: ../../spring_boot_dart
+    path: ../../framework/core/spring_boot_dart
   spring_boot_starter_flutter:
-    path: ../../spring_boot_starter_flutter
+    path: ../../framework/starters/flutter/spring_boot_starter_flutter
   spring_boot_starter_flutter_material:
-    path: ../../spring_boot_starter_flutter_material
+    path: ../../framework/starters/flutter/spring_boot_starter_flutter_material
   spring_boot_starter_flutter_navigation:
-    path: ../../spring_boot_starter_flutter_navigation
+    path: ../../framework/starters/flutter/spring_boot_starter_flutter_navigation
   spring_boot_starter_logging:
-    path: ../../spring_boot_starter_logging
+    path: ../../framework/starters/core/spring_boot_starter_logging
   spring_boot_starter_test:
-    path: ../../spring_boot_starter_test
+    path: ../../framework/starters/core/spring_boot_starter_test
   spring_core_dart:
-    path: ../../spring_core_dart
+    path: ../../framework/core/spring_core_dart
   spring_core_dart_generator:
-    path: ../../spring_core_dart_generator
+    path: ../../framework/core/spring_core_dart_generator
   spring_web_dart:
-    path: ../../spring_web_dart
+    path: ../../framework/core/spring_web_dart

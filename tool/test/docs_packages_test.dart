@@ -9,16 +9,16 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../package_dirs.dart';
+
 /// The packages of the repository with a main library (`lib/<name>.dart`),
 /// the generator left out (a build tool, not imported by applications).
 List<String> familyPackages() => [
-  for (final entity in Directory.current.listSync())
-    if (entity is Directory)
-      if (p.basename(entity.path) case final name
-          when name.startsWith('spring_') &&
-              name != 'spring_core_dart_generator' &&
-              File(p.join(name, 'lib', '$name.dart')).existsSync())
-        name,
+  for (final MapEntry(key: name, value: directory) in packageDirs().entries)
+    if (name.startsWith('spring_') &&
+        name != 'spring_core_dart_generator' &&
+        File(p.join(directory, 'lib', '$name.dart')).existsSync())
+      name,
 ]..sort();
 
 /// The libraries (`package/path.dart`) of other packages that
@@ -33,7 +33,7 @@ Set<String> exportedLibraries(
   if (!seen.add('$package/$path')) {
     return {};
   }
-  final file = File(p.join(package, 'lib', path));
+  final file = File(p.join(packageDir(package), 'lib', path));
   if (!file.existsSync()) {
     return {};
   }

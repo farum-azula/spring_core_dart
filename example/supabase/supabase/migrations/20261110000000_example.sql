@@ -1,7 +1,7 @@
 -- The project of the example: a table with row-level security, a database
 -- function, the table Realtime reports, and a bucket with policies. A part
 -- of the migration of the starter's own tests
--- (spring_boot_starter_supabase/test/stack/supabase/migrations), with the
+-- (framework/starters/integrations/spring_boot_starter_supabase/test/stack/supabase/migrations), with the
 -- same names.
 --
 -- Every grant is written out: a project no longer exposes new tables to

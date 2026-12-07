@@ -7,18 +7,19 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../package_dirs.dart';
 import '../version.dart' as family;
 
 void main() {
   final root = p.dirname(p.dirname(p.dirname(Platform.script.toFilePath())));
-  String repo(String path) =>
-      Directory(path).existsSync() || File(path).existsSync()
-      ? path
-      : p.join(root, path);
+  // The repository: the working directory when the tests run from it.
+  final base = Directory('tool').existsSync() ? '.' : root;
 
   for (final package in family.family) {
     test('$package keeps its tests out of pub.dev', () {
-      final file = File(repo(p.join(package, '.pubignore')));
+      final file = File(
+        p.join(base, packageDir(package, root: base), '.pubignore'),
+      );
       expect(file.existsSync(), isTrue, reason: '$package has no .pubignore');
       final rules = file
           .readAsLinesSync()

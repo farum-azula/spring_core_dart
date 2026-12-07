@@ -81,7 +81,7 @@ void main() {
   test('applications are not told to import spring_web_dart/testing.dart', () {
     final problems = [
       for (final path in files)
-        if (!path.startsWith('spring_web_dart/') &&
+        if (!path.startsWith('framework/core/spring_web_dart/') &&
             !path.startsWith('roadmap/') &&
             File(path)
                 .readAsStringSync()

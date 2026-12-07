@@ -13,7 +13,7 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 /**
  * The Spring twin of spring_boot_starter_actuator for
- * spring_boot_starter_actuator/test/actuator_differential_test.dart
+ * framework/starters/ops/spring_boot_starter_actuator/test/actuator_differential_test.dart
  * (profile {@code actuator}, application-actuator.properties): Spring Boot
  * Actuator's health and info endpoints, the probes at /livez and /readyz,
  * all permitted through a chain matched with {@link EndpointRequest}, the

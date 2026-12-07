@@ -9,7 +9,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * The Spring twin of the static resources of spring_boot_starter_web for
- * spring_boot_starter_web/test/static_resources_differential_test.dart
+ * framework/starters/web/spring_boot_starter_web/test/static_resources_differential_test.dart
  * (profile {@code static}): Spring Boot's own {@code ResourceHttpRequestHandler}
  * serving the directory the test passes in
  * {@code spring.web.resources.static-locations}, with the same other

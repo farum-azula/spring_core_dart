@@ -159,8 +159,8 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.aop.framework.AbstractAdvisingBeanPostProcessor` (1, proposed): Proxy creation at run time; proxy classes are generated at build time and AspectAutoProxyCreator applies the advisors.
   - `org.springframework.aop.framework.*AdvisorChainFactory` (2, proposed): Builds the interceptor chain per method at run time; the generated proxy holds the chain of each member.
   - `org.springframework.aop.framework.AopInfrastructureBean` (1, proposed): A marker of beans never proxied; the generator knows the infrastructure beans.
-  - `org.springframework.aop.framework.AopProxy` (1, decided (spring_core_dart/README.md)): JDK and CGLIB proxies created at run time; proxy classes are generated at build time.
-  - `org.springframework.aop.framework.DefaultAopProxyFactory` (1, decided (spring_core_dart/README.md)): JDK and CGLIB proxies created at run time; proxy classes are generated at build time.
+  - `org.springframework.aop.framework.AopProxy` (1, decided (framework/core/spring_core_dart/README.md)): JDK and CGLIB proxies created at run time; proxy classes are generated at build time.
+  - `org.springframework.aop.framework.DefaultAopProxyFactory` (1, decided (framework/core/spring_core_dart/README.md)): JDK and CGLIB proxies created at run time; proxy classes are generated at build time.
   - `org.springframework.aop.framework.ProxyConfig` (1, proposed): The settings of runtime proxy creation (proxy target class, expose proxy, frozen); the generator decides the proxy kind and AopContext exposes the proxy.
   - `org.springframework.aop.framework.ReflectiveMethodInvocation` (1, proposed): A MethodInvocation that calls the target by reflection; the generated proxy calls it directly.
   - `org.springframework.aop.framework.autoproxy` (10, proposed): Auto-proxy creators; AspectAutoProxyCreator applies every Advisor bean and aspect to the generated proxies (a bean() pointcut selects beans by name).
@@ -559,9 +559,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.context.annotation.AnnotationConfigUtils` (1, proposed): Registers the annotation post-processors; the generator wires them.
   - `org.springframework.context.annotation.*ScopeMetadata*` (4, proposed): Scope metadata read from annotations; the generator writes the scope into the definition.
   - `org.springframework.context.annotation.AutoProxyRegistrar` (1, proposed): Registers the auto-proxy creator; the generator wires AspectAutoProxyCreator.
-  - `org.springframework.context.annotation.ClassPath*` (2, decided (spring_core_dart/README.md)): Classpath scanning; the generator scans the libraries at build time (@ComponentScan per directory).
+  - `org.springframework.context.annotation.ClassPath*` (2, decided (framework/core/spring_core_dart/README.md)): Classpath scanning; the generator scans the libraries at build time (@ComponentScan per directory).
   - `org.springframework.context.annotation.CommonAnnotationBeanPostProcessor$LookupElement` (1, proposed): Injection points of @Resource found by reflection; the generator resolves them.
-  - `org.springframework.context.annotation.ConfigurationClass*` (3, decided (spring_core_dart/README.md)): Configuration class processing and CGLIB enhancement at run time; the generator reads the classes and writes a subclass at build time.
+  - `org.springframework.context.annotation.ConfigurationClass*` (3, decided (framework/core/spring_core_dart/README.md)): Configuration class processing and CGLIB enhancement at run time; the generator reads the classes and writes a subclass at build time.
   - `org.springframework.context.annotation.ContextAnnotationAutowireCandidateResolver` (1, proposed): Resolves @Lazy injection points with runtime proxies; the generator writes the lazy proxies.
   - `org.springframework.context.annotation.DeferredImportSelector$Group*` (2, proposed): Groups of deferred import selectors; the generator orders the selected modules.
   - `org.springframework.context.annotation.ImportAwareAotBeanPostProcessor` (1, proposed): Ahead-of-time support of ImportAware; the generator is the port's AOT.
@@ -582,7 +582,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.validation.DataBinder$NameResolver` (1, proposed): Names of constructor parameters for binding; the generator reads them.
   - `org.springframework.validation.annotation.ValidationAnnotationUtils` (1, proposed): Reads @Validated and @Valid hints by reflection; the generator reads them.
 - **differs** (37)
-  - `org.springframework.cache.annotation.EnableCaching` (1, decided (spring_boot_starter_cache/README.md)): Adding the cache starter turns caching on; spring.cache.type=none turns it off.
+  - `org.springframework.cache.annotation.EnableCaching` (1, decided (framework/starters/data/spring_boot_starter_cache/README.md)): Adding the cache starter turns caching on; spring.cache.type=none turns it off.
   - `org.springframework.cache.config` (2, proposed): The cache XML namespace and its constants.
   - `org.springframework.cache.interceptor.AbstractCacheResolver` (1, proposed): The base of cache resolvers; a custom resolver implements CacheResolver directly.
   - `org.springframework.cache.interceptor.CacheProxyFactoryBean` (1, proposed): A cache proxy declared as a factory bean; the generated proxies apply the cache annotations.
@@ -590,10 +590,10 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.cache.support.AbstractValueAdaptingCache` (1, proposed): The base of caches that store null as a marker; a custom cache implements Cache directly and stores null itself.
   - `org.springframework.context.Phased` (1, proposed): An object with a phase; SmartLifecycle has the phase.
   - `org.springframework.context.annotation.*BeanDefinitionParser` (2, proposed): The context XML namespace.
-  - `org.springframework.context.annotation.Bean$Bootstrap` (1, decided (spring_core_dart/README.md)): Background initialization of a bean; refresh() is synchronous and refreshAsync() awaits init callbacks that return a Future.
+  - `org.springframework.context.annotation.Bean$Bootstrap` (1, decided (framework/core/spring_core_dart/README.md)): Background initialization of a bean; refresh() is synchronous and refreshAsync() awaits init callbacks that return a Future.
   - `org.springframework.context.annotation.ComponentScans` (1, proposed): The container of a repeatable annotation; Dart annotations repeat without one.
   - `org.springframework.context.annotation.EnableAspectJAutoProxy` (1, proposed): Aspects need no switch; the generator writes proxies for the beans an aspect matches.
-  - `org.springframework.context.annotation.ImportAware` (1, decided (spring_core_dart/README.md)): An imported configuration does not see the importing class's metadata; selectImports() returns BeanModule instances, without metadata.
+  - `org.springframework.context.annotation.ImportAware` (1, decided (framework/core/spring_core_dart/README.md)): An imported configuration does not see the importing class's metadata; selectImports() returns BeanModule instances, without metadata.
   - `org.springframework.context.annotation.ImportResource` (1, proposed): Imports XML bean definitions; beans are declared with annotations and Dart code.
   - `org.springframework.context.annotation.PropertySources` (1, proposed): The container of a repeatable annotation; Dart annotations repeat without one.
   - `org.springframework.context.config` (1, proposed): The context XML namespace.
@@ -602,9 +602,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.context.support.ConversionServiceFactoryBean` (1, proposed): A factory bean of a ConversionService; a conversionService bean is a DefaultConversionService with addConverter calls.
   - `org.springframework.context.support.EmbeddedValueResolutionSupport` (1, proposed): A base class giving the embedded value resolver; EmbeddedValueResolverAware.
   - `org.springframework.context.support.PropertySourcesPlaceholderConfigurer` (1, proposed): The environment resolves placeholders in @Value and in definitions; there is no configurer bean.
-  - `org.springframework.resilience.annotation.EnableResilientMethods` (1, decided (spring_core_dart/README.md)): spring.resilience.enabled=true, a build switch; without it the build writes no proxy for the annotations.
-  - `org.springframework.scheduling.annotation.EnableAsync` (1, decided (spring_core_dart/README.md)): A TaskExecutor bean switches @Async on (the scheduling starter declares one).
-  - `org.springframework.scheduling.annotation.EnableScheduling` (1, decided (spring_boot_starter_scheduling/README.md)): The scheduling starter's dependency switches scheduling on; spring.task.scheduling.enabled=false switches it off.
+  - `org.springframework.resilience.annotation.EnableResilientMethods` (1, decided (framework/core/spring_core_dart/README.md)): spring.resilience.enabled=true, a build switch; without it the build writes no proxy for the annotations.
+  - `org.springframework.scheduling.annotation.EnableAsync` (1, decided (framework/core/spring_core_dart/README.md)): A TaskExecutor bean switches @Async on (the scheduling starter declares one).
+  - `org.springframework.scheduling.annotation.EnableScheduling` (1, decided (framework/starters/core/spring_boot_starter_scheduling/README.md)): The scheduling starter's dependency switches scheduling on; spring.task.scheduling.enabled=false switches it off.
   - `org.springframework.scheduling.annotation.Schedules` (1, proposed): The container of a repeatable annotation; Dart annotations repeat without one.
   - `org.springframework.scheduling.config.*BeanDefinitionParser` (4, proposed): The task XML namespace.
   - `org.springframework.scheduling.config.TaskExecutorFactoryBean` (1, proposed): An executor of the task XML namespace.
@@ -894,7 +894,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.expression.spel.Compil*` (3, proposed): Compiling SpEL to JVM bytecode.
   - `org.springframework.expression.spel.SpelCompilerMode` (1, proposed): Compiling SpEL to JVM bytecode.
   - `org.springframework.expression.spel.standard.SpelCompiler` (1, proposed): Compiling SpEL to JVM bytecode.
-  - `org.springframework.expression.spel.support.Reflecti*` (7, decided (spring_core_dart/README.md)): Reflection; SpEL reads the @Introspected classes (IntrospectionPropertyAccessor, IntrospectionMethodResolver).
+  - `org.springframework.expression.spel.support.Reflecti*` (7, decided (framework/core/spring_core_dart/README.md)): Reflection; SpEL reads the @Introspected classes (IntrospectionPropertyAccessor, IntrospectionMethodResolver).
 - **internal** (58)
   - `org.springframework.expression.TargetedAccessor` (1, proposed): The target types of an accessor; PropertyAccessor and IndexAccessor decide per object.
   - `org.springframework.expression.TypedValue` (1, proposed): A value with its type descriptor; accessors and resolvers return plain values.
@@ -1029,7 +1029,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.jdbc.core.namedparam.SimplePropertySqlParameterSource` (1, proposed): Parameters from a record's or class's properties; BeanPropertySqlParameterSource reads the @Introspected properties.
   - `org.springframework.jdbc.core.namedparam.SqlParameterSourceUtils` (1, proposed): Builds batches of parameter sources; the batch methods take lists of values.
   - `org.springframework.jdbc.datasource.AbstractDataSource` (1, proposed): The base of JDBC DataSources; a custom data source implements the port's DataSource interface (PooledDataSource and DriverDataSource are the starter's).
-  - `org.springframework.jdbc.datasource.DelegatingDataSource` (1, decided (spring_boot_starter_data/README.md)): A wrapper of DataSources; JdbcSessionHook beans prepare the connections' sessions.
+  - `org.springframework.jdbc.datasource.DelegatingDataSource` (1, decided (framework/starters/data/spring_boot_starter_data/README.md)): A wrapper of DataSources; JdbcSessionHook beans prepare the connections' sessions.
   - `org.springframework.jdbc.datasource.SingleConnectionDataSource` (1, proposed): A DataSource of one connection; the in-memory databases of tests (TestDatabase).
   - `org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy` (1, proposed): A DataSource that joins the current transaction; DataSourceUtils and JdbcTemplate join it.
   - `org.springframework.jdbc.datasource.embedded.ConnectionProperties` (1, proposed): Embedded Java databases (H2, HSQL, Derby); the data starter's in-memory SQLite (TestDatabase, @DataTest) stands for them.
@@ -1182,14 +1182,14 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.mock.http.client.reactive` (2, proposed): Mocks of the reactive HTTP client.
   - `org.springframework.mock.web.reactive` (2, proposed): Mocks of the reactive stack.
   - `org.springframework.mock.web.server` (3, proposed): Mocks of the reactive stack.
-  - `org.springframework.test.annotation.DirtiesContext$*` (3, decided (spring_boot_starter_test/README.md)): The class, method and hierarchy modes of @DirtiesContext; on a class it restarts the context after each of its tests, and there is no classMode or methodMode.
+  - `org.springframework.test.annotation.DirtiesContext$*` (3, decided (framework/starters/core/spring_boot_starter_test/README.md)): The class, method and hierarchy modes of @DirtiesContext; on a class it restarts the context after each of its tests, and there is no classMode or methodMode.
   - `org.springframework.test.context.ActiveProfilesResolver` (1, proposed): Active profiles computed in code; the profiles parameter of springBootTest takes any Dart expression.
   - `org.springframework.test.context.ApplicationContextFailureProcessor` (1, proposed): The TestContext framework (bootstrappers, loaders, merged configurations, customizers, the test context itself); springBootTest and the generated test classes build the context.
   - `org.springframework.test.context.Bootstrap*` (3, proposed): The TestContext framework (bootstrappers, loaders, merged configurations, customizers, the test context itself); springBootTest and the generated test classes build the context.
   - `org.springframework.test.context.CacheAwareContextLoaderDelegate` (1, proposed): The TestContext framework (bootstrappers, loaders, merged configurations, customizers, the test context itself); springBootTest and the generated test classes build the context.
   - `org.springframework.test.context.ContextConfiguration` (1, proposed): The configuration of a test context; the modules passed to springBootTest or the SpringApplication, and ContextInitializer.
   - `org.springframework.test.context.Context*` (7, proposed): The TestContext framework (bootstrappers, loaders, merged configurations, customizers, the test context itself); springBootTest and the generated test classes build the context.
-  - `org.springframework.test.context.DynamicPropertyRegistrar` (1, decided (spring_boot_starter_test/README.md)): Beans that register dynamic properties; dynamicProperties is a parameter of springBootTest (test classes have @DynamicPropertySource).
+  - `org.springframework.test.context.DynamicPropertyRegistrar` (1, decided (framework/starters/core/spring_boot_starter_test/README.md)): Beans that register dynamic properties; dynamicProperties is a parameter of springBootTest (test classes have @DynamicPropertySource).
   - `org.springframework.test.context.MergedContextConfiguration` (1, proposed): The TestContext framework (bootstrappers, loaders, merged configurations, customizers, the test context itself); springBootTest and the generated test classes build the context.
   - `org.springframework.test.context.MethodInvoker` (1, proposed): The TestContext framework (bootstrappers, loaders, merged configurations, customizers, the test context itself); springBootTest and the generated test classes build the context.
   - `org.springframework.test.context.NestedTestConfiguration*` (2, proposed): The TestContext framework (bootstrappers, loaders, merged configurations, customizers, the test context itself); springBootTest and the generated test classes build the context.
@@ -1198,12 +1198,12 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.test.context.TestContext*` (6, proposed): The TestContext framework (bootstrappers, loaders, merged configurations, customizers, the test context itself); springBootTest and the generated test classes build the context.
   - `org.springframework.test.context.TestExecutionListener*` (3, proposed): Listeners of the TestContext framework; package:test's setUp and tearDown, and the test class's @BeforeEach and @AfterEach methods.
   - `org.springframework.test.context.TestPropertySources` (1, proposed): The container of a repeatable annotation; Dart annotations repeat without one.
-  - `org.springframework.test.context.bean.override.mockito` (7, decided (spring_boot_starter_test/README.md)): Mockito mocks and spies as beans; BeanOverride takes a ready-made object of any mock library, and there is no automatic reset.
-  - `org.springframework.test.context.cache` (6, decided (spring_boot_starter_test/README.md)): The context cache across test classes; each springBootTest starts its own context, shared by the tests of its main or group.
+  - `org.springframework.test.context.bean.override.mockito` (7, decided (framework/starters/core/spring_boot_starter_test/README.md)): Mockito mocks and spies as beans; BeanOverride takes a ready-made object of any mock library, and there is no automatic reset.
+  - `org.springframework.test.context.cache` (6, decided (framework/starters/core/spring_boot_starter_test/README.md)): The context cache across test classes; each springBootTest starts its own context, shared by the tests of its main or group.
   - `org.springframework.test.context.event` (16, proposed): Events of the TestContext framework's test phases and their listeners; package:test's setUp and tearDown, and the test class's @BeforeEach and @AfterEach methods.
   - `org.springframework.test.context.jdbc.SqlGroup` (1, proposed): The container of a repeatable annotation; Dart annotations repeat without one.
   - `org.springframework.test.context.support` (23, proposed): The TestContext framework's context loaders and listeners; springBootTest and the generated test classes build the context.
-  - `org.springframework.test.context.transaction.TransactionalTestExecutionListener` (1, decided (spring_boot_starter_data/README.md)): Runs each test in a rolled-back transaction; runInTestTransaction and @DataTest do it (data README).
+  - `org.springframework.test.context.transaction.TransactionalTestExecutionListener` (1, decided (framework/starters/data/spring_boot_starter_data/README.md)): Runs each test in a rolled-back transaction; runInTestTransaction and @DataTest do it (data README).
   - `org.springframework.test.util.AopTestUtils` (1, proposed): The target behind a proxy; AopUtils and AopTarget.
   - `org.springframework.test.util.AssertionErrors` (1, proposed): Assertion helpers of Spring's own matchers; package:test's expect.
   - `org.springframework.test.util.JsonPathExpectationsHelper` (1, proposed): JsonPath expectations; MockMvc's json expectation with matchers.
@@ -1212,12 +1212,12 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.test.web.client.ResponseCreator` (1, proposed): Creates mock responses; MockHttpTransport answers with a MockResponseBuilder.
   - `org.springframework.test.web.client.match` (4, proposed): Request matchers of MockRestServiceServer; MockHttpTransport matches a request by method and path and keeps the requests for checks.
   - `org.springframework.test.web.client.response` (3, proposed): Response creators of MockRestServiceServer; MockHttpTransport answers with a MockResponseBuilder.
-  - `org.springframework.test.web.reactive.server` (32, decided (spring_boot_starter_test/README.md)): WebTestClient; tests use a RestClient against localServerPort, or MockMvc.
+  - `org.springframework.test.web.reactive.server` (32, decided (framework/starters/core/spring_boot_starter_test/README.md)): WebTestClient; tests use a RestClient against localServerPort, or MockMvc.
   - `org.springframework.test.web.servlet.ResultHandler` (1, proposed): Result handlers (print, log); MvcResult gives the response to print.
-  - `org.springframework.test.web.servlet.ResultMatcher` (1, decided (spring_boot_starter_test/README.md)): Result matchers; MockMvc takes named expectations (status, json with matchers).
+  - `org.springframework.test.web.servlet.ResultMatcher` (1, decided (framework/starters/core/spring_boot_starter_test/README.md)): Result matchers; MockMvc takes named expectations (status, json with matchers).
   - `org.springframework.test.web.servlet.assertj` (12, proposed): MockMvcTester's AssertJ assertions; MockMvc takes named expectations (status, json with matchers).
-  - `org.springframework.test.web.servlet.client` (30, decided (spring_boot_starter_test/README.md)): RestTestClient and the clients over MockMvc; tests use a RestClient against localServerPort, or MockMvc.
-  - `org.springframework.test.web.servlet.result` (15, decided (spring_boot_starter_test/README.md)): Result matchers and handlers; MockMvc takes named expectations (status, json with matchers).
+  - `org.springframework.test.web.servlet.client` (30, decided (framework/starters/core/spring_boot_starter_test/README.md)): RestTestClient and the clients over MockMvc; tests use a RestClient against localServerPort, or MockMvc.
+  - `org.springframework.test.web.servlet.result` (15, decided (framework/starters/core/spring_boot_starter_test/README.md)): Result matchers and handlers; MockMvc takes named expectations (status, json with matchers).
   - `org.springframework.test.web.servlet.setup.*` (6, proposed): Builders and configurers of MockMvc; app.mockMvc or an injected MockMvc runs the whole application, and RequestPostProcessor adapts requests.
 - **internal** (32)
   - `org.springframework.mock.http.server.reactive.MockServerHttpRequest$*` (2, proposed): The builders of MockServerHttpRequest; it takes named parameters.
@@ -1346,7 +1346,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.dao.support.DataAccessUtils` (1, proposed): Result-size helpers; JdbcTemplate.queryForObject and JdbcClient's single checks the size.
   - `org.springframework.transaction.Reactive*` (2, proposed): Reactive transactions; the port's transactions are asynchronous already (Future, Zones).
   - `org.springframework.transaction.annotation.EnableTransactionManagement` (1, proposed): The data starter turns transactions on; its auto-configuration pairs TransactionAnnotationPointcut with TransactionInterceptor.
-  - `org.springframework.transaction.annotation.RollbackOn` (1, decided (spring_boot_starter_data/README.md)): Every exception rolls back unless listed in noRollbackFor (Dart has no checked exceptions), what Spring's RollbackOn.ALL_EXCEPTIONS sets.
+  - `org.springframework.transaction.annotation.RollbackOn` (1, decided (framework/starters/data/spring_boot_starter_data/README.md)): Every exception rolls back unless listed in noRollbackFor (Dart has no checked exceptions), what Spring's RollbackOn.ALL_EXCEPTIONS sets.
   - `org.springframework.transaction.annotation.TransactionManagementConfigurer` (1, proposed): The default transaction manager is the primary PlatformTransactionManager bean; @Transactional(transactionManager:) names another.
   - `org.springframework.transaction.config` (4, proposed): The tx XML namespace.
   - `org.springframework.transaction.interceptor.TransactionProxyFactoryBean` (1, proposed): A transactional proxy declared as a factory bean; @Transactional on the class or its methods.
@@ -1740,11 +1740,11 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.web.HttpRequestHandler` (1, proposed): A plain request handler bean; a HandlerMapping bean of the application's own serves such handlers, controllers and ResourceHttpRequestHandler are the built-in ones.
   - `org.springframework.web.bind.annotation.ResponseBody` (1, proposed): The results of controller methods are the response body (there are no views yet); @RestController and @RestControllerAdvice say it.
   - `org.springframework.web.bind.annotation.SessionAttribute` (1, proposed): A session attribute as a parameter; a handler reads it from request.getSession().
-  - `org.springframework.web.bind.annotation.ValueConstants` (1, decided (spring_web_dart/README.md)): The markers of no default value; the Dart parameter's nullability and default say it.
+  - `org.springframework.web.bind.annotation.ValueConstants` (1, decided (framework/core/spring_web_dart/README.md)): The markers of no default value; the Dart parameter's nullability and default say it.
   - `org.springframework.web.bind.support.WebArgumentResolver` (1, proposed): The older SPI of argument resolvers; HandlerMethodArgumentResolver.
   - `org.springframework.web.bind.support.WebExchange*` (2, proposed): Binding of the reactive stack.
-  - `org.springframework.web.client.HttpClientErrorException$*` (13, decided (spring_web_dart/README.md)): The per-status exception classes; RestClient throws HttpClientErrorException and HttpServerErrorException, and code compares statusCode.
-  - `org.springframework.web.client.HttpServerErrorException$*` (5, decided (spring_web_dart/README.md)): The per-status exception classes; RestClient throws HttpClientErrorException and HttpServerErrorException, and code compares statusCode.
+  - `org.springframework.web.client.HttpClientErrorException$*` (13, decided (framework/core/spring_web_dart/README.md)): The per-status exception classes; RestClient throws HttpClientErrorException and HttpServerErrorException, and code compares statusCode.
+  - `org.springframework.web.client.HttpServerErrorException$*` (5, decided (framework/core/spring_web_dart/README.md)): The per-status exception classes; RestClient throws HttpClientErrorException and HttpServerErrorException, and code compares statusCode.
   - `org.springframework.web.context.request.*RequestAttributes` (2, proposed): The attributes of the current request; RequestContextHolder gives the current ServerHttpRequest (kept in the Zone), with its attributes.
   - `org.springframework.web.context.request.*WebRequestInterceptor` (2, proposed): Interceptors over WebRequest; HandlerInterceptor.
   - `org.springframework.web.context.request.NativeWebRequest` (1, proposed): A request independent of servlets as a handler parameter; a handler takes the ServerHttpRequest.
@@ -1759,7 +1759,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.web.cors.PreFlightRequestHandler` (1, proposed): The CORS processor and its helpers; the web starter checks CORS as Spring's DefaultCorsProcessor does, with no processor to replace.
   - `org.springframework.web.cors.reactive` (8, proposed): CORS of the reactive stack; the web starter checks CORS (CorsConfigurationSource, @CrossOrigin).
   - `org.springframework.web.filter.reactive` (5, proposed): Filters of the reactive stack; the web starter's WebFilter beans.
-  - `org.springframework.web.method.HandlerTypePredicate*` (2, decided (spring_boot_starter_web/README.md)): The controllers an advice applies to; @ControllerAdvice.of(basePackages, annotations) with library URI prefixes.
+  - `org.springframework.web.method.HandlerTypePredicate*` (2, decided (framework/starters/web/spring_boot_starter_web/README.md)): The controllers an advice applies to; @ControllerAdvice.of(basePackages, annotations) with library URI prefixes.
   - `org.springframework.web.server.ContentTooLargeException` (1, proposed): The reactive stack's 413; PayloadTooLargeException.
   - `org.springframework.web.server.MethodNotAllowedException` (1, proposed): WebFlux's response status exceptions; the web starter has Web MVC's (HttpRequestMethodNotSupportedException, HttpMediaTypeNotAcceptableException, ...).
   - `org.springframework.web.server.NotAcceptableStatusException` (1, proposed): WebFlux's response status exceptions; the web starter has Web MVC's (HttpRequestMethodNotSupportedException, HttpMediaTypeNotAcceptableException, ...).
@@ -1778,7 +1778,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.web.service.invoker.Reactor*` (2, proposed): Adapters of the reactive HTTP service clients (WebClient).
   - `org.springframework.web.service.registry.HttpServiceGroup$ClientType` (1, proposed): The client of a group (RestClient or WebClient); RestClient is the one client.
   - `org.springframework.web.service.registry.HttpServiceGroupConfigurer$*Callback` (4, proposed): The callbacks of a group configurer; RestClientHttpServiceGroupConfigurer.of takes Dart functions.
-  - `org.springframework.web.util.DefaultUriBuilderFactory$EncodingMode` (1, decided (spring_web_dart/README.md)): UriBuilderFactory is one class (a base URL and default variables), with the TEMPLATE_AND_VALUES encoding.
+  - `org.springframework.web.util.DefaultUriBuilderFactory$EncodingMode` (1, decided (framework/core/spring_web_dart/README.md)): UriBuilderFactory is one class (a base URL and default variables), with the TEMPLATE_AND_VALUES encoding.
   - `org.springframework.web.util.HtmlUtils` (1, proposed): HTML escaping; dart:convert's HtmlEscape.
   - `org.springframework.web.util.JavaScriptUtils` (1, proposed): JavaScript escaping; dart:convert's jsonEncode.
   - `org.springframework.web.util.UriComponents` (1, proposed): A built URI; UriBuilder builds a Dart Uri, which has its parts.
@@ -2096,8 +2096,8 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.web.servlet.config` (7, proposed): The mvc XML namespace.
   - `org.springframework.web.servlet.config.annotation.AsyncSupportConfigurer` (1, proposed): The timeout of asynchronous requests is spring.mvc.async.request-timeout; there is no executor to set (Dart has no threads).
   - `org.springframework.web.servlet.config.annotation.EnableWebMvc` (1, proposed): Adding the web starter maps the controllers and starts the server; there is no switch (the web README).
-  - `org.springframework.web.servlet.config.annotation.ProblemDetailsConfigurer` (1, decided (spring_boot_starter_web/README.md)): Switches ProblemDetail answers on; the web starter's errors are always ProblemDetail.
-  - `org.springframework.web.servlet.handler.Abstract*ExceptionResolver` (2, decided (spring_boot_starter_web/README.md)): Base classes of exception resolvers; a HandlerExceptionResolver returns an ErrorResponse (or null) instead of writing the response.
+  - `org.springframework.web.servlet.config.annotation.ProblemDetailsConfigurer` (1, decided (framework/starters/web/spring_boot_starter_web/README.md)): Switches ProblemDetail answers on; the web starter's errors are always ProblemDetail.
+  - `org.springframework.web.servlet.handler.Abstract*ExceptionResolver` (2, decided (framework/starters/web/spring_boot_starter_web/README.md)): Base classes of exception resolvers; a HandlerExceptionResolver returns an ErrorResponse (or null) instead of writing the response.
   - `org.springframework.web.servlet.handler.BeanNameUrlHandlerMapping` (1, proposed): Handlers mapped by bean name; controllers, ResourceHandlerMapping and HandlerMapping beans.
   - `org.springframework.web.servlet.handler.MappedInterceptor` (1, proposed): An interceptor bean with path patterns; InterceptorRegistration.addPathPatterns.
   - `org.springframework.web.servlet.handler.UserRoleAuthorizationInterceptor` (1, proposed): Checks the servlet request's user roles; the security starter authorizes requests.
@@ -2105,7 +2105,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.web.servlet.mvc.Controller` (1, proposed): Handlers of the Controller interface; handlers are @Controller methods.
   - `org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler` (1, proposed): A base advice that answers Spring MVC's exceptions; the web starter answers them with ProblemDetail itself.
   - `org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilder` (1, proposed): SseEmitter.send takes a ServerSentEvent with named parameters.
-  - `org.springframework.web.servlet.resource.NoResourceFoundException` (1, decided (spring_boot_starter_web/README.md)): A static path without a file; the dispatcher answers 404 (the web README).
+  - `org.springframework.web.servlet.resource.NoResourceFoundException` (1, decided (framework/starters/web/spring_boot_starter_web/README.md)): A static path without a file; the dispatcher answers 404 (the web README).
 - **jvm** (88)
   - `org.springframework.web.servlet.FrameworkServlet` (1, proposed): Servlets.
   - `org.springframework.web.servlet.HttpServletBean` (1, proposed): Servlets.
@@ -2244,14 +2244,14 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 ### Left out
 
 - **differs** (10)
-  - `org.springframework.web.socket.AbstractWebSocketMessage` (1, decided (spring_web_dart/README.md)): Message objects; sendMessage takes a String (text) or a List<int> (binary) and the session hands out a Stream.
-  - `org.springframework.web.socket.BinaryMessage` (1, decided (spring_web_dart/README.md)): Message objects; sendMessage takes a String (text) or a List<int> (binary) and the session hands out a Stream.
+  - `org.springframework.web.socket.AbstractWebSocketMessage` (1, decided (framework/core/spring_web_dart/README.md)): Message objects; sendMessage takes a String (text) or a List<int> (binary) and the session hands out a Stream.
+  - `org.springframework.web.socket.BinaryMessage` (1, decided (framework/core/spring_web_dart/README.md)): Message objects; sendMessage takes a String (text) or a List<int> (binary) and the session hands out a Stream.
   - `org.springframework.web.socket.SubProtocolCapable` (1, proposed): A handler that lists its sub-protocols; @WebSocketEndpoint(protocols:) and the registration's protocols.
-  - `org.springframework.web.socket.TextMessage` (1, decided (spring_web_dart/README.md)): Message objects; sendMessage takes a String (text) or a List<int> (binary) and the session hands out a Stream.
-  - `org.springframework.web.socket.WebSocketMessage` (1, decided (spring_web_dart/README.md)): Message objects; sendMessage takes a String (text) or a List<int> (binary) and the session hands out a Stream.
+  - `org.springframework.web.socket.TextMessage` (1, decided (framework/core/spring_web_dart/README.md)): Message objects; sendMessage takes a String (text) or a List<int> (binary) and the session hands out a Stream.
+  - `org.springframework.web.socket.WebSocketMessage` (1, decided (framework/core/spring_web_dart/README.md)): Message objects; sendMessage takes a String (text) or a List<int> (binary) and the session hands out a Stream.
   - `org.springframework.web.socket.config.WebSocketNamespaceHandler` (1, proposed): The websocket XML namespace.
-  - `org.springframework.web.socket.config.annotation.EnableWebSocket` (1, decided (spring_boot_starter_websocket/README.md)): No switch is needed; WebSocketConfigurer beans and @WebSocketEndpoint beans are served.
-  - `org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator*` (2, decided (spring_boot_starter_web/README.md)): Every session has the send limits of ConcurrentWebSocketSessionDecorator (server.websocket.send-buffer-size-limit and send-time-limit, past them the connection is dropped).
+  - `org.springframework.web.socket.config.annotation.EnableWebSocket` (1, decided (framework/starters/web/spring_boot_starter_websocket/README.md)): No switch is needed; WebSocketConfigurer beans and @WebSocketEndpoint beans are served.
+  - `org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator*` (2, decided (framework/starters/web/spring_boot_starter_web/README.md)): Every session has the send limits of ConcurrentWebSocketSessionDecorator (server.websocket.send-buffer-size-limit and send-time-limit, past them the connection is dropped).
   - `org.springframework.web.socket.server.support.OriginHandshakeInterceptor` (1, proposed): Allowed origins are checked on the handshake as Spring's are (allowedOrigins and allowedOriginPatterns of the endpoint or registration).
 - **internal** (18)
   - `org.springframework.web.socket.adapter.AbstractWebSocketSession` (1, proposed): Base classes of sessions over a native session; IoWebSocketSession.

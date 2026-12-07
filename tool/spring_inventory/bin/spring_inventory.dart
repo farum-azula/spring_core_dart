@@ -21,6 +21,8 @@ import 'package:spring_inventory/src/maven.dart';
 import 'package:spring_inventory/src/report.dart';
 import 'package:spring_inventory/src/scope.dart';
 
+import '../../package_dirs.dart';
+
 Future<void> main(List<String> args) async {
   final root = _repositoryRoot();
   final tool = '$root/tool/spring_inventory';
@@ -78,7 +80,8 @@ Future<void> main(List<String> args) async {
     }
     stdout.writeln("Reading the port's API...");
     final dart = readDartApi([
-      for (final package in scope.dartPackages) Directory('$root/$package'),
+      for (final package in scope.dartPackages)
+        Directory('$root/${packageDir(package, root: root)}'),
     ]);
     final propertyIndex = PropertyIndex(dart.propertyKeys);
     final results = <ProjectResult>[];

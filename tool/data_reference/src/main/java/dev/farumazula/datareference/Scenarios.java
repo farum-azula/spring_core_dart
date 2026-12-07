@@ -29,7 +29,7 @@ import dev.farumazula.datareference.Services.Outer;
 /**
  * The scenarios of the transaction matrix. Each one resets the tables,
  * drives its transactions and returns a normalized outcome; the Dart suite
- * (spring_boot_starter_data/test/transaction_matrix/scenarios.dart) has the
+ * (framework/starters/data/spring_boot_starter_data/test/transaction_matrix/scenarios.dart) has the
  * same scenarios with the same ids and keys, and the differential test
  * compares outcome by outcome.
  *

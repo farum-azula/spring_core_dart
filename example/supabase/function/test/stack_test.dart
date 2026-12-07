@@ -54,7 +54,7 @@ void main() {
   final anonKey = _env('SUPABASE_ANON_KEY');
   final functions =
       _env('SUPABASE_FUNCTIONS') ??
-      '${_package.path}../../../spring_boot_starter_supabase/test/stack/'
+      '${_package.path}../../../framework/starters/integrations/spring_boot_starter_supabase/test/stack/'
           'supabase/functions';
   final skip = url == null || anonKey == null
       ? 'no Supabase stack (SUPABASE_URL, SUPABASE_ANON_KEY)'

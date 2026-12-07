@@ -488,7 +488,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | Property | Spring | Port | Why |
 |---|---|---|---|
 | `spring.banner.location` | `classpath:banner.txt` | `resources:banner.txt` | There is no classpath:; locations are resources:, so the banner's default is resources:banner.txt. (decided (docs/configuration.md)) |
-| `spring.main.register-shutdown-hook` | `true` | `false` | Off by default, because listening for signals keeps a Dart program alive. (decided (spring_boot_dart/README.md)) |
+| `spring.main.register-shutdown-hook` | `true` | `false` | Off by default, because listening for signals keeps a Dart program alive. (decided (framework/core/spring_boot_dart/README.md)) |
 
 ### Left out
 
@@ -536,24 +536,24 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.boot.SpringBootVersion` (1, proposed): The version is the top-level constant springBootVersion.
   - `org.springframework.boot.WebApplicationType*` (2, decided (docs/configuration.md)): One web stack; spring.main.web-application-type is a string that knows only none (no server).
   - `org.springframework.boot.ansi.*` (7, proposed): Boot's ANSI output API; the logging starter colours the console itself (%clr, spring.output.ansi.enabled).
-  - `org.springframework.boot.ansi.AnsiPropertySource` (1, decided (spring_boot_dart/README.md)): The ${AnsiColor.*} properties of banner.txt; Dart has no ANSI property source.
+  - `org.springframework.boot.ansi.AnsiPropertySource` (1, decided (framework/core/spring_boot_dart/README.md)): The ${AnsiColor.*} properties of banner.txt; Dart has no ANSI property source.
   - `org.springframework.boot.context.annotation.*Configurations` (2, proposed): Configuration classes for ApplicationContextRunner; it takes bean modules (withUserConfiguration, withAutoConfiguration).
   - `org.springframework.boot.context.config.InactiveConfigDataAccessException` (1, decided (docs/configuration.md)): A property read from an inactive document fails Boot's start; the port ignores documents that are not active.
-  - `org.springframework.boot.context.properties.DeprecatedConfigurationProperty` (1, decided (spring_boot_dart/README.md)): Deprecated properties; there are no deprecations before 1.0, an old key stops the start.
+  - `org.springframework.boot.context.properties.DeprecatedConfigurationProperty` (1, decided (framework/core/spring_boot_dart/README.md)): Deprecated properties; there are no deprecations before 1.0, an old key stops the start.
   - `org.springframework.boot.context.properties.bind.Bindable*` (3, proposed): Binder.bind takes the type as a type argument.
   - `org.springframework.boot.convert.ApplicationConversionService` (1, proposed): The port's DefaultConversionService holds Boot's converters (durations, data sizes).
-  - `org.springframework.boot.convert.Period*` (3, decided (spring_boot_dart/README.md)): java.time.Period; Dart's Duration has no calendar units.
+  - `org.springframework.boot.convert.Period*` (3, decided (framework/core/spring_boot_dart/README.md)): java.time.Period; Dart's Duration has no calendar units.
   - `org.springframework.boot.diagnostics.AbstractFailureAnalyzer` (1, proposed): A base class typed by the cause; a FailureAnalyzer tests the error's type itself.
-  - `org.springframework.boot.info.JavaInfo*` (4, decided (spring_boot_starter_actuator/README.md)): The java info is dart (DartInfoContributor).
-  - `org.springframework.boot.info.OsInfo` (1, decided (spring_boot_starter_actuator/README.md)): The os info holds Dart's values (OsInfoContributor).
+  - `org.springframework.boot.info.JavaInfo*` (4, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): The java info is dart (DartInfoContributor).
+  - `org.springframework.boot.info.OsInfo` (1, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): The os info holds Dart's values (OsInfoContributor).
   - `org.springframework.boot.json` (16, proposed): Boot's own JSON parser and writer; dart:convert and the ObjectMapper parse and write JSON.
-  - `org.springframework.boot.support.EnvironmentPostProcessorsFactory` (1, decided (spring_boot_dart/README.md)): Finds the environment post-processors in spring.factories; they are given to SpringApplication(environmentPostProcessors).
-  - `org.springframework.boot.task.*` (8, decided (spring_boot_starter_scheduling/README.md)): Builders of thread pools; Dart has no threads.
+  - `org.springframework.boot.support.EnvironmentPostProcessorsFactory` (1, decided (framework/core/spring_boot_dart/README.md)): Finds the environment post-processors in spring.factories; they are given to SpringApplication(environmentPostProcessors).
+  - `org.springframework.boot.task.*` (8, decided (framework/starters/core/spring_boot_starter_scheduling/README.md)): Builders of thread pools; Dart has no threads.
   - `org.springframework.boot.web.context.reactive` (6, proposed): Reactive application contexts; the port has one web stack, in the style of Web MVC.
-  - `org.springframework.boot.web.error` (7, decided (spring_boot_starter_web/README.md)): Error attributes and servlet error pages; errors are ProblemDetail, with no /error endpoint and no ErrorController.
-  - `logging.config` (1, decided (spring_boot_starter_logging/README.md)): The logging starter is configured by the logging.* properties; no backend configuration file.
-  - `logging.logback.rollingpolicy.file-name-pattern` (1, decided (spring_boot_starter_logging/README.md)): Rolling is by size only, into numbered files; the pattern (dates, %i, .gz) is ignored with a warning.
-  - `spring.main.allow-circular-references` (1, decided (spring_boot_dart/README.md)): A cycle is always an error (mark an injection point @Lazy or inject an ObjectProvider).
+  - `org.springframework.boot.web.error` (7, decided (framework/starters/web/spring_boot_starter_web/README.md)): Error attributes and servlet error pages; errors are ProblemDetail, with no /error endpoint and no ErrorController.
+  - `logging.config` (1, decided (framework/starters/core/spring_boot_starter_logging/README.md)): The logging starter is configured by the logging.* properties; no backend configuration file.
+  - `logging.logback.rollingpolicy.file-name-pattern` (1, decided (framework/starters/core/spring_boot_starter_logging/README.md)): Rolling is by size only, into numbered files; the pattern (dates, %i, .gz) is ignored with a warning.
+  - `spring.main.allow-circular-references` (1, decided (framework/core/spring_boot_dart/README.md)): A cycle is always an error (mark an injection point @Lazy or inject an ObjectProvider).
   - `spring.reactor` (1, proposed): Project Reactor, the reactive stack.
 - **internal** (87)
   - `org.springframework.boot.SpringBootExceptionReporter` (1, proposed): Reports a failed start; SpringApplication reports it with its FailureAnalyzer beans.
@@ -790,7 +790,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.boot.actuate.endpoint.SanitizableData` (1, proposed): Values masked by name with the family's one rule (SecretNames); no sanitizing functions of one's own.
   - `org.springframework.boot.actuate.endpoint.jackson.EndpointJsonMapper` (1, proposed): A JSON mapper of the endpoints' own; the endpoints' descriptors write their JSON themselves.
   - `org.springframework.boot.actuate.management.ThreadDumpEndpoint*` (2, proposed): A thread dump; Dart has no threads, and the port's isolates endpoint (no Spring counterpart) shows the isolates.
-  - `org.springframework.boot.actuate.web.mappings.HandlerMethodDescription` (1, decided (spring_boot_starter_actuator/README.md)): A handler's description in the mappings endpoint; the port describes a method by its Dart signature.
+  - `org.springframework.boot.actuate.web.mappings.HandlerMethodDescription` (1, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): A handler's description in the mappings endpoint; the port describes a method by its Dart signature.
   - `management.endpoint.threaddump` (2, proposed): A thread dump; Dart has no threads, and the port's isolates endpoint shows the isolates.
   - `management.endpoints.migrate-legacy-ids` (1, proposed): No legacy endpoint ids to migrate; no deprecations before 1.0.
 - **generator** (2)
@@ -891,7 +891,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 ### Properties the port names otherwise (1)
 
-- `management.info.java.enabled`: `management.info.java` is `management.info.dart` (decided (spring_boot_starter_actuator/README.md)): The java info is dart.
+- `management.info.java.enabled`: `management.info.java` is `management.info.dart` (decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): The java info is dart.
 
 ### Defaults that differ (1)
 
@@ -993,9 +993,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 | Property | Spring | Port | Why |
 |---|---|---|---|
-| `spring.info.build.location` | `classpath:META-INF/build-info.properties` | `resources:build-info.properties` | build-info.properties is read from resources:, which the build writes. (decided (spring_boot_starter_actuator/README.md)) |
-| `spring.info.git.location` | `classpath:git.properties` | `resources:git.properties` | git.properties is read from resources:, which the build writes. (decided (spring_boot_starter_actuator/README.md)) |
-| `spring.web.resources.static-locations` | `[classpath:/META-INF/resources/, classpath:/resources/, classpath:/static/, classpath:/public/]` | `[resources:static/, resources:public/]` | Locations are resources: (a folder, not the root of lib/resources/, which holds the configuration) and file:. (decided (spring_boot_starter_web/README.md)) |
+| `spring.info.build.location` | `classpath:META-INF/build-info.properties` | `resources:build-info.properties` | build-info.properties is read from resources:, which the build writes. (decided (framework/starters/ops/spring_boot_starter_actuator/README.md)) |
+| `spring.info.git.location` | `classpath:git.properties` | `resources:git.properties` | git.properties is read from resources:, which the build writes. (decided (framework/starters/ops/spring_boot_starter_actuator/README.md)) |
+| `spring.web.resources.static-locations` | `[classpath:/META-INF/resources/, classpath:/resources/, classpath:/static/, classpath:/public/]` | `[resources:static/, resources:public/]` | Locations are resources: (a folder, not the root of lib/resources/, which holds the configuration) and file:. (decided (framework/starters/web/spring_boot_starter_web/README.md)) |
 
 ### Auto-configurations (12), compared by their beans and properties
 
@@ -1027,25 +1027,25 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.boot.autoconfigure.web.WebResourcesRuntimeHints` (1, proposed): Native image hints; the generator is the port's AOT.
   - `spring.aop` (2, decided (docs/configuration.md)): AspectJ auto-proxying and JDK or class proxies; the generator writes the proxies.
 - **differs** (54)
-  - `org.springframework.boot.autoconfigure.AutoConfigurations` (1, decided (spring_boot_starter_test/README.md)): Sorts auto-configuration classes for tests; ApplicationContextRunner.withAutoConfiguration sorts the modules the same way.
-  - `org.springframework.boot.autoconfigure.AutoConfigureAfter` (1, decided (spring_boot_dart/README.md)): before, after and order are fields of @AutoConfigurationModule; a module is the unit.
-  - `org.springframework.boot.autoconfigure.AutoConfigureBefore` (1, decided (spring_boot_dart/README.md)): before, after and order are fields of @AutoConfigurationModule; a module is the unit.
-  - `org.springframework.boot.autoconfigure.AutoConfigureOrder` (1, decided (spring_boot_dart/README.md)): before, after and order are fields of @AutoConfigurationModule; a module is the unit.
+  - `org.springframework.boot.autoconfigure.AutoConfigurations` (1, decided (framework/starters/core/spring_boot_starter_test/README.md)): Sorts auto-configuration classes for tests; ApplicationContextRunner.withAutoConfiguration sorts the modules the same way.
+  - `org.springframework.boot.autoconfigure.AutoConfigureAfter` (1, decided (framework/core/spring_boot_dart/README.md)): before, after and order are fields of @AutoConfigurationModule; a module is the unit.
+  - `org.springframework.boot.autoconfigure.AutoConfigureBefore` (1, decided (framework/core/spring_boot_dart/README.md)): before, after and order are fields of @AutoConfigurationModule; a module is the unit.
+  - `org.springframework.boot.autoconfigure.AutoConfigureOrder` (1, decided (framework/core/spring_boot_dart/README.md)): before, after and order are fields of @AutoConfigurationModule; a module is the unit.
   - `org.springframework.boot.autoconfigure.condition.*Nested*` (5, proposed): Nested conditions combined by all, any or none; a Condition is a Dart object that combines others in its matches.
-  - `org.springframework.boot.autoconfigure.condition.ConditionEvaluationReport$*` (2, decided (spring_boot_dart/README.md)): The report names each condition and whether it matched, without Boot's messages.
-  - `org.springframework.boot.autoconfigure.condition.ConditionMessage*` (4, decided (spring_boot_dart/README.md)): Boot's condition messages; conditions are plain Dart objects and the report names each with its outcome.
-  - `org.springframework.boot.autoconfigure.condition.ConditionOutcome` (1, decided (spring_boot_dart/README.md)): Boot's condition outcomes; conditions are plain Dart objects and the report names each with its outcome.
-  - `org.springframework.boot.autoconfigure.condition.SpringBootCondition` (1, decided (spring_boot_dart/README.md)): Boot's base of conditions with messages; conditions are plain Dart objects.
+  - `org.springframework.boot.autoconfigure.condition.ConditionEvaluationReport$*` (2, decided (framework/core/spring_boot_dart/README.md)): The report names each condition and whether it matched, without Boot's messages.
+  - `org.springframework.boot.autoconfigure.condition.ConditionMessage*` (4, decided (framework/core/spring_boot_dart/README.md)): Boot's condition messages; conditions are plain Dart objects and the report names each with its outcome.
+  - `org.springframework.boot.autoconfigure.condition.ConditionOutcome` (1, decided (framework/core/spring_boot_dart/README.md)): Boot's condition outcomes; conditions are plain Dart objects and the report names each with its outcome.
+  - `org.springframework.boot.autoconfigure.condition.SpringBootCondition` (1, decided (framework/core/spring_boot_dart/README.md)): Boot's base of conditions with messages; conditions are plain Dart objects.
   - `org.springframework.boot.autoconfigure.data.*RepositoryType` (2, proposed): Imperative or reactive repositories; the port has one model, asynchronous.
-  - `org.springframework.boot.autoconfigure.task.TaskExecutionProperties*` (6, decided (spring_boot_starter_scheduling/README.md)): Thread pools of the task executor; Dart has no threads (the isolates are spring.task.execution.isolates.*).
-  - `org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Pool` (1, decided (spring_boot_starter_scheduling/README.md)): The scheduler's thread pool; Dart has no threads.
-  - `org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Simple` (1, decided (spring_boot_starter_scheduling/README.md)): The scheduler's thread limit; Dart has no threads.
-  - `org.springframework.boot.autoconfigure.web.ErrorProperties*` (3, decided (spring_boot_starter_web/README.md)): The /error attributes and the whitelabel page; errors are ProblemDetail.
-  - `spring.task.execution` (14, decided (spring_boot_starter_scheduling/README.md)): Thread pools of the task executor; Dart has no threads (the isolates are spring.task.execution.isolates.*).
-  - `spring.task.scheduling.pool` (1, decided (spring_boot_starter_scheduling/README.md)): The scheduler's thread pool; Dart has no threads.
-  - `spring.task.scheduling.simple` (1, decided (spring_boot_starter_scheduling/README.md)): The scheduler's thread limit; Dart has no threads.
-  - `spring.task.scheduling.thread-name-prefix` (1, decided (spring_boot_starter_scheduling/README.md)): The scheduler's thread names; Dart has no threads.
-  - `spring.web.error` (7, decided (spring_boot_starter_web/README.md)): The /error attributes and the whitelabel page; errors are ProblemDetail.
+  - `org.springframework.boot.autoconfigure.task.TaskExecutionProperties*` (6, decided (framework/starters/core/spring_boot_starter_scheduling/README.md)): Thread pools of the task executor; Dart has no threads (the isolates are spring.task.execution.isolates.*).
+  - `org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Pool` (1, decided (framework/starters/core/spring_boot_starter_scheduling/README.md)): The scheduler's thread pool; Dart has no threads.
+  - `org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Simple` (1, decided (framework/starters/core/spring_boot_starter_scheduling/README.md)): The scheduler's thread limit; Dart has no threads.
+  - `org.springframework.boot.autoconfigure.web.ErrorProperties*` (3, decided (framework/starters/web/spring_boot_starter_web/README.md)): The /error attributes and the whitelabel page; errors are ProblemDetail.
+  - `spring.task.execution` (14, decided (framework/starters/core/spring_boot_starter_scheduling/README.md)): Thread pools of the task executor; Dart has no threads (the isolates are spring.task.execution.isolates.*).
+  - `spring.task.scheduling.pool` (1, decided (framework/starters/core/spring_boot_starter_scheduling/README.md)): The scheduler's thread pool; Dart has no threads.
+  - `spring.task.scheduling.simple` (1, decided (framework/starters/core/spring_boot_starter_scheduling/README.md)): The scheduler's thread limit; Dart has no threads.
+  - `spring.task.scheduling.thread-name-prefix` (1, decided (framework/starters/core/spring_boot_starter_scheduling/README.md)): The scheduler's thread names; Dart has no threads.
+  - `spring.web.error` (7, decided (framework/starters/web/spring_boot_starter_web/README.md)): The /error attributes and the whitelabel page; errors are ProblemDetail.
 - **jvm** (23)
   - `org.springframework.boot.autoconfigure.condition.ConditionalOn*Properties` (2, proposed): Java's container of a repeatable annotation; a Dart annotation is repeated as it is.
   - `org.springframework.boot.autoconfigure.condition.ConditionalOnCheckpointRestore` (1, proposed): CRaC checkpoint and restore of the JVM.
@@ -1401,11 +1401,11 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.boot.health.contributor.HealthContributors*` (2, proposed): The iteration of a composite's contributors; the port's CompositeHealthContributor.
   - `org.springframework.boot.health.registry.HealthContributorNameValidator` (1, proposed): Checks the contributors' names; the registry checks them itself.
 - **differs** (8)
-  - `org.springframework.boot.health.actuate.endpoint.ReactiveHealthEndpointWebExtension` (1, decided (spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
-  - `org.springframework.boot.health.contributor.AbstractReactiveHealthIndicator` (1, decided (spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
-  - `org.springframework.boot.health.contributor.CompositeReactiveHealthContributor` (1, decided (spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
-  - `org.springframework.boot.health.contributor.ReactiveHealthContributor*` (3, decided (spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
-  - `org.springframework.boot.health.registry.*Reactive*` (2, decided (spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
+  - `org.springframework.boot.health.actuate.endpoint.ReactiveHealthEndpointWebExtension` (1, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
+  - `org.springframework.boot.health.contributor.AbstractReactiveHealthIndicator` (1, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
+  - `org.springframework.boot.health.contributor.CompositeReactiveHealthContributor` (1, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
+  - `org.springframework.boot.health.contributor.ReactiveHealthContributor*` (3, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
+  - `org.springframework.boot.health.registry.*Reactive*` (2, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): One HealthIndicator for both of Boot's (its health() may return a Future).
 
 ## spring-boot-http-client
 
@@ -1439,8 +1439,8 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 ### Left out
 
 - **differs** (12)
-  - `org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder` (1, decided (spring_boot_starter_restclient/README.md)): The request factory is the httpTransport bean, shared with the family's other clients.
-  - `org.springframework.boot.http.client.autoconfigure.ClientHttpRequestFactoryBuilderCustomizer` (1, decided (spring_boot_starter_restclient/README.md)): The request factory is the httpTransport bean, shared with the family's other clients.
+  - `org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder` (1, decided (framework/starters/web/spring_boot_starter_restclient/README.md)): The request factory is the httpTransport bean, shared with the family's other clients.
+  - `org.springframework.boot.http.client.autoconfigure.ClientHttpRequestFactoryBuilderCustomizer` (1, decided (framework/starters/web/spring_boot_starter_restclient/README.md)): The request factory is the httpTransport bean, shared with the family's other clients.
   - `org.springframework.boot.http.client.autoconfigure.reactive.*` (4, proposed): Connectors of the reactive stack.
   - `org.springframework.boot.http.client.reactive.*` (5, proposed): Connectors of the reactive stack.
   - `spring.http.clients.reactive` (1, proposed): Connectors of the reactive stack.
@@ -1616,8 +1616,8 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 ### Left out
 
 - **differs** (2)
-  - `org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase$Replace` (1, decided (spring_boot_starter_data/README.md)): @DataTest(replaceDatabase:) is a bool: the in-memory SQLite database, or false to keep yours.
-  - `spring.test.database.replace` (1, decided (spring_boot_starter_data/README.md)): @DataTest(replaceDatabase:) is a bool: the in-memory SQLite database, or false to keep yours.
+  - `org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase$Replace` (1, decided (framework/starters/data/spring_boot_starter_data/README.md)): @DataTest(replaceDatabase:) is a bool: the in-memory SQLite database, or false to keep yours.
+  - `spring.test.database.replace` (1, decided (framework/starters/data/spring_boot_starter_data/README.md)): @DataTest(replaceDatabase:) is a bool: the in-memory SQLite database, or false to keep yours.
 
 ## spring-boot-mail
 
@@ -1803,10 +1803,10 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - **differs** (15)
   - `org.springframework.boot.security.autoconfigure.actuate.web.reactive.EndpointRequest$*` (3, proposed): Endpoint matchers of the reactive stack.
-  - `org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest$*PathsEndpointRequestMatcher` (1, decided (spring_boot_starter_actuator/README.md)): Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
-  - `org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest$LinksRequestMatcher` (1, decided (spring_boot_starter_actuator/README.md)): Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
-  - `org.springframework.boot.security.autoconfigure.actuate.web.servlet.RequestMatcherProvider` (1, decided (spring_boot_starter_actuator/README.md)): Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
-  - `org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration*` (3, decided (spring_boot_starter_actuator/README.md)): Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
+  - `org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest$*PathsEndpointRequestMatcher` (1, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
+  - `org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest$LinksRequestMatcher` (1, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
+  - `org.springframework.boot.security.autoconfigure.actuate.web.servlet.RequestMatcherProvider` (1, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
+  - `org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration*` (3, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
   - `org.springframework.boot.security.autoconfigure.web.reactive` (5, proposed): Security matchers of the reactive stack.
   - `org.springframework.boot.security.web.reactive` (1, proposed): Matchers of the reactive stack.
 - **internal** (2)
@@ -2016,7 +2016,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.boot.test.context.ReactiveWebMergedContextConfiguration` (1, proposed): Reactive web tests.
   - `org.springframework.boot.test.context.SpringBootTest$UseMainMethod` (1, proposed): springBootTest always takes the generated springApplication, which is what main runs.
   - `org.springframework.boot.test.context.TestComponent` (1, proposed): Test components left out of the scan, as @TestConfiguration; extra modules are passed to the SpringApplication.
-  - `org.springframework.boot.test.context.TestConfiguration` (1, decided (spring_boot_starter_test/README.md)): No @TestConfiguration: extra modules are passed to the SpringApplication, or ApplicationContextRunner takes a part of the configuration.
+  - `org.springframework.boot.test.context.TestConfiguration` (1, decided (framework/starters/core/spring_boot_starter_test/README.md)): No @TestConfiguration: extra modules are passed to the SpringApplication, or ApplicationContextRunner takes a part of the configuration.
   - `org.springframework.boot.test.context.assertj.ApplicationContextAssert*` (3, proposed): AssertJ assertions; the test starter has package:test matchers of beans.
   - `org.springframework.boot.test.context.assertj.AssertableReactiveWebApplicationContext` (1, proposed): Reactive web tests.
   - `org.springframework.boot.test.context.runner.ContextConsumer` (1, proposed): The runner takes a function of the context.
@@ -2290,11 +2290,11 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.boot.webmvc.actuate.endpoint.web` (6, proposed): Handler mappings of the endpoints in Web MVC; the actuator starter's WebEndpointHandlerMapping answers them.
   - `org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration` (1, proposed): The endpoints' handler mapping in Web MVC; the actuator starter's own.
 - **differs** (19)
-  - `org.springframework.boot.webmvc.actuate.web.mappings` (7, decided (spring_boot_starter_actuator/README.md)): The mappings endpoint in Web MVC's shape; the port answers in WebFlux's shape (dispatcherHandlers).
+  - `org.springframework.boot.webmvc.actuate.web.mappings` (7, decided (framework/starters/ops/spring_boot_starter_actuator/README.md)): The mappings endpoint in Web MVC's shape; the port answers in WebFlux's shape (dispatcherHandlers).
   - `org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$MatchingStrategy` (1, proposed): Ant path matching beside PathPattern; the port has one path model (PathPattern).
   - `org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$Problemdetails` (1, decided (docs/configuration.md)): Errors are always ProblemDetail.
-  - `org.springframework.boot.webmvc.autoconfigure.error` (6, decided (spring_boot_starter_web/README.md)): The /error controller and error views; errors are ProblemDetail, with no /error endpoint and no ErrorController.
-  - `org.springframework.boot.webmvc.error` (3, decided (spring_boot_starter_web/README.md)): Error attributes and ErrorController; errors are ProblemDetail, with no /error endpoint and no ErrorController.
+  - `org.springframework.boot.webmvc.autoconfigure.error` (6, decided (framework/starters/web/spring_boot_starter_web/README.md)): The /error controller and error views; errors are ProblemDetail, with no /error endpoint and no ErrorController.
+  - `org.springframework.boot.webmvc.error` (3, decided (framework/starters/web/spring_boot_starter_web/README.md)): Error attributes and ErrorController; errors are ProblemDetail, with no /error endpoint and no ErrorController.
   - `spring.mvc.problemdetails` (1, decided (docs/configuration.md)): Errors are always ProblemDetail.
 - **jvm** (13)
   - `org.springframework.boot.webmvc.autoconfigure.DispatcherServlet*` (5, proposed): The DispatcherServlet and its servlet registration.

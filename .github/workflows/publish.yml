@@ -326,7 +326,7 @@ jobs:
       # tests and tools) and are published after it, as they depend on it:
       # they alone stay path overrides, the rest comes from pub.dev.
       - name: Tests against the published family
-        working-directory: spring_boot_starter_flutter
+        working-directory: framework/starters/flutter/spring_boot_starter_flutter
         run: |
           printf '%s\n' \
             'dependency_overrides:' \
@@ -367,7 +367,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: dart pub get
       - name: Tests against the published family
-        working-directory: spring_boot_starter_flutter_material
+        working-directory: framework/starters/flutter/spring_boot_starter_flutter_material
         run: |
           rm pubspec_overrides.yaml
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
@@ -402,7 +402,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: dart pub get
       - name: Tests against the published family
-        working-directory: spring_boot_starter_flutter_cupertino
+        working-directory: framework/starters/flutter/spring_boot_starter_flutter_cupertino
         run: |
           rm pubspec_overrides.yaml
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
@@ -438,7 +438,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: dart pub get
       - name: Tests against the published family
-        working-directory: spring_boot_starter_flutter_security
+        working-directory: framework/starters/flutter/spring_boot_starter_flutter_security
         run: |
           rm pubspec_overrides.yaml
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
@@ -473,7 +473,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: dart pub get
       - name: Tests against the published family
-        working-directory: spring_boot_starter_flutter_navigation
+        working-directory: framework/starters/flutter/spring_boot_starter_flutter_navigation
         run: |
           rm pubspec_overrides.yaml
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
@@ -508,7 +508,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: dart pub get
       - name: Tests against the published family
-        working-directory: spring_boot_starter_flutter_scene
+        working-directory: framework/starters/flutter/spring_boot_starter_flutter_scene
         run: |
           rm pubspec_overrides.yaml
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
@@ -544,7 +544,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: dart pub get
       - name: Tests against the published family
-        working-directory: spring_boot_starter_flutter_signals
+        working-directory: framework/starters/flutter/spring_boot_starter_flutter_signals
         run: |
           rm pubspec_overrides.yaml
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
@@ -580,7 +580,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: dart pub get
       - name: Tests against the published family
-        working-directory: spring_boot_starter_flutter_ai
+        working-directory: framework/starters/flutter/spring_boot_starter_flutter_ai
         run: |
           if curl -sf -o /dev/null https://pub.dev/api/packages/spring_boot_starter_ai; then
             rm pubspec_overrides.yaml
@@ -588,7 +588,7 @@ jobs:
             printf '%s\n' \
               'dependency_overrides:' \
               '  spring_boot_starter_ai:' \
-              '    path: ../spring_boot_starter_ai' \
+              '    path: ../../ai/spring_boot_starter_ai' \
               > pubspec_overrides.yaml
           fi
           for attempt in 1 2 3 4 5 6 7 8 9 10; do

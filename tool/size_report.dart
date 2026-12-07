@@ -31,7 +31,7 @@ const apps = [
   ),
   App(
     'data_example',
-    packageDir: 'spring_boot_starter_data',
+    packageDir: 'framework/starters/data/spring_boot_starter_data',
     entry: 'example/example.dart',
   ),
 ];

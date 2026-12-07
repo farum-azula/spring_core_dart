@@ -1,7 +1,7 @@
 # The AI guide — Spring AI in Dart, chapter by chapter
 
 > Run by hand against a local Ollama: the starter it shows
-> ([`spring_boot_starter_ai`](../../spring_boot_starter_ai/README.md)) is
+> ([`spring_boot_starter_ai`](../../framework/starters/ai/spring_boot_starter_ai/README.md)) is
 > tested live on Ollama only, so far. CI analyzes it and checks its
 > generated code.
 
@@ -150,6 +150,6 @@ ollama` or takes another provider's. The chat chapter's programmatic
 part passes `OllamaChatOptions`; with another provider it passes that
 provider's options (`AnthropicChatOptions`). OpenAI, Google GenAI,
 Mistral AI and DeepSeek are written the same way (see the starter's
-[README](../../spring_boot_starter_ai/README.md)); a server that speaks
+[README](../../framework/starters/ai/spring_boot_starter_ai/README.md)); a server that speaks
 OpenAI's API (LM Studio, vLLM, Docker Model Runner) is `openai` with its
 `base-url`.

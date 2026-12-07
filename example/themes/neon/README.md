@@ -1,7 +1,7 @@
 # Theme Showcase NEON
 
 A custom design system on the theme of
-[`spring_boot_starter_flutter`](../../../spring_boot_starter_flutter/README.md),
+[`spring_boot_starter_flutter`](../../../framework/starters/flutter/spring_boot_starter_flutter/README.md),
 in an app of type `widgets`: **no Material, no Cupertino, no `ThemeData`**.
 Everything on screen is a widget of [`neon_ui`](../neon_ui/README.md), the
 NEON design system shipped as a library, or a small widget of this app.

@@ -44,7 +44,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * The Spring twin of spring_boot_starter_security/test/app (the shared
+ * The Spring twin of framework/starters/security/spring_boot_starter_security/test/app (the shared
  * controllers and test/app/rules): same endpoints, users, rules, CORS
  * configuration and method security. The differential test sends the same
  * requests to both.

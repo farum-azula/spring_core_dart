@@ -176,7 +176,7 @@ Mostly a matter of structure, for the next release; found while
 discussing equality through introspection, where "bean" in the
 introspection's names confused us more than once.
 
-- **The core by concern**, as `spring_core_dart/lib/src` is laid out:
+- **The core by concern**, as `framework/core/spring_core_dart/lib/src` is laid out:
   `core/beans/`, `core/aop/`, `core/introspection/` (with JSON and
   validation), `core/properties/`, `core/spel/`, `core/metadata/`,
   `core/build/` (the builder, the build-time configuration, the build

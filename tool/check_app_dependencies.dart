@@ -31,6 +31,7 @@
 // the check is of the code as it is, before publishing.
 import 'dart:io';
 
+import 'package_dirs.dart';
 import 'version.dart' as family;
 
 /// A starter checked: the package an application lists, and the code
@@ -754,7 +755,7 @@ void _write(String directory, String repository, _Starter starter) {
   final overrides = [
     for (final package in family.family)
       if (!package.startsWith('spring_boot_starter_flutter'))
-        '  $package:\n    path: $repository/$package',
+        _pathOverride(package, repository),
   ].join('\n');
   file('pubspec.yaml', '''
 name: app
@@ -876,6 +877,10 @@ void main() => runSpringTests();
 ''');
 }
 
+/// The `dependency_overrides` entry taking [package] from [repository].
+String _pathOverride(String package, String repository) =>
+    '  $package:\n    path: $repository/${packageDir(package, root: repository)}';
+
 /// A Flutter app on [starter] alone, in [directory].
 void _writeFlutter(String directory, String repository, _Starter starter) {
   void file(String path, String text) => File('$directory/$path')
@@ -883,8 +888,7 @@ void _writeFlutter(String directory, String repository, _Starter starter) {
     ..writeAsStringSync(text);
 
   final overrides = [
-    for (final package in family.family)
-      '  $package:\n    path: $repository/$package',
+    for (final package in family.family) _pathOverride(package, repository),
   ].join('\n');
   file('pubspec.yaml', '''
 name: app

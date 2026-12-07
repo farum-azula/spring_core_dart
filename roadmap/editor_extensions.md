@@ -84,7 +84,7 @@ platform profiles in run configurations and hot reload helpers.
 
 ## Theme properties in the language server
 
-`spring_boot_starter_flutter/tool/theme_metadata.json` lists every theme
+`framework/starters/flutter/spring_boot_starter_flutter/tool/theme_metadata.json` lists every theme
 component property the starter reads: its key, value type, choices, whether
 it takes a value per state, the Flutter field it sets, a plain description
 and the default. It is built from the reader and Flutter's own docs

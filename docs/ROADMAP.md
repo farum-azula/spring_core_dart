@@ -25,7 +25,7 @@ one topic per page.
 | JSON (`ObjectMapper`) | Planned |
 | Logging | Planned (its properties are in Configuration) |
 | Scheduling, caching | Planned |
-| Data | Planned: repositories, derived queries, `@Query`, transactions, migrations, SQLite and PostgreSQL. Today: the [data starter's README](../spring_boot_starter_data/README.md), the properties in [Configuration](configuration.md#20-reference-sql-databases) and the tests in [Testing](testing.md#19-data-tests-datatest) |
+| Data | Planned: repositories, derived queries, `@Query`, transactions, migrations, SQLite and PostgreSQL. Today: the [data starter's README](../framework/starters/data/spring_boot_starter_data/README.md), the properties in [Configuration](configuration.md#20-reference-sql-databases) and the tests in [Testing](testing.md#19-data-tests-datatest) |
 | HTTP clients (`RestClient`, HTTP service interfaces), WebSocket | Planned |
 | Flutter | Themes: [Flutter themes](flutter/theme/index.md). Planned: the app widget, beans in widgets, fonts, assets, lifecycle, platform profiles, hot reload |
 | Code generation | Planned: what the generator writes, its options (`build.yaml`), its build errors |
@@ -41,10 +41,10 @@ one topic per page.
    tour that links to them. Each page follows the
    [conventions](#conventions-for-new-pages) below.
 2. **Checked examples.** Done for [Configuration](configuration.md):
-   `spring_core_dart/test/docs/configuration_examples_test.dart` loads
+   `framework/core/spring_core_dart/test/docs/configuration_examples_test.dart` loads
    every YAML and `.properties` block with the real loaders and checks
    that the two columns of each table mean the same properties, and
-   `spring_boot_starter_flutter/test/docs_configuration_test.dart` starts
+   `framework/starters/flutter/spring_boot_starter_flutter/test/docs_configuration_test.dart` starts
    an application with each Flutter example (every theme made). Next: the
    same for the other pages as they are written, and compiling the Dart
    blocks marked as complete programs (with the generator).

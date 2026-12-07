@@ -23,14 +23,14 @@ import 'package:yaml/yaml.dart';
 /// (tool/test/check_vulnerabilities_test.dart checks that none is
 /// missing).
 const flutterLocks = [
-  'spring_boot_starter_flutter/pubspec.lock',
-  'spring_boot_starter_flutter_material/pubspec.lock',
-  'spring_boot_starter_flutter_cupertino/pubspec.lock',
-  'spring_boot_starter_flutter_security/pubspec.lock',
-  'spring_boot_starter_flutter_navigation/pubspec.lock',
-  'spring_boot_starter_flutter_scene/pubspec.lock',
-  'spring_boot_starter_flutter_signals/pubspec.lock',
-  'spring_boot_starter_flutter_ai/pubspec.lock',
+  'framework/starters/flutter/spring_boot_starter_flutter/pubspec.lock',
+  'framework/starters/flutter/spring_boot_starter_flutter_material/pubspec.lock',
+  'framework/starters/flutter/spring_boot_starter_flutter_cupertino/pubspec.lock',
+  'framework/starters/flutter/spring_boot_starter_flutter_security/pubspec.lock',
+  'framework/starters/flutter/spring_boot_starter_flutter_navigation/pubspec.lock',
+  'framework/starters/flutter/spring_boot_starter_flutter_scene/pubspec.lock',
+  'framework/starters/flutter/spring_boot_starter_flutter_signals/pubspec.lock',
+  'framework/starters/flutter/spring_boot_starter_flutter_ai/pubspec.lock',
   'example/flutter_guide/pubspec.lock',
   'example/ai_chat/pubspec.lock',
   'example/themes/neon/pubspec.lock',

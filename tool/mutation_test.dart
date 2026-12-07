@@ -19,6 +19,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package_dirs.dart';
+
 /// A textual mutation of one line.
 final class Mutation {
   const Mutation(this.name, this.pattern, this.replacement);
@@ -174,7 +176,8 @@ Future<void> main(List<String> args) async {
     );
     exit(64);
   }
-  final package = args.first;
+  // A package's name (spring_security_core) or a directory.
+  final package = packageDir(args.first);
   final maxIndex = args.indexOf('--max');
   final max = maxIndex < 0 ? 1 << 30 : int.parse(args[maxIndex + 1]);
   final reportIndex = args.indexOf('--report');

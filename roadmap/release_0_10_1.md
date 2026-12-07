@@ -75,7 +75,7 @@ Spring stops developing something, the family stops supporting it.
   marked discontinued on pub.dev, replaced by
   `spring_boot_starter_restclient`; then it left the workspace,
   `publish.yml` and `tool/version.dart`. Its code stays in
-  `spring_boot_starter_feign/`, built and tested nowhere.
+  `framework/starters/web/spring_boot_starter_feign/`, built and tested nowhere.
 - Dota Passport (some 30 files): moves to the HTTP client, on the
   owner's word, as every Dota change.
 

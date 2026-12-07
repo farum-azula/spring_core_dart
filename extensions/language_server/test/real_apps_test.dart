@@ -95,7 +95,7 @@ void main() {
     final repository = Directory('${examples.path}/..')
         .resolveSymbolicLinksSync();
     final workspace = SpringWorkspace([repository])..refresh(force: true);
-    final path = '$repository/spring_boot_starter_data/example/example.dart';
+    final path = '$repository/framework/starters/data/spring_boot_starter_data/example/example.dart';
     final reported = [
       for (final problem in workspace.problems(path))
         if (problem.message.contains('property') ||
@@ -136,7 +136,7 @@ void main() {
     });
   }
 
-  // The repositories of the data starter's example (spring_boot_starter_data/
+  // The repositories of the data starter's example (framework/starters/data/spring_boot_starter_data/
   // example/example.dart): every derived query and the `@Query` joins, with
   // the metadata the generator writes for it (test/fixtures). server_guide
   // has no data layer yet.
@@ -150,7 +150,7 @@ void main() {
       // The generated file is not there: its import is left out.
       source =
           File(
-            '$_repository/spring_boot_starter_data/example/'
+            '$_repository/framework/starters/data/spring_boot_starter_data/example/'
             'example.dart',
           ).readAsStringSync().replaceAll(
             "import 'spring_gen/example.spring.dart';",

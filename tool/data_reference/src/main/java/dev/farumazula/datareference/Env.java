@@ -12,7 +12,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * The world of the scenarios: the data source of a database of their own, a
  * template, the transaction manager, and the helpers that turn what happens
  * into the normalized outcome (the Dart suite,
- * spring_boot_starter_data/test/transaction_matrix, writes the same).
+ * framework/starters/data/spring_boot_starter_data/test/transaction_matrix, writes the same).
  *
  * <p>Values of an outcome are numbers, strings and lists of them. An error
  * becomes the string {@code !ClassName[SQLSTATE]} (the state when a driver

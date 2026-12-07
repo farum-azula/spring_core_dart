@@ -15,6 +15,8 @@
 // 60–180 characters pub.dev asks for (otherwise it costs 10 pub points).
 import 'dart:io';
 
+import 'package_dirs.dart';
+
 /// Published packages released together.
 const family = [
   'spring_core_dart',
@@ -52,12 +54,12 @@ const family = [
   'spring_boot_starter_flutter_ai',
 ];
 
-/// The experimental packages, by directory: those of the [family], not
-/// published (`publish_to: none`) and taken from the repository by git
-/// until they are tested against the real services, and the [dependents]
-/// that show them (their examples). All are out of CI (tool/affected.dart
-/// lists none of them, tool/test_all.dart and tool/coverage.dart test
-/// none, no job of .github/workflows/ci.yml analyzes, generates or runs
+/// The experimental packages, by name (a path for one of the [dependents]):
+/// those of the [family], not published (`publish_to: none`) and taken
+/// from the repository by git until they are tested against the real
+/// services, and the [dependents] that show them (their examples). All are
+/// out of CI (tool/affected.dart lists none of them, tool/test_all.dart and
+/// tool/coverage.dart test none, no job of .github/workflows/ci.yml analyzes, generates or runs
 /// them) and of the release's tests; versioned with the family all the
 /// same. None today.
 const Set<String> experimental = {};
@@ -87,7 +89,7 @@ const dependents = [
   'tool/telegram_security_checks',
 ];
 
-const _versionFile = 'spring_boot_dart/lib/src/version.dart';
+const _versionFile = 'framework/core/spring_boot_dart/lib/src/version.dart';
 
 /// Editor extensions: same version as the family they support (not
 /// published to pub.dev).
@@ -151,14 +153,14 @@ void main(List<String> args) {
 void setVersion(String version) {
   for (final package in family) {
     _edit(
-      '$package/pubspec.yaml',
+      '${packageDir(package)}/pubspec.yaml',
       (text) => text.replaceFirst(
         RegExp(r'^version: .*$', multiLine: true),
         'version: $version',
       ),
     );
     _edit(
-      '$package/CHANGELOG.md',
+      '${packageDir(package)}/CHANGELOG.md',
       (text) => text.replaceFirst(
         RegExp(r'^## Unreleased$', multiLine: true),
         '## $version',
@@ -166,7 +168,7 @@ void setVersion(String version) {
     );
   }
   for (final package in [...family, ...dependents]) {
-    _edit('$package/pubspec.yaml', (text) {
+    _edit('${packageDir(package)}/pubspec.yaml', (text) {
       var result = text;
       for (final sibling in family) {
         result = result.replaceAll(
@@ -214,7 +216,9 @@ List<String> check() {
     }
   }
   for (final package in [...family, ...dependents]) {
-    final text = File('$package/pubspec.yaml').readAsStringSync();
+    final text = File(
+      '${packageDir(package)}/pubspec.yaml',
+    ).readAsStringSync();
     for (final sibling in family) {
       final match = RegExp(
         '^  $sibling: (.*)\$',
@@ -308,7 +312,9 @@ List<String> docFiles() {
     for (final entity in Directory('docs').listSync(recursive: true))
       if (entity is File && entity.path.endsWith('.md')) entity.path,
     for (final package in [...family, ...dependents])
-      for (final entity in Directory(package).listSync(recursive: true))
+      for (final entity in Directory(
+        packageDir(package),
+      ).listSync(recursive: true))
         if (entity is File &&
             !entity.path.contains('/.dart_tool/') &&
             !entity.path.contains('/build/') &&
@@ -325,7 +331,7 @@ List<String> docFiles() {
 /// The `description:` of [package]'s pubspec as pub.dev reads it: a plain,
 /// quoted or folded (`>-`) value, whitespace collapsed.
 String description(String package) {
-  final lines = File('$package/pubspec.yaml').readAsLinesSync();
+  final lines = File('${packageDir(package)}/pubspec.yaml').readAsLinesSync();
   final start = lines.indexWhere((line) => line.startsWith('description:'));
   if (start < 0) {
     return '';
@@ -347,7 +353,7 @@ String description(String package) {
 }
 
 String _version(String package) => RegExp(r'^version: (.*)$', multiLine: true)
-    .firstMatch(File('$package/pubspec.yaml').readAsStringSync())!
+    .firstMatch(File('${packageDir(package)}/pubspec.yaml').readAsStringSync())!
     .group(1)!
     .trim();
 

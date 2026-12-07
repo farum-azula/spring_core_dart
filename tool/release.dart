@@ -28,6 +28,7 @@
 // `$GITHUB_OUTPUT` as `version` (empty when there is nothing to release).
 import 'dart:io';
 
+import 'package_dirs.dart';
 import 'version.dart' as family;
 
 void main(List<String> args) {
@@ -86,7 +87,11 @@ void main(List<String> args) {
   };
   family.setVersion(next);
   for (final package in family.family) {
-    updateChangelog('$package/CHANGELOG.md', next, changes[package]!);
+    updateChangelog(
+      '${packageDir(package)}/CHANGELOG.md',
+      next,
+      changes[package]!,
+    );
   }
   final problems = family.check();
   if (problems.isNotEmpty) {
@@ -114,12 +119,13 @@ enum PackageChange {
 /// The kind of change of [package] from [files], the paths (from the
 /// repository's root) changed since the last release.
 PackageChange packageChange(String package, Iterable<String> files) {
+  final directory = packageDir(package);
   var change = PackageChange.none;
   for (final file in files) {
-    if (!file.startsWith('$package/')) {
+    if (!file.startsWith('$directory/')) {
       continue;
     }
-    final path = file.substring(package.length + 1);
+    final path = file.substring(directory.length + 1);
     if (path == 'pubspec.yaml') {
       return PackageChange.own;
     }
@@ -145,7 +151,7 @@ List<String> changelogProblems(String? tag) {
   }
   return [
     for (final package in family.family)
-      if (!hasUnreleased('$package/CHANGELOG.md') &&
+      if (!hasUnreleased('${packageDir(package)}/CHANGELOG.md') &&
           packageChange(package, _changedFiles(tag, package)) ==
               PackageChange.own)
         _missingChangelog(package, tag),
@@ -154,7 +160,8 @@ List<String> changelogProblems(String? tag) {
 
 String _missingChangelog(String package, String tag) =>
     '$package changed since $tag (lib/ or pubspec.yaml) but '
-    '$package/CHANGELOG.md has no "## Unreleased" section: write what '
+    '${packageDir(package)}/CHANGELOG.md has no "## Unreleased" section: '
+    'write what '
     'changed for its users there.';
 
 /// Whether the changelog at [path] starts a `## Unreleased` section.
@@ -186,7 +193,7 @@ List<Commit> _commitsSince(String? tag, {List<String>? paths}) {
     if (tag != null) '$tag..HEAD',
     '--',
     ...?paths,
-    if (paths == null) ...family.family,
+    if (paths == null) ...family.family.map(packageDir),
   ]);
   return [
     for (final entry in log.split(separator))
@@ -199,22 +206,33 @@ List<Commit> _commitsSince(String? tag, {List<String>? paths}) {
 }
 
 // The files of [package] changed between [tag] and HEAD (all of them
-// without a tag).
-List<String> _changedFiles(String? tag, String package) => [
-  for (final line in _git([
-    if (tag != null) ...[
+// without a tag), by their paths at HEAD. A file only moved, its content
+// the same (a package moved into its group folder: the name, its directory
+// before, is in the pathspec too so the move is seen as one), is no change.
+List<String> _changedFiles(String? tag, String package) {
+  final directory = packageDir(package);
+  if (tag == null) {
+    return [
+      for (final line in _git(['ls-files', '--', directory]).split('\n'))
+        if (line.trim().isNotEmpty) line.trim(),
+    ];
+  }
+  return [
+    for (final line in _git([
       'diff',
-      '--name-only',
+      '--name-status',
+      '--find-renames',
       tag,
       'HEAD',
-    ] else ...[
-      'ls-files',
-    ],
-    '--',
-    package,
-  ]).split('\n'))
-    if (line.trim().isNotEmpty) line.trim(),
-];
+      '--',
+      directory,
+      if (directory != package) package,
+    ]).split('\n'))
+      if (line.trim().split('\t') case [final status, ..., final path]
+          when status != 'R100' && path.startsWith('$directory/'))
+        path,
+  ];
+}
 
 String? _lastTag() =>
     _git(['tag', '--list', 'v[0-9]*', '--sort=-v:refname'])
@@ -264,7 +282,7 @@ void updateChangelog(String path, String version, PackageChange change) {
 }
 
 String _currentVersion() => RegExp(r'^version: (.*)$', multiLine: true)
-    .firstMatch(File('spring_core_dart/pubspec.yaml').readAsStringSync())!
+    .firstMatch(File('framework/core/spring_core_dart/pubspec.yaml').readAsStringSync())!
     .group(1)!
     .trim();
 

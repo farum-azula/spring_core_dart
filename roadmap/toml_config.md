@@ -17,7 +17,7 @@ and `config/`, give the same flat keys the other two formats give:
 enabled = true
 panes = ["logs", "commands"]
 
-[spring.flutter.theme.styles.photo-button]
+[spring.flutter.theme.styles.save-button]
 radius = 5
 fill = { color = "green", alpha = "20%" }
 ```
@@ -51,7 +51,7 @@ names and placeholders work as for the other files. Existing YAML and
    a module switched on in TOML must be in the build as from YAML.
 4. **Themes and styles in TOML.** TOML has no anchors or merge keys
    (`&box`, `<<: *box`): a style needs an inheritance of its own
-   (`extends = "pdf-button"`), if themes do not have one for styles yet;
+   (`extends = "primary-button"`), if themes do not have one for styles yet;
    check before designing it.
 5. **Editor support:** the `dart_spring` language server completes and
    checks keys in `.toml` files as it does in YAML and `.properties`

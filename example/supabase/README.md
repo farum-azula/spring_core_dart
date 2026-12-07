@@ -1,7 +1,7 @@
 # Supabase, the Spring way
 
 A todo list on a [Supabase](https://supabase.com) project, written with
-[`spring_boot_starter_supabase`](../../spring_boot_starter_supabase/README.md):
+[`spring_boot_starter_supabase`](../../framework/starters/integrations/spring_boot_starter_supabase/README.md):
 a Flutter app, a server and an Edge Function written in Dart, all users
 of one project. None holds a rule about who may see what: every call
 reaches the project as the signed-in user, and the project's row-level
@@ -11,7 +11,7 @@ security decides.
 |---|---|
 | [`supabase/`](supabase) | The project, for the Supabase CLI: the table `todos` with its policy, the database function `close_all`, the bucket `avatars` with its policies, the rate limiter's function; its Edge Function `api` is built from `function/` |
 | [`app/`](app) | The Flutter app: sign-in and sign-up, the live list of the user's todos, an avatar in Storage, a button that calls an Edge Function |
-| [`function/`](function) | The Edge Function `api`, written in Dart with [`spring_boot_starter_edge`](../../spring_boot_starter_edge/README.md): the same kind of application as the server, compiled to JavaScript for Supabase's Edge Runtime |
+| [`function/`](function) | The Edge Function `api`, written in Dart with [`spring_boot_starter_edge`](../../framework/starters/web/spring_boot_starter_edge/README.md): the same kind of application as the server, compiled to JavaScript for Supabase's Edge Runtime |
 | [`server/`](server) | The server: a REST API whose bearer tokens are the project's access tokens, over SQL with transactions, a role check, an Edge Function and a signed URL |
 
 The app and the server do not call each other: each is a client of the
@@ -68,7 +68,7 @@ No transactions there: a function has no sockets, so no
 `spring.supabase.db.url`.
 
 No `@Json` column: the project has no `json` column to show it on (see
-[the starter's README](../../spring_boot_starter_supabase/README.md#data)).
+[the starter's README](../../framework/starters/integrations/spring_boot_starter_supabase/README.md#data)).
 
 ## In code
 
@@ -239,7 +239,7 @@ supabase stop --no-backup  # stop, and forget the data
 
 The stack takes the CLI's usual ports (54321 for the API, 54322 for the
 database), as the stack of the starter's own tests does
-(`spring_boot_starter_supabase/test/stack`): one of them at a time. That
+(`framework/starters/integrations/spring_boot_starter_supabase/test/stack`): one of them at a time. That
 one has everything this one has (the function `api` is built into it by
 the tests), so the example runs against it too.
 

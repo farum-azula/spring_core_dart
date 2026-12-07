@@ -68,7 +68,7 @@ packages:
   - match: org.springframework.boot.web.error
     out: Error attributes and servlet error pages; errors are ProblemDetail, with no /error endpoint and no ErrorController.
     kind: differs
-    decided: spring_boot_starter_web/README.md
+    decided: framework/starters/web/spring_boot_starter_web/README.md
 
   # spring-boot-autoconfigure.
   - match: org.springframework.boot.autoconfigure.jmx
@@ -268,15 +268,15 @@ packages:
   - match: org.springframework.boot.webmvc.actuate.web.mappings
     out: The mappings endpoint in Web MVC's shape; the port answers in WebFlux's shape (dispatcherHandlers).
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.webmvc.autoconfigure.error
     out: The /error controller and error views; errors are ProblemDetail, with no /error endpoint and no ErrorController.
     kind: differs
-    decided: spring_boot_starter_web/README.md
+    decided: framework/starters/web/spring_boot_starter_web/README.md
   - match: org.springframework.boot.webmvc.error
     out: Error attributes and ErrorController; errors are ProblemDetail, with no /error endpoint and no ErrorController.
     kind: differs
-    decided: spring_boot_starter_web/README.md
+    decided: framework/starters/web/spring_boot_starter_web/README.md
 
 types:
   - match: org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
@@ -442,7 +442,7 @@ types:
   - match: org.springframework.boot.context.properties.DeprecatedConfigurationProperty
     out: Deprecated properties; there are no deprecations before 1.0, an old key stops the start.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.context.properties.BoundConfigurationProperties
     out: Records what was bound, for the configprops endpoint.
     kind: internal
@@ -538,7 +538,7 @@ types:
   - match: org.springframework.boot.convert.Period*
     out: java.time.Period; Dart's Duration has no calendar units.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.convert.Delimiter
     gap: unplanned
     note: "@Delimiter, the separator of a list property."
@@ -587,11 +587,11 @@ types:
   - match: org.springframework.boot.info.JavaInfo*
     out: The java info is dart (DartInfoContributor).
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.info.OsInfo
     out: The os info holds Dart's values (OsInfoContributor).
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.info.ProcessInfo*
     gap: unplanned
     note: The process info (management.info.process.enabled); the actuator starter's README lists it as absent.
@@ -647,7 +647,7 @@ types:
   - match: org.springframework.boot.support.EnvironmentPostProcessorsFactory
     out: Finds the environment post-processors in spring.factories; they are given to SpringApplication(environmentPostProcessors).
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.support.RandomValuePropertySourceEnvironmentPostProcessor
     out: Adds random.*; the port adds its RandomValuePropertySource itself.
     kind: internal
@@ -663,7 +663,7 @@ types:
   - match: org.springframework.boot.task.*
     out: Builders of thread pools; Dart has no threads.
     kind: differs
-    decided: spring_boot_starter_scheduling/README.md
+    decided: framework/starters/core/spring_boot_starter_scheduling/README.md
   - match: org.springframework.boot.thread.Threading
     out: Platform or virtual threads.
     kind: jvm
@@ -678,7 +678,7 @@ types:
   - match: org.springframework.boot.ansi.AnsiPropertySource
     out: The ${AnsiColor.*} properties of banner.txt; Dart has no ANSI property source.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.ansi.*
     out: Boot's ANSI output API; the logging starter colours the console itself (%clr, spring.output.ansi.enabled).
     kind: differs
@@ -687,19 +687,19 @@ types:
   - match: org.springframework.boot.autoconfigure.AutoConfigureAfter
     out: before, after and order are fields of @AutoConfigurationModule; a module is the unit.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.autoconfigure.AutoConfigureBefore
     out: before, after and order are fields of @AutoConfigurationModule; a module is the unit.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.autoconfigure.AutoConfigureOrder
     out: before, after and order are fields of @AutoConfigurationModule; a module is the unit.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.autoconfigure.AutoConfigurations
     out: Sorts auto-configuration classes for tests; ApplicationContextRunner.withAutoConfiguration sorts the modules the same way.
     kind: differs
-    decided: spring_boot_starter_test/README.md
+    decided: framework/starters/core/spring_boot_starter_test/README.md
   - match: org.springframework.boot.autoconfigure.AbstractDependsOnBeanFactoryPostProcessor
     out: Adds depends-on to beans of a type in Boot's auto-configurations.
     kind: internal
@@ -756,19 +756,19 @@ types:
   - match: org.springframework.boot.autoconfigure.condition.ConditionEvaluationReport$*
     out: The report names each condition and whether it matched, without Boot's messages.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.autoconfigure.condition.ConditionMessage*
     out: Boot's condition messages; conditions are plain Dart objects and the report names each with its outcome.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.autoconfigure.condition.ConditionOutcome
     out: Boot's condition outcomes; conditions are plain Dart objects and the report names each with its outcome.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.autoconfigure.condition.SpringBootCondition
     out: Boot's base of conditions with messages; conditions are plain Dart objects.
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: org.springframework.boot.autoconfigure.condition.*Nested*
     out: Nested conditions combined by all, any or none; a Condition is a Dart object that combines others in its matches.
     kind: differs
@@ -813,15 +813,15 @@ types:
   - match: org.springframework.boot.autoconfigure.task.TaskExecutionProperties*
     out: Thread pools of the task executor; Dart has no threads (the isolates are spring.task.execution.isolates.*).
     kind: differs
-    decided: spring_boot_starter_scheduling/README.md
+    decided: framework/starters/core/spring_boot_starter_scheduling/README.md
   - match: org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Pool
     out: The scheduler's thread pool; Dart has no threads.
     kind: differs
-    decided: spring_boot_starter_scheduling/README.md
+    decided: framework/starters/core/spring_boot_starter_scheduling/README.md
   - match: org.springframework.boot.autoconfigure.task.TaskSchedulingProperties$Simple
     out: The scheduler's thread limit; Dart has no threads.
     kind: differs
-    decided: spring_boot_starter_scheduling/README.md
+    decided: framework/starters/core/spring_boot_starter_scheduling/README.md
   - match: org.springframework.boot.autoconfigure.task.TaskSchedulingProperties
     out: spring.task.scheduling.* is bound by the scheduling starter's own properties class; the keys are compared.
     kind: internal
@@ -840,7 +840,7 @@ types:
   - match: org.springframework.boot.autoconfigure.web.ErrorProperties*
     out: The /error attributes and the whitelabel page; errors are ProblemDetail.
     kind: differs
-    decided: spring_boot_starter_web/README.md
+    decided: framework/starters/web/spring_boot_starter_web/README.md
   - match: org.springframework.boot.autoconfigure.web.WebResourcesRuntimeHints
     out: Native image hints; the generator is the port's AOT.
     kind: generator
@@ -959,7 +959,7 @@ types:
   - match: org.springframework.boot.actuate.web.mappings.HandlerMethodDescription
     out: A handler's description in the mappings endpoint; the port describes a method by its Dart signature.
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
 
   # spring-boot-actuator-autoconfigure.
   - match: org.springframework.boot.actuate.autoconfigure.OnEndpointElementCondition
@@ -1045,7 +1045,7 @@ types:
   - match: org.springframework.boot.health.actuate.endpoint.ReactiveHealthEndpointWebExtension
     out: One HealthIndicator for both of Boot's (its health() may return a Future).
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.health.actuate.endpoint.HealthEndpointGroupsPostProcessor
     gap: unplanned
     note: Post-processing the health groups.
@@ -1082,22 +1082,22 @@ types:
   - match: org.springframework.boot.health.contributor.AbstractReactiveHealthIndicator
     out: One HealthIndicator for both of Boot's (its health() may return a Future).
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.health.contributor.CompositeReactiveHealthContributor
     out: One HealthIndicator for both of Boot's (its health() may return a Future).
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.health.contributor.ReactiveHealthContributor*
     out: One HealthIndicator for both of Boot's (its health() may return a Future).
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.health.contributor.HealthContributors*
     out: The iteration of a composite's contributors; the port's CompositeHealthContributor.
     kind: internal
   - match: org.springframework.boot.health.registry.*Reactive*
     out: One HealthIndicator for both of Boot's (its health() may return a Future).
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.health.registry.HealthContributorNameValidator
     out: Checks the contributors' names; the registry checks them itself.
     kind: internal
@@ -1106,11 +1106,11 @@ types:
   - match: org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder
     out: The request factory is the httpTransport bean, shared with the family's other clients.
     kind: differs
-    decided: spring_boot_starter_restclient/README.md
+    decided: framework/starters/web/spring_boot_starter_restclient/README.md
   - match: org.springframework.boot.http.client.autoconfigure.ClientHttpRequestFactoryBuilderCustomizer
     out: The request factory is the httpTransport bean, shared with the family's other clients.
     kind: differs
-    decided: spring_boot_starter_restclient/README.md
+    decided: framework/starters/web/spring_boot_starter_restclient/README.md
   - match: org.springframework.boot.http.client.HttpCookieHandling
     gap: unplanned
     note: Cookie handling of the HTTP clients; the RestClient starter's README says "not yet".
@@ -1245,7 +1245,7 @@ types:
   - match: org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase$Replace
     out: "@DataTest(replaceDatabase:) is a bool: the in-memory SQLite database, or false to keep yours."
     kind: differs
-    decided: spring_boot_starter_data/README.md
+    decided: framework/starters/data/spring_boot_starter_data/README.md
   - match: org.springframework.boot.jdbc.test.autoconfigure.*
     gap: unplanned
     note: The JDBC test slice (@JdbcTest) without repositories; the only slice is @DataTest.
@@ -1277,19 +1277,19 @@ types:
   - match: org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest$*PathsEndpointRequestMatcher
     out: Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest$LinksRequestMatcher
     out: Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.security.autoconfigure.actuate.web.servlet.RequestMatcherProvider
     out: Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration*
     out: Path matchers of the endpoints; EndpointRequest matches the requests the actuator's web layer recorded.
     kind: differs
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: org.springframework.boot.security.autoconfigure.web.servlet.PathRequest$H2ConsoleRequestMatcher
     out: The console of H2, a Java database.
     kind: jvm
@@ -1374,7 +1374,7 @@ types:
   - match: org.springframework.boot.test.context.TestConfiguration
     out: "No @TestConfiguration: extra modules are passed to the SpringApplication, or ApplicationContextRunner takes a part of the configuration."
     kind: differs
-    decided: spring_boot_starter_test/README.md
+    decided: framework/starters/core/spring_boot_starter_test/README.md
   - match: org.springframework.boot.test.context.TestComponent
     out: "Test components left out of the scan, as @TestConfiguration; extra modules are passed to the SpringApplication."
     kind: differs
@@ -1596,7 +1596,7 @@ properties:
   - match: logging.logback.rollingpolicy.file-name-pattern
     out: Rolling is by size only, into numbered files; the pattern (dates, %i, .gz) is ignored with a warning.
     kind: differs
-    decided: spring_boot_starter_logging/README.md
+    decided: framework/starters/core/spring_boot_starter_logging/README.md
   - match: management.endpoint.metrics
     gap: roadmap/spring_boot_actuator.md
     note: The metrics endpoint.
@@ -1628,7 +1628,7 @@ properties:
   - match: logging.config
     out: The logging starter is configured by the logging.* properties; no backend configuration file.
     kind: differs
-    decided: spring_boot_starter_logging/README.md
+    decided: framework/starters/core/spring_boot_starter_logging/README.md
   - match: logging.register-shutdown-hook
     out: Flushes the logging backend when the JVM exits; Dart has no exit hooks.
     kind: jvm
@@ -1650,7 +1650,7 @@ properties:
   - match: spring.main.allow-circular-references
     out: A cycle is always an error (mark an injection point @Lazy or inject an ObjectProvider).
     kind: differs
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: spring.main.keep-alive
     out: Keeps the JVM alive when only virtual threads run.
     kind: jvm
@@ -1684,26 +1684,26 @@ properties:
   - match: spring.task.execution
     out: Thread pools of the task executor; Dart has no threads (the isolates are spring.task.execution.isolates.*).
     kind: differs
-    decided: spring_boot_starter_scheduling/README.md
+    decided: framework/starters/core/spring_boot_starter_scheduling/README.md
   - match: spring.task.scheduling.pool
     out: The scheduler's thread pool; Dart has no threads.
     kind: differs
-    decided: spring_boot_starter_scheduling/README.md
+    decided: framework/starters/core/spring_boot_starter_scheduling/README.md
   - match: spring.task.scheduling.simple
     out: The scheduler's thread limit; Dart has no threads.
     kind: differs
-    decided: spring_boot_starter_scheduling/README.md
+    decided: framework/starters/core/spring_boot_starter_scheduling/README.md
   - match: spring.task.scheduling.thread-name-prefix
     out: The scheduler's thread names; Dart has no threads.
     kind: differs
-    decided: spring_boot_starter_scheduling/README.md
+    decided: framework/starters/core/spring_boot_starter_scheduling/README.md
   - match: spring.threads.virtual
     out: Virtual threads.
     kind: jvm
   - match: spring.web.error
     out: The /error attributes and the whitelabel page; errors are ProblemDetail.
     kind: differs
-    decided: spring_boot_starter_web/README.md
+    decided: framework/starters/web/spring_boot_starter_web/README.md
   - match: spring.web.locale
     gap: unplanned
     note: The locale of a request.
@@ -1796,7 +1796,7 @@ properties:
   - match: management.info.java
     renamed: management.info.dart
     note: The java info is dart.
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: management.info.process
     gap: unplanned
     note: The process info.
@@ -2091,7 +2091,7 @@ properties:
   - match: spring.test.database.replace
     out: "@DataTest(replaceDatabase:) is a bool: the in-memory SQLite database, or false to keep yours."
     kind: differs
-    decided: spring_boot_starter_data/README.md
+    decided: framework/starters/data/spring_boot_starter_data/README.md
 
   # spring-boot-mail.
   - match: spring.mail
@@ -2297,16 +2297,16 @@ defaults:
     decided: docs/configuration.md
   - match: spring.main.register-shutdown-hook
     reason: Off by default, because listening for signals keeps a Dart program alive.
-    decided: spring_boot_dart/README.md
+    decided: framework/core/spring_boot_dart/README.md
   - match: spring.info.build.location
     reason: build-info.properties is read from resources:, which the build writes.
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: spring.info.git.location
     reason: git.properties is read from resources:, which the build writes.
-    decided: spring_boot_starter_actuator/README.md
+    decided: framework/starters/ops/spring_boot_starter_actuator/README.md
   - match: spring.web.resources.static-locations
     reason: "Locations are resources: (a folder, not the root of lib/resources/, which holds the configuration) and file:."
-    decided: spring_boot_starter_web/README.md
+    decided: framework/starters/web/spring_boot_starter_web/README.md
 
 names:
   org.springframework.boot.DefaultApplicationArguments: ApplicationArguments

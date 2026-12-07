@@ -13,7 +13,7 @@ name: Supabase
 #      the store of the REST API on PostgREST over PostgreSQL.
 #   4. `stack` (`supabase-stack`): the whole of Supabase, the Supabase
 #      CLI's local stack with the project of
-#      spring_boot_starter_supabase/test/stack; and `hosted`, the same
+#      framework/starters/integrations/spring_boot_starter_supabase/test/stack; and `hosted`, the same
 #      tests against a hosted project, nightly and by hand, when its
 #      address and keys are in the repository's secrets.
 #
@@ -85,7 +85,7 @@ jobs:
         run: dart pub get
 
       - name: Tests without a network or a container
-        working-directory: spring_boot_starter_supabase
+        working-directory: framework/starters/integrations/spring_boot_starter_supabase
         run: dart test --exclude-tags "supabase-docker || supabase-stack" --reporter expanded
 
   # Levels 2 and 3: the SQL path on PostgreSQL, and the store of the REST
@@ -111,7 +111,7 @@ jobs:
         run: dart pub get
 
       - name: Tests on containers
-        working-directory: spring_boot_starter_supabase
+        working-directory: framework/starters/integrations/spring_boot_starter_supabase
         env:
           CONTAINERS_REQUIRED: 'true'
         run: dart test --tags supabase-docker --reporter expanded
@@ -161,23 +161,23 @@ jobs:
       - name: Build the Dart functions
         run: |
           functions="$PWD/spring_boot_starter_supabase/test/stack/supabase/functions"
-          (cd tool/edge_checks && dart run spring_boot_starter_edge:build \
+          (cd tool/edge_checks && dart run framework/starters/web/spring_boot_starter_edge:build \
             --platform supabase --name edge-test --output "$functions/edge-test")
-          (cd tool/edge_checks && dart run spring_boot_starter_edge:build \
+          (cd tool/edge_checks && dart run framework/starters/web/spring_boot_starter_edge:build \
             --platform supabase --name edge-test-wasm --target wasm \
             --dart "$EDGE_WASM_DART" --output "$functions/edge-test-wasm")
-          (cd example/supabase/function && dart run spring_boot_starter_edge:build \
+          (cd example/supabase/function && dart run framework/starters/web/spring_boot_starter_edge:build \
             --platform supabase --name api --output "$functions/api")
           echo "SUPABASE_FUNCTIONS=$functions" >> "$GITHUB_ENV"
 
       - name: Start the stack
-        working-directory: spring_boot_starter_supabase/test/stack
+        working-directory: framework/starters/integrations/spring_boot_starter_supabase/test/stack
         run: supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor
 
       # The values come quoted (NAME="value"); the environment file of
       # GitHub takes them as they are written.
       - name: Where the stack is
-        working-directory: spring_boot_starter_supabase/test/stack
+        working-directory: framework/starters/integrations/spring_boot_starter_supabase/test/stack
         run: |
           supabase status -o env \
             --override-name api.url=SUPABASE_URL \
@@ -201,7 +201,7 @@ jobs:
           done
 
       - name: Tests against the stack
-        working-directory: spring_boot_starter_supabase
+        working-directory: framework/starters/integrations/spring_boot_starter_supabase
         run: dart test -j 1 --tags supabase-stack --reporter expanded
 
       # The example's server (example/supabase/server) on the same stack:
@@ -216,7 +216,7 @@ jobs:
       # the example's function written in Dart (example/supabase/function)
       # called as the project's users call it.
       - name: The edge starter's function in the Edge Runtime
-        working-directory: spring_boot_starter_edge
+        working-directory: framework/starters/web/spring_boot_starter_edge
         run: dart test -j 1 --tags supabase-stack --reporter expanded
 
       - name: The example's Dart function against the stack
@@ -235,7 +235,7 @@ jobs:
 
       - name: Stop the stack
         if: always()
-        working-directory: spring_boot_starter_supabase/test/stack
+        working-directory: framework/starters/integrations/spring_boot_starter_supabase/test/stack
         run: supabase stop --no-backup
 
   # Level 4 again, against a hosted project: what the service answers
@@ -292,5 +292,5 @@ jobs:
 
       - name: Tests against the hosted project
         if: steps.project.outputs.given == 'true'
-        working-directory: spring_boot_starter_supabase
+        working-directory: framework/starters/integrations/spring_boot_starter_supabase
         run: dart test -j 1 --tags supabase-stack --reporter expanded

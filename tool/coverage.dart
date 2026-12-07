@@ -16,6 +16,7 @@
 //   dart run tool/coverage.dart --min-coverage 88
 import 'dart:io';
 
+import 'package_dirs.dart';
 import 'test_all.dart' show discontinued, experimental, ownPipeline;
 import 'version.dart' as family;
 
@@ -56,7 +57,7 @@ Future<void> main(List<String> args) async {
         '--exclude-tags',
         'integration || differential',
       ],
-      workingDirectory: package,
+      workingDirectory: packageDir(package),
       mode: ProcessStartMode.inheritStdio,
     );
     if (await process.exitCode != 0) {
@@ -64,7 +65,9 @@ Future<void> main(List<String> args) async {
       exit(1);
     }
     merged.write(
-      withoutGenerated(File('$package/coverage/lcov.info').readAsStringSync()),
+      withoutGenerated(
+        File('${packageDir(package)}/coverage/lcov.info').readAsStringSync(),
+      ),
     );
   }
   File('coverage/lcov.info')

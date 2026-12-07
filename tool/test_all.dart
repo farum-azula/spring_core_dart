@@ -43,6 +43,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package_dirs.dart';
 import 'version.dart' as version;
 
 // Packages whose tests take minutes (in-memory builds), split into shards.
@@ -64,7 +65,8 @@ usage: dart run tool/test_all.dart [options]
 
   --packages            only from the package directories
   --root                only from the workspace root
-  --only a,b            only these packages (directories, comma-separated)
+  --only a,b            only these packages (names, or paths for those of
+                        example/ and tool/; comma-separated)
   --test-paths a/t,b/u  only these test folders or files of their packages
                         (comma-separated, from the root); the others run
                         their whole test/
@@ -84,7 +86,7 @@ Future<void> main(List<String> args) async {
   Directory.current = File.fromUri(Platform.script).parent.parent;
   final packages = [
     for (final package in workspacePackages())
-      if (Directory('$package/test').existsSync()) package,
+      if (Directory('${packageDir(package)}/test').existsSync()) package,
   ];
   if (options.only case final wanted?) {
     packages.retainWhere(wanted.contains);
@@ -232,6 +234,7 @@ List<_Run> _runs(
   int? concurrency,
 }) {
   final where = fromRoot ? 'from the root' : 'in';
+  final directory = packageDir(package);
   final weight =
       _testFiles(package, files).length *
       (_slow.contains(package) ? _slowWeight : 1) /
@@ -242,10 +245,10 @@ List<_Run> _runs(
         shards == 1
             ? '$where $package'
             : '$where $package (shard ${shard + 1}/$shards)',
-        fromRoot ? '.' : package,
+        fromRoot ? '.' : directory,
         [
           for (final file in files)
-            if (fromRoot) '$package/$file' else file,
+            if (fromRoot) '$directory/$file' else file,
           if (shards > 1) ...['--total-shards=$shards', '--shard-index=$shard'],
           if (concurrency != null) '--concurrency=$concurrency',
           ...filters,
@@ -286,16 +289,17 @@ List<_Run> _part(List<_Run> all, int job, int jobs) {
 
 /// The test files under [paths] of [package] (`test` or single files).
 List<String> _testFiles(String package, List<String> paths) {
+  final root = packageDir(package);
   final files = <String>[];
   for (final path in paths) {
-    final directory = Directory('$package/$path');
+    final directory = Directory('$root/$path');
     if (directory.existsSync()) {
       files.addAll([
         for (final entity in directory.listSync(recursive: true))
           if (entity is File && entity.path.endsWith('_test.dart')) entity.path,
       ]);
-    } else if (File('$package/$path').existsSync()) {
-      files.add('$package/$path');
+    } else if (File('$root/$path').existsSync()) {
+      files.add('$root/$path');
     }
   }
   return files;
@@ -305,15 +309,16 @@ List<String> _testFiles(String package, List<String> paths) {
 /// [tag] in quotes (`@Tags(['integration'])`, `tags: 'integration'`).
 List<String> _filesMentioning(String package, String tag, List<String> paths) {
   final mention = RegExp('[\'"]${RegExp.escape(tag)}[\'"]');
+  final directory = packageDir(package);
   return [
     for (final path in _testFiles(package, paths))
       if (mention.hasMatch(File(path).readAsStringSync()))
-        path.substring(package.length + 1).replaceAll(r'\', '/'),
+        path.substring(directory.length + 1).replaceAll(r'\', '/'),
   ]..sort();
 }
 
-/// [paths] (`<package>/<path>`, from the root) by the innermost of
-/// [packages] holding them, relative to it; paths of other packages are
+/// [paths] (`<package directory>/<path>`, from the root) by the innermost
+/// of [packages] holding them, relative to it; paths of other packages are
 /// left out (not affected, or not tested here).
 Map<String, List<String>> _testPathsByPackage(
   List<String> paths,
@@ -322,14 +327,17 @@ Map<String, List<String>> _testPathsByPackage(
   final byPackage = <String, List<String>>{};
   for (final path in paths) {
     String? owner;
+    var ownerDirectory = '';
     for (final package in packages) {
-      if (path.startsWith('$package/') &&
-          (owner == null || package.length > owner.length)) {
+      final directory = packageDir(package);
+      if (path.startsWith('$directory/') &&
+          (owner == null || directory.length > ownerDirectory.length)) {
         owner = package;
+        ownerDirectory = directory;
       }
     }
     if (owner != null) {
-      (byPackage[owner] ??= []).add(path.substring(owner.length + 1));
+      (byPackage[owner] ??= []).add(path.substring(ownerDirectory.length + 1));
     }
   }
   return byPackage;
@@ -491,7 +499,9 @@ Set<String> nativeAssetPackages(Iterable<String> packages) {
   );
   return {
     for (final package in packages)
-      if (dependency.hasMatch(File('$package/pubspec.yaml').readAsStringSync()))
+      if (dependency.hasMatch(
+        File('${packageDir(package)}/pubspec.yaml').readAsStringSync(),
+      ))
         package,
   };
 }
@@ -504,7 +514,9 @@ bool nativeAssetsRace(String output) =>
     output.contains('FileSystemException') &&
     !RegExp(r'\d\d:\d\d \+\d+').hasMatch(output);
 
-/// The `workspace:` entries of the root pubspec.yaml.
+/// The `workspace:` entries of the root pubspec.yaml: the name of a package
+/// of a group (`framework/core/spring_core_dart` is `spring_core_dart`, its directory
+/// given by `packageDir`), the path of the others (`example/server_guide`).
 List<String> workspacePackages() {
   final lines = File('pubspec.yaml').readAsLinesSync();
   final start = lines.indexWhere((line) => line.trim() == 'workspace:');
@@ -516,7 +528,8 @@ List<String> workspacePackages() {
         in lines
             .skip(start + 1)
             .takeWhile((line) => line.trim().isEmpty || line.startsWith(' ')))
-      if (line.trim().startsWith('- ')) line.trim().substring(2).trim(),
+      if (line.trim().startsWith('- '))
+        packageOf(line.trim().substring(2).trim()),
   ];
 }
 

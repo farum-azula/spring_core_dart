@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../package_dirs.dart';
 import '../release.dart'
     show PackageChange, hasUnreleased, packageChange, updateChangelog;
 import '../version.dart' as family;
@@ -41,7 +42,7 @@ dev_dependencies:
       for (final package in family.experimental) {
         expect([...family.family, ...family.dependents], contains(package));
         expect(
-          File(p.join(package, 'pubspec.yaml')).readAsStringSync(),
+          File(p.join(packageDir(package), 'pubspec.yaml')).readAsStringSync(),
           matches(RegExp(r'^publish_to: none\s*$', multiLine: true)),
           reason: package,
         );
@@ -105,13 +106,13 @@ dev_dependencies:
     test('hand-written lib/ or pubspec.yaml is the package own change', () {
       expect(
         packageChange('spring_web_dart', [
-          'spring_web_dart/lib/spring_gen/src/a.spring.dart',
-          'spring_web_dart/lib/src/path_pattern.dart',
+          'framework/core/spring_web_dart/lib/spring_gen/src/a.spring.dart',
+          'framework/core/spring_web_dart/lib/src/path_pattern.dart',
         ]),
         PackageChange.own,
       );
       expect(
-        packageChange('spring_web_dart', ['spring_web_dart/pubspec.yaml']),
+        packageChange('spring_web_dart', ['framework/core/spring_web_dart/pubspec.yaml']),
         PackageChange.own,
       );
     });
@@ -119,10 +120,10 @@ dev_dependencies:
     test('generated code only', () {
       expect(
         packageChange('spring_boot_starter_web', [
-          'spring_boot_starter_web/lib/spring_gen/src/config/config.spring.dart',
-          'spring_boot_starter_web/lib/spring_gen/spring_metadata.json',
-          'spring_boot_starter_web/test/spring_gen/app/app.spring.dart',
-          'spring_boot_starter_web/README.md',
+          'framework/starters/web/spring_boot_starter_web/lib/spring_gen/src/config/config.spring.dart',
+          'framework/starters/web/spring_boot_starter_web/lib/spring_gen/spring_metadata.json',
+          'framework/starters/web/spring_boot_starter_web/test/spring_gen/app/app.spring.dart',
+          'framework/starters/web/spring_boot_starter_web/README.md',
         ]),
         PackageChange.generated,
       );
@@ -131,10 +132,10 @@ dev_dependencies:
     test('tests, examples, README and other packages are not its own', () {
       expect(
         packageChange('spring_boot_starter_test', [
-          'spring_boot_starter_test/test/deferred_proxies_test.dart',
-          'spring_boot_starter_test/example/README.md',
-          'spring_boot_starter_test/CHANGELOG.md',
-          'spring_boot_starter_web/lib/src/web_server.dart',
+          'framework/starters/core/spring_boot_starter_test/test/deferred_proxies_test.dart',
+          'framework/starters/core/spring_boot_starter_test/example/README.md',
+          'framework/starters/core/spring_boot_starter_test/CHANGELOG.md',
+          'framework/starters/web/spring_boot_starter_web/lib/src/web_server.dart',
           // Another package whose name starts the same.
           'spring_boot_starter_testing/lib/a.dart',
         ]),

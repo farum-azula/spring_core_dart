@@ -25,6 +25,7 @@
 // file too large, a missing field) fails there and not in the release.
 import 'dart:io';
 
+import 'package_dirs.dart';
 import 'version.dart' as family;
 
 /// Packages of the family kept in the repository, not on pub.dev yet: a
@@ -99,7 +100,7 @@ Future<void> main(List<String> args) async {
     );
     // What only pub.dev's server refuses, and a dry run lets through.
     final topics = invalidTopics(
-      File('$package/pubspec.yaml').readAsStringSync(),
+      File('${packageDir(package)}/pubspec.yaml').readAsStringSync(),
     );
     if (topics.isNotEmpty) {
       stderr.writeln(
@@ -119,7 +120,7 @@ Future<void> main(List<String> args) async {
         'pub',
         'publish',
         '--dry-run',
-      ], workingDirectory: package);
+      ], workingDirectory: packageDir(package));
       final output = '${result.stdout}${result.stderr}';
       stdout.write(output);
       if (result.exitCode != 0 && !acceptedDryRun(output, package)) {
@@ -131,7 +132,7 @@ Future<void> main(List<String> args) async {
     final process = await Process.start(
       executable,
       ['pub', 'publish', '--force'],
-      workingDirectory: package,
+      workingDirectory: packageDir(package),
       mode: ProcessStartMode.inheritStdio,
     );
     if (await process.exitCode != 0) {
@@ -185,7 +186,7 @@ List<String> invalidTopics(String pubspec) {
 /// the next version (a package new since the last release has no section
 /// of the current one).
 bool acceptedDryRun(String output, String package) {
-  final changelog = File('$package/CHANGELOG.md');
+  final changelog = File('${packageDir(package)}/CHANGELOG.md');
   final unreleased =
       changelog.existsSync() &&
       RegExp(
@@ -260,12 +261,12 @@ Future<bool> _exists(String package) async {
 }
 
 String _version(String package) => RegExp(r'^version: (.*)$', multiLine: true)
-    .firstMatch(File('$package/pubspec.yaml').readAsStringSync())!
+    .firstMatch(File('${packageDir(package)}/pubspec.yaml').readAsStringSync())!
     .group(1)!
     .trim();
 
 /// Whether [package] depends on the Flutter SDK.
 bool _usesFlutter(String package) =>
-    File('$package/pubspec.yaml')
+    File('${packageDir(package)}/pubspec.yaml')
         .readAsLinesSync()
         .any((line) => line.trim() == 'sdk: flutter');

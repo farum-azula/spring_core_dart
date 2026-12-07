@@ -1,17 +1,17 @@
 # Theme Showcase Material
 
 A Flutter app about one thing: the theme of
-[`spring_boot_starter_flutter`](../../../spring_boot_starter_flutter/README.md).
+[`spring_boot_starter_flutter`](../../../framework/starters/flutter/spring_boot_starter_flutter/README.md).
 Every look in it, colors, text, components, states, motion, backgrounds, is
 a line of YAML. There is no `ThemeData` in the Dart code.
 
 The app is a `MaterialApp` (`spring.flutter.app.type: material`), so it
 depends on
-[`spring_boot_starter_flutter_material`](../../../spring_boot_starter_flutter_material/README.md),
+[`spring_boot_starter_flutter_material`](../../../framework/starters/flutter/spring_boot_starter_flutter_material/README.md),
 which builds the app widget and reads `components.*` and the seed colors,
 and on `material_ui` for the widgets of its pages. The Cupertino section of
 the Components page needs
-[`spring_boot_starter_flutter_cupertino`](../../../spring_boot_starter_flutter_cupertino/README.md)
+[`spring_boot_starter_flutter_cupertino`](../../../framework/starters/flutter/spring_boot_starter_flutter_cupertino/README.md)
 (the `cupertino.*` properties, `CupertinoThemes`) and `cupertino_ui`.
 
 Open the app and the YAML side by side. Each page shows a capability, the
@@ -50,7 +50,7 @@ flutter run --dart-define=SPRING_PROFILES_ACTIVE=network
 ## The pages
 
 Each page is a screen of
-[`spring_boot_starter_flutter_navigation`](../../../spring_boot_starter_flutter_navigation/README.md)
+[`spring_boot_starter_flutter_navigation`](../../../framework/starters/flutter/spring_boot_starter_flutter_navigation/README.md)
 with its own address: `/colors`, `/type`, `/tokens`, `/components`,
 `/states`, `/motion`, `/loaders`, `/background`, `/images`,
 `/transitions`, `/themes`. Each page is a branch of the shell, so the rail

@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import '../affected.dart';
+import '../package_dirs.dart';
 import '../version.dart' as family;
 
 void main() {
@@ -110,7 +111,7 @@ targets:
         return partTestPaths(
           changed,
           packages,
-          affectedPackages(changed, packages, deps),
+          affectedPackages(changed, packages, deps, root: root.path),
           deps,
           root: root.path,
         );
@@ -156,11 +157,21 @@ targets:
     test('dependents are affected through the chain', () {
       final packages = ['core', 'boot'];
       expect(
-        affectedPackages(['core/lib/x.dart'], packages, dependencies(packages)),
+        affectedPackages(
+          ['core/lib/x.dart'],
+          packages,
+          dependencies(packages),
+          root: root.path,
+        ),
         {'core', 'boot'},
       );
       expect(
-        affectedPackages(['boot/lib/x.dart'], packages, dependencies(packages)),
+        affectedPackages(
+          ['boot/lib/x.dart'],
+          packages,
+          dependencies(packages),
+          root: root.path,
+        ),
         {'boot'},
       );
     });
@@ -181,7 +192,7 @@ targets:
     setUpAll(() => dependencies = localDependencies(packages, root: root));
 
     Set<String> affected(String path) =>
-        affectedPackages([path], packages, dependencies);
+        affectedPackages([path], packages, dependencies, root: root);
 
     test('spring_core_dart depends on nothing of the family', () {
       // Its dev dependencies (spring_boot_dart, the generator) are only for
@@ -191,17 +202,17 @@ targets:
 
     test('a change in spring_boot_dart does not reach the core', () {
       expect(
-        affected('spring_boot_dart/lib/x.dart'),
+        affected('framework/core/spring_boot_dart/lib/x.dart'),
         isNot(contains('spring_core_dart')),
       );
       expect(
-        affected('spring_boot_dart/lib/x.dart'),
+        affected('framework/core/spring_boot_dart/lib/x.dart'),
         isNot(contains('spring_web_dart')),
       );
     });
 
     test('a generator change reaches the apps whose tests run its code', () {
-      expect(affected('spring_core_dart_generator/lib/x.dart'), {
+      expect(affected('framework/core/spring_core_dart_generator/lib/x.dart'), {
         'spring_core_dart_generator',
         // Their tests start what the generator writes: server endpoints
         // (test/server/), controllers and secured beans (test/app/).
@@ -252,7 +263,7 @@ targets:
 
     test('the Flutter starter reaches the design starters and the Flutter '
         'security, navigation, scene, signals and AI packages', () {
-      expect(affected('spring_boot_starter_flutter/lib/x.dart'), {
+      expect(affected('framework/starters/flutter/spring_boot_starter_flutter/lib/x.dart'), {
         'spring_boot_starter_flutter',
         'spring_boot_starter_flutter_material',
         'spring_boot_starter_flutter_cupertino',
@@ -262,24 +273,30 @@ targets:
         'spring_boot_starter_flutter_signals',
         'spring_boot_starter_flutter_ai',
       });
-      expect(affected('spring_boot_starter_oauth2_client/lib/x.dart'), {
-        'spring_boot_starter_oauth2_client',
-        'spring_boot_starter_security',
-        'spring_boot_starter_flutter_security',
-        'example/server_guide',
-        // Its tests start a server with the security starter.
-        'spring_boot_starter_supabase',
-        // Its test function checks bearer tokens with the security
-        // starter.
-        'spring_boot_starter_edge',
-        // Its example and tests secure the endpoints with the security
-        // starter.
-        'spring_boot_starter_actuator',
-      });
+      expect(
+        affected('framework/starters/security/spring_boot_starter_oauth2_client/lib/x.dart'),
+        {
+          'spring_boot_starter_oauth2_client',
+          'spring_boot_starter_security',
+          'spring_boot_starter_flutter_security',
+          'example/server_guide',
+          // Its tests start a server with the security starter.
+          'spring_boot_starter_supabase',
+          // Its test function checks bearer tokens with the security
+          // starter.
+          'spring_boot_starter_edge',
+          // Its example and tests secure the endpoints with the security
+          // starter.
+          'spring_boot_starter_actuator',
+        },
+      );
     });
 
     test('every part of the generator has tests of its own', () {
-      final generator = p.join(root, 'spring_core_dart_generator');
+      final generator = p.join(
+        root,
+        packageDir('spring_core_dart_generator', root: root),
+      );
       final parts = [
         for (final entity in Directory(
           p.join(generator, 'lib', 'src'),
@@ -291,9 +308,9 @@ targets:
         expect(
           Directory(p.join(generator, 'test', part)).existsSync(),
           isTrue,
-          reason: 'spring_core_dart_generator/test/$part',
+          reason: 'framework/core/spring_core_dart_generator/test/$part',
         );
-        final path = 'spring_core_dart_generator/lib/src/$part/x.dart';
+        final path = 'framework/core/spring_core_dart_generator/lib/src/$part/x.dart';
         expect(
           partTestPaths(
             [path],
@@ -302,7 +319,9 @@ targets:
             dependencies,
             root: root,
           ),
-          part == 'core' ? isEmpty : ['spring_core_dart_generator/test/$part'],
+          part == 'core'
+              ? isEmpty
+              : ['framework/core/spring_core_dart_generator/test/$part'],
         );
       }
     });
@@ -311,9 +330,10 @@ targets:
         'package', () {
       final all = [...packages, 'example/ai_guide'];
       final reached = affectedPackages(
-        ['spring_boot_dart/lib/x.dart'],
+        ['framework/core/spring_boot_dart/lib/x.dart'],
         all,
         localDependencies(all, root: root),
+        root: root,
       );
       expect(
         reached,
@@ -336,7 +356,7 @@ targets:
       );
       expect(tested.where(family.experimental.contains), isEmpty);
       expect(
-        testedPackages(all, affected('spring_boot_starter_ai/lib/x.dart')),
+        testedPackages(all, affected('framework/starters/ai/spring_boot_starter_ai/lib/x.dart')),
         containsAll([
           'spring_boot_starter_ai',
           'spring_boot_starter_flutter_ai',
@@ -350,16 +370,16 @@ targets:
     });
 
     test('a core change reaches everything', () {
-      expect(affected('spring_core_dart/lib/x.dart'), packages.toSet());
+      expect(affected('framework/core/spring_core_dart/lib/x.dart'), packages.toSet());
     });
 
     test("the starters' applications are checked when the family changes", () {
       expect(
-        familyAffected(affected('spring_boot_starter_cache/lib/x.dart')),
+        familyAffected(affected('framework/starters/data/spring_boot_starter_cache/lib/x.dart')),
         isTrue,
       );
       expect(
-        familyAffected(affected('spring_core_dart_generator/lib/x.dart')),
+        familyAffected(affected('framework/core/spring_core_dart_generator/lib/x.dart')),
         isTrue,
       );
       expect(
@@ -367,18 +387,20 @@ targets:
         isFalse,
       );
       expect(
-        familyAffected(affected('spring_boot_starter_flutter/lib/x.dart')),
+        familyAffected(
+          affected('framework/starters/flutter/spring_boot_starter_flutter/lib/x.dart'),
+        ),
         isFalse,
       );
       expect(
         familyAffected(
-          affected('spring_boot_starter_flutter_security/lib/x.dart'),
+          affected('framework/starters/flutter/spring_boot_starter_flutter_security/lib/x.dart'),
         ),
         isFalse,
       );
       for (final design in const ['material', 'cupertino']) {
         final changed = affected(
-          'spring_boot_starter_flutter_$design/lib/x.dart',
+          'framework/starters/flutter/spring_boot_starter_flutter_$design/lib/x.dart',
         );
         expect(changed, contains('spring_boot_starter_flutter_$design'));
         expect(familyAffected(changed), isFalse);

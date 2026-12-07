@@ -1,9 +1,0 @@
-# Discontinued after 0.10.1 and out of the pub workspace: the code stays
-# for reference, built, tested and analyzed nowhere. It is not resolved, so
-# the analyzer (an editor's too) would report every line of it. The
-# repository's options stay included: `dart format` reads its style there.
-include: ../analysis_options.yaml
-
-analyzer:
-  exclude:
-    - "**"

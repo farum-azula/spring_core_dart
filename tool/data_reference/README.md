@@ -4,7 +4,7 @@ The Spring side of the data starter's verification
 ([roadmap/spring_boot_starter_data.md](../../roadmap/spring_boot_starter_data.md),
 step 4): a Spring Boot application (Spring Boot 4.1, Spring Data JDBC, Java 21,
 Maven) with the same schema and the same transaction scenarios as
-`spring_boot_starter_data/test/transaction_matrix`, run against the same
+`framework/starters/data/spring_boot_starter_data/test/transaction_matrix`, run against the same
 PostgreSQL and printing the same normalized outcomes as JSON.
 
 ```sh
@@ -19,7 +19,7 @@ java -jar target/data-reference-0.0.0.jar \
   --out=/tmp/spring_outcomes.json [--only=isolation/]
 ```
 
-`spring_boot_starter_data/test/transaction_matrix/differential_test.dart`
+`framework/starters/data/spring_boot_starter_data/test/transaction_matrix/differential_test.dart`
 (tag `differential`) starts the jar on a database of its own, runs the same
 scenarios in the starter on another, and compares outcome by outcome:
 
@@ -53,7 +53,7 @@ side has the same ids and keys (`scenarios.dart`).
 ## What the comparison found
 
 The starter and Spring agree on every scenario but a few listed in
-`spring_boot_starter_data/test/transaction_matrix/comparison.dart`, each with
+`framework/starters/data/spring_boot_starter_data/test/transaction_matrix/comparison.dart`, each with
 its reason (the starter's README, "Compared with Spring"):
 
 - Spring commits after a checked exception; Dart has none, every exception
