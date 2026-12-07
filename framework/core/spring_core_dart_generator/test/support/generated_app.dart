@@ -78,7 +78,9 @@ Future<void> _linkSqlite(PackageConfig workspace, Directory directory) async {
   final generator = workspace.packages.firstWhere(
     (package) => package.name == 'spring_core_dart_generator',
   );
-  final tool = Directory.fromUri(generator.root.resolve('../.dart_tool/'));
+  final tool = Directory.fromUri(
+    generator.root.resolve('../../../.dart_tool/'),
+  );
   final library = await tool
       .list(recursive: true, followLinks: false)
       .where(
