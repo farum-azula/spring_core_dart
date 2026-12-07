@@ -194,7 +194,8 @@ void main() {
         throwsA(
           _failure(
             property: 'spring.datasource.url',
-            message: 'fake, twin all handle the scheme "fake"',
+            message:
+                'more than one driver handles the scheme "fake": fake, twin',
             action: 'spring.datasource.driver',
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_data/src/indefinite_article.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sql_dialect.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 
@@ -36,9 +37,9 @@ final class CollectionColumns {
   /// collection type [type] (as written, without `?`): the words the build
   /// uses too.
   static String problem(String where, Object type) =>
-      '$where: a $type property without @Json has no column on a SQL '
-      'store: add @Json() to keep it as JSON, or @MappedCollection for '
-      'rows of a child table';
+      '$where: ${IndefiniteArticle.before(type)} property without @Json has no '
+      'column on a SQL store: add @Json() to keep it as JSON, or '
+      '@MappedCollection for rows of a child table';
 
   /// The problems of [entity] and of the children of its mapped
   /// collections, each naming the entity, the property and the fix; empty

@@ -9,6 +9,7 @@ import 'package:spring_core_dart/spring_core_dart.dart'
         PropertiesPropertySourceLoader,
         PropertySourceLoader,
         YamlPropertySourceLoader;
+import 'package:spring_core_dart_generator/src/data/indefinite_article.dart';
 
 // What the build knows of the stores of spring_boot_starter_data, and the
 // check that a repository (or a `@Transactional` bean) uses only what its
@@ -349,9 +350,9 @@ final class DataStoreBuild {
   /// for it: the words of the starter's `CollectionColumns.problem`, which
   /// the SQL store says when the repository is created.
   static String collectionProblem(String where, String type) =>
-      '$where: a $type property without @Json has no column on a SQL '
-      'store: add @Json() to keep it as JSON, or @MappedCollection for '
-      'rows of a child table';
+      '$where: ${IndefiniteArticle.before(type)} property without @Json has no '
+      'column on a SQL store: add @Json() to keep it as JSON, or '
+      '@MappedCollection for rows of a child table';
 
   String _fix(DescribedStore store, StoreCapability capability) => [
     ?store.fixes[capability],

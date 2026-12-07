@@ -78,6 +78,18 @@ void main() {
     expect(tree.parameterCount, 3);
   });
 
+  test('each part keeps its keyword as the name writes it', () {
+    final tree = _parse('findByTitleContainsAndYearIsBetweenOrInStock');
+    expect(
+      [for (final p in tree.parts) p.keyword],
+      [
+        'Contains',
+        'IsBetween',
+        null,
+      ],
+    );
+  });
+
   test('OrderBy and IgnoreCase', () {
     final tree = _parse('findByTitleIgnoreCaseOrderByYearDescTitleAsc');
     expect(tree.parts.single.ignoreCase, isTrue);

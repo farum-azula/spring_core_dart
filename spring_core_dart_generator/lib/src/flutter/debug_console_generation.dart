@@ -19,7 +19,7 @@ const _consoleKey = 'spring.flutter.debug.console.enabled';
 const _segmentsKey = 'spring.flutter.debug.console.segments';
 const _panesKey = 'spring.flutter.debug.console.panes';
 
-const _console = BuildSwitch(_consoleKey, whenMissing: BuildInclusion.never);
+const _console = BuildSwitch(_consoleKey);
 
 // A segment of the application: with the console, when `segments` names
 // it or holds `*` (its default names only the framework's).
@@ -174,7 +174,7 @@ final class _ConsoleModel {
 /// into its beans, and its annotation into the definition's
 /// `annotations`, where the console reads its name (else the class's
 /// `name` getter). A segment is there only when the build has the console
-/// (`spring.flutter.debug.console.enabled: true`) and
+/// (`spring.flutter.debug.console.enabled`) and
 /// `spring.flutter.debug.console.segments` names it or holds `*`; a pane
 /// only when the build has the console and
 /// `spring.flutter.debug.console.panes` names it or holds `*`; a command

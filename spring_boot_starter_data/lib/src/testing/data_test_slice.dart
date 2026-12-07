@@ -6,6 +6,7 @@ import 'package:spring_boot_starter_data/src/jdbc/jdbc_template.dart';
 import 'package:spring_boot_starter_data/src/jdbc/named_parameter_jdbc_template.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sql_logging.dart';
 import 'package:spring_boot_starter_data/src/mapping/auditing.dart';
+import 'package:spring_boot_starter_data/src/mapping/entity_callbacks.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_introspection.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
@@ -57,11 +58,14 @@ final class DataTestSlice implements BeanDefinitionRegistryPostProcessor {
   }
 
   /// The types of the beans a slice keeps whatever the test says: the
-  /// repositories, the entities' introspections, the database drivers, and
-  /// the types the starter's auto-configuration looks up or replaces.
+  /// repositories, the entities' introspections, the entity types of the
+  /// entity callback classes (so a callback the test includes is called), the
+  /// database drivers, and the types the starter's auto-configuration looks
+  /// up or replaces.
   static const Set<Type> dataTypes = {
     DataRepository<dynamic, dynamic>,
     EntityIntrospections,
+    EntityCallbackTypes,
     JdbcDriver,
     DataSource,
     DataStore,

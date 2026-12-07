@@ -1,5 +1,6 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/data_source_auto_configuration.dart';
+import 'package:spring_boot_starter_data/src/indefinite_article.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sql_logging.dart';
 import 'package:spring_boot_starter_data/src/mapping/auditing.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
@@ -85,8 +86,9 @@ T? _bean<T extends Object>(
     final bean = beans.getBeanByName(reference);
     if (bean is! T) {
       throw StateError(
-        '@EnableDataAuditing($attribute: "$reference"): the bean is a '
-        '${bean.runtimeType}, not a $typeName',
+        '@EnableDataAuditing($attribute: "$reference"): the bean is '
+        '${IndefiniteArticle.before('${bean.runtimeType}')}, not '
+        '${IndefiniteArticle.before(typeName)}',
       );
     }
     return bean;
@@ -152,6 +154,11 @@ Duration memoryLockTimeout(Environment environment) {
   return value;
 }
 
+// The name of the starter's default in-memory store bean: a bean of this
+// name replaces it, an InMemoryDataStore bean of another name is a store
+// more.
+const _defaultMemoryStore = 'inMemoryDataStore';
+
 /// The bean definitions the Data starter adds to every application that
 /// lists it. The repository beans themselves are registered by the
 /// generator (every non-generic interface extending `DataRepository`); these
@@ -164,12 +171,18 @@ Duration memoryLockTimeout(Environment environment) {
 /// - `inMemoryDataStore` — the store behind repositories that name none
 ///   (`@UseStore('memory')`), waiting at most
 ///   `spring.data.memory.lock-timeout` for a row lock (10 seconds by
-///   default);
+///   default). An application replaces it with a bean of that name; an
+///   `InMemoryDataStore` bean of another name is an extra store, which the
+///   repositories that name it (`@UseStore('notes')` for
+///   `InMemoryDataStore(name: 'notes')`) use, and the default store and
+///   its `transactionManager` stay the starter's. Two stores of one name
+///   fail the start;
 /// - `inMemoryDataSources` — the stores of `@UseDataSource` names (one per
 ///   name, `memory:<name>`), shared by the repositories and the managers
 ///   below;
 /// - `transactionManager` — an `InMemoryTransactionManager` of the default
-///   memory store, unless the application declares a
+///   memory store (the `inMemoryDataStore` bean, whatever other stores
+///   there are), unless the application declares a
 ///   `PlatformTransactionManager`. For each `@UseDataSource('x')` memory
 ///   repository the `dataSourceTransactionManagerRegistrar` adds a
 ///   fallback manager bean `xTransactionManager`, qualified `x`, over the
@@ -196,7 +209,9 @@ Duration memoryLockTimeout(Environment environment) {
 ///   there is one.
 ///
 /// Each bean is made only when the application declares none of its type,
-/// so an application replaces any of them by declaring its own.
+/// so an application replaces any of them by declaring its own; the
+/// in-memory store only when it declares none of its name, so that a store
+/// of its own is a store more.
 ///
 /// Spring Boot's counterpart is `JdbcRepositoriesAutoConfiguration` and
 /// `JdbcTemplateAutoConfiguration`, with `@EnableJdbcAuditing` for the
@@ -260,7 +275,7 @@ final dataAutoConfiguration = <BeanDefinition<Object>>[
     source: _source,
     conditions: const [
       ConditionGroup('$_source.inMemoryDataStore', [
-        ConditionalOnMissingBean(InMemoryDataStore),
+        ConditionalOnMissingBean.named(_defaultMemoryStore),
       ]),
     ],
     create: (r) => InMemoryDataStore(
@@ -292,8 +307,9 @@ final dataAutoConfiguration = <BeanDefinition<Object>>[
         ConditionalOnMissingBean(PlatformTransactionManager),
       ]),
     ],
-    create: (r) =>
-        InMemoryTransactionManager(r.dependency<InMemoryDataStore>()),
+    create: (r) => InMemoryTransactionManager(
+      r.getBeanByName(_defaultMemoryStore) as InMemoryDataStore,
+    ),
   ),
   BeanDefinition<DataSourceTransactionManagerRegistrar>(
     name: 'dataSourceTransactionManagerRegistrar',

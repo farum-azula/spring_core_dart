@@ -17,6 +17,13 @@ List<_i1.BeanModule> get _$debugAutoConfigurations => [
   _i2.springBootStarterDataStartupChecksAutoConfiguration,
   _i3.springBootStarterFlutterDebugAutoConfiguration,
   _i3.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
+  _i3.springBootStarterFlutterDebugConsoleAutoConfiguration,
+  _i3.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
+  _i3.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
+  _i3.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
+  _i3.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
+  _i3.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
+  _i3.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
   _i3.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
   _i3.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
   _i3.springBootStarterFlutterDebugIsolatesAutoConfiguration,
@@ -41,7 +48,7 @@ get _$debugAutoConfigurationMetadata => {
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = 'ce1ced6c';
+const _$fingerprint = 'b0552780';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;

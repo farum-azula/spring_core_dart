@@ -327,13 +327,23 @@ final class JdbcRateLimitStore implements VerifiableRateLimitStore {
   /// for it: a table that is not there is a
   /// [RateLimitStoreSetupException] with the migration to run. A database
   /// that gives no connection is thrown as it is.
+  ///
+  /// It holds one connection at a time (the creation gives its connection
+  /// back before the check takes one), so a pool of one connection, as an
+  /// in-memory SQLite database has, does not wait for a second.
   @override
   Future<void> verify() async {
+    if (createTable) {
+      try {
+        await (_ready ??= _prepare());
+      } on Object {
+        // The next acquisition tries again.
+        _ready = null;
+        rethrow;
+      }
+    }
     final connection = await dataSource.getConnection();
     try {
-      if (createTable) {
-        await (_ready ??= _prepare());
-      }
       try {
         await connection.query('select 1 from $table where 1 = 0');
       } on Object catch (error) {

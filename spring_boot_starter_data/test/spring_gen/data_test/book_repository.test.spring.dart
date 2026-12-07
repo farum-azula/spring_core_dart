@@ -66,6 +66,13 @@ void runSpringTests() {
       ),
     );
     _sbt.test(
+      'queries rows into the entity class',
+      () => _data.runInTestTransaction(
+        $app.context,
+        () => $instance.queriesRowsIntoTheEntityClass(),
+      ),
+    );
+    _sbt.test(
       'leaves out the service and the runner',
       () => _data.runInTestTransaction(
         $app.context,

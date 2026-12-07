@@ -32,7 +32,10 @@ enum SchemaMode {
   /// Creates the missing tables from the entities.
   create('create'),
 
-  /// Creates the tables and drops them when the context closes.
+  /// Drops the entities' tables and creates them anew at the start, and
+  /// drops them when the context closes: every start begins empty, also
+  /// after a run that never closed (a Flutter hot restart, a crash, a
+  /// killed process).
   createDrop('create-drop');
 
   SchemaMode(this.value);
@@ -103,7 +106,7 @@ final class DatabaseInitSettings {
 /// 3. the migrations ([MigrationRunner]) or, when there are none, the SQL
 ///    scripts ([ScriptDatabaseInitializer]);
 /// 4. the creation of the tables, for `create` and `create-drop`
-///    ([SchemaCreator]);
+///    ([SchemaCreator]), `create-drop` dropping them first;
 /// 5. the validation of the entities against the schema, for `validate`
 ///    ([SchemaValidator]).
 ///
@@ -236,7 +239,14 @@ class DatabaseInitializer {
     }
     final list = entities.toList();
     if (settings.schema.writes) {
-      await SchemaCreator(dataSource, naming: naming).create(list);
+      final creator = SchemaCreator(dataSource, naming: naming);
+      if (settings.schema == SchemaMode.createDrop) {
+        // What a run that never closed left (a Flutter hot restart, a
+        // crash, a killed process): create-drop starts from empty tables,
+        // as Hibernate's drops the schema at the start too.
+        await creator.drop(list);
+      }
+      await creator.create(list);
       _created = true;
     }
     if (settings.schema == SchemaMode.validate && list.isNotEmpty) {

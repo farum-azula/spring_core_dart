@@ -238,7 +238,7 @@ Mac, a beat of two scenes 12 → 1.2 ms in Firefox, 6.6 → 1.2 in Safari.
 The frame meter shows the scenes' frames beside Flutter's (`60 (60 3D)`;
 the debug panel's Frames tab adds what one cost, `3D 60 fps · 0.9 ms`),
 and the debug console's `scene-fps` segment shows them while a scene
-moves (`spring.flutter.debug.console.enabled: true`; in the build while
+moves (`spring.flutter.debug.console.enabled`, not set in debug builds; in the build while
 `spring.flutter.debug.console.segments` names it, holds `*` or is not set).
 
 `light-clustering: false` turns off the engine's clustering of lamps

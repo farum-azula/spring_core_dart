@@ -24,6 +24,13 @@ import 'package:spring_boot_starter_data/src/jdbc/row_mapper.dart';
 ///     .update();
 /// ```
 ///
+/// `query<T>()` without a mapper reads a simple type (`int`, `String`,
+/// `DateTime`, an enum...) from the only column, a `Map<String, Object?>`
+/// from the whole row, and a class from the columns that match its
+/// properties: an `@Introspected` class, or an entity of the application
+/// (a `@Table` class such as `Book` above, mapped as its repository reads
+/// it). Any other type takes a `RowMapper`: `query((row) => ...)`.
+///
 /// Parameters are either named (`:name`, set with `param(name, value)`,
 /// `params(map)` or `paramSource(bean)`) or positional (`?`, `param(value)`
 /// or `params(list)`); one statement does not mix them. Everything the
@@ -142,7 +149,8 @@ class StatementSpec {
   /// A query mapping each row with [mapper], or, without one, by the type
   /// [T]: the only column for a simple type (`int`, `String`, an enum...),
   /// a map for `Map<String, Object?>` (or no type), a data-class mapping for
-  /// an introspected class (`author_name` fills `authorName`).
+  /// an introspected class or an entity of the template's mapping context
+  /// (`author_name` fills `authorName`).
   ResultQuerySpec<T> query<T>([RowMapper<T>? mapper]) =>
       ResultQuerySpec<T>._(this, mapper ?? _client.template.rowMapperFor<T>());
 

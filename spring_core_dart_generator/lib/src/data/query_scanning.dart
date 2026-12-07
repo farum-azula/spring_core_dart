@@ -85,8 +85,9 @@ extension _QueryScanning on DataScanner {
       if (function != null &&
           !function.isNull &&
           !_takes(function.objectValue, type)) {
+        final shown = function.objectValue.type?.getDisplayString();
         problem(
-          'the $what is a ${function.objectValue.type?.getDisplayString()}: '
+          'the $what is ${IndefiniteArticle.before('$shown')}: '
           'it must be a function that takes a $parameter (a static method or '
           'a top-level function)',
         );

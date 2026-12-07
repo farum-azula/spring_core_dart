@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
+import 'package:spring_boot_starter_data/src/indefinite_article.dart';
 import 'package:spring_boot_starter_data/src/jdbc/jdbc_driver.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sql_dialect.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
@@ -57,7 +58,8 @@ final class KeyHolder {
     throw InvalidDataAccessApiUsageException(
       value == null
           ? 'The statement generated no key'
-          : 'The generated key ${value.runtimeType} is not a $T',
+          : 'The generated key ${value.runtimeType} is not '
+                '${IndefiniteArticle.before(T)}',
     );
   }
 
@@ -141,10 +143,14 @@ extension JdbcRowReaders on JdbcRow {
         'Column $column is null; read it with its OrNull form',
       ));
 
-  Never _bad(String column, String type) =>
-      throw InvalidDataAccessApiUsageException(
-        'Column $column holds a ${this[column].runtimeType}, not a $type',
-      );
+  Never _bad(
+    String column,
+    String type,
+  ) => throw InvalidDataAccessApiUsageException(
+    'Column $column holds '
+    '${IndefiniteArticle.before(this[column].runtimeType)}, not '
+    '${IndefiniteArticle.before(type)}',
+  );
 }
 
 /// Whether the values of type [T] are read from one column (numbers,

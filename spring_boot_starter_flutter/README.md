@@ -1702,7 +1702,10 @@ selection or focusing the input line switches to interacting, and it stays
 so until the toggle switches back. The state lives on the `debugConsole`
 bean (`interaction`); the debug panel is always interactive.
 
-Only `enabled: true` puts the console in the build. The build reads
+`enabled` decides whether the console is in the build, as the panel's
+switch: not set, in debug builds only (a release build has none of it);
+`true`, in every build, a release build included; `false`, in none. The
+build reads
 `segments` and `panes` too: a segment or pane they do not name (without
 `*`) is not in the app at all, neither its bean nor its code. `header` and
 `shown-panes` say what shows at the start; a name in them that the build
@@ -1713,7 +1716,7 @@ spring:
   flutter:
     debug:
       console:
-        enabled: true        # not set or false: no code of it in the app
+        enabled: true        # every build; not set: debug builds only; false: none
         segments: [fps, scene-fps, frames-lost, filter]  # the rest: not built
         header: [fps, filter]  # shown at the start; not set: all of segments
         panes: [logs, commands]  # the rest: not built; default [logs]

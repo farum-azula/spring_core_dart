@@ -1444,7 +1444,7 @@
         "springBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
-      "line": 405,
+      "line": 399,
       "injects": [],
       "members": [
         {
@@ -1607,7 +1607,7 @@
         "springBootStarterFlutterSignalsDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart",
-      "line": 370,
+      "line": 367,
       "injects": [],
       "members": [
         {

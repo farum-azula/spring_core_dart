@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Breaking:** the debug console's segments and panes of this starter follow `spring.flutter.debug.console.enabled` as the Flutter starter's: not set, in debug builds only (with the console); before, not set left them out of every build.
+
 ## 0.11.2
 
 - No changes of its own; released with the family version 0.11.2.

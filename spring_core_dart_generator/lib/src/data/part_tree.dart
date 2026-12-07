@@ -140,7 +140,12 @@ enum PartKind {
 /// case is ignored.
 final class PartModel {
   /// The condition [kind] on [property].
-  const PartModel(this.property, this.kind, {this.ignoreCase = false});
+  const PartModel(
+    this.property,
+    this.kind, {
+    this.ignoreCase = false,
+    this.keyword,
+  });
 
   /// The Dart name of the entity's property.
   final String property;
@@ -150,6 +155,10 @@ final class PartModel {
 
   /// Whether both sides are lower-cased (`IgnoreCase`, `AllIgnoreCase`).
   final bool ignoreCase;
+
+  /// The keyword of [kind] as the method name writes it (`In`, `IsIn`);
+  /// `null` when the name writes none (a plain equality).
+  final String? keyword;
 }
 
 /// Conditions joined by `And`: one alternative of an `Or`.

@@ -44,9 +44,13 @@ class Table {
 ///
 /// An entity with an id is not new: `save` updates its row, and when there
 /// is no such row it throws an `IncorrectUpdateSemanticsDataAccessException`
-/// (as Spring Data JDBC). An id the application gives itself (a UUID, a
-/// natural key) therefore needs a [Version] property: version 0 means new,
-/// and the entity is inserted with its id.
+/// (as Spring Data JDBC). An entity whose id the application gives itself
+/// (a UUID, a natural key) is therefore inserted only in one of three ways:
+/// a [Version] property (a null version, or 0 on a non-nullable one, means
+/// new, and the entity is inserted with its id); the entity implements
+/// `Persistable`, whose `isNew` says whether `save` inserts it; or the
+/// application calls `JdbcAggregateTemplate.insert`, which inserts whatever
+/// the id says.
 ///
 /// Spring (Java): `org.springframework.data.annotation.Id`.
 class Id {

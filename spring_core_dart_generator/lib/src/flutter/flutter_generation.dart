@@ -18,6 +18,7 @@ import 'package:spring_core_dart_generator/src/core/metadata/metadata_locations.
 import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata_builder.dart';
 import 'package:spring_core_dart_generator/src/flutter/asset_check.dart';
+import 'package:spring_core_dart_generator/src/flutter/content_transition_scan.dart';
 import 'package:spring_core_dart_generator/src/flutter/flutter_emitter.dart';
 import 'package:spring_core_dart_generator/src/flutter/flutter_scanning.dart';
 import 'package:spring_core_dart_generator/src/flutter/spring_key_files.dart';
@@ -66,6 +67,9 @@ final class FlutterGeneration extends PackageGeneration {
   // The keys of a loader kind in spring_metadata.json, in their order.
   static const _loaderKindKeys = ['name', 'class', 'source', 'line', 'props'];
 
+  // The keys of a content change kind in spring_metadata.json.
+  static const _contentTransitionKeys = ['name', 'source', 'line'];
+
   @override
   String get package => 'spring_boot_starter_flutter';
 
@@ -80,7 +84,10 @@ final class FlutterGeneration extends PackageGeneration {
   ];
 
   @override
-  List<String> get markers => const ['@ThemeLoaderKind'];
+  List<String> get markers => const [
+    '@ThemeLoaderKind',
+    'ContentTransitions.register',
+  ];
 
   @override
   void scanClass(ClassElement element, ModuleScan scan) {
@@ -248,6 +255,15 @@ final class FlutterGeneration extends PackageGeneration {
             'line': kind.line,
           },
     ]);
+    final transitions = [
+      for (final MapEntry(key: asset, value: text) in build.libraries.entries)
+        for (final transition in ContentTransitionScan.scan(text))
+          {
+            'name': transition.name,
+            'source': sourceOfUri(asset.uri),
+            'line': transition.line,
+          },
+    ];
     final theme = build.buildStep.inputId.package == package
         ? await _theme(build.buildStep, build.packageDirectories)
         : null;
@@ -257,6 +273,16 @@ final class FlutterGeneration extends PackageGeneration {
         'loaderKinds': [
           for (final kind in SpringMetadata.byName(kinds, 'name'))
             SpringMetadata.ordered(kind, _loaderKindKeys, nullable: true),
+        ],
+      // `ContentTransitions.register` calls of the package.
+      if (transitions.isNotEmpty)
+        'contentTransitions': [
+          for (final transition in SpringMetadata.byName(transitions, 'name'))
+            SpringMetadata.ordered(
+              transition,
+              _contentTransitionKeys,
+              nullable: false,
+            ),
         ],
       'theme': ?theme,
     };

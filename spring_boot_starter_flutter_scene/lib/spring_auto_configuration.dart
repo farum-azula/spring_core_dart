@@ -357,7 +357,7 @@ final BeanModule springBootStarterFlutterSceneDebugAutoConfiguration =
 /// The debug console's `scene-fps` segment (`sceneFpsSegment`): the frames
 /// a second the 3D scenes draw, while one moves. The generator puts this
 /// module into the app only with the console
-/// (`spring.flutter.debug.console.enabled: true`) and the scenes
+/// (`spring.flutter.debug.console.enabled`) and the scenes
 /// (`spring.flutter.scene.enabled`), its parents, and when
 /// `spring.flutter.debug.console.segments` names `scene-fps`, holds `*`
 /// or is not set (its default names it): otherwise there is no code of it.
@@ -367,10 +367,7 @@ final BeanModule springBootStarterFlutterSceneDebugAutoConfiguration =
     'scene-fps',
     whenMissing: BuildInclusion.always,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild(
         'spring.flutter.scene.enabled',
         whenMissing: BuildInclusion.always,

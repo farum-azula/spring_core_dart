@@ -1411,7 +1411,7 @@ abstract interface class AuthorRepository
       (
         'Future<List<Book>> queryByTitle(int t);',
         "BookRepository.queryByTitle: parameter 't' (int) does not fit "
-            "'title' (String) with simpleProperty",
+            "'title' (String)",
       ),
       (
         'Future<List<Book>> searchByYear(String year);',
@@ -1421,12 +1421,12 @@ abstract interface class AuthorRepository
       (
         'Future<List<Book>> findByTitleContaining(int t);',
         "BookRepository.findByTitleContaining: parameter 't' (int) must be a "
-            'String for containing',
+            "String for Containing on 'title' (String)",
       ),
       (
         'Future<List<Book>> findByYearContaining(String t);',
-        'BookRepository.findByYearContaining: containing needs a String '
-            'property',
+        'BookRepository.findByYearContaining: Containing needs a String '
+            "property, but 'year' (int) is not",
       ),
       (
         'Future<List<Book>> findByYearIgnoreCase(int y);',
@@ -1445,12 +1445,22 @@ abstract interface class AuthorRepository
       (
         'Future<List<Book>> findByOrderNumberIn(int y);',
         "BookRepository.findByOrderNumberIn: parameter 'y' (int) must be a "
-            'List, Set or Iterable for in_',
+            "List, Set or Iterable for In on 'orderNumber' (int)",
+      ),
+      (
+        'Future<List<Book>> findByOrderNumberIsIn(int y);',
+        "BookRepository.findByOrderNumberIsIn: parameter 'y' (int) must be a "
+            "List, Set or Iterable for IsIn on 'orderNumber' (int)",
+      ),
+      (
+        'Future<List<Book>> findByOrderNumberLessThan(String y);',
+        "BookRepository.findByOrderNumberLessThan: parameter 'y' (String) "
+            "does not fit 'orderNumber' (int) with LessThan",
       ),
       (
         'Future<List<Book>> findByIsbnIn(List<int> y);',
         "BookRepository.findByIsbnIn: the elements of parameter 'y' (int) do "
-            'not fit',
+            "not fit 'isbn' (String) with In",
       ),
       (
         'Future<List<Book>> findByAuthorIs($_chapterReference a);',
@@ -1733,6 +1743,14 @@ abstract interface class AuthorRepository
         expect(message, contains('\n  - $line'));
       });
     }
+
+    test('an operator is named once, as the method name writes it', () {
+      final lines = message.split('\n');
+      for (final internal in ['in_', 'simpleProperty', 'containing']) {
+        expect(lines, everyElement(isNot(contains(' $internal'))));
+      }
+      expect(lines, everyElement(isNot(contains('with In on'))));
+    });
 
     test('every problem is listed in the order of the methods', () {
       var from = 0;

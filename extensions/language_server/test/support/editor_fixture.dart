@@ -175,6 +175,14 @@ final class EditorFixture {
           'props': ['door', 'seam'],
         },
       ],
+      // A content change kind a library registers.
+      'contentTransitions': [
+        {
+          'name': 'scan-lines',
+          'source': 'package:neon_ui/src/transitions.dart',
+          'line': 7,
+        },
+      ],
     });
     write('neon_ui/lib/resources/web/loaders/neon-doors.html', '<div></div>');
     if (withAppMetadata) {

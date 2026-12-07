@@ -5,11 +5,14 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
 import 'package:spring_boot_starter_data/src/jdbc/data_source.dart';
 import 'package:spring_boot_starter_data/src/jdbc/data_source_utils.dart';
+import 'package:spring_boot_starter_data/src/jdbc/entity_row_mapper.dart';
 import 'package:spring_boot_starter_data/src/jdbc/jdbc_driver.dart';
 import 'package:spring_boot_starter_data/src/jdbc/row_mapper.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sql_dialect.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sql_logging.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
+import 'package:spring_boot_starter_data/src/mapping/entity_introspection.dart';
+import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 
 /// Work on a connection, for [JdbcTemplate.executeWithConnection].
 ///
@@ -49,6 +52,12 @@ final class BoundParameters extends UnmodifiableListView<Object?> {
 ///   transaction's connection is used, across `await` expressions; the
 ///   transaction's remaining time bounds each statement. Outside, each call
 ///   takes a connection from the pool and gives it back.
+/// - A row is mapped into a class ([rowMapperFor], [dataClassRowMapper]) by
+///   its `@Introspected` description, else by the one the build wrote for
+///   an entity (a `@Table` class, a class stored inside one) in the
+///   [mappingContext], with `EntityRowMapper`: the template of the starter
+///   has the application's mapping context, so `query<Book>()` maps into a
+///   `Book` entity as Spring's `JdbcClient` maps into any class.
 /// - Logs: the SQL, time and rows at debug (`spring.jdbc.core.JdbcTemplate`),
 ///   the values at trace (`spring.jdbc.core.StatementCreatorUtils`), slow
 ///   statements at warn; see [StatementLogger].
@@ -58,12 +67,14 @@ class JdbcTemplate {
   /// A template over [dataSource]. [queryTimeout] bounds each statement;
   /// [logSettings] are the `spring.data.jdbc.*` switches; [introspector]
   /// finds the classes of data-class mapping (default
-  /// `Introspector.shared`).
+  /// `Introspector.shared`), and [mappingContext] the entities (none by
+  /// default; the starter's template has the application's).
   JdbcTemplate(
     this.dataSource, {
     this.queryTimeout,
     this.logSettings = const JdbcLogSettings(),
     Introspector? introspector,
+    this.mappingContext,
   }) : introspector = introspector ?? Introspector.shared,
        converter = EntityConverter(introspector: introspector),
        _logger = StatementLogger(dataSource, logSettings);
@@ -80,6 +91,10 @@ class JdbcTemplate {
 
   /// The introspector for [dataClassRowMapper].
   final Introspector introspector;
+
+  /// The entities a row can be mapped into besides the introspected
+  /// classes, or null for none.
+  final RelationalMappingContext? mappingContext;
 
   /// Converts the values bound and read.
   final EntityConverter converter;
@@ -100,18 +115,17 @@ class JdbcTemplate {
   RowMapper<T> singleColumnRowMapper<T>() =>
       SingleColumnRowMapper<T>(dialect: dialect, converter: converter).call;
 
-  /// The mapper building a [T] from each row; [T] must be introspected.
-  RowMapper<T> dataClassRowMapper<T extends Object>() => DataClassRowMapper<T>(
-    dialect: dialect,
-    converter: converter,
-    introspector: introspector,
-  ).call;
+  /// The mapper building a [T] from each row: [T] is introspected
+  /// (`@Introspected`) or an entity of the [mappingContext]; any other
+  /// class is an [InvalidDataAccessApiUsageException].
+  RowMapper<T> dataClassRowMapper<T extends Object>() => _classRowMapper<T>();
 
   static bool _acceptsAnything<T>() => <Object?>[] is List<T>;
 
   /// The mapper a [T] asks for: a column for a simple type (`int`,
   /// `String`, `DateTime`, an enum...), a map for `Map<String, Object?>`
-  /// or `Object?`, else the data-class mapper of the introspected class.
+  /// or `Object?`, else the data-class mapper of the introspected class or
+  /// the entity mapper of an entity of the [mappingContext].
   RowMapper<T> rowMapperFor<T>() {
     if (isSimpleType<T>()) {
       return singleColumnRowMapper<T>();
@@ -119,21 +133,37 @@ class JdbcTemplate {
     if (_acceptsAnything<T>() || <T>[] is List<Map<String, Object?>?>) {
       return (row) => row.toMap() as T;
     }
-    final introspection = introspector.forTypeArgument<T>();
-    if (introspection == null) {
-      throw InvalidDataAccessApiUsageException(
-        '$T is not introspected: mark it @Introspected, or '
-        'pass a RowMapper',
-      );
-    }
-    final mapper = DataClassRowMapper<Object>(
-      dialect: dialect,
-      converter: converter,
-      introspector: introspector,
-      introspection: introspection,
-    );
-    return (row) => mapper(row) as T;
+    return _classRowMapper<T>();
   }
+
+  // The mapper of a class: its @Introspected description first, so a class
+  // that is both keeps the mapping it had, else the entity's.
+  RowMapper<T> _classRowMapper<T>() {
+    if (introspector.forTypeArgument<T>() case final introspection?) {
+      final mapper = DataClassRowMapper<Object>(
+        dialect: dialect,
+        converter: converter,
+        introspector: introspector,
+        introspection: introspection,
+      );
+      return (row) => mapper(row) as T;
+    }
+    if (_entityIntrospectionOf<T>() case final introspection?) {
+      final mapper = EntityRowMapper<Object>(
+        introspection,
+        dialect: dialect,
+        converter: converter,
+      );
+      return (row) => mapper(row) as T;
+    }
+    throw InvalidDataAccessApiUsageException(
+      '$T is not introspected and is no entity: mark it @Introspected, '
+      'or pass a RowMapper',
+    );
+  }
+
+  EntityIntrospection<Object>? _entityIntrospectionOf<T>() =>
+      mappingContext?.introspectionOf(T);
 
   // ----------------------------------------------------------- the core
 

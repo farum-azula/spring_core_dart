@@ -1079,7 +1079,7 @@
         },
         {
           "value": "create-drop",
-          "description": "Creates the tables and drops them when the context closes."
+          "description": "Drops the entities' tables and creates them anew at the start, and drops them when the context closes: every start begins empty, also after a run that never closed (a Flutter hot restart, a crash, a killed process)."
         }
       ]
     },
@@ -1129,7 +1129,7 @@
         },
         {
           "value": "create-drop",
-          "description": "Creates the tables and drops them when the context closes."
+          "description": "Drops the entities' tables and creates them anew at the start, and drops them when the context closes: every start begins empty, also after a run that never closed (a Flutter hot restart, a crash, a killed process)."
         }
       ]
     },

@@ -939,7 +939,7 @@
         "springBootStarterFlutterSceneDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 383,
+      "line": 380,
       "injects": [],
       "members": [
         {

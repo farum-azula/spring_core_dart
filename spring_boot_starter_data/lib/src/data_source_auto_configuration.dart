@@ -365,6 +365,7 @@ JdbcTemplate _jdbcTemplate(DependencyResolver r, DataSource dataSource) =>
       logSettings:
           r.optionalDependency<JdbcLogSettings>() ?? const JdbcLogSettings(),
       introspector: r.dependency<Introspector>(),
+      mappingContext: r.optionalDependency<RelationalMappingContext>(),
     );
 
 /// The bean definitions that connect the application to SQL databases from

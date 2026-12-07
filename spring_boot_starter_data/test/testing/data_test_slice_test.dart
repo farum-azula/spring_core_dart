@@ -72,6 +72,7 @@ final _application = BeanModule('application', [
     DataRepository<dynamic, dynamic>,
   ]),
   _bean('entityIntrospections#application', const [EntityIntrospections]),
+  _bean('entityCallbackTypes#application', const [EntityCallbackTypes]),
   _bean('auditor', const [
     Auditor,
     AuditorAware<String>,
@@ -114,6 +115,7 @@ void main() {
     expect(_slice(_application), {
       'bookRepository',
       'entityIntrospections#application',
+      'entityCallbackTypes#application',
       'auditor',
       'prefixes',
       'clock',
@@ -130,6 +132,7 @@ void main() {
       containsAll([
         DataRepository<dynamic, dynamic>,
         EntityIntrospections,
+        EntityCallbackTypes,
         JdbcDriver,
         DataSource,
         DataStore,

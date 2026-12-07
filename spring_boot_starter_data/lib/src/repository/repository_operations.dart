@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/annotations.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
+import 'package:spring_boot_starter_data/src/indefinite_article.dart';
 import 'package:spring_boot_starter_data/src/log_values.dart';
 import 'package:spring_boot_starter_data/src/mapping/auditing.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_callbacks.dart';
@@ -1246,8 +1247,9 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     if (result is! T) {
       throw _LifecycleFailure(
         InvalidDataAccessApiUsageException(
-          '$typeName: an entity callback returned a ${result.runtimeType}, '
-          'not a ${entity.introspection.className}',
+          '$typeName: an entity callback returned '
+          '${IndefiniteArticle.before(result.runtimeType)}, not '
+          '${IndefiniteArticle.before(entity.introspection.className)}',
         ),
         StackTrace.current,
       );

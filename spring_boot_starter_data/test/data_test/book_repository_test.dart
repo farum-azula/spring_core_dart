@@ -61,10 +61,25 @@ class BookRepositoryTest {
   }
 
   @Test()
+  Future<void> queriesRowsIntoTheEntityClass() async {
+    await books.save(Book(title: 'Dune', year: 1965));
+
+    final found = await jdbc
+        .sql('select * from books where title = :title')
+        .param('title', 'Dune')
+        .query<Book>()
+        .single();
+    expect(found.title, 'Dune');
+    expect(found.year, 1965);
+    expect(found.createdBy, 'reader');
+  }
+
+  @Test()
   void leavesOutTheServiceAndTheRunner() {
     expect(service, isNull);
     expect(context.containsBean('bookService'), isFalse);
     expect(context.containsBean('seeder'), isFalse);
+    expect(context.containsBean('titleTrimmer'), isFalse);
     // The data beans are there.
     expect(context.containsBean('bookRepository'), isTrue);
     expect(context.containsBean('reader'), isTrue);

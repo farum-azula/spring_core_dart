@@ -95,10 +95,10 @@ void main() {
         expect(starterBuildSwitch(module), contains("'$key'"));
       });
 
-      test('not set: no code', () async {
+      test('not set: in debug builds only, as the panel', () async {
         expect(
           await _output(module, config: parent),
-          isNot(contains(module)),
+          matches(_inDebugOnly(module)),
         );
       });
 
@@ -187,9 +187,10 @@ void main() {
         );
 
         test('without the console: no code, even named', () async {
-          expect(await built('$header=$segment,*'), isFalse);
+          const off = 'spring.flutter.debug.console.enabled=false';
+          expect(await built('$off\n$header=$segment,*'), isFalse);
           expect(
-            await _output(module, package: package),
+            await _output(module, config: off, package: package),
             isNot(contains(module)),
           );
         });
@@ -305,7 +306,10 @@ void main() {
     const console = 'spring.flutter.debug.console.enabled';
 
     test('without the console: no code, the panel on or not', () async {
-      for (final config in [null, 'spring.flutter.debug.enabled=true']) {
+      for (final config in [
+        '$console=false',
+        '$console=false\nspring.flutter.debug.enabled=true',
+      ]) {
         expect(
           await _output(module, config: config),
           isNot(contains(module)),

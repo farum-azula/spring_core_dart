@@ -14,6 +14,13 @@ part of 'main.spring.dart';
 /// to its own in debug builds.
 List<_i1.BeanModule> get _$debugAutoConfigurations => [
   _i2.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
+  _i2.springBootStarterFlutterDebugConsoleAutoConfiguration,
+  _i2.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
+  _i2.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
+  _i2.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
+  _i2.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
+  _i2.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
+  _i2.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
   _i2.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
   _i2.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
   _i2.springBootStarterFlutterDebugIsolatesAutoConfiguration,
@@ -21,11 +28,12 @@ List<_i1.BeanModule> get _$debugAutoConfigurations => [
   _i2.springBootStarterFlutterDebugMotionAutoConfiguration,
   _i2.springBootStarterFlutterDebugTimelineAutoConfiguration,
   _i2.springBootStarterFlutterDebugWidgetsGraphAutoConfiguration,
+  _i3.springBootStarterFlutterSceneDebugConsoleAutoConfiguration,
 ];
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = '3d5ce396';
+const _$fingerprint = '7687acf3';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;
@@ -43,13 +51,13 @@ Future<_i1.ConfigurableApplicationContext> reloadApplicationAsync(
 
 /// The public fields of the application's widgets and their states, which the
 /// cards of the debug graph show (`DebugWidgetFields`).
-List<_i3.BeanDefinition<Object>> get _$debugWidgetFields => [
-  _i3.BeanDefinition<_i4.DebugWidgetFields>(
+List<_i4.BeanDefinition<Object>> get _$debugWidgetFields => [
+  _i4.BeanDefinition<_i5.DebugWidgetFields>(
     name: r'debugWidgetFields',
     source: r'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart#DebugWidgetFields',
     lazy: true,
-    create: (r) => _i4.DebugWidgetFields({
-      _i5.PlateCard: [(r'child', (o) => (o as _i5.PlateCard).child)],
+    create: (r) => _i5.DebugWidgetFields({
+      _i6.PlateCard: [(r'child', (o) => (o as _i6.PlateCard).child)],
     }),
   ),
 ];

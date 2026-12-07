@@ -342,8 +342,8 @@ unless asked for, and none collecting anything unless it shows:
   third-party `WidgetBuildTracker` that wants the widget implements
   `WidgetAwareBuildTracker`.
 - **The debug console's `signals` segment**, a module of its own: in the
-  build only with the console (`spring.flutter.debug.console.enabled:
-  true`) and when `spring.flutter.debug.console.segments` names `signals`
+  build only with the console (`spring.flutter.debug.console.enabled`;
+  not set, debug builds) and when `spring.flutter.debug.console.segments` names `signals`
   or holds `*`; it shows the ticks, flushes and effect runs of the last
   frame (`signals 3 ticks · 1 flush · 2 effects`), collected only while
   the console shows.

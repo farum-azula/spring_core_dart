@@ -37,8 +37,8 @@ void main() {
       contains(
         "AutoConfigurationBuild.named('spring.flutter.debug.console.panes',"
         "'signals',whenMissing:BuildInclusion.never,parents:["
-        "AutoConfigurationBuild('spring.flutter.debug.console.enabled',"
-        'whenMissing:BuildInclusion.never,),],),)'
+        "AutoConfigurationBuild('spring.flutter.debug.console.enabled'),"
+        '],),)'
         'finalBeanModulespringBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration',
       ),
     );

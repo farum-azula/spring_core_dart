@@ -389,8 +389,12 @@ void main() {
         found = context.startupFailure;
       });
       expect(found, isNotNull);
-      expect('$found', contains('other, sqlite3'));
-      expect('$found', contains('all handle the scheme "sqlite"'));
+      expect(
+        '$found',
+        contains(
+          'more than one driver handles the scheme "sqlite": other, sqlite3',
+        ),
+      );
       expect(report(found!), contains('.driver (one of other, sqlite3)'));
     });
 

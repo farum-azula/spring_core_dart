@@ -54,6 +54,25 @@ void main() {
       return source;
     }
 
+    test('verify creates the table and reads it on a pool of one '
+        'connection, without waiting for a second', () async {
+      final dataSource = PooledDataSource(
+        name: 'sqlite',
+        driver: await startDriver(),
+        settings: ConnectionSettings(url: Uri.parse('sqlite::memory:')),
+        pool: const PoolSettings(
+          maxSize: 1,
+          connectionTimeout: Duration(seconds: 2),
+        ),
+      );
+      addTearDown(dataSource.close);
+      final store = JdbcRateLimitStore(dataSource, createTable: true);
+
+      await store.verify().timeout(const Duration(seconds: 1));
+      const limit = RateLimit(2, Duration(hours: 1));
+      expect((await store.tryAcquire('k', limit)).remaining, 1);
+    });
+
     test('refuses a table that is no name', () async {
       final dataSource = await source();
       for (final table in ['', 'a b', 'x; drop table y', '"quoted"', 'a.b.c']) {
@@ -93,6 +112,37 @@ void main() {
         statements.createTable('app.limits').last,
         contains('app_limits_expires_at'),
       );
+    });
+  });
+
+  group('on a pool of one connection, as springBootTest starts it', () {
+    final glue = springApplication;
+    final app = springBootTest(
+      SpringApplication(
+        [$application],
+        autoConfigurations: [
+          ...glue.autoConfigurations,
+          springBootStarterDataAutoConfiguration,
+        ],
+        autoConfigurationMetadata: glue.autoConfigurationMetadata,
+      ),
+      properties: {
+        'spring.main.banner-mode': 'off',
+        'logging.level.root': 'warn',
+        'spring.datasource.url': 'sqlite::memory:',
+        'spring.datasource.pool.max-size': '1',
+        'spring.datasource.pool.connection-timeout': '2s',
+        'spring.data.jdbc.schema': 'none',
+        'spring.web.rate-limit.enabled': 'true',
+        'spring.data.jdbc.rate-limit.create-table': 'true',
+      },
+    );
+
+    test('verify creates the table on the one connection', () async {
+      final store = app.getBean<JdbcRateLimitStore>();
+      await store.verify().timeout(const Duration(seconds: 1));
+      const limit = RateLimit(2, Duration(hours: 1));
+      expect((await store.tryAcquire('k', limit)).remaining, 1);
     });
   });
 

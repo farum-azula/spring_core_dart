@@ -199,6 +199,22 @@ void main() {
       await init.close();
     });
 
+    test('a run that never closed (a hot restart, a crash): the next start '
+        'drops its tables and rows first', () async {
+      final db = await memorySource();
+      const createDrop = DatabaseInitSettings(schema: SchemaMode.createDrop);
+      final first = initializer(db, settings: createDrop, entities: [book]);
+      await first.initialize();
+      await run(db, "INSERT INTO authors (id, name) VALUES (1, 'Herbert')");
+      // No close: the run is gone.
+      final next = initializer(db, settings: createDrop, entities: [book]);
+      await next.initialize();
+      expect(await tablesOf(db), ['authors', 'books']);
+      expect(await value(db, 'SELECT COUNT(*) FROM authors'), 0);
+      await next.close();
+      expect(await tablesOf(db), isEmpty);
+    });
+
     test('create keeps the tables at close', () async {
       final db = await memorySource();
       final init = initializer(

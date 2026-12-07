@@ -512,7 +512,7 @@
         "springBootStarterFlutterNavigationDebugGraphAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart",
-      "line": 225,
+      "line": 222,
       "injects": [],
       "members": [
         {

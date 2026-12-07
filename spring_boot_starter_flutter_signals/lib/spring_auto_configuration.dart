@@ -349,7 +349,7 @@ final BeanModule springBootStarterFlutterSignalsDebugAutoConfiguration =
 /// The debug console's `signals` segment (`signalsSegment`: ticks,
 /// flushes and effect runs per frame, collected only while the console
 /// shows). The generator puts this module into the app only with the
-/// console (`spring.flutter.debug.console.enabled: true`, its parent) and
+/// console (`spring.flutter.debug.console.enabled`, its parent) and
 /// when `spring.flutter.debug.console.segments` names `signals` or holds
 /// `*`: otherwise there is no code of it.
 @AutoConfigurationModule(
@@ -358,10 +358,7 @@ final BeanModule springBootStarterFlutterSignalsDebugAutoConfiguration =
     'signals',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
     ],
   ),
 )
@@ -382,7 +379,7 @@ final BeanModule springBootStarterFlutterSignalsDebugConsoleAutoConfiguration =
 /// graph preset to the signals layer (`signalsGraphLayer`), compact,
 /// collected only while the pane shows. The generator
 /// puts this module into the app only with the console
-/// (`spring.flutter.debug.console.enabled: true`, its parent) and when
+/// (`spring.flutter.debug.console.enabled`, its parent) and when
 /// `spring.flutter.debug.console.panes` names `signals` or holds `*`:
 /// otherwise there is no code of it.
 @AutoConfigurationModule(
@@ -391,10 +388,7 @@ final BeanModule springBootStarterFlutterSignalsDebugConsoleAutoConfiguration =
     'signals',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
     ],
   ),
 )
@@ -451,7 +445,7 @@ final BeanModule springBootStarterFlutterSignalsDebugGraphAutoConfiguration =
 
 /// The debug console's `graph` pane (`debugGraphPane`) with the signals
 /// layer in it. The generator puts this module into the app only with the
-/// console (`spring.flutter.debug.console.enabled: true`), when
+/// console (`spring.flutter.debug.console.enabled`), when
 /// `spring.flutter.debug.console.panes` names `graph` or holds `*`, and
 /// when `spring.flutter.debug.graph.layers` lets `signals` in (not set: it
 /// does): otherwise there is no code of it.
@@ -461,10 +455,7 @@ final BeanModule springBootStarterFlutterSignalsDebugGraphAutoConfiguration =
     'graph',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild.named(
         'spring.flutter.debug.graph.layers',
         'signals',

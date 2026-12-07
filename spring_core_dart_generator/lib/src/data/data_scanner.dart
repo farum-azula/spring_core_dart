@@ -18,6 +18,7 @@ import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
 import 'package:spring_core_dart_generator/src/data/data_model.dart';
 import 'package:spring_core_dart_generator/src/data/data_schema.dart';
 import 'package:spring_core_dart_generator/src/data/data_stores.dart';
+import 'package:spring_core_dart_generator/src/data/indefinite_article.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree_parser.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree_reader.dart';

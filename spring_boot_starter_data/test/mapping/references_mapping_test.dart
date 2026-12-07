@@ -174,7 +174,7 @@ void main() {
         () => contextOf([p, writer()]).getRequiredPersistentEntity<P2>(),
         failsWith(
           'P2.writerId is a @Reference(Writer) of type String, but '
-          'Writer.id is a int',
+          'Writer.id is an int: the property must be an int',
         ),
       );
     });

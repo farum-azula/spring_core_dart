@@ -57,7 +57,8 @@ _Rejection? _choice(String value, SchemaProp prop) {
     message:
         "'$value' is not allowed here. Expected one of: "
         '${allowed.join(', ')}'
-        "${guess == null ? '' : ". Did you mean '$guess'?"}",
+        "${guess == null ? '' : ". Did you mean '$guess'?"}"
+        "${prop.addedBy == null ? '' : '. ${prop.addedBy!(value)}'}",
     guess: guess,
   );
 }

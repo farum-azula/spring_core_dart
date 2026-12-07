@@ -10,23 +10,25 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'dart:async' as _i5;
-import 'dart:io' as _i13;
+import 'dart:io' as _i14;
 
-import 'package:postgres/postgres.dart' as _i12;
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i14;
+import 'package:postgres/postgres.dart' as _i13;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i15;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/runners.dart' as _i8;
+import 'package:spring_boot_dart/src/runners.dart' as _i9;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
     as _i2;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i3;
-import 'package:spring_boot_starter_data/src/annotations.dart' as _i9;
+import 'package:spring_boot_starter_data/src/annotations.dart' as _i10;
 import 'package:spring_boot_starter_data/src/mapping/auditing.dart' as _i7;
+import 'package:spring_boot_starter_data/src/mapping/entity_callbacks.dart'
+    as _i8;
 import 'package:spring_boot_starter_data/src/properties/properties_beans.dart'
-    as _i10;
+    as _i11;
 import 'package:spring_boot_starter_data/src/repository/repository.dart' as _i6;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i15;
-import 'package:sqlite3/sqlite3.dart' as _i11;
+    as _i16;
+import 'package:sqlite3/sqlite3.dart' as _i12;
 
 import '../../../data_test/app/data_test_app.dart' as _i4;
 
@@ -110,6 +112,22 @@ _i1.BeanModule get $application => _i1.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
+    _i1.BeanDefinition<_i4.TitleTrimmer>(
+      name: r'titleTrimmer',
+      source: r'asset:spring_boot_starter_data/test/data_test/app/data_test_app.dart#TitleTrimmer',
+      types: const [
+        _i4.TitleTrimmer,
+        _i8.BeforeConvertCallback<_i4.Book>,
+        _i8.EntityCallback<_i4.Book>,
+        _i8.BeforeConvertCallback<Object>,
+        _i8.EntityCallback<Object>,
+      ],
+      create: (r) => _i4.TitleTrimmer(),
+      annotations: const [_i1.Component()],
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors0,
+      ),
+    ),
     _i1.BeanDefinition<_i4.BookService>(
       name: r'bookService',
       source: r'asset:spring_boot_starter_data/test/data_test/app/data_test_app.dart#BookService',
@@ -124,7 +142,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
     _i1.BeanDefinition<_i4.Seeder>(
       name: r'seeder',
       source: r'asset:spring_boot_starter_data/test/data_test/app/data_test_app.dart#Seeder',
-      types: const [_i4.Seeder, _i8.CommandLineRunner],
+      types: const [_i4.Seeder, _i9.CommandLineRunner],
       dependencies: const [_i1.Dependency(_i4.BookRepository, name: r'books')],
       create: (r) =>
           _i4.Seeder(r.dependency<_i4.BookRepository>(name: r'books')),
@@ -144,7 +162,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _i3.EntityProperty(
               r'id',
               _i1.ClassType<int>(nullable: true),
-              annotations: [_i9.Id()],
+              annotations: [_i10.Id()],
               parameter: true,
               writable: true,
             ),
@@ -163,19 +181,19 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _i3.EntityProperty(
               r'createdBy',
               _i1.ClassType<String>(nullable: true),
-              annotations: [_i9.CreatedBy()],
+              annotations: [_i10.CreatedBy()],
               parameter: true,
               writable: true,
             ),
             _i3.EntityProperty(
               r'createdAt',
               _i1.ClassType<DateTime>(nullable: true),
-              annotations: [_i9.CreatedDate()],
+              annotations: [_i10.CreatedDate()],
               parameter: true,
               writable: true,
             ),
           ],
-          annotations: const [_i9.Table(r'books')],
+          annotations: const [_i10.Table(r'books')],
           get: (e, i) => switch (i) {
             0 => e.id,
             1 => e.title,
@@ -201,6 +219,16 @@ _i1.BeanModule get $application => _i1.BeanModule(
         ),
       ]),
     ),
+    _i1.BeanDefinition<_i3.EntityCallbackTypes>(
+      name: r'entityCallbackTypes#application',
+      source: r'package:spring_boot_starter_data#EntityCallbackTypes',
+      types: const [_i3.EntityCallbackTypes],
+      create: (r) => _i3.EntityCallbackTypes(
+        (callback) => callback is _i4.TitleTrimmer
+            ? const _i1.ClassType<_i4.Book>()
+            : null,
+      ),
+    ),
     _i1.BeanDefinition<_i3.JdbcDriver>(
       name: r'sqlite3JdbcDriver',
       source: r'package:spring_boot_starter_data#sqlite3',
@@ -216,7 +244,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$postgresJdbcDriver(),
     ),
   ],
-  imports: [_i10.dataConfigBeans],
+  imports: [_i11.dataConfigBeans],
   resources: const {
     r'application.properties': _i1.EmbeddedResource.text(
       '# The database of the application: a file, which a @DataTest never opens\n# (it replaces it with an in-memory one) and no test may create.\nspring.datasource.url=sqlite:file:build/data_test_app.db\nspring.main.banner-mode=off\n',
@@ -240,9 +268,9 @@ final class _$Sqlite3Binding implements _i3.SqliteBinding {
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
-      _i11.sqlite3.open(
+      _i12.sqlite3.open(
         filename,
-        mode: _i11.OpenMode.values.byName(mode.name),
+        mode: _i12.OpenMode.values.byName(mode.name),
         uri: uri,
       ),
     ),
@@ -252,7 +280,7 @@ final class _$Sqlite3Binding implements _i3.SqliteBinding {
 final class _$Sqlite3Database implements _i3.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
-  final _i11.Database _database;
+  final _i12.Database _database;
 
   @override
   void execute(String sql, [List<Object?> parameters = const []]) =>
@@ -288,7 +316,7 @@ final class _$Sqlite3Database implements _i3.SqliteDatabase {
     () => _database.createFunction(
       functionName: name,
       function: function,
-      argumentCount: _i11.AllowedArgumentCount(argumentCount),
+      argumentCount: _i12.AllowedArgumentCount(argumentCount),
       deterministic: true,
     ),
   );
@@ -309,8 +337,8 @@ final class _$Sqlite3Database implements _i3.SqliteDatabase {
 final class _$Sqlite3Cursor implements _i3.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
-  final _i11.PreparedStatement _statement;
-  final _i11.IteratingCursor _cursor;
+  final _i12.PreparedStatement _statement;
+  final _i12.IteratingCursor _cursor;
 
   @override
   List<String> get columns => _cursor.columnNames;
@@ -334,7 +362,7 @@ final class _$Sqlite3Cursor implements _i3.SqliteCursor {
 T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
-  } on _i11.SqliteException catch (e) {
+  } on _i12.SqliteException catch (e) {
     throw _i3.SqlError(
       e.message,
       vendorCode: e.resultCode,
@@ -354,23 +382,23 @@ final class _$PostgresBinding implements _i3.PostgresBinding {
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
-          await _i12.Connection.open(
-            _i12.Endpoint(
+          await _i13.Connection.open(
+            _i13.Endpoint(
               host: endpoint.host,
               port: endpoint.port,
               database: endpoint.database,
               username: endpoint.username,
               password: endpoint.password,
             ),
-            settings: _i12.ConnectionSettings(
+            settings: _i13.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i3.PostgresSslMode.disable => _i12.SslMode.disable,
-                _i3.PostgresSslMode.require => _i12.SslMode.require,
-                _i3.PostgresSslMode.verifyFull => _i12.SslMode.verifyFull,
+                _i3.PostgresSslMode.disable => _i13.SslMode.disable,
+                _i3.PostgresSslMode.require => _i13.SslMode.require,
+                _i3.PostgresSslMode.verifyFull => _i13.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
-                  : (_i13.SecurityContext(withTrustedRoots: false)
+                  : (_i14.SecurityContext(withTrustedRoots: false)
                       ..setTrustedCertificates(roots)),
               connectTimeout: endpoint.connectTimeout,
               applicationName: endpoint.applicationName,
@@ -383,7 +411,7 @@ final class _$PostgresBinding implements _i3.PostgresBinding {
 final class _$PostgresSession implements _i3.PostgresSession {
   _$PostgresSession(this._connection);
 
-  final _i12.Connection _connection;
+  final _i13.Connection _connection;
 
   @override
   bool get isOpen => _connection.isOpen;
@@ -400,7 +428,7 @@ final class _$PostgresSession implements _i3.PostgresSession {
       parameters: parameters.isEmpty
           ? null
           : [for (final value in parameters) _$postgresParameter(value)],
-      queryMode: simple ? _i12.QueryMode.simple : null,
+      queryMode: simple ? _i13.QueryMode.simple : null,
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
@@ -442,18 +470,18 @@ final class _$PostgresSession implements _i3.PostgresSession {
 // The package writes a double that is not finite (`Infinity`, `NaN`) as a
 // quoted text the server refuses, unless it knows the type.
 Object? _$postgresParameter(Object? value) => value is double && !value.isFinite
-    ? _i12.TypedValue(_i12.Type.double, value)
+    ? _i13.TypedValue(_i13.Type.double, value)
     : value;
 
-List<String> _$postgresColumns(_i12.ResultSchema schema) => [
+List<String> _$postgresColumns(_i13.ResultSchema schema) => [
   for (final column in schema.columns) column.columnName ?? '',
 ];
 
 // A value of a type the package does not decode (an enum, `citext`...) as
 // its text or bytes.
-List<Object?> _$postgresValues(_i12.ResultRow row) => [
+List<Object?> _$postgresValues(_i13.ResultRow row) => [
   for (final value in row)
-    value is _i12.UndecodedBytes
+    value is _i13.UndecodedBytes
         ? (value.isBinary ? value.bytes : value.asString)
         : value,
 ];
@@ -462,17 +490,17 @@ List<Object?> _$postgresValues(_i12.ResultRow row) => [
 // driver understands: the message, the SQL state, the constraint's name;
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
-  if (error is _i12.ServerException) {
+  if (error is _i13.ServerException) {
     return _i3.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
       connectionLost:
-          error.severity == _i12.Severity.fatal ||
-          error.severity == _i12.Severity.panic,
+          error.severity == _i13.Severity.fatal ||
+          error.severity == _i13.Severity.panic,
     );
   }
-  if (error is _i12.PgException) {
+  if (error is _i13.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
     return _i3.SqlError(
@@ -482,7 +510,7 @@ Object _$postgresError(Object error) {
       connectionLost: !inference,
     );
   }
-  if (error is _i13.SocketException || error is _i13.TlsException) {
+  if (error is _i14.SocketException || error is _i14.TlsException) {
     return _i3.SqlError('$error', connectionLost: true);
   }
   if (error is _i5.TimeoutException) {
@@ -510,9 +538,9 @@ _i3.JdbcDriver _$postgresJdbcDriver() =>
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i14.springBootAutoConfiguration,
+    _i15.springBootAutoConfiguration,
     _i2.springBootStarterCacheAutoConfiguration,
-    _i15.springBootStarterLoggingAutoConfiguration,
+    _i16.springBootStarterLoggingAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,

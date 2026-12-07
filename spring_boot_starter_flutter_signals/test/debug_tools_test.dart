@@ -242,8 +242,8 @@ void main() {
       ),
     );
     const console =
-        "parents:[AutoConfigurationBuild('spring.flutter.debug.console.enabled',"
-        'whenMissing:BuildInclusion.never,),],)';
+        "parents:[AutoConfigurationBuild('spring.flutter.debug.console.enabled'),"
+        '],)';
     expect(
       source,
       contains(

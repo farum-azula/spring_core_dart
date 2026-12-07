@@ -10,7 +10,7 @@ import 'package:spring_boot_starter_flutter/src/debug/console/debug_console_segm
 ///
 /// The generator registers it only in the application's debug part
 /// (`<library>.spring.debug.dart`), and only when the build has the console
-/// (`spring.flutter.debug.console.enabled: true`) and
+/// (`spring.flutter.debug.console.enabled`) and
 /// `spring.flutter.debug.console.segments` names [segment] or holds `*`:
 /// otherwise nothing refers to the class and the compiler leaves it out. A
 /// bean of the app that injects it fails the build, as it would have
@@ -46,7 +46,7 @@ class ConsoleSegment extends Component implements Order {
 ///
 /// The generator registers it only in the application's debug part
 /// (`<library>.spring.debug.dart`), when the build has the console and its
-/// `commands` pane (`spring.flutter.debug.console.enabled: true` and
+/// `commands` pane (`spring.flutter.debug.console.enabled` and
 /// `spring.flutter.debug.console.panes` naming `commands` or holding `*`):
 /// without them, nothing refers to the class and the compiler leaves it
 /// out. A bean of the app that injects it fails the build. Only the
@@ -81,7 +81,7 @@ class ConsoleCommand extends Component implements Order {
 ///
 /// The generator registers it only in the application's debug part
 /// (`<library>.spring.debug.dart`), and only when the build has the console
-/// (`spring.flutter.debug.console.enabled: true`) and
+/// (`spring.flutter.debug.console.enabled`) and
 /// `spring.flutter.debug.console.panes` names [pane] or holds `*`:
 /// otherwise nothing refers to the class and the compiler leaves it out. A
 /// bean of the app that injects it fails the build. Only the application's

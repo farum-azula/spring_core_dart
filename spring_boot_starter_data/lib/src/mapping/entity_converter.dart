@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 
 import 'package:spring_boot_starter_data/src/annotations.dart';
+import 'package:spring_boot_starter_data/src/indefinite_article.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_introspection.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
@@ -295,7 +296,8 @@ class EntityConverter {
         throw MappingException(
           inRow
               ? '${introspection.className}.${described.name} is null but '
-                    'the constructor requires a ${described.type}'
+                    'the constructor requires '
+                    '${IndefiniteArticle.before(described.type)}'
               : '${introspection.className}: the constructor requires '
                     '${described.name} but there is no column for it '
                     '(a @Transient property, or a missing column)',
@@ -335,7 +337,8 @@ class EntityConverter {
     final converted = _convert(value, type, where);
     if (!type.isInstance(converted)) {
       throw MappingException(
-        '$where: cannot use a ${converted.runtimeType} as $type',
+        '$where: cannot use '
+        '${IndefiniteArticle.before(converted.runtimeType)} as $type',
       );
     }
     return converted;
@@ -440,7 +443,8 @@ class EntityConverter {
       // Bytes are one value (what a driver gives for a column it does not
       // decode), never the elements of a collection of something else.
       throw MappingException(
-        '$where: cannot use a ${value.runtimeType} as $type',
+        '$where: cannot use '
+        '${IndefiniteArticle.before(value.runtimeType)} as $type',
       );
     }
     switch (type) {
@@ -453,7 +457,8 @@ class EntityConverter {
         return map.create(value.entries);
       case _:
         throw MappingException(
-          '$where: cannot use a ${value.runtimeType} as $type',
+          '$where: cannot use '
+          '${IndefiniteArticle.before(value.runtimeType)} as $type',
         );
     }
   }

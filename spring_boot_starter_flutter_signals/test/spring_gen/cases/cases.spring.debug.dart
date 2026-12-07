@@ -15,6 +15,13 @@ part of 'cases.spring.dart';
 List<_i1.BeanModule> get _$debugAutoConfigurations => [
   _i6.springBootStarterFlutterDebugAutoConfiguration,
   _i6.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
   _i6.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
   _i6.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
   _i6.springBootStarterFlutterDebugIsolatesAutoConfiguration,
@@ -26,7 +33,7 @@ List<_i1.BeanModule> get _$debugAutoConfigurations => [
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = '6b00fd7b';
+const _$fingerprint = '521b8104';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;

@@ -1,6 +1,7 @@
 // The application of the @DataTest tests: a book entity and its repository,
 // beans a data slice keeps (the auditor behind @EnableDataAuditing) and beans
-// it leaves out (a service, a runner that writes at startup). The generator
+// it leaves out (an entity callback, a service, a runner that writes at
+// startup). The generator
 // writes the repository and the module (data_test_app.spring.dart, from
 // `dart run build_runner build`); the database is configured as a file that
 // no test may create: a slice replaces it with an in-memory SQLite one.
@@ -49,6 +50,15 @@ class AuditingSetup {}
 class Reader implements AuditorAware<String> {
   @override
   String? getCurrentAuditor() => 'reader';
+}
+
+/// Trims the titles before a book is converted to a row: an entity
+/// callback, left out of a slice unless a test includes it.
+@Component()
+class TitleTrimmer implements BeforeConvertCallback<Book> {
+  @override
+  Book onBeforeConvert(Book aggregate) =>
+      aggregate..title = aggregate.title.trim();
 }
 
 /// A service on the repository: not a data bean, left out of the slice.

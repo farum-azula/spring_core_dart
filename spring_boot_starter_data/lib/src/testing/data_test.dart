@@ -30,7 +30,9 @@
 /// What the context holds:
 ///
 /// - **The application's data beans**: its repositories, the
-///   `EntityIntrospections` of its entities, the driver of its database
+///   `EntityIntrospections` of its entities, the entity types of its
+///   entity callback classes (`EntityCallbackTypes`, so an included
+///   callback is called), the driver of its database
 ///   package, and the beans of the types the starter looks up (a
 ///   `DataSource`, a `PlatformTransactionManager`, an `AuditorAware`, a
 ///   `DateTimeProvider`, a `NamingStrategy`, a `DataStore`, a
@@ -120,8 +122,9 @@ final class DataTest {
   final List<String> resourceDirectories;
 
   /// Beans of the application to add to the slice, by the types of their
-  /// classes: a service a repository's test needs, a configuration class
-  /// (it brings its `@Bean` methods).
+  /// classes: a service a repository's test needs, an entity callback
+  /// (`include: [TrimTitles]`), a configuration class (it brings its
+  /// `@Bean` methods).
   ///
   /// A configuration class whose `@Bean` method makes a data bean (an
   /// `AuditorAware`, a `NamingStrategy`) is in the slice already, but its

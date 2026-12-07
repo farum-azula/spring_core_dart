@@ -197,7 +197,7 @@ final BeanModule springBootStarterFlutterNavigationDebugGraphAutoConfiguration =
 /// The live `route` beans for the application graph of the debug
 /// console's `graph` pane (`routeScopesGraphBeans`). The generator puts
 /// this module into the app only with the console
-/// (`spring.flutter.debug.console.enabled: true`) and when
+/// (`spring.flutter.debug.console.enabled`) and when
 /// `spring.flutter.debug.console.panes` names `graph` or holds `*`.
 @AutoConfigurationModule(
   build: AutoConfigurationBuild.named(
@@ -205,10 +205,7 @@ final BeanModule springBootStarterFlutterNavigationDebugGraphAutoConfiguration =
     'graph',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
     ],
   ),
 )

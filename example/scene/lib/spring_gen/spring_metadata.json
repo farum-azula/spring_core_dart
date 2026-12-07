@@ -48,6 +48,13 @@
     "springBootStarterFlutterAutoConfiguration",
     "springBootStarterFlutterDebugAutoConfiguration",
     "springBootStarterFlutterDebugBeansGraphAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleFilterAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleFpsAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleLogsAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration",
+    "springBootStarterFlutterDebugConsoleSectionAutoConfiguration",
     "springBootStarterFlutterDebugFlutterToolsAutoConfiguration",
     "springBootStarterFlutterDebugFrameMeterAutoConfiguration",
     "springBootStarterFlutterDebugIsolatesAutoConfiguration",
@@ -57,6 +64,7 @@
     "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration",
     "springBootStarterFlutterSceneAutoConfiguration",
     "springBootStarterFlutterSceneDebugAutoConfiguration",
+    "springBootStarterFlutterSceneDebugConsoleAutoConfiguration",
     "springBootStarterLoggingAutoConfiguration"
   ]
 }

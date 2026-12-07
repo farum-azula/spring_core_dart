@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/annotations.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
+import 'package:spring_boot_starter_data/src/indefinite_article.dart';
 import 'package:spring_boot_starter_data/src/jdbc/collection_columns.dart';
 import 'package:spring_boot_starter_data/src/jdbc/data_source.dart';
 import 'package:spring_boot_starter_data/src/jdbc/data_source_transaction_manager.dart';
@@ -327,7 +328,8 @@ final class JdbcDataStore
         ],
         _ => throw MappingException(
           '${_where(entity, table.property)}: a mapped collection must be '
-          'a List, a Set or a Map, not a ${value.runtimeType}',
+          'a List, a Set or a Map, not '
+          '${IndefiniteArticle.before(value.runtimeType)}',
         ),
       };
       final childId = table.entity.idProperty;
@@ -453,8 +455,10 @@ final class JdbcDataStore
           ? IncorrectUpdateSemanticsDataAccessException(
               'Failed to update ${entity.introspection.className} in table '
               '${entity.tableName}: no row has this id (an entity with an '
-              'id is updated, not inserted; give an entity whose id is set '
-              'by the application a @Version property)',
+              'id is updated, not inserted; an entity whose id is set by '
+              'the application is inserted when it has a @Version property, '
+              'implements Persistable (isNew), or is passed to '
+              'JdbcAggregateTemplate.insert)',
             )
           : OptimisticLockingFailureException(
               'Failed to update ${entity.introspection.className} in table '
@@ -926,8 +930,9 @@ final class JdbcDataStore
     } on MappingException catch (error) {
       throw InvalidDataAccessApiUsageException(
         'The id $where is null and the database gave the new row of '
-        '${entity.tableName} a ${key.runtimeType}, not a '
-        '${idProperty.type.type} (SQLite before 3.35 gives its rowid): '
+        '${entity.tableName} ${IndefiniteArticle.before(key.runtimeType)}, not '
+        '${IndefiniteArticle.before(idProperty.type.type)} '
+        '(SQLite before 3.35 gives its rowid): '
         '$howTo',
         cause: error,
         sql: statement,

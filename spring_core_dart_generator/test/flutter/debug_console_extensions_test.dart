@@ -464,8 +464,19 @@ class PongSegment extends DebugConsoleSegment {
     }
 
     test('without the console: no code, even named', () async {
-      final (:module, :debug) = await _generate(config: '$_panesKey=cart,*');
+      final (:module, :debug) = await _generate(
+        config: '$_console=false\n$_panesKey=cart,*',
+      );
       expect(module + debug, isNot(contains('CartPane')));
+    });
+
+    test('the console not set: a pane named is in debug builds only', () async {
+      final (:module, :debug) = await _generate(config: '$_panesKey=cart,*');
+      expect(debug, contains('CartPane(r.dependency<Clock>('));
+      expect(
+        module + debug,
+        contains("bool.fromEnvironment('dart.vm.product')"),
+      );
     });
 
     test('the commands come with the `commands` pane only: another pane '

@@ -286,7 +286,9 @@ final class PartTreeParser {
   ) {
     final kind = part.kind;
     final propertyType = _show(property.type);
-    final label = "'${property.name}' ($propertyType) with ${kind.name}";
+    final keyword = part.keyword ?? kind.keywords.last;
+    final label = "'${property.name}' ($propertyType)";
+    final condition = part.keyword == null ? label : '$label with $keyword';
     if (part.ignoreCase && !_isString(property.type)) {
       throw QueryProblem(
         "IgnoreCase needs a String property, but '${property.name}' is "
@@ -309,13 +311,13 @@ final class PartTreeParser {
           PartKind.notContaining:
         if (!_isString(property.type)) {
           throw QueryProblem(
-            '${kind.name} needs a String property, but $label is not',
+            '$keyword needs a String property, but $label is not',
           );
         }
         if (!_isString(args.single.type)) {
           throw QueryProblem(
             "parameter '${args.single.name}' (${_show(args.single.type)}) "
-            'must be a String for ${kind.name} on $label',
+            'must be a String for $keyword on $label',
           );
         }
       case PartKind.in_ || PartKind.notIn:
@@ -323,13 +325,13 @@ final class PartTreeParser {
         if (element == null) {
           throw QueryProblem(
             "parameter '${args.single.name}' (${_show(args.single.type)}) "
-            'must be a List, Set or Iterable for ${kind.name} on $label',
+            'must be a List, Set or Iterable for $keyword on $label',
           );
         }
         if (!_fits(property, element)) {
           throw QueryProblem(
             "the elements of parameter '${args.single.name}' "
-            '(${_show(element)}) do not fit $label',
+            '(${_show(element)}) do not fit $condition',
           );
         }
       case PartKind.between ||
@@ -345,7 +347,7 @@ final class PartTreeParser {
           if (!_fits(property, arg.type)) {
             throw QueryProblem(
               "parameter '${arg.name}' (${_show(arg.type)}) does not fit "
-              '$label',
+              '$condition',
             );
           }
         }

@@ -283,7 +283,17 @@ void main() {
         // Authors have no @Version: an id means update; no row means error.
         await expectLater(
           app.authors.save(Author(name: 'Ghost', id: 5)),
-          throwsA(isA<IncorrectUpdateSemanticsDataAccessException>()),
+          throwsA(
+            isA<IncorrectUpdateSemanticsDataAccessException>().having(
+              (e) => e.message,
+              'message',
+              contains(
+                'an entity whose id is set by the application is inserted '
+                'when it has a @Version property, implements Persistable '
+                '(isNew), or is passed to JdbcAggregateTemplate.insert',
+              ),
+            ),
+          ),
         );
       });
     });

@@ -472,8 +472,7 @@ void main() {
         ),
         "AutoConfigurationBuild.named('spring.flutter.debug.console.panes', "
         "'commands', whenMissing: BuildInclusion.never, parents: ["
-        "AutoConfigurationBuild('spring.flutter.debug.console.enabled', "
-        'whenMissing: BuildInclusion.never), '
+        "AutoConfigurationBuild('spring.flutter.debug.console.enabled'), "
         "AutoConfigurationBuild.named('spring.flutter.debug.console.panes', "
         "'logs', whenMissing: BuildInclusion.always), "
         "AutoConfigurationBuild('spring.flutter.debug.logs.export.enabled')])",
@@ -482,8 +481,7 @@ void main() {
         _build('springBootStarterFlutterDebugConsoleLogsAutoConfiguration'),
         "AutoConfigurationBuild.named('spring.flutter.debug.console.panes', "
         "'logs', whenMissing: BuildInclusion.always, parents: ["
-        "AutoConfigurationBuild('spring.flutter.debug.console.enabled', "
-        'whenMissing: BuildInclusion.never)])',
+        "AutoConfigurationBuild('spring.flutter.debug.console.enabled')])",
       );
     });
 

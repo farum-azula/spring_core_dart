@@ -615,7 +615,17 @@ void main() {
         final authors = app.entity<Author>();
         await expectLater(
           store.update(authors, Author(name: 'x', id: 3)),
-          throwsA(isA<IncorrectUpdateSemanticsDataAccessException>()),
+          throwsA(
+            isA<IncorrectUpdateSemanticsDataAccessException>().having(
+              (e) => e.message,
+              'message',
+              contains(
+                'an entity whose id is set by the application is inserted '
+                'when it has a @Version property, implements Persistable '
+                '(isNew), or is passed to JdbcAggregateTemplate.insert',
+              ),
+            ),
+          ),
         );
         await expectLater(
           store.update(authors, Author(name: 'x')),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/annotations.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
+import 'package:spring_boot_starter_data/src/indefinite_article.dart';
 import 'package:spring_boot_starter_data/src/log_values.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
@@ -722,7 +723,8 @@ final class InMemoryDataStore
     }
     throw InvalidDataAccessApiUsageException(
       'The id ${_where(entity, id)} is null and the $name store generates '
-      'an int (counting) or a String (a random UUID), not a ${id.type.type}: '
+      'an int (counting) or a String (a random UUID), not '
+      '${IndefiniteArticle.before(id.type.type)}: '
       'set the id before saving (e.g. a BeforeConvertCallback)',
     );
   }
@@ -817,8 +819,10 @@ final class InMemoryDataStore
         throw IncorrectUpdateSemanticsDataAccessException(
           'Failed to update ${entity.introspection.className} in table '
           '${entity.tableName}: no row has this id (an entity with an id is '
-          'updated, not inserted; give an entity whose id is set by the '
-          'application a @Version property)',
+          'updated, not inserted; an entity whose id is set by the '
+          'application is inserted when it has a @Version property, '
+          'implements Persistable (isNew), or is passed to '
+          'JdbcAggregateTemplate.insert)',
         );
       }
       return null;
@@ -1662,7 +1666,8 @@ final class InMemoryDataStore
         ],
         _ => throw MappingException(
           '${_where(entity, property)}: a mapped collection must be a '
-          'List, a Set or a Map, not a ${value.runtimeType}',
+          'List, a Set or a Map, not '
+          '${IndefiniteArticle.before(value.runtimeType)}',
         ),
       };
     }

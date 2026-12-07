@@ -302,7 +302,7 @@ void main() {
     test('of the wrong kind', () {
       expect(
         () => converter.read(line, {'id': 1}, children: {'items': 5}),
-        failsWith('OrderLine.items: cannot use a int'),
+        failsWith('OrderLine.items: cannot use an int'),
       );
     });
 

@@ -714,18 +714,16 @@ final List<BeanDefinition<Object>> _debugLogFilter = [
 /// `@ConsolePane`; not set: `logs` when the build has it); with none shown,
 /// the header alone. A name in `header` or `shown-panes` that `segments`
 /// or `panes` does not have fails the start.
-/// The generator puts this module into the app only with
-/// `spring.flutter.debug.console.enabled: true`: not set or `false`, there
-/// is no code of it, nor of its segments and panes, nor of the
-/// application's `@ConsoleSegment`, `@ConsolePane` and `@ConsoleCommand`
-/// classes. Each segment and pane is a module of its own, in the build
+/// The generator puts this module into the app by
+/// `spring.flutter.debug.console.enabled`, as the panel's switch: not set,
+/// in debug builds only (a profile or release build has none of it);
+/// `true`, in every build; `false`, in none. Where it is not, there is no
+/// code of it, nor of its segments and panes, nor of the application's
+/// `@ConsoleSegment`, `@ConsolePane` and `@ConsoleCommand` classes. Each segment and pane is a module of its own, in the build
 /// only when `spring.flutter.debug.console.segments` (`panes`) names it or
 /// holds `*`.
 @AutoConfigurationModule(
-  build: AutoConfigurationBuild(
-    'spring.flutter.debug.console.enabled',
-    whenMissing: BuildInclusion.never,
-  ),
+  build: AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
 )
 final BeanModule springBootStarterFlutterDebugConsoleAutoConfiguration =
     BeanModule('springBootStarterFlutterDebugConsoleAutoConfiguration', [
@@ -819,10 +817,7 @@ final List<BeanDefinition<Object>> _debugConsoleFrames = [
     'fps',
     whenMissing: BuildInclusion.always,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
     ],
   ),
 )
@@ -849,10 +844,7 @@ final BeanModule springBootStarterFlutterDebugConsoleFpsAutoConfiguration =
     'frames-lost',
     whenMissing: BuildInclusion.always,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
     ],
   ),
 )
@@ -882,10 +874,7 @@ springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration = BeanModule(
     'filter',
     whenMissing: BuildInclusion.always,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
     ],
   ),
 )
@@ -914,10 +903,7 @@ final BeanModule springBootStarterFlutterDebugConsoleFilterAutoConfiguration =
     'isolates',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild('spring.flutter.debug.isolates.enabled'),
     ],
   ),
@@ -953,10 +939,7 @@ final BeanModule springBootStarterFlutterDebugConsoleIsolatesAutoConfiguration =
     'memory',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild('spring.flutter.debug.isolates.enabled'),
     ],
   ),
@@ -984,10 +967,7 @@ final BeanModule springBootStarterFlutterDebugConsoleMemoryAutoConfiguration =
     'timeline',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild('spring.flutter.debug.timeline.enabled'),
     ],
   ),
@@ -1019,7 +999,7 @@ final BeanModule springBootStarterFlutterDebugConsoleTimelineAutoConfiguration =
 /// shows. The generator puts this module into the app when
 /// `spring.flutter.debug.console.panes` names `logs`, holds `*` or is not
 /// set (its default is `[logs]`), in a build with the console
-/// (`spring.flutter.debug.console.enabled: true`, its parent): otherwise
+/// (`spring.flutter.debug.console.enabled`, its parent): otherwise
 /// there is no code of the pane, its selection or the `export` command.
 @AutoConfigurationModule(
   build: AutoConfigurationBuild.named(
@@ -1027,10 +1007,7 @@ final BeanModule springBootStarterFlutterDebugConsoleTimelineAutoConfiguration =
     'logs',
     whenMissing: BuildInclusion.always,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
     ],
   ),
 )
@@ -1062,7 +1039,7 @@ final BeanModule springBootStarterFlutterDebugConsoleLogsAutoConfiguration =
 /// `spring.flutter.debug.console.history` lines. The generator puts this
 /// module into the app only when `spring.flutter.debug.console.panes`
 /// names `commands` or holds `*`, in a build with the console
-/// (`spring.flutter.debug.console.enabled: true`, its parent): otherwise
+/// (`spring.flutter.debug.console.enabled`, its parent): otherwise
 /// there is no code of it, nor of any command.
 @AutoConfigurationModule(
   build: AutoConfigurationBuild.named(
@@ -1070,10 +1047,7 @@ final BeanModule springBootStarterFlutterDebugConsoleLogsAutoConfiguration =
     'commands',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
     ],
   ),
 )
@@ -1128,10 +1102,7 @@ final BeanModule springBootStarterFlutterDebugConsoleCommandsAutoConfiguration =
     'commands',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild.named(
         'spring.flutter.debug.console.panes',
         'logs',
@@ -1165,13 +1136,12 @@ springBootStarterFlutterDebugConsoleExportCommandAutoConfiguration = BeanModule(
 /// The debug panel's Console tab (`debugConsoleSection`): each segment and
 /// pane the build has shown or hidden, the header's order changed, live,
 /// on the `debugConsole` bean. The generator puts this module into the app
-/// only with the console (`spring.flutter.debug.console.enabled: true`)
+/// only with the console (`spring.flutter.debug.console.enabled`)
 /// and the panel (`spring.flutter.debug.enabled`, its parent): without
 /// either there is no code of it.
 @AutoConfigurationModule(
   build: AutoConfigurationBuild(
     'spring.flutter.debug.console.enabled',
-    whenMissing: BuildInclusion.never,
     parents: [AutoConfigurationBuild('spring.flutter.debug.enabled')],
   ),
 )
@@ -1334,7 +1304,7 @@ final BeanModule springBootStarterFlutterDebugBeansGraphAutoConfiguration =
 
 /// The debug console's `graph` pane (`debugGraphPane`) with the beans
 /// layer in it. The generator puts this module into the app only with the
-/// console (`spring.flutter.debug.console.enabled: true`), when
+/// console (`spring.flutter.debug.console.enabled`), when
 /// `spring.flutter.debug.console.panes` names `graph` or holds `*`, when
 /// and when `spring.flutter.debug.graph.layers` lets `beans` in (not set:
 /// it does).
@@ -1344,10 +1314,7 @@ final BeanModule springBootStarterFlutterDebugBeansGraphAutoConfiguration =
     'graph',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild.named(
         'spring.flutter.debug.graph.layers',
         'beans',
@@ -1558,7 +1525,7 @@ final BeanModule springBootStarterFlutterDebugNetworkAutoConfiguration =
 /// request and WebSocket of the network recorder, newest at the bottom.
 /// The generator puts this module into the app only when
 /// `spring.flutter.debug.console.panes` names `network` or holds `*`, with
-/// the console (`spring.flutter.debug.console.enabled: true`) and the
+/// the console (`spring.flutter.debug.console.enabled`) and the
 /// recorder (`spring.flutter.debug.network.enabled: true`) in the build;
 /// it makes the recorder and its journal too when the panel's Network tab
 /// has not.
@@ -1568,10 +1535,7 @@ final BeanModule springBootStarterFlutterDebugNetworkAutoConfiguration =
     'network',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild(
         'spring.flutter.debug.network.enabled',
         whenMissing: BuildInclusion.never,
@@ -1615,10 +1579,7 @@ springBootStarterFlutterDebugConsoleNetworkPaneAutoConfiguration = BeanModule(
     'net',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild(
         'spring.flutter.debug.network.enabled',
         whenMissing: BuildInclusion.never,
@@ -1743,10 +1704,7 @@ final BeanModule springBootStarterFlutterDebugLogsExportAutoConfiguration =
   build: AutoConfigurationBuild(
     'spring.flutter.debug.logs.export.enabled',
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
     ],
   ),
 )
@@ -2009,7 +1967,7 @@ final BeanModule springBootStarterFlutterDebugWidgetsGraphAutoConfiguration =
 
 /// The debug console's `graph` pane (`debugGraphPane`) with the widgets
 /// layer in it. The generator puts this module into the app only with the
-/// console (`spring.flutter.debug.console.enabled: true`), when
+/// console (`spring.flutter.debug.console.enabled`), when
 /// `spring.flutter.debug.console.panes` names `graph` or holds `*`, and
 /// when `spring.flutter.debug.graph.layers` lets `widgets` in (not set: it
 /// does).
@@ -2019,10 +1977,7 @@ final BeanModule springBootStarterFlutterDebugWidgetsGraphAutoConfiguration =
     'graph',
     whenMissing: BuildInclusion.never,
     parents: [
-      AutoConfigurationBuild(
-        'spring.flutter.debug.console.enabled',
-        whenMissing: BuildInclusion.never,
-      ),
+      AutoConfigurationBuild('spring.flutter.debug.console.enabled'),
       AutoConfigurationBuild.named(
         'spring.flutter.debug.graph.layers',
         'widgets',

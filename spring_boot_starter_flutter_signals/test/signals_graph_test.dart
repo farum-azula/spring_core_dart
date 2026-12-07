@@ -356,8 +356,8 @@ void main() {
       contains(
         "AutoConfigurationBuild.named('spring.flutter.debug.console.panes',"
         "'graph',whenMissing:BuildInclusion.never,parents:["
-        "AutoConfigurationBuild('spring.flutter.debug.console.enabled',"
-        'whenMissing:BuildInclusion.never,),'
+        "AutoConfigurationBuild('spring.flutter.debug.console.enabled'),"
+        ''
         "AutoConfigurationBuild.named('spring.flutter.debug.graph.layers',"
         "'signals',whenMissing:BuildInclusion.always,),],),)"
         'finalBeanModulespringBootStarterFlutterSignalsDebugGraphPaneAutoConfiguration',

@@ -687,8 +687,7 @@ void main() {
           'springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration',
         ),
         "AutoConfigurationBuild('spring.flutter.debug.logs.export.enabled', "
-        "parents: [AutoConfigurationBuild('spring.flutter.debug.console.enabled', "
-        'whenMissing: BuildInclusion.never)])',
+        "parents: [AutoConfigurationBuild('spring.flutter.debug.console.enabled')])",
       );
     });
 

@@ -137,8 +137,7 @@ void main() {
         ),
         "AutoConfigurationBuild.named('spring.flutter.debug.console.panes', "
         "'network', whenMissing: BuildInclusion.never, parents: ["
-        "AutoConfigurationBuild('spring.flutter.debug.console.enabled', "
-        'whenMissing: BuildInclusion.never), '
+        "AutoConfigurationBuild('spring.flutter.debug.console.enabled'), "
         "AutoConfigurationBuild('spring.flutter.debug.network.enabled', "
         'whenMissing: BuildInclusion.never)])',
       );
@@ -152,8 +151,7 @@ void main() {
         ),
         "AutoConfigurationBuild.named('spring.flutter.debug.console.segments', "
         "'net', whenMissing: BuildInclusion.never, parents: ["
-        "AutoConfigurationBuild('spring.flutter.debug.console.enabled', "
-        'whenMissing: BuildInclusion.never), '
+        "AutoConfigurationBuild('spring.flutter.debug.console.enabled'), "
         "AutoConfigurationBuild('spring.flutter.debug.network.enabled', "
         'whenMissing: BuildInclusion.never)])',
       );

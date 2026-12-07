@@ -215,7 +215,13 @@ final class PartTreeReader {
         firstRest ??= rest;
         final property = _resolve(rest, entity);
         if (property != null) {
-          return _part(property, kind, ignoreCase, allIgnoreCase);
+          return _part(
+            property,
+            kind,
+            ignoreCase,
+            allIgnoreCase,
+            keyword: keyword,
+          );
         }
       }
     }
@@ -235,11 +241,17 @@ final class PartTreeReader {
     PartTreeProperty property,
     PartKind kind,
     bool ignoreCase,
-    bool allIgnoreCase,
-  ) {
+    bool allIgnoreCase, {
+    String? keyword,
+  }) {
     _requireColumn(property, 'in a condition');
     final always = allIgnoreCase && kind.argumentCount > 0 && property.isString;
-    return PartModel(property.name, kind, ignoreCase: ignoreCase || always);
+    return PartModel(
+      property.name,
+      kind,
+      ignoreCase: ignoreCase || always,
+      keyword: keyword,
+    );
   }
 
   List<SortOrderModel> _parseOrder(String clause, PartTreeEntity entity) {

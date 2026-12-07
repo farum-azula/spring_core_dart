@@ -5,6 +5,7 @@ import 'package:spring_boot_starter_data/src/data_auto_configuration.dart'
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
+import '../example/spring_gen/example.spring.dart' as example;
 import 'repository/support/plain_store.dart';
 import 'support/app.dart';
 
@@ -179,17 +180,101 @@ void main() {
 
   test("beans of the application replace the starter's", () {
     final converter = EntityConverter();
-    final store = InMemoryDataStore(converter: converter, name: 'mine');
-    exampleRunner
-        .withBean<EntityConverter>(() => converter)
-        .withBean<InMemoryDataStore>(() => store)
-        .run((context) {
-          expect(context.startupFailure, isNull);
-          expect(context.getBean<EntityConverter>(), same(converter));
-          expect(context.getBean<InMemoryDataStore>(), same(store));
-          expect(context, hasSingleBean<EntityConverter>());
-          expect(context, hasSingleBean<InMemoryDataStore>());
-        });
+    exampleRunner.withBean<EntityConverter>(() => converter).run((context) {
+      expect(context.startupFailure, isNull);
+      expect(context.getBean<EntityConverter>(), same(converter));
+      expect(context, hasSingleBean<EntityConverter>());
+    });
+  });
+
+  group("an application's InMemoryDataStore", () {
+    BeanModule notes(InMemoryDataStore Function(DependencyResolver r) make) =>
+        BeanModule('notes', [
+          BeanDefinition<InMemoryDataStore>(
+            name: 'notesStore',
+            types: const [InMemoryDataStore, DataStore],
+            create: make,
+          ),
+        ]);
+
+    test('of another name is an extra store: the default store and the '
+        "transaction manager stay the starter's", () async {
+      await exampleRunner
+          .withUserConfiguration(
+            notes(
+              (r) => InMemoryDataStore(
+                converter: r.dependency<EntityConverter>(),
+                name: 'notes',
+              ),
+            ),
+          )
+          .runAsync((context) async {
+            expect(context.startupFailure, isNull);
+            final starter = context.getBeanByName('inMemoryDataStore');
+            final notesStore = context.getBeanByName('notesStore');
+            final factory = context.getBean<RepositoryFactory>();
+            expect(factory.stores['memory'], same(starter));
+            expect(factory.stores['notes'], same(notesStore));
+            final manager = context.getBean<PlatformTransactionManager>();
+            expect(
+              (manager as InMemoryTransactionManager).store,
+              same(starter),
+            );
+
+            // @Transactional (the primary manager) covers the default memory
+            // repositories: a rollback undoes their writes.
+            final books = context.getBean<BookRepository>();
+            await expectLater(
+              TransactionTemplate(manager).execute<void>((_) async {
+                await books.save(Book(title: 'Gone', year: 2000));
+                throw StateError('roll back');
+              }),
+              throwsStateError,
+            );
+            expect(await books.count(), 0);
+          });
+    });
+
+    test('named inMemoryDataStore replaces the default store', () async {
+      final mine = InMemoryDataStore(converter: EntityConverter());
+      await exampleRunner
+          .withUserConfiguration(
+            BeanModule('mine', [
+              BeanDefinition<InMemoryDataStore>(
+                name: 'inMemoryDataStore',
+                types: const [InMemoryDataStore, DataStore],
+                create: (_) => mine,
+              ),
+            ]),
+          )
+          .runAsync((context) async {
+            expect(context.startupFailure, isNull);
+            expect(context, hasSingleBean<InMemoryDataStore>());
+            expect(
+              context.getBean<RepositoryFactory>().stores['memory'],
+              same(mine),
+            );
+            final manager = context.getBean<PlatformTransactionManager>();
+            expect((manager as InMemoryTransactionManager).store, same(mine));
+          });
+    });
+
+    test('named memory under another bean name fails the start: two stores '
+        'would answer to memory', () async {
+      await exampleRunner
+          .withUserConfiguration(
+            notes((r) => InMemoryDataStore(converter: EntityConverter())),
+          )
+          .runAsync((context) async {
+            expect(
+              '${context.startupFailure}',
+              allOf(
+                contains("two stores are named 'memory'"),
+                contains('inMemoryDataStore'),
+              ),
+            );
+          });
+    });
   });
 
   test('a NamingStrategy bean names the tables', () {
@@ -223,6 +308,49 @@ void main() {
       });
     },
   );
+
+  group('an extra InMemoryDataStore in an application springBootTest '
+      'starts', () {
+    final glue = example.springApplication;
+    final app = springBootTest(
+      SpringApplication(
+        [
+          example.$application,
+          BeanModule('notes', [
+            BeanDefinition<InMemoryDataStore>(
+              name: 'notesStore',
+              types: const [InMemoryDataStore, DataStore],
+              create: (r) => InMemoryDataStore(
+                converter: r.dependency<EntityConverter>(),
+                name: 'notes',
+              ),
+            ),
+          ]),
+        ],
+        autoConfigurations: glue.autoConfigurations,
+        autoConfigurationMetadata: glue.autoConfigurationMetadata,
+      ),
+      properties: const {'spring.main.banner-mode': 'off'},
+    );
+
+    test('leaves the transactions of the default store to the primary '
+        'manager', () async {
+      final books = app.getBean<BookRepository>();
+      final before = await books.count();
+      await expectLater(
+        app.getBean<TransactionTemplate>().execute<void>((_) async {
+          await books.save(Book(title: 'Gone', year: 2000));
+          throw StateError('roll back');
+        }),
+        throwsStateError,
+      );
+      expect(await books.count(), before);
+      expect(
+        app.getBean<RepositoryFactory>().stores.keys,
+        containsAll(['memory', 'notes']),
+      );
+    });
+  });
 
   group('@EnableDataAuditing', () {
     test('the only AuditorAware and DateTimeProvider beans are used', () {
@@ -330,6 +458,25 @@ void main() {
                   (e) => '$e',
                   'message',
                   contains('not a DateTimeProvider'),
+                ),
+              ),
+            );
+          });
+      runner
+          .withUserConfiguration(
+            _auditing(
+              const EnableDataAuditing(auditorAwareRef: 'auditingSetup'),
+            ),
+          )
+          .withAutoConfiguration(springBootStarterDataAutoConfiguration)
+          .run((context) {
+            expect(
+              context,
+              hasFailed(
+                isA<BeanCreationException>().having(
+                  (e) => '$e',
+                  'message',
+                  contains('not an AuditorAware'),
                 ),
               ),
             );

@@ -220,8 +220,12 @@ class Author {
   (`spring.data.jdbc.schema=create`), with an index on its column.
   `@OnDelete(OnDeleteAction.x)` chooses the action: `noAction` (default),
   `restrict`, `cascade`, `setNull` (the property must be nullable) or
-  `setDefault` (the column gets no default yet, so it becomes null; a later
-  version checks the default exists). `@Unique()` and
+  `setDefault` (the property needs a constant default, the initializer of
+  its field, `int? publisherId = 1`, or the constant default of its
+  constructor parameter, which the schema writes as the column's
+  `DEFAULT`; a property without one stops the start, and a null default
+  needs a nullable property; the aggregate the default references must
+  exist when the delete happens). `@Unique()` and
   `@UniqueConstraint([...], name:)` become `UNIQUE` constraints
   (`uq_<table>_<columns>` by default).
 - `spring.data.jdbc.schema=validate` checks them against the database: an
@@ -361,6 +365,8 @@ Every way of Spring Data JDBC, on every store:
 ```dart
 @Table('orders')
 class Order {
+  Order({required this.item, this.id});
+
   @Id()
   @Sequence('order_seq') // PostgreSQL and the memory store have sequences
   int? id;
@@ -377,7 +383,7 @@ class Note {
 }
 
 @Configuration()
-class NoteIds {
+class NoteIdConfiguration {
   @Bean()
   IdGenerator idGenerator() => RandomIdGenerator(); // random version 4 UUIDs
 
@@ -658,8 +664,9 @@ sides of each):
 
 **Which store, in the log at start.** A data source's pool says it when it
 starts, at its first connection (at start with `schema: validate`, the
-default): `sqlite - Starting... (sqlite:file:library.db, max-size 4)`, then
-`sqlite - Start completed.` Repositories without a data source keep their
+default), with the data source's name (`default` for
+`spring.datasource`): `default - Starting... (sqlite:file:library.db,
+max-size 4)`, then `default - Start completed.` Repositories without a data source keep their
 data in memory, and the first of them says so once, at info:
 `memory - Starting... (in memory: the data lives until the application
 stops)` (logger `spring.data.memory.InMemoryDataStore`). An application
@@ -760,6 +767,35 @@ startup, but does not hold back early queries.
 | `spring.data.memory.lock-timeout` | `10s` | the in-memory store's wait for a row lock |
 | `spring.data.store` | `jdbc` with a primary data source, else `memory` | the store of the repositories without `@UseStore` and `@UseDataSource`: `memory`, `jdbc` or the name of another store; the build reads it too (see "Stores") |
 
+**The schema from the entities: `spring.data.jdbc.schema`.** Without
+migrations or scripts, the starter can build the tables from your
+`@Table` entities, or check them:
+
+| Value | At the start | When the context closes |
+|---|---|---|
+| `none` | nothing | nothing |
+| `validate` (default) | the entities' tables and columns must exist and fit, else the start fails naming each difference | nothing |
+| `create` | the missing tables are created (`CREATE TABLE IF NOT EXISTS`); tables already there, and their rows, stay | nothing |
+| `create-drop` | the entities' tables are **dropped and created anew**: every start begins with empty tables | the tables are dropped |
+
+`create-drop` is for development and tests. It drops at the start too,
+as Hibernate's does, because a run does not always close its context: a
+Flutter hot restart, a crash or a killed process leave the tables and
+their rows behind, and the next start would otherwise find them. A hot
+reload keeps the context, so the data stays. `create` never drops
+anything; Hibernate's `create` drops and recreates at every start, ours
+only adds what is missing. Neither runs with migrations or `spring.sql.init`
+scripts: the start fails naming the two owners of the schema.
+
+```yaml
+# lib/resources/application-debug.yml: an empty database at every start of
+# a debug build (an app without migrations); validate in the others.
+spring:
+  data:
+    jdbc:
+      schema: create-drop
+```
+
 **PostgreSQL.** List `postgres` (the `postgres` package is the application's
 dependency, never the starter's) and give a `postgresql://` URL, in the
 properties or as pasted from Spring Boot (`jdbc:postgresql://host/db`). The
@@ -839,21 +875,27 @@ depend on each other.
 values are logged at trace (`spring.jdbc.core.StatementCreatorUtils`), or at
 info with `spring.data.jdbc.show-parameters=true`, each with the name it is
 bound to: the column of a repository's `save`, derived query or `delete`, the
-`:name` of a `@Query`. The value of a name that looks secret (case and
-separators ignored, it contains `password`, `passwd`, `passphrase`, `secret`,
-`credential`, `token`, `apikey`, `privatekey`, `accesskey`, `signingkey` or
-`encryptionkey`, or one of its words is `pwd` or `key`: `password_hash`,
-`apiToken`, `clientSecret`, `sslpassword`, `privatekey`; not `monkey`,
-`keyword`, `tokenizer` or `secretary`) is written
-`******`, in the repository's method line too. A value bound without a name
+`:name` of a `@Query`. The value of a name that looks secret is written
+`******`, in the repository's method line too. Case and separators are
+ignored; a name looks secret when, written together, it contains
+`password`, `passwd`, `passphrase`, `passcode`, `secret`, `credential`,
+`token`, `apikey`, `privatekey`, `accesskey`, `signingkey`,
+`encryptionkey`, `sessionid`, `connectionstring`, `mnemonic`,
+`seedphrase`, `clientassertion` or `codeverifier`; when one of its words
+is `pwd` or `key`; or when its last word is `jwt`, `bearer`,
+`authorization`, `cookie`, `session`, `dsn`, `otp`, `pin`, `cvv`, `cvc`,
+`hmac`, `assertion` or `verifier`. So `password_hash`, `apiToken`,
+`clientSecret`, `sslpassword`, `privatekey` and `card_pin` are masked;
+`monkey`, `keyword`, `tokenizer`, `secretary`, `pin_hint` and
+`session_timeout` are not. A value bound without a name
 (a plain list given to a `JdbcTemplate`) cannot be told from a secret: it is
 shown at trace, as Spring does, and masked when `show-parameters` puts it at
 info. A password of the URL's user info is never logged, and neither is the
 value of a query parameter whose name looks secret
 (`?password=…`, `sslpassword`, `token`): the pool's "Starting..." line and
 every message about a URL show `password=******`. Names that do not look
-secret but hold one (`pw`, `pin`) are not masked: name columns so the rule
-sees them, or keep trace off in production.
+secret but hold one (`pw`, `pin_code`) are not masked: name columns so the
+rule sees them, or keep trace off in production.
 
 **Input from requests.** A `Sort` or a `Pageable` built from request
 parameters never reaches the SQL as text: sort properties are entity
@@ -1054,6 +1096,12 @@ store with a `@UseDataSource`; else `spring.data.store` (`memory`, `jdbc`
 or the name of any other store) when it is set; else `jdbc` with a primary
 data source and `memory` without. A name of no store fails the start with
 the stores there are.
+
+The starter's in-memory store is the bean `inMemoryDataStore`; a bean of
+that name replaces it. Any other `InMemoryDataStore` bean is an extra store
+that `@UseStore('<its name>')` selects: the default `memory` store and the
+primary `transactionManager` stay the starter's, and two stores of one name
+fail the start.
 
 **Checked by the build.** A package describes its store to the build with
 a constant in (or exported by) its `lib/spring_auto_configuration.dart`,

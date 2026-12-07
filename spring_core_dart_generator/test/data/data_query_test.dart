@@ -206,14 +206,14 @@ void main() {
       _Case(
         "@Query('select 1', rowMapper: wrongMapper) "
             'Future<List<int>> badMapper();',
-        'BookRepository.badMapper: the rowMapper is a int Function(int): it '
+        'BookRepository.badMapper: the rowMapper is an int Function(int): it '
             'must be a function that takes a JdbcRow (a static method or a '
             'top-level function)',
       ),
       _Case(
         "@Query('select 1', resultSetExtractor: mapper) "
             'Future<List<int>> badExtractor();',
-        'BookRepository.badExtractor: the resultSetExtractor is a '
+        'BookRepository.badExtractor: the resultSetExtractor is an '
             'Object? Function(JdbcRow): it must be a function that takes a '
             'JdbcResult (a static method or a top-level function)',
       ),

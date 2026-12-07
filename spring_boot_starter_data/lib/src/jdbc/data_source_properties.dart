@@ -284,8 +284,8 @@ final class DataSourceProperties {
     if (matching.length > 1) {
       final names = (matching.map((d) => d.name).toList()..sort()).join(', ');
       throw DataSourceConfigurationException(
-        '${prefix}url is $safeUrl, and $names all handle the scheme '
-        '"$scheme"',
+        '${prefix}url is $safeUrl, and more than one driver handles the '
+        'scheme "$scheme": $names',
         property: '${prefix}url',
         action:
             'Choose the driver with ${prefix}driver (one of $names), or '

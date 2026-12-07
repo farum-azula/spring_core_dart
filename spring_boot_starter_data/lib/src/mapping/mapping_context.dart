@@ -2,6 +2,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 
 import 'package:spring_boot_starter_data/src/annotations.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
+import 'package:spring_boot_starter_data/src/indefinite_article.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_introspection.dart';
 import 'package:spring_boot_starter_data/src/mapping/naming_strategy.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
@@ -515,10 +516,12 @@ class RelationalMappingContext {
         isAggregateReference
             ? '$where is an AggregateReference<${introspection.className}, '
                   '${idType.type}>, but ${introspection.className}.${id.name} '
-                  'is a $actual: the id type must be $actual'
+                  'is ${IndefiniteArticle.before(actual)}: the id type must be '
+                  '$actual'
             : '$where is a @Reference(${introspection.className}) of type '
                   '${idType.type}, but ${introspection.className}.${id.name} '
-                  'is a $actual: the property must be a $actual',
+                  'is ${IndefiniteArticle.before(actual)}: the property must '
+                  'be ${IndefiniteArticle.before(actual)}',
       );
     }
   }

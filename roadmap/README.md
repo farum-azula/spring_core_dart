@@ -306,9 +306,15 @@ What comes next, in order:
    apps, the parts of starters only development needs, and
    `@SpringBootApplication(exclude:)` decided by the build (today an
    excluded module stays in the code and only registers no beans).
+20. **TOML config files** (the owner, 6 December 2026;
+   [toml_config.md](toml_config.md)): `application.toml` next to
+   `.properties` and YAML, read by the start and by the generator alike;
+   a TOML parser of our own; styles that inherit in TOML, which has no
+   anchors.
 
 | File | Package | Status |
 |---|---|---|
+| [toml_config.md](toml_config.md) | `spring_core_dart`, `spring_boot_dart`, generator | planned: `application.toml` beside `.properties` and YAML, a parser of our own, read at start and at build time |
 | [generator_by_starter.md](generator_by_starter.md) | generator | planned, as soon as possible: a module per starter (folder, one interface to the core, runs only with its starter), tests per part, the generated code unchanged |
 | [generated_code_performance.md](generated_code_performance.md) | generator, all packages | planned, a release of its own: faster and smaller generated code, incremental output per library (with the editor metadata per starter and properties typed in code instead of the hand file), per-platform branches, `docs/codegen.md` |
 | [spring_core_dart.md](spring_core_dart.md) | `spring_core_dart`, generator | JSON next steps, Jakarta annotations under question (incremental generation moved to [generated_code_performance.md](generated_code_performance.md)) |

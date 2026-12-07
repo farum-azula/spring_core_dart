@@ -1,6 +1,6 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
-
 import 'package:spring_boot_starter_data/src/annotations.dart';
+import 'package:spring_boot_starter_data/src/exceptions.dart';
 import 'package:spring_boot_starter_data/src/jdbc/data_source.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sql_logging.dart';
 import 'package:spring_boot_starter_data/src/mapping/auditing.dart';
@@ -80,7 +80,8 @@ final class RepositoryFactory {
   /// the [stores] there are (each under its `name`); [auditing] fills the
   /// audit properties when given.
   ///
-  /// The store named `memory` is made when [stores] holds none.
+  /// The store named `memory` is made when [stores] holds none. Two stores
+  /// of one name are an [InvalidDataAccessApiUsageException].
   RepositoryFactory({
     required this.mappingContext,
     required this.converter,
@@ -95,7 +96,7 @@ final class RepositoryFactory {
     this.beanFactory,
     EntityCallbacks? callbacks,
     EntityLifecycleEventDelegate? events,
-  }) : stores = {for (final store in stores) store.name: store},
+  }) : stores = _byName(stores),
        callbacks =
            callbacks ??
            (beanFactory == null
@@ -116,6 +117,22 @@ final class RepositoryFactory {
       'memory',
       () => InMemoryDataStore(converter: converter),
     );
+  }
+
+  static Map<String, DataStore> _byName(Iterable<DataStore> stores) {
+    final byName = <String, DataStore>{};
+    for (final store in stores) {
+      if (byName[store.name] case final other? when !identical(other, store)) {
+        throw InvalidDataAccessApiUsageException(
+          "two stores are named '${store.name}' (${other.runtimeType} and "
+          '${store.runtimeType}): give each DataStore bean a name of its '
+          "own. The starter's in-memory store is the bean inMemoryDataStore: "
+          'a bean of that name replaces it',
+        );
+      }
+      byName[store.name] = store;
+    }
+    return byName;
   }
 
   /// The key of the primary data source in [jdbcDataSources]: the one a
