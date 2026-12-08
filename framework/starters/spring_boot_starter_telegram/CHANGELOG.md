@@ -1,3 +1,7 @@
+## Unreleased
+
+- Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
+
 ## 0.11.2
 
 - Fix: a `BotRouter` function that returns a `Stream` (`async*`) sends each reply as it comes; it stopped the start ("no return value handler takes"), since the router describes a result without its elements: the elements are the first type of a built-in reply they all are.
