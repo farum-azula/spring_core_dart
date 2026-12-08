@@ -45,15 +45,8 @@ class _$TelegramWebhookConfigurationConfiguration
     _i5.TelegramBotProperties properties,
     _i6.TelegramMessageHandler handler,
     _i2.ListableBeanFactory beanFactory,
-    _i2.Environment environment,
   ) {
-    final _$args = <Object?>[
-      client,
-      properties,
-      handler,
-      beanFactory,
-      environment,
-    ];
+    final _$args = <Object?>[client, properties, handler, beanFactory];
     this._$arguments[r'webhookUpdateSource'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'webhookUpdateSource')
@@ -71,7 +64,6 @@ class _$TelegramWebhookConfigurationConfiguration
         (_$args[1] as _i5.TelegramBotProperties),
         (_$args[2] as _i6.TelegramMessageHandler),
         (_$args[3] as _i2.ListableBeanFactory),
-        (_$args[4] as _i2.Environment),
       );
     }
     return super.webhookUpdateSource(
@@ -79,7 +71,6 @@ class _$TelegramWebhookConfigurationConfiguration
       r.dependency<_i5.TelegramBotProperties>(name: r'properties'),
       r.dependency<_i6.TelegramMessageHandler>(name: r'handler'),
       r.dependency<_i2.ListableBeanFactory>(name: r'beanFactory'),
-      r.dependency<_i2.Environment>(name: r'environment'),
     );
   }
 
@@ -171,7 +162,6 @@ _i2.BeanModule get $telegramWebhookBeans => _i2.BeanModule(
         _i2.Dependency(_i5.TelegramBotProperties, name: r'properties'),
         _i2.Dependency(_i6.TelegramMessageHandler, name: r'handler'),
         _i2.Dependency(_i2.ListableBeanFactory, name: r'beanFactory'),
-        _i2.Dependency(_i2.Environment, name: r'environment'),
       ],
       create: (r) =>
           (r.dependency<_i1.TelegramWebhookConfiguration>(

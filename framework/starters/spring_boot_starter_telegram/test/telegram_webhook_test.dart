@@ -41,7 +41,6 @@ void main() {
     String? url,
     bool register = true,
     List<String> allowedNetworks = WebhookUpdateSource.defaultNetworks,
-    String contextPath = '',
   }) {
     telegram = FakeTelegram();
     bot = _Bot();
@@ -62,7 +61,6 @@ void main() {
     final source = WebhookUpdateSource(
       client,
       secretToken: _secret,
-      contextPath: contextPath,
       url: url,
       register: register,
       allowedNetworks: allowedNetworks,
@@ -307,33 +305,15 @@ void main() {
       expect(logs.messages, contains(startsWith('The webhook url ends in')));
     });
 
-    test('a url that ends in the context path and the path (a function '
-        "behind its platform's prefix): no warning", () async {
-      webhook(
-        [],
-        url: 'https://ref.supabase.co/functions/v1/bot/telegram',
-        contextPath: '/bot',
-      );
+    test("a url that ends in the bot's path, behind a prefix (a Supabase "
+        'function): no warning', () async {
+      webhook([], url: 'https://ref.supabase.co/functions/v1/bot/telegram');
       await Future<void>.delayed(Duration.zero);
       expect(
         logs.messages.where((m) => m.startsWith('The webhook url ends in')),
         isEmpty,
       );
       expect(telegram.callsOf('setWebhook'), hasLength(1));
-    });
-
-    test('a url without the context path: a warning naming the whole '
-        'path', () async {
-      webhook(
-        [],
-        url: 'https://bot.example.com/telegram',
-        contextPath: '/bot',
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(
-        logs.messages,
-        contains(contains('the bot answers /bot/telegram')),
-      );
     });
 
     test('a bad secret or path is refused', () {
@@ -355,7 +335,6 @@ void main() {
     Future<Object?> failureOf(
       List<String> properties, {
       bool server = true,
-      String contextPath = '',
     }) async {
       Object? failure;
       var runner = const ApplicationContextRunner()
@@ -382,7 +361,6 @@ void main() {
         if (failure == null) {
           final source = context.getBean<WebhookUpdateSource>();
           expect(source.path, '/hook');
-          expect(source.contextPath, contextPath);
           expect(context.getBean<HandlerMapping>(), same(source));
         }
       });
@@ -395,17 +373,6 @@ void main() {
           'spring.telegram.bot.webhook.secret-token=$_secret',
           'spring.telegram.bot.webhook.path=/hook',
         ]),
-        isNull,
-      );
-    });
-
-    test('server.context-path comes before the path', () async {
-      expect(
-        await failureOf([
-          'spring.telegram.bot.webhook.secret-token=$_secret',
-          'spring.telegram.bot.webhook.path=/hook',
-          'server.context-path=bot/',
-        ], contextPath: '/bot'),
         isNull,
       );
     });

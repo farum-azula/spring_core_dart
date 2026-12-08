@@ -447,9 +447,8 @@ build fails without it), Telegram posts to `/telegram`: calls from
 outside Telegram's networks are `403`, without the secret `401`; the
 update is answered `200` once handled, with the last call of the answer
 in the response. The start sets the webhook; the stop leaves it. The
-url must end in the path the bot answers, after `server.context-path`
-(a proxy or a platform may strip a prefix before it); a start warns
-when it does not.
+url must end in the path the bot answers (a proxy, a context path or a
+platform may come before it); a start warns when it does not.
 
 ### In a Supabase Edge Function
 

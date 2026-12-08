@@ -39,7 +39,6 @@ final class WebhookUpdateSource
     this.client, {
     required this.secretToken,
     this.path = '/telegram',
-    this.contextPath = '',
     this.url,
     this.register = true,
     List<String> allowedNetworks = defaultNetworks,
@@ -85,13 +84,8 @@ final class WebhookUpdateSource
   /// The secret Telegram sends with each call.
   final String secretToken;
 
-  /// The path Telegram posts to, within [contextPath].
+  /// The path Telegram posts to.
   final String path;
-
-  /// The server's context path (`server.context-path`; a function's own
-  /// path on a platform such as Supabase's `/<name>`), before [path]:
-  /// the url set with `setWebhook` ends in both.
-  final String contextPath;
 
   /// The public address set with `setWebhook`; `null`: not set.
   final String? url;
@@ -140,14 +134,14 @@ final class WebhookUpdateSource
       );
       return;
     }
-    // A url that ends in the bot's path reaches it through a proxy or a
-    // platform that strips its own prefix (Supabase's /functions/v1).
-    final answered = '$contextPath$path';
+    // A url that ends in the bot's path reaches it through a proxy, a
+    // context path or a platform that strips its own prefix (a Supabase
+    // function's /functions/v1/<name>).
     if (Uri.tryParse(url)?.path case final urlPath?
-        when !urlPath.endsWith(answered)) {
+        when !urlPath.endsWith(path)) {
       _log.warning(
-        'The webhook url ends in $urlPath, the bot answers $answered: a '
-        'proxy must forward one to the other',
+        'The webhook url ends in $urlPath, the bot answers $path: a proxy '
+        'must forward one to the other',
       );
     }
     await client.setWebhook(
