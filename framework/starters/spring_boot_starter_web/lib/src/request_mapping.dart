@@ -320,6 +320,7 @@ final class RequestMappingHandlerMapping
         }
       }
     }
+    _validateGlobalCors(problems);
     if (problems.isNotEmpty) {
       // An interface's problem comes with each of its methods: once.
       final distinct = {...problems};
@@ -570,8 +571,8 @@ final class RequestMappingHandlerMapping
       } on StateError {
         problems.add(
           '${handler.description}: @CrossOrigin($attribute: true) needs '
-          'origins or originPatterns (all origins, "*", cannot be allowed '
-          '$why)',
+          'origins or originPatterns that name the sites (all origins, "*" '
+          'or a pattern that takes any site, cannot be allowed $why)',
         );
       }
     }
@@ -1657,6 +1658,11 @@ final class RequestMappingHandlerMapping
   }) {
     if (corsConfigurationSource?.getCorsConfiguration(request)
         case final bean?) {
+      if (validate) {
+        bean
+          ..validateAllowCredentials()
+          ..validateAllowPrivateNetwork();
+      }
       return bean;
     }
     final global = corsSource?.getCorsConfiguration(request);
@@ -1674,6 +1680,34 @@ final class RequestMappingHandlerMapping
     return config;
   }
 
+  // The global rules known at startup (the WebMvcConfigurer mappings, a
+  // UrlBasedCorsConfigurationSource bean), checked as a handler's
+  // @CrossOrigin is: "*" or a pattern that takes any site with
+  // credentials or a private network fails the start, not each request.
+  // A source of another kind decides per request, and is checked then.
+  void _validateGlobalCors(List<String> problems) {
+    for (final (name, source) in [
+      ('corsConfigurationSource', corsConfigurationSource),
+      ('WebMvcConfigurer.addCorsMappings', corsSource),
+    ]) {
+      if (source is! UrlBasedCorsConfigurationSource) {
+        continue;
+      }
+      for (final (pattern, config) in source.configurations) {
+        for (final validate in [
+          config.validateAllowCredentials,
+          config.validateAllowPrivateNetwork,
+        ]) {
+          try {
+            validate();
+          } on StateError catch (error) {
+            problems.add('CORS of $name for $pattern: ${error.message}');
+          }
+        }
+      }
+    }
+  }
+
   // The rules for a request no handler of the router takes: the bean's
   // where it has some, else the global rules.
   CorsConfiguration? _globalCors(
@@ -1682,6 +1716,11 @@ final class RequestMappingHandlerMapping
   }) {
     if (corsConfigurationSource?.getCorsConfiguration(request)
         case final bean?) {
+      if (validate) {
+        bean
+          ..validateAllowCredentials()
+          ..validateAllowPrivateNetwork();
+      }
       return bean;
     }
     final config = corsSource?.getCorsConfiguration(request);

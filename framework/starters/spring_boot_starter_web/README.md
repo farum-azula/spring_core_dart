@@ -1405,9 +1405,11 @@ checks), even if the browser sent no pre-flight. `allowPrivateNetwork`
 office network called from a public site) answers a pre-flight with
 `Access-Control-Request-Private-Network: true` with
 `Access-Control-Allow-Private-Network: true`; like `allowCredentials`,
-it cannot go with all origins (`*`): `@CrossOrigin` stops the startup,
-a mapping fails every request to its paths (500) and a bean every
-cross-origin one, as in Spring.
+it cannot go with all origins (`*`, or a pattern that takes any site):
+`@CrossOrigin`, the `addCorsMappings` rules and a
+`UrlBasedCorsConfigurationSource` bean stop the startup; a source of
+your own, which decides per request, fails each cross-origin request
+with such rules (500).
 
 **Behind a proxy that terminates TLS** (or that changes the host or the
 port), the server sees `http` and its own address unless
@@ -1442,7 +1444,11 @@ handshakes with it too):
   `localhost` origin), and a port list at the end takes the ports listed
   (`http://localhost:[3000,3001]`) or, with `[*]`, any port or none
   (`http://localhost:[*]` takes `http://localhost` too). The origin is
-  echoed back, so patterns work with `allowCredentials`.
+  echoed back, so patterns that name the sites work with
+  `allowCredentials`. A pattern that takes any site (`*`, `https://*`,
+  `*://*`, `*.*`) does not: it would echo the origin of every page, so
+  any site could read the answers with the user's cookies. Spring
+  allows it; here it stops the startup like `*` in `origins`.
 - A value may list several, separated by commas
   (`'https://a.example, https://b.example'`, handy when it comes from one
   property), and a trailing `/` is ignored, in the values and in the
@@ -1451,7 +1457,8 @@ handshakes with it too):
 As in Spring, `https://*.example.com` also takes
 `https://evil.com/.example.com`: no browser sends such an `Origin`, and
 the CORS answer binds browsers only (any other client sends what it
-likes). Two differences from Spring:
+likes). Three differences from Spring (the third above: no pattern that
+takes any site with credentials):
 
 - An `Origin` longer than 1024 characters is refused
   (`AllowedOrigins.maxOriginLength`; a real origin is under 300: a host
@@ -1473,7 +1480,11 @@ Spring's default markers: `@CrossOrigin(methods: ['PUT'])` on a handler
 under `/api/**` keeps the global origins, and adds `PUT` to the global
 methods. `@CrossOrigin(allowCredentials: true)` without `origins` or
 `originPatterns` stops the startup, as in Spring (all origins cannot be
-allowed with credentials), and so does `allowPrivateNetwork: true`.
+allowed with credentials), and so does `allowPrivateNetwork: true`;
+here also with `originPatterns: ['*']` or another pattern that takes
+any site. The global rules of the `addCorsMappings` mappings and of a
+`UrlBasedCorsConfigurationSource` bean are checked at the start the
+same way, so such a mistake shows before the first request.
 
 Pre-flight requests (`OPTIONS` with `Origin` and
 `Access-Control-Request-Method`) are answered for mapped paths, never

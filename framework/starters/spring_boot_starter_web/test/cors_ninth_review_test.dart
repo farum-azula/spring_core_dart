@@ -350,24 +350,6 @@ void main() {
       expect(pattern.headers['Access-Control-Allow-Private-Network'], 'true');
     });
 
-    test('with "*" in the global origins every request to the path fails '
-        '(500), as Spring validates the configuration', () async {
-      for (final headers in [
-        const <String, String>{},
-        {'Origin': _shop},
-      ]) {
-        expect(
-          (await send(HttpMethod.get, '/pnstar/x', headers)).statusCode,
-          500,
-          reason: '$headers',
-        );
-      }
-      expect(
-        (await preFlight('/pnstar/x', 'GET', headers: pna)).statusCode,
-        500,
-      );
-    });
-
     test('CorsConfiguration: combine, checkOrigin and the validations', () {
       final global = CorsConfiguration(
         allowedOrigins: [_shop],
@@ -823,10 +805,6 @@ final class _Cors with WebMvcConfigurer {
         .addMapping('/pnoff/**')
         .allowedOrigins([_shop])
         .allowPrivateNetwork(true);
-    registry
-        .addMapping('/pnstar/**')
-        .allowedOrigins(['*'])
-        .allowPrivateNetwork(true);
   }
 }
 
@@ -929,7 +907,6 @@ final _module = BeanModule('cors_ninth_review', [
           allowCredentials: true,
         ),
       ]),
-      _map<_Pn>('star', (b) => b.pn, const [GetMapping('/pnstar/x')]),
       _map<_Pn>('exp', (b) => b.pn, const [
         GetMapping('/pnexp/x'),
         CrossOrigin(origins: [_shop], exposedHeaders: ['X-Total']),

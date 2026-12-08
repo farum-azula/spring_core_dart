@@ -20,6 +20,8 @@ String? check(
 ).checkOrigin(origin, allowCredentials: allowCredentials);
 
 void main() {
+  _anySitePatterns();
+
   group('allowedOrigins, as Spring', () {
     test('compared without case; the origin is echoed as sent', () {
       const shop = ['https://shop.example'];
@@ -243,16 +245,12 @@ void main() {
       expect(check('null', patterns: ['null']), 'null');
     });
 
-    test('a pattern "*" echoes any origin, also with credentials', () {
+    test('a pattern "*" echoes any origin', () {
       expect(
         check('https://anything.example', patterns: ['*']),
         'https://anything.example',
       );
       expect(check('null', patterns: ['*']), 'null');
-      expect(
-        check('https://x.example', patterns: ['*'], allowCredentials: true),
-        'https://x.example',
-      );
     });
 
     test('commas split patterns, not port lists', () {
@@ -485,4 +483,88 @@ RegExp? _reference(String pattern) {
   }
   regex.write(r'$');
   return RegExp(regex.toString());
+}
+
+void _anySitePatterns() {
+  // Spring echoes any origin for these with credentials; this framework
+  // refuses them, as any site could read the answers with the user's
+  // cookies.
+  group('a pattern that takes any site, with credentials', () {
+    for (final pattern in [
+      '*',
+      '**',
+      'https://*',
+      'http://*',
+      '*://*',
+      '*.*',
+      'https://*:[*]',
+      'http*',
+    ]) {
+      test('"$pattern" is refused with credentials, allowed without', () {
+        expect(
+          AllowedOrigins(allowedOriginPatterns: [pattern])
+              .allowsAnyOriginByPattern,
+          isTrue,
+        );
+        expect(
+          () => check(
+            'https://evil.example',
+            patterns: [pattern],
+            allowCredentials: true,
+          ),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('pattern that takes any site'),
+            ),
+          ),
+        );
+        expect(
+          [
+            check('https://evil.example', patterns: [pattern]),
+            check('http://evil.example', patterns: [pattern]),
+          ].nonNulls,
+          isNotEmpty,
+        );
+      });
+    }
+
+    test('patterns that name the sites keep working with credentials', () {
+      for (final pattern in [
+        'https://*.shop.example',
+        '*.shop.example',
+        'http://localhost:[*]',
+        'http://localhost:[3000,3001]',
+        '*localhost*',
+        'https://shop.example',
+      ]) {
+        expect(
+          AllowedOrigins(allowedOriginPatterns: [pattern])
+              .allowsAnyOriginByPattern,
+          isFalse,
+          reason: pattern,
+        );
+      }
+      expect(
+        check(
+          'https://eu.shop.example',
+          patterns: ['https://*.shop.example'],
+          allowCredentials: true,
+        ),
+        'https://eu.shop.example',
+      );
+    });
+
+    test('one such pattern among others is enough to refuse', () {
+      expect(
+        () => check(
+          'https://eu.shop.example',
+          patterns: ['https://*.shop.example, https://*'],
+          allowCredentials: true,
+        ),
+        throwsStateError,
+      );
+    });
+  });
 }

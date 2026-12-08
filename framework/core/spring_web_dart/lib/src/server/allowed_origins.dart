@@ -79,16 +79,36 @@ final class AllowedOrigins {
   /// Whether [allowedOrigins] holds `*`, which allows every origin.
   bool get allowsAnyOrigin => allowedOrigins.contains(_all);
 
+  /// Whether a pattern of [allowedOriginPatterns] takes any site: `*`,
+  /// `https://*`, `*://*`, `*.*` and the like, which echo the origin of
+  /// whatever page calls. A pattern that names a family of sites
+  /// (`https://*.shop.example`, `http://localhost:[*]`) does not.
+  ///
+  /// Such a pattern cannot be combined with credentials: any site could
+  /// then read the answers with the user's cookies (Spring allows it; this
+  /// framework does not).
+  late final bool allowsAnyOriginByPattern = _patterns.any(
+    (pattern) => _anySite.any(pattern.matches),
+  );
+
+  // Origins of no real site (`.invalid`, RFC 2606): a pattern that takes
+  // one of them takes any site.
+  static const _anySite = [
+    'https://any-site.invalid',
+    'http://any-site.invalid',
+  ];
+
   /// The `Access-Control-Allow-Origin` value for a request from [origin]:
   /// `*` when [allowedOrigins] holds `*`, else [origin] itself (as given,
   /// with its trailing `/` if any) when it is in [allowedOrigins] or
   /// matches a pattern, and `null` when it is not allowed, or blank.
   ///
-  /// Throws a [StateError] when [allowedOrigins] holds `*` and
-  /// [allowCredentials] is true: browsers refuse
-  /// `Access-Control-Allow-Origin: *` with credentials, so list the
-  /// origins or use [allowedOriginPatterns]. A `*` pattern echoes the
-  /// origin instead, and so works with credentials.
+  /// Throws a [StateError] when [allowCredentials] is true and
+  /// [allowedOrigins] holds `*` (browsers refuse
+  /// `Access-Control-Allow-Origin: *` with credentials) or a pattern takes
+  /// any site ([allowsAnyOriginByPattern]: it would echo every origin, so
+  /// any site could read the answers with the user's cookies). List the
+  /// origins, or use patterns that name the sites.
   ///
   /// An origin longer than [maxOriginLength] characters is not allowed,
   /// whatever the configuration.
@@ -99,6 +119,9 @@ final class AllowedOrigins {
       return null;
     }
     final toCheck = _trimTrailingSlash(origin);
+    if (allowCredentials && allowsAnyOriginByPattern) {
+      throw StateError(anyOriginPatternWithCredentials);
+    }
     if (allowedOrigins.isNotEmpty) {
       if (allowsAnyOrigin) {
         if (allowCredentials) {
@@ -136,6 +159,15 @@ final class AllowedOrigins {
   static const int maxOriginLength = 1024;
 
   static const _all = '*';
+
+  /// The message of the [StateError] for a pattern that takes any site
+  /// next to credentials.
+  static const anyOriginPatternWithCredentials =
+      'When allowCredentials is true, allowedOriginPatterns cannot hold a '
+      'pattern that takes any site ("*", "https://*", ...): it would echo '
+      'the origin of every page, so any site could read the answers with '
+      "the user's cookies; list the origins or use patterns that name the "
+      'sites ("https://*.shop.example").';
 
   static String _trimTrailingSlash(String origin) =>
       origin.endsWith('/') ? origin.substring(0, origin.length - 1) : origin;

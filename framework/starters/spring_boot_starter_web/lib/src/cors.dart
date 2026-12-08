@@ -101,7 +101,9 @@ final class CorsConfiguration {
   /// `[*]`, any port or none (`http://localhost:[3000,3001]`,
   /// `http://localhost:[*]`). Commas and a trailing `/` as in
   /// [allowedOrigins]. The matched origin itself is echoed back, so
-  /// patterns work with [allowCredentials]. See [AllowedOrigins], and its
+  /// patterns that name the sites work with [allowCredentials]; one that
+  /// takes any site (`*`, `https://*`) does not, nor with
+  /// [allowPrivateNetwork]. See [AllowedOrigins], and its
   /// one difference from Spring (an origin longer than 1024 characters is
   /// never allowed).
   final List<String> allowedOriginPatterns;
@@ -253,12 +255,14 @@ final class CorsConfiguration {
   /// [allowCredentials] or [allowPrivateNetwork] is true: browsers refuse
   /// the first combination, and the second would open a private network
   /// to every site, so list the origins or use [allowedOriginPatterns].
+  /// The same for a pattern that takes any site
+  /// ([AllowedOrigins.allowsAnyOriginByPattern]).
   String? checkOrigin(String origin) {
     final allowed = _allowed.checkOrigin(
       origin,
       allowCredentials: allowCredentials ?? false,
     );
-    if (allowed == '*') {
+    if (allowed == '*' || _allowed.allowsAnyOriginByPattern) {
       validateAllowPrivateNetwork();
     }
     return allowed;
@@ -266,18 +270,28 @@ final class CorsConfiguration {
 
   /// Throws a [StateError] when [allowCredentials] is true and
   /// [allowedOrigins] holds `*` (in any of its comma-separated values):
-  /// the `Access-Control-Allow-Origin` header cannot be `*` then. The
-  /// router checks a handler's configuration at startup, and every
-  /// configuration it applies before it handles the request, as Spring.
+  /// the `Access-Control-Allow-Origin` header cannot be `*` then. Also
+  /// when a pattern takes any site
+  /// ([AllowedOrigins.allowsAnyOriginByPattern]): it would echo every
+  /// origin, so any site could read the answers with the user's cookies
+  /// (Spring allows that pattern). The router checks the configuration of
+  /// each handler and of a [UrlBasedCorsConfigurationSource] at startup,
+  /// and every configuration it applies before it handles the request.
   ///
   /// Spring (Java): `validateAllowCredentials`.
   void validateAllowCredentials() {
-    if ((allowCredentials ?? false) && _allowed.allowsAnyOrigin) {
+    if (!(allowCredentials ?? false)) {
+      return;
+    }
+    if (_allowed.allowsAnyOrigin) {
       throw StateError(
         'When allowCredentials is true, allowedOrigins cannot contain "*" '
         '(the Access-Control-Allow-Origin header cannot be "*" then); list '
         'the origins or use allowedOriginPatterns.',
       );
+    }
+    if (_allowed.allowsAnyOriginByPattern) {
+      throw StateError(AllowedOrigins.anyOriginPatternWithCredentials);
     }
   }
 
@@ -287,11 +301,13 @@ final class CorsConfiguration {
   ///
   /// Spring (Java): `validateAllowPrivateNetwork`.
   void validateAllowPrivateNetwork() {
-    if ((allowPrivateNetwork ?? false) && _allowed.allowsAnyOrigin) {
+    if ((allowPrivateNetwork ?? false) &&
+        (_allowed.allowsAnyOrigin || _allowed.allowsAnyOriginByPattern)) {
       throw StateError(
         'When allowPrivateNetwork is true, allowedOrigins cannot contain "*" '
-        '(every site could reach the private network); list the origins or '
-        'use allowedOriginPatterns.',
+        'nor allowedOriginPatterns a pattern that takes any site (every '
+        'site could reach the private network); list the origins or use '
+        'patterns that name the sites.',
       );
     }
   }
@@ -438,6 +454,13 @@ final class UrlBasedCorsConfigurationSource implements CorsConfigurationSource {
     String pattern,
     CorsConfiguration configuration,
   ) => _configurations.add((PathPattern.parse(pattern), configuration));
+
+  /// The registered configurations by their path pattern, in the order
+  /// they were registered; the router checks them at startup.
+  Iterable<(String, CorsConfiguration)> get configurations => [
+    for (final (pattern, configuration) in _configurations)
+      (pattern.pattern, configuration),
+  ];
 
   @override
   CorsConfiguration? getCorsConfiguration(ServerHttpRequest request) {

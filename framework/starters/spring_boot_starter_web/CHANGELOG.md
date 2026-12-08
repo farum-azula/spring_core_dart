@@ -1,5 +1,7 @@
 ## Unreleased
 
+- **Breaking:** CORS refuses a pattern that takes any site (`originPatterns: ['*']`, `https://*`, ...) with `allowCredentials` or `allowPrivateNetwork`, as it refused `*` in the origins: `@CrossOrigin` fails the start. Spring allows it, but any site could then read the answers with the user's cookies.
+- The global CORS rules known at startup, the `WebMvcConfigurer.addCorsMappings` mappings and a `UrlBasedCorsConfigurationSource` bean named `corsConfigurationSource`, are checked at the start (`*` or a pattern that takes any site with credentials or a private network fails it), not on each request; `UrlBasedCorsConfigurationSource.configurations` lists what is registered. A source of your own is checked per request, the bean's configuration now too.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
 
 ## 0.11.2

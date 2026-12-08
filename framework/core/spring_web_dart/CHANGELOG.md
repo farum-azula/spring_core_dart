@@ -1,5 +1,6 @@
 ## Unreleased
 
+- **Breaking:** `AllowedOrigins.checkOrigin(origin, allowCredentials: true)` throws a `StateError` when a pattern takes any site (`*`, `https://*`, `*://*`, `*.*`): it would echo the origin of every page, so any site could read the answers with the user's cookies (Spring allows it). New `AllowedOrigins.allowsAnyOriginByPattern` tells such patterns; patterns that name the sites (`https://*.shop.example`, `http://localhost:[*]`) keep working with credentials.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
 
 ## 0.11.2
