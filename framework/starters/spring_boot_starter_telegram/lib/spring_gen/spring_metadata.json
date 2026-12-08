@@ -2281,7 +2281,7 @@
         "springBootStarterTelegramWebhookAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/updates/webhook/webhook_configuration.dart",
-      "line": 61,
+      "line": 76,
       "injects": [
         {
           "parameter": "client",
@@ -6840,7 +6840,8 @@
             "TelegramClient client",
             "TelegramBotProperties properties",
             "TelegramMessageHandler handler",
-            "ListableBeanFactory beanFactory"
+            "ListableBeanFactory beanFactory",
+            "Environment environment"
           ]
         }
       ]
@@ -6958,6 +6959,11 @@
           "parameter": "beanFactory",
           "type": "ListableBeanFactory",
           "qualifier": null
+        },
+        {
+          "parameter": "environment",
+          "type": "Environment",
+          "qualifier": null
         }
       ],
       "members": [
@@ -6975,6 +6981,11 @@
           "name": "client",
           "kind": "field",
           "type": "TelegramClient"
+        },
+        {
+          "name": "contextPath",
+          "kind": "field",
+          "type": "String"
         },
         {
           "name": "dropPendingUpdates",

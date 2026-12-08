@@ -1,5 +1,8 @@
 ## Unreleased
 
+- The webhook's start warning about the url's path counts `server.context-path` and takes a url that ends in the bot's path (a platform's prefix before it, as Supabase's `/functions/v1`): a Supabase Edge Function no longer warns that a proxy must forward.
+- A webhook call from an address the platform does not name (`0.0.0.0`, `::`, none: a function behind its gateway) is still refused by `allowed-networks`, now with one warning that says to set `allowed-networks: []` there.
+- Docs: the README's webhook section shows the bot as a Supabase Edge Function (`verify_jwt = false`, `allowed-networks: []`, `register: false`, `setWebhook` once).
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
 
 ## 0.11.2

@@ -446,7 +446,54 @@ With `spring_boot_starter_web` among the application's dependencies (the
 build fails without it), Telegram posts to `/telegram`: calls from
 outside Telegram's networks are `403`, without the secret `401`; the
 update is answered `200` once handled, with the last call of the answer
-in the response. The start sets the webhook; the stop leaves it.
+in the response. The start sets the webhook; the stop leaves it. The
+url must end in the path the bot answers, after `server.context-path`
+(a proxy or a platform may strip a prefix before it); a start warns
+when it does not.
+
+### In a Supabase Edge Function
+
+With `spring_boot_starter_edge`, the same bot runs as a function that
+Telegram calls (`dart run spring_boot_starter_edge:build --platform
+supabase --name bot --output supabase/functions/bot`):
+
+```yaml
+# lib/resources/application.yml
+spring:
+  telegram:
+    bot:
+      token: ${TELEGRAM_BOT_TOKEN}
+      updates: webhook
+      webhook:
+        url: https://<project>.supabase.co/functions/v1/bot/telegram
+        secret-token: ${TELEGRAM_WEBHOOK_SECRET}
+        # The function's gateway does not name the caller: the network
+        # check would refuse every call. The secret checks each one.
+        allowed-networks: []
+        # A function starts once per instance: set the webhook once,
+        # not at each cold start.
+        register: false
+```
+
+```toml
+# supabase/config.toml: Telegram sends no Supabase token
+[functions.bot]
+verify_jwt = false
+```
+
+Set the webhook once, after the deploy (`supabase functions deploy bot`
+and `supabase secrets set TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=...`):
+
+```sh
+curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+  -d url=https://<project>.supabase.co/functions/v1/bot/telegram \
+  -d secret_token=$TELEGRAM_WEBHOOK_SECRET
+```
+
+Each instance's start still reads the bot (`getMe`) and the command menu
+(`getMyCommands`, `setMyCommands` when it changed);
+`spring.telegram.bot.commands.register: false` leaves the menu to a
+deploy step.
 
 ## The command menu
 

@@ -19,6 +19,7 @@ class TelegramWebhookConfiguration {
     TelegramBotProperties properties,
     TelegramMessageHandler handler,
     ListableBeanFactory beanFactory,
+    Environment environment,
   ) {
     final webhook = properties.webhook;
     final secret = webhook.secretToken;
@@ -40,6 +41,7 @@ class TelegramWebhookConfiguration {
         client,
         secretToken: secret,
         path: webhook.path,
+        contextPath: _contextPath(environment),
         url: webhook.url,
         register: webhook.register,
         allowedNetworks: webhook.allowedNetworks,
@@ -53,6 +55,19 @@ class TelegramWebhookConfiguration {
     } on ArgumentError catch (error) {
       throw StateError('spring.telegram.bot.webhook: ${error.message}');
     }
+  }
+
+  // server.context-path as the web starter reads it: '' for none or '/',
+  // else with a leading '/' and no trailing one.
+  static String _contextPath(Environment environment) {
+    var value = environment.getProperty('server.context-path')?.trim() ?? '';
+    while (value.endsWith('/')) {
+      value = value.substring(0, value.length - 1);
+    }
+    if (value.isNotEmpty && !value.startsWith('/')) {
+      value = '/$value';
+    }
+    return value;
   }
 
   /// Starts the bot with the application (and sets the webhook), stops it

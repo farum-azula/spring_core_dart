@@ -39,6 +39,7 @@ final class WebhookUpdateSource
     this.client, {
     required this.secretToken,
     this.path = '/telegram',
+    this.contextPath = '',
     this.url,
     this.register = true,
     List<String> allowedNetworks = defaultNetworks,
@@ -84,8 +85,13 @@ final class WebhookUpdateSource
   /// The secret Telegram sends with each call.
   final String secretToken;
 
-  /// The path Telegram posts to.
+  /// The path Telegram posts to, within [contextPath].
   final String path;
+
+  /// The server's context path (`server.context-path`; a function's own
+  /// path on a platform such as Supabase's `/<name>`), before [path]:
+  /// the url set with `setWebhook` ends in both.
+  final String contextPath;
 
   /// The public address set with `setWebhook`; `null`: not set.
   final String? url;
@@ -134,10 +140,14 @@ final class WebhookUpdateSource
       );
       return;
     }
-    if (Uri.tryParse(url)?.path case final urlPath? when urlPath != path) {
+    // A url that ends in the bot's path reaches it through a proxy or a
+    // platform that strips its own prefix (Supabase's /functions/v1).
+    final answered = '$contextPath$path';
+    if (Uri.tryParse(url)?.path case final urlPath?
+        when !urlPath.endsWith(answered)) {
       _log.warning(
-        'The webhook url ends in $urlPath, the bot answers $path: a proxy '
-        'must forward one to the other',
+        'The webhook url ends in $urlPath, the bot answers $answered: a '
+        'proxy must forward one to the other',
       );
     }
     await client.setWebhook(
@@ -168,6 +178,7 @@ final class WebhookUpdateSource
       return await response.send(503, '');
     }
     if (!_fromAllowedNetwork(request.remoteAddress)) {
+      _warnUnknownCaller(request.remoteAddress);
       _log.debug(
         () =>
             'A webhook call from ${request.remoteAddress} was refused: not '
@@ -207,6 +218,30 @@ final class WebhookUpdateSource
       null => response.send(200, ''),
     };
   }
+
+  // A platform that does not name the caller (a Supabase Edge Function
+  // sees 0.0.0.0, or nothing): every call is refused, so say it once.
+  void _warnUnknownCaller(String? address) {
+    if (_warnedUnknownCaller) {
+      return;
+    }
+    final parsed = address == null ? null : IpAddress.tryParse(address);
+    if (parsed != null && !_unspecified.contains(parsed.toString())) {
+      return;
+    }
+    _warnedUnknownCaller = true;
+    _log.warning(
+      'A webhook call came from ${address ?? 'no address'}: the platform '
+      'does not name the caller (a function behind its gateway), so '
+      'spring.telegram.bot.webhook.allowed-networks refuses every call '
+      '(403). Set allowed-networks: [] there; the secret token still '
+      'checks each call',
+    );
+  }
+
+  bool _warnedUnknownCaller = false;
+
+  static const _unspecified = {'0.0.0.0', '::'};
 
   bool _fromAllowedNetwork(String? address) {
     final networks = _networks;
