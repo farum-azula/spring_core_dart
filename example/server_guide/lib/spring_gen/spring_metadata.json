@@ -1288,6 +1288,11 @@
       ],
       "members": [
         {
+          "name": "configurations",
+          "kind": "getter",
+          "type": "Iterable<(String, CorsConfiguration)>"
+        },
+        {
           "name": "getCorsConfiguration",
           "kind": "method",
           "type": "CorsConfiguration?",
