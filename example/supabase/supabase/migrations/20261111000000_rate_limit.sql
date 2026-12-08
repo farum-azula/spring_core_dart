@@ -1,5 +1,5 @@
 -- The rate limiter's table and function: a copy of
--- framework/starters/integrations/spring_boot_starter_supabase/lib/sql/rate_limit.sql (the Dart function
+-- framework/starters/spring_boot_starter_supabase/lib/sql/rate_limit.sql (the Dart function
 -- `api` counts its limits here, so every instance shares one count).
 
 -- The rate limiter's buckets in a Supabase project, for the store that

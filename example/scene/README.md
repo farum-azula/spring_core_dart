@@ -1,7 +1,7 @@
 # Scene Showcase
 
 3D scenes among Flutter widgets with
-[`spring_boot_starter_flutter_scene`](../../framework/starters/flutter/spring_boot_starter_flutter_scene):
+[`spring_boot_starter_flutter_scene`](../../framework/starters/spring_boot_starter_flutter_scene):
 everything is set up in `lib/resources/application.yml`.
 
 ## What it shows

@@ -201,15 +201,15 @@ types:
   - match: org.springframework.ai.chat.memory.*
     out: The deprecated ChatMemory and its repositories; sessions (SessionService, SessionAdvisors) replace them.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor*
     out: An advisor of the deprecated ChatMemory; SessionMemoryAdvisor replaces it.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.chat.client.advisor.api.BaseChatMemoryAdvisor
     out: The base of the deprecated ChatMemory's advisors; the session advisors replace them.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.chat.client.advisor.LastMaxTokenSizeContentPurger
     out: Trims a message history to a token budget for the chat memory advisors; a session's WindowCompactionStrategy with CompactionWindow.tokenBudget keeps a history within a budget.
     kind: differs
@@ -221,7 +221,7 @@ types:
   - match: org.springframework.ai.chat.client.ChatClient$Prompt*Spec
     out: The Consumer of a system or user spec; Dart has no overloads, so system(text, params:) and user(text, params:, media:) take them as named parameters.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.chat.client.ChatClient$AdvisorSpec
     out: The Consumer of an advisor spec; advisors(list, params:) takes the advisors and their parameters.
     kind: differs
@@ -500,17 +500,17 @@ types:
   - match: org.springframework.ai.openai.setup.AzureOpenAiCredentials
     out: Azure's TokenCredential (Microsoft Entra ID) for Microsoft Foundry; a key or the openAiApiKey bean only.
     kind: integration
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
 
   # Google GenAI.
   - match: org.springframework.ai.google.genai.cache.*
     out: Gemini's explicit context cache (GoogleGenAiCachedContentService); the Interactions API has no explicit context caching.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.google.genai.GoogleGenAiChatModel$Gemini*
     out: The request of Google's SDK (generateContent) inside the chat model; the chat model is on the Interactions API.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.google.genai.MimeTypeDetector
     out: Guesses a MIME type from a file name for Google's SDK; a Media has its MIME type.
     kind: internal
@@ -627,11 +627,11 @@ types:
   - match: org.springframework.ai.mcp.annotation.common.McpRequiredCapabilities
     out: Warns that requiredCapabilities is ignored by a legacy server; one server answers every revision, and the earlier ones ignore requiredCapabilities without a warning.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.annotation.common.McpResourceCacheHints
     out: Warns that a resource's cache hints are ignored by a legacy server; one server answers every revision, and the earlier ones ignore the hints without a warning.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.annotation.context.StructuredElicitResult*
     gap: roadmap/spring_ai_mcp.md
     note: An elicitation answered as a typed value ("elicitation types as ParameterizedTypeReference's Dart equivalent, the introspected class"); McpRequestContext.elicit returns an McpElicitResult with a content map.
@@ -652,47 +652,47 @@ types:
   - match: org.springframework.ai.mcp.annotation.context.Mcp*SyncRequestContext
     out: The synchronous request context; the port is asynchronous everywhere, and McpRequestContext serves every handler.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.annotation.spring.ClientMcpSyncHandlersRegistry
     out: The synchronous client handlers' registry; the port is asynchronous everywhere, and McpClientHandlerRegistry serves both.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.annotation.spring.SyncMcpAnnotationProviders
     out: The synchronous specifications of annotated methods; the port is asynchronous everywhere, and McpAnnotatedSpecifications serves both.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.SyncMcpToolCallback*
     out: The synchronous MCP tool callback and provider; the port is asynchronous everywhere (McpToolCallback, McpToolCallbackProvider).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallback
     out: The synchronous 2026-07-28 tool callback; the port is asynchronous everywhere (McpModernToolCallback).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallback*$Builder
     out: A builder of the synchronous 2026-07-28 tool callback or provider; McpModernToolCallback and McpModernToolCallbackProvider take named constructor parameters.
     kind: differs
   - match: org.springframework.ai.mcp.client.common.autoconfigure.configurer.McpSyncClientConfigurer
     out: The synchronous client configurer; the port is asynchronous everywhere (McpClientCustomizer).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.client.common.autoconfigure.McpClientAutoConfiguration$Closeable*
     out: The list of clients closed with the context; McpClients holds the clients and closes them.
     kind: internal
   - match: org.springframework.ai.mcp.client.common.autoconfigure.properties.McpClientCommonProperties$ClientType
     out: The sync or async choice of spring.ai.mcp.client.type; the client is asynchronous, with no type.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.server.common.autoconfigure.properties.McpServerProperties$ApiType
     out: The sync or async choice of spring.ai.mcp.server.type; every server is asynchronous, with no type.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
 
   # The MCP HTTP+SSE transport (deprecated).
   - match: org.springframework.ai.mcp.*Sse*
     out: The HTTP+SSE transport, deprecated; the port has Streamable HTTP, stateless and 2026-07-28 HTTP, and stdio.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
 
   # MCP client and server of Spring AI (spring-ai-mcp, the auto-configurations).
   - match: org.springframework.ai.mcp.McpConnectionInfo*
@@ -716,11 +716,11 @@ types:
   - match: org.springframework.ai.mcp.modern.client.*ModernMcpToolCallCustomizer
     out: Changes each 2026-07-28 tool call; there is none, a client customizer reads the caller when a per-request client is made, in the request's zone.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.modern.client.*ModernMcpTransportContextProvider
     out: The transportContextProvider of a 2026-07-28 client; there is none, a client customizer reads the caller when a per-request client is made, in the request's zone.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: org.springframework.ai.mcp.modern.InMemory*
     out: The 2026-07-28 server's tool, resource and prompt repositories; one McpServer holds the features of every revision, changed at runtime with addTool, removeTool, addResource, addPrompt and the others.
     kind: differs
@@ -882,11 +882,11 @@ properties:
   - match: spring.ai.mcp.client.type
     out: The sync or async choice; the client is asynchronous, with no type.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.mcp.server.type
     out: The sync or async choice; every server is asynchronous, with no type.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.mcp.server.modern.max-request-size
     renamed: spring.ai.mcp.server.max-request-size
     note: One largest body for every protocol, in bytes.
@@ -980,15 +980,15 @@ properties:
   - match: spring.ai.anthropic.max-retries
     out: The SDK's retries; every model retries with spring.ai.retry.*.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.openai.*max-retries
     out: The SDK's retries; every model retries with spring.ai.retry.*.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.openai.*credential
     out: Azure's TokenCredential (Microsoft Entra ID) for Microsoft Foundry; a key or the openAiApiKey bean only.
     kind: integration
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.anthropic.proxy
     gap: unplanned
     note: A proxy for the provider's requests; the HTTP transport has no proxy setting.
@@ -1065,31 +1065,31 @@ properties:
   - match: spring.ai.google.genai.chat.auto-cache-threshold
     out: Gemini's explicit context cache; the Interactions API has none.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.google.genai.chat.auto-cache-ttl
     out: Gemini's explicit context cache; the Interactions API has none.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.google.genai.chat.cached-content-name
     out: Gemini's explicit context cache; the Interactions API has none.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.google.genai.chat.use-cached-content
     out: Gemini's explicit context cache; the Interactions API has none.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.google.genai.chat.candidate-count
     out: Several candidates of generateContent; the Interactions API has no counterpart.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.google.genai.chat.thinking-budget
     out: generateContent's thinking budget; the Interactions API has thinking-level.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.google.genai.chat.include-server-side-tool-invocations
     out: The server-side tools' steps on request; on the Interactions API they always come (serverSideToolInvocations).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.google.genai.vertex-ai
     gap: unplanned
     note: Vertex AI (a Google Cloud project, location and credentials); roadmap/spring_ai.md lists Vertex AI as not possible yet on the Interactions API.
@@ -1151,10 +1151,10 @@ properties:
 defaults:
   - match: spring.ai.mcp.server.enabled
     reason: The MCP server is off unless enabled (Spring AI's starter serves as soon as it is a dependency), and a browser build has none of its code.
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: spring.ai.mcp.client.enabled
     reason: The MCP client is off unless enabled.
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
 
 names:
   # Wrong matches by the documentation's names (a comment naming several

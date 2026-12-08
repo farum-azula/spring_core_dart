@@ -1,6 +1,6 @@
 // The exceptions of the core: their types, messages (for logs) and causes.
 // They know nothing of HTTP: the security starter answers them 401 or 403
-// with a generic body (framework/starters/security/spring_boot_starter_security/test/
+// with a generic body (framework/starters/spring_boot_starter_security/test/
 // security_exceptions_test.dart).
 import 'package:spring_security_core/spring_security_core.dart';
 import 'package:test/test.dart';

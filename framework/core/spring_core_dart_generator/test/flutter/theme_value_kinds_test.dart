@@ -13,7 +13,7 @@ import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
 const _fixturePath =
-    'framework/starters/flutter/spring_boot_starter_flutter/test/fixtures/theme_value_kinds.yaml';
+    'framework/starters/spring_boot_starter_flutter/test/fixtures/theme_value_kinds.yaml';
 
 /// A file of the starter, from the generator's folder or the repository's
 /// root (the workspace run).
@@ -125,7 +125,7 @@ void main() {
 
     test('the Material names are those of the starter', () {
       final source = _starterFile(
-        'framework/starters/flutter/spring_boot_starter_flutter/lib/src/theme/material_colors.dart',
+        'framework/starters/spring_boot_starter_flutter/lib/src/theme/material_colors.dart',
       ).readAsStringSync();
       final names = {
         for (final m in RegExp(

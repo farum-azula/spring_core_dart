@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The Spring twin of framework/starters/security/spring_boot_starter_security/test/app/authorities_reference
+ * The Spring twin of framework/starters/spring_boot_starter_security/test/app/authorities_reference
  * for the authority comparison of differential_test.dart (profile
  * {@code authorities}): the role and authority rules of
  * {@code authorizeHttpRequests} and of method security ({@code @PreAuthorize},

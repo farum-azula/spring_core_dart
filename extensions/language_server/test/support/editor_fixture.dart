@@ -262,7 +262,7 @@ Map<String, Object?> _realTheme() {
     Uri.parse('package:dart_spring_language_server/'),
   )!.toFilePath();
   final file = File(
-    '$lib/../../../framework/starters/flutter/spring_boot_starter_flutter/'
+    '$lib/../../../framework/starters/spring_boot_starter_flutter/'
     'lib/spring_gen/spring_metadata.json',
   );
   final json = jsonDecode(file.readAsStringSync()) as Map;

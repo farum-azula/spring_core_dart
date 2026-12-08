@@ -122,10 +122,10 @@ dev_dependencies:
     test('generated code only', () {
       expect(
         packageChange('spring_boot_starter_web', [
-          'framework/starters/web/spring_boot_starter_web/lib/spring_gen/src/config/config.spring.dart',
-          'framework/starters/web/spring_boot_starter_web/lib/spring_gen/spring_metadata.json',
-          'framework/starters/web/spring_boot_starter_web/test/spring_gen/app/app.spring.dart',
-          'framework/starters/web/spring_boot_starter_web/README.md',
+          'framework/starters/spring_boot_starter_web/lib/spring_gen/src/config/config.spring.dart',
+          'framework/starters/spring_boot_starter_web/lib/spring_gen/spring_metadata.json',
+          'framework/starters/spring_boot_starter_web/test/spring_gen/app/app.spring.dart',
+          'framework/starters/spring_boot_starter_web/README.md',
         ]),
         PackageChange.generated,
       );
@@ -134,10 +134,10 @@ dev_dependencies:
     test('tests, examples, README and other packages are not its own', () {
       expect(
         packageChange('spring_boot_starter_test', [
-          'framework/starters/core/spring_boot_starter_test/test/deferred_proxies_test.dart',
-          'framework/starters/core/spring_boot_starter_test/example/README.md',
-          'framework/starters/core/spring_boot_starter_test/CHANGELOG.md',
-          'framework/starters/web/spring_boot_starter_web/lib/src/web_server.dart',
+          'framework/starters/spring_boot_starter_test/test/deferred_proxies_test.dart',
+          'framework/starters/spring_boot_starter_test/example/README.md',
+          'framework/starters/spring_boot_starter_test/CHANGELOG.md',
+          'framework/starters/spring_boot_starter_web/lib/src/web_server.dart',
           // Another package whose name starts the same.
           'spring_boot_starter_testing/lib/a.dart',
         ]),

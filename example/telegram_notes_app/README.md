@@ -3,7 +3,7 @@
 The notes Mini App of the Telegram starter's example: the notes of the
 bot's user, added, ticked and deleted in an app Telegram opens. Its
 endpoints are the bot's server's
-([../../framework/starters/integrations/spring_boot_starter_telegram/example](../../framework/starters/integrations/spring_boot_starter_telegram/example/example.dart),
+([../../framework/starters/spring_boot_starter_telegram/example](../../framework/starters/spring_boot_starter_telegram/example/example.dart),
 `/api/notes`, the notes the bot keeps), which also serves its build: one
 origin, Telegram's init data with each call, nobody logs in.
 

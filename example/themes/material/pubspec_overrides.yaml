@@ -4,17 +4,17 @@ dependency_overrides:
   spring_boot_dart:
     path: ../../../framework/core/spring_boot_dart
   spring_boot_starter_flutter:
-    path: ../../../framework/starters/flutter/spring_boot_starter_flutter
+    path: ../../../framework/starters/spring_boot_starter_flutter
   spring_boot_starter_flutter_cupertino:
-    path: ../../../framework/starters/flutter/spring_boot_starter_flutter_cupertino
+    path: ../../../framework/starters/spring_boot_starter_flutter_cupertino
   spring_boot_starter_flutter_material:
-    path: ../../../framework/starters/flutter/spring_boot_starter_flutter_material
+    path: ../../../framework/starters/spring_boot_starter_flutter_material
   spring_boot_starter_flutter_navigation:
-    path: ../../../framework/starters/flutter/spring_boot_starter_flutter_navigation
+    path: ../../../framework/starters/spring_boot_starter_flutter_navigation
   spring_boot_starter_logging:
-    path: ../../../framework/starters/core/spring_boot_starter_logging
+    path: ../../../framework/starters/spring_boot_starter_logging
   spring_boot_starter_test:
-    path: ../../../framework/starters/core/spring_boot_starter_test
+    path: ../../../framework/starters/spring_boot_starter_test
   spring_core_dart:
     path: ../../../framework/core/spring_core_dart
   spring_core_dart_generator:

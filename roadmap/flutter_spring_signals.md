@@ -96,7 +96,7 @@ they do not belong (a repository, and the rest):
 - **What it costs** (the owner, November 2026: frames must not suffer
   when everything is used together; more generated code is accepted for
   speed and for less to declare). Measured in a debug build
-  (`framework/starters/flutter/spring_boot_starter_flutter_signals/benchmark`, Apple M5): a read of
+  (`framework/starters/spring_boot_starter_flutter_signals/benchmark`, Apple M5): a read of
   a `@Signal` field 45 ns against 3 for a plain one, a kept `@Computed`
   53, an assignment nobody reads 68, the build of a Spring widget 230 ns
   more than without the starter. Nearly all of a read was the proxy's

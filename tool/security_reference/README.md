@@ -14,7 +14,7 @@ run() { java -Dloader.main=dev.farumazula.reference.$1 -cp target/security-refer
 
 ## The requests of the differential test
 
-`framework/starters/security/spring_boot_starter_security/test/differential_test.dart` starts the jar
+`framework/starters/spring_boot_starter_security/test/differential_test.dart` starts the jar
 three times: as it is (the rules of `ReferenceApplication`), with the
 profile `oauth2` (`OAuth2LoginReference`: `oauth2Login()` with one
 registration, `fake`, from `application-oauth2.properties`, and the
@@ -37,7 +37,7 @@ JSR-250 annotations, `@EnableMethodSecurity(securedEnabled = true,
 jsr250Enabled = true)`, over a role hierarchy that gives permissions that
 are no roles), once with the default JWT authorities (`SCOPE_`) and once
 with `authorities-claim-name=roles` and `authority-prefix=ROLE_`. Its Dart
-twin is `framework/starters/security/spring_boot_starter_security/test/app/authorities_reference`.
+twin is `framework/starters/spring_boot_starter_security/test/app/authorities_reference`.
 HTTP Basic users and HS256 bearer tokens (the shared secret of both
 sides) call every rule and method; the statuses must match. The answers
 that differ on purpose are listed in the test: an empty `@Secured` and an
@@ -54,16 +54,16 @@ differential test passed against it on 1 December 2026.
 
 Flyway (the version Spring Boot manages) writes the checksums of
 migration files; the data starter's migrations must give the same
-(`framework/starters/data/spring_boot_starter_data/test/schema/flyway_checksums_test.dart`), so a
+(`framework/starters/spring_boot_starter_data/test/schema/flyway_checksums_test.dart`), so a
 history Flyway wrote goes on there:
 
 ```sh
-run FlywayChecksums write ../../framework/starters/data/spring_boot_starter_data/test/vectors/flyway_checksums.json
+run FlywayChecksums write ../../framework/starters/spring_boot_starter_data/test/vectors/flyway_checksums.json
 ```
 
 ## Static resources
 
-`framework/starters/web/spring_boot_starter_web/test/static_resources_differential_test.dart`
+`framework/starters/spring_boot_starter_web/test/static_resources_differential_test.dart`
 starts the jar with the profile `static` (`StaticResourcesReference`: every
 request permitted, Spring Security's headers off) and
 `--spring.web.resources.static-locations=file:<dir>/`, a directory the test
@@ -74,7 +74,7 @@ are on purpose are listed in the test with their reason.
 
 ## Actuator
 
-`framework/starters/ops/spring_boot_starter_actuator/test/actuator_differential_test.dart` starts
+`framework/starters/spring_boot_starter_actuator/test/actuator_differential_test.dart` starts
 the jar with the profile `actuator` (`ActuatorReference`: Spring Boot
 Actuator's `health` and `info`, the probes at `/livez` and `/readyz`, all
 permitted through a chain matched with `EndpointRequest`; the settings are

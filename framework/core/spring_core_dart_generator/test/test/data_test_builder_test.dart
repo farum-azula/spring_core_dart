@@ -1,7 +1,7 @@
 // Test classes marked @DataTest: what <name>.test.spring.dart declares for
 // the slice of the data layer, the transaction around each test and the
 // annotations that change it, and the build errors. Running the generated
-// tests is covered by framework/starters/data/spring_boot_starter_data/test/data_test/.
+// tests is covered by framework/starters/spring_boot_starter_data/test/data_test/.
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:build/build.dart';

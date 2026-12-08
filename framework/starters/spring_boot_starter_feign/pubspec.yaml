@@ -1,0 +1,29 @@
+name: spring_boot_starter_feign
+description: >-
+  Feign clients for spring_boot_dart: annotate an interface with @FeignClient and @GetMapping, inject it as a bean; JSON via ObjectMapper, interceptors, retries, fallbacks.
+version: 0.10.1
+repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/spring_boot_starter_feign
+documentation: https://farum-azula.org/components/spring-boot-starter-feign
+issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
+topics:
+  - http
+  - rest
+  - spring
+
+environment:
+  sdk: ^3.13.0
+
+resolution: workspace
+
+dependencies:
+  spring_boot_dart: ^0.10.1
+  # Like every Spring Boot starter: logging comes with it.
+  spring_boot_starter_logging: ^0.10.1
+  spring_web_dart: ^0.10.1
+
+dev_dependencies:
+  # For example/: the generator writes example/spring_gen/example.spring.dart.
+  build_runner: ^2.17.0
+  spring_boot_starter_test: ^0.10.1
+  spring_core_dart_generator: ^0.10.1
+  test: ^1.33.0

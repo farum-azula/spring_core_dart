@@ -6,29 +6,29 @@ dependency_overrides:
   spring_boot_dart:
     path: ../../../framework/core/spring_boot_dart
   spring_boot_starter_cache:
-    path: ../../../framework/starters/data/spring_boot_starter_cache
+    path: ../../../framework/starters/spring_boot_starter_cache
   spring_boot_starter_data:
-    path: ../../../framework/starters/data/spring_boot_starter_data
+    path: ../../../framework/starters/spring_boot_starter_data
   spring_boot_starter_flutter:
-    path: ../../../framework/starters/flutter/spring_boot_starter_flutter
+    path: ../../../framework/starters/spring_boot_starter_flutter
   spring_boot_starter_flutter_material:
-    path: ../../../framework/starters/flutter/spring_boot_starter_flutter_material
+    path: ../../../framework/starters/spring_boot_starter_flutter_material
   spring_boot_starter_flutter_navigation:
-    path: ../../../framework/starters/flutter/spring_boot_starter_flutter_navigation
+    path: ../../../framework/starters/spring_boot_starter_flutter_navigation
   spring_boot_starter_flutter_security:
-    path: ../../../framework/starters/flutter/spring_boot_starter_flutter_security
+    path: ../../../framework/starters/spring_boot_starter_flutter_security
   spring_boot_starter_logging:
-    path: ../../../framework/starters/core/spring_boot_starter_logging
+    path: ../../../framework/starters/spring_boot_starter_logging
   spring_boot_starter_oauth2_client:
-    path: ../../../framework/starters/security/spring_boot_starter_oauth2_client
+    path: ../../../framework/starters/spring_boot_starter_oauth2_client
   spring_boot_starter_restclient:
-    path: ../../../framework/starters/web/spring_boot_starter_restclient
+    path: ../../../framework/starters/spring_boot_starter_restclient
   spring_boot_starter_supabase:
-    path: ../../../framework/starters/integrations/spring_boot_starter_supabase
+    path: ../../../framework/starters/spring_boot_starter_supabase
   spring_boot_starter_test:
-    path: ../../../framework/starters/core/spring_boot_starter_test
+    path: ../../../framework/starters/spring_boot_starter_test
   spring_boot_starter_websocket:
-    path: ../../../framework/starters/web/spring_boot_starter_websocket
+    path: ../../../framework/starters/spring_boot_starter_websocket
   spring_core_dart:
     path: ../../../framework/core/spring_core_dart
   spring_core_dart_generator:

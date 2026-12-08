@@ -134,7 +134,7 @@ in browsers on a server, and Java has no apps): the login of an app, in
 revocation, `AuthorizationWindow`, `SecretStore`,
 `SecretStoreOAuth2AuthorizedClientService`, `SecretTemplate`). It builds
 on the client's registrations, token clients and authorized clients; see
-[its README](../framework/starters/flutter/spring_boot_starter_flutter_security/README.md#the-app-login).
+[its README](../framework/starters/spring_boot_starter_flutter_security/README.md#the-app-login).
 
 ## SAML 2.0
 

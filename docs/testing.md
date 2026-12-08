@@ -705,7 +705,7 @@ The runner is immutable: each `with...` method returns a new one. The
 methods are `withAutoConfiguration`, `withUserConfiguration`, `withBean`,
 `withBeanOverride`, `withPropertyValues`, `withSystemEnvironment`,
 `withInitializer` and `withParent`; the package README
-([`ApplicationContextRunner`](../framework/starters/core/spring_boot_starter_test/README.md#testing-auto-configuration-applicationcontextrunner))
+([`ApplicationContextRunner`](../framework/starters/spring_boot_starter_test/README.md#testing-auto-configuration-applicationcontextrunner))
 describes each. Initializers run in the order they were added; their
 `order` is not used.
 
@@ -1067,7 +1067,7 @@ test('downloads part of a cover', () async {
 Over a real server (`WebEnvironment.randomPort`), an HTTP service
 client sends files as `@RequestPart` parameters, as described in the
 RestClient starter's
-[HTTP service clients](../framework/starters/web/spring_boot_starter_restclient/README.md#http-service-clients).
+[HTTP service clients](../framework/starters/spring_boot_starter_restclient/README.md#http-service-clients).
 
 ### Server-sent events
 

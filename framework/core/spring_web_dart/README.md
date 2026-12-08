@@ -325,7 +325,7 @@ parameter sends the same part: the generated call reads it through
 
 How a controller receives the parts, the upload limits and file
 downloads are described in the web starter's
-[Files](../../starters/web/spring_boot_starter_web/README.md#files-uploads-and-downloads)
+[Files](../../starters/spring_boot_starter_web/README.md#files-uploads-and-downloads)
 section. `MockMultipartFile`, in `package:spring_web_dart/testing.dart`,
 is the test file for `MockMvc.multipart`.
 

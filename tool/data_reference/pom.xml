@@ -2,7 +2,7 @@
 <!-- The reference Spring Boot application of the data verification
      (roadmap/spring_boot_starter_data.md, step 4): the same schema and the
      same transaction scenarios as the Dart suite
-     (framework/starters/data/spring_boot_starter_data/test/transaction_matrix), run on the same
+     (framework/starters/spring_boot_starter_data/test/transaction_matrix), run on the same
      PostgreSQL, printing the same normalized outcomes. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

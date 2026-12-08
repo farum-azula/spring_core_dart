@@ -2043,7 +2043,7 @@ such limits):
 `spring_boot_starter_flutter` reads the keys of this section to build the
 app widget, its themes and fonts, and to follow the app's lifecycle and
 hot reloads. The starter's README introduces the themes in
-[Themes from properties](../framework/starters/flutter/spring_boot_starter_flutter/README.md#themes-from-properties);
+[Themes from properties](../framework/starters/spring_boot_starter_flutter/README.md#themes-from-properties);
 this section is the full reference.
 
 ### The app widget
@@ -4457,7 +4457,7 @@ the layer's bean, shared by every view.
 **What it costs.** The graph is laid out only when what it shows changes
 (a node, an edge, a filter, a fold), never for a value or a flash: 300
 signal nodes in about 4 ms and a tree of 2000 widgets in about 1 ms in a
-JIT benchmark (`framework/starters/flutter/spring_boot_starter_flutter/benchmark/debug_graph_benchmark_test.dart`).
+JIT benchmark (`framework/starters/spring_boot_starter_flutter/benchmark/debug_graph_benchmark_test.dart`).
 The still picture is recorded once per layout, and while something glows
 only the lit nodes and pulses are painted over it, at most once a frame.
 The layers collect only while a view shows (`start`); hidden, there is no
@@ -5013,7 +5013,7 @@ On the web every place is IndexedDB. Temporary files (`temp`, `tempDir`,
 `createTemp`) live in `<system temp>/spring/<run id>/` and are removed after
 their block, when the context closes, and (runs that died) at the next
 start. See the
-[starter's README](https://github.com/farum-azula/spring_core_dart/blob/main/framework/starters/flutter/spring_boot_starter_flutter/README.md#files-of-the-app).
+[starter's README](https://github.com/farum-azula/spring_core_dart/blob/main/framework/starters/spring_boot_starter_flutter/README.md#files-of-the-app).
 
 ### SQLite databases
 
@@ -5134,7 +5134,7 @@ reads that does not parse, fails the build, and the generated file is
 left as it is. A `--web-port` or `--web-hostname` flag still wins. The
 app itself does not read these keys, and `flutter build web` does not use
 them. See
-[The web version's port](../framework/starters/flutter/spring_boot_starter_flutter/README.md#the-web-versions-port).
+[The web version's port](../framework/starters/spring_boot_starter_flutter/README.md#the-web-versions-port).
 
 <table>
 <tr><th>YAML</th><th>.properties</th></tr>
@@ -5390,11 +5390,11 @@ table are for apps. In `server` mode (the default) the
 app's server logs the user in (`oauth2Login()`), the page holds only its
 session cookie, and `OAuth2LoginService` sends the page to the server's
 login, asks the server who is logged in and posts its logout. See
-[The web: the server logs in](../framework/starters/flutter/spring_boot_starter_flutter_security/README.md#the-web-the-server-logs-in).
+[The web: the server logs in](../framework/starters/spring_boot_starter_flutter_security/README.md#the-web-the-server-logs-in).
 In `spa` mode the browser logs in by itself with the app's own
 registrations (`spring.security.oauth2.client.*`, a public client whose
 redirect URI is the page, `{baseUrl}/`), the tokens in the tab's memory;
-see [The web without a server](../framework/starters/flutter/spring_boot_starter_flutter_security/README.md#the-web-without-a-server-the-browser-logs-in-spa-mode).
+see [The web without a server](../framework/starters/spring_boot_starter_flutter_security/README.md#the-web-without-a-server-the-browser-logs-in-spa-mode).
 
 <table>
 <tr><th>YAML</th><th>.properties</th></tr>
@@ -5446,7 +5446,7 @@ browser the keys are not read.
 `@ScreenRoute` and `ScreenRoutes` beans on the SDK's `Router`: the
 browser's address bar, deep links and Android's back button. How to write
 screens, shells, guards and tests is in the
-[starter's README](../framework/starters/flutter/spring_boot_starter_flutter_navigation/README.md);
+[starter's README](../framework/starters/spring_boot_starter_flutter_navigation/README.md);
 these are its properties.
 
 <table>
@@ -5531,7 +5531,7 @@ project.
 `spring_boot_starter_flutter_scene` puts 3D scenes among the app's
 widgets, on `flutter_scene`. How to write a scene, the models, the
 application's scene, the start's events and the debug tab are in the
-[starter's README](../framework/starters/flutter/spring_boot_starter_flutter_scene/README.md); these
+[starter's README](../framework/starters/spring_boot_starter_flutter_scene/README.md); these
 are its properties.
 
 <table>
@@ -5620,7 +5620,7 @@ A value for one platform goes into its profile file: `render: still` in
 
 `spring_boot_starter_flutter_signals` follows state in beans (`@Signal`,
 `@Computed`, `@Effect`): see the
-[starter's README](../framework/starters/flutter/spring_boot_starter_flutter_signals/README.md). Its
+[starter's README](../framework/starters/spring_boot_starter_flutter_signals/README.md). Its
 properties (`SignalsProperties`):
 
 | Key | Type | Default | Meaning |
@@ -5955,7 +5955,7 @@ port, TLS and shutdown, the keys of the controllers' server-sent events,
 the static resources (`spring.web.resources.*`,
 `spring.mvc.static-path-pattern`), and the upload limits
 (`spring.web.multipart.*`; see the starter's
-[Files](../framework/starters/web/spring_boot_starter_web/README.md#files-uploads-and-downloads)
+[Files](../framework/starters/spring_boot_starter_web/README.md#files-uploads-and-downloads)
 section).
 
 <table>
@@ -6136,7 +6136,7 @@ spring.web.multipart.location=/var/tmp/shop-uploads
 | `local.server.port` | int, **written by the server** | — | The port the server listens on, set once it listens (also in `WebServerInitializedEvent`). Read it; do not set it |
 
 The static resources (the starter's
-[Static resources](../framework/starters/web/spring_boot_starter_web/README.md#static-resources)
+[Static resources](../framework/starters/spring_boot_starter_web/README.md#static-resources)
 section) answer with `Content-Type` by extension and
 `X-Content-Type-Options: nosniff`, a weak `ETag`, `Last-Modified`,
 `Range` and `HEAD`; they never serve a dot file (except under
@@ -6191,7 +6191,7 @@ spring.mvc.apiversion.default=1.0
 The keys are in the table above. In code, the forwarded headers are a
 `ForwardedHeaderFilter(naming: ...)` bean, and the API versions a
 `WebMvcConfigurer` that overrides `configureApiVersioning` (see the
-starter's [API versions](../framework/starters/web/spring_boot_starter_web/README.md#api-versions)
+starter's [API versions](../framework/starters/spring_boot_starter_web/README.md#api-versions)
 section); `spring.mvc.apiversion.enabled: true` is needed either way.
 
 ### Rate limiting
@@ -6233,7 +6233,7 @@ database is in their packages (`spring.data.jdbc.rate-limit.*` in
 [section 20](#20-reference-sql-databases), `spring.supabase.rate-limit.function`
 under [Supabase](#supabase-springsupabase)). The whole of it is in the
 web starter's
-[Rate limiting](../framework/starters/web/spring_boot_starter_web/README.md#rate-limiting)
+[Rate limiting](../framework/starters/spring_boot_starter_web/README.md#rate-limiting)
 section.
 
 ### Deadlines: one limit for a request and the calls it makes
@@ -6287,7 +6287,7 @@ which always comes first):
 The answer is a `ProblemDetail` with this fixed detail, never the
 exception's message (it may hold SQL or values); the exception is logged
 at debug level under `spring.web.mvc`. Other data errors stay a 500. See
-[Resolvers](../framework/starters/web/spring_boot_starter_web/README.md#resolvers-errors-a-library-maps).
+[Resolvers](../framework/starters/spring_boot_starter_web/README.md#resolvers-errors-a-library-maps).
 
 ### Pageable and Sort parameters
 
@@ -6333,7 +6333,7 @@ Not supported:
 
 `spring_boot_starter_actuator` answers Spring Boot Actuator's endpoints
 under `/actuator` (its
-[README](../framework/starters/ops/spring_boot_starter_actuator/README.md)). The keys are Spring
+[README](../framework/starters/spring_boot_starter_actuator/README.md)). The keys are Spring
 Boot's; `access` (Spring Boot 3.4+) and `enabled` (Spring Boot 2–3) are
 both read, `access` first.
 

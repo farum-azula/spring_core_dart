@@ -16,8 +16,8 @@ section 6.
 | **open** | not yet |
 
 Where the tests are: `core` is `framework/core/spring_security_core/test/`, `starter` is
-`framework/starters/security/spring_boot_starter_security/test/`, `web` is
-`framework/starters/web/spring_boot_starter_web/test/`. A name in quotes is the name of a test.
+`framework/starters/spring_boot_starter_security/test/`, `web` is
+`framework/starters/spring_boot_starter_web/test/`. A name in quotes is the name of a test.
 
 ## V2 Authentication
 

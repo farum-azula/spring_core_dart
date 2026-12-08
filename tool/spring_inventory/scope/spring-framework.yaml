@@ -359,11 +359,11 @@ packages:
   - match: org.springframework.test.context.bean.override.mockito
     out: Mockito mocks and spies as beans; BeanOverride takes a ready-made object of any mock library, and there is no automatic reset.
     kind: differs
-    decided: framework/starters/core/spring_boot_starter_test/README.md
+    decided: framework/starters/spring_boot_starter_test/README.md
   - match: org.springframework.test.context.cache
     out: The context cache across test classes; each springBootTest starts its own context, shared by the tests of its main or group.
     kind: differs
-    decided: framework/starters/core/spring_boot_starter_test/README.md
+    decided: framework/starters/spring_boot_starter_test/README.md
   - match: org.springframework.test.context.event
     out: Events of the TestContext framework's test phases and their listeners; package:test's setUp and tearDown, and the test class's @BeforeEach and @AfterEach methods.
     kind: differs
@@ -403,21 +403,21 @@ packages:
   - match: org.springframework.test.web.reactive.server
     out: WebTestClient; tests use a RestClient against localServerPort, or MockMvc.
     kind: differs
-    decided: framework/starters/core/spring_boot_starter_test/README.md
+    decided: framework/starters/spring_boot_starter_test/README.md
   - match: org.springframework.test.web.servlet.assertj
     out: MockMvcTester's AssertJ assertions; MockMvc takes named expectations (status, json with matchers).
     kind: differs
   - match: org.springframework.test.web.servlet.client
     out: RestTestClient and the clients over MockMvc; tests use a RestClient against localServerPort, or MockMvc.
     kind: differs
-    decided: framework/starters/core/spring_boot_starter_test/README.md
+    decided: framework/starters/spring_boot_starter_test/README.md
   - match: org.springframework.test.web.servlet.htmlunit
     out: HtmlUnit and Selenium WebDriver over MockMvc.
     kind: integration
   - match: org.springframework.test.web.servlet.result
     out: Result matchers and handlers; MockMvc takes named expectations (status, json with matchers).
     kind: differs
-    decided: framework/starters/core/spring_boot_starter_test/README.md
+    decided: framework/starters/spring_boot_starter_test/README.md
   - match: org.springframework.test.web.support
     out: Base classes of the AssertJ and client assertions.
     kind: internal
@@ -1420,7 +1420,7 @@ types:
   - match: org.springframework.cache.annotation.EnableCaching
     out: Adding the cache starter turns caching on; spring.cache.type=none turns it off.
     kind: differs
-    decided: framework/starters/data/spring_boot_starter_cache/README.md
+    decided: framework/starters/spring_boot_starter_cache/README.md
   - match: org.springframework.cache.annotation.AbstractCachingConfiguration*
     out: The caching configuration behind @EnableCaching; the cache auto-configuration.
     kind: internal
@@ -1685,7 +1685,7 @@ types:
   - match: org.springframework.scheduling.annotation.EnableScheduling
     out: The scheduling starter's dependency switches scheduling on; spring.task.scheduling.enabled=false switches it off.
     kind: differs
-    decided: framework/starters/core/spring_boot_starter_scheduling/README.md
+    decided: framework/starters/spring_boot_starter_scheduling/README.md
   - match: org.springframework.scheduling.annotation.SchedulingConfigurer
     gap: roadmap/fix_plan.md
     note: Registering scheduled tasks in code (the scheduling README lists it as not done yet).
@@ -1926,7 +1926,7 @@ types:
   - match: org.springframework.transaction.annotation.RollbackOn
     out: Every exception rolls back unless listed in noRollbackFor (Dart has no checked exceptions), what Spring's RollbackOn.ALL_EXCEPTIONS sets.
     kind: differs
-    decided: framework/starters/data/spring_boot_starter_data/README.md
+    decided: framework/starters/spring_boot_starter_data/README.md
   - match: org.springframework.transaction.annotation.TransactionManagementConfigurer
     out: The default transaction manager is the primary PlatformTransactionManager bean; @Transactional(transactionManager:) names another.
     kind: differs
@@ -2100,7 +2100,7 @@ types:
   - match: org.springframework.jdbc.datasource.DelegatingDataSource
     out: A wrapper of DataSources; JdbcSessionHook beans prepare the connections' sessions.
     kind: differs
-    decided: framework/starters/data/spring_boot_starter_data/README.md
+    decided: framework/starters/spring_boot_starter_data/README.md
   - match: org.springframework.jdbc.datasource.JdbcTransactionObjectSupport
     out: The base of JDBC transaction objects; DataSourceTransactionObject.
     kind: internal
@@ -2643,7 +2643,7 @@ types:
   - match: org.springframework.web.method.HandlerTypePredicate*
     out: The controllers an advice applies to; @ControllerAdvice.of(basePackages, annotations) with library URI prefixes.
     kind: differs
-    decided: framework/starters/web/spring_boot_starter_web/README.md
+    decided: framework/starters/spring_boot_starter_web/README.md
   - match: org.springframework.web.method.annotation.HandlerMethodValidat*
     gap: unplanned
     note: The built-in validation of controller method parameters (constraints on @RequestParam, @PathVariable, ...), Spring 6.1's HandlerMethodValidationException.
@@ -2920,7 +2920,7 @@ types:
   - match: org.springframework.web.servlet.config.annotation.ProblemDetailsConfigurer
     out: Switches ProblemDetail answers on; the web starter's errors are always ProblemDetail.
     kind: differs
-    decided: framework/starters/web/spring_boot_starter_web/README.md
+    decided: framework/starters/spring_boot_starter_web/README.md
   - match: org.springframework.web.servlet.config.annotation.ResourceChainRegistration
     gap: unplanned
     note: The resource chain (resolvers, transformers, version strategies, webjars); the web README says the static resources do not support it.
@@ -2939,7 +2939,7 @@ types:
   - match: org.springframework.web.servlet.handler.Abstract*ExceptionResolver
     out: Base classes of exception resolvers; a HandlerExceptionResolver returns an ErrorResponse (or null) instead of writing the response.
     kind: differs
-    decided: framework/starters/web/spring_boot_starter_web/README.md
+    decided: framework/starters/spring_boot_starter_web/README.md
   - match: org.springframework.web.servlet.handler.HandlerExceptionResolverComposite
     out: The chain of exception resolvers; the web starter asks the HandlerExceptionResolver beans in order.
     kind: internal
@@ -3072,7 +3072,7 @@ types:
   - match: org.springframework.web.servlet.resource.NoResourceFoundException
     out: A static path without a file; the dispatcher answers 404 (the web README).
     kind: differs
-    decided: framework/starters/web/spring_boot_starter_web/README.md
+    decided: framework/starters/spring_boot_starter_web/README.md
   - match: org.springframework.web.servlet.resource.ResourceHandlerUtils
     out: Helpers of the resource handler; ResourceHttpRequestHandler.
     kind: internal
@@ -3154,7 +3154,7 @@ types:
   - match: org.springframework.web.socket.config.annotation.EnableWebSocket
     out: No switch is needed; WebSocketConfigurer beans and @WebSocketEndpoint beans are served.
     kind: differs
-    decided: framework/starters/web/spring_boot_starter_websocket/README.md
+    decided: framework/starters/spring_boot_starter_websocket/README.md
   - match: org.springframework.web.socket.config.annotation.SockJsServiceRegistration
     gap: unplanned
     note: SockJS, the fallback transports for clients without WebSocket (the configuration reference lists it as not supported).
@@ -3179,7 +3179,7 @@ types:
   - match: org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator*
     out: Every session has the send limits of ConcurrentWebSocketSessionDecorator (server.websocket.send-buffer-size-limit and send-time-limit, past them the connection is dropped).
     kind: differs
-    decided: framework/starters/web/spring_boot_starter_web/README.md
+    decided: framework/starters/spring_boot_starter_web/README.md
   - match: org.springframework.web.socket.handler.SessionLimitExceededException
     out: A session past its send limits; the connection is dropped with 4500.
     kind: internal
@@ -3313,11 +3313,11 @@ types:
   - match: org.springframework.test.annotation.DirtiesContext$*
     out: The class, method and hierarchy modes of @DirtiesContext; on a class it restarts the context after each of its tests, and there is no classMode or methodMode.
     kind: differs
-    decided: framework/starters/core/spring_boot_starter_test/README.md
+    decided: framework/starters/spring_boot_starter_test/README.md
   - match: org.springframework.test.context.DynamicPropertyRegistrar
     out: Beans that register dynamic properties; dynamicProperties is a parameter of springBootTest (test classes have @DynamicPropertySource).
     kind: differs
-    decided: framework/starters/core/spring_boot_starter_test/README.md
+    decided: framework/starters/spring_boot_starter_test/README.md
   - match: org.springframework.test.context.ContextConfiguration
     out: The configuration of a test context; the modules passed to springBootTest or the SpringApplication, and ContextInitializer.
     kind: differs
@@ -3387,7 +3387,7 @@ types:
   - match: org.springframework.test.context.transaction.TransactionalTestExecutionListener
     out: Runs each test in a rolled-back transaction; runInTestTransaction and @DataTest do it (data README).
     kind: differs
-    decided: framework/starters/data/spring_boot_starter_data/README.md
+    decided: framework/starters/spring_boot_starter_data/README.md
   - match: org.springframework.test.context.transaction.TestContextTransactionUtils
     out: Finds the transaction manager of a test; runInTestTransaction takes the context's managers.
     kind: internal
@@ -3445,7 +3445,7 @@ types:
   - match: org.springframework.test.web.servlet.ResultMatcher
     out: Result matchers; MockMvc takes named expectations (status, json with matchers).
     kind: differs
-    decided: framework/starters/core/spring_boot_starter_test/README.md
+    decided: framework/starters/spring_boot_starter_test/README.md
   - match: org.springframework.test.web.servlet.ResultHandler
     out: Result handlers (print, log); MvcResult gives the response to print.
     kind: differs

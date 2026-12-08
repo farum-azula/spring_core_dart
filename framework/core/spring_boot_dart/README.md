@@ -618,18 +618,18 @@ It reads `spring.messages.encoding`, `use-code-as-default-message`,
 
 | Starter | What adding the dependency gives |
 |---|---|
-| [`spring_boot_starter_logging`](../../starters/core/spring_boot_starter_logging/README.md) | Console output with patterns, log files with rollover, `logging.*` properties, an in-memory `LogBuffer` for an in-app log screen. |
-| [`spring_boot_starter_web`](../../starters/web/spring_boot_starter_web/README.md) | A web server: `@RestController` classes, JSON bodies, `@Valid`, `ProblemDetail` errors, server-sent events, filters, CORS. |
-| [`spring_boot_starter_security`](../../starters/security/spring_boot_starter_security/README.md) | Security for the web starter: a filter chain configured with `HttpSecurity`, HTTP Basic, form login, `oauth2Login()`, sessions, CSRF, JWT and DPoP resource servers. |
-| [`spring_boot_starter_restclient`](../../starters/web/spring_boot_starter_restclient/README.md) | `RestClient` and HTTP service clients from annotated interfaces (`@HttpExchange` with `@ImportHttpServices`), outgoing addresses denied until allowed. |
-| [`spring_boot_starter_websocket`](../../starters/web/spring_boot_starter_websocket/README.md) | WebSocket clients from annotated interfaces (`@WebSocketClient`), and endpoints with the web starter. |
-| [`spring_boot_starter_cache`](../../starters/data/spring_boot_starter_cache/README.md) | `@Cacheable`, `@CachePut`, `@CacheEvict` on bean methods, a `CacheManager` with TTL and size limits. |
-| [`spring_boot_starter_scheduling`](../../starters/core/spring_boot_starter_scheduling/README.md) | `@Scheduled` methods (fixed rate, fixed delay, cron) and a `TaskScheduler` bean. |
-| [`spring_boot_starter_data`](../../starters/data/spring_boot_starter_data/README.md) | Repositories (Spring Data JDBC's model) in memory, on SQLite or PostgreSQL, `@Transactional`, migrations, `@DataTest`. |
-| [`spring_boot_starter_oauth2_client`](../../starters/security/spring_boot_starter_oauth2_client/README.md) | OAuth 2.0 and OpenID Connect clients: registrations, client-credentials tokens on `RestClient` calls and HTTP service clients, the base of the logins. |
-| [`spring_boot_starter_actuator`](../../starters/ops/spring_boot_starter_actuator/README.md) | `/actuator/health` (with Kubernetes probes), `/actuator/info`, `/actuator/mappings` and endpoints of your own, over the web starter. |
-| [`spring_boot_starter_flutter`](../../starters/flutter/spring_boot_starter_flutter/README.md) | Flutter apps: `SpringApplicationWidget`, beans in widgets, the app lifecycle, platform profiles. |
-| [`spring_boot_starter_test`](../../starters/core/spring_boot_starter_test/README.md) (dev) | `springBootTest` (`@SpringBootTest`), `BeanOverride` (`@MockitoBean`), `ApplicationContextRunner`, bean matchers, `captureLogs`. |
+| [`spring_boot_starter_logging`](../../starters/spring_boot_starter_logging/README.md) | Console output with patterns, log files with rollover, `logging.*` properties, an in-memory `LogBuffer` for an in-app log screen. |
+| [`spring_boot_starter_web`](../../starters/spring_boot_starter_web/README.md) | A web server: `@RestController` classes, JSON bodies, `@Valid`, `ProblemDetail` errors, server-sent events, filters, CORS. |
+| [`spring_boot_starter_security`](../../starters/spring_boot_starter_security/README.md) | Security for the web starter: a filter chain configured with `HttpSecurity`, HTTP Basic, form login, `oauth2Login()`, sessions, CSRF, JWT and DPoP resource servers. |
+| [`spring_boot_starter_restclient`](../../starters/spring_boot_starter_restclient/README.md) | `RestClient` and HTTP service clients from annotated interfaces (`@HttpExchange` with `@ImportHttpServices`), outgoing addresses denied until allowed. |
+| [`spring_boot_starter_websocket`](../../starters/spring_boot_starter_websocket/README.md) | WebSocket clients from annotated interfaces (`@WebSocketClient`), and endpoints with the web starter. |
+| [`spring_boot_starter_cache`](../../starters/spring_boot_starter_cache/README.md) | `@Cacheable`, `@CachePut`, `@CacheEvict` on bean methods, a `CacheManager` with TTL and size limits. |
+| [`spring_boot_starter_scheduling`](../../starters/spring_boot_starter_scheduling/README.md) | `@Scheduled` methods (fixed rate, fixed delay, cron) and a `TaskScheduler` bean. |
+| [`spring_boot_starter_data`](../../starters/spring_boot_starter_data/README.md) | Repositories (Spring Data JDBC's model) in memory, on SQLite or PostgreSQL, `@Transactional`, migrations, `@DataTest`. |
+| [`spring_boot_starter_oauth2_client`](../../starters/spring_boot_starter_oauth2_client/README.md) | OAuth 2.0 and OpenID Connect clients: registrations, client-credentials tokens on `RestClient` calls and HTTP service clients, the base of the logins. |
+| [`spring_boot_starter_actuator`](../../starters/spring_boot_starter_actuator/README.md) | `/actuator/health` (with Kubernetes probes), `/actuator/info`, `/actuator/mappings` and endpoints of your own, over the web starter. |
+| [`spring_boot_starter_flutter`](../../starters/spring_boot_starter_flutter/README.md) | Flutter apps: `SpringApplicationWidget`, beans in widgets, the app lifecycle, platform profiles. |
+| [`spring_boot_starter_test`](../../starters/spring_boot_starter_test/README.md) (dev) | `springBootTest` (`@SpringBootTest`), `BeanOverride` (`@MockitoBean`), `ApplicationContextRunner`, bean matchers, `captureLogs`. |
 
 Test a starter's auto-configuration with `ApplicationContextRunner` from
 `spring_boot_starter_test`.
@@ -1175,7 +1175,7 @@ need no asset declarations. Other assets plug in as a `ProtocolResolver`
 on the context's resource loader (for `asset:` or `package:` locations);
 config imports and `@PropertySource` files from it are read
 asynchronously too. The
-[`spring_boot_starter_flutter`](../../starters/flutter/spring_boot_starter_flutter/README.md)
+[`spring_boot_starter_flutter`](../../starters/spring_boot_starter_flutter/README.md)
 starter does this for you and starts the application from a widget.
 
 ## Differences from Spring
@@ -1208,4 +1208,4 @@ Test slices other than `@DataTest` of `spring_boot_starter_data`
 (`@WebMvcTest`-like). `AvailabilityChangeEvent` and the application's
 availability are here (see [Availability](#availability));
 Actuator is
-[`spring_boot_starter_actuator`](../../starters/ops/spring_boot_starter_actuator/README.md).
+[`spring_boot_starter_actuator`](../../starters/spring_boot_starter_actuator/README.md).

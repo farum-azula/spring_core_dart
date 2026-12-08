@@ -40,50 +40,50 @@ types:
   - match: io.modelcontextprotocol.client.McpClient$SyncSpec
     out: The synchronous client's spec; the port is asynchronous everywhere (McpClientSpec).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.client.McpClientFeatures$Sync
     out: The synchronous client's features; the port is asynchronous everywhere (McpClientSpec's handlers and consumers).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.*McpSyncClient*
     out: The synchronous client and its specs; the port is asynchronous everywhere (McpClient).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.modern.client.McpClient$SyncBuilder
     out: The synchronous client's builder; the port is asynchronous everywhere (McpClient).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.modern.client.McpSync*
     out: A synchronous handler or listener of the client; the port is asynchronous everywhere (McpElicitationHandler, McpClientSpec's consumers).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.server.McpServer$*Sync*Specification
     out: A synchronous server's spec; the port is asynchronous everywhere (McpServerSpec).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.server.McpServerFeatures$Sync*
     out: A synchronous feature specification; the port is asynchronous everywhere (McpToolSpecification and the others).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.server.McpStatelessServerFeatures$Sync*
     out: A synchronous feature specification; the port is asynchronous everywhere (McpToolSpecification and the others).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.server.Mcp*SyncServer*
     out: The synchronous server and its exchange; the port is asynchronous everywhere (McpServer, McpRequestContext).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.server.McpSyncListFilter
     gap: unplanned
     note: Filtering what tools/list, resources/list and prompts/list show per request (synchronous form); the lists show every feature.
   - match: io.modelcontextprotocol.modern.server.McpSync*
     out: The synchronous notifier and response; the port is asynchronous everywhere (McpRequestContext.progress and log).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.modern.server.feature.McpSync*
     out: A synchronous feature, handler or repository; the port is asynchronous everywhere (McpToolSpecification and the others, held by McpServer).
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.client.transport.customizer.McpSync*
     gap: unplanned
     note: A customizer of each HTTP request of the MCP client (synchronous form); the transport sends fixed headers through the application's HttpTransport.
@@ -92,7 +92,7 @@ types:
   - match: io.modelcontextprotocol.*Sse*
     out: The HTTP+SSE transport, deprecated; the port has Streamable HTTP (with sessions, stateless, 2026-07-28) and stdio.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
 
   # Client: transports and their options.
   - match: io.modelcontextprotocol.client.transport.customizer.*RequestCustomizer*
@@ -104,23 +104,23 @@ types:
   - match: io.modelcontextprotocol.client.transport.customizer.*AuthorizationErrorHandler*
     out: The handler of a 401 or 403 (to get a token and retry); there is none, a server that does not answer, for any reason, is left out and tried again after unreachable-cool-down.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.modern.client.transport.McpHttpAuthorizationErrorHandler*
     out: The handler of a 401 or 403 (to get a token and retry); there is none, a server that does not answer, for any reason, is left out and tried again after unreachable-cool-down.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.client.transport.McpHttpClientTransportAuthorizationException
     out: The error a 401 or 403 throws to the authorization error handler; there is no such handler.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.client.transport.HttpRequestSnapshot
     out: The request the authorization error handler sees; there is no such handler.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.modern.client.transport.McpHttpResponseInfo
     out: The response the authorization error handler sees; there is no such handler.
     kind: differs
-    decided: framework/starters/ai/spring_boot_starter_ai/README.md
+    decided: framework/starters/spring_boot_starter_ai/README.md
   - match: io.modelcontextprotocol.modern.client.transport.McpHttpStatusException
     out: An HTTP status the transport did not expect; the client fails the request with an McpError naming the server.
     kind: differs

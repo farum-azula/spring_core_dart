@@ -5,7 +5,7 @@ import 'package:spring_core_dart_generator/src/flutter/theme_palette.dart';
 import 'package:test/test.dart';
 
 // The fixture is the table Flutter's ColorScheme.fromSeed makes (written by
-// framework/starters/flutter/spring_boot_starter_flutter/test/color_scheme_fixture_test.dart). The
+// framework/starters/spring_boot_starter_flutter/test/color_scheme_fixture_test.dart). The
 // generator's own port of the colour code must give the same values.
 File _fixture() {
   const path = 'test/fixtures/color_scheme_table.json';

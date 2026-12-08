@@ -265,7 +265,7 @@ targets:
         'security, navigation, scene, signals and AI packages', () {
       expect(
         affected(
-          'framework/starters/flutter/spring_boot_starter_flutter/lib/x.dart',
+          'framework/starters/spring_boot_starter_flutter/lib/x.dart',
         ),
         {
           'spring_boot_starter_flutter',
@@ -280,7 +280,7 @@ targets:
       );
       expect(
         affected(
-          'framework/starters/security/spring_boot_starter_oauth2_client/lib/x.dart',
+          'framework/starters/spring_boot_starter_oauth2_client/lib/x.dart',
         ),
         {
           'spring_boot_starter_oauth2_client',
@@ -366,7 +366,7 @@ targets:
       expect(
         testedPackages(
           all,
-          affected('framework/starters/ai/spring_boot_starter_ai/lib/x.dart'),
+          affected('framework/starters/spring_boot_starter_ai/lib/x.dart'),
         ),
         containsAll([
           'spring_boot_starter_ai',
@@ -391,7 +391,7 @@ targets:
       expect(
         familyAffected(
           affected(
-            'framework/starters/data/spring_boot_starter_cache/lib/x.dart',
+            'framework/starters/spring_boot_starter_cache/lib/x.dart',
           ),
         ),
         isTrue,
@@ -409,7 +409,7 @@ targets:
       expect(
         familyAffected(
           affected(
-            'framework/starters/flutter/spring_boot_starter_flutter/lib/x.dart',
+            'framework/starters/spring_boot_starter_flutter/lib/x.dart',
           ),
         ),
         isFalse,
@@ -417,14 +417,14 @@ targets:
       expect(
         familyAffected(
           affected(
-            'framework/starters/flutter/spring_boot_starter_flutter_security/lib/x.dart',
+            'framework/starters/spring_boot_starter_flutter_security/lib/x.dart',
           ),
         ),
         isFalse,
       );
       for (final design in const ['material', 'cupertino']) {
         final changed = affected(
-          'framework/starters/flutter/spring_boot_starter_flutter_$design/lib/x.dart',
+          'framework/starters/spring_boot_starter_flutter_$design/lib/x.dart',
         );
         expect(changed, contains('spring_boot_starter_flutter_$design'));
         expect(familyAffected(changed), isFalse);

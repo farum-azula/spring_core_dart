@@ -1,5 +1,5 @@
 name: edge_checks
-description: "The function the edge starter's tests run in every platform's runtime (framework/starters/web/spring_boot_starter_edge/test): endpoints to be checked, also the ones that fail on purpose and the parts that do not suit a function."
+description: "The function the edge starter's tests run in every platform's runtime (framework/starters/spring_boot_starter_edge/test): endpoints to be checked, also the ones that fail on purpose and the parts that do not suit a function."
 publish_to: none
 
 environment:

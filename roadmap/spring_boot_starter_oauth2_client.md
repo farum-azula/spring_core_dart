@@ -146,7 +146,7 @@ no other module.
 Done (October 2026): what was built and what is left, in
 [spring_boot_starter_security.md](spring_boot_starter_security.md#sso-oauth2login-with-openid-connect);
 usage in the starter's
-[README](../framework/starters/security/spring_boot_starter_security/README.md#single-sign-on-oauth2login).
+[README](../framework/starters/spring_boot_starter_security/README.md#single-sign-on-oauth2login).
 The ID tokens are checked by the starter's `OidcIdTokenDecoderFactory`
 (signature with the provider's JWK Set, then `OidcIdTokenValidator`),
 registered as the `oidcIdTokenDecoder` bean before this starter's
@@ -266,7 +266,7 @@ The app sets only its redirect scheme (Android: the package's
 iOS / macOS callback scheme comes from the redirect URI). See
 [spring_boot_starter_flutter_security.md](spring_boot_starter_flutter_security.md)
 and the package's
-[README](../framework/starters/flutter/spring_boot_starter_flutter_security/README.md#the-app-login).
+[README](../framework/starters/spring_boot_starter_flutter_security/README.md#the-app-login).
 
 ## Example
 

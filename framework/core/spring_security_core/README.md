@@ -16,7 +16,7 @@ stored as slow, salted hashes in the same formats as Spring Security, so a
 Dart and a Java service can share a user table.
 
 On a server, list
-[`spring_boot_starter_security`](../../starters/security/spring_boot_starter_security/README.md)
+[`spring_boot_starter_security`](../../starters/spring_boot_starter_security/README.md)
 instead: it brings this package and adds the filter chain that logs in
 the user of each request. In a Flutter app, or a program without HTTP,
 this package alone is enough.

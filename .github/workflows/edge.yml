@@ -15,20 +15,20 @@ on:
   push:
     branches: [main]
     paths:
-      - 'framework/starters/web/spring_boot_starter_edge/**'
+      - 'framework/starters/spring_boot_starter_edge/**'
       - 'tool/edge_checks/**'
-      - 'framework/starters/web/spring_boot_starter_web/**'
-      - 'framework/starters/security/spring_boot_starter_security/**'
+      - 'framework/starters/spring_boot_starter_web/**'
+      - 'framework/starters/spring_boot_starter_security/**'
       - 'framework/core/spring_web_dart/**'
       - 'framework/core/spring_boot_dart/**'
       - 'framework/core/spring_core_dart/**'
       - '.github/workflows/edge.yml'
   pull_request:
     paths:
-      - 'framework/starters/web/spring_boot_starter_edge/**'
+      - 'framework/starters/spring_boot_starter_edge/**'
       - 'tool/edge_checks/**'
-      - 'framework/starters/web/spring_boot_starter_web/**'
-      - 'framework/starters/security/spring_boot_starter_security/**'
+      - 'framework/starters/spring_boot_starter_web/**'
+      - 'framework/starters/spring_boot_starter_security/**'
       - 'framework/core/spring_web_dart/**'
       - 'framework/core/spring_boot_dart/**'
       - 'framework/core/spring_core_dart/**'
@@ -64,7 +64,7 @@ jobs:
         run: dart pub get
 
       - name: The function in workerd
-        working-directory: framework/starters/web/spring_boot_starter_edge
+        working-directory: framework/starters/spring_boot_starter_edge
         env:
           EDGE_CLOUDFLARE: 'true'
         run: dart test -j 1 --tags edge-cloudflare --reporter expanded
@@ -90,7 +90,7 @@ jobs:
         run: dart pub get
 
       - name: The function in Deno
-        working-directory: framework/starters/web/spring_boot_starter_edge
+        working-directory: framework/starters/spring_boot_starter_edge
         env:
           EDGE_DENO: 'true'
         run: dart test -j 1 --tags edge-deno --reporter expanded
@@ -113,7 +113,7 @@ jobs:
 
       # A skipped container test must not pass for a run of it.
       - name: The function in the Lambda runtime
-        working-directory: framework/starters/web/spring_boot_starter_edge
+        working-directory: framework/starters/spring_boot_starter_edge
         env:
           CONTAINERS_REQUIRED: 'true'
         run: dart test -j 1 --tags "edge-docker || edge-node" --reporter expanded

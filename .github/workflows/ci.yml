@@ -125,7 +125,7 @@ jobs:
       # The workspace packages (the Flutter ones resolve outside it and are
       # analyzed by the `flutter` job).
       - name: Analyze
-        run: dart analyze --fatal-infos framework/core/spring_core_dart framework/core/spring_core_dart_generator framework/core/spring_boot_dart framework/starters/core/spring_boot_starter_logging framework/starters/core/spring_boot_starter_scheduling framework/starters/data/spring_boot_starter_cache framework/starters/data/spring_boot_starter_data framework/core/spring_web_dart framework/starters/web/spring_boot_starter_restclient framework/starters/ai/spring_boot_starter_ai framework/starters/web/spring_boot_starter_websocket framework/starters/integrations/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/web/spring_boot_starter_web framework/starters/web/spring_boot_starter_edge framework/starters/ops/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/security/spring_boot_starter_oauth2_client framework/starters/security/spring_boot_starter_security framework/starters/core/spring_boot_starter_test framework/core/spring_search_dart framework/starters/integrations/spring_boot_starter_telegram example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function extensions/language_server tool
+        run: dart analyze --fatal-infos framework/core/spring_core_dart framework/core/spring_core_dart_generator framework/core/spring_boot_dart framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/core/spring_web_dart framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/starters/spring_boot_starter_test framework/core/spring_search_dart framework/starters/spring_boot_starter_telegram example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function extensions/language_server tool
 
       # coverage:test_with_coverage in each published Dart package, the
       # lcov files merged into coverage/lcov.info. The coverage does not
@@ -249,7 +249,7 @@ jobs:
           - part: server guide and core
             directories: example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function tool/load_bench tool/edge_checks tool/telegram_security_checks framework/core/spring_core_dart framework/core/spring_boot_dart
           - part: starters
-            directories: framework/starters/core/spring_boot_starter_logging framework/starters/core/spring_boot_starter_scheduling framework/starters/data/spring_boot_starter_cache framework/starters/data/spring_boot_starter_data framework/starters/web/spring_boot_starter_restclient framework/starters/ai/spring_boot_starter_ai framework/starters/web/spring_boot_starter_websocket framework/starters/integrations/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/web/spring_boot_starter_web framework/starters/web/spring_boot_starter_edge framework/starters/ops/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/security/spring_boot_starter_oauth2_client framework/starters/security/spring_boot_starter_security framework/core/spring_search_dart framework/starters/integrations/spring_boot_starter_telegram
+            directories: framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/core/spring_search_dart framework/starters/spring_boot_starter_telegram
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -396,7 +396,7 @@ jobs:
         run: dart pub get
 
       - name: Tests tagged postgres
-        working-directory: framework/starters/data/spring_boot_starter_data
+        working-directory: framework/starters/spring_boot_starter_data
         env:
           SPRING_TEST_POSTGRES_URL: postgresql://postgres:test@localhost:5432/postgres
         run: dart test -t postgres --reporter expanded
@@ -484,7 +484,7 @@ jobs:
         run: mvn -B -q -DskipTests package
 
       - name: The same scenarios in both
-        working-directory: framework/starters/data/spring_boot_starter_data
+        working-directory: framework/starters/spring_boot_starter_data
         env:
           SPRING_TEST_POSTGRES_URL: postgresql://postgres:test@localhost:5432/postgres
           DATA_REFERENCE_REQUIRED: 'true' # no skipping without the jar
@@ -533,7 +533,7 @@ jobs:
             check /tmp/dart_password_hashes.json
 
       - name: The same requests to both
-        working-directory: framework/starters/security/spring_boot_starter_security
+        working-directory: framework/starters/spring_boot_starter_security
         env:
           SECURITY_REFERENCE_REQUIRED: 'true' # no skipping without the jar
         run: dart test --tags differential --reporter expanded
@@ -541,7 +541,7 @@ jobs:
       # The actuator's endpoints and Spring Boot Actuator's (the profile
       # actuator of the same application).
       - name: The actuator compared with Spring Boot Actuator
-        working-directory: framework/starters/ops/spring_boot_starter_actuator
+        working-directory: framework/starters/spring_boot_starter_actuator
         env:
           SECURITY_REFERENCE_REQUIRED: 'true' # no skipping without the jar
         run: dart test --tags differential --reporter expanded
@@ -731,14 +731,14 @@ jobs:
         run: |
           flutter --version
           dart pub get
-          (cd framework/starters/flutter/spring_boot_starter_flutter && flutter pub get)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_material && flutter pub get)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_cupertino && flutter pub get)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_security && flutter pub get)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_navigation && flutter pub get)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_scene && flutter pub get)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_signals && flutter pub get)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_ai && flutter pub get)
+          (cd framework/starters/spring_boot_starter_flutter && flutter pub get)
+          (cd framework/starters/spring_boot_starter_flutter_material && flutter pub get)
+          (cd framework/starters/spring_boot_starter_flutter_cupertino && flutter pub get)
+          (cd framework/starters/spring_boot_starter_flutter_security && flutter pub get)
+          (cd framework/starters/spring_boot_starter_flutter_navigation && flutter pub get)
+          (cd framework/starters/spring_boot_starter_flutter_scene && flutter pub get)
+          (cd framework/starters/spring_boot_starter_flutter_signals && flutter pub get)
+          (cd framework/starters/spring_boot_starter_flutter_ai && flutter pub get)
           (cd tool/signals_checks && cp overrides.template.yaml pubspec_overrides.yaml && flutter pub get)
           (cd example/flutter_guide && flutter pub get)
           (cd example/themes/neon_ui && flutter pub get)
@@ -788,7 +788,7 @@ jobs:
 
       - name: Generated code is up to date (Flutter guide, theme examples and packages)
         run: |
-          for example in example/flutter_guide example/themes/neon_ui example/themes/neon example/themes/material example/themes/cupertino example/static_site/app example/seo_site example/scene example/bloc example/supabase/app example/ai_chat example/telegram_notes_app example/debug_tour framework/starters/flutter/spring_boot_starter_flutter framework/starters/flutter/spring_boot_starter_flutter_material framework/starters/flutter/spring_boot_starter_flutter_cupertino framework/starters/flutter/spring_boot_starter_flutter_security framework/starters/flutter/spring_boot_starter_flutter_navigation framework/starters/flutter/spring_boot_starter_flutter_scene framework/starters/flutter/spring_boot_starter_flutter_signals framework/starters/flutter/spring_boot_starter_flutter_ai tool/signals_checks; do
+          for example in example/flutter_guide example/themes/neon_ui example/themes/neon example/themes/material example/themes/cupertino example/static_site/app example/seo_site example/scene example/bloc example/supabase/app example/ai_chat example/telegram_notes_app example/debug_tour framework/starters/spring_boot_starter_flutter framework/starters/spring_boot_starter_flutter_material framework/starters/spring_boot_starter_flutter_cupertino framework/starters/spring_boot_starter_flutter_security framework/starters/spring_boot_starter_flutter_navigation framework/starters/spring_boot_starter_flutter_scene framework/starters/spring_boot_starter_flutter_signals framework/starters/spring_boot_starter_flutter_ai tool/signals_checks; do
             (cd $example && dart run build_runner build)
             git diff --exit-code -- $example
             test -z "$(git status --porcelain -- $example)"
@@ -804,14 +804,14 @@ jobs:
 
       - name: Analyze
         run: |
-          (cd framework/starters/flutter/spring_boot_starter_flutter && flutter analyze --fatal-infos)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_material && flutter analyze --fatal-infos)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_cupertino && flutter analyze --fatal-infos)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_security && flutter analyze --fatal-infos)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_navigation && flutter analyze --fatal-infos)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_scene && flutter analyze --fatal-infos)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_signals && flutter analyze --fatal-infos)
-          (cd framework/starters/flutter/spring_boot_starter_flutter_ai && flutter analyze --fatal-infos)
+          (cd framework/starters/spring_boot_starter_flutter && flutter analyze --fatal-infos)
+          (cd framework/starters/spring_boot_starter_flutter_material && flutter analyze --fatal-infos)
+          (cd framework/starters/spring_boot_starter_flutter_cupertino && flutter analyze --fatal-infos)
+          (cd framework/starters/spring_boot_starter_flutter_security && flutter analyze --fatal-infos)
+          (cd framework/starters/spring_boot_starter_flutter_navigation && flutter analyze --fatal-infos)
+          (cd framework/starters/spring_boot_starter_flutter_scene && flutter analyze --fatal-infos)
+          (cd framework/starters/spring_boot_starter_flutter_signals && flutter analyze --fatal-infos)
+          (cd framework/starters/spring_boot_starter_flutter_ai && flutter analyze --fatal-infos)
           (cd tool/signals_checks && flutter analyze --fatal-infos)
           (cd example/flutter_guide && flutter analyze --fatal-infos)
           (cd example/themes/neon_ui && flutter analyze --fatal-infos)
@@ -831,7 +831,7 @@ jobs:
       # from tool/theme_metadata.json: regenerate them and fail on a change.
       - name: Theme docs are up to date
         if: needs.changes.outputs.flutter_starter == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter
+        working-directory: framework/starters/spring_boot_starter_flutter
         run: |
           dart run tool/theme_docs.dart
           git diff --exit-code -- ../../../../docs/flutter/theme/components ../../../../docs/configuration.md
@@ -840,7 +840,7 @@ jobs:
       # The golden screenshots run in the `goldens` job (macOS).
       - name: Tests of spring_boot_starter_flutter
         if: needs.changes.outputs.flutter_starter == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter
+        working-directory: framework/starters/spring_boot_starter_flutter
         run: flutter test
 
       # FileTemplate's IndexedDB store and the URLs of AssetResource's
@@ -849,21 +849,21 @@ jobs:
       # skips them: @TestOn('browser').
       - name: Tests of spring_boot_starter_flutter in Chrome
         if: needs.changes.outputs.flutter_starter == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter
+        working-directory: framework/starters/spring_boot_starter_flutter
         run: flutter test --platform chrome test/file_template_web_test.dart test/asset_location_web_test.dart
 
       # Material's ThemeData and component themes from the theme's
       # properties, the MaterialApp of `spring.flutter.app.type: material`.
       - name: Tests of spring_boot_starter_flutter_material
         if: needs.changes.outputs.flutter_material == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_material
+        working-directory: framework/starters/spring_boot_starter_flutter_material
         run: flutter test
 
       # The CupertinoThemeData from the theme's properties, the palette of
       # a seed color, the CupertinoApp of `spring.flutter.app.type: cupertino`.
       - name: Tests of spring_boot_starter_flutter_cupertino
         if: needs.changes.outputs.flutter_cupertino == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_cupertino
+        working-directory: framework/starters/spring_boot_starter_flutter_cupertino
         run: flutter test
 
       # The Dart side of the plugin (channels mocked) and the widgets; the
@@ -871,14 +871,14 @@ jobs:
       # device.
       - name: Tests of spring_boot_starter_flutter_security
         if: needs.changes.outputs.flutter_security == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_security
+        working-directory: framework/starters/spring_boot_starter_flutter_security
         run: flutter test
 
       # The router, the shells, the scopes and the example's generated
       # routes, on widgets.
       - name: Tests of spring_boot_starter_flutter_navigation
         if: needs.changes.outputs.flutter_navigation == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_navigation
+        working-directory: framework/starters/spring_boot_starter_flutter_navigation
         run: flutter test
 
       # The engine's one start, the models, the start's events and the
@@ -886,7 +886,7 @@ jobs:
       # GPU: the showcase (example/scene) is looked at by hand.
       - name: Tests of spring_boot_starter_flutter_scene
         if: needs.changes.outputs.flutter_scene == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_scene
+        working-directory: framework/starters/spring_boot_starter_flutter_scene
         run: flutter test
 
       # The browser's side in a real browser (dart:js_interop, WebGL2 in
@@ -895,7 +895,7 @@ jobs:
       # read back pixel by pixel. The run above skips it: @TestOn('browser').
       - name: Tests of spring_boot_starter_flutter_scene in Chrome
         if: needs.changes.outputs.flutter_scene == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_scene
+        working-directory: framework/starters/spring_boot_starter_flutter_scene
         run: flutter test --platform chrome test/scene_web_test.dart
 
       # Followed state in beans, on the package's generated example:
@@ -903,7 +903,7 @@ jobs:
       # that follow them, the State tab.
       - name: Tests of spring_boot_starter_flutter_signals
         if: needs.changes.outputs.flutter_signals == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_signals
+        working-directory: framework/starters/spring_boot_starter_flutter_signals
         run: flutter test
 
       # Followed state under real method security, transactions and caches,
@@ -926,7 +926,7 @@ jobs:
       # a scripted model, the view.
       - name: Tests of spring_boot_starter_flutter_ai
         if: needs.changes.outputs.flutter_ai == 'true'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_ai
+        working-directory: framework/starters/spring_boot_starter_flutter_ai
         run: flutter test
 
       # The app over a scripted model; its live tests against a model server
@@ -1098,7 +1098,7 @@ jobs:
         run: |
           flutter --version
           dart pub get
-          (cd framework/starters/flutter/spring_boot_starter_flutter_security && flutter pub get)
+          (cd framework/starters/spring_boot_starter_flutter_security && flutter pub get)
 
       - name: GNOME Keyring and libsecret
         if: runner.os == 'Linux'
@@ -1108,14 +1108,14 @@ jobs:
 
       - name: The DPAPI store
         if: runner.os == 'Windows'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_security
+        working-directory: framework/starters/spring_boot_starter_flutter_security
         run: flutter test test/desktop_secret_store_test.dart
 
       # The keyring daemon creates the login keyring with the password from
       # stdin and unlocks it, for this session only.
       - name: The libsecret store
         if: runner.os == 'Linux'
-        working-directory: framework/starters/flutter/spring_boot_starter_flutter_security
+        working-directory: framework/starters/spring_boot_starter_flutter_security
         run: |
           dbus-run-session -- bash -c '
             echo -n ci | gnome-keyring-daemon --unlock --components=secrets > /dev/null
@@ -1249,4 +1249,4 @@ jobs:
         with:
           sdk: stable
       - run: dart pub downgrade
-      - run: dart analyze framework/core/spring_core_dart framework/core/spring_core_dart_generator framework/core/spring_boot_dart framework/starters/core/spring_boot_starter_logging framework/starters/core/spring_boot_starter_scheduling framework/starters/data/spring_boot_starter_cache framework/starters/data/spring_boot_starter_data framework/core/spring_web_dart framework/starters/web/spring_boot_starter_restclient framework/starters/ai/spring_boot_starter_ai framework/starters/web/spring_boot_starter_websocket framework/starters/integrations/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/web/spring_boot_starter_web framework/starters/web/spring_boot_starter_edge framework/starters/ops/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/security/spring_boot_starter_oauth2_client framework/starters/security/spring_boot_starter_security framework/starters/core/spring_boot_starter_test framework/core/spring_search_dart framework/starters/integrations/spring_boot_starter_telegram
+      - run: dart analyze framework/core/spring_core_dart framework/core/spring_core_dart_generator framework/core/spring_boot_dart framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/core/spring_web_dart framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/starters/spring_boot_starter_test framework/core/spring_search_dart framework/starters/spring_boot_starter_telegram

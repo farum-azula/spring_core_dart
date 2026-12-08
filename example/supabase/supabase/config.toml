@@ -1,6 +1,6 @@
 # The Supabase project of the example (../README.md says how to start it).
 # A part of the project the starter's own tests use
-# (framework/starters/integrations/spring_boot_starter_supabase/test/stack/supabase): the same tables,
+# (framework/starters/spring_boot_starter_supabase/test/stack/supabase): the same tables,
 # function, bucket and Edge Functions, so the example also runs against
 # that stack. Written for the Supabase CLI 3.1.0; what is not set here is
 # the CLI's default.

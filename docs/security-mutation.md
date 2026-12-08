@@ -55,7 +55,7 @@ removing the saved login and the authorized clients, the provider's
 login authenticated, the logout's absolute URLs in capitals behind a
 context path (`test/oauth2_login_parts_test.dart`); the authorization
 response's `statusError` and its parameters given twice
-(`framework/starters/security/spring_boot_starter_oauth2_client/test/token_endpoint_test.dart`).
+(`framework/starters/spring_boot_starter_oauth2_client/test/token_endpoint_test.dart`).
 Not measured: the `oauth2Login()` parts of `http_security.dart` (the
 configurer: a run over the whole file takes hours), and the app login's
 own checks of the redirect (`NativeOAuth2LoginService` of

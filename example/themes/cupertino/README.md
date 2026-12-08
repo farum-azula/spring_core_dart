@@ -1,14 +1,14 @@
 # Theme Showcase Cupertino
 
 The theme of
-[`spring_boot_starter_flutter`](../../../framework/starters/flutter/spring_boot_starter_flutter/README.md)
+[`spring_boot_starter_flutter`](../../../framework/starters/spring_boot_starter_flutter/README.md)
 on a **`CupertinoApp`**, with Cupertino widgets only (no Material). There is no
 `CupertinoThemeData` in the Dart code: the iOS look, four themes and the looks
 of the app's own widgets are YAML in [`lib/resources/`](lib/resources/).
 
 The `CupertinoApp` (`spring.flutter.app.type: cupertino`) and the
 `cupertino:` section of the theme come from
-[`spring_boot_starter_flutter_cupertino`](../../../framework/starters/flutter/spring_boot_starter_flutter_cupertino/README.md),
+[`spring_boot_starter_flutter_cupertino`](../../../framework/starters/spring_boot_starter_flutter_cupertino/README.md),
 which the app depends on next to `cupertino_ui`, the library of the widgets
 its pages import. No Material library is in the build.
 

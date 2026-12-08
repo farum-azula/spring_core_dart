@@ -78,7 +78,7 @@ CI on `main` before pressing the button):
   "PostgreSQL (data starter)" on a `postgres:17` service.
 - **The transactions against Spring:** `tool/data_reference` (Spring Boot
   4.1, Spring Data JDBC, real `@Transactional` services) and
-  `framework/starters/data/spring_boot_starter_data/test/transaction_matrix` run the same 304
+  `framework/starters/spring_boot_starter_data/test/transaction_matrix` run the same 304
   scenarios on PostgreSQL; CI job "Data compared with Spring Data" compares
   the outcomes (the deliberate differences are listed in the starter's
   README, "Compared with Spring").
@@ -161,7 +161,7 @@ In progress, results to add here before the release:
 
 - The two guides (`example/server_guide`, `example/flutter_guide`) do not
   use the data starter yet; the starter has its own
-  [example](../framework/starters/data/spring_boot_starter_data/example/example.dart).
+  [example](../framework/starters/spring_boot_starter_data/example/example.dart).
 - `docs/` has no page of its own on data (repositories, transactions,
   migrations): it is in the starter's README, `docs/configuration.md`
   section 20 and `docs/testing.md` section 19 ([docs/ROADMAP.md](../docs/ROADMAP.md)).

@@ -66,7 +66,7 @@ stops the start and names the closest one.
 
 `motion.page-transition` sets how screens come in and go out, for the whole
 app. The router of
-[`spring_boot_starter_flutter_navigation`](../../../framework/starters/flutter/spring_boot_starter_flutter_navigation/README.md#transitions)
+[`spring_boot_starter_flutter_navigation`](../../../framework/starters/spring_boot_starter_flutter_navigation/README.md#transitions)
 follows it in every app type (Material, Cupertino and `widgets`), and
 Material's own page routes follow it too.
 
@@ -133,11 +133,11 @@ The default here is the same, `platform`, so an app that sets nothing looks as F
 spring.flutter.theme.motion.page-transition: none
 ```
 
-The same value drives the router's screens and Material's own routes (a `MaterialPageRoute` pushed by code takes it through `pageTransitionsTheme`). Builders per platform in code still work: a `ThemeCustomizer` that sets `pageTransitionsTheme` ([themes in code](../../../framework/starters/flutter/spring_boot_starter_flutter_material/README.md#themes-in-code)), and a page that asks for `platform` then uses them.
+The same value drives the router's screens and Material's own routes (a `MaterialPageRoute` pushed by code takes it through `pageTransitionsTheme`). Builders per platform in code still work: a `ThemeCustomizer` that sets `pageTransitionsTheme` ([themes in code](../../../framework/starters/spring_boot_starter_flutter_material/README.md#themes-in-code)), and a page that asks for `platform` then uses them.
 
 **What Flutter has no counterpart for:**
 
-- A screen chooses its own (`@ScreenRoute(transition: PageTransition.fade)`, [the navigation starter](../../../framework/starters/flutter/spring_boot_starter_flutter_navigation/README.md#transitions)), and one navigation too (`go(path, transition: PageTransition.none)`), with no route class of its own.
+- A screen chooses its own (`@ScreenRoute(transition: PageTransition.fade)`, [the navigation starter](../../../framework/starters/spring_boot_starter_flutter_navigation/README.md#transitions)), and one navigation too (`go(path, transition: PageTransition.none)`), with no route class of its own.
 - Duration and curve come from the theme for every kind, `platform` included (`{ type: platform, duration: 250ms, curve: ease-out }`).
 - `content`: a screen comes in as `motion.content-change` shows other content.
 - Reduced motion on the device makes every transition instant.

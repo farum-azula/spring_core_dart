@@ -250,7 +250,7 @@ Try:
   kept events after the one with id 1 are replayed first.
 
 Tests: `test/web_test.dart` (MockMvc), `test/server_integration_test.dart`
-(real sockets). More: [`spring_boot_starter_web`](../../framework/starters/web/spring_boot_starter_web/README.md).
+(real sockets). More: [`spring_boot_starter_web`](../../framework/starters/spring_boot_starter_web/README.md).
 
 ## 4. Security
 
@@ -280,7 +280,7 @@ without touching the files:
 
 Tests: `test/security_test.dart` (with `user()` / `csrf()` of
 `package:spring_boot_starter_security/testing.dart`, and `withMockUser`).
-More: [`spring_boot_starter_security`](../../framework/starters/security/spring_boot_starter_security/README.md),
+More: [`spring_boot_starter_security`](../../framework/starters/spring_boot_starter_security/README.md),
 [`spring_security_core`](../../framework/core/spring_security_core/README.md).
 
 ### Single sign-on with Keycloak
@@ -414,7 +414,7 @@ its methods take only the session: the user is `session.principal`.
 Files: `lib/src/support/`. Tests: `test/websocket_test.dart`
 (`MockMvc.webSocket`), `test/server_integration_test.dart` (a real
 socket with the session cookie). More:
-[`spring_boot_starter_websocket`](../../framework/starters/web/spring_boot_starter_websocket/README.md#server-endpoints).
+[`spring_boot_starter_websocket`](../../framework/starters/spring_boot_starter_websocket/README.md#server-endpoints).
 
 ## 6. Events and AOP
 
@@ -611,8 +611,8 @@ class StockSchedules implements ApplicationRunner {
 ```
 
 Tests: `test/cache_scheduling_test.dart`. More:
-[`spring_boot_starter_cache`](../../framework/starters/data/spring_boot_starter_cache/README.md),
-[`spring_boot_starter_scheduling`](../../framework/starters/core/spring_boot_starter_scheduling/README.md).
+[`spring_boot_starter_cache`](../../framework/starters/spring_boot_starter_cache/README.md),
+[`spring_boot_starter_scheduling`](../../framework/starters/spring_boot_starter_scheduling/README.md).
 
 ## 9. HTTP service clients
 
@@ -729,7 +729,7 @@ configured transport and its allowed addresses, the application's
 Files: `lib/src/supplier/`, and the job that uses them,
 `lib/src/stock/restock_job.dart`. Tests: `test/supplier_test.dart`
 (`MockHttpTransport`). More:
-[`spring_boot_starter_restclient`](../../framework/starters/web/spring_boot_starter_restclient/README.md#http-service-clients).
+[`spring_boot_starter_restclient`](../../framework/starters/spring_boot_starter_restclient/README.md#http-service-clients).
 The client side of server-sent events (`EventStream<T>`) and the
 declarative `@WebSocketClient` are in the [Flutter guide](../flutter_guide/README.md).
 
@@ -761,7 +761,7 @@ Try: `LOGGING_LEVEL_WEB_CLIENT=info dart run bin/main.dart` (no request log);
 root.
 
 Tests: `test/logging_test.dart`. More:
-[`spring_boot_starter_logging`](../../framework/starters/core/spring_boot_starter_logging/README.md).
+[`spring_boot_starter_logging`](../../framework/starters/spring_boot_starter_logging/README.md).
 
 ## 12. Testing
 
@@ -778,7 +778,7 @@ Tests: `test/logging_test.dart`. More:
 | `MockHttpTransport` for HTTP service clients | `test/supplier_test.dart` |
 | `MockMvc.webSocket` | `test/websocket_test.dart` |
 
-More: [`spring_boot_starter_test`](../../framework/starters/core/spring_boot_starter_test/README.md),
+More: [`spring_boot_starter_test`](../../framework/starters/spring_boot_starter_test/README.md),
 [docs/testing.md](../../docs/testing.md).
 
 ## 13. Advanced

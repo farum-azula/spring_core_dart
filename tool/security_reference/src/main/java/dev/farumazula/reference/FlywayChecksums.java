@@ -11,7 +11,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * The checksums Flyway (the version Spring Boot manages) gives migration
- * files, for framework/starters/data/spring_boot_starter_data/test/schema/flyway_checksums_test.dart:
+ * files, for framework/starters/spring_boot_starter_data/test/schema/flyway_checksums_test.dart:
  *
  * <pre>
  * write &lt;file&gt;           a JSON list of {"name", "content", "checksum"}

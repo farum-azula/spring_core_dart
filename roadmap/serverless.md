@@ -153,7 +153,7 @@ built.
 ## As built (November 2026)
 
 The package is `spring_boot_starter_edge`
-([README](../framework/starters/web/spring_boot_starter_edge/README.md)).
+([README](../framework/starters/spring_boot_starter_edge/README.md)).
 
 - `runFetchApplication(() => springApplication)`; on the Dart VM the same
   `main` runs an ordinary server.

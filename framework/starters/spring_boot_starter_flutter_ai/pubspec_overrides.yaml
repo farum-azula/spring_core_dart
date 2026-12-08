@@ -1,0 +1,24 @@
+# Inside this repository: the family's packages from their folders.
+dependency_overrides:
+  spring_core_dart:
+    path: ../../core/spring_core_dart
+  spring_boot_actuator:
+    path: ../../core/spring_boot_actuator
+  spring_boot_dart:
+    path: ../../core/spring_boot_dart
+  spring_boot_starter_ai:
+    path: ../spring_boot_starter_ai
+  spring_boot_starter_data:
+    path: ../spring_boot_starter_data
+  spring_boot_starter_flutter:
+    path: ../spring_boot_starter_flutter
+  spring_boot_starter_logging:
+    path: ../spring_boot_starter_logging
+  spring_boot_starter_restclient:
+    path: ../spring_boot_starter_restclient
+  spring_boot_starter_test:
+    path: ../spring_boot_starter_test
+  spring_core_dart_generator:
+    path: ../../core/spring_core_dart_generator
+  spring_web_dart:
+    path: ../../core/spring_web_dart

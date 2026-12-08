@@ -231,15 +231,15 @@ million downloads a month).
 - **One file per package uses it**, behind plain functions:
   `framework/core/spring_security_core/lib/src/crypto/kdf_primitives.dart` (Argon2,
   PBKDF2, scrypt),
-  `framework/starters/security/spring_boot_starter_oauth2_client/lib/src/core/crypto_primitives.dart`
+  `framework/starters/spring_boot_starter_oauth2_client/lib/src/core/crypto_primitives.dart`
   (SHA-256 of the PKCE challenge, the OpenID Connect nonce, RFC 7638
   thumbprints and DPoP's `ath`, where `package:crypto` would be one more
   package; and ECDSA P-256 signing with RFC 6979 nonces and key
   generation for the software DPoP key, `SoftwareDPoPKey`) and
-  `framework/starters/security/spring_boot_starter_security/lib/src/jwt/signature_primitives.dart`
+  `framework/starters/spring_boot_starter_security/lib/src/jwt/signature_primitives.dart`
   (RSA PKCS#1 and PSS, ECDSA, HMAC, the NIST curves). Nothing else in
   `lib/` imports it (only the tests' token signing in
-  `framework/starters/security/spring_boot_starter_security/test/app/jwt/keys.dart`).
+  `framework/starters/spring_boot_starter_security/test/app/jwt/keys.dart`).
 - **Its results are checked against other implementations**: password
   hashes against Spring Security's Java encoders both ways, signatures
   against the RFC 7515 vectors and Project Wycheproof's (ECDSA, RSA
@@ -281,7 +281,7 @@ for `spring_boot_starter_flutter_ai` alone, and what they bring is
 checked: each lists the reviewed third-party packages below it in
 `brings`, and every other package below them must be published by the
 Dart and Flutter teams. Reviewed on 2026-11-30 against the resolution of
-`framework/starters/flutter/spring_boot_starter_flutter_ai/pubspec.lock` and pub.dev's publishers:
+`framework/starters/spring_boot_starter_flutter_ai/pubspec.lock` and pub.dev's publishers:
 
 | Package | Version | Publisher | Through | What runs in the app |
 |---|---|---|---|---|
@@ -306,7 +306,7 @@ reply of the model against the catalog's schemas with
 `spring_boot_starter_flutter_ai`, on text a model wrote. What keeps the
 risk small: an application's lock file pins their versions, CI looks
 them up in the OSV database (`tool/check_vulnerabilities.dart --flutter`,
-which reads `framework/starters/flutter/spring_boot_starter_flutter_ai/pubspec.lock`), they are
+which reads `framework/starters/spring_boot_starter_flutter_ai/pubspec.lock`), they are
 small pure Dart packages without dependencies of their own outside the
 Dart team (`decimal` needs `intl` and `rational`), and a new package
 below them fails `tool/check_dependencies.dart --flutter`. Review them
