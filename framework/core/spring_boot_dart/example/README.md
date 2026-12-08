@@ -186,7 +186,7 @@ dev_dependencies:
 
 Anyone can write one: a `lib/spring_auto_configuration.dart` with an
 `@AutoConfigurationModule()` is all it takes. See
-[Writing your own starter](https://github.com/farum-azula/spring_core_dart/tree/main/spring_boot_dart#writing-your-own-starter).
+[Writing your own starter](https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_boot_dart#writing-your-own-starter).
 
 ## 7. Clear errors instead of stack traces
 

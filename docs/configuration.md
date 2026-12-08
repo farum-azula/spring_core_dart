@@ -5013,7 +5013,7 @@ On the web every place is IndexedDB. Temporary files (`temp`, `tempDir`,
 `createTemp`) live in `<system temp>/spring/<run id>/` and are removed after
 their block, when the context closes, and (runs that died) at the next
 start. See the
-[starter's README](https://github.com/farum-azula/spring_core_dart/blob/main/spring_boot_starter_flutter/README.md#files-of-the-app).
+[starter's README](https://github.com/farum-azula/spring_core_dart/blob/main/framework/starters/flutter/spring_boot_starter_flutter/README.md#files-of-the-app).
 
 ### SQLite databases
 

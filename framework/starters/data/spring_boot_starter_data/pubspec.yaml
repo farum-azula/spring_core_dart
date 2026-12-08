@@ -2,8 +2,8 @@ name: spring_boot_starter_data
 description: >-
   Spring Data for spring_boot_dart: entities, repositories, derived and @Query methods, transactions, optimistic and pessimistic locks; no driver inside.
 version: 0.11.2
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/spring_boot_starter_data
-documentation: https://farum-azula.org/components
+repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/data/spring_boot_starter_data
+documentation: https://farum-azula.org/components/spring-boot-starter-data
 issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
 topics:
   - data

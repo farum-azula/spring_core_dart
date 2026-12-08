@@ -1071,7 +1071,7 @@ copied out of the app (a log, a backup, a proxy) is useless without the
 device. The OAuth2 client does it when the registration's `dpop`
 property says so: `auto` (the default) when the provider's metadata
 announces it (Keycloak, Okta, Auth0, ...), `true` always, `false` never;
-see the [client's README](https://github.com/farum-azula/spring_core_dart/tree/main/spring_boot_starter_oauth2_client#dpop-tokens-bound-to-the-apps-key).
+see the [client's README](https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/security/spring_boot_starter_oauth2_client#dpop-tokens-bound-to-the-apps-key).
 
 The key must live as long as the tokens, or a restart would mean a new
 login. This package declares it as the app's `DPoPKey` bean

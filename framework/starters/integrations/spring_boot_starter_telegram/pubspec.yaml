@@ -2,8 +2,8 @@ name: spring_boot_starter_telegram
 description: >-
   Telegram bots for Spring for Dart: commands, buttons and every update of the Bot API, hosted by Telegram or by yourself.
 version: 0.11.2
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/spring_boot_starter_telegram
-documentation: https://farum-azula.org/components
+repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/integrations/spring_boot_starter_telegram
+documentation: https://farum-azula.org/components/spring-boot-starter-telegram
 issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
 topics:
   - telegram

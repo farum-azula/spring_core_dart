@@ -2,8 +2,8 @@ name: spring_boot_starter_security
 description: >-
   Spring Security for the web starter: a filter chain configured with HttpSecurity, HTTP Basic, form login, sessions, CSRF, CORS, security headers, JWT resource servers.
 version: 0.11.2
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/spring_boot_starter_security
-documentation: https://farum-azula.org/components
+repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/security/spring_boot_starter_security
+documentation: https://farum-azula.org/components/spring-boot-starter-security
 issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
 topics:
   - security

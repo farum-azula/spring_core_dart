@@ -2,8 +2,8 @@ name: spring_boot_starter_restclient
 description: >-
   RestClient for spring_boot_dart: a RestClient.Builder bean from spring.http.* properties, HTTP service groups, and outgoing addresses denied until allowed.
 version: 0.11.2
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/spring_boot_starter_restclient
-documentation: https://farum-azula.org/components
+repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/web/spring_boot_starter_restclient
+documentation: https://farum-azula.org/components/spring-boot-starter-restclient
 issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
 topics:
   - http

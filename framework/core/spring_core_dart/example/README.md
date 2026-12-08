@@ -137,7 +137,7 @@ the application has started. [`spring_gen/main.spring.dart`](spring_gen/main.spr
 the code the generator wrote from the annotations.
 
 Run it from the package folder of the
-[repository](https://github.com/farum-azula/spring_core_dart/tree/main/spring_core_dart):
+[repository](https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_core_dart):
 
 ```bash
 dart run example/main.dart

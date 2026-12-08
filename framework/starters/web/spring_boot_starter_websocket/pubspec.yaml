@@ -2,8 +2,8 @@ name: spring_boot_starter_websocket
 description: >-
   Declarative WebSocket clients for spring_boot_dart: an interface with @WebSocketClient, @OnMessage and @SendMessage becomes a bean; JSON via ObjectMapper, reconnection.
 version: 0.11.2
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/spring_boot_starter_websocket
-documentation: https://farum-azula.org/components
+repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/web/spring_boot_starter_websocket
+documentation: https://farum-azula.org/components/spring-boot-starter-websocket
 issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
 topics:
   - websocket

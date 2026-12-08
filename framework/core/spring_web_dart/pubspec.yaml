@@ -2,8 +2,8 @@ name: spring_web_dart
 description: >-
   Spring Web for Dart: @GetMapping, @PathVariable, @RequestBody, ResponseEntity, server-sent events and HTTP/WebSocket client transports for the VM, Flutter and the web.
 version: 0.11.2
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/spring_web_dart
-documentation: https://farum-azula.org/components
+repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_web_dart
+documentation: https://farum-azula.org/components/spring-web-dart
 issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
 topics:
   - http
