@@ -8,11 +8,15 @@
 //
 // The sources use the real starter, so the generated code is checked
 // against the real runtime API.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_scanner.dart';
+import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree_parser.dart';
 import 'package:spring_core_dart_generator/src/packages.dart';
@@ -99,6 +103,7 @@ Future<TestBuilderResult> _build(
   String header = _header,
   String entities = _entities,
   Map<String, String> files = const {},
+  PackageDirectories? packageDirectories,
 }) async {
   final readerWriter = TestReaderWriter(
     rootPackage: 'pkg',
@@ -106,7 +111,11 @@ Future<TestBuilderResult> _build(
   );
   await readerWriter.testing.loadIsolateSources();
   return await testBuilder(
-    SpringBuilder(generations: packageGenerations, proxyMode: proxyMode),
+    SpringBuilder(
+      generations: packageGenerations,
+      proxyMode: proxyMode,
+      packageDirectories: packageDirectories,
+    ),
     {
       'pkg|lib/src/beans.dart': _scan,
       'pkg|lib/src/model.dart': '$header$entities$model',
@@ -152,8 +161,13 @@ Future<String> _errors(
   String model, {
   String header = _header,
   Map<String, String> files = const {},
-}) async =>
-    (await _build(model, header: header, files: files)).errors.join('\n');
+  PackageDirectories? packageDirectories,
+}) async => (await _build(
+  model,
+  header: header,
+  files: files,
+  packageDirectories: packageDirectories,
+)).errors.join('\n');
 
 /// An interface `BookRepository` with [methods] as its body.
 String _bookRepository(String methods) =>
@@ -2833,6 +2847,158 @@ abstract interface class Notes implements DataRepository<Book, int> {
           '(@Query, a derived query)',
         ),
       );
+    });
+
+    test('an expression of the text the build compiles is a function of '
+        'the arguments, and the StoreQueryMethod is final', () async {
+      final output = _normalize(
+        await _generate(header: header, '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @PostgrestQuery('year=gt.:#{#year + 1}&title=eq.:#{#p0}')
+  Future<List<Book>> after(String title, int year);
+
+  @PostgrestQuery('select=*,parent:#{#entityName}(*)&title=eq.:title')
+  Future<List<Book>> titled(String title);
+}
+'''),
+      );
+      expect(
+        output,
+        _has('''
+static final _after = StoreQueryMethod(
+  r'after',
+  const PostgrestQuery(r'year=gt.:#{#year + 1}&title=eq.:#{#p0}'),
+  store: r'supabase',
+  annotationName: r'PostgrestQuery',
+  parameters: const [r'title', r'year'],
+  element: const ClassType<Book>(),
+  expressions: [
+    (arguments, context) => (arguments[1] as int) + 1,
+    (arguments, context) => (arguments[0] as String),
+  ],
+);'''),
+      );
+      expect(output, _has('static const _titled = StoreQueryMethod('));
+    });
+
+    test('the build refuses an argument where no value goes, a #{...} other '
+        'than #{#entityName}, and an expression that does not '
+        'compile', () async {
+      final message = await _errors(header: header, '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @PostgrestQuery('title=:title')
+  Future<List<Book>> bare(String title);
+
+  @PostgrestQuery('title=eq.#{#title}&year=gt.:year')
+  Future<List<Book>> template(int year);
+
+  @PostgrestQuery(':column=eq.1')
+  Future<List<Book>> keyed(String column);
+
+  @PostgrestQuery('year=gt.:#{#year.nope}')
+  Future<List<Book>> misspelled(int year);
+}
+''');
+      expect(
+        message,
+        contains(
+          'Catalog.bare: @PostgrestQuery puts :title where no value goes: an '
+          'argument is the value after an operator (title=eq.:title), an '
+          'item of a list (id=in.(:ids)), or the limit or the offset',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Catalog.template: @PostgrestQuery has #{#title}, which is not '
+          'allowed in the text: only #{#entityName} is; to bind a value '
+          'write :#{#title}',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Catalog.keyed: @PostgrestQuery puts :column in the name of a '
+          'parameter, where a column goes: a parameter is a value (of a '
+          'filter, limit, offset)',
+        ),
+      );
+      expect(message, isNot(contains("leaves out the parameter 'column'")));
+      expect(
+        message,
+        contains(
+          'Catalog.misspelled: the expression :#{#year.nope} is invalid',
+        ),
+      );
+    });
+
+    test('the columns and resources a text names are checked against the '
+        "migrations of the package's Supabase project", () async {
+      final root = Directory.systemTemp.createTempSync('supabase_project');
+      addTearDown(() => root.deleteSync(recursive: true));
+      void write(String path, String content) => File('${root.path}/$path')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(content);
+      write(
+        '.dart_tool/package_config.json',
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'pkg', 'rootUri': '../app', 'packageUri': 'lib/'},
+          ],
+        }),
+      );
+      write('app/pubspec.yaml', 'name: pkg\n');
+      write('supabase/config.toml', 'project_id = "app"\n');
+      write(
+        'supabase/migrations/20260101000000_books.sql',
+        'create table books (id bigint primary key, title text, year int);\n'
+            'create table chapters (books_id bigint references books, '
+            'books_key int, number int);\n',
+      );
+      write(
+        'supabase/migrations/20260102000000_rating.sql',
+        'alter table books add column rating int;\n',
+      );
+      final message = await _errors(
+        header: header,
+        packageDirectories: PackageDirectories(workingDirectory: root),
+        '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @PostgrestQuery('select=titel,rating,chapterz(number)&yer=gt.:year')
+  Future<List<Book>> misspelled(int year);
+
+  @PostgrestQuery('select=title,rating,chapters(number)&year=gt.:year')
+  Future<List<Book>> fine(int year);
+}
+''',
+      );
+      expect(
+        message,
+        contains(
+          'Catalog.misspelled: @PostgrestQuery names the column titel, which '
+          "books does not have; did you mean 'title'?",
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Catalog.misspelled: @PostgrestQuery embeds chapterz, which is no '
+          "table or view the migrations create; did you mean 'chapters'?",
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Catalog.misspelled: @PostgrestQuery names the column yer, which '
+          "books does not have; did you mean 'year'?",
+        ),
+      );
+      expect(message, isNot(contains('Catalog.fine')));
+      expect(message, isNot(contains('rating')));
     });
 
     test('an aggregate on a store without transactions: the CRUD writes it '

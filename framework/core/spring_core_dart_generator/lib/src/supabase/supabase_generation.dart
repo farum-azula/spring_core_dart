@@ -4,9 +4,12 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
+import 'package:spring_core_dart_generator/src/data/data_model.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree_parser.dart';
 import 'package:spring_core_dart_generator/src/restclient/http_service_model.dart';
-import 'package:spring_core_dart_generator/src/supabase/postgrest_query_checker.dart';
+import 'package:spring_core_dart_generator/src/supabase/postgrest_query_syntax.dart';
+import 'package:spring_core_dart_generator/src/supabase/postgrest_store_query_syntax.dart';
+import 'package:spring_core_dart_generator/src/supabase/supabase_migrations.dart';
 
 // Matched by URL (the generator does not depend on the starter).
 const _storage =
@@ -29,8 +32,11 @@ const _postgrestQuery = TypeChecker.fromUrl(
 /// points at the project; another group fails the build. The text of a
 /// `@PostgrestQuery` is checked as the starter checks it when the
 /// repository is created (a bracket left open, a `:name` that names no
-/// parameter, a parameter left out), so the mistake fails the build. It
-/// writes nothing of its own.
+/// parameter, a parameter left out, an argument where no value goes), so
+/// the mistake fails the build; once the application is scanned, the data
+/// part compiles its `:#{...}` expressions and checks the columns it names
+/// against the migrations of the package's Supabase project
+/// ([SupabaseMigrations]). It writes nothing of its own.
 final class SupabaseGeneration extends PackageGeneration {
   /// The part; it keeps no state of a build.
   const SupabaseGeneration();
@@ -87,6 +93,19 @@ final class SupabaseGeneration extends PackageGeneration {
       ownerFix: 'an abstract interface with @EdgeFunctions()',
     ),
   ];
+  // The language of `@PostgrestQuery` for the data part's check of the
+  // texts, and the schemas of the package's Supabase project.
+  @override
+  Future<void> prepareModule(ModuleBuild build) async {
+    final data = DataModuleModel.of(build.module);
+    data.storeQuerySyntaxes['supabase'] = const PostgrestStoreQuerySyntax();
+    data.schemaVariants.addAll(
+      SupabaseMigrations.find(
+        build.packageDirectories.directoryOf(build.buildStep.inputId.package),
+      ),
+    );
+  }
+
   // The `@PostgrestQuery` methods of [element] (a repository interface):
   // their texts, against their parameters.
   @override
@@ -104,9 +123,8 @@ final class SupabaseGeneration extends PackageGeneration {
       }
       // A Pageable or a Sort is refused by the data part, in its own
       // words: no argument of the text, so not one it leaves out.
-      final problems = postgrestQueryProblems(
+      final problems = PostgrestQuerySource.parse(text.stringValue).problemsFor(
         '${element.displayName}.${method.displayName}: @PostgrestQuery',
-        text.stringValue,
         [
           for (final parameter in method.formalParameters)
             if (!PartTreeParser.isPageable(parameter.type) &&

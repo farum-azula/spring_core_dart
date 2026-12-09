@@ -570,8 +570,9 @@ final class PostgrestDataStore
 
   /// The mistakes of the text of the `@PostgrestQuery` [method]: its own
   /// (a bracket not closed, a parameter without a value, a `:name` in
-  /// `select`), a `:name` that names no parameter, a parameter it leaves
-  /// out.
+  /// `select` or where no value goes, a `#{...}` other than
+  /// `#{#entityName}`), a `:name` that names no parameter, a parameter it
+  /// leaves out.
   @override
   List<String> storeQueryProblems(
     String where,
@@ -581,15 +582,24 @@ final class PostgrestDataStore
     method,
   ).problemsFor('$where: @${method.annotationName}', method.parameters);
 
+  /// The SpEL of the `:#{...}` places of the text of the `@PostgrestQuery`
+  /// [method], in its order.
+  @override
+  List<String> storeQueryExpressions(StoreQueryMethod method) =>
+      _textOf(method).expressions;
+
   /// The rows the text of the `@PostgrestQuery` [method] reads from the
-  /// table of [entity], with the [arguments] in place of their `:name`;
-  /// an answer cut at [maxRows] is read on, up to the text's `limit`.
+  /// table of [entity], with the [arguments] in place of their `:name`,
+  /// the values of the [expressions] in place of their `:#{...}` and the
+  /// table in place of `#{#entityName}`; an answer cut at [maxRows] is
+  /// read on, up to the text's `limit`.
   @override
   Future<List<Map<String, Object?>>> runStoreQuery(
     StoreQueryMethod method,
     PersistentEntity<Object> entity,
-    Map<String, Object?> arguments,
-  ) {
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  }) {
     final where = '${method.name} (@${method.annotationName})';
     final query = <MapEntry<String, String>>[];
     String? order;
@@ -600,9 +610,13 @@ final class PostgrestDataStore
         (throw InvalidDataAccessApiUsageException(
           '$where: $key is "$value", not a number of rows',
         ));
-    for (final parameter in _textOf(
-      method,
-    ).bind(arguments, _query, where: where)) {
+    for (final parameter in _textOf(method).bind(
+      arguments,
+      _query,
+      where: where,
+      entityName: entity.tableName,
+      expressions: expressions,
+    )) {
       switch (parameter.key) {
         case 'order':
           order = parameter.value;

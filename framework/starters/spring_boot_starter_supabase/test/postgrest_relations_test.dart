@@ -260,6 +260,24 @@ void main() {
       expect(query(1), 'section_id=in.(2,3)&order=position.asc');
     });
 
+    test('the values of expressions are bound where they stand', () async {
+      transport
+          .when(HttpMethod.get, '/rest/v1/sections')
+          .respond(
+            200,
+            json: [
+              {'id': 2, 'name': 'Winds', 'instruments': <Object?>[]},
+            ],
+          );
+      await withSections((sections) async {
+        final found = await sections.trimmed('  Winds ', 2);
+        expect(found.single.name, 'Winds');
+      });
+      final parameters = transport.requests.single.url.queryParameters;
+      expect(parameters['name'], 'eq.Winds');
+      expect(parameters['id'], 'gt.1');
+    });
+
     test('a null compared with eq is refused before any request', () async {
       await withSections((sections) async {
         await expectLater(

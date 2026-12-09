@@ -12,6 +12,7 @@ import 'package:spring_core_dart_generator/src/core/introspection/introspection_
 import 'package:spring_core_dart_generator/src/data/data_stores.dart';
 import 'package:spring_core_dart_generator/src/data/driver_glue.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree.dart';
+import 'package:spring_core_dart_generator/src/data/store_query_syntax.dart';
 
 /// What the part of `spring_boot_starter_data` found in a module and read
 /// for it: the entities, what the build knows of the stores, the glue of
@@ -45,6 +46,17 @@ final class DataModuleModel {
   /// The repositories whose `@Query` texts wait for the end of the scan.
   final repositoryChecks = <RepositoryCheck>[];
 
+  /// The query languages of the stores, by the store's name (`supabase`):
+  /// each store part registers its own before the scan, and the texts of
+  /// the methods annotated with the store's query annotation are checked
+  /// through it once the whole application is known.
+  final storeQuerySyntaxes = <String, StoreQuerySyntax>{};
+
+  /// The SQL scripts of schemas the build finds outside the module's
+  /// resources, such as a Supabase project's `supabase/migrations/`, each
+  /// list a schema of its own: a name is there when one of them has it.
+  final schemaVariants = <List<String>>[];
+
   /// The public, non-generic classes of the module that implement an
   /// entity callback interface, each with its entity type (the interface's
   /// type argument), which the runtime cannot read from the class.
@@ -70,11 +82,40 @@ final class QueryText {
   final QueryMethodModel model;
 }
 
+/// The text of one method annotated with a store's query annotation
+/// (`@PostgrestQuery`), kept to be checked once the whole application is
+/// scanned.
+final class StoreQueryText {
+  /// The text of the method [where], a query on [entity] in [syntax].
+  StoreQueryText(this.where, this.text, this.entity, this.model, this.syntax);
+
+  /// `Repository.method`.
+  final String where;
+
+  /// The query, as the annotation holds it.
+  final String text;
+
+  /// The repository's entity, whose table the text reads.
+  final InterfaceElement entity;
+
+  /// The descriptor, which learns the expressions.
+  final StoreQueryMethodModel model;
+
+  /// The store's query language.
+  final StoreQuerySyntax syntax;
+}
+
 /// A repository whose `@Query` texts wait for the end of the scan, with
 /// the problems found so far: those of the texts join them in one error.
 final class RepositoryCheck {
   /// The check of the repository [element] called [name].
-  RepositoryCheck(this.element, this.name, this.problems, this.queries);
+  RepositoryCheck(
+    this.element,
+    this.name,
+    this.problems,
+    this.queries, {
+    this.storeQueries = const [],
+  });
 
   /// The repository interface.
   final ClassElement element;
@@ -87,6 +128,9 @@ final class RepositoryCheck {
 
   /// The texts of its `@Query` methods.
   final List<QueryText> queries;
+
+  /// The texts of its methods annotated with a store's query annotation.
+  final List<StoreQueryText> storeQueries;
 }
 
 /// A bean that is the generated implementation of a data repository of
@@ -534,6 +578,14 @@ class StoreQueryMethodModel extends RepositoryMethodModel {
   /// itself for a single result); `null` for a method that returns
   /// nothing.
   final DartType? element;
+
+  /// The `:#{...}` expressions of the text, in text order, once the build
+  /// has read them.
+  List<QueryExpressionModel> expressions = const [];
+
+  /// The beans of the application by name, for the compiled expressions
+  /// that read one (`@clock`).
+  Map<String, InterfaceType> beans = const {};
 
   /// Whether the method returns a `Stream` (`storeQueryStream`) instead of
   /// a `Future` (`storeQuery`).

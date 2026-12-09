@@ -229,7 +229,12 @@ extension _RepositoryEmitter on DataEmitter {
     final info = method.element == null
         ? null
         : emission.typeInfo(method.element!, element);
-    final expressions = _queryExpressions(method, element);
+    final expressions = _queryExpressions(
+      method.member,
+      method.expressions,
+      method.beans,
+      element,
+    );
     return Field(
       (f) => f
         ..static = true
@@ -310,16 +315,24 @@ extension _RepositoryEmitter on DataEmitter {
   }
 
   // The `StoreQueryMethod` of [method]: a constant, unless the type of
-  // what a row becomes needs code (an enum with `@JsonValue`).
+  // what a row becomes needs code (an enum with `@JsonValue`) or an
+  // expression is compiled to a function.
   Field _storeQueryField(StoreQueryMethodModel method, Element element) {
     final member = method.member;
     final info = method.element == null
         ? null
         : emission.typeInfo(method.element!, element);
+    final expressions = _queryExpressions(
+      member,
+      method.expressions,
+      method.beans,
+      element,
+    );
+    final compiled = expressions.any((e) => e != literalNull);
     return Field(
       (f) => f
         ..static = true
-        ..modifier = info?.$2 == false
+        ..modifier = info?.$2 == false || compiled
             ? FieldModifier.final$
             : FieldModifier.constant
         ..name = _staticName(method)
@@ -340,26 +353,30 @@ extension _RepositoryEmitter on DataEmitter {
                 if (method.element != null && method.shape != ResultShape.list)
                   'shape': _data('QueryShape').property(method.shape.name),
                 if (info != null) 'element': info.$1,
+                if (compiled) 'expressions': literalList(expressions),
               },
             )
             .code,
     );
   }
 
-  // The `expressions` of [method], one for each `:#{...}`: `null` for an
-  // expression the starter interprets, else a function of the arguments and
-  // the `QueryExpressionContext`, `(arguments, context) => ...`.
+  // The `expressions` of the method [member], one for each `:#{...}` of
+  // [expressions]: `null` for one the starter interprets, else a function
+  // of the arguments and the `QueryExpressionContext`,
+  // `(arguments, context) => ...`.
   List<Expression> _queryExpressions(
-    QueryMethodModel method,
+    ProxyMember member,
+    List<QueryExpressionModel> expressions,
+    Map<String, InterfaceType> beans,
     Element element,
   ) => [
-    for (final expression in method.expressions)
+    for (final expression in expressions)
       if (expression.compiled)
         switch (compileQueryExpression(
           expression.text,
           repository: element.library!,
-          member: method.member,
-          beans: method.beans,
+          member: member,
+          beans: beans,
           cast: (value, type) => value.asA(emission.anyType(type, element)),
         )) {
           SpelCompiled(:final code) => Method(

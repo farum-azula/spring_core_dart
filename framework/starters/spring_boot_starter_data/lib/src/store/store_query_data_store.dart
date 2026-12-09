@@ -41,12 +41,20 @@ abstract interface class StoreQueryDataStore implements DataStore {
     PersistentEntity<Object> entity,
   );
 
+  /// The SpEL of the `:#{...}` places of [method]'s text, in the order of
+  /// the text: the repository evaluates them at each call, as those of a
+  /// `@Query`, and gives their values to [runStoreQuery]. Empty for a text
+  /// without any, or a language that has none.
+  List<String> storeQueryExpressions(StoreQueryMethod method);
+
   /// The rows the query of [method] on [entity] gives, with [arguments] by
-  /// the names of the method's parameters; each row by column, as the
-  /// store has it.
+  /// the names of the method's parameters and [expressions], the values
+  /// of its `:#{...}` places in the order of [storeQueryExpressions]; each
+  /// row by column, as the store has it.
   Future<List<Map<String, Object?>>> runStoreQuery(
     StoreQueryMethod method,
     PersistentEntity<Object> entity,
-    Map<String, Object?> arguments,
-  );
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  });
 }

@@ -311,6 +311,11 @@ extension _QueryScanning on DataScanner {
       return;
     }
     final schema = _dataSchema(resources);
+    // A store's own query reads the store's schema too: the migrations its
+    // part found outside the module's resources (`supabase/migrations/`).
+    late final storeSchema = data.schemaVariants.isEmpty
+        ? schema
+        : _dataSchema(resources, data.schemaVariants);
     final checker = QueryTextChecker(schema);
     // The `@Table` classes only: a DTO of the same name is no entity.
     final classes = {
@@ -342,7 +347,13 @@ extension _QueryScanning on DataScanner {
           }
           for (final expression in result.expressions) {
             expressions.add(
-              _compileExpression(expression, check, query, where, beans),
+              _compileExpression(
+                expression,
+                check,
+                query.model.member,
+                where,
+                beans,
+              ),
             );
           }
         }
@@ -353,43 +364,98 @@ extension _QueryScanning on DataScanner {
             for (final name in entities.keys.toList()..sort())
               name: entities[name]!,
           };
-        // What the starter interprets reads the properties and calls the
-        // methods of its arguments through their introspection; what the
-        // build compiled needs none.
-        if (expressions.any((expression) => !expression.compiled)) {
-          for (final parameter in query.model.member.parameters) {
-            scan.collectErrors(
-              () => scan.introspection.need(
-                parameter.type,
-                check.element,
-                IntrospectionNeed.spel,
-              ),
-            );
-          }
-          // So are the beans it names (`@catalog.lookup(...)`): the
-          // interpreter calls their methods the same way.
-          for (final expression in expressions) {
-            if (expression.compiled) {
-              continue;
-            }
-            for (final name in _beanNamesIn(expression.text)) {
-              if (beans[name] case final type?) {
-                scan.collectErrors(
-                  () => scan.introspection.need(
-                    type,
-                    check.element,
-                    IntrospectionNeed.spel,
-                  ),
-                );
-              }
-            }
-          }
-        }
+        _needSpelIntrospection(check, query.model.member, expressions, beans);
+      }
+      for (final query in check.storeQueries) {
+        _checkStoreQuery(query, check, storeSchema, beans);
       }
       if (check.problems.isNotEmpty) {
         scan.collectErrors(
           () => _failRepository(check.name, check.problems, check.element),
         );
+      }
+    }
+  }
+
+  // Checks [query], the text of a store's own query (`@PostgrestQuery`), as
+  // a `@Query` text is: its `:#{...}` expressions compile with the method's
+  // parameters and the application's beans (the descriptor learns them),
+  // and what it names is in [schema], on the table of the repository's
+  // entity. The problems join those of [check].
+  void _checkStoreQuery(
+    StoreQueryText query,
+    RepositoryCheck check,
+    DataSchema schema,
+    Map<String, InterfaceType> beans,
+  ) {
+    final model = query.model;
+    final expressions = [
+      for (final expression in query.syntax.expressions(query.text))
+        _compileExpression(
+          expression,
+          check,
+          model.member,
+          query.where,
+          beans,
+        ),
+    ];
+    model
+      ..expressions = expressions
+      ..beans = beans;
+    _needSpelIntrospection(check, model.member, expressions, beans);
+    final entity = schema
+        .entities(query.entity.name!)
+        .where((e) => e.library == query.entity.library.uri.toString())
+        .firstOrNull;
+    final table = entity == null ? null : schema.tableOf(entity);
+    if (table != null) {
+      check.problems.addAll(
+        query.syntax.schemaProblems(
+          query.text,
+          where: '${query.where}: @${model.annotationName}',
+          schema: schema,
+          table: table.name,
+        ),
+      );
+    }
+  }
+
+  // What the starter interprets of [expressions], the ones of a method
+  // [member] of [check], reads the properties and calls the methods of the
+  // method's arguments through their introspection, and so of the beans
+  // it names (`@catalog.lookup(...)`); what the build compiled needs none.
+  void _needSpelIntrospection(
+    RepositoryCheck check,
+    ProxyMember member,
+    List<QueryExpressionModel> expressions,
+    Map<String, InterfaceType> beans,
+  ) {
+    if (expressions.every((expression) => expression.compiled)) {
+      return;
+    }
+    for (final parameter in member.parameters) {
+      scan.collectErrors(
+        () => scan.introspection.need(
+          parameter.type,
+          check.element,
+          IntrospectionNeed.spel,
+        ),
+      );
+    }
+    for (final expression in expressions) {
+      if (expression.compiled) {
+        continue;
+      }
+      for (final name in _beanNamesIn(expression.text)) {
+        if (beans[name] case final type?) {
+          scan.collectErrors(
+            () => scan.introspection.need(
+              type,
+              check.element,
+              IntrospectionNeed.spel,
+            ),
+          );
+        }
       }
     }
   }
@@ -438,14 +504,14 @@ extension _QueryScanning on DataScanner {
         for (final name in [bean.name, ...bean.aliases]) name: bean.type,
   };
 
-  // Compiles [text], an expression of [query], to learn whether the build
-  // writes it: what the compiler finds wrong (a typo in a property, an
-  // unknown variable, a syntax error) is a problem of the repository; what
-  // it leaves to the interpreter stays interpreted.
+  // Compiles [text], an expression of the method [member], to learn
+  // whether the build writes it: what the compiler finds wrong (a typo in
+  // a property, an unknown variable, a syntax error) is a problem of the
+  // repository; what it leaves to the interpreter stays interpreted.
   QueryExpressionModel _compileExpression(
     String text,
     RepositoryCheck check,
-    QueryText query,
+    ProxyMember member,
     String where,
     Map<String, InterfaceType> beans,
   ) {
@@ -457,7 +523,7 @@ extension _QueryScanning on DataScanner {
     final result = compileQueryExpression(
       text,
       repository: check.element.library,
-      member: query.model.member,
+      member: member,
       beans: beans,
       cast: (value, type) => value,
     );
@@ -472,11 +538,15 @@ extension _QueryScanning on DataScanner {
   }
 
   // The tables and columns the application's entities, migrations and
-  // init scripts (among [resources]) say.
-  DataSchema _dataSchema(Map<String, String> resources) {
+  // init scripts (among [resources]) say, and the [variants] of schemas
+  // found elsewhere.
+  DataSchema _dataSchema(
+    Map<String, String> resources, [
+    List<List<String>> variants = const [],
+  ]) {
     final sources = SchemaSources.find(resources);
     // Migrations of several databases: any one of them may be the schema.
-    return DataSchema.fromScripts(sources.variants)
+    return DataSchema.fromScripts([...sources.variants, ...variants])
       ..reliable = sources.reliable
       ..addEntities(
         [

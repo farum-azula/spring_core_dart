@@ -238,6 +238,13 @@ abstract interface class Sections implements DataRepository<Section, int> {
   @PostgrestQuery('name=eq.:name')
   Stream<Section> streamNamed(String? name);
 
+  // The arguments through expressions, evaluated at each call.
+  @PostgrestQuery(
+    'select=*,instruments:instruments!section_id(*)'
+    '&name=eq.:#{#name.trim()}&id=gt.:#{#after - 1}',
+  )
+  Future<List<Section>> trimmed(String name, int after);
+
   // A child written by a database function, at the end of its list.
   @Procedure('add_instrument')
   Future<void> addInstrument(int sectionId, String name, String family);

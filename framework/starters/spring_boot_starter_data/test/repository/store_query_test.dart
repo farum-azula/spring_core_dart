@@ -10,11 +10,14 @@ import 'support/plain_store.dart';
 // text with the arguments by the names of the parameters, and the rows are
 // read as the rows of a @Query are.
 
-/// The query annotation of the test's store.
+/// The query annotation of the test's store; [expressions] are the SpEL
+/// of its `:#{...}` places.
 class DocQuery {
-  const DocQuery(this.text);
+  const DocQuery(this.text, {this.expressions = const []});
 
   final String text;
+
+  final List<String> expressions;
 }
 
 /// A store with a query language of its own: [DocQuery].
@@ -30,6 +33,9 @@ class DocStore extends PlainStore implements StoreQueryDataStore {
   /// The runs made: the text and the arguments by name.
   final runs = <(String, Map<String, Object?>)>[];
 
+  /// The values of the expressions of each run.
+  final values = <List<Object?>>[];
+
   @override
   bool runsStoreQuery(StoreQueryMethod method) => method.annotation is DocQuery;
 
@@ -41,12 +47,18 @@ class DocStore extends PlainStore implements StoreQueryDataStore {
   ) => [for (final problem in problems) '$where: $problem'];
 
   @override
+  List<String> storeQueryExpressions(StoreQueryMethod method) =>
+      (method.annotation as DocQuery).expressions;
+
+  @override
   Future<List<Map<String, Object?>>> runStoreQuery(
     StoreQueryMethod method,
     PersistentEntity<Object> entity,
-    Map<String, Object?> arguments,
-  ) async {
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  }) async {
     runs.add(((method.annotation as DocQuery).text, arguments));
+    values.add(expressions);
     return onRun?.call(arguments) ?? const [];
   }
 }
@@ -94,6 +106,34 @@ const _streamed = StoreQueryMethod(
   element: ClassType<Book>(),
 );
 const List<StoreQueryMethod> _all = [_byGenre, _total, _titles, _streamed];
+
+const _after = StoreQueryMethod(
+  'after',
+  DocQuery(
+    'year > :#{#year + 1} and :#{#entityName} and :#{#methodName}',
+    expressions: ['#year + 1', '#entityName', '#methodName'],
+  ),
+  store: 'docs',
+  annotationName: 'DocQuery',
+  parameters: ['year'],
+  element: ClassType<Book>(),
+);
+
+Object? _doubled(List<Object?> arguments, QueryExpressionContext context) =>
+    '${context.entityName}:${(arguments[0]! as int) * 2}';
+
+const _compiled = StoreQueryMethod(
+  'compiled',
+  DocQuery(
+    'year > :#{#year * 2} and :#{#p0}',
+    expressions: ['#year * 2', '#p0'],
+  ),
+  store: 'docs',
+  annotationName: 'DocQuery',
+  parameters: ['year'],
+  element: ClassType<Book>(),
+  expressions: [_doubled, null],
+);
 
 void main() {
   late EntityConverter converter;
@@ -183,6 +223,79 @@ void main() {
       books.storeQueryStream<Book>(_streamed, const []).toList(),
       throwsA(isA<DataAccessException>()),
     );
+  });
+
+  group('expressions', () {
+    test('the starter interprets an expression the build left: the '
+        'arguments by name, #entityName and #methodName', () async {
+      final books = create(store, queries: const [_after]);
+      await books.storeQuery<List<Book>>(_after, [1960]);
+      expect(store.values.single, [1961, 'books', 'after']);
+      expect(store.runs.single.$2, {'year': 1960});
+    });
+
+    test('a compiled expression is called with the arguments and the '
+        'context; the others are interpreted', () async {
+      final books = create(store, queries: const [_compiled]);
+      await books.storeQuery<List<Book>>(_compiled, [1960]);
+      expect(store.values.single, ['books:3920', 1960]);
+    });
+
+    test('an expression that fails is an InvalidDataAccessApiUsageException '
+        'naming it', () async {
+      const failing = StoreQueryMethod(
+        'failing',
+        DocQuery('year > :#{#year.nope()}', expressions: ['#year.nope()']),
+        store: 'docs',
+        annotationName: 'DocQuery',
+        parameters: ['year'],
+        element: ClassType<Book>(),
+      );
+      final books = create(store, queries: const [failing]);
+      await expectLater(
+        books.storeQuery<List<Book>>(failing, ['x']),
+        throwsA(
+          isA<InvalidDataAccessApiUsageException>().having(
+            (e) => e.message,
+            'message',
+            contains('Books.failing: the expression :#{#year.nope()} failed'),
+          ),
+        ),
+      );
+      expect(store.runs, isEmpty);
+    });
+
+    test('an expression that does not parse, and compiled ones that do not '
+        'match the places, are problems of the repository', () {
+      expect(
+        () => create(
+          store,
+          queries: const [
+            StoreQueryMethod(
+              'broken',
+              DocQuery('x = :#{#year +}', expressions: ['#year +']),
+              store: 'docs',
+              annotationName: 'DocQuery',
+              parameters: ['year'],
+              element: ClassType<Book>(),
+            ),
+            StoreQueryMethod(
+              'counted',
+              DocQuery('x = :#{#year}', expressions: ['#year']),
+              store: 'docs',
+              annotationName: 'DocQuery',
+              parameters: ['year'],
+              element: ClassType<Book>(),
+              expressions: [_doubled, _doubled],
+            ),
+          ],
+        ),
+        invalid([
+          'Books.broken: the expression :#{#year +} is invalid',
+          'Books.counted: the method has 2 compiled expression(s) for 1',
+        ]),
+      );
+    });
   });
 
   group('problems of the repository', () {

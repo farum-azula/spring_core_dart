@@ -218,6 +218,8 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         problems: found,
         introspector: introspector,
         mappingContext: mappingContext,
+        beanFactory: beanFactory,
+        environment: environment,
       );
       if (compiled != null) {
         _storeQueries[method] = compiled;

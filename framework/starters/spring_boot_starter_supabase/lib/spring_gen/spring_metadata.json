@@ -1460,7 +1460,8 @@
           "parameters": [
             "StoreQueryMethod method",
             "PersistentEntity<Object> entity",
-            "Map<String, Object?> arguments"
+            "Map<String, Object?> arguments",
+            "{List<Object?> expressions}"
           ]
         },
         {
@@ -1475,6 +1476,14 @@
           "name": "schema",
           "kind": "field",
           "type": "String?"
+        },
+        {
+          "name": "storeQueryExpressions",
+          "kind": "method",
+          "type": "List<String>",
+          "parameters": [
+            "StoreQueryMethod method"
+          ]
         },
         {
           "name": "storeQueryProblems",

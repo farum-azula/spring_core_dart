@@ -22,6 +22,10 @@ final class SchemaTable {
   /// Whether [columns] are all the columns there are.
   bool complete = true;
 
+  /// Whether a migration or an init script creates it (`create table`,
+  /// `create view`), rather than only an entity naming it.
+  bool declared = false;
+
   final _columns = <String, String>{};
 
   /// The columns, as first written, in the order they were added.
@@ -38,6 +42,7 @@ final class SchemaTable {
   /// be the one that runs: the table is complete only if both are.
   void merge(SchemaTable other) {
     complete &= other.complete;
+    declared |= other.declared;
     other.columns.forEach(addColumn);
   }
 
@@ -184,6 +189,7 @@ final class DataSchema {
 
   void _merge(DataSchema other) {
     unknownTables |= other.unknownTables;
+    _functions.addAll(other._functions);
     for (final MapEntry(:key, :value) in other._tables.entries) {
       final known = _tables[key];
       if (known == null) {
@@ -211,6 +217,13 @@ final class DataSchema {
 
   /// The table or view called [name] (in any case), or `null`.
   SchemaTable? table(String name) => _tables[name.toLowerCase()];
+
+  final _functions = <String>{};
+
+  /// Whether a migration or an init script creates a function called
+  /// [name] (in any case): the REST API reads one that takes a row of a
+  /// table as a column of that table (a computed field).
+  bool hasFunction(String name) => _functions.contains(name.toLowerCase());
 
   /// The names of the tables and views.
   Iterable<String> get tableNames => [for (final t in _tables.values) t.name];
@@ -398,6 +411,10 @@ final class DataSchema {
             _createTable(t, i + 1);
           case 'view':
             _createView(t, i + 1);
+          case 'function':
+            if (_name(t, i + 1) case (final name, _)?) {
+              _functions.add(name.toLowerCase());
+            }
         }
       case 'alter':
         if (words.length > 1 && words[1] == 'table') {
@@ -479,7 +496,8 @@ final class DataSchema {
     if (afterIf != from && this.table(name) != null) {
       return;
     }
-    final table = _tables[name.toLowerCase()] = SchemaTable(name);
+    final table = _tables[name.toLowerCase()] = SchemaTable(name)
+      ..declared = true;
     if (after < t.length && t[after].isSymbol('(')) {
       final close = _closing(t, after);
       for (final item in _split(t.sublist(after + 1, close))) {
@@ -584,7 +602,8 @@ final class DataSchema {
     if (afterIf != from && table(name) != null) {
       return;
     }
-    final view = _tables[name.toLowerCase()] = SchemaTable(name, isView: true);
+    final view = _tables[name.toLowerCase()] = SchemaTable(name, isView: true)
+      ..declared = true;
     var i = after;
     if (i < t.length && t[i].isSymbol('(')) {
       final close = _closing(t, i);

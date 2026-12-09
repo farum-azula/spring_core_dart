@@ -896,6 +896,21 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
     element: _i1.ClassType<_i2.Section>(),
   );
 
+  static final _trimmed = _i13.StoreQueryMethod(
+    r'trimmed',
+    const _i17.PostgrestQuery(
+      r'select=*,instruments:instruments!section_id(*)&name=eq.:#{#name.trim()}&id=gt.:#{#after - 1}',
+    ),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: const [r'name', r'after'],
+    element: const _i1.ClassType<_i2.Section>(),
+    expressions: [
+      (arguments, context) => (arguments[0] as String).trim(),
+      (arguments, context) => (arguments[1] as int) - 1,
+    ],
+  );
+
   static const _addInstrument = _i13.ProcedureMethod(
     r'addInstrument',
     _i14.Procedure(r'add_instrument'),
@@ -907,7 +922,14 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
       r'Sections',
       annotations: const [_i14.UseStore(r'supabase')],
       functions: [_addInstrument],
-      storeQueries: [_named, _withFamily, _nameOf, _after, _streamNamed],
+      storeQueries: [
+        _named,
+        _withFamily,
+        _nameOf,
+        _after,
+        _streamNamed,
+        _trimmed,
+      ],
       requirements: const [
         _i13.StoreRequirement(
           r'addInstrument',
@@ -966,6 +988,10 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
   @override
   _i3.Stream<_i2.Section> streamNamed(String? name) =>
       this.operations.storeQueryStream<_i2.Section>(_streamNamed, [name]);
+
+  @override
+  _i3.Future<List<_i2.Section>> trimmed(String name, int after) =>
+      this.operations.storeQuery<List<_i2.Section>>(_trimmed, [name, after]);
 
   @override
   _i3.Future<void> addInstrument(int sectionId, String name, String family) =>

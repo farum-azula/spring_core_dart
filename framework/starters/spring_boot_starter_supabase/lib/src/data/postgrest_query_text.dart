@@ -4,83 +4,100 @@ import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_criteria.dart';
 
 /// The text of a `@PostgrestQuery`, read once: its parameters, each a key
-/// and a value, and in the values the places of the method's parameters
-/// (`:name`).
+/// and a value, and in the values the places of the method's arguments:
+/// a parameter (`:name`) or a SpEL expression (`:#{...}`), and the table
+/// of the repository's entity (`#{#entityName}`).
+///
+/// It reads the text as the build checks it, so a text the build accepts
+/// is one it binds: an argument goes after an operator (`eq.:title`), in a
+/// list (`in.(:ids)`) or as the value of `limit` and `offset`; anywhere
+/// else it would be syntax, and is a mistake.
 ///
 /// ```dart
 /// final text = PostgrestQueryText.parse('tag=eq.:tag&or=(a.eq.:a,b.in.:b)');
-/// text.bind({'tag': 'x', 'a': 'y,z', 'b': [1, 2]}, const PostgrestCriteria());
+/// text.bind(
+///   {'tag': 'x', 'a': 'y,z', 'b': [1, 2]},
+///   const PostgrestCriteria(),
+///   where: 'Notes.byTag',
+///   entityName: 'notes',
+/// );
 /// // tag=eq.x, or=(a.eq."y,z",b.in.(1,2))
 /// ```
 final class PostgrestQueryText {
-  PostgrestQueryText._(this._parameters, this._problems);
+  PostgrestQueryText._(
+    this._parameters,
+    this._problems,
+    this._keyNames,
+    this.expressions,
+  );
 
   /// Reads [text]; what is wrong with it is told by [problemsFor].
   factory PostgrestQueryText.parse(String text) {
-    final problems = <String>[];
-    final parameters = <_Parameter>[];
-    final source = text.startsWith('?') ? text.substring(1) : text;
-    if (source.trim().isEmpty) {
-      problems.add(
-        'has no text: write the query parameters of the REST API, '
-        'select=*&title=eq.:title',
-      );
-      return PostgrestQueryText._(parameters, problems);
-    }
-    final given = <String>{};
-    for (final pair in _split(source)) {
-      final equals = pair.indexOf('=');
-      if (equals < 0) {
-        problems.add(
-          pair.isEmpty
-              ? 'has an empty parameter: two & in a row, or one at an end'
-              : 'has the parameter "$pair" without a value: $pair=...',
-        );
-        continue;
-      }
-      if (equals == 0) {
-        problems.add('has a value without a name: "$pair"');
-        continue;
-      }
-      final key = pair.substring(0, equals);
-      if (_once.contains(key) && !given.add(key)) {
-        problems.add('gives $key twice');
-      }
-      final value = _Value.parse(key, pair.substring(equals + 1), problems);
-      if (_namesColumns.contains(key.split('.').last)) {
-        for (final placeholder in value.placeholders) {
-          problems.add(
-            'puts :${placeholder.name} in $key, which names columns: a '
-            'parameter is a value (of a filter, limit, offset)',
-          );
-        }
-      }
-      parameters.add(_Parameter(key, value));
-    }
-    return PostgrestQueryText._(parameters, problems);
+    final reader = _Reader(text)..read();
+    return PostgrestQueryText._(
+      reader.parameters,
+      reader.problems,
+      reader.keyNames,
+      List.unmodifiable(reader.expressions),
+    );
   }
 
   final List<_Parameter> _parameters;
   final List<String> _problems;
 
-  /// The names of the method's parameters the text uses, in order.
+  // The `:name`s written in the names of query parameters (a mistake of
+  // their own): not ones the text leaves out.
+  final Set<String> _keyNames;
+
+  /// The SpEL of the `:#{...}` places, in the order of the text: the
+  /// repository evaluates them at each call and gives their values to
+  /// [bind].
+  final List<String> expressions;
+
+  /// The names of the method's parameters the `:name` places use, in
+  /// order.
   Set<String> get names => {
     for (final parameter in _parameters)
-      for (final placeholder in parameter.value.placeholders) placeholder.name,
+      for (final segment in parameter.value)
+        if (segment is _Placeholder) ?segment.name,
   };
+
+  /// The ones of [parameters] (the method's, in order) the text uses: by
+  /// `:name`, and in its expressions by `#name`, `#p0` or `#a0`; all of
+  /// them when an expression reads the arguments as a whole (`#root`,
+  /// `[0]`).
+  Set<String> usedOf(List<String> parameters) {
+    final used = {...names, ..._keyNames};
+    for (final expression in expressions) {
+      final (:variables, :all) = _spelReads(expression);
+      if (all) {
+        return {...used, ...parameters};
+      }
+      for (final variable in variables) {
+        final index = _argumentVariable.firstMatch(variable);
+        if (index == null) {
+          used.add(variable);
+        } else if (int.parse(index[1]!) case final i
+            when i < parameters.length) {
+          used.add(parameters[i]);
+        }
+      }
+    }
+    return used;
+  }
 
   /// What is wrong with the text for a method with [parameters], a
   /// sentence each after [where] (`NoteRepository.byTag: @PostgrestQuery`):
   /// its own mistakes, a `:name` that names no parameter, a parameter it
   /// leaves out.
   List<String> problemsFor(String where, List<String> parameters) {
-    final used = names;
+    final used = usedOf(parameters);
     final known = parameters.isEmpty
         ? 'it has none'
         : 'its parameters: ${parameters.join(', ')}';
     return [
       for (final problem in _problems) '$where $problem',
-      for (final name in used)
+      for (final name in names)
         if (!parameters.contains(name))
           '$where names :$name, which is no parameter of the method ($known)',
       for (final parameter in parameters)
@@ -93,205 +110,100 @@ final class PostgrestQueryText {
       'where its value goes, or remove the parameter';
 
   /// The query parameters with the [arguments] (by the names of the
-  /// method's parameters) in place of their `:name`, written by [values]:
-  /// a value after an operator as it is, one in a group or a list quoted,
-  /// a collection as a list.
+  /// method's parameters) in place of their `:name`, the values of the
+  /// [expressions] (in the order of [expressions]'s places) in place of
+  /// their `:#{...}`, and [entityName] in place of `#{#entityName}`,
+  /// written by [values]: a value after an operator as it is, one in a
+  /// group or a list quoted, a collection as a list.
   ///
   /// Throws an [InvalidDataAccessApiUsageException] for a null anywhere
-  /// but after `is.` ([where] names the method).
+  /// but after `is.`, and for an expression without a value ([where] names
+  /// the method).
   List<MapEntry<String, String>> bind(
     Map<String, Object?> arguments,
     PostgrestCriteria values, {
     required String where,
-  }) => [
-    for (final parameter in _parameters)
-      MapEntry(
-        parameter.key,
-        parameter.value.bound(arguments, values, where: where),
-      ),
-  ];
-
-  // The parameters given once: twice would leave the API to pick one.
-  static const _once = {'select', 'order', 'limit', 'offset'};
-
-  // The parameters whose values name columns, not data (also those of an
-  // embedded resource: `lines.order`).
-  static const _namesColumns = {'select', 'order'};
-
-  // The parameters of [text], split at every `&` but one in quoted text
-  // inside brackets (`in.("a&b")`).
-  static List<String> _split(String text) {
-    final pairs = <String>[];
-    var start = 0;
-    var depth = 0;
-    var quoted = false;
-    for (var index = 0; index < text.length; index++) {
-      final char = text[index];
-      if (quoted) {
-        if (char == r'\') {
-          index++;
-        } else if (char == '"') {
-          quoted = false;
-        }
-        continue;
+    required String entityName,
+    List<Object?> expressions = const [],
+  }) {
+    String write(List<Object> segments) {
+      final out = StringBuffer();
+      for (final segment in segments) {
+        out.write(switch (segment) {
+          final _Placeholder placeholder => placeholder.bound(
+            arguments,
+            expressions,
+            values,
+            where: where,
+          ),
+          _EntityName() => entityName,
+          _ => segment,
+        });
       }
-      switch (char) {
-        case '"' when depth > 0:
-          quoted = true;
-        case '(' || '{':
-          depth++;
-        case ')' || '}' when depth > 0:
-          depth--;
-        case '&':
-          pairs.add(text.substring(start, index));
-          start = index + 1;
-      }
+      return out.toString();
     }
-    return pairs..add(text.substring(start));
+
+    return [
+      for (final parameter in _parameters)
+        MapEntry(write(parameter.key), write(parameter.value)),
+    ];
   }
 }
+
+// The parameters given once: twice would leave the API to pick one.
+const _once = {'select', 'order', 'limit', 'offset'};
+
+// The parameters whose values name columns, not data (also those of an
+// embedded resource: `lines.order`).
+const _namesColumns = {'select', 'order'};
+
+// The operators of the REST API.
+const _operators = {
+  'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'like', 'ilike', 'match', 'imatch',
+  'in', 'is', 'isdistinct', 'fts', 'plfts', 'phfts', 'wfts', 'cs', 'cd',
+  'ov', 'sl', 'sr', 'nxr', 'nxl', 'adj', //
+};
+
+// A character after which a `:` is text: an alias (`section:sections`), a
+// time (`10:30`), a cast (`::int`).
+final _wordOrColon = RegExp('[A-Za-z0-9_:]');
+
+final _identifier = RegExp('[A-Za-z_][A-Za-z0-9_]*');
+
+final _argumentVariable = RegExp(r'^[pa](\d+)$');
 
 final class _Parameter {
   _Parameter(this.key, this.value);
 
-  final String key;
-  final _Value value;
+  // Text (`String`) and the table (`_EntityName`), in order.
+  final List<Object> key;
+
+  // Text, the table and places (`_Placeholder`), in order.
+  final List<Object> value;
 }
 
-// The value of a parameter: text, and the places of the method's
-// parameters in it.
-final class _Value {
-  _Value(this._segments);
-
-  // Read from [text], the value of [key]; its mistakes are added to
-  // [problems].
-  factory _Value.parse(String key, String text, List<String> problems) {
-    final segments = <Object>[];
-    final literal = StringBuffer();
-    final open = <String>[];
-    var quoted = false;
-    for (var index = 0; index < text.length; index++) {
-      final char = text[index];
-      if (quoted) {
-        literal.write(char);
-        if (char == r'\' && index + 1 < text.length) {
-          literal.write(text[++index]);
-        } else if (char == '"') {
-          quoted = false;
-        }
-        continue;
-      }
-      if (char == ':') {
-        if (_Placeholder.at(text, index, inBrackets: open.isNotEmpty)
-            case final placeholder?) {
-          if (literal.isNotEmpty) {
-            segments.add(literal.toString());
-            literal.clear();
-          }
-          segments.add(placeholder);
-          index += placeholder.name.length;
-          continue;
-        }
-      }
-      literal.write(char);
-      switch (char) {
-        case '"' when open.isNotEmpty:
-          quoted = true;
-        case '(' || '{':
-          open.add(char);
-        case ')' || '}':
-          final opening = char == ')' ? '(' : '{';
-          if (open.isEmpty || open.last != opening) {
-            problems.add(
-              'closes a "$opening" that is not open: $key=$text',
-            );
-          } else {
-            open.removeLast();
-          }
-      }
-    }
-    if (quoted) {
-      problems.add('leaves a quote open: $key=$text');
-    }
-    for (final bracket in open) {
-      problems.add('leaves a "$bracket" open: $key=$text');
-    }
-    if (literal.isNotEmpty) {
-      segments.add(literal.toString());
-    }
-    return _Value(segments);
-  }
-
-  // Text (`String`) and places (`_Placeholder`), in order.
-  final List<Object> _segments;
-
-  Iterable<_Placeholder> get placeholders =>
-      _segments.whereType<_Placeholder>();
-
-  String bound(
-    Map<String, Object?> arguments,
-    PostgrestCriteria values, {
-    required String where,
-  }) {
-    final out = StringBuffer();
-    for (final segment in _segments) {
-      out.write(switch (segment) {
-        final _Placeholder placeholder => placeholder.bound(
-          arguments[placeholder.name],
-          values,
-          where: where,
-        ),
-        _ => segment,
-      });
-    }
-    return out.toString();
-  }
+// The table of the repository's entity: `#{#entityName}`.
+final class _EntityName {
+  const _EntityName();
 }
 
-// The place of a method's parameter in a value: `:name` where a value
-// goes.
+// The place of an argument in a value: a parameter of the method (`:name`)
+// or the [index]-th expression (`:#{...}`).
 final class _Placeholder {
-  _Placeholder(
-    this.name, {
+  _Placeholder({
     required this.inBrackets,
     required this.enclosed,
     required this.afterIs,
+    this.name,
+    this.expression,
+    this.index = -1,
   });
 
-  // The place at [index] of [text] (a `:`), or null when the `:` is text:
-  // a place follows the start of the value, a `.`, a `(`, a `{` or a `,`
-  // (`eq.:title`, `in.(:ids)`), not a letter (`section:sections`, an
-  // alias) or a digit (`10:30`).
-  static _Placeholder? at(
-    String text,
-    int index, {
-    required bool inBrackets,
-  }) {
-    final before = index == 0 ? null : text[index - 1];
-    if (before != null && !'.({,'.contains(before)) {
-      return null;
-    }
-    final name = _name.matchAsPrefix(text, index + 1)?[0];
-    if (name == null) {
-      return null;
-    }
-    final end = index + 1 + name.length;
-    final after = end < text.length ? text[end] : null;
-    final head = text.substring(0, index);
-    return _Placeholder(
-      name,
-      inBrackets: inBrackets,
-      enclosed:
-          (before == '(' && after == ')') || (before == '{' && after == '}'),
-      afterIs:
-          head.endsWith('is.') &&
-          (head.length == 3 || '.(,'.contains(head[head.length - 4])),
-    );
-  }
+  final String? name;
 
-  static final _name = RegExp('[A-Za-z_][A-Za-z0-9_]*');
+  final String? expression;
 
-  final String name;
+  final int index;
 
   // Inside a group or a list, where text is quoted.
   final bool inBrackets;
@@ -303,17 +215,31 @@ final class _Placeholder {
   // After `is.`, the one operator a null goes with.
   final bool afterIs;
 
+  String get shown => name != null ? ':$name' : ':#{$expression}';
+
   String bound(
-    Object? value,
+    Map<String, Object?> arguments,
+    List<Object?> expressions,
     PostgrestCriteria values, {
     required String where,
   }) {
+    final Object? value;
+    if (name case final name?) {
+      value = arguments[name];
+    } else if (index < expressions.length) {
+      value = expressions[index];
+    } else {
+      throw InvalidDataAccessApiUsageException(
+        '$where: no value was given for $shown',
+      );
+    }
     if (value == null) {
       if (!afterIs) {
         throw InvalidDataAccessApiUsageException(
-          '$where: the argument of :$name is null, and the text compares '
-          'with it: eq.null compares with the text "null". Write the '
-          'condition is.:$name for a null, or pass a value',
+          '$where: the ${name != null ? 'argument' : 'value'} of $shown is '
+          'null, and the text compares with it: eq.null compares with the '
+          'text "null". Write the condition is.$shown for a null, or pass a '
+          'value',
         );
       }
       return 'null';
@@ -325,3 +251,470 @@ final class _Placeholder {
     return inBrackets ? values.quoted(value) : values.scalar(value);
   }
 }
+
+// Reads a text into its parameters, the places in them and its mistakes.
+final class _Reader {
+  _Reader(this.text);
+
+  final String text;
+  final parameters = <_Parameter>[];
+  final problems = <String>[];
+  final keyNames = <String>{};
+  final expressions = <String>[];
+
+  void read() {
+    final begin = text.startsWith('?') ? 1 : 0;
+    if (text.substring(begin).trim().isEmpty) {
+      problems.add(
+        'has no text: write the query parameters of the REST API, '
+        'select=*&title=eq.:title',
+      );
+      return;
+    }
+    final given = <String>{};
+    for (final (from, to) in _pairs(begin)) {
+      _pair(from, to, given);
+    }
+  }
+
+  // The parameters of the text, split at every `&` but one in quoted text
+  // inside brackets (`in.("a&b")`) or in an expression (`:#{#a && #b}`).
+  List<(int, int)> _pairs(int begin) {
+    final pairs = <(int, int)>[];
+    var start = begin;
+    var depth = 0;
+    var quoted = false;
+    for (var i = begin; i < text.length; i++) {
+      final c = text[i];
+      if (quoted) {
+        if (c == r'\') {
+          i++;
+        } else if (c == '"') {
+          quoted = false;
+        }
+        continue;
+      }
+      if (text.startsWith(':#{', i) || text.startsWith('#{', i)) {
+        final close = _closingBrace(text, i + (c == ':' ? 3 : 2));
+        i = close < 0 ? text.length : close;
+        continue;
+      }
+      switch (c) {
+        case '"' when depth > 0:
+          quoted = true;
+        case '(' || '{':
+          depth++;
+        case ')' || '}' when depth > 0:
+          depth--;
+        case '&':
+          pairs.add((start, i));
+          start = i + 1;
+      }
+    }
+    return pairs..add((start, text.length));
+  }
+
+  void _pair(int from, int to, Set<String> given) {
+    final pair = text.substring(from, to);
+    if (pair.isEmpty) {
+      problems.add('has an empty parameter: two & in a row, or one at an end');
+      return;
+    }
+    final equals = pair.indexOf('=');
+    if (equals < 0) {
+      problems.add('has the parameter "$pair" without a value: $pair=...');
+      return;
+    }
+    if (equals == 0) {
+      problems.add('has a value without a name: "$pair"');
+      return;
+    }
+    final key = pair.substring(0, equals);
+    if (_once.contains(key) && !given.add(key)) {
+      problems.add('gives $key twice');
+    }
+    final keyEnd = from + equals;
+    parameters.add(
+      _Parameter(_key(from, keyEnd), _value(keyEnd + 1, to, key)),
+    );
+  }
+
+  // The key at [from]..[end]: a place there is a mistake, the key names a
+  // column.
+  List<Object> _key(int from, int end) {
+    final segments = <Object>[];
+    final literal = StringBuffer();
+    void flush() {
+      if (literal.isNotEmpty) {
+        segments.add(literal.toString());
+        literal.clear();
+      }
+    }
+
+    for (var i = from; i < end; i++) {
+      final c = text[i];
+      if (c == '#' && i + 1 < end && text[i + 1] == '{') {
+        flush();
+        final (template, stop) = _template(i, end);
+        if (template) {
+          segments.add(const _EntityName());
+        }
+        i = stop - 1;
+        continue;
+      }
+      final before = i == from ? null : text[i - 1];
+      if (c == ':' && (before == null || !_wordOrColon.hasMatch(before))) {
+        String? shown;
+        var stop = i;
+        if (text.startsWith(':#{', i)) {
+          final close = _closingBrace(text, i + 3);
+          final closed = close >= 0 && close < end;
+          stop = closed ? close + 1 : end;
+          shown = ':#{${text.substring(i + 3, closed ? close : end).trim()}}';
+        } else {
+          if (_identifier.matchAsPrefix(text, i + 1)?[0] case final name?) {
+            keyNames.add(name);
+            stop = i + 1 + name.length;
+            shown = ':$name';
+          }
+        }
+        if (shown != null) {
+          problems.add(
+            'puts $shown in the name of a parameter, where a column goes: '
+            'a parameter is a value (of a filter, limit, offset)',
+          );
+          literal.write(text.substring(i, stop));
+          i = stop - 1;
+          continue;
+        }
+      }
+      literal.write(c);
+    }
+    flush();
+    return segments;
+  }
+
+  // The value at [from]..[to] of [key]: its text, places and templates,
+  // and the mistakes of its brackets and quotes.
+  List<Object> _value(int from, int to, String key) {
+    final value = text.substring(from, to);
+    final segments = <Object>[];
+    final literal = StringBuffer();
+    void flush() {
+      if (literal.isNotEmpty) {
+        segments.add(literal.toString());
+        literal.clear();
+      }
+    }
+
+    final open = <int>[];
+    var quoted = false;
+    for (var i = from; i < to; i++) {
+      final c = text[i];
+      if (quoted) {
+        literal.write(c);
+        if (c == r'\' && i + 1 < to) {
+          literal.write(text[++i]);
+        } else if (c == '"') {
+          quoted = false;
+        }
+        continue;
+      }
+      if (c == ':') {
+        if (_place(i, from, to, key, inBrackets: open.isNotEmpty)
+            case (final placeholder, final end)?) {
+          flush();
+          if (placeholder != null) {
+            segments.add(placeholder);
+          }
+          i = end - 1;
+          continue;
+        }
+      }
+      if (c == '#' && i + 1 < to && text[i + 1] == '{') {
+        flush();
+        final (template, stop) = _template(i, to);
+        if (template) {
+          segments.add(const _EntityName());
+        }
+        i = stop - 1;
+        continue;
+      }
+      literal.write(c);
+      switch (c) {
+        case '"' when open.isNotEmpty:
+          quoted = true;
+        case '(' || '{':
+          open.add(i);
+        case ')' || '}':
+          final opening = c == ')' ? '(' : '{';
+          if (open.isEmpty || text[open.last] != opening) {
+            problems.add('closes a "$opening" that is not open: $key=$value');
+          } else {
+            open.removeLast();
+          }
+      }
+    }
+    if (quoted) {
+      problems.add('leaves a quote open: $key=$value');
+    }
+    for (final bracket in open) {
+      problems.add('leaves a "${text[bracket]}" open: $key=$value');
+    }
+    flush();
+    return segments;
+  }
+
+  // The place at [at] (a `:`) of the value at [from]..[to] of [key], with
+  // its end; `null` when the `:` is text, and no place (with the end of
+  // the value) for an expression not closed. A `:#{...}` or a `:name` is
+  // a place unless a letter, a digit or a `:` comes before it
+  // (`section:sections`, `parent:#{#entityName}`, `10:30`, `::int`).
+  (_Placeholder?, int)? _place(
+    int at,
+    int from,
+    int to,
+    String key, {
+    required bool inBrackets,
+  }) {
+    final before = at == from ? null : text[at - 1];
+    if (before != null && _wordOrColon.hasMatch(before)) {
+      return null;
+    }
+    String? name;
+    String? expression;
+    final int end;
+    if (text.startsWith(':#{', at)) {
+      final close = _closingBrace(text, at + 3);
+      if (close < 0 || close >= to) {
+        problems.add('has an expression that is not closed: ${_excerpt(at)}');
+        return (null, to);
+      }
+      expression = text.substring(at + 3, close).trim();
+      end = close + 1;
+    } else {
+      name = _identifier.matchAsPrefix(text, at + 1)?[0];
+      if (name == null) {
+        return null;
+      }
+      end = at + 1 + name.length;
+    }
+    final after = end < to ? text[end] : null;
+    final head = text.substring(from, at);
+    final placeholder = _Placeholder(
+      name: name,
+      expression: expression,
+      index: expression == null ? -1 : expressions.length,
+      inBrackets: inBrackets,
+      enclosed:
+          (before == '(' && after == ')') || (before == '{' && after == '}'),
+      afterIs:
+          head.endsWith('is.') &&
+          (head.length == 3 || '.(,'.contains(head[head.length - 4])),
+    );
+    if (expression != null) {
+      expressions.add(expression);
+    }
+    if (_namesColumns.contains(key.split('.').last)) {
+      problems.add(
+        'puts ${placeholder.shown} in $key, which names columns: a '
+        'parameter is a value (of a filter, limit, offset)',
+      );
+    } else if (!_valueGoesAt(key, text.substring(from, to), at - from)) {
+      problems.add(
+        'puts ${placeholder.shown} where no value goes: an argument is the '
+        'value after an operator (title=eq.:title), an item of a list '
+        '(id=in.(:ids)), or the limit or the offset',
+      );
+    }
+    return (placeholder, end);
+  }
+
+  // The template at [at] (a `#{`) of a key or a value that ends at [to]:
+  // whether it is `#{#entityName}`, and its end; any other is a mistake.
+  (bool, int) _template(int at, int to) {
+    final close = _closingBrace(text, at + 2);
+    if (close < 0 || close >= to) {
+      problems.add('has an expression that is not closed: ${_excerpt(at)}');
+      return (false, to);
+    }
+    final expression = text.substring(at + 2, close).trim();
+    if (expression == '#entityName') {
+      return (true, close + 1);
+    }
+    problems.add(
+      'has #{$expression}, which is not allowed in the text: only '
+      '#{#entityName} is; to bind a value write :#{$expression}',
+    );
+    return (false, close + 1);
+  }
+
+  String _excerpt(int from) =>
+      text.substring(from, from + 30 > text.length ? text.length : from + 30);
+}
+
+// Whether an argument may stand at [at] of [value], the value of the query
+// parameter [key]: right after an operator (`eq.:title`,
+// `fts(english).:words`), in a list (`in.(:a,:b)`, `cs.{:tags}`), or as the
+// whole value of `limit` and `offset`.
+bool _valueGoesAt(String key, String value, int at) {
+  if (at == 0) {
+    final last = key.split('.').last;
+    return last == 'limit' || last == 'offset';
+  }
+  return switch (value[at - 1]) {
+    '.' => _followsOperator(value, at - 1),
+    '(' || '{' || ',' => _inList(value, at),
+    _ => false,
+  };
+}
+
+// Whether the text of [value] before its `.` at [dot] is an operator, with
+// what it takes between brackets: `eq`, `not.in`, `fts(english)`.
+bool _followsOperator(String value, int dot) {
+  var end = dot;
+  if (end > 0 && value[end - 1] == ')') {
+    final open = value.lastIndexOf('(', end - 1);
+    if (open < 0) {
+      return false;
+    }
+    end = open;
+  }
+  var start = end;
+  while (start > 0 && _isLetter(value.codeUnitAt(start - 1))) {
+    start--;
+  }
+  return _operators.contains(value.substring(start, end)) &&
+      (start == 0 || '.(,'.contains(value[start - 1]));
+}
+
+// Whether the innermost bracket open at [at] of [value] is a list, one
+// right after an operator: `in.(`, `cs.{`, `eq(any).{`.
+bool _inList(String value, int at) {
+  final open = <int>[];
+  var quoted = false;
+  for (var i = 0; i < at; i++) {
+    final c = value[i];
+    if (quoted) {
+      if (c == r'\') {
+        i++;
+      } else if (c == '"') {
+        quoted = false;
+      }
+      continue;
+    }
+    if (value.startsWith(':#{', i) || value.startsWith('#{', i)) {
+      final close = _closingBrace(value, i + (c == ':' ? 3 : 2));
+      if (close < 0 || close >= at) {
+        return false;
+      }
+      i = close;
+      continue;
+    }
+    switch (c) {
+      case '"' when open.isNotEmpty:
+        quoted = true;
+      case '(' || '{':
+        open.add(i);
+      case ')' || '}':
+        if (open.isNotEmpty) {
+          open.removeLast();
+        }
+    }
+  }
+  if (open.isEmpty) {
+    return false;
+  }
+  final bracket = open.last;
+  return bracket > 0 &&
+      value[bracket - 1] == '.' &&
+      _followsOperator(value, bracket - 1);
+}
+
+// The index of the `}` that closes the `{` before [start] of [text]; -1
+// when there is none. Braces nest, and SpEL strings may hold braces.
+int _closingBrace(String text, int start) {
+  var depth = 1;
+  var j = start;
+  while (j < text.length) {
+    final c = text[j];
+    if (c == "'" || c == '"') {
+      j = _endOfSpelString(text, j);
+      continue;
+    }
+    if (c == '{') {
+      depth++;
+    } else if (c == '}') {
+      depth--;
+      if (depth == 0) {
+        return j;
+      }
+    }
+    j++;
+  }
+  return -1;
+}
+
+// The end (exclusive) of the SpEL string that starts at [start]; a quote
+// doubled inside is part of the string.
+int _endOfSpelString(String text, int start) {
+  final quote = text[start];
+  var j = start + 1;
+  while (j < text.length) {
+    if (text[j] == quote) {
+      if (j + 1 < text.length && text[j + 1] == quote) {
+        j += 2;
+        continue;
+      }
+      return j + 1;
+    }
+    j++;
+  }
+  return text.length;
+}
+
+// The variables the SpEL [expression] reads (`#book` gives `book`), and
+// whether it reads the arguments as a whole (`#root`, `#this`, an index of
+// the root such as `[0]`), out of its quoted strings.
+({Set<String> variables, bool all}) _spelReads(String expression) {
+  final variables = <String>{};
+  var all = false;
+  var i = 0;
+  while (i < expression.length) {
+    final c = expression[i];
+    if (c == "'" || c == '"') {
+      i = _endOfSpelString(expression, i);
+      continue;
+    }
+    if (c == '#') {
+      final match = _identifier.matchAsPrefix(expression, i + 1);
+      if (match != null) {
+        final name = match[0]!;
+        if (name == 'root' || name == 'this') {
+          all = true;
+        } else {
+          variables.add(name);
+        }
+        i = match.end;
+        continue;
+      }
+    }
+    if (c == '[') {
+      var j = i - 1;
+      while (j >= 0 && expression[j] == ' ') {
+        j--;
+      }
+      if (j < 0 || !_indexed.hasMatch(expression[j])) {
+        all = true;
+      }
+    }
+    i++;
+  }
+  return (variables: variables, all: all);
+}
+
+// What an index (`[0]`) follows when it indexes a value, not the root.
+final _indexed = RegExp(r'[A-Za-z0-9_)\]]');
+
+bool _isLetter(int unit) =>
+    (unit >= 0x41 && unit <= 0x5a) || (unit >= 0x61 && unit <= 0x7a);

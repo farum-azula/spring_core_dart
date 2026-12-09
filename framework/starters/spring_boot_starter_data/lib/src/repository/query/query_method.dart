@@ -37,16 +37,16 @@ enum QueryChange {
   nothing,
 }
 
-/// What a compiled `:#{...}` expression of a `@Query` may use besides the
-/// method's arguments: the beans (`@clock`), the environment
-/// (`@environment.getProperty('x')`), the quoted table of the entity
-/// (`#entityName`) and the method's name (`#methodName`).
+/// What a compiled `:#{...}` expression of a `@Query` (or of a store's own
+/// query) may use besides the method's arguments: the beans (`@clock`),
+/// the environment (`@environment.getProperty('x')`), the table of the
+/// entity (`#entityName`) and the method's name (`#methodName`).
 ///
 /// Spring (Java): the `EvaluationContext` of
 /// `org.springframework.data.spel.EvaluationContextProvider`.
 final class QueryExpressionContext {
   /// A context over [beanFactory] and [environment] for the method
-  /// [methodName] of the entity stored in [entityName] (quoted).
+  /// [methodName] of the entity stored in [entityName].
   const QueryExpressionContext({
     required this.entityName,
     required this.methodName,
@@ -54,7 +54,8 @@ final class QueryExpressionContext {
     this.environment,
   });
 
-  /// The quoted table of the repository's entity: `#entityName`.
+  /// The table of the repository's entity: `#entityName`; quoted for a
+  /// `@Query`, as the store names it for a store's own query.
   final String entityName;
 
   /// The name of the method: `#methodName`.
@@ -74,6 +75,38 @@ final class QueryExpressionContext {
                 'no BeanFactory to look up the bean @$name',
               )))
           .getBeanByName(name);
+
+  /// What the SpEL interpreter evaluates an expression of the method in,
+  /// for one call with [arguments]: they are its root, and each is `#p0`,
+  /// `#a0` and `#name` by its place among [parameters]; `#entityName`,
+  /// `#methodName`, the beans (`@name`) and the environment are as a
+  /// compiled expression has them, and [introspector] reads the
+  /// properties and calls the methods of what they give.
+  EvaluationContext evaluationContext(
+    List<Object?> arguments, {
+    required List<String> parameters,
+    required Introspector introspector,
+  }) {
+    final context = StandardEvaluationContext(arguments)
+      ..addPropertyAccessor(const EnvironmentAccessor())
+      ..addPropertyAccessor(IntrospectionPropertyAccessor(introspector))
+      ..addMethodResolver(const EnvironmentMethodResolver())
+      ..addMethodResolver(IntrospectionMethodResolver(introspector));
+    if (beanFactory case final factory?) {
+      context.beanResolver = BeanFactoryResolver(factory);
+    }
+    for (var i = 0; i < arguments.length; i++) {
+      context
+        ..setVariable('p$i', arguments[i])
+        ..setVariable('a$i', arguments[i]);
+      if (i < parameters.length) {
+        context.setVariable(parameters[i], arguments[i]);
+      }
+    }
+    return context
+      ..setVariable('entityName', entityName)
+      ..setVariable('methodName', methodName);
+  }
 }
 
 /// A `:#{...}` expression compiled by the build: the value to bind, from

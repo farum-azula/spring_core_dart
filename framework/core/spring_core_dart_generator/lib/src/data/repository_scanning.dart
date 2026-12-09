@@ -106,6 +106,7 @@ extension _RepositoryScanning on DataScanner {
     final declared = _declaredMethodNames(element, type, problems);
     final methods = <RepositoryMethodModel>[];
     final queries = <QueryText>[];
+    final storeQueries = <StoreQueryText>[];
     // What the interface and its methods need of the store.
     final needs = <StoreNeed>[
       if (DataStoreBuild.isTransactional(element))
@@ -173,6 +174,9 @@ extension _RepositoryScanning on DataScanner {
       if (model != null) {
         methods.add(model);
         needs.addAll(_needsOf(model));
+        if (_storeQueryText(where, model, entityClass) case final text?) {
+          storeQueries.add(text);
+        }
         if (model
             case DerivedMethodModel(
               operation: DerivedOperation.deleteBy ||
@@ -217,11 +221,18 @@ extension _RepositoryScanning on DataScanner {
     _checkStore(name, element, needs, problems);
     _checkStoreQueries(name, element, methods, problems);
     _checkCollections(element, entityClass, problems);
-    if (queries.isNotEmpty) {
-      // The texts of the @Query methods are checked with the whole
-      // application: their problems join these in one error.
+    if (queries.isNotEmpty || storeQueries.isNotEmpty) {
+      // The texts of the @Query methods and of the stores' own queries are
+      // checked with the whole application: their problems join these in
+      // one error.
       data.repositoryChecks.add(
-        RepositoryCheck(element, name, problems, queries),
+        RepositoryCheck(
+          element,
+          name,
+          problems,
+          queries,
+          storeQueries: storeQueries,
+        ),
       );
       if (problems.isNotEmpty) {
         return;

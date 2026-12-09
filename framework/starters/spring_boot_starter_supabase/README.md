@@ -463,7 +463,7 @@ take it; a map's key column is read with its children.
 
 A repository method on the REST store can carry the query string of the
 REST API itself (PostgREST's syntax), with `:name` where the value of a
-parameter goes:
+parameter goes and `:#{...}` where the value of an expression goes:
 
 ```dart
 abstract interface class SectionQueries
@@ -495,26 +495,47 @@ abstract interface class SectionQueries
 
   @PostgrestQuery('name=eq.:name')
   Stream<Section> streamNamed(String name);
+
+  // Values computed at each call, as in a @Query.
+  @PostgrestQuery('name=eq.:#{#name.trim()}&id=gt.:#{#after - 1}')
+  Future<List<Section>> trimmed(String name, int after);
 }
 ```
 
 `named(['Strings', 'a,b'])` sends
 `select=*,instruments:instruments!section_id(*)&name=in.("Strings","a,b")&order=name.asc`.
 
-- **Values.** `:name` is a parameter where a value starts: after `=`, `.`,
-  `(`, `{` or `,`, outside quoted text. A value is written as the API
-  reads it: after an operator as it is (`eq.Dune`), inside brackets quoted
-  when it is text (`in.("a,b")`). A `List` or a `Set` is a list of quoted
-  values, in brackets (`in.:names` sends `in.("a","b")`); already in
-  brackets (`in.(:names)`, `cs.{:tags}`), the items alone. A null is only
-  allowed after `is.` (`is.:value`): `eq.null` would compare with the text
+- **Where an argument goes.** After an operator (`eq.:title`,
+  `not.in.:ids`, `fts(english).:words`), as an item of a list
+  (`in.(:a,:b)`, `cs.{:tags}`), or as the whole value of `limit` and
+  `offset`. Anywhere else it would be syntax (`title=:title` chooses the
+  operator, `or=(:condition)` the condition), so the build refuses it, and
+  the name of a query parameter (`:column=eq.1`) too. A `:` after a
+  letter, a digit or a `:` is text: an alias (`section:sections`), a time
+  (`10:30`), a cast (`::int`).
+- **Values.** A value is written as the API reads it: after an operator
+  as it is (`eq.Dune`), inside brackets quoted when it is text
+  (`in.("a,b")`). A `List` or a `Set` is a list of quoted values, in
+  brackets (`in.:names` sends `in.("a","b")`); already in brackets
+  (`in.(:names)`, `cs.{:tags}`), the items alone. A null is only allowed
+  after `is.` (`is.:value`): `eq.null` would compare with the text
   `null`, so a null there is refused before any request.
+- **Expressions.** `:#{...}` is SpEL, as in a `@Query`: the arguments are
+  `#name`, `#p0` and `#a0`, a bean is `@name`, `#methodName` is the
+  method's name and `#entityName` the entity's table. The build compiles
+  what it can into the generated code and checks it (a misspelled
+  property fails the build); the rest is interpreted at each call. Its
+  value goes where an argument goes, written as one. A parameter read only
+  by an expression is used.
+- **The entity's table.** `#{#entityName}` in the text is the table of
+  the repository's entity (`select=*,parent:#{#entityName}(*)`); any
+  other `#{...}` is refused: a value is bound with `:#{...}`.
 - **Columns are not values.** A parameter in `select` or `order` (or an
   embedded `instruments.select`) is refused: a parameter may not choose
   what is read.
-- **Every parameter is used**, every `:name` is a parameter, and no
-  parameter is a `Pageable` or a `Sort`: the order and the window are in
-  the text (`order`, `limit`, `offset`).
+- **Every parameter is used** (by `:name` or in an expression), every
+  `:name` is a parameter, and no parameter is a `Pageable` or a `Sort`:
+  the order and the window are in the text (`order`, `limit`, `offset`).
 - **Results** are those of a `@Query`: the entity (with its children,
   embedded or read by the store), a class of yours (embedded rows become
   its lists of your classes), one column as a simple value; a `List`, a
@@ -562,19 +583,42 @@ class SectionReader {
 ```
 
 The build checks each text against its method: a `:name` that is no
-parameter, a parameter left out, a parameter in `select` or `order`, a
-key given twice, brackets or quotes left open; and the method itself:
-`@Query`, `@Procedure`, `@Modifying` or `@Lock` beside it, a `Page`, a
-repository on another store:
+parameter, a parameter left out, an argument where no value goes or in
+`select` or `order`, a `#{...}` other than `#{#entityName}`, an
+expression that does not compile, a key given twice, brackets or quotes
+left open; and the method itself: `@Query`, `@Procedure`, `@Modifying` or
+`@Lock` beside it, a `Page`, a repository on another store:
 
 ```text
 Sections.named: @PostgrestQuery names :nams, which is no parameter of the method (its parameters: names)
 Sections.named: @PostgrestQuery leaves out the parameter 'names': write :names where its value goes, or remove the parameter
+Sections.byName: @PostgrestQuery puts :name where no value goes: an argument is the value after an operator (title=eq.:title), an item of a list (id=in.(:ids)), or the limit or the offset
 ```
 
-The columns, tables and foreign keys of the text are the database's to
-check: a name it does not know fails the call with the API's error, as a
-`DataAccessException` (see [Errors](#errors)).
+The columns and the embedded resources of the text are checked against
+the migrations of the package's Supabase project: the nearest
+`supabase/` with a `config.toml` (what `supabase init` writes) in the
+package's directory or above it, up to the repository's root. Its
+`migrations/*.sql` in the order of their names, and its declarative
+`schemas/*.sql` when it has them, are read like the migrations of a
+`@Query`, with the entities' own columns, and a name none of them has
+fails the build, with the close one:
+
+```text
+Sections.named: @PostgrestQuery names the column nam, which sections does not have; did you mean 'name'?
+Sections.named: @PostgrestQuery embeds instrumentz, which is no table or view the migrations create; did you mean 'instruments'?
+```
+
+A function a migration creates is a column of any table (the API's
+computed fields). A table no migration creates, known only from an
+entity, is checked for close names alone: it may have more columns than
+the entity maps. A migration the build cannot read turns the check off,
+and the foreign key of an embedding (`instruments!section_id`) is the
+API's to check: a name it does not know fails the call with the API's
+error, as a `DataAccessException` (see [Errors](#errors)). The build
+reads the migrations when it builds the module: after a change of a
+migration alone, the check runs again with the next change of the
+module's Dart files (or after `dart run build_runner clean`).
 
 ### Database functions and changes of rows
 
@@ -1403,8 +1447,8 @@ Supabase CLI and tests of both, without a project and against one.
 - **The data path in the actuator's `info`**, and Realtime channels in
   the task manager.
 - **Entities checked against the project's schema** at build time, and
-  the texts of `@PostgrestQuery` (their columns, and the foreign key of
-  each embedding) with them.
+  the foreign key of each embedding of a `@PostgrestQuery` with them (its
+  columns and resources are checked).
 
 ## Differences from Supabase's own packages
 

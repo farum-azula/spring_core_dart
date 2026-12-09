@@ -1333,14 +1333,19 @@ abstract class DocumentStore implements StoreQueryDataStore {
       '$where: @DocumentQuery has no text',
   ];
 
+  // The SpEL of the text's `:#{...}` places, in its order (none here).
+  @override
+  List<String> storeQueryExpressions(StoreQueryMethod method) => const [];
+
   // The rows of the text, with the arguments by the names of the
-  // parameters.
+  // parameters and the values of its expressions.
   @override
   Future<List<Map<String, Object?>>> runStoreQuery(
     StoreQueryMethod method,
     PersistentEntity<Object> entity,
-    Map<String, Object?> arguments,
-  ) async => [
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  }) async => [
     {'id': 1, 'title': 'Dune', 'tag': arguments['tag']},
   ];
 }
@@ -1383,6 +1388,17 @@ and, when it knows the repository's store, a repository on another store
 than the annotation's. When the repository is created, the store says what
 is wrong with each method (`storeQueryProblems`), in one error with the
 repository's other problems.
+
+A language with SpEL places (`:#{#tag.trim()}`, as in a `@Query`) lists
+them in `storeQueryExpressions`, in the order of the text. The repository
+evaluates them at each call with what a `@Query`'s expressions have (the
+arguments as `#name`, `#p0` and `#a0`, the beans as `@name`,
+`#entityName` for the entity's table, `#methodName`) and gives their
+values to `runStoreQuery`, in the same order. The build compiles the
+expressions of a language it knows (the Supabase starter's
+`@PostgrestQuery`) into the method's `StoreQueryMethod`; the others are
+interpreted. One that does not parse fails the creation of the
+repository.
 
 ## Testing: `@DataTest`
 

@@ -45,7 +45,8 @@ final class StoreQueryMethod {
   /// [shape] is the shape of the result (`list`, `set`, `stream` or
   /// `single`) and [element] the type of what one row becomes (the type
   /// itself for a single result); a method that returns nothing
-  /// (`Future<void>`) has no [element].
+  /// (`Future<void>`) has no [element]. [expressions] are those of the
+  /// text's `:#{...}` places the build compiled.
   const StoreQueryMethod(
     this.name,
     this.annotation, {
@@ -54,6 +55,7 @@ final class StoreQueryMethod {
     this.parameters = const [],
     this.shape = QueryShape.list,
     this.element,
+    this.expressions = const [],
   });
 
   /// The name of the method.
@@ -78,6 +80,12 @@ final class StoreQueryMethod {
   /// nothing.
   final TypeInfo<Object?>? element;
 
+  /// One for each `:#{...}` place of the text, in its order
+  /// (`StoreQueryDataStore.storeQueryExpressions`): the expression the
+  /// build compiled to a function, or null for one the starter interprets;
+  /// empty when the build compiled none.
+  final List<QueryExpression?> expressions;
+
   @override
   String toString() => 'StoreQueryMethod($name)';
 }
@@ -91,7 +99,14 @@ final class StoreQueryMethod {
 /// ([compile]) and reported with its other problems: the repository's
 /// store runs the annotation, the store finds nothing wrong with the
 /// method, the result can be built from rows, the shape is one a list of
-/// rows has (not a `Page` or a `Slice`).
+/// rows has (not a `Page` or a `Slice`), the expressions the build did not
+/// compile parse.
+///
+/// The `:#{...}` expressions of the text are evaluated here, at each call,
+/// as those of a `@Query` are: the method's arguments are `#p0`, `#a0` and
+/// `#name`, `#entityName` is the entity's table as the store names it,
+/// `@name` is a bean; the store gets their values in the order of its
+/// places.
 ///
 /// Spring (Java): a store module's `RepositoryQuery`
 /// (`StringBasedMongoQuery` for the `@Query` of Spring Data MongoDB).
@@ -103,14 +118,18 @@ final class StoreQuery {
     this._method,
     this._result,
     this._translateError,
+    this._expressions,
   );
+
+  static final _parser = SpelExpressionParser();
 
   /// Compiles the store query of [method] on [entity] for [store], or
   /// returns null after adding to [problems] every mistake found.
   ///
   /// [translateError] wraps what a stream fails with in a
   /// `DataAccessException`; [introspector] and [mappingContext] describe
-  /// the classes the rows become.
+  /// the classes the rows become; [beanFactory] and [environment] are what
+  /// the text's expressions read (`@clock`, `@environment`).
   static StoreQuery? compile({
     required String typeName,
     required StoreQueryMethod method,
@@ -121,6 +140,8 @@ final class StoreQuery {
     required List<String> problems,
     Introspector? introspector,
     RelationalMappingContext? mappingContext,
+    BeanFactory? beanFactory,
+    Environment? environment,
   }) {
     final where = '$typeName.${method.name}';
     if (store is! StoreQueryDataStore || !store.runsStoreQuery(method)) {
@@ -156,7 +177,50 @@ final class StoreQuery {
     if (problems.length > before) {
       return null;
     }
-    return StoreQuery._(where, store, entity, method, result, translateError);
+    final sources = store.storeQueryExpressions(method);
+    final compiled = method.expressions;
+    if (compiled.isNotEmpty && compiled.length != sources.length) {
+      problems.add(
+        '$where: the method has ${compiled.length} compiled expression(s) '
+        'for ${sources.length} `:#{...}` place(s)',
+      );
+      return null;
+    }
+    final expressions = <_Expression>[];
+    for (final (index, source) in sources.indexed) {
+      if (index < compiled.length && compiled[index] != null) {
+        expressions.add(_Expression(source, compiled: compiled[index]));
+        continue;
+      }
+      try {
+        expressions.add(
+          _Expression(source, parsed: _parser.parseExpression(source)),
+        );
+      } on Object catch (error) {
+        problems.add('$where: the expression :#{$source} is invalid: $error');
+      }
+    }
+    if (problems.length > before) {
+      return null;
+    }
+    return StoreQuery._(
+      where,
+      store,
+      entity,
+      method,
+      result,
+      translateError,
+      _Expressions(
+        expressions,
+        QueryExpressionContext(
+          entityName: entity.tableName,
+          methodName: method.name,
+          beanFactory: beanFactory,
+          environment: environment,
+        ),
+        introspector ?? converter.introspector,
+      ),
+    );
   }
 
   final String _where;
@@ -165,6 +229,7 @@ final class StoreQuery {
   final StoreQueryMethod _method;
   final QueryResultMapper _result;
   final DataAccessException Function(Object error) _translateError;
+  final _Expressions _expressions;
 
   /// Whether the method returns a `Stream` (its [call] returns the stream
   /// itself, not a `Future`).
@@ -206,9 +271,12 @@ final class StoreQuery {
         'parameter(s)',
       );
     }
-    return _store.runStoreQuery(_method, _entity, {
-      for (final (index, name) in names.indexed) name: arguments[index],
-    });
+    return _store.runStoreQuery(
+      _method,
+      _entity,
+      {for (final (index, name) in names.indexed) name: arguments[index]},
+      expressions: _expressions.values(arguments, _method, where: _where),
+    );
   }
 
   // What each row of the query's result becomes.
@@ -217,4 +285,67 @@ final class StoreQuery {
 
   @override
   String toString() => 'StoreQuery($_where)';
+}
+
+// The `:#{...}` expressions of a store query, evaluated at each call.
+final class _Expressions {
+  _Expressions(this._expressions, this._context, this._introspector);
+
+  final List<_Expression> _expressions;
+  final QueryExpressionContext _context;
+  final Introspector _introspector;
+
+  // Their values for a call of [method] with [arguments], in the order of
+  // the text; what one fails with is reported for [where].
+  List<Object?> values(
+    List<Object?> arguments,
+    StoreQueryMethod method, {
+    required String where,
+  }) {
+    if (_expressions.isEmpty) {
+      return const [];
+    }
+    EvaluationContext? interpreted;
+    return [
+      for (final expression in _expressions)
+        expression.value(
+          arguments,
+          _context,
+          () => interpreted ??= _context.evaluationContext(
+            arguments,
+            parameters: method.parameters,
+            introspector: _introspector,
+          ),
+          where: where,
+        ),
+    ];
+  }
+}
+
+// One expression: compiled by the build, or parsed when the repository was
+// created.
+final class _Expression {
+  _Expression(this.source, {this.compiled, this.parsed});
+
+  final String source;
+  final QueryExpression? compiled;
+  final Expression? parsed;
+
+  Object? value(
+    List<Object?> arguments,
+    QueryExpressionContext context,
+    EvaluationContext Function() interpreted, {
+    required String where,
+  }) {
+    try {
+      return switch (compiled) {
+        final compiled? => compiled(arguments, context),
+        null => parsed!.getValue(interpreted()),
+      };
+    } on Object catch (error) {
+      throw InvalidDataAccessApiUsageException(
+        '$where: the expression :#{$source} failed: $error',
+      );
+    }
+  }
 }

@@ -287,6 +287,25 @@ extension _RepositoryStoreScanning on DataScanner {
     );
   }
 
+  // The text of [model] when it runs a store's own query whose language
+  // the store's part registered, kept for the check at the end of the
+  // scan: its expressions and the columns it names.
+  StoreQueryText? _storeQueryText(
+    String where,
+    RepositoryMethodModel model,
+    InterfaceElement entity,
+  ) {
+    if (model is! StoreQueryMethodModel) {
+      return null;
+    }
+    final syntax = data.storeQuerySyntaxes[model.store];
+    final text = syntax?.textOf(model.annotation);
+    if (syntax == null || text == null) {
+      return null;
+    }
+    return StoreQueryText(where, text, entity, model, syntax);
+  }
+
   // Adds a problem for each parameter of [member] that is a `Pageable` or
   // a `Sort`, for a method whose parameters are all arguments ([why]).
   void _noWindowParameters(

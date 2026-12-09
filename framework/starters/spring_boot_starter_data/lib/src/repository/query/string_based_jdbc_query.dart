@@ -104,10 +104,8 @@ final class StringBasedJdbcQuery {
     required this._main,
     required this._countStatement,
     required this._result,
-    required this._table,
     required this._introspector,
     required this._expressionContext,
-    required this._beanFactory,
     required this._inTransaction,
     required this._translateError,
     required this._naming,
@@ -123,10 +121,8 @@ final class StringBasedJdbcQuery {
   // Reads the rows as the method's result: shared with the @Procedure methods.
   final QueryResultMapper _result;
 
-  final String _table;
   final Introspector _introspector;
   final QueryExpressionContext _expressionContext;
-  final BeanFactory? _beanFactory;
 
   final Future<Object?> Function(Future<Object?> Function() body)
   _inTransaction;
@@ -252,7 +248,6 @@ final class StringBasedJdbcQuery {
       main: main,
       countStatement: count,
       result: result,
-      table: table,
       introspector: intro,
       expressionContext: QueryExpressionContext(
         entityName: table,
@@ -260,7 +255,6 @@ final class StringBasedJdbcQuery {
         beanFactory: beanFactory,
         environment: environment,
       ),
-      beanFactory: beanFactory,
       inTransaction: inTransaction,
       translateError: translateError,
       naming: mappingContext?.namingStrategy ?? const NamingStrategy(),
@@ -614,28 +608,12 @@ final class StringBasedJdbcQuery {
     return MapSqlParameterSource(values);
   }
 
-  EvaluationContext _context(List<Object?> arguments) {
-    final context = StandardEvaluationContext(arguments)
-      ..addPropertyAccessor(const EnvironmentAccessor())
-      ..addPropertyAccessor(IntrospectionPropertyAccessor(_introspector))
-      ..addMethodResolver(const EnvironmentMethodResolver())
-      ..addMethodResolver(IntrospectionMethodResolver(_introspector));
-    if (_beanFactory case final factory?) {
-      context.beanResolver = BeanFactoryResolver(factory);
-    }
-    for (var i = 0; i < arguments.length; i++) {
-      context
-        ..setVariable('p$i', arguments[i])
-        ..setVariable('a$i', arguments[i]);
-      if (i < _method.parameters.length) {
-        context.setVariable(_method.parameters[i], arguments[i]);
-      }
-    }
-    context
-      ..setVariable('entityName', _table)
-      ..setVariable('methodName', _method.name);
-    return context;
-  }
+  EvaluationContext _context(List<Object?> arguments) =>
+      _expressionContext.evaluationContext(
+        arguments,
+        parameters: _method.parameters,
+        introspector: _introspector,
+      );
 
   @override
   String toString() => 'StringBasedJdbcQuery($_where)';
