@@ -144,7 +144,8 @@ class Slow {
       final all = await generate("@Before('!within(Mail)') void b() {}");
       expect(all, contains(r'class_$OrdersProxy'));
       expect(all, contains(r'class_$SlowProxy'));
-    });
+      // Four builds: on a shared CI runner each takes about 45 s.
+    }, timeout: const Timeout.factor(4));
 
     test('nothing advises: no proxy class at all', () async {
       // The build reads the advisors of the auto-configurations: with no
