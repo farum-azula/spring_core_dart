@@ -2079,15 +2079,48 @@ class ModuleEmitter {
   //     @override
   //     Book find(String isbn) => _resolve().find(isbn);
   //   }
+  //
+  // The scoped proxy of `ScopedProxyMode.interfaces` implements only the
+  // bean's interfaces and reaches the instance through the interface that
+  // declares each member, since the instance may be an AOP proxy of them:
+  //
+  //   class _$ScreenCartScopedInterfaces implements Cart {
+  //     _$ScreenCartScopedInterfaces(this._resolve);
+  //     final Object Function() _resolve;
+  //     @override
+  //     void add(String item) => (_resolve() as Cart).add(item);
+  //   }
   Class _lazyClass(ProxyModel proxy) {
     final element = proxy.targetType.element;
     final resolve = refer('this').property('_resolve').call([]);
+    final typeName = proxy.targetType.element.name;
+    Expression receiver(ProxyMember member) {
+      if (!proxy.throughInterfaces) {
+        return resolve;
+      }
+      final declaring = proxy.interfaces.firstWhere(
+        (type) => type.element.name == member.declaringType,
+        orElse: () => proxy.interfaces.firstWhere(
+          (type) => member.declaringTypes.contains(type.element.name),
+        ),
+      );
+      return resolve.asA(_type(declaring, element));
+    }
+
     return Class(
       (c) => c
-        ..docs.add(
-          '/// Resolves `${proxy.targetType.element.name}` on every call '
-          '(`@Lazy` injection).',
-        )
+        ..docs.add(switch (proxy) {
+          ProxyModel(throughInterfaces: true) =>
+            '/// Reaches the current `$typeName` through its interfaces '
+                'on every call (`ScopedProxyMode.interfaces`).',
+          ProxyModel(scopedTargetClass: true, lazyInjection: true) =>
+            '/// Resolves `$typeName` on every call (`@Lazy` injection, and '
+                'the scoped proxy of `ScopedProxyMode.targetClass`).',
+          ProxyModel(scopedTargetClass: true) =>
+            '/// Reaches the current `$typeName` on every call '
+                '(`ScopedProxyMode.targetClass`).',
+          _ => '/// Resolves `$typeName` on every call (`@Lazy` injection).',
+        })
         ..name = proxy.className
         ..implements.addAll([
           for (final interface in proxy.interfaces) _type(interface, element),
@@ -2098,7 +2131,10 @@ class ModuleEmitter {
               ..name = '_resolve'
               ..modifier = FieldModifier.final$
               ..type = cb.FunctionType(
-                (t) => t..returnType = _type(proxy.targetType, element),
+                (t) => t
+                  ..returnType = proxy.throughInterfaces
+                      ? refer('Object')
+                      : _type(proxy.targetType, element),
               ),
           ),
         )
@@ -2124,7 +2160,7 @@ class ModuleEmitter {
                 ..body = resolve.property('toString').call([]).code,
             ),
           for (final member in proxy.members)
-            _forwardingMember(member, resolve, element),
+            _forwardingMember(member, receiver(member), element),
         ]),
     );
   }

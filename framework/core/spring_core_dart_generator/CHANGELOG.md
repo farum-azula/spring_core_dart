@@ -1,5 +1,7 @@
 ## Unreleased
 
+- **Breaking:** `@Scope(proxyMode: ScopedProxyMode.interfaces)` generates `_$XScopedInterfaces`, which implements only the interfaces the class declares and reaches the instance through them; the bean is registered under those interfaces. It generated the same proxy as `targetClass`. A class without an interface fails the build, saying to add one or use `targetClass`.
+- **Changed:** `targetClass` on a class that cannot be implemented (`final`, `base`, `sealed`, private members) fails the build saying `Declare it with proxyMode: ScopedProxyMode.interfaces and inject it by Cart.` (or, without an interface, to add one or use `ObjectProvider`). Its proxy class says what it is: `Reaches the current Cart on every call (ScopedProxyMode.targetClass).`; it said `@Lazy injection`.
 - **Breaking:** the application's `@ConsoleSegment`, `@ConsolePane` and `@ConsoleCommand` classes follow `spring.flutter.debug.console.enabled` as the console does: not set, they are in debug builds only; `true`, in every build; `false`, in none. Not set left them out of every build.
 - Fix: a derived query's build error names the operator once, as the method name writes it: `must be a List, Set or Iterable for In on 'year' (int?)`, `does not fit 'year' (int) with LessThan`; it said `for in_ on 'year' (int?) with in_`, with the enum's Dart name. A plain equality names no operator (it said `with simpleProperty`).
 - Fix: the data part's messages that name a type put `an` before a name that starts with a vowel sound (`the rowMapper is an int Function(int)`).

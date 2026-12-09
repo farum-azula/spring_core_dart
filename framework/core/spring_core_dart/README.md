@@ -253,9 +253,45 @@ otherwise (`@Lazy(false)`).
 Register your own scopes with `registerScope(name, CustomScope)`, for
 example `SimpleMapScope`. A scoped bean injected directly into a singleton
 would be fixed at injection time, which is logged as a warning. To avoid
-that, give it `proxyMode: ScopedProxyMode.targetClass` (or `interfaces`):
-the singleton then gets a generated scoped proxy that asks the scope for
-the current instance on every call (by hand: `BeanDefinition(scopedProxy:)`).
+that, give it a `proxyMode`: the singleton then gets a generated scoped
+proxy that asks the scope for the current instance on every call (by
+hand: `BeanDefinition(scopedProxy:)`).
+
+- `ScopedProxyMode.targetClass`: the proxy implements the bean's class
+  (every Dart class is also an interface), so the bean is injected by its
+  class and its interfaces.
+- `ScopedProxyMode.interfaces`: the proxy implements only the interfaces
+  the class declares, and the bean is injected by those. This is the way
+  for a class other libraries cannot implement (`final`, `base`, `sealed`,
+  or with private members), for which `targetClass` fails the build.
+
+```dart
+abstract interface class Cart {
+  void add(String item);
+}
+
+@Component()
+@Scope('session', proxyMode: ScopedProxyMode.interfaces)
+final class SessionCart implements Cart {
+  final _items = <String>[];
+
+  @override
+  void add(String item) => _items.add(item);
+}
+
+@Service()
+class Checkout {
+  Checkout(this.cart); // the proxy: the current session's cart
+  final Cart cart;
+}
+```
+
+Asking for the class itself (`getBean<SessionCart>()`, a `SessionCart`
+parameter) fails at startup, naming the interfaces to inject. Spring:
+`ScopedProxyMode.INTERFACES` and `TARGET_CLASS`, the same contracts; the
+proxy implements the class instead of extending it. The
+[Proxies guide](https://farum-azula.org/docs/proxies) shows every proxy
+the framework writes and how to write your own scope.
 
 **Factory beans.** A `FactoryBean<T>` is a bean that makes another object:
 its product is found by the factory's name and by type `T`, and `&name`
@@ -1782,6 +1818,10 @@ permission checks, retries, caching.
 | Pointcut | Which methods the advice applies to | the string in the annotation: `'@annotation(Timed)'`, `'execution(* OrderService.*(..))'` |
 | Join point | One intercepted call | the `JoinPoint` / `ProceedingJoinPoint` parameter |
 | Proxy | The generated wrapper that calls the advice | written by the generator, injected instead of the bean |
+
+How each proxy is made, how an aspect differs from a `BeanPostProcessor`,
+and how to write your own proxy: the
+[Proxies guide](https://farum-azula.org/docs/proxies).
 
 #### A first aspect
 

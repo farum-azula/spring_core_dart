@@ -38,17 +38,23 @@ abstract final class ScopeType {
 }
 
 /// Whether a bean of a custom (or prototype) scope is injected directly or
-/// through a scoped proxy (`@Scope(proxyMode:)`).
+/// through a scoped proxy (`@Scope(proxyMode:)`), and which types the
+/// proxy has.
 ///
 /// A singleton keeps what it was injected with, so a screen-scoped bean
 /// injected directly stays the first screen's instance forever (the
 /// container logs a warning). With a proxy, every injection point and
-/// lookup gets one shared object implementing the bean's class; each call
-/// on it asks the scope for the current instance. The generator writes
-/// the proxy class (the type must be implementable from generated code,
-/// like for `@Lazy` injection points); by hand it is
+/// lookup gets one shared object; each call on it asks the scope for the
+/// current instance. The generator writes the proxy class; by hand it is
 /// `BeanDefinition.scopedProxy`. An `ObjectProvider<T>` is the other way
 /// to reach the current instance.
+///
+/// Every Dart class is also an interface, so the generated proxy
+/// `implements` the bean's class and is injected by it ([targetClass]).
+/// A class that other libraries cannot implement (`final`, `base`,
+/// `sealed`, or with private members) has no such proxy: give it
+/// [interfaces], and the proxy implements only the interfaces the class
+/// declares; the bean is then injected by those.
 ///
 /// ```dart
 /// // A singleton that always talks to the state of the current screen.
@@ -61,6 +67,21 @@ abstract final class ScopeType {
 ///   Analytics(this.state); // the proxy: the current screen's state
 ///   final ScreenState state;
 /// }
+///
+/// // A final class: its proxy implements Cart, and Cart is injected.
+/// abstract interface class Cart {
+///   void add(String item);
+/// }
+///
+/// @Component()
+/// @Scope('screen', proxyMode: ScopedProxyMode.interfaces)
+/// final class ScreenCart implements Cart { ... }
+///
+/// @Service()
+/// class Checkout {
+///   Checkout(this.cart); // the proxy: the current screen's cart
+///   final Cart cart;
+/// }
 /// ```
 ///
 /// Spring (Java):
@@ -68,20 +89,30 @@ abstract final class ScopeType {
 /// @Component
 /// @Scope(value = "screen", proxyMode = ScopedProxyMode.TARGET_CLASS)
 /// class ScreenState { ... }
+///
+/// @Component
+/// @Scope(value = "screen", proxyMode = ScopedProxyMode.INTERFACES)
+/// class ScreenCart implements Cart { ... }
 /// ```
 ///
 /// Differences from Spring: there is no `DEFAULT` (a Dart keyword; [no] is
-/// the default); [interfaces] and [targetClass] both generate a class
-/// implementing the bean's type (Dart classes are interfaces too); the
-/// target is not registered as a separate `scopedTarget.` bean.
+/// the default); the [targetClass] proxy implements the class instead of
+/// extending it, so the class's constructor never runs for it; the target
+/// is not registered as a separate `scopedTarget.` bean.
 enum ScopedProxyMode {
   /// No proxy: the instance is injected directly. The default.
   no,
 
-  /// A proxy implementing the bean's type (Spring's JDK interface proxy).
+  /// A proxy implementing only the interfaces the bean's class declares
+  /// (Spring's JDK interface proxy): the bean is injected by them, not by
+  /// its class. For a class that cannot be implemented (`final`, `base`,
+  /// `sealed`, private members); one that declares no interface fails the
+  /// build.
   interfaces,
 
-  /// A proxy implementing the bean's class (Spring's CGLIB proxy).
+  /// A proxy implementing the bean's class (Spring's CGLIB proxy): the
+  /// bean is injected by its class and its interfaces. A class that cannot
+  /// be implemented fails the build, which names [interfaces].
   targetClass,
 }
 

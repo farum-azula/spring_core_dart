@@ -1179,7 +1179,7 @@ class DefaultListableBeanFactory
       return found;
     }
     if (required) {
-      throw NoSuchBeanDefinitionException(
+      throw _missingBean(
         T,
         qualifier: qualifier,
         requiredBy: _currentBean,
@@ -1227,7 +1227,7 @@ class DefaultListableBeanFactory
       // doResolveDependency).
       return candidate.resolveOrNull<T>() ??
           (required
-              ? throw NoSuchBeanDefinitionException(
+              ? throw _missingBean(
                   T,
                   qualifier: qualifier,
                   requiredBy: requester,
@@ -1239,7 +1239,7 @@ class DefaultListableBeanFactory
       return _castTo<T>(resolvable, T.toString());
     }
     if (required) {
-      throw NoSuchBeanDefinitionException(
+      throw _missingBean(
         T,
         qualifier: qualifier,
         requiredBy: requester,
@@ -1636,7 +1636,7 @@ class DefaultListableBeanFactory
       optionalDependencyList<T>(qualifier: qualifier) ??
       _injecting(
         Dependency.collection(T, qualifier: qualifier),
-        () => throw NoSuchBeanDefinitionException(
+        () => throw _missingBean(
           T,
           qualifier: qualifier,
           requiredBy: _currentBean,
@@ -1664,7 +1664,7 @@ class DefaultListableBeanFactory
       optionalDependencyMap<T>(qualifier: qualifier) ??
       _injecting(
         Dependency.map(T, qualifier: qualifier),
-        () => throw NoSuchBeanDefinitionException(
+        () => throw _missingBean(
           T,
           qualifier: qualifier,
           requiredBy: _currentBean,
@@ -1855,6 +1855,34 @@ class DefaultListableBeanFactory
       case _:
         return _scopedInstance(definition);
     }
+  }
+
+  // No bean of [type]; the error says when a bean of that class is proxied
+  // through its interfaces (`ScopedProxyMode.interfaces`), so it is found
+  // by them only.
+  NoSuchBeanDefinitionException _missingBean(
+    Type type, {
+    String? qualifier,
+    String? requiredBy,
+  }) {
+    String? hint;
+    for (final MapEntry(key: name, value: definition) in _definitions.entries) {
+      if (definition.beanType == type &&
+          definition.hasScopedProxy &&
+          !definition.types.contains(type)) {
+        hint =
+            "The bean '$name' is a $type behind a scoped proxy of its "
+            'interfaces (@Scope(proxyMode: ScopedProxyMode.interfaces)): '
+            'inject it by ${definition.types.join(' or ')}.';
+        break;
+      }
+    }
+    return NoSuchBeanDefinitionException(
+      type,
+      qualifier: qualifier,
+      requiredBy: requiredBy,
+      hint: hint,
+    );
   }
 
   /// A new prototype, or the current instance of a custom scope.
@@ -2454,7 +2482,7 @@ class DefaultListableBeanFactory
           multiple: true,
         );
         if (candidates.isEmpty && !dependency.optional) {
-          throw NoSuchBeanDefinitionException(
+          throw _missingBean(
             dependency.type,
             qualifier: dependency.qualifier,
             requiredBy: definition.name,
@@ -2517,7 +2545,7 @@ class DefaultListableBeanFactory
           return const [];
         }
         if (!dependency.optional) {
-          throw NoSuchBeanDefinitionException(
+          throw _missingBean(
             dependency.type,
             qualifier: dependency.qualifier,
             requiredBy: definition.name,

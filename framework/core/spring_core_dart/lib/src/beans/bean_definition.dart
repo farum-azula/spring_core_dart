@@ -274,10 +274,14 @@ final class BeanDefinition<T extends Object> {
   ///   `@Bean(destroyMethod:)`); a returned `Future` is awaited by
   ///   `closeAsync()`.
   /// - `scopedProxy`: for a custom-scoped (or prototype) bean, wraps a
-  ///   function returning the current instance into an object of `T`
-  ///   that forwards every call to it (`@Scope(proxyMode:)`, see
+  ///   function returning the current instance into an object that
+  ///   forwards every call to it (`@Scope(proxyMode:)`, see
   ///   [ScopedProxyMode]); it is injected and returned instead of the
-  ///   instance.
+  ///   instance. The object is a `T` (`targetClass`), or implements only
+  ///   the bean's interfaces (`interfaces`): then [types] lists those
+  ///   interfaces, and a proxy that takes an `Object Function()` gets the
+  ///   instance as the container made it, which may be an AOP proxy of
+  ///   those interfaces rather than a `T`.
   ///
   /// The other arguments set the fields of the same name.
   BeanDefinition({
@@ -488,7 +492,7 @@ final class BeanDefinition<T extends Object> {
   final FutureOr<void> Function(T bean)? _initMethod;
   final FutureOr<void> Function(T bean)? _preDestroy;
   final FutureOr<void> Function(T bean)? _destroyMethod;
-  final T Function(T Function() target)? _scopedProxy;
+  final Object Function(T Function() target)? _scopedProxy;
 
   /// The bean's class, the type argument [T].
   Type get beanType => T;
@@ -510,11 +514,17 @@ final class BeanDefinition<T extends Object> {
   /// instance (see [createScopedProxy]); never for singletons.
   bool get hasScopedProxy => _scopedProxy != null && !isSingleton;
 
-  /// Creates the scoped proxy: an object of the bean's type that forwards
-  /// every call to the instance [target] returns at that moment. The
-  /// container calls it once per bean.
-  Object createScopedProxy(Object Function() target) =>
-      _scopedProxy!(() => target() as T);
+  /// Creates the scoped proxy: an object of the bean's type (or of its
+  /// interfaces) that forwards every call to the instance [target] returns
+  /// at that moment. The container calls it once per bean.
+  Object createScopedProxy(Object Function() target) => switch (_scopedProxy) {
+    // A proxy of the interfaces: the instance may be an AOP proxy of
+    // them, not a `T` (the class is final, base or sealed).
+    final Object Function(Object Function()) throughInterfaces =>
+      throughInterfaces(target),
+    final proxy? => proxy(() => target() as T),
+    null => throw StateError('$name has no scoped proxy'),
+  };
 
   /// Whether [qualifier] selects this bean: it is the bean's name, one of
   /// its [aliases] or one of its [qualifiers].

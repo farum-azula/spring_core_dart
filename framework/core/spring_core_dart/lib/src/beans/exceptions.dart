@@ -95,14 +95,20 @@ abstract class BeansException implements Exception, NestedException {
 /// ```
 class NoSuchBeanDefinitionException extends BeansException {
   /// No bean of [type] (with [qualifier], if given); [requiredBy] names the
-  /// bean being created when the lookup failed, if any.
-  NoSuchBeanDefinitionException(this.type, {this.qualifier, this.requiredBy})
-    : beanName = null,
-      super(
-        'No bean of type $type'
-        '${qualifier == null ? '' : " with qualifier '$qualifier'"}'
-        '${requiredBy == null ? '' : ", required by bean '$requiredBy'"}.',
-      );
+  /// bean being created when the lookup failed, if any; [hint] says what
+  /// to change, when the container knows.
+  NoSuchBeanDefinitionException(
+    this.type, {
+    this.qualifier,
+    this.requiredBy,
+    String? hint,
+  }) : beanName = null,
+       super(
+         'No bean of type $type'
+         '${qualifier == null ? '' : " with qualifier '$qualifier'"}'
+         '${requiredBy == null ? '' : ", required by bean '$requiredBy'"}.'
+         '${hint == null ? '' : ' $hint'}',
+       );
 
   /// No bean named [beanName]; [requiredBy] names the bean being created
   /// when the lookup failed, if any.

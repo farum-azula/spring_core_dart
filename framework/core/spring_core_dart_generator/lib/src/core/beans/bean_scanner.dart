@@ -1013,12 +1013,13 @@ class BeanScanner {
       constructor,
       fullConfiguration: configuration != null,
     );
+    final scopedProxy = _scopedProxyOf(element, type);
     final owner = BeanModel(
       element: element,
       source: source,
       name: name,
       type: type,
-      exposedTypes: _exposedTypes(type),
+      exposedTypes: _registeredTypes(_exposedTypes(type), scopedProxy),
       factoryObjectTypes: _factoryObjectTypes(type),
       creation: arguments == null
           ? ConfigurationPropertiesCreation()
@@ -1036,7 +1037,7 @@ class BeanScanner {
               ],
             ),
       scope: _scopeOf(element),
-      scopedProxy: _scopedProxyOf(element, type),
+      scopedProxy: scopedProxy,
       lazy: classLazy ?? scan.lazyInit,
       primary: _primary.hasAnnotationOf(element),
       fallback: _fallback.hasAnnotationOf(element),
@@ -1428,6 +1429,7 @@ class BeanScanner {
         );
       }
     }
+    final scopedProxy = _scopedProxyOf(method, returnType);
     return BeanModel(
       element: method,
       source: '${owner.source}.$methodName',
@@ -1442,9 +1444,12 @@ class BeanScanner {
           ),
       ],
       type: returnType,
-      exposedTypes: inferred
-          ? exposedInferredTypes(returnType, declaredType)
-          : _exposedTypes(returnType),
+      exposedTypes: _registeredTypes(
+        inferred
+            ? exposedInferredTypes(returnType, declaredType)
+            : _exposedTypes(returnType),
+        scopedProxy,
+      ),
       factoryObjectTypes: factoryObjectTypes,
       creation: BeanMethodCreation(
         // A static method is not inherited: it is called on its declaring
@@ -1471,7 +1476,7 @@ class BeanScanner {
         declaredType: inferred ? declaredType : null,
       ),
       scope: scope,
-      scopedProxy: _scopedProxyOf(method, returnType),
+      scopedProxy: scopedProxy,
       valueType: valueType,
       nullable: nullable,
       lazy: _isLazy(method) ?? classLazy ?? scan.lazyInit,
@@ -4583,23 +4588,38 @@ class BeanScanner {
   /// The lazy proxy class for `@Lazy` injection of [type]: an object
   /// injected in place of the bean that resolves the bean on first use. It
   /// is shared by all injection points of that type in the module.
-  ProxyModel _lazyProxy(InterfaceType type, Element element, {String? what}) {
+  ProxyModel _lazyProxy(
+    InterfaceType type,
+    Element element, {
+    String? what,
+    String? hint,
+  }) {
     final typeName = type.element.name!;
     final subject = what ?? '@Lazy on ${element.displayName}';
     final kind = what == null ? 'lazy proxy' : 'proxy';
     final key = '${type.element.library.uri}#$typeName';
+    ProxyModel used(ProxyModel proxy) {
+      if (what == null) {
+        proxy.lazyInjection = true;
+      } else {
+        proxy.scopedTargetClass = true;
+      }
+      return proxy;
+    }
+
     final existing = module.lazyProxies[key];
     if (existing != null) {
-      return existing;
+      return used(existing);
     }
-    final hint =
+    final advice =
+        hint ??
         'Inject an interface it implements, or use '
-        'ObjectProvider<$typeName> and call getObject().';
+            'ObjectProvider<$typeName> and call getObject().';
     if (type.typeArguments.isNotEmpty) {
       _fail(
         '$subject: generic types ($typeName<...>) cannot be '
         '${what == null ? 'injected lazily' : 'proxied'} yet. '
-        '$hint',
+        '$advice',
         element,
       );
     }
@@ -4610,7 +4630,7 @@ class BeanScanner {
       _fail(
         '$subject: the $kind must implement '
         '$typeName, which is not possible from generated code (SDK type, '
-        'private members, or a final/base/sealed class). $hint',
+        'private members, or a final/base/sealed class). $advice',
         element,
       );
     }
@@ -4625,11 +4645,11 @@ class BeanScanner {
     if (proxy == null || proxy.unavailableReason != null) {
       _fail(
         '$subject: no $kind can be generated: '
-        '${proxy?.unavailableReason ?? '$typeName is an SDK type.'} $hint',
+        '${proxy?.unavailableReason ?? '$typeName is an SDK type.'} $advice',
         element,
       );
     }
-    return module.lazyProxies[key] = proxy;
+    return module.lazyProxies[key] = used(proxy);
   }
 
   // `List`/`Iterable`, `Set`, `Map<String, T>` and `ObjectProvider<T>`
@@ -4706,6 +4726,20 @@ class BeanScanner {
   List<InterfaceType> _exposedTypes(InterfaceType type) =>
       exposedBeanTypes(type);
 
+  // The types a bean is registered under: [types], or only those its scoped
+  // proxy implements when that proxy has the bean's interfaces only
+  // (`ScopedProxyMode.interfaces`), so a lookup by the class finds nothing.
+  static List<InterfaceType> _registeredTypes(
+    List<InterfaceType> types,
+    ProxyModel? scopedProxy,
+  ) => scopedProxy == null || !scopedProxy.throughInterfaces
+      ? types
+      : [
+          for (final type in types)
+            if (scopedProxy.interfaces.any((i) => i.element == type.element))
+              type,
+        ];
+
   // For a `FactoryBean<T>`, the exposed types of the product `T`; `null`
   // for other beans.
   List<InterfaceType>? _factoryObjectTypes(InterfaceType type) {
@@ -4761,7 +4795,84 @@ class BeanScanner {
     if (_factoryObjectTypes(type) != null) {
       _fail('$what: a FactoryBean cannot have a scoped proxy.', element);
     }
-    return _lazyProxy(type, element, what: what);
+    if (mode == 'interfaces') {
+      return _interfacesProxy(type, element, what: what);
+    }
+    final interfaces = _proxiedInterfaces(type);
+    return _lazyProxy(
+      type,
+      element,
+      what: what,
+      hint: interfaces.isEmpty
+          ? 'Add an interface with its members, declare the bean with '
+                'proxyMode: ScopedProxyMode.interfaces and inject it by '
+                'that interface, or use ObjectProvider<${type.element.name}> '
+                'and call getObject().'
+          : 'Declare it with proxyMode: ScopedProxyMode.interfaces and '
+                'inject it by ${interfaces.map(_typeLabel).join(' or ')}.',
+    );
+  }
+
+  // The interfaces the scoped proxy of `ScopedProxyMode.interfaces` (and
+  // an AOP proxy in `aop_proxies: interfaces`) implements for [type]: its
+  // abstract supertypes that generated code can implement.
+  List<InterfaceType> _proxiedInterfaces(InterfaceType type) => [
+    for (final supertype in type.allSupertypes)
+      if (!supertype.isDartCoreObject &&
+          !supertype.element.library.isInSdk &&
+          _isAbstract(supertype) &&
+          _canImplement(supertype))
+        supertype,
+  ];
+
+  static String _typeLabel(InterfaceType type) => type.getDisplayString();
+
+  // The scoped proxy of `ScopedProxyMode.interfaces`: a class implementing
+  // only the interfaces of [type], so the bean is injected by them. It
+  // works for a class no generated class may implement (final, base,
+  // sealed, private members).
+  ProxyModel _interfacesProxy(
+    InterfaceType type,
+    Element element, {
+    required String what,
+  }) {
+    final typeName = type.element.name!;
+    final key = '${type.element.library.uri}#$typeName#interfaces';
+    final existing = module.lazyProxies[key];
+    if (existing != null) {
+      return existing;
+    }
+    if (type.typeArguments.isNotEmpty) {
+      _fail(
+        '$what: generic types ($typeName<...>) cannot be proxied yet. Use '
+        'ObjectProvider<$typeName> and call getObject().',
+        element,
+      );
+    }
+    if (_proxiedInterfaces(type).isEmpty) {
+      _fail(
+        '$what: $typeName declares no interface for the proxy to implement '
+        '(proxyMode: ScopedProxyMode.interfaces implements interfaces '
+        'only). Add an interface with its members and inject the bean by '
+        'it, or use proxyMode: ScopedProxyMode.targetClass.',
+        element,
+      );
+    }
+    final proxy = _proxyModel(
+      type,
+      '_\$${typeName}ScopedInterfaces',
+      implementSelf: false,
+      mode: ProxyMode.interfaces,
+    );
+    if (proxy == null || proxy.unavailableReason != null) {
+      _fail(
+        '$what: no proxy can be generated: '
+        '${proxy?.unavailableReason ?? '$typeName is an SDK type.'}',
+        element,
+      );
+    }
+    proxy.throughInterfaces = true;
+    return module.lazyProxies[key] = proxy;
   }
 
   // `null` when there is no `@Lazy`, so `@Lazy(false)` on a `@Bean` method

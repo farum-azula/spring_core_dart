@@ -219,6 +219,18 @@ class Shop {
     expect(code, _has(r"scope: r'session', scopedProxy: _$CartLazy.new"));
     expect(code, _has(r'class _$CartLazy implements Cart'));
     expect(
+      code,
+      _has(
+        '/// Reaches the current `Cart` on every call '
+        '(`ScopedProxyMode.targetClass`).',
+      ),
+    );
+    final alsoLazy = await _generate(
+      source.replaceFirst('Shop(this.cart)', 'Shop(@Lazy() this.cart)'),
+    );
+    expect(alsoLazy, _has('/// Resolves `Cart` on every call (`@Lazy`'));
+    expect(alsoLazy, contains('ScopedProxyMode.targetClass'));
+    expect(
       await _diagnostics({'lib/src/service.dart': source}),
       isEmpty,
       reason: 'the generated code compiles against the runtime',
@@ -231,6 +243,190 @@ class Cart {}
 '''),
       contains('a singleton needs no scoped proxy'),
     );
+  });
+
+  group('@Scope(proxyMode: ScopedProxyMode.interfaces)', () {
+    const cart = '''
+abstract interface class Cart {
+  void add(String item);
+  int get size;
+}
+''';
+    String screenCart(String modifiers, String mode) =>
+        '''
+$cart
+@Component()
+@Scope('session', proxyMode: ScopedProxyMode.$mode)
+${modifiers}class ScreenCart implements Cart {
+  final _items = <String>[];
+  @override
+  void add(String item) => _items.add(item);
+  @override
+  int get size => _items.length;
+}
+
+@Component()
+class Shop {
+  Shop(this.cart);
+  final Cart cart;
+}
+''';
+
+    for (final modifiers in ['final ', 'base ', '']) {
+      final kind = modifiers.isEmpty
+          ? 'a class with private members'
+          : 'a ${modifiers.trim()} class';
+      test('$kind: the proxy implements its interfaces only, and the bean '
+          'is registered under them', () async {
+        final source = screenCart(modifiers, 'interfaces');
+        final code = await _generate(source);
+        expect(
+          code,
+          _has(
+            "types: const [Cart], scope: r'session', "
+            r'scopedProxy: _$ScreenCartScopedInterfaces.new',
+          ),
+        );
+        expect(
+          code,
+          _has(r'class _$ScreenCartScopedInterfaces implements Cart'),
+        );
+        expect(code, _has('final Object Function() _resolve;'));
+        expect(code, _has('(this._resolve() as Cart).add(item)'));
+        expect(code, _has('(this._resolve() as Cart).size'));
+        expect(
+          await _diagnostics({'lib/src/service.dart': source}),
+          isEmpty,
+          reason: 'the generated code compiles against the runtime',
+        );
+      });
+
+      test('$kind with targetClass fails the build, naming interfaces and '
+          'the interface to inject', () async {
+        expect(
+          await _error(screenCart(modifiers, 'targetClass')),
+          allOf(
+            contains('proxyMode: ScopedProxyMode.interfaces'),
+            contains('inject it by Cart'),
+          ),
+        );
+      });
+    }
+
+    test(
+      'several interfaces, one generic and one inherited: each member '
+      'reaches the instance through the interface that declares it',
+      () async {
+        const source = '''
+abstract interface class Countable {
+  int get size;
+}
+
+abstract interface class Store<T> implements Countable {
+  void put(T value);
+}
+
+abstract interface class Clearable {
+  void clear();
+}
+
+@Component()
+@Scope('session', proxyMode: ScopedProxyMode.interfaces)
+final class Names implements Store<String>, Clearable {
+  final _names = <String>[];
+  @override
+  void put(String value) => _names.add(value);
+  @override
+  int get size => _names.length;
+  @override
+  void clear() => _names.clear();
+}
+
+@Component()
+class Roster {
+  Roster(this.names, this.clearable);
+  final Store<String> names;
+  final Clearable clearable;
+}
+''';
+        final code = await _generate(source);
+        expect(code, _has('(this._resolve() as Store<String>).put(value)'));
+        expect(code, _has('(this._resolve() as Countable).size'));
+        expect(code, _has('(this._resolve() as Clearable).clear()'));
+        expect(
+          await _diagnostics({'lib/src/service.dart': source}),
+          isEmpty,
+          reason: 'the generated code compiles against the runtime',
+        );
+      },
+    );
+
+    test('a class that declares no interface fails the build', () async {
+      expect(
+        await _error('''
+@Component()
+@Scope('session', proxyMode: ScopedProxyMode.interfaces)
+final class Basket {
+  final items = <String>[];
+}
+'''),
+        allOf(
+          contains('Basket declares no interface'),
+          contains('ScopedProxyMode.targetClass'),
+        ),
+      );
+    });
+
+    test('a final class without an interface and targetClass: the build '
+        'says to add an interface or use ObjectProvider', () async {
+      expect(
+        await _error('''
+@Component()
+@Scope('session', proxyMode: ScopedProxyMode.targetClass)
+final class Basket {
+  final items = <String>[];
+}
+'''),
+        allOf(
+          contains('Add an interface with its members'),
+          contains('ObjectProvider<Basket>'),
+        ),
+      );
+    });
+
+    test('a @Bean method of a final class: registered under its '
+        'interfaces, behind the same proxy', () async {
+      const source =
+          '''
+$cart
+final class ScreenCart implements Cart {
+  final _items = <String>[];
+  @override
+  void add(String item) => _items.add(item);
+  @override
+  int get size => _items.length;
+}
+
+@Configuration()
+class Carts {
+  @Bean()
+  @Scope('session', proxyMode: ScopedProxyMode.interfaces)
+  ScreenCart screenCart() => ScreenCart();
+}
+''';
+      final code = await _generate(source);
+      expect(
+        code,
+        _has(
+          "types: const [Cart], scope: r'session', "
+          r'scopedProxy: _$ScreenCartScopedInterfaces.new',
+        ),
+      );
+      expect(
+        await _diagnostics({'lib/src/service.dart': source}),
+        isEmpty,
+      );
+    });
   });
 
   test('Provider and @Resource generated code compiles', () async {

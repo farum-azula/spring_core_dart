@@ -1,5 +1,7 @@
 ## Unreleased
 
+- **Breaking:** `ScopedProxyMode.interfaces` makes a proxy of the interfaces the bean's class declares, as Spring's `INTERFACES` does: the bean is found and injected by those interfaces only, and asking for its class fails at startup with `No bean of type SessionCart ... The bean 'sessionCart' is a SessionCart behind a scoped proxy of its interfaces (@Scope(proxyMode: ScopedProxyMode.interfaces)): inject it by Cart.` It made the same proxy as `targetClass`. With it, a `final`, `base` or `sealed` class, or one with private members, can have a scoped proxy: `targetClass` cannot implement such a class.
+- **Added:** `BeanDefinition.scopedProxy` takes a proxy that is not a `T`: one of the bean's interfaces (with `types` listing them), whose constructor takes an `Object Function()`, gets the instance as the container made it, an AOP proxy of the interfaces included. `NoSuchBeanDefinitionException` takes a `hint`, added to the message.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
 
 ## 0.11.2

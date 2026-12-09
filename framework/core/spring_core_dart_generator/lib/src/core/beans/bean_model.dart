@@ -1786,6 +1786,19 @@ class ProxyModel {
   /// signatures): only an aspect of the application can match the bean.
   bool deferred = false;
 
+  /// Whether the proxy implements only the target's interfaces, as the
+  /// scoped proxy of `ScopedProxyMode.interfaces`: it reaches the instance
+  /// through them, since the instance may be an AOP proxy of those
+  /// interfaces rather than the target class (a final class).
+  bool throughInterfaces = false;
+
+  /// Whether a `@Lazy` injection point uses this proxy.
+  bool lazyInjection = false;
+
+  /// Whether this proxy is the scoped proxy of a bean with
+  /// `ScopedProxyMode.targetClass`; one class serves both uses of a type.
+  bool scopedTargetClass = false;
+
   /// The members some pointcut the build knows may match, when the build
   /// pruned the others (`null`: every member is advisable). Only these get
   /// a `MethodSignature` and run through the advice; a wrapper proxy
