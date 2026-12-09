@@ -523,6 +523,45 @@ class JsonNaming {
   final PropertyNamingStrategy value;
 }
 
+/// Names the property that wraps an object of the class at the root of a
+/// JSON document, for an API that answers `{"data": {...}}` instead of the
+/// object itself.
+///
+/// It takes effect where root wrapping is on: a mapper with
+/// `DeserializationFeature.unwrapRootValue` takes the object out of its
+/// wrapper, one with `SerializationFeature.wrapRootValue` puts it in one.
+/// Without the annotation the wrapper is named after the class. Only the
+/// root is wrapped: the same class inside another object or a list is not.
+/// Turn the features on in a mapper of their own (`rebuild()`), such as the
+/// one of the client of that API, since every class that mapper reads must
+/// then come wrapped.
+///
+/// ```dart
+/// // {"data": {"city": "Lyon", "celsius": 21}}
+/// @Introspected()
+/// @JsonRootName('data')
+/// class Forecast { ... }
+///
+/// final api = mapper
+///     .rebuild()
+///     .enable(DeserializationFeature.unwrapRootValue)
+///     .build();
+/// final forecast = api.readValue<Forecast>(body);
+/// ```
+///
+/// Spring (Java):
+/// ```java
+/// @JsonRootName("data")
+/// class Forecast { ... }
+/// ```
+class JsonRootName {
+  /// Wraps the class's objects in the property [value].
+  const JsonRootName(this.value);
+
+  /// The name of the property that wraps an object of the class.
+  final String value;
+}
+
 /// Puts a property into one or more views, so the same class can be
 /// written with fewer or more properties depending on who reads it.
 ///

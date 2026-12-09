@@ -146,6 +146,86 @@ The groups are what `@ImportHttpServices(group: ..., types: [...])`
 puts `@HttpExchange` interfaces into (see
 [HTTP service clients](#http-service-clients)).
 
+### An API that wraps its answers
+
+Some APIs answer `{"data": {...}}` instead of the object. Name the
+wrapper on the class with `@JsonRootName`, and give that service's group
+a mapper that takes the object out of the wrapper (and puts what it sends
+in one): the calls then return the object itself, and the application's
+mapper keeps reading plain JSON.
+
+```dart
+import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
+
+@Introspected()
+@JsonRootName('data')
+class Forecast {
+  const Forecast(this.city, this.celsius);
+  final String city;
+  final int celsius;
+}
+
+@HttpExchange('/forecasts')
+abstract interface class WeatherService {
+  @GetExchange('/{city}')
+  Future<Forecast> forecast(@PathVariable() String city);
+}
+
+@Configuration()
+@ImportHttpServices(group: 'weather', types: [WeatherService])
+class WeatherClient {
+  @Bean()
+  RestClientHttpServiceGroupConfigurer weatherWraps(ObjectMapper mapper) =>
+      RestClientHttpServiceGroupConfigurer.of(
+        (groups) => groups.filterByName(['weather']).forEachClient(
+          (group, builder) => builder.objectMapper(
+            mapper
+                .rebuild()
+                .enable(DeserializationFeature.unwrapRootValue)
+                .enable(SerializationFeature.wrapRootValue)
+                .build(),
+          ),
+        ),
+      );
+}
+```
+
+```yaml
+spring:
+  http:
+    serviceclient:
+      weather:
+        base-url: https://api.example.org/v1
+```
+
+`forecast('Lyon')` reads `{"data": {"city": "Lyon", "celsius": 21}}` as a
+`Forecast`. Every answer of the group must then come wrapped: a class
+without `@JsonRootName` is expected in its own name (`{"Forecast": ...}`),
+and another shape fails the call with a `JsonMappingException` that names
+the wrapper it expected. A list is read as it is; for a wrapped list,
+return a class whose `@JsonValue` is the list. A `RestClient` of your own
+takes the same mapper:
+
+```dart
+import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
+
+Future<Forecast> lyon(ObjectMapper mapper) => RestClient.builder()
+    .baseUrl('https://api.example.org/v1')
+    .objectMapper(
+      mapper.rebuild().enable(DeserializationFeature.unwrapRootValue).build(),
+    )
+    .build()
+    .get()
+    .uri('/forecasts/{city}', ['Lyon'])
+    .retrieve()
+    .body<Forecast>();
+```
+
+The rules of the wrapper are in
+[`spring_core_dart`](https://pub.dev/packages/spring_core_dart#documents-that-wrap-their-object).
+In Spring the same takes a `JacksonJsonHttpMessageConverter` with a mapper
+that has `UNWRAP_ROOT_VALUE`, set on the group's builder.
+
 ## Customizing every builder
 
 `RestClientCustomizer` beans run on every builder the starter makes (the

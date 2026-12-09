@@ -327,11 +327,7 @@ final class JsonHttpMessageConverter implements HttpMessageConverter {
     String? contentType,
     TypeInfo<Object?>? type,
   ) => (
-    bytes: utf8.encode(
-      type == null
-          ? mapper.writeValueAsString(value)
-          : jsonEncode(mapper.valueToTree(value, type)),
-    ),
+    bytes: utf8.encode(mapper.writeValueAsString(value, type)),
     contentType: contentType ?? MediaType.applicationJson,
   );
 

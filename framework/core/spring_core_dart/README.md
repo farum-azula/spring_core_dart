@@ -1640,6 +1640,7 @@ the one marked `@JsonCreator()`.
 | `@JsonNaming(PropertyNamingStrategy.snakeCase)` | On a class: its naming strategy. |
 | `@JsonView(Public)` | Written or read only with that view (`writerWithView`, `readerWithView`). |
 | `@JsonTypeInfo(...)`, `@JsonSubTypes([...])`, `@JsonTypeName('cat')` | Polymorphic types: the type id as a property, an existing property, a wrapper object or array, or found by deduction; `defaultImpl`. |
+| `@JsonRootName('data')` | On a class: the property that wraps its object at the root of a document, where root wrapping is on (see [Documents that wrap their object](#documents-that-wrap-their-object)). |
 
 **Property order** is that of Jackson 3 and Spring Boot 4. An object's
 properties are written sorted by JSON name
@@ -1704,6 +1705,84 @@ final mapper = JsonMapper.builder()
     .streamReadConstraints(const StreamReadConstraints(maxNestingDepth: 32))
     .build();
 ```
+
+#### Documents that wrap their object
+
+Some APIs answer `{"data": {...}}` instead of the object. Name the
+wrapper on the class with `@JsonRootName`, and read with a mapper that has
+`DeserializationFeature.unwrapRootValue` (it takes the object out of the
+wrapper) and, for what you send, `SerializationFeature.wrapRootValue` (it
+puts it in one). Both are off by default. In Spring this is Jackson's
+`@JsonRootName` with `UNWRAP_ROOT_VALUE` and `WRAP_ROOT_VALUE`.
+
+```dart
+import 'package:spring_core_dart/spring_core_dart.dart';
+
+@Introspected()
+@JsonRootName('data')
+class Forecast {
+  const Forecast(this.city, this.celsius);
+  final String city;
+  final int celsius;
+}
+
+// A wrapped list: a class whose JSON is the list.
+@Introspected()
+@JsonRootName('data')
+class Forecasts {
+  const Forecasts(this.items);
+  @JsonValue()
+  final List<Forecast> items;
+}
+
+(Forecast, Forecasts, List<Forecast>) readForecasts(ObjectMapper mapper) {
+  // A mapper of its own for that API: every root object it reads comes
+  // wrapped, every root object it writes goes out wrapped.
+  final api = mapper
+      .rebuild()
+      .enable(DeserializationFeature.unwrapRootValue)
+      .enable(SerializationFeature.wrapRootValue)
+      .build();
+  final forecast = api.readValue<Forecast>(
+    '{"data": {"city": "Lyon", "celsius": 21}}',
+  );
+  api.writeValueAsString(forecast); // {"data":{"celsius":21,"city":"Lyon"}}
+  final week = api.readValue<Forecasts>(
+    '{"data": [{"city": "Nice", "celsius": 24}]}',
+  );
+
+  // The same without the features or the annotation: a reader that
+  // unwraps whatever it reads, a list included.
+  final items = mapper
+      .reader()
+      .withRootName('data')
+      .readList<Forecast>('{"data": [{"city": "Nice", "celsius": 24}]}');
+  return (forecast, week, items);
+}
+```
+
+- Only the root is wrapped: the same class inside another object or a
+  list is read and written as usual.
+- A class without `@JsonRootName` is wrapped in its name
+  (`{"Forecast": {...}}`), as in Jackson.
+- A list, a map or a plain value has no name of its own, so the features
+  read and write it as it is (Jackson wraps it under its Java class name,
+  which a web build does not keep). For a wrapped list, read a class
+  whose `@JsonValue` is the list, as `Forecasts` above, or use
+  `withRootName`, which wraps and unwraps any value.
+- JSON of another shape fails with the wrapper it expected:
+  `expected an object whose single property 'data' wraps the Forecast
+  (DeserializationFeature.unwrapRootValue), got an object with the
+  properties 'result'`. A `null` reads as `null`; an error inside the
+  wrapper has its path through it (`data.celsius`).
+- `valueToTree` and `convertValue` never wrap or unwrap.
+- Turn the features on in a mapper of their own, as above, not in the
+  application's: that one also reads and writes JSON that is not wrapped
+  (request and response bodies, messages, caches). There are no
+  `spring.json.*` keys for them for that reason (Spring Boot has
+  `spring.jackson.deserialization.unwrap-root-value`). For one HTTP
+  service, give its group that mapper (see the
+  [RestClient starter](https://pub.dev/packages/spring_boot_starter_restclient#an-api-that-wraps-its-answers)).
 
 **More:**
 

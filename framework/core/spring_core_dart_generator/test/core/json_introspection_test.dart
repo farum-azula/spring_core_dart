@@ -73,6 +73,13 @@ abstract class Animal {
 class Dog extends Animal {
   Dog(super.name);
 }
+
+@Introspected()
+@JsonRootName('data')
+class Forecast {
+  Forecast(this.city);
+  final String city;
+}
 ''';
 
 Future<(String, List<String>)> _generate(String source) async {
@@ -229,6 +236,11 @@ void main() {
         'typeInfo: GenericType<Page<Book>>([ClassType<Book>()]),',
       ),
     );
+  });
+
+  test('@JsonRootName stays on the description, for the ObjectMapper', () {
+    expect(output, _has("Introspection<Forecast>(className: r'Forecast',"));
+    expect(output, _has("JsonRootName(r'data')"));
   });
 
   test('classes named by @JsonSubTypes, defaultImpl and @JsonView', () {

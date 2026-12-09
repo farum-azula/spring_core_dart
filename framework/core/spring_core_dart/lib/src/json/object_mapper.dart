@@ -85,8 +85,10 @@ import 'package:spring_core_dart/src/json/stream_constraints.dart';
 /// Annotations: `@JsonProperty`, `@JsonAlias`, `@JsonIgnore`,
 /// `@JsonIgnoreProperties`, `@JsonInclude`, `@JsonPropertyOrder`,
 /// `@JsonCreator`, `@JsonValue`, `@JsonFormat`, `@JsonNaming`,
-/// `@JsonView`, `@JsonUnwrapped`, `@JsonAnyGetter` / `@JsonAnySetter` and
-/// polymorphism with `@JsonTypeInfo` / `@JsonSubTypes` / `@JsonTypeName`.
+/// `@JsonView`, `@JsonUnwrapped`, `@JsonAnyGetter` / `@JsonAnySetter`,
+/// polymorphism with `@JsonTypeInfo` / `@JsonSubTypes` / `@JsonTypeName`,
+/// and `@JsonRootName` for documents that wrap their object
+/// ([unwrapRootValue], [wrapRootValue], [ObjectReader.withRootName]).
 ///
 /// Spring (Java):
 /// ```java
@@ -120,6 +122,10 @@ class ObjectMapper {
   ///   `GMT+2`) is the offset dates are written in and dates without an
   ///   offset are read in; a named zone throws an [ArgumentError].
   /// - [indentOutput] pretty-prints.
+  /// - [wrapRootValue] / [unwrapRootValue] write and read a root object of
+  ///   an introspected class wrapped in an object with one property,
+  ///   named by its `@JsonRootName` or else after the class (off, like
+  ///   Jackson).
   /// - [sortPropertiesAlphabetically] writes the properties of an object
   ///   sorted by JSON name (Jackson 3's default,
   ///   `MapperFeature.SORT_PROPERTIES_ALPHABETICALLY`), a class's
@@ -149,6 +155,8 @@ class ObjectMapper {
     this.readDateTimestampsAsNanoseconds = true,
     this.timeZone,
     this.indentOutput = false,
+    this.wrapRootValue = false,
+    this.unwrapRootValue = false,
     this.sortPropertiesAlphabetically = true,
     this.defaultViewInclusion = false,
     Iterable<JsonSerializer<Object>> serializers = const [],
@@ -160,6 +168,7 @@ class ObjectMapper {
   }) : introspector = introspector ?? Introspector.shared,
        _offset = timeZone == null ? null : parseTimeZone(timeZone),
        _view = null,
+       _rootName = null,
        serializers = List.unmodifiable([
          ...serializers,
          for (final module in modules) ...module.serializers,
@@ -169,8 +178,14 @@ class ObjectMapper {
          for (final module in modules) ...module.deserializers,
        ]);
 
-  ObjectMapper._withView(ObjectMapper other, this._view)
-    : introspector = other.introspector,
+  // A copy of [other] for a reader or a writer: with a view, or a root name
+  // of its own, else those of [other].
+  ObjectMapper._derived(ObjectMapper other, {Type? view, String? rootName})
+    : _view = view ?? other._view,
+      _rootName = rootName ?? other._rootName,
+      wrapRootValue = other.wrapRootValue,
+      unwrapRootValue = other.unwrapRootValue,
+      introspector = other.introspector,
       namingStrategy = other.namingStrategy,
       inclusion = other.inclusion,
       failOnUnknownProperties = other.failOnUnknownProperties,
@@ -243,6 +258,19 @@ class ObjectMapper {
   /// Whether [writeValueAsString] indents its output for people to read.
   final bool indentOutput;
 
+  /// Whether [writeValueAsString] wraps a root object of an introspected
+  /// class in an object with one property, named by the class's
+  /// `@JsonRootName` or else after the class (Jackson's
+  /// `WRAP_ROOT_VALUE`). [valueToTree] never wraps.
+  final bool wrapRootValue;
+
+  /// Whether a root object of an introspected class is read out of the
+  /// object with one property that wraps it, named by the class's
+  /// `@JsonRootName` or else after the class (Jackson's
+  /// `UNWRAP_ROOT_VALUE`): [readValue], [treeToValue] and what reads
+  /// through them. [convertValue] never unwraps.
+  final bool unwrapRootValue;
+
   /// Whether the properties of an object are written sorted by JSON name
   /// (constructor parameters first), instead of in declaration order;
   /// `spring.json.mapper.sort-properties-alphabetically`.
@@ -291,6 +319,11 @@ class ObjectMapper {
 
   final Type? _view;
 
+  // The property every root value is wrapped in, whatever its type and
+  // the features: an [ObjectReader.withRootName] or
+  // [ObjectWriter.withRootName].
+  final String? _rootName;
+
   static final _conversion = DefaultConversionService();
   static final _patterns = <String, DatePattern>{};
   final _classes = <Introspection<Object>, _ClassInfo>{};
@@ -306,6 +339,8 @@ class ObjectMapper {
   /// know gives its default.
   bool isEnabled(JsonFeature feature) => switch (feature) {
     SerializationFeature.indentOutput => indentOutput,
+    SerializationFeature.wrapRootValue => wrapRootValue,
+    DeserializationFeature.unwrapRootValue => unwrapRootValue,
     DeserializationFeature.failOnUnknownProperties => failOnUnknownProperties,
     DeserializationFeature.acceptFloatAsInt => acceptFloatAsInt,
     DeserializationFeature.failOnNullForPrimitives => failOnNullForPrimitives,
@@ -336,6 +371,8 @@ class ObjectMapper {
       .defaultPropertyInclusion(inclusion)
       .defaultTimeZone(timeZone)
       .configure(SerializationFeature.indentOutput, indentOutput)
+      .configure(SerializationFeature.wrapRootValue, wrapRootValue)
+      .configure(DeserializationFeature.unwrapRootValue, unwrapRootValue)
       .configure(
         DeserializationFeature.failOnUnknownProperties,
         failOnUnknownProperties,
@@ -377,32 +414,50 @@ class ObjectMapper {
   /// mapper.writerWithView(Public).writeValueAsString(user);
   /// ```
   ObjectWriter writerWithView(Type view) =>
-      ObjectWriter._(ObjectMapper._withView(this, view));
+      ObjectWriter._(ObjectMapper._derived(this, view: view));
 
   /// Returns a reader that reads only the properties of [view] (see
   /// `@JsonView`); the other properties in the JSON are skipped, so a
   /// client cannot set them.
   ObjectReader readerWithView(Type view) =>
-      ObjectReader._(ObjectMapper._withView(this, view));
+      ObjectReader._(ObjectMapper._derived(this, view: view));
+
+  /// Returns a writer with this mapper's settings, to derive one that
+  /// writes otherwise, such as [ObjectWriter.withRootName].
+  // Jackson's name.
+  // ignore: use_to_and_as_if_applicable
+  ObjectWriter writer() => ObjectWriter._(this);
+
+  /// Returns a reader with this mapper's settings, to derive one that
+  /// reads otherwise, such as [ObjectReader.withRootName].
+  // Jackson's name.
+  // ignore: use_to_and_as_if_applicable
+  ObjectReader reader() => ObjectReader._(this);
 
   // -------------------------------------------------------------------
   // Writing
   // -------------------------------------------------------------------
 
-  /// Returns [value] as JSON text, indented when [indentOutput] is on.
+  /// Returns [value] as JSON text, indented when [indentOutput] is on, and
+  /// wrapped when [wrapRootValue] is (see `@JsonRootName`).
   ///
-  /// Throws a [JsonMappingException] when a value cannot be written (a
-  /// class that is not introspected and has no `toJson` or serializer, or a
-  /// cycle).
+  /// [type] is the declared type, as in [valueToTree]; it also names the
+  /// wrapper, else the value's class does. Throws a [JsonMappingException]
+  /// when a value cannot be written (a class that is not introspected and
+  /// has no `toJson` or serializer, or a cycle).
   ///
   /// ```dart
   /// mapper.writeValueAsString(Book(isbn: '1', title: 'Dune')); // {"isbn":"1",...}
   /// ```
-  String writeValueAsString(Object? value) {
-    final tree = valueToTree(value);
+  String writeValueAsString(Object? value, [TypeInfo<Object?>? type]) {
+    final tree = valueToTree(value, type);
+    final rootName = value == null
+        ? null
+        : _rootNameOf(wrapRootValue, type, value);
+    final document = rootName == null ? tree : {rootName: tree};
     return indentOutput
-        ? const JsonEncoder.withIndent('  ').convert(tree)
-        : jsonEncode(tree);
+        ? const JsonEncoder.withIndent('  ').convert(document)
+        : jsonEncode(document);
   }
 
   /// Returns [value] as decoded JSON: `null`, bools, numbers, strings, lists
@@ -461,12 +516,17 @@ class ObjectMapper {
 
   /// Returns a [T] read from decoded JSON [tree] (such as what an HTTP
   /// client or a message library already decoded) or from a [JsonNode].
-  /// [type] is as in [readValue].
-  T treeToValue<T>(Object? tree, [TypeInfo<T>? type]) => _read(
-    tree is JsonNode && !_isNodeType<T>() ? tree.toJson() : tree,
-    type ?? _classType<T>(),
-    _Path.root,
-  ) as T;
+  /// [type] is as in [readValue]. A wrapped root is unwrapped first, as in
+  /// [readValue] (see [unwrapRootValue]).
+  T treeToValue<T>(Object? tree, [TypeInfo<T>? type]) {
+    final target = type ?? _classType<T>();
+    final (json, path) = _unwrapRoot(tree, target);
+    return _read(
+      json is JsonNode && !_isNodeType<T>() ? json.toJson() : json,
+      target,
+      path,
+    ) as T;
+  }
 
   /// Returns a `List<E>` read from the JSON array [json]; [element]
   /// describes a generic element type.
@@ -489,9 +549,63 @@ class ObjectMapper {
   ///
   /// Use it to turn a `Map` into an object, an object into another class
   /// with the same properties (an entity into a DTO), or anything into a
-  /// [JsonNode].
+  /// [JsonNode]. Root wrapping does not apply.
   T convertValue<T>(Object? value, [TypeInfo<T>? type]) =>
-      treeToValue<T>(valueToTree(value), type);
+      _read(valueToTree(value), type ?? _classType<T>(), _Path.root) as T;
+
+  // -------------------------------------------------------------------
+  // Implementation: the root's wrapper
+  // -------------------------------------------------------------------
+
+  // The property a root of [type] or [value]'s class is wrapped in: this
+  // reader's or writer's own, else, with the feature [enabled], the
+  // class's @JsonRootName or its name. A list, a map or a plain value has
+  // no name of its own.
+  String? _rootNameOf(bool enabled, TypeInfo<Object?>? type, Object? value) {
+    if (_rootName case final name?) {
+      return name;
+    }
+    if (!enabled) {
+      return null;
+    }
+    final introspection =
+        type?.accept(_IntrospectionOf(introspector)) ??
+        (value == null ? null : introspector.findIntrospection(value));
+    if (introspection == null) {
+      return null;
+    }
+    return introspection.annotations
+            .whereType<JsonRootName>()
+            .firstOrNull
+            ?.value ??
+        introspection.className;
+  }
+
+  // [tree] without the wrapper of a root of [type], and the path of what
+  // it holds.
+  (Object?, _Path) _unwrapRoot(Object? tree, TypeInfo<Object?> type) {
+    final name = tree == null ? null : _rootNameOf(unwrapRootValue, type, null);
+    if (name == null) {
+      return (tree, _Path.root);
+    }
+    final json = tree is JsonNode ? tree.toJson() : tree;
+    final source = _rootName != null
+        ? 'ObjectReader.withRootName'
+        : 'DeserializationFeature.unwrapRootValue';
+    final wrapper =
+        "an object whose single property '$name' wraps the $type ($source)";
+    if (json is! Map<Object?, Object?>) {
+      throw _expected(wrapper, json, _Path.root);
+    }
+    if (json.length != 1 || !json.containsKey(name)) {
+      final properties = json.keys.map((key) => "'$key'").join(', ');
+      throw JsonMappingException(
+        'expected $wrapper, got an object with '
+        '${json.isEmpty ? 'no properties' : 'the properties $properties'}',
+      );
+    }
+    return (json[name], _Path.root.key(name));
+  }
 
   // -------------------------------------------------------------------
   // Implementation: writing
@@ -1222,11 +1336,12 @@ class ObjectMapper {
   };
 }
 
-/// A writer bound to one `@JsonView`: it writes only the properties of
-/// that view, with its mapper's settings.
+/// A writer with its mapper's settings and, when it has them, a
+/// `@JsonView` (only the properties of that view are written) or a root
+/// name of its own ([withRootName]).
 ///
-/// Get one from `ObjectMapper.writerWithView` and keep it when the same
-/// view is written often, such as the public form of a model in a
+/// Get one from `ObjectMapper.writerWithView` or `ObjectMapper.writer` and
+/// keep it when it is used often, such as the public form of a model in a
 /// controller (Jackson's `ObjectWriter`).
 ///
 /// ```dart
@@ -1239,21 +1354,42 @@ final class ObjectWriter {
 
   final ObjectMapper _mapper;
 
-  /// Returns [value] as JSON text, with only the view's properties.
-  String writeValueAsString(Object? value) => _mapper.writeValueAsString(value);
+  /// Returns a writer that wraps every root value in an object with the
+  /// single property [name] (`{"data": ...}`), whatever its type and
+  /// whether `SerializationFeature.wrapRootValue` is on (Jackson's
+  /// `withRootName`). A `null` is written as it is.
+  ///
+  /// ```dart
+  /// // {"data": [{"city": "Lyon", ...}]}
+  /// final json = mapper
+  ///     .writer()
+  ///     .withRootName('data')
+  ///     .writeValueAsString(forecasts);
+  /// ```
+  ObjectWriter withRootName(String name) => ObjectWriter._(
+    ObjectMapper._derived(_mapper, rootName: _checkedRootName(name)),
+  );
+
+  /// Returns [value] as JSON text, with only the view's properties and
+  /// the root wrapped as this writer wraps it; [type] is as in
+  /// `ObjectMapper.writeValueAsString`.
+  String writeValueAsString(Object? value, [TypeInfo<Object?>? type]) =>
+      _mapper.writeValueAsString(value, type);
 
   /// Returns [value] as decoded JSON (maps, lists and scalars), with only
-  /// the view's properties.
+  /// the view's properties; the root is not wrapped.
   Object? valueToTree(Object? value, [TypeInfo<Object?>? type]) =>
       _mapper.valueToTree(value, type);
 }
 
-/// A reader bound to one `@JsonView`: it reads only the properties of that
-/// view and skips the others, with its mapper's settings.
+/// A reader with its mapper's settings and, when it has them, a
+/// `@JsonView` (only the properties of that view are read, the others
+/// skipped) or a root name of its own ([withRootName]).
 ///
-/// Get one from `ObjectMapper.readerWithView`. Use it to accept input in
-/// which a client may set only some properties, such as a profile update
-/// that must not change the role (Jackson's `ObjectReader`).
+/// Get one from `ObjectMapper.readerWithView` or `ObjectMapper.reader`.
+/// Use a view to accept input in which a client may set only some
+/// properties, such as a profile update that must not change the role
+/// (Jackson's `ObjectReader`).
 ///
 /// ```dart
 /// // Properties outside the Editable view are ignored.
@@ -1263,6 +1399,23 @@ final class ObjectReader {
   ObjectReader._(this._mapper);
 
   final ObjectMapper _mapper;
+
+  /// Returns a reader that takes every root value out of the object whose
+  /// single property [name] wraps it (`{"data": ...}`), whatever its type
+  /// and whether `DeserializationFeature.unwrapRootValue` is on (Jackson's
+  /// `withRootName`); JSON of another shape is an error, a `null` reads as
+  /// `null`.
+  ///
+  /// ```dart
+  /// // {"data": [{"city": "Lyon", ...}]}
+  /// final forecasts = mapper
+  ///     .reader()
+  ///     .withRootName('data')
+  ///     .readList<Forecast>(body);
+  /// ```
+  ObjectReader withRootName(String name) => ObjectReader._(
+    ObjectMapper._derived(_mapper, rootName: _checkedRootName(name)),
+  );
 
   /// Returns a [T] read from the JSON text [json], with only the view's
   /// properties.
@@ -1279,6 +1432,14 @@ final class ObjectReader {
   List<E> readList<E>(String json, [TypeInfo<E>? element]) =>
       _mapper.readList<E>(json, element);
 }
+
+String _checkedRootName(String name) => name.isEmpty
+    ? throw ArgumentError.value(
+        name,
+        'name',
+        'is empty: name the property that wraps the root value',
+      )
+    : name;
 
 /// Builds a value of the visited type from decoded [json].
 final class _Reader implements TypeInfoVisitor<Object?> {

@@ -32,7 +32,13 @@ abstract interface class JsonFeature {
 enum SerializationFeature implements JsonFeature {
   /// Pretty-prints the output of `writeValueAsString`, for logs or files
   /// people read (`INDENT_OUTPUT`). Off by default.
-  indentOutput(false);
+  indentOutput(false),
+
+  /// `writeValueAsString` puts an object of an introspected class in an
+  /// object with one property, named by the class's `@JsonRootName` or
+  /// else after the class: `{"data": {...}}` (`WRAP_ROOT_VALUE`). Off by
+  /// default. Lists, maps and plain values are written as they are.
+  wrapRootValue(false);
 
   SerializationFeature(this.enabledByDefault);
 
@@ -56,7 +62,14 @@ enum DeserializationFeature implements JsonFeature {
   /// `int`, `double`, `num` or `bool` is an error
   /// (`FAIL_ON_NULL_FOR_PRIMITIVES`). On, like Jackson 3; off reads it as
   /// `0` / `false`.
-  failOnNullForPrimitives(true);
+  failOnNullForPrimitives(true),
+
+  /// A root object of an introspected class is taken out of the object
+  /// with one property that wraps it, named by the class's `@JsonRootName`
+  /// or else after the class (`UNWRAP_ROOT_VALUE`); JSON of another shape
+  /// is an error. Off by default. Lists, maps and plain values are read as
+  /// they are.
+  unwrapRootValue(false);
 
   DeserializationFeature(this.enabledByDefault);
 
@@ -161,6 +174,8 @@ class JsonMapper extends ObjectMapper {
     super.readDateTimestampsAsNanoseconds,
     super.timeZone,
     super.indentOutput,
+    super.wrapRootValue,
+    super.unwrapRootValue,
     super.sortPropertiesAlphabetically,
     super.defaultViewInclusion,
     super.serializers,
@@ -323,6 +338,8 @@ final class JsonMapperBuilder {
     inclusion: _inclusion,
     timeZone: _timeZone,
     indentOutput: isEnabled(SerializationFeature.indentOutput),
+    wrapRootValue: isEnabled(SerializationFeature.wrapRootValue),
+    unwrapRootValue: isEnabled(DeserializationFeature.unwrapRootValue),
     failOnUnknownProperties: isEnabled(
       DeserializationFeature.failOnUnknownProperties,
     ),

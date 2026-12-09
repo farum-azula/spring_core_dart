@@ -102,6 +102,7 @@ final List<AnnotationPlacement> corePlacements = [
   const _ConstraintPlacement(),
   const _JsonMemberPlacement(),
   const _JsonClassPlacement(),
+  _JsonRootNamePlacement(),
   const _BeanMethodAnnotationPlacement(),
 ];
 
@@ -885,6 +886,23 @@ final class _JsonClassPlacement extends AnnotationPlacement {
             'class it describes, not on a mixin. Put it on the class that '
             'mixes ${site.element.displayName} in.'
       : null;
+}
+
+// `@JsonRootName`: on a class, whose root objects the ObjectMapper wraps
+// in the property it names.
+final class _JsonRootNamePlacement extends ClassPlacement {
+  _JsonRootNamePlacement() : super([_spring('JsonRootName')]);
+
+  @override
+  String? problem(AnnotationSite site) =>
+      super.problem(site) ??
+      switch (site.annotation.getField('value')?.toStringValue()) {
+        '' =>
+          '${site.name} on ${site.subject} names no property: name the '
+              'property that wraps the object at the root of the JSON, such '
+              "as @JsonRootName('data')",
+        _ => null,
+      };
 }
 
 final List<TypeChecker> _jsonMembers = [

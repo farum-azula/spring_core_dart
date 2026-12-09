@@ -163,6 +163,22 @@ void main() {
         '@JsonNaming(PropertyNamingStrategy.snakeCase) mixin M {}',
         ['@JsonNaming on mixin M: the ObjectMapper reads'],
       ),
+      '@JsonRootName on a mixin': (
+        "@JsonRootName('data') mixin M {}",
+        ['@JsonRootName on mixin M: it belongs on a class'],
+      ),
+      '@JsonRootName on an enum': (
+        "@JsonRootName('data') enum E { a }",
+        ['@JsonRootName on enum E: it belongs on a class'],
+      ),
+      '@JsonRootName on a field': (
+        "@Introspected() class A { @JsonRootName('data') String y = ''; }",
+        ['@JsonRootName on the field A.y: it belongs on a class'],
+      ),
+      '@JsonRootName without a name': (
+        "@Introspected() @JsonRootName('') class A { String y = ''; }",
+        ['@JsonRootName on class A names no property'],
+      ),
       '@Resource on a method without a parameter': (
         "import 'package:spring_core_dart/jakarta.dart' as jk;\n"
             '@Component() class A { @jk.Resource() void m() {} }',
@@ -180,6 +196,10 @@ void main() {
 @Component() class Job extends Watched {}
 @Validated() abstract class Checked { void put(@NotBlank() String s) {} }
 @Component() class Form extends Checked {}
+''');
+
+  placedCase('@JsonRootName on an introspected class', '''
+@Introspected() @JsonRootName('data') class Forecast { String city = ''; }
 ''');
 
   placedCase('an abstract @Component with @Lookup methods', '''
