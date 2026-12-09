@@ -35,8 +35,9 @@ const templateAnnotations = {
 
 /// A template of `${key}` placeholders and `#{...}` SpEL expressions: a
 /// string of the [templateAnnotations], or of any annotation that holds
-/// `${` or `#{` (the SQL of a repository's `@Query` and the `#{key}`
-/// titles of the navigation are other roles').
+/// `${` or `#{` (the SQL of a repository's `@Query`, the text of its
+/// `@PostgrestQuery` and the `#{key}` titles of the navigation are other
+/// roles').
 ///
 /// A key goes to its definitions in the package's config files and the
 /// test's own properties, and is reported when nothing defines it and it
@@ -55,6 +56,7 @@ final class TemplateRole extends StringRole {
   bool _claims(StringContext string) {
     if (string.annotation == null ||
         model.query.covers(string.file, string.contentStart) ||
+        model.postgrest.covers(string.file, string.contentStart) ||
         routeMessageKey(string) != null) {
       return false;
     }

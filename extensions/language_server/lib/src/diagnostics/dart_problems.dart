@@ -12,7 +12,7 @@ import 'package:dart_spring_language_server/src/project_model.dart';
 List<ProblemCheck> problemChecks(ProjectModel model) => [
   InterpolatedPlaceholderCheck(model.locations),
   StringRoleCheck(model.roles),
-  QueryCheck(model.query, model.derived),
+  QueryCheck(model.query, model.derived, model.postgrest),
   InjectionCheck(model),
   ContainerCheck(model.locations),
 ];
@@ -26,7 +26,9 @@ List<ProblemCheck> problemChecks(ProjectModel model) => [
 ///   expression, invalid SpEL, a `${key}` that nothing defines, an invalid
 ///   pointcut, an unknown variable in a cache key, an unknown message
 ///   code, route or profile, a missing or undeclared `asset:`;
-/// - the SQL of `@Query` methods and the names of derived queries;
+/// - the SQL of `@Query` methods, the names of derived queries and the
+///   texts of `@PostgrestQuery` methods (in the build's words, with the
+///   schema of the migrations);
 /// - an injection point without a bean, or with several and none
 ///   `@Primary`;
 /// - a test's containers used the wrong way.

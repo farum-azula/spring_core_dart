@@ -1,5 +1,6 @@
 import 'package:dart_spring_language_server/src/dart_index.dart';
 import 'package:dart_spring_language_server/src/derived_queries.dart';
+import 'package:dart_spring_language_server/src/postgrest_query_editor.dart';
 import 'package:dart_spring_language_server/src/query_editor.dart';
 import 'package:dart_spring_language_server/src/symbols/source_locations.dart';
 import 'package:dart_spring_language_server/src/symbols/source_range.dart';
@@ -25,6 +26,23 @@ final class QueryNavigation implements DartNavigation {
 
   /// The editor of `@Query` texts.
   final QueryEditor editor;
+
+  @override
+  List<SourceRange>? definition(DartFile file, int offset) =>
+      editor.definition(file, file.path, offset);
+
+  @override
+  String? hover(DartFile file, int offset) =>
+      editor.hover(file, file.path, offset);
+}
+
+/// The texts of the `@PostgrestQuery` methods of repositories.
+final class PostgrestQueryNavigation implements DartNavigation {
+  /// Navigation through [editor].
+  const PostgrestQueryNavigation(this.editor);
+
+  /// The editor of `@PostgrestQuery` texts.
+  final PostgrestQueryEditor editor;
 
   @override
   List<SourceRange>? definition(DartFile file, int offset) =>

@@ -17,6 +17,7 @@ import 'package:dart_spring_language_server/src/index/schema_index.dart';
 import 'package:dart_spring_language_server/src/index/screen_index.dart';
 import 'package:dart_spring_language_server/src/index/source_beans.dart';
 import 'package:dart_spring_language_server/src/metadata.dart';
+import 'package:dart_spring_language_server/src/postgrest_query_editor.dart';
 import 'package:dart_spring_language_server/src/query_editor.dart';
 import 'package:dart_spring_language_server/src/spel_editor.dart';
 import 'package:dart_spring_language_server/src/strings/spel_paths.dart';
@@ -111,6 +112,9 @@ final class ProjectModel {
   /// The names of derived query methods.
   late final derived = DerivedQueryEditor(this);
 
+  /// The texts of `@PostgrestQuery` methods.
+  late final postgrest = PostgrestQueryEditor(this);
+
   /// What the strings of Dart files mean.
   late final roles = StringRoles(stringRoles(this));
 
@@ -133,7 +137,7 @@ final class ProjectModel {
 
   /// Scans the workspace folders again (at most once per [interval]
   /// unless [force] is set): re-reads changed files, forgets removed ones,
-  /// and the metadata and package roots that may have changed.
+  /// and the metadata, package roots and migrations that may have changed.
   void refresh({
     bool force = false,
     Duration interval = const Duration(seconds: 2),
@@ -141,6 +145,7 @@ final class ProjectModel {
     if (files.refresh(force: force, interval: interval)) {
       metadata.refresh();
       packages.forgetRoots();
+      postgrest.forgetMigrations();
     }
   }
 }

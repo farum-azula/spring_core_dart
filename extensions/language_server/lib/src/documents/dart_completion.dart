@@ -1,6 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:dart_spring_language_server/src/completion.dart';
 import 'package:dart_spring_language_server/src/dart_index.dart';
+import 'package:dart_spring_language_server/src/postgrest_query_editor.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/query_editor.dart';
 import 'package:dart_spring_language_server/src/strings/string_context.dart';
@@ -18,6 +19,7 @@ abstract interface class DartCompletionSource {
 /// are asked.
 List<DartCompletionSource> dartCompletionSources(ProjectModel model) => [
   QueryCompletion(model.query),
+  PostgrestQueryCompletion(model.postgrest),
   StringCompletion(model.roles),
 ];
 
@@ -28,6 +30,19 @@ final class QueryCompletion implements DartCompletionSource {
 
   /// The editor of `@Query` texts.
   final QueryEditor editor;
+
+  @override
+  CompletionResult? complete(DartFile file, int offset) =>
+      editor.completion(file, file.path, offset);
+}
+
+/// The texts of `@PostgrestQuery` methods: columns, operators, parameters.
+final class PostgrestQueryCompletion implements DartCompletionSource {
+  /// Completion through [editor].
+  const PostgrestQueryCompletion(this.editor);
+
+  /// The editor of `@PostgrestQuery` texts.
+  final PostgrestQueryEditor editor;
 
   @override
   CompletionResult? complete(DartFile file, int offset) =>

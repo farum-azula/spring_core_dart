@@ -3,16 +3,11 @@ import 'package:dart_spring_language_server/src/dart_index.dart';
 import 'package:dart_spring_language_server/src/data_model.dart';
 import 'package:dart_spring_language_server/src/diagnostics/problem.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
+import 'package:dart_spring_language_server/src/query_places.dart';
 import 'package:dart_spring_language_server/src/repository_scan.dart';
-import 'package:dart_spring_language_server/src/strings/roles/spel_scopes.dart';
-import 'package:dart_spring_language_server/src/strings/spel_paths.dart';
 import 'package:dart_spring_language_server/src/symbols/source_range.dart';
-import 'package:dart_spring_language_server/src/symbols/target.dart';
 import 'package:dart_spring_language_server/src/tokens/semantic_tokens.dart';
 import 'package:dart_spring_language_server/src/tokens/spel_tokens.dart';
-// The SpEL tokenizer is not exported: the checks read its tokens.
-// ignore: implementation_imports
-import 'package:spring_core_dart/src/expression/tokenizer.dart';
 import 'package:spring_core_dart_generator/query_syntax.dart';
 
 /// The words of SQL that are coloured as keywords.
@@ -31,9 +26,6 @@ const _keywords = {
 
 // Words after which a name is a table.
 const _tableWords = {'from', 'join', 'into', 'update', 'table'};
-
-// The variables every query expression has besides the parameters.
-final _builtinVariable = RegExp(r'^(root|this|entityName|methodName|[pa]\d+)$');
 
 /// A `@Query` text parsed once: its tokens, its comments and the names it
 /// gives to tables.
@@ -95,17 +87,19 @@ final class _Parsed {
 /// checks. The SQL is cut into tokens by the lexer the build checks it with
 /// (`SqlLexer`), so the editor and the build agree on what is a `:param`, a
 /// `{Entity.property}` or a `:#{expression}`. The entities come from
-/// [DataModel] (the source and the Spring metadata); the SpEL is read by
-/// the SpEL editor, with the method's parameters as `#name` variables.
+/// [DataModel] (the source and the Spring metadata); the parameters and
+/// the SpEL are the [QueryPlaces] of the method.
 ///
 /// A text with an escape (`\n`) or an interpolation is not read: its offsets
 /// would not map back to the file.
 final class QueryEditor {
   /// An editor over [model].
-  QueryEditor(this.model);
+  QueryEditor(this.model) : _places = QueryPlaces(model);
 
   /// What the workspace knows.
   final ProjectModel model;
+
+  final QueryPlaces _places;
 
   DataModel get _data => model.data;
 
@@ -145,32 +139,16 @@ final class QueryEditor {
   // ---------------------------------------------------------------------
 
   /// Calls [add] with the file span and the semantic token type of each
-  /// piece of every `@Query` text of [file]. A span may cover several
-  /// lines.
+  /// piece of every `@Query` text of [file]; a piece of a multi-line string
+  /// or comment is cut at the line ends.
   void tokens(DartFile file, AddToken add) {
-    // A token must not span lines: a multi-line string or comment is cut.
-    void addCut(int start, int end, TokenType type) {
-      var from = start;
-      for (var i = start; i < end; i++) {
-        if (file.text.codeUnitAt(i) == 10) {
-          if (i > from) {
-            add(from, i, type);
-          }
-          from = i + 1;
-        }
-      }
-      if (end > from) {
-        add(from, end, type);
-      }
-    }
-
     for (final repository in repositoriesIn(file)) {
       for (final method in repository.queries) {
         for (final text in method.texts) {
           final parsed = _parsed(file, text);
           void put(int start, int end, TokenType type, [int modifiers = 0]) {
-            for (final (a, b) in text.pieces(start, end)) {
-              addCut(a, b, type);
+            for (final (from, to) in text.lineSpans(start, end)) {
+              add(from, to, type);
             }
           }
 
@@ -349,7 +327,17 @@ final class QueryEditor {
               );
             }
           case SqlTokenKind.expression:
-            _expressionProblems(file, method, path, token, names, used, report);
+            final open = token.text.indexOf('{') + 1;
+            final base = token.start + open;
+            _places.expressionProblems(
+              file,
+              path,
+              method,
+              token.text.substring(open, token.text.length - 1),
+              used,
+              (start, end, message, {error = true}) =>
+                  report(base + start, base + end, message, error: error),
+            );
           case SqlTokenKind.entity:
             _entityProblems(path, token, report);
           case _:
@@ -436,78 +424,6 @@ final class QueryEditor {
         );
       }
     }
-  }
-
-  void _expressionProblems(
-    DartFile file,
-    QueryMethod method,
-    String path,
-    SqlToken token,
-    List<String> names,
-    Set<String> used,
-    void Function(int, int, String, {bool error}) report,
-  ) {
-    final open = token.text.indexOf('{') + 1;
-    final expression = token.text.substring(open, token.text.length - 1);
-    if (expression.contains(r'${')) {
-      return; // placeholders are resolved first
-    }
-    final issues = model.spel.issuesIn(path, expression);
-    for (final issue in [
-      ...issues,
-      if (!issues.any((i) => i.message.startsWith('SpEL:')))
-        ...model.spelPaths.issues(expression, _spelEnv(file, method)),
-    ]) {
-      if (expression.substring(issue.start, issue.end) == '@environment' &&
-          issue.message.startsWith("Unknown bean 'environment'")) {
-        continue; // the environment is always there
-      }
-      report(
-        token.start + open + issue.start,
-        token.start + open + issue.end,
-        issue.message,
-        error: issue.error,
-      );
-    }
-    if (issues.any((i) => i.message.startsWith('SpEL:'))) {
-      return;
-    }
-    for (final (name, start, end) in _variables(expression)) {
-      used.add(name);
-      if (names.contains(name) || _builtinVariable.hasMatch(name)) {
-        continue;
-      }
-      final guess = closestName(name, names);
-      final didYouMean = guess == null ? '' : ". Did you mean '#$guess'?";
-      final listed = names.isEmpty
-          ? ''
-          : '; parameters: ${names.map((n) => '#$n').join(', ')}';
-      report(
-        token.start + open + start - 1,
-        token.start + open + end,
-        "Unknown variable '#$name'$didYouMean$listed",
-      );
-    }
-  }
-
-  // `#name` in a SpEL expression: the name and its span (without the `#`).
-  static List<(String, int, int)> _variables(String expression) {
-    final List<Token> tokens;
-    try {
-      tokens = Tokenizer(expression).process();
-    } on Object {
-      return const [];
-    }
-    return [
-      for (var i = 1; i < tokens.length; i++)
-        if (tokens[i].kind == TokenKind.identifier &&
-            tokens[i - 1].kind == TokenKind.hash)
-          (
-            expression.substring(tokens[i].start, tokens[i].end),
-            tokens[i].start,
-            tokens[i].end,
-          ),
-    ];
   }
 
   void _entityProblems(
@@ -615,30 +531,20 @@ final class QueryEditor {
         }
         return _data.locate(entity, path);
       case SqlTokenKind.parameter:
-        return _parameterRanges(file, method, token.value.split('.').first);
+        return _places.parameterRanges(
+          file,
+          method,
+          token.value.split('.').first,
+        );
       case SqlTokenKind.expression || SqlTokenKind.elExpression:
         final open = token.text.indexOf('{') + 1;
-        final expression = token.text.substring(open, token.text.length - 1);
-        final inner = at - token.start - open;
-        final member = model.spelPaths.target(
-          expression,
-          inner,
-          _spelEnv(file, method),
+        return _places.expressionDefinition(
+          file,
+          method,
+          token.text.substring(open, token.text.length - 1),
+          at - token.start - open,
+          offset,
         );
-        if (member != null) {
-          return member.definitions(
-            TargetContext(model.locations, file.text, offset),
-          );
-        }
-        for (final (name, start, end) in _variables(expression)) {
-          if (inner >= start - 1 && inner <= end) {
-            return _parameterRanges(file, method, name);
-          }
-        }
-        return [
-          for (final bean in model.spel.definition(expression, inner))
-            if (bean.path.isNotEmpty) model.locations.beanRange(bean),
-        ];
       case SqlTokenKind.property:
         final key = token.value;
         return [
@@ -665,31 +571,6 @@ final class QueryEditor {
     }
   }
 
-  // The `#parameters` of a `:#{...}`, with their types.
-  SpelEnv _spelEnv(DartFile file, QueryMethod method) => spelEnvOf(
-    SpelMethod(
-      model.dartTypes,
-      file,
-      method.method,
-      method.method,
-      null,
-    ),
-  );
-
-  List<SourceRange> _parameterRanges(
-    DartFile file,
-    QueryMethod method,
-    String name,
-  ) => [
-    for (final parameter in method.parameters)
-      if (parameter.name == name)
-        model.locations.rangeOf(
-          file,
-          parameter.offset,
-          parameter.offset + parameter.name.length,
-        ),
-  ];
-
   /// The hover at [offset] of [file]; `null` when [offset] is not in a
   /// `@Query` text or has nothing to say.
   String? hover(DartFile file, String path, int offset) {
@@ -715,31 +596,20 @@ final class QueryEditor {
           final property = entity.property(token.member!);
           return property == null
               ? '**${entity.name}.${token.member}**: no such stored property'
-              : _propertyText(entity, property);
+              : _data.describeProperty(entity, property);
         }
-        return _entityText(entity);
+        return _data.describe(entity);
       case SqlTokenKind.parameter:
-        return _parameterText(method, token.value.split('.').first);
+        return _places.parameterText(method, token.value.split('.').first);
       case SqlTokenKind.expression || SqlTokenKind.elExpression:
         final open = token.text.indexOf('{') + 1;
-        final expression = token.text.substring(open, token.text.length - 1);
-        final inner = at - token.start - open;
-        final member = model.spelPaths.target(
-          expression,
-          inner,
-          _spelEnv(file, method),
+        return _places.expressionHover(
+          file,
+          method,
+          token.text.substring(open, token.text.length - 1),
+          at - token.start - open,
+          offset,
         );
-        if (member != null) {
-          return member.hover(
-            TargetContext(model.locations, file.text, offset),
-          );
-        }
-        for (final (name, start, end) in _variables(expression)) {
-          if (inner >= start - 1 && inner <= end) {
-            return _parameterText(method, name);
-          }
-        }
-        return model.spel.hover(expression, inner);
       case SqlTokenKind.property:
         final entries = model.properties.property(token.value, from: path);
         if (entries.isEmpty) {
@@ -754,60 +624,15 @@ final class QueryEditor {
       case SqlTokenKind.word || SqlTokenKind.quoted:
         final target = _nameTarget(path, parsed, index);
         if (target?.property case final property?) {
-          return _propertyText(target!.entity!, property);
+          return _data.describeProperty(target!.entity!, property);
         }
         if (target?.entity case final entity?) {
-          return _entityText(entity);
+          return _data.describe(entity);
         }
         return null;
       case _:
         return null;
     }
-  }
-
-  String _parameterText(QueryMethod method, String name) {
-    for (final parameter in method.parameters) {
-      if (parameter.name == name) {
-        return '**:$name**: parameter `${parameter.type} $name` of '
-            '`${method.method.name.lexeme}`';
-      }
-    }
-    final names = [for (final p in method.parameters) p.name];
-    return '**:$name**: no such parameter (the method has '
-        "${names.isEmpty ? 'none' : names.join(', ')})";
-  }
-
-  String _entityText(EntityView entity) {
-    final columns = [for (final p in entity.columns) p.name];
-    final table = entity.table == null ? '' : ', table `${entity.table}`';
-    return [
-      '**${entity.name}**: entity$table',
-      '',
-      if (entity.id != null) '- id: `${entity.id}`',
-      if (columns.isNotEmpty)
-        '- properties: ${columns.map((c) => '`$c`').join(', ')}',
-    ].join('\n');
-  }
-
-  String _propertyText(EntityView entity, PropertyView property) {
-    final referenceId = property.relationId == null
-        ? ''
-        : ' (id `${property.relationId}`)';
-    final column = property.isColumn
-        ? (property.column == null
-              ? 'column named by the naming strategy'
-              : 'column `${property.column}`')
-        : (property.isMappedCollection
-              ? 'children in a table of their own'
-              : 'not stored');
-    return [
-      '**${entity.name}.${property.name}**: $column',
-      '',
-      '- type: `${property.type}`',
-      if (property.relationEntity != null)
-        '- references `${property.relationEntity}`$referenceId',
-      if (entity.id == property.name) '- the id of `${entity.name}`',
-    ].join('\n');
   }
 
   // The entity or the property a plain name in the SQL stands for: a table
@@ -868,16 +693,6 @@ final class QueryEditor {
     final aliases = <String, EntityView>{};
     final tables = <EntityView>[];
     final tokens = parsed.tokens;
-    EntityView? byTable(String table) {
-      for (final name in _data.entityNames(path)) {
-        final entity = _data.entity(name, path);
-        if (entity != null && entity.table?.toLowerCase() == table) {
-          return entity;
-        }
-      }
-      return null;
-    }
-
     for (var i = 0; i + 1 < tokens.length; i++) {
       final word = tokens[i];
       if (word.kind != SqlTokenKind.word || !_tableWords.contains(word.lower)) {
@@ -886,7 +701,8 @@ final class QueryEditor {
       final named = tokens[i + 1];
       final entity = switch (named.kind) {
         SqlTokenKind.entity => _data.entity(named.value, path),
-        SqlTokenKind.word || SqlTokenKind.quoted => byTable(named.lower),
+        SqlTokenKind.word ||
+        SqlTokenKind.quoted => _data.entityOfTable(named.lower, path),
         _ => null,
       };
       if (entity == null) {
@@ -948,31 +764,12 @@ final class QueryEditor {
 
     final expression = RegExp(r'#\{([^}]*)$').firstMatch(before);
     if (expression != null) {
-      final inner = expression.group(1)!;
-      final member = model.spelPaths.complete(inner, _spelEnv(file, method));
-      if (member != null) {
-        return result(inner.length - member.$1, member.$2);
-      }
-      final variable = RegExp(r'#(\w*)$').firstMatch(inner);
-      if (variable != null) {
-        final typed = variable.group(1)!;
-        return result(typed.length, [
-          for (final p in method.parameters)
-            Completion(
-              p.name,
-              kind: 6,
-              detail: p.type,
-              documentation: 'parameter of `${method.method.name.lexeme}`',
-            ),
-          for (final name in ['root', 'entityName', 'methodName'])
-            Completion(name, kind: 6, detail: 'query variable'),
-        ]);
-      }
-      final spel = model.spel.complete(inner);
-      if (spel == null) {
-        return null;
-      }
-      return result(inner.length - spel.$1, spel.$2);
+      final found = _places.expressionCompletion(
+        file,
+        method,
+        expression.group(1)!,
+      );
+      return found == null ? null : result(found.$1, found.$2);
     }
     final property = RegExp(
       r'(?<![\$#])\{([A-Za-z_]\w*)\.(\w*)$',
@@ -1011,16 +808,10 @@ final class QueryEditor {
     }
     final parameter = RegExp(r'(?<![:\w]):(\w*)$').firstMatch(before);
     if (parameter != null) {
-      return result(parameter.group(1)!.length, [
-        for (final p in method.parameters)
-          if (!p.isSpecial)
-            Completion(
-              p.name,
-              kind: 6,
-              detail: p.type,
-              documentation: 'parameter of `${method.method.name.lexeme}`',
-            ),
-      ]);
+      return result(
+        parameter.group(1)!.length,
+        _places.parameterCompletions(method),
+      );
     }
     return null;
   }

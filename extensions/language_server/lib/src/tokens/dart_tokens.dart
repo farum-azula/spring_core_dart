@@ -1,5 +1,6 @@
 import 'package:dart_spring_language_server/src/dart_index.dart';
 import 'package:dart_spring_language_server/src/index/file_facts.dart';
+import 'package:dart_spring_language_server/src/postgrest_query_editor.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/query_editor.dart';
 import 'package:dart_spring_language_server/src/strings/string_roles.dart';
@@ -17,6 +18,7 @@ abstract interface class DartTokenSource {
 List<DartTokenSource> dartTokenSources(ProjectModel model) => [
   StringTokens(model.roles),
   QueryTokens(model.query),
+  PostgrestQueryTokens(model.postgrest),
   const ClosureParameterTokens(),
 ];
 
@@ -41,6 +43,18 @@ final class QueryTokens implements DartTokenSource {
 
   /// The editor of `@Query` texts.
   final QueryEditor editor;
+
+  @override
+  void tokens(DartFile file, AddToken add) => editor.tokens(file, add);
+}
+
+/// The query parameters of the REST API in `@PostgrestQuery` methods.
+final class PostgrestQueryTokens implements DartTokenSource {
+  /// Tokens of the texts, as [editor] reads them.
+  const PostgrestQueryTokens(this.editor);
+
+  /// The editor of `@PostgrestQuery` texts.
+  final PostgrestQueryEditor editor;
 
   @override
   void tokens(DartFile file, AddToken add) => editor.tokens(file, add);

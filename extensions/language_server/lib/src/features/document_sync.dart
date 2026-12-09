@@ -72,10 +72,12 @@ final class DocumentSync extends ServerFeature {
   }
 
   /// The files whose changes on disk matter: Dart, config files, the
+  /// migrations the texts of `@PostgrestQuery` are checked against, the
   /// packages' configuration and their Spring metadata.
   static const _watched = [
     '**/*.dart',
     '**/*.{yaml,yml,properties}',
+    '**/*.sql',
     '**/.dart_tool/package_config.json',
     '**/spring_metadata.json',
   ];

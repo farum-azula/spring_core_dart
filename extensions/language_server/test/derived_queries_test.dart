@@ -116,6 +116,21 @@ void main() {
       );
     });
 
+    test("a store's own query (@PostgrestQuery, any other @...Query) and "
+        '@Procedure say what the method does, whatever its name', () {
+      expect(
+        check('''
+  @PostgrestQuery('title=eq.:title')
+  Future<List<Book>> titled(String title);
+  @NativeQuery('match (b:Book) return b')
+  Future<List<Book>> matched();
+  @Procedure('book_count')
+  Future<int> bookCount();
+'''),
+        isEmpty,
+      );
+    });
+
     test('the entity comes through a base repository', () {
       expect(
         check(

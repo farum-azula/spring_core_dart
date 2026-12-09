@@ -164,6 +164,39 @@ one text) and in derived query names:
   the `entities` of the Spring metadata; a table or column the database
   has but no entity declares is not checked.
 
+**Supabase REST queries** (`spring_boot_starter_supabase`), inside the
+`@PostgrestQuery('...')` of a repository method (adjacent string literals
+count as one text):
+
+- highlighting: the API's parameters (`select`, `order`, `limit`...), its
+  operators (`eq`, `in`, `fts`...) and the order words as keywords, columns
+  and `!hints` as properties, embedded tables as types, aliases and
+  `:params` as variables, and the SpEL of `:#{...}` and `#{#entityName}`;
+- go to definition: `:year` and `#year` to the method parameter, a column
+  to the entity's field (inside embedded tables too), an embedded table or
+  `#{#entityName}` to the entity class;
+- hovers: a column with its property, column and type, what an operator or
+  an API parameter does, a parameter with its type, the table of
+  `#{#entityName}`;
+- completion of the columns where a column goes (the name of a filter,
+  `select` and inside `table(`, `order`, the conditions of `or` and `and`),
+  the operators after `column=`, the values of `is.`, `asc`, `desc`,
+  `nullsfirst` and `nullslast`, the method's parameters after `:` and SpEL
+  in `:#{`; the entity's columns come first, then those the migrations add;
+- checks in the build's own words: the text's mistakes (an argument where
+  no value goes or in the name of a parameter, a `#{...}` other than
+  `#{#entityName}`, an expression that is not closed), a `:name` that is no
+  parameter, a parameter the text leaves out, invalid SpEL in `:#{...}`,
+  and a column or embedded table the schema lacks (with "did you mean").
+  The schema is that of the SQL in `lib/resources/` and of the migrations
+  of the package's Supabase project (`supabase/migrations/`,
+  `supabase/schemas/`), read again when a `.sql` file changes, with the
+  entities' columns; without migrations only names close to the entities'
+  are reported, as by the build, and with a naming strategy of the
+  application's the schema is left to the build. The checks of the method
+  itself (a `Pageable`, a `Page` result, the store it reads) are the
+  build's.
+
 **A closure's parameters** get a semantic token of their own
 (`closureParameter`), where they are declared and everywhere the
 closure's body uses them (`(alert) => heard.add('${alert.isbn}')`), so a

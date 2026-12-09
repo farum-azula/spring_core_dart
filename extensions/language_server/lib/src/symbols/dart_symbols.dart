@@ -28,6 +28,7 @@ List<SymbolResolver> symbolResolvers(ProjectModel model) {
 /// are asked.
 List<DartNavigation> dartNavigations(ProjectModel model) => [
   QueryNavigation(model.query),
+  PostgrestQueryNavigation(model.postgrest),
   DerivedQueryNavigation(model.derived),
   SymbolNavigation(model.locations, symbolResolvers(model)),
 ];

@@ -17,9 +17,19 @@ const crudMethods = {
   'saveAll',
 };
 
-/// The text of a string literal of a `@Query`, which may be several adjacent
-/// literals: the contents joined, and where each piece sits in the file, so
-/// an offset of the text maps back to the file.
+/// Whether [annotation] is a store's own query (`@PostgrestQuery`): the
+/// build knows one by the `@QueryAnnotation` on its class; the editor,
+/// which reads syntax only, by its name, which ends with `Query` and is not
+/// `Query`.
+bool isStoreQuery(Annotation annotation) {
+  final name = annotationName(annotation);
+  return name != 'Query' && name.endsWith('Query');
+}
+
+/// The text of a string literal of a query annotation (`@Query`,
+/// `@PostgrestQuery`), which may be several adjacent literals: the contents
+/// joined, and where each piece sits in the file, so an offset of the text
+/// maps back to the file.
 final class QueryString {
   /// A query text read from [node].
   QueryString(this.node, this.text, this.segments, {required this.isCount});
@@ -75,6 +85,31 @@ final class QueryString {
     final parts = pieces(start, end);
     return parts.isEmpty ? null : (parts.first.$1, parts.last.$2);
   }
+
+  /// The spans of the file that hold `[start, end)` of [text], cut where a
+  /// literal or a line ends, as semantic tokens are: each on one line.
+  List<(int, int)> lineSpans(int start, int end) {
+    final result = <(int, int)>[];
+    for (final (textStart, fileStart, length) in segments) {
+      var from = start > textStart ? start : textStart;
+      final to = end < textStart + length ? end : textStart + length;
+      for (var i = from; i < to; i++) {
+        if (text.codeUnitAt(i) == 10) {
+          if (i > from) {
+            result.add((
+              fileStart + from - textStart,
+              fileStart + i - textStart,
+            ));
+          }
+          from = i + 1;
+        }
+      }
+      if (to > from) {
+        result.add((fileStart + from - textStart, fileStart + to - textStart));
+      }
+    }
+    return result;
+  }
 }
 
 /// A parameter of a repository method.
@@ -102,30 +137,37 @@ final class ParameterInfo {
   }
 }
 
-/// A repository method with `@Query`: its texts and parameters.
+/// A repository method whose annotation holds a query: `@Query` or a
+/// store's own query (`@PostgrestQuery`), with its texts and parameters.
 final class QueryMethod {
-  /// A `@Query` method.
+  /// A query method.
   QueryMethod(this.method, this.annotation, this.texts, this.parameters);
 
   /// The method.
   final MethodDeclaration method;
 
-  /// The `@Query` annotation.
+  /// The annotation holding the query.
   final Annotation annotation;
 
-  /// The SQL, then the count query when there is one; a text the editor
-  /// cannot read (an interpolation, an escape) is left out.
+  /// The SQL of a `@Query`, then its count query when there is one; the
+  /// one text of a store's query. A text the editor cannot read (an
+  /// interpolation, an escape) is left out.
   final List<QueryString> texts;
 
   /// The parameters, in order.
   final List<ParameterInfo> parameters;
 }
 
-/// A repository interface of a file: its `@Query` methods and the methods
-/// whose names are derived queries.
+/// A repository interface of a file: its `@Query` methods, its methods with
+/// a store's own query, and the methods whose names are derived queries.
 final class RepositoryClass {
   /// A repository.
-  RepositoryClass(this.declaration, this.queries, this.derived);
+  RepositoryClass(
+    this.declaration,
+    this.queries,
+    this.derived, {
+    this.storeQueries = const [],
+  });
 
   /// The class.
   final ClassDeclaration declaration;
@@ -133,9 +175,15 @@ final class RepositoryClass {
   /// The methods with `@Query`.
   final List<QueryMethod> queries;
 
-  /// The abstract methods without `@Query` that are not the starter's own:
-  /// derived queries, each with its parameters.
+  /// The methods with a store's own query ([isStoreQuery]).
+  final List<QueryMethod> storeQueries;
+
+  /// The abstract methods without a query annotation or `@Procedure` that
+  /// are not the starter's own: derived queries, each with its parameters.
   final List<(MethodDeclaration, List<ParameterInfo>)> derived;
+
+  /// The name of the interface, as the build's problems start with it.
+  String get name => declaration.namePart.typeName.lexeme;
 }
 
 final _scanned = Expando<List<RepositoryClass>>('repositories');
@@ -170,6 +218,7 @@ List<RepositoryClass> repositoriesIn(DartFile file) {
       continue;
     }
     final queries = <QueryMethod>[];
+    final storeQueries = <QueryMethod>[];
     final derived = <(MethodDeclaration, List<ParameterInfo>)>[];
     for (final member in declaration.body.members) {
       if (member is! MethodDeclaration ||
@@ -183,17 +232,49 @@ List<RepositoryClass> repositoriesIn(DartFile file) {
       final annotation = member.metadata
           .where((a) => annotationName(a) == 'Query')
           .firstOrNull;
+      final storeQuery = member.metadata.where(isStoreQuery).firstOrNull;
       if (annotation != null) {
         queries.add(
           QueryMethod(member, annotation, _texts(file, annotation), parameters),
         );
-      } else if (!crudMethods.contains(member.name.lexeme) &&
-          !member.metadata.any((a) => annotationName(a) == 'override')) {
+      }
+      if (storeQuery != null) {
+        storeQueries.add(
+          QueryMethod(
+            member,
+            storeQuery,
+            [
+              ?_read(
+                file,
+                positionalArgument(storeQuery) ??
+                    namedArgument(storeQuery, 'value'),
+                isCount: false,
+              ),
+            ],
+            parameters,
+          ),
+        );
+      }
+      // A query annotation or `@Procedure` says what the method does,
+      // whatever its name.
+      if (annotation == null &&
+          storeQuery == null &&
+          !crudMethods.contains(member.name.lexeme) &&
+          !member.metadata.any(
+            (a) => const {'override', 'Procedure'}.contains(annotationName(a)),
+          )) {
         derived.add((member, parameters));
       }
     }
-    if (queries.isNotEmpty || derived.isNotEmpty) {
-      result.add(RepositoryClass(declaration, queries, derived));
+    if (queries.isNotEmpty || storeQueries.isNotEmpty || derived.isNotEmpty) {
+      result.add(
+        RepositoryClass(
+          declaration,
+          queries,
+          derived,
+          storeQueries: storeQueries,
+        ),
+      );
     }
   }
   return _scanned[file] = result;

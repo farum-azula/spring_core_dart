@@ -173,6 +173,19 @@ final class DataModel {
       if (info.annotationNames.contains('Table')) info.name,
   }.toList()..sort();
 
+  /// The entity whose table is [table] (in any case), seen from the file
+  /// [path]; `null` when there is none.
+  EntityView? entityOfTable(String table, String path) {
+    final wanted = table.toLowerCase();
+    for (final name in entityNames(path)) {
+      final entity = this.entity(name, path);
+      if (entity != null && entity.table?.toLowerCase() == wanted) {
+        return entity;
+      }
+    }
+    return null;
+  }
+
   /// The entity called [name], seen from the file [path]; `null` when there
   /// is none.
   EntityView? entity(String name, String path) {
@@ -434,6 +447,42 @@ final class DataModel {
       }
     }
     return null;
+  }
+
+  /// The hover of [entity]: its table, its id and its stored properties.
+  String describe(EntityView entity) {
+    final columns = [for (final p in entity.columns) p.name];
+    final table = entity.table == null ? '' : ', table `${entity.table}`';
+    return [
+      '**${entity.name}**: entity$table',
+      '',
+      if (entity.id != null) '- id: `${entity.id}`',
+      if (columns.isNotEmpty)
+        '- properties: ${columns.map((c) => '`$c`').join(', ')}',
+    ].join('\n');
+  }
+
+  /// The hover of [property] of [entity]: its column, its type, what it
+  /// references.
+  String describeProperty(EntityView entity, PropertyView property) {
+    final referenceId = property.relationId == null
+        ? ''
+        : ' (id `${property.relationId}`)';
+    final column = property.isColumn
+        ? (property.column == null
+              ? 'column named by the naming strategy'
+              : 'column `${property.column}`')
+        : (property.isMappedCollection
+              ? 'children in a table of their own'
+              : 'not stored');
+    return [
+      '**${entity.name}.${property.name}**: $column',
+      '',
+      '- type: `${property.type}`',
+      if (property.relationEntity != null)
+        '- references `${property.relationEntity}`$referenceId',
+      if (entity.id == property.name) '- the id of `${entity.name}`',
+    ].join('\n');
   }
 
   /// Where the class of [entity] is: the workspace's declaration, else the
