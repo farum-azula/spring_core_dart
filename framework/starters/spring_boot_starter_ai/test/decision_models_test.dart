@@ -2,13 +2,16 @@
 // /v1/systemone (the System One protocol), each question kind asked and
 // answered, the inputs (text, fields, a conversation), the response's id
 // and usage, a prompt's model, the checks of the answers, a missing
-// model, the build switches.
+// model, the build switches; two decision models side by side.
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
 import 'support/build_switch.dart';
+
+const _toolIndexType =
+    'spring.ai.chat.client.tool-search-advisor.tool-index-type';
 
 ApplicationContextRunner _runner(
   BeanModule module,
@@ -720,6 +723,201 @@ void main() {
         'spring.ai.model.decision',
         'systemone',
       );
+    });
+  });
+
+  group('Two decision models', () {
+    const openAiUrl = 'https://api.openai.com/v1/decisions';
+    const systemOneUrl = 'https://api.typesafe.ai/v1/systemone';
+    const ollamaUrl = 'http://localhost:11434/v1/systemone';
+    final refund = DecisionPrompt(DecisionInput.text('Money back, please.'), {
+      'refund': YesNoQuestion('Is a refund being requested?'),
+    });
+    Map<String, Object?> openAiAnswer() => {
+      'model': 'gpt-6-luna',
+      'answers': [
+        {'type': 'predicate', 'name': 'refund', 'probability': 0.97},
+      ],
+    };
+    Map<String, Object?> systemOneAnswer(String model) => {
+      'model': model,
+      'answers': {
+        'refund': {'type': 'noul', 'noul': 0.91},
+      },
+    };
+    const systemOne = [
+      'spring.ai.systemone.api-key=ts-test',
+      'spring.ai.systemone.decision.model=jev-latest',
+    ];
+    ApplicationContextRunner runner(MockHttpTransport server) =>
+        _runner(springBootStarterAiOpenAiDecisionAutoConfiguration, server, [
+              'spring.ai.openai.api-key=sk-test',
+              'spring.ai.openai.decision.model=gpt-6-luna',
+              'spring.ai.ollama.decision.model=nimble',
+              ...systemOne,
+            ])
+            .withAutoConfiguration(
+              springBootStarterAiOllamaDecisionAutoConfiguration,
+            )
+            .withAutoConfiguration(
+              springBootStarterAiSystemOneDecisionAutoConfiguration,
+            );
+
+    for (final (form, properties) in [
+      (
+        'a comma-separated value',
+        ['spring.ai.model.decision=systemone,openai'],
+      ),
+      (
+        'a list',
+        [
+          'spring.ai.model.decision[0]=systemone',
+          'spring.ai.model.decision[1]=openai',
+        ],
+      ),
+    ]) {
+      test('System One next to OpenAI, named as $form: a bean each, each '
+          'with its own server, key and model', () async {
+        final server = MockHttpTransport()
+          ..when(
+            HttpMethod.post,
+            openAiUrl,
+          ).respond(200, json: openAiAnswer())
+          ..when(
+            HttpMethod.post,
+            systemOneUrl,
+          ).respond(200, json: systemOneAnswer('jev-latest'));
+        await runner(
+          server,
+        ).withPropertyValues(properties).runAsync((context) async {
+          expect(context.startupFailure, isNull);
+          expect(
+            context.getBeanNamesForType<DecisionModel>(),
+            containsAll(['openAiDecisionModel', 'systemOneDecisionModel']),
+          );
+          final jev = context.getBean<DecisionModel>(
+            qualifier: 'systemOneDecisionModel',
+          );
+          final luna = context.getBean<DecisionModel>(
+            qualifier: 'openAiDecisionModel',
+          );
+          expect(jev, isA<SystemOneDecisionModel>());
+          expect(luna, isA<OpenAiDecisionModel>());
+
+          final classified = await jev.call(refund);
+          expect('${server.lastRequest.url}', systemOneUrl);
+          expect(jsonBody(server.lastRequest)['model'], 'jev-latest');
+          expect(classified.yesNo('refund').probability, 0.91);
+
+          final checked = await luna.call(refund);
+          expect('${server.lastRequest.url}', openAiUrl);
+          expect(server.lastRequest.headers['authorization'], 'Bearer sk-test');
+          expect(jsonBody(server.lastRequest)['model'], 'gpt-6-luna');
+          expect(checked.yesNo('refund').probability, 0.97);
+        });
+      });
+    }
+
+    test('System One next to Ollama: a bean each, each with its own '
+        'server', () async {
+      final server = MockHttpTransport()
+        ..when(
+          HttpMethod.post,
+          systemOneUrl,
+        ).respond(200, json: systemOneAnswer('jev-latest'))
+        ..when(
+          HttpMethod.post,
+          ollamaUrl,
+        ).respond(200, json: systemOneAnswer('nimble'));
+      await runner(server)
+          .withPropertyValues(['spring.ai.model.decision=systemone,ollama'])
+          .runAsync((context) async {
+            expect(context.startupFailure, isNull);
+            final jev = context.getBean<DecisionModel>(
+              qualifier: 'systemOneDecisionModel',
+            );
+            final local = context.getBean<DecisionModel>(
+              qualifier: 'ollamaDecisionModel',
+            );
+            await jev.call(refund);
+            expect('${server.lastRequest.url}', systemOneUrl);
+            expect(jsonBody(server.lastRequest)['model'], 'jev-latest');
+            await local.call(refund);
+            expect('${server.lastRequest.url}', ollamaUrl);
+            expect(jsonBody(server.lastRequest)['model'], 'nimble');
+          });
+    });
+
+    test('a build with System One in it leaves it out when the list does '
+        'not name it, so its key is not asked for', () async {
+      await _runner(
+        springBootStarterAiSystemOneDecisionAutoConfiguration,
+        MockHttpTransport(),
+        ['spring.ai.model.decision=openai,ollama'],
+      ).runAsync((context) async {
+        expect(context.startupFailure, isNull);
+        expect(context.getBeanNamesForType<DecisionModel>(), isEmpty);
+      });
+    });
+
+    test('tool search on the decision model with two of them and no '
+        '@Primary fails at startup naming both', () async {
+      await runner(MockHttpTransport())
+          .withAutoConfiguration(springBootStarterAiToolSearchAutoConfiguration)
+          .withAutoConfiguration(
+            springBootStarterAiToolSearchDecisionAutoConfiguration,
+          )
+          .withPropertyValues([
+            'spring.ai.model.decision=systemone,openai',
+            '$_toolIndexType=decision',
+          ])
+          .runAsync((context) async {
+            expect(
+              '${context.startupFailure}',
+              allOf(
+                contains('openAiDecisionModel'),
+                contains('systemOneDecisionModel'),
+              ),
+            );
+          });
+    });
+
+    test('a @Primary decision model of the application, one of the two, is '
+        'the one tool search picks the tools with', () async {
+      final server = MockHttpTransport();
+      await runner(server)
+          .withUserConfiguration(
+            BeanModule('primaryDecision', [
+              BeanDefinition<DecisionModel>(
+                name: 'decisionModel',
+                types: const [DecisionModel],
+                primary: true,
+                create: (r) => r.dependency<DecisionModel>(
+                  qualifier: 'systemOneDecisionModel',
+                ),
+              ),
+            ]),
+          )
+          .withAutoConfiguration(springBootStarterAiToolSearchAutoConfiguration)
+          .withAutoConfiguration(
+            springBootStarterAiToolSearchDecisionAutoConfiguration,
+          )
+          .withPropertyValues([
+            'spring.ai.model.decision=systemone,openai',
+            '$_toolIndexType=decision',
+          ])
+          .runAsync((context) async {
+            expect(context.startupFailure, isNull);
+            expect(context.getBean<ToolIndex>(), isA<DecisionToolIndex>());
+            expect(
+              context.getBean<DecisionModel>(),
+              same(
+                context.getBean<DecisionModel>(
+                  qualifier: 'systemOneDecisionModel',
+                ),
+              ),
+            );
+          });
     });
   });
 }

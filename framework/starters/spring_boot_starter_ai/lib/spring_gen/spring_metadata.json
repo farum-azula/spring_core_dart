@@ -2551,7 +2551,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 57,
+      "line": 59,
       "class": "AudioModelSelectionProperties"
     },
     {
@@ -2561,7 +2561,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 54,
+      "line": 56,
       "class": "AudioModelSelectionProperties"
     },
     {
@@ -2576,12 +2576,12 @@
     },
     {
       "name": "spring.ai.model.decision",
-      "type": "String?",
-      "description": "The decision model: `openai`, `ollama`, `systemone`. Default: none.",
-      "default": null,
+      "type": "List<String>",
+      "description": "The decision models: `openai`, `ollama`, `systemone`; one or a list, each a bean of its own (`openAiDecisionModel`, `ollamaDecisionModel`, `systemOneDecisionModel`). Default: none.",
+      "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 45,
+      "line": 47,
       "class": "ModelSelectionProperties"
     },
     {
@@ -5311,7 +5311,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 66,
+      "line": 68,
       "class": "TokenizerProperties"
     },
     {
@@ -12913,7 +12913,7 @@
         {
           "name": "decision",
           "kind": "field",
-          "type": "String?"
+          "type": "List<String>"
         },
         {
           "name": "embedding",
@@ -17586,13 +17586,13 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [
-        "@ConditionalOnProperty('spring.ai.model.decision', havingValue: 'systemone')"
+        "@ConditionalOnDecisionModel('systemone')"
       ],
       "modules": [
         "springBootStarterAiSystemOneDecisionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart",
-      "line": 81,
+      "line": 80,
       "injects": [
         {
           "parameter": "properties",
@@ -17620,13 +17620,13 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [
-        "@ConditionalOnProperty('spring.ai.model.decision', havingValue: 'systemone')"
+        "@ConditionalOnDecisionModel('systemone')"
       ],
       "modules": [
         "springBootStarterAiSystemOneDecisionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart",
-      "line": 67,
+      "line": 66,
       "injects": [
         {
           "parameter": "properties",
@@ -17654,13 +17654,13 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [
-        "@ConditionalOnProperty('spring.ai.model.decision', havingValue: 'systemone')"
+        "@ConditionalOnDecisionModel('systemone')"
       ],
       "modules": [
         "springBootStarterAiSystemOneDecisionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart",
-      "line": 21,
+      "line": 20,
       "injects": [],
       "members": [
         {
@@ -17754,14 +17754,14 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [
-        "@ConditionalOnProperty('spring.ai.model.decision', havingValue: 'systemone')",
+        "@ConditionalOnDecisionModel('systemone')",
         "@ConditionalOnMissingBean()"
       ],
       "modules": [
         "springBootStarterAiSystemOneDecisionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart",
-      "line": 90,
+      "line": 89,
       "injects": [
         {
           "parameter": "api",
@@ -17895,13 +17895,13 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [
-        "@ConditionalOnProperty('spring.ai.model.decision', havingValue: 'systemone')"
+        "@ConditionalOnDecisionModel('systemone')"
       ],
       "modules": [
         "springBootStarterAiSystemOneDecisionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart",
-      "line": 33,
+      "line": 32,
       "injects": [
         {
           "parameter": "properties",
@@ -18237,7 +18237,7 @@
         "springBootStarterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 62,
+      "line": 64,
       "injects": [],
       "members": [
         {

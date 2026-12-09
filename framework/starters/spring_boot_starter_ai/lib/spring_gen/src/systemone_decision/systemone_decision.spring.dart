@@ -12,10 +12,12 @@
 import 'dart:async' as _i3;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/conditions.dart' as _i14;
+import 'package:spring_boot_dart/src/conditions.dart' as _i16;
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
     as _i10;
 import 'package:spring_boot_starter_ai/src/decision/decision.dart' as _i15;
+import 'package:spring_boot_starter_ai/src/decision/decision_model_condition.dart'
+    as _i14;
 import 'package:spring_boot_starter_ai/src/decision/decision_model_observation.dart'
     as _i13;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i9;
@@ -36,8 +38,8 @@ import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
     as _i7;
 
-import 'systemone_decision.spring.introspection.dart' as _i16;
-import 'systemone_decision.spring.properties.dart' as _i17;
+import 'systemone_decision.spring.introspection.dart' as _i17;
+import 'systemone_decision.spring.properties.dart' as _i18;
 
 part 'systemone_decision.spring.proxies.dart';
 
@@ -272,21 +274,13 @@ _i1.BeanModule get $systemOneDecisionBeans => _i1.BeanModule(
       conditions: [
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart#SystemOneConfiguration',
-          [
-            const _i14.ConditionalOnProperty(
-              r'spring.ai.model.decision',
-              havingValue: r'systemone',
-            ),
-          ],
+          [const _i14.ConditionalOnDecisionModel(r'systemone')],
         ),
       ],
       create: (r) => _$SystemOneConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i14.ConditionalOnProperty(
-          r'spring.ai.model.decision',
-          havingValue: r'systemone',
-        ),
+        _i14.ConditionalOnDecisionModel(r'systemone'),
         _i4.ImportHttpServices(group: r'systemone', types: [_i2.SystemOneApi]),
       ],
     ),
@@ -298,12 +292,7 @@ _i1.BeanModule get $systemOneDecisionBeans => _i1.BeanModule(
       conditions: [
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart#SystemOneConfiguration',
-          [
-            const _i14.ConditionalOnProperty(
-              r'spring.ai.model.decision',
-              havingValue: r'systemone',
-            ),
-          ],
+          [const _i14.ConditionalOnDecisionModel(r'systemone')],
         ),
       ],
       dependencies: const [
@@ -343,12 +332,7 @@ _i1.BeanModule get $systemOneDecisionBeans => _i1.BeanModule(
       conditions: [
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart#SystemOneConfiguration',
-          [
-            const _i14.ConditionalOnProperty(
-              r'spring.ai.model.decision',
-              havingValue: r'systemone',
-            ),
-          ],
+          [const _i14.ConditionalOnDecisionModel(r'systemone')],
         ),
       ],
       dependencies: const [
@@ -380,12 +364,7 @@ _i1.BeanModule get $systemOneDecisionBeans => _i1.BeanModule(
       conditions: [
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart#SystemOneConfiguration',
-          [
-            const _i14.ConditionalOnProperty(
-              r'spring.ai.model.decision',
-              havingValue: r'systemone',
-            ),
-          ],
+          [const _i14.ConditionalOnDecisionModel(r'systemone')],
         ),
       ],
       dependencies: const [
@@ -418,14 +397,9 @@ _i1.BeanModule get $systemOneDecisionBeans => _i1.BeanModule(
       conditions: [
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart#SystemOneConfiguration',
-          [
-            const _i14.ConditionalOnProperty(
-              r'spring.ai.model.decision',
-              havingValue: r'systemone',
-            ),
-          ],
+          [const _i14.ConditionalOnDecisionModel(r'systemone')],
         ),
-        const _i14.ConditionalOnMissingBean(),
+        const _i16.ConditionalOnMissingBean(),
       ],
       dependencies: const [
         _i1.Dependency(
@@ -449,7 +423,7 @@ _i1.BeanModule get $systemOneDecisionBeans => _i1.BeanModule(
       create: (r) => (r.dependency<_i6.SystemOneConfiguration>(
         qualifier: r'systemOneConfiguration',
       ) as _$SystemOneConfigurationConfiguration)._$systemOneDecisionModel(r),
-      annotations: const [_i1.Bean(), _i14.ConditionalOnMissingBean()],
+      annotations: const [_i1.Bean(), _i16.ConditionalOnMissingBean()],
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
@@ -590,12 +564,7 @@ _i1.BeanModule get $systemOneDecisionBeans => _i1.BeanModule(
       conditions: [
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart#SystemOneConfiguration',
-          [
-            const _i14.ConditionalOnProperty(
-              r'spring.ai.model.decision',
-              havingValue: r'systemone',
-            ),
-          ],
+          [const _i14.ConditionalOnDecisionModel(r'systemone')],
         ),
       ],
       create: (r) => _$SystemOneApiHttpService(
@@ -641,12 +610,7 @@ _i1.BeanModule get $systemOneDecisionBeans => _i1.BeanModule(
       conditions: [
         _i1.ConditionGroup(
           r'package:spring_boot_starter_ai/src/systemone_decision/system_one_configuration.dart#SystemOneConfiguration',
-          [
-            const _i14.ConditionalOnProperty(
-              r'spring.ai.model.decision',
-              havingValue: r'systemone',
-            ),
-          ],
+          [const _i14.ConditionalOnDecisionModel(r'systemone')],
         ),
       ],
       create: (r) =>
@@ -654,8 +618,8 @@ _i1.BeanModule get $systemOneDecisionBeans => _i1.BeanModule(
     ),
   ],
   introspections: [
-    ..._i16.$systemOneDecisionBeansIntrospections,
-    ..._i17.$systemOneDecisionBeansPropertiesIntrospections,
+    ..._i17.$systemOneDecisionBeansIntrospections,
+    ..._i18.$systemOneDecisionBeansPropertiesIntrospections,
   ],
   typeTests: {_i2.SystemOneApi: (value) => value is _i2.SystemOneApi},
   typeDepths: {_i2.SystemOneApi: 1},

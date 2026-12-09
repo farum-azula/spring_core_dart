@@ -10,7 +10,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 ///     model:
 ///       chat: anthropic          # or a list: [anthropic, ollama]
 ///       embedding: openai
-///       decision: ollama
+///       decision: ollama         # or a list: [systemone, openai]
 ///       ocr: mistral
 /// ```
 ///
@@ -41,8 +41,10 @@ class ModelSelectionProperties {
   /// Mistral's).
   String? ocr;
 
-  /// The decision model: `openai`, `ollama`, `systemone`. Default: none.
-  String? decision;
+  /// The decision models: `openai`, `ollama`, `systemone`; one or a list,
+  /// each a bean of its own (`openAiDecisionModel`, `ollamaDecisionModel`,
+  /// `systemOneDecisionModel`). Default: none.
+  List<String> decision = [];
 }
 
 /// The `spring.ai.model.audio.*` properties.

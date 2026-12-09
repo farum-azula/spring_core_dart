@@ -78,7 +78,7 @@ void _$set28(_i2.ModelSelectionProperties object, Object? value) =>
     object.ocr = (value as String?);
 Object? _$get29(_i2.ModelSelectionProperties object) => object.decision;
 void _$set30(_i2.ModelSelectionProperties object, Object? value) =>
-    object.decision = (value as String?);
+    object.decision = (value as List<String>);
 _i2.ModelSelectionProperties _$create31(
   List<Object?> positional,
   Map<Symbol, Object?> named,
@@ -370,8 +370,7 @@ List<_i7.Introspection<Object>> get $aiBeansPropertiesIntrospections => [
       ),
       _i7.IntrospectedProperty<_i2.ModelSelectionProperties>(
         r'decision',
-        nullable: true,
-        typeInfo: _i7.ClassType<String>(nullable: true),
+        typeInfo: _i7.ListType<String>(_i7.ClassType<String>()),
         get: _$get29,
         set: _$set30,
       ),

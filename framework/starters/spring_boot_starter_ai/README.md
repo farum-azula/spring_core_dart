@@ -1311,7 +1311,7 @@ or a feature they do not name is no code (and no data) at all.
 | `spring.ai.model.audio.transcription` | `openai`, `google-genai` | The transcription model |
 | `spring.ai.model.audio.speech` | `openai`, `google-genai` | The speech model |
 | `spring.ai.model.moderation` | `openai`, `mistral` | The moderation model |
-| `spring.ai.model.decision` | `openai`, `ollama`, `systemone` | The decision model ([Decisions](#decisions)) |
+| `spring.ai.model.decision` | `openai`, `ollama`, `systemone`; one or a list | Each provider's decision model ([Decisions](#decisions)) |
 | `spring.ai.model.ocr` | `mistral` | Mistral AI's OCR API |
 | `spring.ai.tokenizer.encoding` | `cl100k_base`, `o200k_base` | The `Tokenizer` and its data ([Tokenizer](#tokenizer)) |
 | `spring.ai.session.enabled` | `true` | The `SessionService` ([Sessions](#sessions)); with `spring.ai.session.repository.jdbc.enabled: true`, the JDBC repository |
@@ -4981,8 +4981,9 @@ provider refused a question (`yesNo`, `choice` and `score` then throw a
 
 ### The decision models
 
-`spring.ai.model.decision` names the provider (a build switch). The model
-is required for each: no decision model has a default here (Spring AI's
+`spring.ai.model.decision` names the providers, one or a list (a build
+switch); each is a `DecisionModel` bean of its own. The model is
+required for each: no decision model has a default here (Spring AI's
 are `gpt-6-luna`, Ollama's `d1-omni:600m`, System One's `jev-latest`).
 
 | Switch | Model | What it calls |
@@ -5012,6 +5013,78 @@ spring:
         provider: laya                               # its name in the observations
 ```
 
+### Two decision models
+
+A list names several providers, each set apart under its own keys:
+System One for the quick questions, OpenAI's model for the hard ones.
+
+```yaml
+# lib/resources/application.yml
+spring:
+  ai:
+    model:
+      decision: [systemone, openai]
+    systemone:
+      api-key: ${SYSTEMONE_API_KEY}
+      decision:
+        model: jev-latest
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      decision:
+        model: gpt-6-luna
+```
+
+The beans are `systemOneDecisionModel`, `openAiDecisionModel` and
+`ollamaDecisionModel`. Inject each by its name:
+
+```dart
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+@Service()
+class TicketTriage {
+  TicketTriage(
+    @Qualifier('systemOneDecisionModel') this.quick,
+    @Qualifier('openAiDecisionModel') this.careful,
+  );
+
+  final DecisionModel quick;
+  final DecisionModel careful;
+
+  Future<bool> wantsRefund(String ticket) async {
+    final prompt = DecisionPrompt(DecisionInput.text(ticket), {
+      'refund': YesNoQuestion('Is a refund being requested?'),
+    });
+    final first = (await quick.call(prompt)).yesNo('refund').probability;
+    if (first > 0.2 && first < 0.8) {
+      final second = await careful.call(prompt);
+      return second.yesNo('refund').probability >= 0.5;
+    }
+    return first >= 0.5;
+  }
+}
+```
+
+In code, ask the context by the same name:
+`context.getBean<DecisionModel>(qualifier: 'systemOneDecisionModel')`.
+
+A bean that injects one `DecisionModel` (tool search's
+`DecisionToolIndex`, a reranker of yours) needs one of them
+`@Primary()`; without one the start fails naming the models. Pick it
+with a bean of your own:
+
+```dart
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+@Configuration()
+class Decisions {
+  @Bean()
+  @Primary()
+  DecisionModel decisionModel(
+    @Qualifier('systemOneDecisionModel') DecisionModel model,
+  ) => model;
+}
+```
+
 ### Where decisions serve
 
 | User | Does |
@@ -5029,6 +5102,7 @@ response with `DecisionResponse.of(prompt, answers)`, which checks it.
 |---|---|
 | `No Ollama decision model: set spring.ai.ollama.decision.model ...` (`OpenAI`, `System One` alike) | No model in the properties or the prompt's options |
 | `No System One API key configured. Set spring.ai.systemone.api-key.` | TypeSafe's server without a key, at start |
+| `... beans of type DecisionModel match ...: openAiDecisionModel, systemOneDecisionModel. Mark one with @Primary or select one with @Qualifier.` | Two decision models, none `@Primary`, and a bean that injects one |
 | `ArgumentError` | A blank question, option or label; fewer than two options or levels; no question; an empty input |
 
 ### Properties

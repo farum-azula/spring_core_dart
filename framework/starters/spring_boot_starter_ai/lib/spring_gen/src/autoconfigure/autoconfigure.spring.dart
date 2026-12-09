@@ -1279,7 +1279,7 @@ _i2.BeanModule get $aiBeans => _i2.BeanModule(
             r'decision',
             _$target5,
             kind: _i2.MemberKind.getter,
-            returnType: r'String',
+            returnType: r'List',
           ),
           _i2.MethodSignature.of(
             r'chat',
@@ -1321,7 +1321,7 @@ _i2.BeanModule get $aiBeans => _i2.BeanModule(
             r'decision',
             _$target5,
             kind: _i2.MemberKind.setter,
-            returnType: r'String',
+            returnType: r'List',
           ),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart';
+import 'package:spring_boot_starter_ai/src/decision/decision_model_condition.dart';
 import 'package:spring_boot_starter_ai/src/decision/decision_model_observation.dart';
 import 'package:spring_boot_starter_ai/src/model/api_key.dart';
 import 'package:spring_boot_starter_ai/src/retry/ai_exceptions.dart';
@@ -14,9 +15,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 ///
 /// Spring AI (Java): `SystemOneDecisionAutoConfiguration`.
 @Configuration()
-// The build switch at run time too: an application whose build has every
-// module (a test's) gets this one only when it names System One.
-@ConditionalOnProperty('spring.ai.model.decision', havingValue: 'systemone')
+@ConditionalOnDecisionModel('systemone')
 @ImportHttpServices(group: 'systemone', types: [SystemOneApi])
 class SystemOneConfiguration {
   /// The group's base URL, key and timeout, so
