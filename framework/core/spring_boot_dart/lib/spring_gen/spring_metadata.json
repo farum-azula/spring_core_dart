@@ -1796,6 +1796,12 @@
           ]
         },
         {
+          "name": "reader",
+          "kind": "method",
+          "type": "ObjectReader",
+          "parameters": []
+        },
+        {
           "name": "readerWithView",
           "kind": "method",
           "type": "ObjectReader",
@@ -1849,6 +1855,11 @@
           ]
         },
         {
+          "name": "unwrapRootValue",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
           "name": "valueToTree",
           "kind": "method",
           "type": "Object?",
@@ -1856,6 +1867,11 @@
             "Object? value",
             "[TypeInfo<Object?>? type]"
           ]
+        },
+        {
+          "name": "wrapRootValue",
+          "kind": "field",
+          "type": "bool"
         },
         {
           "name": "writeDateTimestampsAsNanoseconds",
@@ -1877,8 +1893,15 @@
           "kind": "method",
           "type": "String",
           "parameters": [
-            "Object? value"
+            "Object? value",
+            "[TypeInfo<Object?>? type]"
           ]
+        },
+        {
+          "name": "writer",
+          "kind": "method",
+          "type": "ObjectWriter",
+          "parameters": []
         },
         {
           "name": "writerWithView",
