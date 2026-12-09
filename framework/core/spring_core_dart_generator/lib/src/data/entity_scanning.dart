@@ -86,8 +86,13 @@ extension _EntityScanning on DataScanner {
         yield projection;
       }
     }
-    for (final (method, _) in _procedureMethods(repository)) {
-      if (_projectionOf(method.returnType) case final projection?) {
+    for (final method in [
+      for (final (method, _) in _procedureMethods(repository)) method,
+      for (final (method, _) in _storeQueryMethods(repository)) method,
+      ..._derivedFinds(repository),
+    ]) {
+      if (_projectionOf(method.returnType) case final projection?
+          when projection.typeParameters.isEmpty) {
         yield projection;
       }
     }
@@ -131,18 +136,65 @@ extension _EntityScanning on DataScanner {
         scanEntity(projection, returnedBy: '${repository.name}.${method.name}');
       }
     }
-    // The rows of a database function (`@Procedure`) become objects the same
-    // way.
-    for (final (method, _) in _procedureMethods(repository)) {
-      if (_projectionOf(method.returnType) case final projection?) {
-        scanEntity(projection, returnedBy: '${repository.name}.${method.name}');
+    // The rows of a database function (`@Procedure`) and of a store's own
+    // query (`@PostgrestQuery`) become objects the same way.
+    for (final (method, annotation) in [
+      for (final (method, _) in _procedureMethods(repository))
+        (method, '@Procedure method'),
+      for (final (method, query) in _storeQueryMethods(repository))
+        (method, '@${query.type?.element?.name} method'),
+      // A derived find that returns a class of the application (a DTO
+      // projection): its rows, or its aggregates, become it.
+      for (final method in _derivedFinds(repository)) (method, 'derived query'),
+    ]) {
+      if (_projectionOf(method.returnType) case final projection?
+          when projection.typeParameters.isEmpty) {
+        scanEntity(
+          projection,
+          returnedBy: '${repository.name}.${method.name}',
+          by: annotation,
+        );
+      }
+    }
+  }
+
+  // The derived finds of [repository] and of its supertypes, each once: a
+  // method whose name starts with find, read, get, query, search or stream
+  // and then By, without `@Query`, `@Procedure` or a store's query.
+  Iterable<MethodElement> _derivedFinds(ClassElement repository) sync* {
+    final names = <String>{};
+    for (final type in [
+      repository.thisType,
+      ...repository.thisType.allSupertypes,
+    ]) {
+      final owner = type.element;
+      if (owner.library.isInSdk || _isRepositoryInterface(owner)) {
+        continue;
+      }
+      for (final method in type.methods) {
+        final name = method.name;
+        if (method.isStatic || name == null || !names.add(name)) {
+          continue;
+        }
+        if (_findPrefixes.contains(PartTreeReader.prefixOf(name)) &&
+            !_query.hasAnnotationOf(method) &&
+            !_procedure.hasAnnotationOf(method) &&
+            _storeQueriesOf([method]).isEmpty) {
+          yield method;
+        }
       }
     }
   }
 
   /// Adds the description of [element], a `@Table` class, or when
-  /// [returnedBy] (the `@Query` method) is given, a DTO that method
-  /// returns. Each class is described once.
+  /// [returnedBy] is given, a DTO that method returns ([by] says what the
+  /// method is: a `@Query` method by default, a derived query). Each class
+  /// is described once.
+  ///
+  /// A property of a DTO that holds a class of the application, or a
+  /// collection of them, is read from JSON: an embedded row of the REST
+  /// API (`section:sections(name)`) or a JSON column, so its class is
+  /// described for the object mapper.
   ///
   /// The class needs a public unnamed constructor; every parameter of it
   /// takes the value of the field of the same name, which must be
@@ -150,14 +202,18 @@ extension _EntityScanning on DataScanner {
   /// (or `@Transient`): reading a row has no other way to give it its
   /// value. A getter written out (`bool get isNew => id == null`) computes
   /// its value and is no property, unless a parameter takes its name.
-  void scanEntity(ClassElement element, {String? returnedBy}) {
+  void scanEntity(
+    ClassElement element, {
+    String? returnedBy,
+    String by = '@Query method',
+  }) {
     if (!data.entityClasses.add(element)) {
       return;
     }
     final name = scan.requireName(element);
     final what = returnedBy == null
         ? '@Table class $name'
-        : 'Class $name (read by the @Query method $returnedBy)';
+        : 'Class $name (read by the $by $returnedBy)';
     // Names a DTO's origin in front of the problems of its members.
     final context = returnedBy == null ? '' : '$what: ';
     if (element.isPrivate) {
@@ -225,6 +281,15 @@ extension _EntityScanning on DataScanner {
           _fieldType(element, field),
           element,
           IntrospectionNeed.read | IntrospectionNeed.write,
+        );
+      } else if (returnedBy != null &&
+          _holdsClasses(_fieldType(element, field))) {
+        // Rows embedded in a row (the REST API's embedded resources, a
+        // JSON column): the mapper reads them.
+        scan.introspection.need(
+          _fieldType(element, field),
+          element,
+          IntrospectionNeed.write,
         );
       }
       final initial = scan.initialValueOf(field);
@@ -322,6 +387,23 @@ extension _EntityScanning on DataScanner {
       ),
     );
   }
+
+  // Whether [type] is a class of the application or a collection of them
+  // (an embedded row, embedded rows, rows by key): no type of the SDK, no
+  // enum, no `AggregateReference`.
+  bool _holdsClasses(DartType type) => switch (type) {
+    InterfaceType(isDartCoreList: true) ||
+    InterfaceType(isDartCoreSet: true) ||
+    InterfaceType(isDartCoreIterable: true) => _holdsClasses(
+      type.typeArguments.single,
+    ),
+    InterfaceType(isDartCoreMap: true) => _holdsClasses(
+      type.typeArguments.last,
+    ),
+    InterfaceType(:final ClassElement element) =>
+      !element.library.isInSdk && !_aggregateReference.isExactly(element),
+    _ => false,
+  };
 
   // The declared type of [field] as [element] sees it: the type arguments
   // of a generic superclass are put in (`Base<T>.tags`, a `List<T>`, of

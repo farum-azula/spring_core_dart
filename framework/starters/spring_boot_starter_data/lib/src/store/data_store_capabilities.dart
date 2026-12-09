@@ -171,12 +171,20 @@ final class DataStoreCapabilities {
 /// Spring (Java): none (see [DataStoreCapability]).
 final class StoreRequirement {
   /// The method [method] needs [capability]; [usedBy] says what of the
-  /// method does, when it is not the usual annotation of the capability.
-  const StoreRequirement(this.method, this.capability, {this.usedBy});
+  /// method does, when it is not the usual annotation of the capability,
+  /// and [fix] what to do without it, when the capability's fix does not
+  /// fit (the writes of an aggregate with children need transactions, and
+  /// removing `@Transactional` is no answer for them).
+  const StoreRequirement(
+    this.method,
+    this.capability, {
+    this.usedBy,
+    this.fix,
+  });
 
   /// The requirement of the interface itself (an annotation on it, such
   /// as `@Transactional`).
-  const StoreRequirement.ofInterface(this.capability, {this.usedBy})
+  const StoreRequirement.ofInterface(this.capability, {this.usedBy, this.fix})
     : method = null;
 
   /// The name of the method; null for the interface itself.
@@ -189,6 +197,10 @@ final class StoreRequirement {
   /// [DataStoreCapability.usedBy].
   final String? usedBy;
 
+  /// What to do without it, in the words of the error; null for
+  /// [DataStoreCapability.fix].
+  final String? fix;
+
   /// The problem of a repository [typeName] whose store [store] lacks the
   /// capability, or null when the store has it.
   String? problemWith(String typeName, DataStore store) {
@@ -197,7 +209,7 @@ final class StoreRequirement {
     }
     return '${method == null ? typeName : '$typeName.$method'}: '
         '${usedBy ?? capability.usedBy} needs ${capability.need}, and the '
-        '${store.name} store is none: ${capability.fix}';
+        '${store.name} store is none: ${fix ?? capability.fix}';
   }
 
   @override
@@ -205,10 +217,11 @@ final class StoreRequirement {
       other is StoreRequirement &&
       other.method == method &&
       other.capability == capability &&
-      other.usedBy == usedBy;
+      other.usedBy == usedBy &&
+      other.fix == fix;
 
   @override
-  int get hashCode => Object.hash(method, capability, usedBy);
+  int get hashCode => Object.hash(method, capability, usedBy, fix);
 
   @override
   String toString() =>

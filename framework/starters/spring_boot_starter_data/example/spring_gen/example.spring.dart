@@ -567,7 +567,17 @@ class _$PurchaseOrderRepositoryImpl
       _$PurchaseOrderRepositoryImpl(
         r
             .dependency<_i6.RepositoryFactory>()
-            .operations<_i2.PurchaseOrder, int>(r'PurchaseOrderRepository'),
+            .operations<_i2.PurchaseOrder, int>(
+              r'PurchaseOrderRepository',
+              requirements: const [
+                _i6.StoreRequirement(
+                  r'save',
+                  _i6.DataStoreCapability.transactions,
+                  usedBy: r'writing PurchaseOrder with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+                  fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+                ),
+              ],
+            ),
       );
 
   @override

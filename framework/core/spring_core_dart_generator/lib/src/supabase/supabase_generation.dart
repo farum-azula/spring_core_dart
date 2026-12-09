@@ -1,10 +1,12 @@
 // spring_boot_starter_supabase's part of the module build: where the
-// methods of its generated interfaces go, and the group its Edge Functions
-// interfaces are imported into.
+// methods of its generated interfaces go, the group its Edge Functions
+// interfaces are imported into, and the texts of `@PostgrestQuery`.
 import 'package:analyzer/dart/element/element.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
+import 'package:spring_core_dart_generator/src/data/part_tree_parser.dart';
 import 'package:spring_core_dart_generator/src/restclient/http_service_model.dart';
+import 'package:spring_core_dart_generator/src/supabase/postgrest_query_checker.dart';
 
 // Matched by URL (the generator does not depend on the starter).
 const _storage =
@@ -13,6 +15,10 @@ const _realtime =
     'package:spring_boot_starter_supabase/src/realtime/realtime_channel.dart';
 const _functions =
     'package:spring_boot_starter_supabase/src/functions/edge_functions.dart';
+const _postgrestQuery = TypeChecker.fromUrl(
+  'package:spring_boot_starter_supabase/src/data/postgrest_query.dart'
+  '#PostgrestQuery',
+);
 
 /// The part of `spring_boot_starter_supabase` in the module build: the
 /// operations of a `@StorageBucket`, a `@RealtimeChannel` and an
@@ -20,8 +26,11 @@ const _functions =
 /// interface, whose implementation the starter makes; on a class of the
 /// application nothing would read them. An `@EdgeFunctions` interface is
 /// imported into the group `EdgeFunctions.group`, the one the starter
-/// points at the project; another group fails the build. It writes
-/// nothing of its own.
+/// points at the project; another group fails the build. The text of a
+/// `@PostgrestQuery` is checked as the starter checks it when the
+/// repository is created (a bracket left open, a `:name` that names no
+/// parameter, a parameter left out), so the mistake fails the build. It
+/// writes nothing of its own.
 final class SupabaseGeneration extends PackageGeneration {
   /// The part; it keeps no state of a build.
   const SupabaseGeneration();
@@ -78,6 +87,47 @@ final class SupabaseGeneration extends PackageGeneration {
       ownerFix: 'an abstract interface with @EdgeFunctions()',
     ),
   ];
+  // The `@PostgrestQuery` methods of [element] (a repository interface):
+  // their texts, against their parameters.
+  @override
+  void scanClass(ClassElement element, ModuleScan scan) {
+    for (final method in element.methods) {
+      final annotation = _postgrestQuery.firstAnnotationOfExact(
+        method,
+        throwOnUnresolved: false,
+      );
+      final text = annotation == null
+          ? null
+          : ConstantReader(annotation).peek('value');
+      if (text == null || !text.isString) {
+        continue;
+      }
+      // A Pageable or a Sort is refused by the data part, in its own
+      // words: no argument of the text, so not one it leaves out.
+      final problems = postgrestQueryProblems(
+        '${element.displayName}.${method.displayName}: @PostgrestQuery',
+        text.stringValue,
+        [
+          for (final parameter in method.formalParameters)
+            if (!PartTreeParser.isPageable(parameter.type) &&
+                !PartTreeParser.isSort(parameter.type))
+              ?parameter.name,
+        ],
+      );
+      if (problems.isNotEmpty) {
+        scan.collectErrors(
+          () => throw InvalidGenerationSource(
+            problems.join('\n'),
+            element: method,
+            todo:
+                'Write the query parameters of the REST API, with :name '
+                'for each parameter of the method where its value goes.',
+          ),
+        );
+      }
+    }
+  }
+
   // The interfaces of `@ImportHttpServices` (the HTTP service part) whose
   // annotation pins their group: imported into another one, they would
   // call that group's RestClient, not the project's.

@@ -1,6 +1,7 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/annotations.dart';
 import 'package:spring_boot_starter_data/src/jdbc/jdbc_driver.dart';
+import 'package:spring_boot_starter_data/src/jdbc/row_mapper.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sql_dialect.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_introspection.dart';
@@ -76,7 +77,7 @@ class EntityRowMapper<T extends Object> {
       return null;
     }
     final read = dialect?.fromDatabase(raw, type) ?? raw;
-    return converter.fromColumnValue(read, type, where: where);
+    return readRowValue(converter, read, type, where: where);
   }
 
   Object? _readJson(

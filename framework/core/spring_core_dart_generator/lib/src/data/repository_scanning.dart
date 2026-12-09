@@ -5,7 +5,8 @@ part of 'data_scanner.dart';
 // (the CRUD methods) with one method for each other method of the
 // interface:
 //
-//  * `@Procedure`: a call of a database function (see
+//  * `@Procedure`: a call of a database function, and a store's own query
+//    (`@PostgrestQuery`, an annotation marked `@QueryAnnotation`; see
 //    `repository_store_scanning.dart`, with the `watch…By` and
 //    `changes…By` methods and the check of the store's capabilities);
 //  * `@Query`: a description of the method, which the starter reads;
@@ -30,6 +31,17 @@ const _lock = TypeChecker.fromUrl('$_dataAnnotations#Lock');
 const _mappedCollection = TypeChecker.fromUrl(
   '$_dataAnnotations#MappedCollection',
 );
+
+// The CRUD methods that write: a root with children is written with them.
+const _crudWrites = {
+  'save',
+  'saveAll',
+  'deleteById',
+  'delete',
+  'deleteAllById',
+  'deleteAllOf',
+  'deleteAll',
+};
 
 // The libraries of the starter's repository interfaces (`DataRepository`,
 // `CrudRepository`, ...): their methods are implemented by
@@ -99,6 +111,10 @@ extension _RepositoryScanning on DataScanner {
       if (DataStoreBuild.isTransactional(element))
         const StoreNeed(null, StoreCapability.transactions),
     ];
+    // A root with children is written with them, in a transaction: the
+    // writes of the CRUD methods and of the derived deletes need a store
+    // that has them.
+    final hasChildren = _hasChildren(entityClass);
     for (final methodName in declared) {
       final method = type.lookUpMethod(methodName, element.library);
       if (method == null) {
@@ -157,12 +173,49 @@ extension _RepositoryScanning on DataScanner {
       if (model != null) {
         methods.add(model);
         needs.addAll(_needsOf(model));
+        if (model
+            case DerivedMethodModel(
+              operation: DerivedOperation.deleteBy ||
+                  DerivedOperation.deleteByReturning,
+            )
+            when hasChildren) {
+          needs.add(
+            StoreNeed(
+              methodName,
+              StoreCapability.transactions,
+              usedBy:
+                  'deleting ${entityClass.name} with its children '
+                  '(@MappedCollection)',
+              fix: _aggregateWriteFix(entityClass.name!, idType),
+            ),
+          );
+        }
       }
       if (_transactionalMethod(method, hierarchy)) {
         needs.add(StoreNeed(methodName, StoreCapability.transactions));
       }
     }
+    // The CRUD writes the interface has, its own or those of the starter's
+    // interfaces it extends (`ListCrudRepository`): a read-only repository
+    // of an aggregate extends `DataRepository` alone.
+    final crudWrites = [
+      for (final write in _crudWrites)
+        if (type.lookUpMethod(write, element.library) != null) write,
+    ];
+    if (crudWrites.isNotEmpty && hasChildren) {
+      needs.add(
+        StoreNeed(
+          crudWrites.first,
+          StoreCapability.transactions,
+          usedBy:
+              'writing ${entityClass.name} with its children '
+              '(@MappedCollection: ${crudWrites.join(', ')})',
+          fix: _aggregateWriteFix(entityClass.name!, idType),
+        ),
+      );
+    }
     _checkStore(name, element, needs, problems);
+    _checkStoreQueries(name, element, methods, problems);
     _checkCollections(element, entityClass, problems);
     if (queries.isNotEmpty) {
       // The texts of the @Query methods are checked with the whole
@@ -232,6 +285,28 @@ extension _RepositoryScanning on DataScanner {
   // The names of the methods the generated class has to consider: those
   // the interface and its supertypes declare, the starter's own interfaces
   // left out. Getters and setters are problems.
+  // Whether [entity] keeps children: a `@MappedCollection` property of
+  // its own or of a class it extends.
+  bool _hasChildren(ClassElement entity) =>
+      [entity, for (final type in entity.allSupertypes) type.element].any(
+        (owner) =>
+            owner.fields.any(
+              (field) =>
+                  !field.isStatic && _mappedCollection.hasAnnotationOf(field),
+            ) ||
+            owner.getters.any(
+              (getter) =>
+                  !getter.isStatic && _mappedCollection.hasAnnotationOf(getter),
+            ),
+      );
+
+  // What to do when the store of a root with children ([entity], with ids
+  // of [idType]) cannot write them together.
+  String _aggregateWriteFix(String entity, DartType idType) =>
+      'read it through a DataRepository<$entity, '
+      '${idType.getDisplayString()}> with the finds you need, and write it '
+      'in one database function (@Procedure)';
+
   List<String> _declaredMethodNames(
     ClassElement element,
     InterfaceType type,
@@ -344,6 +419,12 @@ extension _RepositoryScanning on DataScanner {
     final query = annotationOf(_query);
     final modifying = annotationOf(_modifying);
     final procedure = annotationOf(_procedure);
+    final storeQueries = _storeQueriesOf(declarations);
+    for (final storeQuery in storeQueries) {
+      if (_unwritable(where, storeQuery.annotation, problems)) {
+        unwritable = true;
+      }
+    }
     if (unwritable) {
       return null;
     }
@@ -352,6 +433,25 @@ extension _RepositoryScanning on DataScanner {
       for (final parameter in member.parameters)
         QueryParameter(parameter.name, parameter.type),
     ];
+
+    // A store's own query (`@PostgrestQuery`): the store runs its text,
+    // whatever the name of the method says.
+    if (storeQueries.isNotEmpty) {
+      return _storeQueryMethod(
+        where,
+        member,
+        found: storeQueries,
+        procedure: procedure,
+        query: query,
+        lock: lock,
+        modifying: modifying,
+        valueType: valueType,
+        isFuture: isFuture,
+        isStream: isStream,
+        entity: entityElement,
+        problems: problems,
+      );
+    }
 
     // `@Procedure`: a database function, whatever the name of the method says.
     if (procedure != null) {
@@ -518,6 +618,19 @@ extension _RepositoryScanning on DataScanner {
         return null;
       }
     }
+    // A class of the application in place of the entity: a DTO projection.
+    InterfaceType? projection;
+    final returned = PartTreeParser.wrapped(valueType)?.$2 ?? valueType;
+    if (kind == SubjectKind.find &&
+        returned is InterfaceType &&
+        !entity().isEntity(returned)) {
+      final before = problems.length;
+      _checkProjection(where, returned, entity(), problems);
+      if (problems.length > before) {
+        return null;
+      }
+      projection = (returned.element as ClassElement).thisType;
+    }
     return DerivedMethodModel(
       member,
       tree: tree,
@@ -531,7 +644,115 @@ extension _RepositoryScanning on DataScanner {
       sort: sort?.name,
       pageable: pageable?.name,
       lock: lock,
+      projection: projection,
     );
+  }
+
+  // Adds to [problems] what keeps [projection], the class a find returns,
+  // from being a DTO projection of [entity]: another entity, a property
+  // (what its constructor takes, a field it can set) that names none of
+  // the entity's, a type the entity's value does not fit (the id may drop
+  // its `?`: an aggregate the store read has one). A collection of
+  // children keeps its kind (`List`, `Set`, `Map` and its key) and may hold
+  // a projection of the child in turn.
+  void _checkProjection(
+    String where,
+    InterfaceType projection,
+    QueryEntity entity,
+    List<String> problems,
+  ) {
+    final element = projection.element;
+    final name = element.name!;
+    if (element is! ClassElement || DataScanner.isEntity(element)) {
+      problems.add(
+        '$where: returns $name, another entity: a find returns '
+        '${entity.name}, or a class of yours that takes some of its '
+        'properties (a DTO projection)',
+      );
+      return;
+    }
+    final typeSystem = element.library.typeSystem;
+    for (final property in _queryEntity(element).properties) {
+      final source = entity.property(property.name);
+      final shown = '$name.${property.name}';
+      if (source == null) {
+        problems.add(
+          '$where: $shown names no property of ${entity.name}: a projection '
+          "takes the entity's properties by name "
+          '(${entity.properties.map((p) => p.name).join(', ')})',
+        );
+        continue;
+      }
+      final type = property.type.getDisplayString();
+      final sourceShown =
+          '${entity.name}.${property.name} is '
+          '${source.type.getDisplayString()}';
+      if (!source.isMappedCollection) {
+        final value = source.isId
+            ? typeSystem.promoteToNonNull(source.type)
+            : source.type;
+        if (!typeSystem.isAssignableTo(value, property.type)) {
+          problems.add(
+            '$where: $shown is $type, and $sourceShown, which does not fit '
+            "it: give it the type of the entity's property",
+          );
+        }
+        continue;
+      }
+      final (kept, child, sourceChild) = _sameCollection(
+        source.type,
+        property.type,
+      );
+      if (!kept) {
+        problems.add(
+          '$where: $shown is $type, and $sourceShown: a projection keeps '
+          'the kind of the collection (List, Set, Map) and its key',
+        );
+        continue;
+      }
+      if (child is! InterfaceType ||
+          sourceChild is! InterfaceType ||
+          child.element == sourceChild.element) {
+        continue;
+      }
+      if (!PartTreeParser.isProjection(child) ||
+          sourceChild.element is! ClassElement) {
+        problems.add(
+          '$where: $shown holds ${child.getDisplayString()}, neither '
+          '${sourceChild.getDisplayString()} nor a class of yours that takes '
+          'some of its properties',
+        );
+        continue;
+      }
+      _checkProjection(
+        '$where ($shown)',
+        child,
+        _queryEntity(sourceChild.element as ClassElement),
+        problems,
+      );
+    }
+  }
+
+  // Whether [projected] is the same kind of collection as [source] (a
+  // `List`, a `Set`, a `Map` with the same key), with the children of
+  // each: the element, or the value of a map.
+  (bool, DartType?, DartType?) _sameCollection(
+    DartType source,
+    DartType projected,
+  ) {
+    if (source is! InterfaceType || projected is! InterfaceType) {
+      return (false, null, null);
+    }
+    final kept =
+        (source.isDartCoreList && projected.isDartCoreList) ||
+        (source.isDartCoreSet && projected.isDartCoreSet) ||
+        (source.isDartCoreMap &&
+            projected.isDartCoreMap &&
+            source.typeArguments.first == projected.typeArguments.first);
+    if (!kept) {
+      return (false, null, null);
+    }
+    return (true, projected.typeArguments.last, source.typeArguments.last);
   }
 
   // Whether [annotation], one of a repository method, has a value the
@@ -626,6 +847,7 @@ extension _RepositoryScanning on DataScanner {
           type,
           isMappedCollection: marked(_mappedCollection, field),
           isJson: marked(_dataJson, field),
+          isId: marked(_idAnnotation, field),
           referencedId: referencedId,
         ),
       );

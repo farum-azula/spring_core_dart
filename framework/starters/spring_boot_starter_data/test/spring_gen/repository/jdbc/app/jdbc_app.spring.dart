@@ -2715,12 +2715,67 @@ class _$OrderQueriesImpl extends _i3.SimpleRepository<_i4.PurchaseOrder, int>
     subject: _i3.Subject(_i3.SubjectKind.delete),
   );
 
-  static _$OrderQueriesImpl $create(_i1.DependencyResolver r) =>
-      _$OrderQueriesImpl(
-        r
-            .dependency<_i3.RepositoryFactory>()
-            .operations<_i4.PurchaseOrder, int>(r'OrderQueries'),
-      );
+  static const _readByCustomerStartingWithOrderById = _i3.PartTree(
+    r'readByCustomerStartingWithOrderById',
+    [
+      _i3.OrPart([_i3.Part(r'customer', _i3.PartType.startingWith)]),
+    ],
+    sort: _i3.Sort([_i3.SortOrder.asc(r'id')]),
+  );
+
+  static const _getFirstByCustomerOrderByIdDesc = _i3.PartTree(
+    r'getFirstByCustomerOrderByIdDesc',
+    [
+      _i3.OrPart([_i3.Part(r'customer')]),
+    ],
+    subject: _i3.Subject(_i3.SubjectKind.find, maxResults: 1),
+    sort: _i3.Sort([_i3.SortOrder.desc(r'id')]),
+  );
+
+  static const _queryByCustomer = _i3.PartTree(r'queryByCustomer', [
+    _i3.OrPart([_i3.Part(r'customer')]),
+  ]);
+
+  static const _searchByCustomerStartingWith = _i3.PartTree(
+    r'searchByCustomerStartingWith',
+    [
+      _i3.OrPart([_i3.Part(r'customer', _i3.PartType.startingWith)]),
+    ],
+  );
+
+  static const _streamByCustomer = _i3.PartTree(r'streamByCustomer', [
+    _i3.OrPart([_i3.Part(r'customer')]),
+  ]);
+
+  static _$OrderQueriesImpl $create(
+    _i1.DependencyResolver r,
+  ) => _$OrderQueriesImpl(
+    r.dependency<_i3.RepositoryFactory>().operations<_i4.PurchaseOrder, int>(
+      r'OrderQueries',
+      requirements: const [
+        _i3.StoreRequirement(
+          r'deleteByCustomer',
+          _i3.DataStoreCapability.transactions,
+          usedBy:
+              r'deleting PurchaseOrder with its children (@MappedCollection)',
+          fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+        _i3.StoreRequirement(
+          r'deleteByCustomerStartingWith',
+          _i3.DataStoreCapability.transactions,
+          usedBy:
+              r'deleting PurchaseOrder with its children (@MappedCollection)',
+          fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+        _i3.StoreRequirement(
+          r'save',
+          _i3.DataStoreCapability.transactions,
+          usedBy: r'writing PurchaseOrder with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+          fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+      ],
+    ),
+  );
 
   @override
   _i5.Future<List<_i4.PurchaseOrder>> findByCustomer(String customer) =>
@@ -2733,6 +2788,47 @@ class _$OrderQueriesImpl extends _i3.SimpleRepository<_i4.PurchaseOrder, int>
   @override
   _i5.Future<int> deleteByCustomerStartingWith(String prefix) =>
       this.operations.deleteBy(_deleteByCustomerStartingWith, [prefix]);
+
+  @override
+  _i5.Future<List<_i4.OrderSummary>> readByCustomerStartingWithOrderById(
+    String prefix,
+  ) => this.operations.listAs<_i4.OrderSummary>(
+    _readByCustomerStartingWithOrderById,
+    [prefix],
+    projection: const _i1.ClassType<_i4.OrderSummary>(),
+  );
+
+  @override
+  _i5.Future<_i4.OrderCustomer?> getFirstByCustomerOrderByIdDesc(
+    String customer,
+  ) => this.operations.oneAs<_i4.OrderCustomer>(
+    _getFirstByCustomerOrderByIdDesc,
+    [customer],
+    projection: const _i1.ClassType<_i4.OrderCustomer>(),
+  );
+
+  @override
+  _i5.Future<_i4.OrderCustomer> queryByCustomer(String customer) =>
+      this.operations.singleAs<_i4.OrderCustomer>(_queryByCustomer, [
+        customer,
+      ], projection: const _i1.ClassType<_i4.OrderCustomer>());
+
+  @override
+  _i5.Future<_i8.Page<_i4.OrderCustomer>> searchByCustomerStartingWith(
+    String prefix,
+    _i8.Pageable pageable,
+  ) => this.operations.pageAs<_i4.OrderCustomer>(
+    _searchByCustomerStartingWith,
+    [prefix],
+    pageable,
+    projection: const _i1.ClassType<_i4.OrderCustomer>(),
+  );
+
+  @override
+  _i5.Stream<_i4.OrderSummary> streamByCustomer(String customer) =>
+      this.operations.streamAs<_i4.OrderSummary>(_streamByCustomer, [
+        customer,
+      ], projection: const _i1.ClassType<_i4.OrderSummary>());
 }
 
 /// Implements `MemoryOrders`: `SimpleRepository` has the CRUD methods.
@@ -2756,15 +2852,68 @@ class _$MemoryOrdersImpl extends _i3.SimpleRepository<_i4.PurchaseOrder, int>
     subject: _i3.Subject(_i3.SubjectKind.delete),
   );
 
-  static _$MemoryOrdersImpl $create(_i1.DependencyResolver r) =>
-      _$MemoryOrdersImpl(
-        r
-            .dependency<_i3.RepositoryFactory>()
-            .operations<_i4.PurchaseOrder, int>(
-              r'MemoryOrders',
-              annotations: const [_i7.UseStore(r'memory')],
-            ),
-      );
+  static const _readByCustomerStartingWithOrderById = _i3.PartTree(
+    r'readByCustomerStartingWithOrderById',
+    [
+      _i3.OrPart([_i3.Part(r'customer', _i3.PartType.startingWith)]),
+    ],
+    sort: _i3.Sort([_i3.SortOrder.asc(r'id')]),
+  );
+
+  static const _getFirstByCustomerOrderByIdDesc = _i3.PartTree(
+    r'getFirstByCustomerOrderByIdDesc',
+    [
+      _i3.OrPart([_i3.Part(r'customer')]),
+    ],
+    subject: _i3.Subject(_i3.SubjectKind.find, maxResults: 1),
+    sort: _i3.Sort([_i3.SortOrder.desc(r'id')]),
+  );
+
+  static const _queryByCustomer = _i3.PartTree(r'queryByCustomer', [
+    _i3.OrPart([_i3.Part(r'customer')]),
+  ]);
+
+  static const _searchByCustomerStartingWith = _i3.PartTree(
+    r'searchByCustomerStartingWith',
+    [
+      _i3.OrPart([_i3.Part(r'customer', _i3.PartType.startingWith)]),
+    ],
+  );
+
+  static const _streamByCustomer = _i3.PartTree(r'streamByCustomer', [
+    _i3.OrPart([_i3.Part(r'customer')]),
+  ]);
+
+  static _$MemoryOrdersImpl $create(
+    _i1.DependencyResolver r,
+  ) => _$MemoryOrdersImpl(
+    r.dependency<_i3.RepositoryFactory>().operations<_i4.PurchaseOrder, int>(
+      r'MemoryOrders',
+      annotations: const [_i7.UseStore(r'memory')],
+      requirements: const [
+        _i3.StoreRequirement(
+          r'deleteByCustomer',
+          _i3.DataStoreCapability.transactions,
+          usedBy:
+              r'deleting PurchaseOrder with its children (@MappedCollection)',
+          fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+        _i3.StoreRequirement(
+          r'deleteByCustomerStartingWith',
+          _i3.DataStoreCapability.transactions,
+          usedBy:
+              r'deleting PurchaseOrder with its children (@MappedCollection)',
+          fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+        _i3.StoreRequirement(
+          r'save',
+          _i3.DataStoreCapability.transactions,
+          usedBy: r'writing PurchaseOrder with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+          fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+      ],
+    ),
+  );
 
   @override
   _i5.Future<List<_i4.PurchaseOrder>> findByCustomer(String customer) =>
@@ -2777,6 +2926,47 @@ class _$MemoryOrdersImpl extends _i3.SimpleRepository<_i4.PurchaseOrder, int>
   @override
   _i5.Future<int> deleteByCustomerStartingWith(String prefix) =>
       this.operations.deleteBy(_deleteByCustomerStartingWith, [prefix]);
+
+  @override
+  _i5.Future<List<_i4.OrderSummary>> readByCustomerStartingWithOrderById(
+    String prefix,
+  ) => this.operations.listAs<_i4.OrderSummary>(
+    _readByCustomerStartingWithOrderById,
+    [prefix],
+    projection: const _i1.ClassType<_i4.OrderSummary>(),
+  );
+
+  @override
+  _i5.Future<_i4.OrderCustomer?> getFirstByCustomerOrderByIdDesc(
+    String customer,
+  ) => this.operations.oneAs<_i4.OrderCustomer>(
+    _getFirstByCustomerOrderByIdDesc,
+    [customer],
+    projection: const _i1.ClassType<_i4.OrderCustomer>(),
+  );
+
+  @override
+  _i5.Future<_i4.OrderCustomer> queryByCustomer(String customer) =>
+      this.operations.singleAs<_i4.OrderCustomer>(_queryByCustomer, [
+        customer,
+      ], projection: const _i1.ClassType<_i4.OrderCustomer>());
+
+  @override
+  _i5.Future<_i8.Page<_i4.OrderCustomer>> searchByCustomerStartingWith(
+    String prefix,
+    _i8.Pageable pageable,
+  ) => this.operations.pageAs<_i4.OrderCustomer>(
+    _searchByCustomerStartingWith,
+    [prefix],
+    pageable,
+    projection: const _i1.ClassType<_i4.OrderCustomer>(),
+  );
+
+  @override
+  _i5.Stream<_i4.OrderSummary> streamByCustomer(String customer) =>
+      this.operations.streamAs<_i4.OrderSummary>(_streamByCustomer, [
+        customer,
+      ], projection: const _i1.ClassType<_i4.OrderSummary>());
 }
 
 /// Implements `SqlOrders`: `SimpleRepository` has the CRUD methods.
@@ -2814,6 +3004,38 @@ class _$SqlOrdersImpl extends _i3.SimpleRepository<_i4.PurchaseOrder, int>
     subject: _i3.Subject(_i3.SubjectKind.delete),
   );
 
+  static const _readByCustomerStartingWithOrderById = _i3.PartTree(
+    r'readByCustomerStartingWithOrderById',
+    [
+      _i3.OrPart([_i3.Part(r'customer', _i3.PartType.startingWith)]),
+    ],
+    sort: _i3.Sort([_i3.SortOrder.asc(r'id')]),
+  );
+
+  static const _getFirstByCustomerOrderByIdDesc = _i3.PartTree(
+    r'getFirstByCustomerOrderByIdDesc',
+    [
+      _i3.OrPart([_i3.Part(r'customer')]),
+    ],
+    subject: _i3.Subject(_i3.SubjectKind.find, maxResults: 1),
+    sort: _i3.Sort([_i3.SortOrder.desc(r'id')]),
+  );
+
+  static const _queryByCustomer = _i3.PartTree(r'queryByCustomer', [
+    _i3.OrPart([_i3.Part(r'customer')]),
+  ]);
+
+  static const _searchByCustomerStartingWith = _i3.PartTree(
+    r'searchByCustomerStartingWith',
+    [
+      _i3.OrPart([_i3.Part(r'customer', _i3.PartType.startingWith)]),
+    ],
+  );
+
+  static const _streamByCustomer = _i3.PartTree(r'streamByCustomer', [
+    _i3.OrPart([_i3.Part(r'customer')]),
+  ]);
+
   static _$SqlOrdersImpl $create(_i1.DependencyResolver r) => _$SqlOrdersImpl(
     r.dependency<_i3.RepositoryFactory>().operations<_i4.PurchaseOrder, int>(
       r'SqlOrders',
@@ -2822,6 +3044,26 @@ class _$SqlOrdersImpl extends _i3.SimpleRepository<_i4.PurchaseOrder, int>
       requirements: const [
         _i3.StoreRequirement(r'viaQuery', _i3.DataStoreCapability.queries),
         _i3.StoreRequirement(r'withoutId', _i3.DataStoreCapability.queries),
+        _i3.StoreRequirement(
+          r'deleteByCustomer',
+          _i3.DataStoreCapability.transactions,
+          usedBy:
+              r'deleting PurchaseOrder with its children (@MappedCollection)',
+          fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+        _i3.StoreRequirement(
+          r'deleteByCustomerStartingWith',
+          _i3.DataStoreCapability.transactions,
+          usedBy:
+              r'deleting PurchaseOrder with its children (@MappedCollection)',
+          fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+        _i3.StoreRequirement(
+          r'save',
+          _i3.DataStoreCapability.transactions,
+          usedBy: r'writing PurchaseOrder with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+          fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
       ],
     ),
   );
@@ -2845,6 +3087,47 @@ class _$SqlOrdersImpl extends _i3.SimpleRepository<_i4.PurchaseOrder, int>
   @override
   _i5.Future<int> deleteByCustomerStartingWith(String prefix) =>
       this.operations.deleteBy(_deleteByCustomerStartingWith, [prefix]);
+
+  @override
+  _i5.Future<List<_i4.OrderSummary>> readByCustomerStartingWithOrderById(
+    String prefix,
+  ) => this.operations.listAs<_i4.OrderSummary>(
+    _readByCustomerStartingWithOrderById,
+    [prefix],
+    projection: const _i1.ClassType<_i4.OrderSummary>(),
+  );
+
+  @override
+  _i5.Future<_i4.OrderCustomer?> getFirstByCustomerOrderByIdDesc(
+    String customer,
+  ) => this.operations.oneAs<_i4.OrderCustomer>(
+    _getFirstByCustomerOrderByIdDesc,
+    [customer],
+    projection: const _i1.ClassType<_i4.OrderCustomer>(),
+  );
+
+  @override
+  _i5.Future<_i4.OrderCustomer> queryByCustomer(String customer) =>
+      this.operations.singleAs<_i4.OrderCustomer>(_queryByCustomer, [
+        customer,
+      ], projection: const _i1.ClassType<_i4.OrderCustomer>());
+
+  @override
+  _i5.Future<_i8.Page<_i4.OrderCustomer>> searchByCustomerStartingWith(
+    String prefix,
+    _i8.Pageable pageable,
+  ) => this.operations.pageAs<_i4.OrderCustomer>(
+    _searchByCustomerStartingWith,
+    [prefix],
+    pageable,
+    projection: const _i1.ClassType<_i4.OrderCustomer>(),
+  );
+
+  @override
+  _i5.Stream<_i4.OrderSummary> streamByCustomer(String customer) =>
+      this.operations.streamAs<_i4.OrderSummary>(_streamByCustomer, [
+        customer,
+      ], projection: const _i1.ClassType<_i4.OrderSummary>());
 }
 
 /// Implements `MemoryShelves`: `SimpleRepository` has the CRUD methods.
@@ -2857,6 +3140,14 @@ class _$MemoryShelvesImpl extends _i3.SimpleRepository<_i4.Shelf, int>
         r.dependency<_i3.RepositoryFactory>().operations<_i4.Shelf, int>(
           r'MemoryShelves',
           annotations: const [_i7.UseStore(r'memory')],
+          requirements: const [
+            _i3.StoreRequirement(
+              r'save',
+              _i3.DataStoreCapability.transactions,
+              usedBy: r'writing Shelf with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+              fix: r'read it through a DataRepository<Shelf, int> with the finds you need, and write it in one database function (@Procedure)',
+            ),
+          ],
         ),
       );
 }
@@ -2870,6 +3161,14 @@ class _$SqlShelvesImpl extends _i3.SimpleRepository<_i4.Shelf, int>
     r.dependency<_i3.RepositoryFactory>().operations<_i4.Shelf, int>(
       r'SqlShelves',
       annotations: const [_i7.UseStore(r'jdbc')],
+      requirements: const [
+        _i3.StoreRequirement(
+          r'save',
+          _i3.DataStoreCapability.transactions,
+          usedBy: r'writing Shelf with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+          fix: r'read it through a DataRepository<Shelf, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+      ],
     ),
   );
 }
@@ -2981,6 +3280,14 @@ class _$SqlCratesImpl extends _i3.SimpleRepository<_i4.Crate, int>
     r.dependency<_i3.RepositoryFactory>().operations<_i4.Crate, int>(
       r'SqlCrates',
       annotations: const [_i7.UseStore(r'jdbc')],
+      requirements: const [
+        _i3.StoreRequirement(
+          r'save',
+          _i3.DataStoreCapability.transactions,
+          usedBy: r'writing Crate with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+          fix: r'read it through a DataRepository<Crate, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+      ],
     ),
   );
 }
@@ -3443,6 +3750,14 @@ class _$MemoryPlayersImpl extends _i3.SimpleRepository<_i4.Player, int>
         r.dependency<_i3.RepositoryFactory>().operations<_i4.Player, int>(
           r'MemoryPlayers',
           annotations: const [_i7.UseStore(r'memory')],
+          requirements: const [
+            _i3.StoreRequirement(
+              r'save',
+              _i3.DataStoreCapability.transactions,
+              usedBy: r'writing Player with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+              fix: r'read it through a DataRepository<Player, int> with the finds you need, and write it in one database function (@Procedure)',
+            ),
+          ],
         ),
       );
 }
@@ -3456,6 +3771,14 @@ class _$SqlPlayersImpl extends _i3.SimpleRepository<_i4.Player, int>
     r.dependency<_i3.RepositoryFactory>().operations<_i4.Player, int>(
       r'SqlPlayers',
       annotations: const [_i7.UseStore(r'jdbc')],
+      requirements: const [
+        _i3.StoreRequirement(
+          r'save',
+          _i3.DataStoreCapability.transactions,
+          usedBy: r'writing Player with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+          fix: r'read it through a DataRepository<Player, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+      ],
     ),
   );
 }
@@ -3524,6 +3847,14 @@ class _$MemorySquadsImpl extends _i3.SimpleRepository<_i4.Squad, int>
         r.dependency<_i3.RepositoryFactory>().operations<_i4.Squad, int>(
           r'MemorySquads',
           annotations: const [_i7.UseStore(r'memory')],
+          requirements: const [
+            _i3.StoreRequirement(
+              r'save',
+              _i3.DataStoreCapability.transactions,
+              usedBy: r'writing Squad with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+              fix: r'read it through a DataRepository<Squad, int> with the finds you need, and write it in one database function (@Procedure)',
+            ),
+          ],
         ),
       );
 }
@@ -3537,6 +3868,14 @@ class _$SqlSquadsImpl extends _i3.SimpleRepository<_i4.Squad, int>
     r.dependency<_i3.RepositoryFactory>().operations<_i4.Squad, int>(
       r'SqlSquads',
       annotations: const [_i7.UseStore(r'jdbc')],
+      requirements: const [
+        _i3.StoreRequirement(
+          r'save',
+          _i3.DataStoreCapability.transactions,
+          usedBy: r'writing Squad with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+          fix: r'read it through a DataRepository<Squad, int> with the finds you need, and write it in one database function (@Procedure)',
+        ),
+      ],
     ),
   );
 }
@@ -5901,6 +6240,62 @@ _i1.BeanModule get $application => _i1.BeanModule(
             title: v[1] as String,
             authorName: v[2] as String,
           ),
+        ),
+        _i3.EntityIntrospection<_i4.OrderSummary>(
+          r'OrderSummary',
+          const [
+            _i3.EntityProperty(
+              r'customer',
+              _i1.ClassType<String>(),
+              parameter: true,
+            ),
+            _i3.EntityProperty(
+              r'lines',
+              _i1.ListType<_i4.LineSku>(_i1.ClassType<_i4.LineSku>()),
+              parameter: true,
+            ),
+            _i3.EntityProperty(
+              r'notes',
+              _i1.MapType<String, _i4.NoteText>(
+                _i1.ClassType<String>(),
+                _i1.ClassType<_i4.NoteText>(),
+              ),
+              parameter: true,
+            ),
+            _i3.EntityProperty(
+              r'tags',
+              _i1.SetType<_i4.OrderTag>(_i1.ClassType<_i4.OrderTag>()),
+              parameter: true,
+            ),
+          ],
+          get: (e, i) => switch (i) {
+            0 => e.customer,
+            1 => e.lines,
+            2 => e.notes,
+            _ => e.tags,
+          },
+          create: (v) => _i4.OrderSummary(
+            v[0] as String,
+            v[1] as List<_i4.LineSku>,
+            v[2] as Map<String, _i4.NoteText>,
+            v[3] as Set<_i4.OrderTag>,
+          ),
+        ),
+        _i3.EntityIntrospection<_i4.OrderCustomer>(
+          r'OrderCustomer',
+          const [
+            _i3.EntityProperty(r'id', _i1.ClassType<int>(), parameter: true),
+            _i3.EntityProperty(
+              r'customer',
+              _i1.ClassType<String>(),
+              parameter: true,
+            ),
+          ],
+          get: (e, i) => switch (i) {
+            0 => e.id,
+            _ => e.customer,
+          },
+          create: (v) => _i4.OrderCustomer(v[0] as int, v[1] as String),
         ),
         _i3.EntityIntrospection<_i4.UserProfile>(
           r'UserProfile',

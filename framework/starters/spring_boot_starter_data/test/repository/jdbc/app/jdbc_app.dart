@@ -784,11 +784,57 @@ abstract interface class SqlBooks implements BookQueries {
   Future<List<Book>> bySubtitleText(String text);
 }
 
+/// A projection of [PurchaseOrder]: some of its properties, its children
+/// projected (lines, notes) or whole (tags).
+class OrderSummary {
+  OrderSummary(this.customer, this.lines, this.notes, this.tags);
+
+  final String customer;
+  final List<LineSku> lines;
+  final Map<String, NoteText> notes;
+  final Set<OrderTag> tags;
+}
+
+/// A projection of [OrderLine].
+class LineSku {
+  LineSku(this.sku);
+
+  final String sku;
+}
+
+/// A projection of [OrderNote].
+class NoteText {
+  NoteText(this.text);
+
+  final String text;
+}
+
+/// A projection of [PurchaseOrder] without children.
+class OrderCustomer {
+  OrderCustomer(this.id, this.customer);
+
+  final int id;
+  final String customer;
+}
+
 abstract interface class OrderQueries
     implements ListCrudRepository<PurchaseOrder, int> {
   Future<List<PurchaseOrder>> findByCustomer(String customer);
   Future<List<PurchaseOrder>> deleteByCustomer(String customer);
   Future<int> deleteByCustomerStartingWith(String prefix);
+
+  // Derived finds that return a class of the application (DTO
+  // projections).
+  Future<List<OrderSummary>> readByCustomerStartingWithOrderById(
+    String prefix,
+  );
+  Future<OrderCustomer?> getFirstByCustomerOrderByIdDesc(String customer);
+  Future<OrderCustomer> queryByCustomer(String customer);
+  Future<Page<OrderCustomer>> searchByCustomerStartingWith(
+    String prefix,
+    Pageable pageable,
+  );
+  Stream<OrderSummary> streamByCustomer(String customer);
 }
 
 @UseStore('memory')

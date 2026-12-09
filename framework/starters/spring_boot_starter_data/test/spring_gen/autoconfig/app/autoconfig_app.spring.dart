@@ -79,7 +79,17 @@ class _$OrderRepositoryImpl extends _i5.SimpleRepository<_i2.PurchaseOrder, int>
       _$OrderRepositoryImpl(
         r
             .dependency<_i5.RepositoryFactory>()
-            .operations<_i2.PurchaseOrder, int>(r'OrderRepository'),
+            .operations<_i2.PurchaseOrder, int>(
+              r'OrderRepository',
+              requirements: const [
+                _i5.StoreRequirement(
+                  r'save',
+                  _i5.DataStoreCapability.transactions,
+                  usedBy: r'writing PurchaseOrder with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+                  fix: r'read it through a DataRepository<PurchaseOrder, int> with the finds you need, and write it in one database function (@Procedure)',
+                ),
+              ],
+            ),
       );
 }
 

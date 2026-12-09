@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+import 'package:spring_boot_starter_supabase/src/data/postgrest_criteria.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_query.dart';
+import 'package:spring_boot_starter_supabase/src/data/postgrest_query_text.dart';
 import 'package:spring_boot_starter_supabase/src/http/supabase_http.dart';
 import 'package:spring_boot_starter_supabase/src/supabase_exception.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
@@ -37,11 +39,25 @@ typedef PostgrestChanges = Stream<PostgrestRowChange> Function({
 ///   the application starts, with the reason. For work that must be
 ///   atomic, write a database function and call it with `@Procedure`, or set
 ///   `spring.supabase.db.url` and use SQL.
-/// - **No aggregates with `@MappedCollection`**: their rows are written
-///   together, in a transaction. Such an entity is refused with the
-///   reason.
+/// - **Aggregates with `@MappedCollection` are read, not written**. A read
+///   is still one request: the children come embedded in their root
+///   through the foreign key of their table
+///   (`select=*,lines:order_lines!order_id(*)`), under the name of the
+///   property, a list in the order of its key column. One level of
+///   children, as on the SQL path. A write of such an aggregate is
+///   refused with the reason: a root and its children are written
+///   together, in a transaction, which one request per call cannot give.
 /// - `@Version` works: an update names the version it read, and no row
 ///   updated is an `OptimisticLockingFailureException`.
+/// - A derived find that returns a class of the application instead of
+///   the entity (a DTO projection, [findProjected]) asks only for what
+///   the class takes: its columns, and the children of a collection it
+///   holds with what a child's class takes
+///   (`select=name,instruments:instruments!section_id(name)`).
+/// - **`@PostgrestQuery`** ([runStoreQuery]) reads with the API's own
+///   query string, `:name` for the method's arguments: the columns, the
+///   rows of other tables embedded through their foreign keys, filters a
+///   derived query has no word for.
 ///
 /// **Changes of rows** ([changes], behind `watchBy…` and `changesBy…`)
 /// come from Realtime, as one subscription to the whole table, without a
@@ -72,10 +88,16 @@ typedef PostgrestChanges = Stream<PostgrestRowChange> Function({
 /// translated as on the SQL path (`23505` is a `DuplicateKeyException`,
 /// `42501` a `PermissionDeniedDataAccessException`, ...).
 final class PostgrestDataStore
-    implements FunctionDataStore, ChangeStreamDataStore {
+    implements
+        FunctionDataStore,
+        ChangeStreamDataStore,
+        RowReadingDataStore,
+        StoreQueryDataStore,
+        ProjectingDataStore {
   /// A store over [http]; [schema] is the schema asked for (the API's
   /// default when `null`), `changes` where the changes of rows come from
-  /// (none: the store has no `changes`).
+  /// (none: the store has no `changes`), [namingStrategy] what names the
+  /// columns of the children of a `@MappedCollection`.
   PostgrestDataStore({
     required this.http,
     required this.converter,
@@ -83,9 +105,10 @@ final class PostgrestDataStore
     this._changes,
     this.name = storeName,
     this.maxRows = 1000,
+    this.namingStrategy = const NamingStrategy(),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now,
-       _query = PostgrestQuery(converter);
+       _query = PostgrestCriteria(converter);
 
   /// The name `@UseStore` selects this store by.
   static const storeName = 'supabase';
@@ -103,9 +126,21 @@ final class PostgrestDataStore
   /// (`spring.supabase.db.max-rows`): an answer that long is read on.
   final int maxRows;
 
+  /// Names the columns of a `@MappedCollection`'s children that hold the
+  /// root's id and the key, as on the SQL path (the application's
+  /// `NamingStrategy` bean).
+  final NamingStrategy namingStrategy;
+
   final PostgrestChanges? _changes;
   final DateTime Function() _clock;
-  final PostgrestQuery _query;
+  final PostgrestCriteria _query;
+
+  // The collections of children of each entity, found once.
+  final _collections =
+      Map<PersistentEntity<Object>, List<_Collection>>.identity();
+
+  // The text of each `@PostgrestQuery` method, read once.
+  final _texts = Map<StoreQueryMethod, PostgrestQueryText>.identity();
 
   @override
   final String name;
@@ -114,6 +149,11 @@ final class PostgrestDataStore
   DataStoreCapabilities get capabilities =>
       DataStoreCapabilities(functions: true, changes: _changes != null);
 
+  /// The values of the API's rows are JSON, which the entity converter
+  /// reads as they are.
+  @override
+  ColumnValueReader get valueReader => const _JsonValues();
+
   // ---------------------------------------------------------------- write
 
   @override
@@ -121,7 +161,7 @@ final class PostgrestDataStore
     PersistentEntity<T> entity,
     T instance,
   ) async {
-    _noChildren(entity);
+    _noAggregateWrite(entity);
     final row = converter.write(entity, instance);
     final id = entity.idProperty;
     if (id != null && row[id.columnName] == null) {
@@ -153,7 +193,7 @@ final class PostgrestDataStore
     T instance, {
     Object? expectedVersion,
   }) async {
-    _noChildren(entity);
+    _noAggregateWrite(entity);
     final id = _idOf(entity, instance);
     final row = converter.write(entity, instance)
       ..remove(entity.idProperty!.columnName);
@@ -196,7 +236,7 @@ final class PostgrestDataStore
     Object id, {
     Object? expectedVersion,
   }) async {
-    _noChildren(entity);
+    _noAggregateWrite(entity);
     final version = entity.versionProperty;
     final rows = await _rows(
       HttpMethod.delete,
@@ -226,7 +266,7 @@ final class PostgrestDataStore
     PersistentEntity<T> entity, {
     Criteria? criteria,
   }) async {
-    _noChildren(entity);
+    _noAggregateWrite(entity);
     final rows = await _rows(
       HttpMethod.delete,
       entity,
@@ -241,7 +281,7 @@ final class PostgrestDataStore
     PersistentEntity<T> entity, {
     Criteria? criteria,
   }) async {
-    _noChildren(entity);
+    _noAggregateWrite(entity);
     final rows = await _rows(
       HttpMethod.delete,
       entity,
@@ -262,13 +302,16 @@ final class PostgrestDataStore
     bool skipLocked = false,
   }) async {
     _noLock(lock);
-    _noChildren(entity);
     final rows = await _rows(
       HttpMethod.get,
       entity,
-      query: [_idFilter(entity, id), const MapEntry('limit', '1')],
+      query: [
+        _idFilter(entity, id),
+        ..._reading(entity),
+        const MapEntry('limit', '1'),
+      ],
     );
-    return rows.isEmpty ? null : converter.read<T>(entity, rows.first);
+    return rows.isEmpty ? null : _read<T>(entity, rows.first);
   }
 
   @override
@@ -276,7 +319,6 @@ final class PostgrestDataStore
     PersistentEntity<T> entity,
     Iterable<Object> ids,
   ) async {
-    _noChildren(entity);
     final all = ids.toList();
     if (all.isEmpty) {
       return const [];
@@ -285,17 +327,20 @@ final class PostgrestDataStore
     final rows = await _rows(
       HttpMethod.get,
       entity,
-      query: _query.filters(
-        entity,
-        Criteria(
-          [
-            OrPart([Part(idName, PartType.in_)]),
-          ],
-          [all],
+      query: [
+        ..._query.filters(
+          entity,
+          Criteria(
+            [
+              OrPart([Part(idName, PartType.in_)]),
+            ],
+            [all],
+          ),
         ),
-      ),
+        ..._reading(entity),
+      ],
     );
-    return [for (final row in rows) converter.read<T>(entity, row)];
+    return [for (final row in rows) _read<T>(entity, row)];
   }
 
   @override
@@ -311,75 +356,102 @@ final class PostgrestDataStore
     bool skipLocked = false,
   }) async {
     _noLock(lock);
-    _noChildren(entity);
-    if (distinct) {
-      throw InvalidDataAccessApiUsageException(
-        "Distinct cannot be asked of the database's REST API: use a "
-        'database function with @Procedure, or the SQL path '
-        '(spring.supabase.db.url)',
-      );
-    }
-    final order =
-        _query.order(entity, sort) ??
-        // A window of rows needs an order to be the same twice.
-        ((offset != null && offset > 0) || limit != null
-            ? entity.idProperty?.columnName
-            : null);
-    final filters = _query.filters(entity, criteria);
-    final first = offset != null && offset > 0 ? offset : 0;
-    Future<List<Map<String, Object?>>> window(
-      String? order,
-      int offset,
-      int? limit,
-    ) => _rows(
-      HttpMethod.get,
+    _noDistinct(distinct);
+    final rows = await _readOn(
       entity,
-      query: [
-        ...filters,
-        if (order != null) MapEntry('order', order),
-        if (offset > 0) MapEntry('offset', '$offset'),
-        if (limit != null) MapEntry('limit', '$limit'),
-      ],
+      [..._query.filters(entity, criteria), ..._reading(entity)],
+      order: _orderOf(entity, sort, offset, limit),
+      first: offset != null && offset > 0 ? offset : 0,
+      limit: limit,
     );
+    return [for (final row in rows) _read<T>(entity, row)];
+  }
 
-    var rows = await window(order, first, limit);
-    // The API cuts an answer at its "Max rows" and says nothing: one that
-    // long, when more was asked for, is read again in windows, in an order
-    // that is the same in each of them (the id last).
-    if (maxRows > 0 &&
-        rows.length >= maxRows &&
-        (limit == null || rows.length < limit)) {
-      final id = entity.idProperty?.columnName;
-      if (id == null) {
-        throw InvalidDataAccessApiUsageException(
-          'The ${entity.type} has no id, and the REST API returned '
-          '${rows.length} rows, as many as it returns at most '
-          '(spring.supabase.db.max-rows): the rest cannot be read in a '
-          'stable order. Ask for a page, or use the SQL path '
-          '(spring.supabase.db.url)',
+  /// The rows of [entity] with only what [projection] reads (a derived find
+  /// that returns a DTO): `select=` names its columns under the names of
+  /// their properties (`createdAt:created_at`) and embeds the collections
+  /// of children it takes with what it reads of a child
+  /// (`instruments:instruments!section_id(name)`), a list in the order of
+  /// its key; a map's children come by key.
+  @override
+  Future<List<Map<String, Object?>>> findProjected<T extends Object>(
+    PersistentEntity<T> entity,
+    EntityProjection projection, {
+    Criteria? criteria,
+    Sort sort = Sort.unsorted,
+    int? offset,
+    int? limit,
+    bool distinct = false,
+  }) async {
+    _noDistinct(distinct);
+    final rows = await _readOn(
+      entity,
+      [..._query.filters(entity, criteria), ..._projecting(entity, projection)],
+      order: _orderOf(entity, sort, offset, limit),
+      first: offset != null && offset > 0 ? offset : 0,
+      limit: limit,
+    );
+    final maps = [
+      for (final collection in _children(entity))
+        if (collection.isMap &&
+            projection.children.containsKey(collection.property))
+          collection,
+    ];
+    if (maps.isEmpty) {
+      return rows;
+    }
+    return [
+      for (final row in rows)
+        {
+          ...row,
+          for (final collection in maps)
+            collection.property.name: _byKey(
+              entity,
+              collection,
+              row[collection.property.name],
+            ),
+        },
+    ];
+  }
+
+  /// The aggregates of [entity] in [rows], with their children: those the
+  /// rows carry embedded under the names of the properties (a read of this
+  /// store, a `@PostgrestQuery` that embeds them), and the others read
+  /// for all the rows at once, one request per collection, as the SQL path
+  /// does for a `@Query`. The rows need the id then.
+  @override
+  Future<List<T>> readAggregates<T extends Object>(
+    PersistentEntity<T> entity,
+    List<JdbcRow> rows,
+  ) async {
+    final maps = [for (final row in rows) row.toMap()];
+    final missing = [
+      for (final collection in _children(entity))
+        if (maps.isNotEmpty &&
+            !maps.first.containsKey(collection.property.name))
+          collection,
+    ];
+    if (missing.isNotEmpty) {
+      final id = _id(entity).columnName;
+      if (!maps.first.containsKey(id)) {
+        throw MappingException(
+          'The rows have no column $id (the id of ${entity.type}), and its '
+          'children cannot be read without it (columns: '
+          '${maps.first.keys.join(', ')})',
         );
       }
-      final stable = order == null
-          ? id
-          : order.split(',').any((o) => o.split('.').first == id)
-          ? order
-          : '$order,$id';
-      if (stable != order) {
-        rows = await window(stable, first, limit);
-      }
-      while (rows.length >= maxRows && (limit == null || rows.length < limit)) {
-        final next = await window(
-          stable,
-          first + rows.length,
-          limit == null ? null : limit - rows.length,
-        );
-        rows.addAll(next);
-        if (next.length < maxRows) {
-          break;
+      final ids = [
+        for (final row in maps)
+          if (row[id] != null) row[id],
+      ];
+      for (final collection in missing) {
+        final byRoot = await _loadChildren(collection, ids);
+        for (final row in maps) {
+          row[collection.property.name] = byRoot[row[id]] ?? const [];
         }
       }
     }
-    return [for (final row in rows) converter.read<T>(entity, row)];
+    return [for (final row in maps) _read<T>(entity, row)];
   }
 
   @override
@@ -429,6 +501,29 @@ final class PostgrestDataStore
     return rows.isNotEmpty;
   }
 
+  // The order of a read: [sort], else the id when a window is asked, as a
+  // window of rows needs an order to be the same twice.
+  String? _orderOf(
+    PersistentEntity<Object> entity,
+    Sort sort,
+    int? offset,
+    int? limit,
+  ) =>
+      _query.order(entity, sort) ??
+      ((offset != null && offset > 0) || limit != null
+          ? entity.idProperty?.columnName
+          : null);
+
+  static void _noDistinct(bool distinct) {
+    if (distinct) {
+      throw InvalidDataAccessApiUsageException(
+        "Distinct cannot be asked of the database's REST API: use a "
+        'database function with @Procedure, or the SQL path '
+        '(spring.supabase.db.url)',
+      );
+    }
+  }
+
   // ------------------------------------------------------------ functions
 
   @override
@@ -465,6 +560,73 @@ final class PostgrestDataStore
       ],
     };
   }
+
+  // --------------------------------------------------------- store queries
+
+  /// Whether [method] is a `@PostgrestQuery`.
+  @override
+  bool runsStoreQuery(StoreQueryMethod method) =>
+      method.annotation is PostgrestQuery;
+
+  /// The mistakes of the text of the `@PostgrestQuery` [method]: its own
+  /// (a bracket not closed, a parameter without a value, a `:name` in
+  /// `select`), a `:name` that names no parameter, a parameter it leaves
+  /// out.
+  @override
+  List<String> storeQueryProblems(
+    String where,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+  ) => _textOf(
+    method,
+  ).problemsFor('$where: @${method.annotationName}', method.parameters);
+
+  /// The rows the text of the `@PostgrestQuery` [method] reads from the
+  /// table of [entity], with the [arguments] in place of their `:name`;
+  /// an answer cut at [maxRows] is read on, up to the text's `limit`.
+  @override
+  Future<List<Map<String, Object?>>> runStoreQuery(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments,
+  ) {
+    final where = '${method.name} (@${method.annotationName})';
+    final query = <MapEntry<String, String>>[];
+    String? order;
+    int? offset;
+    int? limit;
+    int number(String key, String value) =>
+        int.tryParse(value) ??
+        (throw InvalidDataAccessApiUsageException(
+          '$where: $key is "$value", not a number of rows',
+        ));
+    for (final parameter in _textOf(
+      method,
+    ).bind(arguments, _query, where: where)) {
+      switch (parameter.key) {
+        case 'order':
+          order = parameter.value;
+        case 'offset':
+          offset = number('offset', parameter.value);
+        case 'limit':
+          limit = number('limit', parameter.value);
+        default:
+          query.add(parameter);
+      }
+    }
+    return _readOn(
+      entity,
+      query,
+      order: order,
+      first: offset ?? 0,
+      limit: limit,
+    );
+  }
+
+  PostgrestQueryText _textOf(StoreQueryMethod method) => _texts.putIfAbsent(
+    method,
+    () => PostgrestQueryText.parse((method.annotation as PostgrestQuery).value),
+  );
 
   // -------------------------------------------------------------- changes
 
@@ -578,16 +740,306 @@ final class PostgrestDataStore
     }
   }
 
-  static void _noChildren(PersistentEntity<Object> entity) {
+  static void _noAggregateWrite(PersistentEntity<Object> entity) {
     if (entity.properties.any((property) => property.isMappedCollection)) {
       throw InvalidDataAccessApiUsageException(
-        '${entity.type} has a @MappedCollection: the rows of an aggregate '
-        "are written together, in a transaction, which the database's "
-        'REST API does not have. Use the SQL path '
-        '(spring.supabase.db.url), or keep the children as an entity with '
-        'a repository of its own',
+        '${entity.type} has a @MappedCollection: a root and its children '
+        'are written together, in a transaction, and every call of the '
+        "database's REST API is a transaction of its own. Write the "
+        'aggregate in one database function called with @Procedure, keep '
+        'the children as an entity with a repository of its own, or use '
+        'the SQL path (spring.supabase.db.url)',
       );
     }
+  }
+
+  // The collections of children of [entity]: one level, as on the SQL
+  // path.
+  List<_Collection> _children(PersistentEntity<Object> entity) =>
+      _collections.putIfAbsent(
+        entity,
+        () => [
+          for (final property in entity.properties)
+            if (property.isMappedCollection)
+              _Collection.of(entity, property, namingStrategy),
+        ],
+      );
+
+  // What a read of [entity] asks for besides its filters: every column,
+  // the children embedded under the names of their properties and the
+  // lists in the order of their keys. Nothing for an entity without
+  // children: every column is the API's default.
+  List<MapEntry<String, String>> _reading(PersistentEntity<Object> entity) {
+    final children = _children(entity);
+    if (children.isEmpty) {
+      return const [];
+    }
+    return [
+      MapEntry('select', ['*', for (final c in children) c.embedded].join(',')),
+      for (final collection in children)
+        if (collection.ordering case final order?)
+          MapEntry('${collection.property.name}.order', order),
+    ];
+  }
+
+  // What a read of [entity] for [projection] asks for: its columns under
+  // the names of their properties, the collections of children it takes
+  // embedded with what it reads of a child (every column for the child
+  // itself; the key too for a map), the lists in the order of their keys.
+  List<MapEntry<String, String>> _projecting(
+    PersistentEntity<Object> entity,
+    EntityProjection projection,
+  ) {
+    String columns(
+      Iterable<PersistentProperty> properties, {
+      String? keyColumn,
+    }) => [
+      for (final property in properties)
+        if (property.name == property.columnName)
+          property.columnName
+        else
+          '${property.name}:${property.columnName}',
+      ?keyColumn,
+    ].join(',');
+
+    final children = [
+      for (final collection in _children(entity))
+        if (projection.children.containsKey(collection.property)) collection,
+    ];
+    final select = [
+      if (projection.properties.isNotEmpty) columns(projection.properties),
+      for (final collection in children)
+        collection.embeddedWith(
+          switch (projection.children[collection.property]) {
+            null => '*',
+            final child => columns(
+              child.properties,
+              keyColumn: collection.isMap ? collection.keyColumn : null,
+            ),
+          },
+        ),
+    ];
+    return [
+      MapEntry('select', select.isEmpty ? '*' : select.join(',')),
+      for (final collection in children)
+        if (collection.ordering case final order?)
+          MapEntry('${collection.property.name}.order', order),
+    ];
+  }
+
+  // The children of a map ([collection]) in [value], the rows the API
+  // embedded, by key as the map's type has it.
+  Map<Object?, Map<String, Object?>> _byKey(
+    PersistentEntity<Object> root,
+    _Collection collection,
+    Object? value,
+  ) {
+    final where = '${root.type}.${collection.property.name}';
+    final keyColumn = collection.keyColumn!;
+    final keyType = (collection.property.type as MapType<Object?, Object?>).key;
+    return {
+      for (final item in value is List<Object?> ? value : const <Object?>[])
+        if (item is Map<String, Object?>)
+          (item[keyColumn] == null
+                  ? null
+                  : converter.fromColumnValue(
+                      item[keyColumn],
+                      keyType,
+                      where: '$where key',
+                    )):
+              item,
+    };
+  }
+
+  // The aggregate of [entity] in [row], with the children [row] carries
+  // under the names of the properties.
+  T _read<T extends Object>(
+    PersistentEntity<T> entity,
+    Map<String, Object?> row,
+  ) {
+    final children = _children(entity);
+    if (children.isEmpty) {
+      return converter.read<T>(entity, row);
+    }
+    return converter.read<T>(
+      entity,
+      row,
+      children: {
+        for (final collection in children)
+          collection.property.name: _childrenIn(
+            entity,
+            collection,
+            row[collection.property.name],
+          ),
+      },
+    );
+  }
+
+  // The children of one root as its collection holds them: a list in the
+  // order of its key column, a map by key, a set; [value] is what the API
+  // embedded (or what [_loadChildren] read).
+  Object _childrenIn(
+    PersistentEntity<Object> root,
+    _Collection collection,
+    Object? value,
+  ) {
+    final where = '${root.type}.${collection.property.name}';
+    final rows = switch (value) {
+      null => const <Map<String, Object?>>[],
+      final List<Object?> list => [
+        for (final item in list)
+          if (item is Map<String, Object?>)
+            item
+          else
+            throw MappingException(
+              '$where: the REST API gave $item, not the row of a child',
+            ),
+      ],
+      _ => throw MappingException(
+        '$where: the REST API gave $value, not the rows of the children '
+        '(an embedded resource under the name of the property)',
+      ),
+    };
+    final keyColumn = collection.keyColumn;
+    if (keyColumn == null) {
+      return [
+        for (final row in rows) converter.read<Object>(collection.entity, row),
+      ];
+    }
+    if (rows.isNotEmpty && !rows.first.containsKey(keyColumn)) {
+      throw MappingException(
+        '$where: the rows of the children have no column $keyColumn (the '
+        '${collection.isMap ? 'key' : 'position'} of a child)',
+      );
+    }
+    final keyType = collection.isMap
+        ? (collection.property.type as MapType<Object?, Object?>).key
+        : null;
+    final keyed = [
+      for (final row in rows)
+        (
+          keyType == null || row[keyColumn] == null
+              ? row[keyColumn]
+              : converter.fromColumnValue(
+                  row[keyColumn],
+                  keyType,
+                  where: '$where key',
+                ),
+          converter.read<Object>(collection.entity, row),
+        ),
+    ];
+    if (collection.isMap) {
+      return {for (final (key, child) in keyed) key: child};
+    }
+    keyed.sort((a, b) => _comparePositions(a.$1, b.$1));
+    return [for (final (_, child) in keyed) child];
+  }
+
+  // The children of the roots [rootIds] in [collection], by root id as
+  // the API gives it: one request per chunk of ids.
+  Future<Map<Object?, List<Map<String, Object?>>>> _loadChildren(
+    _Collection collection,
+    List<Object?> rootIds,
+  ) async {
+    final byRoot = <Object?, List<Map<String, Object?>>>{};
+    final distinct = rootIds.toSet().toList();
+    for (var start = 0; start < distinct.length; start += _idsPerRequest) {
+      final chunk = distinct.sublist(
+        start,
+        start + _idsPerRequest > distinct.length
+            ? distinct.length
+            : start + _idsPerRequest,
+      );
+      final rows = await _rows(
+        HttpMethod.get,
+        collection.entity,
+        query: [
+          MapEntry(collection.reverseColumn, 'in.${_query.list(chunk)}'),
+          if (collection.ordering case final order?) MapEntry('order', order),
+        ],
+      );
+      for (final row in rows) {
+        (byRoot[row[collection.reverseColumn]] ??= []).add(row);
+      }
+    }
+    return byRoot;
+  }
+
+  // How many ids one request of [_loadChildren] names: its URL stays
+  // short.
+  static const _idsPerRequest = 100;
+
+  // Positions as the API gives them (numbers), nulls last.
+  static int _comparePositions(Object? a, Object? b) => switch ((a, b)) {
+    (final num x, final num y) => x.compareTo(y),
+    (null, null) => 0,
+    (null, _) => 1,
+    (_, null) => -1,
+    _ => '$a'.compareTo('$b'),
+  };
+
+  // The rows of [query] from the [first] on, at most [limit] of them, in
+  // [order]. The API cuts an answer at its "Max rows" and says nothing:
+  // one that long, when more was asked for, is read again in windows, in
+  // an order that is the same in each of them (the id last).
+  Future<List<Map<String, Object?>>> _readOn(
+    PersistentEntity<Object> entity,
+    List<MapEntry<String, String>> query, {
+    String? order,
+    int first = 0,
+    int? limit,
+  }) async {
+    Future<List<Map<String, Object?>>> window(
+      String? order,
+      int offset,
+      int? limit,
+    ) => _rows(
+      HttpMethod.get,
+      entity,
+      query: [
+        ...query,
+        if (order != null) MapEntry('order', order),
+        if (offset > 0) MapEntry('offset', '$offset'),
+        if (limit != null) MapEntry('limit', '$limit'),
+      ],
+    );
+
+    var rows = await window(order, first, limit);
+    if (maxRows <= 0 ||
+        rows.length < maxRows ||
+        (limit != null && rows.length >= limit)) {
+      return rows;
+    }
+    final id = entity.idProperty?.columnName;
+    if (id == null) {
+      throw InvalidDataAccessApiUsageException(
+        'The ${entity.type} has no id, and the REST API returned '
+        '${rows.length} rows, as many as it returns at most '
+        '(spring.supabase.db.max-rows): the rest cannot be read in a '
+        'stable order. Ask for a window (a limit), or use the SQL path '
+        '(spring.supabase.db.url)',
+      );
+    }
+    final stable = order == null
+        ? id
+        : order.split(',').any((o) => o.split('.').first == id)
+        ? order
+        : '$order,$id';
+    if (stable != order) {
+      rows = await window(stable, first, limit);
+    }
+    while (rows.length >= maxRows && (limit == null || rows.length < limit)) {
+      final next = await window(
+        stable,
+        first + rows.length,
+        limit == null ? null : limit - rows.length,
+      );
+      rows.addAll(next);
+      if (next.length < maxRows) {
+        break;
+      }
+    }
+    return rows;
   }
 
   Future<List<Map<String, Object?>>> _rows(
@@ -722,4 +1174,74 @@ final class PostgrestDataStore
     final Iterable<Object?> list => [for (final item in list) _json(item)],
     _ => '$value',
   };
+}
+
+// A collection of children of an entity (a `@MappedCollection`), with the
+// columns of the children's table that tie a child to its root.
+final class _Collection {
+  _Collection._(this.property, this.entity, this.reverseColumn, this.keyColumn);
+
+  // The collection [property] of [root], its columns named by [naming] as
+  // on the SQL path.
+  factory _Collection.of(
+    PersistentEntity<Object> root,
+    PersistentProperty property,
+    NamingStrategy naming,
+  ) {
+    final child = property.childEntity!;
+    if (child.properties.any((p) => p.isMappedCollection)) {
+      throw InvalidDataAccessApiUsageException(
+        '${root.type}.${property.name}: the children ${child.type} have a '
+        'collection of their own; the REST store reads one level of '
+        'children, as the SQL path does',
+      );
+    }
+    final keyed =
+        property.type is MapType<Object?, Object?> ||
+        property.type is ListType<Object?>;
+    return _Collection._(
+      property,
+      child,
+      naming.reverseColumnName(root.tableName, property.mappedCollection),
+      keyed
+          ? naming.keyColumnName(root.tableName, property.mappedCollection)
+          : null,
+    );
+  }
+
+  // The property of the root.
+  final PersistentProperty property;
+
+  // The children.
+  final PersistentEntity<Object> entity;
+
+  // The column of the children's table holding the root's id.
+  final String reverseColumn;
+
+  // The column holding a child's position (a list) or key (a map); null
+  // for a set.
+  final String? keyColumn;
+
+  bool get isMap => property.type is MapType<Object?, Object?>;
+
+  // The children embedded in a read of the root, under the name of the
+  // property, through the foreign key of [reverseColumn]:
+  // `lines:order_lines!order_id(*)`.
+  String get embedded => embeddedWith('*');
+
+  // The same with the [columns] of a child: `lines:order_lines!order_id(…)`.
+  String embeddedWith(String columns) =>
+      '${property.name}:${entity.tableName}!$reverseColumn($columns)';
+
+  // The order of a list's children, by position; null for a map and a set.
+  String? get ordering => keyColumn != null && !isMap ? '$keyColumn.asc' : null;
+}
+
+// The values of the REST API's rows: JSON, which the entity converter
+// reads as it is.
+final class _JsonValues implements ColumnValueReader {
+  const _JsonValues();
+
+  @override
+  Object? fromDatabase(Object? value, TypeInfo<Object?> type) => value;
 }

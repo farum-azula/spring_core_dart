@@ -116,6 +116,8 @@ final supabaseAutoConfiguration = <BeanDefinition<Object>>[
       converter: r.dependency<EntityConverter>(),
       schema: r.dependency<SupabaseProperties>().db.schema,
       maxRows: r.dependency<SupabaseProperties>().db.maxRows,
+      namingStrategy:
+          r.optionalDependency<NamingStrategy>() ?? const NamingStrategy(),
       changes: _changes(r.optionalDependency<SupabaseRealtime>()),
     ),
   ),

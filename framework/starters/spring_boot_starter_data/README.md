@@ -177,6 +177,122 @@ At startup the repository still resolves `${property:default}` from the
 environment, writes the names of `{Entity}` placeholders through the mapping,
 and runs the `:#{expression}` values the build did not compile (SpEL).
 
+## Derived finds that return a class of yours (DTO projections)
+
+A derived find may return a class of the application instead of the
+entity: the class takes some of the entity's properties by name, and the
+children of a `@MappedCollection` either whole or as a class of their own
+in turn.
+
+```dart
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+
+@Table('orders')
+class PurchaseOrder {
+  PurchaseOrder({
+    required this.customer,
+    this.id,
+    this.lines = const [],
+    this.tags = const {},
+  });
+
+  @Id()
+  int? id;
+
+  String customer;
+
+  @MappedCollection()
+  List<OrderLine> lines;
+
+  @MappedCollection()
+  Set<OrderTag> tags;
+}
+
+@Table('order_lines')
+class OrderLine {
+  OrderLine({required this.sku, required this.quantity});
+
+  String sku;
+  int quantity;
+}
+
+@Table('order_tags')
+class OrderTag {
+  OrderTag({required this.label});
+
+  String label;
+}
+
+// What a list of orders shows.
+class OrderSummary {
+  OrderSummary(this.id, this.customer, this.lines, this.tags);
+
+  // The id may drop its `?`: an order the store read has one.
+  final int id;
+  final String customer;
+
+  // The lines, each made into a LineSku.
+  final List<LineSku> lines;
+
+  // The tags, whole.
+  final Set<OrderTag> tags;
+}
+
+class LineSku {
+  LineSku(this.sku);
+
+  final String sku;
+}
+
+abstract interface class Orders
+    implements ListCrudRepository<PurchaseOrder, int> {
+  Future<List<OrderSummary>> findByCustomerStartingWithOrderById(String prefix);
+
+  Future<OrderSummary?> findFirstByCustomerOrderByIdDesc(String customer);
+
+  Future<Page<OrderSummary>> findByCustomer(String customer, Pageable page);
+
+  Stream<OrderSummary> streamByCustomer(String customer);
+}
+```
+
+Every return type of a find takes the class: one (nullable or not), a
+`List`, a `Set`, an `Iterable`, a `Stream`, a `Page` or a `Slice` of it.
+The build checks the class against the entity, and each mistake joins the
+other problems of the repository in one build error:
+
+- each property of the class (what its constructor takes, or a field it
+  can set) names a property of the entity;
+- its type takes the entity's value: `String` for a `String`, `String?` or
+  `Object?` for a `String?`, never `String` for a `String?`. The `@Id` is
+  the exception: an aggregate the store read always has one;
+- a collection of children keeps its kind: a `List` for a `List`, a `Set`
+  for a `Set`, a `Map` with the same key for a `Map`; it holds the child or
+  a class that takes some of the child's properties, checked the same way;
+- the class is no entity: a find of `Orders` returns orders, not another
+  aggregate.
+
+```text
+Invalid repository Orders:
+  - Orders.findFirstByCustomerOrderByIdDesc: OrderSummary.custmer names no
+    property of PurchaseOrder: a projection takes the entity's properties
+    by name (id, customer, lines, tags)
+```
+
+How it is read depends on the store. The in-memory store and the SQL store
+read the aggregates whole and make each into the class. A store that can
+read only some columns (a `ProjectingDataStore`, such as the REST store of
+`spring_boot_starter_supabase`) asks only for what the class takes: its
+columns, and the columns of the children it takes. With `@Lock` the
+aggregates are read whole, locked, then made into the class. The
+`RepositoryOperations` calls of the generated class are `listAs`, `setAs`,
+`oneAs`, `singleAs`, `streamAs`, `pageAs` and `sliceAs`, with the class as
+`projection: const ClassType<OrderSummary>()`.
+
+Spring Data has these as class-based projections (DTOs) of query methods.
+Interface-based projections and a find that takes the class as a parameter
+(dynamic projections) are not here.
+
 ## References, foreign keys and unique keys
 
 Aggregates reference each other by id, in one of two ways:
@@ -1180,6 +1296,93 @@ and has conditions only. Any other return type is a build error.
 `stream…By` keeps its meaning (the result once, as a stream).
 `CriteriaMatcher` tests an instance or a row against a `Criteria` without
 a database.
+
+**A store's own queries.** A store with a query language of its own (the
+REST API of `spring_boot_starter_supabase`, a document database) gives it
+an annotation marked `@QueryAnnotation` with the store's name, as `@Query`
+is the annotation of SQL, and implements `StoreQueryDataStore`:
+
+```dart
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+
+@QueryAnnotation('documents')
+class DocumentQuery {
+  const DocumentQuery(this.value);
+
+  final String value;
+}
+
+// The reads and writes of the store are those of any DataStore (left
+// abstract here); what it adds is its query language.
+abstract class DocumentStore implements StoreQueryDataStore {
+  @override
+  String get name => 'documents';
+
+  @override
+  bool runsStoreQuery(StoreQueryMethod method) =>
+      method.annotation is DocumentQuery;
+
+  // What is wrong with a method, found when the repository is created.
+  @override
+  List<String> storeQueryProblems(
+    String where,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+  ) => [
+    if ((method.annotation as DocumentQuery).value.trim().isEmpty)
+      '$where: @DocumentQuery has no text',
+  ];
+
+  // The rows of the text, with the arguments by the names of the
+  // parameters.
+  @override
+  Future<List<Map<String, Object?>>> runStoreQuery(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments,
+  ) async => [
+    {'id': 1, 'title': 'Dune', 'tag': arguments['tag']},
+  ];
+}
+```
+
+A repository method with the annotation runs its text on that store:
+
+```dart
+@Table('notes')
+class Note {
+  Note({required this.title, required this.tag, this.id});
+
+  @Id()
+  int? id;
+
+  String title;
+  String tag;
+}
+
+@UseStore('documents')
+abstract interface class Notes implements DataRepository<Note, int> {
+  @DocumentQuery('tag = :tag')
+  Future<List<Note>> byTag(String tag);
+
+  @DocumentQuery('tag = :tag')
+  Stream<Note> streamByTag(String tag);
+}
+```
+
+The generated class gives the method a constant `StoreQueryMethod` (the
+annotation, the parameters, the shape of the result) and calls
+`operations.storeQuery` or `storeQueryStream`; the rows are read as the
+rows of a `@Query` are: the entity (with its children, through
+`RowReadingDataStore.readAggregates` when the store is one), a class of
+yours, a single column; as a `List`, a `Set`, a `Stream` or one value.
+The build refuses a method with two store queries, one with `@Query`,
+`@Procedure`, `@Modifying` or `@Lock` beside it, a `Pageable` or `Sort`
+parameter (the text has its own window and order), a `Page` or a `Slice`,
+and, when it knows the repository's store, a repository on another store
+than the annotation's. When the repository is created, the store says what
+is wrong with each method (`storeQueryProblems`), in one error with the
+repository's other problems.
 
 ## Testing: `@DataTest`
 

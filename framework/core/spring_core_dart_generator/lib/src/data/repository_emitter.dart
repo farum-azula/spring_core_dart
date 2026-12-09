@@ -66,6 +66,10 @@ extension _RepositoryEmitter on DataEmitter {
       for (final method in model.methods)
         if (method is ProcedureMethodModel) method,
     ];
+    final storeQueries = [
+      for (final method in model.methods)
+        if (method is StoreQueryMethodModel) method,
+    ];
     // `this.operations`, so a parameter called `operations` cannot hide it.
     final operations = refer('this').property('operations');
     // `r.dependency<RepositoryFactory>().operations<T, ID>(r'X', ...)`.
@@ -89,13 +93,26 @@ extension _RepositoryEmitter on DataEmitter {
               'functions': literalList([
                 for (final function in functions) refer(_staticName(function)),
               ]),
+            if (storeQueries.isNotEmpty)
+              'storeQueries': literalList([
+                for (final query in storeQueries) refer(_staticName(query)),
+              ]),
             if (model.requirements.isNotEmpty)
               'requirements': literalConstList([
                 for (final need in model.requirements)
-                  _data('StoreRequirement').constInstance([
-                    emission.string(need.method!),
-                    _data('DataStoreCapability').property(need.capability.name),
-                  ]),
+                  _data('StoreRequirement').constInstance(
+                    [
+                      emission.string(need.method!),
+                      _data(
+                        'DataStoreCapability',
+                      ).property(need.capability.name),
+                    ],
+                    {
+                      if (need.usedBy case final usedBy?)
+                        'usedBy': emission.string(usedBy),
+                      if (need.fix case final fix?) 'fix': emission.string(fix),
+                    },
+                  ),
               ]),
           },
           [entity, id],
@@ -138,6 +155,7 @@ extension _RepositoryEmitter on DataEmitter {
                 ),
                 QueryMethodModel() => _queryField(method, element),
                 ProcedureMethodModel() => _procedureField(method, element),
+                StoreQueryMethodModel() => _storeQueryField(method, element),
                 LockedMethodModel() => null,
               },
           ].nonNulls,
@@ -182,6 +200,12 @@ extension _RepositoryEmitter on DataEmitter {
                   operations,
                   element,
                 ),
+                StoreQueryMethodModel() => _resultCall(
+                  method.isStream ? 'storeQueryStream' : 'storeQuery',
+                  method,
+                  operations,
+                  element,
+                ),
                 DerivedMethodModel() => _derivedCall(
                   method,
                   operations,
@@ -193,8 +217,8 @@ extension _RepositoryEmitter on DataEmitter {
     );
   }
 
-  // The static field holding the `PartTree`, `QueryMethod` or `ProcedureMethod`
-  // of [method].
+  // The static field holding the `PartTree`, `QueryMethod`,
+  // `ProcedureMethod` or `StoreQueryMethod` of [method].
   String _staticName(RepositoryMethodModel method) => '_${method.member.name}';
 
   // The `QueryMethod` of [method]: a constant, unless the type of what a
@@ -285,6 +309,43 @@ extension _RepositoryEmitter on DataEmitter {
     );
   }
 
+  // The `StoreQueryMethod` of [method]: a constant, unless the type of
+  // what a row becomes needs code (an enum with `@JsonValue`).
+  Field _storeQueryField(StoreQueryMethodModel method, Element element) {
+    final member = method.member;
+    final info = method.element == null
+        ? null
+        : emission.typeInfo(method.element!, element);
+    return Field(
+      (f) => f
+        ..static = true
+        ..modifier = info?.$2 == false
+            ? FieldModifier.final$
+            : FieldModifier.constant
+        ..name = _staticName(method)
+        ..assignment = _data('StoreQueryMethod')
+            .newInstance(
+              [
+                emission.string(member.name),
+                emission.constant(method.annotation, element),
+              ],
+              {
+                'store': emission.string(method.store),
+                'annotationName': emission.string(method.annotationName),
+                if (member.parameters.isNotEmpty)
+                  'parameters': literalConstList([
+                    for (final parameter in member.parameters)
+                      emission.string(parameter.name),
+                  ]),
+                if (method.element != null && method.shape != ResultShape.list)
+                  'shape': _data('QueryShape').property(method.shape.name),
+                if (info != null) 'element': info.$1,
+              },
+            )
+            .code,
+    );
+  }
+
   // The `expressions` of [method], one for each `:#{...}`: `null` for an
   // expression the starter interprets, else a function of the arguments and
   // the `QueryExpressionContext`, `(arguments, context) => ...`.
@@ -359,8 +420,14 @@ extension _RepositoryEmitter on DataEmitter {
     final paged =
         method.operation == DerivedOperation.page ||
         method.operation == DerivedOperation.slice;
+    final projection = method.projection;
+    // A DTO projection: `listAs<Card>(…, projection: const ClassType<Card>())`.
     return operations
-        .property(method.operation.name)
+        .property(
+          projection == null
+              ? method.operation.name
+              : '${method.operation.name}As',
+        )
         .call(
           [
             refer(_staticName(method)),
@@ -368,6 +435,8 @@ extension _RepositoryEmitter on DataEmitter {
             if (paged) refer(method.pageable!),
           ],
           {
+            if (projection != null)
+              'projection': emission.typeInfo(projection, element).$1,
             if (method.sort case final sort?) 'sort': refer(sort),
             if (!paged)
               if (method.pageable case final pageable?)
@@ -375,6 +444,7 @@ extension _RepositoryEmitter on DataEmitter {
             if (method.lock case final lock?)
               'lock': emission.constant(lock, element),
           },
+          [?(projection == null ? null : emission.type(projection, element))],
         );
   }
 

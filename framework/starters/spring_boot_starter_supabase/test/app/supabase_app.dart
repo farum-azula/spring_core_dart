@@ -163,6 +163,86 @@ abstract interface class Todos implements ListCrudRepository<Todo, int> {
 @UseStore('supabase')
 abstract interface class Notes implements ListCrudRepository<Note, String> {}
 
+/// An aggregate: its instruments are rows of `instruments` that name it
+/// in `section_id`, in the order of `position`.
+@Table('sections')
+class Section {
+  Section({required this.name, this.instruments = const [], this.id});
+
+  @Id()
+  int? id;
+
+  String name;
+
+  @MappedCollection(idColumn: 'section_id', keyColumn: 'position')
+  List<Instrument> instruments;
+}
+
+/// A child of [Section].
+@Table('instruments')
+class Instrument {
+  Instrument({required this.name, required this.family});
+
+  String name;
+  String family;
+}
+
+/// A projection of [Section]: its name and its instruments' names.
+class SectionCard {
+  SectionCard(this.name, this.instruments);
+
+  final String name;
+  final List<InstrumentName> instruments;
+}
+
+/// A projection of [Instrument].
+class InstrumentName {
+  InstrumentName(this.name);
+
+  final String name;
+}
+
+/// An aggregate over the REST API: read with its children, written by a
+/// database function, so the repository has no CRUD writes.
+@UseStore('supabase')
+abstract interface class Sections implements DataRepository<Section, int> {
+  Future<Section?> findById(int id);
+
+  Future<List<Section>> findByNameStartingWithOrderByName(String prefix);
+
+  Future<List<SectionCard>> findAllByOrderByName();
+
+  Future<SectionCard?> findFirstByName(String name);
+
+  Future<Page<SectionCard>> findByNameNot(String name, Pageable pageable);
+
+  @PostgrestQuery(
+    'select=*,instruments:instruments!section_id(*)'
+    '&name=in.:names&order=name.asc',
+  )
+  Future<List<Section>> named(List<String> names);
+
+  @PostgrestQuery(
+    'select=name,instruments:instruments!section_id(name)'
+    '&instruments.family=eq.:family&instruments.order=position.asc'
+    '&order=name.asc',
+  )
+  Future<List<SectionCard>> withFamily(String family);
+
+  @PostgrestQuery('select=name&id=eq.:id')
+  Future<String?> nameOf(int id);
+
+  @PostgrestQuery('id=gt.:after&order=id.asc')
+  Future<List<Section>> after(int after);
+
+  @PostgrestQuery('name=eq.:name')
+  Stream<Section> streamNamed(String? name);
+
+  // A child written by a database function, at the end of its list.
+  @Procedure('add_instrument')
+  Future<void> addInstrument(int sectionId, String name, String family);
+}
+
 @StorageBucket(r'${app.buckets.avatars:avatars}')
 abstract interface class Avatars {
   @Upload('#{authentication.name}/avatar.png', upsert: true)

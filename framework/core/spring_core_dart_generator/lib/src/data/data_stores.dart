@@ -73,14 +73,23 @@ enum StoreCapability {
 /// `StoreRequirement`, and checked by the build against the store when it
 /// knows it.
 final class StoreNeed {
-  /// The method [method] needs [capability].
-  const StoreNeed(this.method, this.capability);
+  /// The method [method] needs [capability]; [usedBy] and [fix] are the
+  /// words of the error when the capability's own do not fit.
+  const StoreNeed(this.method, this.capability, {this.usedBy, this.fix});
 
   /// The name of the method; null for the interface itself.
   final String? method;
 
   /// What it needs.
   final StoreCapability capability;
+
+  /// What of the method needs it, when it is not the capability's
+  /// annotation (`@Transactional`).
+  final String? usedBy;
+
+  /// What to do without it, besides the store's own fix, when the
+  /// capability's fix does not fit.
+  final String? fix;
 }
 
 /// A store as its package describes it to the build.
@@ -340,9 +349,12 @@ final class DataStoreBuild {
     }
     final text = texts[need.capability];
     final where = need.method == null ? typeName : '$typeName.${need.method}';
-    return '$where: ${text?.usedBy ?? need.capability.name} needs '
-        '${text?.need ?? 'a store with ${need.capability.name}'}, and the '
-        '${store.name} store is none: ${_fix(store, need.capability)}';
+    final fix = need.fix == null
+        ? _fix(store, need.capability)
+        : [?store.fixes[need.capability], need.fix].join(', or ');
+    return '$where: ${need.usedBy ?? text?.usedBy ?? need.capability.name} '
+        'needs ${text?.need ?? 'a store with ${need.capability.name}'}, and '
+        'the ${store.name} store is none: $fix';
   }
 
   /// The problem of the property [where] (`Entity.property`) declared as

@@ -59,6 +59,7 @@ export 'src/auth/supabase_session.dart';
 export 'src/auth/supabase_user.dart';
 export 'src/cache/supabase_cache.dart';
 export 'src/config/supabase_properties.dart';
+export 'src/data/postgrest_criteria.dart';
 export 'src/data/postgrest_data_store.dart';
 export 'src/data/postgrest_query.dart';
 export 'src/data/supabase_rls.dart';

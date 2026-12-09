@@ -11,6 +11,7 @@ import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
+import 'package:spring_boot_starter_data/src/repository/query/store_query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/repository_operations.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 import 'package:spring_boot_starter_data/src/store/data_store_capabilities.dart';
@@ -202,8 +203,9 @@ final class RepositoryFactory {
 
   /// The operations of the repository [typeName] for aggregates of type [T]
   /// with ids of type [ID]: the interface's [annotations] choose the store,
-  /// its `@Query` methods ([queries]) and `@Procedure` methods ([functions])
-  /// are compiled and checked, and what its other methods need of the store
+  /// its `@Query` methods ([queries]), `@Procedure` methods ([functions])
+  /// and methods with a store's own query annotation ([storeQueries]) are
+  /// compiled and checked, and what its other methods need of the store
   /// ([requirements]: a `@Lock`, a `@Transactional`, a stream of changes)
   /// is compared with what the store has. A `@Transactional` among
   /// [annotations] is a requirement of the interface itself.
@@ -229,6 +231,7 @@ final class RepositoryFactory {
     List<Object> annotations = const [],
     List<QueryMethod> queries = const [],
     List<ProcedureMethod> functions = const [],
+    List<StoreQueryMethod> storeQueries = const [],
     List<StoreRequirement> requirements = const [],
   }) {
     final problems = <String>[];
@@ -267,6 +270,7 @@ final class RepositoryFactory {
       events: events,
       queries: queries,
       functions: functions,
+      storeQueries: storeQueries,
       requirements: [
         if (annotations.whereType<Transactional>().isNotEmpty)
           const StoreRequirement.ofInterface(DataStoreCapability.transactions),

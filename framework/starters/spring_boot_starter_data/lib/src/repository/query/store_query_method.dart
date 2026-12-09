@@ -1,0 +1,220 @@
+import 'dart:async';
+
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_data/src/exceptions.dart';
+import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
+import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
+import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
+import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
+import 'package:spring_boot_starter_data/src/repository/query/query_result_mapper.dart';
+import 'package:spring_boot_starter_data/src/store/data_store.dart';
+import 'package:spring_boot_starter_data/src/store/function_data_store.dart';
+import 'package:spring_boot_starter_data/src/store/store_query_data_store.dart';
+
+/// What the run time needs to know of a method annotated with a store's
+/// own query annotation (one that carries `@QueryAnnotation`): the
+/// annotation, the store that runs it, the parameters, the shape of the
+/// result.
+///
+/// The build writes one for each such method of a repository and hands
+/// them to `RepositoryFactory.operations` as its `storeQueries`; the
+/// generated method calls `RepositoryOperations.storeQuery` (or
+/// `storeQueryStream`) with it.
+///
+/// ```dart
+/// // For: @PostgrestQuery('select=*&tag=eq.:tag')
+/// //      Future<List<Note>> byTag(String tag);
+/// static const _byTag = StoreQueryMethod(
+///   r'byTag',
+///   PostgrestQuery(r'select=*&tag=eq.:tag'),
+///   store: r'supabase',
+///   annotationName: r'PostgrestQuery',
+///   parameters: [r'tag'],
+///   element: ClassType<Note>(),
+/// );
+/// ```
+///
+/// Spring (Java): the `QueryMethod` a store module's `RepositoryQuery` is
+/// made from.
+final class StoreQueryMethod {
+  /// The method [name] annotated with [annotation], which the store
+  /// [store] runs; [annotationName] names the annotation's class in
+  /// messages.
+  ///
+  /// [parameters] are the names of the method's parameters, in order.
+  /// [shape] is the shape of the result (`list`, `set`, `stream` or
+  /// `single`) and [element] the type of what one row becomes (the type
+  /// itself for a single result); a method that returns nothing
+  /// (`Future<void>`) has no [element].
+  const StoreQueryMethod(
+    this.name,
+    this.annotation, {
+    required this.store,
+    required this.annotationName,
+    this.parameters = const [],
+    this.shape = QueryShape.list,
+    this.element,
+  });
+
+  /// The name of the method.
+  final String name;
+
+  /// The store's annotation, as the method carries it.
+  final Object annotation;
+
+  /// The name of the store that runs it (`@QueryAnnotation`'s).
+  final String store;
+
+  /// The name of the annotation's class, for messages: `PostgrestQuery`.
+  final String annotationName;
+
+  /// The names of the parameters, in order.
+  final List<String> parameters;
+
+  /// The shape of the result.
+  final QueryShape shape;
+
+  /// The type of what one row becomes; null for a method that returns
+  /// nothing.
+  final TypeInfo<Object?>? element;
+
+  @override
+  String toString() => 'StoreQueryMethod($name)';
+}
+
+/// Runs a repository method's store query: the store's own text, given to
+/// the store with the method's arguments by the names of its parameters,
+/// its rows read as the rows of a `@Query` are (the same
+/// [QueryResultMapper]).
+///
+/// What depends on the run time is checked when the repository is created
+/// ([compile]) and reported with its other problems: the repository's
+/// store runs the annotation, the store finds nothing wrong with the
+/// method, the result can be built from rows, the shape is one a list of
+/// rows has (not a `Page` or a `Slice`).
+///
+/// Spring (Java): a store module's `RepositoryQuery`
+/// (`StringBasedMongoQuery` for the `@Query` of Spring Data MongoDB).
+final class StoreQuery {
+  StoreQuery._(
+    this._where,
+    this._store,
+    this._entity,
+    this._method,
+    this._result,
+    this._translateError,
+  );
+
+  /// Compiles the store query of [method] on [entity] for [store], or
+  /// returns null after adding to [problems] every mistake found.
+  ///
+  /// [translateError] wraps what a stream fails with in a
+  /// `DataAccessException`; [introspector] and [mappingContext] describe
+  /// the classes the rows become.
+  static StoreQuery? compile({
+    required String typeName,
+    required StoreQueryMethod method,
+    required PersistentEntity<Object> entity,
+    required DataStore store,
+    required EntityConverter converter,
+    required DataAccessException Function(Object error) translateError,
+    required List<String> problems,
+    Introspector? introspector,
+    RelationalMappingContext? mappingContext,
+  }) {
+    final where = '$typeName.${method.name}';
+    if (store is! StoreQueryDataStore || !store.runsStoreQuery(method)) {
+      problems.add(
+        '$where: @${method.annotationName} is a query of the ${method.store} '
+        'store, and $typeName is on the ${store.name} store: put the '
+        "repository on that store (@UseStore('${method.store}')), or write "
+        'the query for this one (@Query, a derived query)',
+      );
+      return null;
+    }
+    final before = problems.length;
+    if (method.shape == QueryShape.page || method.shape == QueryShape.slice) {
+      problems.add(
+        '$where: @${method.annotationName} cannot return a '
+        '${method.shape.name}: return a List, and give the query its window',
+      );
+    }
+    final result = QueryResultMapper.of(
+      where: where,
+      element: method.element,
+      entity: entity,
+      converter: converter,
+      introspector: introspector ?? converter.introspector,
+      problems: problems,
+      reader: switch (store) {
+        final RowReadingDataStore reading => reading.valueReader,
+        _ => null,
+      },
+      mappingContext: mappingContext,
+    );
+    problems.addAll(store.storeQueryProblems(where, method, entity));
+    if (problems.length > before) {
+      return null;
+    }
+    return StoreQuery._(where, store, entity, method, result, translateError);
+  }
+
+  final String _where;
+  final StoreQueryDataStore _store;
+  final PersistentEntity<Object> _entity;
+  final StoreQueryMethod _method;
+  final QueryResultMapper _result;
+  final DataAccessException Function(Object error) _translateError;
+
+  /// Whether the method returns a `Stream` (its [call] returns the stream
+  /// itself, not a `Future`).
+  bool get isStream => _method.shape == QueryShape.stream;
+
+  /// Runs the query with the method's [arguments]: a `Future` of the
+  /// result, or for a `Stream` method the stream (which runs the query
+  /// when listened to).
+  Object? call(List<Object?> arguments) {
+    if (isStream) {
+      return _result.shaper.streamOf(_stream(arguments));
+    }
+    return _run(arguments);
+  }
+
+  Stream<Object?> _stream(List<Object?> arguments) async* {
+    try {
+      yield* Stream<Object?>.fromIterable(await _rows(arguments));
+    } on DataAccessException {
+      rethrow;
+    } on Exception catch (error, stackTrace) {
+      Error.throwWithStackTrace(_translateError(error), stackTrace);
+    }
+  }
+
+  Future<Object?> _run(List<Object?> arguments) async {
+    if (_method.element == null) {
+      await _query(arguments);
+      return null;
+    }
+    return _result.shaped(_method.shape, await _rows(arguments));
+  }
+
+  Future<List<Map<String, Object?>>> _query(List<Object?> arguments) {
+    final names = _method.parameters;
+    if (arguments.length != names.length) {
+      throw InvalidDataAccessApiUsageException(
+        '$_where: ${arguments.length} argument(s) for ${names.length} '
+        'parameter(s)',
+      );
+    }
+    return _store.runStoreQuery(_method, _entity, {
+      for (final (index, name) in names.indexed) name: arguments[index],
+    });
+  }
+
+  // What each row of the query's result becomes.
+  Future<List<Object?>> _rows(List<Object?> arguments) async =>
+      await _result.readRows(await _query(arguments), _entity, _store);
+
+  @override
+  String toString() => 'StoreQuery($_where)';
+}

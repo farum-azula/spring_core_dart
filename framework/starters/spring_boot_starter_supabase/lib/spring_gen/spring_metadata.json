@@ -276,7 +276,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 172,
+      "line": 174,
       "injects": [],
       "members": [
         {
@@ -329,7 +329,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 213,
+      "line": 215,
       "injects": [],
       "members": [
         {
@@ -430,7 +430,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 200,
+      "line": 202,
       "injects": [],
       "members": [
         {
@@ -488,7 +488,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 188,
+      "line": 190,
       "injects": [],
       "members": [
         {
@@ -1123,7 +1123,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 237,
+      "line": 239,
       "injects": [],
       "members": [
         {
@@ -1169,7 +1169,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 247,
+      "line": 249,
       "injects": [],
       "members": [
         {
@@ -1261,7 +1261,10 @@
         "PostgrestDataStore",
         "FunctionDataStore",
         "DataStore",
-        "ChangeStreamDataStore"
+        "ChangeStreamDataStore",
+        "RowReadingDataStore",
+        "StoreQueryDataStore",
+        "ProjectingDataStore"
       ],
       "scope": "singleton",
       "primary": false,
@@ -1399,6 +1402,20 @@
           ]
         },
         {
+          "name": "findProjected",
+          "kind": "method",
+          "type": "Future<List<Map<String, Object?>>>",
+          "parameters": [
+            "PersistentEntity<T> entity",
+            "EntityProjection projection",
+            "{Criteria? criteria}",
+            "{Sort sort}",
+            "{int? offset}",
+            "{int? limit}",
+            "{bool distinct}"
+          ]
+        },
+        {
           "name": "http",
           "kind": "field",
           "type": "SupabaseHttp"
@@ -1423,9 +1440,51 @@
           "type": "String"
         },
         {
+          "name": "namingStrategy",
+          "kind": "field",
+          "type": "NamingStrategy"
+        },
+        {
+          "name": "readAggregates",
+          "kind": "method",
+          "type": "Future<List<T>>",
+          "parameters": [
+            "PersistentEntity<T> entity",
+            "List<JdbcRow> rows"
+          ]
+        },
+        {
+          "name": "runStoreQuery",
+          "kind": "method",
+          "type": "Future<List<Map<String, Object?>>>",
+          "parameters": [
+            "StoreQueryMethod method",
+            "PersistentEntity<Object> entity",
+            "Map<String, Object?> arguments"
+          ]
+        },
+        {
+          "name": "runsStoreQuery",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "StoreQueryMethod method"
+          ]
+        },
+        {
           "name": "schema",
           "kind": "field",
           "type": "String?"
+        },
+        {
+          "name": "storeQueryProblems",
+          "kind": "method",
+          "type": "List<String>",
+          "parameters": [
+            "String where",
+            "StoreQueryMethod method",
+            "PersistentEntity<Object> entity"
+          ]
         },
         {
           "name": "update",
@@ -1436,6 +1495,11 @@
             "T instance",
             "{Object? expectedVersion}"
           ]
+        },
+        {
+          "name": "valueReader",
+          "kind": "getter",
+          "type": "ColumnValueReader"
         }
       ]
     },
@@ -1549,7 +1613,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 231,
+      "line": 233,
       "injects": [],
       "members": [
         {
@@ -1668,7 +1732,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 122,
+      "line": 124,
       "injects": [],
       "members": [
         {
@@ -1821,7 +1885,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 157,
+      "line": 159,
       "injects": [],
       "members": [
         {

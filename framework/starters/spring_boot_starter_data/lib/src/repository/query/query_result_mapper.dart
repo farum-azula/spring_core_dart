@@ -10,6 +10,8 @@ import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/result_shaper.dart';
+import 'package:spring_boot_starter_data/src/store/data_store.dart';
+import 'package:spring_boot_starter_data/src/store/function_data_store.dart';
 
 /// What one row of a query method's result becomes.
 enum QueryResultKind {
@@ -210,6 +212,50 @@ final class QueryResultMapper {
       introspector: introspector,
       introspection: introspector.forType(element.type),
     ).call;
+  }
+
+  /// What each of [rows] (by column, as [store] gives them: the rows of a
+  /// function, of a store's own query) becomes: the aggregates of
+  /// [entity], whole (read by the store when it is a
+  /// [RowReadingDataStore], with the children the rows do not carry), else
+  /// one value per row by the [rowMapper].
+  Future<List<Object?>> readRows(
+    List<Map<String, Object?>> rows,
+    PersistentEntity<Object> entity,
+    DataStore store,
+  ) async {
+    final resultSet = _resultSet(rows);
+    if (kind == QueryResultKind.entity) {
+      return switch (store) {
+        final RowReadingDataStore reader => await reader.readAggregates<Object>(
+          entity,
+          resultSet,
+        ),
+        _ => [for (final row in resultSet) converter.read(entity, row.toMap())],
+      };
+    }
+    final mapper = rowMapper();
+    return [for (final row in resultSet) mapper(row)];
+  }
+
+  // The rows as a result set: rows with the same columns share their list
+  // of columns, as the rows of a driver do (the mappers plan once for it).
+  static List<JdbcRow> _resultSet(List<Map<String, Object?>> rows) {
+    List<String>? columns;
+    return [
+      for (final row in rows)
+        JdbcRow(columns = _columnsOf(row, columns), row.values.toList()),
+    ];
+  }
+
+  static List<String> _columnsOf(Map<String, Object?> row, List<String>? last) {
+    if (last != null && last.length == row.length) {
+      var index = 0;
+      if (row.keys.every((key) => key == last[index++])) {
+        return last;
+      }
+    }
+    return row.keys.toList();
   }
 
   /// The one result among [rows]: null for none when the type is

@@ -481,6 +481,65 @@ class ProcedureMethodModel extends RepositoryMethodModel {
   bool get isStream => shape == ResultShape.stream;
 }
 
+/// A method with a store's own query annotation, one whose class carries
+/// `@QueryAnnotation` (the Supabase starter's `@PostgrestQuery`): the
+/// store runs its text. The build checks the method as it checks a
+/// `@Procedure` one and tells the starter the rest with a
+/// `StoreQueryMethod`, a constant that holds the annotation, the store,
+/// the parameters and the shape of the result; the text is the store's to
+/// check.
+///
+/// ```dart
+/// // Input:
+/// @PostgrestQuery('select=*&tag=eq.:tag')
+/// Future<List<Note>> byTag(String tag);
+/// // Output:
+/// static const _byTag = StoreQueryMethod(
+///   r'byTag',
+///   PostgrestQuery(r'select=*&tag=eq.:tag'),
+///   store: r'supabase',
+///   annotationName: r'PostgrestQuery',
+///   parameters: [r'tag'],
+///   element: ClassType<Note>(),
+/// );
+/// @override
+/// Future<List<Note>> byTag(String tag) =>
+///     operations.storeQuery<List<Note>>(_byTag, [tag]);
+/// ```
+class StoreQueryMethodModel extends RepositoryMethodModel {
+  /// Creates the model of a method annotated with [annotation], a query
+  /// of the store [store].
+  StoreQueryMethodModel(
+    super.member, {
+    required this.annotation,
+    required this.store,
+    required this.annotationName,
+    required this.shape,
+    this.element,
+  });
+
+  /// The store's annotation, as the method carries it.
+  final DartObject annotation;
+
+  /// The name of the store that runs it (`@QueryAnnotation`'s).
+  final String store;
+
+  /// The name of the annotation's class: `PostgrestQuery`.
+  final String annotationName;
+
+  /// How the result is shaped; `single` for a method that returns nothing.
+  final ResultShape shape;
+
+  /// The type of what one row becomes (the element of a `List`, the type
+  /// itself for a single result); `null` for a method that returns
+  /// nothing.
+  final DartType? element;
+
+  /// Whether the method returns a `Stream` (`storeQueryStream`) instead of
+  /// a `Future` (`storeQuery`).
+  bool get isStream => shape == ResultShape.stream;
+}
+
 /// What a derived query asks of `RepositoryOperations`; each is the method
 /// of that name.
 enum DerivedOperation {
@@ -547,6 +606,7 @@ class DerivedMethodModel extends RepositoryMethodModel {
     this.sort,
     this.pageable,
     this.lock,
+    this.projection,
   });
 
   /// The method's name read as a query.
@@ -566,4 +626,9 @@ class DerivedMethodModel extends RepositoryMethodModel {
 
   /// The `@Lock` annotation, if any.
   final DartObject? lock;
+
+  /// The class a find returns instead of the entity (a DTO projection),
+  /// if any: the call is the operation's `…As` form with it
+  /// (`listAs<SectionCard>(…, projection: const ClassType<SectionCard>())`).
+  final InterfaceType? projection;
 }

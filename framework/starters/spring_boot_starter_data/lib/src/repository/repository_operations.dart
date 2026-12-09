@@ -13,14 +13,18 @@ import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
 import 'package:spring_boot_starter_data/src/query/part_tree.dart';
 import 'package:spring_boot_starter_data/src/repository/page.dart';
+import 'package:spring_boot_starter_data/src/repository/query/dto_projection.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
+import 'package:spring_boot_starter_data/src/repository/query/store_query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/string_based_jdbc_query.dart';
 import 'package:spring_boot_starter_data/src/repository/sort.dart';
 import 'package:spring_boot_starter_data/src/store/criteria_matcher.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 import 'package:spring_boot_starter_data/src/store/data_store_capabilities.dart';
+import 'package:spring_boot_starter_data/src/store/function_data_store.dart';
 import 'package:spring_boot_starter_data/src/store/jdbc/jdbc_data_store.dart';
+import 'package:spring_boot_starter_data/src/store/projecting_data_store.dart';
 import 'package:spring_boot_starter_data/src/store/row_change.dart';
 import 'package:spring_boot_starter_data/src/transaction/platform_transaction_manager.dart';
 import 'package:spring_boot_starter_data/src/transaction/transaction_definition.dart';
@@ -87,6 +91,11 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_template.da
 /// of a `@Procedure` method through a `FunctionDataStore`, in the caller's
 /// transaction when there is one, and read its rows as a `@Query`'s.
 ///
+/// **Store queries.** [storeQuery] and [storeQueryStream] run the text of a
+/// store's own query annotation (one that carries `@QueryAnnotation`, such
+/// as the Supabase starter's `@PostgrestQuery`) through the
+/// `StoreQueryDataStore` that runs it, and read its rows as a `@Query`'s.
+///
 /// **Changes.** On a `ChangeStreamDataStore`, [changes] is the stream of
 /// the committed changes that concern a derived query (the criteria the
 /// store cannot apply are applied here), and [watch] the query's result,
@@ -121,7 +130,8 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_template.da
 final class RepositoryOperations<T extends Object, ID extends Object> {
   /// The operations of the interface [typeName], which stores the
   /// aggregates of [entity] in [store]; [queries] are its `@Query` methods,
-  /// [functions] its `@Procedure` methods, and [requirements] what its other
+  /// [functions] its `@Procedure` methods, [storeQueries] the methods with
+  /// a query annotation of a store, and [requirements] what its other
   /// methods need of the store. [problems] are mistakes found before (such
   /// as an unknown store): they are reported with those of the queries,
   /// the functions and the requirements the store does not meet. Throws a
@@ -142,6 +152,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     EntityLifecycleEventDelegate? events,
     List<QueryMethod> queries = const [],
     List<ProcedureMethod> functions = const [],
+    List<StoreQueryMethod> storeQueries = const [],
     List<StoreRequirement> requirements = const [],
     List<String> problems = const [],
   }) : callbacks = callbacks ?? EntityCallbacks.none,
@@ -196,6 +207,22 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         _functions[method] = compiled;
       }
     }
+    for (final method in storeQueries) {
+      final compiled = StoreQuery.compile(
+        typeName: typeName,
+        method: method,
+        entity: entity,
+        store: store,
+        converter: converter,
+        translateError: _translate,
+        problems: found,
+        introspector: introspector,
+        mappingContext: mappingContext,
+      );
+      if (compiled != null) {
+        _storeQueries[method] = compiled;
+      }
+    }
     if (found.isNotEmpty) {
       throw StateError(
         'Invalid repository $typeName:\n'
@@ -206,7 +233,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
       'Created $typeName for ${entity.introspection.className} '
       '(${entity.tableName}) on the ${store.name} store: '
       '${_queries.length} @Query method(s), ${_functions.length} @Procedure '
-      'method(s)',
+      'method(s), ${_storeQueries.length} store query method(s)',
     );
   }
 
@@ -266,6 +293,14 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
   // The compiled @Procedure methods, by the ProcedureMethod the generated class
   // passes.
   final _functions = Map<ProcedureMethod, FunctionQuery>.identity();
+
+  // The compiled store queries, by the StoreQueryMethod the generated class
+  // passes.
+  final _storeQueries = Map<StoreQueryMethod, StoreQuery>.identity();
+
+  // The DTO projections of the derived finds, by the class, made on first
+  // use.
+  final _projections = Map<TypeInfo<Object?>, DtoProjection>.identity();
 
   // The conditions of a lookup by id.
   late final List<OrPart> _idPredicate = [
@@ -511,7 +546,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     _calledTree(tree, arguments, sort: sort);
     return _guarded(() async {
       final rows = await _rows(tree, arguments, sort: sort, lock: lock);
-      return rows.isEmpty ? null : _only(tree, rows);
+      return rows.isEmpty ? null : _only<T>(tree, rows);
     });
   }
 
@@ -536,7 +571,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
               '(return it as nullable to get null)',
         );
       }
-      return _only(tree, rows);
+      return _only<T>(tree, rows);
     });
   }
 
@@ -626,6 +661,224 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
       final hasNext = canHaveMore && rows.length > limit;
       return SliceImpl<T>(
         hasNext ? rows.sublist(0, limit) : rows,
+        pageable,
+        hasNext,
+      );
+    });
+  }
+
+  // ------------------------------------------- derived DTO projections
+  //
+  // A derived find whose method returns a class of the application instead
+  // of the entity: the same query, each match as that class
+  // ([DtoProjection]). A store that is a `ProjectingDataStore` reads only
+  // what the class takes; another reads the aggregates whole.
+
+  /// The matches of [tree] as a list of [projection] (as [list] reads
+  /// them).
+  Future<List<R>> listAs<R>(
+    PartTree tree,
+    List<Object?> arguments, {
+    required TypeInfo<R> projection,
+    Sort? sort,
+    Pageable? pageable,
+    Lock? lock,
+  }) {
+    _calledTree(tree, arguments, sort: sort, pageable: pageable);
+    return _guarded(
+      () async => [
+        for (final row in await _rowsAs(
+          projection,
+          tree,
+          arguments,
+          sort: sort,
+          pageable: pageable,
+          lock: lock,
+        ))
+          row as R,
+      ],
+    );
+  }
+
+  /// The matches of [tree] as a set of [projection] (as [set] reads them).
+  Future<Set<R>> setAs<R>(
+    PartTree tree,
+    List<Object?> arguments, {
+    required TypeInfo<R> projection,
+    Sort? sort,
+    Pageable? pageable,
+    Lock? lock,
+  }) {
+    _calledTree(tree, arguments, sort: sort, pageable: pageable);
+    return _guarded(
+      () async => {
+        for (final row in await _rowsAs(
+          projection,
+          tree,
+          arguments,
+          sort: sort,
+          pageable: pageable,
+          lock: lock,
+        ))
+          row as R,
+      },
+    );
+  }
+
+  /// The only match of [tree] as [projection], or `null` when there is
+  /// none (as [one]).
+  Future<R?> oneAs<R>(
+    PartTree tree,
+    List<Object?> arguments, {
+    required TypeInfo<R> projection,
+    Sort? sort,
+    Lock? lock,
+  }) {
+    _calledTree(tree, arguments, sort: sort);
+    return _guarded(() async {
+      final rows = await _rowsAs(
+        projection,
+        tree,
+        arguments,
+        sort: sort,
+        lock: lock,
+      );
+      return rows.isEmpty ? null : _only(tree, rows) as R;
+    });
+  }
+
+  /// The only match of [tree] as [projection] (as [single]).
+  Future<R> singleAs<R>(
+    PartTree tree,
+    List<Object?> arguments, {
+    required TypeInfo<R> projection,
+    Sort? sort,
+    Lock? lock,
+  }) {
+    _calledTree(tree, arguments, sort: sort);
+    return _guarded(() async {
+      final rows = await _rowsAs(
+        projection,
+        tree,
+        arguments,
+        sort: sort,
+        lock: lock,
+      );
+      if (rows.isEmpty) {
+        throw EmptyResultDataAccessException(
+          1,
+          message:
+              '$typeName.${tree.methodName}: no result, but the method '
+              'returns a non-null ${projection.type} (return it as nullable '
+              'to get null)',
+        );
+      }
+      return _only(tree, rows) as R;
+    });
+  }
+
+  /// The matches of [tree] as a stream of [projection], read when it is
+  /// listened to.
+  Stream<R> streamAs<R>(
+    PartTree tree,
+    List<Object?> arguments, {
+    required TypeInfo<R> projection,
+    Sort? sort,
+    Pageable? pageable,
+    Lock? lock,
+  }) async* {
+    _calledTree(tree, arguments, sort: sort, pageable: pageable);
+    final rows = await _guarded(
+      () => _rowsAs(
+        projection,
+        tree,
+        arguments,
+        sort: sort,
+        pageable: pageable,
+        lock: lock,
+      ),
+    );
+    for (final row in rows) {
+      yield row as R;
+    }
+  }
+
+  /// The page of [pageable] of the matches of [tree] as [projection], with
+  /// the total number of matches (as [page]).
+  Future<Page<R>> pageAs<R>(
+    PartTree tree,
+    List<Object?> arguments,
+    Pageable pageable, {
+    required TypeInfo<R> projection,
+    Lock? lock,
+  }) {
+    _calledTree(tree, arguments, pageable: pageable);
+    return _guarded(() async {
+      final criteria = Criteria(tree.predicate, arguments);
+      final subject = tree.subject;
+      final max = subject.maxResults;
+      final content = await _selectAs(
+        _projection(projection, tree),
+        tree,
+        criteria,
+        _Window.of(pageable, max),
+        _sortOf(tree, null, pageable),
+        lock,
+      );
+      var total = content.length;
+      if (pageable.isPaged) {
+        total = subject.distinct
+            ? (await store.find<T>(
+                entity,
+                criteria: criteria,
+                distinct: true,
+              )).length
+            : await store.count<T>(entity, criteria: criteria);
+        if (max != null && total > max) {
+          total = max;
+        }
+      }
+      return PageImpl<R>(
+        [for (final row in content) row as R],
+        pageable,
+        total,
+      );
+    });
+  }
+
+  /// The window of [pageable] of the matches of [tree] as [projection] (as
+  /// [slice]).
+  Future<Slice<R>> sliceAs<R>(
+    PartTree tree,
+    List<Object?> arguments,
+    Pageable pageable, {
+    required TypeInfo<R> projection,
+    Lock? lock,
+  }) {
+    _calledTree(tree, arguments, pageable: pageable);
+    return _guarded(() async {
+      final criteria = Criteria(tree.predicate, arguments);
+      final max = tree.subject.maxResults;
+      final window = _Window.of(pageable, max);
+      final size = window.size;
+      final limit = window.limit;
+      final canHaveMore =
+          size != null &&
+          limit != null &&
+          limit == size &&
+          (max == null || window.offset + limit < max);
+      final rows = await _selectAs(
+        _projection(projection, tree),
+        tree,
+        criteria,
+        window,
+        _sortOf(tree, null, pageable),
+        lock,
+        extraRows: canHaveMore ? 1 : 0,
+      );
+      final hasNext = canHaveMore && rows.length > limit;
+      return SliceImpl<R>(
+        [for (final row in hasNext ? rows.sublist(0, limit) : rows) row as R],
         pageable,
         hasNext,
       );
@@ -820,6 +1073,63 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
       );
     }
     return _convertedStream(compiled.call(arguments)! as Stream<E>);
+  }
+
+  /// Runs the store query of [method] (a method with a store's own query
+  /// annotation) with [arguments], in the order of its parameters; the
+  /// result has the type the method returns (`R` is `void` for a method
+  /// that returns nothing).
+  ///
+  /// ```dart
+  /// @override
+  /// Future<List<Note>> byTag(String tag) =>
+  ///     this.operations.storeQuery<List<Note>>(_byTag, [tag]);
+  /// ```
+  Future<R> storeQuery<R>(StoreQueryMethod method, List<Object?> arguments) {
+    final compiled = _storeQuery(method, arguments);
+    if (compiled.isStream) {
+      throw StateError(
+        '$typeName.${method.name} returns a Stream: call storeQueryStream',
+      );
+    }
+    return _guarded<R>(
+      () async => await _convertedResult(
+        await Future<Object?>.sync(() => compiled.call(arguments)),
+      ) as R,
+    );
+  }
+
+  /// Runs the store query of [method] that returns a stream: the query
+  /// runs when the stream is listened to, and its rows are emitted one by
+  /// one.
+  ///
+  /// ```dart
+  /// @override
+  /// Stream<Note> streamByTag(String tag) =>
+  ///     this.operations.storeQueryStream<Note>(_streamByTag, [tag]);
+  /// ```
+  Stream<E> storeQueryStream<E>(
+    StoreQueryMethod method,
+    List<Object?> arguments,
+  ) {
+    final compiled = _storeQuery(method, arguments);
+    if (!compiled.isStream) {
+      throw StateError(
+        '$typeName.${method.name} returns a Future: call storeQuery',
+      );
+    }
+    return _convertedStream(compiled.call(arguments)! as Stream<E>);
+  }
+
+  StoreQuery _storeQuery(StoreQueryMethod method, List<Object?> arguments) {
+    final compiled =
+        _storeQueries[method] ??
+        (throw StateError(
+          '$typeName.${method.name} was not given as a store query when the '
+          'operations were created',
+        ));
+    _called(method.name, method.parameters, arguments);
+    return compiled;
   }
 
   FunctionQuery _function(ProcedureMethod method, List<Object?> arguments) {
@@ -1047,6 +1357,90 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     lock,
   );
 
+  // The rows of a derived find as [projection] (as [_rows] reads them).
+  Future<List<Object?>> _rowsAs(
+    TypeInfo<Object?> projection,
+    PartTree tree,
+    List<Object?> arguments, {
+    Sort? sort,
+    Pageable? pageable,
+    Lock? lock,
+  }) => _selectAs(
+    _projection(projection, tree),
+    tree,
+    Criteria(tree.predicate, arguments),
+    _Window.of(pageable, tree.subject.maxResults),
+    _sortOf(tree, sort, pageable),
+    lock,
+  );
+
+  // The projection of the entity into [type] for the method of [tree],
+  // made once; its mistakes (a property of the class that names none of
+  // the entity's, which the build checks) are an
+  // `InvalidDataAccessApiUsageException`.
+  DtoProjection _projection(TypeInfo<Object?> type, PartTree tree) =>
+      _projections[type] ??= () {
+        final problems = <String>[];
+        final projection = DtoProjection.of(
+          where: '$typeName.${tree.methodName}',
+          type: type,
+          entity: entity,
+          converter: converter,
+          introspector: introspector ?? converter.introspector,
+          problems: problems,
+          reader: switch (store) {
+            final RowReadingDataStore reading => reading.valueReader,
+            _ => null,
+          },
+          mappingContext: mappingContext,
+        );
+        if (projection == null) {
+          throw InvalidDataAccessApiUsageException(problems.join('; '));
+        }
+        return projection;
+      }();
+
+  // The matches as [projection]: only what it takes, from a store that is a
+  // `ProjectingDataStore` (when no lock is asked), else the aggregates
+  // whole, each made into the class.
+  Future<List<Object?>> _selectAs(
+    DtoProjection projection,
+    PartTree tree,
+    Criteria criteria,
+    _Window window,
+    Sort sort,
+    Lock? lock, {
+    int extraRows = 0,
+  }) async {
+    if (store case final ProjectingDataStore projecting when lock == null) {
+      final limit = window.limit;
+      if (limit == 0) {
+        return const [];
+      }
+      final rows = await projecting.findProjected<T>(
+        entity,
+        projection.shape,
+        criteria: criteria,
+        sort: sort,
+        offset: window.offset,
+        limit: limit == null ? null : limit + extraRows,
+        distinct: tree.subject.distinct,
+      );
+      return projection.fromRows(rows, converter);
+    }
+    final aggregates = await _select(
+      tree,
+      criteria,
+      window,
+      sort,
+      lock,
+      extraRows: extraRows,
+    );
+    return [
+      for (final aggregate in aggregates) projection.fromEntity(aggregate),
+    ];
+  }
+
   // The sort of the tree's name, then the Sort given, else the pageable's.
   Sort _sortOf(PartTree tree, Sort? sort, Pageable? pageable) =>
       tree.sort.and(sort ?? pageable?.sort ?? Sort.unsorted);
@@ -1097,7 +1491,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
 
   // The first row of a non-empty result that must have one row, unless the
   // name limits the results (First, Top).
-  T _only(PartTree tree, List<T> rows) {
+  R _only<R>(PartTree tree, List<R> rows) {
     if (rows.length > 1 && tree.subject.maxResults == null) {
       throw IncorrectResultSizeDataAccessException(
         1,

@@ -150,8 +150,10 @@ Future<String> _generate(
 /// The build errors for [model].
 Future<String> _errors(
   String model, {
+  String header = _header,
   Map<String, String> files = const {},
-}) async => (await _build(model, files: files)).errors.join('\n');
+}) async =>
+    (await _build(model, header: header, files: files)).errors.join('\n');
 
 /// An interface `BookRepository` with [methods] as its body.
 String _bookRepository(String methods) =>
@@ -1504,23 +1506,24 @@ abstract interface class AuthorRepository
       // Return types.
       (
         'Future<Author> findByStatus(Status s);',
-        'BookRepository.findByStatus: a find method must return Book, or a '
-            'List, Set, Iterable, Stream, Page or Slice of Book (projections '
-            'are not supported), not Author',
+        'BookRepository.findByStatus: returns Author, another entity: a find '
+            'returns Book, or a class of yours that takes some of its '
+            'properties (a DTO projection)',
       ),
       (
         'Future<List<Author>> findByPrice(double p);',
-        'BookRepository.findByPrice: a find method must return Book, or a '
-            'List, Set, Iterable, Stream, Page or Slice of Book',
+        'BookRepository.findByPrice: returns Author, another entity',
       ),
       (
         'Future<String> findByPublished(DateTime p);',
-        'BookRepository.findByPublished: a find method must return Book, or '
-            'a List',
+        'BookRepository.findByPublished: a find method must return Book or a '
+            'class of yours that takes some of its properties (a DTO '
+            'projection), or a List, Set, Iterable, Stream, Page or Slice of '
+            'one, not String',
       ),
       (
         'Future<Page<Author>> findByBetween(int p, Pageable a);',
-        'BookRepository.findByBetween: a find method must return Book',
+        'BookRepository.findByBetween: returns Author, another entity',
       ),
       (
         'Future<Page<Book>> findByOrigin(String o);',
@@ -2095,6 +2098,15 @@ abstract interface class Elsewhere implements CrudRepository<Book, int> {
   Stream<List<Book>> watchByYear(int year);
 }
 ''';
+      // Book has children (@MappedCollection): the CRUD writes every
+      // repository here inherits need a transaction.
+      const aggregateWrites = """
+StoreRequirement(
+  r'save',
+  DataStoreCapability.transactions,
+  usedBy: r'writing Book with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+  fix: r'read it through a DataRepository<Book, int> with the finds you need, and write it in one database function (@Procedure)',
+),""";
       final raw = await _generate(model);
       final output = _normalize(raw);
       for (final code in [
@@ -2166,6 +2178,7 @@ operations<Book, int>(
     StoreRequirement(r'cards', DataStoreCapability.functions),
     StoreRequirement(r'findByAnything', DataStoreCapability.functions),
     StoreRequirement(r'findByIsbn', DataStoreCapability.transactions),
+    $aggregateWrites
   ],
 )""",
         // The interface's own @Transactional is among its annotations.
@@ -2182,6 +2195,7 @@ operations<Book, int>(
     StoreRequirement(r'watchAllBy', DataStoreCapability.changes),
     StoreRequirement(r'changesByTitleAndYear', DataStoreCapability.changes),
     StoreRequirement(r'changesAllBy', DataStoreCapability.changes),
+    $aggregateWrites
   ],
 )""",
         // The streams that follow the store.
@@ -2210,6 +2224,7 @@ operations<Book, int>(
     StoreRequirement(r'findByTitle', DataStoreCapability.locks),
     StoreRequirement(r'total', DataStoreCapability.functions),
     StoreRequirement(r'watchByYear', DataStoreCapability.changes),
+    $aggregateWrites
   ],
 )""",
       ]) {
@@ -2512,6 +2527,341 @@ abstract interface class AuthorRepository
           "'Author' Available properties: id, name.",
         ),
       );
+    });
+  });
+
+  group('DTO projections of derived finds', () {
+    const cards = '''
+class YearCard {
+  YearCard(this.id, this.title, this.year, this.chapters);
+
+  final int id;
+  final String title;
+  final int year;
+  final List<ChapterNumber> chapters;
+}
+
+class ChapterNumber {
+  ChapterNumber(this.number);
+
+  final int number;
+}
+''';
+
+    test('a find that returns a class of yours projects into it; the id may '
+        'drop its ?', () async {
+      final output = _normalize(
+        await _generate(
+          '$cards${_bookRepository('''
+  Future<List<YearCard>> findByYear(int year);
+  Future<YearCard?> findFirstByTitle(String title);
+  Future<Page<BookCard>> findByOrigin(String origin, Pageable pageable);
+  Stream<YearCard> streamByIsbn(String isbn);
+''')}',
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'this.operations.listAs<YearCard>(_findByYear, [year], '
+          'projection: const ClassType<YearCard>())',
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'this.operations.oneAs<YearCard>(_findFirstByTitle, [title], '
+          'projection: const ClassType<YearCard>())',
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'this.operations.pageAs<BookCard>(_findByOrigin, [origin], '
+          'pageable, projection: const ClassType<BookCard>())',
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'this.operations.streamAs<YearCard>(_streamByIsbn, [isbn], '
+          'projection: const ClassType<YearCard>())',
+        ),
+      );
+    });
+
+    test('the build checks the class against the entity', () async {
+      final message = await _errors('''
+class Misnamed {
+  Misnamed(this.titel);
+  final String titel;
+}
+
+class Mistyped {
+  Mistyped(this.year);
+  final String year;
+}
+
+class NotNull {
+  NotNull(this.notes);
+  final String notes;
+}
+
+class ChapterSet {
+  ChapterSet(this.chapters);
+  final Set<Chapter> chapters;
+}
+
+class ChapterInts {
+  ChapterInts(this.chapters);
+  final List<int> chapters;
+}
+
+class ChapterCard {
+  ChapterCard(this.chapters);
+  final List<ChapterTitle> chapters;
+}
+
+class ChapterTitle {
+  ChapterTitle(this.title);
+  final String title;
+}
+
+${_bookRepository('''
+  Future<List<Misnamed>> findByYear(int year);
+  Future<List<Mistyped>> findByTitle(String title);
+  Future<List<NotNull>> findByOrigin(String origin);
+  Future<List<ChapterSet>> findByIsbn(String isbn);
+  Future<List<ChapterInts>> findByAddress(String address);
+  Future<List<ChapterCard>> findByAndroid(String android);
+''')}''');
+      expect(
+        message,
+        contains(
+          'BookRepository.findByYear: Misnamed.titel names no property of '
+          "Book: a projection takes the entity's properties by name (id, "
+          'title, year,',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'BookRepository.findByTitle: Mistyped.year is String, and Book.year '
+          'is int, which does not fit it: give it the type of the '
+          "entity's property",
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'BookRepository.findByOrigin: NotNull.notes is String, and '
+          'Book.notes is String?, which does not fit it',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'BookRepository.findByIsbn: ChapterSet.chapters is Set<Chapter>, '
+          'and Book.chapters is List<Chapter>: a projection keeps the kind '
+          'of the collection (List, Set, Map) and its key',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'BookRepository.findByAddress: ChapterInts.chapters holds int, '
+          'neither Chapter nor a class of yours that takes some of its '
+          'properties',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'BookRepository.findByAndroid (ChapterCard.chapters): '
+          'ChapterTitle.title names no property of Chapter',
+        ),
+      );
+      expect('Invalid repository'.allMatches(message), hasLength(1));
+      expect('\n  - '.allMatches(message), hasLength(6));
+    });
+  });
+
+  group("a store's own query (@QueryAnnotation)", () {
+    const header =
+        "import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';\n"
+        "import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';\n";
+
+    test('a method with @PostgrestQuery is a constant StoreQueryMethod and a '
+        'one-line call', () async {
+      final output = _normalize(
+        await _generate(header: header, '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @PostgrestQuery('title=eq.:title&order=year.desc')
+  Future<List<Book>> titled(String title);
+
+  @PostgrestQuery('select=title&id=eq.:id')
+  Future<String?> titleOf(int id);
+
+  @PostgrestQuery('year=gt.:year')
+  Stream<Book> after(int year);
+}
+'''),
+      );
+      expect(
+        output,
+        _has('''
+static const _titled = StoreQueryMethod(
+  r'titled',
+  PostgrestQuery(r'title=eq.:title&order=year.desc'),
+  store: r'supabase',
+  annotationName: r'PostgrestQuery',
+  parameters: [r'title'],
+  element: ClassType<Book>(),
+);'''),
+      );
+      expect(
+        output,
+        _has(
+          'shape: QueryShape.single, '
+          'element: ClassType<String>(nullable: true)',
+        ),
+      );
+      expect(output, _has('storeQueries: [_titled, _titleOf, _after]'));
+      expect(
+        output,
+        _has(
+          'Future<List<Book>> titled(String title) => '
+          'this.operations.storeQuery<List<Book>>(_titled, [title]);',
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'Stream<Book> after(int year) => '
+          'this.operations.storeQueryStream<Book>(_after, [year]);',
+        ),
+      );
+    });
+
+    test('the build checks the text, the method and the store', () async {
+      final message = await _errors(header: header, '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @PostgrestQuery('title=eq.:titel')
+  Future<List<Book>> misnamed(String title);
+
+  @PostgrestQuery('select=:columns')
+  Future<List<Book>> columns(String columns);
+
+  @PostgrestQuery('title=eq.:title')
+  @Query('select 1')
+  Future<List<Book>> both(String title);
+
+  @PostgrestQuery('title=eq.:title')
+  Future<Page<Book>> paged(String title, Pageable pageable);
+
+  @PostgrestQuery('title=eq.:title')
+  @Modifying()
+  Future<int> changing(String title);
+}
+
+@UseStore('memory')
+abstract interface class Notes implements DataRepository<Book, int> {
+  @PostgrestQuery('title=eq.:title')
+  Future<List<Book>> titled(String title);
+}
+''');
+      expect(
+        message,
+        contains(
+          'Catalog.misnamed: @PostgrestQuery names :titel, which is no '
+          'parameter of the method (its parameters: title)',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          "Catalog.misnamed: @PostgrestQuery leaves out the parameter 'title': "
+          'write :title where its value goes, or remove the parameter',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Catalog.columns: @PostgrestQuery puts :columns in select, which '
+          'names columns: a parameter is a value (of a filter, limit, '
+          'offset)',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Catalog.both: @PostgrestQuery and @Query on one method: it runs the '
+          'query of the supabase store or SQL, not both',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          "Catalog.paged: the parameter 'pageable' is a Pageable: every "
+          'parameter of a @PostgrestQuery method is an argument of its '
+          'text; write the order and the window in the text',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Catalog.paged: @PostgrestQuery cannot return a page: return a '
+          'List, and give the text its window',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Catalog.changing: @Modifying is for a @Query: @PostgrestQuery '
+          'reads; write through save, a derived deleteBy, or a database '
+          'function (@Procedure)',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.titled: @PostgrestQuery is a query of the supabase store, and '
+          'Notes is on the memory store: put the repository on that store '
+          "(@UseStore('supabase')), or write the query for this one "
+          '(@Query, a derived query)',
+        ),
+      );
+    });
+
+    test('an aggregate on a store without transactions: the CRUD writes it '
+        'inherits are refused, a read-only repository is fine', () async {
+      final message = await _errors(header: header, '''
+@UseStore('supabase')
+abstract interface class Books implements ListCrudRepository<Book, int> {}
+
+@UseStore('supabase')
+abstract interface class Shelf implements DataRepository<Book, int> {
+  Future<Book?> findById(int id);
+}
+''');
+      expect(
+        message,
+        contains(
+          'Books.save: writing Book with its children (@MappedCollection: '
+          'save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, '
+          'deleteAll) needs',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'read it through a DataRepository<Book, int> with the finds you '
+          'need, and write it in one database function (@Procedure)',
+        ),
+      );
+      expect(message, isNot(contains('Shelf')));
     });
   });
 }

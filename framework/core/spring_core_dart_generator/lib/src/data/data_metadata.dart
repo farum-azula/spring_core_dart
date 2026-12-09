@@ -155,6 +155,10 @@ final class DataMetadata {
     );
     String? sql;
     String? count;
+    if (method is StoreQueryMethodModel) {
+      final value = ConstantReader(method.annotation).peek('value');
+      sql = value != null && value.isString ? value.stringValue : null;
+    }
     if (method is QueryMethodModel) {
       final reader = ConstantReader(method.query);
       sql = reader.peek('value')?.stringValue;
@@ -168,6 +172,7 @@ final class DataMetadata {
       'kind': switch (method) {
         QueryMethodModel() => 'query',
         ProcedureMethodModel() => 'procedure',
+        StoreQueryMethodModel() => 'storeQuery',
         DerivedMethodModel() => 'derived',
         LockedMethodModel() => 'locked',
       },

@@ -177,6 +177,14 @@ class _$ShipmentRepositoryImpl extends _i6.SimpleRepository<_i2.Shipment, int>
       _$ShipmentRepositoryImpl(
         r.dependency<_i6.RepositoryFactory>().operations<_i2.Shipment, int>(
           r'ShipmentRepository',
+          requirements: const [
+            _i6.StoreRequirement(
+              r'save',
+              _i6.DataStoreCapability.transactions,
+              usedBy: r'writing Shipment with its children (@MappedCollection: save, saveAll, deleteById, delete, deleteAllById, deleteAllOf, deleteAll)',
+              fix: r'read it through a DataRepository<Shipment, int> with the finds you need, and write it in one database function (@Procedure)',
+            ),
+          ],
         ),
       );
 }

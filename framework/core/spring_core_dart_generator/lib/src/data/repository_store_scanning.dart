@@ -5,6 +5,10 @@ part of 'data_scanner.dart';
 //
 //  * `@Procedure('name')`: a call of a database function, told to the starter
 //    by a `ProcedureMethod` (see `ProcedureMethodModel`);
+//  * a store's own query (an annotation whose class carries
+//    `@QueryAnnotation`, the Supabase starter's `@PostgrestQuery`), told to
+//    the starter by a `StoreQueryMethod` (see `StoreQueryMethodModel`) and
+//    checked against the repository's store when the build knows it;
 //  * `watch…By` (`Stream<List<T>>`: the result of the query, kept up to
 //    date) and `changes…By` (`Stream<RowChange<T>>`: the changes of the
 //    rows the conditions match), derived from the name as a find is;
@@ -24,6 +28,12 @@ part of 'data_scanner.dart';
 // ```
 
 const _procedure = TypeChecker.fromUrl('$_dataAnnotations#Procedure');
+const _queryAnnotation = TypeChecker.fromUrl(
+  '$_dataAnnotations#QueryAnnotation',
+);
+
+// The prefixes of a derived find (`findByTitle`, `streamAllBy`).
+const _findPrefixes = {'find', 'read', 'get', 'query', 'search', 'stream'};
 const _useStore = TypeChecker.fromUrl('$_dataAnnotations#UseStore');
 const _useDataSource = TypeChecker.fromUrl('$_dataAnnotations#UseDataSource');
 const _rowChange = TypeChecker.fromUrl(
@@ -100,44 +110,24 @@ extension _RepositoryStoreScanning on DataScanner {
     if (!isFuture && !isStream) {
       problems.add(_notAsynchronous(where, valueType));
     }
-    for (final parameter in member.parameters) {
-      final special = PartTreeParser.isPageable(parameter.type)
-          ? 'Pageable'
-          : PartTreeParser.isSort(parameter.type)
-          ? 'Sort'
-          : null;
-      if (special != null) {
-        problem(
-          "the parameter '${parameter.name}' is a $special: every parameter "
-          'of a @Procedure method is an argument of the function; give the '
-          'function a limit, an offset or an order as arguments of its own',
-        );
-      }
-    }
-    var shape = ResultShape.single;
-    DartType? element;
-    if (valueType is! VoidType) {
-      final wrapped = PartTreeParser.wrapped(valueType);
-      shape = wrapped?.$1 ?? ResultShape.single;
-      element = wrapped?.$2 ?? valueType;
-      if (shape == ResultShape.stream && isFuture) {
-        problem(
-          'a Stream is already asynchronous: return Stream<'
-          '${element.getDisplayString()}>, not a Future of it',
-        );
-      }
-      if (shape == ResultShape.page || shape == ResultShape.slice) {
-        problem(
-          '@Procedure cannot return a ${shape.name}: a function is not '
-          'windowed; return a List, or give the function a limit and an offset '
-          'as arguments',
-        );
-      }
-      if (_unreadable(element, entity) case final reason?) {
-        // A function's rows have no mapper of their own.
-        problem(reason.replaceAll(', or give a rowMapper', ''));
-      }
-    }
+    _noWindowParameters(
+      member,
+      problem,
+      (special) =>
+          'every parameter of a @Procedure method is an argument of the '
+          'function; give the function a limit, an offset or an order as '
+          'arguments of its own',
+    );
+    final (shape, element) = _rowsResult(
+      valueType,
+      problem,
+      isFuture: isFuture,
+      entity: entity,
+      noWindow: (shape) =>
+          '@Procedure cannot return a $shape: a function is not windowed; '
+          'return a List, or give the function a limit and an offset as '
+          'arguments',
+    );
     if (problems.length > before) {
       return null;
     }
@@ -147,6 +137,208 @@ extension _RepositoryStoreScanning on DataScanner {
       shape: shape,
       element: element,
     );
+  }
+
+  /// The annotations of the first of [declarations] (a method, then the
+  /// declarations it overrides) that has any whose class carries
+  /// `@QueryAnnotation`: a store's own query (`@PostgrestQuery`), each
+  /// with the store that runs it and the name of its class.
+  List<({DartObject annotation, String store, String name})> _storeQueriesOf(
+    List<MethodElement> declarations,
+  ) {
+    for (final declaration in declarations) {
+      final found = [
+        for (final annotation in declaration.metadata.annotations)
+          if (annotation.computeConstantValue() case final value?)
+            if (value.type?.element case final InterfaceElement marked?)
+              if (_queryAnnotation.firstAnnotationOfExact(
+                    marked,
+                    throwOnUnresolved: false,
+                  )
+                  case final mark?)
+                (
+                  annotation: value,
+                  store: ConstantReader(mark).peek('store')?.stringValue ?? '',
+                  name: marked.displayName,
+                ),
+      ];
+      if (found.isNotEmpty) {
+        return found;
+      }
+    }
+    return const [];
+  }
+
+  /// The methods of [repository] and of its supertypes with a store's own
+  /// query annotation, each with it; a method overridden further down is
+  /// read once.
+  Iterable<(MethodElement, DartObject)> _storeQueryMethods(
+    ClassElement repository,
+  ) sync* {
+    final names = <String>{};
+    for (final type in [
+      repository.thisType,
+      ...repository.thisType.allSupertypes,
+    ]) {
+      if (type.element.library.isInSdk) {
+        continue;
+      }
+      for (final method in type.methods) {
+        final name = method.name;
+        if (method.isStatic || name == null || !names.add(name)) {
+          continue;
+        }
+        if (_storeQueriesOf([method]).firstOrNull case final query?) {
+          yield (method, query.annotation);
+        }
+      }
+    }
+  }
+
+  /// What the starter is told of the method [member] with the store's
+  /// query [found] (more than one is a problem), or `null` when it has a
+  /// problem (added to [problems]). Checked as a `@Procedure` method is:
+  /// the result is what a `@Query` may return, without a `Page` or a
+  /// `Slice`, and no parameter is a `Pageable` or a `Sort`, since the
+  /// text has its window. The text itself is the store's to check.
+  StoreQueryMethodModel? _storeQueryMethod(
+    String where,
+    ProxyMember member, {
+    required List<({DartObject annotation, String store, String name})> found,
+    required DartObject? procedure,
+    required DartObject? query,
+    required DartObject? lock,
+    required DartObject? modifying,
+    required DartType valueType,
+    required bool isFuture,
+    required bool isStream,
+    required InterfaceElement entity,
+    required List<String> problems,
+  }) {
+    final before = problems.length;
+    void problem(String reason) => problems.add('$where: $reason');
+    final storeQuery = found.first;
+    final name = storeQuery.name;
+    if (found.length > 1) {
+      problem(
+        '${found.map((q) => '@${q.name}').join(' and ')} on one method: '
+        'it runs one query; keep one',
+      );
+    }
+    if (storeQuery.store.trim().isEmpty) {
+      problem(
+        '@$name is marked @QueryAnnotation without a store: name the store '
+        "that runs it, @QueryAnnotation('supabase')",
+      );
+    }
+    if (query != null) {
+      problem(
+        '@$name and @Query on one method: it runs the query of the '
+        '${storeQuery.store} store or SQL, not both',
+      );
+    }
+    if (procedure != null) {
+      problem(
+        '@$name and @Procedure on one method: it runs the query of the '
+        '${storeQuery.store} store or calls a database function, not both',
+      );
+    }
+    if (modifying != null) {
+      problem(
+        '@Modifying is for a @Query: @$name reads; write through save, a '
+        'derived deleteBy, or a database function (@Procedure)',
+      );
+    }
+    if (lock != null) {
+      problem(
+        '@Lock is for the derived find methods and findById: @$name takes '
+        'no lock',
+      );
+    }
+    if (!isFuture && !isStream) {
+      problems.add(_notAsynchronous(where, valueType));
+    }
+    _noWindowParameters(
+      member,
+      problem,
+      (special) =>
+          'every parameter of a @$name method is an argument of its text; '
+          'write the order and the window in the text',
+    );
+    final (shape, element) = _rowsResult(
+      valueType,
+      problem,
+      isFuture: isFuture,
+      entity: entity,
+      noWindow: (shape) =>
+          '@$name cannot return a $shape: return a List, and give the text '
+          'its window',
+    );
+    if (problems.length > before) {
+      return null;
+    }
+    return StoreQueryMethodModel(
+      member,
+      annotation: storeQuery.annotation,
+      store: storeQuery.store,
+      annotationName: name,
+      shape: shape,
+      element: element,
+    );
+  }
+
+  // Adds a problem for each parameter of [member] that is a `Pageable` or
+  // a `Sort`, for a method whose parameters are all arguments ([why]).
+  void _noWindowParameters(
+    ProxyMember member,
+    void Function(String reason) problem,
+    String Function(String special) why,
+  ) {
+    for (final parameter in member.parameters) {
+      final special = PartTreeParser.isPageable(parameter.type)
+          ? 'Pageable'
+          : PartTreeParser.isSort(parameter.type)
+          ? 'Sort'
+          : null;
+      if (special != null) {
+        problem(
+          "the parameter '${parameter.name}' is a $special: ${why(special)}",
+        );
+      }
+    }
+  }
+
+  // The shape of the result [valueType] of a method whose rows have no
+  // mapper of their own, and what one row becomes (`null` for nothing,
+  // `Future<void>`); a stream in a future, a page or a slice ([noWindow])
+  // and a type rows cannot become are problems.
+  (ResultShape, DartType?) _rowsResult(
+    DartType valueType,
+    void Function(String reason) problem, {
+    required bool isFuture,
+    required InterfaceElement entity,
+    required String Function(String shape) noWindow,
+  }) {
+    if (valueType is VoidType) {
+      return (ResultShape.single, null);
+    }
+    final wrapped = PartTreeParser.wrapped(valueType);
+    final shape = wrapped?.$1 ?? ResultShape.single;
+    final element = wrapped?.$2 ?? valueType;
+    if (shape == ResultShape.stream && isFuture) {
+      problem(
+        'a Stream is already asynchronous: return Stream<'
+        '${element.getDisplayString()}>, not a Future of it',
+      );
+    }
+    if (shape == ResultShape.page || shape == ResultShape.slice) {
+      problem(noWindow(shape.name));
+    }
+    if (_unreadable(element, entity) case final reason?) {
+      // Such rows have no mapper of their own.
+      problem(reason.replaceAll(', or give a rowMapper', ''));
+    }
+    return (shape, element);
   }
 
   /// The model of the derived method [member] whose name starts with
@@ -281,6 +473,10 @@ extension _RepositoryStoreScanning on DataScanner {
         yield StoreNeed(name, StoreCapability.queries);
       case ProcedureMethodModel():
         yield StoreNeed(name, StoreCapability.functions);
+      case StoreQueryMethodModel():
+        // The store is checked by name (`_checkStoreQueries`), not by a
+        // capability.
+        break;
       case DerivedMethodModel(:final lock, :final operation):
         if (lock != null) {
           yield StoreNeed(name, StoreCapability.locks);
@@ -321,6 +517,34 @@ extension _RepositoryStoreScanning on DataScanner {
       final problem = data.stores.problem(name, need, store);
       if (problem != null && !problems.contains(problem)) {
         problems.add(problem);
+      }
+    }
+  }
+
+  /// Adds to [problems] the store queries among [methods] that the store
+  /// of the repository [element] (called [name]) does not run, when the
+  /// build knows the store: `@PostgrestQuery` on a repository of the SQL
+  /// store.
+  void _checkStoreQueries(
+    String name,
+    ClassElement element,
+    List<RepositoryMethodModel> methods,
+    List<String> problems,
+  ) {
+    final queries = methods.whereType<StoreQueryMethodModel>();
+    final store = queries.isEmpty ? null : _storeOf(element);
+    if (store == null) {
+      return;
+    }
+    for (final query in queries) {
+      if (query.store != store.name) {
+        problems.add(
+          '$name.${query.member.name}: @${query.annotationName} is a query '
+          'of the ${query.store} store, and $name is on the ${store.name} '
+          'store: put the repository on that store '
+          "(@UseStore('${query.store}')), or write the query for this one "
+          '(@Query, a derived query)',
+        );
       }
     }
   }

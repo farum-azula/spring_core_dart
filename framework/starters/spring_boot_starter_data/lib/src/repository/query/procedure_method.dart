@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/annotations.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
-import 'package:spring_boot_starter_data/src/jdbc/jdbc_driver.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/naming_strategy.dart';
@@ -237,42 +236,8 @@ final class FunctionQuery {
   }
 
   // What each row of the function's result becomes.
-  Future<List<Object?>> _rows(List<Object?> arguments) async {
-    final rows = _jdbcRows(await _call(arguments));
-    if (_result.kind == QueryResultKind.entity) {
-      return switch (_store) {
-        final RowReadingDataStore reader => await reader.readAggregates<Object>(
-          _entity,
-          rows,
-        ),
-        _ => [
-          for (final row in rows) _result.converter.read(_entity, row.toMap()),
-        ],
-      };
-    }
-    final mapper = _result.rowMapper();
-    return [for (final row in rows) mapper(row)];
-  }
-
-  // The rows as a result set: rows with the same columns share their list
-  // of columns, as the rows of a driver do (the mappers plan once for it).
-  static List<JdbcRow> _jdbcRows(List<Map<String, Object?>> rows) {
-    List<String>? columns;
-    return [
-      for (final row in rows)
-        JdbcRow(columns = _columnsOf(row, columns), row.values.toList()),
-    ];
-  }
-
-  static List<String> _columnsOf(Map<String, Object?> row, List<String>? last) {
-    if (last != null && last.length == row.length) {
-      var index = 0;
-      if (row.keys.every((key) => key == last[index++])) {
-        return last;
-      }
-    }
-    return row.keys.toList();
-  }
+  Future<List<Object?>> _rows(List<Object?> arguments) async =>
+      await _result.readRows(await _call(arguments), _entity, _store);
 
   @override
   String toString() => 'FunctionQuery($_where)';

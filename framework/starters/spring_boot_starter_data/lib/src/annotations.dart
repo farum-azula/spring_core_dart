@@ -590,6 +590,38 @@ class Procedure {
   final String name;
 }
 
+/// Marks the annotation of a store's own query language, as `@Query` is
+/// the one of SQL: a repository method annotated with it runs the text of
+/// the annotation on the store named [store], which implements
+/// `StoreQueryDataStore`.
+///
+/// ```dart
+/// // The Supabase starter's query of its REST API:
+/// @QueryAnnotation('supabase')
+/// class PostgrestQuery {
+///   const PostgrestQuery(this.value);
+///
+///   final String value;
+/// }
+/// ```
+///
+/// The build finds such methods by this mark, without knowing the store,
+/// and writes a `StoreQueryMethod` for each: the annotation, the
+/// parameters, the shape of the result. A method of a repository on
+/// another store is refused by the build when it knows the repository's
+/// store, else when the application starts, naming the store its query
+/// runs on. What a store's text may say, and the build's checks of it, are
+/// the store's.
+///
+/// Spring (Java): `org.springframework.data.annotation.QueryAnnotation`.
+class QueryAnnotation {
+  /// Marks the query annotation of the store [store].
+  const QueryAnnotation(this.store);
+
+  /// The name of the store that runs the query (`DataStore.name`).
+  final String store;
+}
+
 /// The kind of pessimistic lock a query method takes on the rows it reads.
 ///
 /// Spring (Java): `org.springframework.data.relational.repository.Lock`

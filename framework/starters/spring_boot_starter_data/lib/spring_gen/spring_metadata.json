@@ -3127,6 +3127,7 @@
             "{List<Object> annotations}",
             "{List<QueryMethod> queries}",
             "{List<ProcedureMethod> functions}",
+            "{List<StoreQueryMethod> storeQueries}",
             "{List<StoreRequirement> requirements}"
           ]
         },

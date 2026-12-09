@@ -61,18 +61,22 @@ Object? _$get21(_i1.Stop object) => object.day;
 void _$set22(_i1.Stop object, Object? value) => object.day = (value as int?);
 _i1.Stop _$create23(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i1.Stop(city: (named[#city] as String), day: named.argumentOr(#day, null));
-Object? _$get24(_i1.Cursor object) => object.x;
-Object? _$get25(_i1.Cursor object) => object.y;
-_i1.Cursor _$create26(List<Object?> positional, Map<Symbol, Object?> named) =>
+_i1.InstrumentName _$create24(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.InstrumentName((positional[0] as String));
+Object? _$get25(_i1.Cursor object) => object.x;
+Object? _$get26(_i1.Cursor object) => object.y;
+_i1.Cursor _$create27(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i1.Cursor(x: (named[#x] as int), y: (named[#y] as int));
-Object? _$get27(_i1.Member object) => object.name;
-Object? _$get28(_i1.Member object) => object.typing;
-_i1.Member _$create29(List<Object?> positional, Map<Symbol, Object?> named) =>
+Object? _$get28(_i1.Member object) => object.name;
+Object? _$get29(_i1.Member object) => object.typing;
+_i1.Member _$create30(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i1.Member(
       name: (named[#name] as String),
       typing: named.argumentOr(#typing, false),
     );
-_i2.RealtimeRowChange _$create30(
+_i2.RealtimeRowChange _$create31(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.RealtimeRowChange(
@@ -290,18 +294,39 @@ List<_i3.Introspection<Object>> get $applicationIntrospections => [
       create: _$create23,
     ),
   ),
+  const _i3.Introspection<_i1.InstrumentName>(
+    className: r'InstrumentName',
+    properties: [
+      _i3.IntrospectedProperty<_i1.InstrumentName>(
+        r'name',
+        typeInfo: _i3.ClassType<String>(),
+      ),
+    ],
+    library: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart',
+    parts: {_i3.IntrospectionPart.write},
+    constructor: _i3.IntrospectedConstructor<_i1.InstrumentName>(
+      parameters: [
+        _i3.IntrospectedParameter(
+          r'name',
+          type: _i3.ClassType<String>(),
+          isRequired: true,
+        ),
+      ],
+      create: _$create24,
+    ),
+  ),
   const _i3.Introspection<_i1.Cursor>(
     className: r'Cursor',
     properties: [
       _i3.IntrospectedProperty<_i1.Cursor>(
         r'x',
         typeInfo: _i3.ClassType<int>(),
-        get: _$get24,
+        get: _$get25,
       ),
       _i3.IntrospectedProperty<_i1.Cursor>(
         r'y',
         typeInfo: _i3.ClassType<int>(),
-        get: _$get25,
+        get: _$get26,
       ),
     ],
     library: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart',
@@ -320,7 +345,7 @@ List<_i3.Introspection<Object>> get $applicationIntrospections => [
           isRequired: true,
         ),
       ],
-      create: _$create26,
+      create: _$create27,
     ),
   ),
   const _i3.Introspection<_i1.Member>(
@@ -329,12 +354,12 @@ List<_i3.Introspection<Object>> get $applicationIntrospections => [
       _i3.IntrospectedProperty<_i1.Member>(
         r'name',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get27,
+        get: _$get28,
       ),
       _i3.IntrospectedProperty<_i1.Member>(
         r'typing',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get28,
+        get: _$get29,
       ),
     ],
     library: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart',
@@ -354,7 +379,7 @@ List<_i3.Introspection<Object>> get $applicationIntrospections => [
           defaultValue: false,
         ),
       ],
-      create: _$create29,
+      create: _$create30,
     ),
   ),
   const _i3.Introspection<_i2.RealtimeRowChange>(
@@ -474,7 +499,7 @@ List<_i3.Introspection<Object>> get $applicationIntrospections => [
           defaultValue: <String>[],
         ),
       ],
-      create: _$create30,
+      create: _$create31,
     ),
   ),
 ];

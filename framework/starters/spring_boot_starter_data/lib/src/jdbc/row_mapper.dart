@@ -153,6 +153,38 @@ extension JdbcRowReaders on JdbcRow {
   );
 }
 
+/// [value] of a row converted to what a property of [type] holds: a JSON
+/// object or a list of them in the row (the embedded rows of a REST API, a
+/// decoded JSON column) is built as [EntityConverter.fromJsonTree] builds
+/// it, for a type that is not simple (a class, a collection of them); any
+/// other value, objects already built among them (the children of an
+/// aggregate made into a projection's classes), is converted by
+/// [EntityConverter.fromColumnValue].
+Object? readRowValue(
+  EntityConverter converter,
+  Object? value,
+  TypeInfo<Object?> type, {
+  String where = 'value',
+}) {
+  final nested =
+      (value is Map<Object?, Object?> && value.values.every(_isJson)) ||
+      (value is List<Object?> &&
+          value.any((item) => item is Map<Object?, Object?>));
+  if (nested && !type.capture<bool>(<X>() => isSimpleType<X>())) {
+    return converter.fromJsonTree(value, type, where: where);
+  }
+  return converter.fromColumnValue(value, type, where: where);
+}
+
+// Whether [value] is what decoded JSON holds.
+bool _isJson(Object? value) =>
+    value == null ||
+    value is num ||
+    value is String ||
+    value is bool ||
+    value is List<Object?> ||
+    value is Map<Object?, Object?>;
+
 /// Whether the values of type [T] are read from one column (numbers,
 /// text, dates, bytes, enums) rather than built from several.
 bool isSimpleType<T>() =>
@@ -317,7 +349,7 @@ class DataClassRowMapper<T extends Object> {
       return null;
     }
     final read = dialect?.fromDatabase(raw, type) ?? raw;
-    return converter.fromColumnValue(read, type, where: where);
+    return readRowValue(converter, read, type, where: where);
   }
 
   /// The mapper as a function.

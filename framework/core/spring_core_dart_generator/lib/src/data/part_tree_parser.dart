@@ -27,6 +27,7 @@ final class StoredProperty implements PartTreeProperty {
     this.type, {
     this.isMappedCollection = false,
     this.isJson = false,
+    this.isId = false,
     this.referencedId,
   });
 
@@ -43,6 +44,10 @@ final class StoredProperty implements PartTreeProperty {
   /// Whether it is one column of JSON (`@Json`), which a derived query
   /// can neither filter nor sort by.
   final bool isJson;
+
+  /// Whether it is the `@Id`: an aggregate the store read has one, so a
+  /// projection may take it as not nullable.
+  final bool isId;
 
   @override
   bool get isString => type.isDartCoreString;
@@ -207,7 +212,9 @@ final class PartTreeParser {
   ///   non-nullable: exactly one, the store throws when there is none),
   ///   `List`, `Set`, `Iterable` or `Stream` of the entity, or `Page` /
   ///   `Slice` of it, which need a `Pageable` parameter. `Stream` is not
-  ///   wrapped in a `Future`. Projections and DTOs are not supported.
+  ///   wrapped in a `Future`. In place of the entity, a class of the
+  ///   application ([isProjection]): a DTO projection, whose properties
+  ///   the caller checks against the entity's.
   void validate(
     PartTreeModel tree,
     QueryEntity entity,
@@ -384,22 +391,24 @@ final class PartTreeParser {
           );
         }
       case SubjectKind.find:
-        if (entity.isEntity(returnType)) {
+        if (entity.isEntity(returnType) || isProjection(returnType)) {
           return;
         }
         final element = wrapped(returnType);
-        if (element == null || !entity.isEntity(element.$2)) {
+        if (element == null ||
+            !(entity.isEntity(element.$2) || isProjection(element.$2))) {
           throw QueryProblem(
-            'a find method must return $entityName, or a List, Set, '
-            'Iterable, Stream, Page or Slice of $entityName (projections '
-            'are not supported), not ${_show(returnType)}',
+            'a find method must return $entityName or a class of yours '
+            'that takes some of its properties (a DTO projection), or a '
+            'List, Set, Iterable, Stream, Page or Slice of one, not '
+            '${_show(returnType)}',
           );
         }
         switch (element.$1) {
           case ResultShape.stream when isFuture:
             throw QueryProblem(
-              'a Stream is already asynchronous: return Stream<$entityName>, '
-              'not a Future of it',
+              'a Stream is already asynchronous: return '
+              'Stream<${_show(element.$2)}>, not a Future of it',
             );
           case ResultShape.page || ResultShape.slice when !hasPageable:
             throw QueryProblem(
@@ -414,6 +423,15 @@ final class PartTreeParser {
         }
     }
   }
+
+  /// Whether a find may return [type] in place of the entity: a class of
+  /// the application, not generic (a DTO projection, whose properties
+  /// name properties of the entity).
+  static bool isProjection(DartType type) =>
+      type is InterfaceType &&
+      type.element is ClassElement &&
+      type.typeArguments.isEmpty &&
+      !type.element.library.isInSdk;
 
   /// The shape of a collection-like [type] (`List`, `Set`, `Iterable`,
   /// `Page`, `Slice`, `Stream`) and the type of its elements; `null` for

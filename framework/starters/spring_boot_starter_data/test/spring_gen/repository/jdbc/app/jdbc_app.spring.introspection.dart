@@ -10,6 +10,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
+import 'package:spring_boot_starter_data/src/annotations.dart' as _i3;
 
 import '../../../../repository/jdbc/app/jdbc_app.dart' as _i1;
 
@@ -27,39 +28,47 @@ Object? _$invoke4(_i1.Years object, List<Object?> arguments) =>
     Function.apply(object.before, arguments);
 _i1.Years _$create5(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i1.Years();
-Object? _$get6(_i1.Settings object) => object.theme;
-void _$set7(_i1.Settings object, Object? value) =>
-    object.theme = (value as String);
-Object? _$get8(_i1.Settings object) => object.fontSize;
-void _$set9(_i1.Settings object, Object? value) =>
-    object.fontSize = (value as int);
-Object? _$get10(_i1.Settings object) => object.layout;
+_i1.LineSku _$create6(List<Object?> positional, Map<Symbol, Object?> named) =>
+    _i1.LineSku((positional[0] as String));
+_i1.NoteText _$create7(List<Object?> positional, Map<Symbol, Object?> named) =>
+    _i1.NoteText((positional[0] as String));
+void _$set8(_i1.OrderTag object, Object? value) =>
+    object.label = (value as String);
+_i1.OrderTag _$create9(List<Object?> positional, Map<Symbol, Object?> named) =>
+    _i1.OrderTag(label: (named[#label] as String));
+Object? _$get10(_i1.Settings object) => object.theme;
 void _$set11(_i1.Settings object, Object? value) =>
+    object.theme = (value as String);
+Object? _$get12(_i1.Settings object) => object.fontSize;
+void _$set13(_i1.Settings object, Object? value) =>
+    object.fontSize = (value as int);
+Object? _$get14(_i1.Settings object) => object.layout;
+void _$set15(_i1.Settings object, Object? value) =>
     object.layout = (value as _i1.Layout?);
-_i1.Settings _$create12(List<Object?> positional, Map<Symbol, Object?> named) =>
+_i1.Settings _$create16(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i1.Settings(
       theme: (named[#theme] as String),
       fontSize: named.argumentOr(#fontSize, 12),
       layout: named.argumentOr(#layout, null),
     );
-Object? _$get13(_i1.Layout object) => object.columns;
-void _$set14(_i1.Layout object, Object? value) =>
+Object? _$get17(_i1.Layout object) => object.columns;
+void _$set18(_i1.Layout object, Object? value) =>
     object.columns = (value as int);
-Object? _$get15(_i1.Layout object) => object.pinned;
-void _$set16(_i1.Layout object, Object? value) =>
+Object? _$get19(_i1.Layout object) => object.pinned;
+void _$set20(_i1.Layout object, Object? value) =>
     object.pinned = (value as List<String>);
-_i1.Layout _$create17(List<Object?> positional, Map<Symbol, Object?> named) =>
+_i1.Layout _$create21(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i1.Layout(
       columns: (named[#columns] as int),
       pinned: named.argumentOr(#pinned, const <String>[]),
     );
-Object? _$get18(_i1.Address object) => object.street;
-void _$set19(_i1.Address object, Object? value) =>
+Object? _$get22(_i1.Address object) => object.street;
+void _$set23(_i1.Address object, Object? value) =>
     object.street = (value as String);
-Object? _$get20(_i1.Address object) => object.city;
-void _$set21(_i1.Address object, Object? value) =>
+Object? _$get24(_i1.Address object) => object.city;
+void _$set25(_i1.Address object, Object? value) =>
     object.city = (value as String?);
-_i1.Address _$create22(List<Object?> positional, Map<Symbol, Object?> named) =>
+_i1.Address _$create26(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i1.Address(
       street: (named[#street] as String),
       city: named.argumentOr(#city, null),
@@ -126,27 +135,93 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
       create: _$create5,
     ),
   ),
+  const _i2.Introspection<_i1.LineSku>(
+    className: r'LineSku',
+    properties: [
+      _i2.IntrospectedProperty<_i1.LineSku>(
+        r'sku',
+        typeInfo: _i2.ClassType<String>(),
+      ),
+    ],
+    library: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart',
+    parts: {_i2.IntrospectionPart.write},
+    constructor: _i2.IntrospectedConstructor<_i1.LineSku>(
+      parameters: [
+        _i2.IntrospectedParameter(
+          r'sku',
+          type: _i2.ClassType<String>(),
+          isRequired: true,
+        ),
+      ],
+      create: _$create6,
+    ),
+  ),
+  const _i2.Introspection<_i1.NoteText>(
+    className: r'NoteText',
+    properties: [
+      _i2.IntrospectedProperty<_i1.NoteText>(
+        r'text',
+        typeInfo: _i2.ClassType<String>(),
+      ),
+    ],
+    library: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart',
+    parts: {_i2.IntrospectionPart.write},
+    constructor: _i2.IntrospectedConstructor<_i1.NoteText>(
+      parameters: [
+        _i2.IntrospectedParameter(
+          r'text',
+          type: _i2.ClassType<String>(),
+          isRequired: true,
+        ),
+      ],
+      create: _$create7,
+    ),
+  ),
+  const _i2.Introspection<_i1.OrderTag>(
+    className: r'OrderTag',
+    properties: [
+      _i2.IntrospectedProperty<_i1.OrderTag>(
+        r'label',
+        typeInfo: _i2.ClassType<String>(),
+        set: _$set8,
+      ),
+    ],
+    annotations: [_i3.Table(r'order_tags')],
+    library: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart',
+    parts: {_i2.IntrospectionPart.write},
+    constructor: _i2.IntrospectedConstructor<_i1.OrderTag>(
+      parameters: [
+        _i2.IntrospectedParameter(
+          r'label',
+          type: _i2.ClassType<String>(),
+          symbol: #label,
+          isRequired: true,
+        ),
+      ],
+      create: _$create9,
+    ),
+  ),
   const _i2.Introspection<_i1.Settings>(
     className: r'Settings',
     properties: [
       _i2.IntrospectedProperty<_i1.Settings>(
         r'theme',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get6,
-        set: _$set7,
+        get: _$get10,
+        set: _$set11,
       ),
       _i2.IntrospectedProperty<_i1.Settings>(
         r'fontSize',
         typeInfo: _i2.ClassType<int>(),
-        get: _$get8,
-        set: _$set9,
+        get: _$get12,
+        set: _$set13,
       ),
       _i2.IntrospectedProperty<_i1.Settings>(
         r'layout',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.Layout>(nullable: true),
-        get: _$get10,
-        set: _$set11,
+        get: _$get14,
+        set: _$set15,
       ),
     ],
     library: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart',
@@ -172,7 +247,7 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
           symbol: #layout,
         ),
       ],
-      create: _$create12,
+      create: _$create16,
     ),
   ),
   const _i2.Introspection<_i1.Layout>(
@@ -181,14 +256,14 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
       _i2.IntrospectedProperty<_i1.Layout>(
         r'columns',
         typeInfo: _i2.ClassType<int>(),
-        get: _$get13,
-        set: _$set14,
+        get: _$get17,
+        set: _$set18,
       ),
       _i2.IntrospectedProperty<_i1.Layout>(
         r'pinned',
         typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
-        get: _$get15,
-        set: _$set16,
+        get: _$get19,
+        set: _$set20,
       ),
     ],
     library: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart',
@@ -209,7 +284,7 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
           defaultValue: <String>[],
         ),
       ],
-      create: _$create17,
+      create: _$create21,
     ),
   ),
   const _i2.Introspection<_i1.Address>(
@@ -218,15 +293,15 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
       _i2.IntrospectedProperty<_i1.Address>(
         r'street',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get18,
-        set: _$set19,
+        get: _$get22,
+        set: _$set23,
       ),
       _i2.IntrospectedProperty<_i1.Address>(
         r'city',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get20,
-        set: _$set21,
+        get: _$get24,
+        set: _$set25,
       ),
     ],
     library: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart',
@@ -245,7 +320,7 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
           symbol: #city,
         ),
       ],
-      create: _$create22,
+      create: _$create26,
     ),
   ),
 ];

@@ -433,6 +433,125 @@ void main() {
     });
   });
 
+  group('an aggregate over a real REST API', skip: skip, () {
+    Future<void> withSections(
+      Future<void> Function(Sections sections) body,
+    ) => withApp((context) => body(context.getBean<Sections>()));
+
+    List<String> names(List<Instrument> instruments) => [
+      for (final instrument in instruments) instrument.name,
+    ];
+
+    test('a root with its children embedded, in the order of their '
+        'position', () async {
+      await withSections((sections) async {
+        final strings = (await sections.findById(1))!;
+        expect(strings.name, 'Strings');
+        expect(names(strings.instruments), ['Violin', 'Viola', 'Harp']);
+        expect(strings.instruments.last.family, 'plucked');
+        expect((await sections.findById(3))!.instruments, isEmpty);
+        expect(await sections.findById(99), isNull);
+        final found = await sections.findByNameStartingWithOrderByName('S');
+        expect(names(found.single.instruments), ['Violin', 'Viola', 'Harp']);
+      });
+    });
+
+    test('a derived find returns a DTO: the columns it takes, its children '
+        'ordered by a column it does not take', () async {
+      await withSections((sections) async {
+        final cards = await sections.findAllByOrderByName();
+        expect(
+          [for (final card in cards) card.name],
+          [
+            'Percussion',
+            'Strings',
+            'Winds',
+          ],
+        );
+        expect(cards[0].instruments, isEmpty);
+        expect(
+          [for (final i in cards[1].instruments) i.name],
+          [
+            'Violin',
+            'Viola',
+            'Harp',
+          ],
+        );
+        expect(
+          [for (final i in cards[2].instruments) i.name],
+          [
+            'Flute',
+            'Horn',
+          ],
+        );
+        final winds = (await sections.findFirstByName('Winds'))!;
+        expect([for (final i in winds.instruments) i.name], ['Flute', 'Horn']);
+        expect(await sections.findFirstByName('Brass'), isNull);
+        final page = await sections.findByNameNot(
+          'Winds',
+          PageRequest.of(0, 1),
+        );
+        expect(page.content.single.name, 'Strings');
+        expect(page.totalElements, 2);
+      });
+    });
+
+    test('@PostgrestQuery runs its text as the API reads it', () async {
+      await withSections((sections) async {
+        final named = await sections.named([
+          'Strings',
+          'Percussion',
+          'a,b)"c',
+        ]);
+        expect([for (final s in named) s.name], ['Percussion', 'Strings']);
+        expect(names(named.last.instruments), ['Violin', 'Viola', 'Harp']);
+
+        final bowed = await sections.withFamily('bowed');
+        expect(
+          [for (final card in bowed) card.name],
+          [
+            'Percussion',
+            'Strings',
+            'Winds',
+          ],
+        );
+        expect(
+          [for (final i in bowed[1].instruments) i.name],
+          [
+            'Violin',
+            'Viola',
+          ],
+        );
+        expect(bowed[2].instruments, isEmpty);
+
+        expect(await sections.nameOf(2), 'Winds');
+        expect(await sections.nameOf(99), isNull);
+
+        final after = await sections.after(1);
+        expect([for (final s in after) s.name], ['Winds', 'Percussion']);
+        expect(names(after.first.instruments), ['Flute', 'Horn']);
+        expect(after.last.instruments, isEmpty);
+
+        expect(
+          [for (final s in await sections.streamNamed('Winds').toList()) s.id],
+          [2],
+        );
+      });
+    });
+
+    // Last of the group: it adds to the rows the others read.
+    test('written in a database function (@Procedure), read back with its '
+        'children', () async {
+      await withSections((sections) async {
+        await sections.addInstrument(3, 'Timpani', 'struck');
+        await sections.addInstrument(3, 'Snare', 'struck');
+        final percussion = (await sections.findById(3))!;
+        expect(names(percussion.instruments), ['Timpani', 'Snare']);
+        expect(percussion.instruments.first.family, 'struck');
+      });
+    });
+  });
+
   group("the rate limiter's database function", skip: skip, () {
     Future<void> withLimits(
       Future<void> Function(
