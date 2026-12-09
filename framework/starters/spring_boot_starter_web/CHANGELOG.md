@@ -3,6 +3,7 @@
 - **Breaking:** CORS refuses a pattern that takes any site (`originPatterns: ['*']`, `https://*`, ...) with `allowCredentials` or `allowPrivateNetwork`, as it refused `*` in the origins: `@CrossOrigin` fails the start. Spring allows it, but any site could then read the answers with the user's cookies.
 - The global CORS rules known at startup, the `WebMvcConfigurer.addCorsMappings` mappings and a `UrlBasedCorsConfigurationSource` bean named `corsConfigurationSource`, are checked at the start (`*` or a pattern that takes any site with credentials or a private network fails it), not on each request; `UrlBasedCorsConfigurationSource.configurations` lists what is registered. A source of your own is checked per request, the bean's configuration now too.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
+- Fix: the example of `ClientAddressResolver` compiles (it called a `verified` function there is none of): a gateway whose addresses are not known writes the client's address in a header of its own. Its documentation says that what a resolver of the application's returns is counted as it is (an IPv6 address by itself, not by its network; a value that is no address as a client of its own), and that behind proxies whose addresses are known `trusted-proxies` and `client-address-header` give the header to the default resolver instead.
 
 ## 0.11.2
 

@@ -9,14 +9,24 @@ import 'package:spring_web_dart/spring_web_dart.dart';
 /// front end names the client another way declares a bean of this type.
 ///
 /// ```dart
-/// // Behind a gateway that signs the client's address.
+/// // Behind a gateway whose addresses are not known, which is the only
+/// // way in and writes the client's address in a header of its own, in
+/// // place of any the client sent.
 /// @Component()
 /// class GatewayAddress implements ClientAddressResolver {
 ///   @override
 ///   String? resolve(ServerHttpRequest request) =>
-///       verified(request.headers['X-Gateway-Client']);
+///       request.headers['X-Gateway-Client'];
 /// }
 /// ```
+///
+/// What a resolver returns is counted as it is: an IPv6 address by
+/// itself rather than by its network, two spellings of one address as
+/// two clients, and a value that is no address as a client of its own.
+/// Behind proxies whose addresses are known, name them instead
+/// (`spring.web.rate-limit.trusted-proxies`, `client-address-header`):
+/// [TrustedProxyClientAddressResolver] then reads the header and counts
+/// an IPv6 client by its network.
 ///
 /// Spring (Java): Spring Cloud Gateway's `RemoteAddressResolver`
 /// (`XForwardedRemoteAddressResolver.maxTrustedIndex`).
