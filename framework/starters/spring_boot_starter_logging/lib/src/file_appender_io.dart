@@ -201,6 +201,7 @@ class FileAppender extends LogAppender {
   /// the file over when needed. Useful before reading the file, such as
   /// in a test or before sharing it. Never throws: a file that cannot be
   /// written is reported (see the class).
+  @override
   void flush() {
     _flushScheduled = false;
     if (_pending.isEmpty) {
@@ -215,6 +216,7 @@ class FileAppender extends LogAppender {
     var written = 0;
     var inChunk = 0;
     try {
+      _seekToEnd();
       final chunk = BytesBuilder(copy: false);
       for (final line in lines) {
         if (_rollOverDue(line.length)) {
@@ -233,6 +235,18 @@ class FileAppender extends LogAppender {
       return;
     }
     _recovered();
+  }
+
+  // Another writer of the file may have appended since the last write:
+  // the log isolate of `logging.async.enabled` handing the file back (a
+  // failed start), an isolate of a pool. Dart opens a file without
+  // O_APPEND, at its end once, so a write at the old position would go
+  // over their lines. One fstat and one seek per flush, not per line.
+  void _seekToEnd() {
+    final file = _file!;
+    final end = file.lengthSync();
+    file.setPositionSync(end);
+    _size = end;
   }
 
   bool _rollOverDue(int length) {

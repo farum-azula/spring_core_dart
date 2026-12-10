@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:spring_core_dart/src/core/isolate/isolate_info.dart';
-import 'package:spring_core_dart/src/core/log_console_stub.dart'
-    if (dart.library.io) 'package:spring_core_dart/src/core/log_console_io.dart';
+import 'package:spring_core_dart/src/core/log_console.dart';
 
 /// How important a log message is, from [trace] (most detail) to [error];
 /// [off] silences a logger.
@@ -477,17 +476,21 @@ final class SpringLogHold {
 }
 
 /// The [SpringLog.handler] used until a logging backend replaces it:
-/// writes each record as one line, `[logger] LEVEL: message`, to
-/// standard output on the Dart VM, to the device log in Flutter and to
-/// the browser's console on the web.
+/// writes each record as one line, `[logger] LEVEL: message`, to the
+/// console of the platform ([PlatformConsole.current]): standard output on
+/// the Dart VM, the device log in Flutter (the system log, with the
+/// record's level, in a release build), the JavaScript console on the web
+/// (`console.info`, `console.warn`, ... by level).
 ///
-/// The error follows the message; the stack trace is not printed. In a
-/// terminal ([printLogHandlerColours]) the logger name is cyan and the
-/// level coloured by level (error red, warning yellow, the others green),
-/// as Spring Boot's console colours its lines when it detects one. Written
-/// to a file or a pipe, in Flutter (the device log) and on the web (the
-/// browser's console) the line is plain text. In an isolate other than
-/// the application's first the line starts with its name: `[isolate-2]`.
+/// The error follows the message; the stack trace is not printed. Where
+/// the console shows colours ([printLogHandlerColours]) the logger name is
+/// cyan and the level coloured by level (error red, warning yellow, the
+/// others green), as Spring Boot's console colours its lines when it
+/// detects a terminal: a terminal, the device log of a Flutter debug or
+/// profile build (not on iOS), a browser's console. Written to a file or a
+/// pipe, in a release build and in an edge function, the line is plain
+/// text. In an isolate other than the application's first the line starts
+/// with its name: `[isolate-2]`.
 void printLogHandler(SpringLogRecord record) {
   final error = record.error;
   final name = record.level.name.toUpperCase();
@@ -496,33 +499,41 @@ void printLogHandler(SpringLogRecord record) {
   final isolate = IsolateInfo.current.primary
       ? ''
       : '[${IsolateInfo.current.name}] ';
-  if (!printLogHandlerColours) {
-    printLogHandlerOut('$isolate[${record.loggerName}] $name: $message');
-    return;
+  final String line;
+  if (printLogHandlerColours) {
+    final level = switch (record.level) {
+      SpringLogLevel.error => '31',
+      SpringLogLevel.warning => '33',
+      _ => '32',
+    };
+    line =
+        '$isolate[\x1B[36m${record.loggerName}\x1B[0;39m] '
+        '\x1B[${level}m$name\x1B[0;39m: $message';
+  } else {
+    line = '$isolate[${record.loggerName}] $name: $message';
   }
-  final level = switch (record.level) {
-    SpringLogLevel.error => '31',
-    SpringLogLevel.warning => '33',
-    _ => '32',
-  };
-  printLogHandlerOut(
-    '$isolate[\x1B[36m${record.loggerName}\x1B[0;39m] '
-    '\x1B[${level}m$name\x1B[0;39m: $message',
-  );
+  final out = printLogHandlerOut;
+  if (out == null) {
+    PlatformConsole.current.write(line, record.level);
+  } else {
+    out(line);
+  }
 }
 
-/// Where [printLogHandler] writes its lines: standard output on the Dart
-/// VM, `print` in Flutter (the device log) and on the web (the browser's
-/// console). Replace it to send them elsewhere, or in a test of the
-/// output.
-void Function(String line) printLogHandlerOut = writeConsoleLine;
+/// Where [printLogHandler] writes its lines instead of the platform's
+/// console: `null` (the default) writes them to [PlatformConsole.current],
+/// with each record's level. Set it to send them elsewhere, or in a test
+/// of the output.
+void Function(String line)? printLogHandlerOut;
 
 /// Whether [printLogHandler] colours its lines with ANSI escape codes.
 ///
-/// By default `true` only when standard output is a terminal that shows
-/// them (checked once, on first use): not when the output goes to a file
-/// or a pipe, not in Flutter (whose `print` goes to the device log), not
-/// on the web. Set it to force colours on or off, for example for a
+/// By default `true` only where the platform's console shows them
+/// ([PlatformConsole.supportsAnsi], checked once, on first use): standard
+/// output that is a terminal, not a file or a pipe; the device log of a
+/// Flutter debug or profile build, which `flutter run` and the IDEs show,
+/// not on iOS; a browser's console, which shows them as CSS (not an edge
+/// function's log). Set it to force colours on or off, for example for a
 /// terminal that is not recognised or in a test of the output.
 ///
 /// ```dart
@@ -532,7 +543,7 @@ void Function(String line) printLogHandlerOut = writeConsoleLine;
 ///
 /// Spring Boot (Java): `spring.output.ansi.enabled` (`detect` by default,
 /// `always`, `never`), or `AnsiOutput.setEnabled(...)` in code.
-bool printLogHandlerColours = consoleSupportsAnsi;
+bool printLogHandlerColours = PlatformConsole.current.supportsAnsi;
 
 /// Reads a level name as written in configuration (`logging.level.*`):
 /// `trace`, `debug`, `info`, `warn` or `warning`, `error` (also `fatal`)

@@ -57,5 +57,10 @@ class FileAppender extends LogAppender {
   bool get isFailing => false;
 
   /// Does nothing: nothing is ever buffered here.
+  @override
   void flush() {}
+
+  /// Does nothing: no file is open here.
+  @override
+  void close() {}
 }

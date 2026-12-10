@@ -126,6 +126,7 @@ final class _Start {
     this.port,
     this.toPrimary,
     this.processSecret,
+    this.handoff,
   );
 
   final ApplicationLaunch launch;
@@ -134,6 +135,9 @@ final class _Start {
   final int port;
   final SendPort toPrimary;
   final Uint8List processSecret;
+  // What libraries hand every isolate (IsolateHandoff), such as the port
+  // of the one isolate that writes the log.
+  final Map<String, Object?> handoff;
 }
 
 // An isolate of the pool: the whole application again, on the same port.
@@ -145,6 +149,7 @@ Future<void> _serverIsolateMain(_Start start) async {
   );
   // One process, one secret: what one isolate seals the others open.
   IsolateInfo.processSecret = start.processSecret;
+  IsolateHandoff.receive(start.handoff);
   final link = _link = PrimaryIsolateLink(start.toPrimary);
   // Questions for the first isolate go there from now on.
   PrimaryIsolate.remote = link.ask;
@@ -466,6 +471,7 @@ final class ServerIsolatePool
           _port,
           isolate.messages.sendPort,
           IsolateInfo.processSecret,
+          IsolateHandoff.collect(),
         ),
         debugName: isolate.name,
         onExit: isolate.exits.sendPort,

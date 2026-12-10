@@ -146,6 +146,41 @@ void main() {
     expect(system.removeAppender(collecting), isFalse);
   });
 
+  test('a LogAppender bean is added as it is created and removed as its '
+      "context closes; the starter's own outputs are not added twice", () {
+    late CollectingAppender appender;
+    runner
+        .withBean<CollectingAppender>(() => appender = CollectingAppender())
+        .run((
+          context,
+        ) {
+          expect(system.appenders, contains(appender));
+          expect(
+            system.appenders.where(
+              (output) => identical(output, system.buffer),
+            ),
+            hasLength(1),
+            reason: 'the logBuffer bean is the buffer already',
+          );
+          log.info('to the bean');
+        });
+    expect(appender.messages, ['to the bean']);
+    expect(system.appenders, isNot(contains(appender)));
+  });
+
+  test('an appender added already is not added again by its bean', () {
+    final appender = CollectingAppender();
+    system.addAppender(appender);
+    addTearDown(() => system.removeAppender(appender));
+    runner.withBean<CollectingAppender>(() => appender).run((context) {
+      expect(system.appenders.where((output) => output == appender), [
+        appender,
+      ]);
+      log.info('once');
+    });
+    expect(appender.messages, ['once']);
+  });
+
   test('runtime level changes (like /actuator/loggers)', () {
     runner.run((context) {
       final logging = context.getBean<LoggingSystem>()

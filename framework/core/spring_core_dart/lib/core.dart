@@ -21,7 +21,8 @@
 /// - `Ordered`, `Order` and `OrderComparator`: the order of beans run or
 ///   injected in turn.
 /// - `SpringLog` and `@Log()`: logging for the framework and applications;
-///   `SecretNames`, the rule for names whose values are masked.
+///   `PlatformConsole`, where log lines go on each platform; `SecretNames`,
+///   the rule for names whose values are masked.
 /// - `ErrorHandler` and `TypedErrorHandler`: receive the errors of work
 ///   that has no caller, as a scheduled task.
 /// - `deepEquals` and `deepHash`: equality and hash of collections by
@@ -95,12 +96,14 @@ export 'package:spring_core_dart/src/core/io/resource_property_source.dart';
 export 'package:spring_core_dart/src/core/io/resources.dart';
 export 'package:spring_core_dart/src/core/io/url_resource.dart';
 export 'package:spring_core_dart/src/core/io/versioned_resource.dart';
+export 'package:spring_core_dart/src/core/isolate/isolate_handoff.dart';
 export 'package:spring_core_dart/src/core/isolate/isolate_info.dart';
 export 'package:spring_core_dart/src/core/isolate/isolate_load.dart';
 export 'package:spring_core_dart/src/core/isolate/isolate_reports.dart';
 export 'package:spring_core_dart/src/core/isolate/isolate_task_executor.dart';
 export 'package:spring_core_dart/src/core/isolate/primary_isolate.dart';
 export 'package:spring_core_dart/src/core/log.dart';
+export 'package:spring_core_dart/src/core/log_console.dart' hide ansiToCss;
 export 'package:spring_core_dart/src/core/log_format.dart';
 export 'package:spring_core_dart/src/core/metrics/application_startup.dart';
 export 'package:spring_core_dart/src/core/nested_exception.dart';

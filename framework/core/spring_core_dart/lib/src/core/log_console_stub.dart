@@ -1,10 +1,9 @@
-/// Whether standard output is a terminal that shows ANSI colours, which
-/// decides the default of `printLogHandlerColours`: never on the web,
-/// where `print` writes to the browser's console.
-bool get consoleSupportsAnsi => false;
+import 'package:spring_core_dart/src/core/log_console.dart';
 
-/// Writes one line of `printLogHandler`: with `print`, the browser's
-/// console.
-// The browser's console is the console of the web.
-// ignore: avoid_print
-void writeConsoleLine(String line) => print(line);
+/// The platform this code runs on, where neither `dart:io` nor a browser
+/// is known.
+ConsolePlatform currentConsolePlatform() =>
+    const ConsolePlatform(operatingSystem: 'unknown');
+
+/// No console of its own: `print` ([PlatformConsole.select]'s fallback).
+List<PlatformConsoleFactory> builtInConsoleFactories() => const [];

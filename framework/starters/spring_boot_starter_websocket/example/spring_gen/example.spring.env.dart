@@ -16,6 +16,16 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('CHAT_URL'))
     'CHAT_URL': String.fromEnvironment('CHAT_URL'),
   if (bool.hasEnvironment('DEBUG')) 'DEBUG': String.fromEnvironment('DEBUG'),
+  if (bool.hasEnvironment('LOGGING_ASYNC_ENABLED'))
+    'LOGGING_ASYNC_ENABLED': String.fromEnvironment('LOGGING_ASYNC_ENABLED'),
+  if (bool.hasEnvironment('LOGGING_ASYNC_MAXFLUSHTIME'))
+    'LOGGING_ASYNC_MAXFLUSHTIME': String.fromEnvironment(
+      'LOGGING_ASYNC_MAXFLUSHTIME',
+    ),
+  if (bool.hasEnvironment('LOGGING_ASYNC_QUEUESIZE'))
+    'LOGGING_ASYNC_QUEUESIZE': String.fromEnvironment(
+      'LOGGING_ASYNC_QUEUESIZE',
+    ),
   if (bool.hasEnvironment('LOGGING_BUFFER_CAPACITY'))
     'LOGGING_BUFFER_CAPACITY': String.fromEnvironment(
       'LOGGING_BUFFER_CAPACITY',
@@ -482,6 +492,16 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('chat.url'))
     'chat.url': String.fromEnvironment('chat.url'),
   if (bool.hasEnvironment('debug')) 'debug': String.fromEnvironment('debug'),
+  if (bool.hasEnvironment('logging.async.enabled'))
+    'logging.async.enabled': String.fromEnvironment('logging.async.enabled'),
+  if (bool.hasEnvironment('logging.async.max-flush-time'))
+    'logging.async.max-flush-time': String.fromEnvironment(
+      'logging.async.max-flush-time',
+    ),
+  if (bool.hasEnvironment('logging.async.queue-size'))
+    'logging.async.queue-size': String.fromEnvironment(
+      'logging.async.queue-size',
+    ),
   if (bool.hasEnvironment('logging.buffer.capacity'))
     'logging.buffer.capacity': String.fromEnvironment(
       'logging.buffer.capacity',

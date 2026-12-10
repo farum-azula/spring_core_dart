@@ -186,6 +186,9 @@ class _$LoggingPropertiesProxy
   _i3.LoggingCharsetProperties get charset => this._target.charset;
 
   @override
+  _i3.LoggingAsyncProperties get async => this._target.async;
+
+  @override
   set enabled(bool value) {
     this._target.enabled = value;
   }
@@ -238,5 +241,10 @@ class _$LoggingPropertiesProxy
   @override
   set charset(_i3.LoggingCharsetProperties value) {
     this._target.charset = value;
+  }
+
+  @override
+  set async(_i3.LoggingAsyncProperties value) {
+    this._target.async = value;
   }
 }

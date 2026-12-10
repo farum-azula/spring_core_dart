@@ -6,7 +6,10 @@ import 'package:spring_boot_starter_logging/src/appenders.dart';
 import 'package:spring_boot_starter_logging/src/file_appender.dart';
 import 'package:spring_boot_starter_logging/src/log_buffer.dart';
 import 'package:spring_boot_starter_logging/src/log_pattern.dart';
-import 'package:spring_boot_starter_logging/src/platform.dart' as platform;
+import 'package:spring_boot_starter_logging/src/outputs/async_logging.dart';
+import 'package:spring_boot_starter_logging/src/outputs/log_output_settings.dart';
+import 'package:spring_boot_starter_logging/src/outputs/log_outputs.dart';
+import 'package:spring_boot_starter_logging/src/outputs/log_outputs_factory.dart';
 import 'package:spring_boot_starter_logging/src/properties/logging_properties.dart';
 import 'package:spring_boot_starter_logging/src/properties/properties_beans.dart';
 
@@ -53,9 +56,8 @@ int parseDataSize(String value) {
 /// from the `logging.*` properties and installs it as the context starts,
 /// so most applications only write properties. Code uses it to change a
 /// level at runtime, to add an output with [addAppender], or, in Flutter,
-/// to send the console to `debugPrint` and set [fileDirectory] before the
-/// application starts. Without Spring Boot, call [configure] and
-/// [install] yourself.
+/// to set [fileDirectory] before the application starts. Without Spring
+/// Boot, call [configure] and [install] yourself.
 ///
 /// ```dart
 /// // An admin action turns on debug lines for the checkout, no restart.
@@ -101,12 +103,23 @@ int parseDataSize(String value) {
 /// logging.file.rolling-policy.max-history=7        # rolled-over files kept
 /// logging.file.rolling-policy.total-size-cap=0B    # total (0B: no limit)
 /// logging.file.rolling-policy.clean-history-on-start=false
+/// logging.async.enabled=true              # console and file off the caller
+/// logging.async.queue-size=8192           # waiting records; 80%: drop < WARN
+/// logging.async.max-flush-time=1s         # how long closing waits for them
 /// logging.enabled=false                   # leave SpringLog alone
 /// ```
 ///
 /// Relative file locations are resolved against [fileDirectory] when it is
 /// set (for example the app's documents directory in Flutter), else
 /// against the working directory. Files are not written on the web.
+///
+/// With [asyncEnabled] (`logging.async.enabled`) the console and the file
+/// are written later and in batches, off the logging call: by one log
+/// isolate per process where `Isolate.spawn` exists, on the next turn of
+/// the event loop elsewhere (a browser, an edge function). The buffer and
+/// the appenders you add are still called on the logging call, and so is
+/// a console the log isolate cannot make (`console.out`, a
+/// `PlatformConsole` without `inAnotherIsolate`).
 final class LoggingSystem {
   LoggingSystem._();
 
@@ -118,9 +131,11 @@ final class LoggingSystem {
   /// The console output. The starter sets its pattern, colours and
   /// threshold from `logging.pattern.console`,
   /// `spring.output.ansi.enabled` and `logging.threshold.console`; its
-  /// lines go to standard output on the Dart VM
-  /// (`logging.console.target=stderr` for standard error) and to `print`
-  /// in Flutter and on the web, unless you change `console.out`.
+  /// lines go to the console of the platform (`PlatformConsole`):
+  /// standard output on the Dart VM (`logging.console.target=stderr` for
+  /// standard error), the device log in Flutter, with each record's level
+  /// in a release build, the browser's console on the web; or to
+  /// `console.out` when you set it.
   final console = ConsoleAppender();
 
   /// The last records in memory, for an in-app log screen; also the
@@ -131,6 +146,20 @@ final class LoggingSystem {
   final _appenders = <LogAppender>[];
   SpringLogHandler? _previous;
   FileAppender? _file;
+  // The file as the last configure described it: opened here, or by the
+  // asynchronous outputs.
+  FileOutputSettings? _fileSettings;
+  // Where each record goes, in order; made again when the outputs change.
+  List<LogAppender> _targets = const [];
+  // The asynchronous outputs, while they run, and what makes them: set
+  // only by asyncEnabled, so a build that never turns them on has none of
+  // their code.
+  LogOutputs? _outputs;
+  LogOutputsFactory? _outputsFactory;
+  late final _outputsTarget = _OutputsAppender(this);
+  late final _outputSource = _SystemOutputSource(this);
+  // What closing waits for: appenders and outputs still writing.
+  final _closing = <Future<void>>{};
 
   /// The directory a relative `logging.file.name` or `logging.file.path`
   /// is resolved against; `null` uses the working directory.
@@ -146,22 +175,38 @@ final class LoggingSystem {
   String? fileDirectory;
 
   /// The log file set up from `logging.file.*`; `null` when no file is
-  /// configured, on the web, when `logging.pattern.file` is empty, or when
-  /// the file cannot be opened.
+  /// configured, on the web, when `logging.pattern.file` is empty, when
+  /// the file cannot be opened, and while [asyncEnabled] has the log
+  /// isolate write it.
   FileAppender? get file => _file;
 
   /// Whether [console] receives records. The starter sets it from
   /// `logging.console.enabled`, and to `false` when
   /// `logging.pattern.console` is empty.
-  bool consoleEnabled = true;
+  bool get consoleEnabled => _consoleEnabled;
+
+  set consoleEnabled(bool enabled) {
+    _consoleEnabled = enabled;
+    _retarget();
+  }
+
+  bool _consoleEnabled = true;
 
   /// Whether [buffer] receives records (`logging.buffer.enabled`, `true`
   /// by default).
-  bool bufferEnabled = true;
+  bool get bufferEnabled => _bufferEnabled;
+
+  set bufferEnabled(bool enabled) {
+    _bufferEnabled = enabled;
+    _retarget();
+  }
+
+  bool _bufferEnabled = true;
 
   /// The outputs that receive records now, in the order they get them:
   /// [console] and [buffer] when enabled, [file] when there is one, then
-  /// the ones added with [addAppender]. An unmodifiable snapshot.
+  /// the ones added with [addAppender] and the `LogAppender` beans. An
+  /// unmodifiable snapshot.
   List<LogAppender> get appenders => List.unmodifiable([
     if (consoleEnabled) console,
     if (bufferEnabled) buffer,
@@ -171,22 +216,196 @@ final class LoggingSystem {
 
   /// Sends every record from now on to [appender] as well, after the
   /// built-in outputs. It stays until [removeAppender], also across
-  /// [uninstall] and a new start.
-  void addAppender(LogAppender appender) => _appenders.add(appender);
+  /// [uninstall] and a new start. A `LogAppender` bean is added when it is
+  /// created and removed when its context closes, without this call.
+  void addAppender(LogAppender appender) {
+    _appenders.add(appender);
+    _retarget();
+  }
 
   /// Stops sending records to [appender], an appender added with
-  /// [addAppender], and closes it. Returns `false`, and does nothing, when
-  /// it was not added. An error closing it is logged, not thrown.
+  /// [addAppender] (or a `LogAppender` bean), and closes it. Returns
+  /// `false`, and does nothing, when it was not added. An error closing it
+  /// is logged, not thrown; a close that returns a `Future` (an appender
+  /// writing its last batch) is awaited by the context's `closeAsync()`,
+  /// for at most [asyncMaxFlushTime].
   bool removeAppender(LogAppender appender) {
     final removed = _appenders.remove(appender);
     if (removed) {
+      _retarget();
       try {
-        appender.close();
+        _wait(appender.close(), 'close the log appender $appender');
       } on Object catch (error) {
         _log.warning('Cannot close the log appender $appender: $error');
       }
     }
     return removed;
+  }
+
+  // Keeps [closing] until it completes, for flush and the context's close.
+  void _wait(FutureOr<void> closing, String what) {
+    if (closing is! Future<void>) {
+      return;
+    }
+    late final Future<void> waiting;
+    waiting = closing
+        .then<void>(
+          (_) {},
+          onError: (Object error) => _log.warning('Cannot $what: $error'),
+        )
+        .whenComplete(() => _closing.remove(waiting));
+    _closing.add(waiting);
+  }
+
+  /// Whether the console and the file are written later and in batches,
+  /// off the logging call (`logging.async.enabled`, off by default).
+  ///
+  /// A burst of log lines then costs the caller only handing the records
+  /// over: one log isolate per process formats them and writes the
+  /// console and the file, with its roll-over, where `Isolate.spawn`
+  /// exists (the Dart VM, a Flutter app on a phone or a desktop); on the
+  /// web and in an edge function they are written on the next turn of the
+  /// event loop. The isolates of a pool (`server.isolates.*` of the web
+  /// starter) hand their records to the same log isolate, so the process
+  /// has one writer of the file. The [buffer] and the appenders you add
+  /// are still called on the logging call, and so is a console the log
+  /// isolate cannot make again: `console.out`, or a `PlatformConsole` of
+  /// yours without `inAnotherIsolate`.
+  ///
+  /// At most [asyncQueueSize] records wait; from 80% of it on, the records
+  /// below warnings are dropped, never warnings and errors, and how many
+  /// were dropped is logged once the queue empties. Closing the context
+  /// waits at most [asyncMaxFlushTime] for the records still waiting.
+  /// `exit()`, a crash and a killed process may lose the last records:
+  /// `await LoggingSystem.instance.flush()` before `exit()`.
+  ///
+  /// Set it before the application starts, or at any time: the outputs
+  /// start when the system is installed, at once when it already is.
+  /// Turning it off writes on the logging call again. With Spring Boot,
+  /// `logging.async.enabled: true` in `application.yml` (or
+  /// `application.properties`) without a profile puts the code into the
+  /// build and turns it on; a build without it has none of this code.
+  ///
+  /// ```dart
+  /// // Without Spring Boot: before the first line is logged.
+  /// LoggingSystem.instance
+  ///   ..asyncEnabled = true
+  ///   ..install();
+  /// ```
+  bool get asyncEnabled => _outputsFactory != null;
+
+  set asyncEnabled(bool enabled) {
+    _outputsFactory = enabled ? createLogOutputs : null;
+    _reconcile();
+  }
+
+  /// How many records may wait for the asynchronous outputs
+  /// (`logging.async.queue-size`, 8192 by default); from 80% of it on,
+  /// records below warnings are dropped. Read when the outputs start or
+  /// are configured.
+  int asyncQueueSize = 8192;
+
+  /// How long closing the context waits for the records still waiting:
+  /// those of the asynchronous outputs, the last batch of a
+  /// `BatchLogAppender` (`logging.async.max-flush-time`, 1 second by
+  /// default).
+  Duration asyncMaxFlushTime = const Duration(seconds: 1);
+
+  /// Writes what waits now: the asynchronous outputs, the batches of the
+  /// `BatchLogAppender`s, the lines a file holds for the end of the
+  /// microtask. Completes when all is written, or after
+  /// [asyncMaxFlushTime]. Await it before `exit()`.
+  Future<void> flush() async {
+    final waiting = <Future<void>>[
+      for (final appender in appenders)
+        if (_flushOf(appender) case final Future<void> flushing) flushing,
+      ?_outputs?.flush(asyncMaxFlushTime),
+      ..._closing,
+    ];
+    if (waiting.isEmpty) {
+      return;
+    }
+    await Future.wait(waiting).timeout(asyncMaxFlushTime, onTimeout: () => []);
+  }
+
+  static FutureOr<void> _flushOf(LogAppender appender) {
+    try {
+      return appender.flush();
+    } on Object {
+      return null;
+    }
+  }
+
+  // Starts, configures or stops the asynchronous outputs and the file
+  // after a change, then says where records go.
+  // [openFile]: configure opens the file before the system is installed,
+  // as it always did; other changes only while it is installed.
+  void _reconcile({bool openFile = false}) {
+    final factory = _outputsFactory;
+    if (factory != null) {
+      _closeFile();
+      if (isInstalled) {
+        final settings = _outputSettings();
+        final outputs = _outputs;
+        if (outputs == null) {
+          _outputs = factory(settings, _outputSource);
+        } else {
+          outputs.configure(settings);
+        }
+      }
+    } else {
+      _stopOutputs();
+      if (_file == null && (openFile || isInstalled)) {
+        if (_fileToOpen() case final settings?) {
+          _openFile(settings);
+        }
+      }
+    }
+    _retarget();
+  }
+
+  LogOutputSettings _outputSettings() => LogOutputSettings(
+    file: _fileToOpen(),
+    origin: logPatternOrigin,
+    queueSize: asyncQueueSize,
+    maxFlushTime: asyncMaxFlushTime,
+  );
+
+  void _stopOutputs() {
+    final outputs = _outputs;
+    _outputs = null;
+    if (outputs != null) {
+      _wait(
+        outputs.close(asyncMaxFlushTime),
+        'write the last log records',
+      );
+    }
+  }
+
+  void _retarget() {
+    final outputs = _outputs != null;
+    _targets = List.unmodifiable([
+      if (outputs) _outputsTarget else if (consoleEnabled) console,
+      if (bufferEnabled) buffer,
+      if (!outputs) ?_file,
+      ..._appenders,
+    ]);
+  }
+
+  // The console the asynchronous outputs write: any console when they
+  // write in this isolate (the event loop's); else one another isolate
+  // can make again (the built-in consoles), not an `out` function or a
+  // console that cannot be made there, which stay in this isolate.
+  ConsoleAppender? get _asyncConsole {
+    if (!consoleEnabled) {
+      return null;
+    }
+    if (_outputs?.inThisIsolate ?? false) {
+      return console;
+    }
+    return console.out == null && console.output.inAnotherIsolate != null
+        ? console
+        : null;
   }
 
   /// Whether this system is the `SpringLog.handler` now, so records come
@@ -208,15 +427,19 @@ final class LoggingSystem {
     }
     _previous = SpringLog.handler;
     SpringLog.handler = _dispatch;
+    _reconcile();
   }
 
   /// Gives `SpringLog` back the handler it had before [install], and closes
   /// the log file. The starter calls it when the context closes. When some
   /// other code has replaced the handler in between, that handler stays.
+  /// With [asyncEnabled], the records still waiting are written for at
+  /// most [asyncMaxFlushTime], then the log isolate ends.
   void uninstall() {
     _uninstallPending = false;
     try {
       _closeFile();
+      _stopOutputs();
     } finally {
       final previous = _previous;
       if (previous != null) {
@@ -225,6 +448,7 @@ final class LoggingSystem {
         }
         _previous = null;
       }
+      _retarget();
     }
   }
 
@@ -234,9 +458,10 @@ final class LoggingSystem {
   // reach the appenders (and the file) while the failure is reported;
   // uninstalled once the current work is done, or by the next install.
   void _uninstallAfterFailure() {
-    if (!isInstalled && _file == null) {
+    if (!isInstalled && _file == null && _outputs == null) {
       return;
     }
+    _writeHereAfterFailure();
     _uninstallPending = true;
     Timer.run(() {
       if (_uninstallPending) {
@@ -245,8 +470,34 @@ final class LoggingSystem {
     });
   }
 
+  // The process may end with the failure (an error thrown out of main):
+  // the console and the file are written here again, and the records not
+  // handed to the asynchronous outputs yet, the report of the failure
+  // among them, are written at once.
+  void _writeHereAfterFailure() {
+    final outputs = _outputs;
+    if (outputs == null) {
+      return;
+    }
+    // A console the log isolate could not make (an `out` function) wrote
+    // its lines on the logging call already.
+    final asyncConsole = _asyncConsole;
+    final (:records, :replayed) = outputs.takeUnsent();
+    _outputsFactory = null;
+    _reconcile();
+    final file = _file;
+    if (file != null) {
+      replayed.forEach(file.append);
+    }
+    for (final record in records) {
+      asyncConsole?.append(record);
+      file?.append(record);
+    }
+    file?.flush();
+  }
+
   void _dispatch(SpringLogRecord record) {
-    for (final appender in appenders) {
+    for (final appender in _targets) {
       try {
         appender.append(record);
       } on Object catch (_) {
@@ -291,6 +542,8 @@ final class LoggingSystem {
     final variables = _variables(environment, logging);
     String? lookup(String name) => environment.getProperty(name);
     _charset(logging.charset.console, 'logging.charset.console');
+    // Before the colours: `detect` asks the console of the target.
+    _consoleTarget(logging.console.target);
     console.pattern = LogPattern(
       consolePattern.trim().isEmpty ? '%m' : consolePattern,
       variables: variables,
@@ -302,11 +555,13 @@ final class LoggingSystem {
       logging.threshold.console,
       'logging.threshold.console',
     );
-    _consoleTarget(logging.console.target);
     buffer
       ..threshold = _level(logging.threshold.buffer, 'logging.threshold.buffer')
       ..capacity = logging.buffer.capacity;
     _configureFile(environment, logging, variables, lookup);
+    asyncQueueSize = logging.async.queueSize;
+    asyncMaxFlushTime = logging.async.maxFlushTime;
+    _reconcile(openFile: true);
   }
 
   // The introspections of the classes `configure` binds: this starter's
@@ -367,14 +622,16 @@ final class LoggingSystem {
     };
   }
 
-  // The out set by logging.console.target, to tell it from one the
-  // application set (debugPrint in Flutter): only ours is replaced.
-  void Function(String)? _targetOut;
+  // Whether logging.console.target chose the console's output, to tell it
+  // from one the application set: only ours is put back.
+  var _targetSet = false;
 
   // `logging.console.target`: `stdout` (the default, Logback's
   // `System.out`) or `stderr` (`System.err`). Logback's ConsoleAppender
-  // has the setting; Spring Boot has no property for it. In Flutter and
-  // on the web both are `print`.
+  // has the setting; Spring Boot has no property for it. Where there is
+  // no standard error (Flutter, the web) both are the platform's console.
+  // A target replaces an `out` function the application set; no target
+  // leaves it.
   void _consoleTarget(ConsoleTarget? target) {
     final stderr = switch (target) {
       null => null,
@@ -382,22 +639,28 @@ final class LoggingSystem {
       ConsoleTarget.stderr || ConsoleTarget.systemErr => true,
     };
     if (stderr == null) {
-      if (_targetOut != null && identical(console.out, _targetOut)) {
-        console.out = platform.consoleOut();
+      if (_targetSet) {
+        console.output = PlatformConsole.current;
       }
-      _targetOut = null;
+      _targetSet = false;
       return;
     }
-    console.out = _targetOut = platform.consoleOut(stderr: stderr);
+    console
+      ..out = null
+      ..output = stderr
+          ? PlatformConsole.standardError
+          : PlatformConsole.current;
+    _targetSet = true;
   }
 
   // `spring.output.ansi.enabled`: the console's colours. On by default
   // (Spring Boot detects a terminal: `detect`); `never` for plain text.
-  static bool _ansi(AnsiOutput? value) => switch (value) {
-    AnsiOutput.detect => platform.stdoutSupportsAnsi,
-    // On by default, but not where the console escapes the codes
-    // (a Flutter app on iOS: its system log shows `\^[[32m`).
-    null => !platform.consoleEscapesAnsi,
+  bool _ansi(AnsiOutput? value) => switch (value) {
+    AnsiOutput.detect => console.output.supportsAnsi,
+    // On by default, but not where the console shows the codes as text
+    // (a Flutter app on iOS, whose system log shows `\^[[32m`; the native
+    // logs of release builds; an edge function's log).
+    null => !console.output.escapesAnsi,
     AnsiOutput.always => true,
     AnsiOutput.never => false,
   };
@@ -409,6 +672,7 @@ final class LoggingSystem {
     String? Function(String name) lookup,
   ) {
     _closeFile();
+    _fileSettings = null;
     final name = _blankToNull(logging.file.name);
     final directory = _blankToNull(logging.file.path);
     if (name == null && directory == null) {
@@ -433,36 +697,75 @@ final class LoggingSystem {
     if (filePattern.trim().isEmpty) {
       return;
     }
-    final pattern = LogPattern(
+    final pattern = _filePattern = LogPattern(
       filePattern,
       variables: variables,
       lookup: lookup,
     );
-    final encoding = _charset(logging.charset.file, 'logging.charset.file');
+    final encoding = _fileEncoding =
+        _charset(logging.charset.file, 'logging.charset.file') ?? utf8;
     final rolling = logging.file.rollingPolicy;
     final maxFileSize = rolling.maxFileSize.toBytes();
     final maxHistory = rolling.maxHistory;
     final totalSizeCap = rolling.totalSizeCap?.toBytes() ?? 0;
-    final cleanHistoryOnStart = rolling.cleanHistoryOnStart;
-    final threshold = _level(logging.threshold.file, 'logging.threshold.file');
+    if (maxFileSize < 0 || maxHistory < 0 || totalSizeCap < 0) {
+      throw ArgumentError(
+        'logging.file.rolling-policy.max-file-size, max-history and '
+        'total-size-cap must not be negative',
+      );
+    }
+    _fileSettings = FileOutputSettings(
+      path: path,
+      pattern: logPatternSource(pattern),
+      encoding: encoding.name,
+      maxFileSize: maxFileSize,
+      maxHistory: maxHistory,
+      totalSizeCap: totalSizeCap,
+      cleanHistoryOnStart: rolling.cleanHistoryOnStart,
+      threshold: _level(logging.threshold.file, 'logging.threshold.file'),
+    );
+    _cleanPending = true;
+  }
+
+  // Rolled-over files are deleted on the first opening after configure
+  // only, not when the file is opened again (asyncEnabled turned off).
+  var _cleanPending = false;
+
+  FileOutputSettings? _fileToOpen() {
+    final settings = _fileSettings;
+    if (settings == null) {
+      return null;
+    }
+    final clean = _cleanPending && settings.cleanHistoryOnStart;
+    _cleanPending = false;
+    return settings.cleaning(clean: clean);
+  }
+
+  // The pattern and the charset of the file opened here: the pattern
+  // reads the environment as it formats (`%property`), which the
+  // settings of the log isolate cannot.
+  LogPattern? _filePattern;
+  Encoding _fileEncoding = utf8;
+
+  void _openFile(FileOutputSettings settings) {
     try {
       _file = FileAppender(
-        path,
-        pattern: pattern,
-        encoding: encoding ?? utf8,
-        maxFileSize: maxFileSize,
-        maxHistory: maxHistory,
-        totalSizeCap: totalSizeCap,
-        cleanHistoryOnStart: cleanHistoryOnStart,
-        threshold: threshold,
+        settings.path,
+        pattern: _filePattern,
+        encoding: _fileEncoding,
+        maxFileSize: settings.maxFileSize,
+        maxHistory: settings.maxHistory,
+        totalSizeCap: settings.totalSizeCap,
+        cleanHistoryOnStart: settings.cleanHistoryOnStart,
+        threshold: settings.threshold,
       );
     } on Exception catch (error) {
       // The file system's error (the values were read above). Logback
       // reports that its file appender did not start, and the
       // application starts without the file.
       _log.error(
-        'Cannot open the log file $path (logging goes on without it): '
-        '$error',
+        'Cannot open the log file ${settings.path} (logging goes on without '
+        'it): $error',
       );
     }
   }
@@ -547,8 +850,9 @@ final class LoggingSystem {
   // the time has shown them already.
   void _replay(List<SpringLogRecord> records) {
     for (final record in records) {
-      for (final appender in appenders) {
-        if (identical(appender, console)) {
+      for (final appender in _targets) {
+        if (identical(appender, console) ||
+            identical(appender, _outputsTarget)) {
           continue;
         }
         try {
@@ -558,6 +862,20 @@ final class LoggingSystem {
         }
       }
     }
+    // The file of the asynchronous outputs, not their console.
+    _outputs?.replay(records);
+  }
+
+  // Uninstalls, and gives what closing waits for: the records still
+  // waiting, for at most asyncMaxFlushTime; null when nothing waits.
+  FutureOr<void> _shutdown() {
+    uninstall();
+    if (_closing.isEmpty) {
+      return null;
+    }
+    return Future.wait(
+      _closing.toList(),
+    ).timeout(asyncMaxFlushTime, onTimeout: () => const []).then((_) {});
   }
 
   /// The name that means the root logger in [setLogLevel] and [levelOf],
@@ -629,7 +947,11 @@ final class LoggingSystem {
 /// holds as `DeferredLogs`, are then written to the file, the buffer and
 /// the added appenders; the console has shown them already. When the
 /// start fails, the system stays installed until the failure has been
-/// logged, so the report reaches the log file too.
+/// logged, so the report reaches the log file too; the asynchronous
+/// outputs give way to writing on the logging call first, as the process
+/// may end with the failure. Closing the context waits for the records
+/// still waiting (`closeAsync()`), for at most
+/// `logging.async.max-flush-time`.
 final class LoggingSystemInitializer
     implements
         BeanFactoryPostProcessor,
@@ -652,6 +974,9 @@ final class LoggingSystemInitializer
 
   ApplicationContext? _context;
   bool _closing = false;
+  // Whether this context's `logging.async.enabled` turned the outputs on,
+  // so its close turns them off again.
+  bool _asyncByContext = false;
 
   @override
   void setApplicationContext(ApplicationContext applicationContext) =>
@@ -659,6 +984,7 @@ final class LoggingSystemInitializer
 
   @override
   void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+    _enableAsync(beanFactory);
     system
       ..configure(environment)
       ..install();
@@ -669,30 +995,123 @@ final class LoggingSystemInitializer
       }
     }
     if (_context case final ConfigurableApplicationContext context) {
-      context.addApplicationListener(_ClosedListener(this));
+      context.addApplicationListener(_ContextListener(this));
+    }
+  }
+
+  // `logging.async.enabled`: the bean of its module turns the outputs on.
+  // A build without the module has none of their code, so the property
+  // set only where the build does not read it does nothing: said once.
+  void _enableAsync(ConfigurableListableBeanFactory beanFactory) {
+    if (beanFactory.containsBean(AsyncLogging.beanName)) {
+      final asyncLogging = beanFactory.getBeanByName(AsyncLogging.beanName);
+      if (asyncLogging is AsyncLogging) {
+        _asyncByContext = !system.asyncEnabled;
+        asyncLogging.enable(system);
+        return;
+      }
+    }
+    final enabled = environment.getProperty('logging.async.enabled');
+    if (enabled?.trim().toLowerCase() == 'true' && !system.asyncEnabled) {
+      _log.warning(
+        'logging.async.enabled is true, but this build has no asynchronous '
+        'logging: set logging.async.enabled: true in application.yml (or '
+        'application.properties) without a profile and run build_runner '
+        'again, or set LoggingSystem.instance.asyncEnabled in code',
+      );
     }
   }
 
   @override
-  void destroy() {
+  FutureOr<void> destroy() {
     // Destroyed without ContextClosedEvent: the refresh failed, and Spring
     // Boot is about to report it.
     if (_context != null && !_closing) {
       system._uninstallAfterFailure();
-    } else {
-      system.uninstall();
+      _turnAsyncOff();
+      return null;
+    }
+    final closing = system._shutdown();
+    _turnAsyncOff();
+    return closing;
+  }
+
+  void _turnAsyncOff() {
+    if (_asyncByContext) {
+      _asyncByContext = false;
+      system._outputsFactory = null;
     }
   }
 }
 
-final class _ClosedListener implements GenericApplicationListener {
-  _ClosedListener(this.initializer);
+final class _ContextListener implements GenericApplicationListener {
+  _ContextListener(this.initializer);
 
   final LoggingSystemInitializer initializer;
 
   @override
-  bool supportsEvent(Object event) => event is ContextClosedEvent;
+  bool supportsEvent(Object event) =>
+      event is ContextClosedEvent || event is ApplicationFailedEvent;
 
   @override
-  void onApplicationEvent(Object event) => initializer._closing = true;
+  void onApplicationEvent(Object event) {
+    if (event is ApplicationFailedEvent) {
+      // Before Spring Boot logs the report: the process may end with it.
+      initializer.system._writeHereAfterFailure();
+    } else {
+      initializer._closing = true;
+    }
+  }
+}
+
+// The console and the file of the asynchronous outputs, in the place
+// they have among the appenders: a record either keeps goes to the
+// outputs. A console they cannot write (an `out` function, for outputs in
+// another isolate) stays on the logging call.
+final class _OutputsAppender extends LogAppender {
+  _OutputsAppender(this.system);
+
+  final LoggingSystem system;
+
+  @override
+  void append(SpringLogRecord record) {
+    final outputs = system._outputs;
+    if (outputs == null) {
+      return;
+    }
+    final level = record.level.index;
+    var wanted = false;
+    final console = system.console;
+    if (system.consoleEnabled &&
+        console.threshold != SpringLogLevel.off &&
+        level >= console.threshold.index) {
+      if (system._asyncConsole == null) {
+        console.write(record);
+      } else {
+        wanted = true;
+      }
+    }
+    if (!wanted) {
+      final file = system._fileSettings;
+      wanted =
+          file != null &&
+          file.threshold != SpringLogLevel.off &&
+          level >= file.threshold.index;
+    }
+    if (wanted) {
+      outputs.add(record);
+    }
+  }
+
+  @override
+  void write(SpringLogRecord record) {}
+}
+
+final class _SystemOutputSource implements LogOutputSource {
+  _SystemOutputSource(this.system);
+
+  final LoggingSystem system;
+
+  @override
+  ConsoleAppender? get asyncConsole => system._asyncConsole;
 }

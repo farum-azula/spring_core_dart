@@ -82,11 +82,16 @@ final class LogPattern {
     Map<String, String> variables = const {},
     String? Function(String name)? lookup,
     bool ansi = false,
-  }) : this._(pattern, ansi, _Parser.compile(pattern, variables, lookup, ansi));
+  }) : this._(
+         pattern,
+         ansi,
+         _Parser.compile(pattern, variables, lookup, ansi, null),
+       );
 
-  LogPattern._(this.pattern, this.ansi, (List<_Render>, bool) compiled)
-    : _parts = compiled.$1,
-      _handlesErrors = compiled.$2;
+  LogPattern._(this.pattern, this.ansi, _Compiled compiled)
+    : _parts = compiled.parts,
+      _handlesErrors = compiled.handlesErrors,
+      _resolved = compiled.resolved;
 
   /// Spring Boot's console pattern (`CONSOLE_LOG_PATTERN`), used when
   /// `logging.pattern.console` is not set, with the record's fields (`%X`)
@@ -122,6 +127,10 @@ final class LogPattern {
   final bool ansi;
 
   final List<_Render> _parts;
+
+  // Every variable and property the pattern read, with its value: what
+  // makes the same pattern again in another isolate (logPatternSource).
+  final Map<String, String> _resolved;
 
   // Whether the pattern has an error conversion (%ex, %wEx, %nopex, ...);
   // otherwise errors are appended, like Logback's EnsureExceptionHandling.
@@ -266,6 +275,53 @@ final class LogPattern {
 
 typedef _Render = String Function(SpringLogRecord record);
 
+typedef _Compiled = ({
+  List<_Render> parts,
+  bool handlesErrors,
+  Map<String, String> resolved,
+});
+
+/// What makes [pattern] again in another isolate, where its `lookup` (the
+/// environment) cannot go: the text, every variable and property it read
+/// with its value, and whether it colours. Not exported: the log isolate
+/// of the asynchronous outputs uses it.
+LogPatternSource logPatternSource(LogPattern pattern) => (
+  pattern: pattern.pattern,
+  variables: Map.unmodifiable(pattern._resolved),
+  ansi: pattern.ansi,
+);
+
+/// The parts of a [LogPattern] that can be sent to another isolate.
+typedef LogPatternSource = ({
+  String pattern,
+  Map<String, String> variables,
+  bool ansi,
+});
+
+/// The pattern [source] describes, made in this isolate; `%t` prints what
+/// [thread] returns, the isolate a record was logged in rather than this
+/// one. Not exported (see [logPatternSource]).
+LogPattern logPatternFromSource(
+  LogPatternSource source, {
+  required String Function() thread,
+}) => LogPattern._(
+  source.pattern,
+  source.ansi,
+  _Parser.compile(
+    source.pattern,
+    source.variables,
+    null,
+    source.ansi,
+    (_) => thread(),
+  ),
+);
+
+/// The origin of `%r` in this isolate; the log isolate takes the
+/// application isolate's, so both count from the same time. Not exported.
+DateTime get logPatternOrigin => _start;
+
+set logPatternOrigin(DateTime origin) => _start = origin;
+
 // The origin of %relative: when the first pattern was created, or the
 // time of an earlier record (records buffered before the logging system
 // started), so the value is never negative — Logback counts from the
@@ -378,7 +434,19 @@ final class _Variables {
   final Map<String, String> values;
   final String? Function(String name)? lookup;
 
+  // Every value read, by name: the pattern made again elsewhere reads
+  // these instead of the lookup.
+  final resolved = <String, String>{};
+
   String? operator [](String name) {
+    final value = _read(name);
+    if (value != null) {
+      resolved[name] = value;
+    }
+    return value;
+  }
+
+  String? _read(String name) {
     if (values[name] case final value?) {
       return value;
     }
@@ -506,28 +574,35 @@ const _logbackColors = {
 };
 
 final class _Parser {
-  _Parser(this.text, this.variables, this.ansi);
+  _Parser(this.text, this.variables, this.ansi, this.thread);
 
   // The %prefix name of a conversion's render function.
   static final _names = Expando<String>();
 
-  static (List<_Render>, bool) compile(
+  static _Compiled compile(
     String pattern,
     Map<String, String> values,
     String? Function(String name)? lookup,
     bool ansi,
+    _Render? thread,
   ) {
     final variables = _Variables(pattern, values, lookup);
     final text = variables.substitute(pattern);
-    final parser = _Parser(text, variables, ansi)
+    final parser = _Parser(text, variables, ansi, thread)
       ..autoColor = ansi && !_colourWord.hasMatch(text);
     final parts = parser._sequence(nested: false);
-    return (List.unmodifiable(parts), parser.handlesErrors);
+    return (
+      parts: List.unmodifiable(parts),
+      handlesErrors: parser.handlesErrors,
+      resolved: variables.resolved,
+    );
   }
 
   final String text;
   final _Variables variables;
   final bool ansi;
+  // What %t prints; null: this isolate's name.
+  final _Render? thread;
   var _pos = 0;
   // Colours the time, level and logger of a pattern without colours.
   bool autoColor = false;
@@ -738,7 +813,7 @@ final class _Parser {
       case 'n':
         return simple((_) => '\n');
       case 't' || 'thread':
-        return simple((_) => platform.isolateName);
+        return simple(thread ?? (_) => platform.isolateName);
       case 'X' || 'mdc':
         if (option == null || option.isEmpty) {
           return simple(_fields);
@@ -844,6 +919,10 @@ final class _Parser {
         if (key == null || key.isEmpty) {
           return simple((_) => 'Property_HAS_NO_KEY');
         }
+        // Read once now as well, so the pattern made in another isolate
+        // knows the value.
+        // ignore: unnecessary_statements
+        variables[key];
         return simple((_) => variables[key] ?? 'null');
       case 'esb':
         final inner = children == null ? null : _concat(children);

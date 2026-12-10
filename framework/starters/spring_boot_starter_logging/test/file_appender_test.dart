@@ -68,6 +68,27 @@ void main() {
   bool exists(String name) => File('${dir.path}/$name').existsSync();
 
   group('FileAppender', () {
+    test('a second writer of the file (the log isolate handing it back) '
+        'is written after, never over', () {
+      final path = '${dir.path}/app.log';
+      final first = FileAppender(path, pattern: LogPattern('%m'));
+      final second = FileAppender(path, pattern: LogPattern('%m'));
+      addTearDown(() {
+        first.close();
+        second.close();
+      });
+      first
+        ..append(record('first 1'))
+        ..flush();
+      second
+        ..append(record('second 1'))
+        ..flush();
+      first
+        ..append(record('first 2'))
+        ..flush();
+      expect(File(path).readAsLinesSync(), ['first 1', 'second 1', 'first 2']);
+    });
+
     test('writes a burst at once, appends, creates directories', () async {
       final path = '${dir.path}/nested/logs/app.log';
       final appender = FileAppender(path, pattern: LogPattern('%p %m'))
@@ -680,6 +701,15 @@ final class _DiskRandomAccessFile implements RandomAccessFile {
       );
     }
     _file.writeFromSync(buffer, start, end);
+  }
+
+  @override
+  int lengthSync() => _file.lengthSync();
+
+  @override
+  RandomAccessFile setPositionSync(int position) {
+    _file.setPositionSync(position);
+    return this;
   }
 
   @override

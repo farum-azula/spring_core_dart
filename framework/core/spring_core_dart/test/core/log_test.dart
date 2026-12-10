@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:spring_core_dart/core.dart';
 import 'package:test/test.dart';
@@ -224,8 +225,56 @@ void main() {
     });
 
     test('by default colours only when standard output is a terminal that '
-        'shows them', () {
+        'shows them (the console of the Dart VM)', () {
       expect(saved, stdout.hasTerminal && stdout.supportsAnsiEscapes);
+      expect(saved, PlatformConsole.current.supportsAnsi);
+    });
+
+    test('by default each line goes to the console of the platform, with '
+        'the level of its record', () async {
+      expect(printLogHandlerOut, isNull);
+      // The console is chosen once per isolate, the first time a line is
+      // written: a fresh isolate shows the choice.
+      final written = await Isolate.run(() {
+        final console = _RecordingConsole();
+        PlatformConsole.factories.insert(0, _Always(console));
+        printLogHandlerColours = false;
+        SpringLog.handler = printLogHandler;
+        const SpringLog('test.log.print')
+          ..info('ready')
+          ..warning('slow');
+        return console.lines;
+      });
+      expect(written, [
+        ('[test.log.print] INFO: ready', 'info'),
+        ('[test.log.print] WARNING: slow', 'warning'),
+      ]);
     });
   });
+}
+
+final class _RecordingConsole extends PlatformConsole {
+  final lines = <(String, String)>[];
+
+  @override
+  void write(String line, SpringLogLevel level) =>
+      lines.add((line, level.name));
+
+  @override
+  bool get supportsAnsi => false;
+}
+
+final class _Always implements PlatformConsoleFactory {
+  _Always(this.console);
+
+  final PlatformConsole console;
+
+  @override
+  bool supports(ConsolePlatform platform) => true;
+
+  @override
+  PlatformConsole create(
+    ConsolePlatform platform, {
+    required bool standardError,
+  }) => console;
 }

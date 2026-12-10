@@ -15,11 +15,27 @@ import 'package:spring_boot_starter_logging/src/properties/properties_beans.dart
 export 'package:spring_boot_dart/spring_auto_configuration.dart';
 
 /// The beans that install the logging system when the context starts and
-/// make `LoggingSystem` and `LogBuffer` injectable; all off with
-/// `logging.enabled=false`.
+/// make `LoggingSystem` and `LogBuffer` injectable, and add the
+/// `LogAppender` beans to it; all off with `logging.enabled=false`.
 @AutoConfigurationModule()
 final BeanModule springBootStarterLoggingAutoConfiguration = BeanModule(
   'springBootStarterLoggingAutoConfiguration',
   [...loggingAutoConfiguration],
   imports: [loggingConfigBeans],
+);
+
+/// The console and the file written off the logging call
+/// (`logging.async.enabled`): in the build only when `application.yml` (or
+/// `application.properties`) without a profile sets it to true, so an
+/// application that does not use them carries none of their code.
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild(
+    'logging.async.enabled',
+    whenMissing: BuildInclusion.never,
+  ),
+  after: ['springBootStarterLoggingAutoConfiguration'],
+)
+final BeanModule springBootStarterLoggingAsyncAutoConfiguration = BeanModule(
+  'springBootStarterLoggingAsyncAutoConfiguration',
+  [...asyncLoggingAutoConfiguration],
 );

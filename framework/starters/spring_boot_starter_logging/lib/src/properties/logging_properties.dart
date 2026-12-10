@@ -93,6 +93,27 @@ class LoggingProperties {
 
   /// The character sets of the outputs.
   LoggingCharsetProperties charset = LoggingCharsetProperties();
+
+  /// The console and the file written off the logging call.
+  LoggingAsyncProperties async = LoggingAsyncProperties();
+}
+
+/// `logging.async.*`.
+class LoggingAsyncProperties {
+  /// Writes the console and the file later and in batches, off the
+  /// logging call: in one log isolate per process, or on the next turn of
+  /// the event loop on the web. Read by the build too: without it set to
+  /// true in application.yml or application.properties (no profile) the
+  /// code is not in the application.
+  bool enabled = false;
+
+  /// How many records may wait to be written; from 80% of it on, records
+  /// below warnings are dropped (and counted), never warnings and errors.
+  @Range(1, 10000000)
+  int queueSize = 8192;
+
+  /// How long closing the context waits for the records still waiting.
+  Duration maxFlushTime = const Duration(seconds: 1);
 }
 
 /// `logging.pattern.*`.

@@ -44,7 +44,8 @@ mean another `if` in an existing class. As Spring does, rely first on:
 - **chains of responsibility**: an interface whose implementations are
   asked in order, the first that supports a value handles it
   (`RemoteAddressResolver` in `RemoteAddresses`, `PropertySourceLoader`,
-  `HandlerMethodArgumentResolver`);
+  `HandlerMethodArgumentResolver`, `PlatformConsoleFactory` in
+  `PlatformConsole.factories`);
 - **factories and registries**: one place that makes or finds the
   implementation for a name (`ThemeLoaderKinds`, `ConversionService`);
 - **observers**: events and listeners instead of calls into the feature
@@ -58,6 +59,29 @@ through a bean, or, for what runs before the beans exist, through
 `SpringApplication` (as `environmentPostProcessors` and
 `addressResolvers`). The extension point is public and documented, so an
 application or a library can use it for its own needs.
+
+## Logging never waits
+
+A log line is written on the logging call: a request or a frame waits for
+it. Keep that call short:
+
+- Log through `SpringLog` (`@Log()` gives a class its `log` getter), never
+  `print`: the line then goes to the console of each platform, with its
+  level, and to the outputs the configuration sets.
+- An output that calls a network or a database is a `BatchLogAppender`,
+  not a `LogAppender` whose `write` waits: it queues the record and writes
+  batches later, outside the caller's transaction.
+- A console or a disk that can be slow (a pipe into a log shipper, a pool
+  of isolates sharing one file) is written by the log isolate:
+  `logging.async.enabled: true` in `application.yml`.
+
+```dart
+@Service()
+@Log()
+class Checkout {
+  void pay(int order) => log.info('paid', fields: {'order': order}); // not print(...)
+}
+```
 
 ## Beans of a widget
 

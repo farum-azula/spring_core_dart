@@ -426,6 +426,9 @@ class _$LoggingPropertiesProxy
   _i5.LoggingCharsetProperties get charset => this._target.charset;
 
   @override
+  _i5.LoggingAsyncProperties get async => this._target.async;
+
+  @override
   set enabled(bool value) {
     this._target.enabled = value;
   }
@@ -478,5 +481,10 @@ class _$LoggingPropertiesProxy
   @override
   set charset(_i5.LoggingCharsetProperties value) {
     this._target.charset = value;
+  }
+
+  @override
+  set async(_i5.LoggingAsyncProperties value) {
+    this._target.async = value;
   }
 }

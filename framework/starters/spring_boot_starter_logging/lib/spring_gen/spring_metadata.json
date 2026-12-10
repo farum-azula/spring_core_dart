@@ -3,13 +3,43 @@
   "package": "spring_boot_starter_logging",
   "properties": [
     {
+      "name": "logging.async.enabled",
+      "type": "bool",
+      "description": "Writes the console and the file later and in batches, off the logging call: in one log isolate per process, or on the next turn of the event loop on the web. Read by the build too: without it set to true in application.yml or application.properties (no profile) the code is not in the application.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
+      "line": 108,
+      "class": "LoggingAsyncProperties"
+    },
+    {
+      "name": "logging.async.max-flush-time",
+      "type": "Duration",
+      "description": "How long closing the context waits for the records still waiting.",
+      "default": "1s",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
+      "line": 116,
+      "class": "LoggingAsyncProperties"
+    },
+    {
+      "name": "logging.async.queue-size",
+      "type": "int",
+      "description": "How many records may wait to be written; from 80% of it on, records below warnings are dropped (and counted), never warnings and errors.",
+      "default": 8192,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
+      "line": 113,
+      "class": "LoggingAsyncProperties"
+    },
+    {
       "name": "logging.buffer.capacity",
       "type": "int",
       "description": "How many records the in-memory buffer keeps.",
       "default": 1000,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 160,
+      "line": 181,
       "class": "LoggingBufferProperties"
     },
     {
@@ -19,7 +49,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 156,
+      "line": 177,
       "class": "LoggingBufferProperties"
     },
     {
@@ -29,7 +59,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 195,
+      "line": 216,
       "class": "LoggingCharsetProperties"
     },
     {
@@ -39,7 +69,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 198,
+      "line": 219,
       "class": "LoggingCharsetProperties"
     },
     {
@@ -49,7 +79,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 140,
+      "line": 161,
       "class": "LoggingConsoleProperties"
     },
     {
@@ -59,7 +89,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 150,
+      "line": 171,
       "class": "LoggingConsoleProperties"
     },
     {
@@ -69,7 +99,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 145,
+      "line": 166,
       "class": "LoggingConsoleProperties"
     },
     {
@@ -99,7 +129,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 167,
+      "line": 188,
       "class": "LoggingFileProperties"
     },
     {
@@ -109,7 +139,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 170,
+      "line": 191,
       "class": "LoggingFileProperties"
     },
     {
@@ -119,7 +149,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 180,
+      "line": 201,
       "class": "LoggingRollingPolicyProperties"
     },
     {
@@ -129,7 +159,7 @@
       "default": "10MB",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 183,
+      "line": 204,
       "class": "LoggingRollingPolicyProperties"
     },
     {
@@ -139,7 +169,7 @@
       "default": 7,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 186,
+      "line": 207,
       "class": "LoggingRollingPolicyProperties"
     },
     {
@@ -149,7 +179,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 189,
+      "line": 210,
       "class": "LoggingRollingPolicyProperties"
     },
     {
@@ -199,7 +229,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 103,
+      "line": 124,
       "class": "LoggingPatternProperties"
     },
     {
@@ -209,7 +239,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 115,
+      "line": 136,
       "class": "LoggingPatternProperties"
     },
     {
@@ -219,7 +249,7 @@
       "default": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 119,
+      "line": 140,
       "class": "LoggingPatternProperties"
     },
     {
@@ -229,7 +259,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 107,
+      "line": 128,
       "class": "LoggingPatternProperties"
     },
     {
@@ -239,7 +269,7 @@
       "default": "%5p",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 111,
+      "line": 132,
       "class": "LoggingPatternProperties"
     },
     {
@@ -249,7 +279,7 @@
       "default": "trace",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 130,
+      "line": 151,
       "class": "LoggingThresholdProperties"
     },
     {
@@ -259,7 +289,7 @@
       "default": "trace",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 126,
+      "line": 147,
       "class": "LoggingThresholdProperties"
     },
     {
@@ -269,7 +299,7 @@
       "default": "trace",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 134,
+      "line": 155,
       "class": "LoggingThresholdProperties"
     },
     {
@@ -279,7 +309,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 207,
+      "line": 228,
       "class": "ApplicationGroupProperties"
     },
     {
@@ -289,11 +319,18 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 216,
+      "line": 237,
       "class": "AnsiProperties"
     }
   ],
   "hints": [
+    {
+      "name": "logging.async.queue-size",
+      "range": [
+        1,
+        10000000
+      ]
+    },
     {
       "name": "logging.buffer.capacity",
       "range": [
@@ -504,7 +541,7 @@
         "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 212,
+      "line": 233,
       "injects": [],
       "members": [
         {
@@ -529,13 +566,77 @@
         "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 204,
+      "line": 225,
       "injects": [],
       "members": [
         {
           "name": "group",
           "kind": "field",
           "type": "String?"
+        }
+      ]
+    },
+    {
+      "name": "logAppenderBeanPostProcessor",
+      "type": "LogAppenderBeanPostProcessor",
+      "types": [
+        "LogAppenderBeanPostProcessor",
+        "DestructionAwareBeanPostProcessor",
+        "BeanPostProcessor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('logging.enabled', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterLoggingAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_logging/src/logging_auto_configuration.dart",
+      "line": 59,
+      "injects": [],
+      "members": [
+        {
+          "name": "postProcessAfterInitialization",
+          "kind": "method",
+          "type": "Object",
+          "parameters": [
+            "Object bean",
+            "String beanName"
+          ]
+        },
+        {
+          "name": "postProcessBeforeDestruction",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Object bean",
+            "String beanName"
+          ]
+        },
+        {
+          "name": "postProcessBeforeInitialization",
+          "kind": "method",
+          "type": "Object",
+          "parameters": [
+            "Object bean",
+            "String beanName"
+          ]
+        },
+        {
+          "name": "requiresDestruction",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object bean"
+          ]
+        },
+        {
+          "name": "system",
+          "kind": "field",
+          "type": "LoggingSystem"
         }
       ]
     },
@@ -557,7 +658,7 @@
         "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/logging_auto_configuration.dart",
-      "line": 48,
+      "line": 53,
       "injects": [],
       "members": [
         {
@@ -582,7 +683,7 @@
         {
           "name": "close",
           "kind": "method",
-          "type": "void",
+          "type": "FutureOr<void>",
           "parameters": []
         },
         {
@@ -603,6 +704,12 @@
             "[LogQuery query]",
             "[LogPattern? pattern]"
           ]
+        },
+        {
+          "name": "flush",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": []
         },
         {
           "name": "isEmpty",
@@ -690,6 +797,11 @@
       "injects": [],
       "members": [
         {
+          "name": "async",
+          "kind": "field",
+          "type": "LoggingAsyncProperties"
+        },
+        {
           "name": "buffer",
           "kind": "field",
           "type": "LoggingBufferProperties"
@@ -768,7 +880,7 @@
         "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/logging_auto_configuration.dart",
-      "line": 42,
+      "line": 47,
       "injects": [],
       "members": [
         {
@@ -785,13 +897,28 @@
           "type": "List<LogAppender>"
         },
         {
+          "name": "asyncEnabled",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "asyncMaxFlushTime",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "asyncQueueSize",
+          "kind": "field",
+          "type": "int"
+        },
+        {
           "name": "buffer",
           "kind": "field",
           "type": "LogBuffer"
         },
         {
           "name": "bufferEnabled",
-          "kind": "field",
+          "kind": "getter",
           "type": "bool"
         },
         {
@@ -809,7 +936,7 @@
         },
         {
           "name": "consoleEnabled",
-          "kind": "field",
+          "kind": "getter",
           "type": "bool"
         },
         {
@@ -821,6 +948,12 @@
           "name": "fileDirectory",
           "kind": "field",
           "type": "String?"
+        },
+        {
+          "name": "flush",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
         },
         {
           "name": "install",
@@ -905,13 +1038,13 @@
         "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/logging_auto_configuration.dart",
-      "line": 28,
+      "line": 33,
       "injects": [],
       "members": [
         {
           "name": "destroy",
           "kind": "method",
-          "type": "void",
+          "type": "FutureOr<void>",
           "parameters": []
         },
         {

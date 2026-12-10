@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_logging/src/log_pattern.dart';
-import 'package:spring_boot_starter_logging/src/platform.dart' as platform;
 
 /// One output of the logging system: it receives every log record that
 /// passes the logger levels and writes it somewhere.
@@ -10,24 +11,29 @@ import 'package:spring_boot_starter_logging/src/platform.dart' as platform;
 /// file (`FileAppender`). Extend this class when records must also go
 /// somewhere else, such as a crash reporter, a remote log service or a
 /// database; implement [write], and set [threshold] to keep only the
-/// important records. Add it with `LoggingSystem.addAppender`. An
-/// appender that throws does not stop the others.
+/// important records. Declare it as a bean, or add it with
+/// `LoggingSystem.addAppender`. An appender that throws does not stop the
+/// others. For a service that takes records in batches, over the network,
+/// extend `BatchLogAppender` instead.
 ///
 /// ```dart
 /// // Errors also go to the crash reporter, with their stack trace.
+/// @Component()
 /// class CrashReportAppender extends LogAppender {
-///   CrashReportAppender() : super(threshold: SpringLogLevel.error);
+///   CrashReportAppender(this.reporter)
+///     : super(threshold: SpringLogLevel.error);
+///
+///   final CrashReporter reporter;
 ///
 ///   @override
 ///   void write(SpringLogRecord record) =>
-///       crashReporter.log(record.message, record.error, record.stackTrace);
+///       reporter.log(record.message, record.error, record.stackTrace);
 /// }
-///
-/// LoggingSystem.instance.addAppender(CrashReportAppender());
 /// ```
 ///
 /// Spring (Java): a Logback `Appender`, usually an `AppenderBase`
-/// subclass declared in `logback-spring.xml`. Here it is added in code.
+/// subclass declared in `logback-spring.xml`. Here it is a bean, or added
+/// in code.
 abstract class LogAppender {
   /// An appender that writes records of [threshold] and above (every
   /// level by default).
@@ -54,24 +60,37 @@ abstract class LogAppender {
 
   /// Writes [record] to this output. Implement it in a subclass; the
   /// record has already passed [threshold]. It runs synchronously on the
-  /// logging call, so slow work (a network call) should be queued.
+  /// logging call, so slow work (a network call) should be queued, as
+  /// `BatchLogAppender` does.
   void write(SpringLogRecord record);
 
-  /// Releases what the appender holds, such as an open file. Called by
-  /// `LoggingSystem.removeAppender`; does nothing by default.
-  void close() {}
+  /// Writes what the appender holds back, such as the lines of a file
+  /// waiting for the end of the microtask; a `Future` when that takes
+  /// time (a network call). Does nothing by default.
+  /// `LoggingSystem.flush` calls it on every appender.
+  FutureOr<void> flush() {}
+
+  /// Releases what the appender holds, such as an open file, after
+  /// writing what it holds back. Called by `LoggingSystem.removeAppender`
+  /// and, for an appender bean, when its context closes; a returned
+  /// `Future` is awaited by the context's `closeAsync()` for at most
+  /// `logging.async.max-flush-time`. Does nothing by default.
+  FutureOr<void> close() {}
 }
 
 /// The console output: formats each record with a [LogPattern] and
-/// passes the text to [out], `print` by default.
+/// writes the text to the console of the platform ([output]), or to [out]
+/// when it is set.
 ///
 /// The logging system has one, `LoggingSystem.console`, set up from
-/// `logging.pattern.console`, `logging.threshold.console` and
-/// `spring.output.ansi.enabled`; applications rarely create another. What
-/// they may change is where the lines go: in Flutter, `debugPrint` keeps
-/// long lines from being cut by the device log. [out] is called once per
-/// record with [LogPattern.formatLine], the text without its final line
-/// break, because `print` adds one.
+/// `logging.pattern.console`, `logging.threshold.console`,
+/// `logging.console.target` and `spring.output.ansi.enabled`;
+/// applications rarely create another. The console of each platform
+/// keeps the record's level where the platform has levels (logcat and
+/// the system log of release builds, the browser's `console.warn`, ...);
+/// see `PlatformConsole`. [out], when set, receives every line instead,
+/// without its final line break: in Flutter, `debugPrint` keeps long
+/// lines from being cut by the device log.
 ///
 /// ```dart
 /// // Flutter: before the application starts.
@@ -81,26 +100,34 @@ abstract class LogAppender {
 /// Spring (Java): Logback's `ConsoleAppender`, which Spring Boot's default
 /// configuration declares.
 class ConsoleAppender extends LogAppender {
-  /// A console appender writing with [pattern] to [out]. By default the
-  /// pattern is Spring Boot's console pattern
-  /// ([LogPattern.defaultConsolePattern]) with colours, and [out] is
-  /// standard output on the Dart VM (written at once, not through
-  /// `print`) and `print` in a Flutter app (its device log, also when it
-  /// runs a server) and on the web (the browser's console).
+  /// A console appender writing with [pattern] to [output], the console of
+  /// the platform by default (`PlatformConsole.current`), or to [out] when
+  /// given. By default the pattern is Spring Boot's console pattern
+  /// ([LogPattern.defaultConsolePattern]) with colours.
   ConsoleAppender({
     LogPattern? pattern,
-    void Function(String line)? out,
+    PlatformConsole? output,
+    this.out,
     super.threshold,
   }) : pattern =
            pattern ?? LogPattern(LogPattern.defaultConsolePattern, ansi: true),
-       out = out ?? platform.consoleOut();
+       output = output ?? PlatformConsole.current;
 
   /// How a record becomes a line; replace it to change the format at
   /// runtime.
   LogPattern pattern;
 
-  /// Receives each formatted record, without the final line break.
-  void Function(String line) out;
+  /// The console the lines go to while [out] is `null`: standard output
+  /// (or standard error, `logging.console.target=stderr`) on the Dart VM,
+  /// the device log in Flutter, the browser's console on the web.
+  PlatformConsole output;
+
+  /// Receives each formatted record instead of [output], without the
+  /// final line break; `null` (the default) writes to [output], with the
+  /// record's level. With `logging.async.enabled` it is still called on
+  /// the logging call where the log isolate writes the console (the
+  /// function stays in its isolate).
+  void Function(String line)? out;
 
   /// Whether every line of a record starts with [LogPattern.recordBar] in
   /// the level's colour (`logging.console.record-bar`), so a multi-line
@@ -111,11 +138,45 @@ class ConsoleAppender extends LogAppender {
 
   @override
   void write(SpringLogRecord record) {
-    final line = pattern.formatLine(record);
-    out(
-      recordBar
-          ? LogPattern.withBar(line, record.level, ansi: pattern.ansi)
-          : line,
-    );
+    final line = _line(record);
+    final out = this.out;
+    if (out == null) {
+      output.write(line, record.level);
+    } else {
+      out(line);
+    }
   }
+
+  /// Writes [records], each at or above [threshold], in one write where
+  /// the console can (standard output): what the log isolate of
+  /// `logging.async.enabled` does with a batch.
+  void writeAll(List<SpringLogRecord> records) {
+    final lines = <String>[];
+    final levels = <SpringLogLevel>[];
+    for (final record in records) {
+      if (threshold != SpringLogLevel.off &&
+          record.level.index >= threshold.index) {
+        lines.add(_line(record));
+        levels.add(record.level);
+      }
+    }
+    final out = this.out;
+    if (out == null) {
+      output.writeAll(lines, levels);
+    } else {
+      lines.forEach(out);
+    }
+  }
+
+  String _line(SpringLogRecord record) {
+    final line = pattern.formatLine(record);
+    return recordBar
+        ? LogPattern.withBar(line, record.level, ansi: pattern.ansi)
+        : line;
+  }
+
+  /// Completes once the lines written have left the program, where the
+  /// console buffers them (standard output).
+  @override
+  Future<void> flush() => output.flush();
 }
