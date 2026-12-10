@@ -128,10 +128,21 @@ repository themselves: give them the build command.
   (`https://<project>.supabase.co/functions/v1/api/books` arrives as
   `http://127.0.0.1:8081/api/books` behind the Supabase CLI's gateway).
   The entry gives the application the address the client called, from
-  the headers the gateway sets itself and replaces when a client sends
-  them: the scheme of `X-Forwarded-Proto` (`https` without one), the host
-  and port of `X-Forwarded-Host` and `X-Forwarded-Port`, and the path with
-  `/functions/v1` in front. It sets `SERVER_CONTEXT_PATH` to
+  the headers the gateway sets, each read at its last value (the
+  gateway's, after any a client sent): the scheme of `X-Forwarded-Proto`
+  (`https` without one), the host and port of `X-Forwarded-Host` and
+  `X-Forwarded-Port`, and the path with `/functions/v1` in front. The
+  host must be one the function is called at: the project's (of
+  `SUPABASE_URL`), the machine's own (`localhost`, `127.0.0.1`, `[::1]`:
+  a local stack's gateway), or one listed in the function's secret
+  `SPRING_EDGE_PUBLIC_HOSTS` (comma-separated hosts, with a port when it
+  is not the scheme's: a custom domain, `api.example.com`). Another host
+  is a client's claim, which would point the links the application builds
+  (a password reset, a confirmation) at its site: the application sees
+  the project's address instead. The entry reads the secret before the
+  application starts, so it is set in the function's environment
+  (`supabase secrets set SPRING_EDGE_PUBLIC_HOSTS=api.example.com`), not
+  in `application.yaml`. It sets `SERVER_CONTEXT_PATH` to
   `/functions/v1/<name>`, so the mappings are those of a server
   (`@GetMapping('/books')`) while `request.isSecure` (the `Secure`
   attribute of the session and CSRF cookies), the links the application

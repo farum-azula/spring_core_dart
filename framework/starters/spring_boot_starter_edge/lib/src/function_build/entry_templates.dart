@@ -19,14 +19,23 @@ globalThis.scheduleImmediate ??= (callback) => queueMicrotask(callback);
 /// hands it the request at an address of the Edge Runtime's own
 /// (`http://127.0.0.1:8081/<name>/...` behind the gateway of the
 /// Supabase CLI). The entry gives the application the address the client
-/// called, from the headers the gateway sets itself and replaces when a
-/// client sends them:
+/// called, from the headers the gateway sets, each read at its last
+/// value (the gateway's, after any a client sent):
 ///
 /// - the scheme of `X-Forwarded-Proto`, `https` without one;
 /// - the host of `X-Forwarded-Host` with the port of `X-Forwarded-Port`
 ///   (none when it is the scheme's own), else the host the request came
 ///   with;
 /// - the path with `/functions/v1` in front.
+///
+/// The host must be one the function is called at: the project's (of
+/// `SUPABASE_URL`), one of `SPRING_EDGE_PUBLIC_HOSTS` (a comma-separated
+/// list in the function's environment: a custom domain) or the machine's
+/// own (`localhost`, `127.0.0.1`, `[::1]`: a local stack's gateway).
+/// Another one is a client's claim, which would point the links the
+/// application builds (a password reset, a confirmation) at its site: the
+/// application sees the project's address instead. A host that is no host
+/// is answered 400.
 ///
 /// The application's context path is `/functions/v1/<name>`
 /// (`SERVER_CONTEXT_PATH`, which the function's own environment may
@@ -59,23 +68,45 @@ function context(info?: any) {
 // add a user, a path or a query to the address the application sees.
 const hostPattern = /^(?:\\[[0-9A-Fa-f:.]+\\]|[A-Za-z0-9._~-]+)(?::[0-9]{1,5})?\$/;
 
-// The first value of a header a proxy may have added to.
-function first(value: string | null): string | undefined {
-  const text = value?.split(",")[0]?.trim();
+// The machine's own host, where the gateway of a local stack answers.
+const loopback = /^(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]{1,5})?\$/i;
+
+function urlOf(text: string | undefined): URL | undefined {
+  try {
+    return text ? new URL(text) : undefined;
+  } catch (_) {
+    return undefined;
+  }
+}
+
+// The project's address, and the hosts the function is called at: the
+// project's, those of SPRING_EDGE_PUBLIC_HOSTS (a custom domain) and the
+// machine's own. Another host in the X-Forwarded headers is one a client
+// claims: the application sees the project's address instead.
+const project = urlOf(env.SUPABASE_URL);
+const publicHosts = new Set(
+  [project?.host, ...(env.SPRING_EDGE_PUBLIC_HOSTS ?? "").split(",")]
+    .map((host) => host?.trim().toLowerCase())
+    .filter((host): host is string => !!host),
+);
+
+// The last value of a header: the one the nearest proxy, the gateway,
+// set, after any a client sent.
+function last(value: string | null): string | undefined {
+  const text = value?.split(",").pop()?.trim();
   return text ? text : undefined;
 }
 
-// The request at the address the client called. The gateway sets the
-// X-Forwarded headers itself and replaces those a client sends.
+// The request at the address the client called.
 function publicRequest(request: Request): Request {
   const seen = new URL(request.url);
   const headers = request.headers;
-  const scheme = first(headers.get("x-forwarded-proto")) === "http" ? "http" : "https";
-  let host = first(headers.get("x-forwarded-host"));
+  let scheme = last(headers.get("x-forwarded-proto")) === "http" ? "http" : "https";
+  let host = last(headers.get("x-forwarded-host"));
   if (host === undefined) {
     host = seen.host;
   } else {
-    const port = first(headers.get("x-forwarded-port"));
+    const port = last(headers.get("x-forwarded-port"));
     const own = scheme === "https" ? "443" : "80";
     if (port !== undefined && /^[0-9]{1,5}\$/.test(port) && port !== own &&
       !/:[0-9]+\$/.test(host)) {
@@ -83,6 +114,11 @@ function publicRequest(request: Request): Request {
     }
   }
   if (!hostPattern.test(host)) throw new TypeError("Invalid Host header");
+  if (!publicHosts.has(host.toLowerCase()) && !loopback.test(host)) {
+    if (project === undefined) throw new TypeError("Invalid Host header");
+    scheme = project.protocol === "http:" ? "http" : "https";
+    host = project.host;
+  }
   // A GET or HEAD request can have no body here, as anywhere else.
   const bodiless = request.method === "GET" || request.method === "HEAD";
   return new Request(`\${scheme}://\${host}\${prefix}\${seen.pathname}\${seen.search}`, {
