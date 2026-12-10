@@ -228,6 +228,9 @@ targets:
         // Its test applications are generated: repositories, transactions,
         // the SQLite driver glue.
         'spring_boot_starter_data',
+        // The application of its build switch test (test/build_switch/) is
+        // generated: the transaction-aware caches left out of the build.
+        'spring_boot_starter_cache',
         // Through spring_security_core: the OAuth2 client depends on it,
         // the Flutter security package on both (the Flutter starter on
         // neither).
