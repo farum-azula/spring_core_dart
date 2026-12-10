@@ -1825,6 +1825,7 @@ keeps its entries only 30 seconds.
 | `spring.cache.disk.directory` | folder | `.spring/cache` | Where the entries are where no `CacheStore` bean gives a place (a server; a Flutter app keeps them in its files' `cache` place) |
 | `spring.cache.disk.version` | text | none (every entry is read) | The version entries are written by; one of another version is not read, so results made from what a new version changed are made again |
 | `spring.cache.resource-version` | `true` / `false` | `false` | Whether a key made of a resource that knows the version of its content (a file the Flutter starter keeps) is its address and that version, so a result made from a file that changed at the same address is made again. Off by default: the version is a digest of the content. Not Spring Boot's |
+| `spring.cache.transaction-aware` | `true` / `false` | `true` | Whether what the cache annotations put, evict or clear inside a transaction waits for its commit (a transaction that does not commit has the entries it wrote evicted), when a `TransactionLifecycleRegistry` bean (the data starter's) tells which transaction runs; outside a transaction the writes are made at once. `false` makes every write at once, as Spring does unless its cache manager is transaction-aware. Applies with any cache manager. Not Spring Boot's |
 
 `type: disk` keeps each entry in one file, `spring/caches/<cache>/<hash
 of the key>.json`, with the key it was written under, when it expires,

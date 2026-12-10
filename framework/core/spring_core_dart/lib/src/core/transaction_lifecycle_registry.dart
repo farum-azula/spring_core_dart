@@ -3,8 +3,8 @@
 /// and how it goes on and ends.
 ///
 /// The data starter registers a bean of it; a starter that holds writes
-/// until a commit (the Flutter signals starter) takes it as an optional
-/// bean. Nothing else needs it.
+/// until a commit (the Flutter signals starter, the cache starter) takes
+/// it as an optional bean. Nothing else needs it.
 ///
 /// ```dart
 /// final registry = context.findBean<TransactionLifecycleRegistry>();

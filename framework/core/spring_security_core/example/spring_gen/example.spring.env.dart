@@ -148,6 +148,10 @@ const Map<String, String> _$dartDefines = {
     'SPRING_CACHE_SIMPLE_TIMETOLIVE': String.fromEnvironment(
       'SPRING_CACHE_SIMPLE_TIMETOLIVE',
     ),
+  if (bool.hasEnvironment('SPRING_CACHE_TRANSACTIONAWARE'))
+    'SPRING_CACHE_TRANSACTIONAWARE': String.fromEnvironment(
+      'SPRING_CACHE_TRANSACTIONAWARE',
+    ),
   if (bool.hasEnvironment('SPRING_CACHE_TYPE'))
     'SPRING_CACHE_TYPE': String.fromEnvironment('SPRING_CACHE_TYPE'),
   if (bool.hasEnvironment('SPRING_CONFIG_ACTIVATE_ONCLOUDPLATFORM'))
@@ -646,6 +650,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.cache.simple.time-to-live'))
     'spring.cache.simple.time-to-live': String.fromEnvironment(
       'spring.cache.simple.time-to-live',
+    ),
+  if (bool.hasEnvironment('spring.cache.transaction-aware'))
+    'spring.cache.transaction-aware': String.fromEnvironment(
+      'spring.cache.transaction-aware',
     ),
   if (bool.hasEnvironment('spring.cache.type'))
     'spring.cache.type': String.fromEnvironment('spring.cache.type'),

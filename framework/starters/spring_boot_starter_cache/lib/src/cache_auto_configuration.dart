@@ -326,9 +326,12 @@ Map<String, CacheSpec> _perCacheSpecs(
 ///   `cacheResolver` (as in Spring Boot), with the `Cache` and
 ///   [CacheManagerCustomizer] beans;
 /// - `cacheInterceptor`, the [CacheInterceptor] that does the caching; it
-///   checks the annotations of a member at its first call;
+///   checks the annotations of a member at its first call, and holds the
+///   writes of a call inside a transaction until its commit
+///   (`spring.cache.transaction-aware`);
 /// - `cacheAdvisor`, which applies the interceptor to the members that
-///   have cache annotations.
+///   have cache annotations, at `AdvisorOrder.cache`: inside the retries,
+///   outside the transaction.
 ///
 /// The check of every annotation at startup is one of the startup checks
 /// ([cacheStartupChecks]).
@@ -360,11 +363,15 @@ final cacheAutoConfiguration = <BeanDefinition<Object>>[
     name: 'cacheInterceptor',
     types: const [CacheInterceptor, MethodInterceptor],
     source: _source,
-    create: (r) => CacheInterceptor(
-      beanFactory: r.dependency<BeanFactory>(),
-      introspector: r.dependency<Introspector>(),
-      resourceVersion: r.dependency<CacheProperties>().resourceVersion,
-    ),
+    create: (r) {
+      final properties = r.dependency<CacheProperties>();
+      return CacheInterceptor(
+        beanFactory: r.dependency<BeanFactory>(),
+        introspector: r.dependency<Introspector>(),
+        resourceVersion: properties.resourceVersion,
+        transactionAware: properties.transactionAware,
+      );
+    },
   ),
   BeanDefinition<DefaultPointcutAdvisor>(
     name: 'cacheAdvisor',

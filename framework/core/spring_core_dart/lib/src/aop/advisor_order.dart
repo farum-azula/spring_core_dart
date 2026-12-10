@@ -15,9 +15,13 @@ import 'package:spring_core_dart/src/core/order.dart';
 /// 3. [concurrencyLimit]: `@ConcurrencyLimit`. The permit is held across
 ///    the retries.
 /// 4. [retry]: `@Retryable`. Each attempt runs what is inside it again.
-/// 5. [transaction]: `@Transactional`. Each attempt is a new transaction.
-/// 6. [cache]: `@Cacheable`, `@CachePut`, `@CacheEvict`, inside the
-///    retries: a failed attempt caches nothing.
+/// 5. [cache]: `@Cacheable`, `@CachePut`, `@CacheEvict`, inside the
+///    retries (a failed attempt caches nothing) and outside the
+///    transaction: a hit opens no transaction, and what a call stores or
+///    evicts is written after its transaction has committed. Inside a
+///    transaction that the call joins, the cache starter holds those
+///    writes until that transaction commits.
+/// 6. [transaction]: `@Transactional`. Each attempt is a new transaction.
 /// 7. [methodValidation]: `@Validated`. The arguments are checked right
 ///    before the method.
 ///
@@ -38,9 +42,12 @@ import 'package:spring_core_dart/src/core/order.dart';
 ///
 /// Spring (Java) gives most of its advisors `Ordered.LOWEST_PRECEDENCE`,
 /// so their nesting follows the order the advisors are registered in,
-/// with `AuthorizationInterceptorsOrder` for method security and
-/// `@EnableResilientMethods(order)` for the retries. Unlike Spring,
-/// method security comes before the retries: a denial is checked once.
+/// with `AuthorizationInterceptorsOrder` for method security,
+/// `@EnableResilientMethods(order)` for the retries and
+/// `@EnableCaching(order)` / `@EnableTransactionManagement(order)` for the
+/// cache and the transaction. Unlike Spring, method security comes before
+/// the retries (a denial is checked once), and the cache is always
+/// outside the transaction.
 abstract final class AdvisorOrder {
   /// Method security: before every other advice, so nothing runs for a
   /// call that is denied and a cached result never reaches someone who may
@@ -65,11 +72,13 @@ abstract final class AdvisorOrder {
   /// `@Retryable`: each attempt runs the advice inside it again.
   static const int retry = Ordered.lowestPrecedence - 700;
 
-  /// `@Transactional`: a new transaction for each attempt.
-  static const int transaction = Ordered.lowestPrecedence - 600;
+  /// `@Cacheable`, `@CachePut`, `@CacheEvict`: inside the retries,
+  /// outside the transaction, so a hit opens none.
+  static const int cache = Ordered.lowestPrecedence - 600;
 
-  /// `@Cacheable`, `@CachePut`, `@CacheEvict`.
-  static const int cache = Ordered.lowestPrecedence - 500;
+  /// `@Transactional`: a new transaction for each attempt, opened only
+  /// when the cache has no answer.
+  static const int transaction = Ordered.lowestPrecedence - 500;
 
   /// `@Validated`: the arguments right before the method.
   static const int methodValidation = Ordered.lowestPrecedence - 400;

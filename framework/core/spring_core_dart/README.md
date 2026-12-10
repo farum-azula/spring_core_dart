@@ -2160,8 +2160,8 @@ too (see [Build-time checks](#build-time-checks)); the Zed extension
 ```
 
 The framework's own advisors have fixed places (`AdvisorOrder`): method
-security first, then `@Observed`, `@ConcurrencyLimit`, `@Retryable`,
-`@Transactional`, the cache and method validation, close to the method.
+security first, then `@Observed`, `@ConcurrencyLimit`, `@Retryable`, the
+cache, `@Transactional` and method validation, close to the method.
 An aspect without `@Order` runs inside all of them; give it an order
 below one of them to run outside it.
 
@@ -2412,10 +2412,11 @@ on the edge, has one per isolate.
 
 The order of the framework's advice is fixed (`AdvisorOrder`), from the
 outside in: method security, `@Observed` and the Flutter starter's
-notifications, `@ConcurrencyLimit`, `@Retryable`, `@Transactional`, the
-cache, method validation, then the method. So a denied call is checked
-once and never retried, an observation or a notification counts the
-whole call, and each attempt is a new transaction.
+notifications, `@ConcurrencyLimit`, `@Retryable`, the cache,
+`@Transactional`, method validation, then the method. So a denied call
+is checked once and never retried, an observation or a notification
+counts the whole call, a failed attempt caches nothing, a cache hit opens
+no transaction, and each attempt is a new transaction.
 
 The same retries in code, without the switch or a container:
 
@@ -2501,7 +2502,9 @@ most applications never write them.
 - `TransactionLifecycleRegistry`: how a package that must not depend on the
   data starter hears a transaction begin, commit, and roll back (or end
   with an unknown outcome, `afterRollbackOrUnknown`); the data starter
-  registers the bean `transactionLifecycleRegistry`.
+  registers the bean `transactionLifecycleRegistry`. The signals starter
+  publishes the writes of a transaction on its commit this way, and the
+  cache starter holds what the cache annotations put or evict until then.
 - `CallerContexts`: captures the caller of the moment (its security
   context and the like) to run code later as that caller, as the signals
   starter runs a later `@Effect` as the user its bean was made for.

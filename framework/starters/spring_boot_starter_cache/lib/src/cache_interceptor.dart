@@ -8,6 +8,8 @@ import 'package:spring_boot_starter_cache/src/cache_operation.dart';
 import 'package:spring_boot_starter_cache/src/cache_resolver.dart';
 import 'package:spring_boot_starter_cache/src/caching_configurer.dart';
 import 'package:spring_boot_starter_cache/src/key_generator.dart';
+import 'package:spring_boot_starter_cache/src/no_op_cache.dart';
+import 'package:spring_boot_starter_cache/src/transaction_aware_cache.dart';
 
 /// The rule that picks which bean methods the [CacheInterceptor] wraps:
 /// those with `@Cacheable`, `@CachePut`, `@CacheEvict` or `@Caching`, on
@@ -74,6 +76,16 @@ final class CacheAnnotationPointcut implements AnnotationPointcut {
 /// future. Errors thrown by a cache go to the [errorHandler], which by
 /// default rethrows them to the caller.
 ///
+/// The starter's advisor sits outside the transaction advice
+/// (`AdvisorOrder.cache`): a hit opens no transaction, and the method's
+/// own transaction has committed before step 3 stores its result. When the
+/// call runs inside a transaction it joins, and [transactionAware] is on
+/// with a [transactionLifecycleRegistry] known, the puts, evictions and
+/// clears of steps 1, 3 and 4 wait for that transaction's commit: every
+/// cache an operation uses goes through a [TransactionAwareCacheDecorator]
+/// (one the cache manager already gives is used as it is). Callers in
+/// different transactions do not share a `sync` computation either.
+///
 /// The starter creates it as a bean and applies it with a
 /// [CacheAnnotationPointcut]; applications never call it. Its defaults
 /// ([cacheManager], [cacheResolver], [keyGenerator], [errorHandler]) are
@@ -107,6 +119,8 @@ final class CacheInterceptor implements MethodInterceptor {
   /// pass a `cacheManager`. [introspector] lets SpEL read properties of
   /// `@Introspected` arguments (`#book.isbn`); `cacheOperationSource` and
   /// `parser` replace how annotations and expressions are read.
+  /// `transactionLifecycleRegistry` tells which transaction runs (else the
+  /// bean of [beanFactory] does), for [transactionAware].
   CacheInterceptor({
     this._cacheManager,
     this._cacheResolver,
@@ -117,6 +131,8 @@ final class CacheInterceptor implements MethodInterceptor {
     Introspector? introspector,
     ExpressionParser? parser,
     this.resourceVersion = false,
+    this._transactionLifecycleRegistry,
+    this.transactionAware = true,
   }) : cacheOperationSource =
            cacheOperationSource ?? AnnotationCacheOperationSource(),
        introspector = introspector ?? Introspector.shared,
@@ -125,6 +141,12 @@ final class CacheInterceptor implements MethodInterceptor {
   /// Whether the default key generator keys a `VersionedResource` by its
   /// content's version too (`spring.cache.resource-version`).
   final bool resourceVersion;
+
+  /// Whether the puts, evictions and clears of a call inside a transaction
+  /// wait for its commit (`spring.cache.transaction-aware`, on by
+  /// default), through a [TransactionAwareCacheDecorator] of each cache.
+  /// Without a [transactionLifecycleRegistry] they are made at once.
+  final bool transactionAware;
 
   /// The container in which bean names from annotations, the
   /// `CachingConfigurer` and the `CacheManager` bean are looked up; `null`
@@ -143,20 +165,29 @@ final class CacheInterceptor implements MethodInterceptor {
   CacheResolver? _cacheResolver;
   KeyGenerator? _keyGenerator;
   CacheErrorHandler? _errorHandler;
+  TransactionLifecycleRegistry? _transactionLifecycleRegistry;
   var _configured = false;
   final _expressions = <String, Expression>{};
   final _operations = Map<MethodSignature, List<CacheOperation>>.identity();
   final _resolvers = Map<CacheOperation, CacheResolver>.identity();
   final _keyGenerators = Map<CacheOperation, KeyGenerator>.identity();
-  final _inFlight = <(String, Object?), Future<Object?>>{};
+  final _inFlight = <(String, Object?, Object?), Future<Object?>>{};
+  final _decorators = Expando<TransactionAwareCacheDecorator>(
+    'transaction-aware caches',
+  );
 
   // Takes what the CachingConfigurer bean (if any) provides for the
-  // defaults that were not passed in, once.
+  // defaults that were not passed in, and the TransactionLifecycleRegistry
+  // bean, once.
   void _configure() {
     if (_configured) {
       return;
     }
     _configured = true;
+    _transactionLifecycleRegistry = transactionAware
+        ? _transactionLifecycleRegistry ??
+              beanFactory?.findBean<TransactionLifecycleRegistry>()
+        : null;
     final configurer = beanFactory?.findBean<CachingConfigurer>();
     if (configurer == null) {
       return;
@@ -203,6 +234,32 @@ final class CacheInterceptor implements MethodInterceptor {
   CacheErrorHandler get errorHandler {
     _configure();
     return _errorHandler ??= const SimpleCacheErrorHandler();
+  }
+
+  /// What tells which transaction a call runs in, for [transactionAware]:
+  /// the registry passed in, else the `TransactionLifecycleRegistry` bean
+  /// of [beanFactory] (the data starter's); `null` without one, or when
+  /// [transactionAware] is off.
+  TransactionLifecycleRegistry? get transactionLifecycleRegistry {
+    _configure();
+    return _transactionLifecycleRegistry;
+  }
+
+  // [cache] as the operations use it: behind a decorator that holds its
+  // writes until the commit, when there are transactions to wait for. A
+  // cache that stores nothing needs none.
+  Cache _transactionAware(Cache cache) {
+    final registry = transactionLifecycleRegistry;
+    if (registry == null ||
+        cache is TransactionAwareCacheDecorator ||
+        cache is NoOpCache) {
+      return cache;
+    }
+    return _decorators[cache] ??= TransactionAwareCacheDecorator(
+      cache,
+      registry,
+      errorHandler: errorHandler,
+    );
   }
 
   /// The cache operations of the member [signature], checked; empty when
@@ -371,8 +428,10 @@ final class CacheInterceptor implements MethodInterceptor {
 
   // The key of a sync=true @Cacheable as its cache keeps it: one that adds
   // the caller to it must not hand one caller the answer another one is
-  // waiting for. `null` for any other call.
-  (String, Object?)? _syncKey(
+  // waiting for. With the transaction the call runs in: what a transaction
+  // computes may read what it has not committed, so only its own calls
+  // share it. `null` for any other call.
+  (String, Object?, Object?)? _syncKey(
     _Call call,
     List<CacheableOperation> cacheables,
     Map<CacheableOperation, Object?> keys,
@@ -383,7 +442,11 @@ final class CacheInterceptor implements MethodInterceptor {
     }
     final cache = call.caches(single).first;
     final key = keys[single];
-    return (cache.name, cache is KeyScopingCache ? cache.storedKey(key) : key);
+    return (
+      cache.name,
+      cache is KeyScopingCache ? cache.storedKey(key) : key,
+      transactionLifecycleRegistry?.transactionKey,
+    );
   }
 
   Object? _search(
@@ -594,9 +657,12 @@ final class _Call {
 
   List<Cache> _resolve(CacheOperation operation) {
     final resolver = _interceptor._resolverFor(operation);
-    final caches = resolver
-        .resolveCaches(_Context(operation, _invocation))
-        .toList();
+    final caches = [
+      for (final cache in resolver.resolveCaches(
+        _Context(operation, _invocation),
+      ))
+        _interceptor._transactionAware(cache),
+    ];
     if (caches.isEmpty) {
       throw StateError(
         'No cache could be resolved for ${operation.description} using '

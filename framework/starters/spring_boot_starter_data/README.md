@@ -713,7 +713,8 @@ through the bean `transactionLifecycleRegistry` (spring_core_dart's
 `TransactionLifecycleRegistry`): begin, commit, rollback or an unknown
 outcome (`afterRollbackOrUnknown`), savepoints included. The signals
 starter publishes the writes of a transaction on commit and drops them on
-rollback this way.
+rollback this way; the cache starter holds the writes of the cache
+annotations until the commit.
 
 ### Compared with Spring
 
@@ -838,6 +839,15 @@ build).
 
 | Module | Key | What |
 |---|---|---|
+With a cache annotation of the cache starter on the same method
+(`@Cacheable`, `@CachePut`, `@CacheEvict`), the cache runs outside the
+transaction and inside the retries: a hit opens no transaction, and a
+result is stored once its transaction has committed. Inside an outer
+transaction the method joins, what the cache stores or evicts waits for
+the outer commit, and a transaction that does not commit has the entries
+it wrote evicted (`spring.cache.transaction-aware`, on by default; the
+cache starter's README has the details).
+
 | `springBootStarterDataStartupChecksAutoConfiguration` | `spring.main.startup-checks.enabled` | `transactionValidator` (a `@Transactional` method that is not async, or names a manager that does not exist, stops the start; without it, its first call fails) and `dataFailureAnalyzer` |
 | `springBootStarterDataSqlLoggingAutoConfiguration` | `spring.data.jdbc.show-sql` | `jdbcLogSettings`: what `show-sql`, `format-sql` and `show-parameters` do. Without it the slow statements are still logged at warn (`jdbcSlowQueryLogSettings`), the statements at debug and their values at trace |
 

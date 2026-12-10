@@ -217,6 +217,8 @@ operation must be the only cache annotation of the method, use one cache
 and have no `unless`. The waiting is shared per cache and key, not per
 method: two `sync` methods that use the same cache and compute the same
 key share one pending result, even though they are different methods.
+Inside a transaction it is shared only with the calls of the same
+transaction (see [Transactions](#transactions)).
 
 A `Stream` cannot be cached: it can be listened to once, so the cached
 stream would fail every later caller. `@Cacheable` and `@CachePut` on a
@@ -227,6 +229,197 @@ hand-written proxies). Collect the values instead:
 @Cacheable('events')
 Future<List<Event>> recent() => api.events().toList();
 ```
+
+## Transactions
+
+With the data starter (`spring_boot_starter_data`) a method can carry a
+cache annotation and `@Transactional` together, and the cache knows the
+transaction a call runs in.
+
+### The cache is outside the transaction
+
+The advice of a bean method runs in a fixed order (`AdvisorOrder` in
+spring_core_dart), from the outside in: `@Retryable`, then the cache
+annotations, then `@Transactional`. So:
+
+- a hit returns the cached value without opening a transaction: no
+  connection is checked out, no `BEGIN` and `COMMIT` go to the database;
+- a miss runs the method in its transaction and stores the result once
+  that transaction has committed; a method that throws, or whose commit
+  fails, stores nothing;
+- with `@Retryable`, each attempt is a new transaction, and a failed
+  attempt caches nothing.
+
+Before 0.12 the cache ran inside the transaction: a hit still opened one,
+and a result was stored before its commit, where a reader could see a
+value that a rollback then took back.
+
+```dart
+import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+
+@Table('books')
+class Book {
+  Book({required this.isbn, required this.title, this.id});
+
+  @Id()
+  int? id;
+  String isbn;
+  String title;
+}
+
+abstract interface class BookRepository
+    implements ListCrudRepository<Book, int> {
+  Future<Book?> findByIsbn(String isbn);
+}
+
+@Service()
+class Catalog {
+  Catalog(this.books);
+  final BookRepository books;
+
+  // A hit answers without a transaction; a miss reads in a read-only one
+  // and is stored once it has committed.
+  @Cacheable('titles')
+  @Transactional(readOnly: true)
+  Future<String?> title(String isbn) async =>
+      (await books.findByIsbn(isbn))?.title;
+
+  // The entry goes once the new title is committed: a reader in between
+  // cannot cache the old title again.
+  @CacheEvict('titles', key: '#isbn')
+  @Transactional()
+  Future<void> rename(String isbn, String title) async {
+    final book = await books.findByIsbn(isbn);
+    if (book == null) {
+      return;
+    }
+    book.title = title;
+    await books.save(book);
+  }
+}
+```
+
+### Writes wait for the commit
+
+A cached method often runs inside a transaction that someone else opened:
+a `@Transactional` method calls it, or code runs it in a
+`TransactionTemplate`. The method joins that transaction, so its own end
+is not the commit. The starter then holds what the annotations put, evict
+or clear until that outer transaction ends:
+
+- when it commits, the writes are made, in the order they were asked for;
+- until then, other callers read the cache as it was, and the
+  transaction's own reads miss the entries it wrote (and every entry of a
+  cache it cleared): a cached method called again in the same transaction
+  runs, and sees what the transaction changed;
+- when it does not commit (a rollback, or a commit whose outcome is
+  unknown), it stores nothing of its own: what it would have put or
+  evicted is evicted, and what it would have cleared is cleared. A method
+  it called may have committed a transaction of its own
+  (`Propagation.requiresNew`), and a commit that failed may have written,
+  so the entries it touched are not trusted;
+- a nested block that goes back to its savepoint (`Propagation.nested`)
+  has what it wrote evicted instead, when the transaction ends; what was
+  written before the savepoint is made as usual;
+- `sync: true` callers share a running call only within one transaction,
+  or outside all of them: a call that may read what its transaction has
+  not committed is never handed to another caller;
+- `putIfAbsent`, `evictIfPresent` and `invalidate`, which answer what the
+  cache holds now, act at once, as in Spring.
+
+```dart
+@Service()
+class Shelves {
+  Shelves(this.catalog);
+  final Catalog catalog;
+
+  // One transaction for every rename: the entries go when it ends, not
+  // one by one while it runs.
+  @Transactional()
+  Future<void> renameAll(Map<String, String> titles) async {
+    for (final MapEntry(key: isbn, value: title) in titles.entries) {
+      await catalog.rename(isbn, title);
+    }
+  }
+}
+```
+
+**On by default, unlike Spring.** Spring writes at once unless its cache
+manager is made transaction-aware (`TransactionAwareCacheManagerProxy`,
+or `setTransactionAware(true)`). Here the annotations hold their writes
+whenever the application has a `TransactionLifecycleRegistry` bean (the
+data starter's); without one they write at once. To write at once inside
+transactions too, as Spring does:
+
+```yaml
+# lib/resources/application.yml
+spring:
+  cache:
+    transaction-aware: false
+```
+
+A write made when the transaction ends that fails goes to the
+`CacheErrorHandler`; when the handler throws it again (the default one
+does), or for a decorator made without one, it is logged to
+`spring.cache`: the caller has returned already, and the other writes
+are still made.
+
+### By hand: `TransactionAwareCacheDecorator`
+
+Code that writes to a cache itself goes straight to it. Wrap the cache in
+a `TransactionAwareCacheDecorator` to hold those writes too:
+
+```dart
+@Component()
+class TitleCorrections {
+  TitleCorrections(
+    this.transactions,
+    this.books,
+    CacheManager caches,
+    TransactionLifecycleRegistry registry,
+  ) : titles = TransactionAwareCacheDecorator(
+        caches.getCache('titles')!,
+        registry,
+      );
+
+  final TransactionTemplate transactions;
+  final BookRepository books;
+  final Cache titles;
+
+  Future<void> correct(String isbn, String title) =>
+      transactions.executeWithoutResult((_) async {
+        final book = await books.findByIsbn(isbn);
+        if (book == null) {
+          return;
+        }
+        book.title = title;
+        await books.save(book);
+        titles.put(isbn, title); // made once the transaction has committed
+      });
+}
+```
+
+Or wrap the whole manager in a `TransactionAwareCacheManagerProxy`, for
+the code that reaches the caches by hand, or to keep some caches waiting
+when `spring.cache.transaction-aware` is `false`:
+
+```dart
+@Configuration()
+class CacheSetup {
+  // Every cache of the manager holds its writes until the commit, for the
+  // annotations and for code that uses the caches by hand.
+  @Bean()
+  CacheManager cacheManager(TransactionLifecycleRegistry registry) =>
+      TransactionAwareCacheManagerProxy(
+        InMemoryCacheManager(cacheNames: ['titles']),
+        registry,
+      );
+}
+```
+
+An `AsyncCache` (the caches on disk) stays one behind the decorator, and
+a `KeyScopingCache` keeps its own keys.
 
 ## The default: caches in memory
 
@@ -271,6 +464,7 @@ application declares no `CacheManager` of its own:
 | `spring.cache.disk.directory` | `.spring/cache` | the folder where no `CacheStore` bean gives a place (a server; a Flutter app keeps them in its `cache` place) |
 | `spring.cache.disk.version` | none | the version entries are written by; an entry of another one is not read |
 | `spring.cache.resource-version` | `false` | a key made of a resource that knows its content's version is its address and that version |
+| `spring.cache.transaction-aware` | `true` | what the annotations put, evict or clear inside a transaction waits for its commit (see [Transactions](#transactions)); `false` writes at once, as Spring does. Not Spring Boot's; it applies whatever the cache manager, the application's own included |
 
 A cache name with dots goes in brackets, as in any Spring Boot map
 (`spring.cache.simple.caches[books.byIsbn].max-size=2`; in YAML the key
@@ -798,7 +992,20 @@ entry 1.2 seconds later; now it is gone. So, to test expiry:
 - `Future` results are cached by value (Spring 6.1 does the same for
   `CompletableFuture`).
 - The `sync` wait is shared per cache and key, so two different `sync`
-  methods with the same cache and key share one pending result.
+  methods with the same cache and key share one pending result; and per
+  transaction, so a call inside one never hands its result to a caller
+  outside it.
+- The cache advice is always outside the transaction advice (and inside
+  `@Retryable`), so a hit opens no transaction. Spring gives both
+  advisors `LOWEST_PRECEDENCE` unless `@EnableCaching(order)` and
+  `@EnableTransactionManagement(order)` order them.
+- Inside a transaction the annotations' writes wait for its commit by
+  default (`spring.cache.transaction-aware`); Spring writes at once unless
+  the manager is wrapped in a `TransactionAwareCacheManagerProxy` or set
+  `transactionAware`. And where Spring's `TransactionAwareCacheDecorator`
+  drops the writes of a transaction that does not commit and lets the
+  transaction read the cache as it is, this one evicts the entries such a
+  transaction wrote, and the transaction's own reads miss them.
 - Spring leaves the waiting of `sync` to the cache
   (`Cache.get(key, Callable)`). `Cache` has no value loader here: the
   interceptor keeps the calls that are running, by the cache's name and

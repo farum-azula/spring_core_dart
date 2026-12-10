@@ -65,6 +65,12 @@ _i1.BeanModule get $cacheConfigBeans => _i1.BeanModule(
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
+            r'transactionAware',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'bool',
+          ),
+          _i1.MethodSignature.of(
             r'type',
             _$target0,
             kind: _i1.MemberKind.setter,
@@ -90,6 +96,12 @@ _i1.BeanModule get $cacheConfigBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'resourceVersion',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'bool',
+          ),
+          _i1.MethodSignature.of(
+            r'transactionAware',
             _$target0,
             kind: _i1.MemberKind.setter,
             returnType: r'bool',

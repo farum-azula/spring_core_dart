@@ -55,3 +55,4 @@ export 'src/in_memory_cache.dart';
 export 'src/key_generator.dart';
 export 'src/layered_cache.dart';
 export 'src/no_op_cache.dart';
+export 'src/transaction_aware_cache.dart';

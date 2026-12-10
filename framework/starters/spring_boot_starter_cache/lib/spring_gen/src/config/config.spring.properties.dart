@@ -28,7 +28,10 @@ void _$set7(_i1.CacheProperties object, Object? value) =>
 Object? _$get8(_i1.CacheProperties object) => object.resourceVersion;
 void _$set9(_i1.CacheProperties object, Object? value) =>
     object.resourceVersion = (value as bool);
-_i1.CacheProperties _$create10(
+Object? _$get10(_i1.CacheProperties object) => object.transactionAware;
+void _$set11(_i1.CacheProperties object, Object? value) =>
+    object.transactionAware = (value as bool);
+_i1.CacheProperties _$create12(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.CacheProperties();
@@ -77,6 +80,14 @@ get $cacheConfigBeansPropertiesIntrospections => [
         get: _$get8,
         set: _$set9,
       ),
+      _i2.IntrospectedProperty<_i1.CacheProperties>(
+        r'transactionAware',
+        typeInfo: _i2.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get10,
+        set: _$set11,
+      ),
     ],
     annotations: [_i2.ConfigurationProperties(r'spring.cache')],
     library:
@@ -85,7 +96,7 @@ get $cacheConfigBeansPropertiesIntrospections => [
     instantiate: _i1.CacheProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.CacheProperties>(
       parameters: [],
-      create: _$create10,
+      create: _$create12,
     ),
   ),
 ];

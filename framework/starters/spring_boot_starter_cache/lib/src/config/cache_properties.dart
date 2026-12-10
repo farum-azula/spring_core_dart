@@ -43,6 +43,18 @@ class CacheProperties {
   /// at the same address is made again. Off by default: the version is a
   /// digest of the content. Not Spring Boot's.
   bool resourceVersion = false;
+
+  /// Whether what a cached method puts, evicts or clears inside a
+  /// transaction waits for that transaction to commit, as a
+  /// `TransactionAwareCacheDecorator` does: until then a concurrent reader
+  /// cannot store what the transaction is about to change again, and a
+  /// transaction that does not commit leaves no value of its own. It
+  /// applies when a `TransactionLifecycleRegistry` bean tells which
+  /// transaction runs (the data starter's); outside a transaction the
+  /// writes are made at once. On by default; `false` makes every write at
+  /// once, as Spring does unless its cache manager is transaction-aware.
+  /// Not Spring Boot's.
+  bool transactionAware = true;
 }
 
 /// The `spring.cache.disk.*` properties: `spring.cache.type: disk`.

@@ -199,11 +199,11 @@ const _defaultMemoryStore = 'inMemoryDataStore';
 /// - `transactionInterceptor` and `transactionAdvisor` — `@Transactional`
 ///   on bean methods: the interceptor runs them in transactions, and the
 ///   advisor applies the interceptor to the annotated methods. The advisor
-///   has the lowest precedence, so it is the innermost: advice with a
-///   higher precedence (a future `@Retryable`) wraps the transaction, and
-///   each retry gets a fresh one. The check of those methods at startup
-///   (`transactionValidator`) is one of the startup checks
-///   (`dataStartupChecks`);
+///   sits at `AdvisorOrder.transaction`, inside `@Retryable` (each retry
+///   gets a fresh transaction) and inside the cache annotations (a cache
+///   hit opens no transaction); only `@Validated` runs inside it. The
+///   check of those methods at startup (`transactionValidator`) is one of
+///   the startup checks (`dataStartupChecks`);
 /// - `transactionTemplate` — a `TransactionTemplate` of the application's
 ///   only (or primary, or non-fallback) `PlatformTransactionManager`, when
 ///   there is one.
@@ -218,7 +218,8 @@ const _defaultMemoryStore = 'inMemoryDataStore';
 /// auditing.
 final dataAutoConfiguration = <BeanDefinition<Object>>[
   // What other starters learn of the running transaction (the Flutter
-  // signals starter holds its writes until the commit).
+  // signals starter and the cache starter hold their writes until the
+  // commit).
   BeanDefinition<DataTransactionLifecycleRegistry>(
     name: 'transactionLifecycleRegistry',
     types: const [

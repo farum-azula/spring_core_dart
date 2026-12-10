@@ -95,7 +95,9 @@ void main() {
     expect(manager.getCache('prices')!.get('1')?.value, 42);
   });
 
-  test('the cache advisor is inside the retries', () {
+  test('the cache advisor is inside the retries and outside the '
+      'transaction', () {
     expect(AdvisorOrder.retry, lessThan(AdvisorOrder.cache));
+    expect(AdvisorOrder.cache, lessThan(AdvisorOrder.transaction));
   });
 }
