@@ -470,6 +470,17 @@ abstract final class SpelOperations {
     return text[index];
   }
 
+  /// [value] itself, unless it is a `Future`, which throws a [StateError].
+  ///
+  /// Compiled code reads a member typed `Object` or `dynamic` through it:
+  /// an expression cannot wait for a `Future`, and the interpreter of an
+  /// advice may refuse one there (method security does). The advice
+  /// evaluates an expression whose compiled code failed again with its
+  /// interpreter, which decides.
+  static T synchronous<T>(T value) => value is Future
+      ? throw StateError('An expression cannot wait for a Future')
+      : value;
+
   // The type name of [value] for messages (`null` for `null`).
   static String _typeName(Object? value) =>
       value == null ? 'null' : '${value.runtimeType}';

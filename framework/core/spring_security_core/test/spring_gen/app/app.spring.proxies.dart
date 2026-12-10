@@ -306,14 +306,34 @@ class _$ReportsProxy with _i1.AdvisedWrapper implements _i2.Reports {
     original: (args) => this._target.report((args[0] as String)),
   ) as String);
 
+  /// own: no advice of its own found by the build
+  @override
+  String own(int year) => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 1,
+    arguments: [year],
+    original: (args) => this._target.own((args[0] as int)),
+  ) as String);
+
   /// runs: no advice of its own found by the build
   @override
   int get runs => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 1,
+    methodIndex: 2,
     arguments: const [],
     original: (_) => this._target.runs,
+  ) as int);
+
+  /// ownRuns: no advice of its own found by the build
+  @override
+  int get ownRuns => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 3,
+    arguments: const [],
+    original: (_) => this._target.ownRuns,
   ) as int);
 
   /// runs: no advice of its own found by the build
@@ -322,10 +342,25 @@ class _$ReportsProxy with _i1.AdvisedWrapper implements _i2.Reports {
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 2,
+      methodIndex: 4,
       arguments: [value],
       original: (args) {
         this._target.runs = (args[0] as int);
+        return null;
+      },
+    );
+  }
+
+  /// ownRuns: no advice of its own found by the build
+  @override
+  set ownRuns(int value) {
+    this.aopInvoker.invoke(
+      proxy: this,
+      target: this._target,
+      methodIndex: 5,
+      arguments: [value],
+      original: (args) {
+        this._target.ownRuns = (args[0] as int);
         return null;
       },
     );

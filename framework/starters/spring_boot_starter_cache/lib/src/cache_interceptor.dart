@@ -4,6 +4,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_cache/src/annotations.dart';
 import 'package:spring_boot_starter_cache/src/cache.dart';
 import 'package:spring_boot_starter_cache/src/cache_error_handler.dart';
+import 'package:spring_boot_starter_cache/src/cache_expression_root.dart';
 import 'package:spring_boot_starter_cache/src/cache_operation.dart';
 import 'package:spring_boot_starter_cache/src/cache_post_processor.dart';
 import 'package:spring_boot_starter_cache/src/cache_resolver.dart';
@@ -92,6 +93,13 @@ final class CacheAnnotationPointcut implements AnnotationPointcut {
 /// `spring.cache` (the cache's name and the type of the key, never the
 /// key).
 ///
+/// The `key`, `condition` and `unless` expressions read the arguments, the
+/// [CacheExpressionRoot], `#result` and the names of the [extensions]. An
+/// operation's compiled form of an expression (the build writes it for the
+/// annotations) runs instead of the interpreter; when it throws, the
+/// interpreter evaluates the text, and its value or its error is the
+/// answer.
+///
 /// The caches an operation uses are those its resolver gives, each through
 /// the [cachePostProcessors] once. The starter's advisor sits outside the
 /// transaction advice (`AdvisorOrder.cache`): a hit opens no transaction,
@@ -136,18 +144,22 @@ final class CacheInterceptor implements MethodInterceptor {
   /// `CachingConfigurer` and the `CacheManager` bean are found; without it,
   /// pass a `cacheManager`. [introspector] lets SpEL read properties of
   /// `@Introspected` arguments (`#book.isbn`); `cacheOperationSource` and
-  /// `parser` replace how annotations and expressions are read.
-  /// `cachePostProcessors` replace the `CachePostProcessor` beans of
-  /// [beanFactory] (see [cachePostProcessors]).
+  /// `parser` replace how the operations and expressions are read (a
+  /// parser other than a `SpelExpressionParser` with the default operation
+  /// limit leaves every expression to it, compiled or not). [extensions]
+  /// add their names to the expressions. `cachePostProcessors` replace the
+  /// `CachePostProcessor` beans of [beanFactory] (see
+  /// [cachePostProcessors]).
   CacheInterceptor({
     this._cacheManager,
     this._cacheResolver,
     this._keyGenerator,
     this._errorHandler,
     this.beanFactory,
-    AnnotationCacheOperationSource? cacheOperationSource,
+    CacheOperationSource? cacheOperationSource,
     Introspector? introspector,
     ExpressionParser? parser,
+    this.extensions = const [],
     this.resourceVersion = false,
     this._cachePostProcessors,
   }) : cacheOperationSource =
@@ -164,14 +176,27 @@ final class CacheInterceptor implements MethodInterceptor {
   /// when the interceptor was built without one.
   final BeanFactory? beanFactory;
 
-  /// Turns the annotations of a method into the operations to apply.
-  final AnnotationCacheOperationSource cacheOperationSource;
+  /// Gives the operations to apply around a method: by default those of
+  /// its annotations.
+  final CacheOperationSource cacheOperationSource;
 
   /// The generated accessors that let SpEL read properties and call
   /// methods of `@Introspected` classes (`#book.isbn`).
   final Introspector introspector;
 
+  /// The extensions whose names the expressions read, in order (the
+  /// `EvaluationContextExtension` beans).
+  final List<EvaluationContextExtension> extensions;
+
   final ExpressionParser _parser;
+
+  // Whether the compiled forms run: the parser is the one they stand for.
+  late final bool _compiles = switch (_parser) {
+    SpelExpressionParser(:final configuration) =>
+      configuration.allowsCompiledExpressions,
+    _ => false,
+  };
+
   CacheManager? _cacheManager;
   CacheResolver? _cacheResolver;
   KeyGenerator? _keyGenerator;
@@ -607,7 +632,13 @@ final class _Call {
 
   bool condition(CacheOperation operation, [_Result? result]) =>
       operation.condition == null ||
-      _evaluate(operation.condition!, operation, result) == true;
+      _evaluate(
+            operation.condition!,
+            operation.compiledCondition,
+            operation,
+            result,
+          ) ==
+          true;
 
   // The condition without a result, before the call or after it failed: an
   // expression reading `#result` counts as passing (Spring's
@@ -633,17 +664,21 @@ final class _Call {
   }
 
   bool unless(CacheOperation operation, _Result result) {
-    final unless = switch (operation) {
-      CacheableOperation(:final unless) ||
-      CachePutOperation(:final unless) => unless,
-      CacheEvictOperation() => null,
+    final (unless, compiled) = switch (operation) {
+      CacheableOperation(:final unless, :final compiledUnless) ||
+      CachePutOperation(
+        :final unless,
+        :final compiledUnless,
+      ) => (unless, compiledUnless),
+      CacheEvictOperation() => (null, null),
     };
-    return unless != null && _evaluate(unless, operation, result) == true;
+    return unless != null &&
+        _evaluate(unless, compiled, operation, result) == true;
   }
 
   Object key(CacheOperation operation, [_Result? result]) {
     final key = switch (operation.key) {
-      final key? => _evaluate(key, operation, result),
+      final key? => _evaluate(key, operation.compiledKey, operation, result),
       null =>
         _interceptor
             ._keyGeneratorFor(operation)
@@ -870,28 +905,56 @@ final class _Call {
     }
   }
 
-  Object? _evaluate(String text, CacheOperation operation, _Result? result) {
+  // The value of the expression [text] of [operation], by its compiled
+  // form [compiled] when there is one; when that throws, the interpreter's
+  // value or error is the answer.
+  Object? _evaluate(
+    String text,
+    CompiledExpressionFunction? compiled,
+    CacheOperation operation,
+    _Result? result,
+  ) {
     final signature = _invocation.signature;
     final args = _invocation.args;
-    final context =
-        StandardEvaluationContext({
-            'methodName': signature.name,
-            'method': signature,
-            'args': args,
-            'target': _invocation.target,
-            'targetClass': signature.targetType,
-            'caches': operation.cacheNames,
-          })
-          ..addPropertyAccessor(const _MethodSignatureAccessor())
-          ..addPropertyAccessor(
-            IntrospectionPropertyAccessor(_interceptor.introspector),
-          )
-          ..addMethodResolver(
-            IntrospectionMethodResolver(_interceptor.introspector),
-          );
+    final root = CacheExpressionRoot(
+      method: signature,
+      args: args,
+      target: _invocation.target,
+      caches: operation.cacheNames,
+    );
+    if (compiled != null && _interceptor._compiles) {
+      try {
+        return compiled(
+          SpelInput(
+            args,
+            root: root,
+            result: result?.value,
+            target: root.target,
+            beans: _interceptor.beanFactory,
+            extensions: _interceptor.extensions,
+          ),
+        );
+      } on Object {
+        // The interpreter's answer, below: its value or its error.
+      }
+    }
+    final context = StandardEvaluationContext(root)
+      ..addPropertyAccessor(_rootAccessor)
+      ..addPropertyAccessor(const _MethodSignatureAccessor())
+      ..addPropertyAccessor(
+        IntrospectionPropertyAccessor(_interceptor.introspector),
+      )
+      ..addMethodResolver(
+        IntrospectionMethodResolver(_interceptor.introspector),
+      );
     if (_interceptor.beanFactory case final factory?) {
       context.beanResolver = BeanFactoryResolver(factory);
     }
+    applyEvaluationContextExtensions(
+      context,
+      _interceptor.extensions,
+      rootNames: CacheExpressionRoot.names,
+    );
     for (var i = 0; i < args.length; i++) {
       context
         ..setVariable('p$i', args[i])
@@ -905,6 +968,17 @@ final class _Call {
     }
     return _interceptor._expression(text).getValue(context);
   }
+
+  static final _rootAccessor = FunctionPropertyAccessor<CacheExpressionRoot>(
+    getters: {
+      'method': (root) => root.method,
+      'methodName': (root) => root.methodName,
+      'args': (root) => root.args,
+      'target': (root) => root.target,
+      'targetClass': (root) => root.targetClass,
+      'caches': (root) => root.caches,
+    },
+  );
 }
 
 // `#root.method.name` and the other properties of the method, like

@@ -14,11 +14,11 @@ import 'dart:io' as _i13;
 
 import 'package:postgres/postgres.dart' as _i12;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i9;
-import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i10;
-import 'package:spring_security_core/spring_security_core.dart' as _i11;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i10;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i11;
 import 'package:spring_security_core/src/core/authentication.dart' as _i3;
-import 'package:spring_security_core/src/method/annotations.dart' as _i8;
+import 'package:spring_security_core/src/method/annotations.dart' as _i9;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i8;
 import 'package:spring_web_dart/src/annotations.dart' as _i7;
 import 'package:spring_web_dart/src/controller_annotations.dart' as _i6;
 
@@ -46,171 +46,169 @@ const _$target5 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
+Object? _$spel6(_i1.SpelInput input) =>
+    (input.root as _i8.MethodSecurityExpressionRoot).hasRole('ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/server_app/web`.
-_i1.BeanModule get $supabaseServerBeans =>
-    _i1.BeanModule(r'supabaseServerBeans', [
-      _i1.BeanDefinition<_i2.AccountController>(
-        name: r'accountController',
-        source: r'asset:spring_boot_starter_supabase/test/server_app/web/controllers.dart#AccountController',
-        dependencies: const [
-          _i1.Dependency(_i2.AdminReports, name: r'reports'),
-          _i1.Dependency(_i5.Todos, name: r'todos'),
-        ],
-        create: (r) => _i2.AccountController(
-          r.dependency<_i2.AdminReports>(name: r'reports'),
-          r.dependency<_i5.Todos>(name: r'todos'),
+_i1.BeanModule get $supabaseServerBeans => _i1.BeanModule(
+  r'supabaseServerBeans',
+  [
+    _i1.BeanDefinition<_i2.AccountController>(
+      name: r'accountController',
+      source: r'asset:spring_boot_starter_supabase/test/server_app/web/controllers.dart#AccountController',
+      dependencies: const [
+        _i1.Dependency(_i2.AdminReports, name: r'reports'),
+        _i1.Dependency(_i5.Todos, name: r'todos'),
+      ],
+      create: (r) => _i2.AccountController(
+        r.dependency<_i2.AdminReports>(name: r'reports'),
+        r.dependency<_i5.Todos>(name: r'todos'),
+      ),
+      annotatedMethods: [
+        const _i1.IntrospectedMethod<_i2.AccountController>(
+          r'me',
+          parameterTypes: [_i3.Authentication],
+          parameters: [
+            _i1.IntrospectedParameter(
+              r'authentication',
+              type: _i1.ClassType<_i3.Authentication>(),
+              isRequired: true,
+            ),
+          ],
+          returnTypeInfo: _i1.MapType<String, dynamic>(
+            _i1.ClassType<String>(),
+            _i1.DynamicType(),
+          ),
+          invoke: _$invoke0,
+          annotations: [_i7.GetMapping(r'/me')],
         ),
-        annotatedMethods: [
-          const _i1.IntrospectedMethod<_i2.AccountController>(
+        const _i1.IntrospectedMethod<_i2.AccountController>(
+          r'admin',
+          returnTypeInfo: _i1.ClassType<String>(),
+          invoke: _$invoke1,
+          annotations: [_i7.GetMapping(r'/admin')],
+        ),
+        const _i1.IntrospectedMethod<_i2.AccountController>(
+          r'titles',
+          returnTypeInfo: _i1.ListType<String>(_i1.ClassType<String>()),
+          isFuture: true,
+          invoke: _$invoke2,
+          annotations: [_i7.GetMapping(r'/todos')],
+        ),
+      ],
+      annotations: const [_i6.RestController(), _i7.RequestMapping(r'/api')],
+      aopProxy: _i1.AopProxyFactory(
+        signatures: const [
+          _i1.MethodSignature.of(
             r'me',
-            parameterTypes: [_i3.Authentication],
-            parameters: [
-              _i1.IntrospectedParameter(
-                r'authentication',
-                type: _i1.ClassType<_i3.Authentication>(),
-                isRequired: true,
+            _$target3,
+            returnType: r'Map',
+            parameterTypes: [r'Authentication'],
+            parameterNames: [r'authentication'],
+            annotations: [_i7.GetMapping(r'/me')],
+            annotationTypes: [r'GetMapping'],
+          ),
+          _i1.MethodSignature.of(
+            r'admin',
+            _$target3,
+            returnType: r'String',
+            annotations: [_i7.GetMapping(r'/admin')],
+            annotationTypes: [r'GetMapping'],
+          ),
+          _i1.MethodSignature.of(
+            r'titles',
+            _$target3,
+            returnType: r'Future',
+            annotations: [_i7.GetMapping(r'/todos')],
+            annotationTypes: [r'GetMapping'],
+          ),
+          _i1.MethodSignature.of(
+            r'reports',
+            _$target3,
+            kind: _i1.MemberKind.getter,
+            returnType: r'AdminReports',
+          ),
+          _i1.MethodSignature.of(
+            r'todos',
+            _$target3,
+            kind: _i1.MemberKind.getter,
+            returnType: r'Todos',
+          ),
+        ],
+        create: (target, invoker) => _$AccountControllerProxy(
+          (target as _i2.AccountController),
+          invoker,
+        ),
+      ),
+    ),
+    _i1.BeanDefinition<_i2.AdminReports>(
+      name: r'adminReports',
+      source: r'asset:spring_boot_starter_supabase/test/server_app/web/controllers.dart#AdminReports',
+      create: (r) => _i2.AdminReports(),
+      annotatedMethods: [
+        const _i1.IntrospectedMethod<_i2.AdminReports>(
+          r'all',
+          returnTypeInfo: _i1.ClassType<String>(),
+          invoke: _$invoke4,
+          annotations: [_i9.PreAuthorize("hasRole('ADMIN')")],
+        ),
+      ],
+      annotations: const [_i1.Service()],
+      aopProxy: _i1.AopProxyFactory(
+        signatures: const [
+          _i1.MethodSignature.of(
+            r'all',
+            _$target5,
+            returnType: r'String',
+            annotations: [_i9.PreAuthorize("hasRole('ADMIN')")],
+            annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i9.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel6,
               ),
             ],
-            returnTypeInfo: _i1.MapType<String, dynamic>(
-              _i1.ClassType<String>(),
-              _i1.DynamicType(),
-            ),
-            invoke: _$invoke0,
-            annotations: [_i7.GetMapping(r'/me')],
-          ),
-          const _i1.IntrospectedMethod<_i2.AccountController>(
-            r'admin',
-            returnTypeInfo: _i1.ClassType<String>(),
-            invoke: _$invoke1,
-            annotations: [_i7.GetMapping(r'/admin')],
-          ),
-          const _i1.IntrospectedMethod<_i2.AccountController>(
-            r'titles',
-            returnTypeInfo: _i1.ListType<String>(_i1.ClassType<String>()),
-            isFuture: true,
-            invoke: _$invoke2,
-            annotations: [_i7.GetMapping(r'/todos')],
           ),
         ],
-        annotations: const [_i6.RestController(), _i7.RequestMapping(r'/api')],
-        aopProxy: _i1.AopProxyFactory(
-          signatures: const [
-            _i1.MethodSignature.of(
-              r'me',
-              _$target3,
-              returnType: r'Map',
-              parameterTypes: [r'Authentication'],
-              parameterNames: [r'authentication'],
-              annotations: [_i7.GetMapping(r'/me')],
-              annotationTypes: [r'GetMapping'],
-            ),
-            _i1.MethodSignature.of(
-              r'admin',
-              _$target3,
-              returnType: r'String',
-              annotations: [_i7.GetMapping(r'/admin')],
-              annotationTypes: [r'GetMapping'],
-            ),
-            _i1.MethodSignature.of(
-              r'titles',
-              _$target3,
-              returnType: r'Future',
-              annotations: [_i7.GetMapping(r'/todos')],
-              annotationTypes: [r'GetMapping'],
-            ),
-            _i1.MethodSignature.of(
-              r'reports',
-              _$target3,
-              kind: _i1.MemberKind.getter,
-              returnType: r'AdminReports',
-            ),
-            _i1.MethodSignature.of(
-              r'todos',
-              _$target3,
-              kind: _i1.MemberKind.getter,
-              returnType: r'Todos',
-            ),
-          ],
-          create: (target, invoker) => _$AccountControllerProxy(
-            (target as _i2.AccountController),
-            invoker,
-          ),
-        ),
+        create: (target, invoker) =>
+            _$AdminReportsProxy((target as _i2.AdminReports), invoker),
       ),
-      _i1.BeanDefinition<_i2.AdminReports>(
-        name: r'adminReports',
-        source: r'asset:spring_boot_starter_supabase/test/server_app/web/controllers.dart#AdminReports',
-        create: (r) => _i2.AdminReports(),
-        annotatedMethods: [
-          const _i1.IntrospectedMethod<_i2.AdminReports>(
-            r'all',
-            returnTypeInfo: _i1.ClassType<String>(),
-            invoke: _$invoke4,
-            annotations: [_i8.PreAuthorize("hasRole('ADMIN')")],
-          ),
-        ],
-        annotations: const [_i1.Service()],
-        aopProxy: _i1.AopProxyFactory(
-          signatures: const [
-            _i1.MethodSignature.of(
-              r'all',
-              _$target5,
-              returnType: r'String',
-              annotations: [_i8.PreAuthorize("hasRole('ADMIN')")],
-              annotationTypes: [r'PreAuthorize'],
-            ),
-          ],
-          create: (target, invoker) =>
-              _$AdminReportsProxy((target as _i2.AdminReports), invoker),
-        ),
-      ),
-      _i1.BeanDefinition<_i9.JdbcDriver>(
-        name: r'postgresJdbcDriver',
-        source: r'package:spring_boot_starter_data#postgres',
-        types: const [_i9.JdbcDriver],
-        conditions: [_i9.ConditionalOnMissingBean.named(r'postgresJdbcDriver')],
-        create: (r) => _$postgresJdbcDriver(),
-      ),
-      _i1.BeanDefinition<_i10.HandlerExceptionResolver>(
-        name: r'dataAccessExceptionResolver',
-        source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-        types: const [_i10.HandlerExceptionResolver],
-        conditions: [
-          _i9.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
-        ],
-        create: (r) => _$dataAccessExceptionResolver(),
-      ),
-      _i1.BeanDefinition<_i10.WebMvcConfigurer>(
-        name: r'pagingArgumentResolvers',
-        source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-        types: const [_i10.WebMvcConfigurer],
-        conditions: [
-          _i9.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
-        ],
-        create: (r) =>
-            _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
-      ),
-      _i1.BeanDefinition<_i9.EvaluationContextExtension>(
-        name: r'securityEvaluationContextExtension',
-        source: r'package:spring_boot_starter_data#spring_security_core',
-        types: const [_i9.EvaluationContextExtension],
-        conditions: [
-          _i9.ConditionalOnMissingBean.named(
-            r'securityEvaluationContextExtension',
-          ),
-        ],
-        create: (r) => _$securityEvaluationContextExtension(
-          r.optionalDependency<_i11.MethodSecurityExpressionHandler>(),
-        ),
-      ),
-    ]);
+    ),
+    _i1.BeanDefinition<_i10.JdbcDriver>(
+      name: r'postgresJdbcDriver',
+      source: r'package:spring_boot_starter_data#postgres',
+      types: const [_i10.JdbcDriver],
+      conditions: [_i10.ConditionalOnMissingBean.named(r'postgresJdbcDriver')],
+      create: (r) => _$postgresJdbcDriver(),
+    ),
+    _i1.BeanDefinition<_i11.HandlerExceptionResolver>(
+      name: r'dataAccessExceptionResolver',
+      source: r'package:spring_boot_starter_data#spring_boot_starter_web',
+      types: const [_i11.HandlerExceptionResolver],
+      conditions: [
+        _i10.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
+      ],
+      create: (r) => _$dataAccessExceptionResolver(),
+    ),
+    _i1.BeanDefinition<_i11.WebMvcConfigurer>(
+      name: r'pagingArgumentResolvers',
+      source: r'package:spring_boot_starter_data#spring_boot_starter_web',
+      types: const [_i11.WebMvcConfigurer],
+      conditions: [
+        _i10.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
+      ],
+      create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
+    ),
+  ],
+);
 
-final class _$PostgresBinding implements _i9.PostgresBinding {
+final class _$PostgresBinding implements _i10.PostgresBinding {
   const _$PostgresBinding();
 
   @override
-  Future<_i9.PostgresSession> open(_i9.PostgresEndpoint endpoint) =>
+  Future<_i10.PostgresSession> open(_i10.PostgresEndpoint endpoint) =>
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
@@ -224,9 +222,9 @@ final class _$PostgresBinding implements _i9.PostgresBinding {
             ),
             settings: _i12.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i9.PostgresSslMode.disable => _i12.SslMode.disable,
-                _i9.PostgresSslMode.require => _i12.SslMode.require,
-                _i9.PostgresSslMode.verifyFull => _i12.SslMode.verifyFull,
+                _i10.PostgresSslMode.disable => _i12.SslMode.disable,
+                _i10.PostgresSslMode.require => _i12.SslMode.require,
+                _i10.PostgresSslMode.verifyFull => _i12.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
@@ -240,7 +238,7 @@ final class _$PostgresBinding implements _i9.PostgresBinding {
       });
 }
 
-final class _$PostgresSession implements _i9.PostgresSession {
+final class _$PostgresSession implements _i10.PostgresSession {
   _$PostgresSession(this._connection);
 
   final _i12.Connection _connection;
@@ -249,7 +247,7 @@ final class _$PostgresSession implements _i9.PostgresSession {
   bool get isOpen => _connection.isOpen;
 
   @override
-  Future<_i9.PostgresResult> execute(
+  Future<_i10.PostgresResult> execute(
     String sql, {
     List<Object?> parameters = const [],
     bool simple = false,
@@ -264,13 +262,13 @@ final class _$PostgresSession implements _i9.PostgresSession {
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
-    return _i9.PostgresResult(columns, [
+    return _i10.PostgresResult(columns, [
       for (final row in result) _$postgresValues(row),
     ], result.affectedRows);
   });
 
   @override
-  Stream<_i9.PostgresRow> stream(
+  Stream<_i10.PostgresRow> stream(
     String sql, {
     List<Object?> parameters = const [],
     Duration? timeout,
@@ -282,7 +280,7 @@ final class _$PostgresSession implements _i9.PostgresSession {
         for (final value in parameters) _$postgresParameter(value),
       ])) {
         columns ??= _$postgresColumns(row.schema);
-        yield _i9.PostgresRow(columns, _$postgresValues(row));
+        yield _i10.PostgresRow(columns, _$postgresValues(row));
       }
     } on Object catch (error, stackTrace) {
       Error.throwWithStackTrace(_$postgresError(error), stackTrace);
@@ -323,7 +321,7 @@ List<Object?> _$postgresValues(_i12.ResultRow row) => [
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
   if (error is _i12.ServerException) {
-    return _i9.SqlError(
+    return _i10.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
@@ -335,7 +333,7 @@ Object _$postgresError(Object error) {
   if (error is _i12.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
-    return _i9.SqlError(
+    return _i10.SqlError(
       inference
           ? 'A parameter value has a type the driver cannot send'
           : error.message,
@@ -343,10 +341,10 @@ Object _$postgresError(Object error) {
     );
   }
   if (error is _i13.SocketException || error is _i13.TlsException) {
-    return _i9.SqlError('$error', connectionLost: true);
+    return _i10.SqlError('$error', connectionLost: true);
   }
   if (error is _i4.TimeoutException) {
-    return _i9.SqlError(
+    return _i10.SqlError(
       error.message ?? 'The connection timed out',
       connectionLost: true,
     );
@@ -362,51 +360,51 @@ Future<T> _$postgresGuard<T>(Future<T> Function() action) async {
   }
 }
 
-_i9.JdbcDriver _$postgresJdbcDriver() =>
-    _i9.PostgresJdbcDriver(const _$PostgresBinding());
+_i10.JdbcDriver _$postgresJdbcDriver() =>
+    _i10.PostgresJdbcDriver(const _$PostgresBinding());
 
 final class _$DataAccessExceptionResolver
-    implements _i10.HandlerExceptionResolver {
+    implements _i11.HandlerExceptionResolver {
   const _$DataAccessExceptionResolver();
 
   @override
-  _i10.ErrorResponse? resolveException(
-    _i10.ServerHttpRequest request,
+  _i11.ErrorResponse? resolveException(
+    _i11.ServerHttpRequest request,
     Object error, {
-    _i10.HandlerMethod? handler,
+    _i11.HandlerMethod? handler,
   }) => switch (error) {
-    _i9.OptimisticLockingFailureException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.conflict,
+    _i10.OptimisticLockingFailureException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i9.DuplicateKeyException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.conflict,
+    _i10.DuplicateKeyException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i9.PermissionDeniedDataAccessException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.forbidden,
+    _i10.PermissionDeniedDataAccessException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i9.EmptyResultDataAccessException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.notFound,
+    _i10.EmptyResultDataAccessException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i9.PropertyReferenceException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.badRequest,
+    _i10.PropertyReferenceException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i9.InvalidPagingRequestException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.badRequest,
+    _i10.InvalidPagingRequestException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i9.InvalidDataArgumentException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.badRequest,
+    _i10.InvalidDataArgumentException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.badRequest,
       'Invalid request value',
       error,
     ),
@@ -414,24 +412,24 @@ final class _$DataAccessExceptionResolver
   };
 }
 
-_i10.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+_i11.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
     const _$DataAccessExceptionResolver();
 
 final class _$PagingArgumentResolver
-    implements _i10.HandlerMethodArgumentResolver {
+    implements _i11.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
-  final _i9.WebPaging _paging;
+  final _i10.WebPaging _paging;
 
   @override
-  bool supportsParameter(_i10.MethodParameter parameter) {
+  bool supportsParameter(_i11.MethodParameter parameter) {
     final type = parameter.type.type;
-    if (type == _i9.Pageable) {
+    if (type == _i10.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
       // would read the same query parameters.
       final unqualified = parameter.handler.parameters.where(
         (other) =>
-            other.type.type == _i9.Pageable && !other.has<_i9.Qualifier>(),
+            other.type.type == _i10.Pageable && !other.has<_i10.Qualifier>(),
       );
       if (unqualified.length > 1) {
         throw StateError(
@@ -442,24 +440,24 @@ final class _$PagingArgumentResolver
       }
       return true;
     }
-    return type == _i9.Sort;
+    return type == _i10.Sort;
   }
 
   @override
   Object? resolveArgument(
-    _i10.MethodParameter parameter,
-    _i10.ServerHttpRequest request,
-    _i10.ServerHttpResponse response,
+    _i11.MethodParameter parameter,
+    _i11.ServerHttpRequest request,
+    _i11.ServerHttpResponse response,
   ) {
-    final qualifier = parameter.annotation<_i9.Qualifier>()?.value;
+    final qualifier = parameter.annotation<_i10.Qualifier>()?.value;
     final defaults = parameter.annotations
-        .whereType<_i9.SortDefault>()
+        .whereType<_i10.SortDefault>()
         .toList();
-    final allowed = parameter.annotation<_i9.AllowedSortProperties>();
-    return parameter.type.type == _i9.Pageable
+    final allowed = parameter.annotation<_i10.AllowedSortProperties>();
+    return parameter.type.type == _i10.Pageable
         ? _paging.pageable(
             request.queryParameters,
-            pageableDefault: parameter.annotation<_i9.PageableDefault>(),
+            pageableDefault: parameter.annotation<_i10.PageableDefault>(),
             sortDefaults: defaults,
             allowed: allowed,
             qualifier: qualifier,
@@ -473,32 +471,20 @@ final class _$PagingArgumentResolver
   }
 }
 
-final class _$PagingWebMvcConfigurer with _i10.WebMvcConfigurer {
+final class _$PagingWebMvcConfigurer with _i11.WebMvcConfigurer {
   const _$PagingWebMvcConfigurer(this._resolver);
 
   final _$PagingArgumentResolver _resolver;
 
   @override
   void addArgumentResolvers(
-    List<_i10.HandlerMethodArgumentResolver> resolvers,
+    List<_i11.HandlerMethodArgumentResolver> resolvers,
   ) => resolvers.add(_resolver);
 }
 
-_i10.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
+_i11.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
-        _i9.WebPaging(_i9.WebPagingProperties.of(environment)),
+        _i10.WebPaging(_i10.WebPagingProperties.of(environment)),
       ),
     );
-
-final class _$SecurityEvaluationContextExtension
-    extends _i11.SecurityEvaluationContextExtension
-    implements _i9.EvaluationContextExtension {
-  _$SecurityEvaluationContextExtension(super.expressionHandler);
-}
-
-_i9.EvaluationContextExtension? _$securityEvaluationContextExtension(
-  _i11.MethodSecurityExpressionHandler? expressionHandler,
-) => expressionHandler == null
-    ? null
-    : _$SecurityEvaluationContextExtension(expressionHandler);

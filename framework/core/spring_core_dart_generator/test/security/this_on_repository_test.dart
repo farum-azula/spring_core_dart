@@ -1,6 +1,8 @@
 // `this` in a security expression on a data repository: the generated
 // repository, over a real store. The application is built, written out and
-// run in its own process.
+// run in its own process. A call of the repository in the expression (it
+// gives a Future, which an expression cannot wait for) and a member the
+// repository does not have fail the build (security_placement_test.dart).
 @TestOn('vm')
 @Tags(['integration'])
 library;
@@ -38,17 +40,8 @@ class Doc {
 
 @Repository()
 abstract interface class DocRepository implements ListCrudRepository<Doc, int> {
-  @PreAuthorize('this.findByOwner(#title) != null')
+  @PreAuthorize('this != null')
   Future<List<Doc>> findByTitle(String title);
-
-  @PreAuthorize('this.existsById(1) != false')
-  Future<List<Doc>> findByOwner(String owner);
-
-  @PreAuthorize('this.nothing == 1')
-  Future<int> countByOwner(String owner);
-
-  @PreAuthorize('this.count() != null')
-  Future<int> countByTitle(String title);
 
   @PreAuthorize('#root.this != null and #owner == authentication.name')
   Future<List<Doc>> findByOwnerAndTitle(String owner, String title);
@@ -58,10 +51,6 @@ abstract interface class DocRepository implements ListCrudRepository<Doc, int> {
 
   @PreAuthorize('#owner == authentication.name and this != null')
   Future<int> deleteByOwner(String owner);
-
-  @PreAuthorize("this.ownedBy('ada') != null")
-  @Query('select * from docs where id = :id')
-  Future<List<Doc>> byId(int id);
 
   @PreAuthorize('#root.this != null and #owner == authentication.name')
   @Query('select * from docs where owner = :owner')
@@ -93,8 +82,6 @@ Future<String> call(Future<Object?> Function() body) async {
     };
   } on AuthorizationDeniedException {
     return 'denied';
-  } on ArgumentError catch (e) {
-    return '$e'.contains('asynchronous') ? 'refused:async' : 'refused';
   } on Object catch (e) {
     return 'error:${e.runtimeType}:$e';
   }
@@ -128,13 +115,9 @@ Future<void> main(List<String> args) async {
   final docs = context.getBean<DocRepository>();
   await docs.save(Doc(owner: 'ada', title: 'a'));
   Future<Map<String, String>> all() async => {
-    'ownMethod': await call(() => docs.findByTitle('a')),
-    'inheritedMethod': await call(() => docs.findByOwner('ada')),
-    'unreadable': await call(() => docs.countByOwner('ada')),
-    'inheritedNotNull': await call(() => docs.countByTitle('a')),
+    'bare': await call(() => docs.findByTitle('a')),
     'derived': await call(() => docs.findByOwnerAndTitle('ada', 'a')),
     'postAuthorize': await call(() => docs.findFirstByTitle('a')),
-    'queryOwnMethod': await call(() => docs.byId(1)),
     'query': await call(() => docs.ownedBy('ada')),
     'postFilter': await call(docs.visible),
   };
@@ -155,14 +138,7 @@ Future<void> main(List<String> args) async {
 ''';
 
 void main() {
-  test('this on a repository: allow, deny and refuse for two users', () async {
-    const refused = {
-      'ownMethod': 'refused:async',
-      'inheritedMethod': 'refused',
-      'unreadable': 'refused',
-      'inheritedNotNull': 'refused',
-      'queryOwnMethod': 'refused:async',
-    };
+  test('this on a repository: allow and deny for two users', () async {
     expect(
       await runGeneratedApp({
         'pubspec.yaml': _pubspec,
@@ -171,7 +147,7 @@ void main() {
       }, sqlite: true),
       {
         'ada': {
-          ...refused,
+          'bare': 'rows:1',
           'derived': 'rows:1',
           'postAuthorize': 'doc',
           'query': 'rows:1',
@@ -180,7 +156,7 @@ void main() {
           'rowsAfter': 0,
         },
         'bob': {
-          ...refused,
+          'bare': 'rows:1',
           'derived': 'denied',
           'postAuthorize': 'denied',
           'query': 'denied',

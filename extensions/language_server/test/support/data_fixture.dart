@@ -147,22 +147,24 @@ Map<String, Object?> _property(
   'line': line,
 };
 
-/// A fixture whose package `app` has [source] as `lib/shop.dart` and the
-/// metadata [metadata] (the shop's by default); returns the path of the
-/// file.
+/// A fixture whose package `app` has [source] as `lib/shop.dart`, the
+/// metadata [metadata] (the shop's by default) and the [dependencies] of
+/// `EditorFixture.create`; returns the path of the file.
 (EditorFixture, String) dataFixture({
   String source = dataShopSource,
   Map<String, Object?>? metadata,
+  List<String> dependencies = const [],
 }) {
-  final fixture = EditorFixture.create(withAppMetadata: false)
-    ..open(
-      'lib/spring_gen/spring_metadata.json',
-      jsonEncode({
-        'version': 1,
-        'package': 'app',
-        ...(metadata ?? dataShopMetadata()),
-      }),
-    );
+  final fixture =
+      EditorFixture.create(withAppMetadata: false, dependencies: dependencies)
+        ..open(
+          'lib/spring_gen/spring_metadata.json',
+          jsonEncode({
+            'version': 1,
+            'package': 'app',
+            ...(metadata ?? dataShopMetadata()),
+          }),
+        );
   return (fixture, fixture.open('lib/shop.dart', source));
 }
 

@@ -5201,6 +5201,66 @@
       ]
     },
     {
+      "name": "telegramEvaluationContextExtension",
+      "type": "TelegramEvaluationContextExtension",
+      "types": [
+        "TelegramEvaluationContextExtension",
+        "EvaluationContextExtension"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterTelegramSecurityAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart",
+      "line": 55,
+      "injects": [
+        {
+          "parameter": "directory",
+          "type": "TelegramChatDirectory",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "customize",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "StandardEvaluationContext context"
+          ]
+        },
+        {
+          "name": "directory",
+          "kind": "field",
+          "type": "TelegramChatDirectory"
+        },
+        {
+          "name": "extensionId",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "functions",
+          "kind": "field",
+          "type": "Map<String, Object>"
+        },
+        {
+          "name": "properties",
+          "kind": "getter",
+          "type": "Map<String, Object?>"
+        },
+        {
+          "name": "rootObject",
+          "kind": "getter",
+          "type": "Object?"
+        }
+      ]
+    },
+    {
       "name": "telegramGroup",
       "type": "RestClientHttpServiceGroupConfigurer",
       "types": [
@@ -6103,9 +6163,9 @@
           ]
         },
         {
-          "name": "telegramSecurityExpressions",
+          "name": "telegramEvaluationContextExtension",
           "kind": "method",
-          "type": "TelegramSecurityExpressions",
+          "type": "TelegramEvaluationContextExtension",
           "parameters": [
             "ObjectProvider<TelegramChatDirectory> directory"
           ]
@@ -6120,46 +6180,6 @@
             "TelegramBotProperties properties",
             "GrantedAuthorityDefaults? authorityDefaults"
           ]
-        }
-      ]
-    },
-    {
-      "name": "telegramSecurityExpressions",
-      "type": "TelegramSecurityExpressions",
-      "types": [
-        "TelegramSecurityExpressions",
-        "SecurityExpressionContextCustomizer"
-      ],
-      "scope": "singleton",
-      "primary": false,
-      "qualifiers": [],
-      "profiles": [],
-      "conditions": [],
-      "modules": [
-        "springBootStarterTelegramSecurityAutoConfiguration"
-      ],
-      "source": "package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart",
-      "line": 55,
-      "injects": [
-        {
-          "parameter": "directory",
-          "type": "TelegramChatDirectory",
-          "qualifier": null
-        }
-      ],
-      "members": [
-        {
-          "name": "customize",
-          "kind": "method",
-          "type": "void",
-          "parameters": [
-            "StandardEvaluationContext context"
-          ]
-        },
-        {
-          "name": "directory",
-          "kind": "field",
-          "type": "TelegramChatDirectory"
         }
       ]
     },

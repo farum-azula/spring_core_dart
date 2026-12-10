@@ -11,14 +11,14 @@
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_ai/src/mcp/annotation/mcp_annotations.dart'
-    as _i9;
-import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i12;
+    as _i10;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i13;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
     as _i8;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i2;
-import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i11;
-import 'package:spring_security_core/spring_security_core.dart' as _i13;
-import 'package:spring_security_core/src/method/annotations.dart' as _i10;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i12;
+import 'package:spring_security_core/src/method/annotations.dart' as _i11;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i9;
 import 'package:spring_security_core/src/userdetails/user_details.dart' as _i6;
 import 'package:spring_security_core/src/userdetails/user_details_service.dart'
     as _i5;
@@ -100,6 +100,15 @@ const _$target9 = _i1.AopTarget(
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
+Object? _$spel10(_i1.SpelInput input) =>
+    (input.root as _i9.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel11(_i1.SpelInput input) =>
+    (input.arguments[0] as String) ==
+    (input.root as _i9.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel12(_i1.SpelInput input) =>
+    (input.root as _i9.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel13(_i1.SpelInput input) =>
+    (input.root as _i9.MethodSecurityExpressionRoot).hasRole('ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/app/mcp`.
 _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
@@ -232,7 +241,7 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke2,
         annotations: [
-          _i9.McpTool(name: r'who_am_i', description: r'The calling user'),
+          _i10.McpTool(name: r'who_am_i', description: r'The calling user'),
         ],
       ),
       const _i1.IntrospectedMethod<_i7.LibraryMcpMethods>(
@@ -248,8 +257,8 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke3,
         annotations: [
-          _i9.McpTool(name: r'remove_book', description: r'Remove a book'),
-          _i10.PreAuthorize("hasRole('ADMIN')"),
+          _i10.McpTool(name: r'remove_book', description: r'Remove a book'),
+          _i11.PreAuthorize("hasRole('ADMIN')"),
         ],
       ),
       const _i1.IntrospectedMethod<_i7.LibraryMcpMethods>(
@@ -265,8 +274,8 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke4,
         annotations: [
-          _i9.McpTool(name: r'edit_book', description: r'Edit a book'),
-          _i10.Secured([r'ROLE_EDITOR']),
+          _i10.McpTool(name: r'edit_book', description: r'Edit a book'),
+          _i11.Secured([r'ROLE_EDITOR']),
         ],
       ),
       const _i1.IntrospectedMethod<_i7.LibraryMcpMethods>(
@@ -282,8 +291,8 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke5,
         annotations: [
-          _i9.McpTool(name: r'read_book', description: r'Read a book'),
-          _i10.RolesAllowed([r'READER', r'EDITOR']),
+          _i10.McpTool(name: r'read_book', description: r'Read a book'),
+          _i11.RolesAllowed([r'READER', r'EDITOR']),
         ],
       ),
       const _i1.IntrospectedMethod<_i7.LibraryMcpMethods>(
@@ -299,8 +308,8 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke6,
         annotations: [
-          _i9.McpTool(name: r'my_shelf', description: "A user's shelf"),
-          _i10.PreAuthorize(r'#owner == authentication.name'),
+          _i10.McpTool(name: r'my_shelf', description: "A user's shelf"),
+          _i11.PreAuthorize(r'#owner == authentication.name'),
         ],
       ),
       const _i1.IntrospectedMethod<_i7.LibraryMcpMethods>(
@@ -308,11 +317,11 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke7,
         annotations: [
-          _i9.McpResource(
+          _i10.McpResource(
             uri: r'library://audit',
             description: r'The audit log',
           ),
-          _i10.PreAuthorize("hasRole('ADMIN')"),
+          _i11.PreAuthorize("hasRole('ADMIN')"),
         ],
       ),
       const _i1.IntrospectedMethod<_i7.LibraryMcpMethods>(
@@ -320,8 +329,8 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke8,
         annotations: [
-          _i9.McpPrompt(name: r'purge', description: r'Purge the catalog'),
-          _i10.PreAuthorize("hasRole('ADMIN')"),
+          _i10.McpPrompt(name: r'purge', description: r'Purge the catalog'),
+          _i11.PreAuthorize("hasRole('ADMIN')"),
         ],
       ),
     ],
@@ -333,7 +342,7 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
           _$target9,
           returnType: r'String',
           annotations: [
-            _i9.McpTool(name: r'who_am_i', description: r'The calling user'),
+            _i10.McpTool(name: r'who_am_i', description: r'The calling user'),
           ],
           annotationTypes: [r'McpTool'],
         ),
@@ -344,10 +353,18 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'isbn'],
           annotations: [
-            _i9.McpTool(name: r'remove_book', description: r'Remove a book'),
-            _i10.PreAuthorize("hasRole('ADMIN')"),
+            _i10.McpTool(name: r'remove_book', description: r'Remove a book'),
+            _i11.PreAuthorize("hasRole('ADMIN')"),
           ],
           annotationTypes: [r'McpTool', r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i11.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel10,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'editBook',
@@ -356,8 +373,8 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'isbn'],
           annotations: [
-            _i9.McpTool(name: r'edit_book', description: r'Edit a book'),
-            _i10.Secured([r'ROLE_EDITOR']),
+            _i10.McpTool(name: r'edit_book', description: r'Edit a book'),
+            _i11.Secured([r'ROLE_EDITOR']),
           ],
           annotationTypes: [r'McpTool', r'Secured'],
         ),
@@ -368,8 +385,8 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'isbn'],
           annotations: [
-            _i9.McpTool(name: r'read_book', description: r'Read a book'),
-            _i10.RolesAllowed([r'READER', r'EDITOR']),
+            _i10.McpTool(name: r'read_book', description: r'Read a book'),
+            _i11.RolesAllowed([r'READER', r'EDITOR']),
           ],
           annotationTypes: [r'McpTool', r'RolesAllowed'],
         ),
@@ -380,114 +397,125 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'owner'],
           annotations: [
-            _i9.McpTool(name: r'my_shelf', description: "A user's shelf"),
-            _i10.PreAuthorize(r'#owner == authentication.name'),
+            _i10.McpTool(name: r'my_shelf', description: "A user's shelf"),
+            _i11.PreAuthorize(r'#owner == authentication.name'),
           ],
           annotationTypes: [r'McpTool', r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i11.PreAuthorize,
+              r'value',
+              r'#owner == authentication.name',
+              _$spel11,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'audit',
           _$target9,
           returnType: r'String',
           annotations: [
-            _i9.McpResource(
+            _i10.McpResource(
               uri: r'library://audit',
               description: r'The audit log',
             ),
-            _i10.PreAuthorize("hasRole('ADMIN')"),
+            _i11.PreAuthorize("hasRole('ADMIN')"),
           ],
           annotationTypes: [r'McpResource', r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i11.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel12,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'purge',
           _$target9,
           returnType: r'String',
           annotations: [
-            _i9.McpPrompt(name: r'purge', description: r'Purge the catalog'),
-            _i10.PreAuthorize("hasRole('ADMIN')"),
+            _i10.McpPrompt(name: r'purge', description: r'Purge the catalog'),
+            _i11.PreAuthorize("hasRole('ADMIN')"),
           ],
           annotationTypes: [r'McpPrompt', r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i11.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel13,
+            ),
+          ],
         ),
       ],
       create: (target, invoker) =>
           _$LibraryMcpMethodsProxy((target as _i7.LibraryMcpMethods), invoker),
     ),
   ),
-  _i1.BeanDefinition<_i11.HandlerExceptionResolver>(
+  _i1.BeanDefinition<_i12.HandlerExceptionResolver>(
     name: r'dataAccessExceptionResolver',
     source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-    types: const [_i11.HandlerExceptionResolver],
+    types: const [_i12.HandlerExceptionResolver],
     conditions: [
-      _i12.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
+      _i13.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
     ],
     create: (r) => _$dataAccessExceptionResolver(),
   ),
-  _i1.BeanDefinition<_i11.WebMvcConfigurer>(
+  _i1.BeanDefinition<_i12.WebMvcConfigurer>(
     name: r'pagingArgumentResolvers',
     source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-    types: const [_i11.WebMvcConfigurer],
+    types: const [_i12.WebMvcConfigurer],
     conditions: [
-      _i12.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
+      _i13.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
     ],
     create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
-  ),
-  _i1.BeanDefinition<_i12.EvaluationContextExtension>(
-    name: r'securityEvaluationContextExtension',
-    source: r'package:spring_boot_starter_data#spring_security_core',
-    types: const [_i12.EvaluationContextExtension],
-    conditions: [
-      _i12.ConditionalOnMissingBean.named(
-        r'securityEvaluationContextExtension',
-      ),
-    ],
-    create: (r) => _$securityEvaluationContextExtension(
-      r.optionalDependency<_i13.MethodSecurityExpressionHandler>(),
-    ),
   ),
 ]);
 
 final class _$DataAccessExceptionResolver
-    implements _i11.HandlerExceptionResolver {
+    implements _i12.HandlerExceptionResolver {
   const _$DataAccessExceptionResolver();
 
   @override
-  _i11.ErrorResponse? resolveException(
-    _i11.ServerHttpRequest request,
+  _i12.ErrorResponse? resolveException(
+    _i12.ServerHttpRequest request,
     Object error, {
-    _i11.HandlerMethod? handler,
+    _i12.HandlerMethod? handler,
   }) => switch (error) {
-    _i12.OptimisticLockingFailureException() => _i11.ResponseStatusException(
-      _i11.HttpStatus.conflict,
+    _i13.OptimisticLockingFailureException() => _i12.ResponseStatusException(
+      _i12.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i12.DuplicateKeyException() => _i11.ResponseStatusException(
-      _i11.HttpStatus.conflict,
+    _i13.DuplicateKeyException() => _i12.ResponseStatusException(
+      _i12.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i12.PermissionDeniedDataAccessException() => _i11.ResponseStatusException(
-      _i11.HttpStatus.forbidden,
+    _i13.PermissionDeniedDataAccessException() => _i12.ResponseStatusException(
+      _i12.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i12.EmptyResultDataAccessException() => _i11.ResponseStatusException(
-      _i11.HttpStatus.notFound,
+    _i13.EmptyResultDataAccessException() => _i12.ResponseStatusException(
+      _i12.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i12.PropertyReferenceException() => _i11.ResponseStatusException(
-      _i11.HttpStatus.badRequest,
+    _i13.PropertyReferenceException() => _i12.ResponseStatusException(
+      _i12.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i12.InvalidPagingRequestException() => _i11.ResponseStatusException(
-      _i11.HttpStatus.badRequest,
+    _i13.InvalidPagingRequestException() => _i12.ResponseStatusException(
+      _i12.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i12.InvalidDataArgumentException() => _i11.ResponseStatusException(
-      _i11.HttpStatus.badRequest,
+    _i13.InvalidDataArgumentException() => _i12.ResponseStatusException(
+      _i12.HttpStatus.badRequest,
       'Invalid request value',
       error,
     ),
@@ -495,24 +523,24 @@ final class _$DataAccessExceptionResolver
   };
 }
 
-_i11.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+_i12.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
     const _$DataAccessExceptionResolver();
 
 final class _$PagingArgumentResolver
-    implements _i11.HandlerMethodArgumentResolver {
+    implements _i12.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
-  final _i12.WebPaging _paging;
+  final _i13.WebPaging _paging;
 
   @override
-  bool supportsParameter(_i11.MethodParameter parameter) {
+  bool supportsParameter(_i12.MethodParameter parameter) {
     final type = parameter.type.type;
-    if (type == _i12.Pageable) {
+    if (type == _i13.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
       // would read the same query parameters.
       final unqualified = parameter.handler.parameters.where(
         (other) =>
-            other.type.type == _i12.Pageable && !other.has<_i12.Qualifier>(),
+            other.type.type == _i13.Pageable && !other.has<_i13.Qualifier>(),
       );
       if (unqualified.length > 1) {
         throw StateError(
@@ -523,24 +551,24 @@ final class _$PagingArgumentResolver
       }
       return true;
     }
-    return type == _i12.Sort;
+    return type == _i13.Sort;
   }
 
   @override
   Object? resolveArgument(
-    _i11.MethodParameter parameter,
-    _i11.ServerHttpRequest request,
-    _i11.ServerHttpResponse response,
+    _i12.MethodParameter parameter,
+    _i12.ServerHttpRequest request,
+    _i12.ServerHttpResponse response,
   ) {
-    final qualifier = parameter.annotation<_i12.Qualifier>()?.value;
+    final qualifier = parameter.annotation<_i13.Qualifier>()?.value;
     final defaults = parameter.annotations
-        .whereType<_i12.SortDefault>()
+        .whereType<_i13.SortDefault>()
         .toList();
-    final allowed = parameter.annotation<_i12.AllowedSortProperties>();
-    return parameter.type.type == _i12.Pageable
+    final allowed = parameter.annotation<_i13.AllowedSortProperties>();
+    return parameter.type.type == _i13.Pageable
         ? _paging.pageable(
             request.queryParameters,
-            pageableDefault: parameter.annotation<_i12.PageableDefault>(),
+            pageableDefault: parameter.annotation<_i13.PageableDefault>(),
             sortDefaults: defaults,
             allowed: allowed,
             qualifier: qualifier,
@@ -554,32 +582,20 @@ final class _$PagingArgumentResolver
   }
 }
 
-final class _$PagingWebMvcConfigurer with _i11.WebMvcConfigurer {
+final class _$PagingWebMvcConfigurer with _i12.WebMvcConfigurer {
   const _$PagingWebMvcConfigurer(this._resolver);
 
   final _$PagingArgumentResolver _resolver;
 
   @override
   void addArgumentResolvers(
-    List<_i11.HandlerMethodArgumentResolver> resolvers,
+    List<_i12.HandlerMethodArgumentResolver> resolvers,
   ) => resolvers.add(_resolver);
 }
 
-_i11.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
+_i12.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
-        _i12.WebPaging(_i12.WebPagingProperties.of(environment)),
+        _i13.WebPaging(_i13.WebPagingProperties.of(environment)),
       ),
     );
-
-final class _$SecurityEvaluationContextExtension
-    extends _i13.SecurityEvaluationContextExtension
-    implements _i12.EvaluationContextExtension {
-  _$SecurityEvaluationContextExtension(super.expressionHandler);
-}
-
-_i12.EvaluationContextExtension? _$securityEvaluationContextExtension(
-  _i13.MethodSecurityExpressionHandler? expressionHandler,
-) => expressionHandler == null
-    ? null
-    : _$SecurityEvaluationContextExtension(expressionHandler);

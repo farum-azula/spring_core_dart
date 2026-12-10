@@ -311,16 +311,19 @@ final class PostgrestQueryEditor {
         report(span, message);
       }
     }
+    final expressions = <String>[];
     for (final place in source.placeholders) {
       if (place.expression == null) {
         continue;
       }
       final base = place.expressionStart;
+      final expression = source.text.substring(base, place.end - 1);
+      expressions.add(expression);
       _places.expressionProblems(
         file,
         path,
         method,
-        source.text.substring(base, place.end - 1),
+        expression,
         <String>{},
         (start, end, message, {error = true}) => report(
           _span(text, base + start, base + end),
@@ -329,6 +332,7 @@ final class PostgrestQueryEditor {
         ),
       );
     }
+    _places.cachedQueryProblems(file, path, method, expressions, problems);
     for (final problem in _schemaProblems(path, repository, source)) {
       report(
         _span(text, problem.start, problem.end),

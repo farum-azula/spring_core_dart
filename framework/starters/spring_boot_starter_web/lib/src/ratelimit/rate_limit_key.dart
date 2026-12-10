@@ -168,12 +168,16 @@ final class UserRateLimitKeyResolver implements RateLimitKeyResolver {
 
 /// A key written as a SpEL expression in `#{...}`, after authentication.
 ///
-/// The expression reads `request` (its `path`, `method`, `remoteAddress`,
-/// `headers`), `headers` (a map of the request's headers, whose names
-/// are found in any case, as HTTP has them), `principal` and
-/// `authentication` (the authenticated user, `null` without one: write
-/// `authentication?.name`), `address` (the client's address), `method`
-/// and `path`; properties of `@Introspected` classes can be read.
+/// The expression reads the names of [RateLimitKeyRoot]: `request` (its
+/// `path`, `method`, `remoteAddress`, `headers`), `headers` (a map of the
+/// request's headers, whose names are found in any case, as HTTP has
+/// them), `principal` and `authentication` (the authenticated user, `null`
+/// without one: write `authentication?.name`), `address` (the client's
+/// address), `method` and `path`; properties of `@Introspected` classes
+/// can be read. The application's `EvaluationContextExtension` beans add
+/// their names, as everywhere SpEL is evaluated: with Spring Security's,
+/// `#{hasRole('ADMIN') ? 'admin' : authentication.name}`. An extension
+/// cannot change what the names of the root mean: they are the request's.
 ///
 /// A result of `null` or an empty text, and an expression that fails on
 /// a missing value (a header the request does not have, no user), count
@@ -182,6 +186,11 @@ final class UserRateLimitKeyResolver implements RateLimitKeyResolver {
 /// calls a method that does not exist) throws a [RateLimitKeyException]:
 /// the request is counted by its address too, and the limiter warns once
 /// for the rule.
+///
+/// A rule may carry the key's compiled form too
+/// (`RateLimitRule.compiledKey`), which [resolveCompiled] runs instead of
+/// interpreting the text; when it throws, the text is interpreted, and
+/// what the interpreter answers is final.
 ///
 /// ```yaml
 /// key: "#{request.headers['X-Api-Key']}"
@@ -192,11 +201,16 @@ final class UserRateLimitKeyResolver implements RateLimitKeyResolver {
 /// ```
 final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
   /// A resolver whose expressions read `@Introspected` classes through
-  /// [introspector].
-  ExpressionRateLimitKeyResolver({Introspector? introspector})
-    : _introspector = introspector ?? Introspector.shared;
+  /// [introspector] and the names [extensions] add.
+  ExpressionRateLimitKeyResolver({
+    Introspector? introspector,
+    this.extensions = const [],
+  }) : _introspector = introspector ?? Introspector.shared;
 
   static const _log = SpringLog('spring.web.ratelimit');
+
+  /// The extensions applied to every evaluation, in order.
+  final List<EvaluationContextExtension> extensions;
 
   final Introspector _introspector;
   final _parser = SpelExpressionParser();
@@ -218,12 +232,40 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
   void validate(String key) => _expression(key);
 
   @override
-  RateLimitSubject? resolve(String key, RateLimitRequest request) {
-    final context = StandardEvaluationContext(_Root(request))
+  RateLimitSubject? resolve(String key, RateLimitRequest request) =>
+      _interpret(key, RateLimitKeyRoot(request));
+
+  /// Who [request] is counted as under [key], whose compiled form is
+  /// [compiled]: a function of a `SpelInput` whose root is the request's
+  /// [RateLimitKeyRoot] and whose extensions are [extensions]. When it
+  /// throws, [key] is interpreted, and what the interpreter answers
+  /// (a value, no value, a [RateLimitKeyException]) is final.
+  RateLimitSubject? resolveCompiled(
+    String key,
+    CompiledExpressionFunction compiled,
+    RateLimitRequest request,
+  ) {
+    final root = RateLimitKeyRoot(request);
+    Object? value;
+    try {
+      value = compiled(SpelInput(const [], root: root, extensions: extensions));
+    } on Object {
+      return _interpret(key, root);
+    }
+    return _subject(value);
+  }
+
+  RateLimitSubject? _interpret(String key, RateLimitKeyRoot root) {
+    final context = StandardEvaluationContext(root)
       ..addPropertyAccessor(_rootAccessor)
       ..addPropertyAccessor(_requestAccessor)
       ..addPropertyAccessor(_principalAccessor)
       ..addPropertyAccessor(IntrospectionPropertyAccessor(_introspector));
+    applyEvaluationContextExtensions(
+      context,
+      extensions,
+      rootNames: RateLimitKeyRoot.names,
+    );
     Object? value;
     try {
       value = _expression(key).getValue(context);
@@ -242,6 +284,10 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
     } on Object catch (error) {
       throw RateLimitKeyException('${error.runtimeType}');
     }
+    return _subject(value);
+  }
+
+  static RateLimitSubject? _subject(Object? value) {
     final text = value?.toString() ?? '';
     return text.isEmpty ? null : RateLimitSubject('key', text);
   }
@@ -277,15 +323,15 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
       ? error.simpleMessage
       : error.messageCode.name;
 
-  static final _rootAccessor = FunctionPropertyAccessor<_Root>(
+  static final _rootAccessor = FunctionPropertyAccessor<RateLimitKeyRoot>(
     getters: {
-      'request': (root) => root.request.request,
+      'request': (root) => root.request,
       'headers': (root) => root.headers,
-      'principal': (root) => root.request.principal,
-      'authentication': (root) => root.request.principal,
-      'address': (root) => root.request.address,
-      'method': (root) => root.request.request.method.value,
-      'path': (root) => root.request.request.path,
+      'principal': (root) => root.principal,
+      'authentication': (root) => root.authentication,
+      'address': (root) => root.address,
+      'method': (root) => root.method,
+      'path': (root) => root.path,
     },
   );
 
@@ -304,12 +350,57 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
   );
 }
 
-final class _Root {
-  _Root(this.request);
+/// What the expression of a `#{...}` rate limit key reads: the root
+/// object of its evaluation, and of the `SpelInput` of its compiled form.
+///
+/// ```dart
+/// RateLimitRule(
+///   name: 'api',
+///   limit: RateLimit.parse('100/1m'),
+///   key: "#{headers['X-Api-Key']}",
+///   compiledKey: (input) =>
+///       (input.root! as RateLimitKeyRoot).headers['X-Api-Key'],
+/// );
+/// ```
+final class RateLimitKeyRoot {
+  /// The root of an expression about [_request].
+  RateLimitKeyRoot(this._request);
 
-  final RateLimitRequest request;
+  /// The names an expression reads on it, which no
+  /// `EvaluationContextExtension` gives instead.
+  static const names = {
+    'request',
+    'headers',
+    'principal',
+    'authentication',
+    'address',
+    'method',
+    'path',
+  };
 
-  late final headers = _Headers(request.request.headers);
+  final RateLimitRequest _request;
+
+  /// The request.
+  ServerHttpRequest get request => _request.request;
+
+  /// The request's headers, whose names are found in any case.
+  late final Map<String, String> headers = _Headers(_request.request.headers);
+
+  /// The authenticated user; `null` before authentication and for an
+  /// anonymous request.
+  Principal? get principal => _request.principal;
+
+  /// The authenticated user, as [principal].
+  Principal? get authentication => _request.principal;
+
+  /// The client's address; `null` when the server does not know it.
+  String? get address => _request.address;
+
+  /// The request's method (`GET`).
+  String get method => _request.request.method.value;
+
+  /// The request's path.
+  String get path => _request.request.path;
 }
 
 // The headers of a request as the map an expression reads: a name is

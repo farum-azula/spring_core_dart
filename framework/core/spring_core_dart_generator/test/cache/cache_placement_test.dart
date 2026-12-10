@@ -29,7 +29,7 @@ void main() {
       'a syntax error in a key': (
         "@Component() class Books { @Cacheable('k', key: '#id +') int f(int "
             'id) => id; }',
-        ["@Cacheable on Books.f: the key expression '#id +' is not valid SpEL"],
+        ["@Cacheable on Books.f: the key expression '#id +' is invalid"],
       ),
       'a syntax error in a condition': (
         "@Component() class Books { @CachePut('k', condition: '#id >') int "
@@ -59,7 +59,7 @@ void main() {
       'a syntax error on the class': (
         "@Cacheable('k', key: '#id +') @Component() class Books { int f(int "
             'id) => id; }',
-        ["@Cacheable on class Books: the key expression '#id +'"],
+        ["@Cacheable on Books.f: the key expression '#id +' is invalid"],
       ),
       '@CacheConfig on a method': (
         "@Component() class Books { @CacheConfig(cacheNames: ['b']) void m() "

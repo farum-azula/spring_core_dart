@@ -5,6 +5,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_supabase/src/expression/call_template.dart';
 import 'package:spring_boot_starter_supabase/src/storage/storage_exception.dart';
 import 'package:spring_boot_starter_supabase/src/storage/storage_template.dart';
+import 'package:spring_security_core/spring_security_core.dart'
+    show MethodSecurityExpressionRoot;
 import 'package:spring_web_dart/spring_web_dart.dart';
 
 /// Marks an interface whose methods read and write the objects of one
@@ -73,6 +75,11 @@ class Upload {
   });
 
   /// The object's path in the bucket (see [StorageBucket]).
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    form: SpelForm.template,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String path;
 
   /// The content type; `application/octet-stream` unless given.
@@ -94,6 +101,11 @@ class Download {
   const Download(this.path);
 
   /// The object's path in the bucket (see [StorageBucket]).
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    form: SpelForm.template,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String path;
 }
 
@@ -105,6 +117,11 @@ class SignedUrl {
   const SignedUrl(this.path, {this.expiresIn});
 
   /// The object's path in the bucket (see [StorageBucket]).
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    form: SpelForm.template,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String path;
 
   /// How long the address works;
@@ -120,6 +137,11 @@ class PublicUrl {
   const PublicUrl(this.path, {this.download = false});
 
   /// The object's path in the bucket (see [StorageBucket]).
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    form: SpelForm.template,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String path;
 
   /// Whether a browser saves the object instead of showing it.
@@ -140,6 +162,11 @@ class StorageObject {
   const StorageObject(this.path, {this.upsert = true});
 
   /// The object's path in the bucket (see [StorageBucket]).
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    form: SpelForm.template,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String path;
 
   /// Whether a write replaces an object already there.
@@ -154,6 +181,11 @@ class DeleteObject {
   const DeleteObject(this.path);
 
   /// The object's path in the bucket (see [StorageBucket]).
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    form: SpelForm.template,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String path;
 }
 

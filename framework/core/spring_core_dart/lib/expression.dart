@@ -33,11 +33,21 @@
 /// `@Introspected` metadata or accessors you register, `T(...)` and `new`
 /// only know registered types, `matches` uses Dart's `RegExp`, and String
 /// methods are Dart's (plus the common Java names). There is no compiler
-/// mode of the interpreter; instead the build compiles the expressions it
-/// can to plain Dart: the `:#{...}` of the data starter's `@Query` (a typo
-/// in `#book.titel` is a build error), written with `SpelOperations`, the
-/// operators the interpreter runs as well. What it cannot compile stays
-/// interpreted.
+/// mode of the interpreter; instead the build compiles every expression of
+/// an annotation it can to plain Dart, with one compiler: the fields a
+/// package declares with `SpelAttribute` (the keys and conditions of the
+/// cache annotations, the method security annotations, the `#{...}` of the
+/// Supabase interfaces, the `:#{...}` of the data starter's `@Query`). A
+/// typo in `#book.titel` is a build error; the generated code calls a
+/// function of a `SpelInput` (`CompiledExpressionFunction`), written with
+/// `SpelOperations`, the operators the interpreter runs as well. Every
+/// programmatic API that takes an expression's text also takes that
+/// function. What the build cannot compile, and every text known only at
+/// run time, stays interpreted.
+///
+/// `EvaluationContextExtension` beans add names to every expression the
+/// framework evaluates (Spring Security's `principal` in a query or a cache
+/// key); `SpelContributes` declares them to the build.
 ///
 /// Spring (Java):
 /// ```java
@@ -50,7 +60,9 @@ export 'package:spring_core_dart/src/expression/ast.dart'
     show ExpressionState, SpelNode, ValueRef;
 export 'package:spring_core_dart/src/expression/bean_expression_resolver.dart';
 export 'package:spring_core_dart/src/expression/builtins.dart';
+export 'package:spring_core_dart/src/expression/compiled_expression.dart';
 export 'package:spring_core_dart/src/expression/evaluation_context.dart';
+export 'package:spring_core_dart/src/expression/evaluation_context_extension.dart';
 export 'package:spring_core_dart/src/expression/expression.dart';
 export 'package:spring_core_dart/src/expression/expression_exceptions.dart';
 export 'package:spring_core_dart/src/expression/introspection_access.dart';

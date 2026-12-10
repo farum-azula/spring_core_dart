@@ -308,6 +308,19 @@ const _emitted = <(String, String, String, String)>[
     'String',
   ),
   (_environmentOnly, '@environment', 'environment', 'Object'),
+  // A member of a value that can be null, without `?.`: null fails as in
+  // the interpreter (see _differences).
+  (_full, '#ghost.title', 'ghost!.title', 'String'),
+  (_full, "#ghost.greet('x')", "ghost!.greet('x')", 'String'),
+  (_full, '#book.author.name', 'book.author!.name', 'String'),
+  (_full, '#book.subtitle.length', 'book.subtitle!.length', 'int'),
+  (
+    _full,
+    '#maybeNames[0]',
+    'SpelOperations.listElement(maybeNames!, 0)',
+    'String',
+  ),
+  (_full, '#maybeScores[ada]', "maybeScores!['ada']", 'int?'),
 ];
 
 // Messages the build reports: (scope, expression, parts of the problems).
@@ -377,36 +390,6 @@ const _problems = <(String, String, List<String>)>[
       "No bean named 'catlog'; did you mean 'catalog'?",
       'Available beans: catalog, environment.',
     ],
-  ),
-  (
-    _full,
-    '#ghost.title',
-    ["Cannot read property 'title' on Book?, which can be null: use ?."],
-  ),
-  (
-    _full,
-    "#ghost.greet('x')",
-    ["Cannot call method 'greet' on Book?, which can be null: use ?."],
-  ),
-  (
-    _full,
-    '#book.author.name',
-    ["Cannot read property 'name' on Author?, which can be null"],
-  ),
-  (
-    _full,
-    '#book.subtitle.length',
-    ["Cannot read property 'length' on String?, which can be null"],
-  ),
-  (
-    _full,
-    '#maybeNames[0]',
-    ['Cannot index on List<String>?, which can be null'],
-  ),
-  (
-    _full,
-    '#maybeScores[ada]',
-    ['Cannot index on Map<String, int>?, which can be null'],
   ),
   (
     _full,
@@ -588,6 +571,7 @@ const _equivalent = <String>[
   'author?.mentor?.name',
   'author?.mentor?.country',
   '#book.author?.name',
+  '#book.author.name',
   '#ghost?.title',
   '#ghost?.title?.length',
   '#ghost?.author?.name',
@@ -989,6 +973,34 @@ const _known = <String, String>{
 // interpreter on the VM; on the web the interpreter finds an `int` in the
 // variable and says `n=7`.
 const _differences = <(String, String, String)>[
+  // A member of null: the null check throws. An advice that ran the
+  // compiled code evaluates the text again, so the interpreter's error is
+  // the one the caller sees.
+  (
+    '#ghost.title',
+    'dart|_TypeError|Null check operator used on a null value',
+    'spel|propertyOrFieldNotReadableOnNull|',
+  ),
+  (
+    "#ghost.greet('x')",
+    'dart|_TypeError|Null check operator used on a null value',
+    'spel|methodCallOnNullObjectNotAllowed|',
+  ),
+  (
+    '#book.subtitle.length',
+    'dart|_TypeError|Null check operator used on a null value',
+    'spel|propertyOrFieldNotReadableOnNull|',
+  ),
+  (
+    '#maybeNames[0]',
+    'dart|_TypeError|Null check operator used on a null value',
+    'spel|cannotIndexIntoNullValue|',
+  ),
+  (
+    '#maybeScores[ada]',
+    'dart|_TypeError|Null check operator used on a null value',
+    'spel|cannotIndexIntoNullValue|',
+  ),
   // A getter that throws: the interpreter wraps the error (EL1021E).
   (
     '#book.boom',

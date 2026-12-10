@@ -11,15 +11,16 @@
 
 import 'dart:async' as _i3;
 
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i8;
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/runners.dart' as _i7;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i9;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i4;
+import 'package:spring_boot_dart/src/runners.dart' as _i8;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
-    as _i4;
-import 'package:spring_boot_starter_cache/src/annotations.dart' as _i6;
-import 'package:spring_boot_starter_cache/src/cache.dart' as _i5;
+    as _i5;
+import 'package:spring_boot_starter_cache/src/annotations.dart' as _i7;
+import 'package:spring_boot_starter_cache/src/cache.dart' as _i6;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i9;
+    as _i10;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 
 import '../../example.dart' as _i2;
 
@@ -43,18 +44,18 @@ class _$CacheSetupConfiguration extends _i2.CacheSetup {
   _i2.KeyValueStore _$store(_i1.DependencyResolver r) => super.store();
 
   @override
-  _i5.CacheManager cacheManager(_i2.KeyValueStore store) {
+  _i6.CacheManager cacheManager(_i2.KeyValueStore store) {
     final _$args = <Object?>[store];
     this._$arguments[r'cacheManager'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'cacheManager')
-          as _i5.CacheManager);
+          as _i6.CacheManager);
     } finally {
       this._$arguments.remove(r'cacheManager');
     }
   }
 
-  _i5.CacheManager _$cacheManager(_i1.DependencyResolver r) {
+  _i6.CacheManager _$cacheManager(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'cacheManager');
     if (_$args != null) {
       return super.cacheManager((_$args[0] as _i2.KeyValueStore));
@@ -73,10 +74,11 @@ const _$target1 = _i1.AopTarget(
   types: [r'Books'],
   annotations: [
     _i1.Service(),
-    _i6.CacheConfig(cacheNames: [r'books']),
+    _i7.CacheConfig(cacheNames: [r'books']),
   ],
   annotationTypes: [r'Service', r'CacheConfig'],
 );
+Object? _$spel2(_i1.SpelInput input) => (input.arguments[0] as String);
 
 /// Beans found by `@ComponentScan` in `example/`.
 _i1.BeanModule get $application => _i1.BeanModule(
@@ -99,7 +101,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _i2.Books(r.dependency<_i2.CatalogApi>(name: r'api')),
       annotations: const [
         _i1.Service(),
-        _i6.CacheConfig(cacheNames: [r'books']),
+        _i7.CacheConfig(cacheNames: [r'books']),
       ],
       aopProxy: _i1.AopProxyFactory(
         signatures: const [
@@ -109,7 +111,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
-            annotations: [_i6.Cacheable.of()],
+            annotations: [_i7.Cacheable.of()],
             annotationTypes: [r'Cacheable'],
           ),
           _i1.MethodSignature.of(
@@ -118,7 +120,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
-            annotations: [_i6.Cacheable(r'prices', sync: true)],
+            annotations: [_i7.Cacheable(r'prices', sync: true)],
             annotationTypes: [r'Cacheable'],
           ),
           _i1.MethodSignature.of(
@@ -127,15 +129,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
-            annotations: [_i6.CacheEvict.of(key: r'#isbn')],
+            annotations: [_i7.CacheEvict.of(key: r'#isbn')],
             annotationTypes: [r'CacheEvict'],
+            expressions: [
+              _i1.CompiledExpression(_i7.CacheEvict, r'key', r'#isbn', _$spel2),
+            ],
           ),
           _i1.MethodSignature.of(
             r'reloadAll',
             _$target1,
             returnType: r'void',
             annotations: [
-              _i6.CacheEvict.of(allEntries: true, beforeInvocation: true),
+              _i7.CacheEvict.of(allEntries: true, beforeInvocation: true),
             ],
             annotationTypes: [r'CacheEvict'],
           ),
@@ -170,17 +175,17 @@ _i1.BeanModule get $application => _i1.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i1.BeanDefinition<_i5.SimpleCacheManager>(
+    _i1.BeanDefinition<_i6.SimpleCacheManager>(
       name: r'cacheManager',
       source: r'asset:spring_boot_starter_cache/example/example.dart#CacheSetup.cacheManager',
       types: const [
-        _i5.SimpleCacheManager,
-        _i5.CacheManager,
+        _i6.SimpleCacheManager,
+        _i6.CacheManager,
         _i1.IsolateLocalState,
       ],
       factoryBeanName: r'cacheSetup',
       factoryMethodName: r'cacheManager',
-      factoryMethodReturnType: _i5.CacheManager,
+      factoryMethodReturnType: _i6.CacheManager,
       dependencies: const [
         _i1.Dependency(_i2.CacheSetup, qualifier: r'cacheSetup'),
         _i1.Dependency(_i2.KeyValueStore, name: r'store'),
@@ -189,7 +194,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ((r.dependency<_i2.CacheSetup>(
                 qualifier: r'cacheSetup',
               ) as _$CacheSetupConfiguration)._$cacheManager(r)
-              as _i5.SimpleCacheManager),
+              as _i6.SimpleCacheManager),
       annotations: const [_i1.Bean()],
       aopProxy: const _i1.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
@@ -198,7 +203,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
     _i1.BeanDefinition<_i2.CacheTour>(
       name: r'cacheTour',
       source: r'asset:spring_boot_starter_cache/example/example.dart#CacheTour',
-      types: const [_i2.CacheTour, _i7.CommandLineRunner],
+      types: const [_i2.CacheTour, _i8.CommandLineRunner],
       dependencies: const [
         _i1.Dependency(_i2.Books, name: r'books'),
         _i1.Dependency(_i2.CatalogApi, name: r'api'),
@@ -227,12 +232,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
-_i1.SpringApplication get springApplication => _i1.SpringApplication(
+_i4.SpringApplication get springApplication => _i4.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i8.springBootAutoConfiguration,
-    _i4.springBootStarterCacheAutoConfiguration,
-    _i9.springBootStarterLoggingAutoConfiguration,
+    _i9.springBootAutoConfiguration,
+    _i5.springBootStarterCacheAutoConfiguration,
+    _i10.springBootStarterLoggingAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
@@ -254,11 +259,11 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
 /// Starts the application: config files, environment, context, runners
 /// (asynchronous runners go on one after another after it returns;
 /// [runApplicationAsync] waits for them).
-_i1.ConfigurableApplicationContext runApplication(List<String> args) =>
+_i4.ConfigurableApplicationContext runApplication(List<String> args) =>
     springApplication.run(args, hotReload: () => springApplication);
 
 /// Like [runApplication], reading config files asynchronously (Flutter assets)
 /// and completing once every runner has finished.
-Future<_i1.ConfigurableApplicationContext> runApplicationAsync(
+Future<_i4.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);

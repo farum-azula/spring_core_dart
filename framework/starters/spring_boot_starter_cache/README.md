@@ -163,14 +163,16 @@ without `#{}`:
 |---|---|
 | `#isbn` | the argument named `isbn` |
 | `#p0`, `#a0` | the first argument |
-| `#result` | the result (in `unless`; in `key` and `condition` of `@CachePut`; in `@CacheEvict` after the call); a call that throws has none ([When the call fails](#when-the-call-fails)) |
+| `#result` | the result (in `unless`; in `key` and `condition` of `@CachePut`; in `@CacheEvict` after the call); a call that throws has none ([When the call fails](#when-the-call-fails)); in the `key` or `condition` of `@Cacheable`, which run before the call, it is a build error |
 | `#root.methodName` | `find` |
 | `#root.method.name` | `find` (also `returnType`, `parameterTypes`, `parameterNames`, `parameterCount`) |
 | `#root.args` | all arguments, `#root.args[1]` |
 | `#root.target` | the bean |
 | `#root.targetClass` | the bean's class name, `Books` |
 | `#root.caches` | the cache names of the operation |
+| `methodName`, `method`, `args`, `target`, `targetClass`, `caches` | the same without `#root.` (the `CacheExpressionRoot`) |
 | `@region` | the bean named `region` |
+| `authentication?.name`, `tenant` | a name an `EvaluationContextExtension` bean gives (see [Names of your own](#names-of-your-own-evaluationcontextextension)) |
 
 A key that comes out `null` (from `key` or a key generator) fails the
 call with an `ArgumentError`, as in Spring.
@@ -197,6 +199,140 @@ Reading properties or calling methods of your own objects (`#book.isbn`,
 Dart has no reflection, so the generator writes the accessors SpEL uses.
 Strings, numbers, lists and maps work as they are (`#isbn.length()`,
 `#tags.size()`).
+
+### Compiled by the build
+
+The build compiles each `key`, `condition` and `unless` to Dart with the
+method's types: `#isbn` is the `String` argument, `#result` the result as
+its type, `methodName` the method's name. The interceptor calls the
+compiled function instead of interpreting the text. A misspelt argument or
+member (`#book.titel`, with "did you mean 'title'?") is a build error, and
+so is `#result` where the call has not run yet, all in the build's one
+report. What the build does not compile (`T(...)`, a selection, a String
+method such as `length()`, a value of type `Object`) and an expression
+that uses a name of an extension (below) are interpreted at each call; a
+compiled function that throws is interpreted again, and the interpreter's
+value or error is the answer.
+
+Operations written in code take the compiled form next to the text, a
+function of a `SpelInput` (the arguments, the `CacheExpressionRoot`, the
+result). A `CacheOperationSource` of yours gives them to an interceptor
+built by hand:
+
+```dart
+import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
+
+/// `find` of any bean is cached in `books`, by its name and first argument.
+final class FindCaching implements CacheOperationSource {
+  @override
+  List<CacheOperation> getCacheOperations(MethodSignature signature) => [
+    if (signature.name == 'find')
+      CacheableOperation(
+        name: '${signature.declaringType}.find',
+        cacheNames: const ['books'],
+        key: "methodName + '-' + #p0",
+        compiledKey: (input) =>
+            '${(input.root! as CacheExpressionRoot).methodName}-'
+            '${input.arguments[0]}',
+        unless: '#result == null',
+        compiledUnless: (input) => input.result == null,
+      ),
+  ];
+}
+
+final interceptor = CacheInterceptor(
+  cacheManager: InMemoryCacheManager(),
+  cacheOperationSource: FindCaching(),
+);
+```
+
+Without `compiledKey`, the interceptor interprets `key`; the two must say
+the same.
+
+### Names of your own: `EvaluationContextExtension`
+
+The expressions read the names of the application's
+`EvaluationContextExtension` beans (spring_core_dart's), as the queries and
+method security do. With spring_security_core, Spring Security's extension
+gives the current user (`authentication`, `principal`, `hasRole(...)`):
+
+```dart
+import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
+
+@Service()
+class Notes {
+  /// One entry per user.
+  @Cacheable('notes', key: 'authentication?.name')
+  Future<List<String>> mine() async => ['first note'];
+}
+```
+
+Without a key that reads the user, `mine()` would have one entry, the
+first caller's, for everyone. On a repository query that reads the user
+(`@Query('... where owner = :#{authentication?.name}')`), such a
+`@Cacheable` or `@CachePut` is a build error that gives the key to write;
+on a method of your own the build cannot see what the method reads, so the
+key is yours to get right (spring_boot_starter_data's README, "Caching a
+query that reads the user").
+
+An extension of yours gives names of its own:
+
+```dart
+import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
+
+/// The tenant of the current request; a filter of the application sets it.
+@Component()
+class TenantHolder {
+  String current = 'default';
+}
+
+/// `tenant` in every expression.
+@SpelContributes(names: {'tenant'})
+@Component()
+class TenantExtension extends EvaluationContextExtension {
+  TenantExtension(this.holder);
+
+  final TenantHolder holder;
+
+  @override
+  String get extensionId => 'tenancy';
+
+  @override
+  Map<String, Object?> get properties => {'tenant': holder.current};
+}
+
+@Service()
+class Catalog {
+  /// One entry per tenant and ISBN.
+  @Cacheable('books', key: "tenant + ':' + #isbn")
+  Future<String> title(String isbn) async => 'Title of $isbn';
+}
+```
+
+The same extension, given to an interceptor built by hand:
+
+```dart
+final interceptor = CacheInterceptor(
+  cacheManager: InMemoryCacheManager(),
+  extensions: [TenantExtension(TenantHolder())],
+);
+```
+
+An expression that uses a name of an extension is interpreted at each call.
+`@SpelContributes` tells the build which names are the extension's: the
+other expressions are still compiled, and a misspelt name is still a build
+error (without it, every name the build does not know is left to the
+interpreter). The names of the root (`methodName`, `method`, `args`,
+`target`, `targetClass`, `caches`) keep their meaning whatever an extension
+gives, and an extension that declares one fails the build. The interceptor
+reads the extensions at the first expression, so the beans an extension
+needs (a cached one, say) are still advised.
+
+The extension's id, `tenancy`, is none of its names. An id `tenant` beside
+the property `tenant` would let a bare `tenant` mean the extension as well
+as the tenant, and a key that read the extension would be the same for
+every tenant: such an extension stops the start, and an expression that
+reads the name is refused.
 
 ## Async methods
 
@@ -1281,6 +1417,21 @@ entry 1.2 seconds later; now it is gone. So, to test expiry:
 - `#root.caches` holds cache names, `#root.targetClass` the class name,
   `#root.method` the `MethodSignature` (`name`, `returnType`, ... as
   text).
+- The build compiles `key`, `condition` and `unless` to Dart with the
+  method's types ([Compiled by the build](#compiled-by-the-build)), so a
+  misspelt argument or member, and `#result` in the `key` or `condition`
+  of `@Cacheable`, fail the build; Spring interprets them at each call
+  and reports such mistakes there.
+- The expressions read the names of the `EvaluationContextExtension`
+  beans (`authentication?.name`, a `tenant` of yours); in Spring only the
+  queries of Spring Data read them. A name two extensions give is refused
+  unless the expression names one by its id (`security.principal`), and so
+  is an extension's id that is also a property it gives; Spring reads the
+  extension of that id, else the first extension that has the name.
+- A `@Cacheable` or `@CachePut` on a repository query that reads the
+  current user, with a key that does not, fails the build; Spring caches
+  it under the arguments, and every user gets the rows cached for the
+  first one.
 - `CacheManagerCustomizer` is not generic: every customizer gets the
   manager and checks its type. The container finds beans by their exact
   type, so `CacheManagerCustomizer<InMemoryCacheManager>` could not be

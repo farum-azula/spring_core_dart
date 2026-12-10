@@ -1,7 +1,12 @@
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:dart_spring_language_server/src/cached_queries.dart';
 import 'package:dart_spring_language_server/src/completion.dart';
 import 'package:dart_spring_language_server/src/dart_index.dart';
+import 'package:dart_spring_language_server/src/diagnostics/problem.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/repository_scan.dart';
+import 'package:dart_spring_language_server/src/strings/roles/security_expression_role.dart';
+import 'package:dart_spring_language_server/src/strings/roles/spel_contributes_role.dart';
 import 'package:dart_spring_language_server/src/strings/roles/spel_scopes.dart';
 import 'package:dart_spring_language_server/src/strings/spel_paths.dart';
 import 'package:dart_spring_language_server/src/symbols/source_range.dart';
@@ -33,8 +38,10 @@ final class QueryPlaces {
 
   /// Calls [report] with each problem of [expression], the SpEL of a place
   /// of [method] in the file [path], at offsets of [expression]: invalid
-  /// SpEL, an unknown bean or member, a variable that is no parameter. Adds
-  /// the variables it reads to [used].
+  /// SpEL, an unknown bean or member, a member that gives a `Future`, a
+  /// variable that is no parameter, a name of an extension whose package is
+  /// missing, a bare name two extensions give. Adds the variables it reads
+  /// to [used].
   void expressionProblems(
     DartFile file,
     String path,
@@ -51,6 +58,8 @@ final class QueryPlaces {
     for (final issue in [
       ...issues,
       if (!invalid) ...model.spelPaths.issues(expression, _env(file, method)),
+      if (!invalid)
+        ...model.spelPaths.asynchronousIssues(expression, _env(file, method)),
     ]) {
       if (expression.substring(issue.start, issue.end) == '@environment' &&
           issue.message.startsWith("Unknown bean 'environment'")) {
@@ -78,6 +87,139 @@ final class QueryPlaces {
         "Unknown variable '#$name'$didYouMean$listed",
         error: true,
       );
+    }
+    _missingExtensionProblems(path, expression, report);
+    _ambiguousNameProblems(path, expression, report);
+  }
+
+  // A bare name more than one extension the build knows gives: Spring
+  // Security's, its package reached, and the extension beans of the
+  // workspace whose @SpelContributes declares it (`:#{principal}` beside a
+  // bean that declares `principal`): the build's error.
+  void _ambiguousNameProblems(
+    String path,
+    String expression,
+    void Function(int start, int end, String message, {bool error}) report,
+  ) {
+    final packages = model.metadataFor(path).packageRoots;
+    final reached = [
+      for (final description in queryExtensionDescriptions)
+        if (packages.containsKey(description.package)) description,
+    ];
+    final tokens = Tokenizer(expression).process();
+    for (final i in SecurityExpressionRole.rootNames(expression, tokens)) {
+      final token = tokens[i];
+      final name = expression.substring(token.start, token.end);
+      final method =
+          i + 1 < tokens.length && tokens[i + 1].kind == TokenKind.lparen;
+      final problem = extensionNameAmbiguity(
+        name,
+        ids: [
+          for (final description in reached)
+            if ((!method && description.id == name) ||
+                description.names.contains(name))
+              description.id,
+        ],
+        beans: _extensionBeansGiving(name),
+        method: method,
+      );
+      if (problem != null) {
+        report(token.start, token.end, problem, error: true);
+      }
+    }
+  }
+
+  // The extension beans of the workspace whose @SpelContributes declares
+  // [name], each as the build names it.
+  List<String> _extensionBeansGiving(String name) => [
+    for (final bean in model.beans.beans)
+      if (bean.kind == BeanKind.component && !bean.fromMetadata)
+        for (final info in model.classes.classesNamed(bean.typeName))
+          if (model.classes
+                  .supertypesOf(info.name)
+                  .contains('EvaluationContextExtension') &&
+              info.annotations.any(
+                (annotation) => SpelContributesRole.declaredNames(
+                  annotation,
+                ).contains(name),
+              ))
+            "The bean '${bean.name}' (${bean.typeName})",
+  ];
+
+  /// Adds to [problems] the build's error of each cache annotation of
+  /// [method] (in [file], at [path]) whose key does not read the user who
+  /// calls that [expressions], the SpEL of its query, read: the key comes
+  /// from the arguments, so every user would get the rows cached for
+  /// another one. The annotation is marked.
+  void cachedQueryProblems(
+    DartFile file,
+    String path,
+    QueryMethod method,
+    List<String> expressions,
+    List<Problem> problems,
+  ) {
+    final packages = model.metadataFor(path).packageRoots;
+    final extensions = [
+      for (final description in queryExtensionDescriptions)
+        if (packages.containsKey(description.package)) description,
+    ];
+    final query = CallerReads.of(expressions, extensions);
+    if (query.isEmpty) {
+      return;
+    }
+    final declaration = method.method.thisOrAncestorOfType<ClassDeclaration>();
+    final where =
+        '${declaration?.namePart.typeName.lexeme}.'
+        '${method.method.name.lexeme}';
+    final parameters = [for (final p in method.parameters) p.name];
+    for (final (annotation, operation) in cachedQueryOperations(
+      method.method,
+    )) {
+      if (cachedCallerQueryProblem(
+            where,
+            query: query,
+            operation: operation,
+            parameters: parameters,
+            extensions: extensions,
+          )
+          case final message?) {
+        problems.add(
+          Problem(
+            model.locations.rangeOf(file, annotation.offset, annotation.end),
+            message,
+            error: true,
+          ),
+        );
+      }
+    }
+  }
+
+  // A name of an extension whose package the application lacks
+  // (`:#{authentication.name}` without spring_security_core): the build's
+  // error, with the package to add.
+  void _missingExtensionProblems(
+    String path,
+    String expression,
+    void Function(int start, int end, String message, {bool error}) report,
+  ) {
+    final packages = model.metadataFor(path).packageRoots;
+    final missing = [
+      for (final description in queryExtensionDescriptions)
+        if (!packages.containsKey(description.package)) description,
+    ];
+    if (missing.isEmpty || packages.isEmpty) {
+      return;
+    }
+    final tokens = Tokenizer(expression).process();
+    for (final i in SecurityExpressionRole.rootNames(expression, tokens)) {
+      final token = tokens[i];
+      final name = expression.substring(token.start, token.end);
+      for (final description in missing) {
+        if (description.gives(name)) {
+          report(token.start, token.end, description.problemOf(name));
+          break;
+        }
+      }
     }
   }
 

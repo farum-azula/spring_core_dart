@@ -958,7 +958,8 @@ class Cutoffs {
       );
     });
 
-    test('a syntax error, an unknown variable and a wrong call', () async {
+    test('a syntax error, an unknown variable and a wrong call; a member '
+        'of a value that can be null is read with a null check', () async {
       final message = await _errors(
         _repository('''
   @Query('select * from books where year = :#{1 +}')
@@ -987,11 +988,6 @@ class Cutoffs {
           "Method 'String.substring' takes between 1 and 2 arguments, but 0 "
               'were given',
         ),
-        (
-          'nullable',
-          '#book?.title.length',
-          "Cannot read property 'length' on String?",
-        ),
       ]) {
         expect(
           message,
@@ -1001,6 +997,9 @@ class Cutoffs {
           ),
         );
       }
+      // Compiled with a null check: a null there is the interpreter's error
+      // at the call, as without the build.
+      expect(message, isNot(contains('BookRepository.nullable')));
     });
 
     test('the count query is checked too, and named', () async {
@@ -1023,24 +1022,27 @@ class Cutoffs {
     test('the variables, the beans and the environment are compiled', () async {
       final raw = await _generate('$classes${_repository(compiled)}');
       final output = flat(raw);
-      const arguments = '(arguments, context) =>';
-      const bean = "(context.bean(r'cutoffs') as Cutoffs)";
-      const concat = '$arguments SpelOperations.concat';
+      const input = '(input) =>';
+      const bean = "(input.beans!.getBeanByName(r'cutoffs') as Cutoffs)";
+      const concat = '$input SpelOperations.concat';
+      const variables =
+          "$concat((input.variables[r'entityName'] as String), "
+          "(input.variables[r'methodName'] as String))";
       for (final expression in [
         // arguments by name, by position, as the list
-        '$arguments (arguments[0] as Book).title',
-        '$arguments (arguments[1] as int)',
-        '$arguments (arguments[0] as int) + 1',
-        '$arguments SpelOperations.listElement(arguments, 0)',
-        // what the context gives
-        '$concat(context.entityName, context.methodName)',
+        '$input (input.arguments[0] as Book).title',
+        '$input (input.arguments[1] as int)',
+        '$input (input.arguments[0] as int) + 1',
+        '$input SpelOperations.listElement(input.arguments, 0)',
+        // the variables of the input
+        variables,
         // a bean of the application, typed
-        '$arguments $bean.year',
-        '$arguments $bean.before((arguments[0] as int))',
-        // the environment of the context
-        "$arguments context.environment!.getProperty('c', defaultValue: '0')",
+        '$input $bean.year',
+        '$input $bean.before((input.arguments[0] as int))',
+        // the environment of the input
+        "$input input.environment!.getProperty('c', defaultValue: '0')",
         // a bean the build does not know
-        "$arguments context.bean(r'mystery')",
+        "$input input.beans!.getBeanByName(r'mystery')",
       ]) {
         expect(output, contains(flat(expression)), reason: expression);
       }
@@ -1074,8 +1076,8 @@ class Cutoffs {
         output,
         contains(
           flat(
-            'expressions: [(arguments, context) => '
-            '(arguments[0] as Book).year, null]',
+            'expressions: [(input) => '
+            '(input.arguments[0] as Book).year, null]',
           ),
         ),
       );
@@ -1085,10 +1087,10 @@ class Cutoffs {
         output,
         contains(
           flat(
-            'expressions: [(arguments, context) => '
-            '(arguments[0] as Book).year, '
-            '(arguments, context) => (arguments[1] as int), '
-            '(arguments, context) => (arguments[0] as Book).year]',
+            'expressions: [(input) => '
+            '(input.arguments[0] as Book).year, '
+            '(input) => (input.arguments[1] as int), '
+            '(input) => (input.arguments[0] as Book).year]',
           ),
         ),
       );

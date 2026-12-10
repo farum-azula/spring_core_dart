@@ -5,6 +5,8 @@ import 'package:spring_boot_starter_supabase/src/expression/call_template.dart';
 import 'package:spring_boot_starter_supabase/src/realtime/realtime_model.dart';
 import 'package:spring_boot_starter_supabase/src/realtime/supabase_realtime.dart';
 import 'package:spring_boot_starter_websocket/spring_boot_starter_websocket.dart';
+import 'package:spring_security_core/spring_security_core.dart'
+    show MethodSecurityExpressionRoot;
 
 /// Marks an interface whose methods are the streams and messages of one
 /// channel of Supabase Realtime; the generator writes the bean.
@@ -59,6 +61,11 @@ class RealtimeChannel {
   });
 
   /// The name of the channel, such as `lobby` or `room:{id}`.
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    form: SpelForm.template,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String name;
 
   /// Whether the channel is private: its members are authorized by the
@@ -75,6 +82,11 @@ class RealtimeChannel {
   /// The key this client is present under, with the same placeholders as
   /// the [name]: `#{authentication.name}` makes the devices of one user
   /// one member. Without it the server makes one up per connection.
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    form: SpelForm.template,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? presenceKey;
 
   /// Qualifiers of the bean, as `@Qualifier` gives them.
@@ -180,6 +192,11 @@ class PostgresChanges {
 
   /// Narrows the rows on the server, such as `room_id=eq.{id}`; see
   /// `RealtimeChannelSession.postgresChanges`.
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    form: SpelForm.template,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? filter;
 
   /// Only inserts, updates or deletes; every change without it.

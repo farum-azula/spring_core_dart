@@ -112,8 +112,11 @@ problem of the interface is one build error:
   list of the arguments), `#entityName` and `#methodName`; `@bean` is a bean
   of the application and `@environment.getProperty(key, default)` the
   environment; bare names come from the extensions (with Spring Security,
-  `authentication`, `principal`, `hasRole(...)`: see below). An unknown `#variable`, a wrong call, a member of a value
-  that can be null without `?.` and a syntax error are build errors too.
+  `authentication`, `principal`, `hasRole(...)`: see below). An unknown
+  `#variable`, a wrong call and a syntax error are build errors too. A
+  member of a value that can be null, read without `?.`, is compiled with a
+  null check: a `null` there fails the call with the interpreter's error
+  (EL1007E), as without the build.
   What the compiler leaves alone (`T(...)`, `new`, selection, `matches`,
   `instanceof`, Java-style `size()`, a member of `Object`) is interpreted at
   run time, and only the arguments of such a method are described for it
@@ -159,18 +162,22 @@ problem of the interface is one build error:
 
 ### The current user and names of your own: `EvaluationContextExtension`
 
-An `EvaluationContextExtension` bean gives the `:#{...}` expressions of every
-query (a `@Query`, a store's own query such as `@PostgrestQuery`) names of
-its own: the `properties` a bare `name` reads, the `functions` a bare
+An `EvaluationContextExtension` bean (spring_core_dart's, the one way to add
+names to the framework's SpEL: the cache keys, method security and the rate
+limit keys read them too) gives the `:#{...}` expressions of every query (a
+`@Query`, a store's own query such as `@PostgrestQuery`) names of its own: the `properties` a bare `name` reads, the `functions` a bare
 `name(...)` calls, and a `rootObject` whose properties and methods are bare
-names too. A bare name is looked for in the extensions first, in the order
-of their beans, then among the arguments' list (`#root`); the extension's
-id reaches it alone (`security.principal`).
+names too. A bare name is looked for in the extensions first, then among
+the arguments' list (`#root`); the extension's id reaches it alone
+(`security.principal`). A name two extensions give is refused, whatever the
+order of their beans: which one `:#{principal.username}` reads must not
+depend on it, so the expression names the one it means by its id.
 
 With Spring Security in the application (`spring_security_core`, which
-`spring_boot_starter_security` brings), the build adds its extension, the
-bean `securityEvaluationContextExtension`: a query reads the current user
-with the names of `@PreAuthorize`.
+`spring_boot_starter_security` brings), its auto-configuration registers
+its extension, the bean `securityEvaluationContextExtension`, and the build
+compiles the expressions that use it: a query reads the current user with
+the names of `@PreAuthorize`.
 
 ```dart
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
@@ -205,14 +212,15 @@ The user is read at each call, from the security context of that call;
 nothing is kept from one call to the next. The functions answer as in
 `@PreAuthorize`, with the application's `RoleHierarchy`,
 `PermissionEvaluator`, `GrantedAuthorityDefaults` and
-`SecurityExpressionContextCustomizer` beans (Spring Boot's extension uses
-the defaults). The build compiles `authentication`, `principal`,
+`EvaluationContextExtension` beans (Spring Boot's extension uses the
+defaults). The build compiles `authentication`, `principal`,
 `hasRole`, `hasAuthority`, `isAuthenticated()`, `isFullyAuthenticated()`,
 `isAnonymous()` and `isRememberMe()`; `hasAnyRole`, `hasAllRoles`,
 `hasAnyAuthority`, `hasAllAuthorities` and `hasPermission` (any number of
 arguments) and a member of the `principal` (an `Object` to the build) are
 interpreted at each call. `authentication` can be null (no user): read its
-members with `?.`, or the build says so. Without Spring Security such an
+members with `?.`; with `authentication.name`, a call without a user fails
+with the interpreter's error, as in Spring. Without Spring Security such an
 expression is a build error that names what is missing:
 
 ```text
@@ -225,13 +233,115 @@ Invalid repository NoteRepository:
     (spring_boot_starter_security brings it)
 ```
 
+With Spring Security's extension left out (`springSecurityCoreAutoConfiguration`
+excluded), a query the build compiled for it stops the start, one of the
+startup checks (`queryExtensionValidator`, in debug builds by default):
+
+```text
+NoteRepository.findMine: its compiled expressions read the
+EvaluationContextExtension "security", which the application does not have
+(its extensions: none). Add the package whose bean it is
+(spring_security_core registers "security"), or give the RepositoryFactory
+the extension
+```
+
+Without the startup checks, such a call is interpreted, and the
+interpreter's error is the answer.
+
+#### Caching a query that reads the user
+
+A cache key comes from the arguments, and `findMine()` has none: cached
+with `@Cacheable('notes')` (spring_boot_starter_cache), its one entry would
+give the first user's notes to everyone. The build refuses a `@Cacheable`
+or `@CachePut` on a query that reads the user (`authentication`,
+`principal`, or another name of Spring Security's extension, such as
+`hasRole`) when its key does not, with the repository's other problems:
+
+```text
+Invalid repository NoteRepository:
+  - NoteRepository.findMine: its query reads the current user
+    (authentication), and @Cacheable('notes') keys its entries by the
+    arguments alone: every user would get the rows cached for another one.
+    Read the user in the key too (key: "authentication?.name"), or name a
+    keyGenerator or a cacheResolver that keeps the entries of the users apart
+```
+
+The key reads the names of Spring Security's extension as the query does,
+at each call:
+
+```dart
+import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+
+abstract interface class CachedNoteRepository
+    implements ListCrudRepository<Note, int> {
+  /// One entry for each user.
+  @Cacheable('notes', key: 'authentication?.name')
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> findMine();
+
+  /// One entry for each user and pattern.
+  @Cacheable('notes', key: "authentication?.name + ':' + #pattern")
+  @Query(
+    'select * from notes where owner = :#{authentication?.name} '
+    'and text like :pattern',
+  )
+  Future<List<Note>> findMineLike(String pattern);
+
+  /// One entry for the admins, one for everyone else.
+  @Cacheable('visible', key: "hasRole('ADMIN')")
+  @Query("select * from notes where :#{hasRole('ADMIN')} or owner = 'all'")
+  Future<List<Note>> findShared();
+}
+```
+
+A key generator keeps the users apart too, for every method that names it
+(`keyGenerator: 'userKeys'`, or the interface's `@CacheConfig`):
+
+```dart
+import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
+import 'package:spring_security_core/spring_security_core.dart';
+
+/// The user of the call, then the arguments.
+final class UserKeys implements KeyGenerator {
+  const UserKeys();
+
+  @override
+  Object? generate(Object target, MethodSignature method, List<Object?> args) =>
+      SimpleKey([
+        SecurityContextHolder.getContext().authentication?.name,
+        method.name,
+        ...args,
+      ]);
+}
+
+final userKeysModule = BeanModule('userKeys', [
+  BeanDefinition<KeyGenerator>(
+    name: 'userKeys',
+    create: (r) => const UserKeys(),
+  ),
+]);
+
+abstract interface class KeyedNoteRepository
+    implements ListCrudRepository<Note, int> {
+  @Cacheable('notes', keyGenerator: 'userKeys')
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> findMine();
+}
+```
+
 An extension of yours is a bean (here a class, `@Component`). Its names are
-interpreted at each call, as the build does not know what it gives:
+interpreted at each call. `@SpelContributes` tells the build which names are
+its own: the expressions that use none of them are still compiled, and a
+misspelt name is still a build error. Without it, the build cannot see what
+`properties` gives, and leaves every name it does not know to the
+interpreter. A name it declares and does not give stops the start:
 
 ```dart
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 
 /// `:#{today}`: the date of the call, in every query.
+@SpelContributes(names: {'today'})
 @Component()
 class CalendarExtension extends EvaluationContextExtension {
   @override
@@ -285,6 +395,28 @@ an `@Introspected` class, or by what the extension's `customize` adds to the
 evaluation context (a `FunctionPropertyAccessor`, a
 `FunctionMethodResolver`). Two extensions of one id stop the start. A
 `@DataTest` keeps the extension beans.
+
+A name two extensions give is a build error when the build knows both
+(Spring Security's, and those whose `@SpelContributes` or root object name
+it), and stops the start in any case, once the application has started,
+for every query expression, compiled or interpreted (a repository made
+later is checked when it is made; with a `RepositoryFactory` of your own and
+no container, before the repository's first query, and the method is
+refused at each call):
+
+```text
+query expressions read a name more than one EvaluationContextExtension
+gives, which their evaluation refuses:
+  - NoteRepository.findOwned: the expression :#{principal.username}:
+    'principal' is given by more than one EvaluationContextExtension:
+    'tenant' and 'security'. Name the one the expression means by its id
+    (tenant.principal or security.principal)
+```
+
+`security.principal.username` reads Spring Security's, `tenant.principal`
+the other one's. For the build, an extension of yours lists its id among
+the names of its `@SpelContributes` (`names: {'principal', 'tenant'}`):
+`tenant.principal` is then left to the interpreter, as its other names.
 
 ### In the editor
 
@@ -1097,7 +1229,7 @@ build).
 
 | Module | Key | What |
 |---|---|---|
-| `springBootStarterDataStartupChecksAutoConfiguration` | `spring.main.startup-checks.enabled` | `transactionValidator` (a `@Transactional` method that is not async, or names a manager that does not exist, stops the start; without it, its first call fails) and `dataFailureAnalyzer` |
+| `springBootStarterDataStartupChecksAutoConfiguration` | `spring.main.startup-checks.enabled` | `transactionValidator` (a `@Transactional` method that is not async, or names a manager that does not exist, stops the start; without it, its first call fails), `queryExtensionValidator` (a query compiled for an `EvaluationContextExtension` the application does not have stops the start; without it, the call is interpreted) and `dataFailureAnalyzer` |
 | `springBootStarterDataSqlLoggingAutoConfiguration` | `spring.data.jdbc.show-sql` | `jdbcLogSettings`: what `show-sql`, `format-sql` and `show-parameters` do. Without it the slow statements are still logged at warn (`jdbcSlowQueryLogSettings`), the statements at debug and their values at trace |
 
 So `show-sql: true` in `application-dev.yml` turns the statements on in a
@@ -1138,7 +1270,7 @@ startup, but does not hold back early queries.
 | `spring.jdbc.template.query-timeout` | none | bounds each statement of the `JdbcTemplate` beans |
 | `spring.data.jdbc.show-sql`, `format-sql`, `show-parameters` | `false` | statements (and values) at info; the values of a name that looks secret, and the values bound without a name, are masked (see "What the logs hold"). The generator reads `show-sql` too: `true` without a profile keeps the three in every build, `false` in none, not set in debug builds only |
 | `spring.data.jdbc.slow-query-threshold` | none | a slower statement is logged at warn, in every build |
-| `spring.main.startup-checks.enabled` | debug builds | read by the generator: `true` keeps `transactionValidator` and `dataFailureAnalyzer` in every build, `false` in none |
+| `spring.main.startup-checks.enabled` | debug builds | read by the generator: `true` keeps `transactionValidator`, `queryExtensionValidator` and `dataFailureAnalyzer` in every build, `false` in none |
 | `spring.data.memory.lock-timeout` | `10s` | the in-memory store's wait for a row lock |
 | `spring.data.store` | `jdbc` with a primary data source, else `memory` | the store of the repositories without `@UseStore` and `@UseDataSource`: `memory`, `jdbc` or the name of another store; the build reads it too (see "Stores") |
 
@@ -1767,3 +1899,13 @@ written as functions.
   where Spring reads it by reflection. Spring Security's extension takes the
   beans of `@PreAuthorize` (a `RoleHierarchy`...), which Spring Boot's
   `SecurityEvaluationContextExtension` bean ignores.
+- A name more than one `EvaluationContextExtension` gives is refused unless
+  the expression names one by its id (`security.principal`), and so is a
+  bare name that is both an extension's id and a property it gives: a build
+  error when the build knows the extensions, else at the start and at each
+  evaluation. Spring Data reads the extension of that id, else the first
+  extension that has the name, so adding a second extension that gives
+  `principal` silently changes what a query reads.
+- A `@Cacheable` or `@CachePut` on a query that reads the current user,
+  with a key that does not, fails the build ("Caching a query that reads
+  the user"); Spring caches the rows under the arguments, for every user.

@@ -5,6 +5,7 @@ import 'package:spring_security_core/src/authentication/password_checks.dart';
 import 'package:spring_security_core/src/authorization/authorization_manager.dart';
 import 'package:spring_security_core/src/config/security_core_properties.dart';
 import 'package:spring_security_core/src/crypto/password_encoder.dart';
+import 'package:spring_security_core/src/data/security_evaluation_context_extension.dart';
 import 'package:spring_security_core/src/method/expression_handler.dart';
 import 'package:spring_security_core/src/method/method_security_interceptor.dart';
 import 'package:spring_security_core/src/userdetails/user_details_service.dart';
@@ -79,8 +80,12 @@ final class _OnAuthenticationSources implements Condition {
 ///   and a startup check that every expression parses and every bean with
 ///   such annotations is proxied. The application can add a
 ///   `RoleHierarchy`, a `PermissionEvaluator`, `GrantedAuthorityDefaults`
-///   and `SecurityExpressionContextCustomizer` instances as beans, or replace
-///   the `MethodSecurityExpressionHandler`.
+///   and `EvaluationContextExtension` instances as beans, or replace the
+///   `MethodSecurityExpressionHandler`.
+/// - **The user in the other expressions**: the
+///   `SecurityEvaluationContextExtension`, which gives the queries, the
+///   cache annotations and the rate limit keys `principal`,
+///   `authentication` and the functions of `@PreAuthorize`.
 /// - **Authentication events**: an `AuthenticationEventPublisher` that
 ///   publishes `AuthenticationSuccessEvent` and the failure events as
 ///   application events, unless the application declares its own.
@@ -124,6 +129,7 @@ final securityCoreAutoConfiguration = <BeanDefinition<Object>>[
   BeanDefinition<MethodSecurityExpressionHandler>(
     name: 'methodSecurityExpressionHandler',
     factoryMethodName: 'methodSecurityExpressionHandler',
+    types: const [MethodSecurityExpressionHandler, SmartInitializingSingleton],
     source: _source,
     conditions: const [
       ConditionGroup('$_source.methodSecurityExpressionHandler', [
@@ -141,9 +147,27 @@ final securityCoreAutoConfiguration = <BeanDefinition<Object>>[
       defaultRolePrefix:
           r.optionalDependency<GrantedAuthorityDefaults>()?.rolePrefix ??
           'ROLE_',
-      customizers:
-          r.optionalDependencyList<SecurityExpressionContextCustomizer>() ??
-          const [],
+      // Read at the first expression and at the end of the start: an
+      // extension's beans are not made with the advice.
+      extensions: lazyEvaluationContextExtensions(
+        r.provider<EvaluationContextExtension>(),
+      ),
+    ),
+  ),
+  BeanDefinition<SecurityEvaluationContextExtension>(
+    name: 'securityEvaluationContextExtension',
+    types: const [
+      SecurityEvaluationContextExtension,
+      EvaluationContextExtension,
+    ],
+    source: _source,
+    conditions: const [
+      ConditionGroup('$_source.securityEvaluationContextExtension', [
+        ConditionalOnMissingBean(SecurityEvaluationContextExtension),
+      ]),
+    ],
+    create: (r) => SecurityEvaluationContextExtension(
+      r.provider<MethodSecurityExpressionHandler>().getObject,
     ),
   ),
   BeanDefinition<MethodSecurityInterceptor>(

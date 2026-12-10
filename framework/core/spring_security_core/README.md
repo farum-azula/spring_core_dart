@@ -119,8 +119,16 @@ How the checks run:
   so an annotation is never silently ignored. A bean with such annotations
   that cannot be proxied (a `final` class, for example) fails the startup
   instead of running unchecked.
-- **Parsed at startup.** A typo in an expression stops the application
-  instead of opening the method.
+- **Compiled by the build.** Each expression is compiled to Dart with the
+  method's types (`#order.owner` reads the argument as an `Order`): a
+  misspelt argument or member (`#ordr`, `#order.ownr`) is a build error
+  with a suggestion, and the check runs as plain Dart. What the build does
+  not compile (`hasAnyRole`, `hasPermission`, the members of `principal`,
+  a value of type `Object`) is interpreted at each call and parsed at
+  startup, so a typo there stops the application instead of opening the
+  method. A compiled check that throws is evaluated again by the
+  interpreter, whose answer is final: compiled and interpreted checks
+  grant, deny and fail alike.
 - **Before every other advice.** `@Cacheable`, `@Validated` and the
   application's aspects run only for an authorized call, so a cached result
   is never returned to a caller who may not call the method. `@Retryable`
@@ -137,6 +145,79 @@ How the checks run:
   method fail the startup.
 - **In order:** `@PreFilter`, `@PreAuthorize`, `@Secured`, the JSR-250
   annotation, the method, `@PostFilter`, `@PostAuthorize`.
+
+### Names of your own in expressions
+
+An `EvaluationContextExtension` bean (spring_core_dart's) adds names to the
+expressions of method security, and to every other expression of the
+framework: the cache keys, the queries, the rate limit keys. Its
+`properties` are read and its `functions` called by a bare name, the
+members of its `rootObject` are bare names too, and its `customize` makes
+the members of other classes readable (your principal class, say):
+
+```dart
+import 'package:spring_security_core/spring_security_core.dart';
+
+/// The tenant of the current request; a filter of the application sets it.
+@Component()
+class TenantHolder {
+  String current = 'default';
+}
+
+/// Every expression reads `tenant`, the tenant of the current request.
+@SpelContributes(names: {'tenant'})
+@Component()
+class TenantExtension extends EvaluationContextExtension {
+  TenantExtension(this.holder);
+
+  final TenantHolder holder;
+
+  @override
+  String get extensionId => 'tenancy';
+
+  @override
+  Map<String, Object?> get properties => {'tenant': holder.current};
+}
+
+class Document {
+  Document(this.tenant, this.title);
+
+  final String tenant;
+  final String title;
+}
+
+@Service()
+class DocumentService {
+  final archived = <String>[];
+
+  /// Archives a document of the current tenant only.
+  @PreAuthorize('#document.tenant == tenant')
+  Future<void> archive(Document document) async =>
+      archived.add(document.title);
+}
+```
+
+The same handler built by hand takes the extensions in its constructor:
+
+```dart
+final handler = MethodSecurityExpressionHandler(
+  extensions: [TenantExtension(TenantHolder())],
+);
+```
+
+`@SpelContributes` tells the build that `tenant` is the extension's: an
+expression that uses it is interpreted at each call, the others are still
+compiled, and a misspelt `tenat` is still a build error. Without the
+annotation the build cannot see what `properties` gives, so every name it
+does not know is left to the interpreter; a name the annotation declares
+and the extension does not give stops the start, as does an id that is one
+of its properties (its id here is `tenancy`, not `tenant`, so that a bare
+`tenant` reads the property). An extension may not give
+a name of Spring Security's (`hasRole`, `principal`, `returnObject`, `this`
+and the others of `MethodSecurityExpressionHandler.reservedNames`): the
+build refuses one it sees, and the start one only the extension's values
+show. The extensions are read when the first expression needs them, so the
+beans they depend on are still advised.
 
 ### Roles, authorities and the role hierarchy
 
@@ -291,9 +372,11 @@ in a `@Query`, or in a store's own query such as the Supabase starter's
 `isAuthenticated()` and the other functions of the table above. This is
 Spring Security's `SecurityEvaluationContextExtension` (of
 `spring-security-data`), which Spring Boot registers when Spring Data is
-there too. Neither package depends on the other: the build adds the
-extension, the bean `securityEvaluationContextExtension`, when the
-application has both.
+there too. This package's auto-configuration registers it, the bean
+`securityEvaluationContextExtension`, as an `EvaluationContextExtension`
+of spring_core_dart: the cache keys (`@Cacheable('notes', key:
+'authentication?.name')`) and the rate limit keys read the user the same
+way. Neither package depends on the other.
 
 ```dart
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
@@ -345,32 +428,28 @@ their own rows, and nothing is kept from one call to the next. With no
 user, `authentication` and `principal` are `null` and
 `isAuthenticated()` is `false`. The functions decide as in
 `@PreAuthorize`, with the same `RoleHierarchy`, `GrantedAuthorityDefaults`,
-`PermissionEvaluator` and `SecurityExpressionContextCustomizer` beans
-(Spring Boot's extension uses the defaults).
+`PermissionEvaluator` and `EvaluationContextExtension` beans (Spring
+Boot's extension uses the defaults).
 
 The build compiles `authentication`, `principal`, `hasRole`,
 `hasAuthority`, `isAuthenticated()`, `isFullyAuthenticated()`,
 `isAnonymous()` and `isRememberMe()` into Dart; the any- and all-of
 functions, `hasPermission`, and the members of the `principal` (an
 `Object` to the build) are interpreted at each call. A misspelt name is a
-build error with a suggestion (`'principl'; did you mean 'principal'?`),
-and so is `authentication.name` without `?.`. Without this package, the
-build error says that `authentication` is Spring Security's and which
-dependency gives it.
+build error with a suggestion (`'principl'; did you mean 'principal'?`).
+`authentication` is `null` without a user: `authentication?.name` is
+`null` then, and `authentication.name` fails the call with the
+interpreter's error, as in Spring. Without this package, the build error
+says that `authentication` is Spring Security's and which dependency gives
+it.
 
-The extension is a plain object. A `RepositoryFactory` built by hand takes
-it in its `extensions`, declared as the data starter's extension (what the
-build writes for the bean), and an expression evaluated by hand sees the
-same names:
+The extension is a plain object, whose handler is asked for when an
+expression first needs it. A `RepositoryFactory` built by hand takes it in
+its `extensions`, and an expression evaluated by hand sees the same names:
 
 ```dart
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 import 'package:spring_security_core/spring_security_core.dart';
-
-final class SecurityQueries extends SecurityEvaluationContextExtension
-    implements EvaluationContextExtension {
-  SecurityQueries(super.expressionHandler);
-}
 
 RepositoryFactory notesFactory(
   RelationalMappingContext mappingContext,
@@ -378,12 +457,12 @@ RepositoryFactory notesFactory(
 ) => RepositoryFactory(
   mappingContext: mappingContext,
   converter: EntityConverter(),
-  extensions: [SecurityQueries(expressionHandler)],
+  extensions: [SecurityEvaluationContextExtension(() => expressionHandler)],
 );
 
 Object? evaluate(String expression) {
   final extension = SecurityEvaluationContextExtension(
-    MethodSecurityExpressionHandler(),
+    MethodSecurityExpressionHandler.new,
   );
   final context = StandardEvaluationContext(extension.rootObject);
   extension.customize(context);
@@ -391,14 +470,15 @@ Object? evaluate(String expression) {
 }
 ```
 
-`SecurityEvaluationContextExtension(handler, authentication: user)` gives
-every evaluation that user instead of the current one, as Spring's
+`SecurityEvaluationContextExtension(() => handler, authentication: user)`
+gives every evaluation that user instead of the current one, as Spring's
 constructor with an `Authentication` does. The bean goes with this
 package's auto-configuration, as Spring Boot's goes with
 `SecurityAutoConfiguration`: with `springSecurityCoreAutoConfiguration`
-left out (`spring.autoconfigure.exclude`) and no
-`MethodSecurityExpressionHandler` bean of yours, there is no extension,
-and a query that uses it fails its call, naming it.
+left out (`spring.autoconfigure.exclude`), there is no extension, and a
+query compiled for it stops the start, naming it (the data starter's
+startup checks; without them, its call fails with the interpreter's
+error).
 
 ## The login of a client application
 
@@ -615,12 +695,19 @@ what a single event loop shows.
   `@Introspected`, since there is no reflection.
 - **`SecurityEvaluationContextExtension`** takes the
   `MethodSecurityExpressionHandler`, so the role hierarchy, the role
-  prefix, the permission evaluator and the customizers of `@PreAuthorize`
+  prefix, the permission evaluator and the extensions of `@PreAuthorize`
   apply in queries too; Spring Boot's bean of
   `SecurityDataConfiguration` is made with the defaults. Its root is a
   `MethodSecurityExpressionRoot` (Spring: a `SecurityExpressionRoot`), and
-  the bean is written by the build when the data starter is there (Spring
-  Boot: `@ConditionalOnClass`).
+  this package's auto-configuration registers it whether the data starter
+  is there or not (Spring Boot: `@ConditionalOnClass`), since the cache
+  keys and the rate limit keys read it too.
+- **Method security expressions are compiled by the build** (Spring
+  compiles SpEL to bytecode at run time, and only with its compiler turned
+  on: `spring.expression.compiler.mode`, off by default). An
+  `EvaluationContextExtension` adds names to them, where Spring customizes
+  the `MethodSecurityExpressionHandler` bean; one that gives a name of
+  Spring Security's (`hasRole`) fails the build or the start.
 - **The context is kept per `Zone`**, not per thread.
 - **`Authentication.toBuilder()` has no default** (a Dart interface has
   none): a class that implements `Authentication` directly returns

@@ -119,8 +119,8 @@ const _after = StoreQueryMethod(
   element: ClassType<Book>(),
 );
 
-Object? _doubled(List<Object?> arguments, QueryExpressionContext context) =>
-    '${context.entityName}:${(arguments[0]! as int) * 2}';
+Object? _doubled(SpelInput input) =>
+    '${input.variables['entityName']}:${(input.arguments[0]! as int) * 2}';
 
 const _compiled = StoreQueryMethod(
   'compiled',

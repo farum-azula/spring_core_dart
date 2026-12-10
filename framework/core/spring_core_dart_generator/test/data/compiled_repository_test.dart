@@ -1117,8 +1117,8 @@ static final _viaExpressions = QueryMethod(
   shape: QueryShape.set,
   element: const ClassType<Book>(),
   expressions: [
-    (arguments, context) => (arguments[0] as int) + 1,
-    (arguments, context) => SpelOperations.listElement(arguments, 0),
+    (input) => (input.arguments[0] as int) + 1,
+    (input) => SpelOperations.listElement(input.arguments, 0),
   ],
 );"""),
       );
@@ -2874,8 +2874,8 @@ static final _after = StoreQueryMethod(
   parameters: const [r'title', r'year'],
   element: const ClassType<Book>(),
   expressions: [
-    (arguments, context) => (arguments[1] as int) + 1,
-    (arguments, context) => (arguments[0] as String),
+    (input) => (input.arguments[1] as int) + 1,
+    (input) => (input.arguments[0] as String),
   ],
 );'''),
       );

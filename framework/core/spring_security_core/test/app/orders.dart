@@ -104,6 +104,17 @@ class Reports {
     runs++;
     return 'report $id';
   }
+
+  int ownRuns = 0;
+
+  // The caller's own reports, keyed by the caller as the query of a
+  // repository that reads the user is: one entry for each user.
+  @Cacheable('own-reports', key: "authentication?.name + ':' + #year")
+  String own(int year) {
+    ownRuns++;
+    final name = SecurityContextHolder.getContext().authentication?.name;
+    return 'reports of $name in $year';
+  }
 }
 
 // A bean called from an expression is @Introspected (no reflection).

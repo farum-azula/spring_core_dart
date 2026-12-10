@@ -370,6 +370,11 @@ final cacheAutoConfiguration = <BeanDefinition<Object>>[
       return CacheInterceptor(
         beanFactory: r.dependency<BeanFactory>(),
         introspector: r.dependency<Introspector>(),
+        // Read at the first expression: an extension's beans are not made
+        // with the advice, so the advice wraps them.
+        extensions: lazyEvaluationContextExtensions(
+          r.provider<EvaluationContextExtension>(),
+        ),
         resourceVersion: r.dependency<CacheProperties>().resourceVersion,
       );
     },

@@ -17,6 +17,9 @@ import 'package:spring_core_dart_generator/src/core/builder/package_generation.d
 import 'package:spring_core_dart_generator/src/core/introspection/introspection_emitter.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/introspection_model.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/object_methods/object_methods_model.dart';
+import 'package:spring_core_dart_generator/src/core/spel/member_expressions.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_declarations.dart';
 
 part 'configuration_emitter.dart';
 part 'lookup_emitter.dart';
@@ -838,7 +841,11 @@ class ModuleEmitter {
               : literalList([
                   for (final point in dependencies) _dependency(point, element),
                 ]),
-        'create': _closure(['r'], _creation(bean).code, lambda: true),
+        'create': _closure(
+          ['r'],
+          _checkedContributions(bean, _creation(bean)).code,
+          lambda: true,
+        ),
         'inject': ?injection,
         if (bean.postConstruct.isNotEmpty)
           'postConstruct': _calls(bean.postConstruct, bean),
@@ -1607,8 +1614,88 @@ class ModuleEmitter {
             ]),
         ]),
       if (member.isProtected) 'isProtected': literalTrue,
+      'expressions': ?_expressions(proxy, member, element),
     },
   );
+
+  // The SpEL of [member]'s annotations the scan compiled: a function each
+  // (`_$spel4`), listed for the advice with what it is the expression of.
+  Expression? _expressions(
+    ProxyModel proxy,
+    ProxyMember member,
+    Element element,
+  ) {
+    final compiled = [
+      for (final expression in member.expressions)
+        if (expression.compiled) expression,
+    ];
+    if (compiled.isEmpty) {
+      return null;
+    }
+    return literalConstList([
+      for (final expression in compiled)
+        _compiledExpressions[expression] ??= _compiledExpression(
+          proxy,
+          member,
+          expression,
+          element,
+        ),
+    ]);
+  }
+
+  // One function per expression, also when both the member's signature and
+  // its interface method list it.
+  final _compiledExpressions = Map<MemberExpression, Expression>.identity();
+
+  Expression _compiledExpression(
+    ProxyModel proxy,
+    ProxyMember member,
+    MemberExpression expression,
+    Element element,
+  ) {
+    final use = expression.use;
+    final result = compileSpel(
+      use.expression,
+      memberSpelScope(
+        use,
+        member,
+        target: proxy.targetType,
+        library: proxy.targetType.element.library,
+        beans: expression.beans,
+        cast: (value, type) => value.asA(_anyType(type, element)),
+        contributions: expression.contributions,
+      ),
+    );
+    if (result is! SpelCompiled) {
+      throw StateError(
+        'The expression ${use.shown} of @${use.annotationClass.name} on '
+        '${proxy.targetType.element.name}.${member.name} compiled when the '
+        'bean was scanned, not now.',
+      );
+    }
+    final function = _function(
+      'spel',
+      _objectOrNull,
+      [('input', _spring('SpelInput'))],
+      result.code.code,
+    );
+    return _spring('CompiledExpression').newInstance(
+      [
+        refer(
+          use.annotationClass.name!,
+          _importUrl(
+            use.annotationClass.library.uri,
+            element,
+            name: use.annotationClass.name,
+            declaration: use.annotationClass,
+          ),
+        ),
+        _str(use.attribute),
+        _str(use.expression),
+        function,
+      ],
+    );
+  }
 
   // Type name used in signatures (`execution(int add(int, int))`).
   static bool _sameAnnotations(List<DartObject> a, List<DartObject> b) =>
@@ -1843,7 +1930,7 @@ class ModuleEmitter {
     final element = model.type.element;
     final interfaceType = _type(model.type, element);
     final self = refer(model.className);
-    Expression method(InterfaceMethodModel method) {
+    Expression method(InterfaceMethodModel method, ProxyMember member) {
       final arguments = [
         for (final (index, parameter) in method.parameters.indexed)
           refer('arguments')
@@ -1866,6 +1953,7 @@ class ModuleEmitter {
       return _interfaceProxyMethod(
         method,
         element,
+        expressions: _expressions(model.signatures, member, element),
         call: method.isVoid && !method.isFuture
             ? _closure([
                 'target',
@@ -1884,7 +1972,10 @@ class ModuleEmitter {
             for (final annotation in model.annotations)
               _constant(annotation, element),
           ]),
-        'methods': literalList([for (final m in model.methods) method(m)]),
+        'methods': literalList([
+          for (final (index, m) in model.methods.indexed)
+            method(m, model.signatures.members[index]),
+        ]),
       },
       [interfaceType],
     );
@@ -2016,6 +2107,7 @@ class ModuleEmitter {
   Expression _interfaceProxyMethod(
     InterfaceMethodModel method,
     Element element, {
+    Expression? expressions,
     Expression? call,
   }) => _spring('ProxyMethod').newInstance(
     [_str(method.name)],
@@ -2048,6 +2140,7 @@ class ModuleEmitter {
           for (final annotation in method.annotations)
             _constant(annotation, element),
         ]),
+      'expressions': ?expressions,
       'call': ?call,
     },
   );
@@ -2777,6 +2870,19 @@ class ModuleEmitter {
               ),
     ];
     return checks.isEmpty ? null : checks.reduce((a, b) => a.and(b));
+  }
+
+  // [creation] of an extension of the expressions whose class declares its
+  // names (`@SpelContributes`): through `checkSpelContributions`, which
+  // fails the start when the extension does not give them.
+  Expression _checkedContributions(BeanModel bean, Expression creation) {
+    final declared = spelContributesOf(bean.type.element);
+    if (declared == null || !isEvaluationContextExtension(bean.type)) {
+      return creation;
+    }
+    return _spring(
+      'checkSpelContributions',
+    ).call([creation, _constant(declared, bean.element)]);
   }
 
   // Body of `create: (r) => ...`: a constructor call, a static method call

@@ -5,7 +5,6 @@ import 'package:spring_boot_starter_data/src/exceptions.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
-import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_result_mapper.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
@@ -33,6 +32,18 @@ import 'package:spring_boot_starter_data/src/store/store_query_data_store.dart';
 ///   parameters: [r'tag'],
 ///   element: ClassType<Note>(),
 /// );
+///
+/// // For: @PostgrestQuery('select=*&tag=eq.:#{#tag.name}')
+/// //      Future<List<Note>> byKind(Tag tag);
+/// static final _byKind = StoreQueryMethod(
+///   r'byKind',
+///   const PostgrestQuery(r'select=*&tag=eq.:#{#tag.name}'),
+///   store: r'supabase',
+///   annotationName: r'PostgrestQuery',
+///   parameters: const [r'tag'],
+///   element: const ClassType<Note>(),
+///   expressions: [(input) => (input.arguments[0] as Tag).name],
+/// );
 /// ```
 ///
 /// Spring (Java): the `QueryMethod` a store module's `RepositoryQuery` is
@@ -47,7 +58,11 @@ final class StoreQueryMethod {
   /// `single`) and [element] the type of what one row becomes (the type
   /// itself for a single result); a method that returns nothing
   /// (`Future<void>`) has no [element]. [expressions] are those of the
-  /// text's `:#{...}` places the build compiled.
+  /// text's `:#{...}` places the build compiled (functions of
+  /// `QueryExpressionContext.input`, or written by hand); when one throws,
+  /// the interpreter evaluates the text, and its value or its error is
+  /// the answer. [extensionIds] are the ids of the
+  /// `EvaluationContextExtension`s they read.
   const StoreQueryMethod(
     this.name,
     this.annotation, {
@@ -57,6 +72,7 @@ final class StoreQueryMethod {
     this.shape = QueryShape.list,
     this.element,
     this.expressions = const [],
+    this.extensionIds = const {},
   });
 
   /// The name of the method.
@@ -85,7 +101,12 @@ final class StoreQueryMethod {
   /// (`StoreQueryDataStore.storeQueryExpressions`): the expression the
   /// build compiled to a function, or null for one the starter interprets;
   /// empty when the build compiled none.
-  final List<QueryExpression?> expressions;
+  final List<CompiledExpressionFunction?> expressions;
+
+  /// The ids of the `EvaluationContextExtension`s [expressions] read: the
+  /// startup checks fail the start of an application that has none of one
+  /// of them.
+  final Set<String> extensionIds;
 
   @override
   String toString() => 'StoreQueryMethod($name)';
@@ -239,6 +260,12 @@ final class StoreQuery {
   /// itself, not a `Future`).
   bool get isStream => _method.shape == QueryShape.stream;
 
+  /// The texts of the query's `:#{...}` expressions, in the order of the
+  /// text.
+  Iterable<String> get expressionSources => [
+    for (final expression in _expressions._expressions) expression.source,
+  ];
+
   /// Runs the query with the method's [arguments]: a `Future` of the
   /// result, or for a `Stream` method the stream (which runs the query
   /// when listened to).
@@ -309,12 +336,12 @@ final class _Expressions {
     if (_expressions.isEmpty) {
       return const [];
     }
+    SpelInput? input;
     EvaluationContext? interpreted;
     return [
       for (final expression in _expressions)
         expression.value(
-          arguments,
-          _context,
+          () => input ??= _context.input(arguments),
           () => interpreted ??= _context.evaluationContext(
             arguments,
             parameters: method.parameters,
@@ -327,25 +354,31 @@ final class _Expressions {
 }
 
 // One expression: compiled by the build, or parsed when the repository was
-// created.
+// created. A compiled one that fails is parsed then, and the interpreter's
+// value or error is the answer, as in Spring's mixed compiler mode.
 final class _Expression {
   _Expression(this.source, {this.compiled, this.parsed});
 
   final String source;
-  final QueryExpression? compiled;
-  final Expression? parsed;
+  final CompiledExpressionFunction? compiled;
+  Expression? parsed;
 
   Object? value(
-    List<Object?> arguments,
-    QueryExpressionContext context,
+    SpelInput Function() input,
     EvaluationContext Function() interpreted, {
     required String where,
   }) {
     try {
-      return switch (compiled) {
-        final compiled? => compiled(arguments, context),
-        null => parsed!.getValue(interpreted()),
-      };
+      if (compiled case final compiled?) {
+        try {
+          return compiled(input());
+        } on Object {
+          // The interpreter's answer, below.
+        }
+      }
+      return (parsed ??= StoreQuery._parser.parseExpression(
+        source,
+      )).getValue(interpreted());
     } on Object catch (error) {
       throw InvalidDataAccessApiUsageException(
         '$where: the expression :#{$source} failed: $error',

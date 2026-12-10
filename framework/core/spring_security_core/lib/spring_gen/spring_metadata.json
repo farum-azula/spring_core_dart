@@ -42,7 +42,7 @@
         "springSecurityCoreAutoConfiguration"
       ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
-      "line": 183,
+      "line": 207,
       "injects": [],
       "members": [
         {
@@ -82,7 +82,7 @@
         "springSecurityCoreAutoConfiguration"
       ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
-      "line": 196,
+      "line": 220,
       "injects": [],
       "members": [
         {
@@ -113,7 +113,7 @@
         "springSecurityCoreAutoConfiguration"
       ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
-      "line": 173,
+      "line": 197,
       "injects": [],
       "members": [
         {
@@ -143,7 +143,8 @@
       "name": "methodSecurityExpressionHandler",
       "type": "MethodSecurityExpressionHandler",
       "types": [
-        "MethodSecurityExpressionHandler"
+        "MethodSecurityExpressionHandler",
+        "SmartInitializingSingleton"
       ],
       "scope": "singleton",
       "primary": false,
@@ -156,9 +157,15 @@
         "springSecurityCoreAutoConfiguration"
       ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
-      "line": 124,
+      "line": 129,
       "injects": [],
       "members": [
+        {
+          "name": "afterSingletonsInstantiated",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
         {
           "name": "beanFactory",
           "kind": "field",
@@ -192,11 +199,6 @@
           ]
         },
         {
-          "name": "customizers",
-          "kind": "field",
-          "type": "List<SecurityExpressionContextCustomizer>"
-        },
-        {
           "name": "defaultRolePrefix",
           "kind": "field",
           "type": "String"
@@ -209,6 +211,24 @@
             "String text",
             "StandardEvaluationContext context"
           ]
+        },
+        {
+          "name": "evaluateCall",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "String text",
+            "Object? Function(SpelInput)? compiled",
+            "MethodSecurityExpressionRoot root",
+            "MethodSignature signature",
+            "List<Object?> args",
+            "{StandardEvaluationContext Function()? context}"
+          ]
+        },
+        {
+          "name": "extensions",
+          "kind": "field",
+          "type": "List<EvaluationContextExtension>"
         },
         {
           "name": "introspector",
@@ -256,7 +276,7 @@
         "springSecurityCoreAutoConfiguration"
       ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
-      "line": 149,
+      "line": 173,
       "injects": [],
       "members": [
         {
@@ -314,7 +334,7 @@
         "springSecurityCoreAutoConfiguration"
       ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
-      "line": 157,
+      "line": 181,
       "injects": [],
       "members": [
         {
@@ -372,7 +392,7 @@
         "springSecurityCoreAutoConfiguration"
       ],
       "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
-      "line": 107,
+      "line": 112,
       "injects": [],
       "members": [
         {
@@ -432,6 +452,67 @@
           "name": "maxQueued",
           "kind": "field",
           "type": "int?"
+        }
+      ]
+    },
+    {
+      "name": "securityEvaluationContextExtension",
+      "type": "SecurityEvaluationContextExtension",
+      "types": [
+        "SecurityEvaluationContextExtension",
+        "EvaluationContextExtension"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(SecurityEvaluationContextExtension)"
+      ],
+      "modules": [
+        "springSecurityCoreAutoConfiguration"
+      ],
+      "source": "package:spring_security_core/src/security_core_auto_configuration.dart",
+      "line": 157,
+      "injects": [],
+      "members": [
+        {
+          "name": "authentication",
+          "kind": "field",
+          "type": "Authentication?"
+        },
+        {
+          "name": "customize",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "StandardEvaluationContext context"
+          ]
+        },
+        {
+          "name": "expressionHandler",
+          "kind": "field",
+          "type": "MethodSecurityExpressionHandler"
+        },
+        {
+          "name": "extensionId",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "functions",
+          "kind": "getter",
+          "type": "Map<String, Object>"
+        },
+        {
+          "name": "properties",
+          "kind": "getter",
+          "type": "Map<String, Object?>"
+        },
+        {
+          "name": "rootObject",
+          "kind": "getter",
+          "type": "MethodSecurityExpressionRoot"
         }
       ]
     }

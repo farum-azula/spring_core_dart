@@ -9,8 +9,9 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_security_core/src/method/annotations.dart' as _i4;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
+import 'package:spring_security_core/src/method/annotations.dart' as _i5;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i4;
 import 'package:spring_security_core/src/security_core_auto_configuration.dart'
     as _i3;
 
@@ -51,6 +52,10 @@ const _$target7 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
+Object? _$spel8(_i1.SpelInput input) =>
+    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel9(_i1.SpelInput input) =>
+    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ROLE_ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/authorities/no_prefix`.
 _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
@@ -94,32 +99,32 @@ _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
         r'role',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke1,
-        annotations: [_i4.PreAuthorize("hasRole('ADMIN')")],
+        annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
       ),
       const _i1.IntrospectedMethod<_i2.Plain>(
         r'rolePrefixed',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke2,
-        annotations: [_i4.PreAuthorize("hasRole('ROLE_ADMIN')")],
+        annotations: [_i5.PreAuthorize("hasRole('ROLE_ADMIN')")],
       ),
       const _i1.IntrospectedMethod<_i2.Plain>(
         r'anyRole',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke3,
-        annotations: [_i4.PreAuthorize("hasAnyRole('AUDITOR', 'ADMIN')")],
+        annotations: [_i5.PreAuthorize("hasAnyRole('AUDITOR', 'ADMIN')")],
       ),
       const _i1.IntrospectedMethod<_i2.Plain>(
         r'allRoles',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke4,
-        annotations: [_i4.PreAuthorize("hasAllRoles('ADMIN', 'AUDITOR')")],
+        annotations: [_i5.PreAuthorize("hasAllRoles('ADMIN', 'AUDITOR')")],
       ),
       const _i1.IntrospectedMethod<_i2.Plain>(
         r'allowed',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke5,
         annotations: [
-          _i4.RolesAllowed([r'ADMIN']),
+          _i5.RolesAllowed([r'ADMIN']),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Plain>(
@@ -127,7 +132,7 @@ _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke6,
         annotations: [
-          _i4.Secured([r'ADMIN']),
+          _i5.Secured([r'ADMIN']),
         ],
       ),
     ],
@@ -138,28 +143,44 @@ _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
           r'role',
           _$target7,
           returnType: r'String',
-          annotations: [_i4.PreAuthorize("hasRole('ADMIN')")],
+          annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i5.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel8,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'rolePrefixed',
           _$target7,
           returnType: r'String',
-          annotations: [_i4.PreAuthorize("hasRole('ROLE_ADMIN')")],
+          annotations: [_i5.PreAuthorize("hasRole('ROLE_ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i5.PreAuthorize,
+              r'value',
+              "hasRole('ROLE_ADMIN')",
+              _$spel9,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'anyRole',
           _$target7,
           returnType: r'String',
-          annotations: [_i4.PreAuthorize("hasAnyRole('AUDITOR', 'ADMIN')")],
+          annotations: [_i5.PreAuthorize("hasAnyRole('AUDITOR', 'ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
         ),
         _i1.MethodSignature.of(
           r'allRoles',
           _$target7,
           returnType: r'String',
-          annotations: [_i4.PreAuthorize("hasAllRoles('ADMIN', 'AUDITOR')")],
+          annotations: [_i5.PreAuthorize("hasAllRoles('ADMIN', 'AUDITOR')")],
           annotationTypes: [r'PreAuthorize'],
         ),
         _i1.MethodSignature.of(
@@ -167,7 +188,7 @@ _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
           _$target7,
           returnType: r'String',
           annotations: [
-            _i4.RolesAllowed([r'ADMIN']),
+            _i5.RolesAllowed([r'ADMIN']),
           ],
           annotationTypes: [r'RolesAllowed'],
         ),
@@ -176,7 +197,7 @@ _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
           _$target7,
           returnType: r'String',
           annotations: [
-            _i4.Secured([r'ADMIN']),
+            _i5.Secured([r'ADMIN']),
           ],
           annotationTypes: [r'Secured'],
         ),

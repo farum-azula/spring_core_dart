@@ -245,6 +245,14 @@ final class DartTypes {
     return current;
   }
 
+  /// Whether [type] is a `Future`, a `FutureOr` or a `Stream` of
+  /// `dart:async` (no class of the workspace of that name): a value an
+  /// expression, which runs synchronously, cannot wait for.
+  bool isAsynchronous(TypeRef? type) =>
+      type != null &&
+      (_futures.contains(type.name) || type.name == 'Stream') &&
+      _declaration(type) == null;
+
   /// The element of a collection; `null` for any other type.
   TypeRef? elementOf(TypeRef? type) =>
       type != null &&

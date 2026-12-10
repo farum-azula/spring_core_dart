@@ -9,9 +9,9 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
 import 'package:spring_boot_starter_cache/src/config/cache_properties.dart'
     as _i1;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i2;
 
 Object? _$get0(_i1.CacheProperties object) => object.type;
 void _$set1(_i1.CacheProperties object, Object? value) =>

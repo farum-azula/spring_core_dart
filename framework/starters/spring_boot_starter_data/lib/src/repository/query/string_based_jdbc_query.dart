@@ -10,7 +10,6 @@ import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/naming_strategy.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/repository/page.dart';
-import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_result_mapper.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_text.dart';
@@ -132,6 +131,13 @@ final class StringBasedJdbcQuery {
 
   // Names the columns of a DTO's properties, as the mapping does.
   final NamingStrategy _naming;
+
+  /// The texts of the query's `:#{...}` expressions, the SQL's then the
+  /// count query's, `${property}` placeholders resolved.
+  Iterable<String> get expressionSources => [
+    ..._main.sources.values,
+    ...?_countStatement?.sources.values,
+  ];
 
   Query get _query => _method.query;
   QueryShape get _shape => _method.shape;
@@ -595,15 +601,24 @@ final class StringBasedJdbcQuery {
       for (final MapEntry(:key, :value) in _parameterNames.entries)
         key: arguments[value],
     };
+    SpelInput? input;
     EvaluationContext? interpreted;
     for (final MapEntry(:key, :value) in statement.sources.entries) {
       try {
-        values[key] = switch (statement.compiled[key]) {
-          final compiled? => compiled(arguments, _expressionContext),
-          _ => statement.parsed[key]!.getValue(
-            interpreted ??= _context(arguments),
-          ),
-        };
+        if (statement.compiled[key] case final compiled?) {
+          try {
+            values[key] = compiled(
+              input ??= _expressionContext.input(arguments),
+            );
+            continue;
+          } on Object {
+            // The interpreter's answer, below: its value or its error, as
+            // in Spring's mixed compiler mode.
+          }
+        }
+        values[key] = statement
+            .expression(key)
+            .getValue(interpreted ??= _context(arguments));
       } on Object catch (error) {
         throw InvalidDataAccessApiUsageException(
           '$_where: the expression :#{$value} failed: $error',
@@ -636,10 +651,10 @@ final class _Statement {
   factory _Statement.compile(
     QueryText text, {
     required String where,
-    required List<QueryExpression?> compiled,
+    required List<CompiledExpressionFunction?> compiled,
     required List<String> problems,
   }) {
-    final ready = <String, QueryExpression>{};
+    final ready = <String, CompiledExpressionFunction>{};
     final parsed = <String, Expression>{};
     for (final (index, MapEntry(:key, :value))
         in text.expressions.entries.indexed) {
@@ -664,8 +679,12 @@ final class _Statement {
   final Map<String, String> sources;
 
   // The expressions the build compiled, by marker.
-  final Map<String, QueryExpression> compiled;
+  final Map<String, CompiledExpressionFunction> compiled;
 
-  // The others, parsed, by marker.
+  // The others, parsed, by marker; a compiled one when its function fails.
   final Map<String, Expression> parsed;
+
+  // The parsed expression of the marker [key].
+  Expression expression(String key) =>
+      parsed[key] ??= _parser.parseExpression(sources[key]!);
 }

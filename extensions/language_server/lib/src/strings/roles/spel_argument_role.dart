@@ -30,6 +30,12 @@ const spelArguments = {
 /// parameter by position.
 final _builtinVariable = RegExp(r'^(root|this|result|[pa]\d+)$');
 
+/// The arguments of the cache annotations evaluated before the method
+/// runs, where `#result` has no value: the build refuses it there.
+const _beforeTheCall = {
+  'Cacheable': {'key', 'condition'},
+};
+
 /// A SpEL argument of a cache annotation ([spelArguments]): `key: '#isbn'`.
 ///
 /// It is highlighted and parsed, and a `#name` in it must be a parameter
@@ -74,6 +80,26 @@ final class SpelArgumentRole extends StringRole {
 
   static List<FormalParameter> _parametersOf(StringContext string) =>
       _methodOf(string)?.parameters?.parameters.toList() ?? const [];
+
+  // `Cacheable.key` for `key:` of a `@Cacheable` (or a `Cacheable(...)` of
+  // `@Caching`), else null.
+  static (String, String)? _attributeOf(StringContext string) {
+    final named = string.literal.parent;
+    if (named is! NamedArgument) {
+      return null;
+    }
+    final callee = switch (named.parent?.parent) {
+      final Annotation annotation => annotationName(annotation),
+      final InstanceCreationExpression creation =>
+        creation.constructorName.type.name.lexeme,
+      final MethodInvocation invocation => switch (invocation.target) {
+        final SimpleIdentifier type => type.name,
+        _ => invocation.methodName.name,
+      },
+      _ => null,
+    };
+    return callee == null ? null : (callee, named.name.lexeme);
+  }
 
   SpelEnv _env(StringContext string) => spelEnvOf(
     SpelMethod(
@@ -185,9 +211,11 @@ final class SpelArgumentRole extends StringRole {
     final parameters = {
       for (final parameter in _parametersOf(string)) ?parameter.name?.lexeme,
     };
-    final tokens = _methodOf(string) == null
-        ? const <Token>[]
-        : Tokenizer(expression).process();
+    final attribute = _attributeOf(string);
+    final beforeTheCall =
+        attribute != null &&
+        (_beforeTheCall[attribute.$1]?.contains(attribute.$2) ?? false);
+    final tokens = Tokenizer(expression).process();
     for (var i = 1; i < tokens.length; i++) {
       final token = tokens[i];
       if (token.kind != TokenKind.identifier ||
@@ -195,7 +223,25 @@ final class SpelArgumentRole extends StringRole {
         continue;
       }
       final name = expression.substring(token.start, token.end);
-      if (parameters.contains(name) || _builtinVariable.hasMatch(name)) {
+      if (name == 'result' && beforeTheCall) {
+        problems.add(
+          Problem(
+            model.locations.rangeOf(
+              string.file,
+              start + token.start - 1,
+              start + token.end,
+            ),
+            "'#result' has no value in @${attribute.$1}.${attribute.$2}: it "
+            'is evaluated before the method runs, and the build fails. '
+            'Read the result in unless.',
+            error: true,
+          ),
+        );
+        continue;
+      }
+      if (_methodOf(string) == null ||
+          parameters.contains(name) ||
+          _builtinVariable.hasMatch(name)) {
         continue;
       }
       final known = parameters.isEmpty
@@ -223,6 +269,22 @@ final class SpelArgumentRole extends StringRole {
           range,
           issue.message,
           fixes: Fix.suggesting(range, issue.guess),
+        ),
+      );
+    }
+    for (final issue in model.spelPaths.asynchronousIssues(
+      expression,
+      _env(string),
+    )) {
+      problems.add(
+        Problem(
+          model.locations.rangeOf(
+            string.file,
+            start + issue.start,
+            start + issue.end,
+          ),
+          issue.message,
+          error: true,
         ),
       );
     }

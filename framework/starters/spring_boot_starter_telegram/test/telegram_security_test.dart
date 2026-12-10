@@ -62,7 +62,7 @@ void main() {
       client: client,
       directory: directory,
       expressions: MethodSecurityExpressionHandler(
-        customizers: [TelegramSecurityExpressions(() => directory)],
+        extensions: [TelegramEvaluationContextExtension(() => directory)],
       ),
       argumentResolvers: const [BotSecurityArgumentResolver()],
       interceptors: [

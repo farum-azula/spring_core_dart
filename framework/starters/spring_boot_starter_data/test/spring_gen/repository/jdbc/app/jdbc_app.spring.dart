@@ -1393,7 +1393,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     ),
     parameters: const [r'book'],
     element: const _i1.ClassType<_i4.Book>(),
-    expressions: [(arguments, context) => (arguments[0] as _i4.Book).title],
+    expressions: [(input) => (input.arguments[0] as _i4.Book).title],
   );
 
   static final _byFirstArgument = _i3.QueryMethod(
@@ -1402,7 +1402,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     parameters: const [r'year'],
     element: const _i1.ClassType<_i4.Book>(),
     expressions: [
-      (arguments, context) => _i1.SpelOperations.listElement(arguments, 0),
+      (input) => _i1.SpelOperations.listElement(input.arguments, 0),
     ],
   );
 
@@ -1413,7 +1413,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     ),
     element: const _i1.ClassType<_i4.Book>(),
     expressions: [
-      (arguments, context) => (context.bean(r'years') as _i4.Years).cutoff,
+      (input) => (input.beans!.getBeanByName(r'years') as _i4.Years).cutoff,
     ],
   );
 
@@ -1425,8 +1425,9 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     parameters: const [r'year'],
     element: const _i1.ClassType<_i4.Book>(),
     expressions: [
-      (arguments, context) =>
-          (context.bean(r'years') as _i4.Years).before((arguments[0] as int)),
+      (input) => (input.beans!.getBeanByName(r'years') as _i4.Years).before(
+        (input.arguments[0] as int),
+      ),
     ],
   );
 
@@ -1437,8 +1438,8 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     ),
     element: const _i1.ClassType<_i4.Book>(),
     expressions: [
-      (arguments, context) =>
-          context.environment!.getProperty('books.cutoff', defaultValue: '0'),
+      (input) =>
+          input.environment!.getProperty('books.cutoff', defaultValue: '0'),
     ],
   );
 
@@ -1450,7 +1451,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     parameters: const [r'year', r'more'],
     element: const _i1.ClassType<_i4.Book>(),
     expressions: [
-      (arguments, context) => (arguments[0] as int) + (arguments[1] as int),
+      (input) => (input.arguments[0] as int) + (input.arguments[1] as int),
     ],
   );
 
@@ -1459,7 +1460,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     const _i7.Query(r'select * from books where title = :#{#year} order by id'),
     parameters: const [r'year'],
     element: const _i1.ClassType<_i4.Book>(),
-    expressions: [(arguments, context) => (arguments[0] as int)],
+    expressions: [(input) => (input.arguments[0] as int)],
   );
 
   static const _viaEntityName = _i3.QueryMethod(

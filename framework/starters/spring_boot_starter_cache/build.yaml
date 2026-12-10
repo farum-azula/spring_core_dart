@@ -1,8 +1,8 @@
 # The generator writes the applications of the examples
 # (example/spring_gen/: example.dart, and without_transactions/ built with
 # spring.cache.transaction-aware: false), the bootstrap of the
-# @SpringBootTest classes of test/build_switch/
-# (test/spring_gen/build_switch/*.test.spring.dart) and, with
+# @SpringBootTest classes of test/build_switch/ and test/declarative/
+# (test/spring_gen/<directory>/*.test.spring.dart) and, with
 # `spring_properties`, the binding of the typed properties
 # (lib/src/config/); the rest of the package is written by hand.
 targets:
@@ -14,4 +14,4 @@ targets:
         enabled: true
         generate_for: [lib/src/config/**]
       spring_core_dart_generator:spring_test:
-        generate_for: [test/build_switch/**]
+        generate_for: [test/build_switch/**, test/declarative/**]

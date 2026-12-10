@@ -48,11 +48,11 @@ class TelegramSecurityConfiguration {
     TelegramChatDirectory directory,
   ) => ChatAdministratorsPreload(directory);
 
-  /// The properties of a `TelegramUser` and `isChatAdmin()` in `from:`
-  /// and `@PreAuthorize`; the directory is made when an expression first
-  /// needs it, not with method security.
+  /// The properties of a `TelegramUser` and `isChatAdmin()` in `from:`,
+  /// `@PreAuthorize` and the other expressions; the directory is made when
+  /// an expression first needs it, not with method security.
   @Bean()
-  TelegramSecurityExpressions telegramSecurityExpressions(
+  TelegramEvaluationContextExtension telegramEvaluationContextExtension(
     ObjectProvider<TelegramChatDirectory> directory,
-  ) => TelegramSecurityExpressions(directory.getObject);
+  ) => TelegramEvaluationContextExtension(directory.getObject);
 }

@@ -25,7 +25,7 @@ QueryMethod query(
   TypeInfo<Object?> element = book,
   QueryShape shape = QueryShape.list,
   Map<String, Type> entities = const {},
-  List<QueryExpression?> expressions = const [],
+  List<CompiledExpressionFunction?> expressions = const [],
 }) => QueryMethod(
   'find',
   Query(sql),
@@ -265,7 +265,7 @@ void main() {
   test(
     'the compiled expressions are as many as the markers',
     () => run(() async {
-      Object? one(List<Object?> arguments, QueryExpressionContext context) => 1;
+      Object? one(SpelInput input) => 1;
       expect(
         () => create([
           query(

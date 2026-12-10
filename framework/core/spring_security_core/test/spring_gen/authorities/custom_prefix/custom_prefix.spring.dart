@@ -9,11 +9,12 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 import 'package:spring_security_core/src/authorization/authorization_manager.dart'
     as _i2;
 import 'package:spring_security_core/src/core/authority.dart' as _i3;
-import 'package:spring_security_core/src/method/annotations.dart' as _i6;
+import 'package:spring_security_core/src/method/annotations.dart' as _i7;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i6;
 import 'package:spring_security_core/src/security_core_auto_configuration.dart'
     as _i5;
 
@@ -65,6 +66,12 @@ const _$target8 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
+Object? _$spel9(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('MEMBER');
+Object? _$spel10(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('GROUP_MEMBER');
+Object? _$spel11(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ROLE_MEMBER');
 
 /// Beans found by `@ComponentScan` in `test/authorities/custom_prefix`.
 _i1.BeanModule get $customPrefixBeans => _i1.BeanModule(r'customPrefixBeans', [
@@ -141,38 +148,38 @@ _i1.BeanModule get $customPrefixBeans => _i1.BeanModule(r'customPrefixBeans', [
         r'member',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke2,
-        annotations: [_i6.PreAuthorize("hasRole('MEMBER')")],
+        annotations: [_i7.PreAuthorize("hasRole('MEMBER')")],
       ),
       const _i1.IntrospectedMethod<_i4.Groups>(
         r'prefixed',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke3,
-        annotations: [_i6.PreAuthorize("hasRole('GROUP_MEMBER')")],
+        annotations: [_i7.PreAuthorize("hasRole('GROUP_MEMBER')")],
       ),
       const _i1.IntrospectedMethod<_i4.Groups>(
         r'rolePrefixed',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke4,
-        annotations: [_i6.PreAuthorize("hasRole('ROLE_MEMBER')")],
+        annotations: [_i7.PreAuthorize("hasRole('ROLE_MEMBER')")],
       ),
       const _i1.IntrospectedMethod<_i4.Groups>(
         r'anyRole',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke5,
-        annotations: [_i6.PreAuthorize("hasAnyRole('NOBODY', 'MEMBER')")],
+        annotations: [_i7.PreAuthorize("hasAnyRole('NOBODY', 'MEMBER')")],
       ),
       const _i1.IntrospectedMethod<_i4.Groups>(
         r'allRoles',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke6,
-        annotations: [_i6.PreAuthorize("hasAllRoles('ADMIN', 'MEMBER')")],
+        annotations: [_i7.PreAuthorize("hasAllRoles('ADMIN', 'MEMBER')")],
       ),
       const _i1.IntrospectedMethod<_i4.Groups>(
         r'allowed',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke7,
         annotations: [
-          _i6.RolesAllowed([r'MEMBER']),
+          _i7.RolesAllowed([r'MEMBER']),
         ],
       ),
     ],
@@ -183,35 +190,59 @@ _i1.BeanModule get $customPrefixBeans => _i1.BeanModule(r'customPrefixBeans', [
           r'member',
           _$target8,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasRole('MEMBER')")],
+          annotations: [_i7.PreAuthorize("hasRole('MEMBER')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('MEMBER')",
+              _$spel9,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'prefixed',
           _$target8,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasRole('GROUP_MEMBER')")],
+          annotations: [_i7.PreAuthorize("hasRole('GROUP_MEMBER')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('GROUP_MEMBER')",
+              _$spel10,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'rolePrefixed',
           _$target8,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasRole('ROLE_MEMBER')")],
+          annotations: [_i7.PreAuthorize("hasRole('ROLE_MEMBER')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('ROLE_MEMBER')",
+              _$spel11,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'anyRole',
           _$target8,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasAnyRole('NOBODY', 'MEMBER')")],
+          annotations: [_i7.PreAuthorize("hasAnyRole('NOBODY', 'MEMBER')")],
           annotationTypes: [r'PreAuthorize'],
         ),
         _i1.MethodSignature.of(
           r'allRoles',
           _$target8,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasAllRoles('ADMIN', 'MEMBER')")],
+          annotations: [_i7.PreAuthorize("hasAllRoles('ADMIN', 'MEMBER')")],
           annotationTypes: [r'PreAuthorize'],
         ),
         _i1.MethodSignature.of(
@@ -219,7 +250,7 @@ _i1.BeanModule get $customPrefixBeans => _i1.BeanModule(r'customPrefixBeans', [
           _$target8,
           returnType: r'String',
           annotations: [
-            _i6.RolesAllowed([r'MEMBER']),
+            _i7.RolesAllowed([r'MEMBER']),
           ],
           annotationTypes: [r'RolesAllowed'],
         ),

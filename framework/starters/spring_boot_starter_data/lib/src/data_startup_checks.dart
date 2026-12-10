@@ -1,5 +1,6 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/data_failure_analyzer.dart';
+import 'package:spring_boot_starter_data/src/repository/repository_validator.dart';
 import 'package:spring_boot_starter_data/src/transaction/transaction_interceptor.dart';
 import 'package:spring_boot_starter_data/src/transaction/transaction_validator.dart';
 
@@ -15,7 +16,11 @@ const _dataSource = 'package:spring_boot_starter_data#DataAutoConfiguration';
 ///   the method's first call;
 /// - `dataFailureAnalyzer` — explains the startup failures of a database
 ///   (see [DataFailureAnalyzer]); without it the failure is reported as it
-///   was thrown.
+///   was thrown;
+/// - `queryExtensionValidator` — fails the creation of a repository whose
+///   compiled query expressions read an `EvaluationContextExtension` the
+///   application does not have (see [QueryExtensionValidator]); without it
+///   such an expression fails at its call.
 ///
 /// The validator only with a [TransactionInterceptor] (the main module's,
 /// unless that is excluded). No other bean depends on them. They keep the
@@ -41,5 +46,12 @@ final dataStartupChecks = <BeanDefinition<Object>>[
     source: 'package:spring_boot_starter_data#DataSourceAutoConfiguration',
     conditions: const [startupChecksEnabled],
     create: (_) => const DataFailureAnalyzer(),
+  ),
+  BeanDefinition<QueryExtensionValidator>(
+    name: 'queryExtensionValidator',
+    types: const [QueryExtensionValidator, RepositoryValidator],
+    source: _dataSource,
+    conditions: const [startupChecksEnabled],
+    create: (_) => const QueryExtensionValidator(),
   ),
 ];

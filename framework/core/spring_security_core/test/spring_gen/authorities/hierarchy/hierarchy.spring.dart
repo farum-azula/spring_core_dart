@@ -9,11 +9,12 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 import 'package:spring_security_core/src/authorization/authorization_manager.dart'
     as _i3;
 import 'package:spring_security_core/src/core/authority.dart' as _i4;
-import 'package:spring_security_core/src/method/annotations.dart' as _i6;
+import 'package:spring_security_core/src/method/annotations.dart' as _i7;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i6;
 
 import '../../../authorities/hierarchy/books.dart' as _i2;
 import '../../../authorities/hierarchy/hierarchy.dart' as _i5;
@@ -65,43 +66,76 @@ const _$target17 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke18(_i2.Desk bean, List<Object?> arguments) => bean.purge();
-Object? _$invoke19(_i2.Desk bean, List<Object?> arguments) => bean.status();
-Object? _$invoke20(_i2.Desk bean, List<Object?> arguments) => bean.burn();
-Object? _$invoke21(_i2.Desk bean, List<Object?> arguments) => bean.prefixed();
-Object? _$invoke22(_i2.Desk bean, List<Object?> arguments) => bean.nobody();
-const _$target23 = _i1.AopTarget(
+Object? _$spel18(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasAuthority(
+      'books:write',
+    );
+Object? _$spel19(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasAuthority('books:read');
+Object? _$spel20(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel21(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasAuthority(
+      'books:read',
+    ) &&
+    (input.arguments[0] as String) == 'public';
+Object? _$spel22(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
+    (input.arguments[0] as String) ==
+        (input.root as _i6.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel23(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ROLE_ADMIN');
+Object? _$spel24(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ROLE_ROLE_ADMIN');
+Object? _$spel25(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasAuthority(
+      'FACTOR_PASSWORD',
+    );
+Object? _$spel26(_i1.SpelInput input) => 'granted';
+Object? _$spel27(_i1.SpelInput input) => null;
+Object? _$invoke28(_i2.Desk bean, List<Object?> arguments) => bean.purge();
+Object? _$invoke29(_i2.Desk bean, List<Object?> arguments) => bean.status();
+Object? _$invoke30(_i2.Desk bean, List<Object?> arguments) => bean.burn();
+Object? _$invoke31(_i2.Desk bean, List<Object?> arguments) => bean.prefixed();
+Object? _$invoke32(_i2.Desk bean, List<Object?> arguments) => bean.nobody();
+const _$target33 = _i1.AopTarget(
   r'Desk',
   types: [r'Desk'],
   annotations: [
     _i1.Service(),
-    _i6.RolesAllowed([r'EDITOR']),
+    _i7.RolesAllowed([r'EDITOR']),
   ],
   annotationTypes: [r'Service', r'RolesAllowed'],
 );
-Object? _$invoke24(_i2.Vault bean, List<Object?> arguments) => bean.peek();
-Object? _$invoke25(_i2.Vault bean, List<Object?> arguments) => bean.take();
-const _$target26 = _i1.AopTarget(
+Object? _$invoke34(_i2.Vault bean, List<Object?> arguments) => bean.peek();
+Object? _$invoke35(_i2.Vault bean, List<Object?> arguments) => bean.take();
+const _$target36 = _i1.AopTarget(
   r'Vault',
   types: [r'Vault'],
-  annotations: [_i1.Service(), _i6.DenyAll()],
+  annotations: [_i1.Service(), _i7.DenyAll()],
   annotationTypes: [r'Service', r'DenyAll'],
 );
-Object? _$invoke27(_i2.Mixed bean, List<Object?> arguments) => bean.audited();
-Object? _$invoke28(_i2.Mixed bean, List<Object?> arguments) => bean.open();
-const _$target29 = _i1.AopTarget(
+Object? _$invoke37(_i2.Mixed bean, List<Object?> arguments) => bean.audited();
+Object? _$invoke38(_i2.Mixed bean, List<Object?> arguments) => bean.open();
+const _$target39 = _i1.AopTarget(
   r'Mixed',
   types: [r'Mixed'],
-  annotations: [_i1.Service(), _i6.PreAuthorize("hasRole('ADMIN')")],
+  annotations: [_i1.Service(), _i7.PreAuthorize("hasRole('ADMIN')")],
   annotationTypes: [r'Service', r'PreAuthorize'],
 );
-const _$target30 = _i1.AopTarget(
+Object? _$spel40(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel41(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel42(_i1.SpelInput input) =>
+    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
+const _$target43 = _i1.AopTarget(
   r'Archive',
   types: [r'Archive', r'GuardedBase'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-const _$target31 = _i1.AopTarget(
+const _$target44 = _i1.AopTarget(
   r'RoleHierarchyImpl',
   types: [r'RoleHierarchyImpl', r'RoleHierarchy'],
 );
@@ -117,34 +151,34 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
         r'write',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke0,
-        annotations: [_i6.PreAuthorize("hasAuthority('books:write')")],
+        annotations: [_i7.PreAuthorize("hasAuthority('books:write')")],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'securedWrite',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke1,
         annotations: [
-          _i6.Secured([r'books:write']),
+          _i7.Secured([r'books:write']),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'read',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke2,
-        annotations: [_i6.PreAuthorize("hasAuthority('books:read')")],
+        annotations: [_i7.PreAuthorize("hasAuthority('books:read')")],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'admin',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke3,
-        annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+        annotations: [_i7.PreAuthorize("hasRole('ADMIN')")],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'audit',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke4,
         annotations: [
-          _i6.Secured([r'ROLE_AUDITOR', r'books:write']),
+          _i7.Secured([r'ROLE_AUDITOR', r'books:write']),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
@@ -152,7 +186,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke5,
         annotations: [
-          _i6.PreAuthorize("hasAnyAuthority('books:audit', 'books:write')"),
+          _i7.PreAuthorize("hasAnyAuthority('books:audit', 'books:write')"),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
@@ -160,14 +194,14 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke6,
         annotations: [
-          _i6.PreAuthorize("hasAllAuthorities('books:read', 'books:write')"),
+          _i7.PreAuthorize("hasAllAuthorities('books:read', 'books:write')"),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'allRoles',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke7,
-        annotations: [_i6.PreAuthorize("hasAllRoles('EDITOR', 'AUDITOR')")],
+        annotations: [_i7.PreAuthorize("hasAllRoles('EDITOR', 'AUDITOR')")],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'shelf',
@@ -182,7 +216,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke8,
         annotations: [
-          _i6.PreAuthorize("hasAuthority('books:read') and #shelf == 'public'"),
+          _i7.PreAuthorize("hasAuthority('books:read') and #shelf == 'public'"),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
@@ -198,51 +232,51 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke9,
         annotations: [
-          _i6.PreAuthorize("hasRole('ADMIN') or #owner == authentication.name"),
+          _i7.PreAuthorize("hasRole('ADMIN') or #owner == authentication.name"),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'prefixed',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke10,
-        annotations: [_i6.PreAuthorize("hasRole('ROLE_ADMIN')")],
+        annotations: [_i7.PreAuthorize("hasRole('ROLE_ADMIN')")],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'doublePrefixed',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke11,
-        annotations: [_i6.PreAuthorize("hasRole('ROLE_ROLE_ADMIN')")],
+        annotations: [_i7.PreAuthorize("hasRole('ROLE_ROLE_ADMIN')")],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'prefixedAll',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke12,
-        annotations: [_i6.PreAuthorize("hasAllRoles('ROLE_ADMIN')")],
+        annotations: [_i7.PreAuthorize("hasAllRoles('ROLE_ADMIN')")],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'factor',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke13,
-        annotations: [_i6.PreAuthorize("hasAuthority('FACTOR_PASSWORD')")],
+        annotations: [_i7.PreAuthorize("hasAuthority('FACTOR_PASSWORD')")],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'notBoolean',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke14,
-        annotations: [_i6.PreAuthorize("'granted'")],
+        annotations: [_i7.PreAuthorize("'granted'")],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'nullResult',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke15,
-        annotations: [_i6.PreAuthorize(r'null')],
+        annotations: [_i7.PreAuthorize(r'null')],
       ),
       const _i1.IntrospectedMethod<_i2.Books>(
         r'failing',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke16,
         annotations: [
-          _i6.PreAuthorize("@nowhere.allows() or hasRole('ADMIN')"),
+          _i7.PreAuthorize("@nowhere.allows() or hasRole('ADMIN')"),
         ],
       ),
     ],
@@ -253,15 +287,23 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
           r'write',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasAuthority('books:write')")],
+          annotations: [_i7.PreAuthorize("hasAuthority('books:write')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasAuthority('books:write')",
+              _$spel18,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'securedWrite',
           _$target17,
           returnType: r'String',
           annotations: [
-            _i6.Secured([r'books:write']),
+            _i7.Secured([r'books:write']),
           ],
           annotationTypes: [r'Secured'],
         ),
@@ -269,22 +311,38 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
           r'read',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasAuthority('books:read')")],
+          annotations: [_i7.PreAuthorize("hasAuthority('books:read')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasAuthority('books:read')",
+              _$spel19,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'admin',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+          annotations: [_i7.PreAuthorize("hasRole('ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel20,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'audit',
           _$target17,
           returnType: r'String',
           annotations: [
-            _i6.Secured([r'ROLE_AUDITOR', r'books:write']),
+            _i7.Secured([r'ROLE_AUDITOR', r'books:write']),
           ],
           annotationTypes: [r'Secured'],
         ),
@@ -293,7 +351,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
           _$target17,
           returnType: r'String',
           annotations: [
-            _i6.PreAuthorize("hasAnyAuthority('books:audit', 'books:write')"),
+            _i7.PreAuthorize("hasAnyAuthority('books:audit', 'books:write')"),
           ],
           annotationTypes: [r'PreAuthorize'],
         ),
@@ -302,7 +360,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
           _$target17,
           returnType: r'String',
           annotations: [
-            _i6.PreAuthorize("hasAllAuthorities('books:read', 'books:write')"),
+            _i7.PreAuthorize("hasAllAuthorities('books:read', 'books:write')"),
           ],
           annotationTypes: [r'PreAuthorize'],
         ),
@@ -310,7 +368,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
           r'allRoles',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasAllRoles('EDITOR', 'AUDITOR')")],
+          annotations: [_i7.PreAuthorize("hasAllRoles('EDITOR', 'AUDITOR')")],
           annotationTypes: [r'PreAuthorize'],
         ),
         _i1.MethodSignature.of(
@@ -320,11 +378,19 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'shelf'],
           annotations: [
-            _i6.PreAuthorize(
+            _i7.PreAuthorize(
               "hasAuthority('books:read') and #shelf == 'public'",
             ),
           ],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasAuthority('books:read') and #shelf == 'public'",
+              _$spel21,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'own',
@@ -333,60 +399,108 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'owner'],
           annotations: [
-            _i6.PreAuthorize(
+            _i7.PreAuthorize(
               "hasRole('ADMIN') or #owner == authentication.name",
             ),
           ],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN') or #owner == authentication.name",
+              _$spel22,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'prefixed',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasRole('ROLE_ADMIN')")],
+          annotations: [_i7.PreAuthorize("hasRole('ROLE_ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('ROLE_ADMIN')",
+              _$spel23,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'doublePrefixed',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasRole('ROLE_ROLE_ADMIN')")],
+          annotations: [_i7.PreAuthorize("hasRole('ROLE_ROLE_ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('ROLE_ROLE_ADMIN')",
+              _$spel24,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'prefixedAll',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasAllRoles('ROLE_ADMIN')")],
+          annotations: [_i7.PreAuthorize("hasAllRoles('ROLE_ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
         ),
         _i1.MethodSignature.of(
           r'factor',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("hasAuthority('FACTOR_PASSWORD')")],
+          annotations: [_i7.PreAuthorize("hasAuthority('FACTOR_PASSWORD')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasAuthority('FACTOR_PASSWORD')",
+              _$spel25,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'notBoolean',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize("'granted'")],
+          annotations: [_i7.PreAuthorize("'granted'")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "'granted'",
+              _$spel26,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'nullResult',
           _$target17,
           returnType: r'String',
-          annotations: [_i6.PreAuthorize(r'null')],
+          annotations: [_i7.PreAuthorize(r'null')],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              r'null',
+              _$spel27,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'failing',
           _$target17,
           returnType: r'String',
           annotations: [
-            _i6.PreAuthorize("@nowhere.allows() or hasRole('ADMIN')"),
+            _i7.PreAuthorize("@nowhere.allows() or hasRole('ADMIN')"),
           ],
           annotationTypes: [r'PreAuthorize'],
         ),
@@ -402,82 +516,82 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
       const _i1.IntrospectedMethod<_i2.Desk>(
         r'purge',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke18,
+        invoke: _$invoke28,
         annotations: [
-          _i6.RolesAllowed([r'ADMIN']),
+          _i7.RolesAllowed([r'ADMIN']),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Desk>(
         r'status',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke19,
-        annotations: [_i6.PermitAll()],
+        invoke: _$invoke29,
+        annotations: [_i7.PermitAll()],
       ),
       const _i1.IntrospectedMethod<_i2.Desk>(
         r'burn',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke20,
-        annotations: [_i6.DenyAll()],
+        invoke: _$invoke30,
+        annotations: [_i7.DenyAll()],
       ),
       const _i1.IntrospectedMethod<_i2.Desk>(
         r'prefixed',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke21,
+        invoke: _$invoke31,
         annotations: [
-          _i6.RolesAllowed([r'ROLE_EDITOR']),
+          _i7.RolesAllowed([r'ROLE_EDITOR']),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Desk>(
         r'nobody',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke22,
-        annotations: [_i6.RolesAllowed(<String>[])],
+        invoke: _$invoke32,
+        annotations: [_i7.RolesAllowed(<String>[])],
       ),
     ],
     annotations: const [
       _i1.Service(),
-      _i6.RolesAllowed([r'EDITOR']),
+      _i7.RolesAllowed([r'EDITOR']),
     ],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
-        _i1.MethodSignature.of(r'edit', _$target23, returnType: r'String'),
+        _i1.MethodSignature.of(r'edit', _$target33, returnType: r'String'),
         _i1.MethodSignature.of(
           r'purge',
-          _$target23,
+          _$target33,
           returnType: r'String',
           annotations: [
-            _i6.RolesAllowed([r'ADMIN']),
+            _i7.RolesAllowed([r'ADMIN']),
           ],
           annotationTypes: [r'RolesAllowed'],
         ),
         _i1.MethodSignature.of(
           r'status',
-          _$target23,
+          _$target33,
           returnType: r'String',
-          annotations: [_i6.PermitAll()],
+          annotations: [_i7.PermitAll()],
           annotationTypes: [r'PermitAll'],
         ),
         _i1.MethodSignature.of(
           r'burn',
-          _$target23,
+          _$target33,
           returnType: r'String',
-          annotations: [_i6.DenyAll()],
+          annotations: [_i7.DenyAll()],
           annotationTypes: [r'DenyAll'],
         ),
         _i1.MethodSignature.of(
           r'prefixed',
-          _$target23,
+          _$target33,
           returnType: r'String',
           annotations: [
-            _i6.RolesAllowed([r'ROLE_EDITOR']),
+            _i7.RolesAllowed([r'ROLE_EDITOR']),
           ],
           annotationTypes: [r'RolesAllowed'],
         ),
         _i1.MethodSignature.of(
           r'nobody',
-          _$target23,
+          _$target33,
           returnType: r'String',
-          annotations: [_i6.RolesAllowed(<String>[])],
+          annotations: [_i7.RolesAllowed(<String>[])],
           annotationTypes: [r'RolesAllowed'],
         ),
       ],
@@ -492,35 +606,35 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
       const _i1.IntrospectedMethod<_i2.Vault>(
         r'peek',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke24,
-        annotations: [_i6.PermitAll()],
+        invoke: _$invoke34,
+        annotations: [_i7.PermitAll()],
       ),
       const _i1.IntrospectedMethod<_i2.Vault>(
         r'take',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke25,
+        invoke: _$invoke35,
         annotations: [
-          _i6.RolesAllowed([r'ADMIN']),
+          _i7.RolesAllowed([r'ADMIN']),
         ],
       ),
     ],
-    annotations: const [_i1.Service(), _i6.DenyAll()],
+    annotations: const [_i1.Service(), _i7.DenyAll()],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
-        _i1.MethodSignature.of(r'open', _$target26, returnType: r'String'),
+        _i1.MethodSignature.of(r'open', _$target36, returnType: r'String'),
         _i1.MethodSignature.of(
           r'peek',
-          _$target26,
+          _$target36,
           returnType: r'String',
-          annotations: [_i6.PermitAll()],
+          annotations: [_i7.PermitAll()],
           annotationTypes: [r'PermitAll'],
         ),
         _i1.MethodSignature.of(
           r'take',
-          _$target26,
+          _$target36,
           returnType: r'String',
           annotations: [
-            _i6.RolesAllowed([r'ADMIN']),
+            _i7.RolesAllowed([r'ADMIN']),
           ],
           annotationTypes: [r'RolesAllowed'],
         ),
@@ -536,38 +650,66 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
       const _i1.IntrospectedMethod<_i2.Mixed>(
         r'audited',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke27,
+        invoke: _$invoke37,
         annotations: [
-          _i6.Secured([r'ROLE_AUDITOR']),
+          _i7.Secured([r'ROLE_AUDITOR']),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.Mixed>(
         r'open',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke28,
-        annotations: [_i6.PermitAll()],
+        invoke: _$invoke38,
+        annotations: [_i7.PermitAll()],
       ),
     ],
-    annotations: const [_i1.Service(), _i6.PreAuthorize("hasRole('ADMIN')")],
+    annotations: const [_i1.Service(), _i7.PreAuthorize("hasRole('ADMIN')")],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
         _i1.MethodSignature.of(
           r'audited',
-          _$target29,
+          _$target39,
           returnType: r'String',
           annotations: [
-            _i6.Secured([r'ROLE_AUDITOR']),
+            _i7.Secured([r'ROLE_AUDITOR']),
           ],
           annotationTypes: [r'Secured'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel40,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'open',
-          _$target29,
+          _$target39,
           returnType: r'String',
-          annotations: [_i6.PermitAll()],
+          annotations: [_i7.PermitAll()],
           annotationTypes: [r'PermitAll'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel41,
+            ),
+          ],
         ),
-        _i1.MethodSignature.of(r'plain', _$target29, returnType: r'String'),
+        _i1.MethodSignature.of(
+          r'plain',
+          _$target39,
+          returnType: r'String',
+          expressions: [
+            _i1.CompiledExpression(
+              _i7.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel42,
+            ),
+          ],
+        ),
       ],
       create: (target, invoker) => _$MixedProxy((target as _i2.Mixed), invoker),
     ),
@@ -582,22 +724,22 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
       signatures: const [
         _i1.MethodSignature.of(
           r'browse',
-          _$target30,
+          _$target43,
           returnType: r'String',
           superclassAnnotations: [
             [
-              _i6.RolesAllowed([r'ADMIN']),
+              _i7.RolesAllowed([r'ADMIN']),
             ],
           ],
         ),
         _i1.MethodSignature.of(
           r'guarded',
-          _$target30,
+          _$target43,
           declaringType: r'GuardedBase',
           returnType: r'String',
           implementingTypes: [r'GuardedBase'],
           implementingTypeAnnotations: [
-            _i6.RolesAllowed([r'ADMIN']),
+            _i7.RolesAllowed([r'ADMIN']),
           ],
           implementingTypeAnnotationTypes: [r'RolesAllowed'],
         ),
@@ -632,7 +774,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
       signatures: const [
         _i1.MethodSignature.of(
           r'getReachableGrantedAuthorities',
-          _$target31,
+          _$target44,
           declaringType: r'RoleHierarchy',
           returnType: r'List',
           parameterTypes: [r'Iterable'],

@@ -11,22 +11,24 @@
 
 import 'dart:async' as _i3;
 
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i10;
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
-import 'package:spring_boot_dart/src/runners.dart' as _i7;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i12;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i4;
+import 'package:spring_boot_dart/src/runners.dart' as _i9;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
-    as _i4;
-import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i11;
-import 'package:spring_security_core/spring_auto_configuration.dart' as _i12;
-import 'package:spring_security_core/src/authentication/authentication_manager.dart'
-    as _i8;
-import 'package:spring_security_core/src/method/annotations.dart' as _i6;
-import 'package:spring_security_core/src/userdetails/user_details_service.dart'
     as _i5;
+import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
+    as _i13;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i2;
+import 'package:spring_security_core/spring_auto_configuration.dart' as _i14;
+import 'package:spring_security_core/src/authentication/authentication_manager.dart'
+    as _i10;
+import 'package:spring_security_core/src/method/annotations.dart' as _i8;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i7;
+import 'package:spring_security_core/src/userdetails/user_details_service.dart'
+    as _i6;
 
 import '../example.dart' as _i1;
-import 'example.spring.introspection.dart' as _i9;
+import 'example.spring.introspection.dart' as _i11;
 
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
@@ -40,10 +42,10 @@ class _$UserSetupConfiguration extends _i1.UserSetup {
   final _i2.BeanFactory _$beanFactory;
 
   @override
-  _i5.UserDetailsService users() =>
-      (this._$beanFactory.getBeanByName(r'users') as _i5.UserDetailsService);
+  _i6.UserDetailsService users() =>
+      (this._$beanFactory.getBeanByName(r'users') as _i6.UserDetailsService);
 
-  _i5.UserDetailsService _$users(_i2.DependencyResolver r) => super.users();
+  _i6.UserDetailsService _$users(_i2.DependencyResolver r) => super.users();
 }
 
 Object? _$invoke0(_i1.OrderService bean, List<Object?> arguments) =>
@@ -57,7 +59,18 @@ const _$target3 = _i2.AopTarget(
   annotations: [_i2.Service()],
   annotationTypes: [r'Service'],
 );
-const _$knownAdvisors4 = {
+Object? _$spel4(_i2.SpelInput input) =>
+    (input.root as _i7.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
+    (input.arguments[0] as _i1.Order).owner ==
+        (input.root as _i7.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel5(_i2.SpelInput input) =>
+    (input.result as _i1.Order).owner ==
+    (input.root as _i7.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel6(_i2.SpelInput input) =>
+    (input.root as _i7.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
+    (input.element as _i1.Order).owner ==
+        (input.root as _i7.MethodSecurityExpressionRoot).authentication!.name;
+const _$knownAdvisors7 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_logging',
@@ -87,7 +100,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
           isFuture: true,
           invoke: _$invoke0,
           annotations: [
-            _i6.PreAuthorize(
+            _i8.PreAuthorize(
               "hasRole('ADMIN') or #order.owner == authentication.name",
             ),
           ],
@@ -106,7 +119,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
           isFuture: true,
           invoke: _$invoke1,
           annotations: [
-            _i6.PostAuthorize(r'returnObject.owner == authentication.name'),
+            _i8.PostAuthorize(r'returnObject.owner == authentication.name'),
           ],
         ),
         const _i2.IntrospectedMethod<_i1.OrderService>(
@@ -115,7 +128,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
           isFuture: true,
           invoke: _$invoke2,
           annotations: [
-            _i6.PostFilter(
+            _i8.PostFilter(
               "hasRole('ADMIN') or filterObject.owner == authentication.name",
             ),
           ],
@@ -131,11 +144,19 @@ _i2.BeanModule get $application => _i2.BeanModule(
             parameterTypes: [r'Order'],
             parameterNames: [r'order'],
             annotations: [
-              _i6.PreAuthorize(
+              _i8.PreAuthorize(
                 "hasRole('ADMIN') or #order.owner == authentication.name",
               ),
             ],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i2.CompiledExpression(
+                _i8.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN') or #order.owner == authentication.name",
+                _$spel4,
+              ),
+            ],
           ),
           _i2.MethodSignature.of(
             r'find',
@@ -144,20 +165,36 @@ _i2.BeanModule get $application => _i2.BeanModule(
             parameterTypes: [r'String'],
             parameterNames: [r'id'],
             annotations: [
-              _i6.PostAuthorize(r'returnObject.owner == authentication.name'),
+              _i8.PostAuthorize(r'returnObject.owner == authentication.name'),
             ],
             annotationTypes: [r'PostAuthorize'],
+            expressions: [
+              _i2.CompiledExpression(
+                _i8.PostAuthorize,
+                r'value',
+                r'returnObject.owner == authentication.name',
+                _$spel5,
+              ),
+            ],
           ),
           _i2.MethodSignature.of(
             r'all',
             _$target3,
             returnType: r'Future',
             annotations: [
-              _i6.PostFilter(
+              _i8.PostFilter(
                 "hasRole('ADMIN') or filterObject.owner == authentication.name",
               ),
             ],
             annotationTypes: [r'PostFilter'],
+            expressions: [
+              _i2.CompiledExpression(
+                _i8.PostFilter,
+                r'value',
+                "hasRole('ADMIN') or filterObject.owner == authentication.name",
+                _$spel6,
+              ),
+            ],
           ),
         ],
         advise: (bean, invoker) =>
@@ -170,19 +207,19 @@ _i2.BeanModule get $application => _i2.BeanModule(
       create: (r) => _$UserSetupConfiguration(r),
       annotations: const [_i2.Configuration()],
     ),
-    _i2.BeanDefinition<_i5.InMemoryUserDetailsManager>(
+    _i2.BeanDefinition<_i6.InMemoryUserDetailsManager>(
       name: r'users',
       source:
           r'asset:spring_security_core/example/example.dart#UserSetup.users',
       types: const [
-        _i5.InMemoryUserDetailsManager,
-        _i5.UserDetailsManager,
-        _i5.UserDetailsService,
-        _i5.UserDetailsPasswordService,
+        _i6.InMemoryUserDetailsManager,
+        _i6.UserDetailsManager,
+        _i6.UserDetailsService,
+        _i6.UserDetailsPasswordService,
       ],
       factoryBeanName: r'userSetup',
       factoryMethodName: r'users',
-      factoryMethodReturnType: _i5.UserDetailsService,
+      factoryMethodReturnType: _i6.UserDetailsService,
       dependencies: const [
         _i2.Dependency(_i1.UserSetup, qualifier: r'userSetup'),
       ],
@@ -190,22 +227,22 @@ _i2.BeanModule get $application => _i2.BeanModule(
           ((r.dependency<_i1.UserSetup>(
                 qualifier: r'userSetup',
               ) as _$UserSetupConfiguration)._$users(r)
-              as _i5.InMemoryUserDetailsManager),
+              as _i6.InMemoryUserDetailsManager),
       annotations: const [_i2.Bean()],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i2.BeanDefinition<_i1.SecurityTour>(
       name: r'securityTour',
       source: r'asset:spring_security_core/example/example.dart#SecurityTour',
-      types: const [_i1.SecurityTour, _i7.CommandLineRunner],
+      types: const [_i1.SecurityTour, _i9.CommandLineRunner],
       dependencies: const [
-        _i2.Dependency(_i8.AuthenticationManager, name: r'manager'),
+        _i2.Dependency(_i10.AuthenticationManager, name: r'manager'),
         _i2.Dependency(_i1.OrderService, name: r'orders'),
       ],
       create: (r) => _i1.SecurityTour(
-        r.dependency<_i8.AuthenticationManager>(name: r'manager'),
+        r.dependency<_i10.AuthenticationManager>(name: r'manager'),
         r.dependency<_i1.OrderService>(name: r'orders'),
       ),
       annotations: const [
@@ -213,30 +250,30 @@ _i2.BeanModule get $application => _i2.BeanModule(
         _i2.Log(topic: r'example'),
       ],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
   ],
-  introspections: [..._i9.$applicationIntrospections],
+  introspections: [..._i11.$applicationIntrospections],
 );
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
-_i2.SpringApplication get springApplication => _i2.SpringApplication(
+_i4.SpringApplication get springApplication => _i4.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i10.springBootAutoConfiguration,
-    _i4.springBootStarterCacheAutoConfiguration,
-    _i4.springBootStarterCacheTransactionAwareAutoConfiguration,
-    _i11.springBootStarterLoggingAutoConfiguration,
-    _i12.springSecurityCoreAutoConfiguration,
+    _i12.springBootAutoConfiguration,
+    _i5.springBootStarterCacheAutoConfiguration,
+    _i5.springBootStarterCacheTransactionAwareAutoConfiguration,
+    _i13.springBootStarterLoggingAutoConfiguration,
+    _i14.springSecurityCoreAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i4.springBootStarterCacheTransactionAwareAutoConfiguration:
-        const _i2.AutoConfigurationModule(
+    _i5.springBootStarterCacheTransactionAwareAutoConfiguration:
+        const _i4.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),
     ...!const bool.fromEnvironment('dart.vm.product') &&
@@ -255,11 +292,11 @@ _i2.SpringApplication get springApplication => _i2.SpringApplication(
 /// Starts the application: config files, environment, context, runners
 /// (asynchronous runners go on one after another after it returns;
 /// [runApplicationAsync] waits for them).
-_i2.ConfigurableApplicationContext runApplication(List<String> args) =>
+_i4.ConfigurableApplicationContext runApplication(List<String> args) =>
     springApplication.run(args, hotReload: () => springApplication);
 
 /// Like [runApplication], reading config files asynchronously (Flutter assets)
 /// and completing once every runner has finished.
-Future<_i2.ConfigurableApplicationContext> runApplicationAsync(
+Future<_i4.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);

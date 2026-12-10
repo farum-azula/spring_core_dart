@@ -10,13 +10,11 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i3;
 import 'package:spring_boot_starter_supabase/src/config/supabase_properties.dart'
     as _i2;
-import 'package:spring_security_core/spring_security_core.dart' as _i4;
 
-import 'config.spring.introspection.dart' as _i5;
-import 'config.spring.properties.dart' as _i6;
+import 'config.spring.introspection.dart' as _i3;
+import 'config.spring.properties.dart' as _i4;
 
 const _$target0 = _i1.AopTarget(
   r'SupabaseProperties',
@@ -183,34 +181,9 @@ _i1.BeanModule get $supabaseConfigBeans => _i1.BeanModule(
         ],
       ),
     ),
-    _i1.BeanDefinition<_i3.EvaluationContextExtension>(
-      name: r'securityEvaluationContextExtension',
-      source: r'package:spring_boot_starter_data#spring_security_core',
-      types: const [_i3.EvaluationContextExtension],
-      conditions: [
-        _i3.ConditionalOnMissingBean.named(
-          r'securityEvaluationContextExtension',
-        ),
-      ],
-      create: (r) => _$securityEvaluationContextExtension(
-        r.optionalDependency<_i4.MethodSecurityExpressionHandler>(),
-      ),
-    ),
   ],
   introspections: [
-    ..._i5.$supabaseConfigBeansIntrospections,
-    ..._i6.$supabaseConfigBeansPropertiesIntrospections,
+    ..._i3.$supabaseConfigBeansIntrospections,
+    ..._i4.$supabaseConfigBeansPropertiesIntrospections,
   ],
 );
-
-final class _$SecurityEvaluationContextExtension
-    extends _i4.SecurityEvaluationContextExtension
-    implements _i3.EvaluationContextExtension {
-  _$SecurityEvaluationContextExtension(super.expressionHandler);
-}
-
-_i3.EvaluationContextExtension? _$securityEvaluationContextExtension(
-  _i4.MethodSecurityExpressionHandler? expressionHandler,
-) => expressionHandler == null
-    ? null
-    : _$SecurityEvaluationContextExtension(expressionHandler);

@@ -12,7 +12,6 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i3;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i2;
-import 'package:spring_security_core/spring_security_core.dart' as _i4;
 
 /// Beans found by `@ComponentScan` in `test/app/defaults`.
 _i1.BeanModule get $defaultSecurityBeans =>
@@ -35,19 +34,6 @@ _i1.BeanModule get $defaultSecurityBeans =>
         ],
         create: (r) =>
             _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
-      ),
-      _i1.BeanDefinition<_i3.EvaluationContextExtension>(
-        name: r'securityEvaluationContextExtension',
-        source: r'package:spring_boot_starter_data#spring_security_core',
-        types: const [_i3.EvaluationContextExtension],
-        conditions: [
-          _i3.ConditionalOnMissingBean.named(
-            r'securityEvaluationContextExtension',
-          ),
-        ],
-        create: (r) => _$securityEvaluationContextExtension(
-          r.optionalDependency<_i4.MethodSecurityExpressionHandler>(),
-        ),
       ),
     ]);
 
@@ -176,15 +162,3 @@ _i2.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
         _i3.WebPaging(_i3.WebPagingProperties.of(environment)),
       ),
     );
-
-final class _$SecurityEvaluationContextExtension
-    extends _i4.SecurityEvaluationContextExtension
-    implements _i3.EvaluationContextExtension {
-  _$SecurityEvaluationContextExtension(super.expressionHandler);
-}
-
-_i3.EvaluationContextExtension? _$securityEvaluationContextExtension(
-  _i4.MethodSecurityExpressionHandler? expressionHandler,
-) => expressionHandler == null
-    ? null
-    : _$SecurityEvaluationContextExtension(expressionHandler);

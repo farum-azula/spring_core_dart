@@ -25,6 +25,19 @@ const _log = SpringLog('spring.web.ratelimit');
 /// );
 /// ```
 ///
+/// A `#{...}` key may come with its compiled form ([compiledKey]), a Dart
+/// function the limiter runs instead of interpreting the text:
+///
+/// ```dart
+/// final rule = RateLimitRule(
+///   name: 'api',
+///   limit: RateLimit.parse('100/1m'),
+///   key: "#{headers['X-Api-Key']}",
+///   compiledKey: (input) =>
+///       (input.root! as RateLimitKeyRoot).headers['X-Api-Key'],
+/// );
+/// ```
+///
 /// Spring (Java): a route of Spring Cloud Gateway with a
 /// `RequestRateLimiter` filter.
 final class RateLimitRule {
@@ -36,6 +49,7 @@ final class RateLimitRule {
     String? path,
     this.methods = const {},
     this.key = UserRateLimitKeyResolver.key,
+    this.compiledKey,
     this.onStoreFailure,
   }) : path = path == null ? null : PathPattern.parse(path);
 
@@ -54,6 +68,14 @@ final class RateLimitRule {
   /// Who a bucket belongs to: `user`, `ip`, an expression, or a key of a
   /// [RateLimitKeyResolver] bean.
   final String key;
+
+  /// The compiled form of [key], a `#{...}` expression: a function of a
+  /// `SpelInput` whose root is the request's [RateLimitKeyRoot] and whose
+  /// extensions are the application's `EvaluationContextExtension` beans.
+  /// The built-in expression resolver runs it instead of interpreting
+  /// [key]; when it throws, [key] is interpreted, and the interpreter's
+  /// answer is final. `null` to interpret [key].
+  final CompiledExpressionFunction? compiledKey;
 
   /// What happens when the store cannot be reached; `null`: the
   /// limiter's.
@@ -199,12 +221,16 @@ final class RequestRateLimiter {
     this.ipv6PrefixLength = 64,
     String? hashSecret,
     Introspector? introspector,
+    List<EvaluationContextExtension> extensions = const [],
   }) : _hashKey = hashSecret == null ? null : utf8.encode(hashSecret),
        keyResolvers = List.unmodifiable([
          ...keyResolvers,
          const AddressRateLimitKeyResolver(),
          const UserRateLimitKeyResolver(),
-         ExpressionRateLimitKeyResolver(introspector: introspector),
+         ExpressionRateLimitKeyResolver(
+           introspector: introspector,
+           extensions: extensions,
+         ),
        ]) {
     if (ipv6PrefixLength < 1 || ipv6PrefixLength > 128) {
       throw ArgumentError.value(
@@ -228,8 +254,12 @@ final class RequestRateLimiter {
   final int ipv6PrefixLength;
 
   /// The key resolvers, in the order they are asked: the application's,
-  /// then the built-in ones.
+  /// then the built-in ones (`ip`, `user`, `#{...}`).
   final List<RateLimitKeyResolver> keyResolvers;
+
+  // The built-in resolver of `#{...}` (the last of [keyResolvers]), which
+  // also runs compiled keys.
+  late final _expressions = keyResolvers.last as ExpressionRateLimitKeyResolver;
 
   /// What happens when the store fails, for a rule that does not say.
   final RateLimitStoreFailure onStoreFailure;
@@ -262,17 +292,23 @@ final class RequestRateLimiter {
       resolverOf(rule.key).beforeAuthentication(rule.key);
 
   /// Checks [rule] now, so that a mistake stops the start: its key has a
-  /// resolver, its expression parses. Throws a [StateError] that names
-  /// the rule.
+  /// resolver, its expression parses, a compiled key is the form of an
+  /// expression. Throws a [StateError] that names the rule.
   ///
   /// What an expression reads is only known with a request: a property
   /// that does not exist is found at the first one, and warned about
   /// once ([acquire]).
   void validate(RateLimitRule rule) {
     final resolver = resolverOf(rule.key);
-    if (resolver is ExpressionRateLimitKeyResolver) {
+    if (rule.compiledKey != null && !identical(resolver, _expressions)) {
+      throw StateError(
+        'The rate limit rule ${rule.name}: it has a compiled key, but its '
+        'key ${rule.key} is no #{...} expression of the built-in resolver',
+      );
+    }
+    if (identical(resolver, _expressions)) {
       try {
-        resolver.validate(rule.key);
+        _expressions.validate(rule.key);
       } on ExpressionException catch (error) {
         throw StateError(
           'The rate limit rule ${rule.name}: its key ${rule.key} is not '
@@ -369,7 +405,14 @@ final class RequestRateLimiter {
   Future<String> _key(RateLimitRule rule, RateLimitRequest request) async {
     RateLimitSubject? resolved;
     try {
-      resolved = await resolverOf(rule.key).resolve(rule.key, request);
+      resolved = await switch (rule.compiledKey) {
+        final compiled? => _expressions.resolveCompiled(
+          rule.key,
+          compiled,
+          request,
+        ),
+        null => resolverOf(rule.key).resolve(rule.key, request),
+      };
     } on RateLimitKeyException catch (error) {
       _warnKey(rule, error);
     }

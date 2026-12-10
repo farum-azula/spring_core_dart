@@ -1,7 +1,7 @@
-// What method security expressions can read of a JWT principal
-// (`principal.subject`, `principal.claims['scope']`, ...) and of a
-// JwtAuthenticationToken (`tokenAttributes`, `token`), through the
-// customizer the starter registers.
+// What expressions can read of a JWT principal (`principal.subject`,
+// `principal.claims['scope']`, ...) and of a JwtAuthenticationToken
+// (`tokenAttributes`, `token`), through the EvaluationContextExtension the
+// starter registers.
 import 'package:spring_boot_starter_security/spring_boot_starter_security.dart';
 import 'package:test/test.dart';
 
@@ -22,11 +22,27 @@ final _jwt = Jwt(
 
 Object? _evaluate(String expression, Object root) {
   final context = StandardEvaluationContext(root);
-  const JwtExpressionCustomizer().customize(context);
+  applyEvaluationContextExtensions(context, const [
+    JwtEvaluationContextExtension(),
+  ]);
   return SpelExpressionParser().parseExpression(expression).getValue(context);
 }
 
 void main() {
+  group('the extension', () {
+    test('adds no bare names and is reached by its id', () {
+      const extension = JwtEvaluationContextExtension();
+      expect(extension.extensionId, 'jwt');
+      expect(extension.properties, isEmpty);
+      expect(extension.functions, isEmpty);
+      expect(extension.rootObject, isNull);
+    });
+
+    test('a JWT inside another value reads as well', () {
+      expect(_evaluate("#this['user'].subject", {'user': _jwt}), 'ada');
+    });
+  });
+
   group('a Jwt', () {
     test('subject, issuer, id and audience', () {
       expect(_evaluate('subject', _jwt), 'ada');

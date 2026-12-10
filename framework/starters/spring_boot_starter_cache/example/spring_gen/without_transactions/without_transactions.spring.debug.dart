@@ -12,33 +12,33 @@ part of 'without_transactions.spring.dart';
 /// The auto-configurations only debug builds have (their build key leaves
 /// them out of a profile or a release build), which `springApplication` adds
 /// to its own in debug builds.
-List<_i1.BeanModule> get _$debugAutoConfigurations => [
-  _i4.springBootStarterCacheStartupChecksAutoConfiguration,
+List<_i4.BeanModule> get _$debugAutoConfigurations => [
+  _i5.springBootStarterCacheStartupChecksAutoConfiguration,
 ];
 
 /// The orderings of [_$debugAutoConfigurations] (`AutoConfigurationModule`).
-Map<_i1.BeanModule, _i1.AutoConfigurationModule>
+Map<_i4.BeanModule, _i4.AutoConfigurationModule>
 get _$debugAutoConfigurationMetadata => {
-  _i4.springBootStarterCacheStartupChecksAutoConfiguration:
-      const _i1.AutoConfigurationModule(
+  _i5.springBootStarterCacheStartupChecksAutoConfiguration:
+      const _i4.AutoConfigurationModule(
         after: [r'springBootStarterCacheAutoConfiguration'],
       ),
 };
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = '40f42bf6';
+const _$fingerprint = 'a8481ee6';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;
 /// [runners]: whether ApplicationRunner / CommandLineRunner beans run again.
-_i1.ConfigurableApplicationContext reloadApplication(
-  _i1.ConfigurableApplicationContext running, {
+_i4.ConfigurableApplicationContext reloadApplication(
+  _i4.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reload(running, runners: runners);
 
 /// Like [reloadApplication], reading config files asynchronously.
-Future<_i1.ConfigurableApplicationContext> reloadApplicationAsync(
-  _i1.ConfigurableApplicationContext running, {
+Future<_i4.ConfigurableApplicationContext> reloadApplicationAsync(
+  _i4.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reloadAsync(running, runners: runners);

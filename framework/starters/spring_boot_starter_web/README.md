@@ -1198,6 +1198,34 @@ fails the start, naming the rule. One that reads what does not exist
 found with a request: the rule then counts by address, and one WARN line
 on `spring.web.ratelimit` says so, once for the rule.
 
+The expression reads the names of the application's
+`EvaluationContextExtension` beans too (spring_core_dart's), as the other
+expressions of the framework do: an extension that gives `tenant` lets a
+rule count `#{tenant + ':' + address}`, and with spring_security_core the
+functions of `@PreAuthorize` are there (`#{hasRole('ADMIN') ? 'admin' :
+authentication.name}`). The request's names (`request`, `headers`,
+`principal`, `authentication`, `address`, `method`, `path`) keep their
+meaning whatever an extension gives.
+
+A rule written in code may carry the key's compiled form, a function of a
+`SpelInput` whose root is the request's `RateLimitKeyRoot`, which the
+limiter runs instead of interpreting the text; when it throws, the text is
+interpreted, and the interpreter's answer is final:
+
+```dart
+final apiKeys = RateLimitRule(
+  name: 'api',
+  limit: RateLimit.parse('100/1m'),
+  path: '/api/**',
+  key: "#{headers['X-Api-Key']}",
+  compiledKey: (input) =>
+      (input.root! as RateLimitKeyRoot).headers['X-Api-Key'],
+);
+```
+
+A compiled key on a rule whose key is not a `#{...}` expression fails the
+start. The keys of the properties and of `@RateLimiter` are interpreted.
+
 **The client's address** is the connection's own. Behind reverse proxies,
 name them:
 

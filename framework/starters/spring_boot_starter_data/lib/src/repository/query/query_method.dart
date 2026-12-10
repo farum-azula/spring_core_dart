@@ -1,6 +1,5 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/annotations.dart';
-import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 
 /// How the result of a `@Query` method is shaped.
 ///
@@ -38,11 +37,13 @@ enum QueryChange {
   nothing,
 }
 
-/// What a compiled `:#{...}` expression of a `@Query` (or of a store's own
-/// query) may use besides the method's arguments: the beans (`@clock`),
-/// the environment (`@environment.getProperty('x')`), the table of the
-/// entity (`#entityName`), the method's name (`#methodName`) and the
-/// [extensions] (`principal`, `hasRole('ADMIN')` with Spring Security).
+/// What a `:#{...}` expression of a `@Query` (or of a store's own query)
+/// may use besides the method's arguments: the beans (`@clock`), the
+/// environment (`@environment.getProperty('x')`), the table of the entity
+/// (`#entityName`), the method's name (`#methodName`) and the [extensions]
+/// (`principal`, `hasRole('ADMIN')` with Spring Security): the [input] of
+/// a compiled expression, and the [evaluationContext] of an interpreted
+/// one.
 ///
 /// Spring (Java): the `EvaluationContext` of
 /// `org.springframework.data.spel.EvaluationContextProvider`.
@@ -75,38 +76,20 @@ final class QueryExpressionContext {
   /// itself by its id (`security.principal`).
   final List<EvaluationContextExtension> extensions;
 
-  /// The bean called [name]: `@name`. Throws an
-  /// `ArgumentError` when there is no bean factory.
-  Object bean(String name) =>
-      (beanFactory ??
-              (throw ArgumentError(
-                'no BeanFactory to look up the bean @$name',
-              )))
-          .getBeanByName(name);
-
-  /// The extension of [extensions] whose id is [id], which a compiled
-  /// expression reaches the members of its root object through, at each
-  /// call: `principal` is the `principal` of the `rootObject` of
-  /// `context.extension('security')`.
-  ///
-  /// Throws a [StateError] when there is none: the build compiled the
-  /// expression for an application that has it, and the repository was
-  /// created without it.
-  EvaluationContextExtension extension(String id) {
-    for (final extension in extensions) {
-      if (extension.extensionId == id) {
-        return extension;
-      }
-    }
-    final ids = [for (final extension in extensions) extension.extensionId];
-    throw StateError(
-      'An expression of $methodName uses the EvaluationContextExtension '
-      '"$id", which the repository does not have (its extensions: '
-      '${ids.isEmpty ? 'none' : ids.join(', ')}). The build compiled it for '
-      'an application with that extension: leave its bean in the context, '
-      'or pass it to the RepositoryFactory.',
-    );
-  }
+  /// What a compiled expression of the method reads for one call with
+  /// [arguments]: they are its arguments and its root, `entityName` and
+  /// `methodName` its variables, and the beans, the environment and the
+  /// [extensions] are the context's. A compiled expression reaches the
+  /// members of an extension's root object through
+  /// `input.extension('security').rootObject`.
+  SpelInput input(List<Object?> arguments) => SpelInput(
+    arguments,
+    root: arguments,
+    beans: beanFactory,
+    environment: environment,
+    variables: {'entityName': entityName, 'methodName': methodName},
+    extensions: extensions,
+  );
 
   /// What the SpEL interpreter evaluates an expression of the method in,
   /// for one call with [arguments]: they are its root, and each is `#p0`,
@@ -142,17 +125,6 @@ final class QueryExpressionContext {
   }
 }
 
-/// A `:#{...}` expression compiled by the build: the value to bind, from
-/// the method's [arguments] (in the order of its parameters) and the
-/// [context].
-///
-/// Spring (Java): none; Spring evaluates the SpEL text of a `:#{...}` at
-/// each call.
-typedef QueryExpression = Object? Function(
-  List<Object?> arguments,
-  QueryExpressionContext context,
-);
-
 /// What the run time needs to know of a `@Query` method once the build has
 /// checked it: its annotation, its parameters, the shape of its result.
 ///
@@ -173,6 +145,16 @@ typedef QueryExpression = Object? Function(
 ///   parameters: [r'year'],
 ///   element: ClassType<BookCard>(),
 /// );
+///
+/// // For: @Query('select * from books where title = :#{#book.title}')
+/// //      Future<List<Book>> sameTitle(Book book);
+/// static final _sameTitle = QueryMethod(
+///   r'sameTitle',
+///   const Query(r'select * from books where title = :#{#book.title}'),
+///   parameters: const [r'book'],
+///   element: const ClassType<Book>(),
+///   expressions: [(input) => (input.arguments[0] as Book).title],
+/// );
 /// ```
 ///
 /// Spring (Java): `org.springframework.data.repository.query.QueryMethod`.
@@ -188,8 +170,12 @@ final class QueryMethod {
   /// [entities] are the entities the `{Entity}` placeholders name, by
   /// class name. [expressions] has one entry for each `:#{...}` of the SQL
   /// and then of the count query, in text order: the expression compiled
-  /// by the build, or `null` to evaluate its text with the SpEL
+  /// by the build (a function of [QueryExpressionContext.input], or one
+  /// written by hand), or `null` to evaluate its text with the SpEL
   /// interpreter. An empty list means every expression is interpreted.
+  /// When a function throws, the interpreter evaluates the text, and its
+  /// value or its error is the answer. [extensionIds] are the ids of the
+  /// `EvaluationContextExtension`s the functions read.
   const QueryMethod(
     this.name,
     this.query, {
@@ -201,6 +187,7 @@ final class QueryMethod {
     this.change,
     this.entities = const {},
     this.expressions = const [],
+    this.extensionIds = const {},
   }) : assert(
          element != null || change != null,
          'a method reads (element) or changes (change)',
@@ -238,7 +225,12 @@ final class QueryMethod {
 
   /// The compiled `:#{...}` expressions, `null` where the text is
   /// interpreted.
-  final List<QueryExpression?> expressions;
+  final List<CompiledExpressionFunction?> expressions;
+
+  /// The ids of the `EvaluationContextExtension`s [expressions] read
+  /// (`security` for `:#{authentication?.name}`): the startup checks fail
+  /// the start of an application that has none of one of them.
+  final Set<String> extensionIds;
 
   /// The parameters bound by name, with their position: all but the
   /// `Pageable` and the `Sort`.

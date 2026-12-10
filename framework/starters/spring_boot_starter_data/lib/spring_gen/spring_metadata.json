@@ -1216,7 +1216,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 328,
+      "line": 330,
       "injects": [],
       "members": [
         {
@@ -1280,7 +1280,7 @@
         "springBootStarterDataStartupChecksAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_startup_checks.dart",
-      "line": 38,
+      "line": 43,
       "injects": [],
       "members": [
         {
@@ -1595,7 +1595,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 317,
+      "line": 319,
       "injects": [],
       "members": [
         {
@@ -1660,7 +1660,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 260,
+      "line": 262,
       "injects": [],
       "members": [
         {
@@ -1817,7 +1817,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 289,
+      "line": 291,
       "injects": [],
       "members": [
         {
@@ -1866,7 +1866,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 274,
+      "line": 276,
       "injects": [],
       "members": [
         {
@@ -2123,7 +2123,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 381,
+      "line": 385,
       "injects": [],
       "members": [
         {
@@ -2943,6 +2943,38 @@
       ]
     },
     {
+      "name": "queryExtensionValidator",
+      "type": "QueryExtensionValidator",
+      "types": [
+        "QueryExtensionValidator",
+        "RepositoryValidator"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterDataStartupChecksAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_data/src/data_startup_checks.dart",
+      "line": 50,
+      "injects": [],
+      "members": [
+        {
+          "name": "validate",
+          "kind": "method",
+          "type": "Iterable<String>",
+          "parameters": [
+            "String typeName",
+            "{List<QueryMethod> queries}",
+            "{List<StoreQueryMethod> storeQueries}",
+            "{List<EvaluationContextExtension> extensions}"
+          ]
+        }
+      ]
+    },
+    {
       "name": "relationalMappingContext",
       "type": "RelationalMappingContext",
       "types": [
@@ -2959,7 +2991,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 239,
+      "line": 241,
       "injects": [],
       "members": [
         {
@@ -3034,7 +3066,8 @@
       "name": "repositoryFactory",
       "type": "RepositoryFactory",
       "types": [
-        "RepositoryFactory"
+        "RepositoryFactory",
+        "SmartInitializingSingleton"
       ],
       "scope": "singleton",
       "primary": false,
@@ -3047,9 +3080,15 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 343,
+      "line": 345,
       "injects": [],
       "members": [
+        {
+          "name": "afterSingletonsInstantiated",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
         {
           "name": "auditing",
           "kind": "field",
@@ -3145,6 +3184,11 @@
           "name": "transactionManagers",
           "kind": "getter",
           "type": "List<PlatformTransactionManager>"
+        },
+        {
+          "name": "validators",
+          "kind": "field",
+          "type": "List<RepositoryValidator>"
         }
       ]
     },
@@ -3196,7 +3240,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 401,
+      "line": 405,
       "injects": [],
       "members": [
         {
@@ -3238,7 +3282,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 392,
+      "line": 396,
       "injects": [],
       "members": [
         {
@@ -3300,7 +3344,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 225,
+      "line": 227,
       "injects": [],
       "members": [
         {
@@ -3338,7 +3382,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 303,
+      "line": 305,
       "injects": [],
       "members": [
         {
@@ -3643,7 +3687,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 411,
+      "line": 415,
       "injects": [],
       "members": [
         {
@@ -3700,7 +3744,7 @@
         "springBootStarterDataStartupChecksAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_startup_checks.dart",
-      "line": 26,
+      "line": 31,
       "injects": [],
       "members": [
         {

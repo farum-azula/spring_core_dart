@@ -1,7 +1,9 @@
 // `this` in a security expression on an HTTP service interface
 // (@HttpExchange, @ImportHttpServices): the generated client, against a real
 // local HTTP server. The application is built, written out and run in its
-// own process.
+// own process. A call of the client in the expression (it gives a Future,
+// which an expression cannot wait for) and a member the interface does not
+// have fail the build (security_placement_test.dart).
 @TestOn('vm')
 @Tags(['integration'])
 library;
@@ -16,32 +18,13 @@ import 'package:spring_security_core/spring_security_core.dart';
 
 @HttpExchange()
 abstract interface class Api {
-  @GetExchange('/owner')
-  Future<String> owner();
-
   @PreAuthorize('#who == authentication.name')
   @GetExchange('/argument')
   Future<String> argument(@RequestParam('who') String who);
 
-  @PreAuthorize('this.owner()')
+  @PreAuthorize('this != null')
   @GetExchange('/bare')
   Future<String> bare();
-
-  @PreAuthorize('this.owner() != null')
-  @GetExchange('/not-null')
-  Future<String> notNull();
-
-  @PreAuthorize("this.owner() != 'nobody'")
-  @GetExchange('/not-equal')
-  Future<String> notEqual();
-
-  @PreAuthorize('this.owner() == authentication.name')
-  @GetExchange('/equal')
-  Future<String> equal();
-
-  @PreAuthorize('this.nothing == 1')
-  @GetExchange('/unreadable')
-  Future<String> unreadable();
 
   @PreAuthorize('#root.this != null and #who == authentication.name')
   @GetExchange('/root')
@@ -76,8 +59,6 @@ Future<Map<String, Object?>> call(Future<String> Function() body) async {
     outcome = 'value:${await body()}';
   } on AuthorizationDeniedException {
     outcome = 'denied';
-  } on ArgumentError catch (e) {
-    outcome = '$e'.contains('asynchronous') ? 'refused:async' : 'refused';
   } on Object catch (e) {
     outcome = 'error:${e.runtimeType}:$e';
   }
@@ -122,10 +103,6 @@ Future<void> main(List<String> args) async {
     'argumentOwn': await call(() => api.argument(me)),
     'argumentOther': await call(() => api.argument('carol')),
     'bare': await call(api.bare),
-    'notNull': await call(api.notNull),
-    'notEqual': await call(api.notEqual),
-    'equal': await call(api.equal),
-    'unreadable': await call(api.unreadable),
     'rootOwn': await call(() => api.throughRoot(me)),
     'rootOther': await call(() => api.throughRoot('carol')),
     'after': await call(api.after),
@@ -146,17 +123,13 @@ Map<String, Object?> _call(String outcome, [List<String> hits = const []]) => {
 
 void main() {
   test('this on a client: a denied call never reaches the server', () async {
-    final refused = {
+    final denied = {
       'argumentOther': _call('denied'),
-      'bare': _call('refused:async'),
-      'notNull': _call('refused:async'),
-      'notEqual': _call('refused:async'),
-      'equal': _call('refused:async'),
-      'unreadable': _call('refused'),
       'rootOther': _call('denied'),
     };
     final allowed = {
       'argumentOwn': _call('value:ada', ['/argument']),
+      'bare': _call('value:ada', ['/bare']),
       'rootOwn': _call('value:ada', ['/root']),
     };
     expect(
@@ -166,14 +139,14 @@ void main() {
       }),
       {
         'ada': {
-          ...refused,
+          ...denied,
           ...allowed,
           'after': _call('value:ada', ['/after']),
         },
         // After the call, as in Spring: the request was made, its answer
         // is withheld.
         'bob': {
-          ...refused,
+          ...denied,
           ...allowed,
           'after': _call('denied', ['/after']),
         },

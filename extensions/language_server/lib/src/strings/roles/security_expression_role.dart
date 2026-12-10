@@ -32,8 +32,9 @@ typedef _SecurityString = ({String annotation, MethodDeclaration? method});
 ///
 /// It is highlighted and parsed; its functions, `principal` and the
 /// method's parameters complete, explain themselves on hover and are
-/// checked. A name an application adds through a customizer is possible,
-/// so an unknown one is a warning.
+/// checked. A name an `EvaluationContextExtension` bean adds is possible,
+/// so an unknown one is a warning; an extension may not give one of these
+/// names (see `SpelContributesRole`).
 final class SecurityExpressionRole extends StringRole {
   /// The role, over [model].
   const SecurityExpressionRole(this.model);
@@ -84,10 +85,11 @@ final class SecurityExpressionRole extends StringRole {
   static List<FormalParameter> _parameters(MethodDeclaration? method) =>
       method?.parameters?.parameters.toList() ?? const [];
 
-  // The indexes of the names read on the root: not members, variables,
-  // beans, keywords or types, and not inside a selection, a projection or
-  // an inline map, whose names belong to the element.
-  static Iterable<int> _rootNames(String expression, List<Token> tokens) sync* {
+  /// The indexes in [tokens] (of [expression]) of the names read on the
+  /// root: not members, variables, beans, keywords or types, and not inside
+  /// a selection, a projection or an inline map, whose names belong to the
+  /// element.
+  static Iterable<int> rootNames(String expression, List<Token> tokens) sync* {
     final scopes = <bool>[];
     for (var i = 0; i < tokens.length; i++) {
       final token = tokens[i];
@@ -178,7 +180,7 @@ final class SecurityExpressionRole extends StringRole {
       }
       return Handled(_variableTarget(string, claim, _text(expression, token)));
     }
-    for (final i in _rootNames(expression, tokens)) {
+    for (final i in rootNames(expression, tokens)) {
       if (at >= tokens[i].start && at <= tokens[i].end) {
         if (securityNames[_text(expression, tokens[i])] case final known?) {
           return Handled(TextTarget(known.hover));
@@ -382,7 +384,7 @@ final class SecurityExpressionRole extends StringRole {
     if (claim.method != null) {
       _checkVariables(string, claim, expression, tokens, problems);
     }
-    for (final i in _rootNames(expression, tokens)) {
+    for (final i in rootNames(expression, tokens)) {
       _checkRootName(string, claim, expression, tokens, i, problems);
     }
     for (final issue in model.spelPaths.issues(
@@ -399,6 +401,22 @@ final class SecurityExpressionRole extends StringRole {
           range,
           issue.message,
           fixes: Fix.suggesting(range, issue.guess),
+        ),
+      );
+    }
+    for (final issue in model.spelPaths.asynchronousIssues(
+      expression,
+      _env(string, claim),
+    )) {
+      problems.add(
+        Problem(
+          model.locations.rangeOf(
+            string.file,
+            start + issue.start,
+            start + issue.end,
+          ),
+          issue.message,
+          error: true,
         ),
       );
     }

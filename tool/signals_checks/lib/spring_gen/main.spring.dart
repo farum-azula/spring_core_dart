@@ -19,13 +19,13 @@ import 'package:spring_boot_dart/src/annotations.dart' as _i25;
 import 'package:spring_boot_dart/src/properties/boot_properties.dart' as _i6;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
     as _i11;
-import 'package:spring_boot_starter_cache/src/annotations.dart' as _i18;
+import 'package:spring_boot_starter_cache/src/annotations.dart' as _i19;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart'
     as _i12;
-import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i23;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i24;
 import 'package:spring_boot_starter_data/src/jdbc/jdbc_template.dart' as _i4;
 import 'package:spring_boot_starter_data/src/transaction/transaction_definition.dart'
-    as _i16;
+    as _i17;
 import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart'
     as _i13;
 import 'package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart'
@@ -37,22 +37,23 @@ import 'package:spring_boot_starter_flutter_signals/spring_boot_starter_flutter_
 import 'package:spring_boot_starter_flutter_signals/src/annotations.dart'
     as _i9;
 import 'package:spring_boot_starter_flutter_signals/src/signal_buffer.dart'
-    as _i22;
+    as _i23;
 import 'package:spring_boot_starter_flutter_signals/src/signal_errors.dart'
-    as _i20;
-import 'package:spring_boot_starter_flutter_signals/src/signal_queue.dart'
     as _i21;
+import 'package:spring_boot_starter_flutter_signals/src/signal_queue.dart'
+    as _i22;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
     as _i29;
 import 'package:spring_boot_starter_logging/src/properties/logging_properties.dart'
     as _i7;
 import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart'
     as _i30;
-import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i19;
+import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i20;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 import 'package:spring_security_core/spring_auto_configuration.dart' as _i31;
-import 'package:spring_security_core/spring_security_core.dart' as _i24;
-import 'package:spring_security_core/src/method/annotations.dart' as _i17;
+import 'package:spring_security_core/src/method/annotations.dart' as _i18;
+import 'package:spring_security_core/src/method/expression_handler.dart'
+    as _i16;
 import 'package:sqlite3/sqlite3.dart' as _i27;
 
 import 'main.spring.introspection.dart' as _i26;
@@ -140,305 +141,401 @@ const _$target8 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke9(_i2.TxVault bean, List<Object?> arguments) =>
+Object? _$spel9(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel10(_i1.SpelInput input) =>
+    (input.result as String) ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel11(_i1.SpelInput input) =>
+    (input.element as MapEntry<String, String>).value ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel12(_i1.SpelInput input) =>
+    (input.element as _i2.Doc).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel13(_i1.SpelInput input) =>
+    (input.element as _i2.Doc).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel14(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel15(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel16(_i1.SpelInput input) =>
+    (input.result as _i2.Doc).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel17(_i1.SpelInput input) =>
+    (input.result as _i2.Doc).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel18(_i1.SpelInput input) =>
+    (input.element as _i2.Doc).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel19(_i1.SpelInput input) =>
+    (input.element as _i2.Doc).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel20(_i1.SpelInput input) =>
+    (input.element as MapEntry<String, String>).value ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel21(_i1.SpelInput input) =>
+    (input.element as MapEntry<String, String>).value ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$invoke22(_i2.TxVault bean, List<Object?> arguments) =>
     bean.save((arguments[0] as int), (arguments[1] as String));
-const _$target10 = _i1.AopTarget(
+const _$target23 = _i1.AopTarget(
   r'TxVault',
   types: [r'TxVault'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke11(_i2.VaultEffect bean, List<Object?> arguments) {
+Object? _$spel24(_i1.SpelInput input) =>
+    (input.result as String) ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$invoke25(_i2.VaultEffect bean, List<Object?> arguments) {
   bean.watch();
   return null;
 }
 
-Object? _$invoke12(_i2.LateVaultEffect bean, List<Object?> arguments) {
+Object? _$invoke26(_i2.LateVaultEffect bean, List<Object?> arguments) {
   bean.watch();
   return null;
 }
 
-Object? _$invoke13(_i2.UncaughtVaultEffect bean, List<Object?> arguments) {
+Object? _$invoke27(_i2.UncaughtVaultEffect bean, List<Object?> arguments) {
   bean.watch();
   return null;
 }
 
-Object? _$invoke14(_i2.Priced bean, List<Object?> arguments) =>
+Object? _$invoke28(_i2.Priced bean, List<Object?> arguments) =>
     bean.guardedCached();
-Object? _$invoke15(_i2.Priced bean, List<Object?> arguments) =>
+Object? _$invoke29(_i2.Priced bean, List<Object?> arguments) =>
     bean.filteredCached();
-const _$target16 = _i1.AopTarget(
+const _$target30 = _i1.AopTarget(
   r'Priced',
   types: [r'Priced'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke17(_i2.Selfish bean, List<Object?> arguments) {
+Object? _$spel31(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel32(_i1.SpelInput input) =>
+    (input.element as _i2.Doc).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$invoke33(_i2.Selfish bean, List<Object?> arguments) {
   bean.adminOnly((arguments[0] as int));
   return null;
 }
 
-const _$target18 = _i1.AopTarget(
+const _$target34 = _i1.AopTarget(
   r'Selfish',
   types: [r'Selfish'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke19(_i2.Advised2 bean, List<Object?> arguments) =>
+Object? _$spel35(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel36(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$invoke37(_i2.Advised2 bean, List<Object?> arguments) =>
     bean.callPlain();
-const _$target20 = _i1.AopTarget(
+const _$target38 = _i1.AopTarget(
   r'Advised2',
   types: [r'Advised2'],
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-Object? _$invoke21(_i2.PlainSecured bean, List<Object?> arguments) =>
+Object? _$invoke39(_i2.PlainSecured bean, List<Object?> arguments) =>
     bean.adminOnly();
-Object? _$invoke22(_i2.PlainSecured bean, List<Object?> arguments) =>
+Object? _$invoke40(_i2.PlainSecured bean, List<Object?> arguments) =>
     bean.advisedEntryViaUnadvised();
-Object? _$invoke23(_i2.PlainSecured bean, List<Object?> arguments) =>
+Object? _$invoke41(_i2.PlainSecured bean, List<Object?> arguments) =>
     bean.advisedEntryViaUnadvisedLater();
-const _$target24 = _i1.AopTarget(
+const _$target42 = _i1.AopTarget(
   r'PlainSecured',
   types: [r'PlainSecured'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke25(_i2.SelfishEffect bean, List<Object?> arguments) {
+Object? _$spel43(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$invoke44(_i2.SelfishEffect bean, List<Object?> arguments) {
   bean.watch();
   return null;
 }
 
-Object? _$invoke26(_i2.GuardedEffect bean, List<Object?> arguments) {
+Object? _$invoke45(_i2.GuardedEffect bean, List<Object?> arguments) {
   bean.watch();
   return null;
 }
 
-const _$target27 = _i1.AopTarget(
+const _$target46 = _i1.AopTarget(
   r'GuardedEffect',
   types: [r'GuardedEffect'],
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-const _$target28 = _i1.AopTarget(
+Object? _$spel47(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+const _$target48 = _i1.AopTarget(
   r'Shelf',
   types: [r'Shelf'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-const _$target29 = _i1.AopTarget(
+const _$target49 = _i1.AopTarget(
   r'ShelfInner',
   types: [r'ShelfInner'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke30(_i5.ShelfWatcher bean, List<Object?> arguments) {
+Object? _$invoke50(_i5.ShelfWatcher bean, List<Object?> arguments) {
   bean.watch();
   return null;
 }
 
-Object? _$invoke31(_i5.Guarded bean, List<Object?> arguments) {
+Object? _$invoke51(_i5.Guarded bean, List<Object?> arguments) {
   bean.replace((arguments[0] as List<_i5.Note>));
   return null;
 }
 
-Object? _$invoke32(_i5.Guarded bean, List<Object?> arguments) {
+Object? _$invoke52(_i5.Guarded bean, List<Object?> arguments) {
   bean.raise((arguments[0] as int));
   return null;
 }
 
-const _$target33 = _i1.AopTarget(
+const _$target53 = _i1.AopTarget(
   r'Guarded',
   types: [r'Guarded'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke34(_i5.GuardedWatch bean, List<Object?> arguments) {
+Object? _$spel54(_i1.SpelInput input) =>
+    (input.element as _i5.Note).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel55(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel56(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel57(_i1.SpelInput input) =>
+    (input.result as _i5.Note).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel58(_i1.SpelInput input) =>
+    (input.element as _i5.Note).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$invoke59(_i5.GuardedWatch bean, List<Object?> arguments) {
   bean.opened();
   return null;
 }
 
-const _$target35 = _i1.AopTarget(
+const _$target60 = _i1.AopTarget(
   r'GuardedWatch',
   types: [r'GuardedWatch'],
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-Object? _$invoke36(_i5.Combo bean, List<Object?> arguments) => bean.guarded();
-Object? _$invoke37(_i5.Combo bean, List<Object?> arguments) => bean.filtered();
-Object? _$invoke38(_i5.Combo bean, List<Object?> arguments) =>
+Object? _$spel61(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$invoke62(_i5.Combo bean, List<Object?> arguments) => bean.guarded();
+Object? _$invoke63(_i5.Combo bean, List<Object?> arguments) => bean.filtered();
+Object? _$invoke64(_i5.Combo bean, List<Object?> arguments) =>
     bean.load((arguments[0] as String));
-const _$target39 = _i1.AopTarget(
+const _$target65 = _i1.AopTarget(
   r'Combo',
   types: [r'Combo'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke40(_i5.Busy bean, List<Object?> arguments) {
+Object? _$spel66(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel67(_i1.SpelInput input) =>
+    (input.element as _i5.Note).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel68(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).isAuthenticated();
+Object? _$spel69(_i1.SpelInput input) => (input.arguments[0] as String);
+Object? _$spel70(_i1.SpelInput input) => 'k';
+Object? _$spel71(_i1.SpelInput input) => 'k';
+Object? _$invoke72(_i5.Busy bean, List<Object?> arguments) {
   bean.tick();
   return null;
 }
 
-const _$target41 = _i1.AopTarget(
+const _$target73 = _i1.AopTarget(
   r'Busy',
   types: [r'Busy'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-const _$target42 = _i1.AopTarget(
+const _$target74 = _i1.AopTarget(
   r'Aspected',
   types: [r'Aspected'],
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-Object? _$invoke43(_i5.SelfCalling bean, List<Object?> arguments) =>
+Object? _$invoke75(_i5.SelfCalling bean, List<Object?> arguments) =>
     bean.adminValue();
-const _$target44 = _i1.AopTarget(
+const _$target76 = _i1.AopTarget(
   r'SelfCalling',
   types: [r'SelfCalling'],
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-Object? _$invoke45(_i5.Watched bean, List<Object?> arguments) {
+Object? _$spel77(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$invoke78(_i5.Watched bean, List<Object?> arguments) {
   bean.groupOn();
   return null;
 }
 
-Object? _$invoke46(_i5.Watched bean, List<Object?> arguments) {
+Object? _$invoke79(_i5.Watched bean, List<Object?> arguments) {
   bean.groupOff();
   return null;
 }
 
-Object? _$invoke47(_i5.Watched bean, List<Object?> arguments) {
+Object? _$invoke80(_i5.Watched bean, List<Object?> arguments) {
   bean.eachOn();
   return null;
 }
 
-Object? _$invoke48(_i5.Watched bean, List<Object?> arguments) {
+Object? _$invoke81(_i5.Watched bean, List<Object?> arguments) {
   bean.slowOff();
   return null;
 }
 
-Object? _$invoke49(_i5.Watched bean, List<Object?> arguments) {
+Object? _$invoke82(_i5.Watched bean, List<Object?> arguments) {
   bean.failsOn();
   return null;
 }
 
-Object? _$invoke50(_i5.Watched bean, List<Object?> arguments) {
+Object? _$invoke83(_i5.Watched bean, List<Object?> arguments) {
   bean.failsOff();
   return null;
 }
 
-Object? _$invoke51(_i5.Failing bean, List<Object?> arguments) {
+Object? _$invoke84(_i5.Failing bean, List<Object?> arguments) {
   bean.fails();
   return null;
 }
 
-Object? _$invoke52(_i5.Failing bean, List<Object?> arguments) {
+Object? _$invoke85(_i5.Failing bean, List<Object?> arguments) {
   bean.survives();
   return null;
 }
 
-Object? _$invoke53(_i5.FailsFirst bean, List<Object?> arguments) {
+Object? _$invoke86(_i5.FailsFirst bean, List<Object?> arguments) {
   bean.fails();
   return null;
 }
 
-Object? _$invoke54(_i5.AdvisedRuns bean, List<Object?> arguments) {
+Object? _$invoke87(_i5.AdvisedRuns bean, List<Object?> arguments) {
   bean.securedEffect();
   return null;
 }
 
-Object? _$invoke55(_i5.AdvisedRuns bean, List<Object?> arguments) {
+Object? _$invoke88(_i5.AdvisedRuns bean, List<Object?> arguments) {
   bean.preEffect();
   return null;
 }
 
-Object? _$invoke56(_i5.AdvisedRuns bean, List<Object?> arguments) {
+Object? _$invoke89(_i5.AdvisedRuns bean, List<Object?> arguments) {
   bean.aspectEffect();
   return null;
 }
 
-Object? _$invoke57(_i5.AdvisedRuns bean, List<Object?> arguments) =>
+Object? _$invoke90(_i5.AdvisedRuns bean, List<Object?> arguments) =>
     bean.transactionalEffect();
-Object? _$invoke58(_i5.AdvisedRuns bean, List<Object?> arguments) =>
+Object? _$invoke91(_i5.AdvisedRuns bean, List<Object?> arguments) =>
     bean.transactionalWatch();
-Object? _$invoke59(_i5.AdvisedRuns bean, List<Object?> arguments) {
+Object? _$invoke92(_i5.AdvisedRuns bean, List<Object?> arguments) {
   bean.aspectUnwatch();
   return null;
 }
 
-const _$target60 = _i1.AopTarget(
+const _$target93 = _i1.AopTarget(
   r'AdvisedRuns',
   types: [r'AdvisedRuns'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke61(_i5.FullStack bean, List<Object?> arguments) => bean.value();
-const _$target62 = _i1.AopTarget(
+Object? _$spel94(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$invoke95(_i5.FullStack bean, List<Object?> arguments) => bean.value();
+const _$target96 = _i1.AopTarget(
   r'FullStack',
   types: [r'FullStack'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke63(_i5.Delayed bean, List<Object?> arguments) {
+Object? _$spel97(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$invoke98(_i5.Delayed bean, List<Object?> arguments) {
   bean.adminAssigns((arguments[0] as int));
   return null;
 }
 
-const _$target64 = _i1.AopTarget(
+const _$target99 = _i1.AopTarget(
   r'Delayed',
   types: [r'Delayed'],
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-Object? _$invoke65(_i5.Cart bean, List<Object?> arguments) =>
+Object? _$spel100(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$invoke101(_i5.Cart bean, List<Object?> arguments) =>
     bean.guardedFill((arguments[0] as int));
-Object? _$invoke66(_i5.Cart bean, List<Object?> arguments) =>
+Object? _$invoke102(_i5.Cart bean, List<Object?> arguments) =>
     bean.filteredWithWrites();
-Object? _$invoke67(_i5.Cart bean, List<Object?> arguments) =>
+Object? _$invoke103(_i5.Cart bean, List<Object?> arguments) =>
     bean.authorizedWithWrites();
-Object? _$invoke68(_i5.Cart bean, List<Object?> arguments) => bean.cachedLoad();
-Object? _$invoke69(_i5.Cart bean, List<Object?> arguments) => bean.tickTwice();
-const _$target70 = _i1.AopTarget(
+Object? _$invoke104(_i5.Cart bean, List<Object?> arguments) =>
+    bean.cachedLoad();
+Object? _$invoke105(_i5.Cart bean, List<Object?> arguments) => bean.tickTwice();
+const _$target106 = _i1.AopTarget(
   r'Cart',
   types: [r'Cart'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-const _$target71 = _i1.AopTarget(
+Object? _$spel107(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel108(_i1.SpelInput input) =>
+    (input.element as _i5.Note).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel109(_i1.SpelInput input) =>
+    (input.result as _i5.Note).owner ==
+    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spel110(_i1.SpelInput input) =>
+    (input.root as _i16.MethodSecurityExpressionRoot).isAuthenticated();
+const _$target111 = _i1.AopTarget(
   r'ScopedCart',
   types: [r'ScopedCart'],
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-Object? _$invoke72(_i5.EarlyReader bean, List<Object?> arguments) {
+Object? _$invoke112(_i5.EarlyReader bean, List<Object?> arguments) {
   bean.watch();
   return null;
 }
 
-Object? _$invoke73(_i5.OwnedReaders bean, List<Object?> arguments) {
+Object? _$invoke113(_i5.OwnedReaders bean, List<Object?> arguments) {
   bean.strictly();
   return null;
 }
 
-Object? _$invoke74(_i5.OwnedReaders bean, List<Object?> arguments) {
+Object? _$invoke114(_i5.OwnedReaders bean, List<Object?> arguments) {
   bean.filtered();
   return null;
 }
 
-Object? _$invoke75(_i5.OwnedReaders bean, List<Object?> arguments) {
+Object? _$invoke115(_i5.OwnedReaders bean, List<Object?> arguments) {
   bean.fromCache();
   return null;
 }
 
-const _$target76 = _i1.AopTarget(
+const _$target116 = _i1.AopTarget(
   r'MessagesProperties',
   types: [r'MessagesProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.messages')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target77 = _i1.AopTarget(
+const _$target117 = _i1.AopTarget(
   r'LoggingProperties',
   types: [r'LoggingProperties'],
   annotations: [_i1.ConfigurationProperties(r'logging')],
@@ -464,7 +561,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
@@ -473,7 +570,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
@@ -482,7 +579,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
@@ -491,7 +588,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int', r'Future'],
             parameterNames: [r'v', r'gate'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
@@ -500,7 +597,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
@@ -509,7 +606,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int', r'bool'],
             parameterNames: [r'v', r'inBody'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
         ],
@@ -554,7 +651,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           isVoid: true,
           invoke: _$invoke3,
-          annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+          annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
         ),
         const _i1.IntrospectedMethod<_i2.Vault>(
           r'postAssign',
@@ -569,7 +666,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke4,
           annotations: [
-            _i17.PostAuthorize(r'returnObject == authentication.name'),
+            _i18.PostAuthorize(r'returnObject == authentication.name'),
           ],
         ),
         const _i1.IntrospectedMethod<_i2.Vault>(
@@ -580,7 +677,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           invoke: _$invoke5,
           annotations: [
-            _i17.PostFilter(r'filterObject.value == authentication.name'),
+            _i18.PostFilter(r'filterObject.value == authentication.name'),
           ],
         ),
         const _i1.IntrospectedMethod<_i2.Vault>(
@@ -588,7 +685,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           returnTypeInfo: _i1.ListType<_i2.Doc>(_i1.ClassType<_i2.Doc>()),
           invoke: _$invoke6,
           annotations: [
-            _i17.PostFilter(r'filterObject.owner == authentication.name'),
+            _i18.PostFilter(r'filterObject.owner == authentication.name'),
           ],
         ),
         const _i1.IntrospectedMethod<_i2.Vault>(
@@ -604,7 +701,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           isVoid: true,
           invoke: _$invoke7,
           annotations: [
-            _i17.PreFilter(r'filterObject.owner == authentication.name'),
+            _i18.PreFilter(r'filterObject.owner == authentication.name'),
           ],
         ),
       ],
@@ -617,8 +714,16 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'void',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel9,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'postAssign',
@@ -627,9 +732,17 @@ _i1.BeanModule get $application => _i1.BeanModule(
             parameterTypes: [r'String'],
             parameterNames: [r'v'],
             annotations: [
-              _i17.PostAuthorize(r'returnObject == authentication.name'),
+              _i18.PostAuthorize(r'returnObject == authentication.name'),
             ],
             annotationTypes: [r'PostAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostAuthorize,
+                r'value',
+                r'returnObject == authentication.name',
+                _$spel10,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'ownersOf',
@@ -637,18 +750,34 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Map',
             resultMapTypes: _i1.MapTypes<String, String>(),
             annotations: [
-              _i17.PostFilter(r'filterObject.value == authentication.name'),
+              _i18.PostFilter(r'filterObject.value == authentication.name'),
             ],
             annotationTypes: [r'PostFilter'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.value == authentication.name',
+                _$spel11,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'docsOf',
             _$target8,
             returnType: r'List',
             annotations: [
-              _i17.PostFilter(r'filterObject.owner == authentication.name'),
+              _i18.PostFilter(r'filterObject.owner == authentication.name'),
             ],
             annotationTypes: [r'PostFilter'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.owner == authentication.name',
+                _$spel12,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'replaceDocs',
@@ -657,9 +786,17 @@ _i1.BeanModule get $application => _i1.BeanModule(
             parameterTypes: [r'List'],
             parameterNames: [r'incoming'],
             annotations: [
-              _i17.PreFilter(r'filterObject.owner == authentication.name'),
+              _i18.PreFilter(r'filterObject.owner == authentication.name'),
             ],
             annotationTypes: [r'PreFilter'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreFilter,
+                r'value',
+                r'filterObject.owner == authentication.name',
+                _$spel13,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'guarded',
@@ -667,10 +804,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
             kind: _i1.MemberKind.getter,
             returnType: r'int',
             annotations: [
-              _i17.PreAuthorize("hasRole('ADMIN')"),
+              _i18.PreAuthorize("hasRole('ADMIN')"),
               _i9.Computed(),
             ],
             annotationTypes: [r'PreAuthorize', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel14,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'guardedLater',
@@ -678,10 +823,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
             kind: _i1.MemberKind.getter,
             returnType: r'Future',
             annotations: [
-              _i17.PreAuthorize("hasRole('ADMIN')"),
+              _i18.PreAuthorize("hasRole('ADMIN')"),
               _i9.Computed(),
             ],
             annotationTypes: [r'PreAuthorize', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel15,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'firstDoc',
@@ -689,10 +842,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
             kind: _i1.MemberKind.getter,
             returnType: r'Doc',
             annotations: [
-              _i17.PostAuthorize(r'returnObject.owner == authentication.name'),
+              _i18.PostAuthorize(r'returnObject.owner == authentication.name'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostAuthorize', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostAuthorize,
+                r'value',
+                r'returnObject.owner == authentication.name',
+                _$spel16,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'firstDocLater',
@@ -700,10 +861,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
             kind: _i1.MemberKind.getter,
             returnType: r'Future',
             annotations: [
-              _i17.PostAuthorize(r'returnObject.owner == authentication.name'),
+              _i18.PostAuthorize(r'returnObject.owner == authentication.name'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostAuthorize', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostAuthorize,
+                r'value',
+                r'returnObject.owner == authentication.name',
+                _$spel17,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'visible',
@@ -711,10 +880,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
             kind: _i1.MemberKind.getter,
             returnType: r'List',
             annotations: [
-              _i17.PostFilter(r'filterObject.owner == authentication.name'),
+              _i18.PostFilter(r'filterObject.owner == authentication.name'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostFilter', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.owner == authentication.name',
+                _$spel18,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'visibleLater',
@@ -722,10 +899,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
             kind: _i1.MemberKind.getter,
             returnType: r'Future',
             annotations: [
-              _i17.PostFilter(r'filterObject.owner == authentication.name'),
+              _i18.PostFilter(r'filterObject.owner == authentication.name'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostFilter', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.owner == authentication.name',
+                _$spel19,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'visibleMap',
@@ -734,10 +919,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Map',
             resultMapTypes: _i1.MapTypes<String, String>(),
             annotations: [
-              _i17.PostFilter(r'filterObject.value == authentication.name'),
+              _i18.PostFilter(r'filterObject.value == authentication.name'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostFilter', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.value == authentication.name',
+                _$spel20,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'keptMap',
@@ -746,10 +939,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Map',
             resultMapTypes: _i1.MapTypes<String, String>(),
             annotations: [
-              _i17.PostFilter(r'filterObject.value == authentication.name'),
+              _i18.PostFilter(r'filterObject.value == authentication.name'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostFilter', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.value == authentication.name',
+                _$spel21,
+              ),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -781,10 +982,10 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<String>(),
           isFuture: true,
-          invoke: _$invoke9,
+          invoke: _$invoke22,
           annotations: [
-            _i16.Transactional(),
-            _i17.PostAuthorize(r'returnObject == authentication.name'),
+            _i17.Transactional(),
+            _i18.PostAuthorize(r'returnObject == authentication.name'),
           ],
         ),
       ],
@@ -793,15 +994,23 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'save',
-            _$target10,
+            _$target23,
             returnType: r'Future',
             parameterTypes: [r'int', r'String'],
             parameterNames: [r'v', r'returned'],
             annotations: [
-              _i16.Transactional(),
-              _i17.PostAuthorize(r'returnObject == authentication.name'),
+              _i17.Transactional(),
+              _i18.PostAuthorize(r'returnObject == authentication.name'),
             ],
             annotationTypes: [r'Transactional', r'PostAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostAuthorize,
+                r'value',
+                r'returnObject == authentication.name',
+                _$spel24,
+              ),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -830,7 +1039,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.VaultEffect>(
           r'watch',
           isVoid: true,
-          invoke: _$invoke11,
+          invoke: _$invoke25,
           annotations: [_i9.Effect()],
         ),
       ],
@@ -850,7 +1059,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.LateVaultEffect>(
           r'watch',
           isVoid: true,
-          invoke: _$invoke12,
+          invoke: _$invoke26,
           annotations: [_i9.Effect()],
         ),
       ],
@@ -870,7 +1079,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.UncaughtVaultEffect>(
           r'watch',
           isVoid: true,
-          invoke: _$invoke13,
+          invoke: _$invoke27,
           annotations: [_i9.Effect()],
         ),
       ],
@@ -889,20 +1098,20 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.Priced>(
           r'guardedCached',
           returnTypeInfo: _i1.ClassType<int>(),
-          invoke: _$invoke14,
+          invoke: _$invoke28,
           annotations: [
-            _i17.PreAuthorize("hasRole('ADMIN')"),
-            _i18.Cacheable(r'guardedCache'),
+            _i18.PreAuthorize("hasRole('ADMIN')"),
+            _i19.Cacheable(r'guardedCache'),
             _i9.Computed(),
           ],
         ),
         const _i1.IntrospectedMethod<_i2.Priced>(
           r'filteredCached',
           returnTypeInfo: _i1.ListType<_i2.Doc>(_i1.ClassType<_i2.Doc>()),
-          invoke: _$invoke15,
+          invoke: _$invoke29,
           annotations: [
-            _i17.PostFilter(r'filterObject.owner == authentication.name'),
-            _i18.Cacheable(r'filteredCache'),
+            _i18.PostFilter(r'filterObject.owner == authentication.name'),
+            _i19.Cacheable(r'filteredCache'),
             _i9.Computed(),
           ],
         ),
@@ -912,60 +1121,76 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'cachedSync',
-            _$target16,
+            _$target30,
             returnType: r'int',
-            annotations: [_i18.Cacheable(r'priced'), _i9.Computed()],
+            annotations: [_i19.Cacheable(r'priced'), _i9.Computed()],
             annotationTypes: [r'Cacheable', r'Computed'],
           ),
           _i1.MethodSignature.of(
             r'cachedAsync',
-            _$target16,
+            _$target30,
             returnType: r'Future',
-            annotations: [_i18.Cacheable(r'pricedAsync'), _i9.Computed()],
+            annotations: [_i19.Cacheable(r'pricedAsync'), _i9.Computed()],
             annotationTypes: [r'Cacheable', r'Computed'],
           ),
           _i1.MethodSignature.of(
             r'evict',
-            _$target16,
+            _$target30,
             returnType: r'void',
-            annotations: [_i18.CacheEvict(r'priced', allEntries: true)],
+            annotations: [_i19.CacheEvict(r'priced', allEntries: true)],
             annotationTypes: [r'CacheEvict'],
           ),
           _i1.MethodSignature.of(
             r'evictAsync',
-            _$target16,
+            _$target30,
             returnType: r'void',
-            annotations: [_i18.CacheEvict(r'pricedAsync', allEntries: true)],
+            annotations: [_i19.CacheEvict(r'pricedAsync', allEntries: true)],
             annotationTypes: [r'CacheEvict'],
           ),
           _i1.MethodSignature.of(
             r'loaded',
-            _$target16,
+            _$target30,
             returnType: r'Future',
-            annotations: [_i16.Transactional(readOnly: true), _i9.Computed()],
+            annotations: [_i17.Transactional(readOnly: true), _i9.Computed()],
             annotationTypes: [r'Transactional', r'Computed'],
           ),
           _i1.MethodSignature.of(
             r'guardedCached',
-            _$target16,
+            _$target30,
             returnType: r'int',
             annotations: [
-              _i17.PreAuthorize("hasRole('ADMIN')"),
-              _i18.Cacheable(r'guardedCache'),
+              _i18.PreAuthorize("hasRole('ADMIN')"),
+              _i19.Cacheable(r'guardedCache'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PreAuthorize', r'Cacheable', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel31,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'filteredCached',
-            _$target16,
+            _$target30,
             returnType: r'List',
             annotations: [
-              _i17.PostFilter(r'filterObject.owner == authentication.name'),
-              _i18.Cacheable(r'filteredCache'),
+              _i18.PostFilter(r'filterObject.owner == authentication.name'),
+              _i19.Cacheable(r'filteredCache'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostFilter', r'Cacheable', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.owner == authentication.name',
+                _$spel32,
+              ),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -1005,8 +1230,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke17,
-          annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+          invoke: _$invoke33,
+          annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
         ),
       ],
       annotations: const [_i1.Service()],
@@ -1014,41 +1239,57 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'save',
-            _$target18,
+            _$target34,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'x'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'adminOnly',
-            _$target18,
+            _$target34,
             returnType: r'void',
             parameterTypes: [r'int'],
             parameterNames: [r'x'],
-            annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel35,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'assignInTx',
-            _$target18,
+            _$target34,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'x'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'adminValue',
-            _$target18,
+            _$target34,
             kind: _i1.MemberKind.getter,
             returnType: r'int',
             annotations: [
-              _i17.PreAuthorize("hasRole('ADMIN')"),
+              _i18.PreAuthorize("hasRole('ADMIN')"),
               _i9.Computed(),
             ],
             annotationTypes: [r'PreAuthorize', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel36,
+              ),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -1077,8 +1318,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.Advised2>(
           r'callPlain',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke19,
-          annotations: [_i17.PreAuthorize(r'permitAll')],
+          invoke: _$invoke37,
+          annotations: [_i18.PreAuthorize(r'permitAll')],
         ),
       ],
       annotations: const [_i1.Component()],
@@ -1086,9 +1327,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'callPlain',
-            _$target20,
+            _$target38,
             returnType: r'String',
-            annotations: [_i17.PreAuthorize(r'permitAll')],
+            annotations: [_i18.PreAuthorize(r'permitAll')],
             annotationTypes: [r'PreAuthorize'],
           ),
         ],
@@ -1112,21 +1353,21 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.PlainSecured>(
           r'adminOnly',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke21,
-          annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+          invoke: _$invoke39,
+          annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
         ),
         const _i1.IntrospectedMethod<_i2.PlainSecured>(
           r'advisedEntryViaUnadvised',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke22,
-          annotations: [_i17.PreAuthorize(r'permitAll')],
+          invoke: _$invoke40,
+          annotations: [_i18.PreAuthorize(r'permitAll')],
         ),
         const _i1.IntrospectedMethod<_i2.PlainSecured>(
           r'advisedEntryViaUnadvisedLater',
           returnTypeInfo: _i1.ClassType<String>(),
           isFuture: true,
-          invoke: _$invoke23,
-          annotations: [_i17.PreAuthorize(r'permitAll')],
+          invoke: _$invoke41,
+          annotations: [_i18.PreAuthorize(r'permitAll')],
         ),
       ],
       annotations: const [_i1.Service()],
@@ -1134,23 +1375,31 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'adminOnly',
-            _$target24,
+            _$target42,
             returnType: r'String',
-            annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel43,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'advisedEntryViaUnadvised',
-            _$target24,
+            _$target42,
             returnType: r'String',
-            annotations: [_i17.PreAuthorize(r'permitAll')],
+            annotations: [_i18.PreAuthorize(r'permitAll')],
             annotationTypes: [r'PreAuthorize'],
           ),
           _i1.MethodSignature.of(
             r'advisedEntryViaUnadvisedLater',
-            _$target24,
+            _$target42,
             returnType: r'Future',
-            annotations: [_i17.PreAuthorize(r'permitAll')],
+            annotations: [_i18.PreAuthorize(r'permitAll')],
             annotationTypes: [r'PreAuthorize'],
           ),
         ],
@@ -1206,7 +1455,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.SelfishEffect>(
           r'watch',
           isVoid: true,
-          invoke: _$invoke25,
+          invoke: _$invoke44,
           annotations: [_i9.Effect()],
         ),
       ],
@@ -1235,8 +1484,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.GuardedEffect>(
           r'watch',
           isVoid: true,
-          invoke: _$invoke26,
-          annotations: [_i17.PreAuthorize("hasRole('ADMIN')"), _i9.Effect()],
+          invoke: _$invoke45,
+          annotations: [_i18.PreAuthorize("hasRole('ADMIN')"), _i9.Effect()],
         ),
       ],
       annotations: const [_i1.Lazy(), _i1.Component()],
@@ -1244,10 +1493,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'watch',
-            _$target27,
+            _$target46,
             returnType: r'void',
-            annotations: [_i17.PreAuthorize("hasRole('ADMIN')"), _i9.Effect()],
+            annotations: [_i18.PreAuthorize("hasRole('ADMIN')"), _i9.Effect()],
             annotationTypes: [r'PreAuthorize', r'Effect'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel47,
+              ),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -1271,90 +1528,90 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'commits',
-            _$target28,
+            _$target48,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'fails',
-            _$target28,
+            _$target48,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'readsOwn',
-            _$target28,
+            _$target48,
             returnType: r'Future',
             parameterTypes: [r'int', r'Future'],
             parameterNames: [r'v', r'gate'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'addsItem',
-            _$target28,
+            _$target48,
             returnType: r'Future',
             parameterTypes: [r'String', r'bool'],
             parameterNames: [r'item', r'fail'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'onlyReadsItems',
-            _$target28,
+            _$target48,
             returnType: r'Future',
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'readOnlyWrites',
-            _$target28,
+            _$target48,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional(readOnly: true)],
+            annotations: [_i17.Transactional(readOnly: true)],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'unbufferedInTransaction',
-            _$target28,
+            _$target48,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'outerWithNested',
-            _$target28,
+            _$target48,
             returnType: r'Future',
             parameterTypes: [r'int', r'int', r'bool'],
             parameterNames: [r'outer', r'nested', r'fail'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'outerThenFails',
-            _$target28,
+            _$target48,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'outerWithRequiresNew',
-            _$target28,
+            _$target48,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i16.Transactional()],
+            annotations: [_i17.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
         ],
@@ -1375,23 +1632,23 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'nested',
-            _$target29,
+            _$target49,
             returnType: r'Future',
             parameterTypes: [r'int', r'bool'],
             parameterNames: [r'v', r'fail'],
             annotations: [
-              _i16.Transactional(propagation: _i16.Propagation.nested),
+              _i17.Transactional(propagation: _i17.Propagation.nested),
             ],
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'requiresNew',
-            _$target29,
+            _$target49,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
             annotations: [
-              _i16.Transactional(propagation: _i16.Propagation.requiresNew),
+              _i17.Transactional(propagation: _i17.Propagation.requiresNew),
             ],
             annotationTypes: [r'Transactional'],
           ),
@@ -1411,7 +1668,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.ShelfWatcher>(
           r'watch',
           isVoid: true,
-          invoke: _$invoke30,
+          invoke: _$invoke50,
           annotations: [_i9.Effect()],
         ),
       ],
@@ -1436,9 +1693,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke31,
+          invoke: _$invoke51,
           annotations: [
-            _i17.PreFilter(r'filterObject.owner == authentication.name'),
+            _i18.PreFilter(r'filterObject.owner == authentication.name'),
           ],
         ),
         const _i1.IntrospectedMethod<_i5.Guarded>(
@@ -1452,8 +1709,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke32,
-          annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+          invoke: _$invoke52,
+          annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
         ),
       ],
       annotations: const [_i1.Service()],
@@ -1461,67 +1718,107 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'replace',
-            _$target33,
+            _$target53,
             returnType: r'void',
             parameterTypes: [r'List'],
             parameterNames: [r'incoming'],
             annotations: [
-              _i17.PreFilter(r'filterObject.owner == authentication.name'),
+              _i18.PreFilter(r'filterObject.owner == authentication.name'),
             ],
             annotationTypes: [r'PreFilter'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreFilter,
+                r'value',
+                r'filterObject.owner == authentication.name',
+                _$spel54,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'raise',
-            _$target33,
+            _$target53,
             returnType: r'void',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel55,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'pre',
-            _$target33,
+            _$target53,
             kind: _i1.MemberKind.getter,
             returnType: r'int',
             annotations: [
-              _i17.PreAuthorize("hasRole('ADMIN')"),
+              _i18.PreAuthorize("hasRole('ADMIN')"),
               _i9.Computed(),
             ],
             annotationTypes: [r'PreAuthorize', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel56,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'secured',
-            _$target33,
+            _$target53,
             kind: _i1.MemberKind.getter,
             returnType: r'int',
             annotations: [
-              _i17.Secured([r'ROLE_ADMIN']),
+              _i18.Secured([r'ROLE_ADMIN']),
               _i9.Computed(),
             ],
             annotationTypes: [r'Secured', r'Computed'],
           ),
           _i1.MethodSignature.of(
             r'first',
-            _$target33,
+            _$target53,
             kind: _i1.MemberKind.getter,
             returnType: r'Note',
             annotations: [
-              _i17.PostAuthorize(r'returnObject.owner == authentication.name'),
+              _i18.PostAuthorize(r'returnObject.owner == authentication.name'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostAuthorize', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostAuthorize,
+                r'value',
+                r'returnObject.owner == authentication.name',
+                _$spel57,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'mine',
-            _$target33,
+            _$target53,
             kind: _i1.MemberKind.getter,
             returnType: r'List',
             annotations: [
-              _i17.PostFilter(r'filterObject.owner == authentication.name'),
+              _i18.PostFilter(r'filterObject.owner == authentication.name'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostFilter', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.owner == authentication.name',
+                _$spel58,
+              ),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -1551,9 +1848,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.GuardedWatch>(
           r'opened',
           isVoid: true,
-          invoke: _$invoke34,
+          invoke: _$invoke59,
           annotations: [
-            _i17.PreAuthorize("hasRole('ADMIN')"),
+            _i18.PreAuthorize("hasRole('ADMIN')"),
             _i9.OnWatched([r'door']),
           ],
         ),
@@ -1563,13 +1860,21 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'opened',
-            _$target35,
+            _$target60,
             returnType: r'void',
             annotations: [
-              _i17.PreAuthorize("hasRole('ADMIN')"),
+              _i18.PreAuthorize("hasRole('ADMIN')"),
               _i9.OnWatched([r'door']),
             ],
             annotationTypes: [r'PreAuthorize', r'OnWatched'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel61,
+              ),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -1587,20 +1892,20 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.Combo>(
           r'guarded',
           returnTypeInfo: _i1.ClassType<int>(),
-          invoke: _$invoke36,
+          invoke: _$invoke62,
           annotations: [
-            _i17.PreAuthorize("hasRole('ADMIN')"),
-            _i18.Cacheable(r'comboGuarded'),
+            _i18.PreAuthorize("hasRole('ADMIN')"),
+            _i19.Cacheable(r'comboGuarded'),
             _i9.Computed(),
           ],
         ),
         const _i1.IntrospectedMethod<_i5.Combo>(
           r'filtered',
           returnTypeInfo: _i1.ListType<_i5.Note>(_i1.ClassType<_i5.Note>()),
-          invoke: _$invoke37,
+          invoke: _$invoke63,
           annotations: [
-            _i17.PostFilter(r'filterObject.owner == authentication.name'),
-            _i18.Cacheable(r'comboFiltered'),
+            _i18.PostFilter(r'filterObject.owner == authentication.name'),
+            _i19.Cacheable(r'comboFiltered'),
             _i9.Computed(),
           ],
         ),
@@ -1616,11 +1921,11 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<String>(),
           isFuture: true,
-          invoke: _$invoke38,
+          invoke: _$invoke64,
           annotations: [
-            _i17.PreAuthorize(r'isAuthenticated()'),
-            _i18.Cacheable(r'comboTx', key: r'#user'),
-            _i16.Transactional(),
+            _i18.PreAuthorize(r'isAuthenticated()'),
+            _i19.Cacheable(r'comboTx', key: r'#user'),
+            _i17.Transactional(),
           ],
         ),
       ],
@@ -1629,78 +1934,114 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'guarded',
-            _$target39,
+            _$target65,
             returnType: r'int',
             annotations: [
-              _i17.PreAuthorize("hasRole('ADMIN')"),
-              _i18.Cacheable(r'comboGuarded'),
+              _i18.PreAuthorize("hasRole('ADMIN')"),
+              _i19.Cacheable(r'comboGuarded'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PreAuthorize', r'Cacheable', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel66,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'filtered',
-            _$target39,
+            _$target65,
             returnType: r'List',
             annotations: [
-              _i17.PostFilter(r'filterObject.owner == authentication.name'),
-              _i18.Cacheable(r'comboFiltered'),
+              _i18.PostFilter(r'filterObject.owner == authentication.name'),
+              _i19.Cacheable(r'comboFiltered'),
               _i9.Computed(),
             ],
             annotationTypes: [r'PostFilter', r'Cacheable', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.owner == authentication.name',
+                _$spel67,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'load',
-            _$target39,
+            _$target65,
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'user'],
             annotations: [
-              _i17.PreAuthorize(r'isAuthenticated()'),
-              _i18.Cacheable(r'comboTx', key: r'#user'),
-              _i16.Transactional(),
+              _i18.PreAuthorize(r'isAuthenticated()'),
+              _i19.Cacheable(r'comboTx', key: r'#user'),
+              _i17.Transactional(),
             ],
             annotationTypes: [r'PreAuthorize', r'Cacheable', r'Transactional'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                r'isAuthenticated()',
+                _$spel68,
+              ),
+              _i1.CompiledExpression(
+                _i19.Cacheable,
+                r'key',
+                r'#user',
+                _$spel69,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'put',
-            _$target39,
+            _$target65,
             returnType: r'int',
             annotations: [
-              _i18.CachePut(r'comboPut', key: "'k'"),
+              _i19.CachePut(r'comboPut', key: "'k'"),
               _i9.Computed(),
             ],
             annotationTypes: [r'CachePut', r'Computed'],
+            expressions: [
+              _i1.CompiledExpression(_i19.CachePut, r'key', "'k'", _$spel70),
+            ],
           ),
           _i1.MethodSignature.of(
             r'cached',
-            _$target39,
+            _$target65,
             returnType: r'int',
-            annotations: [_i18.Cacheable(r'comboEvicted')],
+            annotations: [_i19.Cacheable(r'comboEvicted')],
             annotationTypes: [r'Cacheable'],
           ),
           _i1.MethodSignature.of(
             r'evict',
-            _$target39,
+            _$target65,
             returnType: r'void',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i18.CacheEvict(r'comboEvicted', allEntries: true)],
+            annotations: [_i19.CacheEvict(r'comboEvicted', allEntries: true)],
             annotationTypes: [r'CacheEvict'],
           ),
           _i1.MethodSignature.of(
             r'both',
-            _$target39,
+            _$target65,
             returnType: r'int',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
             annotations: [
-              _i18.Caching(
-                put: [_i18.CachePut(r'comboPut', key: "'k'")],
-                evict: [_i18.CacheEvict(r'comboEvicted', allEntries: true)],
+              _i19.Caching(
+                put: [_i19.CachePut(r'comboPut', key: "'k'")],
+                evict: [_i19.CacheEvict(r'comboEvicted', allEntries: true)],
               ),
             ],
             annotationTypes: [r'Caching'],
+            expressions: [
+              _i1.CompiledExpression(_i19.CachePut, r'key', "'k'", _$spel71),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -1733,8 +2074,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.Busy>(
           r'tick',
           isVoid: true,
-          invoke: _$invoke40,
-          annotations: [_i19.Scheduled(fixedRate: Duration(milliseconds: 5))],
+          invoke: _$invoke72,
+          annotations: [_i20.Scheduled(fixedRate: Duration(milliseconds: 5))],
         ),
       ],
       annotations: const [_i1.Service()],
@@ -1742,9 +2083,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'tick',
-            _$target41,
+            _$target73,
             returnType: r'void',
-            annotations: [_i19.Scheduled(fixedRate: Duration(milliseconds: 5))],
+            annotations: [_i20.Scheduled(fixedRate: Duration(milliseconds: 5))],
             annotationTypes: [r'Scheduled'],
           ),
         ],
@@ -1799,14 +2140,14 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'composed',
-            _$target42,
+            _$target74,
             returnType: r'int',
             annotations: [_i5.ComposedObserved()],
             annotationTypes: [r'ComposedObserved'],
           ),
           _i1.MethodSignature.of(
             r'assign',
-            _$target42,
+            _$target74,
             returnType: r'void',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
@@ -1815,7 +2156,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'observed',
-            _$target42,
+            _$target74,
             kind: _i1.MemberKind.getter,
             returnType: r'int',
             annotations: [_i5.Observed(), _i9.Computed()],
@@ -1838,8 +2179,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.SelfCalling>(
           r'adminValue',
           returnTypeInfo: _i1.ClassType<int>(),
-          invoke: _$invoke43,
-          annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+          invoke: _$invoke75,
+          annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
         ),
       ],
       annotations: const [_i1.Component()],
@@ -1847,10 +2188,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'adminValue',
-            _$target44,
+            _$target76,
             returnType: r'int',
-            annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel77,
+              ),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -1875,7 +2224,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.Watched>(
           r'groupOn',
           isVoid: true,
-          invoke: _$invoke45,
+          invoke: _$invoke78,
           annotations: [
             _i9.OnWatched([r'a', r'b']),
           ],
@@ -1883,7 +2232,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.Watched>(
           r'groupOff',
           isVoid: true,
-          invoke: _$invoke46,
+          invoke: _$invoke79,
           annotations: [
             _i9.OnUnwatched([r'a', r'b']),
           ],
@@ -1891,7 +2240,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.Watched>(
           r'eachOn',
           isVoid: true,
-          invoke: _$invoke47,
+          invoke: _$invoke80,
           annotations: [
             _i9.OnWatched([r'c', r'sum'], each: true),
           ],
@@ -1899,7 +2248,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.Watched>(
           r'slowOff',
           isVoid: true,
-          invoke: _$invoke48,
+          invoke: _$invoke81,
           annotations: [
             _i9.OnUnwatched([r'slow'], delay: Duration(milliseconds: 20)),
           ],
@@ -1907,7 +2256,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.Watched>(
           r'failsOn',
           isVoid: true,
-          invoke: _$invoke49,
+          invoke: _$invoke82,
           annotations: [
             _i9.OnWatched([r'bad']),
           ],
@@ -1915,7 +2264,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.Watched>(
           r'failsOff',
           isVoid: true,
-          invoke: _$invoke50,
+          invoke: _$invoke83,
           annotations: [
             _i9.OnUnwatched([r'bad']),
           ],
@@ -2001,13 +2350,13 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.Failing>(
           r'fails',
           isVoid: true,
-          invoke: _$invoke51,
+          invoke: _$invoke84,
           annotations: [_i9.Effect()],
         ),
         const _i1.IntrospectedMethod<_i5.Failing>(
           r'survives',
           isVoid: true,
-          invoke: _$invoke52,
+          invoke: _$invoke85,
           annotations: [_i9.Effect()],
         ),
       ],
@@ -2025,7 +2374,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.FailsFirst>(
           r'fails',
           isVoid: true,
-          invoke: _$invoke53,
+          invoke: _$invoke86,
           annotations: [_i9.Effect()],
         ),
       ],
@@ -2039,7 +2388,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'package:signals_checks/matrix.dart#SignalErrors',
       types: const [
         _i5.SignalErrors,
-        _i1.TypedErrorHandler<_i20.SignalExecutionException>,
+        _i1.TypedErrorHandler<_i21.SignalExecutionException>,
         _i1.TypedErrorHandler<Object>,
       ],
       create: (r) => _i5.SignalErrors(),
@@ -2064,45 +2413,45 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.AdvisedRuns>(
           r'securedEffect',
           isVoid: true,
-          invoke: _$invoke54,
+          invoke: _$invoke87,
           annotations: [
-            _i17.Secured([r'ROLE_ADMIN']),
+            _i18.Secured([r'ROLE_ADMIN']),
             _i9.Effect(),
           ],
         ),
         const _i1.IntrospectedMethod<_i5.AdvisedRuns>(
           r'preEffect',
           isVoid: true,
-          invoke: _$invoke55,
-          annotations: [_i17.PreAuthorize("hasRole('ADMIN')"), _i9.Effect()],
+          invoke: _$invoke88,
+          annotations: [_i18.PreAuthorize("hasRole('ADMIN')"), _i9.Effect()],
         ),
         const _i1.IntrospectedMethod<_i5.AdvisedRuns>(
           r'aspectEffect',
           isVoid: true,
-          invoke: _$invoke56,
+          invoke: _$invoke89,
           annotations: [_i5.Observed(), _i9.Effect()],
         ),
         const _i1.IntrospectedMethod<_i5.AdvisedRuns>(
           r'transactionalEffect',
           isFuture: true,
           isVoid: true,
-          invoke: _$invoke57,
-          annotations: [_i16.Transactional(), _i9.Effect()],
+          invoke: _$invoke90,
+          annotations: [_i17.Transactional(), _i9.Effect()],
         ),
         const _i1.IntrospectedMethod<_i5.AdvisedRuns>(
           r'transactionalWatch',
           isFuture: true,
           isVoid: true,
-          invoke: _$invoke58,
+          invoke: _$invoke91,
           annotations: [
-            _i16.Transactional(),
+            _i17.Transactional(),
             _i9.OnWatched([r'watchedByAdvice']),
           ],
         ),
         const _i1.IntrospectedMethod<_i5.AdvisedRuns>(
           r'aspectUnwatch',
           isVoid: true,
-          invoke: _$invoke59,
+          invoke: _$invoke92,
           annotations: [
             _i5.Observed(),
             _i9.OnUnwatched([r'watchedByAdvice']),
@@ -2114,48 +2463,56 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'securedEffect',
-            _$target60,
+            _$target93,
             returnType: r'void',
             annotations: [
-              _i17.Secured([r'ROLE_ADMIN']),
+              _i18.Secured([r'ROLE_ADMIN']),
               _i9.Effect(),
             ],
             annotationTypes: [r'Secured', r'Effect'],
           ),
           _i1.MethodSignature.of(
             r'preEffect',
-            _$target60,
+            _$target93,
             returnType: r'void',
-            annotations: [_i17.PreAuthorize("hasRole('ADMIN')"), _i9.Effect()],
+            annotations: [_i18.PreAuthorize("hasRole('ADMIN')"), _i9.Effect()],
             annotationTypes: [r'PreAuthorize', r'Effect'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel94,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'aspectEffect',
-            _$target60,
+            _$target93,
             returnType: r'void',
             annotations: [_i5.Observed(), _i9.Effect()],
             annotationTypes: [r'Observed', r'Effect'],
           ),
           _i1.MethodSignature.of(
             r'transactionalEffect',
-            _$target60,
+            _$target93,
             returnType: r'Future',
-            annotations: [_i16.Transactional(), _i9.Effect()],
+            annotations: [_i17.Transactional(), _i9.Effect()],
             annotationTypes: [r'Transactional', r'Effect'],
           ),
           _i1.MethodSignature.of(
             r'transactionalWatch',
-            _$target60,
+            _$target93,
             returnType: r'Future',
             annotations: [
-              _i16.Transactional(),
+              _i17.Transactional(),
               _i9.OnWatched([r'watchedByAdvice']),
             ],
             annotationTypes: [r'Transactional', r'OnWatched'],
           ),
           _i1.MethodSignature.of(
             r'aspectUnwatch',
-            _$target60,
+            _$target93,
             returnType: r'void',
             annotations: [
               _i5.Observed(),
@@ -2189,11 +2546,11 @@ _i1.BeanModule get $application => _i1.BeanModule(
           r'value',
           returnTypeInfo: _i1.ClassType<int>(),
           isFuture: true,
-          invoke: _$invoke61,
+          invoke: _$invoke95,
           annotations: [
-            _i17.PreAuthorize("hasRole('ADMIN')"),
-            _i18.Cacheable(r'fullStack'),
-            _i16.Transactional(readOnly: true),
+            _i18.PreAuthorize("hasRole('ADMIN')"),
+            _i19.Cacheable(r'fullStack'),
+            _i17.Transactional(readOnly: true),
             _i9.Computed(),
           ],
         ),
@@ -2203,12 +2560,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'value',
-            _$target62,
+            _$target96,
             returnType: r'Future',
             annotations: [
-              _i17.PreAuthorize("hasRole('ADMIN')"),
-              _i18.Cacheable(r'fullStack'),
-              _i16.Transactional(readOnly: true),
+              _i18.PreAuthorize("hasRole('ADMIN')"),
+              _i19.Cacheable(r'fullStack'),
+              _i17.Transactional(readOnly: true),
               _i9.Computed(),
             ],
             annotationTypes: [
@@ -2217,22 +2574,30 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'Transactional',
               r'Computed',
             ],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel97,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'evict',
-            _$target62,
+            _$target96,
             returnType: r'void',
-            annotations: [_i18.CacheEvict(r'fullStack', allEntries: true)],
+            annotations: [_i19.CacheEvict(r'fullStack', allEntries: true)],
             annotationTypes: [r'CacheEvict'],
           ),
           _i1.MethodSignature.of(
             r'cachingOnComputed',
-            _$target62,
+            _$target96,
             returnType: r'int',
             annotations: [
-              _i18.Caching(
-                cacheable: [_i18.Cacheable(r'fullStackCaching')],
-                evict: [_i18.CacheEvict(r'fullStack', allEntries: true)],
+              _i19.Caching(
+                cacheable: [_i19.Cacheable(r'fullStackCaching')],
+                evict: [_i19.CacheEvict(r'fullStack', allEntries: true)],
               ),
               _i9.Computed(),
             ],
@@ -2240,9 +2605,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'failsInTransaction',
-            _$target62,
+            _$target96,
             returnType: r'Future',
-            annotations: [_i16.Transactional(), _i9.Computed()],
+            annotations: [_i17.Transactional(), _i9.Computed()],
             annotationTypes: [r'Transactional', r'Computed'],
           ),
         ],
@@ -2269,7 +2634,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
     _i1.BeanDefinition<void Function() Function(void Function())>(
       name: r'delayedSchedule',
       source: r'package:signals_checks/matrix.dart#Schedules.delayedSchedule',
-      types: const [_i21.SignalFlushSchedule, Function],
+      types: const [_i22.SignalFlushSchedule, Function],
       factoryBeanName: r'schedules',
       factoryMethodName: r'delayedSchedule',
       qualifiers: const {r'delayed'},
@@ -2298,8 +2663,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke63,
-          annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+          invoke: _$invoke98,
+          annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
         ),
       ],
       annotations: const [_i1.Component()],
@@ -2307,12 +2672,20 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'adminAssigns',
-            _$target64,
+            _$target99,
             returnType: r'void',
             parameterTypes: [r'int'],
             parameterNames: [r'v'],
-            annotations: [_i17.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i18.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel100,
+              ),
+            ],
           ),
         ],
         knownAdvisors: _$knownAdvisors1,
@@ -2348,51 +2721,51 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           isFuture: true,
           isVoid: true,
-          invoke: _$invoke65,
+          invoke: _$invoke101,
           annotations: [
-            _i22.SignalBuffer(),
-            _i17.PreAuthorize("hasRole('ADMIN')"),
+            _i23.SignalBuffer(),
+            _i18.PreAuthorize("hasRole('ADMIN')"),
           ],
         ),
         const _i1.IntrospectedMethod<_i5.Cart>(
           r'filteredWithWrites',
           returnTypeInfo: _i1.ListType<_i5.Note>(_i1.ClassType<_i5.Note>()),
           isFuture: true,
-          invoke: _$invoke66,
+          invoke: _$invoke102,
           annotations: [
-            _i22.SignalBuffer(),
-            _i17.PostFilter(r'filterObject.owner == authentication.name'),
+            _i23.SignalBuffer(),
+            _i18.PostFilter(r'filterObject.owner == authentication.name'),
           ],
         ),
         const _i1.IntrospectedMethod<_i5.Cart>(
           r'authorizedWithWrites',
           returnTypeInfo: _i1.ClassType<_i5.Note>(),
           isFuture: true,
-          invoke: _$invoke67,
+          invoke: _$invoke103,
           annotations: [
-            _i22.SignalBuffer(),
-            _i17.PostAuthorize(r'returnObject.owner == authentication.name'),
+            _i23.SignalBuffer(),
+            _i18.PostAuthorize(r'returnObject.owner == authentication.name'),
           ],
         ),
         const _i1.IntrospectedMethod<_i5.Cart>(
           r'cachedLoad',
           returnTypeInfo: _i1.ClassType<int>(),
           isFuture: true,
-          invoke: _$invoke68,
+          invoke: _$invoke104,
           annotations: [
-            _i22.SignalBuffer(),
-            _i17.PreAuthorize(r'isAuthenticated()'),
-            _i18.Cacheable(r'cartLoads'),
+            _i23.SignalBuffer(),
+            _i18.PreAuthorize(r'isAuthenticated()'),
+            _i19.Cacheable(r'cartLoads'),
           ],
         ),
         const _i1.IntrospectedMethod<_i5.Cart>(
           r'tickTwice',
           isFuture: true,
           isVoid: true,
-          invoke: _$invoke69,
+          invoke: _$invoke105,
           annotations: [
-            _i22.SignalBuffer(),
-            _i19.Scheduled(fixedRate: Duration(milliseconds: 5)),
+            _i23.SignalBuffer(),
+            _i20.Scheduled(fixedRate: Duration(milliseconds: 5)),
           ],
         ),
       ],
@@ -2401,141 +2774,173 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'fill',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             parameterTypes: [r'int', r'Future'],
             parameterNames: [r'value', r'gate'],
-            annotations: [_i22.SignalBuffer()],
+            annotations: [_i23.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
             r'readsOwn',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'value'],
-            annotations: [_i22.SignalBuffer()],
+            annotations: [_i23.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
             r'fails',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'value'],
-            annotations: [_i22.SignalBuffer()],
+            annotations: [_i23.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
             r'outer',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'value'],
-            annotations: [_i22.SignalBuffer()],
+            annotations: [_i23.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
             r'showLoader',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             parameterTypes: [r'Future'],
             parameterNames: [r'gate'],
-            annotations: [_i22.SignalBuffer(false)],
+            annotations: [_i23.SignalBuffer(false)],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
             r'loaderBuffered',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             parameterTypes: [r'Future'],
             parameterNames: [r'gate'],
-            annotations: [_i22.SignalBuffer()],
+            annotations: [_i23.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
             r'leavesWork',
-            _$target70,
+            _$target106,
             returnType: r'Future',
-            annotations: [_i22.SignalBuffer()],
+            annotations: [_i23.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
             r'inTransaction',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             parameterTypes: [r'int', r'bool'],
             parameterNames: [r'value', r'fail'],
-            annotations: [_i22.SignalBuffer(), _i16.Transactional()],
+            annotations: [_i23.SignalBuffer(), _i17.Transactional()],
             annotationTypes: [r'SignalBuffer', r'Transactional'],
           ),
           _i1.MethodSignature.of(
             r'guardedFill',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'value'],
             annotations: [
-              _i22.SignalBuffer(),
-              _i17.PreAuthorize("hasRole('ADMIN')"),
+              _i23.SignalBuffer(),
+              _i18.PreAuthorize("hasRole('ADMIN')"),
             ],
             annotationTypes: [r'SignalBuffer', r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel107,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'filteredWithWrites',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             annotations: [
-              _i22.SignalBuffer(),
-              _i17.PostFilter(r'filterObject.owner == authentication.name'),
+              _i23.SignalBuffer(),
+              _i18.PostFilter(r'filterObject.owner == authentication.name'),
             ],
             annotationTypes: [r'SignalBuffer', r'PostFilter'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostFilter,
+                r'value',
+                r'filterObject.owner == authentication.name',
+                _$spel108,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'authorizedWithWrites',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             annotations: [
-              _i22.SignalBuffer(),
-              _i17.PostAuthorize(r'returnObject.owner == authentication.name'),
+              _i23.SignalBuffer(),
+              _i18.PostAuthorize(r'returnObject.owner == authentication.name'),
             ],
             annotationTypes: [r'SignalBuffer', r'PostAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PostAuthorize,
+                r'value',
+                r'returnObject.owner == authentication.name',
+                _$spel109,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'cachedLoad',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             annotations: [
-              _i22.SignalBuffer(),
-              _i17.PreAuthorize(r'isAuthenticated()'),
-              _i18.Cacheable(r'cartLoads'),
+              _i23.SignalBuffer(),
+              _i18.PreAuthorize(r'isAuthenticated()'),
+              _i19.Cacheable(r'cartLoads'),
             ],
             annotationTypes: [r'SignalBuffer', r'PreAuthorize', r'Cacheable'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i18.PreAuthorize,
+                r'value',
+                r'isAuthenticated()',
+                _$spel110,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'evictLoads',
-            _$target70,
+            _$target106,
             returnType: r'void',
-            annotations: [_i18.CacheEvict(r'cartLoads', allEntries: true)],
+            annotations: [_i19.CacheEvict(r'cartLoads', allEntries: true)],
             annotationTypes: [r'CacheEvict'],
           ),
           _i1.MethodSignature.of(
             r'tickTwice',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             annotations: [
-              _i22.SignalBuffer(),
-              _i19.Scheduled(fixedRate: Duration(milliseconds: 5)),
+              _i23.SignalBuffer(),
+              _i20.Scheduled(fixedRate: Duration(milliseconds: 5)),
             ],
             annotationTypes: [r'SignalBuffer', r'Scheduled'],
           ),
           _i1.MethodSignature.of(
             r'onEvent',
-            _$target70,
+            _$target106,
             returnType: r'Future',
             parameterTypes: [r'CartEvent'],
             parameterNames: [r'event'],
-            annotations: [_i22.SignalBuffer()],
+            annotations: [_i23.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
         ],
@@ -2553,11 +2958,11 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'fill',
-            _$target71,
+            _$target111,
             returnType: r'Future',
             parameterTypes: [r'int', r'Future'],
             parameterNames: [r'v', r'gate'],
-            annotations: [_i22.SignalBuffer()],
+            annotations: [_i23.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
         ],
@@ -2577,7 +2982,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.EarlyReader>(
           r'watch',
           isVoid: true,
-          invoke: _$invoke72,
+          invoke: _$invoke112,
           annotations: [_i9.Effect()],
         ),
       ],
@@ -2602,19 +3007,19 @@ _i1.BeanModule get $application => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i5.OwnedReaders>(
           r'strictly',
           isVoid: true,
-          invoke: _$invoke73,
+          invoke: _$invoke113,
           annotations: [_i9.Effect()],
         ),
         const _i1.IntrospectedMethod<_i5.OwnedReaders>(
           r'filtered',
           isVoid: true,
-          invoke: _$invoke74,
+          invoke: _$invoke114,
           annotations: [_i9.Effect()],
         ),
         const _i1.IntrospectedMethod<_i5.OwnedReaders>(
           r'fromCache',
           isVoid: true,
-          invoke: _$invoke75,
+          invoke: _$invoke115,
           annotations: [_i9.Effect()],
         ),
       ],
@@ -2623,25 +3028,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
         knownAdvisors: _$knownAdvisors1,
       ),
     ),
-    _i1.BeanDefinition<_i23.JdbcDriver>(
+    _i1.BeanDefinition<_i24.JdbcDriver>(
       name: r'sqlite3JdbcDriver',
       source: r'package:spring_boot_starter_data#sqlite3',
-      types: const [_i23.JdbcDriver],
-      conditions: [_i23.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
+      types: const [_i24.JdbcDriver],
+      conditions: [_i24.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
       create: (r) => _$sqlite3JdbcDriver(),
-    ),
-    _i1.BeanDefinition<_i23.EvaluationContextExtension>(
-      name: r'securityEvaluationContextExtension',
-      source: r'package:spring_boot_starter_data#spring_security_core',
-      types: const [_i23.EvaluationContextExtension],
-      conditions: [
-        _i23.ConditionalOnMissingBean.named(
-          r'securityEvaluationContextExtension',
-        ),
-      ],
-      create: (r) => _$securityEvaluationContextExtension(
-        r.optionalDependency<_i24.MethodSecurityExpressionHandler>(),
-      ),
     ),
   ],
   resources: const {
@@ -2655,7 +3047,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           signatures: const [
             _i1.MethodSignature.of(
               r'cacheDuration',
-              _$target76,
+              _$target116,
               kind: _i1.MemberKind.getter,
               returnType: r'Duration',
               annotations: [_i25.DurationUnit(_i1.ChronoUnit.seconds)],
@@ -2663,7 +3055,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
             _i1.MethodSignature.of(
               r'cacheDuration',
-              _$target76,
+              _$target116,
               kind: _i1.MemberKind.setter,
               returnType: r'Duration',
               annotations: [_i25.DurationUnit(_i1.ChronoUnit.seconds)],
@@ -2681,7 +3073,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           signatures: const [
             _i1.MethodSignature.of(
               r'exceptionConversionWord',
-              _$target77,
+              _$target117,
               kind: _i1.MemberKind.getter,
               returnType: r'String',
               annotations: [_i25.RawValue()],
@@ -2689,7 +3081,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
             _i1.MethodSignature.of(
               r'exceptionConversionWord',
-              _$target77,
+              _$target117,
               kind: _i1.MemberKind.setter,
               returnType: r'String',
               annotations: [_i25.RawValue()],
@@ -2706,13 +3098,13 @@ _i1.BeanModule get $application => _i1.BeanModule(
   introspections: [..._i26.$applicationIntrospections],
 );
 
-final class _$Sqlite3Binding implements _i23.SqliteBinding {
+final class _$Sqlite3Binding implements _i24.SqliteBinding {
   const _$Sqlite3Binding();
 
   @override
-  _i23.SqliteDatabase open(
+  _i24.SqliteDatabase open(
     String filename, {
-    _i23.SqliteOpenMode mode = _i23.SqliteOpenMode.readWriteCreate,
+    _i24.SqliteOpenMode mode = _i24.SqliteOpenMode.readWriteCreate,
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
@@ -2725,7 +3117,7 @@ final class _$Sqlite3Binding implements _i23.SqliteBinding {
   );
 }
 
-final class _$Sqlite3Database implements _i23.SqliteDatabase {
+final class _$Sqlite3Database implements _i24.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
   final _i27.Database _database;
@@ -2744,7 +3136,7 @@ final class _$Sqlite3Database implements _i23.SqliteDatabase {
   });
 
   @override
-  _i23.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
+  _i24.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
       _$sqlite3Guard(() {
         final statement = _database.prepare(sql);
         try {
@@ -2782,7 +3174,7 @@ final class _$Sqlite3Database implements _i23.SqliteDatabase {
   void close() => _$sqlite3Guard(_database.close);
 }
 
-final class _$Sqlite3Cursor implements _i23.SqliteCursor {
+final class _$Sqlite3Cursor implements _i24.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
   final _i27.PreparedStatement _statement;
@@ -2811,7 +3203,7 @@ T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
   } on _i27.SqliteException catch (e) {
-    throw _i23.SqlError(
+    throw _i24.SqlError(
       e.message,
       vendorCode: e.resultCode,
       extendedCode: e.extendedResultCode,
@@ -2819,20 +3211,8 @@ T _$sqlite3Guard<T>(T Function() action) {
   }
 }
 
-_i23.JdbcDriver _$sqlite3JdbcDriver() =>
-    _i23.SqliteJdbcDriver(const _$Sqlite3Binding());
-
-final class _$SecurityEvaluationContextExtension
-    extends _i24.SecurityEvaluationContextExtension
-    implements _i23.EvaluationContextExtension {
-  _$SecurityEvaluationContextExtension(super.expressionHandler);
-}
-
-_i23.EvaluationContextExtension? _$securityEvaluationContextExtension(
-  _i24.MethodSecurityExpressionHandler? expressionHandler,
-) => expressionHandler == null
-    ? null
-    : _$SecurityEvaluationContextExtension(expressionHandler);
+_i24.JdbcDriver _$sqlite3JdbcDriver() =>
+    _i24.SqliteJdbcDriver(const _$Sqlite3Binding());
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).

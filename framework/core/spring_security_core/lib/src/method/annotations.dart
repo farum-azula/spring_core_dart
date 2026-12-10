@@ -2,6 +2,7 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_security_core/src/method/expression_handler.dart';
 
 /// Allows a call of a bean method only when an expression about the
 /// current user and the arguments is `true`; otherwise the method does
@@ -71,6 +72,11 @@ class PreAuthorize {
   const PreAuthorize(this.value);
 
   /// The SpEL expression; it must give a `bool`.
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    rootValues: {'this': SpelValue.target},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String value;
 }
 
@@ -102,6 +108,11 @@ class PostAuthorize {
   const PostAuthorize(this.value);
 
   /// The SpEL expression; it must give a `bool`.
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    rootValues: {'this': SpelValue.target, 'returnObject': SpelValue.result},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String value;
 }
 
@@ -270,6 +281,15 @@ class PreFilter {
   const PreFilter(this.value, {this.filterTarget = ''});
 
   /// The SpEL expression, run once per element; it must give a `bool`.
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    rootValues: {
+      'this': SpelValue.target,
+      'filterObject': SpelValue.argumentElement,
+    },
+    elementsOf: 'filterTarget',
+    extendedBy: [EvaluationContextExtension],
+  )
   final String value;
 
   /// The name of the parameter to filter; `''` (the default) picks the
@@ -308,5 +328,13 @@ class PostFilter {
   const PostFilter(this.value);
 
   /// The SpEL expression, run once per element; it must give a `bool`.
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    rootValues: {
+      'this': SpelValue.target,
+      'filterObject': SpelValue.resultElement,
+    },
+    extendedBy: [EvaluationContextExtension],
+  )
   final String value;
 }

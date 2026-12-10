@@ -1468,6 +1468,117 @@ Conversions use the factory's `ConversionService`, parsed expressions are
 cached, and `-Dspring.context.expression.maxLength` changes the length
 limit of `@Value` expressions.
 
+#### Annotation expressions, compiled by the build
+
+The expressions of the framework's annotations are compiled to Dart by the
+build, with the types of the member that carries them: the `key`,
+`condition` and `unless` of the cache annotations, `@PreAuthorize` and its
+siblings, the `#{...}` of the Supabase interfaces and the `:#{...}` of
+`@Query`. A misspelt argument or member (`#book.titel`) is a build error
+with a suggestion, in the build's one report, and the advice calls the
+compiled function instead of interpreting the text. When the function
+throws, the advice interprets the text, and the interpreter's value or
+error is the answer, as in Spring's mixed compiler mode. What the build
+cannot compile (`T(...)`, selections, a value of type `Object`) and every
+text known only at run time (a property, an expression built in code) are
+interpreted as above. An advice whose parser has an operation limit below
+the default interprets every expression
+(`SpelParserConfiguration.allowsCompiledExpressions`), so its limit still
+applies.
+
+A package declares the fields of its annotations that hold SpEL with
+`@SpelAttribute`, saying what the expressions see (the root object, the
+variables such as `#result`); the build then lists the compiled functions
+in the member's `MethodSignature` (`expressions`,
+`compiledExpression(annotation, attribute, text)`). Every programmatic API
+that takes an expression's text also takes its compiled form, a
+`CompiledExpressionFunction` (a function of a `SpelInput`: the arguments,
+the root object, the result, the extensions), and the annotations compile
+onto that API. The cache starter's operations, for one:
+
+```dart
+// spring_boot_starter_cache: a @Cacheable('books', key: '#p0') in code.
+final find = CacheableOperation(
+  name: 'Books.find',
+  cacheNames: const ['books'],
+  key: '#p0',
+  compiledKey: (input) => input.arguments[0],
+);
+```
+
+#### Names of your own: `EvaluationContextExtension`
+
+An `EvaluationContextExtension` bean (Spring Data's SPI) adds names to
+every expression the framework evaluates: the cache keys, method security,
+the queries, the rate limit keys. Its `properties` are read and its
+`functions` called by a bare name, the members of its `rootObject` are bare
+names too, its `extensionId` reaches it alone (`time.now`), and its
+`customize` adds what reads the members of other classes (Spring reads them
+by reflection):
+
+```dart
+import 'package:spring_core_dart/spring_core_dart.dart';
+
+/// `now` and `daysAgo(n)` in every expression, in UTC.
+@SpelContributes(names: {'now', 'daysAgo'})
+@Component()
+class TimeExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'time';
+
+  @override
+  Map<String, Object?> get properties => {'now': DateTime.now().toUtc()};
+
+  @override
+  Map<String, Object> get functions => {
+    'daysAgo': (int days) =>
+        DateTime.now().toUtc().subtract(Duration(days: days)),
+  };
+}
+```
+
+A bare name is looked for in the extensions before the root object; a
+member of another value (`#task.now`) stays that value's, and each
+extension is asked once per evaluation, so nothing is kept from one call to
+the next. The extension's id reaches it alone (`time.now`). A name two
+extensions give (a property, a function, a member of the root, or one's id
+and the other's name) is refused, whatever the order of their beans, since
+which one an expression reads must not depend on it (Spring Data takes the
+first extension that has the name): the evaluation fails
+(`EL1021E` for a property), naming both and their ids. So is an id that is
+also a property of its own extension (an extension `tenant` that gives
+`tenant`), which a bare `tenant` could mean as well: give the extension an
+id of its own (Spring reads the extension there). Another arity of a
+function is no clash. `ambiguousExtensionNames(expression, extensions)`
+lists those names without evaluating anything (the data starter checks
+every query with it once the application has started).
+
+`@SpelContributes` declares the names to the build: an expression that
+uses one is interpreted at each call, the others are still compiled, and a
+misspelt name is still a build error. Without it, the build knows only the
+names the declared type of `rootObject` shows, and leaves every other name
+it does not know to the interpreter. A name two extensions give is a build
+error when the build knows both; for the build to let an expression reach
+an extension by its id, the id is among the declared names
+(`names: {'now', 'daysAgo', 'time'}`). A name the annotation declares and
+the extension does not give stops the start (`checkSpelContributions`), as
+does an id that is one of the extension's properties. An
+expression evaluated in code gets the extensions with
+`applyEvaluationContextExtensions`:
+
+```dart
+final context = StandardEvaluationContext(const <Object?>[]);
+applyEvaluationContextExtensions(context, [TimeExtension()]);
+final weekAgo = SpelExpressionParser()
+    .parseExpression('daysAgo(7)')
+    .getValue(context);
+```
+
+What evaluates expressions is often made early (an advice, a filter): it
+takes the beans through `lazyEvaluationContextExtensions(provider)`, read
+at the first evaluation, so the beans an extension needs are made later and
+keep every advice they have.
+
 ### Validation and data binding
 
 **Validation** checks that an object's values are acceptable (a name is

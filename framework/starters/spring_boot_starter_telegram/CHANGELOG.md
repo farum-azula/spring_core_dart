@@ -4,6 +4,7 @@
 - A webhook call from an address the platform does not name (`0.0.0.0`, `::`, none: a function behind its gateway) is still refused by `allowed-networks`, now with one warning that says to set `allowed-networks: []` there.
 - Docs: the README's webhook section shows the bot as a Supabase Edge Function (`verify_jwt = false`, `allowed-networks: []`, `register: false`, `setWebhook` once).
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
+- **Breaking:** `TelegramSecurityExpressions` (the bean `telegramSecurityExpressions`) is `TelegramEvaluationContextExtension` (the bean `telegramEvaluationContextExtension`), an `EvaluationContextExtension` of spring_core_dart whose id is `telegram`, as spring_security_core's `SecurityExpressionContextCustomizer` is gone: `isChatAdmin()` is one of its functions and the properties of a `TelegramUser` principal are readable through it, in `from:` and `@PreAuthorize` as before and in every other expression that applies the extensions (a cache key, a query's `:#{...}`). Its `@SpelContributes` declares them, so the build interprets the expressions that use them and compiles the others.
 
 ## 0.11.2
 

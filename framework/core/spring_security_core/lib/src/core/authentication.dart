@@ -1,5 +1,9 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart'
     show Principal, SpringLog;
+// Framework metadata of the expression roots, which spring_core_dart does
+// not export.
+// ignore: implementation_imports
+import 'package:spring_core_dart/src/expression/spel_members.dart';
 import 'package:spring_security_core/src/core/authority.dart';
 import 'package:spring_security_core/src/userdetails/user_details.dart';
 
@@ -36,6 +40,10 @@ const _log = SpringLog('spring.security.core');
 ///   audit.record("price changed", authentication.getName());
 /// }
 /// ```
+@SpelMembers(
+  compiled: {'name', 'principal', 'authorities', 'details', 'isAuthenticated'},
+  interpreted: {'authenticated'},
+)
 abstract interface class Authentication implements Principal {
   /// The permissions of the user, such as `ROLE_ADMIN` or `SCOPE_read`.
   ///

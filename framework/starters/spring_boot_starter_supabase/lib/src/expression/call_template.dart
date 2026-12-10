@@ -98,7 +98,8 @@ final class NameEncoder implements TemplateEncoder {
 /// - `${property}` is replaced from the configuration when it is read;
 /// - `{name}` is the method's parameter `name`;
 /// - `#{...}` is SpEL, with the parameters as `#name`, `authentication`
-///   and `principal` as in `@PreAuthorize`, and beans as `@name`.
+///   and `principal` as in `@PreAuthorize`, beans as `@name`, and the names
+///   of the application's `EvaluationContextExtension` beans.
 ///
 /// ```dart
 /// @Upload('#{authentication.name}/avatar.png')
@@ -107,6 +108,41 @@ final class NameEncoder implements TemplateEncoder {
 /// @Download('{userId}/{kind}.png')
 /// Stream<List<int>> get(String userId, AvatarKind kind);
 /// ```
+///
+/// The build compiles each `#{...}` it can into a Dart function, which the
+/// generated `ProxyMethod` lists in its `expressions`; a template calls it
+/// instead of the interpreter. A `ProxyMethod` written by hand lists the
+/// same:
+///
+/// ```dart
+/// ProxyMethod(
+///   'put',
+///   returnType: const ClassType<void>(),
+///   isFuture: true,
+///   isVoid: true,
+///   parameters: const [
+///     IntrospectedParameter(
+///       'bytes',
+///       type: ClassType<Uint8List>(),
+///       isRequired: true,
+///     ),
+///   ],
+///   annotations: const [Upload('#{authentication.name}/avatar.png')],
+///   expressions: [
+///     CompiledExpression(
+///       Upload,
+///       'path',
+///       'authentication.name',
+///       (input) => (input.root! as MethodSecurityExpressionRoot)
+///           .authentication!
+///           .name,
+///     ),
+///   ],
+/// )
+/// ```
+///
+/// When the function throws, the interpreter evaluates the expression, and
+/// its value or its error is the answer.
 ///
 /// Made by [CallTemplates.parse].
 final class CallTemplate {
@@ -132,6 +168,7 @@ final class CallTemplate {
   /// an expression cannot be evaluated.
   String expand(ProxyMethod method, List<Object?> arguments) {
     StandardEvaluationContext? context;
+    MethodSecurityExpressionRoot? root;
     final buffer = StringBuffer();
     for (final part in _parts) {
       switch (part) {
@@ -139,16 +176,28 @@ final class CallTemplate {
           buffer.write(text);
         case _Parameter(:final name, :final index, :final encoder):
           buffer.write(encoder.value(arguments[index], '{$name}'));
-        case _Expression(:final source, :final expression, :final encoder):
-          context ??= _templates._context(method, arguments);
+        case _Expression(
+          :final source,
+          :final expression,
+          :final compiled,
+          :final encoder,
+        ):
+          root ??= _templates._root();
           final Object? value;
-          try {
-            value = expression.getValue(context);
-          } on ExpressionException catch (error) {
-            throw ArgumentError(
-              '#{$source} of "$text" could not be evaluated: '
-              '${error.message}',
-            );
+          if (_templates._compiledValue(compiled, root, arguments) case (
+            final compiledValue,
+          )) {
+            value = compiledValue;
+          } else {
+            context ??= _templates._context(root, method, arguments);
+            try {
+              value = expression.getValue(context);
+            } on ExpressionException catch (error) {
+              throw ArgumentError(
+                '#{$source} of "$text" could not be evaluated: '
+                '${error.message}',
+              );
+            }
           }
           buffer.write(encoder.value(value, '#{$source}'));
       }
@@ -175,9 +224,11 @@ final class _Parameter extends _Part {
 }
 
 final class _Expression extends _Part {
-  _Expression(this.source, this.expression, this.encoder);
+  _Expression(this.source, this.expression, this.compiled, this.encoder);
   final String source;
   final Expression expression;
+  // The function the build compiled for [source], or null.
+  final CompiledExpression? compiled;
   final TemplateEncoder encoder;
 }
 
@@ -263,7 +314,9 @@ final class CallTemplates {
           );
         }
         flush();
-        parts.add(_Expression(source, expression, encoder));
+        parts.add(
+          _Expression(source, expression, _compiled(method, source), encoder),
+        );
         index = end + 1;
       } else if (char == '{') {
         final end = resolved.indexOf('}', index);
@@ -316,13 +369,57 @@ final class CallTemplates {
     return -1;
   }
 
+  // The function the build compiled for the expression [source] of one of
+  // [method]'s templates; null when it compiled none.
+  static CompiledExpression? _compiled(ProxyMethod method, String source) {
+    for (final compiled in method.expressions) {
+      if (compiled.expression == source) {
+        return compiled;
+      }
+    }
+    return null;
+  }
+
+  // The value of [compiled] for a call with [arguments], as a record; null
+  // when there is no compiled function, when the parser's operation limit
+  // is not the default one (`allowsCompiledExpressions`), or when it fails:
+  // the interpreter evaluates the expression then, and its value or its
+  // error is the answer.
+  (Object?,)? _compiledValue(
+    CompiledExpression? compiled,
+    MethodSecurityExpressionRoot root,
+    List<Object?> arguments,
+  ) {
+    if (compiled == null || !_parser.configuration.allowsCompiledExpressions) {
+      return null;
+    }
+    try {
+      return (
+        compiled.evaluate(
+          SpelInput(
+            arguments,
+            root: root,
+            beans: security.beanFactory,
+            environment: environment,
+            extensions: security.extensions,
+          ),
+        ),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  MethodSecurityExpressionRoot _root() => security.createRoot(
+    () => SecurityContextHolder.getContext().authentication,
+  );
+
   StandardEvaluationContext _context(
+    MethodSecurityExpressionRoot root,
     ProxyMethod method,
     List<Object?> arguments,
   ) => security.createEvaluationContext(
-    security.createRoot(
-      () => SecurityContextHolder.getContext().authentication,
-    ),
+    root,
     MethodSignature(
       name: method.name,
       declaringType: 'Object',

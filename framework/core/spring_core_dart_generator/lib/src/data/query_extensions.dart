@@ -1,118 +1,60 @@
-// The extensions of the SpEL of repository queries (Spring Data's
-// `EvaluationContextExtension`) that the build knows: those another package
-// contributes through the glue the data part writes when the application
-// reaches both packages (driver_glue.dart), Spring Security's above all.
-// The build compiles the expressions that use them; an expression that uses
-// one the application does not have is a build error naming the package
-// that gives it.
+// The extensions of the SpEL of repository queries (spring_core_dart's
+// `EvaluationContextExtension`) that the build compiles through: those a
+// package the application reaches registers as a bean of its own, Spring
+// Security's above all (spring_security_core's auto-configuration). The
+// build compiles the expressions that use them, and lists the ids each
+// method reads, which the starter's startup checks look for; an expression
+// that uses one the application does not have is a build error naming the
+// package that gives it. The names of the application's other extensions
+// are left to the interpreter (`SpelContributions`).
 //
 // ```dart
 // // @Query('select * from notes where owner = :#{authentication?.name}')
 // expressions: [
-//   (arguments, context) =>
-//       (context.extension('security').rootObject
+//   (input) =>
+//       (input.extension('security').rootObject
 //               as MethodSecurityExpressionRoot)
 //           .authentication
 //           ?.name,
 // ],
+// extensionIds: const {'security'},
 // ```
-
-import 'dart:convert';
 
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:build/build.dart';
 import 'package:code_builder/code_builder.dart' show Expression, literalString;
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_declarations.dart';
+import 'package:spring_core_dart_generator/src/data/query_extension_descriptions.dart';
 
-/// What the build knows of an extension of the queries' SpEL that a
-/// package contributes: its id, the class of its root object, and which
-/// members of the root an expression may use.
-final class QueryExtensionDescription {
-  /// The extension [id], whose root is [rootClass] of [rootLibrary].
-  const QueryExtensionDescription({
-    required this.id,
-    required this.rootLibrary,
-    required this.rootClass,
-    required this.members,
-    required this.interpreted,
-    required this.missing,
-  });
+export 'package:spring_core_dart_generator/src/data/query_extension_descriptions.dart';
 
-  /// The extension's id (`security`): `security.principal`.
-  final String id;
-
-  /// The library that declares [rootClass].
-  final String rootLibrary;
-
-  /// The class of the root object the extension gives each evaluation.
-  final String rootClass;
-
-  /// The members of the root an expression may use that the build
-  /// compiles through [rootClass].
-  final Set<String> members;
-
-  /// The members the interpreter gives the root that the build leaves to
-  /// it: the functions of any number of arguments (`hasAnyRole('A', 'B')`).
-  final Set<String> interpreted;
-
-  /// What the build says of a name of the extension the application lacks,
-  /// after the name.
-  final String missing;
-
-  /// Whether [name] is the extension's id or one of its members.
-  bool names(String name) =>
-      name == id || members.contains(name) || interpreted.contains(name);
-}
-
-/// Spring Security's `SecurityEvaluationContextExtension` of
-/// spring_security_core: the members of the `@PreAuthorize` root.
-const securityQueryExtension = QueryExtensionDescription(
-  id: 'security',
-  rootLibrary:
-      'package:spring_security_core/src/method/expression_handler.dart',
-  rootClass: 'MethodSecurityExpressionRoot',
-  members: {
-    'authentication',
-    'principal',
-    'hasRole',
-    'hasAuthority',
-    'isAuthenticated',
-    'isFullyAuthenticated',
-    'isAnonymous',
-    'isRememberMe',
-  },
-  interpreted: {
-    'hasAnyRole',
-    'hasAllRoles',
-    'hasAnyAuthority',
-    'hasAllAuthorities',
-    'hasPermission',
-    'permitAll',
-    'denyAll',
-  },
-  missing:
-      "is Spring Security's: its SecurityEvaluationContextExtension gives "
-      'query expressions authentication, principal and the functions of '
-      '@PreAuthorize. Add spring_security_core to the dependencies of the '
-      'package (spring_boot_starter_security brings it)',
-);
-
-/// Every extension the build knows.
-const List<QueryExtensionDescription> queryExtensionDescriptions = [
-  securityQueryExtension,
-];
-
-/// An extension a module's queries have, with the class of its root.
+/// An extension a module's queries have, with the class of its root and
+/// the members its `@SpelMembers` lets expressions use.
 final class QueryExtension {
-  /// [description] with its root class [rootType].
-  const QueryExtension(this.description, this.rootType);
+  /// [description] with its root class [rootType], whose [members] the
+  /// build compiles and whose [interpreted] names it leaves to the
+  /// interpreter.
+  const QueryExtension(
+    this.description,
+    this.rootType, {
+    this.members = const {},
+    this.interpreted = const {},
+  });
 
   /// What the build knows of the extension.
   final QueryExtensionDescription description;
 
   /// The class of the root object.
   final InterfaceType rootType;
+
+  /// The members of the root the build compiles.
+  final Set<String> members;
+
+  /// The names of the root the interpreter answers (a function of any
+  /// number of arguments, an alias).
+  final Set<String> interpreted;
 
   /// The extension of [description] as the package's library declares it,
   /// or null when the library or its class is not there.
@@ -127,40 +69,54 @@ final class QueryExtension {
     }
     final library = await buildStep.resolver.libraryFor(id);
     final root = library.exportNamespace.definedNames2[description.rootClass];
-    return root is ClassElement
-        ? QueryExtension(description, root.thisType)
-        : null;
+    if (root is! ClassElement) {
+      return null;
+    }
+    final policy = SpelMemberPolicy.on(root);
+    return QueryExtension(
+      description,
+      root.thisType,
+      members: policy?.compiled ?? const {},
+      interpreted: policy?.interpreted ?? const {},
+    );
   }
 }
 
 /// What the queries of a module see besides the arguments, the beans and
-/// the environment: the extensions the build knows the application has,
-/// and whether it has others.
+/// the environment: the extensions the build compiles through, and what
+/// the application's other extensions add.
 final class QueryExtensions {
-  /// [known] extensions; [others] when the application has extensions the
-  /// build does not know (its own, a library's).
-  const QueryExtensions(this.known, {this.others = false});
+  /// [known] extensions; [added] what the others add (their names are left
+  /// to the interpreter).
+  QueryExtensions(this.known, {SpelContributions? added})
+    : added = added ?? SpelContributions.none;
 
   /// None at all.
-  static const none = QueryExtensions([]);
+  static final none = QueryExtensions(const []);
 
-  /// The extensions the build knows the application has, in the order of
-  /// their beans.
+  /// The extensions the build compiles through, in the order of their
+  /// beans.
   final List<QueryExtension> known;
 
-  /// Whether other extensions may give bare names: the expressions that use
-  /// a name no known extension has are interpreted, not refused.
-  final bool others;
+  /// What the application's other extensions add: the expressions that use
+  /// one of their names are interpreted, and when one may add names the
+  /// build cannot see, so are those that use a name nothing gives.
+  final SpelContributions added;
 
-  /// [known], with [others] said.
-  QueryExtensions withOthers({required bool others}) =>
-      QueryExtensions(known, others: others);
+  /// [known], with what the other extensions add.
+  QueryExtensions withAdded(SpelContributions added) =>
+      QueryExtensions(known, added: added);
 
-  /// The extensions as the SpEL compiler sees them: [context] is the
-  /// `QueryExpressionContext`, and [cast] writes the root object as its
+  /// The classes of the root objects of [known].
+  List<InterfaceType> get roots => [
+    for (final extension in known) extension.rootType,
+  ];
+
+  /// The extensions as the SpEL compiler sees them: [input] is the
+  /// `SpelInput` of the call, and [cast] writes the root object as its
   /// class.
   List<SpelExtension> spel(
-    Expression context,
+    Expression input,
     Expression Function(Expression value, DartType type) cast,
   ) => [
     for (final extension in known)
@@ -169,15 +125,15 @@ final class QueryExtensions {
         SpelBinding(
           extension.rootType,
           cast(
-            context
+            input
                 .property('extension')
                 .call([literalString(extension.description.id, raw: true)])
                 .property('rootObject'),
             extension.rootType,
           ),
         ),
-        members: extension.description.members,
-        interpreted: extension.description.interpreted,
+        members: extension.members,
+        interpreted: extension.interpreted,
       ),
   ];
 
@@ -185,41 +141,23 @@ final class QueryExtensions {
   /// whose extension would, when the build knows one; else null.
   String? missing(String name) {
     for (final description in queryExtensionDescriptions) {
-      if (description.names(name) &&
+      if (description.gives(name) &&
           !known.any((extension) => extension.description == description)) {
-        return "'$name' ${description.missing}";
+        return description.problemOf(name);
       }
     }
     return null;
   }
 }
 
-/// Whether one of [packages] (those the application reaches) registers an
-/// `EvaluationContextExtension` bean of its own, as its
-/// `spring_metadata.json` says: the names it gives are left to the
-/// interpreter. `false` when [packages] is unknown.
-Future<bool> packagesDeclareQueryExtensions(
+/// The extensions of [queryExtensionDescriptions] whose package is among
+/// [packages] (those the application reaches), as their libraries declare
+/// them; none when [packages] is unknown.
+Future<List<QueryExtension>> reachedQueryExtensions(
   BuildStep buildStep,
   Set<String>? packages,
-) async {
-  for (final package in packages ?? const <String>{}) {
-    final id = AssetId(package, 'lib/spring_gen/spring_metadata.json');
-    if (!await buildStep.canRead(id)) {
-      continue;
-    }
-    try {
-      final json = jsonDecode(await buildStep.readAsString(id));
-      if (json case {'beans': final List<Object?> beans}) {
-        for (final bean in beans) {
-          if (bean case {'types': final List<Object?> types}
-              when types.contains('EvaluationContextExtension')) {
-            return true;
-          }
-        }
-      }
-    } on FormatException {
-      continue;
-    }
-  }
-  return false;
-}
+) async => [
+  for (final description in queryExtensionDescriptions)
+    if (packages?.contains(description.package) ?? false)
+      ?await QueryExtension.resolve(buildStep, description),
+];

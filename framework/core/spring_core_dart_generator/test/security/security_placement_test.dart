@@ -8,6 +8,9 @@ import 'package:test/test.dart';
 import '../support/placements.dart';
 import '../support/spring_builder.dart';
 
+// Why the build refuses a member that gives a Future in an expression.
+const _cannotWait = 'an expression runs synchronously and cannot wait for it';
+
 void main() {
   test('this on a client: the interface is described', () async {
     final result = await buildPackage({
@@ -15,7 +18,7 @@ void main() {
       'lib/src/service.dart':
           "$starterImports@HttpExchange('/svc') "
           'abstract interface class Api { '
-          "@PreAuthorize('this.ping() != null') @GetExchange('/a') "
+          "@PreAuthorize('this != null') @GetExchange('/a') "
           "Future<String> a(); @GetExchange('/p') Future<String> ping(); } "
           '@Configuration() @ImportHttpServices(types: [Api]) '
           'class Clients {}',
@@ -27,6 +30,43 @@ void main() {
       ),
       contains(RegExp(r'Introspection<(\w+\.)?Api>')),
     );
+  });
+
+  // What `this` reads is compiled with the bean's type: a member that gives
+  // a Future (an expression cannot wait for it, and the run time refuses
+  // it), and one the type does not have, fail the build, all in one report.
+  group('this reads', () {
+    misplacedCases({
+      'on a client, a call that gives a Future and a member it lacks': (
+        "@HttpExchange('/svc') abstract interface class Api { "
+            "@PreAuthorize('this.ping() != null') @GetExchange('/a') "
+            'Future<String> a(); '
+            "@PreAuthorize('this.nothing == 1') @GetExchange('/b') "
+            'Future<String> b(); '
+            "@GetExchange('/p') Future<String> ping(); } "
+            '@Configuration() @ImportHttpServices(types: [Api]) '
+            'class Clients {}',
+        [
+          "'ping' of Api gives Future<String>: $_cannotWait",
+          "No property 'nothing' on type 'Api'",
+        ],
+      ),
+      'on a repository, an inherited call that gives a Future and a member '
+          'it lacks': (
+        "@Table('docs') class Doc { Doc({this.id, required this.owner}); "
+            '@Id() int? id; String owner; }\n'
+            '@Repository() abstract interface class DocRepository '
+            'implements ListCrudRepository<Doc, int> { '
+            "@PreAuthorize('this.count() != null') "
+            'Future<int> countByOwner(String owner); '
+            "@PreAuthorize('this.nothing == 1') "
+            'Future<List<Doc>> findByOwner(String owner); }',
+        [
+          "'count' of DocRepository gives Future<int>: $_cannotWait",
+          "No property 'nothing' on type 'DocRepository'",
+        ],
+      ),
+    });
   });
 
   group('misplaced', () {

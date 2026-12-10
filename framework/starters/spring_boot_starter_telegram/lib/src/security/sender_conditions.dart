@@ -158,12 +158,13 @@ int? _administratorsToLoad(
   return directory.isAdministrator(chat.id, from.id) == null ? chat.id : null;
 }
 
-/// What the security expressions (`from:`, `@PreAuthorize`) know of
-/// Telegram: the properties of a [TelegramUser] principal
-/// (`principal.id`, `principal.username`, `principal.languageCode`...),
-/// and `isChatAdmin()`: whether the sender of the update administers its
-/// chat (the owner included, and an administrator who writes as the
-/// group), from the administrators the [directory] holds (fetched for
+/// What expressions (`from:`, `@PreAuthorize`, a cache key, a query's
+/// `:#{...}`) know of Telegram: the properties of a [TelegramUser]
+/// principal (`principal.id`, `principal.username`,
+/// `principal.languageCode`...), and the function `isChatAdmin()`:
+/// whether the sender of the update administers its chat (the owner
+/// included, and an administrator who writes as the group), from the
+/// administrators the [directory] holds (fetched for
 /// `spring.telegram.bot.chats.admin-cache`). `false` in a private chat
 /// and for an update without a sender.
 ///
@@ -175,16 +176,42 @@ int? _administratorsToLoad(
 /// The directory is asked for when an expression first runs: method
 /// security is made before the other beans, and the Telegram client
 /// must not be made with it.
-final class TelegramSecurityExpressions
-    implements SecurityExpressionContextCustomizer {
-  /// The expressions of the directory [directory] returns.
-  TelegramSecurityExpressions(TelegramChatDirectory Function() directory)
-    : _directory = directory;
+@SpelContributes(
+  names: {'isChatAdmin'},
+  members: {
+    TelegramUser: {
+      'id',
+      'name',
+      'firstName',
+      'lastName',
+      'username',
+      'languageCode',
+      'isPremium',
+      'isBot',
+    },
+  },
+)
+final class TelegramEvaluationContextExtension
+    extends EvaluationContextExtension {
+  /// The extension of the directory [directory] returns.
+  TelegramEvaluationContextExtension(
+    TelegramChatDirectory Function() directory,
+  ) : _directory = directory;
 
   final TelegramChatDirectory Function() _directory;
 
   /// Knows the administrators of a chat.
   late final TelegramChatDirectory directory = _directory();
+
+  /// `telegram`.
+  @override
+  String get extensionId => 'telegram';
+
+  /// `isChatAdmin()`.
+  @override
+  late final Map<String, Object> functions = {
+    'isChatAdmin': () => _isChatAdmin(directory),
+  };
 
   static final _user = FunctionPropertyAccessor<TelegramUser>(
     getters: {
@@ -200,33 +227,8 @@ final class TelegramSecurityExpressions
   );
 
   @override
-  void customize(StandardEvaluationContext context) => context
-    ..addPropertyAccessor(_user)
-    ..addMethodResolver(_IsChatAdmin(this));
-}
-
-final class _IsChatAdmin implements MethodResolver {
-  const _IsChatAdmin(this.expressions);
-
-  final TelegramSecurityExpressions expressions;
-
-  @override
-  MethodExecutor? resolve(
-    EvaluationContext context,
-    Object target,
-    String name,
-    List<Object?> arguments,
-  ) {
-    if (target is! MethodSecurityExpressionRoot || name != 'isChatAdmin') {
-      return null;
-    }
-    return (_, _, args) {
-      if (args.isNotEmpty) {
-        throw ArgumentError('isChatAdmin takes no arguments, got $args');
-      }
-      return _isChatAdmin(expressions.directory);
-    };
-  }
+  void customize(StandardEvaluationContext context) =>
+      context.addPropertyAccessor(_user);
 }
 
 bool _isChatAdmin(TelegramChatDirectory directory) {

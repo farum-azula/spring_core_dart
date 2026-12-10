@@ -310,9 +310,10 @@ dispatcher takes whichever is there.
   `MethodSecurityExpressionHandler` (parsed at the start), evaluated for
   each update the route would take; not met, the update goes to the
   other routes; failing to evaluate, it is not met.
-- `TelegramSecurityExpressions` (a `SecurityExpressionContextCustomizer`)
-  lets expressions read a `TelegramUser`'s properties and adds
-  `isChatAdmin()`, answered from the directory's administrators
+- `TelegramEvaluationContextExtension` (an `EvaluationContextExtension`
+  of spring_core_dart, so every expression of the application sees it)
+  lets expressions read a `TelegramUser`'s properties and adds the
+  function `isChatAdmin()`, answered from the directory's administrators
   (`getChatAdministrators`, cached for `chats.admin-cache`); an
   administrator writing as the group is one. The administrators are
   fetched before the expression runs: by the `from:` condition, and by
@@ -473,7 +474,7 @@ routes, never the annotations.
 | `springBootStarterTelegramAutoConfiguration` | server | `spring.telegram.bot.enabled` (default on) | client, transport, limiter, classifiers, chat directory, message handler, route compilers, resolvers, return value handlers, interceptors, dispatcher |
 | `springBootStarterTelegramPollingAutoConfiguration` | server | `updates: polling` (the default) with `hosting: self` | `LongPollingUpdateSource` |
 | `springBootStarterTelegramWebhookAutoConfiguration` | server | `updates: webhook` (not in the build otherwise) with `hosting: self` | `WebhookUpdateSource` (the source and the handler mapping), the runner |
-| `springBootStarterTelegramSecurityAutoConfiguration` | server | `spring.telegram.bot.security.enabled` (default on) | the security interceptor (converters, authorities), `TelegramSecurityExpressions` (`isChatAdmin()`), the principal resolver, the denial's alert, the administrators' preload, the `telegramUpdate` scope and the `telegramUser` bean |
+| `springBootStarterTelegramSecurityAutoConfiguration` | server | `spring.telegram.bot.security.enabled` (default on) | the security interceptor (converters, authorities), `TelegramEvaluationContextExtension` (`isChatAdmin()`), the principal resolver, the denial's alert, the administrators' preload, the `telegramUpdate` scope and the `telegramUser` bean |
 | `springBootStarterTelegramCommandsAutoConfiguration` | server | `spring.telegram.bot.commands.register` (default on) | `CommandMenuRegistrar` |
 | `springBootStarterTelegramSettingsAutoConfiguration` | server | `spring.telegram.bot.settings.register` (default on) | `BotSettingsRegistrar` (the profile and the settings) |
 | `springBootStarterTelegramObservationAutoConfiguration` | server | `spring.telegram.bot.observations.enabled` (default on) | `TelegramUpdateObservation`, `TelegramApiObservation` |

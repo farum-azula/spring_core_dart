@@ -12,22 +12,23 @@
 import 'dart:async' as _i10;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i18;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i19;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
     as _i13;
 import 'package:spring_boot_starter_security/src/jwt/jwt.dart' as _i11;
 import 'package:spring_boot_starter_security/src/jwt/jwt_decoder.dart' as _i9;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i2;
-import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i17;
-import 'package:spring_security_core/spring_security_core.dart' as _i19;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i18;
 import 'package:spring_security_core/src/authorization/authorization_manager.dart'
     as _i7;
 import 'package:spring_security_core/src/core/authority.dart' as _i8;
-import 'package:spring_security_core/src/method/annotations.dart' as _i15;
+import 'package:spring_security_core/src/method/annotations.dart' as _i16;
+import 'package:spring_security_core/src/method/expression_handler.dart'
+    as _i15;
 import 'package:spring_security_core/src/userdetails/user_details.dart' as _i6;
 import 'package:spring_security_core/src/userdetails/user_details_service.dart'
     as _i5;
-import 'package:spring_web_dart/src/annotations.dart' as _i16;
+import 'package:spring_web_dart/src/annotations.dart' as _i17;
 import 'package:spring_web_dart/src/controller_annotations.dart' as _i14;
 import 'package:spring_web_dart/src/server/server_http_request.dart' as _i3;
 import 'package:spring_web_dart/src/server/web_filter.dart' as _i4;
@@ -170,38 +171,65 @@ const _$target31 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke32(_i12.RefDesk bean, List<Object?> arguments) => bean.purge();
-Object? _$invoke33(_i12.RefDesk bean, List<Object?> arguments) => bean.status();
-Object? _$invoke34(_i12.RefDesk bean, List<Object?> arguments) => bean.burn();
-Object? _$invoke35(_i12.RefDesk bean, List<Object?> arguments) =>
+Object? _$spel32(_i1.SpelInput input) =>
+    (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
+      'books:write',
+    );
+Object? _$spel33(_i1.SpelInput input) =>
+    (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
+      'books:read',
+    );
+Object? _$spel34(_i1.SpelInput input) =>
+    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel35(_i1.SpelInput input) =>
+    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ROLE_ADMIN');
+Object? _$spel36(_i1.SpelInput input) =>
+    (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
+      'FACTOR_PASSWORD',
+    );
+Object? _$spel37(_i1.SpelInput input) =>
+    (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
+      'SCOPE_read',
+    );
+Object? _$spel38(_i1.SpelInput input) => null;
+Object? _$invoke39(_i12.RefDesk bean, List<Object?> arguments) => bean.purge();
+Object? _$invoke40(_i12.RefDesk bean, List<Object?> arguments) => bean.status();
+Object? _$invoke41(_i12.RefDesk bean, List<Object?> arguments) => bean.burn();
+Object? _$invoke42(_i12.RefDesk bean, List<Object?> arguments) =>
     bean.prefixed();
-Object? _$invoke36(_i12.RefDesk bean, List<Object?> arguments) => bean.nobody();
-const _$target37 = _i1.AopTarget(
+Object? _$invoke43(_i12.RefDesk bean, List<Object?> arguments) => bean.nobody();
+const _$target44 = _i1.AopTarget(
   r'RefDesk',
   types: [r'RefDesk'],
   annotations: [
     _i1.Service(),
-    _i15.RolesAllowed([r'EDITOR']),
+    _i16.RolesAllowed([r'EDITOR']),
   ],
   annotationTypes: [r'Service', r'RolesAllowed'],
 );
-Object? _$invoke38(_i12.RefVault bean, List<Object?> arguments) => bean.peek();
-Object? _$invoke39(_i12.RefVault bean, List<Object?> arguments) => bean.take();
-const _$target40 = _i1.AopTarget(
+Object? _$invoke45(_i12.RefVault bean, List<Object?> arguments) => bean.peek();
+Object? _$invoke46(_i12.RefVault bean, List<Object?> arguments) => bean.take();
+const _$target47 = _i1.AopTarget(
   r'RefVault',
   types: [r'RefVault'],
-  annotations: [_i1.Service(), _i15.DenyAll()],
+  annotations: [_i1.Service(), _i16.DenyAll()],
   annotationTypes: [r'Service', r'DenyAll'],
 );
-Object? _$invoke41(_i12.RefMixed bean, List<Object?> arguments) =>
+Object? _$invoke48(_i12.RefMixed bean, List<Object?> arguments) =>
     bean.audited();
-Object? _$invoke42(_i12.RefMixed bean, List<Object?> arguments) => bean.open();
-const _$target43 = _i1.AopTarget(
+Object? _$invoke49(_i12.RefMixed bean, List<Object?> arguments) => bean.open();
+const _$target50 = _i1.AopTarget(
   r'RefMixed',
   types: [r'RefMixed'],
-  annotations: [_i1.Service(), _i15.PreAuthorize("hasRole('ADMIN')")],
+  annotations: [_i1.Service(), _i16.PreAuthorize("hasRole('ADMIN')")],
   annotationTypes: [r'Service', r'PreAuthorize'],
 );
+Object? _$spel51(_i1.SpelInput input) =>
+    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel52(_i1.SpelInput input) =>
+    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ADMIN');
+Object? _$spel53(_i1.SpelInput input) =>
+    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/app/authorities_reference`.
 _i1.BeanModule
@@ -430,55 +458,55 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         r'write',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke4,
-        annotations: [_i16.GetMapping(r'/write')],
+        annotations: [_i17.GetMapping(r'/write')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'read',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke5,
-        annotations: [_i16.GetMapping(r'/read')],
+        annotations: [_i17.GetMapping(r'/read')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'admin',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke6,
-        annotations: [_i16.GetMapping(r'/admin')],
+        annotations: [_i17.GetMapping(r'/admin')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'any',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke7,
-        annotations: [_i16.GetMapping(r'/any')],
+        annotations: [_i17.GetMapping(r'/any')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'anyRole',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke8,
-        annotations: [_i16.GetMapping(r'/any-role')],
+        annotations: [_i17.GetMapping(r'/any-role')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'all',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke9,
-        annotations: [_i16.GetMapping(r'/all')],
+        annotations: [_i17.GetMapping(r'/all')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'allRoles',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke10,
-        annotations: [_i16.GetMapping(r'/all-roles')],
+        annotations: [_i17.GetMapping(r'/all-roles')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'factor',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke11,
-        annotations: [_i16.GetMapping(r'/factor')],
+        annotations: [_i17.GetMapping(r'/factor')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'anonymousRole',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke12,
-        annotations: [_i16.GetMapping(r'/anonymous-role')],
+        annotations: [_i17.GetMapping(r'/anonymous-role')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'bookCall',
@@ -488,12 +516,12 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
             r'name',
             type: _i1.ClassType<String>(),
             isRequired: true,
-            annotations: [_i16.PathVariable()],
+            annotations: [_i17.PathVariable()],
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke13,
-        annotations: [_i16.GetMapping(r'/m/books/{name}')],
+        annotations: [_i17.GetMapping(r'/m/books/{name}')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'deskCall',
@@ -503,12 +531,12 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
             r'name',
             type: _i1.ClassType<String>(),
             isRequired: true,
-            annotations: [_i16.PathVariable()],
+            annotations: [_i17.PathVariable()],
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke14,
-        annotations: [_i16.GetMapping(r'/m/desk/{name}')],
+        annotations: [_i17.GetMapping(r'/m/desk/{name}')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'vaultCall',
@@ -518,12 +546,12 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
             r'name',
             type: _i1.ClassType<String>(),
             isRequired: true,
-            annotations: [_i16.PathVariable()],
+            annotations: [_i17.PathVariable()],
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke15,
-        annotations: [_i16.GetMapping(r'/m/vault/{name}')],
+        annotations: [_i17.GetMapping(r'/m/vault/{name}')],
       ),
       const _i1.IntrospectedMethod<_i12.AuthoritiesController>(
         r'mixedCall',
@@ -533,12 +561,12 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
             r'name',
             type: _i1.ClassType<String>(),
             isRequired: true,
-            annotations: [_i16.PathVariable()],
+            annotations: [_i17.PathVariable()],
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke16,
-        annotations: [_i16.GetMapping(r'/m/mixed/{name}')],
+        annotations: [_i17.GetMapping(r'/m/mixed/{name}')],
       ),
     ],
     annotations: const [_i14.RestController()],
@@ -548,63 +576,63 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           r'write',
           _$target17,
           returnType: r'String',
-          annotations: [_i16.GetMapping(r'/write')],
+          annotations: [_i17.GetMapping(r'/write')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'read',
           _$target17,
           returnType: r'String',
-          annotations: [_i16.GetMapping(r'/read')],
+          annotations: [_i17.GetMapping(r'/read')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'admin',
           _$target17,
           returnType: r'String',
-          annotations: [_i16.GetMapping(r'/admin')],
+          annotations: [_i17.GetMapping(r'/admin')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'any',
           _$target17,
           returnType: r'String',
-          annotations: [_i16.GetMapping(r'/any')],
+          annotations: [_i17.GetMapping(r'/any')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'anyRole',
           _$target17,
           returnType: r'String',
-          annotations: [_i16.GetMapping(r'/any-role')],
+          annotations: [_i17.GetMapping(r'/any-role')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'all',
           _$target17,
           returnType: r'String',
-          annotations: [_i16.GetMapping(r'/all')],
+          annotations: [_i17.GetMapping(r'/all')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'allRoles',
           _$target17,
           returnType: r'String',
-          annotations: [_i16.GetMapping(r'/all-roles')],
+          annotations: [_i17.GetMapping(r'/all-roles')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'factor',
           _$target17,
           returnType: r'String',
-          annotations: [_i16.GetMapping(r'/factor')],
+          annotations: [_i17.GetMapping(r'/factor')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'anonymousRole',
           _$target17,
           returnType: r'String',
-          annotations: [_i16.GetMapping(r'/anonymous-role')],
+          annotations: [_i17.GetMapping(r'/anonymous-role')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -614,9 +642,9 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'name'],
           parameterAnnotations: [
-            [_i16.PathVariable()],
+            [_i17.PathVariable()],
           ],
-          annotations: [_i16.GetMapping(r'/m/books/{name}')],
+          annotations: [_i17.GetMapping(r'/m/books/{name}')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -626,9 +654,9 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'name'],
           parameterAnnotations: [
-            [_i16.PathVariable()],
+            [_i17.PathVariable()],
           ],
-          annotations: [_i16.GetMapping(r'/m/desk/{name}')],
+          annotations: [_i17.GetMapping(r'/m/desk/{name}')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -638,9 +666,9 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'name'],
           parameterAnnotations: [
-            [_i16.PathVariable()],
+            [_i17.PathVariable()],
           ],
-          annotations: [_i16.GetMapping(r'/m/vault/{name}')],
+          annotations: [_i17.GetMapping(r'/m/vault/{name}')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -650,9 +678,9 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'name'],
           parameterAnnotations: [
-            [_i16.PathVariable()],
+            [_i17.PathVariable()],
           ],
-          annotations: [_i16.GetMapping(r'/m/mixed/{name}')],
+          annotations: [_i17.GetMapping(r'/m/mixed/{name}')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -695,34 +723,34 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         r'write',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke18,
-        annotations: [_i15.PreAuthorize("hasAuthority('books:write')")],
+        annotations: [_i16.PreAuthorize("hasAuthority('books:write')")],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'securedWrite',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke19,
         annotations: [
-          _i15.Secured([r'books:write']),
+          _i16.Secured([r'books:write']),
         ],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'read',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke20,
-        annotations: [_i15.PreAuthorize("hasAuthority('books:read')")],
+        annotations: [_i16.PreAuthorize("hasAuthority('books:read')")],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'admin',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke21,
-        annotations: [_i15.PreAuthorize("hasRole('ADMIN')")],
+        annotations: [_i16.PreAuthorize("hasRole('ADMIN')")],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'audit',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke22,
         annotations: [
-          _i15.Secured([r'ROLE_AUDITOR', r'books:write']),
+          _i16.Secured([r'ROLE_AUDITOR', r'books:write']),
         ],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
@@ -730,7 +758,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke23,
         annotations: [
-          _i15.PreAuthorize("hasAnyAuthority('books:audit', 'books:write')"),
+          _i16.PreAuthorize("hasAnyAuthority('books:audit', 'books:write')"),
         ],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
@@ -738,44 +766,44 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke24,
         annotations: [
-          _i15.PreAuthorize("hasAllAuthorities('books:read', 'books:write')"),
+          _i16.PreAuthorize("hasAllAuthorities('books:read', 'books:write')"),
         ],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'allRoles',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke25,
-        annotations: [_i15.PreAuthorize("hasAllRoles('EDITOR', 'AUDITOR')")],
+        annotations: [_i16.PreAuthorize("hasAllRoles('EDITOR', 'AUDITOR')")],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'prefixed',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke26,
-        annotations: [_i15.PreAuthorize("hasRole('ROLE_ADMIN')")],
+        annotations: [_i16.PreAuthorize("hasRole('ROLE_ADMIN')")],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'factor',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke27,
-        annotations: [_i15.PreAuthorize("hasAuthority('FACTOR_PASSWORD')")],
+        annotations: [_i16.PreAuthorize("hasAuthority('FACTOR_PASSWORD')")],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'scope',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke28,
-        annotations: [_i15.PreAuthorize("hasAuthority('SCOPE_read')")],
+        annotations: [_i16.PreAuthorize("hasAuthority('SCOPE_read')")],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'emptySecured',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke29,
-        annotations: [_i15.Secured(<String>[])],
+        annotations: [_i16.Secured(<String>[])],
       ),
       const _i1.IntrospectedMethod<_i12.RefBooks>(
         r'nullResult',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke30,
-        annotations: [_i15.PreAuthorize(r'null')],
+        annotations: [_i16.PreAuthorize(r'null')],
       ),
     ],
     annotations: const [_i1.Service()],
@@ -785,15 +813,23 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           r'write',
           _$target31,
           returnType: r'String',
-          annotations: [_i15.PreAuthorize("hasAuthority('books:write')")],
+          annotations: [_i16.PreAuthorize("hasAuthority('books:write')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              "hasAuthority('books:write')",
+              _$spel32,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'securedWrite',
           _$target31,
           returnType: r'String',
           annotations: [
-            _i15.Secured([r'books:write']),
+            _i16.Secured([r'books:write']),
           ],
           annotationTypes: [r'Secured'],
         ),
@@ -801,22 +837,38 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           r'read',
           _$target31,
           returnType: r'String',
-          annotations: [_i15.PreAuthorize("hasAuthority('books:read')")],
+          annotations: [_i16.PreAuthorize("hasAuthority('books:read')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              "hasAuthority('books:read')",
+              _$spel33,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'admin',
           _$target31,
           returnType: r'String',
-          annotations: [_i15.PreAuthorize("hasRole('ADMIN')")],
+          annotations: [_i16.PreAuthorize("hasRole('ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel34,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'audit',
           _$target31,
           returnType: r'String',
           annotations: [
-            _i15.Secured([r'ROLE_AUDITOR', r'books:write']),
+            _i16.Secured([r'ROLE_AUDITOR', r'books:write']),
           ],
           annotationTypes: [r'Secured'],
         ),
@@ -825,7 +877,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           _$target31,
           returnType: r'String',
           annotations: [
-            _i15.PreAuthorize("hasAnyAuthority('books:audit', 'books:write')"),
+            _i16.PreAuthorize("hasAnyAuthority('books:audit', 'books:write')"),
           ],
           annotationTypes: [r'PreAuthorize'],
         ),
@@ -834,7 +886,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           _$target31,
           returnType: r'String',
           annotations: [
-            _i15.PreAuthorize("hasAllAuthorities('books:read', 'books:write')"),
+            _i16.PreAuthorize("hasAllAuthorities('books:read', 'books:write')"),
           ],
           annotationTypes: [r'PreAuthorize'],
         ),
@@ -842,43 +894,75 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
           r'allRoles',
           _$target31,
           returnType: r'String',
-          annotations: [_i15.PreAuthorize("hasAllRoles('EDITOR', 'AUDITOR')")],
+          annotations: [_i16.PreAuthorize("hasAllRoles('EDITOR', 'AUDITOR')")],
           annotationTypes: [r'PreAuthorize'],
         ),
         _i1.MethodSignature.of(
           r'prefixed',
           _$target31,
           returnType: r'String',
-          annotations: [_i15.PreAuthorize("hasRole('ROLE_ADMIN')")],
+          annotations: [_i16.PreAuthorize("hasRole('ROLE_ADMIN')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              "hasRole('ROLE_ADMIN')",
+              _$spel35,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'factor',
           _$target31,
           returnType: r'String',
-          annotations: [_i15.PreAuthorize("hasAuthority('FACTOR_PASSWORD')")],
+          annotations: [_i16.PreAuthorize("hasAuthority('FACTOR_PASSWORD')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              "hasAuthority('FACTOR_PASSWORD')",
+              _$spel36,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'scope',
           _$target31,
           returnType: r'String',
-          annotations: [_i15.PreAuthorize("hasAuthority('SCOPE_read')")],
+          annotations: [_i16.PreAuthorize("hasAuthority('SCOPE_read')")],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              "hasAuthority('SCOPE_read')",
+              _$spel37,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'emptySecured',
           _$target31,
           returnType: r'String',
-          annotations: [_i15.Secured(<String>[])],
+          annotations: [_i16.Secured(<String>[])],
           annotationTypes: [r'Secured'],
         ),
         _i1.MethodSignature.of(
           r'nullResult',
           _$target31,
           returnType: r'String',
-          annotations: [_i15.PreAuthorize(r'null')],
+          annotations: [_i16.PreAuthorize(r'null')],
           annotationTypes: [r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              r'null',
+              _$spel38,
+            ),
+          ],
         ),
       ],
       create: (target, invoker) =>
@@ -893,82 +977,82 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'purge',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke32,
+        invoke: _$invoke39,
         annotations: [
-          _i15.RolesAllowed([r'ADMIN']),
+          _i16.RolesAllowed([r'ADMIN']),
         ],
       ),
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'status',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke33,
-        annotations: [_i15.PermitAll()],
+        invoke: _$invoke40,
+        annotations: [_i16.PermitAll()],
       ),
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'burn',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke34,
-        annotations: [_i15.DenyAll()],
+        invoke: _$invoke41,
+        annotations: [_i16.DenyAll()],
       ),
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'prefixed',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke35,
+        invoke: _$invoke42,
         annotations: [
-          _i15.RolesAllowed([r'ROLE_EDITOR']),
+          _i16.RolesAllowed([r'ROLE_EDITOR']),
         ],
       ),
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'nobody',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke36,
-        annotations: [_i15.RolesAllowed(<String>[])],
+        invoke: _$invoke43,
+        annotations: [_i16.RolesAllowed(<String>[])],
       ),
     ],
     annotations: const [
       _i1.Service(),
-      _i15.RolesAllowed([r'EDITOR']),
+      _i16.RolesAllowed([r'EDITOR']),
     ],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
-        _i1.MethodSignature.of(r'edit', _$target37, returnType: r'String'),
+        _i1.MethodSignature.of(r'edit', _$target44, returnType: r'String'),
         _i1.MethodSignature.of(
           r'purge',
-          _$target37,
+          _$target44,
           returnType: r'String',
           annotations: [
-            _i15.RolesAllowed([r'ADMIN']),
+            _i16.RolesAllowed([r'ADMIN']),
           ],
           annotationTypes: [r'RolesAllowed'],
         ),
         _i1.MethodSignature.of(
           r'status',
-          _$target37,
+          _$target44,
           returnType: r'String',
-          annotations: [_i15.PermitAll()],
+          annotations: [_i16.PermitAll()],
           annotationTypes: [r'PermitAll'],
         ),
         _i1.MethodSignature.of(
           r'burn',
-          _$target37,
+          _$target44,
           returnType: r'String',
-          annotations: [_i15.DenyAll()],
+          annotations: [_i16.DenyAll()],
           annotationTypes: [r'DenyAll'],
         ),
         _i1.MethodSignature.of(
           r'prefixed',
-          _$target37,
+          _$target44,
           returnType: r'String',
           annotations: [
-            _i15.RolesAllowed([r'ROLE_EDITOR']),
+            _i16.RolesAllowed([r'ROLE_EDITOR']),
           ],
           annotationTypes: [r'RolesAllowed'],
         ),
         _i1.MethodSignature.of(
           r'nobody',
-          _$target37,
+          _$target44,
           returnType: r'String',
-          annotations: [_i15.RolesAllowed(<String>[])],
+          annotations: [_i16.RolesAllowed(<String>[])],
           annotationTypes: [r'RolesAllowed'],
         ),
       ],
@@ -984,35 +1068,35 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       const _i1.IntrospectedMethod<_i12.RefVault>(
         r'peek',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke38,
-        annotations: [_i15.PermitAll()],
+        invoke: _$invoke45,
+        annotations: [_i16.PermitAll()],
       ),
       const _i1.IntrospectedMethod<_i12.RefVault>(
         r'take',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke39,
+        invoke: _$invoke46,
         annotations: [
-          _i15.RolesAllowed([r'ADMIN']),
+          _i16.RolesAllowed([r'ADMIN']),
         ],
       ),
     ],
-    annotations: const [_i1.Service(), _i15.DenyAll()],
+    annotations: const [_i1.Service(), _i16.DenyAll()],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
-        _i1.MethodSignature.of(r'open', _$target40, returnType: r'String'),
+        _i1.MethodSignature.of(r'open', _$target47, returnType: r'String'),
         _i1.MethodSignature.of(
           r'peek',
-          _$target40,
+          _$target47,
           returnType: r'String',
-          annotations: [_i15.PermitAll()],
+          annotations: [_i16.PermitAll()],
           annotationTypes: [r'PermitAll'],
         ),
         _i1.MethodSignature.of(
           r'take',
-          _$target40,
+          _$target47,
           returnType: r'String',
           annotations: [
-            _i15.RolesAllowed([r'ADMIN']),
+            _i16.RolesAllowed([r'ADMIN']),
           ],
           annotationTypes: [r'RolesAllowed'],
         ),
@@ -1029,118 +1113,133 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       const _i1.IntrospectedMethod<_i12.RefMixed>(
         r'audited',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke41,
+        invoke: _$invoke48,
         annotations: [
-          _i15.Secured([r'ROLE_AUDITOR']),
+          _i16.Secured([r'ROLE_AUDITOR']),
         ],
       ),
       const _i1.IntrospectedMethod<_i12.RefMixed>(
         r'open',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke42,
-        annotations: [_i15.PermitAll()],
+        invoke: _$invoke49,
+        annotations: [_i16.PermitAll()],
       ),
     ],
-    annotations: const [_i1.Service(), _i15.PreAuthorize("hasRole('ADMIN')")],
+    annotations: const [_i1.Service(), _i16.PreAuthorize("hasRole('ADMIN')")],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
         _i1.MethodSignature.of(
           r'audited',
-          _$target43,
+          _$target50,
           returnType: r'String',
           annotations: [
-            _i15.Secured([r'ROLE_AUDITOR']),
+            _i16.Secured([r'ROLE_AUDITOR']),
           ],
           annotationTypes: [r'Secured'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel51,
+            ),
+          ],
         ),
         _i1.MethodSignature.of(
           r'open',
-          _$target43,
+          _$target50,
           returnType: r'String',
-          annotations: [_i15.PermitAll()],
+          annotations: [_i16.PermitAll()],
           annotationTypes: [r'PermitAll'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel52,
+            ),
+          ],
         ),
-        _i1.MethodSignature.of(r'plain', _$target43, returnType: r'String'),
+        _i1.MethodSignature.of(
+          r'plain',
+          _$target50,
+          returnType: r'String',
+          expressions: [
+            _i1.CompiledExpression(
+              _i16.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spel53,
+            ),
+          ],
+        ),
       ],
       create: (target, invoker) =>
           _$RefMixedProxy((target as _i12.RefMixed), invoker),
     ),
   ),
-  _i1.BeanDefinition<_i17.HandlerExceptionResolver>(
+  _i1.BeanDefinition<_i18.HandlerExceptionResolver>(
     name: r'dataAccessExceptionResolver',
     source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-    types: const [_i17.HandlerExceptionResolver],
+    types: const [_i18.HandlerExceptionResolver],
     conditions: [
-      _i18.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
+      _i19.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
     ],
     create: (r) => _$dataAccessExceptionResolver(),
   ),
-  _i1.BeanDefinition<_i17.WebMvcConfigurer>(
+  _i1.BeanDefinition<_i18.WebMvcConfigurer>(
     name: r'pagingArgumentResolvers',
     source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-    types: const [_i17.WebMvcConfigurer],
+    types: const [_i18.WebMvcConfigurer],
     conditions: [
-      _i18.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
+      _i19.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
     ],
     create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
-  ),
-  _i1.BeanDefinition<_i18.EvaluationContextExtension>(
-    name: r'securityEvaluationContextExtension',
-    source: r'package:spring_boot_starter_data#spring_security_core',
-    types: const [_i18.EvaluationContextExtension],
-    conditions: [
-      _i18.ConditionalOnMissingBean.named(
-        r'securityEvaluationContextExtension',
-      ),
-    ],
-    create: (r) => _$securityEvaluationContextExtension(
-      r.optionalDependency<_i19.MethodSecurityExpressionHandler>(),
-    ),
   ),
 ]);
 
 final class _$DataAccessExceptionResolver
-    implements _i17.HandlerExceptionResolver {
+    implements _i18.HandlerExceptionResolver {
   const _$DataAccessExceptionResolver();
 
   @override
-  _i17.ErrorResponse? resolveException(
-    _i17.ServerHttpRequest request,
+  _i18.ErrorResponse? resolveException(
+    _i18.ServerHttpRequest request,
     Object error, {
-    _i17.HandlerMethod? handler,
+    _i18.HandlerMethod? handler,
   }) => switch (error) {
-    _i18.OptimisticLockingFailureException() => _i17.ResponseStatusException(
-      _i17.HttpStatus.conflict,
+    _i19.OptimisticLockingFailureException() => _i18.ResponseStatusException(
+      _i18.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i18.DuplicateKeyException() => _i17.ResponseStatusException(
-      _i17.HttpStatus.conflict,
+    _i19.DuplicateKeyException() => _i18.ResponseStatusException(
+      _i18.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i18.PermissionDeniedDataAccessException() => _i17.ResponseStatusException(
-      _i17.HttpStatus.forbidden,
+    _i19.PermissionDeniedDataAccessException() => _i18.ResponseStatusException(
+      _i18.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i18.EmptyResultDataAccessException() => _i17.ResponseStatusException(
-      _i17.HttpStatus.notFound,
+    _i19.EmptyResultDataAccessException() => _i18.ResponseStatusException(
+      _i18.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i18.PropertyReferenceException() => _i17.ResponseStatusException(
-      _i17.HttpStatus.badRequest,
+    _i19.PropertyReferenceException() => _i18.ResponseStatusException(
+      _i18.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i18.InvalidPagingRequestException() => _i17.ResponseStatusException(
-      _i17.HttpStatus.badRequest,
+    _i19.InvalidPagingRequestException() => _i18.ResponseStatusException(
+      _i18.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i18.InvalidDataArgumentException() => _i17.ResponseStatusException(
-      _i17.HttpStatus.badRequest,
+    _i19.InvalidDataArgumentException() => _i18.ResponseStatusException(
+      _i18.HttpStatus.badRequest,
       'Invalid request value',
       error,
     ),
@@ -1148,24 +1247,24 @@ final class _$DataAccessExceptionResolver
   };
 }
 
-_i17.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+_i18.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
     const _$DataAccessExceptionResolver();
 
 final class _$PagingArgumentResolver
-    implements _i17.HandlerMethodArgumentResolver {
+    implements _i18.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
-  final _i18.WebPaging _paging;
+  final _i19.WebPaging _paging;
 
   @override
-  bool supportsParameter(_i17.MethodParameter parameter) {
+  bool supportsParameter(_i18.MethodParameter parameter) {
     final type = parameter.type.type;
-    if (type == _i18.Pageable) {
+    if (type == _i19.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
       // would read the same query parameters.
       final unqualified = parameter.handler.parameters.where(
         (other) =>
-            other.type.type == _i18.Pageable && !other.has<_i18.Qualifier>(),
+            other.type.type == _i19.Pageable && !other.has<_i19.Qualifier>(),
       );
       if (unqualified.length > 1) {
         throw StateError(
@@ -1176,24 +1275,24 @@ final class _$PagingArgumentResolver
       }
       return true;
     }
-    return type == _i18.Sort;
+    return type == _i19.Sort;
   }
 
   @override
   Object? resolveArgument(
-    _i17.MethodParameter parameter,
-    _i17.ServerHttpRequest request,
-    _i17.ServerHttpResponse response,
+    _i18.MethodParameter parameter,
+    _i18.ServerHttpRequest request,
+    _i18.ServerHttpResponse response,
   ) {
-    final qualifier = parameter.annotation<_i18.Qualifier>()?.value;
+    final qualifier = parameter.annotation<_i19.Qualifier>()?.value;
     final defaults = parameter.annotations
-        .whereType<_i18.SortDefault>()
+        .whereType<_i19.SortDefault>()
         .toList();
-    final allowed = parameter.annotation<_i18.AllowedSortProperties>();
-    return parameter.type.type == _i18.Pageable
+    final allowed = parameter.annotation<_i19.AllowedSortProperties>();
+    return parameter.type.type == _i19.Pageable
         ? _paging.pageable(
             request.queryParameters,
-            pageableDefault: parameter.annotation<_i18.PageableDefault>(),
+            pageableDefault: parameter.annotation<_i19.PageableDefault>(),
             sortDefaults: defaults,
             allowed: allowed,
             qualifier: qualifier,
@@ -1207,32 +1306,20 @@ final class _$PagingArgumentResolver
   }
 }
 
-final class _$PagingWebMvcConfigurer with _i17.WebMvcConfigurer {
+final class _$PagingWebMvcConfigurer with _i18.WebMvcConfigurer {
   const _$PagingWebMvcConfigurer(this._resolver);
 
   final _$PagingArgumentResolver _resolver;
 
   @override
   void addArgumentResolvers(
-    List<_i17.HandlerMethodArgumentResolver> resolvers,
+    List<_i18.HandlerMethodArgumentResolver> resolvers,
   ) => resolvers.add(_resolver);
 }
 
-_i17.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
+_i18.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
-        _i18.WebPaging(_i18.WebPagingProperties.of(environment)),
+        _i19.WebPaging(_i19.WebPagingProperties.of(environment)),
       ),
     );
-
-final class _$SecurityEvaluationContextExtension
-    extends _i19.SecurityEvaluationContextExtension
-    implements _i18.EvaluationContextExtension {
-  _$SecurityEvaluationContextExtension(super.expressionHandler);
-}
-
-_i18.EvaluationContextExtension? _$securityEvaluationContextExtension(
-  _i19.MethodSecurityExpressionHandler? expressionHandler,
-) => expressionHandler == null
-    ? null
-    : _$SecurityEvaluationContextExtension(expressionHandler);

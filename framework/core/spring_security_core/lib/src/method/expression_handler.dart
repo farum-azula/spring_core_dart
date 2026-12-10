@@ -1,8 +1,13 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+// Framework metadata of the expression roots, which spring_core_dart does
+// not export.
+// ignore: implementation_imports
+import 'package:spring_core_dart/src/expression/spel_members.dart';
 import 'package:spring_security_core/src/authorization/authorization_manager.dart';
 import 'package:spring_security_core/src/core/authentication.dart';
 import 'package:spring_security_core/src/core/authority.dart';
 import 'package:spring_security_core/src/core/exceptions.dart';
+import 'package:spring_security_core/src/data/security_evaluation_context_extension.dart';
 import 'package:spring_security_core/src/userdetails/user_details.dart';
 
 /// The application's answer to `hasPermission(...)` in security
@@ -76,35 +81,6 @@ final class DenyAllPermissionEvaluator implements PermissionEvaluator {
   ) => false;
 }
 
-/// A hook that adjusts every evaluation context of security expressions,
-/// to make more things readable in `@PreAuthorize` and its siblings.
-///
-/// Expressions can read the built-in security types and the classes of
-/// the bean's package. Declare a bean of this type to add property
-/// accessors for other classes (such as your principal type from another
-/// package), variables or functions. Every bean of this type is applied,
-/// to each call's context.
-///
-/// ```dart
-/// // Lets expressions read `principal.tenant` on the Account principal.
-/// // @PreAuthorize('#doc.tenant == principal.tenant')
-/// @Component()
-/// class AccountExpressions implements SecurityExpressionContextCustomizer {
-///   @override
-///   void customize(StandardEvaluationContext context) =>
-///       context.addPropertyAccessor(FunctionPropertyAccessor<Account>(
-///           getters: {'tenant': (a) => a.tenant}));
-/// }
-/// ```
-///
-/// Spring has no such interface: there you customize the
-/// `MethodSecurityExpressionHandler` bean.
-abstract interface class SecurityExpressionContextCustomizer {
-  /// Adds accessors, variables or functions to [context], which is built
-  /// for one call and already holds the arguments.
-  void customize(StandardEvaluationContext context);
-}
-
 /// What a security expression reads its names from: `hasRole(...)`,
 /// `principal`, `returnObject` and the rest are members of this object.
 ///
@@ -112,6 +88,30 @@ abstract interface class SecurityExpressionContextCustomizer {
 /// methods describe what each function in an expression does.
 ///
 /// Spring (Java): `MethodSecurityExpressionRoot`.
+@SpelMembers(
+  compiled: {
+    'authentication',
+    'principal',
+    'returnObject',
+    'filterObject',
+    'hasRole',
+    'hasAuthority',
+    'isAuthenticated',
+    'isFullyAuthenticated',
+    'isAnonymous',
+    'isRememberMe',
+  },
+  interpreted: {
+    'hasAnyRole',
+    'hasAllRoles',
+    'hasAnyAuthority',
+    'hasAllAuthorities',
+    'hasPermission',
+    'permitAll',
+    'denyAll',
+    'this',
+  },
+)
 final class MethodSecurityExpressionRoot {
   /// A root for the user [authentication] returns, called only when an
   /// expression first needs the user.
@@ -292,15 +292,26 @@ final class MethodSecurityExpressionRoot {
 ///
 /// The auto-configuration builds it from the optional `RoleHierarchy`,
 /// `PermissionEvaluator`, `GrantedAuthorityDefaults` and
-/// [SecurityExpressionContextCustomizer] beans, so applications change
-/// its behaviour by declaring those. Declare your own bean of this type
-/// only to replace all of it.
+/// `EvaluationContextExtension` beans, so applications change its
+/// behaviour by declaring those. Declare your own bean of this type only
+/// to replace all of it.
+///
+/// An extension adds names to the expressions (a function, a property,
+/// the members of the application's principal class through its
+/// `customize`), as it does to the other expressions of the framework. It
+/// may not give a name of the root ([reservedNames]): the build refuses a
+/// name it sees, and the handler one it finds when it first reads the
+/// extensions, which the application's start does
+/// ([afterSingletonsInstantiated]).
 ///
 /// Spring (Java): `DefaultMethodSecurityExpressionHandler`.
-final class MethodSecurityExpressionHandler {
+final class MethodSecurityExpressionHandler
+    implements SmartInitializingSingleton {
   /// A handler. [introspector] makes the application's classes (the
   /// arguments) readable in expressions, and [beanFactory] resolves
   /// `@bean` references; without them, those parts of an expression fail.
+  /// [extensions] is read the first time an expression needs it
+  /// (`lazyEvaluationContextExtensions` gives the beans that way).
   MethodSecurityExpressionHandler({
     this.introspector,
     this.beanFactory,
@@ -308,8 +319,70 @@ final class MethodSecurityExpressionHandler {
     this.roleHierarchy = const NullRoleHierarchy(),
     this.permissionEvaluator = const DenyAllPermissionEvaluator(),
     this.defaultRolePrefix = 'ROLE_',
-    List<SecurityExpressionContextCustomizer> customizers = const [],
-  }) : customizers = List.unmodifiable(customizers);
+    this._extensions = const [],
+  });
+
+  /// Reads the extensions, so that one that gives a name of
+  /// [reservedNames] stops the start: the container calls it once every
+  /// singleton is made.
+  @override
+  void afterSingletonsInstantiated() => extensions;
+
+  /// The names of the root a method security expression reads, which no
+  /// extension may give: the root's properties and functions, and `this`.
+  static const reservedNames = {
+    'authentication',
+    'principal',
+    'returnObject',
+    'filterObject',
+    'this',
+    'hasRole',
+    'hasAnyRole',
+    'hasAllRoles',
+    'hasAuthority',
+    'hasAnyAuthority',
+    'hasAllAuthorities',
+    'hasPermission',
+    'isAuthenticated',
+    'isFullyAuthenticated',
+    'isAnonymous',
+    'isRememberMe',
+    'permitAll',
+    'denyAll',
+  };
+
+  // An extension that gives a name of the root would hide it: Spring
+  // Security's `hasRole` could answer differently. The build refuses the
+  // names it sees; this refuses the others, which only the extension's
+  // properties, functions and root object show.
+  static void _refuseShadowing(
+    List<EvaluationContextExtension> extensions,
+    Introspector described,
+  ) {
+    for (final extension in extensions) {
+      final root = extension.rootObject;
+      final introspection = root == null
+          ? null
+          : described.findIntrospection(root);
+      final shadowed = [
+        for (final name in reservedNames)
+          if (extension.properties.containsKey(name) ||
+              extension.functions.containsKey(name) ||
+              introspection?.getProperty(name) != null ||
+              introspection?.getMethod(name) != null)
+            name,
+      ];
+      if (shadowed.isNotEmpty) {
+        throw StateError(
+          'The EvaluationContextExtension "${extension.extensionId}" '
+          '(${extension.runtimeType}) gives ${shadowed.join(', ')}, '
+          "${shadowed.length == 1 ? 'a name' : 'names'} of Spring Security's "
+          'method security expressions: an extension must not shadow them. '
+          'Rename ${shadowed.length == 1 ? 'it' : 'them'} in the extension.',
+        );
+      }
+    }
+  }
 
   /// Makes the application's classes readable in expressions; `null`
   /// leaves only the security types readable.
@@ -331,8 +404,23 @@ final class MethodSecurityExpressionHandler {
   /// The prefix `hasRole` adds; `ROLE_` by default.
   final String defaultRolePrefix;
 
-  /// Run on every evaluation context, in order.
-  final List<SecurityExpressionContextCustomizer> customizers;
+  /// The extensions every evaluation context has, in order: they add names
+  /// to the expressions. Spring Security's own
+  /// `SecurityEvaluationContextExtension`, which gives other expressions
+  /// the names of this root, is left out. Read the first time it is
+  /// asked for; throws a [StateError] when an extension gives a name of
+  /// [reservedNames].
+  late final List<EvaluationContextExtension> extensions = () {
+    final extensions = List<EvaluationContextExtension>.unmodifiable([
+      for (final extension in _extensions)
+        // It gives other expressions the names this root has.
+        if (extension is! SecurityEvaluationContextExtension) extension,
+    ]);
+    _refuseShadowing(extensions, introspector ?? Introspector.shared);
+    return extensions;
+  }();
+
+  final List<EvaluationContextExtension> _extensions;
 
   final _parser = SpelExpressionParser();
   final _expressions = <String, Expression>{};
@@ -360,7 +448,7 @@ final class MethodSecurityExpressionHandler {
 
   /// A new evaluation context for [root] in which the arguments [args] of
   /// [signature] are variables: by name (`#order`) and by position (`#p0`,
-  /// `#a0`). The customizers have run on it.
+  /// `#a0`). The [extensions] are applied to it.
   StandardEvaluationContext createEvaluationContext(
     MethodSecurityExpressionRoot root,
     MethodSignature signature,
@@ -386,10 +474,8 @@ final class MethodSecurityExpressionHandler {
         context.setVariable(signature.parameterNames[i], args[i]);
       }
     }
-    for (final customizer in customizers) {
-      customizer.customize(context);
-    }
-    // First, so it also covers the resolvers the customizers added.
+    applyEvaluationContextExtensions(context, extensions);
+    // First, so it also covers the resolvers the extensions added.
     context.methodResolvers.insert(0, _SynchronousMethodResolver(described));
     // What no resolver gave: an argument, or an element of one.
     context.equalityOperandCheck = _refuseFutureOperand;
@@ -400,9 +486,8 @@ final class MethodSecurityExpressionHandler {
   /// method security (the SpEL of a repository query), what a security
   /// expression reads the user with: the members of a
   /// [MethodSecurityExpressionRoot] (`principal`, `authentication`,
-  /// `hasRole(...)` and the other functions), the properties of
-  /// authentications, users and authorities, and what the [customizers]
-  /// add, in that order.
+  /// `hasRole(...)` and the other functions) and the properties of
+  /// authentications, users and authorities.
   ///
   /// `SecurityEvaluationContextExtension` calls it for the root it gives
   /// the queries; [createEvaluationContext] gives method security the same.
@@ -410,9 +495,54 @@ final class MethodSecurityExpressionHandler {
     context
       ..addPropertyAccessor(const _SecurityPropertyAccessor())
       ..addMethodResolver(const _RootMethodResolver());
-    for (final customizer in customizers) {
-      customizer.customize(context);
+  }
+
+  /// Evaluates the expression [text] of a security annotation for one call
+  /// of [signature] with the arguments [args], on [root], and returns its
+  /// `bool`.
+  ///
+  /// With [compiled], the function the build wrote for the expression (or
+  /// one written by hand: the compiled form of [text]), it calls that
+  /// function, which reads `returnObject`, `filterObject` and `this` from
+  /// [root]. When there is none, or when the function throws or
+  /// gives no `bool`, the interpreter evaluates [text] in the context
+  /// [context] gives (a new one by default), and its value or its error is
+  /// the answer, as [evaluate] gives them: what the expression called
+  /// before the failure is called again then, as in Spring's mixed compiler
+  /// mode. So the compiled and the interpreted expression grant, deny and
+  /// fail alike.
+  bool evaluateCall(
+    String text,
+    CompiledExpressionFunction? compiled,
+    MethodSecurityExpressionRoot root,
+    MethodSignature signature,
+    List<Object?> args, {
+    StandardEvaluationContext Function()? context,
+  }) {
+    if (compiled != null && _parser.configuration.allowsCompiledExpressions) {
+      try {
+        if (compiled(
+              SpelInput(
+                args,
+                root: root,
+                result: root.returnObject,
+                element: root.filterObject,
+                target: root.target,
+                beans: beanFactory,
+                extensions: extensions,
+              ),
+            )
+            case final bool granted) {
+          return granted;
+        }
+      } on Object {
+        // The interpreter's answer, below: its value or its error.
+      }
     }
+    return evaluate(
+      text,
+      context?.call() ?? createEvaluationContext(root, signature, args),
+    );
   }
 
   /// Evaluates the expression [text] in [context] and returns its `bool`.

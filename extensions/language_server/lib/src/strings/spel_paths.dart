@@ -407,6 +407,22 @@ final class SpelPaths {
         _unknown(use),
   ];
 
+  /// The members of [expression] that give a `Future` or a `Stream`, as
+  /// errors, for an expression the build compiles (method security, the
+  /// cache annotations, the queries): it runs synchronously and cannot wait
+  /// for them, so the build fails, as the run time refuses them.
+  List<SpelIssue> asynchronousIssues(String expression, SpelEnv env) => [
+    for (final use in read(expression, env).members)
+      if (use.member?.type case final type? when _types.isAsynchronous(type))
+        SpelIssue(
+          use.start,
+          use.end,
+          "'${use.name}' of ${use.owner.typeName} gives ${type.display}: an "
+          'expression runs synchronously and cannot wait for it. Use a '
+          'synchronous member, or check it in the method body',
+        ),
+  ];
+
   bool _belowDeclares(SpelMemberUse use) {
     final name = use.owner.typeName.split('<').first;
     final any = model.classes.classesNamed(name);

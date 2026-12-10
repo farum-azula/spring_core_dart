@@ -1,16 +1,18 @@
-// Spring Security's extension of the SpEL of repository queries, with the
-// real security context: the root of each evaluation reads the user of the
-// call it runs in (never one kept from another call), the functions answer
-// as in `@PreAuthorize` with the handler's role hierarchy, prefix and
-// customizers, and an authentication given to the extension wins. The data
-// starter applies it to a query (the build writes the glue); here an
-// evaluation context is made as the starter makes one for the root.
+// Spring Security's extension of the SpEL of the framework (repository
+// queries, cache keys, rate limit keys), with the real security context: the
+// root of each evaluation reads the user of the call it runs in (never one
+// kept from another call), the functions answer as in `@PreAuthorize` with
+// the handler's role hierarchy and prefix, the application's other
+// extensions read the members of its principal, and an authentication given
+// to the extension wins. The auto-configuration registers it as the bean
+// securityEvaluationContextExtension; here an evaluation context is made as
+// the data starter makes one for a query.
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:spring_security_core/spring_auto_configuration.dart';
 import 'package:spring_security_core/spring_security_core.dart';
 import 'package:test/test.dart';
 
-// The principal of an application, read through a customizer.
+// The principal of an application, read through an extension of its own.
 final class Member {
   const Member(this.name, this.team);
 
@@ -18,8 +20,11 @@ final class Member {
   final String team;
 }
 
-final class _Customizer implements SecurityExpressionContextCustomizer {
-  const _Customizer();
+final class _MemberExtension extends EvaluationContextExtension {
+  const _MemberExtension();
+
+  @override
+  String get extensionId => 'members';
 
   @override
   void customize(StandardEvaluationContext context) =>
@@ -48,17 +53,21 @@ Future<T> _as<T>(Authentication? user, T Function() body) =>
 void main() {
   final parser = SpelExpressionParser();
 
-  // What an expression of a query gives with [extension]: its root, and
-  // what it customizes, as the data starter applies them.
-  Object? evaluate(SecurityEvaluationContextExtension extension, String text) {
-    final context = StandardEvaluationContext(extension.rootObject);
-    extension.customize(context);
+  // What an expression of a query without arguments gives with [extension]
+  // and [others], applied as the data starter applies them.
+  Object? evaluate(
+    SecurityEvaluationContextExtension extension,
+    String text, {
+    List<EvaluationContextExtension> others = const [],
+  }) {
+    final context = StandardEvaluationContext(const <Object?>[]);
+    applyEvaluationContextExtensions(context, [extension, ...others]);
     return parser.parseExpression(text).getValue(context);
   }
 
   test('its id is security; it gives no properties and no functions', () {
     final extension = SecurityEvaluationContextExtension(
-      MethodSecurityExpressionHandler(),
+      MethodSecurityExpressionHandler.new,
     );
     expect(extension.extensionId, 'security');
     expect(extension.properties, isEmpty);
@@ -68,7 +77,7 @@ void main() {
 
   test('each evaluation reads the user of its own call', () async {
     final extension = SecurityEvaluationContextExtension(
-      MethodSecurityExpressionHandler(),
+      MethodSecurityExpressionHandler.new,
     );
     expect(
       await _as(_user('ada'), () => evaluate(extension, 'authentication.name')),
@@ -98,7 +107,7 @@ void main() {
 
   test('the functions of @PreAuthorize answer for the user', () async {
     final extension = SecurityEvaluationContextExtension(
-      MethodSecurityExpressionHandler(),
+      MethodSecurityExpressionHandler.new,
     );
     final editor = _user('ada', roles: ['EDITOR']);
     for (final (text, expected) in [
@@ -120,13 +129,12 @@ void main() {
     }
   });
 
-  test('the role hierarchy, the prefix and the customizers of the '
-      'handler apply', () async {
+  test('the role hierarchy and the prefix of the handler apply, and '
+      "another extension reads the principal's members", () async {
     final extension = SecurityEvaluationContextExtension(
-      MethodSecurityExpressionHandler(
+      () => MethodSecurityExpressionHandler(
         roleHierarchy: RoleHierarchyImpl.fromHierarchy('APP_ADMIN > APP_USER'),
         defaultRolePrefix: 'APP_',
-        customizers: const [_Customizer()],
       ),
     );
     final admin = TestingAuthenticationToken(
@@ -139,15 +147,26 @@ void main() {
       isTrue,
     );
     expect(
-      await _as(admin, () => evaluate(extension, 'principal.team')),
+      await _as(
+        admin,
+        () => evaluate(
+          extension,
+          'principal.team',
+          others: const [_MemberExtension()],
+        ),
+      ),
       'blue',
+    );
+    expect(
+      await _as(admin, () => evaluate(extension, "security.hasRole('USER')")),
+      isTrue,
     );
   });
 
   test('an authentication given to the extension is the user of every '
       'evaluation', () async {
     final extension = SecurityEvaluationContextExtension(
-      MethodSecurityExpressionHandler(),
+      MethodSecurityExpressionHandler.new,
       authentication: _user('system', roles: ['ADMIN']),
     );
     expect(
@@ -169,8 +188,18 @@ void main() {
           () => RoleHierarchyImpl.fromHierarchy('ROLE_ADMIN > ROLE_USER'),
         )
         .runAsync((started) async {
-          final extension = SecurityEvaluationContextExtension(
-            started.context.getBean<MethodSecurityExpressionHandler>(),
+          final extension = started.context
+              .getBean<SecurityEvaluationContextExtension>();
+          expect(
+            started.context.getBeanByName('securityEvaluationContextExtension'),
+            same(extension),
+          );
+          expect(
+            identical(
+              extension.expressionHandler,
+              started.context.getBean<MethodSecurityExpressionHandler>(),
+            ),
+            isTrue,
           );
           expect(
             await _as(
@@ -178,6 +207,43 @@ void main() {
               () => evaluate(extension, "hasRole('USER')"),
             ),
             isTrue,
+          );
+        });
+  });
+
+  test('a bean of its type of the application replaces it', () async {
+    await const ApplicationContextRunner()
+        .withAutoConfiguration(springBootAutoConfiguration)
+        .withAutoConfiguration(springSecurityCoreAutoConfiguration)
+        .withPropertyValues(['logging.level.root=warn'])
+        .withUserConfiguration(
+          BeanModule('app', [
+            // As the generator registers a bean of the application: by its
+            // class and the types it extends.
+            BeanDefinition<SecurityEvaluationContextExtension>(
+              name: 'systemExtension',
+              types: const [
+                SecurityEvaluationContextExtension,
+                EvaluationContextExtension,
+              ],
+              create: (r) => SecurityEvaluationContextExtension(
+                r.provider<MethodSecurityExpressionHandler>().getObject,
+                authentication: _user('system'),
+              ),
+            ),
+          ]),
+        )
+        .runAsync((started) async {
+          final extensions = started.context
+              .getBeansOfType<EvaluationContextExtension>()
+              .values
+              .whereType<SecurityEvaluationContextExtension>()
+              .toList();
+          expect(extensions, hasLength(1));
+          expect(extensions.single.authentication?.name, 'system');
+          expect(
+            started.context.containsBean('securityEvaluationContextExtension'),
+            isFalse,
           );
         });
   });

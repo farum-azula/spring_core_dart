@@ -9,11 +9,12 @@ import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
-import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
+import 'package:spring_boot_starter_data/src/repository/query/ambiguous_extension_names.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/store_query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/repository_operations.dart';
+import 'package:spring_boot_starter_data/src/repository/repository_validator.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 import 'package:spring_boot_starter_data/src/store/data_store_capabilities.dart';
 import 'package:spring_boot_starter_data/src/store/in_memory_data_sources.dart';
@@ -75,13 +76,27 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_definition.
 /// stops at startup with the reasons. The method names are checked by the
 /// build.
 ///
+/// Once every singleton is made ([afterSingletonsInstantiated]), it checks
+/// the query expressions of the repositories it made against its
+/// [extensions]: an expression that reads a bare name two extensions give
+/// (`:#{principal}`, with an extension of the application that gives a
+/// `principal` beside Spring Security's) stops the start, compiled or
+/// interpreted, as which one it means is not known; it names the one it
+/// means by its id (`security.principal`). A repository made after the
+/// start is checked as it is made. The extensions are asked then, as an
+/// evaluation asks them. A factory made without a container, which never
+/// sees the end of a start, has each repository checked before its first
+/// query: a method whose expressions read such a name is refused at each
+/// call.
+///
 /// Spring (Java): `JdbcRepositoryFactoryBean` and its
 /// `JdbcRepositoryFactory` (`RepositoryFactorySupport`).
-final class RepositoryFactory {
+final class RepositoryFactory implements SmartInitializingSingleton {
   /// A factory whose repositories use [mappingContext] and [converter] and
   /// the [stores] there are (each under its `name`); [auditing] fills the
   /// audit properties when given; [extensions] give the SpEL of the
-  /// queries their names.
+  /// queries their names; [validators] check each repository beside the
+  /// factory's own checks.
   ///
   /// The store named `memory` is made when [stores] holds none. Two stores
   /// of one name, or two [extensions] of one id, are an
@@ -99,10 +114,12 @@ final class RepositoryFactory {
     this.environment,
     this.beanFactory,
     List<EvaluationContextExtension> extensions = const [],
+    List<RepositoryValidator> validators = const [],
     EntityCallbacks? callbacks,
     EntityLifecycleEventDelegate? events,
   }) : stores = _byName(stores),
        extensions = _distinct(extensions),
+       validators = List.unmodifiable(validators),
        callbacks =
            callbacks ??
            (beanFactory == null
@@ -210,6 +227,10 @@ final class RepositoryFactory {
   /// `hasRole(...)`, the application's.
   final List<EvaluationContextExtension> extensions;
 
+  /// Check each repository as it is created, beside the factory's own
+  /// checks (the startup checks' [QueryExtensionValidator]).
+  final List<RepositoryValidator> validators;
+
   /// The `EntityCallback` beans every repository runs: those of
   /// [beanFactory], found when the first aggregate needs them.
   final EntityCallbacks callbacks;
@@ -223,6 +244,34 @@ final class RepositoryFactory {
 
   // The managers handed to the repositories made so far.
   final _used = Set<PlatformTransactionManager>.identity();
+
+  // The checks of the query expressions of the repositories made before
+  // the end of the start, which runs them.
+  final _expressionChecks = <List<String> Function()>[];
+
+  // Whether every singleton is made: a repository made since is checked
+  // as it is made.
+  var _started = false;
+
+  /// Checks the query expressions of the repositories made so far against
+  /// the [extensions], now that every bean they may need is made: an
+  /// expression that reads a bare name two extensions give, or an
+  /// extension's id that is a property it gives, is an
+  /// [InvalidDataAccessApiUsageException] naming every such expression.
+  /// The container calls it once every singleton is made.
+  @override
+  void afterSingletonsInstantiated() {
+    _started = true;
+    final problems = [for (final check in _expressionChecks) ...check()];
+    _expressionChecks.clear();
+    _refuseAmbiguous(problems);
+  }
+
+  static void _refuseAmbiguous(List<String> problems) {
+    if (problems.isNotEmpty) {
+      throw ambiguousExtensionNamesFailure(problems);
+    }
+  }
 
   /// The transaction managers of the repositories made so far: one for each
   /// store they use, the in-memory ones and those of the SQL data sources
@@ -255,7 +304,9 @@ final class RepositoryFactory {
   ///
   /// Throws a [StateError] listing every mistake of the repository: the
   /// entity, the store, the data source, the queries, the functions, the
-  /// requirements the store does not meet.
+  /// requirements the store does not meet. Its query expressions are
+  /// checked against the [extensions] at the end of the start
+  /// ([afterSingletonsInstantiated]), or here once the start is over.
   RepositoryOperations<T, ID> operations<T extends Object, ID extends Object>(
     String typeName, {
     List<Object> annotations = const [],
@@ -264,7 +315,15 @@ final class RepositoryFactory {
     List<StoreQueryMethod> storeQueries = const [],
     List<StoreRequirement> requirements = const [],
   }) {
-    final problems = <String>[];
+    final problems = <String>[
+      for (final validator in validators)
+        ...validator.validate(
+          typeName,
+          queries: queries,
+          storeQueries: storeQueries,
+          extensions: extensions,
+        ),
+    ];
     final PersistentEntity<T> entity;
     try {
       entity = mappingContext.getRequiredPersistentEntity<T>();
@@ -284,7 +343,7 @@ final class RepositoryFactory {
     if (manager != null) {
       _used.add(manager);
     }
-    return RepositoryOperations<T, ID>(
+    final operations = RepositoryOperations<T, ID>(
       typeName: typeName,
       entity: entity,
       converter: converter,
@@ -309,6 +368,12 @@ final class RepositoryFactory {
       ],
       problems: problems,
     );
+    if (_started) {
+      _refuseAmbiguous(operations.extensionNameProblems());
+    } else {
+      _expressionChecks.add(operations.extensionNameProblems);
+    }
+    return operations;
   }
 
   DataStore? _storeOf(

@@ -73,6 +73,14 @@ final class SpelParserConfiguration {
 
   static final SpelParserConfiguration _defaults = builder().build();
 
+  /// Whether the functions the build compiled for annotation expressions
+  /// may run under this configuration: the build compiles only expressions
+  /// the default operation limit can never refuse, so a lower
+  /// [maximumOperations] leaves every expression to the interpreter, whose
+  /// limit then refuses what it must.
+  bool get allowsCompiledExpressions =>
+      maximumOperations >= defaultMaxOperations;
+
   /// The default configuration, shared (Spring's `withDefaults()`): no
   /// auto-grow and the default limits.
   static SpelParserConfiguration withDefaults() => _defaults;

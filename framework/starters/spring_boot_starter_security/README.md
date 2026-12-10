@@ -525,8 +525,11 @@ Several expressions are joined; an expression that fails on a token gives
 nothing. The `RoleHierarchy` bean applies to these authorities as to any
 other, in the rules and in method security (`SCOPE_admin > ROLE_ADMIN`
 makes a scope a role). `@AuthenticationPrincipal() Jwt jwt` gives the
-token to a controller, and method security expressions can read
-`principal.claims['tenant']`.
+token to a controller, and every expression that reads the user (method
+security, a cache key, a query's `:#{...}`) can read
+`principal.claims['tenant']`, `principal.subject` and
+`authentication.token`: the bean `jwtEvaluationContextExtension`, an
+`EvaluationContextExtension`, makes them readable.
 
 The signatures are verified with Bouncy Castle's Dart port
 (`pointycastle`), a third-party package

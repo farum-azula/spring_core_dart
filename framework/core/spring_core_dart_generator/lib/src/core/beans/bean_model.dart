@@ -10,6 +10,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/introspection_model.dart';
+import 'package:spring_core_dart_generator/src/core/spel/member_expressions.dart';
 
 /// What an injection point asks for: one bean, all beans of a type in some
 /// collection, a provider, a property value or a named resource.
@@ -1683,6 +1684,11 @@ class ProxyMember {
   /// specific first. They become `MethodSignature.mergedAnnotations`, which
   /// annotation-driven advisors (`@Cacheable`, `@Validated`) read.
   final List<DartObject> mergedAnnotations;
+
+  /// The SpEL expressions of the declared attributes of the annotations
+  /// that apply to the member, as the scan compiled them; those that
+  /// compiled become `MethodSignature.expressions`.
+  List<MemberExpression> expressions = const [];
 }
 
 /// The generated AOP proxy class of one bean: a class that implements the

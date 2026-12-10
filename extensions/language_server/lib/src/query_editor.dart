@@ -267,6 +267,7 @@ final class QueryEditor {
   ) {
     final names = [for (final p in method.parameters) p.name];
     final used = <String>{};
+    final expressions = <String>[];
     for (final text in method.texts) {
       final parsed = _parsed(file, text);
       void report(
@@ -329,11 +330,16 @@ final class QueryEditor {
           case SqlTokenKind.expression:
             final open = token.text.indexOf('{') + 1;
             final base = token.start + open;
+            final expression = token.text.substring(
+              open,
+              token.text.length - 1,
+            );
+            expressions.add(expression);
             _places.expressionProblems(
               file,
               path,
               method,
-              token.text.substring(open, token.text.length - 1),
+              expression,
               used,
               (start, end, message, {error = true}) =>
                   report(base + start, base + end, message, error: error),
@@ -348,6 +354,7 @@ final class QueryEditor {
     if (method.texts.isEmpty) {
       return;
     }
+    _places.cachedQueryProblems(file, path, method, expressions, problems);
     if (used.contains('root')) {
       return; // `#root` is the list of all arguments
     }

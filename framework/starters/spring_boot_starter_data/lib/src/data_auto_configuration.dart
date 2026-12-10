@@ -10,8 +10,8 @@ import 'package:spring_boot_starter_data/src/mapping/naming_strategy.dart';
 import 'package:spring_boot_starter_data/src/properties/data_properties.dart';
 import 'package:spring_boot_starter_data/src/properties_binding.dart';
 import 'package:spring_boot_starter_data/src/repository/jdbc_aggregate_template.dart';
-import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 import 'package:spring_boot_starter_data/src/repository/repository_factory.dart';
+import 'package:spring_boot_starter_data/src/repository/repository_validator.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 import 'package:spring_boot_starter_data/src/store/in_memory_data_sources.dart';
 import 'package:spring_boot_starter_data/src/store/in_memory_data_store.dart';
@@ -197,7 +197,9 @@ const _defaultMemoryStore = 'inMemoryDataStore';
 ///   mapping context, the converter, every [DataStore] bean, the auditing
 ///   handler and every [EvaluationContextExtension] bean (the names of the
 ///   queries' SpEL), and fails the startup with the reasons when a
-///   repository is wrong (its store, its entity, a `@Query`);
+///   repository is wrong (its store, its entity, a `@Query`), or, once
+///   every singleton is made, when a query expression reads a name two
+///   extensions give;
 /// - `transactionInterceptor` and `transactionAdvisor` — `@Transactional`
 ///   on bean methods: the interceptor runs them in transactions, and the
 ///   advisor applies the interceptor to the annotated methods. The advisor
@@ -343,6 +345,7 @@ final dataAutoConfiguration = <BeanDefinition<Object>>[
   BeanDefinition<RepositoryFactory>(
     name: 'repositoryFactory',
     factoryMethodName: 'repositoryFactory',
+    types: const [RepositoryFactory, SmartInitializingSingleton],
     source: _source,
     conditions: const [
       ConditionGroup('$_source.repositoryFactory', [
@@ -375,6 +378,7 @@ final dataAutoConfiguration = <BeanDefinition<Object>>[
         beanFactory: beans,
         extensions:
             r.optionalDependencyList<EvaluationContextExtension>() ?? const [],
+        validators: r.optionalDependencyList<RepositoryValidator>() ?? const [],
       );
     },
   ),

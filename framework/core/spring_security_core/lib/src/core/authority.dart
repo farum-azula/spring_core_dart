@@ -1,3 +1,8 @@
+// Framework metadata of the expression roots, which spring_core_dart does
+// not export.
+// ignore: implementation_imports
+import 'package:spring_core_dart/src/expression/spel_members.dart';
+
 /// One permission held by a logged-in user, named by a string such as
 /// `ROLE_ADMIN` (a role), `SCOPE_read` (an OAuth scope) or any name the
 /// application chooses.
@@ -9,6 +14,7 @@
 /// framework creates [SimpleGrantedAuthority]s for them.
 ///
 /// Spring (Java): `GrantedAuthority`, the same interface.
+@SpelMembers(compiled: {'authority'})
 abstract interface class GrantedAuthority {
   /// The name the checks compare, such as `ROLE_ADMIN`.
   ///

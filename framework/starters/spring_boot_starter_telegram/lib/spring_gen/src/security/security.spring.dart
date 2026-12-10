@@ -11,13 +11,13 @@
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
 import 'package:spring_boot_starter_telegram/src/bot/update_interceptor.dart'
-    as _i10;
+    as _i11;
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart'
     as _i9;
 import 'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart'
     as _i5;
 import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart'
-    as _i11;
+    as _i12;
 import 'package:spring_boot_starter_telegram/src/security/security_arguments.dart'
     as _i7;
 import 'package:spring_boot_starter_telegram/src/security/sender_conditions.dart'
@@ -28,8 +28,8 @@ import 'package:spring_boot_starter_telegram/src/security/telegram_security_conf
     as _i1;
 import 'package:spring_boot_starter_telegram/src/security/telegram_security_interceptor.dart'
     as _i3;
-import 'package:spring_security_core/src/method/expression_handler.dart'
-    as _i12;
+import 'package:spring_boot_starter_telegram/src/security/telegram_user.dart'
+    as _i10;
 import 'package:spring_security_core/src/security_core_auto_configuration.dart'
     as _i6;
 
@@ -141,29 +141,32 @@ class _$TelegramSecurityConfigurationConfiguration
   }
 
   @override
-  _i8.TelegramSecurityExpressions telegramSecurityExpressions(
+  _i8.TelegramEvaluationContextExtension telegramEvaluationContextExtension(
     _i2.ObjectProvider<_i9.TelegramChatDirectory> directory,
   ) {
     final _$args = <Object?>[directory];
-    this._$arguments[r'telegramSecurityExpressions'] = _$args;
+    this._$arguments[r'telegramEvaluationContextExtension'] = _$args;
     try {
-      return (this._$beanFactory.getBeanByName(r'telegramSecurityExpressions')
-          as _i8.TelegramSecurityExpressions);
+      return (this._$beanFactory.getBeanByName(
+        r'telegramEvaluationContextExtension',
+      ) as _i8.TelegramEvaluationContextExtension);
     } finally {
-      this._$arguments.remove(r'telegramSecurityExpressions');
+      this._$arguments.remove(r'telegramEvaluationContextExtension');
     }
   }
 
-  _i8.TelegramSecurityExpressions _$telegramSecurityExpressions(
+  _i8.TelegramEvaluationContextExtension _$telegramEvaluationContextExtension(
     _i2.DependencyResolver r,
   ) {
-    final _$args = this._$arguments.remove(r'telegramSecurityExpressions');
+    final _$args = this._$arguments.remove(
+      r'telegramEvaluationContextExtension',
+    );
     if (_$args != null) {
-      return super.telegramSecurityExpressions(
+      return super.telegramEvaluationContextExtension(
         (_$args[0] as _i2.ObjectProvider<_i9.TelegramChatDirectory>),
       );
     }
-    return super.telegramSecurityExpressions(
+    return super.telegramEvaluationContextExtension(
       r.provider<_i9.TelegramChatDirectory>(name: r'directory'),
     );
   }
@@ -186,11 +189,26 @@ const _$target3 = _i2.AopTarget(
   types: [r'ChatAdministratorsPreload', r'MessageHandlerInterceptor'],
 );
 const _$target4 = _i2.AopTarget(
-  r'TelegramSecurityExpressions',
-  types: [
-    r'TelegramSecurityExpressions',
-    r'SecurityExpressionContextCustomizer',
+  r'TelegramEvaluationContextExtension',
+  types: [r'TelegramEvaluationContextExtension', r'EvaluationContextExtension'],
+  annotations: [
+    _i2.SpelContributes(
+      names: {r'isChatAdmin'},
+      members: {
+        _i10.TelegramUser: {
+          r'id',
+          r'name',
+          r'firstName',
+          r'lastName',
+          r'username',
+          r'languageCode',
+          r'isPremium',
+          r'isBot',
+        },
+      },
+    ),
   ],
+  annotationTypes: [r'SpelContributes'],
 );
 
 /// Beans found by `@ComponentScan` in `lib/src/security`.
@@ -208,7 +226,7 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
       source: r'package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart#TelegramSecurityConfiguration.telegramSecurityInterceptor',
       types: const [
         _i3.TelegramSecurityInterceptor,
-        _i10.UpdateInterceptor,
+        _i11.UpdateInterceptor,
         _i2.Ordered,
       ],
       factoryBeanName: r'telegramSecurityConfiguration',
@@ -264,7 +282,7 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
       source: r'package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart#TelegramSecurityConfiguration.botSecurityArgumentResolver',
       types: const [
         _i7.BotSecurityArgumentResolver,
-        _i11.MessageArgumentResolver,
+        _i12.MessageArgumentResolver,
       ],
       factoryBeanName: r'telegramSecurityConfiguration',
       factoryMethodName: r'botSecurityArgumentResolver',
@@ -304,7 +322,7 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
     _i2.BeanDefinition<_i3.AccessDeniedAnswer>(
       name: r'telegramAccessDeniedAnswer',
       source: r'package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart#TelegramSecurityConfiguration.telegramAccessDeniedAnswer',
-      types: const [_i3.AccessDeniedAnswer, _i11.MessageHandlerInterceptor],
+      types: const [_i3.AccessDeniedAnswer, _i12.MessageHandlerInterceptor],
       factoryBeanName: r'telegramSecurityConfiguration',
       factoryMethodName: r'telegramAccessDeniedAnswer',
       dependencies: const [
@@ -370,7 +388,7 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
       source: r'package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart#TelegramSecurityConfiguration.telegramChatAdministratorsPreload',
       types: const [
         _i8.ChatAdministratorsPreload,
-        _i11.MessageHandlerInterceptor,
+        _i12.MessageHandlerInterceptor,
       ],
       factoryBeanName: r'telegramSecurityConfiguration',
       factoryMethodName: r'telegramChatAdministratorsPreload',
@@ -433,15 +451,15 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
         ],
       ),
     ),
-    _i2.BeanDefinition<_i8.TelegramSecurityExpressions>(
-      name: r'telegramSecurityExpressions',
-      source: r'package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart#TelegramSecurityConfiguration.telegramSecurityExpressions',
+    _i2.BeanDefinition<_i8.TelegramEvaluationContextExtension>(
+      name: r'telegramEvaluationContextExtension',
+      source: r'package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart#TelegramSecurityConfiguration.telegramEvaluationContextExtension',
       types: const [
-        _i8.TelegramSecurityExpressions,
-        _i12.SecurityExpressionContextCustomizer,
+        _i8.TelegramEvaluationContextExtension,
+        _i2.EvaluationContextExtension,
       ],
       factoryBeanName: r'telegramSecurityConfiguration',
-      factoryMethodName: r'telegramSecurityExpressions',
+      factoryMethodName: r'telegramEvaluationContextExtension',
       dependencies: const [
         _i2.Dependency(
           _i1.TelegramSecurityConfiguration,
@@ -449,24 +467,93 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
         ),
         _i2.Dependency.provider(_i9.TelegramChatDirectory, name: r'directory'),
       ],
-      create: (r) =>
-          (r.dependency<_i1.TelegramSecurityConfiguration>(
-                qualifier: r'telegramSecurityConfiguration',
-              ) as _$TelegramSecurityConfigurationConfiguration)
-              ._$telegramSecurityExpressions(r),
-      annotations: const [_i2.Bean()],
+      create: (r) => _i2.checkSpelContributions(
+        (r.dependency<_i1.TelegramSecurityConfiguration>(
+              qualifier: r'telegramSecurityConfiguration',
+            ) as _$TelegramSecurityConfigurationConfiguration)
+            ._$telegramEvaluationContextExtension(r),
+        const _i2.SpelContributes(
+          names: {r'isChatAdmin'},
+          members: {
+            _i10.TelegramUser: {
+              r'id',
+              r'name',
+              r'firstName',
+              r'lastName',
+              r'username',
+              r'languageCode',
+              r'isPremium',
+              r'isBot',
+            },
+          },
+        ),
+      ),
+      annotations: const [
+        _i2.Bean(),
+        _i2.SpelContributes(
+          names: {r'isChatAdmin'},
+          members: {
+            _i10.TelegramUser: {
+              r'id',
+              r'name',
+              r'firstName',
+              r'lastName',
+              r'username',
+              r'languageCode',
+              r'isPremium',
+              r'isBot',
+            },
+          },
+        ),
+      ],
       aopProxy: const _i2.AopProxyFactory.deferred(
         signatures: [
           _i2.MethodSignature.of(
             r'customize',
             _$target4,
-            declaringType: r'SecurityExpressionContextCustomizer',
+            declaringType: r'EvaluationContextExtension',
             returnType: r'void',
             parameterTypes: [r'StandardEvaluationContext'],
             parameterNames: [r'context'],
+          ),
+          _i2.MethodSignature.of(
+            r'extensionId',
+            _$target4,
+            declaringType: r'EvaluationContextExtension',
+            kind: _i2.MemberKind.getter,
+            returnType: r'String',
+          ),
+          _i2.MethodSignature.of(
+            r'properties',
+            _$target4,
+            declaringType: r'EvaluationContextExtension',
+            kind: _i2.MemberKind.getter,
+            returnType: r'Map',
+            implementingTypes: [r'EvaluationContextExtension'],
+            implementingTypeAnnotations: [],
+            implementingTypeAnnotationTypes: [],
+          ),
+          _i2.MethodSignature.of(
+            r'functions',
+            _$target4,
+            declaringType: r'EvaluationContextExtension',
+            kind: _i2.MemberKind.getter,
+            returnType: r'Map',
+          ),
+          _i2.MethodSignature.of(
+            r'rootObject',
+            _$target4,
+            declaringType: r'EvaluationContextExtension',
+            kind: _i2.MemberKind.getter,
+            returnType: r'Object',
+            implementingTypes: [r'EvaluationContextExtension'],
+            implementingTypeAnnotations: [],
+            implementingTypeAnnotationTypes: [],
           ),
         ],
       ),
     ),
   ],
+  typeTests: {_i10.TelegramUser: (value) => value is _i10.TelegramUser},
+  typeDepths: {_i10.TelegramUser: 2},
 );

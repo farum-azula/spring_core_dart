@@ -1,11 +1,13 @@
 // The current user in the SpEL of repository queries: an application that
 // depends on the data starter and spring_security_core gets Spring
-// Security's extension (the glue the build writes), and its `@Query`
-// expressions read `authentication`, `principal` and the functions of
-// `@PreAuthorize` at each call, compiled or interpreted, over a real store.
-// Without spring_security_core's auto-configuration there is no extension:
-// the context starts, and a query that uses it fails its call. The
-// application is built, written out and run in its own process.
+// Security's extension (the bean of spring_security_core's
+// auto-configuration), and its `@Query` expressions read `authentication`,
+// `principal` and the functions of `@PreAuthorize` at each call, compiled or
+// interpreted, over a real store. Without spring_security_core's
+// auto-configuration there is no extension: with the startup checks the
+// start fails naming it; without them the context starts, and a query that
+// uses it fails its call with the interpreter's error. The application is
+// built, written out and run in its own process.
 @TestOn('vm')
 @Tags(['integration'])
 library;
@@ -82,8 +84,8 @@ Future<String> owners(Future<List<Note>> Function() body) async {
     return [for (final note in await body()) note.owner].join(',');
   } on Object catch (error) {
     // The repository's InvalidDataAccessApiUsageException says why.
-    return '$error'.contains('EvaluationContextExtension "security"')
-        ? 'no security extension'
+    return '$error'.contains("'authentication'")
+        ? 'no authentication'
         : 'error';
   }
 }
@@ -161,6 +163,28 @@ Future<void> main(List<String> args) async {
           ),
         };
       });
+  // The same with the startup checks: the start fails naming the
+  // extension the compiled queries read.
+  await const ApplicationContextRunner()
+      .withAutoConfiguration(springBootAutoConfiguration)
+      .withAutoConfiguration(springBootStarterDataAutoConfiguration)
+      .withAutoConfiguration(springBootStarterDataStartupChecksAutoConfiguration)
+      .withUserConfiguration($application)
+      .withPropertyValues([
+        'logging.level.root=off',
+        'spring.datasource.url=sqlite:file:${database.path}/checked.db',
+        'spring.data.jdbc.schema=create',
+      ])
+      .runAsync((started) async {
+        final failure = '${started.startupFailure}';
+        result['checked'] = {
+          'failed': started.hasFailed,
+          'named': failure.contains(
+            'NoteRepository.mine: its compiled expressions read the '
+            'EvaluationContextExtension "security"',
+          ),
+        };
+      });
   print('RESULT ${jsonEncode(result)}');
   await database.delete(recursive: true);
   exit(0);
@@ -208,15 +232,17 @@ void main() {
           'audited': '',
         },
         'extension': true,
-        // spring_security_core's auto-configuration left out: no handler,
-        // so no extension. The context starts; a query compiled for it
-        // fails its call naming it, and an interpreted one cannot read the
-        // principal.
+        // spring_security_core's auto-configuration left out: no
+        // extension. The context starts; a query compiled for it fails, and
+        // the interpreter's error (no 'authentication' on the arguments) is
+        // its answer; an interpreted one cannot read the principal.
         'excluded': {
           'extensions': 0,
-          'mine': 'no security extension',
+          'mine': 'no authentication',
           'byPrincipal': 'error',
         },
+        // With the startup checks, the start fails naming the extension.
+        'checked': {'failed': true, 'named': true},
       },
     );
   }, timeout: const Timeout(Duration(minutes: 25)));

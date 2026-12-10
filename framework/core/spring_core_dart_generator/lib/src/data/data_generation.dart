@@ -9,6 +9,8 @@ import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata.dart';
+import 'package:spring_core_dart_generator/src/core/spel/member_expressions.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_metadata.dart';
 import 'package:spring_core_dart_generator/src/data/data_emitter.dart';
 import 'package:spring_core_dart_generator/src/data/data_model.dart';
 import 'package:spring_core_dart_generator/src/data/data_placements.dart';
@@ -79,25 +81,16 @@ final class DataGeneration extends PackageGeneration {
         buildStep,
         build.dependencies,
         reachable: build.importablePackages,
+      )
+      // The extensions of the queries' SpEL the build compiles through:
+      // those the packages the application reaches register (Spring
+      // Security's).
+      ..queryExtensions = QueryExtensions(
+        await reachedQueryExtensions(
+          buildStep,
+          build.importablePackages ?? build.dependencies,
+        ),
       );
-    // The extensions of the queries' SpEL the glue registers, and whether
-    // a package the application reaches registers one of its own.
-    final known = <QueryExtension>[];
-    for (final glue in data.glue) {
-      if (glue.glue.queryExtension case final description?) {
-        if (await QueryExtension.resolve(buildStep, description)
-            case final extension?) {
-          known.add(extension);
-        }
-      }
-    }
-    data.queryExtensions = QueryExtensions(
-      known,
-      others: await packagesDeclareQueryExtensions(
-        buildStep,
-        build.importablePackages ?? build.dependencies,
-      ),
-    );
   }
 
   @override
@@ -121,8 +114,22 @@ final class DataGeneration extends PackageGeneration {
   }
 
   @override
-  Future<void> checkModule(ModuleBuild build) async =>
-      DataScanner(build).checkModule(build.resources);
+  Future<void> checkModule(ModuleBuild build) async {
+    final data = DataModuleModel.of(build.module);
+    // What the application's other extensions add to the queries' SpEL,
+    // every bean known: their names are the interpreter's.
+    if (data.repositoryChecks.isNotEmpty) {
+      if (await evaluationContextExtensionType(build.buildStep)
+          case final extension?) {
+        data.queryExtensions = data.queryExtensions.withAdded(
+          await SpelExtendingBeans(
+            build,
+          ).contributions([extension], roots: data.queryExtensions.roots),
+        );
+      }
+    }
+    DataScanner(build).checkModule(build.resources);
+  }
 
   @override
   Iterable<Spec> classes(ModuleEmission emission) =>

@@ -27,16 +27,23 @@
 // (`a.b`, `a?.b`, `a.m(x)`), indexing of lists, maps and strings, the
 // arithmetic, comparison and logical operators, `? :` and `?:`.
 //
-// Compiled code is the interpreter's under a default context, apart from:
+// Compiled code gives the interpreter's values under a default context. It
+// fails where the interpreter fails, but not with its errors: a member on
+// null throws Dart's null check, a getter's error is not wrapped in
+// EL1021E, an operator's error has no `Expression [...] @n` prefix. The
+// caller evaluates a failed expression again with the interpreter, whose
+// error is the one it reports (Spring's mixed compiler mode does the same),
+// so compiled and interpreted code fail alike. Apart from that:
 //
-//  * a member on a nullable value without `?.` is a build error (the
-//    interpreter fails on null at run time), and so is an unknown `#name`
-//    (the interpreter reads null);
-//  * an error thrown by a getter reaches the caller as it is (the
-//    interpreter wraps it in EL1021E);
-//  * errors of operators have no `Expression [...] @n` prefix;
+//  * an unknown `#name` is a build error (the interpreter reads null), and
+//    so is a member a class's `@SpelMembers` does not let expressions use
+//    (the interpreter cannot read it) and a member that gives a `Future`
+//    (an expression cannot wait for it);
 //  * arguments and operands are not converted: what the static types do not
-//    fit stays with the interpreter;
+//    fit stays with the interpreter, and so does `==` on a value that may
+//    hold a `Future` (an advice may refuse those); a member typed `Object`
+//    or `dynamic` that gives a `Future` fails the compiled code, so the
+//    interpreter decides;
 //  * properties and methods are Dart's: any public member, not only the
 //    introspected ones. Java-style names of the interpreter (`size()`,
 //    `equals`) stay with the interpreter;
@@ -52,6 +59,10 @@
 //    the truth. A conditional or Elvis whose sides are a double and another
 //    number stays with the interpreter, which tracks the number that came
 //    out.
+//
+// [SpelCompiled.operations] bounds the operations the interpreter would
+// count, so the caller can leave to it an expression its operation limit
+// could refuse.
 
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
@@ -74,6 +85,7 @@ import 'package:spring_core_dart/expression.dart' as spel;
 // ignore: implementation_imports
 import 'package:spring_core_dart/src/expression/ast.dart' as ast;
 import 'package:spring_core_dart_generator/src/core/builder/closest_name.dart';
+import 'package:spring_core_dart_generator/src/core/spel/extension_name_ambiguity.dart';
 
 /// A value an expression reads: [type] is what the build knows of it and
 /// [read] the code that reads it in the generated code.
@@ -160,6 +172,13 @@ final class SpelScope {
     this.extensions = const [],
     this.otherExtensions = false,
     this.missingName,
+    this.names = const {},
+    this.memberPolicy,
+    this.open = false,
+    this.addedVariables = const {},
+    this.addedNames = const {},
+    this.addedGivers = const {},
+    this.addedMember,
   });
 
   /// The library the generated code lives in: it decides which members are
@@ -204,6 +223,56 @@ final class SpelScope {
   /// application lacks); `null`, or a `null` answer, for the usual
   /// problem.
   final String? Function(String name)? missingName;
+
+  /// Bare names of the root with a value of their own, asked before the
+  /// root's members: `returnObject` typed as the method's result.
+  final Map<String, SpelBinding> names;
+
+  /// The members of a type expressions may use, when a class restricts
+  /// them (`@SpelMembers`): the policy that governs a name on the type, or
+  /// `null` when none does.
+  final SpelMemberPolicyView? Function(InterfaceType type, String name)?
+  memberPolicy;
+
+  /// Whether the run time may add names the build does not see (the
+  /// `customize` of an extension that declares nothing): an unknown
+  /// variable, bare name or member is then left to the interpreter instead
+  /// of being a problem.
+  final bool open;
+
+  /// Variables the run time adds (`@SpelContributes`): an expression that
+  /// reads one is left to the interpreter, also when [variables] has it.
+  final Set<String> addedVariables;
+
+  /// Bare names and methods the run time adds to the root: left to the
+  /// interpreter, also when the root has a member of that name.
+  final Set<String> addedNames;
+
+  /// The beans that add each of [addedNames], as messages name them: a
+  /// bare name that two of them add, or one of them and one of
+  /// [extensions], is a problem, as the run time refuses it. One bean is
+  /// assumed for a name it has no entry for.
+  final Map<String, List<String>> addedGivers;
+
+  /// Whether the run time may add the member `name` to a value of `type`:
+  /// such a member is left to the interpreter.
+  final bool Function(InterfaceType type, String name)? addedMember;
+}
+
+/// The members a class lets expressions use: [compiled] through the class,
+/// [interpreted] by the interpreter; [owner] names the class in messages.
+final class SpelMemberPolicyView {
+  /// The policy of [owner].
+  const SpelMemberPolicyView(this.owner, this.compiled, this.interpreted);
+
+  /// The class's name.
+  final String owner;
+
+  /// The members compiled through the class.
+  final Set<String> compiled;
+
+  /// The names left to the interpreter.
+  final Set<String> interpreted;
 }
 
 /// Something wrong with an expression, which the build reports.
@@ -233,8 +302,15 @@ sealed class SpelCompilation {
 
 /// The expression as Dart code.
 final class SpelCompiled extends SpelCompilation {
-  /// The [code] of an expression of static type [type].
-  const SpelCompiled(this.code, this.type);
+  /// The [code] of an expression of static type [type], for which the
+  /// interpreter counts at most [operations] operations, and which reads
+  /// the [extensions] of the scope.
+  const SpelCompiled(
+    this.code,
+    this.type, {
+    this.operations = 0,
+    this.extensions = const {},
+  });
 
   /// The code computing the value, in the order and with the semantics of
   /// the interpreter.
@@ -242,6 +318,14 @@ final class SpelCompiled extends SpelCompilation {
 
   /// The static type of [code].
   final DartType type;
+
+  /// At most how many operations the interpreter counts evaluating the
+  /// expression (two for each node of its tree, the most one counts).
+  final int operations;
+
+  /// The ids of the extensions of the scope ([SpelScope.extensions]) whose
+  /// root objects [code] reads.
+  final Set<String> extensions;
 }
 
 /// An expression the compiler leaves to the interpreter.
@@ -300,7 +384,12 @@ SpelCompilation compileSpel(String expression, SpelScope scope) {
   if (unsupported != null || value == null) {
     return unsupported ?? const SpelUnsupported('the expression', 0);
   }
-  return SpelCompiled(value.code, value.type);
+  return SpelCompiled(
+    value.code,
+    value.type,
+    operations: compiler.nodes * 2,
+    extensions: compiler.usedExtensions,
+  );
 }
 
 // Precedence of the code a value is, to parenthesize only where needed
@@ -392,6 +481,12 @@ final class _Compiler {
   final problems = <SpelProblem>[];
   SpelUnsupported? unsupported;
 
+  // How many nodes of the tree were compiled.
+  int nodes = 0;
+
+  // The ids of the extensions whose roots the code reads.
+  final usedExtensions = <String>{};
+
   // The interpreter's own tables, asked whether it knows a member that Dart
   // does not have (a Java-style name such as `size`).
   static final _builtinContext = spel.StandardEvaluationContext();
@@ -416,7 +511,12 @@ final class _Compiler {
   // The tree
   // -------------------------------------------------------------------------
 
-  _Value? _compile(ast.SpelNode node, _Context context) => switch (node) {
+  _Value? _compile(ast.SpelNode node, _Context context) {
+    nodes++;
+    return _compileNode(node, context);
+  }
+
+  _Value? _compileNode(ast.SpelNode node, _Context context) => switch (node) {
     ast.Literal() => _literal(node),
     ast.VariableReference() => _variable(node, context),
     ast.PropertyOrFieldReference() => _property(node, context),
@@ -470,7 +570,19 @@ final class _Compiler {
         return context.active ??
             _problem(node.start, "'#this' needs a root object");
     }
+    if (scope.addedVariables.contains(node.name)) {
+      return _unsupported(
+        node.start,
+        "'#${node.name}', which a bean sets at run time",
+      );
+    }
     final binding = scope.variables[node.name];
+    if (binding == null && scope.open) {
+      return _unsupported(
+        node.start,
+        "'#${node.name}', which the run time may set",
+      );
+    }
     if (binding == null) {
       return _problem(
         node.start,
@@ -543,11 +655,14 @@ final class _Compiler {
   _Value? _extensionNamed(ast.SpelNode node, _Context context) {
     if (node is! ast.PropertyOrFieldReference ||
         node.nullSafe ||
-        !identical(context.active, context.root)) {
+        !identical(context.active, context.root) ||
+        // A name more than one extension gives: the property's problem.
+        _ambiguity(node.name, method: false) != null) {
       return null;
     }
     for (final extension in scope.extensions) {
       if (extension.id == node.name) {
+        nodes++;
         return _Value(
           extension.root.read,
           provider.objectType,
@@ -572,6 +687,34 @@ final class _Compiler {
       ...extension.interpreted,
     ],
   };
+
+  // The problem of the bare name [name] when more than one extension gives
+  // it: one of the scope's extensions (by a member, or, for a property, by
+  // its id) and the beans that add it. The run time refuses such a name
+  // too: which extension an expression reads must not depend on the order
+  // of the beans. Null when one gives it, or none.
+  //
+  // A bean's id is no name the build knows: the expression reaches the
+  // bean's extension by it once the extension's `@SpelContributes` lists
+  // it among its names.
+  String? _ambiguity(String name, {required bool method}) {
+    final ids = [
+      for (final extension in scope.extensions)
+        if ((!method && extension.id == name) ||
+            extension.members.contains(name) ||
+            extension.interpreted.contains(name))
+          extension.id,
+    ];
+    final beans = scope.addedNames.contains(name)
+        ? scope.addedGivers[name] ?? const ['a bean']
+        : const <String>[];
+    return extensionNameAmbiguity(
+      name,
+      ids: ids,
+      beans: beans,
+      method: method,
+    );
+  }
 
   // The extension that gives the bare name [name], with whether the build
   // compiles it; null when none does.
@@ -623,7 +766,7 @@ final class _Compiler {
     final name = node.name;
     if (target.extension case final extension?) {
       if (extension.members.contains(name)) {
-        return _property(node, context.withActive(_bound(extension.root)));
+        return _property(node, context.withActive(_extensionRoot(extension)));
       }
       if (extension.interpreted.contains(name)) {
         return _unsupported(node.start, "'${extension.id}.$name'");
@@ -640,12 +783,22 @@ final class _Compiler {
     }
     final atRoot = identical(target, context.root);
     if (atRoot) {
+      if (_ambiguity(name, method: false) case final problem?) {
+        return _problem(node.start, problem);
+      }
+      if (scope.addedNames.contains(name)) {
+        return _unsupported(node.start, "'$name', which a bean gives");
+      }
+      // A member of the root with a value of its own (`returnObject`).
+      if (scope.names[name] case final binding? when !node.nullSafe) {
+        return _bound(binding);
+      }
       if (scope.extensions.any((extension) => extension.id == name)) {
         return _unsupported(node.start, "the extension '$name' as a value");
       }
       if (_extensionWith(name) case (final extension, final compiled)) {
         return compiled
-            ? _property(node, context.withActive(_bound(extension.root)))
+            ? _property(node, context.withActive(_extensionRoot(extension)))
             : _unsupported(node.start, "'$name' of '${extension.id}'");
       }
       // No extension the build knows has it: the interpreter's, when
@@ -674,6 +827,15 @@ final class _Compiler {
       return null;
     }
     final type = receiver.type;
+    if (scope.addedMember?.call(type, name) ?? false) {
+      return _unsupported(
+        node.start,
+        "'$name' of ${_show(type)}, which a bean gives",
+      );
+    }
+    if (_restricted(node.start, type, name) case final outcome?) {
+      return outcome.$1;
+    }
     // A map reads the entry of that name before anything else, so what
     // `m.name` is depends on its keys at run time.
     if (_supertype(type, (t) => t.isDartCoreMap) != null) {
@@ -681,6 +843,9 @@ final class _Compiler {
     }
     final getter = type.lookUpGetter(name, library);
     if (getter != null && !getter.isStatic) {
+      if (_asynchronous(node.start, type, name, getter.returnType)) {
+        return null;
+      }
       return _member(receiver, name, getter.returnType);
     }
     if (name == 'name' && _isEnum(type)) {
@@ -704,10 +869,69 @@ final class _Compiler {
         'call it as $name(...)',
       );
     }
+    if (scope.open) {
+      return _unsupported(
+        node.start,
+        "'$name' of ${_show(type)}, which the run time may give",
+      );
+    }
     return _problem(
       node.start,
       _unknownMember(name, type, atRoot: atRoot, method: false),
     );
+  }
+
+  // What a class's `@SpelMembers` says of the member [name] of [type]: the
+  // interpreter's (unsupported) or a problem (it is not readable), as the
+  // outcome to return; `null` when the build may compile it.
+  (_Value?,)? _restricted(int position, InterfaceType type, String name) {
+    final policy = scope.memberPolicy?.call(type, name);
+    if (policy == null || policy.compiled.contains(name)) {
+      return null;
+    }
+    if (policy.interpreted.contains(name)) {
+      return (_unsupported(position, "'$name' of ${policy.owner}"),);
+    }
+    final names = {...policy.compiled, ...policy.interpreted};
+    return (
+      _problem(
+        position,
+        _unknown(
+          "'$name' of ${policy.owner} is not readable from expressions",
+          name,
+          'members',
+          names,
+        ),
+      ),
+    );
+  }
+
+  // Whether the member [name] of [type] gives [result], a Future (or a
+  // Stream): an expression cannot wait for it, so it is a problem.
+  bool _asynchronous(
+    int position,
+    InterfaceType type,
+    String name,
+    DartType result,
+  ) {
+    final element = result is InterfaceType ? result.element : null;
+    final asynchronous =
+        result.isDartAsyncFuture ||
+        result.isDartAsyncFutureOr ||
+        result.isDartAsyncStream ||
+        (element != null &&
+            element.library.isInSdk &&
+            const {'Future', 'FutureOr', 'Stream'}.contains(element.name));
+    if (!asynchronous) {
+      return false;
+    }
+    _problem(
+      position,
+      "'$name' of ${_show(type)} gives ${_show(result)}: an expression "
+      'runs synchronously and cannot wait for it. Use a synchronous '
+      'member, or check it in the method body',
+    );
+    return true;
   }
 
   _Value? _method(ast.MethodReference node, _Context context) {
@@ -732,7 +956,7 @@ final class _Compiler {
 
     if (target.extension case final extension?) {
       if (extension.members.contains(name)) {
-        return _method(node, context.withActive(_bound(extension.root)));
+        return _method(node, context.withActive(_extensionRoot(extension)));
       }
       if (extension.interpreted.contains(name)) {
         return interpreted("'${extension.id}.$name(...)'");
@@ -749,9 +973,18 @@ final class _Compiler {
     }
     final atRoot = identical(target, context.root);
     if (atRoot) {
+      if (_ambiguity(name, method: true) case final problem?) {
+        for (final argument in node.arguments) {
+          _compile(argument, inner);
+        }
+        return _problem(node.start, problem);
+      }
+      if (scope.addedNames.contains(name)) {
+        return interpreted("'$name(...)', which a bean gives");
+      }
       if (_extensionWith(name) case (final extension, final compiled)) {
         return compiled
-            ? _method(node, context.withActive(_bound(extension.root)))
+            ? _method(node, context.withActive(_extensionRoot(extension)))
             : interpreted("'$name(...)' of '${extension.id}'");
       }
       if (scope.otherExtensions) {
@@ -778,6 +1011,15 @@ final class _Compiler {
       return null;
     }
     final type = receiver.type;
+    if (scope.addedMember?.call(type, name) ?? false) {
+      return _unsupported(
+        node.start,
+        "'$name(...)' of ${_show(type)}, which a bean gives",
+      );
+    }
+    if (_restricted(node.start, type, name) case final outcome?) {
+      return outcome.$1;
+    }
     final method = type.lookUpMethod(name, library);
     if (method != null && !method.isStatic) {
       return _invoke(node, receiver, method, [...arguments.nonNulls]);
@@ -800,6 +1042,12 @@ final class _Compiler {
         node.start,
         "'$name' is a property of ${_show(type)}, not a method; "
         'read it without ()',
+      );
+    }
+    if (scope.open) {
+      return _unsupported(
+        node.start,
+        "'$name(...)' of ${_show(type)}, which the run time may give",
       );
     }
     return _problem(
@@ -956,6 +1204,9 @@ final class _Compiler {
       code.add(converted);
     }
     final result = function.returnType;
+    if (_asynchronous(node.start, type, name, result)) {
+      return null;
+    }
     if (result is VoidType || result is NeverType) {
       return _problem(
         node.start,
@@ -976,8 +1227,20 @@ final class _Compiler {
     final call =
         (receiver.safe ? target.nullSafeProperty(name) : target.property(name))
             .call(code);
-    return _Value(call, receiver.safe ? _nullable(result) : result);
+    return _Value(
+      _synchronous(call, result),
+      receiver.safe ? _nullable(result) : result,
+    );
   }
+
+  // [code], a member's value of static type [type], checked to be no
+  // Future when the type does not tell: the interpreter of an advice may
+  // refuse one there, and the advice's interpreter decides when the
+  // compiled code fails.
+  Expression _synchronous(Expression code, DartType type) =>
+      type is DynamicType || (type is InterfaceType && type.isDartCoreObject)
+      ? _ops.property('synchronous').call([code])
+      : code;
 
   // [argument] as the code for a parameter of [parameter], or null when the
   // types do not fit.
@@ -997,7 +1260,10 @@ final class _Compiler {
   _Value _member(_Receiver receiver, String name, DartType type) {
     final target = _receiverCode(receiver.value);
     return _Value(
-      receiver.safe ? target.nullSafeProperty(name) : target.property(name),
+      _synchronous(
+        receiver.safe ? target.nullSafeProperty(name) : target.property(name),
+        type,
+      ),
       receiver.safe ? _nullable(type) : type,
     );
   }
@@ -1038,12 +1304,13 @@ final class _Compiler {
       return null;
     }
     if (nullable && !nullSafe) {
-      _problem(
-        position,
-        'Cannot $action on ${_show(type)}, which can be null: use ?. '
-        '(the interpreter fails on null)',
+      // Null fails as in the interpreter: the null check throws, and the
+      // caller's interpreter reports it (EL1007E, EL1011E, EL1012E).
+      return _Receiver(
+        _Value(_operand(target, _pPostfix).nullChecked, target.type),
+        types.promoteToNonNull(type) as InterfaceType,
+        safe: false,
       );
-      return null;
     }
     return _Receiver(
       target,
@@ -1280,9 +1547,9 @@ final class _Compiler {
       case ast.BinaryKind.or:
         return _logical(left, right, and: false);
       case ast.BinaryKind.eq:
-        return _equality(left, right, negated: false);
+        return _equality(node, left, right, negated: false);
       case ast.BinaryKind.ne:
-        return _equality(left, right, negated: true);
+        return _equality(node, left, right, negated: true);
       case ast.BinaryKind.lt ||
           ast.BinaryKind.le ||
           ast.BinaryKind.gt ||
@@ -1328,7 +1595,17 @@ final class _Compiler {
     return _Value(and ? l.and(r) : l.or(r), provider.boolType, precedence);
   }
 
-  _Value _equality(_Value left, _Value right, {required bool negated}) {
+  _Value? _equality(
+    ast.BinaryOperator node,
+    _Value left,
+    _Value right, {
+    required bool negated,
+  }) {
+    // An advice may refuse a Future among the operands (method security
+    // does): only the interpreter sees what the value holds.
+    if (_mayHoldFuture(left.type) || _mayHoldFuture(right.type)) {
+      return _unsupported(node.start, '== on a value that may hold a Future');
+    }
     final l = _equalityKind(left.type);
     final r = _equalityKind(right.type);
     // Dart's `==` is the interpreter's for numbers, texts and booleans
@@ -1491,6 +1768,37 @@ final class _Compiler {
         : null;
   }
 
+  // Whether a value of [type] may be, or hold, a Future: a value of an
+  // unknown class, a Future itself, or a collection of such values.
+  bool _mayHoldFuture(DartType type) {
+    if (type is DynamicType ||
+        type is TypeParameterType ||
+        type is InvalidType ||
+        type is FunctionType) {
+      return type is! FunctionType;
+    }
+    if (type is RecordType) {
+      return [
+        ...type.positionalFields.map((field) => field.type),
+        ...type.namedFields.map((field) => field.type),
+      ].any(_mayHoldFuture);
+    }
+    if (type is! InterfaceType) {
+      return false;
+    }
+    if (type.isDartCoreObject ||
+        type.isDartAsyncFuture ||
+        type.isDartAsyncFutureOr ||
+        type.isDartAsyncStream) {
+      return true;
+    }
+    if (_supertype(type, (t) => t.isDartCoreIterable || t.isDartCoreMap)
+        case final collection?) {
+      return collection.typeArguments.any(_mayHoldFuture);
+    }
+    return false;
+  }
+
   bool _isText(DartType type) =>
       type is InterfaceType && type.isDartCoreString && !types.isNullable(type);
 
@@ -1633,6 +1941,12 @@ final class _Compiler {
   // The value of a binding the caller supplied.
   _Value _bound(SpelBinding binding) =>
       _Value(binding.read, binding.type, _precedenceOf(binding.read));
+
+  // The root object of [extension], whose members a name of it reads.
+  _Value _extensionRoot(SpelExtension extension) {
+    usedExtensions.add(extension.id);
+    return _bound(extension.root);
+  }
 
   // How tightly the code of the caller binds: names, member accesses, calls
   // and indexing are primaries, anything else (a cast, a conditional) is

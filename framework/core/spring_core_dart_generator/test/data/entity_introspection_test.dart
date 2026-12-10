@@ -727,8 +727,8 @@ abstract interface class FilterRepository
         expect(
           output,
           _has(
-            'expressions: [(arguments, context) => '
-            '(arguments[0] as Filter).name]',
+            'expressions: [(input) => '
+            '(input.arguments[0] as Filter).name]',
           ),
         );
       },

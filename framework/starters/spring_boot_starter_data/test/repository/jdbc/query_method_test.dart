@@ -50,36 +50,50 @@ void main() {
     });
   });
 
-  group('the context of a compiled expression', () {
-    test('has the bean factory and the environment', () async {
-      await withJdbc(properties: const ['books.cutoff=1990'], (jdbc) async {
-        final context = QueryExpressionContext(
-          entityName: '"books"',
-          methodName: 'find',
-          beanFactory: jdbc.context.getBean<BeanFactory>(),
-          environment: jdbc.context.getBean<Environment>(),
-        );
-        expect((context.bean('years') as Years).cutoff, 1990);
-        expect(context.environment!.getProperty('books.cutoff'), '1990');
-      });
-    });
+  group('the input of a compiled expression', () {
+    test(
+      'has the arguments, the beans, the environment and the variables',
+      () async {
+        await withJdbc(properties: const ['books.cutoff=1990'], (jdbc) async {
+          final input = QueryExpressionContext(
+            entityName: '"books"',
+            methodName: 'find',
+            beanFactory: jdbc.context.getBean<BeanFactory>(),
+            environment: jdbc.context.getBean<Environment>(),
+          ).input(const [1992]);
+          expect(input.arguments, [1992]);
+          expect(input.root, [1992]);
+          expect((input.beans!.getBeanByName('years') as Years).cutoff, 1990);
+          expect(input.environment!.getProperty('books.cutoff'), '1990');
+          expect(input.variables, {
+            'entityName': '"books"',
+            'methodName': 'find',
+          });
+        });
+      },
+    );
 
-    test('answers what is missing with a clear error or the default', () {
-      const context = QueryExpressionContext(
+    test('has nothing it was not given, and names a missing extension', () {
+      final input = const QueryExpressionContext(
         entityName: '"books"',
         methodName: 'find',
-      );
+      ).input(const []);
+      expect(input.beans, isNull);
+      expect(input.environment, isNull);
+      expect(input.extensions, isEmpty);
       expect(
-        () => context.bean('years'),
+        () => input.extension('security'),
         throwsA(
-          isA<ArgumentError>().having(
+          isA<StateError>().having(
             (e) => e.message,
             'message',
-            contains('no BeanFactory to look up the bean @years'),
+            allOf(
+              contains('the EvaluationContextExtension "security"'),
+              contains('its extensions: none'),
+            ),
           ),
         ),
       );
-      expect(context.environment, isNull);
     });
   });
 
@@ -114,9 +128,9 @@ void main() {
           parameters: const ['year'],
           element: const ClassType<Book>(),
           expressions: [
-            (arguments, context) {
-              calls.add(arguments);
-              return arguments.first;
+            (input) {
+              calls.add(input.arguments);
+              return input.arguments.first;
             },
           ],
         );
@@ -135,17 +149,17 @@ void main() {
     );
 
     test(
-      'the context gives the beans, the environment, the table and the method',
+      'the input gives the beans, the environment, the table and the method',
       () => run((jdbc) async {
-        QueryExpressionContext? seen;
+        SpelInput? seen;
         final method = QueryMethod(
           'sinceCutoff',
           const Query('select * from books where year >= :#{@years.cutoff}'),
           element: const ClassType<Book>(),
           expressions: [
-            (arguments, context) {
-              seen = context;
-              return (context.bean('years') as Years).cutoff;
+            (input) {
+              seen = input;
+              return (input.beans!.getBeanByName('years') as Years).cutoff;
             },
           ],
         );
@@ -154,8 +168,8 @@ void main() {
         // The same as the interpreter gives.
         expect(compiled, ids(await jdbc.sqlBooks.sinceCutoff()));
         expect(compiled, [4, 5, 6, 7, 8]);
-        expect(seen!.entityName, '"books"');
-        expect(seen!.methodName, 'sinceCutoff');
+        expect(seen!.variables['entityName'], '"books"');
+        expect(seen!.variables['methodName'], 'sinceCutoff');
         expect(seen!.environment!.getProperty('books.cutoff'), '1990');
       }),
     );
@@ -171,7 +185,7 @@ void main() {
           ),
           parameters: const ['year'],
           element: const ClassType<Book>(),
-          expressions: [(arguments, context) => 1990, null],
+          expressions: [(input) => 1990, null],
         );
         final operations = operationsFor(jdbc, [method]);
         expect(ids(await operations.query<List<Book>>(method, [2000])), [4, 5]);
@@ -193,13 +207,13 @@ void main() {
           shape: QueryShape.page,
           element: const ClassType<Book>(),
           expressions: [
-            (arguments, context) {
+            (input) {
               order.add('sql');
-              return arguments.first;
+              return input.arguments.first;
             },
-            (arguments, context) {
+            (input) {
               order.add('count');
-              return arguments.first;
+              return input.arguments.first;
             },
           ],
         );
@@ -215,13 +229,35 @@ void main() {
     );
 
     test(
-      'a failing expression is reported with its text',
+      'a failing compiled expression is evaluated again by the interpreter, '
+      'whose value is the answer',
+      () => run((jdbc) async {
+        final method = QueryMethod(
+          'since',
+          const Query(
+            'select * from books where year >= :#{#year} order by id',
+          ),
+          parameters: const ['year'],
+          element: const ClassType<Book>(),
+          expressions: [(input) => throw StateError('no')],
+        );
+        final operations = operationsFor(jdbc, [method]);
+        expect(
+          ids(await operations.query<List<Book>>(method, [1992])),
+          [4, 5, 6, 7, 8],
+        );
+      }),
+    );
+
+    test(
+      "a failing expression is reported with its text and the interpreter's "
+      'error',
       () => run((jdbc) async {
         final method = QueryMethod(
           'broken',
           const Query('select * from books where year = :#{boom}'),
           element: const ClassType<Book>(),
-          expressions: [(arguments, context) => throw StateError('no')],
+          expressions: [(input) => throw StateError('no')],
         );
         final operations = operationsFor(jdbc, [method]);
         await expectLater(
@@ -230,7 +266,11 @@ void main() {
             isA<InvalidDataAccessApiUsageException>().having(
               (e) => e.message,
               'message',
-              allOf(contains(':#{boom} failed'), contains('no')),
+              allOf(
+                contains(':#{boom} failed'),
+                contains("'boom'"),
+                isNot(contains('StateError')),
+              ),
             ),
           ),
         );
@@ -245,7 +285,7 @@ void main() {
           'compiled',
           const Query(text),
           element: const ClassType<Book>(),
-          expressions: [(arguments, context) => 1965],
+          expressions: [(input) => 1965],
         );
         final operations = operationsFor(jdbc, [compiled]);
         expect(ids(await operations.query<List<Book>>(compiled, [])), [1]);

@@ -1,3 +1,6 @@
+import 'package:spring_core_dart/src/expression/compiled_expression.dart';
+import 'package:spring_core_dart/src/expression/spel_members.dart';
+
 /// Whether an advised member is a method, a getter or a setter.
 ///
 /// Dart has getters and setters as members of their own, and a public
@@ -70,6 +73,20 @@ enum MemberKind {
 ///       + Arrays.toString(signature.getParameterTypes()));
 /// }
 /// ```
+///
+/// An expression that reads a signature (the cache's `#root.method.name`)
+/// sees its name, types and annotations, as Spring's `Method` shows them.
+@SpelMembers(
+  compiled: {
+    'name',
+    'declaringType',
+    'returnType',
+    'parameterTypes',
+    'parameterNames',
+    'annotations',
+  },
+  interpreted: {'declaringClass', 'parameterCount'},
+)
 final class MethodSignature {
   /// Describes the member [name]; one per proxied member.
   const MethodSignature({
@@ -96,6 +113,7 @@ final class MethodSignature {
     this.returnTypeArguments = const [],
     this.resultMapTypes,
     this.parameterMapTypes = const [],
+    this.expressions = const [],
   }) : _target = null;
 
   /// Describes the member [name] of the bean class `target` (an
@@ -131,6 +149,7 @@ final class MethodSignature {
     this.returnTypeArguments = const [],
     this.resultMapTypes,
     this.parameterMapTypes = const [],
+    this.expressions = const [],
   }) : _targetType = null,
        _targetTypes = const [],
        _targetAnnotations = const [],
@@ -176,6 +195,26 @@ final class MethodSignature {
   /// The same for each parameter that is a `Map`, in the order of
   /// [parameterNames]; written for a member with `@PreFilter`, else empty.
   final List<MapTypes<Object?, Object?>?> parameterMapTypes;
+
+  /// The SpEL expressions of the annotations that apply to the member,
+  /// compiled by the build (the fields declared with `SpelAttribute`);
+  /// empty for a signature written by hand, whose expressions advice
+  /// interprets.
+  final List<CompiledExpression> expressions;
+
+  /// The compiled expression of [annotation]'s [attribute] whose text is
+  /// [expression], or `null` when the build compiled none (it needs the
+  /// interpreter, or the signature was written by hand).
+  ///
+  /// ```dart
+  /// // The cache advice, for `@Cacheable('books', key: '#isbn')`.
+  /// signature.compiledExpression(Cacheable, 'key', '#isbn');
+  /// ```
+  CompiledExpression? compiledExpression(
+    Type annotation,
+    String attribute,
+    String expression,
+  ) => CompiledExpression.find(expressions, annotation, attribute, expression);
 
   /// The return type's name without type arguments; `void` when it
   /// returns nothing, `dynamic` when unknown.

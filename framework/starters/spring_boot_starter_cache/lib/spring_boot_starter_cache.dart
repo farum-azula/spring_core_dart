@@ -41,6 +41,7 @@ export 'src/annotations.dart';
 export 'src/cache.dart';
 export 'src/cache_auto_configuration.dart' show cacheManagerFromProperties;
 export 'src/cache_error_handler.dart';
+export 'src/cache_expression_root.dart';
 export 'src/cache_interceptor.dart';
 export 'src/cache_operation.dart';
 export 'src/cache_operation_validator.dart';

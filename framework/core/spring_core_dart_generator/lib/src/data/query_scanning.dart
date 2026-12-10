@@ -35,10 +35,6 @@ const _jdbcDriver =
     'package:spring_boot_starter_data/src/jdbc/jdbc_driver.dart';
 const _jdbcRow = TypeChecker.fromUrl('$_jdbcDriver#JdbcRow');
 const _jdbcResult = TypeChecker.fromUrl('$_jdbcDriver#JdbcResult');
-const _evaluationContextExtension = TypeChecker.fromUrl(
-  'package:spring_boot_starter_data/src/repository/query/'
-  'evaluation_context_extension.dart#EvaluationContextExtension',
-);
 
 extension _QueryScanning on DataScanner {
   /// What the starter is told of the `@Query` method [member], or `null`
@@ -328,17 +324,11 @@ extension _QueryScanning on DataScanner {
           entity.element.name!: entity.type,
     };
     final beans = _expressionBeans();
-    // An extension bean of the module's own: the names it gives are the
-    // interpreter's.
-    if (module.beans.any(
-      (bean) => _evaluationContextExtension.isAssignableFromType(bean.type),
-    )) {
-      data.queryExtensions = data.queryExtensions.withOthers(others: true);
-    }
     for (final check in data.repositoryChecks) {
       for (final query in check.queries) {
         final entities = <String, InterfaceType>{};
         final expressions = <QueryExpressionModel>[];
+        final sources = <String>[];
         for (final (label, text) in query.texts) {
           final where = '${query.where}$label';
           final result = checker.check(
@@ -357,6 +347,7 @@ extension _QueryScanning on DataScanner {
             }
           }
           for (final expression in result.expressions) {
+            sources.add(expression);
             expressions.add(
               _compileExpression(
                 expression,
@@ -376,6 +367,12 @@ extension _QueryScanning on DataScanner {
               name: entities[name]!,
           };
         _needSpelIntrospection(check, query.model.member, expressions, beans);
+        _checkCachedCallerQuery(
+          check,
+          query.where,
+          query.model.member,
+          sources,
+        );
       }
       for (final query in check.storeQueries) {
         _checkStoreQuery(query, check, storeSchema, beans);
@@ -400,8 +397,9 @@ extension _QueryScanning on DataScanner {
     Map<String, InterfaceType> beans,
   ) {
     final model = query.model;
+    final sources = query.syntax.expressions(query.text);
     final expressions = [
-      for (final expression in query.syntax.expressions(query.text))
+      for (final expression in sources)
         _compileExpression(
           expression,
           check,
@@ -414,6 +412,7 @@ extension _QueryScanning on DataScanner {
       ..expressions = expressions
       ..beans = beans;
     _needSpelIntrospection(check, model.member, expressions, beans);
+    _checkCachedCallerQuery(check, query.where, model.member, sources);
     final entity = schema
         .entities(query.entity.name!)
         .where((e) => e.library == query.entity.library.uri.toString())
@@ -546,7 +545,38 @@ extension _QueryScanning on DataScanner {
         );
       }
     }
-    return QueryExpressionModel(text, compiled: result is SpelCompiled);
+    // The run time has no count of a compiled expression's operations: one
+    // the interpreter's default limit could refuse stays interpreted.
+    final compiled =
+        result is SpelCompiled &&
+        result.operations <= spel.SpelParserConfiguration.defaultMaxOperations;
+    return QueryExpressionModel(
+      text,
+      compiled: compiled,
+      extensionIds: compiled ? result.extensions : const {},
+    );
+  }
+
+  // Adds to [check] the problem of the method [member] ([where]), whose
+  // query expressions are [sources], when a cache annotation caches it
+  // with a key that does not read the user its query reads (see
+  // `cachedCallerQueryProblems`).
+  void _checkCachedCallerQuery(
+    RepositoryCheck check,
+    String where,
+    ProxyMember member,
+    Iterable<String> sources,
+  ) {
+    check.problems.addAll(
+      cachedCallerQueryProblems(
+        where,
+        expressions: sources,
+        methodAnnotations: member.mergedAnnotations,
+        repository: check.element,
+        parameters: [for (final parameter in member.parameters) parameter.name],
+        extensions: data.queryExtensions,
+      ),
+    );
   }
 
   // The tables and columns the application's entities, migrations and

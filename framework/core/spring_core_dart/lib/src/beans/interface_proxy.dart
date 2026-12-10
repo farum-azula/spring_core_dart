@@ -1,6 +1,7 @@
 import 'package:spring_core_dart/src/beans/bean_factory.dart';
 import 'package:spring_core_dart/src/beans/introspection.dart';
 import 'package:spring_core_dart/src/beans/type_info.dart';
+import 'package:spring_core_dart/src/expression/compiled_expression.dart';
 
 /// Marks an annotation class whose interfaces become beans implemented by
 /// generated code: each call is handed to an [InvocationHandler].
@@ -89,6 +90,7 @@ final class ProxyMethod {
     this.isFuture = false,
     this.isVoid = false,
     List<Object> annotations = const [],
+    this.expressions = const [],
   }) : parameters = List.unmodifiable(parameters),
        annotations = List.unmodifiable(annotations);
 
@@ -110,6 +112,19 @@ final class ProxyMethod {
 
   /// The const annotations on the method.
   final List<Object> annotations;
+
+  /// The SpEL expressions of [annotations] the build compiled (the fields
+  /// declared with `SpelAttribute`, one per `#{...}` of a template); empty
+  /// when it compiled none.
+  final List<CompiledExpression> expressions;
+
+  /// The compiled expression of [annotation]'s [attribute] whose text is
+  /// [expression], or `null` when the build compiled none.
+  CompiledExpression? compiledExpression(
+    Type annotation,
+    String attribute,
+    String expression,
+  ) => CompiledExpression.find(expressions, annotation, attribute, expression);
 
   final Object? Function(Object target, List<Object?> arguments)? _call;
 

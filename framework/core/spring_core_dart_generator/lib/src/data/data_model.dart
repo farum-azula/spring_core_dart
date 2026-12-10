@@ -45,9 +45,9 @@ final class DataModuleModel {
   List<DriverGlueOutput> glue = const [];
 
   /// The extensions of the queries' SpEL (Spring Security's `principal`):
-  /// those the glue registers, which the build compiles, and whether the
-  /// application has others. [QueryExtensions.none] until the module
-  /// build reads them.
+  /// those of the packages the application reaches, which the build
+  /// compiles through, and what the others add. [QueryExtensions.none]
+  /// until the module build reads them.
   QueryExtensions queryExtensions = QueryExtensions.none;
 
   /// The repositories whose `@Query` texts wait for the end of the scan.
@@ -410,14 +410,23 @@ enum ModifyingResult {
 /// // (arguments, context) => (arguments[0] as Book).title
 /// ```
 class QueryExpressionModel {
-  /// An expression of [text], [compiled] or not.
-  const QueryExpressionModel(this.text, {required this.compiled});
+  /// An expression of [text], [compiled] or not, which reads the
+  /// extensions [extensionIds].
+  const QueryExpressionModel(
+    this.text, {
+    required this.compiled,
+    this.extensionIds = const {},
+  });
 
   /// The expression, without `:#{` and `}`.
   final String text;
 
   /// Whether the build writes the expression as Dart.
   final bool compiled;
+
+  /// The ids of the extensions whose root objects the compiled expression
+  /// reads (`security`).
+  final Set<String> extensionIds;
 }
 
 /// A method with `@Query`: the build checks it, and tells the starter what

@@ -1294,7 +1294,11 @@ abstract interface class Avatars {
 **Path rules.** A path takes `${property}` from the configuration,
 `{name}` from the method's parameter of that name, and SpEL in `#{...}`
 (the parameters as `#name`, `authentication` and `principal` as in
-`@PreAuthorize`, beans as `@name`). What a parameter or an expression
+`@PreAuthorize`, beans as `@name`, the names of the application's
+`EvaluationContextExtension` beans). The build compiles each `#{...}` it
+can to Dart with the method's types, so a misspelt parameter or member is
+a build error; the rest, and a compiled one that throws, is interpreted at
+each call. What a parameter or an expression
 gives is one segment of the path: a value with a `/`, a `\`, a control
 character, `.`, `..` or nothing in it is refused, so a call never leaves
 its folder. `StorageTemplate` checks again: a path with an empty, `.` or
@@ -1444,6 +1448,20 @@ Both come from the starter's `CachingConfigurer`
 (`supabaseCachingConfigurer`), which steps back for a `CachingConfigurer`
 of the application; such an application names the generator where it
 wants it (`keyGenerator: 'supabaseKeyGenerator'`).
+
+A repository method whose query reads the user in an expression
+(`@PostgrestQuery('owner=eq.:#{authentication?.name}')`) and that a
+`@Cacheable` or `@CachePut` caches with neither a key that reads the user
+nor a named `keyGenerator` or `cacheResolver` fails the build (the data
+starter's check: the build does not see which `CachingConfigurer` the
+application ends up with, nor the caches of `spring.supabase.cache.shared`).
+Name the starter's generator on it, or read the user in the key:
+
+```dart
+@Cacheable('todos', keyGenerator: 'supabaseKeyGenerator')
+@PostgrestQuery('owner=eq.:#{authentication?.name}')
+Future<List<Todo>> findMine();
+```
 
 ## Tests
 

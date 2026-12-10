@@ -1,7 +1,7 @@
 // The expressions of method security without a running application: the
 // functions (hasRole, hasAuthority, hasPermission, ...), what an expression
 // can read from the authentication and the user (and that it can never
-// read or change a password), customizers, and a broken expression failing
+// read or change a password), extensions, and a broken expression failing
 // closed.
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:spring_security_core/spring_auto_configuration.dart';
@@ -684,8 +684,8 @@ void main() {
     test('an AuthenticationException thrown by a function stays what it is '
         '(a 401 must not turn into a 500)', () {
       final handler = MethodSecurityExpressionHandler(
-        customizers: [
-          _Customizer((context) => context.addMethodResolver(_BoomFunction())),
+        extensions: [
+          _Extension((context) => context.addMethodResolver(_BoomFunction())),
         ],
       );
       expect(
@@ -697,8 +697,8 @@ void main() {
     test('any other failure inside, also in a property, denies the call '
         'as an error', () {
       final handler = MethodSecurityExpressionHandler(
-        customizers: [
-          _Customizer((context) => context.addPropertyAccessor(_Boom())),
+        extensions: [
+          _Extension((context) => context.addPropertyAccessor(_Boom())),
         ],
       );
       expect(
@@ -720,12 +720,12 @@ void main() {
     });
   });
 
-  group('customizers', () {
+  group('extensions', () {
     test('add variables, functions and accessors to every context', () {
       final handler = MethodSecurityExpressionHandler(
-        customizers: [
-          _Customizer((context) => context.setVariable('tenant', 'acme')),
-          _Customizer((context) => context.addPropertyAccessor(_Tenant())),
+        extensions: [
+          _Extension((context) => context.setVariable('tenant', 'acme')),
+          _Extension((context) => context.addPropertyAccessor(_Tenant())),
         ],
       );
       expect(
@@ -740,30 +740,153 @@ void main() {
         ),
         isTrue,
       );
-      // A second context starts clean: the customizers run per context.
+      // A second context starts clean: the extensions run per context.
       expect(evaluate('#tenant', handler: handler), 'acme');
+    });
+
+    test('their properties and functions are bare names', () {
+      final handler = MethodSecurityExpressionHandler(
+        extensions: [
+          _Extension(
+            (_) {},
+            properties: {'tenant': 'acme'},
+            functions: {'isOwner': (String name) => name == 'ada'},
+          ),
+        ],
+      );
+      expect(
+        allowed(
+          "tenant == 'acme' and isOwner(authentication.name)",
+          authentication: ada(),
+          handler: handler,
+        ),
+        isTrue,
+      );
+      expect(
+        allowed(
+          "app.tenant == 'acme'",
+          authentication: ada(),
+          handler: handler,
+        ),
+        isTrue,
+      );
     });
 
     test('are applied after the arguments, so they can read them', () {
       final seen = <Object?>[];
       final handler = MethodSecurityExpressionHandler(
-        customizers: [
-          _Customizer((context) => seen.add(context.lookupVariable('order'))),
+        extensions: [
+          _Extension((context) => seen.add(context.lookupVariable('order'))),
         ],
       );
       allowed('true', handler: handler, args: ['order-7']);
       expect(seen, ['order-7']);
     });
 
-    test('the list given is copied', () {
-      final given = <SecurityExpressionContextCustomizer>[];
-      final handler = MethodSecurityExpressionHandler(customizers: given);
-      given.add(_Customizer((context) => context.setVariable('late', 1)));
-      expect(handler.customizers, isEmpty);
+    test('the list given is read once, when it is first needed', () {
+      final given = <EvaluationContextExtension>[];
+      final handler = MethodSecurityExpressionHandler(extensions: given);
+      expect(handler.extensions, isEmpty);
+      given.add(_Extension((context) => context.setVariable('late', 1)));
+      expect(handler.extensions, isEmpty);
       expect(
-        () => handler.customizers.add(_Customizer((_) {})),
+        () => handler.extensions.add(_Extension((_) {})),
         throwsUnsupportedError,
       );
+    });
+
+    test("Spring Security's own extension is left out: the root has its "
+        'names', () {
+      late final MethodSecurityExpressionHandler handler;
+      handler = MethodSecurityExpressionHandler(
+        extensions: [SecurityEvaluationContextExtension(() => handler)],
+      );
+      expect(handler.extensions, isEmpty);
+    });
+
+    group('may not shadow a name of the root', () {
+      for (final (what, extension) in [
+        ('a property', _Extension((_) {}, properties: {'principal': 'x'})),
+        (
+          'a function',
+          _Extension((_) {}, functions: {'hasRole': (Object? _) => true}),
+        ),
+        (
+          'a member of its root object',
+          _Extension((_) {}, rootObject: const _Shadowing()),
+        ),
+      ]) {
+        test(what, () {
+          final shadowing = isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('The EvaluationContextExtension "app"'),
+              contains("of Spring Security's method security expressions"),
+              contains('an extension must not shadow'),
+            ),
+          );
+          // Made without reading the extensions; the start reads them.
+          final handler = MethodSecurityExpressionHandler(
+            introspector: Introspector(
+              introspections: [_shadowingIntrospection],
+            ),
+            extensions: [extension],
+          );
+          expect(handler.afterSingletonsInstantiated, throwsA(shadowing));
+          // Made by hand, without a start: the first expression reads them.
+          expect(
+            () =>
+                MethodSecurityExpressionHandler(
+                  introspector: Introspector(
+                    introspections: [_shadowingIntrospection],
+                  ),
+                  extensions: [extension],
+                ).createEvaluationContext(
+                  MethodSecurityExpressionHandler().createRoot(() => null),
+                  _signature,
+                  const [],
+                ),
+            throwsA(shadowing),
+          );
+        });
+      }
+
+      test('an extension bean that shadows a name stops the start', () async {
+        await const ApplicationContextRunner()
+            .withAutoConfiguration(springBootAutoConfiguration)
+            .withAutoConfiguration(springSecurityCoreAutoConfiguration)
+            .withPropertyValues(['logging.level.root=off'])
+            .withBean<EvaluationContextExtension>(
+              () => _Extension((_) {}, properties: {'principal': 'x'}),
+            )
+            .runAsync((started) async {
+              expect(started.hasFailed, isTrue);
+              expect(
+                '${started.startupFailure}',
+                allOf(
+                  contains('The EvaluationContextExtension "app"'),
+                  contains("gives principal, a name of Spring Security's"),
+                ),
+              );
+            });
+      });
+
+      test('every name of the root is reserved', () {
+        expect(
+          MethodSecurityExpressionHandler.reservedNames,
+          containsAll([
+            'authentication',
+            'principal',
+            'returnObject',
+            'filterObject',
+            'hasRole',
+            'hasAuthority',
+            'hasPermission',
+            'isAuthenticated',
+          ]),
+        );
+      });
     });
   });
 
@@ -780,7 +903,7 @@ void main() {
         expect(handler.defaultRolePrefix, 'ROLE_');
         expect(handler.permissionEvaluator, isA<DenyAllPermissionEvaluator>());
         expect(handler.roleHierarchy, isA<NullRoleHierarchy>());
-        expect(handler.customizers, isEmpty);
+        expect(handler.extensions, isEmpty);
       });
     });
 
@@ -805,7 +928,42 @@ void main() {
       expect(const GrantedAuthorityDefaults('').rolePrefix, isEmpty);
     });
 
-    test('a PermissionEvaluator, a RoleHierarchy and customizers are '
+    test('the extension beans are not made with the handler', () async {
+      // An extension made with the handler would make the beans it needs
+      // before the advice exists, and they would not be advised.
+      final made = <String>[];
+      await runner()
+          .withUserConfiguration(
+            BeanModule('order', [
+              BeanDefinition<_HandlerUser>(
+                name: 'handlerUser',
+                types: const [_HandlerUser],
+                create: (r) {
+                  r.dependency<MethodSecurityExpressionHandler>();
+                  made.add('handler');
+                  return _HandlerUser();
+                },
+              ),
+              BeanDefinition<EvaluationContextExtension>(
+                name: 'appExtension',
+                types: const [EvaluationContextExtension],
+                create: (_) {
+                  made.add('extension');
+                  return _Extension((_) {});
+                },
+              ),
+            ]),
+          )
+          .runAsync((started) async {
+            expect(started.hasFailed, isFalse);
+            expect(made, ['handler', 'extension']);
+            final handler = started.context
+                .getBean<MethodSecurityExpressionHandler>();
+            expect(handler.extensions, hasLength(1));
+          });
+    });
+
+    test('a PermissionEvaluator, a RoleHierarchy and extensions are '
         'picked up', () async {
       final permissions = RecordingPermissions();
       await runner()
@@ -813,9 +971,9 @@ void main() {
           .withBean<RoleHierarchy>(
             () => RoleHierarchyImpl.fromHierarchy('ROLE_ADMIN > ROLE_USER'),
           )
-          .withBean<SecurityExpressionContextCustomizer>(
+          .withBean<EvaluationContextExtension>(
             () =>
-                _Customizer((context) => context.setVariable('tenant', 'acme')),
+                _Extension((context) => context.setVariable('tenant', 'acme')),
           )
           .runAsync((started) async {
             final handler = started.context
@@ -844,14 +1002,50 @@ void main() {
   });
 }
 
-final class _Customizer implements SecurityExpressionContextCustomizer {
-  _Customizer(this._customize);
+final class _Extension extends EvaluationContextExtension {
+  _Extension(
+    this._customize, {
+    this.properties = const {},
+    this.functions = const {},
+    this.rootObject,
+  });
 
   final void Function(StandardEvaluationContext context) _customize;
 
   @override
+  String get extensionId => 'app';
+
+  @override
+  final Map<String, Object?> properties;
+
+  @override
+  final Map<String, Object> functions;
+
+  @override
+  final Object? rootObject;
+
+  @override
   void customize(StandardEvaluationContext context) => _customize(context);
 }
+
+// A bean that needs the handler.
+final class _HandlerUser {}
+
+// A root object with a member of Spring Security's name.
+final class _Shadowing {
+  const _Shadowing();
+
+  bool hasAuthority(String authority) => true;
+}
+
+final _shadowingIntrospection = Introspection<_Shadowing>(
+  methods: [
+    IntrospectedMethod<_Shadowing>(
+      'hasAuthority',
+      invoke: (target, arguments) => target.hasAuthority('$arguments'),
+    ),
+  ],
+);
 
 /// A function `boom()` that fails like a login would.
 final class _BoomFunction implements MethodResolver {

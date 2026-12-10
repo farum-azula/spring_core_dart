@@ -18,11 +18,13 @@ final class EditorFixture {
 
   /// Builds the packages and a workspace over `app`. [starterBeans] are
   /// more beans of `starter`'s metadata, [appMetadata] more keys of
-  /// `app`'s.
+  /// `app`'s, [dependencies] more packages `app` depends on (without
+  /// metadata): `spring_security_core`.
   factory EditorFixture.create({
     bool withAppMetadata = true,
     List<Map<String, Object?>> starterBeans = const [],
     Map<String, Object?> appMetadata = const {},
+    List<String> dependencies = const [],
   }) {
     final root = Directory.systemTemp.createTempSync('editor_fixture');
     void write(String path, String content) => File('${root.path}/$path')
@@ -39,9 +41,10 @@ final class EditorFixture {
           'dependencies:\n'
           '  spring_core_dart: any\n'
           '  starter: any\n'
-          '  neon_ui: any\n',
+          '  neon_ui: any\n'
+          '${[for (final name in dependencies) '  $name: any\n'].join()}',
     );
-    for (final package in ['starter', 'neon_ui', 'old_lib']) {
+    for (final package in ['starter', 'neon_ui', 'old_lib', ...dependencies]) {
       write(
         '$package/pubspec.yaml',
         'name: $package\ndependencies:\n  spring_core_dart: any\n',
@@ -58,6 +61,7 @@ final class EditorFixture {
           'neon_ui',
           'old_lib',
           'spring_core_dart',
+          ...dependencies,
         ])
           {
             'name': name,
@@ -73,7 +77,8 @@ final class EditorFixture {
           'dependencies:\n'
           '  spring_core_dart: any\n'
           '  starter: any\n'
-          '  neon_ui: any\n',
+          '  neon_ui: any\n'
+          '${[for (final name in dependencies) '  $name: any\n'].join()}',
     );
 
     metadata('starter', {

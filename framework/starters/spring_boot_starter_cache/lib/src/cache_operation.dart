@@ -7,8 +7,19 @@ import 'package:spring_boot_starter_cache/src/annotations.dart';
 ///
 /// The framework reads the annotations once per method and turns each into
 /// an operation ([CacheableOperation], [CachePutOperation],
-/// [CacheEvictOperation]). Applications meet it only in a `CacheResolver`,
-/// which reads `context.operation` to decide which caches to use.
+/// [CacheEvictOperation]). Applications meet it in a `CacheResolver`,
+/// which reads `context.operation` to decide which caches to use, and in
+/// a [CacheOperationSource] of their own, which gives the operations of a
+/// method in code instead of annotations.
+///
+/// Its expressions ([key], [condition], `unless`) may come with their
+/// compiled form ([compiledKey], [compiledCondition], `compiledUnless`): a
+/// Dart function of a `SpelInput` (the arguments, a
+/// `CacheExpressionRoot`, the result, the target bean, the beans and the
+/// `EvaluationContextExtension`s), which the interceptor runs instead of
+/// interpreting the text. When it throws, the text is interpreted, and
+/// what the interpreter answers (its value or its error) is final. The
+/// build writes it for the expressions of the annotations.
 ///
 /// ```dart
 /// // The resolver derives tenant caches from the names the operation has.
@@ -35,6 +46,8 @@ sealed class CacheOperation {
     this.cacheManager,
     this.cacheResolver,
     this.condition,
+    this.compiledKey,
+    this.compiledCondition,
   }) : cacheNames = List.unmodifiable(cacheNames);
 
   /// The annotated method, written `Class.member` (`Books.find`).
@@ -60,6 +73,12 @@ sealed class CacheOperation {
   /// SpEL deciding whether the operation applies to a call; `null` means
   /// always.
   final String? condition;
+
+  /// The compiled form of [key]; `null` to interpret it.
+  final CompiledExpressionFunction? compiledKey;
+
+  /// The compiled form of [condition]; `null` to interpret it.
+  final CompiledExpressionFunction? compiledCondition;
 
   /// The annotation's name without `@`: `Cacheable`, `CachePut` or
   /// `CacheEvict`.
@@ -94,13 +113,19 @@ final class CacheableOperation extends CacheOperation {
     super.cacheManager,
     super.cacheResolver,
     super.condition,
+    super.compiledKey,
+    super.compiledCondition,
     this.unless,
+    this.compiledUnless,
     this.sync = false,
   }) : super._();
 
   /// SpEL with the result as `#result`: when it is `true`, the result is
   /// not stored.
   final String? unless;
+
+  /// The compiled form of [unless]; `null` to interpret it.
+  final CompiledExpressionFunction? compiledUnless;
 
   /// Whether calls of a `Future` method with the same key that overlap in
   /// time share one call of the method.
@@ -124,12 +149,18 @@ final class CachePutOperation extends CacheOperation {
     super.cacheManager,
     super.cacheResolver,
     super.condition,
+    super.compiledKey,
+    super.compiledCondition,
     this.unless,
+    this.compiledUnless,
   }) : super._();
 
   /// SpEL with the result as `#result`: when it is `true`, nothing is
   /// stored.
   final String? unless;
+
+  /// The compiled form of [unless]; `null` to interpret it.
+  final CompiledExpressionFunction? compiledUnless;
 
   @override
   String get annotation => 'CachePut';
@@ -149,6 +180,8 @@ final class CacheEvictOperation extends CacheOperation {
     super.cacheManager,
     super.cacheResolver,
     super.condition,
+    super.compiledKey,
+    super.compiledCondition,
     this.cacheWide = false,
     this.beforeInvocation = false,
   }) : super._();
@@ -164,6 +197,41 @@ final class CacheEvictOperation extends CacheOperation {
 
   @override
   String get annotation => 'CacheEvict';
+}
+
+/// Gives the cache operations of a method: the interceptor asks it once
+/// for each member it wraps.
+///
+/// [AnnotationCacheOperationSource] reads them from the cache annotations.
+/// A source of the application's gives them in code, with the compiled
+/// form of their expressions if it likes, for an interceptor built by hand
+/// and paired with a pointcut of its own:
+///
+/// ```dart
+/// final class FindCaching implements CacheOperationSource {
+///   @override
+///   List<CacheOperation> getCacheOperations(MethodSignature signature) => [
+///     if (signature.name == 'find')
+///       CacheableOperation(
+///         name: '${signature.declaringType}.find',
+///         cacheNames: const ['books'],
+///         key: '#p0',
+///         compiledKey: (input) => input.arguments[0],
+///       ),
+///   ];
+/// }
+///
+/// final interceptor = CacheInterceptor(
+///   cacheManager: InMemoryCacheManager(),
+///   cacheOperationSource: FindCaching(),
+/// );
+/// ```
+///
+/// Spring (Java): `CacheOperationSource`.
+abstract interface class CacheOperationSource {
+  /// The operations of the member [signature]; empty when it has none.
+  /// Throws a `StateError` naming the member for a wrong one.
+  List<CacheOperation> getCacheOperations(MethodSignature signature);
 }
 
 /// Turns the cache annotations of a method into [CacheOperation]s, and
@@ -195,7 +263,7 @@ final class CacheEvictOperation extends CacheOperation {
 /// Collection<CacheOperation> operations = new AnnotationCacheOperationSource()
 ///     .getCacheOperations(method, targetClass);
 /// ```
-final class AnnotationCacheOperationSource {
+final class AnnotationCacheOperationSource implements CacheOperationSource {
   /// A source with an empty per-method memory.
   AnnotationCacheOperationSource();
 
@@ -251,8 +319,11 @@ final class AnnotationCacheOperationSource {
 
   /// The operations of the cache annotations that apply to [signature]
   /// (see [cacheAnnotationsOf]), with the class's `@CacheConfig` defaults
-  /// filled in; empty when there are none. Throws a `StateError` for a
-  /// wrong combination. Computed once per member.
+  /// filled in and the compiled form of each expression the build compiled
+  /// (`MethodSignature.compiledExpression`); empty when there are none.
+  /// Throws a `StateError` for a wrong combination. Computed once per
+  /// member.
+  @override
   List<CacheOperation> getCacheOperations(MethodSignature signature) =>
       _operations[signature] ??= _parse(signature);
 
@@ -264,6 +335,19 @@ final class AnnotationCacheOperationSource {
     final defaults = config.isEmpty ? const CacheConfig() : config.first;
     final member = '${signature.declaringType}.${signature.name}';
     final operations = <CacheOperation>[];
+
+    // The function the build compiled for the [attribute] of [annotation]
+    // whose text is [text], looked up by the annotation's class (a
+    // composed annotation's own).
+    CompiledExpressionFunction? compiled(
+      Object annotation,
+      String attribute,
+      String? text,
+    ) => text == null
+        ? null
+        : signature
+              .compiledExpression(annotation.runtimeType, attribute, text)
+              ?.evaluate;
 
     // Spring's DefaultCacheConfig.applyDefault: names when the operation
     // has none; the key generator when it has neither key nor key
@@ -335,7 +419,10 @@ final class AnnotationCacheOperationSource {
             cacheManager: cacheManager,
             cacheResolver: cacheResolver,
             condition: a.condition,
+            compiledKey: compiled(a, 'key', a.key),
+            compiledCondition: compiled(a, 'condition', a.condition),
             unless: a.unless,
+            compiledUnless: compiled(a, 'unless', a.unless),
             sync: a.sync,
           ),
     );
@@ -356,7 +443,10 @@ final class AnnotationCacheOperationSource {
             cacheManager: cacheManager,
             cacheResolver: cacheResolver,
             condition: a.condition,
+            compiledKey: compiled(a, 'key', a.key),
+            compiledCondition: compiled(a, 'condition', a.condition),
             unless: a.unless,
+            compiledUnless: compiled(a, 'unless', a.unless),
           ),
     );
     void evict(CacheEvict a) => add(
@@ -376,6 +466,8 @@ final class AnnotationCacheOperationSource {
             cacheManager: cacheManager,
             cacheResolver: cacheResolver,
             condition: a.condition,
+            compiledKey: compiled(a, 'key', a.key),
+            compiledCondition: compiled(a, 'condition', a.condition),
             cacheWide: a.allEntries,
             beforeInvocation: a.beforeInvocation,
           ),

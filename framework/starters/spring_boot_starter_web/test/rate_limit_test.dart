@@ -1316,6 +1316,174 @@ void main() {
     });
   });
 
+  group('the extensions and the compiled form of an expression key', () {
+    Future<List<String>> keys(
+      List<RateLimitRule> rules, {
+      List<EvaluationContextExtension> extensions = const [],
+      Map<String, String> headers = const {},
+    }) async {
+      final store = _RecordingStore();
+      await RequestRateLimiter(
+        store: store,
+        addresses: _Resolver((request) => request.remoteAddress),
+        headers: false,
+        extensions: extensions,
+      ).acquire(_request('203.0.113.9', headers), MockServerHttpResponse(), [
+        ...rules,
+      ]);
+      return store.keys;
+    }
+
+    RateLimitRule rule(String key, {CompiledExpressionFunction? compiled}) =>
+        RateLimitRule(
+          name: 'r',
+          key: key,
+          compiledKey: compiled,
+          limit: RateLimit.parse('100/1m'),
+        );
+
+    test('an extension gives its names to the key', () async {
+      expect(
+        await keys([rule('#{tenant}')], extensions: [_TenantExtension()]),
+        ['r:key:acme'],
+      );
+      expect(
+        await keys(
+          [
+            rule("#{tenantOf('west')}"),
+          ],
+          extensions: [_TenantExtension()],
+        ),
+        ['r:key:west-acme'],
+      );
+      // Reached by its id alone too.
+      expect(
+        await keys(
+          [rule('#{tenants.tenant}')],
+          extensions: [_TenantExtension()],
+        ),
+        ['r:key:acme'],
+      );
+    });
+
+    test(
+      'an extension cannot change what the names of the root mean',
+      () async {
+        // The extension gives `principal`, `path` and `address` too: the
+        // key still reads the request's.
+        expect(
+          await keys(
+            [
+              rule("#{principal?.name ?: 'anonymous'}"),
+              rule('#{path}'),
+              rule('#{address}'),
+            ],
+            extensions: [_TenantExtension()],
+          ),
+          ['r:key:anonymous', 'r:key:/', 'r:key:203.0.113.9'],
+        );
+      },
+    );
+
+    test('the compiled form runs instead of the text', () async {
+      var calls = 0;
+      Object? apiKey(SpelInput input) {
+        calls++;
+        return (input.root! as RateLimitKeyRoot).headers['x-api-key'];
+      }
+
+      expect(
+        await keys(
+          [rule("#{headers['X-Api-Key']}", compiled: apiKey)],
+          headers: {'X-Api-Key': 'k-1'},
+        ),
+        ['r:key:k-1'],
+      );
+      expect(calls, 1);
+      // No value: counted by the address, as the text would be.
+      expect(
+        await keys([rule("#{headers['X-Api-Key']}", compiled: apiKey)]),
+        ['r:ip:203.0.113.9'],
+      );
+      expect(calls, 2);
+    });
+
+    test('the compiled form reads the extensions of the limiter', () async {
+      expect(
+        await keys(
+          [
+            rule(
+              '#{tenant}',
+              compiled: (input) =>
+                  input.extension('tenants').properties['tenant'],
+            ),
+          ],
+          extensions: [_TenantExtension()],
+        ),
+        ['r:key:acme'],
+      );
+    });
+
+    test('when the compiled form throws, the interpreter answers', () async {
+      Object? failing(SpelInput input) => throw StateError('compiled');
+      expect(
+        await keys(
+          [rule("#{headers['X-Api-Key']}", compiled: failing)],
+          headers: {'X-Api-Key': 'k-2'},
+        ),
+        ['r:key:k-2'],
+      );
+      // The interpreter's mistake is the key's: counted by the address.
+      expect(
+        await keys([rule('#{nothing}', compiled: failing)]),
+        ['r:ip:203.0.113.9'],
+      );
+    });
+
+    test('a compiled form of a key that is no expression stops the '
+        'start', () {
+      final limiter = RequestRateLimiter(
+        store: InMemoryRateLimitStore(),
+        addresses: TrustedProxyClientAddressResolver(),
+      );
+      expect(
+        () => limiter.validate(rule('user', compiled: (input) => 'x')),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('The rate limit rule r: it has a compiled key'),
+              contains('no #{...} expression'),
+            ),
+          ),
+        ),
+      );
+    });
+
+    test('the extension beans of the application reach the keys of the '
+        'rules', () async {
+      await _runner(
+        [
+          ..._rule(0, {
+            'name': 'tenants',
+            'path': '/limited/plain',
+            'key': '#{tenant}',
+            'limit': '5/1m',
+          }),
+        ],
+        beans: [_recordingStore, _tenantExtension],
+      ).runAsync((context) async {
+        await MockMvc.of(
+          context.context,
+        ).perform(_from('/limited/plain')).andExpect(status: 200);
+        expect(context.getBean<_RecordingStore>().ruleKeys, [
+          'tenants:key:acme',
+        ]);
+      });
+    });
+  });
+
   group('a store that cannot be reached', () {
     late List<SpringLogRecord> records;
     late void Function() stop;
@@ -1511,6 +1679,34 @@ final class _TenantResolver implements RateLimitKeyResolver {
 }
 
 // A resolver of the application's.
+// Gives `tenant` and `tenantOf(region)`, and tries to give names of the
+// key's root (`principal`, `path`, `address`), which it may not change.
+final class _TenantExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'tenants';
+
+  @override
+  Map<String, Object?> get properties => {
+    'tenant': 'acme',
+    'principal': 'not the user',
+    'path': '/elsewhere',
+    'address': '0.0.0.0',
+  };
+
+  @override
+  Map<String, Object> get functions => {
+    'tenantOf': (String region) => '$region-acme',
+  };
+}
+
+final _tenantExtension = BeanModule('tenantExtension', [
+  BeanDefinition<_TenantExtension>(
+    name: 'tenantExtension',
+    types: const [_TenantExtension, EvaluationContextExtension],
+    create: (_) => _TenantExtension(),
+  ),
+]);
+
 final class _Resolver implements ClientAddressResolver {
   _Resolver(this._resolve);
 

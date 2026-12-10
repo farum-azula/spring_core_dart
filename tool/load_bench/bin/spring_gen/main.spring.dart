@@ -9,29 +9,28 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i11;
-import 'dart:io' as _i10;
+import 'dart:async' as _i10;
+import 'dart:io' as _i9;
 
-import 'package:load_bench/src/app.dart' as _i7;
-import 'package:postgres/postgres.dart' as _i9;
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i12;
+import 'package:load_bench/src/app.dart' as _i6;
+import 'package:postgres/postgres.dart' as _i8;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i11;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i2;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i4;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i13;
+    as _i12;
 import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
-    as _i14;
+    as _i13;
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
-    as _i15;
+    as _i14;
 import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
-    as _i16;
-import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i17;
+    as _i15;
+import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i16;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i5;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
-import 'package:spring_security_core/spring_auto_configuration.dart' as _i18;
-import 'package:spring_security_core/spring_security_core.dart' as _i6;
-import 'package:sqlite3/sqlite3.dart' as _i8;
+import 'package:spring_security_core/spring_auto_configuration.dart' as _i17;
+import 'package:sqlite3/sqlite3.dart' as _i7;
 
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
@@ -72,21 +71,8 @@ _i3.BeanModule get $application => _i3.BeanModule(
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i3.Environment>()),
     ),
-    _i3.BeanDefinition<_i4.EvaluationContextExtension>(
-      name: r'securityEvaluationContextExtension',
-      source: r'package:spring_boot_starter_data#spring_security_core',
-      types: const [_i4.EvaluationContextExtension],
-      conditions: [
-        _i4.ConditionalOnMissingBean.named(
-          r'securityEvaluationContextExtension',
-        ),
-      ],
-      create: (r) => _$securityEvaluationContextExtension(
-        r.optionalDependency<_i6.MethodSecurityExpressionHandler>(),
-      ),
-    ),
   ],
-  imports: [_i7.appBeans],
+  imports: [_i6.appBeans],
   resources: const {
     r'application.properties': _i3.EmbeddedResource.text(
       '# The load bench server: what every run shares. tool/load.dart passes the\n# port, the directories and anything given with --server-arg on the\n# command line (--server.port=18080, --bench.directory=...).\n\nspring.application.name=load-bench\n# Close the context on Ctrl+C / SIGTERM: the tool stops the server so.\nspring.main.register-shutdown-hook=true\nspring.main.banner-mode=off\n\n# --- The web server ---------------------------------------------------------\nserver.port=18080\nserver.address=127.0.0.1\n# Graceful, the default: an isolate that leaves the pool finishes its\n# requests first, which the scaling scenarios measure.\nserver.shutdown=graceful\nspring.lifecycle.timeout-per-shutdown-phase=5s\n# Uploads: the raw ones read the body as a stream with bench.upload.max-size\n# as their limit; the multipart ones use the two keys below.\nspring.web.multipart.max-file-size=2GB\nspring.web.multipart.max-request-size=2GB\n# lib/resources/static/hello.txt is GET /static/hello.txt.\nspring.mvc.static-path-pattern=/static/**\n\n# --- Security: a bearer token on /secure/** ----------------------------------\n# The server signs a token with this secret at startup (GET /bench/info\n# hands it to the load tool) and checks it on every request. A secret of\n# the bench only: it protects nothing.\nbench.security.jwt-secret=load-bench-secret-of-at-least-32-bytes\nbench.security.token-lifetime=24h\n\n# --- The database (spring_boot_starter_data on SQLite) -----------------------\n# A file, so every connection (and every server isolate) sees the same\n# rows; db/migration/V1__items.sql creates and fills the table.\nspring.datasource.url=sqlite:file:\${bench.directory}/load_bench.db\nspring.datasource.pool.max-size=4\n# The schema of each database: db/migration/sqlite or db/migration/postgresql.\n# PostgreSQL instead of the SQLite file, for example in Docker:\n#   --spring.datasource.url=postgresql://postgres:bench@localhost:55432/bench\nspring.sql.migration.locations=resources:db/migration/{vendor}\n\n# --- The bench (BenchProperties) ----------------------------------------------\n# Where the files to download are generated and the uploads are written.\n# Relative to where the server runs; created at startup.\nbench.directory=build/load_bench\nbench.files.small-size=4KB\nbench.files.medium-size=10MB\nbench.files.huge-size=512MB\nbench.upload.max-size=2GB\nbench.json.items=50\n\n# Warnings only: a log line per request would be measured too.\nlogging.level.root=warn\n',
@@ -113,9 +99,9 @@ final class _$Sqlite3Binding implements _i4.SqliteBinding {
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
-      _i8.sqlite3.open(
+      _i7.sqlite3.open(
         filename,
-        mode: _i8.OpenMode.values.byName(mode.name),
+        mode: _i7.OpenMode.values.byName(mode.name),
         uri: uri,
       ),
     ),
@@ -125,7 +111,7 @@ final class _$Sqlite3Binding implements _i4.SqliteBinding {
 final class _$Sqlite3Database implements _i4.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
-  final _i8.Database _database;
+  final _i7.Database _database;
 
   @override
   void execute(String sql, [List<Object?> parameters = const []]) =>
@@ -161,7 +147,7 @@ final class _$Sqlite3Database implements _i4.SqliteDatabase {
     () => _database.createFunction(
       functionName: name,
       function: function,
-      argumentCount: _i8.AllowedArgumentCount(argumentCount),
+      argumentCount: _i7.AllowedArgumentCount(argumentCount),
       deterministic: true,
     ),
   );
@@ -182,8 +168,8 @@ final class _$Sqlite3Database implements _i4.SqliteDatabase {
 final class _$Sqlite3Cursor implements _i4.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
-  final _i8.PreparedStatement _statement;
-  final _i8.IteratingCursor _cursor;
+  final _i7.PreparedStatement _statement;
+  final _i7.IteratingCursor _cursor;
 
   @override
   List<String> get columns => _cursor.columnNames;
@@ -207,7 +193,7 @@ final class _$Sqlite3Cursor implements _i4.SqliteCursor {
 T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
-  } on _i8.SqliteException catch (e) {
+  } on _i7.SqliteException catch (e) {
     throw _i4.SqlError(
       e.message,
       vendorCode: e.resultCode,
@@ -227,23 +213,23 @@ final class _$PostgresBinding implements _i4.PostgresBinding {
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
-          await _i9.Connection.open(
-            _i9.Endpoint(
+          await _i8.Connection.open(
+            _i8.Endpoint(
               host: endpoint.host,
               port: endpoint.port,
               database: endpoint.database,
               username: endpoint.username,
               password: endpoint.password,
             ),
-            settings: _i9.ConnectionSettings(
+            settings: _i8.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i4.PostgresSslMode.disable => _i9.SslMode.disable,
-                _i4.PostgresSslMode.require => _i9.SslMode.require,
-                _i4.PostgresSslMode.verifyFull => _i9.SslMode.verifyFull,
+                _i4.PostgresSslMode.disable => _i8.SslMode.disable,
+                _i4.PostgresSslMode.require => _i8.SslMode.require,
+                _i4.PostgresSslMode.verifyFull => _i8.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
-                  : (_i10.SecurityContext(withTrustedRoots: false)
+                  : (_i9.SecurityContext(withTrustedRoots: false)
                       ..setTrustedCertificates(roots)),
               connectTimeout: endpoint.connectTimeout,
               applicationName: endpoint.applicationName,
@@ -256,7 +242,7 @@ final class _$PostgresBinding implements _i4.PostgresBinding {
 final class _$PostgresSession implements _i4.PostgresSession {
   _$PostgresSession(this._connection);
 
-  final _i9.Connection _connection;
+  final _i8.Connection _connection;
 
   @override
   bool get isOpen => _connection.isOpen;
@@ -273,7 +259,7 @@ final class _$PostgresSession implements _i4.PostgresSession {
       parameters: parameters.isEmpty
           ? null
           : [for (final value in parameters) _$postgresParameter(value)],
-      queryMode: simple ? _i9.QueryMode.simple : null,
+      queryMode: simple ? _i8.QueryMode.simple : null,
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
@@ -315,18 +301,18 @@ final class _$PostgresSession implements _i4.PostgresSession {
 // The package writes a double that is not finite (`Infinity`, `NaN`) as a
 // quoted text the server refuses, unless it knows the type.
 Object? _$postgresParameter(Object? value) => value is double && !value.isFinite
-    ? _i9.TypedValue(_i9.Type.double, value)
+    ? _i8.TypedValue(_i8.Type.double, value)
     : value;
 
-List<String> _$postgresColumns(_i9.ResultSchema schema) => [
+List<String> _$postgresColumns(_i8.ResultSchema schema) => [
   for (final column in schema.columns) column.columnName ?? '',
 ];
 
 // A value of a type the package does not decode (an enum, `citext`...) as
 // its text or bytes.
-List<Object?> _$postgresValues(_i9.ResultRow row) => [
+List<Object?> _$postgresValues(_i8.ResultRow row) => [
   for (final value in row)
-    value is _i9.UndecodedBytes
+    value is _i8.UndecodedBytes
         ? (value.isBinary ? value.bytes : value.asString)
         : value,
 ];
@@ -335,17 +321,17 @@ List<Object?> _$postgresValues(_i9.ResultRow row) => [
 // driver understands: the message, the SQL state, the constraint's name;
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
-  if (error is _i9.ServerException) {
+  if (error is _i8.ServerException) {
     return _i4.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
       connectionLost:
-          error.severity == _i9.Severity.fatal ||
-          error.severity == _i9.Severity.panic,
+          error.severity == _i8.Severity.fatal ||
+          error.severity == _i8.Severity.panic,
     );
   }
-  if (error is _i9.PgException) {
+  if (error is _i8.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
     return _i4.SqlError(
@@ -355,10 +341,10 @@ Object _$postgresError(Object error) {
       connectionLost: !inference,
     );
   }
-  if (error is _i10.SocketException || error is _i10.TlsException) {
+  if (error is _i9.SocketException || error is _i9.TlsException) {
     return _i4.SqlError('$error', connectionLost: true);
   }
-  if (error is _i11.TimeoutException) {
+  if (error is _i10.TimeoutException) {
     return _i4.SqlError(
       error.message ?? 'The connection timed out',
       connectionLost: true,
@@ -504,65 +490,53 @@ _i5.WebMvcConfigurer _$pagingArgumentResolvers(_i3.Environment environment) =>
       ),
     );
 
-final class _$SecurityEvaluationContextExtension
-    extends _i6.SecurityEvaluationContextExtension
-    implements _i4.EvaluationContextExtension {
-  _$SecurityEvaluationContextExtension(super.expressionHandler);
-}
-
-_i4.EvaluationContextExtension? _$securityEvaluationContextExtension(
-  _i6.MethodSecurityExpressionHandler? expressionHandler,
-) => expressionHandler == null
-    ? null
-    : _$SecurityEvaluationContextExtension(expressionHandler);
-
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i12.springBootAutoConfiguration,
+    _i11.springBootAutoConfiguration,
     _i2.springBootStarterDataAutoConfiguration,
-    _i13.springBootStarterLoggingAutoConfiguration,
-    _i14.springBootStarterOauth2ClientAutoConfiguration,
-    _i15.springBootStarterRestclientAutoConfiguration,
+    _i12.springBootStarterLoggingAutoConfiguration,
+    _i13.springBootStarterOauth2ClientAutoConfiguration,
+    _i14.springBootStarterRestclientAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterSecurityAutoConfiguration,
+      _i15.springBootStarterSecurityAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterSecurityOAuth2ClientAutoConfiguration,
+      _i15.springBootStarterSecurityOAuth2ClientAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i17.springBootStarterWebAutoConfiguration,
+      _i16.springBootStarterWebAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i17.springBootStarterWebRateLimitAutoConfiguration,
-    _i18.springSecurityCoreAutoConfiguration,
+      _i16.springBootStarterWebRateLimitAutoConfiguration,
+    _i17.springSecurityCoreAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i15.springBootStarterRestclientAutoConfiguration:
+    _i14.springBootStarterRestclientAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterSecurityAutoConfiguration:
+      _i15.springBootStarterSecurityAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i16.springBootStarterSecurityOAuth2ClientAutoConfiguration:
+      _i15.springBootStarterSecurityOAuth2ClientAutoConfiguration:
           const _i1.AutoConfigurationModule(
             before: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i17.springBootStarterWebRateLimitAutoConfiguration:
+      _i16.springBootStarterWebRateLimitAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [
               r'springBootStarterDataAutoConfiguration',

@@ -102,9 +102,11 @@ final class _OnNoClientRegistrationsOrUserProperties implements Condition {
   }
 }
 
-/// Makes a JWT readable in method security expressions:
-/// `principal.subject`, `principal.claims['tenant']`, and
-/// `authentication.token` or `authentication.tokenAttributes`.
+/// Makes a JWT readable in expressions: `principal.subject`,
+/// `principal.claims['tenant']`, and `authentication.token` or
+/// `authentication.tokenAttributes`, in method security expressions as in
+/// cache keys, the `:#{...}` of queries and the `#{...}` of the Supabase
+/// interfaces.
 ///
 /// The auto-configuration registers it, so `@PreAuthorize` works on APIs
 /// with bearer tokens as on form logins:
@@ -116,11 +118,33 @@ final class _OnNoClientRegistrationsOrUserProperties implements Condition {
 ///
 /// A [Jwt] exposes `claims`, `headers`, `subject`, `issuer`, `audience`,
 /// `id`, `expiresAt`, `issuedAt` and `notBefore`; a
-/// [JwtAuthenticationToken] exposes `tokenAttributes` and `token`.
-final class JwtExpressionCustomizer
-    implements SecurityExpressionContextCustomizer {
-  /// The stateless customizer.
-  const JwtExpressionCustomizer();
+/// [JwtAuthenticationToken] exposes `tokenAttributes` and `token`. It adds
+/// no bare names: its [customize] adds what reads these members. The
+/// build leaves the expressions that read them to the interpreter and
+/// compiles the others.
+@SpelContributes(
+  members: {
+    Jwt: {
+      'claims',
+      'headers',
+      'subject',
+      'issuer',
+      'audience',
+      'id',
+      'expiresAt',
+      'issuedAt',
+      'notBefore',
+    },
+    JwtAuthenticationToken: {'tokenAttributes', 'token'},
+  },
+)
+final class JwtEvaluationContextExtension extends EvaluationContextExtension {
+  /// The stateless extension.
+  const JwtEvaluationContextExtension();
+
+  /// `jwt`.
+  @override
+  String get extensionId => 'jwt';
 
   @override
   void customize(StandardEvaluationContext context) => context
@@ -221,8 +245,9 @@ String _generatedPassword() {
 /// - `jwtAuthenticationConverter`: the authorities and the name of JWT
 ///   users, from the properties.
 /// - The resolver of `@AuthenticationPrincipal`, `@CurrentSecurityContext`
-///   and `Authentication` controller parameters, and [JwtExpressionCustomizer]
-///   for JWTs in method security expressions.
+///   and `Authentication` controller parameters, and
+///   `jwtEvaluationContextExtension` ([JwtEvaluationContextExtension]) for
+///   JWTs in expressions.
 ///
 /// Spring (Java): Spring Boot's `SecurityAutoConfiguration`,
 /// `SpringBootWebSecurityConfiguration`,
@@ -513,11 +538,11 @@ final securityAutoConfiguration = <BeanDefinition<Object>>[
     source: _source,
     create: (r) => const _SecurityWebMvcConfigurer(),
   ),
-  BeanDefinition<JwtExpressionCustomizer>(
-    name: 'jwtExpressionCustomizer',
-    types: const [JwtExpressionCustomizer, SecurityExpressionContextCustomizer],
+  BeanDefinition<JwtEvaluationContextExtension>(
+    name: 'jwtEvaluationContextExtension',
+    types: const [JwtEvaluationContextExtension, EvaluationContextExtension],
     source: _source,
-    create: (r) => const JwtExpressionCustomizer(),
+    create: (r) => const JwtEvaluationContextExtension(),
   ),
   // The actuator's `when-authorized` reads the roles of the request's
   // Authentication through it (unless the application has its own).

@@ -266,7 +266,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 524,
+      "line": 549,
       "injects": [],
       "members": [
         {
@@ -298,7 +298,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 438,
+      "line": 463,
       "injects": [],
       "members": [
         {
@@ -353,7 +353,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 257,
+      "line": 282,
       "injects": [],
       "members": [
         {
@@ -396,7 +396,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 411,
+      "line": 436,
       "injects": [],
       "members": [
         {
@@ -429,7 +429,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 236,
+      "line": 261,
       "injects": [],
       "members": [
         {
@@ -646,7 +646,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 362,
+      "line": 387,
       "injects": [],
       "members": [
         {
@@ -717,7 +717,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 350,
+      "line": 375,
       "injects": [],
       "members": [
         {
@@ -758,7 +758,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 271,
+      "line": 296,
       "injects": [],
       "members": [
         {
@@ -772,11 +772,11 @@
       ]
     },
     {
-      "name": "jwtExpressionCustomizer",
-      "type": "JwtExpressionCustomizer",
+      "name": "jwtEvaluationContextExtension",
+      "type": "JwtEvaluationContextExtension",
       "types": [
-        "JwtExpressionCustomizer",
-        "SecurityExpressionContextCustomizer"
+        "JwtEvaluationContextExtension",
+        "EvaluationContextExtension"
       ],
       "scope": "singleton",
       "primary": false,
@@ -787,7 +787,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 516,
+      "line": 541,
       "injects": [],
       "members": [
         {
@@ -797,6 +797,26 @@
           "parameters": [
             "StandardEvaluationContext context"
           ]
+        },
+        {
+          "name": "extensionId",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "functions",
+          "kind": "getter",
+          "type": "Map<String, Object>"
+        },
+        {
+          "name": "properties",
+          "kind": "getter",
+          "type": "Map<String, Object?>"
+        },
+        {
+          "name": "rootObject",
+          "kind": "getter",
+          "type": "Object?"
         }
       ]
     },
@@ -818,7 +838,7 @@
         "springBootStarterSecurityOAuth2ClientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 586,
+      "line": 611,
       "injects": [],
       "members": [
         {
@@ -850,7 +870,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 474,
+      "line": 499,
       "injects": [],
       "members": [
         {
@@ -888,7 +908,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 331,
+      "line": 356,
       "injects": [],
       "members": [
         {
@@ -919,7 +939,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 486,
+      "line": 511,
       "injects": [],
       "members": [
         {
@@ -952,7 +972,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 456,
+      "line": 481,
       "injects": [],
       "members": [
         {
@@ -1047,7 +1067,7 @@
         "springBootStarterSecurityAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_security/src/config/security_auto_configuration.dart",
-      "line": 510,
+      "line": 535,
       "injects": [],
       "members": [
         {

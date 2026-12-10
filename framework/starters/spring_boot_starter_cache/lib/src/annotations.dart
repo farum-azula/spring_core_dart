@@ -1,3 +1,6 @@
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_cache/src/cache_expression_root.dart';
+
 /// Marks a bean method whose results are kept in a cache: the first call
 /// with given arguments runs the method and stores the result, and later
 /// calls with the same key return the stored result without running it.
@@ -25,10 +28,15 @@
 ///
 /// [key], [condition] and [unless] are SpEL expressions, written without
 /// `#{}`. They see each argument by its name (`#isbn`) and by its position
-/// (`#p0`, `#a0`), and `#root.methodName`, `#root.args`, `#root.target`,
-/// `#root.targetClass` and `#root.caches`. Only [unless] sees the result,
-/// as `#result`. Reading properties of your own classes (`#book.isbn`)
-/// needs `@Introspected()` on those classes.
+/// (`#p0`, `#a0`), the [CacheExpressionRoot] (`#root.methodName`,
+/// `#root.args`, `#root.target`, `#root.targetClass`, `#root.caches`, or
+/// the names alone) and the names the application's
+/// `EvaluationContextExtension` beans add (with spring_security_core,
+/// `authentication.name`). Only [unless] sees the result, as `#result`.
+/// The build compiles them to Dart with the method's types, so a
+/// misspelled name is a build error; what it cannot compile is
+/// interpreted at each call, where reading properties of your own classes
+/// (`#book.isbn`) needs `@Introspected()` on those classes.
 ///
 /// The annotations of a bean are checked when the bean is created. A wrong
 /// combination fails the startup with the method's name: both [key] and
@@ -118,16 +126,32 @@ class Cacheable {
   /// arguments. When `null`, the key is made of all the arguments (one
   /// argument is the key itself, several make a `SimpleKey`). A key that
   /// comes out `null` fails the call with an `ArgumentError`.
+  @SpelAttribute(
+    root: CacheExpressionRoot,
+    rootValues: {'target': SpelValue.target},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? key;
 
   /// SpEL deciding, before the call, whether the cache is used at all:
   /// when it is not `true` the method simply runs and nothing is stored.
   /// `#result` is not available here. `null` means always.
+  @SpelAttribute(
+    root: CacheExpressionRoot,
+    rootValues: {'target': SpelValue.target},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? condition;
 
   /// SpEL evaluated after the call, with the result as `#result`: when it
   /// is `true` the result is not stored (for example `'#result == null'`
   /// to not remember misses). It does not prevent a cache hit.
+  @SpelAttribute(
+    root: CacheExpressionRoot,
+    rootValues: {'target': SpelValue.target},
+    variables: {'result': SpelValue.result},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? unless;
 
   /// For methods returning a `Future`: when `true`, calls with the same key
@@ -219,6 +243,12 @@ class CachePut {
   /// but then a call that throws, having no result, clears the caches
   /// instead of removing one entry. When `null`, the key is made of the
   /// arguments.
+  @SpelAttribute(
+    root: CacheExpressionRoot,
+    rootValues: {'target': SpelValue.target},
+    variables: {'result': SpelValue.result},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? key;
 
   /// SpEL evaluated after the call (it may use `#result`): the result is
@@ -228,10 +258,22 @@ class CachePut {
   /// still runs if this condition passes; a condition reading `#result`
   /// counts as passing at that point, and after a call that threw, when
   /// it decides whether the entry is removed.
+  @SpelAttribute(
+    root: CacheExpressionRoot,
+    rootValues: {'target': SpelValue.target},
+    variables: {'result': SpelValue.result},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? condition;
 
   /// SpEL with the result as `#result`: when it is `true` nothing is
   /// stored.
+  @SpelAttribute(
+    root: CacheExpressionRoot,
+    rootValues: {'target': SpelValue.target},
+    variables: {'result': SpelValue.result},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? unless;
 
   /// Name of a `KeyGenerator` bean that computes the key. Not together with
@@ -320,11 +362,24 @@ class CacheEvict {
 
   /// SpEL computing the key of the entry to remove, such as `'#isbn'`.
   /// When `null`, the key is made of the arguments. Not used with
-  /// [allEntries].
+  /// [allEntries]. After the call it may read the result (`#result`).
+  @SpelAttribute(
+    root: CacheExpressionRoot,
+    rootValues: {'target': SpelValue.target},
+    variables: {'result': SpelValue.result},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? key;
 
   /// SpEL deciding whether anything is removed: only when it is `true`.
-  /// `null` means always.
+  /// `null` means always. After the call it may read the result
+  /// (`#result`).
+  @SpelAttribute(
+    root: CacheExpressionRoot,
+    rootValues: {'target': SpelValue.target},
+    variables: {'result': SpelValue.result},
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? condition;
 
   /// When `true`, every entry of the caches is removed instead of one key.

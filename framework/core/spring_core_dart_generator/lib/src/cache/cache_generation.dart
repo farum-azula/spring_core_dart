@@ -1,11 +1,12 @@
 // spring_boot_starter_cache's part of the module build: what the keys and
-// conditions of its annotations reach, and the check that a stream is not
-// cached.
+// conditions of its annotations reach when they are interpreted, and the
+// check that a stream is not cached. The expressions themselves are
+// declared on the annotations (`@SpelAttribute`) and compiled with every
+// other declared attribute (core/spel/member_expressions.dart).
 import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
-import 'package:spring_core_dart/expression.dart' as spel;
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 
@@ -30,12 +31,15 @@ const List<TypeChecker> _cacheOperations = [
 ///   `@Cacheable`, `@CachePut` and `@CacheEvict` (and those `@Caching`
 ///   holds) look: the arguments by `#name` or `args`, the result by
 ///   `#result`, the bean by `target`; the build describes the classes they
-///   reach so their methods can be called;
+///   reach, so that what the interpreter runs of them can call their
+///   methods;
 /// - `@Cacheable` or `@CachePut` on a method returning a `Stream` fails
 ///   the build: a stream can be listened to only once, so the cached one
-///   would fail every later caller;
-/// - an expression that is no valid SpEL fails the build, as the interceptor
-///   parses it with the same parser at the first call.
+///   would fail every later caller.
+///
+/// The build compiles the expressions, which the annotations declare with
+/// `@SpelAttribute`, like those of every other package: an expression that
+/// is no valid SpEL, or names what the method does not have, fails it.
 ///
 /// It writes nothing of its own.
 ///
@@ -135,9 +139,9 @@ List<DartObject> _heldBy(DartObject caching) => [
     ...?ConstantReader(caching).peek(field)?.listValue,
 ];
 
-// The cache annotations are advice, and their expressions are parsed here
-// with the parser the interceptor uses, so a syntax error stops the build
-// instead of the first call (in every build mode: the text is a constant).
+// The cache annotations are advice: on a member the container proxies.
+// Their expressions are compiled with the other declared attributes, which
+// reports what is wrong in them.
 final class _CacheOperationPlacement extends AdvicePlacement {
   const _CacheOperationPlacement()
     : super(const [
@@ -146,34 +150,6 @@ final class _CacheOperationPlacement extends AdvicePlacement {
         _cacheEvict,
         _caching,
       ], effect: 'nothing would be cached or evicted');
-
-  @override
-  String? problem(AnnotationSite site) =>
-      super.problem(site) ??
-      [
-        site.annotation,
-        ..._heldBy(site.annotation),
-      ].expand((operation) => _syntaxProblems(site, operation)).firstOrNull;
-
-  static Iterable<String> _syntaxProblems(
-    AnnotationSite site,
-    DartObject operation,
-  ) sync* {
-    final reader = ConstantReader(operation);
-    for (final field in _expressionFields) {
-      final text = reader.peek(field)?.stringValue;
-      if (text == null) {
-        continue;
-      }
-      try {
-        spel.SpelExpressionParser().parseExpression(text);
-      } on spel.ExpressionException catch (error) {
-        yield '@${operation.type?.element?.name} on ${site.subject}: the '
-            "$field expression '$text' is not valid SpEL: "
-            '${error.simpleMessage} (at position ${error.position}).';
-      }
-    }
-  }
 }
 
 // `@CacheConfig`: the defaults of the cache annotations of a bean class's

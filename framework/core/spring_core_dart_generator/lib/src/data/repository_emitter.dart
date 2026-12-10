@@ -273,6 +273,7 @@ extension _RepositoryEmitter on DataEmitter {
                   'expressions': expressions.any((e) => e != literalNull)
                       ? literalList(expressions)
                       : literalConstList(expressions),
+                'extensionIds': ?_extensionIds(method.expressions),
               },
             )
             .code,
@@ -354,16 +355,28 @@ extension _RepositoryEmitter on DataEmitter {
                   'shape': _data('QueryShape').property(method.shape.name),
                 if (info != null) 'element': info.$1,
                 if (compiled) 'expressions': literalList(expressions),
+                'extensionIds': ?_extensionIds(method.expressions),
               },
             )
             .code,
     );
   }
 
+  // The ids of the extensions the compiled [expressions] read, for the
+  // startup checks (`extensionIds: const {'security'}`); null for none.
+  Expression? _extensionIds(List<QueryExpressionModel> expressions) {
+    final ids = {
+      for (final expression in expressions)
+        if (expression.compiled) ...expression.extensionIds,
+    };
+    return ids.isEmpty
+        ? null
+        : literalConstSet({for (final id in ids) emission.string(id)});
+  }
+
   // The `expressions` of the method [member], one for each `:#{...}` of
   // [expressions]: `null` for one the starter interprets, else a function
-  // of the arguments and the `QueryExpressionContext`,
-  // `(arguments, context) => ...`.
+  // of the `SpelInput` of the call, `(input) => ...`.
   List<Expression> _queryExpressions(
     ProxyMember member,
     List<QueryExpressionModel> expressions,
@@ -382,10 +395,7 @@ extension _RepositoryEmitter on DataEmitter {
         )) {
           SpelCompiled(:final code) => Method(
             (m) => m
-              ..requiredParameters.addAll([
-                Parameter((p) => p..name = 'arguments'),
-                Parameter((p) => p..name = 'context'),
-              ])
+              ..requiredParameters.add(Parameter((p) => p..name = 'input'))
               ..lambda = true
               ..body = code.code,
           ).closure,

@@ -21,8 +21,11 @@ class Gate {
   bool open() => true;
 }
 
-final class _Customizer implements SecurityExpressionContextCustomizer {
-  const _Customizer();
+final class _CustomExtension extends EvaluationContextExtension {
+  const _CustomExtension();
+
+  @override
+  String get extensionId => 'custom';
 
   @override
   void customize(StandardEvaluationContext context) {
@@ -69,7 +72,7 @@ bool _evaluate(String text, Gate gate, {List<Object?> args = const []}) {
     );
   final handler = MethodSecurityExpressionHandler(
     introspector: introspector,
-    customizers: const [_Customizer()],
+    extensions: const [_CustomExtension()],
   );
   final root = handler.createRoot(() => null, target: gate);
   final signature = MethodSignature(

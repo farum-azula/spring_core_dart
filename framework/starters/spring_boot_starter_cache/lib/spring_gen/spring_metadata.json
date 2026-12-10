@@ -175,7 +175,7 @@
         "springBootStarterCacheAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
-      "line": 377,
+      "line": 382,
       "injects": [],
       "members": [
         {
@@ -233,7 +233,7 @@
         {
           "name": "cacheOperationSource",
           "kind": "field",
-          "type": "AnnotationCacheOperationSource"
+          "type": "CacheOperationSource"
         },
         {
           "name": "cacheOperations",
@@ -257,6 +257,11 @@
           "name": "errorHandler",
           "kind": "getter",
           "type": "CacheErrorHandler"
+        },
+        {
+          "name": "extensions",
+          "kind": "field",
+          "type": "List<EvaluationContextExtension>"
         },
         {
           "name": "introspector",
@@ -339,7 +344,7 @@
         "springBootStarterCacheStartupChecksAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
-      "line": 426,
+      "line": 431,
       "injects": [],
       "members": [
         {

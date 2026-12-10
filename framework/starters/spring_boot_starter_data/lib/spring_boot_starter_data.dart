@@ -90,8 +90,6 @@ export 'src/ratelimit/jdbc_rate_limit_store.dart';
 export 'src/repository/jdbc_aggregate_template.dart';
 export 'src/repository/page.dart';
 export 'src/repository/query/dto_projection.dart';
-export 'src/repository/query/evaluation_context_extension.dart'
-    show EvaluationContextExtension;
 export 'src/repository/query/procedure_method.dart';
 export 'src/repository/query/query_method.dart';
 export 'src/repository/query/query_result_mapper.dart';
@@ -102,6 +100,7 @@ export 'src/repository/query/string_based_jdbc_query.dart';
 export 'src/repository/repository.dart';
 export 'src/repository/repository_factory.dart';
 export 'src/repository/repository_operations.dart';
+export 'src/repository/repository_validator.dart';
 export 'src/repository/simple_repository.dart';
 export 'src/repository/sort.dart';
 export 'src/schema/database_initializer.dart';

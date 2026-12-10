@@ -10,16 +10,17 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i13;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i14;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
     as _i8;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i2;
-import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i12;
-import 'package:spring_security_core/spring_security_core.dart' as _i14;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i13;
 import 'package:spring_security_core/src/authorization/authorization_manager.dart'
     as _i5;
 import 'package:spring_security_core/src/core/authority.dart' as _i6;
-import 'package:spring_security_core/src/method/annotations.dart' as _i11;
+import 'package:spring_security_core/src/method/annotations.dart' as _i12;
+import 'package:spring_security_core/src/method/expression_handler.dart'
+    as _i11;
 import 'package:spring_web_dart/src/annotations.dart' as _i10;
 import 'package:spring_web_dart/src/controller_annotations.dart' as _i9;
 import 'package:spring_web_dart/src/server/server_http_request.dart' as _i3;
@@ -112,6 +113,14 @@ const _$target17 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
+Object? _$spel18(_i1.SpelInput input) =>
+    (input.root as _i11.MethodSecurityExpressionRoot).hasAuthority(
+      'books:write',
+    );
+Object? _$spel19(_i1.SpelInput input) =>
+    (input.root as _i11.MethodSecurityExpressionRoot).hasAuthority(
+      'SCOPE_read',
+    );
 
 /// Beans found by `@ComponentScan` in `test/app/authorities`.
 _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
@@ -346,14 +355,14 @@ _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
           r'write',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke12,
-          annotations: [_i11.PreAuthorize("hasAuthority('books:write')")],
+          annotations: [_i12.PreAuthorize("hasAuthority('books:write')")],
         ),
         const _i1.IntrospectedMethod<_i7.BookDesk>(
           r'secured',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke13,
           annotations: [
-            _i11.Secured([r'books:write']),
+            _i12.Secured([r'books:write']),
           ],
         ),
         const _i1.IntrospectedMethod<_i7.BookDesk>(
@@ -361,20 +370,20 @@ _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke14,
           annotations: [
-            _i11.RolesAllowed([r'EDITOR']),
+            _i12.RolesAllowed([r'EDITOR']),
           ],
         ),
         const _i1.IntrospectedMethod<_i7.BookDesk>(
           r'allRoles',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke15,
-          annotations: [_i11.PreAuthorize("hasAllRoles('ADMIN', 'EDITOR')")],
+          annotations: [_i12.PreAuthorize("hasAllRoles('ADMIN', 'EDITOR')")],
         ),
         const _i1.IntrospectedMethod<_i7.BookDesk>(
           r'scope',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke16,
-          annotations: [_i11.PreAuthorize("hasAuthority('SCOPE_read')")],
+          annotations: [_i12.PreAuthorize("hasAuthority('SCOPE_read')")],
         ),
       ],
       annotations: const [_i1.Service()],
@@ -384,15 +393,23 @@ _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
             r'write',
             _$target17,
             returnType: r'String',
-            annotations: [_i11.PreAuthorize("hasAuthority('books:write')")],
+            annotations: [_i12.PreAuthorize("hasAuthority('books:write')")],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i12.PreAuthorize,
+                r'value',
+                "hasAuthority('books:write')",
+                _$spel18,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'secured',
             _$target17,
             returnType: r'String',
             annotations: [
-              _i11.Secured([r'books:write']),
+              _i12.Secured([r'books:write']),
             ],
             annotationTypes: [r'Secured'],
           ),
@@ -401,7 +418,7 @@ _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
             _$target17,
             returnType: r'String',
             annotations: [
-              _i11.RolesAllowed([r'EDITOR']),
+              _i12.RolesAllowed([r'EDITOR']),
             ],
             annotationTypes: [r'RolesAllowed'],
           ),
@@ -409,97 +426,92 @@ _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
             r'allRoles',
             _$target17,
             returnType: r'String',
-            annotations: [_i11.PreAuthorize("hasAllRoles('ADMIN', 'EDITOR')")],
+            annotations: [_i12.PreAuthorize("hasAllRoles('ADMIN', 'EDITOR')")],
             annotationTypes: [r'PreAuthorize'],
           ),
           _i1.MethodSignature.of(
             r'scope',
             _$target17,
             returnType: r'String',
-            annotations: [_i11.PreAuthorize("hasAuthority('SCOPE_read')")],
+            annotations: [_i12.PreAuthorize("hasAuthority('SCOPE_read')")],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i12.PreAuthorize,
+                r'value',
+                "hasAuthority('SCOPE_read')",
+                _$spel19,
+              ),
+            ],
           ),
         ],
         create: (target, invoker) =>
             _$BookDeskProxy((target as _i7.BookDesk), invoker),
       ),
     ),
-    _i1.BeanDefinition<_i12.HandlerExceptionResolver>(
+    _i1.BeanDefinition<_i13.HandlerExceptionResolver>(
       name: r'dataAccessExceptionResolver',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i12.HandlerExceptionResolver],
+      types: const [_i13.HandlerExceptionResolver],
       conditions: [
-        _i13.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
+        _i14.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
       ],
       create: (r) => _$dataAccessExceptionResolver(),
     ),
-    _i1.BeanDefinition<_i12.WebMvcConfigurer>(
+    _i1.BeanDefinition<_i13.WebMvcConfigurer>(
       name: r'pagingArgumentResolvers',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i12.WebMvcConfigurer],
+      types: const [_i13.WebMvcConfigurer],
       conditions: [
-        _i13.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
+        _i14.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
-    ),
-    _i1.BeanDefinition<_i13.EvaluationContextExtension>(
-      name: r'securityEvaluationContextExtension',
-      source: r'package:spring_boot_starter_data#spring_security_core',
-      types: const [_i13.EvaluationContextExtension],
-      conditions: [
-        _i13.ConditionalOnMissingBean.named(
-          r'securityEvaluationContextExtension',
-        ),
-      ],
-      create: (r) => _$securityEvaluationContextExtension(
-        r.optionalDependency<_i14.MethodSecurityExpressionHandler>(),
-      ),
     ),
   ],
 );
 
 final class _$DataAccessExceptionResolver
-    implements _i12.HandlerExceptionResolver {
+    implements _i13.HandlerExceptionResolver {
   const _$DataAccessExceptionResolver();
 
   @override
-  _i12.ErrorResponse? resolveException(
-    _i12.ServerHttpRequest request,
+  _i13.ErrorResponse? resolveException(
+    _i13.ServerHttpRequest request,
     Object error, {
-    _i12.HandlerMethod? handler,
+    _i13.HandlerMethod? handler,
   }) => switch (error) {
-    _i13.OptimisticLockingFailureException() => _i12.ResponseStatusException(
-      _i12.HttpStatus.conflict,
+    _i14.OptimisticLockingFailureException() => _i13.ResponseStatusException(
+      _i13.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i13.DuplicateKeyException() => _i12.ResponseStatusException(
-      _i12.HttpStatus.conflict,
+    _i14.DuplicateKeyException() => _i13.ResponseStatusException(
+      _i13.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i13.PermissionDeniedDataAccessException() => _i12.ResponseStatusException(
-      _i12.HttpStatus.forbidden,
+    _i14.PermissionDeniedDataAccessException() => _i13.ResponseStatusException(
+      _i13.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i13.EmptyResultDataAccessException() => _i12.ResponseStatusException(
-      _i12.HttpStatus.notFound,
+    _i14.EmptyResultDataAccessException() => _i13.ResponseStatusException(
+      _i13.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i13.PropertyReferenceException() => _i12.ResponseStatusException(
-      _i12.HttpStatus.badRequest,
+    _i14.PropertyReferenceException() => _i13.ResponseStatusException(
+      _i13.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i13.InvalidPagingRequestException() => _i12.ResponseStatusException(
-      _i12.HttpStatus.badRequest,
+    _i14.InvalidPagingRequestException() => _i13.ResponseStatusException(
+      _i13.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i13.InvalidDataArgumentException() => _i12.ResponseStatusException(
-      _i12.HttpStatus.badRequest,
+    _i14.InvalidDataArgumentException() => _i13.ResponseStatusException(
+      _i13.HttpStatus.badRequest,
       'Invalid request value',
       error,
     ),
@@ -507,24 +519,24 @@ final class _$DataAccessExceptionResolver
   };
 }
 
-_i12.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+_i13.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
     const _$DataAccessExceptionResolver();
 
 final class _$PagingArgumentResolver
-    implements _i12.HandlerMethodArgumentResolver {
+    implements _i13.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
-  final _i13.WebPaging _paging;
+  final _i14.WebPaging _paging;
 
   @override
-  bool supportsParameter(_i12.MethodParameter parameter) {
+  bool supportsParameter(_i13.MethodParameter parameter) {
     final type = parameter.type.type;
-    if (type == _i13.Pageable) {
+    if (type == _i14.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
       // would read the same query parameters.
       final unqualified = parameter.handler.parameters.where(
         (other) =>
-            other.type.type == _i13.Pageable && !other.has<_i13.Qualifier>(),
+            other.type.type == _i14.Pageable && !other.has<_i14.Qualifier>(),
       );
       if (unqualified.length > 1) {
         throw StateError(
@@ -535,24 +547,24 @@ final class _$PagingArgumentResolver
       }
       return true;
     }
-    return type == _i13.Sort;
+    return type == _i14.Sort;
   }
 
   @override
   Object? resolveArgument(
-    _i12.MethodParameter parameter,
-    _i12.ServerHttpRequest request,
-    _i12.ServerHttpResponse response,
+    _i13.MethodParameter parameter,
+    _i13.ServerHttpRequest request,
+    _i13.ServerHttpResponse response,
   ) {
-    final qualifier = parameter.annotation<_i13.Qualifier>()?.value;
+    final qualifier = parameter.annotation<_i14.Qualifier>()?.value;
     final defaults = parameter.annotations
-        .whereType<_i13.SortDefault>()
+        .whereType<_i14.SortDefault>()
         .toList();
-    final allowed = parameter.annotation<_i13.AllowedSortProperties>();
-    return parameter.type.type == _i13.Pageable
+    final allowed = parameter.annotation<_i14.AllowedSortProperties>();
+    return parameter.type.type == _i14.Pageable
         ? _paging.pageable(
             request.queryParameters,
-            pageableDefault: parameter.annotation<_i13.PageableDefault>(),
+            pageableDefault: parameter.annotation<_i14.PageableDefault>(),
             sortDefaults: defaults,
             allowed: allowed,
             qualifier: qualifier,
@@ -566,32 +578,20 @@ final class _$PagingArgumentResolver
   }
 }
 
-final class _$PagingWebMvcConfigurer with _i12.WebMvcConfigurer {
+final class _$PagingWebMvcConfigurer with _i13.WebMvcConfigurer {
   const _$PagingWebMvcConfigurer(this._resolver);
 
   final _$PagingArgumentResolver _resolver;
 
   @override
   void addArgumentResolvers(
-    List<_i12.HandlerMethodArgumentResolver> resolvers,
+    List<_i13.HandlerMethodArgumentResolver> resolvers,
   ) => resolvers.add(_resolver);
 }
 
-_i12.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
+_i13.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
-        _i13.WebPaging(_i13.WebPagingProperties.of(environment)),
+        _i14.WebPaging(_i14.WebPagingProperties.of(environment)),
       ),
     );
-
-final class _$SecurityEvaluationContextExtension
-    extends _i14.SecurityEvaluationContextExtension
-    implements _i13.EvaluationContextExtension {
-  _$SecurityEvaluationContextExtension(super.expressionHandler);
-}
-
-_i13.EvaluationContextExtension? _$securityEvaluationContextExtension(
-  _i14.MethodSecurityExpressionHandler? expressionHandler,
-) => expressionHandler == null
-    ? null
-    : _$SecurityEvaluationContextExtension(expressionHandler);

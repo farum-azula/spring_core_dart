@@ -24,7 +24,6 @@ import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart'
     as _i7;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i17;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
-import 'package:spring_security_core/spring_security_core.dart' as _i18;
 import 'package:supabase_example_function/src/account/account_controller.dart'
     as _i2;
 import 'package:supabase_example_function/src/project/project_controller.dart'
@@ -35,7 +34,7 @@ import 'package:supabase_example_function/src/todos/todo_controller.dart'
 import 'package:supabase_example_function/src/web/api_errors.dart' as _i16;
 import 'package:supabase_example_function/src/web/security_config.dart' as _i9;
 
-import 'app.spring.introspection.dart' as _i19;
+import 'app.spring.introspection.dart' as _i18;
 
 part 'app.spring.proxies.dart';
 
@@ -117,7 +116,9 @@ const _$target3 = _i1.AopTarget(
   annotations: [_i12.RestController()],
   annotationTypes: [r'RestController'],
 );
-const _$knownAdvisors4 = {
+Object? _$spel4(_i1.SpelInput input) =>
+    (input.root as _i3.MethodSecurityExpressionRoot).hasRole('ADMIN');
+const _$knownAdvisors5 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
@@ -131,12 +132,12 @@ const _$knownAdvisors4 = {
   r'package:spring_boot_starter_websocket',
   r'package:spring_security_core',
 };
-Object? _$invoke5(_i13.ProjectController bean, List<Object?> arguments) =>
+Object? _$invoke6(_i13.ProjectController bean, List<Object?> arguments) =>
     bean.stats(
       (arguments[0] as _i14.JwtAuthenticationToken),
       (arguments[1] as _i3.ServerHttpRequest),
     );
-Object? _$invokeNamed6(
+Object? _$invokeNamed7(
   _i13.ProjectController bean,
   List<Object?> positional,
   Map<Symbol, Object?> named,
@@ -145,18 +146,18 @@ Object? _$invokeNamed6(
   (positional[1] as _i3.ServerHttpRequest),
   from: named.argumentOr(#from, null),
 );
-Object? _$invoke7(_i13.ProjectController bean, List<Object?> arguments) =>
+Object? _$invoke8(_i13.ProjectController bean, List<Object?> arguments) =>
     bean.sendInvite(
       (arguments[0] as _i3.Authentication),
       (arguments[1] as _i13.Invite),
     );
-Object? _$invoke8(_i15.TodoController bean, List<Object?> arguments) =>
-    bean.list((arguments[0] as String));
 Object? _$invoke9(_i15.TodoController bean, List<Object?> arguments) =>
-    bean.add((arguments[0] as _i15.NewTodo));
+    bean.list((arguments[0] as String));
 Object? _$invoke10(_i15.TodoController bean, List<Object?> arguments) =>
+    bean.add((arguments[0] as _i15.NewTodo));
+Object? _$invoke11(_i15.TodoController bean, List<Object?> arguments) =>
     bean.closeAll((arguments[0] as String));
-Object? _$invoke11(_i16.ApiErrors bean, List<Object?> arguments) =>
+Object? _$invoke12(_i16.ApiErrors bean, List<Object?> arguments) =>
     bean.denied((arguments[0] as _i7.PermissionDeniedDataAccessException));
 
 /// Beans found by `@ComponentScan` in `lib/src`.
@@ -219,9 +220,17 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
               _i3.PreAuthorize("hasRole('ADMIN')"),
             ],
             annotationTypes: [r'GetMapping', r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i3.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN')",
+                _$spel4,
+              ),
+            ],
           ),
         ],
-        knownAdvisors: _$knownAdvisors4,
+        knownAdvisors: _$knownAdvisors5,
         create: (target, invoker) => _$AccountControllerProxy(
           (target as _i2.AccountController),
           invoker,
@@ -258,8 +267,8 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             _i1.ClassType<String>(),
             _i1.DynamicType(),
           ),
-          invoke: _$invoke5,
-          invokeNamed: _$invokeNamed6,
+          invoke: _$invoke6,
+          invokeNamed: _$invokeNamed7,
           annotations: [_i3.GetMapping(r'/stats')],
         ),
         const _i1.IntrospectedMethod<_i13.ProjectController>(
@@ -279,7 +288,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i13.InviteResult>(),
-          invoke: _$invoke7,
+          invoke: _$invoke8,
           annotations: [_i3.PostMapping(r'/send-invite')],
         ),
       ],
@@ -298,7 +307,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         ),
       ],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+        knownAdvisors: _$knownAdvisors5,
       ),
     ),
     _i1.BeanDefinition<_i6.Todos>(
@@ -315,7 +324,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       ],
       create: (r) => _$TodosImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+        knownAdvisors: _$knownAdvisors5,
       ),
     ),
     _i1.BeanDefinition<_i15.TodoController>(
@@ -338,7 +347,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ListType<_i6.Todo>(_i1.ClassType<_i6.Todo>()),
           isFuture: true,
-          invoke: _$invoke8,
+          invoke: _$invoke9,
           annotations: [_i12.GetMapping()],
         ),
         const _i1.IntrospectedMethod<_i15.TodoController>(
@@ -354,7 +363,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<_i6.Todo>(),
           isFuture: true,
-          invoke: _$invoke9,
+          invoke: _$invoke10,
           annotations: [
             _i12.PostMapping(),
             _i12.ResponseStatus(201),
@@ -378,7 +387,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<_i15.Closed>(),
           isFuture: true,
-          invoke: _$invoke10,
+          invoke: _$invoke11,
           annotations: [_i12.PostMapping(r'/close-all')],
         ),
       ],
@@ -387,7 +396,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         _i12.RequestMapping(r'/todos'),
       ],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+        knownAdvisors: _$knownAdvisors5,
       ),
     ),
     _i1.BeanDefinition<_i16.ApiErrors>(
@@ -406,13 +415,13 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i7.ProblemDetail>(),
-          invoke: _$invoke11,
+          invoke: _$invoke12,
           annotations: [_i7.ExceptionHandler()],
         ),
       ],
       annotations: const [_i7.RestControllerAdvice()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+        knownAdvisors: _$knownAdvisors5,
       ),
     ),
     _i1.BeanDefinition<_i9.SecurityConfig>(
@@ -435,7 +444,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       ) as _$SecurityConfigConfiguration)._$apiChain(r),
       annotations: const [_i1.Bean()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+        knownAdvisors: _$knownAdvisors5,
       ),
     ),
     _i1.BeanDefinition<_i5.EntityIntrospections>(
@@ -534,26 +543,13 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
     ),
-    _i1.BeanDefinition<_i5.EvaluationContextExtension>(
-      name: r'securityEvaluationContextExtension',
-      source: r'package:spring_boot_starter_data#spring_security_core',
-      types: const [_i5.EvaluationContextExtension],
-      conditions: [
-        _i5.ConditionalOnMissingBean.named(
-          r'securityEvaluationContextExtension',
-        ),
-      ],
-      create: (r) => _$securityEvaluationContextExtension(
-        r.optionalDependency<_i18.MethodSecurityExpressionHandler>(),
-      ),
-    ),
   ],
   resources: const {
     r'application.yml': _i1.EmbeddedResource.text(
       '# In a Supabase Edge Function the project is the function\'s environment\n# (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY): the edge\n# starter makes spring.supabase.* of them. Run as a server\n# (`dart run bin/main.dart`), the same variables are read here.\nspring:\n  application:\n    name: supabase-example-function\n  main:\n    banner-mode: off\n  supabase:\n    url: \${SUPABASE_URL:http://127.0.0.1:54321}\n    anon-key: \${SUPABASE_ANON_KEY:}\n    service-role-key: \${SUPABASE_SERVICE_ROLE_KEY:}\n  web:\n    rate-limit:\n      # The counters live in the project\'s database (the function\n      # rate_limit_acquire of supabase/migrations), called as the service\n      # role: the default store with the Supabase starter.\n      enabled: true\n\nserver:\n  port: 8083\n',
     ),
   },
-  introspections: [..._i19.$appBeansIntrospections],
+  introspections: [..._i18.$appBeansIntrospections],
 );
 
 final class _$DataAccessExceptionResolver
@@ -681,15 +677,3 @@ _i17.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
         _i5.WebPaging(_i5.WebPagingProperties.of(environment)),
       ),
     );
-
-final class _$SecurityEvaluationContextExtension
-    extends _i18.SecurityEvaluationContextExtension
-    implements _i5.EvaluationContextExtension {
-  _$SecurityEvaluationContextExtension(super.expressionHandler);
-}
-
-_i5.EvaluationContextExtension? _$securityEvaluationContextExtension(
-  _i18.MethodSecurityExpressionHandler? expressionHandler,
-) => expressionHandler == null
-    ? null
-    : _$SecurityEvaluationContextExtension(expressionHandler);

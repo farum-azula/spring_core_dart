@@ -102,7 +102,21 @@ the name the warning suggests.
 - cache keys and conditions (`key:`, `condition:`, `unless:` of
   `@Cacheable`, `@CachePut` and `@CacheEvict`, also inside `@Caching`):
   the SpEL syntax, and a `#isbm` that is not a parameter (nor `#root`,
-  `#result`, `#p0`) is a warning that lists the parameters;
+  `#result`, `#p0`) is a warning that lists the parameters; `#result` in
+  the `key` or `condition` of `@Cacheable`, which run before the call, is
+  an error, as in the build;
+- a member that gives a `Future` or a `Stream` in a cache key, a method
+  security expression or a query's `:#{...}` (`this.owner()` on an HTTP
+  client): an error, as in the build, since an expression runs
+  synchronously and cannot wait for it;
+- `@SpelContributes(names: {...})` on an `EvaluationContextExtension`: a
+  name of Spring Security's method security expressions (`hasRole`,
+  `principal`, ...) or of the cache expressions' root (`methodName`,
+  `args`, ...) is an error, as the build reports it: an extension must not
+  shadow it; a name another extension of the project declares too is a
+  warning naming it, since an expression that reads such a name bare is
+  refused (the build, the start or the evaluation): it reads it by the id
+  of the extension it means;
 - a `${key}` without a default that no properties file and no property of
   the metadata defines: a warning;
 - `@Value('${key}')` in a normal (non-raw) string: an error, because in
@@ -157,7 +171,16 @@ one text) and in derived query names:
   `@Transient` and `@MappedCollection` properties have no column), a
   `:name` that is no parameter (error), a parameter the query never uses
   (warning; `Pageable` and `Sort` excepted), invalid SpEL in `:#{...}` with
-  the parameters as `#name` variables, a plain `?`, unbalanced quotes,
+  the parameters as `#name` variables, a name of Spring Security's
+  (`authentication`, `hasRole(...)`) in a package without
+  `spring_security_core` (the build's error, which says to add it), a bare
+  name that Spring Security's extension and an extension bean of the
+  project declare both (`:#{principal}`: the build's error, which says to
+  read it by the id of the one meant, `security.principal`), a
+  `@Cacheable` or `@CachePut` on a query that reads the current user with
+  a key that does not (the build's error on the annotation, with the key
+  to write: one user would get the rows cached for another), a
+  plain `?`, unbalanced quotes,
   parentheses and braces; in a derived query name an unknown property
   (with "did you mean"), a collection or nested path, and a parameter count
   that does not fit the name. The entities come from your sources and from

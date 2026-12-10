@@ -1,3 +1,7 @@
+// Framework metadata of the expression roots, which spring_core_dart does
+// not export.
+// ignore: implementation_imports
+import 'package:spring_core_dart/src/expression/spel_members.dart';
 import 'package:spring_security_core/src/core/authentication.dart';
 import 'package:spring_security_core/src/core/authority.dart';
 
@@ -46,6 +50,15 @@ import 'package:spring_security_core/src/core/authority.dart';
 ///
 /// Spring (Java): `UserDetails`; Java's `getUsername()` and
 /// `isEnabled()` are getters here.
+@SpelMembers(
+  compiled: {'username', 'authorities', 'isEnabled'},
+  interpreted: {
+    'enabled',
+    'accountNonExpired',
+    'accountNonLocked',
+    'credentialsNonExpired',
+  },
+)
 abstract interface class UserDetails {
   /// The name the user logs in with; `Authentication.name` returns it.
   String get username;

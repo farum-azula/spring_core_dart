@@ -15,6 +15,7 @@ import 'package:dart_spring_language_server/src/strings/roles/route_message_role
 import 'package:dart_spring_language_server/src/strings/roles/screen_branch_role.dart';
 import 'package:dart_spring_language_server/src/strings/roles/security_expression_role.dart';
 import 'package:dart_spring_language_server/src/strings/roles/spel_argument_role.dart';
+import 'package:dart_spring_language_server/src/strings/roles/spel_contributes_role.dart';
 import 'package:dart_spring_language_server/src/strings/roles/spel_site_role.dart';
 import 'package:dart_spring_language_server/src/strings/roles/template_role.dart';
 import 'package:dart_spring_language_server/src/strings/string_context.dart';
@@ -36,6 +37,7 @@ List<StringRole> stringRoles(ProjectModel model) => [
   PointcutRole(model),
   SpelArgumentRole(model),
   SecurityExpressionRole(model),
+  SpelContributesRole(model),
   SpelSiteRole(model),
   BeanNameRole(model),
   ConditionalPropertyRole(model),

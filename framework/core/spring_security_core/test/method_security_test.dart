@@ -1,7 +1,8 @@
 // Method security through the generated proxies of test/app: who may call
 // what, with the arguments, results and collections in the expressions;
-// failures as 401/403 exceptions; security before @Cacheable; and the
-// documented limit (calls through `this` are not checked).
+// failures as 401/403 exceptions; security before @Cacheable; a cache key
+// that reads the user (Spring Security's extension); and the documented
+// limit (calls through `this` are not checked).
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:spring_security_core/spring_auto_configuration.dart';
@@ -239,6 +240,26 @@ void main() {
       await as('ada', ['USER'], () async {
         expect(() => reports.report('q1'), _denied);
       });
+    },
+  );
+
+  appTest(
+    "a cache key that reads the user keeps each user's entries apart",
+    () async {
+      final reports = context.getBean<Reports>();
+      await as('ada', ['USER'], () async {
+        expect(reports.own(2026), 'reports of ada in 2026');
+        expect(reports.own(2026), 'reports of ada in 2026');
+      });
+      expect(reports.ownRuns, 1); // the second call was a cache hit
+      await as('bob', ['USER'], () async {
+        expect(reports.own(2026), 'reports of bob in 2026');
+      });
+      expect(reports.ownRuns, 2); // bob's call missed ada's entry
+      await anonymous(() async {
+        expect(reports.own(2026), 'reports of anonymousUser in 2026');
+      });
+      expect(reports.ownRuns, 3);
     },
   );
 

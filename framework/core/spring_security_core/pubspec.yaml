@@ -24,6 +24,8 @@ dependencies:
   spring_boot_dart: ^0.11.2
   # Like every Spring Boot starter: logging comes with it.
   spring_boot_starter_logging: ^0.11.2
+  # Its framework-internal SpEL metadata (src/expression/spel_members.dart).
+  spring_core_dart: ^0.11.2
 
 dev_dependencies:
   # For example/ and test/app/: the generator writes the *.spring.dart files.

@@ -7045,14 +7045,18 @@ look for misspelled names. An application that declares its own
 `NamingStrategy` bean hides the names derived from the entities.
 
 **The build compiles the SpEL of a `@Query`.** A `:#{...}` value is written
-as Dart when the build can (`(arguments, context) => (arguments[0] as
-Book).title` for `:#{#book.title}`), so a typo is a build error instead of a
-failure at the first call: `BookRepository.sameTitle: the expression
-:#{#book.titel} is invalid: No property 'titel' on type 'Book'; did you mean
-'title'?` An unknown `#variable`, a wrong number of arguments, a member of a
-value that can be null without `?.` and a SpEL syntax error are build errors
-too. The variables are `#name` of each parameter, `#p0` and `#a0`, `#root`
-(the list of the arguments), `#entityName` and `#methodName`; `@bean` and
+as Dart when the build can (`(input) => (input.arguments[0] as Book).title`
+for `:#{#book.title}`), so a typo is a build error instead of a failure at
+the first call: `BookRepository.sameTitle: the expression :#{#book.titel}
+is invalid: No property 'titel' on type 'Book'; did you mean 'title'?` An
+unknown `#variable`, a wrong number of arguments and a SpEL syntax error are
+build errors too; a member of a value that can be null, read without `?.`,
+is compiled with a null check, and a `null` there fails the call with the
+interpreter's error, as without the build. The keys and conditions of the
+cache annotations, the method security expressions and the `#{...}` of the
+Supabase interfaces are compiled the same way. The variables are `#name` of
+each parameter, `#p0` and `#a0`, `#root` (the list of the arguments),
+`#entityName` and `#methodName`; `@bean` and
 `@environment.getProperty(key, default)` work as in the interpreter. What the
 build leaves to the interpreter (`T(...)`, `new`, selection and projection,
 `matches`, `instanceof`, Java-style names such as `size()`, members of

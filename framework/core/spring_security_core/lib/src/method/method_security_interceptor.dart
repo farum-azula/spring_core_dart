@@ -51,7 +51,7 @@ final _families = [
 /// a method `@Secured` both apply. [RolesAllowed], [PermitAll] and
 /// [DenyAll] are one kind. Used internally by [MethodSecurityInterceptor].
 final class MethodSecurityAttributes {
-  MethodSecurityAttributes._(this.annotations);
+  MethodSecurityAttributes._(this.annotations, this._signature);
 
   /// The annotations that apply to [signature].
   ///
@@ -73,8 +73,10 @@ final class MethodSecurityAttributes {
       }
       found.addAll(own);
     }
-    return MethodSecurityAttributes._(List.unmodifiable(found));
+    return MethodSecurityAttributes._(List.unmodifiable(found), signature);
   }
+
+  final MethodSignature _signature;
 
   // The annotations of [family] on the nearest class that has some: the
   // class whose body runs the member, then its superclasses and mixins.
@@ -128,6 +130,43 @@ final class MethodSecurityAttributes {
 
   /// The `@DenyAll` that applies, or `null`.
   DenyAll? get denyAll => annotations.whereType<DenyAll>().firstOrNull;
+
+  /// The function the build compiled for the expression of
+  /// [preAuthorize]; `null` when it compiled none (the interpreter
+  /// evaluates it).
+  late final CompiledExpressionFunction? preAuthorizeCompiled = _compiled(
+    preAuthorize,
+    preAuthorize?.value,
+  );
+
+  /// The function the build compiled for the expression of
+  /// [postAuthorize], or `null`.
+  late final CompiledExpressionFunction? postAuthorizeCompiled = _compiled(
+    postAuthorize,
+    postAuthorize?.value,
+  );
+
+  /// The function the build compiled for the expression of [preFilter],
+  /// or `null`.
+  late final CompiledExpressionFunction? preFilterCompiled = _compiled(
+    preFilter,
+    preFilter?.value,
+  );
+
+  /// The function the build compiled for the expression of [postFilter],
+  /// or `null`.
+  late final CompiledExpressionFunction? postFilterCompiled = _compiled(
+    postFilter,
+    postFilter?.value,
+  );
+
+  // Looked up by the annotation's class: a composed annotation's own.
+  CompiledExpressionFunction? _compiled(Object? annotation, String? text) =>
+      annotation == null || text == null
+      ? null
+      : _signature
+            .compiledExpression(annotation.runtimeType, 'value', text)
+            ?.evaluate;
 }
 
 /// Selects the bean members that method security must wrap: those with a
@@ -314,15 +353,25 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
     var args = invocation.args;
 
     if (attributes.preFilter case final filter?) {
-      args = _preFilter(filter, root, signature, args);
-    }
-    if (attributes.preAuthorize case final pre?) {
-      final context = expressionHandler.createEvaluationContext(
+      args = _preFilter(
+        filter,
+        attributes.preFilterCompiled,
         root,
         signature,
         args,
       );
-      _require(expressionHandler.evaluate(pre.value, context), signature);
+    }
+    if (attributes.preAuthorize case final pre?) {
+      _require(
+        expressionHandler.evaluateCall(
+          pre.value,
+          attributes.preAuthorizeCompiled,
+          root,
+          signature,
+          args,
+        ),
+        signature,
+      );
     }
     if (attributes.secured case final secured?) {
       // An empty @Secured denies: Spring abstains, which lets the call
@@ -353,6 +402,7 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
       if (postFilter != null) {
         current = _filter(
           postFilter.value,
+          attributes.postFilterCompiled,
           current,
           root,
           signature,
@@ -362,12 +412,16 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
       }
       if (post != null) {
         root.returnObject = current;
-        final context = expressionHandler.createEvaluationContext(
-          root,
+        _require(
+          expressionHandler.evaluateCall(
+            post.value,
+            attributes.postAuthorizeCompiled,
+            root,
+            signature,
+            args,
+          ),
           signature,
-          args,
         );
-        _require(expressionHandler.evaluate(post.value, context), signature);
       }
       return current;
     }
@@ -414,6 +468,7 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
 
   List<Object?> _preFilter(
     PreFilter filter,
+    CompiledExpressionFunction? compiled,
     MethodSecurityExpressionRoot root,
     MethodSignature signature,
     List<Object?> args,
@@ -445,6 +500,7 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
         if (i == index)
           _filter(
             filter.value,
+            compiled,
             args[i],
             root,
             signature,
@@ -481,6 +537,7 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
   // whose types are known; null stays null.
   Object? _filter(
     String expression,
+    CompiledExpressionFunction? compiled,
     Object? collection,
     MethodSecurityExpressionRoot root,
     MethodSignature signature,
@@ -490,14 +547,20 @@ final class MethodSecurityInterceptor implements MethodInterceptor {
     if (collection == null) {
       return null;
     }
-    final context = expressionHandler.createEvaluationContext(
-      root,
-      signature,
-      args,
-    );
+    // One context for every element, made when the interpreter needs it.
+    StandardEvaluationContext? context;
+    StandardEvaluationContext contextOnce() => context ??= expressionHandler
+        .createEvaluationContext(root, signature, args);
     bool keep(Object? element) {
       root.filterObject = element;
-      return expressionHandler.evaluate(expression, context);
+      return expressionHandler.evaluateCall(
+        expression,
+        compiled,
+        root,
+        signature,
+        args,
+        context: contextOnce,
+      );
     }
 
     try {

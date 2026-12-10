@@ -1,12 +1,19 @@
-// The extensions of the SpEL of repository queries (Spring Data's
-// `EvaluationContextExtension`): a package of an application that reaches
-// spring_security_core and the data starter gets spring_security_core's
-// glue (the bean securityEvaluationContextExtension), and the build accepts
-// and compiles `principal`, `authentication`, `hasRole(...)` and the other
-// members of the `@PreAuthorize` root in the `:#{...}` of a `@Query`;
-// without spring_security_core such an expression is a build error naming
-// it. The packages are the real ones: the generated code must compile
-// against them.
+// The extensions of the SpEL of repository queries (spring_core_dart's
+// `EvaluationContextExtension`): an application that reaches
+// spring_security_core has its bean securityEvaluationContextExtension
+// (registered by its auto-configuration), and the build accepts and
+// compiles `principal`, `authentication`, `hasRole(...)` and the other
+// members of the `@PreAuthorize` root in the `:#{...}` of a `@Query`, and
+// lists the extension's id for the startup checks; without
+// spring_security_core such an expression is a build error naming it. The
+// names of the application's own extensions are interpreted: those it
+// declares with `@SpelContributes`, or every unknown bare name when it
+// declares nothing. A name two extensions give is a build error naming
+// both: which one an expression reads must not depend on the order of the
+// beans, and its id reaches each. A query that reads the current user,
+// cached with a key that does not, is a build error too: every user would
+// get the rows cached for another one. The packages are the real ones: the
+// generated code must compile against them.
 //
 // What the expressions give at run time is checked in the data starter's
 // tests (a fake extension) and spring_security_core's (the real one).
@@ -21,10 +28,6 @@ import 'package:test/test.dart';
 
 import '../support/module_files.dart';
 import '../support/real_sources.dart';
-
-const _template =
-    'spring_security_core|'
-    'lib/src/data/security_evaluation_context_extension.dart.tmpl';
 
 const _scan = r'''
 import 'package:spring_core_dart/spring_core_dart.dart';
@@ -56,17 +59,21 @@ $methods
 }
 ''';
 
-String _pubspec({bool security = true}) => [
+const _cacheImport =
+    "import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';\n";
+
+String _pubspec({bool security = true, bool cache = false}) => [
   'name: pkg',
   'dependencies:',
   '  spring_boot_starter_data: any',
   if (security) '  spring_security_core: any',
+  if (cache) '  spring_boot_starter_cache: any',
 ].join('\n');
 
 Future<TestBuilderResult> _build(
   String methods, {
   bool security = true,
-  bool template = true,
+  bool cache = false,
   String more = '',
 }) async {
   final readerWriter = TestReaderWriter(
@@ -75,13 +82,11 @@ Future<TestBuilderResult> _build(
   );
   await loadRealPubspecs(readerWriter);
   final own = await loadRealSources(readerWriter, {
-    'pkg|pubspec.yaml': _pubspec(security: security),
+    'pkg|pubspec.yaml': _pubspec(security: security, cache: cache),
     'pkg|lib/src/beans.dart': _scan,
-    'pkg|lib/src/notes.dart': '$_notes${_repository(methods)}$more',
+    'pkg|lib/src/notes.dart':
+        '${cache ? _cacheImport : ''}$_notes${_repository(methods)}$more',
   });
-  if (!template) {
-    readerWriter.testing.delete(AssetId.parse(_template));
-  }
   return await testBuilder(
     SpringBuilder(generations: packageGenerations, proxyMode: ProxyMode.none),
     own,
@@ -91,8 +96,12 @@ Future<TestBuilderResult> _build(
   );
 }
 
-Future<String> _generate(String methods, {String more = ''}) async {
-  final result = await _build(methods, more: more);
+Future<String> _generate(
+  String methods, {
+  bool cache = false,
+  String more = '',
+}) async {
+  final result = await _build(methods, cache: cache, more: more);
   expect(result.errors, isEmpty);
   return moduleText(result);
 }
@@ -100,9 +109,15 @@ Future<String> _generate(String methods, {String more = ''}) async {
 Future<String> _errors(
   String methods, {
   bool security = true,
-  bool template = true,
+  bool cache = false,
+  String more = '',
 }) async {
-  final result = await _build(methods, security: security, template: template);
+  final result = await _build(
+    methods,
+    security: security,
+    cache: cache,
+    more: more,
+  );
   expect(result.succeeded, isFalse, reason: 'the build should fail');
   return result.errors.join('\n');
 }
@@ -114,7 +129,7 @@ String _flat(String code) => code
     .replaceAllMapped(RegExp(r',([)\]}])'), (m) => m[1]!);
 
 const _root =
-    "(context.extension(r'security').rootObjectasMethodSecurityExpressionRoot)";
+    "(input.extension(r'security').rootObjectasMethodSecurityExpressionRoot)";
 
 // The methods of [_compiled], each with expressions the build compiles.
 const _compiled = r'''
@@ -155,56 +170,33 @@ void main() {
 
     setUpAll(() async => output = await _generate('$_compiled$_interpreted'));
 
-    test('the glue is written with the bean of the extension', () {
-      expect(output, contains(r'class _$SecurityEvaluationContextExtension'));
+    test("no glue: the bean is spring_security_core's, and each method "
+        'lists the ids its compiled expressions read', () {
       final flat = _flat(output);
       expect(
         flat,
-        contains(
-          'BeanDefinition<EvaluationContextExtension>('
-          "name:r'securityEvaluationContextExtension'",
-        ),
+        isNot(contains("name:r'securityEvaluationContextExtension'")),
       );
-      // No handler (spring_security_core's auto-configuration left out):
-      // the factory gives null, and there is no extension.
+      expect(output, isNot(contains(r'_$SecurityEvaluationContextExtension')));
       expect(
         flat,
-        contains(
-          r'_$securityEvaluationContextExtension('
-          'r.optionalDependency<MethodSecurityExpressionHandler>())',
+        matches(
+          RegExp(
+            r"QueryMethod\(r'mine',[^;]*extensionIds:const\{r'security'\}",
+          ),
         ),
       );
+      // An interpreted expression reads no extension the startup checks
+      // must find.
       expect(
         flat,
-        contains(
-          'MethodSecurityExpressionHandler?expressionHandler)=>'
-          'expressionHandler==null?null:',
-        ),
+        isNot(matches(RegExp(r"QueryMethod\(r'byUsername',[^;]*extensionIds"))),
       );
-      expect(
-        flat,
-        contains(
-          'ConditionalOnMissingBean.named('
-          "r'securityEvaluationContextExtension')",
-        ),
-      );
-      expect(
-        flat,
-        contains(
-          r'class_$SecurityEvaluationContextExtension'
-          'extendsSecurityEvaluationContextExtension'
-          'implementsEvaluationContextExtension',
-        ),
-      );
-      expect(output, isNot(contains('{{')));
     });
 
     test('authentication, principal and the root functions compile', () {
       final flat = _flat(output);
-      expect(
-        flat,
-        contains('(arguments,context)=>$_root.authentication?.name'),
-      );
+      expect(flat, contains('(input)=>$_root.authentication?.name'));
       expect(flat, contains("$_root.hasRole('ADMIN')"));
       expect(flat, contains('$_root.isAuthenticated()'));
       expect(flat, contains('!$_root.isAnonymous()'));
@@ -292,19 +284,13 @@ void main() {
       );
     });
 
-    test('a member of a user that may be null needs ?.', () async {
-      final message = await _errors('''
+    test('a member of a user that may be null is read with a null check, '
+        "and a call without a user is the interpreter's", () async {
+      final output = await _generate('''
   @Query('select * from notes where owner = :#{authentication.name}')
   Future<List<Note>> mine();
 ''');
-      expect(
-        message,
-        contains(
-          'NoteRepository.mine: the expression :#{authentication.name} is '
-          "invalid: Cannot read property 'name' on Authentication?, which can "
-          'be null: use ?.',
-        ),
-      );
+      expect(_flat(output), contains('(input)=>$_root.authentication!.name'));
     });
 
     test("an extension of the application's own leaves its names to the "
@@ -319,7 +305,7 @@ void main() {
 @Component()
 class OwnerExtension extends EvaluationContextExtension {
   @override
-  String get extensionId => 'owner';
+  String get extensionId => 'owners';
 
   @override
   Map<String, Object?> get properties => {'owner': 'ada'};
@@ -330,8 +316,358 @@ class OwnerExtension extends EvaluationContextExtension {
       // `hasRole` is still Spring Security's.
       expect(
         _flat(output),
+        contains("expressions:[null,(input)=>$_root.hasRole('ADMIN')]"),
+      );
+    });
+
+    test(
+      'the names an extension declares are interpreted, a misspelled one '
+      'is still a build error, and the start checks the declaration',
+      () async {
+        const extension = """
+
+@SpelContributes(names: {'owner'})
+@Component()
+class OwnerExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'owners';
+
+  @override
+  Map<String, Object?> get properties => {'owner': 'ada'};
+}
+""";
+        final output = await _generate('''
+  @Query('select * from notes where owner = :#{owner}')
+  Future<List<Note>> ofTheDay();
+''', more: extension);
+        final flat = _flat(output);
+        expect(
+          flat,
+          matches(
+            RegExp(r"QueryMethod\(r'ofTheDay',[^;]*expressions:\[null\]"),
+          ),
+        );
+        expect(
+          flat,
+          contains(
+            'checkSpelContributions(OwnerExtension(),'
+            "constSpelContributes(names:{r'owner'}))",
+          ),
+        );
+        final message = await _errors('''
+  @Query('select * from notes where owner = :#{ownr}')
+  Future<List<Note>> typo();
+''', more: extension);
+        expect(
+          message,
+          contains(
+            'NoteRepository.typo: the expression :#{ownr} is invalid: No '
+            "property 'ownr' on type 'List<Object?>'",
+          ),
+        );
+      },
+    );
+
+    test('an extension whose customize declares nothing leaves every unknown '
+        'name to the interpreter', () async {
+      final output = await _generate(
+        '''
+  @Query('select * from notes where owner = :#{#owner.handle}')
+  Future<List<Note>> byHandle(Note owner);
+''',
+        more: '''
+
+@Component()
+class HandleExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'handle';
+
+  @override
+  void customize(StandardEvaluationContext context) {}
+}
+''',
+      );
+      expect(
+        _flat(output),
+        matches(
+          RegExp(r"QueryMethod\(r'byHandle',[^;]*expressions:\[null\]"),
+        ),
+      );
+    });
+
+    group('a name two extensions give', () {
+      // The application's extension gives `principal` too, and declares
+      // its id to be read as `tenant.principal`.
+      const tenant = """
+
+@SpelContributes(names: {'principal', 'tenant'})
+@Component()
+class TenantExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'tenant';
+
+  @override
+  Map<String, Object?> get properties => {'principal': 'acme'};
+}
+""";
+
+      test("is a build error naming both, Spring Security's and the "
+          "application's, whatever reads it", () async {
+        final message = await _errors('''
+  @Query('select * from notes where owner = :#{principal}')
+  Future<List<Note>> mine();
+
+  @Query('select * from notes where owner = :#{principal.username}')
+  Future<List<Note>> byUsername();
+
+  @Query('select * from notes where owner = :#{#owner ?: principal}')
+  Future<List<Note>> ownedBy(String? owner);
+''', more: tenant);
+        for (final (method, expression) in [
+          ('mine', 'principal'),
+          ('byUsername', 'principal.username'),
+          ('ownedBy', '#owner ?: principal'),
+        ]) {
+          expect(
+            message,
+            contains(
+              'NoteRepository.$method: the expression :#{$expression} is '
+              "invalid: 'principal' is given by more than one "
+              "EvaluationContextExtension: the extension 'security' and the "
+              "bean 'tenantExtension' (TenantExtension). Name the one the "
+              'expression means by its id (security.principal or '
+              "<id>.principal, the bean's id listed in the names of its "
+              '@SpelContributes)',
+            ),
+            reason: method,
+          );
+        }
+      });
+
+      test('read through the id of either extension builds: the build '
+          "compiles Spring Security's, the interpreter reads the "
+          "application's", () async {
+        final output = await _generate('''
+  @Query('select * from notes where owner = :#{security.principal}')
+  Future<List<Note>> mine();
+
+  @Query('select * from notes where owner = :#{tenant.principal}')
+  Future<List<Note>> ofTheTenant();
+
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> named();
+''', more: tenant);
+        final flat = _flat(output);
+        expect(
+          flat,
+          contains('(input)=>SpelOperations.synchronous($_root.principal)'),
+        );
+        expect(flat, contains('(input)=>$_root.authentication?.name'));
+        expect(
+          flat,
+          matches(
+            RegExp(r"QueryMethod\(r'ofTheTenant',[^;]*expressions:\[null\]"),
+          ),
+        );
+      });
+
+      test('by two extensions of the application is a build error naming '
+          'both beans', () async {
+        final message = await _errors(
+          '''
+  @Query('select * from notes where owner = :#{owner}')
+  Future<List<Note>> ofTheDay();
+
+  @Query('select * from notes where owner = :#{owners.owner}')
+  Future<List<Note>> ofTheOwners();
+''',
+          more: """
+
+@SpelContributes(names: {'owner', 'owners'})
+@Component()
+class OwnerExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'owners';
+
+  @override
+  Map<String, Object?> get properties => {'owner': 'ada'};
+}
+
+@SpelContributes(names: {'owner'})
+@Component()
+class OtherOwnerExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'others';
+
+  @override
+  Map<String, Object?> get properties => {'owner': 'bob'};
+}
+""",
+        );
+        expect(
+          message,
+          contains(
+            'NoteRepository.ofTheDay: the expression :#{owner} is invalid: '
+            "'owner' is given by more than one EvaluationContextExtension: "
+            "the bean 'ownerExtension' (OwnerExtension) and the bean "
+            "'otherOwnerExtension' (OtherOwnerExtension). Name the one the "
+            "expression means by its id (<id>.owner, the bean's id listed in "
+            'the names of its @SpelContributes)',
+          ),
+        );
+        // The id one of them declares reaches it alone.
+        expect(message, isNot(contains('NoteRepository.ofTheOwners')));
+      });
+    });
+  });
+
+  group('a cached query that reads the current user', () {
+    test('keyed by the arguments alone, or by a key that does not read the '
+        'user, is a build error with the key to write', () async {
+      final message = await _errors(r'''
+  @Cacheable('notes')
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> findMine();
+
+  @Cacheable('notes')
+  @Query('select * from notes where owner = :#{principal.username} and id = :id')
+  Future<List<Note>> findMineById(int id);
+
+  @CachePut('notes', key: '#owner')
+  @Query('select * from notes where owner = :#{#owner ?: authentication?.name}')
+  Future<List<Note>> ownedBy(String? owner);
+
+  @Cacheable('notes', key: "hasRole('ADMIN')")
+  @Query('select * from notes where owner = :#{security.principal}')
+  Future<List<Note>> byRoleKey();
+
+  @Caching(cacheable: [Cacheable('visible')])
+  @Query('select * from notes where :#{hasRole(\'ADMIN\')} or owner = :owner')
+  Future<List<Note>> visible(String owner);
+''', cache: true);
+      String problem(
+        String method,
+        String names,
+        String shown,
+        String keyed,
+        String key,
+      ) =>
+          'NoteRepository.$method: its query reads the current user '
+          '($names), and $shown keys its entries by $keyed: every user would '
+          'get the rows cached for another one. Read the user in the key too '
+          '(key: "$key"), or name a keyGenerator or a cacheResolver that '
+          'keeps the entries of the users apart';
+      const alone = 'the arguments alone';
+      for (final expected in [
+        problem(
+          'findMine',
+          'authentication',
+          "@Cacheable('notes')",
+          alone,
+          'authentication?.name',
+        ),
+        problem(
+          'findMineById',
+          'principal',
+          "@Cacheable('notes')",
+          alone,
+          "authentication?.name + ':' + #id",
+        ),
+        problem(
+          'ownedBy',
+          'authentication',
+          "@CachePut('notes')",
+          "'#owner'",
+          "authentication?.name + ':' + #owner",
+        ),
+        problem(
+          'byRoleKey',
+          'principal',
+          "@Cacheable('notes')",
+          "'hasRole('ADMIN')'",
+          'authentication?.name',
+        ),
+        problem(
+          'visible',
+          'hasRole',
+          "@Cacheable('visible')",
+          alone,
+          "authentication?.name + ':' + #owner",
+        ),
+      ]) {
+        expect(message, contains(expected));
+      }
+    });
+
+    test('keyed by the user, or left to a keyGenerator or a cacheResolver, '
+        'builds', () async {
+      final result = await _build(r'''
+  @Cacheable('notes', key: 'authentication?.name')
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> findMine();
+
+  @Cacheable('notes', key: "principal.username + ':' + #id")
+  @Query('select * from notes where owner = :#{principal.username} and id = :id')
+  Future<List<Note>> findMineById(int id);
+
+  @Cacheable('notes', key: 'security.authentication?.name')
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> byId();
+
+  @Cacheable('visible', key: "hasRole('ADMIN')")
+  @Query('select * from notes where :#{hasRole(\'ADMIN\')}')
+  Future<List<Note>> visible();
+
+  @Cacheable('notes', keyGenerator: 'userKeys')
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> generated();
+
+  @Cacheable('notes', cacheResolver: 'userCaches')
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> resolved();
+
+  @Cacheable('notes')
+  @Query('select * from notes where owner = :owner')
+  Future<List<Note>> byOwner(String owner);
+
+  // An eviction reads no entry.
+  @CacheEvict('notes', allEntries: true)
+  @Modifying()
+  @Query('delete from notes where owner = :#{authentication?.name}')
+  Future<void> deleteMine();
+''', cache: true);
+      expect(result.errors, isEmpty);
+    });
+
+    test("the interface's @CacheConfig with a keyGenerator decides for its "
+        'methods; one without decides nothing', () async {
+      Future<TestBuilderResult> build(String config) => _build(
+        '''
+  @Query('select * from notes where owner = :owner')
+  Future<List<Note>> byOwner(String owner);
+''',
+        cache: true,
+        more:
+            '''
+
+$config
+abstract interface class OtherNoteRepository implements ListCrudRepository<Note, int> {
+  @Cacheable()
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> findMine();
+}
+''',
+      );
+      final configured = await build(
+        "@CacheConfig(cacheNames: ['notes'], keyGenerator: 'userKeys')",
+      );
+      expect(configured.errors, isEmpty);
+      final named = await build("@CacheConfig(cacheNames: ['notes'])");
+      expect(
+        named.errors.join('\n'),
         contains(
-          "expressions:[null,(arguments,context)=>$_root.hasRole('ADMIN')]",
+          'OtherNoteRepository.findMine: its query reads the current user '
+          '(authentication)',
         ),
       );
     });
@@ -370,24 +706,13 @@ class OwnerExtension extends EvaluationContextExtension {
       }
     });
 
-    test('no glue is written', () async {
+    test('a query without expressions builds', () async {
       final result = await _build('''
   @Query('select * from notes where owner = :owner')
   Future<List<Note>> byOwner(String owner);
 ''', security: false);
       expect(result.errors, isEmpty);
-      expect(
-        moduleText(result),
-        isNot(contains('securityEvaluationContextExtension')),
-      );
+      expect(moduleText(result), isNot(contains('extensionIds')));
     });
-  });
-
-  test('without the template, the extension is not known', () async {
-    final message = await _errors('''
-  @Query('select * from notes where owner = :#{principal}')
-  Future<List<Note>> mine();
-''', template: false);
-    expect(message, contains("invalid: 'principal' is Spring Security's"));
   });
 }

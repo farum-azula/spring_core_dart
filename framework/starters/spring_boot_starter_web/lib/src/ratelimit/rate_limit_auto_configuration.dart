@@ -217,6 +217,11 @@ final rateLimitAutoConfiguration = <BeanDefinition<Object>>[
         ipv6PrefixLength: prefix,
         hashSecret: properties.hashAddresses ? secret : null,
         introspector: r.dependency<Introspector>(),
+        // Read at the first expression key: an extension's beans are not
+        // made with the limiter.
+        extensions: lazyEvaluationContextExtensions(
+          r.provider<EvaluationContextExtension>(),
+        ),
       );
     },
   ),

@@ -202,8 +202,8 @@ final callTemplateScope = SpelSiteScope(
 );
 
 /// An expression evaluated for the current user with no method arguments
-/// (`PrincipalView`, `RouteSecurity.preAuthorize`). A customizer of the
-/// handler may add variables.
+/// (`PrincipalView`, `RouteSecurity.preAuthorize`). An
+/// `EvaluationContextExtension` bean may add names and variables.
 final principalScope = SpelSiteScope(
   names: _callTemplateNames,
   memberTypes: securityMembers,

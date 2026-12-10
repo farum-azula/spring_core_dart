@@ -1,13 +1,15 @@
 # The generator writes the example's application (example/spring_gen/example.spring.dart),
 # the beans the tests start (test/app/, and the authority applications of
-# test/authorities/) and, with `spring_properties`, the binding of the
-# typed properties (lib/src/config/); the rest of the package is written by
-# hand.
+# test/authorities/), the application of the SpEL benchmark (test/benchmark/),
+# the application of the differential test of compiled and interpreted
+# expressions (test/differential/) and, with `spring_properties`, the binding
+# of the typed properties (lib/src/config/); the rest of the package is
+# written by hand.
 targets:
   $default:
     builders:
       spring_core_dart_generator:spring_core_dart:
-        generate_for: [example/**, test/app/**, test/authorities/**]
+        generate_for: [example/**, test/app/**, test/authorities/**, test/benchmark/**, test/differential/**]
       spring_core_dart_generator:spring_properties:
         enabled: true
         generate_for: [lib/src/config/**]
