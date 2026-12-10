@@ -1029,6 +1029,10 @@ final class CountingCache implements Cache {
 - The beans are looked up at the first cached call, not when the
   interceptor is made: a `CachePostProcessor` and what it injects are
   created then.
+- A `CacheInterceptor` you build with `cachePostProcessors:` uses that
+  list instead of the beans, the starter's
+  `TransactionAwareCachePostProcessor` included: list it when its
+  decorator is wanted.
 - The starter's own, `TransactionAwareCachePostProcessor`
   ([Transactions](#transactions)), has the lowest precedence and comes
   after the application's: its decorator is in front of your cache, which
