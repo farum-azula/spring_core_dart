@@ -109,7 +109,8 @@ flutter test --tags golden                   # the screenshots (macOS only, see 
 lib/
   main.dart                    @SpringBootApplication, SpringApplicationWidget
   spring_gen/                  generated, do not edit
-    main.spring.dart           the beans, proxies, HTTP service clients, context getters, `log`
+    main.spring.dart           the beans, proxies, HTTP service clients, context getters
+    log.spring.dart            the loggers of the @Log classes: `log`, `<Class>Log.log`
     theme.spring.keys.dart          typed context.theme
     messages.spring.keys.dart       typed context.messages
   resources/                   the resources: application*.properties, application.yml,
@@ -195,8 +196,11 @@ the pages import (`package:material_ui/material_ui.dart`).
   when the app goes to the background and comes back (the context is
   paused: chapter 8).
 - **`@Log`** gives a class a `log` getter, generated into
-  `spring_gen/main.spring.dart` (Lombok's `@Slf4j` in Java). The logger is named
-  `topic:` (`neon.lifecycle`), else `neon_books_app.LifecycleLog`.
+  `lib/spring_gen/log.spring.dart`, which the class's library imports
+  (`import 'package:neon_books_app/spring_gen/log.spring.dart';`), and the
+  same logger as `<Class>Log.log` for static code (Lombok's `@Slf4j` in
+  Java). The logger is named `topic:` (`neon.lifecycle`), else
+  `neon_books_app.LifecycleLog`.
 - **Checked at startup.** `ApiProperties` (`lib/src/api/api_properties.dart`)
   is `@ConfigurationProperties('api')` with constraints (`@NotBlank`,
   `@Matches`), and `AppProperties` limits the title's length. A bad

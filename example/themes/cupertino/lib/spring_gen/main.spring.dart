@@ -507,15 +507,3 @@ extension TypePageRoute on _i27.TypePage {
   /// The location of this screen with these values.
   static _i14.RouteLocation to() => _i14.RouteLocation.expand(pattern);
 }
-
-/// `@Log` of [ThemeLog]: the logger 'theme_showcase_cupertino.themes'.
-extension $ThemeLogLog on _i13.ThemeLog {
-  _i4.SpringLog get log =>
-      const _i4.SpringLog(r'theme_showcase_cupertino.themes');
-}
-
-/// `@Log` of [PageLog]: the logger 'theme_showcase_cupertino.pages'.
-extension $PageLogLog on _i6.PageLog {
-  _i4.SpringLog get log =>
-      const _i4.SpringLog(r'theme_showcase_cupertino.pages');
-}

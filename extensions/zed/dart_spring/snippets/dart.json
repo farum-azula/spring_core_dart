@@ -261,7 +261,7 @@
   },
   "@Log": {
     "prefix": "splog",
-    "description": "A class with a generated `log` getter, like Lombok's @Slf4j (import the .spring.dart file)",
+    "description": "A class with a generated `log` getter and `<Class>Log.log`, like Lombok's @Slf4j (import spring_gen/log.spring.dart of its directory)",
     "body": [
       "@Log(${1:topic: '${2:app.name}'})$0"
     ]

@@ -600,7 +600,7 @@ class SpringBuilder implements Builder {
       buildStep: buildStep,
       packageDirectories: _packageDirectories,
       resources: textsOf(resources),
-      dependencies: await _dependencies(buildStep),
+      dependencies: await directDependencies(buildStep),
       // A starter the package only reaches (the data starter, through the
       // Supabase starter) is imported all the same. Not in the `lib/` of a
       // published package, whose imports pub.dev checks against its
@@ -2335,7 +2335,7 @@ class SpringBuilder implements Builder {
   }
 
   /// The packages the application of [buildStep]'s input depends on,
-  /// directly or not: its own [_dependencies], then the `dependencies` of
+  /// directly or not: its own [directDependencies], then the `dependencies` of
   /// each, read from their `pubspec.yaml`.
   ///
   /// Auto-configurations are only taken from these packages. In a pub
@@ -2344,7 +2344,7 @@ class SpringBuilder implements Builder {
   /// auto-configurations of its siblings. Returns `null` (no filtering)
   /// when a pubspec cannot be read.
   static Future<Set<String>?> reachablePackages(BuildStep buildStep) async {
-    final direct = await _dependencies(buildStep);
+    final direct = await directDependencies(buildStep);
     if (direct == null) {
       return null;
     }
@@ -2464,7 +2464,14 @@ class SpringBuilder implements Builder {
     ];
   }
 
-  static Future<Set<String>?> _dependencies(BuildStep buildStep) async {
+  /// The packages the package of [buildStep] depends on directly, itself
+  /// included, as code of the source root [root] (by default the input's)
+  /// may import them: its `dependencies`, and its `dev_dependencies` too
+  /// outside `lib/` and `bin/`. `null` when `pubspec.yaml` cannot be read.
+  static Future<Set<String>?> directDependencies(
+    BuildStep buildStep, {
+    String? root,
+  }) async {
     final package = buildStep.inputId.package;
     final pubspec = AssetId(package, 'pubspec.yaml');
     if (!await buildStep.canRead(pubspec)) {
@@ -2486,7 +2493,7 @@ class SpringBuilder implements Builder {
         if (!const {
           'lib',
           'bin',
-        }.contains(buildStep.inputId.pathSegments.first))
+        }.contains(root ?? buildStep.inputId.pathSegments.first))
           'dev_dependencies',
       ])
         if (yaml[section] case final Map<Object?, Object?> entries)

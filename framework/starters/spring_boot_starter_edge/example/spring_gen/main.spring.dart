@@ -268,8 +268,3 @@ _i1.ConfigurableApplicationContext runApplication(List<String> args) =>
 Future<_i1.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);
-
-/// `@Log` of [NightlyReport]: the logger 'example'.
-extension $NightlyReportLog on _i3.NightlyReport {
-  _i1.SpringLog get log => const _i1.SpringLog(r'example');
-}

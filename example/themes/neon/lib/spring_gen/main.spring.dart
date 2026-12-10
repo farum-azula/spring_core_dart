@@ -476,18 +476,3 @@ extension TransitionFadeUpwardsPageRoute on _i25.TransitionFadeUpwardsPage {
   /// The location of this screen with these values.
   static _i14.RouteLocation to() => _i14.RouteLocation.expand(pattern);
 }
-
-/// `@Log` of [PageLog]: the logger 'theme_showcase_neon.pages'.
-extension $PageLogLog on _i13.PageLog {
-  _i4.SpringLog get log => const _i4.SpringLog(r'theme_showcase_neon.pages');
-}
-
-/// `@Log` of [ThemeLog]: the logger 'theme_showcase_neon.themes'.
-extension $ThemeLogLog on _i13.ThemeLog {
-  _i4.SpringLog get log => const _i4.SpringLog(r'theme_showcase_neon.themes');
-}
-
-/// `@Log` of [DemoLog]: the logger 'theme_showcase_neon.demo'.
-extension $DemoLogLog on _i13.DemoLog {
-  _i4.SpringLog get log => const _i4.SpringLog(r'theme_showcase_neon.demo');
-}

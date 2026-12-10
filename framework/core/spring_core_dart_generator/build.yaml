@@ -15,6 +15,11 @@ builders:
       "^example/{{}}.dart": ["example/spring_gen/{{}}.spring.dart", "example/spring_gen/{{}}.spring.introspection.dart", "example/spring_gen/{{}}.spring.properties.dart", "example/spring_gen/{{}}.spring.proxies.dart", "example/spring_gen/{{}}.spring.signals.dart", "example/spring_gen/{{}}.spring.debug.dart", "example/spring_gen/{{}}.spring.env.dart"]
     auto_apply: dependents
     build_to: source
+    # A root's log.dart would have its module in the loggers' file of
+    # spring_log; spring_log fails the build for one that is a module.
+    defaults:
+      generate_for:
+        exclude: ["lib/log.dart", "bin/log.dart", "test/log.dart", "example/log.dart"]
   # The same builder for lib/ only, in a phase of its own before the main one.
   # A starter written by hand turns it on (and limits spring_core_dart to its
   # example) to generate the binding of its typed properties: its example
@@ -27,6 +32,21 @@ builders:
     auto_apply: none
     build_to: source
     runs_before: ["spring_core_dart_generator:spring_core_dart"]
+    defaults:
+      generate_for:
+        exclude: ["lib/log.dart"]
+  # Writes the loggers of the @Log classes of each source root into
+  # <root>/spring_gen/log.spring.dart (a class <Class>Log with the logger
+  # and an extension with the getter), each only when the root has some.
+  # Before the builders that resolve the application's libraries, which
+  # import these files.
+  spring_log:
+    import: "package:spring_core_dart_generator/builder.dart"
+    builder_factories: ["springLogBuilder"]
+    build_extensions: {"$package$": ["lib/spring_gen/log.spring.dart", "bin/spring_gen/log.spring.dart", "test/spring_gen/log.spring.dart", "example/spring_gen/log.spring.dart"]}
+    auto_apply: dependents
+    build_to: source
+    runs_before: ["spring_core_dart_generator:spring_properties", "spring_core_dart_generator:spring_core_dart", "spring_core_dart_generator:spring_test", "spring_core_dart_generator:spring_metadata"]
   spring_test:
     import: "package:spring_core_dart_generator/builder.dart"
     builder_factories: ["springTestBuilder"]

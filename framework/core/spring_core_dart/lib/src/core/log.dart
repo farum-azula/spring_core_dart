@@ -115,52 +115,76 @@ final class SpringLogRecord {
 /// (where records go) and of [SpringLog.listen] listeners.
 typedef SpringLogHandler = void Function(SpringLogRecord record);
 
-/// An annotation that gives a class a ready-made `log` getter, so its
-/// methods can log without declaring a logger.
+/// An annotation that gives a class a ready-made logger: a `log` getter in
+/// its instances and the same logger as `<Class>Log.log` for its static
+/// code, so the class logs without declaring a logger.
 ///
-/// The generator writes an extension with a constant [SpringLog] named
-/// after the class (`<package>.<Class>`, like
-/// `spring_boot_dart.SpringApplication`), so levels can be set per class
-/// or per package in configuration. It is the usual way an application
-/// logs.
+/// The logger is a constant [SpringLog] named after the class
+/// (`<package>.<Class>`, like `spring_boot_dart.SpringApplication`), so
+/// levels can be set per class or per package in configuration. It is the
+/// usual way an application logs.
 ///
 /// ```dart
-/// import 'package:my_app/spring_gen/main.spring.dart'; // the generated file
+/// import 'package:my_app/spring_gen/log.spring.dart'; // the generated file
 ///
 /// @Component()
 /// @Log()
 /// class Checkout {
 ///   void pay(Order order) => log.info('paid ${order.id}'); // my_app.Checkout
+///
+///   static void audit() => CheckoutLog.log.info('audit'); // the same logger
 /// }
 ///
-/// @Log(topic: 'neon.payments', fieldName: 'logger')
+/// @Log(topic: 'my_app.payments', fieldName: 'logger')
 /// class Payments {
 ///   void refund() => logger.warning('refund');
+///
+///   static void close() => PaymentsLog.logger.info('closed');
 /// }
 /// ```
 ///
-/// The getter lives in the `.spring.dart` file of the `@ComponentScan` or
-/// `@SpringBootApplication` that scans the class: import that file in the
-/// class's library. A `log` declared in the library's scope wins over the
-/// getter, and `dart:math` and `dart:developer` both declare a function
-/// `log`, so with one of them imported pick another [fieldName]. Any
-/// class of the scan may carry it, bean or not.
+/// The generator writes the loggers of the `@Log` classes of each top
+/// directory into its own `spring_gen/log.spring.dart`: `lib/spring_gen/`
+/// holds those of `lib/`, `bin/spring_gen/` those of `bin/`, and so on for
+/// `test/` and `example/`. The class's library imports that file:
+/// `import 'package:my_app/spring_gen/log.spring.dart';` in `lib/`,
+/// `import 'spring_gen/log.spring.dart';` in `bin/main.dart`. Any public
+/// class may carry `@Log`, bean or not, whether or not a `@ComponentScan`
+/// or `@SpringBootApplication` scans it.
+///
+/// For each class the file declares `abstract final class <Class>Log` with
+/// the constant and an extension on the class with the getter, so no other
+/// top-level declaration of the package may be named `<Class>Log`, nor may
+/// `<Class>Log` be a type this package exports (a class `Spring` would need
+/// `SpringLog`; rename such a class), and two `@Log` classes of one name in
+/// one top directory fail the build. On a mixin, an enum, an extension or
+/// an extension type `@Log` fails the build: it takes a class. A `log`
+/// declared in the library's scope wins over the getter, and `dart:math`
+/// and `dart:developer` both declare a function `log`, so with one of them
+/// imported pick another [fieldName].
+///
+/// Without the annotation, a library declares its logger as a constant:
+/// ```dart
+/// const log = SpringLog('my_app.Checkout');
+/// ```
 ///
 /// Spring (Java), with Lombok:
 /// ```java
-/// @Slf4j(topic = "neon.payments")
+/// @Slf4j(topic = "my_app.payments")
 /// class Payments { void refund() { log.warn("refund"); } }
 /// ```
 class Log {
-  /// Asks for a getter named [fieldName] (`log` unless given) that returns
-  /// the logger [topic] (`<package>.<Class>` unless given).
+  /// Asks for a getter named [fieldName] (`log` unless given), and a
+  /// constant of that name in `<Class>Log`, that return the logger [topic]
+  /// (`<package>.<Class>` unless given).
   const Log({this.topic, this.fieldName = 'log'});
 
   /// The logger name, to group classes under one name such as
-  /// `neon.payments`; `<package>.<Class>` when `null`.
+  /// `my_app.payments`; `<package>.<Class>` when `null`.
   final String? topic;
 
-  /// The name of the generated getter; `log` unless given.
+  /// The name of the generated getter and of the constant in `<Class>Log`;
+  /// `log` unless given.
   final String fieldName;
 }
 

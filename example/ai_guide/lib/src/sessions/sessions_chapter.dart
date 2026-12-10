@@ -8,7 +8,7 @@
 // gives the model the session's history and appends each turn to it; the
 // session is the advisor param `SessionMemoryAdvisor.sessionIdContextKey`
 // (Assistant).
-import 'package:ai_guide/spring_gen/src/app.spring.dart';
+import 'package:ai_guide/spring_gen/log.spring.dart';
 import 'package:ai_guide/src/sessions/assistant.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 

@@ -97,8 +97,3 @@ _i1.ConfigurableApplicationContext runApplication(List<String> args) =>
 Future<_i1.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);
-
-/// `@Log` of [GreetOnStartup]: the logger 'greeting'.
-extension $GreetOnStartupLog on _i3.GreetOnStartup {
-  _i2.SpringLog get log => const _i2.SpringLog(r'greeting');
-}

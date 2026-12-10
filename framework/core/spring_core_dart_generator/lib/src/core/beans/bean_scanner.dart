@@ -22,7 +22,6 @@ import 'package:spring_core_dart_generator/src/core/beans/annotation_target.dart
 import 'package:spring_core_dart_generator/src/core/beans/annotation_values.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/beans/core_placements.dart';
-import 'package:spring_core_dart_generator/src/core/beans/log_scanning.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/constraint_checker.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/introspection_model.dart';
@@ -389,8 +388,8 @@ TypeFilterModel _typeFilter(
 /// This is the part of the generator that understands the annotations. It
 /// fills a [ModuleModel] with one [BeanModel] per component class and
 /// `@Bean` method (with its injection points, conditions, lifecycle
-/// methods, listeners and proxy), plus `@Configurable`, `@Introspected`,
-/// `@PropertySource` and `@Log` metadata; the packages' parts
+/// methods, listeners and proxy), plus `@Configurable`, `@Introspected`
+/// and `@PropertySource` metadata; the packages' parts
 /// ([generations]) read their own annotations along. The builder creates
 /// one scanner per output file.
 ///
@@ -567,8 +566,8 @@ class BeanScanner {
     Future<AstNode?> Function(Fragment fragment) astNodeFor,
   ) => resolveBeanMethodDeclarations(library, astNodeFor);
 
-  /// Adds to [module] everything [library] declares: beans, configurables,
-  /// interface proxies and `@Log` classes, what the packages' parts
+  /// Adds to [module] everything [library] declares: beans, configurables
+  /// and interface proxies, what the packages' parts
   /// ([generations]) read of its classes and mixins, and what
   /// [introspection] reads of them (its `@Introspected` classes).
   ///
@@ -665,7 +664,6 @@ class BeanScanner {
       for (final generation in generations) {
         generation.scanClass(element, _packageScan);
       }
-      collectErrors(() => scanLog(element, module));
     }
     for (final mixin in library.mixins) {
       for (final generation in generations) {

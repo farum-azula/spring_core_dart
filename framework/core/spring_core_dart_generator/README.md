@@ -60,7 +60,7 @@ runnable walk-through is in the
 
 ## What it generates
 
-The package registers nine builders in its `build.yaml`; all but `spring_properties` apply
+The package registers thirteen builders in its `build.yaml`; all but `spring_properties` apply
 automatically to every package that depends on it.
 
 **`spring_core_dart`** (the main builder) writes `<file>.spring.dart` into the
@@ -399,6 +399,11 @@ void main() {
 }
 ```
 
+**`spring_log`** writes the loggers of the `@Log` classes:
+`lib/spring_gen/log.spring.dart` for those declared in `lib/`, and
+`bin/`, `test/` and `example/` get theirs likewise, whatever scans the
+classes (see [`@Log`](#log) below).
+
 **`spring_flutter_web`** writes `web_dev_config.yaml`, the file
 `flutter run` reads on the web (Flutter 3.38 and later), from the
 `spring.flutter.web.dev-server.*` properties of `lib/resources/` (see
@@ -510,12 +515,127 @@ with its own scan) count too.
 
 ## `@Log`
 
-A class of the scan with `@Log()` gets an extension
-`extension $<Class>Log on <Class>` with a getter (`log`, or the
-`fieldName:`) that returns `const SpringLog('<package>.<Class>')`, or the
-`topic:`. The build fails for a private class (an extension elsewhere
-cannot name it), an invalid or reserved getter name, or a member of the
-class or its supertypes with that name (it would win over the getter).
+`@Log()` gives a class a logger: a `log` getter in its instances and the
+same logger as `<Class>Log.log` for its static code. The `spring_log`
+builder writes them without a scan. It reads the Dart files of `lib/`,
+`bin/`, `test/` and `example/` and writes, for each of these directories
+that declares `@Log` classes, one `spring_gen/log.spring.dart` with
+their loggers. The file that declares a class decides where its logger
+goes: a class of `lib/` has it in `lib/spring_gen/log.spring.dart`, also
+in an application whose `@SpringBootApplication` is in `bin/main.dart`,
+and in a package with no `@ComponentScan` or `@SpringBootApplication` at
+all.
+
+```dart
+// lib/checkout.dart
+import 'package:my_app/spring_gen/log.spring.dart';
+import 'package:spring_core_dart/spring_core_dart.dart';
+
+@Component()
+@Log()
+class Checkout {
+  void pay(String orderId) => log.info('paid $orderId'); // my_app.Checkout
+
+  static void audit() => CheckoutLog.log.info('audited'); // the same logger
+}
+```
+
+For each class the file declares a class `<Class>Log` with the logger as
+a constant and an extension with a getter that returns that constant
+(shown without the import prefixes of the real file):
+
+```dart
+// lib/spring_gen/log.spring.dart (generated)
+abstract final class CheckoutLog {
+  static const log = SpringLog(r'my_app.Checkout');
+}
+
+extension $CheckoutLog on Checkout {
+  SpringLog get log => CheckoutLog.log;
+}
+```
+
+The logger is named `<package>.<Class>` in every directory, so
+`logging.level.my_app.Checkout` or `logging.level.my_app` set its level.
+`topic:` names it otherwise, and `fieldName:` names both the getter and
+the constant:
+
+```dart
+// lib/payments.dart
+import 'package:my_app/spring_gen/log.spring.dart';
+import 'package:spring_core_dart/spring_core_dart.dart';
+
+@Log(topic: 'my_app.payments', fieldName: 'logger')
+class Payments {
+  void refund(String orderId) => logger.warning('refund $orderId');
+
+  static void close() => PaymentsLog.logger.info('closed');
+}
+```
+
+A file of `bin/` imports the file of `bin/` by its relative path:
+
+```dart
+// bin/main.dart
+import 'package:spring_core_dart/spring_core_dart.dart';
+
+import 'spring_gen/log.spring.dart';
+
+@Log()
+class Startup {
+  void run() => log.info('started'); // my_app.Startup
+}
+
+void main() => Startup().run();
+```
+
+Without the annotation, a library declares its logger as a constant, and
+nothing is generated for it:
+
+```dart
+// lib/mailer.dart
+import 'package:spring_core_dart/spring_core_dart.dart';
+
+const log = SpringLog('my_app.Mailer');
+
+class Mailer {
+  void send(String to) => log.info('mail to $to');
+}
+```
+
+The build fails, with every problem in one report, for:
+
+- `@Log` on a private class: the generated file cannot name it;
+- `@Log` on a class whose `<Class>Log` would be a type that
+  `spring_core_dart` exports (a class `Spring` and `SpringLog`): a library
+  that imports both could not tell them apart, and `fieldName` names the
+  getter and the constant, not that class; rename the class;
+- `@Log` on a mixin, an enum, an extension or an extension type, wherever
+  it is: `@Log` takes a class (for a mixin, put it on the classes that mix
+  it in);
+- a `fieldName` that is no public identifier, a reserved word, or the
+  name of `<Class>Log` or of its extension `$<Class>Log`;
+- a member of the class or of its supertypes with the `fieldName`: it
+  would win over the getter;
+- a top-level declaration named `<Class>Log` in a Dart file of the
+  package's `lib/`, `bin/`, `test/` or `example/`: a library that imports
+  it and the generated file could not tell the two apart;
+- two `@Log` classes of one name in one directory, which would need two
+  `<Class>Log`; in two directories (a `Startup` in `lib/` and one in
+  `bin/`) each has its own.
+
+A `log` in the library's scope wins over the getter: a top-level `log` of
+the library, or one it imports (`dart:math` and `dart:developer` both
+declare a function `log`); pick another `fieldName` then. A directory
+without `@Log` classes gets no file, and the file of a former build is
+deleted. Only the files whose text has `Log(` outside `//` comments are
+resolved (a part through its library), so the builder costs little where
+no class has `@Log`. A library named `log.dart` right in `lib/`, `bin/`,
+`test/` or `example/` is never a module: its `.spring.dart` would be that
+directory's `log.spring.dart`, so the main builder leaves it out. A plain
+library of that name (`const log = SpringLog('my_app');`) builds as
+usual; one with a `@ComponentScan` or a `@SpringBootApplication` fails
+the build, saying to rename it.
 
 ## Flutter (`spring_boot_starter_flutter`)
 
@@ -981,6 +1101,13 @@ Among the checks:
   one directory; an empty, blank or space-padded bean name or alias; two
   unconditional beans with the same name; an ambiguous constructor choice;
   injecting or returning an extension type (erased at runtime).
+- **Loggers** (`spring_log`, [`@Log`](#log)): `@Log` on a private class, on
+  a class whose `<Class>Log` is a type of `spring_core_dart` (`Spring`), or
+  on a mixin, an enum, an extension or an extension type; a `fieldName`
+  that is no public identifier or that the class already has as a member,
+  a declaration of the package named `<Class>Log`, two `@Log` classes of
+  one name in one top directory, or a `log.dart` right in a top directory
+  with a `@ComponentScan` or `@SpringBootApplication`.
 - **Private declarations.** Generated code cannot name a private
   declaration (`_Foo`, `_default`). A private bean class, `@Bean` return
   type, injected type (also as a type argument), event type or default
@@ -1019,19 +1146,23 @@ package of a pub workspace from one directory.
 
 ## Public API
 
-`lib/builder.dart` has the nine builder factories that `build.yaml`
+`lib/builder.dart` has the thirteen builder factories that `build.yaml`
 names; applications do not import it.
 
 | Factory | Builder | `build.yaml` entry |
 |---|---|---|
 | `springCoreDartBuilder` | the main builder, with the `aop_proxies`, `aop_prune`, `aop_defer` and `dart_defines_exclude` options | `spring_core_dart`: `auto_apply: dependents`, `build_to: source`, `lib/{{}}.dart` → `lib/spring_gen/{{}}.spring.dart` (the same for `bin/`, `test/`, `example/`) |
 | `springPropertiesBuilder` | the main builder for `lib/` only, in a phase before it, with its options | `spring_properties`: `auto_apply: none` (a hand-written starter turns it on in its `build.yaml` to generate the binding of its typed properties, which its example imports), `build_to: source`, `lib/{{}}.dart` → `lib/spring_gen/{{}}.spring.dart` |
+| `springLogBuilder` | the loggers of `@Log`, no options | `spring_log`: `auto_apply: dependents`, `build_to: source`, `$package$` → `lib/spring_gen/log.spring.dart`, `bin/spring_gen/log.spring.dart`, `test/spring_gen/log.spring.dart`, `example/spring_gen/log.spring.dart` (each only when its directory has `@Log` classes; before the main builder) |
 | `springTestBuilder` | the test builder, no options | `spring_test`: `auto_apply: dependents`, `build_to: source`, `test/<name>_test.dart` → `test/spring_gen/<name>.test.spring.dart` |
 | `springFlutterPageLoaderBuilder` | the page loader builder, no options | `spring_flutter_page_loader`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes `web/index.html` itself) |
 | `springFlutterWebBuilder` | the `web_dev_config.yaml` builder, no options | `spring_flutter_web`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes `web_dev_config.yaml` itself) |
 | `springFlutterSeoBuilder` | the site's pages, no options | `spring_flutter_seo`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes the pages into `web/` itself, after `spring_metadata` and `spring_flutter_page_loader`) |
 | `springFlutterDeepLinksBuilder` | the deep links, no options | `spring_flutter_deep_links`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes its blocks into `Info.plist`, `Runner.entitlements`, `AndroidManifest.xml` and the domain files itself) |
 | `springFlutterKeysBuilder` | the typed keys of the theme and messages, no options | `spring_flutter_keys`: `auto_apply: dependents`, `build_to: source`, `$package$` → `lib/spring_gen/theme.spring.keys.dart`, `lib/spring_gen/messages.spring.keys.dart` |
+| `springJsonSchemasBuilder` | the classes of the JSON Schemas of `spring.json.schemas`, no options | `spring_json_schemas`: `auto_apply: dependents`, `build_to: source`, `$package$` → `lib/spring_gen/json_schemas.spring.classes.dart` |
+| `springSearchIndexBuilder` | the search index of `spring.search.markdown`, no options | `spring_search_index`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes a file per language into `lib/resources/spring_gen/search/` itself) |
+| `springPrefetchBuilder` | the files of `spring.resources.prefetch.locations`, no options | `spring_prefetch`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes `lib/resources/spring_gen/prefetch/resources.json` itself) |
 | `springMetadataBuilder` | the metadata for editors, no options | `spring_metadata`: `auto_apply: dependents`, `build_to: source`, `$package$` → `lib/spring_gen/spring_metadata.json` (before `spring_flutter_seo`) |
 
 ## Dependencies
@@ -1080,6 +1211,7 @@ lib/
                             validation checks, json_schemas/
       properties/           property keys for --dart-define, Dart names
       spel/                 SpEL compiled to Dart
+      log/                  @Log: the loggers' builder, checks and file
       metadata/             spring_metadata.json
       builder/              the builders, the build-time configuration,
                             the build keys, the parts' interface, the

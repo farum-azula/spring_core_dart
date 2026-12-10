@@ -296,7 +296,7 @@ enough to read on.
 | Profile | A named set of settings chosen when the application starts (`--spring.profiles.active=test`): `application-test.yml` is read on top of `application.yml`, and beans marked `@Profile(['test'])` are created |
 | Build switch | A property the generator reads from `application.yml` (without a profile) to decide which modules are compiled in |
 | `ApplicationRunner` | A bean whose `run` is called once the application has started |
-| `@Log()`, `SpringLog` | A logger for a class (`log.info(...)`), or one made by hand (`SpringLog('name')`), configured with `logging.level.*` |
+| `@Log()`, `SpringLog` | A logger for a class (`log.info(...)`, generated into the `spring_gen/log.spring.dart` its library imports), or one made by hand (`SpringLog('name')`), configured with `logging.level.*` |
 | Observation | A measurement of an operation (its time, its tags) that handlers turn into logs, metrics or traces |
 
 **Declaratively** means with annotations, beans and properties, the way

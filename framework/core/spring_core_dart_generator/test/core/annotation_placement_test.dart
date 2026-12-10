@@ -268,7 +268,12 @@ class Form {
             '@Configuration() class C { @Bean() Pool pool() => Pool(); }',
         '@Primary on Pool: Pool is the result of the @Bean method C.pool',
       ),
-      '@Log on a mixin': ('@Log() mixin L {}', '@Log on mixin L'),
+      // On a mixin, an enum or an extension the loggers' builder reports
+      // it (log_annotation_test.dart).
+      '@Log on a method': (
+        '@Component() class P { @Log() void m() {} }',
+        '@Log on P.m: it belongs on a class',
+      ),
       '@Introspected on an enum': (
         '@Introspected() enum E { a }',
         '@Introspected on enum E',

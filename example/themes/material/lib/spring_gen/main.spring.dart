@@ -503,21 +503,3 @@ extension TypePageRoute on _i27.TypePage {
   /// The location of this screen with these values.
   static _i14.RouteLocation to() => _i14.RouteLocation.expand(pattern);
 }
-
-/// `@Log` of [PageLog]: the logger 'theme_showcase_material.pages'.
-extension $PageLogLog on _i13.PageLog {
-  _i4.SpringLog get log =>
-      const _i4.SpringLog(r'theme_showcase_material.pages');
-}
-
-/// `@Log` of [ThemeLog]: the logger 'theme_showcase_material.themes'.
-extension $ThemeLogLog on _i13.ThemeLog {
-  _i4.SpringLog get log =>
-      const _i4.SpringLog(r'theme_showcase_material.themes');
-}
-
-/// `@Log` of [RouteLog]: the logger 'theme_showcase_material.navigation'.
-extension $RouteLogLog on _i13.RouteLog {
-  _i4.SpringLog get log =>
-      const _i4.SpringLog(r'theme_showcase_material.navigation');
-}

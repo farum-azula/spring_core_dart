@@ -17,6 +17,7 @@ import 'dart:io' as io;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
 
 import 'spring_gen/example.spring.dart';
+import 'spring_gen/log.spring.dart';
 
 @Introspected()
 class Book {

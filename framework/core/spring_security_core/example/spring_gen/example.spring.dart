@@ -263,8 +263,3 @@ _i2.ConfigurableApplicationContext runApplication(List<String> args) =>
 Future<_i2.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);
-
-/// `@Log` of [SecurityTour]: the logger 'example'.
-extension $SecurityTourLog on _i1.SecurityTour {
-  _i2.SpringLog get log => const _i2.SpringLog(r'example');
-}

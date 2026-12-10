@@ -2,7 +2,7 @@
 // configurations. Its type is what the @Bean method's body returns
 // (LogMailSender in dev, SmtpMailSender in prod), as Spring knows it only
 // once the bean exists.
-import 'package:neon_books_server/spring_gen/src/app.spring.dart';
+import 'package:neon_books_server/spring_gen/log.spring.dart';
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
 
 abstract interface class MailSender {

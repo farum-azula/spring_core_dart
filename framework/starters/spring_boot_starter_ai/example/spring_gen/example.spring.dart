@@ -274,13 +274,3 @@ _i1.ConfigurableApplicationContext runApplication(List<String> args) =>
 Future<_i1.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);
-
-/// `@Log` of [Shelf]: the logger 'example.Shelf'.
-extension $ShelfLog on _i3.Shelf {
-  _i1.SpringLog get log => const _i1.SpringLog(r'example.Shelf');
-}
-
-/// `@Log` of [Librarian]: the logger 'example.Librarian'.
-extension $LibrarianLog on _i3.Librarian {
-  _i1.SpringLog get log => const _i1.SpringLog(r'example.Librarian');
-}

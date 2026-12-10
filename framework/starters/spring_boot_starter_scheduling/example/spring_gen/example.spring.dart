@@ -108,13 +108,3 @@ _i1.ConfigurableApplicationContext runApplication(List<String> args) =>
 Future<_i1.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);
-
-/// `@Log` of [Heartbeat]: the logger 'example'.
-extension $HeartbeatLog on _i2.Heartbeat {
-  _i1.SpringLog get log => const _i1.SpringLog(r'example');
-}
-
-/// `@Log` of [Reminder]: the logger 'example'.
-extension $ReminderLog on _i2.Reminder {
-  _i1.SpringLog get log => const _i1.SpringLog(r'example');
-}

@@ -8,7 +8,7 @@
 // `validateSchema` asks again when the answer does not fit;
 // `useProviderStructuredOutput` gives the schema to the provider itself
 // (Ollama's `format`) instead of the prompt.
-import 'package:ai_guide/spring_gen/src/app.spring.dart';
+import 'package:ai_guide/spring_gen/log.spring.dart';
 import 'package:ai_guide/src/structured_output/book.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 

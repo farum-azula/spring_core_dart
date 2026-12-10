@@ -1,5 +1,5 @@
 import 'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart';
-import 'package:theme_showcase_cupertino/spring_gen/main.spring.dart';
+import 'package:theme_showcase_cupertino/spring_gen/log.spring.dart';
 
 /// Logs every theme the user selects.
 @Component()

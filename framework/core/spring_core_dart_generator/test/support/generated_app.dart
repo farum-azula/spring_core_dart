@@ -5,6 +5,7 @@ import 'dart:ffi';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
 import 'package:package_config/package_config.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
@@ -14,19 +15,21 @@ import 'package:test/test.dart';
 /// Builds [sources] (paths in package `pkg`) with every proxy mode on, runs
 /// `bin/main.dart` with [arguments], and returns the JSON it printed after
 /// `RESULT `. With [sqlite] the process finds the workspace's SQLite library,
-/// which `dart run` would otherwise have linked for it.
+/// which `dart run` would otherwise have linked for it. [builders] run in
+/// their order, by default the main builder alone.
 Future<Object?> runGeneratedApp(
   Map<String, String> sources, {
   List<String> arguments = const [],
   bool sqlite = false,
+  List<Builder>? builders,
 }) async {
   final readerWriter = TestReaderWriter(
     rootPackage: 'pkg',
     flattenOutput: true,
   );
   await readerWriter.testing.loadIsolateSources();
-  final result = await testBuilder(
-    SpringBuilder(generations: packageGenerations),
+  final result = await testBuilders(
+    builders ?? [SpringBuilder(generations: packageGenerations)],
     {for (final MapEntry(:key, :value) in sources.entries) 'pkg|$key': value},
     rootPackage: 'pkg',
     readerWriter: readerWriter,

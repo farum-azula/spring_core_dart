@@ -4,7 +4,7 @@
 // after it ends.
 import 'dart:async';
 
-import 'package:neon_books_server/spring_gen/src/app.spring.dart';
+import 'package:neon_books_server/spring_gen/log.spring.dart';
 import 'package:neon_books_server/src/aop/timed.dart';
 import 'package:neon_books_server/src/orders/order.dart';
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart';

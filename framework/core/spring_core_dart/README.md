@@ -2437,12 +2437,17 @@ final receipt = await template.execute(() => gateway.charge(order));
 ### Logging
 
 `@Log()` on a class gives it a logger, so it can write `log.info(...)`
-without declaring a field. The generator writes a `log` getter (an
-extension in the scan's `.spring.dart` file, which the class's library
-imports) that returns the logger `<package>.<Class>`. `topic:` sets
-another logger name; `fieldName:` another getter name, needed where
-`dart:math` or `dart:developer` are imported, since both declare a
-function `log`.
+without declaring a field. The generator writes it into the
+`spring_gen/log.spring.dart` of the top directory that holds the class
+(`lib/spring_gen/log.spring.dart` for a class of `lib/`,
+`bin/spring_gen/log.spring.dart` for one of `bin/`, and so on for `test/`
+and `example/`), whatever scans the class, and the class's library
+imports that file. For each class it declares the logger as a constant,
+`<Class>Log.log`, which static code uses, and a `log` getter that returns
+that constant to the instances. The logger is named `<package>.<Class>`;
+`topic:` sets another name, and `fieldName:` another name for the getter
+and the constant, needed where `dart:math` or `dart:developer` are
+imported, since both declare a function `log`.
 
 The logger is a `SpringLog`, the logging facade of the whole family: the
 framework, the starters and applications log through it, and a backend
@@ -2450,33 +2455,62 @@ such as `spring_boot_starter_logging` decides where the records go.
 Without a backend, records at `info` and above are printed.
 
 ```dart
-import 'package:neon/spring_gen/app.spring.dart'; // the generated file
+// lib/checkout.dart
+import 'package:my_app/spring_gen/log.spring.dart'; // the generated file
+import 'package:spring_core_dart/spring_core_dart.dart';
 
 @Service()
-@Log(topic: 'neon.checkout')
+@Log(topic: 'my_app.checkout')
 class Checkout {
-  void pay(Order order) {
-    log.info('order placed', fields: {'order': order.id});
-    log.debug(() => 'basket: ${order.dump()}'); // built only if enabled
+  void pay(String orderId, List<String> items) {
+    log.info('order placed', fields: {'order': orderId});
+    log.debug(() => 'basket: ${items.join(', ')}'); // built only if enabled
     try {
-      gateway.charge(order);
-    } on PaymentException catch (e, s) {
+      _charge(orderId);
+    } on StateError catch (e, s) {
       log.error('payment failed', error: e, stackTrace: s);
     }
   }
+
+  static void audit() => CheckoutLog.log.info('audited'); // the same logger
+
+  void _charge(String orderId) {}
 }
 
 @Component()
-@Log(fieldName: 'logger')                       // logger 'neon.Payments'
+@Log(fieldName: 'logger') // logger 'my_app.Payments'
 class Payments {
   void refund() => logger.warning('refund');
+
+  static void close() => PaymentsLog.logger.info('closed');
+}
+```
+
+A library of `bin/` imports the file of `bin/` by its relative path,
+`import 'spring_gen/log.spring.dart';` in `bin/main.dart`. A class needs
+no bean annotation and no `@ComponentScan` for `@Log`; a private class
+cannot have it (the generated file cannot name it), and the build fails
+for a declaration of the package named `<Class>Log` or for two `@Log`
+classes of one name in one top directory.
+
+Without the annotation, a library declares its logger as a constant:
+
+```dart
+// lib/mailer.dart
+import 'package:spring_core_dart/spring_core_dart.dart';
+
+const log = SpringLog('my_app.Mailer');
+
+@Service()
+class Mailer {
+  void send(String to) => log.info('mail to $to');
 }
 ```
 
 Fields for every line logged inside a call (an MDC in Java logging):
 `SpringLog.withFields({'request': id}, () => handle(request))`. With
 Spring Boot, levels come from `logging.level.*` properties
-(`logging.level.neon.checkout=debug`).
+(`logging.level.my_app.checkout=debug`).
 
 In Java: Lombok's `@Slf4j`, with commons-logging / SLF4J as the facade.
 

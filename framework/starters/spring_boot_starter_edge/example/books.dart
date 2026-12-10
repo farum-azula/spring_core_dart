@@ -1,7 +1,7 @@
 import 'package:spring_boot_starter_edge/spring_boot_starter_edge.dart';
 import 'package:spring_boot_starter_security/spring_boot_starter_security.dart';
 
-import 'spring_gen/main.spring.dart';
+import 'spring_gen/log.spring.dart';
 
 @Introspected()
 class Book {

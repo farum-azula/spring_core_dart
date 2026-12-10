@@ -668,6 +668,23 @@ const generatedHeader =
     '// ignore_for_file: invalid_use_of_internal_member\n'
     '// ignore_for_file: invalid_use_of_protected_member\n';
 
+/// [value] (a user string: a bean name, a logger topic) for a generated
+/// `///` comment: on one line, as a line break would end the comment and
+/// turn the rest into code; control characters are written as escapes.
+///
+/// ```dart
+/// docCommentText('neon\nvoid broken() {}'); // r'neon\nvoid broken() {}'
+/// ```
+String docCommentText(String value) => value.replaceAllMapped(
+  RegExp(r'[\x00-\x1f\x7f\u0085\u2028\u2029]'),
+  (match) => switch (match[0]!) {
+    '\n' => r'\n',
+    '\r' => r'\r',
+    '\t' => r'\t',
+    final char => '\\u{${char.codeUnitAt(0).toRadixString(16)}}',
+  },
+);
+
 // The container API through `spring_boot_dart`, which re-exports it, when
 // the package depends on `spring_boot_dart` but not on `spring_core_dart`
 // (a starter): pub.dev refuses a package whose lib/ imports a package that

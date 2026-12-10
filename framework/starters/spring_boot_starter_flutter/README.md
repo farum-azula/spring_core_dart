@@ -195,10 +195,16 @@ logging.level.counter=debug
 ```
 
 A class gets a logger with `@Log()`: the generator writes a `log` getter
-for it. The logger is named `<package>.<Class>`, or `topic:` when given.
-Java developers know this as Lombok's `@Slf4j`.
+for it into `lib/spring_gen/log.spring.dart`, which the class's library
+imports, and the same logger as `<Class>Log.log` for static code. The
+logger is named `<package>.<Class>`, or `topic:` when given. Java
+developers know this as Lombok's `@Slf4j`.
 
 ```dart
+// lib/lifecycle_log.dart
+import 'package:counter/spring_gen/log.spring.dart';
+import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
+
 // Writes each change of the app's state to the log.
 @Component()
 @Log(topic: 'counter.lifecycle')

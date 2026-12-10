@@ -9,7 +9,6 @@ import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/aop/aop_analysis.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
-import 'package:spring_core_dart_generator/src/core/beans/log_scanning.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
 import 'package:spring_core_dart_generator/src/core/builder/code_writer.dart';
 import 'package:spring_core_dart_generator/src/core/builder/dart_format.dart';
@@ -37,19 +36,6 @@ Reference _spring(String name) => refer(name, _springUrl);
 /// A raw string literal of [value], so `$` and backslashes in names and
 /// expressions are written as they are.
 Expression _str(String value) => literalString(value, raw: true);
-
-/// [value] (a user string: a bean name, a logger topic) for a generated
-/// `///` comment: on one line, as a line break would end the comment and
-/// turn the rest into code; control characters are written as escapes.
-String _docText(String value) => value.replaceAllMapped(
-  RegExp(r'[\x00-\x1f\x7f\u0085\u2028\u2029]'),
-  (match) => switch (match[0]!) {
-    '\n' => r'\n',
-    '\r' => r'\r',
-    '\t' => r'\t',
-    final char => '\\u{${char.codeUnitAt(0).toRadixString(16)}}',
-  },
-);
 
 /// Writes the sources of a module (a `*.spring.dart` library and the files
 /// beside it, [ModuleSources]) from a scanned [ModuleModel].
@@ -87,9 +73,10 @@ String _docText(String value) => value.replaceAllMapped(
 ///   variable, so a hot reload that replaces its body yields the beans of
 ///   the new code;
 /// - any extra declarations of the caller (the `springApplication` and
-///   `runApplication` functions of a `@SpringBootApplication`), those of
-///   the packages' parts (the `BuildContext` extension, the screens'
-///   constants) and the `@Log` extensions.
+///   `runApplication` functions of a `@SpringBootApplication`) and those
+///   of the packages' parts (the `BuildContext` extension, the screens'
+///   constants). The loggers of `@Log` classes are no part of a module:
+///   `LogBuilder` writes them, a file per source root.
 ///
 /// The packages' parts ([generations]) add their classes, their bean
 /// definitions after the beans' (and the creation of the beans they make),
@@ -621,7 +608,7 @@ class ModuleEmitter {
             (m) => m
               ..docs.add(
                 '/// Beans found by `@ComponentScan` in '
-                '`${_docText(scannedDirectory)}`.',
+                '`${docCommentText(scannedDirectory)}`.',
               )
               ..type = MethodType.getter
               ..returns = _spring('BeanModule')
@@ -637,11 +624,7 @@ class ModuleEmitter {
         )
         ..body.addAll(leading)
         ..body.addAll(extra)
-        ..body.addAll(declarations)
-        ..body.addAll([
-          for (final (log, name) in _logExtensionNames(module.loggers))
-            _logExtension(log, name),
-        ]),
+        ..body.addAll(declarations),
     );
     // One emitter for the library and its parts, whose imports the
     // library declares: the parts first, so their imports are known.
@@ -3132,53 +3115,6 @@ class ModuleEmitter {
         'condition': _functionReference(condition, element),
     });
   }
-
-  // The extension name of each `@Log` class: `$CheckoutLog`. Classes of
-  // different libraries may share a simple name; the later ones (in scan
-  // order) get a number, `$CheckoutLog2`, so the extensions do not clash.
-  static List<(LogModel, String)> _logExtensionNames(List<LogModel> loggers) {
-    final counts = <String, int>{};
-    return [
-      for (final log in loggers)
-        (
-          log,
-          () {
-            final name = '\$${log.element.name}Log';
-            final count = counts[name] = (counts[name] ?? 0) + 1;
-            return count == 1 ? name : '$name$count';
-          }(),
-        ),
-    ];
-  }
-
-  // `extension $CheckoutLog on Checkout { SpringLog get log => ...; }` for
-  // a `@Log` class (the raw type: a generic class's instances all match).
-  Extension _logExtension(LogModel log, String extensionName) {
-    final name = log.element.name!;
-    return Extension(
-      (e) => e
-        ..docs.add(
-          "/// `@Log` of [$name]: the logger '${_docText(log.topic)}'.",
-        )
-        ..name = extensionName
-        ..on = refer(
-          name,
-          _importUrl(log.element.library.uri, log.element, name: name),
-        )
-        ..methods.add(
-          Method(
-            (m) => m
-              ..type = MethodType.getter
-              ..returns = _spring('SpringLog')
-              ..name = log.fieldName
-              ..lambda = true
-              ..body = _spring('SpringLog')
-                  .constInstance([_str(log.topic)])
-                  .code,
-          ),
-        ),
-    );
-  }
 }
 
 /// What the emission hooks of a `PackageGeneration` get: the module being
@@ -3262,7 +3198,7 @@ final class ModuleEmission {
 
   /// [value] (a user string: a bean name) for a generated `///` comment,
   /// on one line.
-  String docText(String value) => _docText(value);
+  String docText(String value) => docCommentText(value);
 
   /// An untyped closure of [parameters] with [body] (an expression when
   /// [lambda], else a block); the parameter types are inferred from the

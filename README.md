@@ -623,19 +623,28 @@ properties, and `spring_boot_starter_logging` decides where the lines go
 are printed to the console.
 
 ```dart
-// The getter is an extension in the generated file of the scan that
-// covers this class (next to its @ComponentScan() declaration).
-import 'package:my_shop/spring_gen/src/app.spring.dart';
+// lib/checkout.dart
+import 'package:my_shop/spring_gen/log.spring.dart'; // the loggers of lib/
+import 'package:spring_boot_starter_logging/spring_boot_starter_logging.dart';
 
 @Service()
 @Log()
 class Checkout {
-  void pay(Order order) {
-    log.info('order placed', fields: {'order': order.id});
-    log.debug(() => 'basket: ${order.dump()}'); // built only when enabled
+  void pay(String orderId, List<String> items) {
+    log.info('order placed', fields: {'order': orderId}); // my_shop.Checkout
+    log.debug(() => 'basket: ${items.join(', ')}'); // built only when enabled
   }
+
+  static void audit() => CheckoutLog.log.info('audited'); // the same logger
 }
 ```
+
+The generator writes the loggers of the `@Log` classes of `lib/` into
+`lib/spring_gen/log.spring.dart`, whatever scans them, and those of
+`bin/` into `bin/spring_gen/log.spring.dart`, which `bin/main.dart`
+imports as `import 'spring_gen/log.spring.dart';`. Without the
+annotation, a library declares its logger as a constant, as
+`lib/greeting.dart` above does: `const log = SpringLog('greeting');`.
 
 More: [logging](framework/core/spring_core_dart/README.md#logging) and the
 [logging starter](framework/starters/spring_boot_starter_logging/README.md).

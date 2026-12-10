@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart';
-import 'package:theme_showcase_material/spring_gen/main.spring.dart';
+import 'package:theme_showcase_material/spring_gen/log.spring.dart';
 
 /// Logs the pages the user opens (Spring's logger, never print).
 @Component()

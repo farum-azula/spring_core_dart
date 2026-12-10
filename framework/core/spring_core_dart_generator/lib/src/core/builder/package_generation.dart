@@ -322,8 +322,7 @@ abstract class PackageGeneration {
   Iterable<Spec> leadingDeclarations(ModuleEmission emission) => const [];
 
   /// The top-level declarations written after the module getter and the
-  /// caller's own (`springApplication`), before the core's `@Log`
-  /// extensions.
+  /// caller's own (`springApplication`), at the end of the library.
   Iterable<Spec> declarations(ModuleEmission emission) => const [];
 
   /// The entries the part adds to `spring_metadata.json`, after the

@@ -38,10 +38,14 @@ dependencies:
 ## A first log line
 
 `@Log()` on a class gives it a `log` getter. The generator writes the
-getter into the `.spring.dart` file of the scan, so import that file:
+getter into the `spring_gen/log.spring.dart` of the directory that holds
+the class (`lib/spring_gen/log.spring.dart` for a class of `lib/`,
+whatever scans it), so import that file:
 
 ```dart
-import 'package:neon/spring_gen/app.spring.dart'; // the generated file
+// lib/checkout.dart
+import 'package:neon/spring_gen/log.spring.dart'; // the loggers of lib/
+import 'package:spring_boot_starter_logging/spring_boot_starter_logging.dart';
 
 @Service()
 @Log(topic: 'neon.checkout') // the logger's name; without topic: <package>.<Class>
@@ -49,8 +53,14 @@ class Checkout {
   // The order goes along as a field: searchable, and printed after the message.
   void pay(int order, double amount) =>
       log.info('paid $amount', fields: {'order': order});
+
+  // Static code reads the same logger as a constant of the generated class.
+  static void audit() => CheckoutLog.log.info('audited');
 }
 ```
+
+A class of `bin/` gets its logger in `bin/spring_gen/log.spring.dart`,
+which `bin/main.dart` imports as `import 'spring_gen/log.spring.dart';`.
 
 The console line, in Spring Boot's format (with
 `spring.application.name=shop`):
@@ -60,9 +70,9 @@ The console line, in Spring Boot's format (with
 ```
 
 Lombok's `@Slf4j(topic = "neon.checkout")` is the Java counterpart of
-`@Log(topic: 'neon.checkout')`. Where no generated file is at hand (a
-library, a script, a top-level function), create the logger yourself:
-`const log = SpringLog('neon.checkout');`.
+`@Log(topic: 'neon.checkout')`. Without the annotation (a script, a
+top-level function, a library that keeps one logger for all its code),
+create the logger yourself: `const log = SpringLog('neon.checkout');`.
 
 *In the guides:* [server, 11. Logging](https://github.com/farum-azula/spring_core_dart/tree/main/example/server_guide#11-logging), [app, 10. Logging](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide#10-logging).
 

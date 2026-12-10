@@ -802,7 +802,7 @@ void main(List<String> args) => app.main(args);
     r'''
 import 'package:STARTER';
 
-import 'package:app/spring_gen/app.spring.dart';
+import 'package:app/spring_gen/log.spring.dart';
 
 /// spring_core_dart's annotations, the logger of @Log.
 @Service()
@@ -939,7 +939,7 @@ void main() => runApp(
     r'''
 import 'package:STARTER';
 
-import 'package:app/spring_gen/main.spring.dart';
+import 'package:app/spring_gen/log.spring.dart';
 
 /// spring_core_dart's annotations, the logger of @Log.
 @Service()

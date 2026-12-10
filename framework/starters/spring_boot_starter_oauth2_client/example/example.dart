@@ -16,6 +16,7 @@ import 'dart:io' as io;
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart';
 
 import 'spring_gen/example.spring.dart';
+import 'spring_gen/log.spring.dart';
 
 /// The partner's API, an HTTP service of the group `orders`
 /// (`spring.http.serviceclient.orders.base-url`). The starter's

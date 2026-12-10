@@ -31,6 +31,10 @@
 ///   `lib/spring_gen/messages.spring.keys.dart`, parts of the `@ComponentScan`
 ///   library's `.spring.dart` with the typed `context.theme` and
 ///   `context.messages`.
+/// - Every source root (`lib/`, `bin/`, `test/`, `example/`) with `@Log`
+///   classes gets `<root>/spring_gen/log.spring.dart`: for each class a
+///   class `<Class>Log` with its logger as a constant and an extension with
+///   the `log` getter of its instances, whatever scans the class.
 /// - Every package with Spring code gets `lib/spring_gen/spring_metadata.json`:
 ///   properties, beans, profiles and hints for editors.
 /// - A Flutter app with `spring.flutter.web.*` properties in
@@ -80,6 +84,7 @@ import 'package:build/build.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_scanner.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/json_schemas/json_schema_classes.dart';
+import 'package:spring_core_dart_generator/src/core/log/log_builder.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata_builder.dart';
 import 'package:spring_core_dart_generator/src/flutter/flutter_keys_builder.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_dev_config_builder.dart';
@@ -268,6 +273,29 @@ Builder springPropertiesBuilder(BuilderOptions options) {
 /// `runSpringTests()` function, which the test's `main` calls to register
 /// the tests of those classes. It takes no options.
 Builder springTestBuilder(BuilderOptions options) => SpringTestBuilder();
+
+/// Creates the builder of the loggers of `@Log` classes ([LogBuilder]),
+/// registered in `build.yaml` as `spring_log`.
+///
+/// It writes `<root>/spring_gen/log.spring.dart` for each source root
+/// (`lib/`, `bin/`, `test/`, `example/`) that declares `@Log` classes: for
+/// each class a class `<Class>Log` whose constant is its logger, for static
+/// code, and an extension with a getter of the same name for its
+/// instances. The file that declares a class decides which file holds its
+/// logger, so `lib/` code imports its own whatever the entry point. It
+/// runs before the main builder, so the libraries that builder resolves
+/// see the loggers. It takes no options.
+///
+/// ```dart
+/// import 'package:my_app/spring_gen/log.spring.dart';
+///
+/// @Log()
+/// class Checkout {
+///   void pay() => log.info('paid'); // the logger my_app.Checkout
+///   static void audit() => CheckoutLog.log.info('audited'); // the same one
+/// }
+/// ```
+Builder springLogBuilder(BuilderOptions options) => LogBuilder();
 
 /// Creates the builder of `web_dev_config.yaml` ([WebDevConfigBuilder]),
 /// registered in `build.yaml` as `spring_flutter_web`.

@@ -1,6 +1,6 @@
 // Logging in a Spring Boot application: add the starter and put @Log on a
-// class; the generator writes its `log` getter and picks the starter up
-// (example.spring.dart, from `dart run build_runner build`).
+// class; the generator writes its `log` getter (log.spring.dart) and picks
+// the starter up (example.spring.dart), from `dart run build_runner build`.
 //
 //   dart run example/example.dart
 //   dart run example/example.dart --logging.level.shop=debug
@@ -9,8 +9,9 @@
 import 'package:spring_boot_starter_logging/spring_boot_starter_logging.dart';
 
 import 'spring_gen/example.spring.dart';
+import 'spring_gen/log.spring.dart';
 
-/// `@Log` generates the `log` getter (in example.spring.dart), like
+/// `@Log` generates the `log` getter (in log.spring.dart), like
 /// Lombok's `@Slf4j`; without `topic` the logger would be
 /// `spring_boot_starter_logging.Checkout`.
 @Service()

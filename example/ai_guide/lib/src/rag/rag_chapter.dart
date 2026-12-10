@@ -9,7 +9,7 @@
 // chunks to every question. Programmatic: a `RetrievalAugmentationAdvisor`
 // built in code that rewrites the question first and filters the
 // documents by their metadata.
-import 'package:ai_guide/spring_gen/src/app.spring.dart';
+import 'package:ai_guide/spring_gen/log.spring.dart';
 import 'package:ai_guide/src/rag/handbook_loader.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 

@@ -686,8 +686,12 @@ items are under "After 0.5.0". By the review rule nothing is left, but the owner
   without a provider section (Google's `www.googleapis.com`) and
   discovered endpoints on other origins (`oauth2.googleapis.com`) are not
   in `connect-src`; the browser blocks the token request.
-- **Two `@Log` classes with the same name break the build** (generator):
-  two `extension $CheckoutLog` in one file.
+- ~~**Two `@Log` classes with the same name break the build** (generator):
+  two `extension $CheckoutLog` in one file.~~ Fixed: the loggers' builder
+  (`spring_log`) writes one `spring_gen/log.spring.dart` per top directory;
+  two `@Log` classes of one name in one directory fail the build with a
+  message that names both, and in two directories each has its own
+  (December 2026).
 
 ### Low
 
@@ -1016,9 +1020,11 @@ Found while rewriting the READMEs and `docs/` (October 2026):
   font families are not logged again.
 - Test classes: an `@Autowired() Map<String, T>` field ignores
   `@Qualifier` (`test_builder.dart`).
-- Not verified: `@Log` in a Boot app without `@ComponentScan` generates the
+- ~~Not verified: `@Log` in a Boot app without `@ComponentScan` generates the
   `log` getter into the scan's file (`bin/spring_gen/main.spring.dart`), which a
-  `lib/` library cannot import.
+  `lib/` library cannot import.~~ Fixed: a class's logger goes into the
+  `log.spring.dart` of its own top directory (`lib/spring_gen/log.spring.dart`
+  for a class of `lib/`), whatever scans the class (December 2026).
 
 Found by the reviews, not blocking:
 

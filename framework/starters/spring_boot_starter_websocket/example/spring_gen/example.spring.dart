@@ -169,8 +169,3 @@ _i1.ConfigurableApplicationContext runApplication(List<String> args) =>
 Future<_i1.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);
-
-/// `@Log` of [ChatTour]: the logger 'example'.
-extension $ChatTourLog on _i2.ChatTour {
-  _i1.SpringLog get log => const _i1.SpringLog(r'example');
-}

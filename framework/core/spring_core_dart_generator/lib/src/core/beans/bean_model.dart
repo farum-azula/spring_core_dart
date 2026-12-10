@@ -9,7 +9,6 @@ import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:spring_core_dart_generator/src/core/beans/log_scanning.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/introspection_model.dart';
 
 /// What an injection point asks for: one bean, all beans of a type in some
@@ -2511,8 +2510,8 @@ class ComponentScanModel {
 }
 
 /// Everything the scan of one output file found: beans, introspections,
-/// entities, configurables, property sources, registrars, imports,
-/// loggers and the models of the packages' parts.
+/// entities, configurables, property sources, registrars, imports and
+/// the models of the packages' parts.
 ///
 /// The `BeanScanner` fills it library by library (the
 /// `IntrospectionScanner` its [introspections]); the emitter writes it as
@@ -2579,9 +2578,6 @@ class ModuleModel {
   /// Every public class of the scanned libraries. The emitter needs it for
   /// `@args(...)` pointcuts: which classes carry an annotation.
   final classes = <ClassElement>[];
-
-  /// The `@Log` classes, each of which gets a logger getter.
-  final loggers = <LogModel>[];
 
   // The models of the packages' parts, by their type.
   final _packageModels = <Type, Object>{};

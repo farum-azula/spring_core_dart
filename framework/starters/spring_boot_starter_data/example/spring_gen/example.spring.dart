@@ -1742,13 +1742,3 @@ _i1.ConfigurableApplicationContext runApplication(List<String> args) =>
 Future<_i1.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);
-
-/// `@Log` of [LibraryTour]: the logger 'example'.
-extension $LibraryTourLog on _i2.LibraryTour {
-  _i1.SpringLog get log => const _i1.SpringLog(r'example');
-}
-
-/// `@Log` of [ReportTour]: the logger 'example'.
-extension $ReportTourLog on _i2.ReportTour {
-  _i1.SpringLog get log => const _i1.SpringLog(r'example');
-}

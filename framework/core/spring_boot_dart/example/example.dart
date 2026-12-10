@@ -1,6 +1,6 @@
 // A Spring Boot application in Dart: annotated classes, one annotation on
-// main, and the generator writes the rest (example.spring.dart, from
-// `dart run build_runner build`).
+// main, and the generator writes the rest (example.spring.dart, and
+// log.spring.dart for @Log, from `dart run build_runner build`).
 //
 //   dart run example/example.dart
 //   dart run example/example.dart --greeting.name=Ada
@@ -9,6 +9,7 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 
 import 'spring_gen/example.spring.dart';
+import 'spring_gen/log.spring.dart';
 
 /// The `greeting.*` properties: command line, environment variables,
 /// `application.properties` / `application.yml`.

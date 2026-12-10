@@ -15,6 +15,7 @@
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 
 import 'spring_gen/example.spring.dart';
+import 'spring_gen/log.spring.dart';
 
 /// A book as the model describes it.
 @Introspected()

@@ -2,7 +2,7 @@
 // (`application/problem+json`). The messages of the project stay in the
 // log.
 import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';
-import 'package:supabase_example_server/spring_gen/src/app.spring.dart';
+import 'package:supabase_example_server/spring_gen/log.spring.dart';
 
 @RestControllerAdvice()
 @Log()

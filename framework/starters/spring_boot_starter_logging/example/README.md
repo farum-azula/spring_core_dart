@@ -54,11 +54,12 @@ LOGGING_LEVEL_SHOP=debug dart run example/example.dart
 ## 1. Write logs
 
 `@Log()` on a class gives it a `log` getter, as Lombok's `@Slf4j` does in
-Java. The generator writes the getter into the `.spring.dart` file of the
-scan, so import that file:
+Java. The generator writes the getter into the `spring_gen/log.spring.dart`
+of the directory that holds the class (here `example/`), so import that
+file:
 
 ```dart
-import 'spring_gen/example.spring.dart'; // the generated file
+import 'spring_gen/log.spring.dart'; // the generated loggers of example/
 
 @Service()
 @Log(topic: 'shop.checkout') // without topic: <package>.Checkout
@@ -79,8 +80,8 @@ its stack trace.
 
 ### Without the annotation
 
-Where no generated file is at hand (a library, a script, a top-level
-function), create the logger yourself: the same `SpringLog`, named by you.
+For code outside a class (a script, a top-level function), create the
+logger yourself: the same `SpringLog`, named by you.
 
 ```dart
 const _receipts = SpringLog('shop.receipts');

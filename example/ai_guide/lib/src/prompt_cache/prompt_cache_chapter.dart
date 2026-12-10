@@ -13,7 +13,7 @@
 //
 // What keeps the beginning the same is the request: the long, fixed part
 // first (the system text), what changes last (the question).
-import 'package:ai_guide/spring_gen/src/app.spring.dart';
+import 'package:ai_guide/spring_gen/log.spring.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 
 /// A long, fixed system text: the same beginning for every question.

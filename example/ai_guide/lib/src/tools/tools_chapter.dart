@@ -7,7 +7,7 @@
 // is given to the request. Programmatic: a `FunctionToolCallback` made in
 // code. Values the model never sees (who the reader is) reach the tools as
 // their `ToolContext`.
-import 'package:ai_guide/spring_gen/src/app.spring.dart';
+import 'package:ai_guide/spring_gen/log.spring.dart';
 import 'package:ai_guide/src/tools/library_tools.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 

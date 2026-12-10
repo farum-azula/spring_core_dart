@@ -8,7 +8,7 @@
 // ChatModel bean, with a Prompt of its own messages and options.
 import 'dart:io';
 
-import 'package:ai_guide/spring_gen/src/app.spring.dart';
+import 'package:ai_guide/spring_gen/log.spring.dart';
 import 'package:ai_guide/src/chat/librarian.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 

@@ -1092,9 +1092,3 @@ _i11.EvaluationContextExtension? _$securityEvaluationContextExtension(
 ) => expressionHandler == null
     ? null
     : _$SecurityEvaluationContextExtension(expressionHandler);
-
-/// `@Log` of [ApiErrors]: the logger 'supabase_example_server.ApiErrors'.
-extension $ApiErrorsLog on _i19.ApiErrors {
-  _i1.SpringLog get log =>
-      const _i1.SpringLog(r'supabase_example_server.ApiErrors');
-}

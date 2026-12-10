@@ -45,7 +45,8 @@ Everything lives in a few places:
 ```text
 bin/main.dart                 @SpringBootApplication — the whole entry point
 bin/advanced.dart             chapter 13, runnable
-lib/src/app.dart              @ComponentScan of lib/src/ (the `log` getters of @Log go there)
+lib/src/app.dart              @ComponentScan of lib/src/
+lib/spring_gen/               generated: the module of lib/src/, log.spring.dart (the loggers of @Log)
 lib/src/<area>/               shop, catalog, stock, orders, security, web, support, supplier, aop, admin
 lib/src/advanced/             chapter 13 (active only with the `advanced` profile)
 lib/resources/                the resources: configuration, messages, sample data, covers, templates
@@ -152,8 +153,10 @@ response removes the cookie, and the next response (such as `GET
 One annotation on `main` and one generated import are the whole entry
 point. The generator scans `lib/` and `bin/`, finds the starters in
 `pubspec.yaml`, and writes `bin/spring_gen/main.spring.dart` with `runApplication`.
-`lib/src/app.dart` is the `@ComponentScan` of `lib/src/`, so its
-generated file can hold the `log` getters of the `@Log` classes.
+`lib/src/app.dart` is the `@ComponentScan` of `lib/src/`. The loggers of
+the `@Log` classes of `lib/` are in `lib/spring_gen/log.spring.dart`,
+which each of their libraries imports
+(`import 'package:neon_books_server/spring_gen/log.spring.dart';`).
 
 `pubspec.yaml` lists the starters the server uses (web, security,
 RestClient, WebSocket, cache, scheduling) and nothing they bring. The code imports

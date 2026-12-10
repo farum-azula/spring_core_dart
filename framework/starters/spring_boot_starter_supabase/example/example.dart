@@ -17,6 +17,7 @@ import 'dart:io' as io;
 import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';
 
 import 'spring_gen/example.spring.dart';
+import 'spring_gen/log.spring.dart';
 
 /// A row of the table `todos`.
 @Introspected()

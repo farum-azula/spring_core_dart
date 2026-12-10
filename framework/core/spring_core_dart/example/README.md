@@ -189,6 +189,9 @@ class Orders {
 Every object is created once and shared (a *singleton*), so all classes
 get the same `Mailer`. `@Log()` gives a class a `log` getter, like
 Lombok's `@Slf4j`; the snippets below log through it instead of printing.
+The generator writes the getters of the `@Log` classes of `lib/` into
+`lib/spring_gen/log.spring.dart`, which their libraries import:
+`import 'package:my_app/spring_gen/log.spring.dart';`.
 
 ### 2. Depend on an interface, pick the implementation
 

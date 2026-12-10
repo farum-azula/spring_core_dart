@@ -78,12 +78,7 @@ final List<AnnotationPlacement> corePlacements = [
   _StereotypePlacement([_component]),
   _LookupPlacement([_lookup]),
   _PointcutPlacement([_spring('Pointcut')]),
-  ClassPlacement(
-    [_spring('Log')],
-    instead:
-        'The `log` getter is generated for classes; put it on a class (one '
-        'that mixes the mixin in, for a mixin)',
-  ),
+  _LogPlacement(),
   ClassPlacement([_spring('Introspected')]),
   const _AspectPlacement(),
   MethodPlacement(
@@ -105,6 +100,27 @@ final List<AnnotationPlacement> corePlacements = [
   _JsonRootNamePlacement(),
   const _BeanMethodAnnotationPlacement(),
 ];
+
+// `@Log`: on a class. On a mixin, an enum, an extension or an extension
+// type the loggers' builder (`spring_log`) reports it, wherever the
+// declaration is, so the scan leaves those to it instead of reporting the
+// mistake twice.
+final class _LogPlacement extends ClassPlacement {
+  _LogPlacement()
+    : super(
+        [_spring('Log')],
+        instead: 'The `log` getter is generated for classes; put it on a class',
+      );
+
+  @override
+  String? problem(AnnotationSite site) => switch (site.kind) {
+    PlaceKind.mixin ||
+    PlaceKind.enumDeclaration ||
+    PlaceKind.extension ||
+    PlaceKind.extensionType => null,
+    _ => super.problem(site),
+  };
+}
 
 // `@Validated`: advice on the class, method validation's groups on a
 // method of a validated class, the validation of an argument on a

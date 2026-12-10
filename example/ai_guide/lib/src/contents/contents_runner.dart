@@ -5,7 +5,7 @@
 // `default` is the profile Spring activates when no other one is: without
 // --spring.profiles.active this is the only runner, and no chapter's beans
 // are made.
-import 'package:ai_guide/spring_gen/src/app.spring.dart';
+import 'package:ai_guide/spring_gen/log.spring.dart';
 import 'package:ai_guide/src/contents/chapter.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 

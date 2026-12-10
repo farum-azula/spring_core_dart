@@ -1,14 +1,15 @@
 // A tour of spring_core_dart in a Spring Boot application: beans are
 // annotated classes, dependencies come through constructors, settings
 // through @Value, and events through @EventListener. The generator writes
-// the bean definitions (main.spring.dart, from `dart run build_runner
-// build`).
+// the bean definitions (main.spring.dart) and the loggers of @Log
+// (log.spring.dart), from `dart run build_runner build`.
 //
 //   dart run example/main.dart
 //   dart run example/main.dart '--greeting.punctuation=?'
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 
+import 'spring_gen/log.spring.dart';
 import 'spring_gen/main.spring.dart';
 
 /// Several implementations can stand behind one interface.
