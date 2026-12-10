@@ -44,12 +44,14 @@ jobs:
         run: dart pub get
 
       # coverage:test_with_coverage in each published Dart package, the
-      # lcov files merged into coverage/lcov.info. --min-coverage fails the
+      # lcov files merged into coverage/lcov.info. The tool's version is
+      # that of the workspace's pubspec.lock, pinned: a new release of it
+      # does not reach the gate unread. --min-coverage fails the
       # step below the minimum, or when no line was found. The coverage of
       # today (89.94 % of the lines on a local run): it may rise, not drop.
       # Raise the minimum to CI's own figure, rounded down, once a run
       # shows it, and whenever the coverage rises.
       - name: Tests with coverage
         run: |
-          dart pub global activate coverage
+          dart pub global activate coverage 1.16.0
           dart run tool/coverage.dart --min-coverage 88

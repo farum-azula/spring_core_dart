@@ -923,8 +923,10 @@ repository use other ecosystems:
 - **CI** (`.github/workflows`). Uses `actions/*` (GitHub),
   `dart-lang/setup-dart` (Dart team) and Node.js, which runs the SpEL and
   JSON tests compiled to JavaScript. The coverage gate of the nightly
-  `Coverage` workflow is the repository's own `tool/coverage.dart --min-coverage` (it reads
-  `coverage/lcov.info` and fails below the minimum), the `vulnerabilities`
+  `Coverage` workflow is the repository's own `tool/coverage.dart
+  --min-coverage` (it reads `coverage/lcov.info` and fails below the
+  minimum) over the `coverage` package of a pinned version; the Release
+  workflow releases only a commit that passed it. The `vulnerabilities`
   job adds Google's `osv-scanner` (Go, built from source in the job), the
   `differential` job a JDK and Maven (Spring Boot). The nightly `Load`
   workflow downloads [oha](https://github.com/hatoo/oha) (Rust, a release
