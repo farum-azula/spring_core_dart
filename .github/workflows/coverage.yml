@@ -1,0 +1,55 @@
+name: 'Coverage'
+
+# The line coverage of the published Dart packages, with its gate: every
+# test once more, one package after another, under coverage
+# (tool/coverage.dart, the generated code left out). It takes about three
+# hours, so it does not run on every push: every night on main, and by
+# hand (Actions → "Coverage" → Run workflow). The Release workflow does
+# not release while the last run on main failed.
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Tests with coverage
+    runs-on: ubuntu-26.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
+      # pubspec.lock is not committed: the cache is keyed on the pubspecs.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: dart pub get
+
+      # coverage:test_with_coverage in each published Dart package, the
+      # lcov files merged into coverage/lcov.info. --min-coverage fails the
+      # step below the minimum, or when no line was found. The coverage of
+      # today (89.94 % of the lines on a local run): it may rise, not drop.
+      # Raise the minimum to CI's own figure, rounded down, once a run
+      # shows it, and whenever the coverage rises.
+      - name: Tests with coverage
+        run: |
+          dart pub global activate coverage
+          dart run tool/coverage.dart --min-coverage 88

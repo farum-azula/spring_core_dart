@@ -922,8 +922,8 @@ repository use other ecosystems:
   extension needs. It talks to the Dart language server above.
 - **CI** (`.github/workflows`). Uses `actions/*` (GitHub),
   `dart-lang/setup-dart` (Dart team) and Node.js, which runs the SpEL and
-  JSON tests compiled to JavaScript. The `quality` job's coverage gate is
-  the repository's own `tool/coverage.dart --min-coverage` (it reads
+  JSON tests compiled to JavaScript. The coverage gate of the nightly
+  `Coverage` workflow is the repository's own `tool/coverage.dart --min-coverage` (it reads
   `coverage/lcov.info` and fails below the minimum), the `vulnerabilities`
   job adds Google's `osv-scanner` (Go, built from source in the job), the
   `differential` job a JDK and Maven (Spring Boot). The nightly `Load`

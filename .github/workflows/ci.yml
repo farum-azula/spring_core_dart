@@ -81,10 +81,11 @@ jobs:
         run: dart run tool/affected.dart --base "$BASE" --github-output
 
   # The quality gate (a required status check: keep the job's name):
-  # formatting, the analyzer with very_good_analysis, and the tests of the
-  # published Dart packages with line coverage that may not drop. The job
-  # always runs and reports; its tests (about two hours) only when a
-  # workspace package is affected, not for a change of documentation.
+  # formatting and the analyzer with very_good_analysis. The line coverage
+  # of the published Dart packages, which may not drop, is measured every
+  # night by coverage.yml, not here: it runs every test once more, one
+  # package after another (about three hours), while the tests of a push
+  # run in the four parts of the `test` job.
   quality:
     needs: changes
     runs-on: ubuntu-26.04
@@ -126,20 +127,6 @@ jobs:
       # analyzed by the `flutter` job).
       - name: Analyze
         run: dart analyze --fatal-infos framework/core/spring_core_dart framework/core/spring_core_dart_generator framework/core/spring_boot_dart framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/core/spring_web_dart framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/starters/spring_boot_starter_test framework/core/spring_search_dart framework/starters/spring_boot_starter_telegram example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function extensions/language_server tool
-
-      # coverage:test_with_coverage in each published Dart package, the
-      # lcov files merged into coverage/lcov.info. The coverage does not
-      # drop: --min-coverage fails the step below the minimum, or when no
-      # line was found.
-      - name: Tests with coverage
-        if: needs.changes.outputs.packages != ''
-        # The coverage of today (89.94 % of the lines on a local run, the
-        # generated code left out by tool/coverage.dart): it may rise, not
-        # drop. Raise it to CI's own figure, rounded down, once a run shows
-        # it, and whenever the coverage rises.
-        run: |
-          dart pub global activate coverage
-          dart run tool/coverage.dart --min-coverage 88
 
   # Known vulnerabilities of the resolved dependencies (a required status
   # check: keep the job's name), with Google's osv-scanner on the lock file
