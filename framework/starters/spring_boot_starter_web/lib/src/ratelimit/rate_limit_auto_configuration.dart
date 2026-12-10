@@ -138,19 +138,10 @@ final rateLimitAutoConfiguration = <BeanDefinition<Object>>[
     ],
     create: (r) {
       final properties = r.dependency<RateLimitProperties>();
-      final prefix = properties.ipv6PrefixLength;
-      if (prefix < 1 || prefix > 128) {
-        throw StateError(
-          'spring.web.rate-limit.ipv6-prefix-length=$prefix: an IPv6 '
-          'prefix length is 1 to 128 (64 by default; 128 counts every '
-          'address by itself)',
-        );
-      }
       try {
         return TrustedProxyClientAddressResolver(
           trustedProxies: properties.trustedProxies,
           header: properties.clientAddressHeader,
-          ipv6PrefixLength: prefix,
         );
       } on ArgumentError catch (error) {
         throw StateError(
@@ -198,6 +189,14 @@ final rateLimitAutoConfiguration = <BeanDefinition<Object>>[
           'spring.web.rate-limit.hash-secret is not set',
         );
       }
+      final prefix = properties.ipv6PrefixLength;
+      if (prefix < 1 || prefix > 128) {
+        throw StateError(
+          'spring.web.rate-limit.ipv6-prefix-length=$prefix: an IPv6 '
+          'prefix length is 1 to 128 (64 by default; 128 counts every '
+          'address by itself)',
+        );
+      }
       return RequestRateLimiter(
         store:
             r.optionalDependency<RateLimitStore>() ??
@@ -215,6 +214,7 @@ final rateLimitAutoConfiguration = <BeanDefinition<Object>>[
         onStoreFailure: properties.onStoreFailure,
         storeFailureRetryAfter: properties.storeFailureRetryAfter,
         headers: properties.headers,
+        ipv6PrefixLength: prefix,
         hashSecret: properties.hashAddresses ? secret : null,
         introspector: r.dependency<Introspector>(),
       );

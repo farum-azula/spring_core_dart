@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_web/src/ratelimit/client_address.dart';
+import 'package:spring_boot_starter_web/src/ratelimit/counted_address.dart';
 import 'package:spring_boot_starter_web/src/ratelimit/rate_limit_key.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
 
@@ -162,6 +163,15 @@ int _seconds(Duration time) {
 /// - with [headers], sets `RateLimit-Limit`, `RateLimit-Remaining` and
 ///   `RateLimit-Reset` (seconds) of the rule that leaves the least.
 ///
+/// The client's address is what [addresses] returns, counted in one
+/// spelling: without a port or brackets, an IPv4 address mapped into IPv6
+/// as that IPv4 address, an IPv6 address by its first [ipv6PrefixLength]
+/// bits (the rest zeroed). A provider gives a client a whole /64, and the
+/// client picks a new address in it whenever it likes; counted by
+/// address, it would never reach a limit and would fill the store with
+/// buckets of one request. A value that is no address is counted as it
+/// is.
+///
 /// A key in the store is `<rule>:<kind>:<value>`, such as
 /// `login:ip:203.0.113.7` or `api:user:ada`. With `hashSecret` an address
 /// is replaced by its HMAC-SHA-256 in hexadecimal; any value longer than
@@ -177,7 +187,8 @@ int _seconds(Duration time) {
 /// Spring (Java): Spring Cloud Gateway's `RequestRateLimiter` filter
 /// factory (a `KeyResolver` and a `RateLimiter`).
 final class RequestRateLimiter {
-  /// A limiter over [store].
+  /// A limiter over [store]. Throws an [ArgumentError] for an
+  /// [ipv6PrefixLength] outside 1..128.
   RequestRateLimiter({
     required this.store,
     required this.addresses,
@@ -185,6 +196,7 @@ final class RequestRateLimiter {
     this.onStoreFailure = RateLimitStoreFailure.deny,
     this.storeFailureRetryAfter = const Duration(seconds: 5),
     this.headers = true,
+    this.ipv6PrefixLength = 64,
     String? hashSecret,
     Introspector? introspector,
   }) : _hashKey = hashSecret == null ? null : utf8.encode(hashSecret),
@@ -193,13 +205,27 @@ final class RequestRateLimiter {
          const AddressRateLimitKeyResolver(),
          const UserRateLimitKeyResolver(),
          ExpressionRateLimitKeyResolver(introspector: introspector),
-       ]);
+       ]) {
+    if (ipv6PrefixLength < 1 || ipv6PrefixLength > 128) {
+      throw ArgumentError.value(
+        ipv6PrefixLength,
+        'ipv6PrefixLength',
+        'Not a prefix length of an IPv6 address (1..128)',
+      );
+    }
+  }
 
   /// Where the buckets are.
   final RateLimitStore store;
 
-  /// Gives the client's address.
+  /// Gives the client's address, which the limiter counts in one
+  /// spelling.
   final ClientAddressResolver addresses;
+
+  /// How many bits of an IPv6 address say who the client is
+  /// (`spring.web.rate-limit.ipv6-prefix-length`, 64 by default); 128
+  /// counts every address by itself.
+  final int ipv6PrefixLength;
 
   /// The key resolvers, in the order they are asked: the application's,
   /// then the built-in ones.
@@ -270,9 +296,12 @@ final class RequestRateLimiter {
     // the one authentication set).
     final address =
         request.attributes[_context] as _Address? ??
-        (request.attributes[_context] = _Address(
-          () => addresses.resolve(request),
-        ));
+        (request.attributes[_context] = _Address(() {
+          final resolved = addresses.resolve(request);
+          return resolved == null
+              ? null
+              : countedClientAddress(resolved, ipv6PrefixLength);
+        }));
     final current = RateLimitRequest(request, address: () => address.value);
     for (final rule in rules) {
       final key = await _key(rule, current);

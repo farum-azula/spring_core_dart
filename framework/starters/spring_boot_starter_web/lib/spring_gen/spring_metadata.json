@@ -1908,7 +1908,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 163,
+      "line": 154,
       "injects": [],
       "members": [
         {
@@ -2319,7 +2319,7 @@
         "springBootStarterWebRateLimitAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_web/src/ratelimit/rate_limit_auto_configuration.dart",
-      "line": 182,
+      "line": 173,
       "injects": [],
       "members": [
         {
@@ -2349,6 +2349,11 @@
           "name": "headers",
           "kind": "field",
           "type": "bool"
+        },
+        {
+          "name": "ipv6PrefixLength",
+          "kind": "field",
+          "type": "int"
         },
         {
           "name": "keyResolvers",

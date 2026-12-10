@@ -1,4 +1,5 @@
 import 'package:spring_boot_starter_web/src/ip_range.dart';
+import 'package:spring_boot_starter_web/src/ratelimit/counted_address.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
 
 /// Who sent a request, as the rate limiter counts it: the address a
@@ -20,13 +21,17 @@ import 'package:spring_web_dart/spring_web_dart.dart';
 /// }
 /// ```
 ///
-/// What a resolver returns is counted as it is: an IPv6 address by
-/// itself rather than by its network, two spellings of one address as
-/// two clients, and a value that is no address as a client of its own.
-/// Behind proxies whose addresses are known, name them instead
+/// The limiter counts what a resolver returns in one spelling: without a
+/// port or brackets, an IPv4 address mapped into IPv6 as that IPv4
+/// address, and an IPv6 address by its network, the first
+/// `spring.web.rate-limit.ipv6-prefix-length` bits (64 by default; see
+/// `RequestRateLimiter.ipv6PrefixLength`). So `[2001:DB8::1]:443` and
+/// `2001:db8:0:0::2` share a bucket, whichever resolver found them. A
+/// value that is no address (a name, `unknown`, a list of addresses) is
+/// counted as it is, a client of its own: return one address. Behind
+/// proxies whose addresses are known, name them instead
 /// (`spring.web.rate-limit.trusted-proxies`, `client-address-header`):
-/// [TrustedProxyClientAddressResolver] then reads the header and counts
-/// an IPv6 client by its network.
+/// [TrustedProxyClientAddressResolver] then reads the header.
 ///
 /// Spring (Java): Spring Cloud Gateway's `RemoteAddressResolver`
 /// (`XForwardedRemoteAddressResolver.maxTrustedIndex`).
@@ -50,17 +55,11 @@ abstract interface class ClientAddressResolver {
 ///   itself sent, and is ignored.
 /// - Without trusted proxies no header is ever read.
 ///
-/// An entry that is no address ends the walk at the proxy before it.
-///
-/// An IPv6 client is its network, not its address: the first
-/// [ipv6PrefixLength] bits (64 by default,
-/// `spring.web.rate-limit.ipv6-prefix-length`), the rest zeroed. A
-/// provider gives a client a whole /64, and the client picks a new
-/// address in it whenever it likes; counted by address, it would never
-/// reach a limit and would fill the store with buckets of one request.
-/// The trusted proxies are still compared by their whole address. IPv4
-/// addresses, and those mapped into IPv6 (`::ffff:a.b.c.d`), are counted
-/// whole.
+/// An entry that is no address ends the walk at the proxy before it. The
+/// trusted proxies are compared by their whole address. The address is
+/// returned whole, in one spelling (`2001:db8:0:0:0:0:0:1`, an IPv4
+/// address mapped into IPv6 as that IPv4 address); the limiter counts an
+/// IPv6 client by its network (`RequestRateLimiter.ipv6PrefixLength`).
 ///
 /// ```dart
 /// final addresses = TrustedProxyClientAddressResolver(
@@ -69,32 +68,18 @@ abstract interface class ClientAddressResolver {
 /// ```
 final class TrustedProxyClientAddressResolver implements ClientAddressResolver {
   /// A resolver that believes [header] from [trustedProxies] (addresses
-  /// and CIDR ranges) and counts an IPv6 client by the first
-  /// [ipv6PrefixLength] bits of its address. Throws an [ArgumentError]
-  /// for a range that is none and for a prefix length outside 1..128.
+  /// and CIDR ranges). Throws an [ArgumentError] for a range that is
+  /// none.
   TrustedProxyClientAddressResolver({
     List<String> trustedProxies = const [],
     this.header = 'X-Forwarded-For',
-    this.ipv6PrefixLength = 64,
   }) : _trusted = [
          for (final range in trustedProxies)
            if (range.trim().isNotEmpty) IpRange.parse(range.trim()),
-       ] {
-    if (ipv6PrefixLength < 1 || ipv6PrefixLength > 128) {
-      throw ArgumentError.value(
-        ipv6PrefixLength,
-        'ipv6PrefixLength',
-        'Not a prefix length of an IPv6 address (1..128)',
-      );
-    }
-  }
+       ];
 
   /// The header the proxies put the client's address in.
   final String header;
-
-  /// How many bits of an IPv6 address say who the client is; 128 counts
-  /// every address by itself.
-  final int ipv6PrefixLength;
 
   final List<IpRange> _trusted;
 
@@ -107,12 +92,12 @@ final class TrustedProxyClientAddressResolver implements ClientAddressResolver {
 
   @override
   String? resolve(ServerHttpRequest request) {
-    final peer = _address(request.remoteAddress ?? '');
+    final peer = clientAddressBytes(request.remoteAddress ?? '');
     if (peer == null) {
       return request.remoteAddress;
     }
     if (_trusted.isEmpty || !_isTrusted(peer)) {
-      return _counted(peer);
+      return clientAddressText(peer);
     }
     var client = peer;
     final entries = [
@@ -120,10 +105,8 @@ final class TrustedProxyClientAddressResolver implements ClientAddressResolver {
         for (final part in value.split(','))
           if (part.trim().isNotEmpty) part.trim(),
     ];
-    // The walk compares whole addresses: a proxy is trusted by its own
-    // address, not by the network the client would be counted as.
     for (final entry in entries.reversed) {
-      final address = _address(entry);
+      final address = clientAddressBytes(entry);
       if (address == null) {
         break;
       }
@@ -132,49 +115,6 @@ final class TrustedProxyClientAddressResolver implements ClientAddressResolver {
         break;
       }
     }
-    return _counted(client);
-  }
-
-  // The bytes of an entry without its port or brackets; null when it is
-  // no address. An IPv4 address mapped into IPv6 is that IPv4 address.
-  static List<int>? _address(String entry) {
-    var text = entry;
-    if (text.startsWith('[')) {
-      final end = text.indexOf(']');
-      text = end < 0 ? text : text.substring(1, end);
-    } else if (text.indexOf(':') case final i
-        when i > 0 && text.lastIndexOf(':') == i) {
-      text = text.substring(0, i);
-    }
-    final bytes = parseIpAddress(text);
-    if (bytes != null &&
-        bytes.length == 16 &&
-        bytes.sublist(0, 10).every((b) => b == 0) &&
-        bytes[10] == 0xff &&
-        bytes[11] == 0xff) {
-      return bytes.sublist(12);
-    }
-    return bytes;
-  }
-
-  // What the address is counted as, in one spelling, so `2001:DB8::1`
-  // and `2001:db8:0:0:0:0:0:1` share a bucket: an IPv4 address as it
-  // is, an IPv6 address with the bits past the prefix zeroed.
-  String _counted(List<int> bytes) {
-    if (bytes.length == 4) {
-      return bytes.join('.');
-    }
-    final network = [
-      for (var i = 0; i < 16; i++)
-        switch (ipv6PrefixLength - i * 8) {
-          >= 8 => bytes[i],
-          <= 0 => 0,
-          final bits => bytes[i] & (0xff << (8 - bits)) & 0xff,
-        },
-    ];
-    return [
-      for (var i = 0; i < 16; i += 2)
-        ((network[i] << 8) | network[i + 1]).toRadixString(16),
-    ].join(':');
+    return clientAddressText(client);
   }
 }

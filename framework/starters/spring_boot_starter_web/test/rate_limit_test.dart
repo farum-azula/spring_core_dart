@@ -246,7 +246,6 @@ void main() {
     test('IPv6: ranges, brackets, ports and one spelling per address', () {
       final addresses = TrustedProxyClientAddressResolver(
         trustedProxies: ['2400:cb00::/32', '::1'],
-        ipv6PrefixLength: 128,
       );
       expect(addresses.isTrusted('2400:cb00:1234::1'), isTrue);
       expect(addresses.isTrusted('2400:cb01::1'), isFalse);
@@ -273,56 +272,100 @@ void main() {
       );
     });
 
-    test('an IPv6 client is its /64: the addresses of one share a key', () {
-      final addresses = TrustedProxyClientAddressResolver();
-      String? of(String peer) => addresses.resolve(_request(peer));
-      expect(of('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1:2:0:0:0:0');
-      expect(of('2001:db8:1:2::1'), '2001:db8:1:2:0:0:0:0');
-      expect(
-        of('[2001:DB8:1:2:ffff:ffff:ffff:ffff]:443'),
-        of('2001:db8:1:2::1'),
-      );
-      // Another /64, one bit away.
-      expect(of('2001:db8:1:3::1'), '2001:db8:1:3:0:0:0:0');
-      expect(of('2001:db8:1:2::1'), isNot(of('2001:db8:1:3::1')));
-    });
+    test(
+      'an IPv6 client is its /64: the addresses of one share a key',
+      () async {
+        final addresses = TrustedProxyClientAddressResolver();
+        Future<String> of(String peer) =>
+            _counted(addresses.resolve, peer: peer);
+        expect(
+          await of('2001:db8:1:2:aaaa:bbbb:cccc:dddd'),
+          '2001:db8:1:2:0:0:0:0',
+        );
+        expect(await of('2001:db8:1:2::1'), '2001:db8:1:2:0:0:0:0');
+        expect(
+          await of('[2001:DB8:1:2:ffff:ffff:ffff:ffff]:443'),
+          await of('2001:db8:1:2::1'),
+        );
+        // Another /64, one bit away.
+        expect(await of('2001:db8:1:3::1'), '2001:db8:1:3:0:0:0:0');
+        // The resolver itself gives the whole address.
+        expect(
+          addresses.resolve(_request('2001:DB8:1:2::1')),
+          '2001:db8:1:2:0:0:0:1',
+        );
+      },
+    );
 
     test('the prefix length: 128 is every address, others cut inside a '
-        'byte', () {
-      String? of(int prefix, String peer) => TrustedProxyClientAddressResolver(
-        ipv6PrefixLength: prefix,
-      ).resolve(_request(peer));
-      expect(of(128, '2001:db8:1:2::1'), '2001:db8:1:2:0:0:0:1');
-      expect(of(128, '2001:db8:1:2::2'), '2001:db8:1:2:0:0:0:2');
-      expect(of(56, '2001:db8:1:2ff:a::1'), '2001:db8:1:200:0:0:0:0');
-      expect(of(48, '2001:db8:1:2::1'), '2001:db8:1:0:0:0:0:0');
-      expect(of(60, '2001:db8:1:12f::1'), '2001:db8:1:120:0:0:0:0');
-      expect(of(1, 'ffff::1'), '8000:0:0:0:0:0:0:0');
-      expect(of(127, '2001:db8::3'), '2001:db8:0:0:0:0:0:2');
+        'byte', () async {
+      Future<String> of(int prefix, String address) =>
+          _counted((_) => address, ipv6PrefixLength: prefix);
+      expect(await of(128, '2001:db8:1:2::1'), '2001:db8:1:2:0:0:0:1');
+      expect(await of(128, '2001:db8:1:2::2'), '2001:db8:1:2:0:0:0:2');
+      expect(await of(56, '2001:db8:1:2ff:a::1'), '2001:db8:1:200:0:0:0:0');
+      expect(await of(48, '2001:db8:1:2::1'), '2001:db8:1:0:0:0:0:0');
+      expect(await of(60, '2001:db8:1:12f::1'), '2001:db8:1:120:0:0:0:0');
+      expect(await of(1, 'ffff::1'), '8000:0:0:0:0:0:0:0');
+      expect(await of(127, '2001:db8::3'), '2001:db8:0:0:0:0:0:2');
       for (final prefix in [0, -1, 129]) {
         expect(
-          () => TrustedProxyClientAddressResolver(ipv6PrefixLength: prefix),
+          () => RequestRateLimiter(
+            store: InMemoryRateLimitStore(),
+            addresses: TrustedProxyClientAddressResolver(),
+            ipv6PrefixLength: prefix,
+          ),
           throwsArgumentError,
         );
       }
     });
 
-    test('IPv4 addresses, mapped into IPv6 too, are counted whole', () {
+    test('IPv4 addresses, mapped into IPv6 too, are counted whole', () async {
       for (final prefix in [1, 64, 128]) {
-        final addresses = TrustedProxyClientAddressResolver(
-          ipv6PrefixLength: prefix,
-        );
-        expect(addresses.resolve(_request('198.51.100.7')), '198.51.100.7');
-        expect(addresses.resolve(_request('198.51.100.8')), '198.51.100.8');
-        expect(
-          addresses.resolve(_request('::ffff:198.51.100.7')),
-          '198.51.100.7',
-        );
-        expect(
-          addresses.resolve(_request('[::ffff:198.51.100.8]:4711')),
-          '198.51.100.8',
-        );
+        Future<String> of(String address) =>
+            _counted((_) => address, ipv6PrefixLength: prefix);
+        expect(await of('198.51.100.7'), '198.51.100.7');
+        expect(await of('198.51.100.8'), '198.51.100.8');
+        expect(await of('::ffff:198.51.100.7'), '198.51.100.7');
+        expect(await of('[::ffff:198.51.100.8]:4711'), '198.51.100.8');
       }
+    });
+
+    test('what any resolver returns is counted in one spelling', () async {
+      Future<String> of(String? address) => _counted((_) => address);
+      expect(await of('[2001:DB8:1:2::1]:443'), '2001:db8:1:2:0:0:0:0');
+      expect(await of('2001:db8:1:2:aaaa::1'), '2001:db8:1:2:0:0:0:0');
+      expect(await of('198.51.100.7:55123'), '198.51.100.7');
+      expect(await of(' 198.51.100.7 '), '198.51.100.7');
+      expect(await of('::ffff:198.51.100.7'), '198.51.100.7');
+      // No address: counted as it is, a client of its own.
+      expect(await of('unknown'), 'unknown');
+      expect(await of('198.51.100.7, 10.0.0.1'), '198.51.100.7, 10.0.0.1');
+      expect(await of(null), 'unknown');
+    });
+
+    test('two spellings of one client share its bucket', () async {
+      final spellings = ['[2001:DB8:1:2::1]:443', '2001:db8:1:2:0:0:0:7'];
+      var next = 0;
+      final limiter = RequestRateLimiter(
+        store: InMemoryRateLimitStore(),
+        addresses: _Resolver((_) => spellings[next++]),
+        headers: false,
+      );
+      final rule = RateLimitRule(
+        name: 'r',
+        key: 'ip',
+        limit: RateLimit.parse('1/1m'),
+      );
+      await limiter.acquire(_request('203.0.113.9'), MockServerHttpResponse(), [
+        rule,
+      ]);
+      await expectLater(
+        limiter.acquire(_request('203.0.113.9'), MockServerHttpResponse(), [
+          rule,
+        ]),
+        throwsA(isA<TooManyRequestsException>()),
+      );
     });
 
     test('the trusted proxies are compared by their whole address', () {
@@ -330,14 +373,14 @@ void main() {
       final addresses = TrustedProxyClientAddressResolver(
         trustedProxies: ['2001:db8:1:2::1'],
       );
-      // From the proxy: the forwarded client, as its /64.
+      // From the proxy: the forwarded client.
       expect(
         addresses.resolve(
           _request('2001:db8:1:2::1', {
             'X-Forwarded-For': '2001:db8:9:9:1:2:3:4',
           }),
         ),
-        '2001:db8:9:9:0:0:0:0',
+        '2001:db8:9:9:1:2:3:4',
       );
       // From its neighbour in the same /64: not trusted, the header is
       // not read.
@@ -347,7 +390,7 @@ void main() {
             'X-Forwarded-For': '2001:db8:9:9:1:2:3:4',
           }),
         ),
-        '2001:db8:1:2:0:0:0:0',
+        '2001:db8:1:2:0:0:0:2',
       );
       // A forwarded entry in the proxy's /64 that is not the proxy ends
       // the walk: it is the client.
@@ -357,7 +400,7 @@ void main() {
             'X-Forwarded-For': '203.0.113.5, 2001:db8:1:2::2',
           }),
         ),
-        '2001:db8:1:2:0:0:0:0',
+        '2001:db8:1:2:0:0:0:2',
       );
       expect(addresses.isTrusted('2001:db8:1:2::1'), isTrue);
       expect(addresses.isTrusted('2001:db8:1:2::2'), isFalse);
@@ -1005,6 +1048,23 @@ void main() {
       expect('$failure', contains('spring.web.rate-limit.hash-secret'));
     });
 
+    test('a prefix length outside 1..128 stops the start, also with a '
+        'resolver of the application', () async {
+      for (final beans in [
+        <BeanModule>[],
+        [_ownResolver],
+      ]) {
+        final failure = await _runner([
+          'spring.web.rate-limit.ipv6-prefix-length=129',
+          ..._rule(0, {'limit': '5/1m'}),
+        ], beans: beans).runAsync((context) async => context.startupFailure);
+        expect(
+          '$failure',
+          contains('spring.web.rate-limit.ipv6-prefix-length=129'),
+        );
+      }
+    });
+
     test('a very long value is stored as its digest', () async {
       await _runner(
         [
@@ -1448,4 +1508,41 @@ final class _TenantResolver implements RateLimitKeyResolver {
         final tenant? => RateLimitSubject('tenant', tenant),
         null => null,
       };
+}
+
+// A resolver of the application's.
+final class _Resolver implements ClientAddressResolver {
+  _Resolver(this._resolve);
+
+  final String? Function(ServerHttpRequest request) _resolve;
+
+  @override
+  String? resolve(ServerHttpRequest request) => _resolve(request);
+}
+
+final _ownResolver = BeanModule('ownResolver', [
+  BeanDefinition<_Resolver>(
+    name: 'ownResolver',
+    types: const [_Resolver, ClientAddressResolver],
+    create: (_) => _Resolver((request) => request.remoteAddress),
+  ),
+]);
+
+// Who the limiter counts a request from [peer] as, when [resolve] names
+// the client: the value of the key of an `ip` rule.
+Future<String> _counted(
+  String? Function(ServerHttpRequest request) resolve, {
+  int ipv6PrefixLength = 64,
+  String peer = '203.0.113.9',
+}) async {
+  final store = _RecordingStore();
+  await RequestRateLimiter(
+    store: store,
+    addresses: _Resolver(resolve),
+    ipv6PrefixLength: ipv6PrefixLength,
+    headers: false,
+  ).acquire(_request(peer), MockServerHttpResponse(), [
+    RateLimitRule(name: 'r', key: 'ip', limit: RateLimit.parse('100/1m')),
+  ]);
+  return store.keys.single.substring('r:ip:'.length);
 }

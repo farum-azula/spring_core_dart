@@ -1228,6 +1228,25 @@ another address of it for every request. `2001:db8:1:2::1` and
 itself). IPv4 addresses are counted whole, and the trusted proxies are
 compared by their whole address.
 
+A front end that names the client another way gets a
+`ClientAddressResolver` bean of the application's. Whatever it returns,
+the limiter counts in one spelling, as it counts the default's: without a
+port or brackets, an IPv4 address mapped into IPv6 as that IPv4 address,
+an IPv6 address by its network. A value that is no address is counted as
+it is, a client of its own, so return one address, not a list:
+
+```dart
+// Behind a gateway whose addresses are not known, which is the only way
+// in and writes the client's address in a header of its own, in place of
+// any the client sent.
+@Component()
+class GatewayAddress implements ClientAddressResolver {
+  @override
+  String? resolve(ServerHttpRequest request) =>
+      request.headers['X-Gateway-Client'];
+}
+```
+
 **The store** of the buckets is one interface, `RateLimitStore`, with one
 atomic operation. The default is the most specific the application has:
 
