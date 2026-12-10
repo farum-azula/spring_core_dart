@@ -113,6 +113,12 @@ int parseDataSize(String value) {
 /// set (for example the app's documents directory in Flutter), else
 /// against the working directory. Files are not written on the web.
 ///
+/// In a pool of isolates (the web server's `server.isolates.*`) each
+/// isolate other than the first writes a file named after it, as its
+/// lines name it (`%t`): `logs/shop-isolate-1.log`, `logs/shop-isolate-2.log`
+/// next to the first isolate's `logs/shop.log`; with [asyncEnabled] the
+/// one log isolate writes `logs/shop.log` for all of them.
+///
 /// With [asyncEnabled] (`logging.async.enabled`) the console and the file
 /// are written later and in batches, off the logging call: by one log
 /// isolate per process where `Isolate.spawn` exists, on the next turn of
@@ -174,8 +180,10 @@ final class LoggingSystem {
   /// ```
   String? fileDirectory;
 
-  /// The log file set up from `logging.file.*`; `null` when no file is
-  /// configured, on the web, when `logging.pattern.file` is empty, when
+  /// The log file set up from `logging.file.*`, in an isolate of a pool
+  /// other than the first the one named after it
+  /// (`logs/shop-isolate-2.log` for `logs/shop.log`); `null` when no file
+  /// is configured, on the web, when `logging.pattern.file` is empty, when
   /// the file cannot be opened, and while [asyncEnabled] has the log
   /// isolate write it.
   FileAppender? get file => _file;
@@ -748,9 +756,10 @@ final class LoggingSystem {
   Encoding _fileEncoding = utf8;
 
   void _openFile(FileOutputSettings settings) {
+    final path = _fileOfThisIsolate(settings.path);
     try {
       _file = FileAppender(
-        settings.path,
+        path,
         pattern: _filePattern,
         encoding: _fileEncoding,
         maxFileSize: settings.maxFileSize,
@@ -764,10 +773,28 @@ final class LoggingSystem {
       // reports that its file appender did not start, and the
       // application starts without the file.
       _log.error(
-        'Cannot open the log file ${settings.path} (logging goes on without '
-        'it): $error',
+        'Cannot open the log file $path (logging goes on without it): $error',
       );
     }
+  }
+
+  // The file this isolate writes on the logging call: the configured one
+  // in the application's first isolate, one named after the isolate in
+  // the others of a pool (`shop-isolate-2.log` for `shop.log`). Each
+  // rolls its file over on its own count of bytes, which holds only while
+  // it is the one writer of the file. The log isolate of asyncEnabled
+  // writes the configured file for all of them.
+  static String _fileOfThisIsolate(String path) {
+    final isolate = IsolateInfo.current;
+    if (isolate.primary) {
+      return path;
+    }
+    final name = path.lastIndexOf(RegExp(r'[/\\]')) + 1;
+    final extension = path.lastIndexOf('.');
+    return extension > name
+        ? '${path.substring(0, extension)}-${isolate.name}'
+              '${path.substring(extension)}'
+        : '$path-${isolate.name}';
   }
 
   String _resolve(String location) {

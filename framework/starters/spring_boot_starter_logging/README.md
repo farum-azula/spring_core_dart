@@ -321,12 +321,16 @@ with `spring.log` in it) turns on a `FileAppender`:
 - Each write starts at the file's current end, so the lines another
   writer of the file appended in the meantime stay (Dart opens a file at
   its end once, without `O_APPEND`).
-- A pool of isolates (`server.isolates.*` of the web starter) with
-  `logging.async.enabled` off has one file appender per isolate on the same
-  file: each rolls the file over on its own count of bytes, so a roll-over
-  of one moves the file another is still writing, and the archives shift
-  more than once. With a pool, turn `logging.async.enabled` on: the one log
-  isolate writes the file for all of them
+- In a pool of isolates (`server.isolates.*` of the web starter) with
+  `logging.async.enabled` off, each isolate other than the first writes a
+  file of its own, named after the isolate as its lines name it (`%t`):
+  `logs/shop.log` for `main`, `logs/shop-isolate-1.log`,
+  `logs/shop-isolate-2.log`, and so on for the others
+  (`LoggingSystem.instance.file` in each). Each file rolls over
+  (`shop-isolate-1.log.1`), keeps `max-history` files and stays under
+  `total-size-cap` on its own, since only the one writer of a file can
+  count its bytes. With `logging.async.enabled` on, the one log isolate
+  writes `logs/shop.log` for all of them
   ([Writing off the logging call](#writing-off-the-logging-call)).
 
 Relative locations are resolved against

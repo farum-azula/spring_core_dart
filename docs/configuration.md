@@ -1687,7 +1687,7 @@ The levels are `trace`, `debug`, `info`, `warn` (or `warning`), `error`
 | `logging.buffer.enabled` | bool | `true` | The in-memory `LogBuffer` |
 | `logging.buffer.capacity` | int | `1000` | How many records the buffer keeps |
 | `logging.threshold.console` / `.file` / `.buffer` | level | `trace` | The lowest level each output takes |
-| `logging.file.name` | path | — | The log file; `${LOG_FILE}` in patterns |
+| `logging.file.name` | path | — | The log file; `${LOG_FILE}` in patterns. In a `server.isolates.*` pool with `logging.async.enabled` off, the isolates other than the first write files named after them (`logs/shop-isolate-1.log` for `logs/shop.log`) |
 | `logging.file.path` | directory | — | Writes `<dir>/spring.log` when no name is set; `${LOG_PATH}` in patterns |
 | `logging.charset.file` | charset | UTF-8 | The file's encoding. `logging.charset.console` is only checked |
 | `logging.file.rolling-policy.max-file-size` | data size | `10MB` | The size at which the file rolls over to `.1`, `.2`, … |
