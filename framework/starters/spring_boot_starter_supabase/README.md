@@ -136,7 +136,7 @@ spring:
 | `spring.supabase.db.schema` | string | the API's (`public`) | The schema the REST API reads and writes (`Accept-Profile` / `Content-Profile`) |
 | `spring.supabase.db.max-rows` | int | `1000` | The most rows the REST API returns in one answer (the project's "Max rows"); an answer that long is read on in further calls |
 | `spring.supabase.auth.enabled` | bool | `true` | Whether the starter plugs Supabase Auth into Spring Security: the server's defaults, and the `supabaseAuth` and `supabaseAuthAdmin` (on a server only) beans |
-| `spring.supabase.auth.redirect-urls` | list | empty | The addresses a login through a provider, a magic link or a password reset may come back to; the first is the default. Any other `redirectTo` is refused before a request is made |
+| `spring.supabase.auth.redirect-urls` | list | empty | The addresses a login through a provider or the link of an email (a magic link, a sign-up's confirmation, a password reset, an email change) may come back to; the first is the default. Any other `redirectTo` is refused before a request is made |
 | `spring.supabase.auth.issuer` | string | `<url>/auth/v1` | The issuer of the project's tokens (their `iss`) |
 | `spring.supabase.auth.jwt-secret` | string | none | The legacy JWT secret of a project that still signs with HS256. Server only: with it tokens can be forged for any user |
 | `spring.supabase.auth.persist-session` | bool | `true` | Whether the session is kept across restarts, in the application's `SecretStore` (in memory without one) |
@@ -1003,19 +1003,81 @@ await auth.logout();
 
 | Method | What it does |
 |---|---|
-| `signUp(password:, email: / phone:, data:, redirectTo:)` | Creates a user. The signed-in user, or `null` while the address is to be confirmed |
+| `signUp(password:, email: / phone:, data:, redirectTo:)` | Creates a user: signed in, or a confirmation first (a `SupabaseSignInResult`, below) |
 | `signInWithPassword(password:, email: / phone:)` | Email or phone and password |
 | `signInWithOtp(email: / phone:, createUser:, redirectTo:)` | Sends a one-time code or a magic link; nobody is signed in yet |
-| `verifyOtp(token:, type:, email: / phone:)` | Signs in with the code (`SupabaseOtpType`) |
+| `verifyOtp(token:, type:, email: / phone:)` | Signs in with the code (`SupabaseOtpType`); a `SupabaseSignInResult` |
 | `signInWithIdToken(provider:, idToken:, accessToken:, nonce:)` | The ID token of a provider's own SDK (native Google or Apple) |
 | `signInWithProvider(provider, scopes:, redirectTo:, queryParameters:)` | Opens the provider's page in the application's `AuthorizationWindow` and exchanges the code (PKCE) |
-| `authorizationUrl(provider, …)`, then `completeSignIn(redirect)` | The same for an application that opens the browser itself |
+| `authorizationUrl(provider, …)`, then `completeSignIn(redirect)` | The same for an application that opens the browser itself; `completeSignIn` also finishes the links of the emails (a `SupabaseSignInResult`) |
 | `exchangeCode(code)` | Exchanges the code of the login that waits |
 | `resetPassword(email, redirectTo:)` | Sends the email; `completeSignIn` signs in, `updateUser(password:)` sets the password |
-| `updateUser(email:, password:, data:)`, `reloadUser()` | Changes or reads again the signed-in user |
+| `updateUser(email:, password:, data:, redirectTo:)`, `reloadUser()` | Changes or reads again the signed-in user; a new email is confirmed first (below) |
 | `refreshSession()`, `accessToken()` | A new pair of tokens now; a token that is not about to expire |
 | `restore()` | The session of the last run (it runs by itself at startup) |
 | `logout(scope:)` | `local` (default), `global` or `others` (`SupabaseLogoutScope`) |
+
+**Signed in, or a confirmation first.** `signUp`, `verifyOtp` and
+`completeSignIn` complete with a `SupabaseSignInResult`, a sealed class of
+two: the signed-in user (a `SupabaseAuthenticationToken`), or a
+`SupabaseConfirmationRequired` while Auth waits for a confirmation, its
+`confirmation` saying which: `SupabaseConfirmation.signUp`, the address or
+the phone of a new account, or `SupabaseConfirmation.emailChange`, the other
+address of an email change. A `switch` over the result covers both, or does
+not compile:
+
+```dart
+@Service()
+class Registration {
+  Registration(this.auth);
+
+  final SupabaseAuth auth;
+
+  Future<String> join(String email, String password) async {
+    switch (await auth.signUp(email: email, password: password)) {
+      case SupabaseAuthenticationToken(:final principal):
+        return 'Welcome, ${principal.email}';
+      case SupabaseConfirmationRequired():
+        return 'Open the link we sent to $email';
+    }
+  }
+}
+```
+
+**An email change** (`updateUser(email:)`) is made once it is confirmed.
+With the project's secure email change (Supabase's default) the old address
+and the new one each get a link and a code. The first of the two to come
+back gives a `SupabaseConfirmationRequired` of
+`SupabaseConfirmation.emailChange`, and the session stays as it was; the
+second signs the user in with the new address. A code is checked by
+`verifyOtp` (`SupabaseOtpType.emailChange`, with the address it was sent
+to); a link comes back to `redirectTo` (one of `redirect-urls`, the first
+by default) and is finished by `completeSignIn`, with PKCE as every link of
+an email:
+
+```dart
+@Service()
+class EmailChange {
+  EmailChange(this.auth);
+
+  final SupabaseAuth auth;
+
+  Future<SupabaseUser> start(String email) => auth.updateUser(email: email);
+
+  Future<String> confirm(String address, String code) async {
+    switch (await auth.verifyOtp(
+      email: address,
+      token: code,
+      type: SupabaseOtpType.emailChange,
+    )) {
+      case SupabaseAuthenticationToken():
+        return 'Your address is ${auth.user?.email}';
+      case SupabaseConfirmationRequired():
+        return 'Now the code sent to the other address';
+    }
+  }
+}
+```
 
 - **One login.** The signed-in user is Spring Security's: a
   `SupabaseAuthenticationToken` in the `SecurityContextHolder` (its name
@@ -1041,7 +1103,8 @@ await auth.logout();
   leaves the application; for `authorizationUrl` and the email links it
   waits in the `SecretStore`, so the application may be restarted in
   between. One login waits at a time. An email asked for (`signUp`,
-  `signInWithOtp`, `resetPassword`) keeps its verifier after a failure of
+  `signInWithOtp`, `resetPassword`, `updateUser(email:)`) keeps its
+  verifier after a failure of
   Auth itself or no answer at all, since the email may be on its way;
   only a refusal forgets it.
 - **Logout** never depends on the network: the user is signed out here
@@ -1058,9 +1121,9 @@ await auth.logout();
   successful answer that is no answer of Auth, such as a page that
   answered in its place or a body cut short; nobody is signed out because
   of it, and its message names the call, the status, the `Content-Type`
-  and the size, never what the body holds). `signUp` returns null, "confirm
-  your address", only for the user to confirm: an answer with neither a
-  session nor a user fails. A `SupabaseAuthErrorTranslator` bean gives an error code of
+  and the size, never what the body holds). `signUp` gives a
+  `SupabaseConfirmationRequired` only for the user to confirm: an answer
+  with neither a session nor a user fails. A `SupabaseAuthErrorTranslator` bean gives an error code of
   your project an exception of its own. No answer at all is a
   `SupabaseUnavailableException`. No token, password or code is ever in a
   message or a log.

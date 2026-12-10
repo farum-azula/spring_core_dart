@@ -114,8 +114,9 @@ class SupabaseAuthProperties {
   /// application `SupabaseAuth` signs users in.
   bool enabled = true;
 
-  /// The addresses a login through a provider, a magic link or a password
-  /// reset may come back to. A redirect to any other address is refused
+  /// The addresses a login through a provider or the link of an email (a
+  /// magic link, a sign-up's confirmation, a password reset, an email
+  /// change) may come back to. A redirect to any other address is refused
   /// before the request is made. The first one is the default.
   List<String> redirectUrls = [];
 

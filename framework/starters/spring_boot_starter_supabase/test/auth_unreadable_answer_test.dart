@@ -119,7 +119,7 @@ void main() {
       final auth = harness.auth();
       expect(
         await auth.signUp(email: 'ada@example.com', password: 'correct horse'),
-        isNull,
+        const SupabaseConfirmationRequired(SupabaseConfirmation.signUp),
       );
       expect(await storedVerifier(), isNotNull);
     });

@@ -3,6 +3,8 @@ import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter
 import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart'
     show
         SupabaseAuth,
+        SupabaseAuthenticationToken,
+        SupabaseConfirmationRequired,
         SupabaseUnavailableException,
         SupabaseWeakPasswordException;
 
@@ -30,15 +32,19 @@ class _LoginPageState extends SpringState<LoginPage, (SupabaseAuth,)> {
     if (!_signUp) {
       return auth.signInWithPassword(email: email, password: password);
     }
-    final user = await auth.signUp(email: email, password: password);
-    // A project that confirms addresses signs nobody in yet.
-    if (user == null && mounted) {
-      setState(() {
-        _notice = 'Open the link we sent to $email, then sign in.';
-        _signUp = false;
-      });
+    switch (await auth.signUp(email: email, password: password)) {
+      case final SupabaseAuthenticationToken signedIn:
+        return signedIn;
+      case SupabaseConfirmationRequired():
+        // A project that confirms addresses signs nobody in yet.
+        if (mounted) {
+          setState(() {
+            _notice = 'Open the link we sent to $email, then sign in.';
+            _signUp = false;
+          });
+        }
+        return null;
     }
-    return user;
   }
 
   static String _message(BuildContext context, Object failure) =>

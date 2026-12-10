@@ -7129,7 +7129,7 @@ spring.supabase.cache.shared=catalog
 | `spring.supabase.db.schema` | string | the API's (`public`) | The schema the REST API reads and writes |
 | `spring.supabase.db.max-rows` | int | `1000` | The most rows the REST API returns in one answer (the project's "Max rows"); an answer that long is read on in further calls |
 | `spring.supabase.auth.enabled` | bool | `true` | Whether Supabase Auth is plugged into Spring Security: the resource server's defaults on a server, the `supabaseAuth` bean, and on a server (`ModulePlatform.server`: never in a Flutter app or a browser build) the `supabaseAuthAdmin` bean |
-| `spring.supabase.auth.redirect-urls` | list | empty | Where a login through a provider, a magic link or a password reset may come back to; the first is the default, any other address is refused |
+| `spring.supabase.auth.redirect-urls` | list | empty | Where a login through a provider or the link of an email (a magic link, a sign-up's confirmation, a password reset, an email change) may come back to; the first is the default, any other address is refused |
 | `spring.supabase.auth.issuer` | string | `<url>/auth/v1` | The issuer of the project's tokens |
 | `spring.supabase.auth.jwt-secret` | string | none | The legacy JWT secret of a project that signs with HS256; it becomes the default of `…resourceserver.jwt.secret-key`. Server only: in a Flutter app it is warned about at startup |
 | `spring.supabase.auth.persist-session` | bool | `true` | Keeps the session across restarts, in the application's `SecretStore` |

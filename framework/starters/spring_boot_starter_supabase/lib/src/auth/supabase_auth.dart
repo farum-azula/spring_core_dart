@@ -243,22 +243,28 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
   /// Creates a user with an [email] or a [phone] and a [password], with
   /// [data] as their `user_metadata`.
   ///
-  /// Completes with the signed-in user when the project confirms new
-  /// users by itself, else with `null`: nobody is signed in until the
-  /// address is confirmed (the link of the email comes back to
-  /// [redirectTo] and is finished by [completeSignIn]; a code is checked
-  /// by [verifyOtp]). Auth answers the same for an address that is taken,
-  /// so that nobody learns who has an account.
+  /// Completes with the signed-in user (a [SupabaseAuthenticationToken])
+  /// when the project confirms new users by itself, else with a
+  /// [SupabaseConfirmationRequired] of [SupabaseConfirmation.signUp]:
+  /// nobody is signed in until the address is confirmed (the link of the
+  /// email comes back to [redirectTo] and is finished by
+  /// [completeSignIn]; a code is checked by [verifyOtp]). Auth answers the
+  /// same for an address that is taken, so that nobody learns who has an
+  /// account.
   ///
   /// ```dart
-  /// final signedIn = await auth.signUp(
+  /// switch (await auth.signUp(
   ///   email: 'ada@example.com',
   ///   password: password,
   ///   data: {'name': 'Ada'},
-  /// );
-  /// if (signedIn == null) showMessage('Check your inbox');
+  /// )) {
+  ///   case SupabaseAuthenticationToken():
+  ///     openHome();
+  ///   case SupabaseConfirmationRequired():
+  ///     showMessage('Check your inbox');
+  /// }
   /// ```
-  Future<SupabaseAuthenticationToken?> signUp({
+  Future<SupabaseSignInResult> signUp({
     required String password,
     String? email,
     String? phone,
@@ -305,7 +311,7 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
         );
       }
       // The address is to be confirmed first.
-      return null;
+      return const SupabaseConfirmationRequired(SupabaseConfirmation.signUp);
     }
     final session = _sessionOf(json);
     // Signed in at once: no link will come back for this verifier.
@@ -376,8 +382,12 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
   /// Signs in with the one-time code [token] that was sent to an [email]
   /// or a [phone]; [type] says what the code was sent for.
   ///
-  /// Throws a `BadCredentialsException` when the code is wrong or too
-  /// old.
+  /// Completes with the signed-in user (a [SupabaseAuthenticationToken]),
+  /// or, for the first of the two codes of an email change that both
+  /// addresses confirm (Supabase's default), with a
+  /// [SupabaseConfirmationRequired] of [SupabaseConfirmation.emailChange]:
+  /// the code sent to the other address is still to come. Throws a
+  /// `BadCredentialsException` when the code is wrong or too old.
   ///
   /// ```dart
   /// await auth.signInWithOtp(email: email);
@@ -387,8 +397,20 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
   ///   token: code,
   ///   type: SupabaseOtpType.email,
   /// );
+  ///
+  /// // An email change: each address gets a code.
+  /// switch (await auth.verifyOtp(
+  ///   email: address,
+  ///   token: code,
+  ///   type: SupabaseOtpType.emailChange,
+  /// )) {
+  ///   case SupabaseAuthenticationToken():
+  ///     showMessage('The address is changed');
+  ///   case SupabaseConfirmationRequired():
+  ///     showMessage('Now the code sent to the other address');
+  /// }
   /// ```
-  Future<SupabaseAuthenticationToken> verifyOtp({
+  Future<SupabaseSignInResult> verifyOtp({
     required String token,
     required SupabaseOtpType type,
     String? email,
@@ -403,6 +425,16 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
       bearer: _anonKey,
       secrets: [token],
     );
+    if (type == SupabaseOtpType.emailChange &&
+        json['access_token'] == null &&
+        json['msg'] is String) {
+      // The first of the two codes of an email change: Auth answers its
+      // message, and the session comes with the code of the other
+      // address.
+      return const SupabaseConfirmationRequired(
+        SupabaseConfirmation.emailChange,
+      );
+    }
     return await _signedIn(_sessionOf(json));
   }
 
@@ -528,10 +560,16 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
   /// The redirect must be the address the login asked for (the same
   /// scheme, host, port and path) and carry a `code`; the code is
   /// exchanged with the verifier kept since the login started, which is
-  /// used once. Throws an `AuthenticationException` when no login waits,
+  /// used once, and the signed-in user (a [SupabaseAuthenticationToken])
+  /// is the result. The first of the two links of an email change that
+  /// both addresses confirm (`updateUser(email: ...)`, Supabase's
+  /// default) comes back with Auth's message and no code: the result is
+  /// a [SupabaseConfirmationRequired] of
+  /// [SupabaseConfirmation.emailChange], and the verifier waits for the
+  /// other link. Throws an `AuthenticationException` when no login waits,
   /// when the address is another one (the waiting login stays), when it
   /// carries an `error`, or when Auth refuses the code.
-  Future<SupabaseAuthenticationToken> completeSignIn(Uri redirect) async {
+  Future<SupabaseSignInResult> completeSignIn(Uri redirect) async {
     final pkce = await _readPkce();
     final asked = pkce?.redirectTo;
     if (pkce == null || asked == null) {
@@ -548,9 +586,31 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
         '(${_address(expected)})',
       );
     }
+    if (_confirmsOneOfTwo(redirect)) {
+      return const SupabaseConfirmationRequired(
+        SupabaseConfirmation.emailChange,
+      );
+    }
     // From here the verifier is spent, whatever the redirect carries.
     await _clearPkce(pkce);
     return await _exchange(_codeOf(redirect, expected), pkce.verifier);
+  }
+
+  // Auth's redirect after the first of the two links of an email change:
+  // its message, neither a code nor an error. The code comes with the
+  // other link.
+  static bool _confirmsOneOfTwo(Uri redirect) {
+    final parameters = {
+      ..._fragmentParameters(redirect),
+      for (final MapEntry(:key, :value)
+          in (_query(redirect) ?? const <String, List<String>>{}).entries)
+        if (value.isNotEmpty) key: value.first,
+    };
+    bool has(String name) => parameters[name]?.isNotEmpty ?? false;
+    return has('message') &&
+        !has('code') &&
+        !has('error') &&
+        !has('error_code');
   }
 
   /// Exchanges the authorization [code] of the login that waits (see
@@ -592,10 +652,18 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
     }
   }
 
-  /// Changes the signed-in user: their [email] (Auth confirms the new
-  /// address first), their [password], or [data], merged into their
-  /// `user_metadata`. Completes with the user as Auth has them now, who
-  /// is also the new [user].
+  /// Changes the signed-in user: their [email], their [password], or
+  /// [data], merged into their `user_metadata`. Completes with the user as
+  /// Auth has them now, who is also the new [user].
+  ///
+  /// A new [email] is confirmed first, by a link or a code; with the
+  /// project's secure email change (Supabase's default) the old address
+  /// and the new one each get one, and both confirm. A link comes back to
+  /// [redirectTo] and is finished by [completeSignIn], a code is checked
+  /// by [verifyOtp] (`SupabaseOtpType.emailChange`): the first of the two
+  /// gives a [SupabaseConfirmationRequired], the second the user signed in
+  /// with the new address. As for [signUp], the verifier of the links
+  /// waits in the `SecretStore`, and this login replaces one that waited.
   ///
   /// Throws an `AuthenticationCredentialsNotFoundException` when nobody
   /// is signed in.
@@ -603,18 +671,41 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
     String? email,
     String? password,
     Map<String, Object?>? data,
+    String? redirectTo,
   }) async {
     if (email == null && password == null && data == null) {
       throw ArgumentError('updateUser needs an email, a password or data');
     }
+    if (email == null && redirectTo != null) {
+      throw ArgumentError.value(
+        redirectTo,
+        'redirectTo',
+        'is where the links of an email change come back: give it with an '
+            'email',
+      );
+    }
     if (password != null) {
       _secret(password, 'password');
     }
-    final json = await _asUser(
-      HttpMethod.put,
-      json: {'email': ?email, 'password': ?password, 'data': ?data},
-      secrets: [password],
-    );
+    final redirect = email == null ? null : _redirect(redirectTo);
+    final pkce = email == null ? null : await _startPkce(redirect);
+    final Map<String, Object?> json;
+    try {
+      json = await _asUser(
+        HttpMethod.put,
+        query: [if (redirect != null) MapEntry('redirect_to', redirect)],
+        json: {
+          'email': ?email,
+          'password': ?password,
+          'data': ?data,
+          ...?_challenge(pkce),
+        },
+        secrets: [password],
+      );
+    } on AuthenticationException catch (failure) {
+      await _clearPkceWhenRefused(failure, pkce);
+      rethrow;
+    }
     return await _userChanged(json);
   }
 
@@ -876,6 +967,7 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
   // expire.
   Future<Map<String, Object?>> _asUser(
     HttpMethod method, {
+    Iterable<MapEntry<String, String>> query = const [],
     Object? json,
     Iterable<String?> secrets = const [],
   }) async {
@@ -888,6 +980,7 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
       SupabaseService.auth,
       method,
       '/user',
+      query: query,
       json: json,
       bearer: token,
     );

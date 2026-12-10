@@ -26,6 +26,55 @@ final class SupabaseAccessToken implements OAuth2Token {
       '${expiresAt?.toIso8601String()})';
 }
 
+/// What a step of signing in came to: the user is signed in (a
+/// [SupabaseAuthenticationToken]), or Auth waits for a confirmation first
+/// (a [SupabaseConfirmationRequired]). `signUp`, `verifyOtp` and
+/// `completeSignIn` of `SupabaseAuth` give one; a `switch` over it covers
+/// both, or does not compile.
+///
+/// ```dart
+/// switch (await auth.signUp(email: email, password: password)) {
+///   case SupabaseAuthenticationToken():
+///     // Signed in: the project confirms no address.
+///   case SupabaseConfirmationRequired():
+///     // The link or the code sent to the address confirms it.
+/// }
+/// ```
+sealed class SupabaseSignInResult {}
+
+/// Nobody is signed in yet: Auth waits for [confirmation].
+final class SupabaseConfirmationRequired implements SupabaseSignInResult {
+  /// Auth waits for [confirmation].
+  const SupabaseConfirmationRequired(this.confirmation);
+
+  /// What Auth waits for.
+  final SupabaseConfirmation confirmation;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SupabaseConfirmationRequired &&
+      other.confirmation == confirmation;
+
+  @override
+  int get hashCode => confirmation.hashCode;
+
+  @override
+  String toString() => 'SupabaseConfirmationRequired(${confirmation.name})';
+}
+
+/// A confirmation Auth waits for before it signs anyone in.
+enum SupabaseConfirmation {
+  /// A new account (`signUp`): the link or the code sent to its email
+  /// address or phone number confirms it.
+  signUp,
+
+  /// A change of email address (`updateUser(email: ...)`) that both
+  /// addresses confirm (the project's secure email change, Supabase's
+  /// default): one of them has, the link or the code sent to the other
+  /// one is still to come.
+  emailChange,
+}
+
 /// The `Authentication` of a user signed in through Supabase Auth: what
 /// `SupabaseAuth` puts into the `SecurityContextHolder`, so `@PreAuthorize`
 /// and everything else that reads the security context see the user.
@@ -44,7 +93,8 @@ final class SupabaseAccessToken implements OAuth2Token {
 /// ```
 ///
 /// Spring (Java): no counterpart; closest is `JwtAuthenticationToken`.
-final class SupabaseAuthenticationToken extends AbstractAuthenticationToken {
+final class SupabaseAuthenticationToken extends AbstractAuthenticationToken
+    implements SupabaseSignInResult {
   /// The authentication of [principal] holding the token [credentials].
   SupabaseAuthenticationToken(this.principal, this.credentials)
     : super(authoritiesOf(principal)) {

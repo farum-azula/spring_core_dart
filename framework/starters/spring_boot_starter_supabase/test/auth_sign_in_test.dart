@@ -479,7 +479,7 @@ void main() {
       expect(body['data'], {'name': 'Ada'});
       expect(body['code_challenge_method'], 's256');
       expect(body['code_challenge'], hasLength(43));
-      expect(authentication, isNotNull);
+      expect(authentication, isA<SupabaseAuthenticationToken>());
       expect(auth.isLoggedIn, isTrue);
       expect(
         harness.publisher.events.single,
@@ -499,7 +499,10 @@ void main() {
         password: 'correct horse',
       );
       await settle();
-      expect(authentication, isNull);
+      expect(
+        authentication,
+        const SupabaseConfirmationRequired(SupabaseConfirmation.signUp),
+      );
       expect(auth.isLoggedIn, isFalse);
       expect(harness.changes, isEmpty);
       expect(harness.publisher.events, isEmpty);
@@ -592,7 +595,7 @@ void main() {
         email: 'ada@example.com',
         token: '482913',
         type: SupabaseOtpType.email,
-      );
+      ) as SupabaseAuthenticationToken;
       final request = transport.requests.single;
       expectAnonCall(request, '$projectUrl/auth/v1/verify');
       expect(bodyOf(request), {

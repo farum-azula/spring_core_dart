@@ -77,7 +77,7 @@ void main() {
             password: password,
             data: {'name': 'Ada'},
           );
-          if (signedUp == null) {
+          if (signedUp is SupabaseConfirmationRequired) {
             // A project that confirms addresses first (not the local
             // stack): confirmed here, then the password signs in.
             final id = await project.userIdOf(email);
@@ -287,7 +287,7 @@ void main() {
             email: user.email,
             token: mail.code,
             type: SupabaseOtpType.email,
-          );
+          ) as SupabaseAuthenticationToken;
           expect(signedIn.name, user.id);
           expect((await app.auth.reloadUser()).email, user.email);
 
@@ -313,7 +313,7 @@ void main() {
             email: email,
             token: mail.code,
             type: SupabaseOtpType.email,
-          );
+          ) as SupabaseAuthenticationToken;
           project.deleteAtClose(signedIn.name);
           expect(signedIn.principal.email, email);
           expect(await project.admin.user(signedIn.name), isNotNull);
@@ -340,7 +340,9 @@ void main() {
           expect(redirect.queryParameters['code'], isNotEmpty);
           expect(app.auth.isLoggedIn, isFalse);
 
-          final signedIn = await app.auth.completeSignIn(redirect);
+          final signedIn = await app.auth.completeSignIn(
+            redirect,
+          ) as SupabaseAuthenticationToken;
           expect(signedIn.name, user.id);
           expect((await app.auth.reloadUser()).id, user.id);
           // The verifier is spent.
@@ -392,7 +394,9 @@ void main() {
           final mail = await mails.next(user.email);
           expect(mail.link.queryParameters['type'], 'recovery');
 
-          final signedIn = await app.auth.completeSignIn(await mail.follow());
+          final signedIn = await app.auth.completeSignIn(
+            await mail.follow(),
+          ) as SupabaseAuthenticationToken;
           expect(signedIn.name, user.id);
 
           final password = Stack.unique('Reset-');

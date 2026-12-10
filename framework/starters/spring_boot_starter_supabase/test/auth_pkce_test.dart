@@ -222,7 +222,7 @@ void main() {
           .respond(200, json: sessionJson());
       final authentication = await auth.completeSignIn(
         Uri.parse('$_callback?code=auth-code-1'),
-      );
+      ) as SupabaseAuthenticationToken;
       await settle();
       final request = transport.requests.single;
       expect('${request.url}', '$projectUrl$_exchange');
