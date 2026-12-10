@@ -197,7 +197,8 @@ class Cacheable { const Cacheable(); }
       expect(starter, contains(r'class_$CachedProxy'));
       expect(starter, isNot(contains(r'_$LookAlikeProxy')));
       expect(starter, isNot(contains(r'_$MailProxy')));
-    });
+      // Four builds, as above.
+    }, timeout: const Timeout.factor(4));
   });
 
   group('subclass proxies', () {
