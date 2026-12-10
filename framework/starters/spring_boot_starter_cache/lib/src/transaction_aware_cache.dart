@@ -117,7 +117,9 @@ final class TransactionAwareCachePostProcessor
 /// A write made when the transaction ends that fails goes to
 /// [errorHandler]; without one, or when it throws, the error is logged to
 /// `spring.cache`: the transaction has ended, there is no caller left to
-/// fail, and the other listeners of its end still run.
+/// fail, and the other listeners of its end still run. The log names the
+/// cache and the type of the key, never the key: a key may hold an e-mail
+/// address or a token.
 ///
 /// ```dart
 /// // A price corrected by hand inside a transaction: nobody reads it
@@ -508,7 +510,7 @@ sealed class _Write {
   _Write get undone;
 
   // Makes the write in the cache; an error goes to the error handler, or
-  // to the log.
+  // to the log, which names the type of the key, never the key.
   void make();
 
   void _make(
@@ -553,7 +555,7 @@ final class _Put extends _Write {
     () => cache.put(key, value),
     (handler, error, trace) =>
         handler.handleCachePutError(error, trace, cache, storedKey, value),
-    "put the entry of key '$storedKey'",
+    'put the entry with a key of type ${storedKey.runtimeType}',
   );
 }
 
@@ -571,7 +573,7 @@ final class _Evict extends _Write {
     () => cache.evict(key),
     (handler, error, trace) =>
         handler.handleCacheEvictError(error, trace, cache, storedKey),
-    "evict the entry of key '$storedKey'",
+    'evict the entry with a key of type ${storedKey.runtimeType}',
   );
 }
 

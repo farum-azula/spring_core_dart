@@ -96,8 +96,8 @@ class Books implements BookService {
 | Annotation | What it does |
 |---|---|
 | `@Cacheable('books')` | Returns the cached result when there is one; otherwise runs the method and stores the result. |
-| `@CachePut('books', key: '#isbn')` | Always runs the method and stores the result, to refresh the entry. Next to a `@Cacheable` hit, the method runs anyway only when the put's `condition` passes (a condition reading `#result` counts as passing), as in Spring. |
-| `@CacheEvict('books', key: '#isbn')` | Removes the entry after the method returned. `allEntries: true` clears the whole cache; `beforeInvocation: true` evicts before the call, so also when it throws. |
+| `@CachePut('books', key: '#isbn')` | Always runs the method and stores the result, to refresh the entry; when the method throws, removes the entry instead ([When the call fails](#when-the-call-fails)). Next to a `@Cacheable` hit, the method runs anyway only when the put's `condition` passes (a condition reading `#result` counts as passing), as in Spring. |
+| `@CacheEvict('books', key: '#isbn')` | Removes the entry after the method returned, or threw ([When the call fails](#when-the-call-fails)). `allEntries: true` clears the whole cache; `beforeInvocation: true` evicts before the call. |
 | `@Caching(cacheable: [...], put: [...], evict: [...])` | Several operations on one method. Repeating an annotation works too. |
 | `@CacheConfig(cacheNames: ['books'])` | On the class: default cache names, `keyGenerator`, `cacheManager` and `cacheResolver` for its methods. |
 
@@ -163,7 +163,7 @@ without `#{}`:
 |---|---|
 | `#isbn` | the argument named `isbn` |
 | `#p0`, `#a0` | the first argument |
-| `#result` | the result (in `unless`; in `key` and `condition` of `@CachePut`; in `@CacheEvict` after the call) |
+| `#result` | the result (in `unless`; in `key` and `condition` of `@CachePut`; in `@CacheEvict` after the call); a call that throws has none ([When the call fails](#when-the-call-fails)) |
 | `#root.methodName` | `find` |
 | `#root.method.name` | `find` (also `returnType`, `parameterTypes`, `parameterNames`, `parameterCount`) |
 | `#root.args` | all arguments, `#root.args[1]` |
@@ -246,7 +246,8 @@ annotations, then `@Transactional`. So:
   connection is checked out, no `BEGIN` and `COMMIT` go to the database;
 - a miss runs the method in its transaction and stores the result once
   that transaction has committed; a method that throws, or whose commit
-  fails, stores nothing;
+  fails, stores nothing, and the entries its `@CachePut` and
+  `@CacheEvict` name are removed ([When the call fails](#when-the-call-fails));
 - with `@Retryable`, each attempt is a new transaction, and a failed
   attempt caches nothing.
 
@@ -299,6 +300,141 @@ class Catalog {
   }
 }
 ```
+
+### When the call fails
+
+Since the cache is outside the transaction, an error can reach it after
+the method's transaction has committed: an `afterCommit` callback (a
+`TransactionSynchronization`) threw, or the database committed but its
+answer to `COMMIT` was lost, and the data starter throws a
+`TransactionSystemException`. The data has changed, and the call failed.
+So when the method throws, or its `Future` fails, the cache removes what
+the call would have written, before the caller gets the error:
+
+| Annotation | After the method returned | After it threw |
+|---|---|---|
+| `@Cacheable` | stores the result of a miss | stores nothing |
+| `@CachePut` | stores the result under its key | removes its key |
+| `@CacheEvict` | removes its key (`allEntries: true`: every entry) | the same |
+| `@CacheEvict(beforeInvocation: true)` | removed before the call | removed before the call, nothing more |
+
+- Any error counts. Seen from outside the transaction, an error after the
+  commit looks like one before it, and a method can change data and then
+  fail in other ways too: through a `TransactionTemplate` that committed,
+  or a remote service it called. An eviction too many costs one miss; an
+  entry left stale answers until it expires, and the caches in memory
+  keep their entries for good unless a time to live is set.
+- What needs the result is taken at its widest. A failed call has no
+  `#result`: a `condition` that reads it counts as passing, `unless` is
+  not read, and a `key` that reads it clears the caches of the operation.
+  On methods that can fail, prefer keys made of the arguments:
+  `@CachePut('books', key: '#book.isbn')` removes one entry after an
+  error, where `key: '#result.isbn'` clears `books`.
+- What does not need the result is decided as after a normal return: a
+  `condition` on the arguments that is `false` removes nothing.
+- The caller always gets the method's error. A removal that fails goes to
+  the `CacheErrorHandler`; what the handler throws again (the default one
+  does), and a key or a condition that cannot be computed, is logged at
+  error level to `spring.cache`, with the cache's name and the type of the
+  key, never the key.
+- Inside a transaction the method joined, the removals wait for that
+  transaction to end, like the other writes
+  ([Writes wait for the commit](#writes-wait-for-the-commit)), and are
+  made whether it commits or rolls back. With
+  `spring.cache.transaction-aware: false` they are made at once.
+- `sync: true` goes on a `@Cacheable` alone: a failed call stores
+  nothing.
+
+```dart
+@Service()
+class Titles {
+  Titles(this.books);
+  final BookRepository books;
+
+  // When the answer to COMMIT is lost, the caller gets a
+  // TransactionSystemException, and the entry is removed all the same:
+  // the next read asks the database, which may hold the new title.
+  @CacheEvict('titles', key: '#isbn')
+  @Transactional()
+  Future<void> fix(String isbn, String title) => _rename(isbn, title);
+
+  // The new title is stored once the transaction has committed; after an
+  // error the entry is removed. The key is an argument: a key reading
+  // #result would clear the whole cache after an error.
+  @CachePut('titles', key: '#isbn')
+  @Transactional()
+  Future<String> retitle(String isbn, String title) async {
+    await _rename(isbn, title);
+    return title;
+  }
+
+  Future<void> _rename(String isbn, String title) async {
+    final book = await books.findByIsbn(isbn);
+    if (book == null) {
+      throw StateError('No book with ISBN $isbn');
+    }
+    book.title = title;
+    await books.save(book);
+  }
+}
+```
+
+Written by hand, with a `TransactionTemplate` and the cache itself, the
+same two methods are:
+
+```dart
+@Component()
+class TitleFixes {
+  TitleFixes(this.transactions, this.books, CacheManager caches)
+    : titles = caches.getCache('titles')!;
+
+  final TransactionTemplate transactions;
+  final BookRepository books;
+  final Cache titles;
+
+  // As @CacheEvict: the entry goes once the call is over, whether it
+  // returned or threw.
+  Future<void> fix(String isbn, String title) async {
+    try {
+      await transactions.executeWithoutResult((_) => _rename(isbn, title));
+    } finally {
+      titles.evict(isbn);
+    }
+  }
+
+  // As @CachePut: the new title after a commit, no entry after an error.
+  Future<String> retitle(String isbn, String title) async {
+    try {
+      await transactions.executeWithoutResult((_) => _rename(isbn, title));
+    } on Object {
+      titles.evict(isbn);
+      rethrow;
+    }
+    titles.put(isbn, title);
+    return title;
+  }
+
+  Future<void> _rename(String isbn, String title) async {
+    final book = await books.findByIsbn(isbn);
+    if (book == null) {
+      throw StateError('No book with ISBN $isbn');
+    }
+    book.title = title;
+    await books.save(book);
+  }
+}
+```
+
+When such methods run inside a transaction of their caller's, wrap
+`titles` in a `TransactionAwareCacheDecorator`
+([By hand](#by-hand-transactionawarecachedecorator)), so that their writes
+wait for its end as the annotations' do. A `CacheInterceptor` you build
+yourself, for a proxy made by hand, removes the entries of a failed call
+as the starter's does.
+
+Spring writes and removes nothing after an exception (but for
+`beforeInvocation`): its cache advice has no fixed place around the
+transaction, and an exception there usually means a rollback.
 
 ### Writes wait for the commit
 
@@ -413,8 +549,9 @@ at once.
 A write made when the transaction ends that fails goes to the
 `CacheErrorHandler`; when the handler throws it again (the default one
 does), or for a decorator made without one, it is logged to
-`spring.cache`: the caller has returned already, and the other writes
-are still made.
+`spring.cache`, with the cache's name and the type of the key, never the
+key: the caller has returned already, and the other writes are still
+made.
 
 ### By hand: `TransactionAwareCacheDecorator`
 
@@ -948,7 +1085,12 @@ a `@Bean` method creates a second instance.
 With a `CacheErrorHandler` that does not rethrow, a failed `get` counts as
 a miss (the method runs) and a failed `put`, `evict` or `clear` is
 skipped. `LoggingCacheErrorHandler` logs them at warning level to
-`spring.cache` (`logStackTraces: true` adds the stack trace).
+`spring.cache` (`logStackTraces: true` adds the stack trace), with the
+cache's name and the type of the key, never the key: a key may hold an
+e-mail address or a token. After a method that threw, the removals of
+[When the call fails](#when-the-call-fails) report their failures to the
+handler too, but the caller gets the method's error, and what the
+handler throws is logged.
 
 ### 8. Around every cache: `CachePostProcessor`
 
@@ -1153,6 +1295,14 @@ entry 1.2 seconds later; now it is gone. So, to test expiry:
   `@Retryable`), so a hit opens no transaction. Spring gives both
   advisors `LOWEST_PRECEDENCE` unless `@EnableCaching(order)` and
   `@EnableTransactionManagement(order)` order them.
+- When the method throws, the keys of its `@CachePut` and the entries of
+  its `@CacheEvict` are removed before the caller gets the error
+  ([When the call fails](#when-the-call-fails)); Spring writes and removes
+  nothing after an exception, unless `beforeInvocation`. Outside the
+  transaction, the error may come after the commit.
+- `LoggingCacheErrorHandler` and the log of the transaction-aware
+  decorator name the type of the key, not the key; Spring's messages hold
+  the key itself.
 - Inside a transaction the annotations' writes wait for its commit by
   default (`spring.cache.transaction-aware`); Spring writes at once unless
   the manager is wrapped in a `TransactionAwareCacheManagerProxy` or set

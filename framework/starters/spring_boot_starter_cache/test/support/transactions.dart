@@ -14,6 +14,9 @@ final class Transactions implements TransactionLifecycleRegistry {
   /// How many transactions have begun.
   int begun = 0;
 
+  /// How many have committed, as their listeners were told.
+  int committed = 0;
+
   @override
   Object? get transactionKey => switch (Zone.current[_zoneKey]) {
     final Transaction transaction when !transaction.ended => transaction,
@@ -31,9 +34,15 @@ final class Transactions implements TransactionLifecycleRegistry {
 
   /// Runs [body] in a new transaction, which commits when [body] completes
   /// and rolls back when it fails or [commit] is `false`.
+  ///
+  /// With [commitFailure], the commit throws it once the store has
+  /// committed, as a commit whose answer was lost does: the outcome is
+  /// unknown to the code that committed, so the listeners hear of a
+  /// rollback or an unknown outcome, as the data starter's do.
   Future<T> run<T>(
     FutureOr<T> Function(Transaction transaction) body, {
     bool commit = true,
+    Object? commitFailure,
   }) {
     final transaction = Transaction._();
     begun++;
@@ -44,6 +53,13 @@ final class Transactions implements TransactionLifecycleRegistry {
       } on Object {
         transaction.end(committed: false);
         rethrow;
+      }
+      if (commitFailure != null) {
+        transaction.end(committed: false);
+        Error.throwWithStackTrace(commitFailure, StackTrace.current);
+      }
+      if (commit) {
+        committed++;
       }
       transaction.end(committed: commit);
       return result;

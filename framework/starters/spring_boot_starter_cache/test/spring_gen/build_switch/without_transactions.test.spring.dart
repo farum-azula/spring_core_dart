@@ -33,6 +33,7 @@ void runSpringTests() {
           WithoutTransactionsTest.addTransactions,
         ),
       ],
+      overrides: [_sbt.BeanOverride<CatalogApi>($instance.catalog)],
     );
     _sbt.setUp(() {
       $instance.context = $app.context;
@@ -46,6 +47,10 @@ void runSpringTests() {
     _sbt.test(
       'the writes of a transaction are made at once',
       () => $instance.theWritesOfATransactionAreMadeAtOnce(),
+    );
+    _sbt.test(
+      'the eviction after a failed call is made at once',
+      () => $instance.theEvictionAfterAFailedCallIsMadeAtOnce(),
     );
     _sbt.test(
       'the property set where the build does not read it is reported',

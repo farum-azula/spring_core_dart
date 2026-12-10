@@ -9,7 +9,10 @@ import 'package:spring_boot_starter_cache/src/cache.dart';
 /// handler that returns normally lets the call go on as if the cache had
 /// answered: a failed `get` counts as a miss (the method runs), a failed
 /// `put`, `evict` or `clear` is skipped. A handler that throws fails the
-/// call. Errors of the cached method itself never come here.
+/// call, except after the method itself threw: the evictions made then
+/// (see `CacheInterceptor`) report their errors here too, but the caller
+/// gets the method's error, and what the handler throws is logged to
+/// `spring.cache`. Errors of the cached method itself never come here.
 ///
 /// You need one when the cache lives outside memory (a file, a database)
 /// and its failures should not take the feature down. Set it with a
@@ -121,7 +124,10 @@ final class SimpleCacheErrorHandler implements CacheErrorHandler {
 ///
 /// Use it when a cache is an optimisation the application can live
 /// without, so a cache store that is down only slows things down. It logs
-/// to `spring.cache` by default.
+/// to `spring.cache` by default. A message names the cache and the type of
+/// the key (`Cache 'books' failed to get entry with key of type String`),
+/// never the key: a key may hold an e-mail address or a token, which a log
+/// must not keep.
 ///
 /// ```dart
 /// @Configuration()
@@ -137,6 +143,8 @@ final class SimpleCacheErrorHandler implements CacheErrorHandler {
 /// ```java
 /// new LoggingCacheErrorHandler(true);
 /// ```
+///
+/// Spring's messages hold the key itself.
 final class LoggingCacheErrorHandler implements CacheErrorHandler {
   /// A handler logging to [logger] (`spring.cache` by default), with the
   /// stack traces when [logStackTraces] is `true` (`false` by default).
@@ -166,7 +174,8 @@ final class LoggingCacheErrorHandler implements CacheErrorHandler {
     Cache cache,
     Object? key,
   ) => _log(
-    "Cache '${cache.name}' failed to get entry with key '$key'",
+    "Cache '${cache.name}' failed to get entry with key of type "
+    '${key.runtimeType}',
     exception,
     stackTrace,
   );
@@ -179,7 +188,8 @@ final class LoggingCacheErrorHandler implements CacheErrorHandler {
     Object? key,
     Object? value,
   ) => _log(
-    "Cache '${cache.name}' failed to put entry with key '$key'",
+    "Cache '${cache.name}' failed to put entry with key of type "
+    '${key.runtimeType}',
     exception,
     stackTrace,
   );
@@ -191,7 +201,8 @@ final class LoggingCacheErrorHandler implements CacheErrorHandler {
     Cache cache,
     Object? key,
   ) => _log(
-    "Cache '${cache.name}' failed to evict entry with key '$key'",
+    "Cache '${cache.name}' failed to evict entry with key of type "
+    '${key.runtimeType}',
     exception,
     stackTrace,
   );

@@ -42,15 +42,23 @@ class Shelf {
 
   @CacheEvict('shelves')
   @Transactional()
-  Future<void> restock(String isbn) async => events.add('restock $isbn');
+  Future<void> restock(String isbn) async {
+    events.add('restock $isbn');
+    afterWrite?.call();
+  }
 
   @CachePut('shelves')
   @Transactional()
   Future<int> recount(String isbn) async {
     calls++;
     events.add('recount $isbn');
+    afterWrite?.call();
     return 40 + calls;
   }
+
+  /// Runs once restock or recount has written, in its transaction: what
+  /// the tests register for its end, or a failure of the method.
+  void Function()? afterWrite;
 }
 
 const _target = AopTarget('Shelf', types: ['Shelf']);
@@ -95,6 +103,12 @@ class _$ShelfProxy implements Shelf {
 
   @override
   set calls(int value) => _target.calls = value;
+
+  @override
+  void Function()? get afterWrite => _target.afterWrite;
+
+  @override
+  set afterWrite(void Function()? value) => _target.afterWrite = value;
 
   @override
   Future<int> count(String isbn) => this._invoker.invokeAsync<int>(
@@ -452,6 +466,131 @@ void main() {
     });
   });
 
+  // The cache advice is outside the transaction: the method's own
+  // transaction has ended, committed or not, when its error reaches it.
+  group('a call that fails evicts what it would have written', () {
+    void failAfterCommit(Shelf shelf) => shelf.afterWrite = () {
+      TransactionSynchronizationManager.registerSynchronization(
+        _AfterCommit(() => throw StateError('the mail server is down')),
+      );
+    };
+
+    final mailServerDown = throwsA(
+      isA<StateError>().having(
+        (e) => e.message,
+        'message',
+        'the mail server is down',
+      ),
+    );
+
+    test('@CacheEvict whose afterCommit throws once the transaction has '
+        'committed: the entry goes, and the next read sees the commit', () {
+      return withShelf((shelf) async {
+        expect(await shelf.count('1'), 41);
+        manager.events.clear();
+        failAfterCommit(shelf);
+        await expectLater(shelf.restock('1'), mailServerDown);
+        expect(manager.events, [
+          'begin 2',
+          'restock 1',
+          'commit 2',
+          'cleanup 2',
+          'evict shelves 1',
+        ]);
+        expect(await shelf.count('1'), 42);
+      });
+    });
+
+    test('@CacheEvict whose COMMIT fails once the store may have committed '
+        '(the outcome unknown): the entry goes', () {
+      return withShelf((shelf) async {
+        expect(await shelf.count('1'), 41);
+        manager.events.clear();
+        manager.failCommit = StateError('connection reset during COMMIT');
+        await expectLater(
+          shelf.restock('1'),
+          throwsA(isA<TransactionSystemException>()),
+        );
+        expect(manager.events, [
+          'begin 2',
+          'restock 1',
+          'commit 2',
+          'cleanup 2',
+          'evict shelves 1',
+        ]);
+        expect(await shelf.count('1'), 42);
+      });
+    });
+
+    test('@CachePut whose afterCommit throws: its key goes, having no '
+        'result to put', () {
+      return withShelf((shelf) async {
+        expect(await shelf.count('1'), 41);
+        manager.events.clear();
+        failAfterCommit(shelf);
+        await expectLater(shelf.recount('1'), mailServerDown);
+        expect(manager.events, [
+          'begin 2',
+          'recount 1',
+          'commit 2',
+          'cleanup 2',
+          'evict shelves 1',
+        ]);
+        expect(await shelf.count('1'), 43);
+      });
+    });
+
+    test('inside an outer transaction the eviction waits for its end: here '
+        'a rollback, which the failed method asked for', () {
+      return withShelf((shelf) async {
+        await shelf.count('1');
+        manager.events.clear();
+        shelf.afterWrite = () => throw StateError('the stock is wrong');
+        await expectLater(
+          template().execute((_) async {
+            await expectLater(shelf.restock('1'), throwsStateError);
+            manager.events.add('the outer goes on');
+          }),
+          throwsA(isA<UnexpectedRollbackException>()),
+        );
+        expect(manager.calls, [
+          'begin 2',
+          'restock 1',
+          'rollbackOnly 2',
+          'the outer goes on',
+          'rollback 2',
+          'evict shelves 1',
+        ]);
+      });
+    });
+
+    test('spring.cache.transaction-aware=false: the eviction is made at '
+        'once, inside the outer transaction too', () {
+      return withShelf(properties: ['spring.cache.transaction-aware=false'], (
+        shelf,
+      ) async {
+        await shelf.count('1');
+        manager.events.clear();
+        shelf.afterWrite = () => throw StateError('the stock is wrong');
+        await expectLater(
+          template().execute((_) async {
+            await expectLater(shelf.restock('1'), throwsStateError);
+            manager.events.add('the outer goes on');
+          }),
+          throwsA(isA<UnexpectedRollbackException>()),
+        );
+        expect(manager.calls, [
+          'begin 2',
+          'restock 1',
+          'rollbackOnly 2',
+          'evict shelves 1',
+          'the outer goes on',
+          'rollback 2',
+        ]);
+      });
+    });
+  });
+
   group('the application started by springBootTest', () {
     final recording = RecordingTransactionManager();
     final app = springBootTest(
@@ -541,6 +680,29 @@ void main() {
         'count d',
         'rollback 4',
         'evict shelves d',
+      ]);
+    });
+
+    test('a @CacheEvict whose afterCommit throws once its transaction has '
+        'committed evicts the entry', () async {
+      final shelf = app.getBean<Shelf>()
+        ..afterWrite = () {
+          TransactionSynchronizationManager.registerSynchronization(
+            _AfterCommit(() => throw StateError('the mail server is down')),
+          );
+        };
+      addTearDown(() => shelf.afterWrite = null);
+      expect(await shelf.count('e'), 46);
+      await expectLater(shelf.restock('e'), throwsStateError);
+      expect(recording.calls, [
+        'begin 5',
+        'count e',
+        'commit 5',
+        'put shelves e',
+        'begin 6',
+        'restock e',
+        'commit 6',
+        'evict shelves e',
       ]);
     });
   });

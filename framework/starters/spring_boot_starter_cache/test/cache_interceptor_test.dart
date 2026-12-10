@@ -131,11 +131,15 @@ void main() {
       expect(cache('books').get('1'), isNull);
     });
 
-    test('after the call nothing is evicted when the method throws', () {
+    test('after the call, also when the method throws (Spring evicts '
+        'nothing then): the call may have changed the data before it '
+        'failed', () {
       proxy.find('1');
       expect(() => proxy.clearAfter(fail: true), throwsStateError);
-      expect(cache('books').get('1'), isNotNull);
-      proxy.clearAfter();
+      expect(cache('books').get('1'), isNull);
+      proxy
+        ..find('1')
+        ..clearAfter();
       expect(cache('books').get('1'), isNull);
     });
   });

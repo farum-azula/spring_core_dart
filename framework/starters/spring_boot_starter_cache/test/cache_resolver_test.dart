@@ -488,7 +488,8 @@ void main() {
       ]);
     });
 
-    test('LoggingCacheErrorHandler logs a warning and goes on', () {
+    test('LoggingCacheErrorHandler logs a warning, with the type of the key '
+        'and not the key, and goes on', () {
       final records = <SpringLogRecord>[];
       final handler = SpringLog.handler;
       SpringLog.handler = records.add;
@@ -505,10 +506,13 @@ void main() {
         for (final record in records)
           if (record.loggerName == 'spring.cache') record.message,
       ];
-      expect(messages, [
-        "Cache 'books' failed to get entry with key '1': Bad state: get down",
-        "Cache 'books' failed to put entry with key '1': Bad state: put down",
-      ]);
+      const getFailed =
+          "Cache 'books' failed to get entry with key of type String: Bad "
+          'state: get down';
+      const putFailed =
+          "Cache 'books' failed to put entry with key of type String: Bad "
+          'state: put down';
+      expect(messages, [getFailed, putFailed]);
     });
   });
 }

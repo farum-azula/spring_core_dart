@@ -111,7 +111,7 @@ final class CacheableOperation extends CacheOperation {
 }
 
 /// The operation of a `@CachePut` annotation: always run the method and
-/// store the result.
+/// store the result, or remove the entry when the method throws.
 ///
 /// Spring (Java): `CachePutOperation`.
 final class CachePutOperation extends CacheOperation {
@@ -157,9 +157,9 @@ final class CacheEvictOperation extends CacheOperation {
   /// annotation's `allEntries` (Spring's `isCacheWide()`).
   final bool cacheWide;
 
-  /// Whether the entries are removed before the method runs, so even a
-  /// call that throws removes them. When `false`, they are removed after
-  /// the method returned normally.
+  /// Whether the entries are removed before the method runs, and not
+  /// again after it. When `false`, they are removed after the method
+  /// returned or threw.
   final bool beforeInvocation;
 
   @override

@@ -256,8 +256,11 @@ final class DiskCache implements AsyncCache {
       _remember(path, _Remembered(hit, expires is int ? expires : null));
       return hit;
     } on Object catch (error) {
-      // A class renamed or gone since it was written: a miss.
-      _log.debug(() => "cache '$name': an entry not read back: $error");
+      // A class renamed or gone since it was written: a miss. The type of
+      // the error only: its text may quote what the entry holds.
+      _log.debug(
+        () => "cache '$name': an entry not read back (${error.runtimeType})",
+      );
       _then(() => _dropStale(path));
       return null;
     }

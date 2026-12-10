@@ -10,6 +10,8 @@ import 'package:spring_boot_starter_cache/src/cache_resolver.dart';
 import 'package:spring_boot_starter_cache/src/caching_configurer.dart';
 import 'package:spring_boot_starter_cache/src/key_generator.dart';
 
+const _log = SpringLog('spring.cache');
+
 /// The rule that picks which bean methods the [CacheInterceptor] wraps:
 /// those with `@Cacheable`, `@CachePut`, `@CacheEvict` or `@Caching`, on
 /// the method or, for public methods, on its class.
@@ -67,13 +69,28 @@ final class CacheAnnotationPointcut implements AnnotationPointcut {
 /// 3. otherwise runs the method, stores the result for `@Cacheable` (unless
 ///    its `unless` says no) and for `@CachePut`;
 /// 4. removes the entries of the other `@CacheEvict` annotations, after a hit
-/// too.
+///    too;
+/// 5. when the method throws instead (or its `Future` fails), removes what
+///    steps 3 and 4 would have written before the caller gets the error:
+///    the key of each `@CachePut` and the entries of each `@CacheEvict`
+///    (`@Cacheable` stores nothing). A key that reads `#result`, which a
+///    failed call does not have, clears the caches of its operation; a
+///    `condition` that reads `#result` counts as passing, one that does
+///    not is evaluated as after a normal return, and `unless` is not
+///    read. Spring skips steps 3 and 4 after an exception: here the
+///    advice is outside the transaction, so the error may come after the
+///    method's transaction has committed (an `afterCommit` callback that
+///    threw, a `COMMIT` whose answer was lost), and an entry left in place
+///    would answer with the data as it was until it expires.
 ///
 /// For a method returning a `Future`, the value is stored when the future
 /// completes (errors are never stored) and a hit returns a completed
 /// future; every error, even of a SpEL expression, comes through the
 /// future. Errors thrown by a cache go to the [errorHandler], which by
-/// default rethrows them to the caller.
+/// default rethrows them to the caller; in step 5 the caller gets the
+/// method's error, and what the handler throws again is logged to
+/// `spring.cache` (the cache's name and the type of the key, never the
+/// key).
 ///
 /// The caches an operation uses are those its resolver gives, each through
 /// the [cachePostProcessors] once. The starter's advisor sits outside the
@@ -82,10 +99,10 @@ final class CacheAnnotationPointcut implements AnnotationPointcut {
 /// result. When the call runs inside a transaction it joins, the
 /// `TransactionAwareCachePostProcessor` (`spring.cache.transaction-aware`)
 /// has put every cache behind a `TransactionAwareCacheDecorator`, so the
-/// puts, evictions and clears of steps 1, 3 and 4 wait for that
-/// transaction's commit; callers whose caches tell readers apart
-/// ([ReaderScopingCache], callers in different transactions) do not share
-/// a `sync` computation.
+/// puts, evictions and clears of steps 1, 3, 4 and 5 wait for that
+/// transaction to end (step 5's are made whether it commits or not);
+/// callers whose caches tell readers apart ([ReaderScopingCache], callers
+/// in different transactions) do not share a `sync` computation.
 ///
 /// The starter creates it as a bean and applies it with a
 /// [CacheAnnotationPointcut]; applications never call it. Its defaults
@@ -381,7 +398,6 @@ final class CacheInterceptor implements MethodInterceptor {
         }
         final result = _search(
           invocation,
-          operations,
           call,
           cacheables,
           keys,
@@ -404,14 +420,7 @@ final class CacheInterceptor implements MethodInterceptor {
         return result;
       }
     }
-    return _search(
-      invocation,
-      operations,
-      call,
-      cacheables,
-      keys,
-      isAsync: isAsync,
-    );
+    return _search(invocation, call, cacheables, keys, isAsync: isAsync);
   }
 
   // The key of a sync=true @Cacheable as its cache keeps it: one that adds
@@ -440,7 +449,6 @@ final class CacheInterceptor implements MethodInterceptor {
 
   Object? _search(
     MethodInvocation invocation,
-    List<CacheOperation> operations,
     _Call call,
     List<CacheableOperation> cacheables,
     Map<CacheableOperation, Object?> keys, {
@@ -453,15 +461,7 @@ final class CacheInterceptor implements MethodInterceptor {
           (operation) => call.caches(operation).any((c) => c is AsyncCache),
         )) {
       return _retrieve(call, cacheables, keys).then(
-        (hit) => _afterSearch(
-          invocation,
-          operations,
-          call,
-          cacheables,
-          keys,
-          hit,
-          isAsync: true,
-        ),
+        (hit) => _afterSearch(invocation, call, keys, hit, isAsync: true),
       );
     }
     ValueWrapper? hit;
@@ -474,15 +474,7 @@ final class CacheInterceptor implements MethodInterceptor {
         }
       }
     }
-    return _afterSearch(
-      invocation,
-      operations,
-      call,
-      cacheables,
-      keys,
-      hit,
-      isAsync: isAsync,
-    );
+    return _afterSearch(invocation, call, keys, hit, isAsync: isAsync);
   }
 
   // The caches of [cacheables] in order, each waited for when it answers
@@ -507,32 +499,42 @@ final class CacheInterceptor implements MethodInterceptor {
 
   Object? _afterSearch(
     MethodInvocation invocation,
-    List<CacheOperation> operations,
     _Call call,
-    List<CacheableOperation> cacheables,
     Map<CacheableOperation, Object?> keys,
     ValueWrapper? hit, {
     required bool isAsync,
   }) {
-    // Like Spring's hasCachePut: a @CachePut whose condition already fails
-    // does not force the call (one needing #result is assumed to pass).
-    final hasPut = operations.any(
-      (o) => o is CachePutOperation && call.conditionBeforeInvocation(o),
-    );
-    if (hit != null && !hasPut) {
-      call.afterInvocation(hit.value, const {});
+    if (hit != null && !call.putForcesTheCall) {
+      call.afterInvocation(hit.value);
       return isAsync ? Future<Object?>.syncValue(hit.value) : hit.value;
     }
+    if (hit == null) {
+      call.missed = keys;
+    }
+    return _proceed(invocation, call);
+  }
 
-    final missed = hit == null ? keys : const <CacheableOperation, Object?>{};
-    final result = invocation.proceed();
+  // Runs the method, then what follows its result or its error. A function
+  // of its own, so the hits do not run one with a try; nothing in it is
+  // captured by a closure, so a call that succeeds allocates no context:
+  // what runs once a Future completes is given to `chain` as tear-offs of
+  // the call.
+  Object? _proceed(MethodInvocation invocation, _Call call) {
+    final Object? result;
+    try {
+      result = invocation.proceed();
+    } on Object catch (error) {
+      call.afterFailure(error);
+      rethrow;
+    }
     if (invocation is AsyncMethodInvocation && result is Future) {
       return invocation.chain(
         result as Future<Object?>,
-        onValue: (value) => call.afterInvocation(value, missed),
+        onValue: call.afterInvocation,
+        onError: call.afterFailure,
       );
     }
-    call.afterInvocation(result, missed);
+    call.afterInvocation(result);
     return result;
   }
 
@@ -599,18 +601,36 @@ final class _Call {
   final List<CacheOperation> _operations;
   final _caches = Map<CacheOperation, List<Cache>>.identity();
 
+  // The keys of the @Cacheable operations that missed, whose caches get the
+  // method's result; none after a hit.
+  Map<CacheableOperation, Object?> missed = const {};
+
   bool condition(CacheOperation operation, [_Result? result]) =>
       operation.condition == null ||
       _evaluate(operation.condition!, operation, result) == true;
 
-  // The condition before the call: an expression reading `#result` (not
-  // available yet) counts as passing (Spring's VariableNotAvailableException).
+  // The condition without a result, before the call or after it failed: an
+  // expression reading `#result` counts as passing (Spring's
+  // VariableNotAvailableException).
   bool conditionBeforeInvocation(CacheOperation operation) {
     final text = operation.condition;
     return text == null || _readsResult.hasMatch(text) || condition(operation);
   }
 
   static final _readsResult = RegExp(r'#result\b');
+
+  // Like Spring's hasCachePut: a @CachePut whose condition already fails
+  // does not force the call (one needing #result is assumed to pass). A
+  // loop, not `any`: no closure for each call.
+  bool get putForcesTheCall {
+    for (final operation in _operations) {
+      if (operation is CachePutOperation &&
+          conditionBeforeInvocation(operation)) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   bool unless(CacheOperation operation, _Result result) {
     final unless = switch (operation) {
@@ -707,37 +727,124 @@ final class _Call {
   void evict(CacheEvictOperation operation, [_Result? result]) {
     final caches = this.caches(operation);
     if (operation.cacheWide) {
+      // A loop, not forEach with a tear-off: no closure for each call.
+      // ignore: prefer_foreach
       for (final cache in caches) {
-        try {
-          cache.clear();
-        } on Object catch (error, stackTrace) {
-          _interceptor.errorHandler.handleCacheClearError(
-            error,
-            stackTrace,
-            cache,
-          );
-        }
+        _clear(cache);
       }
       return;
     }
     final key = this.key(operation, result);
     for (final cache in caches) {
-      try {
-        cache.evict(key);
-      } on Object catch (error, stackTrace) {
-        _interceptor.errorHandler.handleCacheEvictError(
-          error,
-          stackTrace,
-          cache,
-          key,
-        );
+      _evict(cache, key);
+    }
+  }
+
+  void _clear(Cache cache) {
+    try {
+      cache.clear();
+    } on Object catch (error, stackTrace) {
+      _interceptor.errorHandler.handleCacheClearError(error, stackTrace, cache);
+    }
+  }
+
+  void _evict(Cache cache, Object key) {
+    try {
+      cache.evict(key);
+    } on Object catch (error, stackTrace) {
+      _interceptor.errorHandler.handleCacheEvictError(
+        error,
+        stackTrace,
+        cache,
+        key,
+      );
+    }
+  }
+
+  // After the method threw [error] (or its Future failed with it), before
+  // the caller gets it: what the @CachePut and @CacheEvict operations would
+  // have written after a normal return is evicted, since the call may have
+  // changed what their entries hold. Spring skips them after an exception;
+  // but this advice is outside the transaction (AdvisorOrder.cache), so
+  // the error may come after the method's transaction has committed: an
+  // afterCommit callback that threw, a COMMIT whose answer was lost (a
+  // TransactionSystemException).
+  //
+  // After any error, not only those: no way of telling them apart from here
+  // is precise. A transaction of the method's own has ended, committed or
+  // not, before its error reaches this advice; the method may commit
+  // transactions of its own (a TransactionTemplate), change a remote
+  // service before it fails, or join a transaction that still commits (an
+  // error of noRollbackFor that the caller catches). An eviction too many
+  // costs a miss; an entry left stale answers until it expires, and the
+  // in-memory caches keep their entries without end by default.
+  void afterFailure(Object error) {
+    for (final operation in _operations) {
+      if (operation is CachePutOperation ||
+          operation is CacheEvictOperation && !operation.beforeInvocation) {
+        _evictAfterFailure(operation);
       }
     }
   }
 
+  // The entry of [operation]'s key, evicted from its caches; every entry
+  // of them for allEntries and for a key that reads `#result`, which a
+  // failed call does not have. What needs the result is taken at its
+  // widest (a condition reading `#result` passes, `unless` is not read);
+  // the rest is decided as after a normal return (a false condition evicts
+  // nothing). Nothing here replaces the method's error: an expression or a
+  // resolver that fails, and an error the error handler throws again, are
+  // logged with the cache's name and the type of the key, never the key.
+  void _evictAfterFailure(CacheOperation operation) {
+    try {
+      if (!conditionBeforeInvocation(operation)) {
+        return;
+      }
+      final caches = this.caches(operation);
+      final everyEntry =
+          (operation is CacheEvictOperation && operation.cacheWide) ||
+          (operation.key?.contains(_readsResult) ?? false);
+      if (everyEntry) {
+        for (final cache in caches) {
+          try {
+            _clear(cache);
+          } on Object catch (error, stackTrace) {
+            _log.error(
+              "Cache '${cache.name}' failed to clear after ${operation.name} "
+              'failed',
+              error: error,
+              stackTrace: stackTrace,
+            );
+          }
+        }
+        return;
+      }
+      final key = this.key(operation);
+      for (final cache in caches) {
+        try {
+          _evict(cache, key);
+        } on Object catch (error, stackTrace) {
+          _log.error(
+            "Cache '${cache.name}' failed to evict the entry with a key of "
+            'type ${key.runtimeType} after ${operation.name} failed',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+    } on Object catch (error, stackTrace) {
+      _log.error(
+        '${operation.description} evicted nothing after the method failed: '
+        'its condition, key or caches could not be computed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   // After the method returned [value] (or a hit was found): stores it for
-  // the @Cacheable operations that missed and for @CachePut, then evicts.
-  void afterInvocation(Object? value, Map<CacheableOperation, Object?> missed) {
+  // the @Cacheable operations that [missed] and for @CachePut, then evicts.
+  void afterInvocation(Object? value) {
     final result = _Result(value);
     for (final MapEntry(key: operation, value: key) in missed.entries) {
       if (!unless(operation, result)) {

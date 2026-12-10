@@ -313,8 +313,8 @@ void main() {
       expect(logs.records, isEmpty);
     });
 
-    test('is logged without a handler, and the code after the commit goes '
-        'on', () async {
+    test('is logged without a handler, naming the type of the key and not '
+        'the key, and the code after the commit goes on', () async {
       final failing = _FailingCache('books');
       final decorated = TransactionAwareCacheDecorator(failing, transactions);
       final result = await transactions.run((_) {
@@ -326,8 +326,8 @@ void main() {
       expect(result, 'done');
       expect(failing.get('good')?.value, 2);
       const logged =
-          "Cache 'books' failed to put the entry of key 'bad' when the "
-          'transaction ended';
+          "Cache 'books' failed to put the entry with a key of type String "
+          'when the transaction ended';
       expect(logs.messages, [logged]);
     });
 
@@ -340,8 +340,8 @@ void main() {
       );
       await transactions.run((_) => decorated.evict('bad'));
       const logged =
-          "Cache 'books' failed to evict the entry of key 'bad' when the "
-          'transaction ended';
+          "Cache 'books' failed to evict the entry with a key of type String "
+          'when the transaction ended';
       expect(logs.messages, [logged]);
     });
   });

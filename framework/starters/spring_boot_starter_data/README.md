@@ -841,7 +841,10 @@ commit may have happened) is never retried.
 With a cache annotation of the cache starter on the same method
 (`@Cacheable`, `@CachePut`, `@CacheEvict`), the cache runs outside the
 transaction and inside the retries: a hit opens no transaction, and a
-result is stored once its transaction has committed. Inside an outer
+result is stored once its transaction has committed. A call that fails,
+even after its commit (an `afterCommit` that threw, a
+`TransactionSystemException`), has the entries of its `@CachePut` and
+`@CacheEvict` removed. Inside an outer
 transaction the method joins, what the cache stores or evicts waits for
 the outer commit, and a transaction that does not commit has the entries
 it wrote evicted (`spring.cache.transaction-aware`, on by default; the
