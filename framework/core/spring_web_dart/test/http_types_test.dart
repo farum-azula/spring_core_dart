@@ -351,4 +351,77 @@ void main() {
       }
     });
   });
+
+  group('ResponseCookieBuilder', () {
+    test('builds the cookie of its attributes', () {
+      final cookie = ResponseCookieBuilder('theme', 'dark')
+          .path('/')
+          .domain('shop.example')
+          .secure(true)
+          .httpOnly(true)
+          .sameSite('Lax')
+          .partitioned(true)
+          .build();
+      expect(
+        cookie.toString(),
+        'theme=dark; Domain=shop.example; Path=/; Secure; HttpOnly; '
+        'SameSite=Lax; Partitioned',
+      );
+      final plain = ResponseCookieBuilder('a', '1').build();
+      expect(plain.toString(), 'a=1');
+      expect(plain.secure, isFalse);
+      expect(plain.httpOnly, isFalse);
+      expect(plain.maxAge, isNull);
+    });
+
+    test('mutate starts from every attribute of the cookie', () {
+      final cookie = ResponseCookie(
+        'session',
+        'abc',
+        maxAge: const Duration(hours: 1),
+        domain: 'shop.example',
+        path: '/api',
+        secure: true,
+        httpOnly: true,
+        sameSite: 'Lax',
+        partitioned: true,
+      );
+      final same = cookie.mutate().build();
+      expect(same.name, 'session');
+      expect(same.value, 'abc');
+      expect(same.maxAge, const Duration(hours: 1));
+      expect(same.domain, 'shop.example');
+      expect(same.path, '/api');
+      expect(same.secure, isTrue);
+      expect(same.httpOnly, isTrue);
+      expect(same.sameSite, 'Lax');
+      expect(same.partitioned, isTrue);
+      final changed = cookie
+          .mutate()
+          .value('xyz')
+          .sameSite('Strict')
+          .maxAge(null)
+          .build();
+      expect(changed.value, 'xyz');
+      expect(changed.sameSite, 'Strict');
+      expect(changed.maxAge, isNull);
+      expect(changed.path, '/api');
+      expect(cookie.value, 'abc', reason: 'the cookie itself is unchanged');
+    });
+
+    test('build checks what it was given as the constructor does', () {
+      expect(
+        () => ResponseCookieBuilder('n', 'v').value('x; Domain=evil').build(),
+        throwsArgumentError,
+      );
+      expect(
+        () => ResponseCookieBuilder('n', 'v').path('/a;b').build(),
+        throwsArgumentError,
+      );
+      expect(
+        () => ResponseCookieBuilder('n', 'v').domain('-shop.example').build(),
+        throwsArgumentError,
+      );
+    });
+  });
 }

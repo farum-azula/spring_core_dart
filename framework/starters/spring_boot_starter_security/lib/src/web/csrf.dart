@@ -191,6 +191,7 @@ final class CookieCsrfTokenRepository implements CsrfTokenRepository {
     this.cookiePath,
     this.cookieDomain,
     this.sameSite,
+    this.cookieCustomizer,
   });
 
   /// A repository whose cookie scripts can read: the usual setup of a
@@ -198,12 +199,20 @@ final class CookieCsrfTokenRepository implements CsrfTokenRepository {
   const CookieCsrfTokenRepository.withHttpOnlyFalse({
     String cookieName = 'XSRF-TOKEN',
     String headerName = 'X-XSRF-TOKEN',
+    String parameterName = '_csrf',
+    String? cookiePath,
+    String? cookieDomain,
     String? sameSite,
+    void Function(ResponseCookieBuilder cookie)? cookieCustomizer,
   }) : this(
          cookieName: cookieName,
          headerName: headerName,
+         parameterName: parameterName,
          cookieHttpOnly: false,
+         cookiePath: cookiePath,
+         cookieDomain: cookieDomain,
          sameSite: sameSite,
+         cookieCustomizer: cookieCustomizer,
        );
 
   /// The cookie's name, `XSRF-TOKEN` by default.
@@ -229,6 +238,25 @@ final class CookieCsrfTokenRepository implements CsrfTokenRepository {
   /// sent when `null`.
   final String? sameSite;
 
+  /// Changes the cookie before it is written. It gets a builder holding
+  /// what the repository set: the token, `Path`, `Domain`, `HttpOnly`,
+  /// `SameSite`, and `Secure` when the request came over HTTPS. Such as
+  /// `Secure` on every cookie behind a proxy that ends TLS and sends no
+  /// forwarded headers, or a `Max-Age`:
+  ///
+  /// ```dart
+  /// CookieCsrfTokenRepository.withHttpOnlyFalse(
+  ///   cookieCustomizer: (cookie) => cookie.secure(true).partitioned(true),
+  /// )
+  /// ```
+  ///
+  /// The cookie that removes the token stays a removal (`Max-Age=0`),
+  /// whatever the customizer sets. A function the constructor can take
+  /// as a constant is a top-level or static one.
+  ///
+  /// Spring (Java): `CookieCsrfTokenRepository.setCookieCustomizer`.
+  final void Function(ResponseCookieBuilder cookie)? cookieCustomizer;
+
   @override
   CsrfToken generateToken(ServerHttpRequest request) =>
       CsrfToken(headerName, parameterName, _randomToken());
@@ -239,18 +267,17 @@ final class CookieCsrfTokenRepository implements CsrfTokenRepository {
     ServerHttpRequest request,
     ServerHttpResponse response,
   ) {
-    response.addCookie(
-      ResponseCookie(
-        cookieName,
-        token?.token ?? '',
-        path: cookiePath ?? '/',
-        domain: cookieDomain,
-        httpOnly: cookieHttpOnly,
-        secure: request.isSecure,
-        sameSite: sameSite,
-        maxAge: token == null ? Duration.zero : null,
-      ),
-    );
+    final cookie = ResponseCookieBuilder(cookieName, token?.token ?? '')
+        .path(cookiePath ?? '/')
+        .domain(cookieDomain)
+        .httpOnly(cookieHttpOnly)
+        .secure(request.isSecure)
+        .sameSite(sameSite);
+    cookieCustomizer?.call(cookie);
+    if (token == null) {
+      cookie.maxAge(Duration.zero);
+    }
+    response.addCookie(cookie.build());
   }
 
   @override

@@ -307,6 +307,123 @@ final class ResponseCookie {
     }
     return out.toString();
   }
+
+  /// A builder that starts from this cookie's name, value and attributes,
+  /// for a cookie that differs from it in some of them.
+  ///
+  /// ```dart
+  /// final strict = cookie.mutate().sameSite('Strict').build();
+  /// ```
+  ///
+  /// Spring (Java): `ResponseCookie.mutate()`.
+  ResponseCookieBuilder mutate() => ResponseCookieBuilder(name, value)
+      .maxAge(maxAge)
+      .domain(domain)
+      .path(path)
+      .secure(secure)
+      .httpOnly(httpOnly)
+      .sameSite(sameSite)
+      .partitioned(partitioned);
+}
+
+/// Builds a [ResponseCookie] one attribute at a time: what code that
+/// changes a cookie another part of the application writes is handed
+/// (such as the `cookieCustomizer` of the security starter's
+/// `CookieCsrfTokenRepository`). Each method sets one attribute and
+/// returns the builder; [build] checks them as the [ResponseCookie]
+/// constructor does.
+///
+/// ```dart
+/// final cookie = ResponseCookieBuilder('theme', 'dark')
+///     .path('/')
+///     .maxAge(const Duration(days: 365))
+///     .sameSite('Lax')
+///     .build();
+/// ```
+///
+/// Spring (Java): `ResponseCookie.ResponseCookieBuilder`.
+final class ResponseCookieBuilder {
+  /// A builder of the cookie [name]=[value], without attributes.
+  ResponseCookieBuilder(this.name, this._value);
+
+  /// The name the browser stores the cookie under; a builder does not
+  /// change it.
+  final String name;
+
+  String _value;
+  Duration? _maxAge;
+  String? _domain;
+  String? _path;
+  var _secure = false;
+  var _httpOnly = false;
+  String? _sameSite;
+  var _partitioned = false;
+
+  /// The value ([ResponseCookie.value]).
+  ResponseCookieBuilder value(String value) {
+    _value = value;
+    return this;
+  }
+
+  /// `Max-Age` and `Expires` ([ResponseCookie.maxAge]): `Duration.zero`
+  /// deletes the cookie, `null` keeps it until the browser session ends.
+  ResponseCookieBuilder maxAge(Duration? maxAge) {
+    _maxAge = maxAge;
+    return this;
+  }
+
+  /// `Domain` ([ResponseCookie.domain]); `null` for the current host only.
+  ResponseCookieBuilder domain(String? domain) {
+    _domain = domain;
+    return this;
+  }
+
+  /// `Path` ([ResponseCookie.path]); `null` for the path of the request
+  /// that set it.
+  ResponseCookieBuilder path(String? path) {
+    _path = path;
+    return this;
+  }
+
+  /// `Secure` ([ResponseCookie.secure]): over HTTPS only.
+  ResponseCookieBuilder secure(bool secure) {
+    _secure = secure;
+    return this;
+  }
+
+  /// `HttpOnly` ([ResponseCookie.httpOnly]): hidden from scripts.
+  ResponseCookieBuilder httpOnly(bool httpOnly) {
+    _httpOnly = httpOnly;
+    return this;
+  }
+
+  /// `SameSite` ([ResponseCookie.sameSite]): `Strict`, `Lax`, `None`, or
+  /// `null` to leave it out.
+  ResponseCookieBuilder sameSite(String? sameSite) {
+    _sameSite = sameSite;
+    return this;
+  }
+
+  /// `Partitioned` ([ResponseCookie.partitioned]).
+  ResponseCookieBuilder partitioned(bool partitioned) {
+    _partitioned = partitioned;
+    return this;
+  }
+
+  /// The cookie. Throws the [ArgumentError] of the [ResponseCookie]
+  /// constructor when the value, the domain or the path has a character
+  /// a cookie cannot have.
+  ResponseCookie build() => ResponseCookie(
+    name,
+    _value,
+    maxAge: _maxAge,
+    domain: _domain,
+    path: _path,
+    secure: _secure,
+    httpOnly: _httpOnly,
+    sameSite: _sameSite,
+    partitioned: _partitioned,
+  );
 }
 
 /// A shortcut to answer with a complete text response in one call.

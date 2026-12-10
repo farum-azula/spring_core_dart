@@ -126,6 +126,73 @@ void main() {
       expect(cookie.httpOnly, isTrue);
     });
 
+    test('the customizer changes the cookie the repository built', () async {
+      ResponseCookieBuilder? seen;
+      final cookie = await saved(
+        CookieCsrfTokenRepository(
+          cookiePath: '/app',
+          sameSite: 'Lax',
+          cookieCustomizer: (cookie) {
+            seen = cookie;
+            final built = cookie.build();
+            expect(built.value, 'abc');
+            expect(built.path, '/app');
+            expect(built.sameSite, 'Lax');
+            expect(built.httpOnly, isTrue);
+            expect(built.secure, isFalse);
+            cookie
+                .secure(true)
+                .sameSite('Strict')
+                .maxAge(const Duration(hours: 1));
+          },
+        ),
+      );
+      expect(seen, isNotNull);
+      expect(cookie.secure, isTrue, reason: 'Secure over plain HTTP too');
+      expect(cookie.sameSite, 'Strict');
+      expect(cookie.maxAge, const Duration(hours: 1));
+      expect(cookie.name, 'XSRF-TOKEN');
+      expect(cookie.value, 'abc');
+    });
+
+    test('a removal stays a removal whatever the customizer sets', () async {
+      final cookie = await saved(
+        CookieCsrfTokenRepository(
+          cookieCustomizer: (cookie) =>
+              cookie.maxAge(const Duration(days: 1)).secure(true),
+        ),
+        token: null,
+      );
+      expect(cookie.maxAge, Duration.zero);
+      expect(cookie.secure, isTrue);
+    });
+
+    test('withHttpOnlyFalse takes every setting of the cookie', () async {
+      final cookie = await saved(
+        CookieCsrfTokenRepository.withHttpOnlyFalse(
+          cookiePath: '/app',
+          cookieDomain: 'example.test',
+          cookieCustomizer: (cookie) => cookie.partitioned(true),
+        ),
+      );
+      expect(cookie.httpOnly, isFalse);
+      expect(cookie.path, '/app');
+      expect(cookie.domain, 'example.test');
+      expect(cookie.partitioned, isTrue);
+      const repository = CookieCsrfTokenRepository.withHttpOnlyFalse(
+        parameterName: 'p',
+      );
+      final (request, _) = await exchange(newSessions());
+      expect(repository.generateToken(request).parameterName, 'p');
+    });
+
+    test('a constant repository takes a top-level customizer', () async {
+      final cookie = await saved(
+        const CookieCsrfTokenRepository(cookieCustomizer: _alwaysSecure),
+      );
+      expect(cookie.secure, isTrue);
+    });
+
     test(
       'loads the cookie as the token, an empty or missing one is none',
       () async {
@@ -484,3 +551,5 @@ final class _Recording implements AccessDeniedHandler {
     await response.close();
   }
 }
+
+void _alwaysSecure(ResponseCookieBuilder cookie) => cookie.secure(true);

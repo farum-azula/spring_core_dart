@@ -270,6 +270,52 @@ http.csrf(c -> c
     .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()));
 ```
 
+**The cookie's attributes** are the repository's: `cookiePath` (`/` by
+default), `cookieDomain` (the current host only by default), `sameSite`
+and, in the main constructor, `cookieHttpOnly`; `withHttpOnlyFalse` takes
+the same. The cookie is `Secure` when the request came over HTTPS
+(`request.isSecure`; behind a proxy that ends TLS, set
+`server.request.header.forwarded.strategy` so the request knows it).
+Anything else goes through `cookieCustomizer`, which gets the cookie's
+builder (`ResponseCookieBuilder`) with all of that set, just before the
+cookie is written. The cookie that removes a token keeps `Max-Age=0`
+whatever the customizer sets.
+
+```dart
+@Configuration()
+class SecurityConfig {
+  @Bean()
+  SecurityFilterChain filterChain(HttpSecurity http) => http
+      .csrf((c) => c
+          .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse(
+            cookiePath: '/app',
+            // Behind a proxy that ends TLS and sends no forwarded headers:
+            // the cookie is Secure although the request came over HTTP.
+            cookieCustomizer: (cookie) => cookie.secure(true),
+          ))
+          .csrfTokenRequestHandler(const CsrfTokenRequestAttributeHandler()))
+      .build();
+}
+```
+
+A repository the constructor builds as a constant takes a top-level or
+static function:
+
+```dart
+void secureCookie(ResponseCookieBuilder cookie) => cookie.secure(true);
+
+const repository = CookieCsrfTokenRepository(cookieCustomizer: secureCookie);
+```
+
+Spring (Java):
+
+```java
+CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+repository.setCookiePath("/app");
+repository.setCookieCustomizer(cookie -> cookie.secure(true));
+http.csrf(c -> c.csrfTokenRepository(repository));
+```
+
 **APIs authenticated only by headers** (Basic, bearer tokens), never by
 cookies, can turn it off: `csrf((c) => c.disable())`. A browser does not
 send those headers by itself, so another site cannot forge such a

@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `ResponseCookieBuilder` builds a `ResponseCookie` one attribute at a time and `ResponseCookie.mutate()` gives one that starts from a cookie, as Spring's `ResponseCookie.ResponseCookieBuilder` and `mutate()`; `build()` checks the attributes as the constructor does. It is what a customizer of a cookie written by another part gets (the security starter's `CookieCsrfTokenRepository.cookieCustomizer`).
 - `JsonHttpMessageConverter` writes a body with a declared type through `ObjectMapper.writeValueAsString`, as it writes one without: the mapper's `wrapRootValue` (`@JsonRootName`) and `indentOutput` apply to it too, where it encoded `valueToTree` itself.
 - **Breaking:** `AllowedOrigins.checkOrigin(origin, allowCredentials: true)` throws a `StateError` when a pattern takes any site (`*`, `https://*`, `*://*`, `*.*`): it would echo the origin of every page, so any site could read the answers with the user's cookies (Spring allows it). New `AllowedOrigins.allowsAnyOriginByPattern` tells such patterns; patterns that name the sites (`https://*.shop.example`, `http://localhost:[*]`) keep working with credentials.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
