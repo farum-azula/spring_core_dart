@@ -411,7 +411,7 @@ void main() {
     group('login', () {
       test('the page leaves for the server, nothing comes back', () async {
         final login = service();
-        expect(await login.login('keycloak'), isNull);
+        expect(await login.login('keycloak'), const OAuth2LoginRedirected());
         expect(
           page.visited.single.toString(),
           'http://localhost:8080/oauth2/authorization/keycloak',

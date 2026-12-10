@@ -107,7 +107,7 @@ class GoogleLoginButton extends StatelessWidget {
   final bool iconOnly;
 
   /// See [OAuth2LoginButton.onSuccess].
-  final ValueChanged<Authentication?>? onSuccess;
+  final ValueChanged<Authentication>? onSuccess;
 
   /// See [OAuth2LoginButton.onError].
   final ValueChanged<Object>? onError;
@@ -334,7 +334,7 @@ class AppleLoginButton extends StatelessWidget {
   final double? cornerRadius;
 
   /// See [OAuth2LoginButton.onSuccess].
-  final ValueChanged<Authentication?>? onSuccess;
+  final ValueChanged<Authentication>? onSuccess;
 
   /// See [OAuth2LoginButton.onError].
   final ValueChanged<Object>? onError;
@@ -494,7 +494,7 @@ class MicrosoftLoginButton extends StatelessWidget {
   final MicrosoftButtonText text;
 
   /// See [OAuth2LoginButton.onSuccess].
-  final ValueChanged<Authentication?>? onSuccess;
+  final ValueChanged<Authentication>? onSuccess;
 
   /// See [OAuth2LoginButton.onError].
   final ValueChanged<Object>? onError;
@@ -630,7 +630,7 @@ class GitHubLoginButton extends StatelessWidget {
   final bool iconOnly;
 
   /// See [OAuth2LoginButton.onSuccess].
-  final ValueChanged<Authentication?>? onSuccess;
+  final ValueChanged<Authentication>? onSuccess;
 
   /// See [OAuth2LoginButton.onError].
   final ValueChanged<Object>? onError;

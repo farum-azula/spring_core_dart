@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:spring_boot_starter_flutter_security/src/dpop/platform_dpop_key.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/apple_id_sign_in.dart';
+import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_result.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_service.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_token_revocation_client.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/secret_store_oauth2_authorized_client_service.dart';
@@ -189,7 +190,8 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
       _changes.stream;
 
   /// Logs the user in with the registration [registrationId], in the
-  /// system's login window, and returns their authentication.
+  /// system's login window: the result is an [OAuth2LoginCompleted] with
+  /// their authentication.
   ///
   /// [additionalParameters] go to the provider's page (`prompt=login`,
   /// `login_hint=ada@example.com`, `kc_idp_hint=google`). A user logged
@@ -201,10 +203,14 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
   /// [UnsupportedError] when it has no [authorizationWindow], and a
   /// [StateError] while another login, restore or logout runs.
   @override
-  Future<OAuth2AuthenticationToken> login(
+  Future<OAuth2LoginCompleted<OAuth2AuthenticationToken>> login(
     String registrationId, {
     Map<String, String> additionalParameters = const {},
-  }) => _exclusive(() => _login(registrationId, additionalParameters));
+  }) => _exclusive(
+    () async => OAuth2LoginCompleted(
+      await _login(registrationId, additionalParameters),
+    ),
+  );
 
   Future<OAuth2AuthenticationToken> _login(
     String registrationId,

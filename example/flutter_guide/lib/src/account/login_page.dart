@@ -54,15 +54,10 @@ class _LoginPageState extends SpringState<LoginPage, (Session,)> {
         icon: const Icon(Icons.key),
         // Through the Session: it waits for the restore of the start and
         // tells the app's beans (basket, chat) who logged in.
-        login: (_) async {
-          await session.signInWithKeycloak();
-          return null;
-        },
+        login: (_) => session.signInWithKeycloak(),
         onSuccess: (_) {
           setState(() => _error = null);
-          if (session.isLoggedIn) {
-            navigator.pop();
-          }
+          navigator.pop();
         },
         // A closed Keycloak page is no error: the button handles it.
         onError: (failure) =>

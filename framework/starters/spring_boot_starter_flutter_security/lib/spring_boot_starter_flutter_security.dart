@@ -98,6 +98,7 @@ export 'src/dpop/secret_store_dpop_key.dart';
 export 'src/dpop/stored_dpop_key.dart' show DPoPKeyStorage;
 export 'src/login/apple_id_sign_in.dart';
 export 'src/login/native_oauth2_login_service.dart';
+export 'src/login/oauth2_login_result.dart';
 export 'src/login/oauth2_login_service.dart';
 export 'src/login/oauth2_token_revocation_client.dart';
 export 'src/login/secret_store_oauth2_authorized_client_service.dart';

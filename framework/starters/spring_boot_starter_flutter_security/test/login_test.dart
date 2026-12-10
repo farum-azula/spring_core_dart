@@ -29,7 +29,7 @@ void main() {
 
   group('login', () {
     test('logs in with PKCE, state and nonce, and keeps everything', () async {
-      final authentication = await login.login('keycloak');
+      final authentication = (await login.login('keycloak')).authentication;
 
       final user = authentication.principal as OidcUser;
       expect(authentication.name, 'user-1');
@@ -80,9 +80,11 @@ void main() {
     });
 
     test('a GrantedAuthoritiesMapper maps the authorities', () async {
-      final mapped = await fixture
-          .service(mapper: const _AdminMapper())
-          .login('keycloak');
+      final mapped =
+          (await fixture
+                  .service(mapper: const _AdminMapper())
+                  .login('keycloak'))
+              .authentication;
       expect(
         AuthorityUtils.authorityListToSet(mapped.authorities),
         contains('ROLE_ADMIN'),
@@ -96,7 +98,8 @@ void main() {
         reg!.providerDetails.userInfoEndpoint.userNameAttributeName,
         'sub',
       );
-      final authentication = await oauth.service().login('keycloak');
+      final authentication = (await oauth.service().login('keycloak'))
+          .authentication;
       expect(authentication.principal, isNot(isA<OidcUser>()));
       expect(authentication.name, 'user-1');
       expect(
@@ -114,7 +117,7 @@ void main() {
       expect(login.isLoggedIn, isFalse);
       // Not left busy: the next login runs.
       fixture.window.cancel = false;
-      expect((await login.login('keycloak')).name, 'user-1');
+      expect((await login.login('keycloak')).authentication.name, 'user-1');
     });
 
     test('an unknown registration fails', () {
@@ -314,7 +317,7 @@ void main() {
       fixture.provider
         ..audience = [clientId, 'other-app']
         ..authorizedParty = clientId;
-      expect((await login.login('keycloak')).name, 'user-1');
+      expect((await login.login('keycloak')).authentication.name, 'user-1');
     });
 
     test('expired beyond the clock skew', () async {
@@ -330,7 +333,7 @@ void main() {
       fixture.provider
         ..idTokenAge = const Duration(minutes: 5, seconds: 30)
         ..idTokenLifetime = const Duration(minutes: 5);
-      expect((await login.login('keycloak')).name, 'user-1');
+      expect((await login.login('keycloak')).authentication.name, 'user-1');
     });
 
     test('issued in the future', () async {
@@ -483,9 +486,9 @@ void main() {
           userInfo: user.userInfo,
         );
       });
-      final loggedIn = await fixture
-          .service(oidcUserService: librarians)
-          .login('keycloak');
+      final loggedIn =
+          (await fixture.service(oidcUserService: librarians).login('keycloak'))
+              .authentication;
       final expected = {
         'OIDC_USER',
         'SCOPE_openid',
@@ -679,9 +682,9 @@ void main() {
           (attributes) => '${attributes['email']}',
         ),
       );
-      final loggedIn = await oauth
-          .service(userService: byEmail)
-          .login('keycloak');
+      final loggedIn =
+          (await oauth.service(userService: byEmail).login('keycloak'))
+              .authentication;
       expect(loggedIn.name, 'ada@example.com');
       oauth.provider.tokenUnreachable = true;
       final restored = await oauth.service().restore();
@@ -701,9 +704,9 @@ void main() {
           (attributes) => 'reader-${attributes['sub']}',
         ),
       );
-      final loggedIn = await oauth
-          .service(userService: computed)
-          .login('keycloak');
+      final loggedIn =
+          (await oauth.service(userService: computed).login('keycloak'))
+              .authentication;
       expect(loggedIn.name, 'reader-user-1');
       expect(
         logs.atLevel(SpringLogLevel.warning).single.message,
@@ -751,7 +754,7 @@ void main() {
 
   group('logout', () {
     test('revokes the tokens, forgets them and clears the context', () async {
-      final authentication = await login.login('keycloak');
+      final authentication = (await login.login('keycloak')).authentication;
       final client = await fixture.clients.loadAuthorizedClient(
         'keycloak',
         'user-1',
@@ -810,7 +813,7 @@ void main() {
 
     test('a store that cannot forget: logged out all the same, the error '
         'rethrown', () async {
-      final authentication = await login.login('keycloak');
+      final authentication = (await login.login('keycloak')).authentication;
       fixture.events.clear();
       final failing = fixture.service(
         secretStore: _UndeletableStore(fixture.store),
@@ -847,7 +850,7 @@ void main() {
   });
 
   test('no token in what the login logs or prints', () async {
-    final authentication = await login.login('keycloak');
+    final authentication = (await login.login('keycloak')).authentication;
     final client = await fixture.clients.loadAuthorizedClient(
       'keycloak',
       'user-1',

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_result.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_service.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_token_revocation_client.dart';
 import 'package:spring_boot_starter_flutter_security/src/properties/flutter_security_properties.dart';
@@ -204,9 +205,9 @@ class SpaOAuth2LoginService implements OAuth2LoginService {
       _changes.stream;
 
   /// Navigates the page to the provider's login for the registration
-  /// [registrationId] and returns `null`: the app stops there, and
-  /// [restore] finishes the login when the provider sends the browser
-  /// back.
+  /// [registrationId]: the result is an [OAuth2LoginRedirected], the app
+  /// stops there, and [restore] finishes the login when the provider
+  /// sends the browser back.
   ///
   /// [additionalParameters] go to the provider's page (`prompt=login`,
   /// `login_hint=ada@example.com`, `kc_idp_hint=google`).
@@ -217,13 +218,13 @@ class SpaOAuth2LoginService implements OAuth2LoginService {
   /// the registration uses DPoP and the browser has no WebCrypto; a
   /// [StateError] while a restore or logout runs.
   @override
-  Future<Authentication?> login(
+  Future<OAuth2LoginRedirected> login(
     String registrationId, {
     Map<String, String> additionalParameters = const {},
   }) => _exclusive(() async {
     final registration = await _registration(registrationId);
     await _leaveForProvider(registration, additionalParameters, silent: false);
-    return null;
+    return const OAuth2LoginRedirected();
   });
 
   /// Finishes a login when the page came back from the provider, or

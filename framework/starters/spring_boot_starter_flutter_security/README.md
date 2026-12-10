@@ -180,6 +180,29 @@ redirect URI with a port (`http://127.0.0.1:8400/callback`) keeps it.
 Any failure is an `OAuth2AuthenticationException` whose `error.errorCode`
 says why; a closed page is an `AuthorizationCancelledException`.
 
+The result is an `OAuth2LoginCompleted` with the user's
+`OAuth2AuthenticationToken`; in a browser it is an `OAuth2LoginRedirected`,
+the page having left for the login ([below](#the-web-the-server-logs-in)).
+`OAuth2LoginResult` is a sealed class of the two, so a `switch` over it
+covers both, or does not compile:
+
+```dart
+@Service()
+class Greeting {
+  Greeting(this._login);
+  final OAuth2LoginService _login;
+
+  Future<String> signIn() async {
+    switch (await _login.login('keycloak')) {
+      case OAuth2LoginCompleted(:final authentication):
+        return 'Hello, ${authentication.name}';
+      case OAuth2LoginRedirected():
+        return 'Off to the login page';
+    }
+  }
+}
+```
+
 `restore()` at startup brings the user back from the stored tokens and
 refreshes them when they expire within a minute; a refresh token the
 provider refuses (`invalid_grant`) logs the user out, an unreachable
@@ -280,7 +303,8 @@ How it works (`ServerOAuth2LoginService`, the `OAuth2LoginService` bean
 in a browser):
 
 1. `login('keycloak')` navigates the page to
-   `<server-url>/oauth2/authorization/keycloak` and returns `null`. The
+   `<server-url>/oauth2/authorization/keycloak` and returns an
+   `OAuth2LoginRedirected`. The
    server sends the browser on to the provider and, after the login,
    back to the app (its `defaultSuccessUrl`: the web app's address, from
    the server's configuration, never from a request parameter). The app
@@ -477,7 +501,7 @@ spa mode):
    (PKCE `S256`, a `state`, a `nonce`; with DPoP the key's thumbprint as
    `dpop_jkt`, which binds the code to the key), keeps it in the tab's
    `sessionStorage` and navigates the page to the provider. The result is
-   `null`: the app stops there.
+   an `OAuth2LoginRedirected`: the app stops there.
 2. The provider sends the browser back to the redirect URI with `code`
    and `state`; the app starts again, and `restore()` finishes the login
    with the checks of the native login: the `state` against forged
@@ -1388,8 +1412,10 @@ OAuth2LoginButton(
 
 It calls `OAuth2LoginService.login(registrationId)` (with
 `additionalParameters`, such as `prompt=login`), shows progress while
-the login runs, and calls `onSuccess` with the user (`null` in a browser,
-where the page leaves for the login and the app starts again). The user
+the login runs, and calls `onSuccess` with the user once they are
+logged in; in a browser the page leaves for the login instead
+(`OAuth2LoginRedirected`: no `onSuccess`), and the app starts again
+after it. The user
 closing the login window (`AuthorizationCancelledException`) is no
 error: the button is ready again. Any other failure goes to `onError`,
 or to `FlutterError.reportError` without one. Its text is "Sign in with
@@ -1398,7 +1424,7 @@ registration's `client-name` property, else a common provider's name
 (`google` is Google, `github` GitHub), else the registration id; it
 reads no registration, so it starts no discovery request. `label:`
 replaces the text, `login:` the call (for an app whose own service wraps
-the login), `builder:` the look.
+the login; it returns the `OAuth2LoginResult`), `builder:` the look.
 
 ### The providers' buttons
 

@@ -103,7 +103,7 @@ class Session {
   /// `AuthorizationCancelledException` when they close it, an
   /// `OAuth2AuthenticationException` when the login fails). The web app
   /// leaves for the server's login and starts again afterwards.
-  Future<void> signInWithKeycloak() async {
+  Future<OAuth2LoginResult> signInWithKeycloak() async {
     if (_restoring case final restoring?) {
       await restoring;
     }
@@ -111,10 +111,14 @@ class Session {
         _login ??
         (throw StateError('No Keycloak login: run with the sso profile'));
     final result = await login.login(_sso.registrationId);
-    if (result != null) {
-      log.info('logged in with Keycloak', fields: {'user': result.name});
-      _events.publishEvent(LoggedIn(result.name));
+    if (result case OAuth2LoginCompleted(:final authentication)) {
+      log.info(
+        'logged in with Keycloak',
+        fields: {'user': authentication.name},
+      );
+      _events.publishEvent(LoggedIn(authentication.name));
     }
+    return result;
   }
 
   /// At startup: the user of an earlier login, if any. A native app with

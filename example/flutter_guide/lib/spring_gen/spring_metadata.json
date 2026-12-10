@@ -1301,7 +1301,7 @@
         {
           "name": "signInWithKeycloak",
           "kind": "method",
-          "type": "Future<void>",
+          "type": "Future<OAuth2LoginResult>",
           "parameters": []
         },
         {

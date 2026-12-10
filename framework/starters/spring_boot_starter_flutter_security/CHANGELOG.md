@@ -1,5 +1,6 @@
 ## Unreleased
 
+- **Breaking:** `OAuth2LoginService.login` completes with an `OAuth2LoginResult`, a sealed class of two: an `OAuth2LoginCompleted` with the user's authentication (a phone or a desktop), or an `OAuth2LoginRedirected` when the page left for the login (a browser: the server's login, or the provider's page in spa mode), where it completed with the authentication or with `null`; a `switch` over it covers both, or does not compile. `NativeOAuth2LoginService.login` gives an `OAuth2LoginCompleted<OAuth2AuthenticationToken>`, `ServerOAuth2LoginService.login` and `SpaOAuth2LoginService.login` an `OAuth2LoginRedirected`. `OAuth2LoginButton` and the providers' buttons call `onSuccess` with the user only once they are logged in (a `ValueChanged<Authentication>`), where they called it with `null` when the page left for the login; a `login:` action returns an `OAuth2LoginResult`.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
 
 ## 0.11.2

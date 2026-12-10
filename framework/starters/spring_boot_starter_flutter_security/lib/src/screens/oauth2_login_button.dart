@@ -1,14 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
+import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_result.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_service.dart';
 import 'package:spring_boot_starter_flutter_security/src/screens/login_design.dart';
 import 'package:spring_boot_starter_flutter_security/src/screens/login_form.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart'
     hide Banner;
 
-/// Starts the login of a registration; the result is the user, or `null`
-/// (a browser leaves for the login page).
-typedef OAuth2LoginAction = Future<Authentication?> Function(
+/// Starts the login of a registration: the user logged in, or the page
+/// left for the login (a browser).
+typedef OAuth2LoginAction = Future<OAuth2LoginResult> Function(
   String registrationId,
 );
 
@@ -36,9 +37,10 @@ typedef OAuth2LoginButtonBuilder = Widget Function(
 ///
 /// How it ends:
 ///
-/// - the user logged in: [onSuccess] with the authentication (`null` in a
-///   browser, where the page leaves for the login and the app starts
-///   again afterwards);
+/// - the user logged in: [onSuccess] with the authentication;
+/// - the page left for the login (a browser, [OAuth2LoginRedirected]):
+///   nothing more, the button is ready again; the app starts again after
+///   the login, and `OAuth2LoginService.restore` finds the user;
 /// - the user closed the login window (`AuthorizationCancelledException`):
 ///   nothing, the button is ready again;
 /// - anything else (the provider refused, the network): [onError] with
@@ -94,8 +96,9 @@ class OAuth2LoginButton extends StatefulWidget {
   /// Drawn before the text (replaced by a spinner while the login runs).
   final Widget? icon;
 
-  /// Called after the login with the user (`null` in a browser).
-  final ValueChanged<Authentication?>? onSuccess;
+  /// Called with the user once they are logged in; not when the page
+  /// left for the login (a browser).
+  final ValueChanged<Authentication>? onSuccess;
 
   /// Called when the login failed, not when the user closed the window.
   final ValueChanged<Object>? onError;
@@ -167,7 +170,12 @@ class _OAuth2LoginButtonState extends State<OAuth2LoginButton> {
         return;
       }
       setState(() => _busy = false);
-      widget.onSuccess?.call(result);
+      switch (result) {
+        case OAuth2LoginCompleted(:final authentication):
+          widget.onSuccess?.call(authentication);
+        case OAuth2LoginRedirected():
+        // The page leaves for the login: the app starts again after it.
+      }
     } on AuthorizationCancelledException {
       // The user closed the provider's page: no error.
       if (mounted) {

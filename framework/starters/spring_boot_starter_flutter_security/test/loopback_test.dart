@@ -76,9 +76,9 @@ void main() {
         await get(fixture.provider.approve(uri));
       },
     );
-    final authentication = await fixture
-        .service(window: window)
-        .login('keycloak');
+    final authentication =
+        (await fixture.service(window: window).login('keycloak'))
+            .authentication;
     expect(authentication.name, 'user-1');
     final redirect = fixture.provider.tokenRequests.single['redirect_uri']!;
     expect(redirect, startsWith('http://127.0.0.1:'));
@@ -127,9 +127,9 @@ void main() {
         await get(fixture.provider.approve(uri));
       },
     );
-    final authentication = await fixture
-        .service(window: window)
-        .login('keycloak');
+    final authentication =
+        (await fixture.service(window: window).login('keycloak'))
+            .authentication;
     expect(authentication.name, 'user-1');
   });
 

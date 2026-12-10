@@ -201,7 +201,7 @@ void main() {
         'server and keeps the first sign-in name', () async {
       final f = _Fixture();
       final login = f.service();
-      final authentication = await login.login('apple');
+      final authentication = (await login.login('apple')).authentication;
 
       expect(authentication.name, _sub);
       expect(authentication.authorizedClientRegistrationId, 'apple');
@@ -237,7 +237,7 @@ void main() {
       final f = _Fixture();
       await f.service().login('apple');
       f.apple.firstAuthorization = false;
-      final again = await f.service().login('apple');
+      final again = (await f.service().login('apple')).authentication;
       expect((again.principal as OidcUser).fullName, 'Ada Lovelace');
       final restored = await f.service().restore();
       expect((restored!.principal as OidcUser).fullName, 'Ada Lovelace');

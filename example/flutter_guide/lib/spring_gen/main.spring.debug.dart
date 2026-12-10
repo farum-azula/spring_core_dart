@@ -12,76 +12,76 @@ part of 'main.spring.dart';
 /// The auto-configurations only debug builds have (their build key leaves
 /// them out of a profile or a release build), which `springApplication` adds
 /// to its own in debug builds.
-List<_i17.BeanModule> get _$debugAutoConfigurations => [
-  _i18.springBootStarterCacheStartupChecksAutoConfiguration,
-  _i19.springBootStarterFlutterDebugAutoConfiguration,
-  _i19.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
-  _i19.springBootStarterFlutterDebugConsoleAutoConfiguration,
-  _i19.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
-  _i19.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
-  _i19.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
-  _i19.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
-  _i19.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
-  _i19.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
-  _i19.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
-  _i19.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
-  _i19.springBootStarterFlutterDebugIsolatesAutoConfiguration,
-  _i19.springBootStarterFlutterDebugLogsExportAutoConfiguration,
-  _i19.springBootStarterFlutterDebugMotionAutoConfiguration,
-  _i19.springBootStarterFlutterDebugTimelineAutoConfiguration,
-  _i19.springBootStarterFlutterDebugWidgetsGraphAutoConfiguration,
-  _i20.springBootStarterFlutterNavigationDebugGraphAutoConfiguration,
+List<_i18.BeanModule> get _$debugAutoConfigurations => [
+  _i19.springBootStarterCacheStartupChecksAutoConfiguration,
+  _i20.springBootStarterFlutterDebugAutoConfiguration,
+  _i20.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
+  _i20.springBootStarterFlutterDebugConsoleAutoConfiguration,
+  _i20.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
+  _i20.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
+  _i20.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
+  _i20.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
+  _i20.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
+  _i20.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
+  _i20.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
+  _i20.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
+  _i20.springBootStarterFlutterDebugIsolatesAutoConfiguration,
+  _i20.springBootStarterFlutterDebugLogsExportAutoConfiguration,
+  _i20.springBootStarterFlutterDebugMotionAutoConfiguration,
+  _i20.springBootStarterFlutterDebugTimelineAutoConfiguration,
+  _i20.springBootStarterFlutterDebugWidgetsGraphAutoConfiguration,
+  _i21.springBootStarterFlutterNavigationDebugGraphAutoConfiguration,
 ];
 
 /// The orderings of [_$debugAutoConfigurations] (`AutoConfigurationModule`).
-Map<_i17.BeanModule, _i17.AutoConfigurationModule>
+Map<_i18.BeanModule, _i18.AutoConfigurationModule>
 get _$debugAutoConfigurationMetadata => {
-  _i18.springBootStarterCacheStartupChecksAutoConfiguration:
-      const _i17.AutoConfigurationModule(
+  _i19.springBootStarterCacheStartupChecksAutoConfiguration:
+      const _i18.AutoConfigurationModule(
         after: [r'springBootStarterCacheAutoConfiguration'],
       ),
 };
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = 'b53f617c';
+const _$fingerprint = '87ae9a01';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;
 /// [runners]: whether ApplicationRunner / CommandLineRunner beans run again.
-_i17.ConfigurableApplicationContext reloadApplication(
-  _i17.ConfigurableApplicationContext running, {
+_i18.ConfigurableApplicationContext reloadApplication(
+  _i18.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reload(running, runners: runners);
 
 /// Like [reloadApplication], reading config files asynchronously.
-Future<_i17.ConfigurableApplicationContext> reloadApplicationAsync(
-  _i17.ConfigurableApplicationContext running, {
+Future<_i18.ConfigurableApplicationContext> reloadApplicationAsync(
+  _i18.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reloadAsync(running, runners: runners);
 
 /// The public fields of the application's widgets and their states, which the
 /// cards of the debug graph show (`DebugWidgetFields`).
 List<_i3.BeanDefinition<Object>> get _$debugWidgetFields => [
-  _i3.BeanDefinition<_i21.DebugWidgetFields>(
+  _i3.BeanDefinition<_i22.DebugWidgetFields>(
     name: r'debugWidgetFields',
     source: r'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart#DebugWidgetFields',
     lazy: true,
-    create: (r) => _i21.DebugWidgetFields({
-      _i22.HomePage: [(r'shell', (o) => (o as _i22.HomePage).shell)],
-      _i23.BookPage: [(r'isbn', (o) => (o as _i23.BookPage).isbn)],
-      _i24.BookTile: [(r'book', (o) => (o as _i24.BookTile).book)],
-      _i24.BookTilePlaceholder: [
-        (r'count', (o) => (o as _i24.BookTilePlaceholder).count),
+    create: (r) => _i22.DebugWidgetFields({
+      _i23.HomePage: [(r'shell', (o) => (o as _i23.HomePage).shell)],
+      _i24.BookPage: [(r'isbn', (o) => (o as _i24.BookPage).isbn)],
+      _i25.BookTile: [(r'book', (o) => (o as _i25.BookTile).book)],
+      _i25.BookTilePlaceholder: [
+        (r'count', (o) => (o as _i25.BookTilePlaceholder).count),
       ],
-      _i25.YamlBox: [
-        (r'text', (o) => (o as _i25.YamlBox).text),
-        (r'label', (o) => (o as _i25.YamlBox).label),
+      _i26.YamlBox: [
+        (r'text', (o) => (o as _i26.YamlBox).text),
+        (r'label', (o) => (o as _i26.YamlBox).label),
       ],
-      _i26.ThemeTag: [
-        (r'label', (o) => (o as _i26.ThemeTag).label),
-        (r'selected', (o) => (o as _i26.ThemeTag).selected),
-        (r'onPressed', (o) => (o as _i26.ThemeTag).onPressed),
+      _i27.ThemeTag: [
+        (r'label', (o) => (o as _i27.ThemeTag).label),
+        (r'selected', (o) => (o as _i27.ThemeTag).selected),
+        (r'onPressed', (o) => (o as _i27.ThemeTag).onPressed),
       ],
     }),
   ),

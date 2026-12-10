@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_result.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_service.dart';
 import 'package:spring_boot_starter_flutter_security/src/properties/flutter_security_properties.dart';
 import 'package:spring_boot_starter_flutter_security/src/web/browser_page.dart';
@@ -143,9 +144,10 @@ class ServerOAuth2LoginService implements OAuth2LoginService {
   Stream<Authentication?> get authenticationChanges => _changes.stream;
 
   /// Navigates the page to the server's
-  /// `{authorization-base-uri}/{registrationId}` and returns `null`: the
-  /// app stops there, and starts again when the server sends the browser
-  /// back after the login (call [restore] then).
+  /// `{authorization-base-uri}/{registrationId}`: the result is an
+  /// [OAuth2LoginRedirected], the app stops there, and starts again when
+  /// the server sends the browser back after the login (call [restore]
+  /// then).
   ///
   /// [additionalParameters] are added to that URL's query; Spring's
   /// default `OAuth2AuthorizationRequestResolver` does not pass them on
@@ -154,7 +156,7 @@ class ServerOAuth2LoginService implements OAuth2LoginService {
   /// Throws an [ArgumentError] for an empty [registrationId] and a
   /// [StateError] while a restore or logout runs.
   @override
-  Future<Authentication?> login(
+  Future<OAuth2LoginRedirected> login(
     String registrationId, {
     Map<String, String> additionalParameters = const {},
   }) async {
@@ -182,7 +184,7 @@ class ServerOAuth2LoginService implements OAuth2LoginService {
       "Leaving for the server's login with registration '$registrationId'",
     );
     page.navigate(target);
-    return null;
+    return const OAuth2LoginRedirected();
   }
 
   /// Asks the server's user endpoint who holds the session, puts that

@@ -619,7 +619,7 @@
         {
           "name": "login",
           "kind": "method",
-          "type": "Future<OAuth2AuthenticationToken>",
+          "type": "Future<OAuth2LoginCompleted<OAuth2AuthenticationToken>>",
           "parameters": [
             "String registrationId",
             "{Map<String, String> additionalParameters}"
@@ -1222,7 +1222,7 @@
         {
           "name": "login",
           "kind": "method",
-          "type": "Future<Authentication?>",
+          "type": "Future<OAuth2LoginRedirected>",
           "parameters": [
             "String registrationId",
             "{Map<String, String> additionalParameters}"
@@ -1420,7 +1420,7 @@
         {
           "name": "login",
           "kind": "method",
-          "type": "Future<Authentication?>",
+          "type": "Future<OAuth2LoginRedirected>",
           "parameters": [
             "String registrationId",
             "{Map<String, String> additionalParameters}"

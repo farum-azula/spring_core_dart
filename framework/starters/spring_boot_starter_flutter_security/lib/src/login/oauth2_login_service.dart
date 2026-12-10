@@ -1,3 +1,4 @@
+import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_result.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart';
 
 /// Logs the user of an app in with an OAuth 2.0 or OpenID Connect
@@ -58,15 +59,17 @@ abstract interface class OAuth2LoginService {
   /// Logs the user in with the registration [registrationId].
   ///
   /// On a phone or desktop the provider's page opens in the system's
-  /// login window and the result is the user's authentication. In a
-  /// browser the page leaves for the server's login and the result is
-  /// `null`: the app starts again when the browser comes back, and
-  /// [restore] finds the user.
+  /// login window and the result is an [OAuth2LoginCompleted] with the
+  /// user's authentication. In a browser the page leaves for the
+  /// server's login (in spa mode, the provider's page) and the result is
+  /// an [OAuth2LoginRedirected]: the app starts again when the browser
+  /// comes back, and [restore] finds the user. A `switch` over the result
+  /// covers both, or does not compile.
   ///
   /// [additionalParameters] go to the provider's page (`prompt=login`,
   /// `login_hint=ada@example.com`, `kc_idp_hint=google`); in a browser
   /// they go to the server, which decides whether it passes them on.
-  Future<Authentication?> login(
+  Future<OAuth2LoginResult> login(
     String registrationId, {
     Map<String, String> additionalParameters = const {},
   });

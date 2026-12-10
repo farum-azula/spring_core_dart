@@ -620,8 +620,8 @@ full: [the roadmap](../../roadmap/spring_boot_starter_oauth2_client.md#which-flo
   platform: a native app logs in itself, with its secure storage and
   login window, on the registration of
   `spring_boot_starter_oauth2_client`; the web app leaves for the
-  server's `/oauth2/authorization/keycloak` (the result is `null`, the
-  app starts again after the login). The user is named by `preferred_username`
+  server's `/oauth2/authorization/keycloak` (the result is an
+  `OAuth2LoginRedirected`, the app starts again after the login). The user is named by `preferred_username`
   (`user-name-attribute`), and `KeycloakRolesMapper`
   (`lib/src/account/keycloak.dart`), a `GrantedAuthoritiesMapper` bean,
   turns the realm roles of the `roles` claim into `ROLE_USER` and

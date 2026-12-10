@@ -121,7 +121,7 @@ void main() {
   group('the round trip', () {
     test('login leaves for the provider with PKCE, state and nonce', () async {
       final login = fixture.service();
-      expect(await login.login('keycloak'), isNull);
+      expect(await login.login('keycloak'), const OAuth2LoginRedirected());
 
       final sent = fixture.page.visited.single;
       expect(sent.path, '/auth');

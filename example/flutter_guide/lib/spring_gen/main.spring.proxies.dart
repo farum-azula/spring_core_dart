@@ -34,11 +34,11 @@ class _$SessionProxy extends _i1.Session
 
   /// signInWithKeycloak: no advice of its own found by the build
   @override
-  _i4.Future<void> signInWithKeycloak() {
+  _i4.Future<_i5.OAuth2LoginResult> signInWithKeycloak() {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.signInWithKeycloak()
-        : _$invoker.invokeAsync<void>(
+        : _$invoker.invokeAsync<_i5.OAuth2LoginResult>(
             proxy: this,
             target: this,
             methodIndex: 1,
@@ -49,7 +49,7 @@ class _$SessionProxy extends _i1.Session
 
   /// restore: no advice of its own found by the build
   @override
-  _i4.Future<void> restore(_i5.ApplicationReadyEvent event) {
+  _i4.Future<void> restore(_i6.ApplicationReadyEvent event) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.restore(event)
@@ -59,7 +59,7 @@ class _$SessionProxy extends _i1.Session
             methodIndex: 2,
             arguments: [event],
             original: (args) =>
-                super.restore((args[0] as _i5.ApplicationReadyEvent)),
+                super.restore((args[0] as _i6.ApplicationReadyEvent)),
           );
   }
 
@@ -156,27 +156,27 @@ class _$SessionProxy extends _i1.Session
 
 /// `AdminService` as its own proxy: once advice matches it at run time, each
 /// call runs that advice (each member says what the build found for it).
-class _$AdminServiceProxy extends _i6.AdminService with _i3.AdvisedSubclass {
+class _$AdminServiceProxy extends _i7.AdminService with _i3.AdvisedSubclass {
   _$AdminServiceProxy(super.p0, super.p1);
 
   /// addBook: `@PreAuthorize("hasRole('ADMIN')")`
   @override
-  _i4.Future<_i7.Book> addBook(_i7.NewBook book) {
+  _i4.Future<_i8.Book> addBook(_i8.NewBook book) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.addBook(book)
-        : _$invoker.invokeAsync<_i7.Book>(
+        : _$invoker.invokeAsync<_i8.Book>(
             proxy: this,
             target: this,
             methodIndex: 0,
             arguments: [book],
-            original: (args) => super.addBook((args[0] as _i7.NewBook)),
+            original: (args) => super.addBook((args[0] as _i8.NewBook)),
           );
   }
 
   /// uploadCover: `@PreAuthorize("hasRole('ADMIN')")`
   @override
-  _i4.Future<void> uploadCover(String isbn, _i8.Uint8List png) {
+  _i4.Future<void> uploadCover(String isbn, _i9.Uint8List png) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.uploadCover(isbn, png)
@@ -187,7 +187,7 @@ class _$AdminServiceProxy extends _i6.AdminService with _i3.AdvisedSubclass {
             arguments: [isbn, png],
             original: (args) => super.uploadCover(
               (args[0] as String),
-              (args[1] as _i8.Uint8List),
+              (args[1] as _i9.Uint8List),
             ),
           );
   }
@@ -226,7 +226,7 @@ class _$AdminServiceProxy extends _i6.AdminService with _i3.AdvisedSubclass {
 /// `LanguageSelection` as its own proxy: once advice matches it at run time,
 /// each call runs that advice (each member says what the build found for it).
 /// Around every member: `@ChangeNotifierComponent()`.
-class _$LanguageSelectionProxy extends _i9.LanguageSelection
+class _$LanguageSelectionProxy extends _i10.LanguageSelection
     with _i2.ChangeNotifier, _i3.AdvisedSubclass {
   _$LanguageSelectionProxy();
 
@@ -269,13 +269,13 @@ class _$LanguageSelectionProxy extends _i9.LanguageSelection
 /// `Basket` as its own proxy: once advice matches it at run time, each call
 /// runs that advice (each member says what the build found for it). Around
 /// every member: `@ChangeNotifierComponent()`.
-class _$BasketProxy extends _i10.Basket
+class _$BasketProxy extends _i11.Basket
     with _i2.ChangeNotifier, _i3.AdvisedSubclass {
   _$BasketProxy(super.p0);
 
   /// add: no advice of its own found by the build
   @override
-  _i4.Future<void> add(_i7.Book book) {
+  _i4.Future<void> add(_i8.Book book) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.add(book)
@@ -284,13 +284,13 @@ class _$BasketProxy extends _i10.Basket
             target: this,
             methodIndex: 0,
             arguments: [book],
-            original: (args) => super.add((args[0] as _i7.Book)),
+            original: (args) => super.add((args[0] as _i8.Book)),
           );
   }
 
   /// setQuantity: no advice of its own found by the build
   @override
-  _i4.Future<void> setQuantity(String isbn, int quantity, {_i7.Book? book}) {
+  _i4.Future<void> setQuantity(String isbn, int quantity, {_i8.Book? book}) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.setQuantity(isbn, quantity, book: book)
@@ -302,7 +302,7 @@ class _$BasketProxy extends _i10.Basket
             original: (args) => super.setQuantity(
               (args[0] as String),
               (args[1] as int),
-              book: (args[2] as _i7.Book?),
+              book: (args[2] as _i8.Book?),
             ),
           );
   }
@@ -364,7 +364,7 @@ class _$BasketProxy extends _i10.Basket
 
   /// items: no advice of its own found by the build
   @override
-  List<_i10.BasketItem> get items {
+  List<_i11.BasketItem> get items {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.items
@@ -374,7 +374,7 @@ class _$BasketProxy extends _i10.Basket
             methodIndex: 5,
             arguments: const [],
             original: (_) => super.items,
-          ) as List<_i10.BasketItem>);
+          ) as List<_i11.BasketItem>);
   }
 
   /// count: no advice of its own found by the build
@@ -411,7 +411,7 @@ class _$BasketProxy extends _i10.Basket
 /// `Catalog` as its own proxy: once advice matches it at run time, each call
 /// runs that advice (each member says what the build found for it). Around
 /// every member: `@ChangeNotifierComponent()`.
-class _$CatalogProxy extends _i11.Catalog
+class _$CatalogProxy extends _i12.Catalog
     with _i2.ChangeNotifier, _i3.AdvisedSubclass {
   _$CatalogProxy(super.p0);
 
@@ -492,7 +492,7 @@ class _$CatalogProxy extends _i11.Catalog
 
   /// books: no advice of its own found by the build
   @override
-  _i7.PageOfBooks? get books {
+  _i8.PageOfBooks? get books {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.books
@@ -502,7 +502,7 @@ class _$CatalogProxy extends _i11.Catalog
             methodIndex: 5,
             arguments: const [],
             original: (_) => super.books,
-          ) as _i7.PageOfBooks?);
+          ) as _i8.PageOfBooks?);
   }
 
   /// error: no advice of its own found by the build
@@ -523,17 +523,17 @@ class _$CatalogProxy extends _i11.Catalog
 
 /// `CatalogService` as its own proxy: once advice matches it at run time, each
 /// call runs that advice (each member says what the build found for it).
-class _$CatalogServiceProxy extends _i12.CatalogService
+class _$CatalogServiceProxy extends _i13.CatalogService
     with _i3.AdvisedSubclass {
   _$CatalogServiceProxy(super.p0);
 
   /// page: `@Cacheable('catalog')`
   @override
-  _i4.Future<_i7.PageOfBooks> page(String query, int page) {
+  _i4.Future<_i8.PageOfBooks> page(String query, int page) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.page(query, page)
-        : _$invoker.invokeAsync<_i7.PageOfBooks>(
+        : _$invoker.invokeAsync<_i8.PageOfBooks>(
             proxy: this,
             target: this,
             methodIndex: 0,
@@ -545,11 +545,11 @@ class _$CatalogServiceProxy extends _i12.CatalogService
 
   /// find: `@Cacheable('books', unless: '#result == null')`
   @override
-  _i4.Future<_i7.Book?> find(String isbn) {
+  _i4.Future<_i8.Book?> find(String isbn) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.find(isbn)
-        : _$invoker.invokeAsync<_i7.Book?>(
+        : _$invoker.invokeAsync<_i8.Book?>(
             proxy: this,
             target: this,
             methodIndex: 1,
@@ -560,11 +560,11 @@ class _$CatalogServiceProxy extends _i12.CatalogService
 
   /// cover: `@Cacheable('covers', unless: '#result == null')`
   @override
-  _i4.Future<_i8.Uint8List?> cover(String isbn) {
+  _i4.Future<_i9.Uint8List?> cover(String isbn) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.cover(isbn)
-        : _$invoker.invokeAsync<_i8.Uint8List?>(
+        : _$invoker.invokeAsync<_i9.Uint8List?>(
             proxy: this,
             target: this,
             methodIndex: 2,
@@ -617,16 +617,16 @@ class _$CatalogServiceProxy extends _i12.CatalogService
 
 /// `OrderService` as its own proxy: once advice matches it at run time, each
 /// call runs that advice (each member says what the build found for it).
-class _$OrderServiceProxy extends _i13.OrderService with _i3.AdvisedSubclass {
+class _$OrderServiceProxy extends _i14.OrderService with _i3.AdvisedSubclass {
   _$OrderServiceProxy(super.p0, super.p1);
 
   /// placeOrder: `@PreAuthorize('isAuthenticated()')`
   @override
-  _i4.Future<_i7.ShopOrder> placeOrder() {
+  _i4.Future<_i8.ShopOrder> placeOrder() {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.placeOrder()
-        : _$invoker.invokeAsync<_i7.ShopOrder>(
+        : _$invoker.invokeAsync<_i8.ShopOrder>(
             proxy: this,
             target: this,
             methodIndex: 0,
@@ -637,11 +637,11 @@ class _$OrderServiceProxy extends _i13.OrderService with _i3.AdvisedSubclass {
 
   /// orders: `@PreAuthorize('isAuthenticated()')`
   @override
-  _i4.Future<List<_i7.ShopOrder>> orders() {
+  _i4.Future<List<_i8.ShopOrder>> orders() {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.orders()
-        : _$invoker.invokeAsync<List<_i7.ShopOrder>>(
+        : _$invoker.invokeAsync<List<_i8.ShopOrder>>(
             proxy: this,
             target: this,
             methodIndex: 1,
@@ -654,7 +654,7 @@ class _$OrderServiceProxy extends _i13.OrderService with _i3.AdvisedSubclass {
 /// `LiveStock` as its own proxy: once advice matches it at run time, each call
 /// runs that advice (each member says what the build found for it). Around
 /// every member: `@NotifyListeners(exclude: ['stop'])`.
-class _$LiveStockProxy extends _i14.LiveStock with _i3.AdvisedSubclass {
+class _$LiveStockProxy extends _i15.LiveStock with _i3.AdvisedSubclass {
   _$LiveStockProxy(super.p0);
 
   /// start: no advice of its own found by the build
@@ -729,7 +729,7 @@ class _$LiveStockProxy extends _i14.LiveStock with _i3.AdvisedSubclass {
 
   /// recent: no advice of its own found by the build
   @override
-  List<_i7.StockChanged> get recent {
+  List<_i8.StockChanged> get recent {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.recent
@@ -739,7 +739,7 @@ class _$LiveStockProxy extends _i14.LiveStock with _i3.AdvisedSubclass {
             methodIndex: 4,
             arguments: const [],
             original: (_) => super.recent,
-          ) as List<_i7.StockChanged>);
+          ) as List<_i8.StockChanged>);
   }
 
   /// addListener: no advice of its own found by the build
@@ -841,7 +841,7 @@ class _$LiveStockProxy extends _i14.LiveStock with _i3.AdvisedSubclass {
 /// `SupportChat` as its own proxy: once advice matches it at run time, each
 /// call runs that advice (each member says what the build found for it). Around
 /// every member: `@NotifyListeners(exclude: ['join'])`.
-class _$SupportChatProxy extends _i15.SupportChat with _i3.AdvisedSubclass {
+class _$SupportChatProxy extends _i16.SupportChat with _i3.AdvisedSubclass {
   _$SupportChatProxy(super.p0, super.p1);
 
   /// join: no advice of its own found by the build
@@ -916,7 +916,7 @@ class _$SupportChatProxy extends _i15.SupportChat with _i3.AdvisedSubclass {
 
   /// messages: no advice of its own found by the build
   @override
-  List<_i7.ChatMessage> get messages {
+  List<_i8.ChatMessage> get messages {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.messages
@@ -926,7 +926,7 @@ class _$SupportChatProxy extends _i15.SupportChat with _i3.AdvisedSubclass {
             methodIndex: 4,
             arguments: const [],
             original: (_) => super.messages,
-          ) as List<_i7.ChatMessage>);
+          ) as List<_i8.ChatMessage>);
   }
 
   /// addListener: no advice of its own found by the build
@@ -1030,10 +1030,10 @@ class _$SupportChatProxy extends _i15.SupportChat with _i3.AdvisedSubclass {
 /// `@Retryable(includes: [ResourceAccessException], maxRetries: 2, delay: Duration(milliseconds: 150), multiplier: 1.5)`.
 class _$CatalogClientProxy
     with _i3.AdvisedWrapper
-    implements _i16.CatalogClient {
+    implements _i17.CatalogClient {
   _$CatalogClientProxy(this._target, this.aopInvoker);
 
-  final _i16.CatalogClient _target;
+  final _i17.CatalogClient _target;
 
   @override
   final _i3.ProxyInvoker aopInvoker;
@@ -1046,8 +1046,8 @@ class _$CatalogClientProxy
 
   /// page: no advice of its own found by the build
   @override
-  _i4.Future<_i7.PageOfBooks> page({String? query, int? page}) =>
-      this.aopInvoker.invokeAsync<_i7.PageOfBooks>(
+  _i4.Future<_i8.PageOfBooks> page({String? query, int? page}) =>
+      this.aopInvoker.invokeAsync<_i8.PageOfBooks>(
         proxy: this,
         target: this._target,
         methodIndex: 0,
@@ -1060,8 +1060,8 @@ class _$CatalogClientProxy
 
   /// find: no advice of its own found by the build
   @override
-  _i4.Future<_i7.Book> find(String isbn) =>
-      this.aopInvoker.invokeAsync<_i7.Book>(
+  _i4.Future<_i8.Book> find(String isbn) =>
+      this.aopInvoker.invokeAsync<_i8.Book>(
         proxy: this,
         target: this._target,
         methodIndex: 1,
@@ -1071,8 +1071,8 @@ class _$CatalogClientProxy
 
   /// cover: no advice of its own found by the build
   @override
-  _i4.Future<_i8.Uint8List> cover(String isbn) =>
-      this.aopInvoker.invokeAsync<_i8.Uint8List>(
+  _i4.Future<_i9.Uint8List> cover(String isbn) =>
+      this.aopInvoker.invokeAsync<_i9.Uint8List>(
         proxy: this,
         target: this._target,
         methodIndex: 2,

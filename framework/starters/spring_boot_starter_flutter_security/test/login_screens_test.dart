@@ -62,7 +62,7 @@ class _LoginService implements OAuth2LoginService {
   Object? failure;
 
   @override
-  Future<Authentication?> login(
+  Future<OAuth2LoginResult> login(
     String registrationId, {
     Map<String, String> additionalParameters = const {},
   }) async {
@@ -71,7 +71,9 @@ class _LoginService implements OAuth2LoginService {
     if (failure case final failure?) {
       throw failure;
     }
-    return TestingAuthenticationToken(registrationId, null);
+    return OAuth2LoginCompleted(
+      TestingAuthenticationToken(registrationId, null),
+    );
   }
 
   @override
@@ -1176,7 +1178,7 @@ void main() {
               label: 'SSO',
               login: (id) async {
                 ids.add(id);
-                return null;
+                return const OAuth2LoginRedirected();
               },
             ),
           ),
@@ -1185,6 +1187,31 @@ void main() {
       await tester.tap(find.text('SSO'));
       await tester.pumpAndSettle();
       expect(ids, ['keycloak']);
+    });
+
+    testWidgets('a page that left for the login calls no onSuccess, and the '
+        'button is ready again', (tester) async {
+      var succeeded = 0;
+      await tester.pumpWidget(
+        spring(
+          _material(
+            OAuth2LoginButton(
+              'keycloak',
+              label: 'SSO',
+              login: (_) async => const OAuth2LoginRedirected(),
+              onSuccess: (_) => succeeded++,
+              onError: (error) => fail('$error'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('SSO'));
+      await tester.pumpAndSettle();
+      expect(succeeded, 0);
+      await tester.tap(find.text('SSO'));
+      await tester.pumpAndSettle();
+      expect(succeeded, 0);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('in a Material app: a filled button; the spinner takes the '
