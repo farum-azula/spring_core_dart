@@ -1617,7 +1617,7 @@ spring:
       chat:
         api: responses          # or chat-completions, the default
       responses:
-        model: gpt-5-mini       # chat.model on Chat Completions
+        model: gpt-6.1-terra    # chat.model on Chat Completions
         hosted-tools:
           web-search:
             enabled: true
@@ -1862,7 +1862,7 @@ spring:
       api-key: ${MISTRAL_API_KEY}
       base-url: https://api.eu.mistral.ai   # data kept in the EU
       chat:
-        model: mistral-medium-3-5
+        model: mistral-large-4-0
 ```
 
 ```dart
@@ -5250,7 +5250,7 @@ spring:
     openai:
       api-key: ${OPENAI_API_KEY}
       image:
-        model: gpt-image-2
+        model: gpt-image-2.6-sunburst
         size: 1024x1024
       audio:
         transcription:
@@ -5320,6 +5320,13 @@ Google's transcription and speech give the whole result as one response.
 (Spring AI's categories, the union of both providers'). An image edit
 gives the image to start from as an `ImageMessage`'s `media`.
 
+OpenAI shuts `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` down on 6 January
+2027 and names no model for `/audio/speech` after them: their successor,
+`gpt-realtime-2.1-mini`, is on the Realtime API only. From then on
+`OpenAiAudioSpeechModel` speaks with a server that keeps the endpoint (an
+OpenAI-compatible server at `spring.ai.openai.audio.speech.base-url`), and
+`GoogleGenAiTextToSpeechModel` is the other speech model of the starter.
+
 ### OCR: Mistral AI
 
 Mistral AI's OCR API reads a document or an image at an address and
@@ -5365,7 +5372,7 @@ class ScannedCatalog {
 
 | Message | Cause |
 |---|---|
-| `No OpenAI image model: set spring.ai.openai.image.model (such as gpt-image-2) or the prompt's model option` | No image model (the transcription, speech and Google models say the same of theirs) |
+| `No OpenAI image model: set spring.ai.openai.image.model (such as gpt-image-2.6-sunburst) or the prompt's model option` | No image model (the transcription, speech and Google models say the same of theirs) |
 | `UnsupportedError` | `stream(...)` of a model that does not stream |
 
 ### Properties

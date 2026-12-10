@@ -108,7 +108,7 @@ class OpenAiChatOptions extends ChatOptions
   final int? n;
 
   /// What the answer is made of (`modalities`): `text`, and `audio` for an
-  /// audio model (`gpt-audio`), which then needs [outputAudio]. Sent in
+  /// audio model (`gpt-audio-1.5`), which then needs [outputAudio]. Sent in
   /// lower case.
   final List<String>? outputModalities;
 

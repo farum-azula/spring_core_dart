@@ -17,7 +17,7 @@ import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_messages.dart';
 ///     mistralai:
 ///       api-key: ${MISTRAL_API_KEY}
 ///       chat:
-///         model: mistral-medium-3-5
+///         model: mistral-large-4-0
 ///         reasoning-effort: high
 /// ```
 ///
@@ -46,7 +46,7 @@ class MistralAiChatProperties {
   /// The chat model's own key. Default: `spring.ai.mistralai.api-key`.
   String? apiKey;
 
-  /// The model, such as `mistral-medium-3-5`. Required: no default model.
+  /// The model, such as `mistral-large-4-0`. Required: no default model.
   String? model;
 
   /// How random the answer is. Default: none (the model's).

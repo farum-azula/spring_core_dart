@@ -89,7 +89,7 @@ final class MistralAiChatModel implements ChatModel {
     if (model == null || model.isEmpty) {
       throw StateError(
         'No Mistral AI model: set spring.ai.mistralai.chat.model '
-        "(such as mistral-medium-3-5) or the prompt's model option",
+        "(such as mistral-large-4-0) or the prompt's model option",
       );
     }
     if (!_warnedTopK && options.topK != null) {

@@ -29,9 +29,9 @@ import 'package:spring_boot_starter_ai/src/openai/openai_messages.dart';
 ///     openai:
 ///       base-url: https://my-library.openai.azure.com
 ///       api-key: ${MICROSOFT_FOUNDRY_API_KEY}
-///       microsoft-deployment-name: books-gpt-5-mini
+///       microsoft-deployment-name: books-chat
 ///       chat:
-///         model: gpt-5-mini
+///         model: gpt-6.1-terra
 /// ```
 ///
 /// The key not set, an environment variable is read, and sent only to
@@ -170,7 +170,7 @@ class OpenAiChatProperties {
   /// `spring.ai.openai.microsoft-foundry-service-version`. Default: none.
   String? microsoftFoundryServiceVersion;
 
-  /// The model, such as `gpt-5-mini`. Required: no default model.
+  /// The model, such as `gpt-6.1-terra`. Required: no default model.
   String? model;
 
   /// The most tokens of an answer, sent as `max_tokens` (deprecated by
@@ -221,7 +221,7 @@ class OpenAiChatProperties {
   int? n;
 
   /// What the answer is made of: `text`, and `audio` for an audio model
-  /// (`gpt-audio`), which then needs `output-audio`. Default: none
+  /// (`gpt-audio-1.5`), which then needs `output-audio`. Default: none
   /// (text).
   List<String>? outputModalities;
 

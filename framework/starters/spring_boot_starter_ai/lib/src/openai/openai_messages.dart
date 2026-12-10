@@ -43,7 +43,7 @@ class OpenAiChatRequest {
     this.extra = const {},
   });
 
-  /// The model, such as `gpt-5-mini`.
+  /// The model, such as `gpt-6.1-terra`.
   final String model;
 
   /// The messages of the conversation.

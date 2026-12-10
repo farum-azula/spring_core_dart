@@ -118,7 +118,7 @@ final class OpenAiChatModel implements ChatModel {
     if (model == null || model.isEmpty) {
       throw StateError(
         'No OpenAI model: set spring.ai.openai.chat.model '
-        "(such as gpt-5-mini) or the prompt's model option",
+        "(such as gpt-6.1-terra) or the prompt's model option",
       );
     }
     if (!_warnedTopK && options.topK != null) {

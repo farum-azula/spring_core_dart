@@ -34,7 +34,7 @@ class OpenAiResponsesRequest {
     this.extra = const {},
   });
 
-  /// The model, such as `gpt-5-mini`.
+  /// The model, such as `gpt-6.1-terra`.
   final String model;
 
   /// The conversation: messages, the model's function calls and reasoning,

@@ -67,7 +67,7 @@ final class OpenAiImageModel implements ImageModel {
     if (model == null || model.isEmpty) {
       throw StateError(
         'No OpenAI image model: set spring.ai.openai.image.model (such as '
-        "gpt-image-2) or the prompt's model option",
+        "gpt-image-2.6-sunburst) or the prompt's model option",
       );
     }
     if (prompt.messages.isEmpty) {

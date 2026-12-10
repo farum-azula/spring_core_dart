@@ -27,7 +27,7 @@ class OpenAiImageRequest {
     this.frameDurationMs,
   });
 
-  /// The model, such as `gpt-image-2`.
+  /// The model, such as `gpt-image-2.6-sunburst`.
   final String model;
 
   /// What to draw.

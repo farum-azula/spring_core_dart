@@ -2217,7 +2217,7 @@
     {
       "name": "spring.ai.mistralai.chat.model",
       "type": "String?",
-      "description": "The model, such as `mistral-medium-3-5`. Required: no default model.",
+      "description": "The model, such as `mistral-large-4-0`. Required: no default model.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_properties.dart",
@@ -3161,7 +3161,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 41,
+      "line": 46,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3171,7 +3171,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 33,
+      "line": 38,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3181,7 +3181,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 61,
+      "line": 66,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3191,7 +3191,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 94,
+      "line": 99,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3201,7 +3201,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 91,
+      "line": 96,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3211,7 +3211,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 66,
+      "line": 71,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3221,7 +3221,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 56,
+      "line": 61,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3231,7 +3231,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 71,
+      "line": 76,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3241,7 +3241,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 74,
+      "line": 79,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3251,7 +3251,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 45,
+      "line": 50,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3261,7 +3261,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 49,
+      "line": 54,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3271,7 +3271,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 84,
+      "line": 89,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3281,7 +3281,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 87,
+      "line": 92,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3291,7 +3291,7 @@
       "default": "alloy",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 80,
+      "line": 85,
       "class": "OpenAiAudioSpeechProperties"
     },
     {
@@ -3637,7 +3637,7 @@
     {
       "name": "spring.ai.openai.chat.model",
       "type": "String?",
-      "description": "The model, such as `gpt-5-mini`. Required: no default model.",
+      "description": "The model, such as `gpt-6.1-terra`. Required: no default model.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
@@ -3687,7 +3687,7 @@
     {
       "name": "spring.ai.openai.chat.output-modalities",
       "type": "List<String>?",
-      "description": "What the answer is made of: `text`, and `audio` for an audio model (`gpt-audio`), which then needs `output-audio`. Default: none (text).",
+      "description": "What the answer is made of: `text`, and `audio` for an audio model (`gpt-audio-1.5`), which then needs `output-audio`. Default: none (text).",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai/openai_properties.dart",
@@ -4327,7 +4327,7 @@
     {
       "name": "spring.ai.openai.image.model",
       "type": "String?",
-      "description": "The model, such as `gpt-image-2`. Required: no default model.",
+      "description": "The model, such as `gpt-image-2.6-sunburst`. Required: no default model.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_image/openai_image_properties.dart",
@@ -4837,7 +4837,7 @@
     {
       "name": "spring.ai.openai.responses.model",
       "type": "String?",
-      "description": "The model, such as `gpt-5-mini`. Required: no default model.",
+      "description": "The model, such as `gpt-6.1-terra`. Required: no default model.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/openai_responses/openai_responses_properties.dart",
@@ -14237,7 +14237,7 @@
         "springBootStarterAiOpenAiAudioSpeechAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart",
-      "line": 27,
+      "line": 32,
       "injects": [],
       "members": [
         {

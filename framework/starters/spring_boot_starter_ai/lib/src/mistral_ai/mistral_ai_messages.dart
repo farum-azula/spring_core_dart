@@ -28,7 +28,7 @@ class MistralAiChatRequest {
     this.responseFormat,
   });
 
-  /// The model, such as `mistral-medium-3-5`.
+  /// The model, such as `mistral-large-4-0`.
   final String model;
 
   /// The messages of the conversation.

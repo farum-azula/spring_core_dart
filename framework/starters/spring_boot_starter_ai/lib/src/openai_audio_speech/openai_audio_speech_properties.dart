@@ -20,6 +20,11 @@ import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_spee
 ///           response-format: opus
 /// ```
 ///
+/// `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` shut down on 6 January 2027,
+/// and OpenAI names no model for `/audio/speech` after them: their
+/// successor, `gpt-realtime-2.1-mini`, is on the Realtime API only. The
+/// model then is one of a server that keeps the endpoint.
+///
 /// Spring AI (Java): `OpenAiAudioSpeechProperties`
 /// (`spring.ai.openai.audio.speech.*`, without the `.options` segment of
 /// 1.x).

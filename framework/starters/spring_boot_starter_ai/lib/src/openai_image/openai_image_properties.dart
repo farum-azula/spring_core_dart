@@ -13,7 +13,7 @@ import 'package:spring_boot_starter_ai/src/openai_image/openai_image_model.dart'
 ///     openai:
 ///       api-key: ${OPENAI_API_KEY}
 ///       image:
-///         model: gpt-image-2
+///         model: gpt-image-2.6-sunburst
 ///         size: 1536x1024
 ///         quality: medium
 /// ```
@@ -69,7 +69,7 @@ class OpenAiImageProperties {
   /// (`2024-10-21` on a deployment's path).
   String? microsoftFoundryServiceVersion;
 
-  /// The model, such as `gpt-image-2`. Required: no default model.
+  /// The model, such as `gpt-image-2.6-sunburst`. Required: no default model.
   String? model;
 
   /// How many images, 1 to 10. Default: none (OpenAI's, 1).

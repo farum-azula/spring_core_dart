@@ -15,7 +15,7 @@ import 'package:spring_boot_starter_ai/src/openai/openai_responses_options.dart'
 ///       chat:
 ///         api: responses
 ///       responses:
-///         model: gpt-5-mini
+///         model: gpt-6.1-terra
 ///         reasoning-effort: low
 ///         hosted-tools:
 ///           web-search:
@@ -65,7 +65,7 @@ class OpenAiResponsesProperties {
   /// `spring.ai.openai.microsoft-foundry-service-version`. Default: none.
   String? microsoftFoundryServiceVersion;
 
-  /// The model, such as `gpt-5-mini`. Required: no default model.
+  /// The model, such as `gpt-6.1-terra`. Required: no default model.
   String? model;
 
   /// The most tokens of an answer, reasoning included
