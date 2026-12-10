@@ -530,13 +530,58 @@ void _anySitePatterns() {
       });
     }
 
+    // Hosts that are not those of one domain: anyone may set up a site
+    // the pattern takes, as the origin beside each pattern.
+    for (final (pattern, theirs) in [
+      ('https://*.*.*', 'https://www.attacker-site.com'),
+      ('*://*.*.*', 'https://www.attacker-site.com'),
+      ('https://*.com', 'https://attacker-site.com'),
+      ('https://*.*.com', 'https://www.attacker-site.com'),
+      ('https://*.co.uk', 'https://attacker-site.co.uk'),
+      ('https://*.github.io', 'https://attacker.github.io'),
+      ('https://*.pages.dev', 'https://attacker.pages.dev'),
+      ('https://*shop.com', 'https://attackershop.com'),
+      ('*localhost*', 'https://localhost.attacker-site.com'),
+      ('https://shop.example*', 'https://shop.example.attacker-site.com'),
+      ('http://127.0.0.*', 'http://127.0.0.attacker-site.com'),
+      ('https://*.com:[*]', 'https://attacker-site.com:8443'),
+      ('https://*.COM', 'https://attacker-site.COM'),
+    ]) {
+      test('"$pattern" takes $theirs: refused with credentials', () {
+        expect(
+          AllowedOrigins(allowedOriginPatterns: [pattern])
+              .allowsAnyOriginByPattern,
+          isTrue,
+        );
+        expect(
+          () => check(theirs, patterns: [pattern], allowCredentials: true),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('pattern that takes any site'),
+            ),
+          ),
+        );
+        expect(check(theirs, patterns: [pattern]), theirs);
+      });
+    }
+
     test('patterns that name the sites keep working with credentials', () {
       for (final pattern in [
         'https://*.shop.example',
         '*.shop.example',
+        'https://*-eu.shop.example',
+        'https://*.shop.example:[*]',
+        'https://*.shop.example:8443',
+        'https://*.preview.pages.dev',
+        'https://*.localhost',
+        'https://*.example',
+        'https://*.test',
         'http://localhost:[*]',
         'http://localhost:[3000,3001]',
-        '*localhost*',
+        'http://localhost:*',
+        '*://shop.example',
         'https://shop.example',
       ]) {
         expect(

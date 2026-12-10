@@ -1459,15 +1459,23 @@ handshakes with it too):
 - `originPatterns` / `allowedOriginPatterns` are compared with case: `*`
   matches any text, as Spring's `.*` (`https://*.shop.example` takes
   `https://eu.shop.example`, not `https://shop.example`;
-  `*.shop.example` takes any scheme and `*localhost*` any
-  `localhost` origin), and a port list at the end takes the ports listed
-  (`http://localhost:[3000,3001]`) or, with `[*]`, any port or none
-  (`http://localhost:[*]` takes `http://localhost` too). The origin is
-  echoed back, so patterns that name the sites work with
-  `allowCredentials`. A pattern that takes any site (`*`, `https://*`,
-  `*://*`, `*.*`) does not: it would echo the origin of every page, so
-  any site could read the answers with the user's cookies. Spring
+  `*.shop.example` takes any scheme), and a port list at the end takes
+  the ports listed (`http://localhost:[3000,3001]`) or, with `[*]`, any
+  port or none (`http://localhost:[*]` takes `http://localhost` too).
+  The origin is echoed back, so patterns that name the sites work with
+  `allowCredentials`. A pattern that takes any site does not, its
+  hosts not being those of one domain: `*`, `https://*`, `*.*`,
+  `https://*.*.*`; a host that ends in `*` (`*localhost*` takes
+  `https://localhost.evil.com`); a `*` followed by no dot
+  (`https://*shop.com` takes `https://evilshop.com`) or by a
+  domain anyone may register a name under (`https://*.com`,
+  `https://*.co.uk`, `https://*.github.io`, `https://*.pages.dev`: the
+  top-level domains and a list of the common others, not the whole
+  Public Suffix List). It would echo the origin of sites anyone may set
+  up, so they could read the answers with the user's cookies. Spring
   allows it; here it stops the startup like `*` in `origins`.
+  `https://*.shop.example`, `https://*.localhost` and
+  `http://localhost:[*]` work with credentials.
 - A value may list several, separated by commas
   (`'https://a.example, https://b.example'`, handy when it comes from one
   property), and a trailing `/` is ignored, in the values and in the

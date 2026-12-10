@@ -79,24 +79,32 @@ final class AllowedOrigins {
   /// Whether [allowedOrigins] holds `*`, which allows every origin.
   bool get allowsAnyOrigin => allowedOrigins.contains(_all);
 
-  /// Whether a pattern of [allowedOriginPatterns] takes any site: `*`,
-  /// `https://*`, `*://*`, `*.*` and the like, which echo the origin of
-  /// whatever page calls. A pattern that names a family of sites
-  /// (`https://*.shop.example`, `http://localhost:[*]`) does not.
+  /// Whether a pattern of [allowedOriginPatterns] takes sites that anyone
+  /// may set up, as its hosts are not those of one domain:
+  ///
+  /// - `*`, `https://*`, `*://*`, `*.*`, `https://*.*.*`: any host;
+  /// - a host that ends in `*`: `*localhost*` takes
+  ///   `https://localhost.evil.com`, `https://shop.example*` takes
+  ///   `https://shop.example.evil.com`;
+  /// - a host whose `*` is followed by no dot, or by a domain anyone may
+  ///   register a name under: `https://*shop.com` takes
+  ///   `https://evilshop.com`; `https://*.com`, `https://*.co.uk`,
+  ///   `https://*.github.io`, `https://*.pages.dev` take a site of anyone's.
+  ///
+  /// A pattern of one domain's hosts (`https://*.shop.example`,
+  /// `https://*-eu.shop.example`, `http://localhost:[*]`) does not, nor
+  /// one under a reserved domain no one registers a name under
+  /// (`https://*.localhost`, `https://*.example`, `.test`, `.invalid`). The domains anyone may register
+  /// under are the top-level ones and a list of the common others
+  /// (countries' second levels, hosts of sites), not the whole Public
+  /// Suffix List: a pattern under a rarer one is not caught.
   ///
   /// Such a pattern cannot be combined with credentials: any site could
   /// then read the answers with the user's cookies (Spring allows it; this
   /// framework does not).
   late final bool allowsAnyOriginByPattern = _patterns.any(
-    (pattern) => _anySite.any(pattern.matches),
+    (pattern) => pattern.takesAnySite,
   );
-
-  // Origins of no real site (`.invalid`, RFC 2606): a pattern that takes
-  // one of them takes any site.
-  static const _anySite = [
-    'https://any-site.invalid',
-    'http://any-site.invalid',
-  ];
 
   /// The `Access-Control-Allow-Origin` value for a request from [origin]:
   /// `*` when [allowedOrigins] holds `*`, else [origin] itself (as given,
@@ -164,10 +172,11 @@ final class AllowedOrigins {
   /// next to credentials.
   static const anyOriginPatternWithCredentials =
       'When allowCredentials is true, allowedOriginPatterns cannot hold a '
-      'pattern that takes any site ("*", "https://*", ...): it would echo '
-      'the origin of every page, so any site could read the answers with '
-      "the user's cookies; list the origins or use patterns that name the "
-      'sites ("https://*.shop.example").';
+      'pattern that takes any site ("*", "https://*", "https://*.com", '
+      '"*localhost*", ...): it would echo the origin of pages anyone may '
+      "set up, so their sites could read the answers with the user's "
+      'cookies; list the origins or use patterns that end in a domain of '
+      'yours ("https://*.shop.example").';
 
   static String _trimTrailingSlash(String origin) =>
       origin.endsWith('/') ? origin.substring(0, origin.length - 1) : origin;
@@ -265,6 +274,63 @@ final class _OriginPattern {
   static final _portList = RegExp(
     r'^([^\n\r\u0085\u2028\u2029]*):\[(\*|\d+(?:,\d+)*)\]$',
   );
+
+  // A port written without a list: digits, or `*`, which takes only a
+  // port, as nothing but digits follows a `:` at the end of an origin.
+  static final _port = RegExp(r':(?:\*|\d+)$');
+
+  /// Whether the hosts the pattern takes are not those of one domain
+  /// ([AllowedOrigins.allowsAnyOriginByPattern]).
+  late final bool takesAnySite = _takesAnySite();
+
+  bool _takesAnySite() {
+    if (_any) {
+      return true;
+    }
+    final text = (_portList.firstMatch(declared)?[1] ?? declared).replaceFirst(
+      _port,
+      '',
+    );
+    final star = text.lastIndexOf('*');
+    if (star < 0) {
+      return false;
+    }
+    // Every host taken ends in the text after the last `*`, after any
+    // text. The hosts are those of one domain when that tail has a dot
+    // and the domain after its first dot is not one anyone may register
+    // a name under; a `*` of the scheme only leaves the host written out.
+    final tail = text.substring(star + 1);
+    if (tail.contains('://')) {
+      return false;
+    }
+    final dot = tail.indexOf('.');
+    return dot < 0 || _isOpenToAnyone(tail.substring(dot + 1).toLowerCase());
+  }
+
+  // Whether anyone may register a name under [domain]: a top-level domain,
+  // a country's second level or a host of sites. No one registers a name
+  // under the reserved ones (RFC 2606, RFC 6761): `localhost` and its
+  // subdomains are the machine's own.
+  static bool _isOpenToAnyone(String domain) =>
+      !_reserved.contains(domain) &&
+      (!domain.contains('.') || _openDomains.contains(domain));
+
+  static const _reserved = {'localhost', 'example', 'test', 'invalid'};
+
+  static const _openDomains = {
+    'co.uk', 'org.uk', 'me.uk', 'ltd.uk', 'plc.uk', //
+    'com.au', 'net.au', 'org.au', 'co.nz', 'org.nz', //
+    'co.jp', 'ne.jp', 'or.jp', 'co.kr', 'or.kr', //
+    'com.br', 'com.cn', 'com.hk', 'com.tw', 'com.sg', //
+    'com.mx', 'com.ar', 'com.tr', 'com.ua', 'co.in', //
+    'co.za', 'co.il', 'com.pl', 'com.es', 'co.id', //
+    'github.io', 'gitlab.io', 'pages.dev', 'workers.dev', //
+    'vercel.app', 'netlify.app', 'web.app', 'firebaseapp.com', //
+    'herokuapp.com', 'azurewebsites.net', 'azurestaticapps.net', //
+    'cloudfront.net', 'amazonaws.com', 'appspot.com', 'run.app', //
+    'supabase.co', 'fly.dev', 'onrender.com', 'deno.dev', 'glitch.me', //
+    'ngrok.io', 'ngrok.app', 'ngrok-free.app', 'blogspot.com', 'surge.sh',
+  };
 
   bool matches(String origin) {
     if (_any) {
