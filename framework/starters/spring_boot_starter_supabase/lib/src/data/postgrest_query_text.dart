@@ -194,10 +194,14 @@ final class _Placeholder {
     required this.inBrackets,
     required this.enclosed,
     required this.afterIs,
+    required this.operand,
     this.name,
     this.expression,
     this.index = -1,
   });
+
+  // What the operator reads its operand as: the value is data in it.
+  final _Operand operand;
 
   final String? name;
 
@@ -244,11 +248,65 @@ final class _Placeholder {
       }
       return 'null';
     }
+    Object? data(Object? item) => operand == _Operand.value
+        ? item
+        : operand.literal(values.scalar(item), '$where: the value of $shown');
     if (value is Iterable<Object?> && value is! TypedData) {
-      final items = value.map(values.quoted).join(',');
+      final items = value.map((item) => values.quoted(data(item))).join(',');
       return enclosed ? items : '($items)';
     }
-    return inBrackets ? values.quoted(value) : values.scalar(value);
+    return inBrackets ? values.quoted(data(value)) : values.scalar(data(value));
+  }
+}
+
+// What an operator reads its operand as, and how a value is written in it
+// to be data: what a caller passes is matched as it is, never read as the
+// operator's syntax (a wildcard, a regular expression, a query of words).
+enum _Operand {
+  // `eq`, `in` and the others: the value as it is.
+  value,
+
+  // `like`, `ilike`: a LIKE pattern, whose wildcards the text gives
+  // (`ilike.*:q*`); the value's `%`, `_` and `\` match themselves.
+  likePattern,
+
+  // `match`, `imatch`: a regular expression, whose syntax the text gives
+  // (`imatch.^:prefix`); the value's characters match themselves.
+  regularExpression,
+
+  // `fts`: a query of `to_tsquery`; each word of the value is a word that
+  // must be found, never an operator (`!`, `|`, `<->`, `:*`).
+  words;
+
+  // [text] written as data in the operand; [what] names the value.
+  String literal(String text, String what) => switch (this) {
+    value => text,
+    likePattern => _likeLiteral(text, what),
+    regularExpression => text.replaceAllMapped(
+      RegExp(r'[\\.^$|?*+()\[\]{}]'),
+      (match) => '\\${match[0]}',
+    ),
+    words => [
+      for (final word in text.split(RegExp(r'\s+')))
+        if (word.isNotEmpty)
+          "'${word.replaceAll(r'\', r'\\').replaceAll("'", "''")}'",
+    ].join(' & '),
+  };
+
+  // The API reads every `*` of a LIKE pattern as `%` and has no way to say
+  // a literal one, so a value with one cannot be data there.
+  static String _likeLiteral(String text, String what) {
+    if (text.contains('*')) {
+      throw InvalidDataArgumentException(
+        '$what holds a *, which the REST API reads as a wildcard after like '
+        'and ilike and has no way to say as a character: a value there '
+        "cannot hold one (a pattern of the caller is a derived query's Like)",
+      );
+    }
+    return text.replaceAllMapped(
+      RegExp(r'[\\%_]'),
+      (match) => '\\${match[0]}',
+    );
   }
 }
 
@@ -511,6 +569,12 @@ final class _Reader {
       afterIs:
           head.endsWith('is.') &&
           (head.length == 3 || '.(,'.contains(head[head.length - 4])),
+      operand: switch (_operandOperator.firstMatch(head)?[1]) {
+        'like' || 'ilike' => _Operand.likePattern,
+        'match' || 'imatch' => _Operand.regularExpression,
+        'fts' => _Operand.words,
+        _ => _Operand.value,
+      },
     );
     if (expression != null) {
       expressions.add(expression);
@@ -523,8 +587,9 @@ final class _Reader {
     } else if (!_valueGoesAt(key, text.substring(from, to), at - from)) {
       problems.add(
         'puts ${placeholder.shown} where no value goes: an argument is the '
-        'value after an operator (title=eq.:title), an item of a list '
-        '(id=in.(:ids)), or the limit or the offset',
+        'value after an operator (title=eq.:title) or after the wildcards '
+        'of a like or a match (title=ilike.*:q*, title=imatch.^:q), an item '
+        'of a list (id=in.(:ids)), or the limit or the offset',
       );
     }
     return (placeholder, end);
@@ -565,18 +630,23 @@ bool _valueGoesAt(String key, String value, int at) {
   return switch (value[at - 1]) {
     '.' => _followsOperator(value, at - 1),
     '(' || '{' || ',' => _inList(value, at),
+    '*' || '%' || '^' => _followsPatternText(value, at),
     _ => false,
   };
 }
 
 // Whether the text of [value] before its `.` at [dot] is an operator, with
 // what it takes between brackets: `eq`, `not.in`, `fts(english)`.
-bool _followsOperator(String value, int dot) {
+bool _followsOperator(String value, int dot) =>
+    _operatorBefore(value, dot) != null;
+
+// The operator of [value] before its `.` at [dot], null for none.
+String? _operatorBefore(String value, int dot) {
   var end = dot;
   if (end > 0 && value[end - 1] == ')') {
     final open = value.lastIndexOf('(', end - 1);
     if (open < 0) {
-      return false;
+      return null;
     }
     end = open;
   }
@@ -584,13 +654,63 @@ bool _followsOperator(String value, int dot) {
   while (start > 0 && _isLetter(value.codeUnitAt(start - 1))) {
     start--;
   }
-  return _operators.contains(value.substring(start, end)) &&
-      (start == 0 || '.(,'.contains(value[start - 1]));
+  final operator = value.substring(start, end);
+  return _operators.contains(operator) &&
+          (start == 0 || '.(,'.contains(value[start - 1]))
+      ? operator
+      : null;
 }
+
+// Whether the place at [at] of [value] follows the wildcards of a LIKE
+// pattern (`ilike.*:q*`, `like.%:q`) or the `^` of a regular expression
+// (`imatch.^:prefix`) right after the operator: the text gives the
+// pattern, the argument is data in it. Only in the value of a filter: in
+// a group or a list the value is quoted, which a pattern around it would
+// break (`or=(title.ilike.*"a"*)` is not read as a pattern).
+bool _followsPatternText(String value, int at) {
+  if (_openBrackets(value, at)?.isEmpty != true) {
+    return false;
+  }
+  var start = at;
+  while (start > 0 && '*%_^'.contains(value[start - 1])) {
+    start--;
+  }
+  if (start == 0 || value[start - 1] != '.') {
+    return false;
+  }
+  final pattern = value.substring(start, at);
+  return switch (_operatorBefore(value, start - 1)) {
+    'like' || 'ilike' => !pattern.contains('^'),
+    'match' || 'imatch' => pattern == '^',
+    _ => false,
+  };
+}
+
+// The operator whose operand a place stands in, from the text of the value
+// before the place: the operand itself (`ilike.`), after the pattern text
+// the text gives it (`ilike.*`, `imatch.^`), or an item of its list
+// (`ilike(any).{`, `like(all).{"a",`).
+final _operandOperator = RegExp(
+  r'(?:^|[.(,])(?:not\.)?(like|ilike|match|imatch|fts)(?:\([^)]*\))?\.'
+  r'(?:[*%_^]*|[({][^)}]*)$',
+);
 
 // Whether the innermost bracket open at [at] of [value] is a list, one
 // right after an operator: `in.(`, `cs.{`, `eq(any).{`.
 bool _inList(String value, int at) {
+  final open = _openBrackets(value, at);
+  if (open == null || open.isEmpty) {
+    return false;
+  }
+  final bracket = open.last;
+  return bracket > 0 &&
+      value[bracket - 1] == '.' &&
+      _followsOperator(value, bracket - 1);
+}
+
+// The brackets of [value] open at [at], innermost last; null when [at] is
+// inside an expression.
+List<int>? _openBrackets(String value, int at) {
   final open = <int>[];
   var quoted = false;
   for (var i = 0; i < at; i++) {
@@ -606,7 +726,7 @@ bool _inList(String value, int at) {
     if (value.startsWith(':#{', i) || value.startsWith('#{', i)) {
       final close = _closingBrace(value, i + (c == ':' ? 3 : 2));
       if (close < 0 || close >= at) {
-        return false;
+        return null;
       }
       i = close;
       continue;
@@ -622,13 +742,7 @@ bool _inList(String value, int at) {
         }
     }
   }
-  if (open.isEmpty) {
-    return false;
-  }
-  final bracket = open.last;
-  return bracket > 0 &&
-      value[bracket - 1] == '.' &&
-      _followsOperator(value, bracket - 1);
+  return open;
 }
 
 // The index of the `}` that closes the `{` before [start] of [text]; -1

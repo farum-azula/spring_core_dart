@@ -45,8 +45,9 @@ String _missing(String column, String table, [String? near]) =>
 
 String _misplaced(String shown) =>
     'puts $shown where no value goes: an argument is the value after an '
-    'operator (title=eq.:title), an item of a list (id=in.(:ids)), or the '
-    'limit or the offset @$shown';
+    'operator (title=eq.:title) or after the wildcards of a like or a match '
+    '(title=ilike.*:q*, title=imatch.^:q), an item of a list (id=in.(:ids)), '
+    'or the limit or the offset @$shown';
 
 String _inKey(String shown) =>
     'puts $shown in the name of a parameter, where a column goes: a '
@@ -184,6 +185,27 @@ void main() {
         inSelect,
         _inKey(':k'),
       ]);
+    });
+
+    test('the wildcards of like or the ^ of match before a place, in the '
+        'value of a filter only', () {
+      expect(
+        _problems('title=ilike.*:a*&year=like.%:b&data=imatch.^:c'),
+        isEmpty,
+      );
+      expect(
+        _problems(
+          'title=eq.*:a&year=imatch.*:b&data=ilike.^:c'
+          '&or=(title.ilike.*:d*)&id=like(any).{*:e}',
+        ),
+        [
+          _misplaced(':a'),
+          _misplaced(':b'),
+          _misplaced(':c'),
+          _misplaced(':d'),
+          _misplaced(':e'),
+        ],
+      );
     });
 
     test('an alias before the entity table is no place', () {

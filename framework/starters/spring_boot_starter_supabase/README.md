@@ -496,6 +496,10 @@ abstract interface class SectionQueries
   @PostgrestQuery('name=eq.:name')
   Stream<Section> streamNamed(String name);
 
+  // The sections whose name holds the text: a % or a _ of it is only text.
+  @PostgrestQuery('name=ilike.*:text*&order=name.asc')
+  Future<List<Section>> nameHolds(String text);
+
   // Values computed at each call, as in a @Query.
   @PostgrestQuery('name=eq.:#{#name.trim()}&id=gt.:#{#after - 1}')
   Future<List<Section>> trimmed(String name, int after);
@@ -520,6 +524,20 @@ abstract interface class SectionQueries
   (`in.(:names)`, `cs.{:tags}`), the items alone. A null is only allowed
   after `is.` (`is.:value`): `eq.null` would compare with the text
   `null`, so a null there is refused before any request.
+- **Patterns.** After `like` and `ilike` an argument is text, not a
+  pattern: its `%`, `_` and `\` match themselves and the wildcards are
+  the text's, so `name=ilike.*:text*` finds the names that hold the
+  argument, whatever it holds. A `*` in the argument is refused
+  (`InvalidDataArgumentException`) before any request: the API reads
+  every `*` after `like` as a wildcard and has no way to say one as a
+  character. After `match` and `imatch` the argument is escaped as a
+  regular expression (`name=imatch.^:prefix`: the names that start with
+  it), and after `fts` each of its words is quoted, so `fts.:words` finds
+  the rows that hold all the words, and a `|` or a `!` of the argument is
+  no operator. Wildcards before a place (`*:text`, `%:text`, `^:prefix`)
+  go only in the value of a filter: in a group or a list the argument is
+  quoted, and the build refuses them there. A pattern the caller writes
+  is a derived query's `Like` (`findByNameLike('%str%')`).
 - **Expressions.** `:#{...}` is SpEL, as in a `@Query`: the arguments are
   `#name`, `#p0` and `#a0`, a bean is `@name`, `#methodName` is the
   method's name and `#entityName` the entity's table. Bare names come from
@@ -633,7 +651,7 @@ left open; and the method itself: `@Query`, `@Procedure`, `@Modifying` or
 ```text
 Sections.named: @PostgrestQuery names :nams, which is no parameter of the method (its parameters: names)
 Sections.named: @PostgrestQuery leaves out the parameter 'names': write :names where its value goes, or remove the parameter
-Sections.byName: @PostgrestQuery puts :name where no value goes: an argument is the value after an operator (title=eq.:title), an item of a list (id=in.(:ids)), or the limit or the offset
+Sections.byName: @PostgrestQuery puts :name where no value goes: an argument is the value after an operator (title=eq.:title) or after the wildcards of a like or a match (title=ilike.*:q*, title=imatch.^:q), an item of a list (id=in.(:ids)), or the limit or the offset
 ```
 
 The columns and the embedded resources of the text are checked against

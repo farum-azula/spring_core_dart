@@ -413,6 +413,7 @@ bool postgrestValueGoesAt(String key, String value, int at) {
   return switch (value[at - 1]) {
     '.' => _followsOperator(value, at - 1),
     '(' || '{' || ',' => _inList(value, at),
+    '*' || '%' || '^' => _followsPatternText(value, at),
     _ => false,
   };
 }
@@ -522,12 +523,16 @@ bool _samePath(List<String> a, List<String> b) {
 
 // Whether the text of [value] before its `.` at [dot] is an operator, with
 // what it takes between brackets: `eq`, `not.in`, `fts(english)`.
-bool _followsOperator(String value, int dot) {
+bool _followsOperator(String value, int dot) =>
+    _operatorBefore(value, dot) != null;
+
+// The operator of [value] before its `.` at [dot], null for none.
+String? _operatorBefore(String value, int dot) {
   var end = dot;
   if (end > 0 && value[end - 1] == ')') {
     final open = value.lastIndexOf('(', end - 1);
     if (open < 0) {
-      return false;
+      return null;
     }
     end = open;
   }
@@ -535,13 +540,54 @@ bool _followsOperator(String value, int dot) {
   while (start > 0 && _isLetter(value.codeUnitAt(start - 1))) {
     start--;
   }
-  return postgrestOperators.contains(value.substring(start, end)) &&
-      (start == 0 || '.(,'.contains(value[start - 1]));
+  final operator = value.substring(start, end);
+  return postgrestOperators.contains(operator) &&
+          (start == 0 || '.(,'.contains(value[start - 1]))
+      ? operator
+      : null;
+}
+
+// Whether the place at [at] of [value] follows the wildcards of a LIKE
+// pattern (`ilike.*:q*`, `like.%:q`) or the `^` of a regular expression
+// (`imatch.^:prefix`) right after the operator: the text gives the
+// pattern, the argument is data in it (the starter escapes it). Only in
+// the value of a filter: in a group or a list the value is quoted, which
+// a pattern around it would break.
+bool _followsPatternText(String value, int at) {
+  if (_openBrackets(value, at)?.isEmpty != true) {
+    return false;
+  }
+  var start = at;
+  while (start > 0 && '*%_^'.contains(value[start - 1])) {
+    start--;
+  }
+  if (start == 0 || value[start - 1] != '.') {
+    return false;
+  }
+  final pattern = value.substring(start, at);
+  return switch (_operatorBefore(value, start - 1)) {
+    'like' || 'ilike' => !pattern.contains('^'),
+    'match' || 'imatch' => pattern == '^',
+    _ => false,
+  };
 }
 
 // Whether the innermost bracket open at [at] of [value] is a list, one
 // right after an operator: `in.(`, `cs.{`, `eq(any).{`.
 bool _inList(String value, int at) {
+  final open = _openBrackets(value, at);
+  if (open == null || open.isEmpty) {
+    return false;
+  }
+  final bracket = open.last;
+  return bracket > 0 &&
+      value[bracket - 1] == '.' &&
+      _followsOperator(value, bracket - 1);
+}
+
+// The brackets of [value] open at [at], innermost last; null when [at] is
+// inside an expression.
+List<int>? _openBrackets(String value, int at) {
   final open = <int>[];
   var quoted = false;
   for (var i = 0; i < at; i++) {
@@ -557,7 +603,7 @@ bool _inList(String value, int at) {
     if (value.startsWith(':#{', i) || value.startsWith('#{', i)) {
       final close = closingBrace(value, i + (c == ':' ? 3 : 2));
       if (close < 0 || close >= at) {
-        return false;
+        return null;
       }
       i = close;
       continue;
@@ -573,13 +619,7 @@ bool _inList(String value, int at) {
         }
     }
   }
-  if (open.isEmpty) {
-    return false;
-  }
-  final bracket = open.last;
-  return bracket > 0 &&
-      value[bracket - 1] == '.' &&
-      _followsOperator(value, bracket - 1);
+  return open;
 }
 
 /// The index of the `}` that closes the `{` before [start] of [text]; -1
@@ -940,8 +980,9 @@ final class _Reader {
     )) {
       _problem(
         'puts ${found.shown} where no value goes: an argument is the value '
-        'after an operator (title=eq.:title), an item of a list '
-        '(id=in.(:ids)), or the limit or the offset',
+        'after an operator (title=eq.:title) or after the wildcards of a '
+        'like or a match (title=ilike.*:q*, title=imatch.^:q), an item of a '
+        'list (id=in.(:ids)), or the limit or the offset',
         at,
         found.end,
       );

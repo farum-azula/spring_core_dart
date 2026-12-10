@@ -2905,8 +2905,10 @@ abstract interface class Catalog implements DataRepository<Book, int> {
         message,
         contains(
           'Catalog.bare: @PostgrestQuery puts :title where no value goes: an '
-          'argument is the value after an operator (title=eq.:title), an '
-          'item of a list (id=in.(:ids)), or the limit or the offset',
+          'argument is the value after an operator (title=eq.:title) or '
+          'after the wildcards of a like or a match (title=ilike.*:q*, '
+          'title=imatch.^:q), an item of a list (id=in.(:ids)), or the '
+          'limit or the offset',
         ),
       );
       expect(

@@ -31,8 +31,9 @@ String _leftOut(String name) =>
 
 String _misplaced(String shown) =>
     '$_where puts $shown where no value goes: an argument is the value '
-    'after an operator (title=eq.:title), an item of a list (id=in.(:ids)), '
-    'or the limit or the offset';
+    'after an operator (title=eq.:title) or after the wildcards of a like or '
+    'a match (title=ilike.*:q*, title=imatch.^:q), an item of a list '
+    '(id=in.(:ids)), or the limit or the offset';
 
 String _inKey(String shown) =>
     '$_where puts $shown in the name of a parameter, where a column goes: a '
@@ -151,6 +152,99 @@ void main() {
     test('an alias, a time and a cast are text', () {
       expect(_problems('select=section:sections(*)&at=eq.10:30'), isEmpty);
       expect(_problems('select=id::text'), isEmpty);
+    });
+  });
+
+  // What a caller passes is matched as it is: never a wildcard, a regular
+  // expression or an operator of a query of words, which only the text
+  // gives.
+  group('a value is data in a pattern', () {
+    test(r'after like and ilike its %, _ and \ match themselves; the text '
+        'puts the wildcards around it', () {
+      expect(
+        _bound(
+          'title=ilike.*:q*&code=like.:code&body=not.like.%:end',
+          arguments: {'q': '50%_off', 'code': r'a\b', 'end': 'x'},
+        ),
+        {
+          'title': r'ilike.*50\%\_off*',
+          'code': r'like.a\\b',
+          'body': 'not.like.%x',
+        },
+      );
+    });
+
+    test('a * cannot be data after like: refused, naming no value', () {
+      expect(
+        () => _bound('title=ilike.*:q*', arguments: {'q': 'a*secret'}),
+        throwsA(
+          isA<InvalidDataArgumentException>()
+              .having(
+                (e) => e.message,
+                'message',
+                startsWith('Notes.find: the value of :q holds a *'),
+              )
+              .having((e) => e.message, 'message', isNot(contains('secret'))),
+        ),
+      );
+    });
+
+    test('after match and imatch its characters match themselves', () {
+      expect(
+        _bound(
+          'title=imatch.^:prefix&code=match.:code',
+          arguments: {'prefix': 'a.b(', 'code': r'^x$|y'},
+        ),
+        {'title': r'imatch.^a\.b\(', 'code': r'match.\^x\$\|y'},
+      );
+    });
+
+    test('after fts each word is a word to find, never an operator', () {
+      expect(
+        _bound(
+          'body=fts(english).:words',
+          arguments: {'words': "cat's  !dog | <->"},
+        ),
+        {'body': "fts(english).'cat''s' & '!dog' & '|' & '<->'"},
+      );
+    });
+
+    test('in a list and in a group, alone and quoted', () {
+      expect(
+        _bound(
+          'title=ilike(any).{:a,:b}&or=(title.ilike.:q,body.imatch.:p)',
+          arguments: {'a': '50%', 'b': 'x_y', 'q': 'a_b', 'p': 'c.d'},
+        ),
+        {
+          'title': r'ilike(any).{"50\\%","x\\_y"}',
+          'or': r'(title.ilike."a\\_b",body.imatch."c\\.d")',
+        },
+      );
+    });
+
+    test('an expression is data too', () {
+      expect(
+        _bound('title=ilike.*:#{#q}*', expressions: ['50%']),
+        {'title': r'ilike.*50\%*'},
+      );
+    });
+
+    test('the text gives a pattern only in the value of a filter, and only '
+        'the wildcards of its operator', () {
+      expect(
+        _problems('a=ilike.*:a*&b=like.%:b&c=imatch.^:c&d=match.^:d', [
+          'a',
+          'b',
+          'c',
+          'd',
+        ]),
+        isEmpty,
+      );
+      expect(_problems('a=eq.*:a', ['a']), [_misplaced(':a')]);
+      expect(_problems('a=imatch.*:a', ['a']), [_misplaced(':a')]);
+      expect(_problems('a=ilike.^:a', ['a']), [_misplaced(':a')]);
+      expect(_problems('or=(a.ilike.*:a*)', ['a']), [_misplaced(':a')]);
+      expect(_problems('a=ilike(any).{*:a}', ['a']), [_misplaced(':a')]);
     });
   });
 

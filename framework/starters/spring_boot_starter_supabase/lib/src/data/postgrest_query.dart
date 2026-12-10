@@ -48,6 +48,19 @@ import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 ///   array) it gives its items.
 /// - A null goes only after `is.` (`archived_at=is.:archivedAt`): anywhere
 ///   else it is refused, since `eq.null` compares with the text `null`.
+/// - After `like` and `ilike` an argument is text, not a pattern: its `%`,
+///   `_` and `\` match themselves, and the wildcards are the text's
+///   (`title=ilike.*:q*` finds the titles that hold the argument). A `*` in
+///   it is refused with an `InvalidDataArgumentException`: the API reads
+///   every `*` there as a wildcard and has no way to say one as a
+///   character. A pattern the caller writes is a derived query's `Like`.
+/// - After `match` and `imatch` an argument is a regular expression that
+///   matches only itself (`name=imatch.^:prefix`: the names that start
+///   with it), and after `fts` each of its words is a word to find, never
+///   an operator.
+/// - Wildcards before a place (`*:q`, `%:q`, `^:q`) go only in the value
+///   of a filter: in a group or a list the argument is quoted, and the
+///   build refuses them there.
 /// - `select` and `order` name columns, and an argument is no column: a
 ///   parameter in them is refused.
 /// - Every `:name` names a parameter, and every parameter is used: else
