@@ -212,7 +212,11 @@ authorities of their login, those an application's own
 service is not called again, as a Spring session keeps the
 authentication of its login; the `SCOPE_` ones follow the current access
 token). A login record of a registration removed from the configuration
-is removed with its tokens. `logout()` revokes the
+is removed with its tokens. When the secret store cannot give the login
+record, the tokens or the DPoP key now (a keyring locked on Linux, a
+file Windows cannot decrypt now), `restore()` returns `null` with a
+warning and removes nothing: the next start reads them again, and a new
+login replaces them. `logout()` revokes the
 refresh and access tokens (`OAuth2TokenRevocationClient`, RFC 7009, when
 the provider has a `revocation_endpoint`), forgets them, clears the
 context and publishes a `LogoutSuccessEvent`, all without a window. The
@@ -820,6 +824,21 @@ than 64 bytes are stored on Windows under their SHA-256 (paths stay
 short), and each file is written under a unique temporary name and
 renamed into place.
 
+**Windows: a file DPAPI does not decrypt.** The error code of
+`CryptUnprotectData` decides. A file that is damaged, or sealed for
+another key (`ERROR_INVALID_DATA`, `ERROR_INVALID_PARAMETER`,
+`NTE_BAD_DATA`), can never be decrypted by anyone: it is deleted, with a
+warning, and reads as missing. Any other code keeps the file, and the
+read throws a `PlatformSecretStoreException` with the code `dpapi` and
+the Windows error code (never the value): Windows may decrypt it later.
+`NTE_BAD_KEY_STATE` says the user's master key cannot be decrypted now,
+as after a local user's password reset by an administrator (readable
+again once the password is set back) or while a domain controller is out
+of reach; a profile not loaded yet and low memory pass too. A file of
+another user or another computer gets the same code, so it is kept as
+well: writing its key replaces it (a new login does), deleting it
+removes it.
+
 | Property | Default | Meaning |
 |---|---|---|
 | `spring.flutter.security.application-id` | the app's own id (above) | The name of the app's values on Windows (the folder under `%LOCALAPPDATA%\spring_secret_store`; `\` separates folders) and Linux (the items' `application` attribute); blank is the default; other platforms ignore it |
@@ -832,7 +851,10 @@ there, and its server logs the user in (`oauth2Login()` of
 [The web: the server logs in](#the-web-the-server-logs-in).
 
 Errors: the store throws a `PlatformSecretStoreException` (its message
-names the failure, never a value); the login window throws
+names the failure, never a value), also when it cannot give a value now
+(a keyring locked on Linux, a file Windows cannot decrypt now): the
+value stays, so do not take it for missing and write a new one over it;
+the login window throws
 `AuthorizationCancelledException` when the user closes the page, a
 `StateError` when a login is already running (one at a time), and an
 `AuthorizationWindowException` for the rest.
@@ -1162,6 +1184,16 @@ key that disappears while the app runs fails the request that needed it
 (`PlatformDPoPKeyException`, code `no_key`); the next one makes a new
 key, and the refresh token, bound to the old key, is refused: the user
 logs in again.
+
+**A desktop key the store cannot read now** (a keyring locked on Linux,
+a file Windows cannot decrypt now) is never replaced: a new key would
+leave the stored tokens bound to one the app no longer uses. The proof
+that needed it fails with the store's `PlatformSecretStoreException`,
+with a warning, and the next proof reads the key again; `restore()`
+does not restore the user this time. A key that never reads again (a
+file of another Windows computer) fails every proof, the login's
+included, until it is deleted with `PlatformDPoPKey.delete()`; the next
+login then makes a new one.
 
 **Logout.** `logout()` deletes the key after revoking and forgetting the
 tokens; the next login makes a new one. RFC 9449 lets a key live across

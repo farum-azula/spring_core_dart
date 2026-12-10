@@ -369,6 +369,37 @@ void main() {
       );
     });
 
+    test('a stored key the store cannot read now is kept, never replaced; '
+        'the next use reads it', () async {
+      final store = InMemorySecretStore();
+      final first = SecretStoreDPoPKey(store);
+      await first.load();
+      final stored = await store.read('oauth2.dpop-key');
+      final logs = <SpringLogRecord>[];
+      final previousHandler = SpringLog.handler;
+      SpringLog.handler = logs.add;
+      addTearDown(() => SpringLog.handler = previousHandler);
+      final locked = _LockedStore(store);
+      final key = SecretStoreDPoPKey(locked);
+      await expectLater(
+        DPoPProofBuilder(
+          key,
+        ).build(method: 'GET', url: Uri.parse('https://api.test/')),
+        throwsA(isA<PlatformSecretStoreException>()),
+      );
+      expect(await store.read('oauth2.dpop-key'), stored);
+      expect(
+        logs.where((r) => r.level == SpringLogLevel.warning).single.message,
+        contains('The stored DPoP key cannot be read now'),
+      );
+      locked.locked = false;
+      await key.load();
+      expect(
+        JwkThumbprint.of(key.publicJwk),
+        JwkThumbprint.of(first.publicJwk),
+      );
+    });
+
     test('delete removes it; the next use makes a new key', () async {
       final store = InMemorySecretStore();
       final key = SecretStoreDPoPKey(store);
@@ -666,6 +697,35 @@ void main() {
       });
     });
   });
+}
+
+/// A store that cannot give a value while [locked], as a keyring locked on
+/// Linux or a file DPAPI cannot decrypt now: reads throw.
+final class _LockedStore implements SecretStore {
+  _LockedStore(this.inner);
+  final SecretStore inner;
+  bool locked = true;
+
+  @override
+  Future<String?> read(String key) async => locked
+      ? throw const PlatformSecretStoreException(
+          'CryptUnprotectData failed (Windows error 0x8009000B); the value '
+          'is kept for a later read',
+          code: 'dpapi',
+        )
+      : inner.read(key);
+
+  @override
+  Future<void> write(String key, String value) => inner.write(key, value);
+
+  @override
+  Future<void> delete(String key) => inner.delete(key);
+
+  @override
+  Future<Set<String>> keys() => inner.keys();
+
+  @override
+  Future<void> deleteAll() => inner.deleteAll();
 }
 
 class _FakePage implements BrowserPage {

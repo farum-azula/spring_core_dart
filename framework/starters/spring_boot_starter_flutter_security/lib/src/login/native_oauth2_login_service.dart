@@ -468,7 +468,7 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
         StandardClaimNames.email: email,
     };
     if (info.isEmpty) {
-      final previous = await _readSession();
+      final previous = await _previousSession();
       if (previous != null &&
           previous.registrationId == registrationId &&
           previous.userInfo?[IdTokenClaimNames.sub] == identity.subject) {
@@ -528,7 +528,7 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
       },
       registrationId,
     );
-    final previous = await _readSession();
+    final previous = await _previousSession();
     if (previous != null &&
         (previous.registrationId != registrationId ||
             previous.principalName != authentication.name)) {
@@ -668,11 +668,32 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
   /// warning at the login and here). Publishes an
   /// `AuthenticationSuccessEvent`, as Spring's remember-me login does.
   ///
+  /// When the [secretStore] cannot give a value now (it throws: a keyring
+  /// locked on Linux, a file Windows cannot decrypt now), whether the
+  /// login record, the tokens or the DPoP key a refresh needs, the user
+  /// is not restored this time: the result is `null`, with a warning,
+  /// nothing is removed, and the next start reads them again.
+  ///
   /// Throws a [StateError] while a login or logout runs.
   @override
   Future<OAuth2AuthenticationToken?> restore() => _exclusive(_restore);
 
   Future<OAuth2AuthenticationToken?> _restore() async {
+    try {
+      return await _restoreStored();
+    } on Exception catch (e) {
+      // A value the store (or the platform, for the DPoP key) does not
+      // give now. Never taken for missing, which would end the login for
+      // good: left as it is for the next start.
+      _log.warning(
+        'The stored login is not restored this time (${e.runtimeType}); '
+        'the next start reads it again',
+      );
+      return null;
+    }
+  }
+
+  Future<OAuth2AuthenticationToken?> _restoreStored() async {
     final session = await _readSession();
     if (session == null) {
       return null;
@@ -970,6 +991,22 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
       return await action();
     } finally {
       _busy = false;
+    }
+  }
+
+  // The record of the last login, for the login that replaces it: `null`
+  // when there is none, and when the store cannot read it now (the new
+  // record replaces it all the same; the tokens of that login stay in
+  // the store when they are another user's).
+  Future<_Session?> _previousSession() async {
+    try {
+      return await _readSession();
+    } on Exception catch (e) {
+      _log.warning(
+        'The record of the last login could not be read '
+        '(${e.runtimeType}); the new login replaces it',
+      );
+      return null;
     }
   }
 

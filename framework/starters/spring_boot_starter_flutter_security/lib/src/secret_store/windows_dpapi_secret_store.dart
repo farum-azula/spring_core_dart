@@ -23,8 +23,20 @@ const _log = SpringLog('spring.security.oauth2.client');
 /// to another computer, cannot decrypt them. Any program running as the
 /// same user can, as DPAPI separates users, not apps. The entropy (a
 /// constant and the key's name) ties each file to its key, so files
-/// swapped between keys do not decrypt either. A file that does not
-/// decrypt is deleted and read as missing.
+/// swapped between keys do not decrypt either.
+///
+/// A file DPAPI reports as damaged, or as sealed for another key, is
+/// deleted with a warning and reads as missing ([neverDecryptable]). Any
+/// other failure keeps the file, and [read] throws a
+/// [PlatformSecretStoreException] (`dpapi`) naming the Windows error
+/// code: a master key Windows cannot decrypt now (a local user's password
+/// reset by an administrator, readable again once it is set back; a
+/// domain controller out of reach), a profile not loaded yet, low memory.
+/// A later read can then succeed, and no caller takes the value for
+/// missing and replaces it. Windows answers a file of another user or
+/// another computer as it answers a master key it cannot decrypt now, so
+/// such a file is kept too: writing its key replaces it, deleting it
+/// removes it.
 ///
 /// The files are in `%LOCALAPPDATA%\spring_secret_store\<app>`, `<app>`
 /// being [applicationId] (`spring.flutter.security.application-id`; a
@@ -62,11 +74,13 @@ const _log = SpringLog('spring.security.oauth2.client');
 final class WindowsDpapiSecretStore implements SecretStore {
   /// The store in [directory], by default the folder of [applicationId]
   /// (see above); the files of [legacyDirectory], by default the 0.4.x
-  /// folder, are moved to it once.
+  /// folder, are moved to it once. [dpapi] is Windows' own DPAPI; a test
+  /// passes a [Dpapi] of its own.
   WindowsDpapiSecretStore({
     this._directory,
     this._legacyDirectory,
     String? applicationId,
+    this._dpapi = const _WindowsDpapi(),
   }) : applicationId = applicationId == null || applicationId.trim().isEmpty
            ? null
            : applicationId;
@@ -79,6 +93,7 @@ final class WindowsDpapiSecretStore implements SecretStore {
 
   final Directory? _directory;
   final Directory? _legacyDirectory;
+  final Dpapi _dpapi;
 
   late final Directory _folder = _directory ?? _defaultDirectory();
 
@@ -529,14 +544,83 @@ final class WindowsDpapiSecretStore implements SecretStore {
       }
       sealed = rest;
     }
-    final plain = _Dpapi.unprotect(sealed, _entropy(key));
-    if (plain == null) {
-      // Another user's or another computer's file: it can never be read.
-      await file.delete();
-      return null;
+    final result = _dpapi.unprotect(sealed, _entropy(key));
+    if (result.bytes case final plain?) {
+      return utf8.decode(plain);
     }
-    return utf8.decode(plain);
+    final error = _windowsError(result.error);
+    if (!neverDecryptable(result.error)) {
+      throw PlatformSecretStoreException(
+        'CryptUnprotectData failed ($error); the value is kept for a later '
+        'read',
+        code: 'dpapi',
+      );
+    }
+    _log.warning(
+      'Deleting a value of ${_folder.path} that can never be decrypted '
+      '($error): damaged, or sealed for another key',
+    );
+    await file.delete();
+    return null;
   }
+
+  /// Whether the Windows error [code] of `CryptUnprotectData` means that
+  /// the file can never be decrypted, by this user on this computer or by
+  /// anyone: its bytes fail DPAPI's integrity check or are no DPAPI blob
+  /// (damaged, cut short), or they were sealed with another entropy (the
+  /// file of another key). Only such a file is deleted; any other code
+  /// keeps the file and the read throws.
+  @visibleForTesting
+  static bool neverDecryptable(int code) => _neverDecryptable.contains(code);
+
+  // Microsoft documents no list of CryptUnprotectData's codes; these are
+  // the ones it gives for data that is not right:
+  //
+  // - ERROR_INVALID_DATA (13) and ERROR_INVALID_PARAMETER (87): "the
+  //   specific error code returned when tampering is detected may vary
+  //   ... The function may return ERROR_INVALID_DATA,
+  //   ERROR_INVALID_PARAMETER" (CryptUnprotectData,
+  //   https://learn.microsoft.com/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata;
+  //   "Any tampering produces ERROR_INVALID_DATA" in its Compact 2013
+  //   page, https://learn.microsoft.com/previous-versions/windows/embedded/ee498169(v=winembedded.80)).
+  //   The arguments of this store's call never change, only the file's
+  //   bytes and its key's entropy, so here they speak of the file.
+  // - Their HRESULT forms, 0x8007000D and 0x80070057 (E_INVALIDARG).
+  // - NTE_BAD_DATA (0x80090005), CryptoAPI's "Bad Data." (COM Error Codes,
+  //   Security and Setup,
+  //   https://learn.microsoft.com/windows/win32/com/com-error-codes-4).
+  //
+  // Kept, because Windows may decrypt the file later:
+  //
+  // - NTE_BAD_KEY_STATE (0x8009000B, "Key not valid for use in specified
+  //   state."), "returned when the master key can't be decrypted ...
+  //   Typically, this is because the user's password has changed" (John
+  //   Banes of Microsoft,
+  //   https://groups.google.com/g/microsoft.public.platformsdk.security/c/8Ws8187oyOk):
+  //   a local user's password reset by an administrator loses the data
+  //   "until the password is set back"; a domain member asks a domain
+  //   controller for the master key when it cannot use it ("Windows Data
+  //   Protection", https://learn.microsoft.com/previous-versions/ms995355(v=msdn.10));
+  //   master keys stay undecryptable after a user's SID changed until
+  //   CryptUpdateProtectedState migrates them
+  //   (https://learn.microsoft.com/windows/win32/api/dpapi/nf-dpapi-cryptupdateprotectedstate).
+  //   A file of another user or computer gets it too: the master key it
+  //   names is none this user can decrypt.
+  // - ERROR_FILE_NOT_FOUND (2) and E_FILENOTFOUND (0x80070002): "CAPI
+  //   returns a file not found error if the user profile is not yet
+  //   loaded" (.NET's ProtectedData,
+  //   https://github.com/dotnet/runtime/blob/main/src/libraries/System.Security.Cryptography.ProtectedData/src/System/Security/Cryptography/ProtectedData.cs).
+  // - The memory errors: ERROR_NOT_ENOUGH_MEMORY (8), ERROR_OUTOFMEMORY
+  //   (14), E_OUTOFMEMORY (0x8007000E), NTE_NO_MEMORY (0x8009000E).
+  // - Any other code, 0 included: the VM's own work between the two calls
+  //   may replace the last error before it is read.
+  static const _neverDecryptable = {13, 87, 0x8007000D, 0x80070057, 0x80090005};
+
+  // [code] as Windows writes it: a system error code in decimal, an
+  // HRESULT (0x8...) in hexadecimal.
+  static String _windowsError(int code) => code <= 0xffff
+      ? 'Windows error $code'
+      : 'Windows error 0x${code.toRadixString(16).toUpperCase()}';
 
   // The key of a hashed file's header and the sealed bytes after it;
   // `(null, bytes)` for a file without one.
@@ -575,7 +659,13 @@ final class WindowsDpapiSecretStore implements SecretStore {
   @override
   Future<void> write(String key, String value) async {
     await _migrated();
-    final sealed = _Dpapi.protect(utf8.encode(value), _entropy(key));
+    final result = _dpapi.protect(utf8.encode(value), _entropy(key));
+    final sealed =
+        result.bytes ??
+        (throw PlatformSecretStoreException(
+          'CryptProtectData failed (${_windowsError(result.error)})',
+          code: 'dpapi',
+        ));
     final file = _file(_folder, key);
     await file.parent.create(recursive: true);
     await writeAtomically(
@@ -712,7 +802,40 @@ typedef _CryptDart = int Function(
   Pointer<_DataBlob> dataOut,
 );
 
-abstract final class _Dpapi {
+/// The two DPAPI calls the store makes, for the current Windows user and
+/// never with a prompt. The store uses Windows' own (`crypt32.dll`); a
+/// test passes one of its own to [WindowsDpapiSecretStore.new], so that
+/// what the store does with each answer is checked on any system.
+@visibleForTesting
+abstract interface class Dpapi {
+  /// `CryptProtectData` of [plain] with [entropy].
+  DpapiResult protect(List<int> plain, List<int> entropy);
+
+  /// `CryptUnprotectData` of [sealed] with [entropy].
+  DpapiResult unprotect(List<int> sealed, List<int> entropy);
+}
+
+/// What a [Dpapi] call gave: its output, or the Windows error code that
+/// `GetLastError` returned right after it failed.
+@visibleForTesting
+final class DpapiResult {
+  /// A call that succeeded with [bytes].
+  const DpapiResult.done(Uint8List this.bytes) : error = 0;
+
+  /// A call that failed with the Windows error code [error].
+  const DpapiResult.failed(this.error) : bytes = null;
+
+  /// The output, or `null` when the call failed.
+  final Uint8List? bytes;
+
+  /// The Windows error code of a failed call; 0 when it succeeded.
+  final int error;
+}
+
+// Windows' own DPAPI, through crypt32.dll.
+final class _WindowsDpapi implements Dpapi {
+  const _WindowsDpapi();
+
   // Never show a prompt: fail instead.
   static const _uiForbidden = 0x1;
 
@@ -734,29 +857,27 @@ abstract final class _Dpapi {
         Pointer<Void> Function(Pointer<Void>),
         Pointer<Void> Function(Pointer<Void>)
       >('LocalFree');
+  // A leaf call: the VM does as little as it can before the last error
+  // is read (what it still does after the DPAPI call may replace it, an
+  // unknown code, which keeps the file).
   static final _getLastError = _kernel32
-      .lookupFunction<Uint32 Function(), int Function()>('GetLastError');
+      .lookupFunction<Uint32 Function(), int Function()>(
+        'GetLastError',
+        isLeaf: true,
+      );
 
   // LMEM_FIXED | LMEM_ZEROINIT: a zeroed block, its handle a pointer.
   static const _zeroed = 0x40;
 
-  static Uint8List protect(List<int> plain, List<int> entropy) {
-    final (result, error) = _run(_protect, plain, entropy);
-    if (result == null) {
-      throw PlatformSecretStoreException(
-        'CryptProtectData failed (Windows error $error)',
-        code: 'dpapi',
-      );
-    }
-    return result;
-  }
+  @override
+  DpapiResult protect(List<int> plain, List<int> entropy) =>
+      _run(_protect, plain, entropy);
 
-  /// The plain bytes, or `null` when the data cannot be decrypted.
-  static Uint8List? unprotect(List<int> sealed, List<int> entropy) =>
-      _run(_unprotect, sealed, entropy).$1;
+  @override
+  DpapiResult unprotect(List<int> sealed, List<int> entropy) =>
+      _run(_unprotect, sealed, entropy);
 
-  /// The output bytes, or `null` and the Windows error code.
-  static (Uint8List?, int) _run(
+  static DpapiResult _run(
     _CryptDart function,
     List<int> data,
     List<int> entropy,
@@ -783,11 +904,13 @@ abstract final class _Dpapi {
           output,
         );
         if (ok == 0) {
-          return (null, _getLastError());
+          return DpapiResult.failed(_getLastError());
         }
-        return (
-          Uint8List.fromList(output.ref.pbData.asTypedList(output.ref.cbData)),
-          0,
+        final length = output.ref.cbData;
+        return DpapiResult.done(
+          length == 0
+              ? Uint8List(0)
+              : Uint8List.fromList(output.ref.pbData.asTypedList(length)),
         );
       } finally {
         // The copies in C memory are wiped before they are freed: the
@@ -861,8 +984,8 @@ abstract final class _VersionInfo {
           )
         >('VerQueryValueW');
     final arena = NativeArena(
-      (size) => _Dpapi._localAlloc(_Dpapi._zeroed, size),
-      (pointer) => _Dpapi._localFree(pointer),
+      (size) => _WindowsDpapi._localAlloc(_WindowsDpapi._zeroed, size),
+      (pointer) => _WindowsDpapi._localFree(pointer),
     );
     try {
       final path = _utf16(arena, executable);

@@ -190,7 +190,54 @@ void main() {
       );
       expect(await fixture.store.read(key), isNull);
     });
+
+    test(
+      'an entry the store cannot give now fails the load and stays',
+      () async {
+        await fixture.service().login('keycloak');
+        final key = SecretStoreOAuth2AuthorizedClientService.keyOf(
+          'keycloak',
+          'user-1',
+        );
+        final stored = await fixture.store.read(key);
+        final clients = SecretStoreOAuth2AuthorizedClientService(
+          _LockedStore(fixture.store),
+          fixture.repository,
+        );
+        await expectLater(
+          clients.loadAuthorizedClient('keycloak', 'user-1'),
+          throwsA(isA<PlatformSecretStoreException>()),
+        );
+        expect(await fixture.store.read(key), stored);
+      },
+    );
   });
+}
+
+/// A store whose reads throw, as DPAPI that cannot decrypt a file now.
+final class _LockedStore implements SecretStore {
+  _LockedStore(this.inner);
+  final SecretStore inner;
+
+  @override
+  Future<String?> read(String key) async =>
+      throw const PlatformSecretStoreException(
+        'CryptUnprotectData failed (Windows error 14); the value is kept '
+        'for a later read',
+        code: 'dpapi',
+      );
+
+  @override
+  Future<void> write(String key, String value) => inner.write(key, value);
+
+  @override
+  Future<void> delete(String key) => inner.delete(key);
+
+  @override
+  Future<Set<String>> keys() => inner.keys();
+
+  @override
+  Future<void> deleteAll() => inner.deleteAll();
 }
 
 ClientRegistration _registration(String id) =>

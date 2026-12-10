@@ -118,7 +118,11 @@ class SecretTemplate {
   /// Pass [type] for generic types (`ListType<String>(...)`), as for
   /// `ObjectMapper.readValue`. Throws a [JsonMappingException] when the
   /// stored JSON does not fit [T] (its message never shows the value),
-  /// an [UnsupportedError] on the web.
+  /// an [UnsupportedError] on the web, and the store's exception (a
+  /// `PlatformSecretStoreException`) when it cannot give the value now:
+  /// a keyring locked on Linux, a file Windows cannot decrypt now. The
+  /// value then stays, for a later read; do not take it for missing and
+  /// write a new one over it.
   Future<T?> read<T>(String key, [TypeInfo<T>? type]) async {
     final json = await secretStore.read(_key(key));
     if (json == null) {

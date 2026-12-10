@@ -50,7 +50,12 @@ import 'package:spring_security_core/spring_security_core.dart'
 ///   file per key under `%LOCALAPPDATA%\spring_secret_store\<app>` (not
 ///   in the app's cache folder, which an app may empty, and never in a
 ///   roaming profile). DPAPI separates users, not apps: any program
-///   running as the same user can decrypt the files.
+///   running as the same user can decrypt the files. A file DPAPI
+///   reports as damaged is deleted and read as missing; when Windows
+///   cannot decrypt it now (a master key it cannot open, as after a
+///   password reset by an administrator, or a file of another computer;
+///   a profile not loaded yet; low memory) the file stays and [read]
+///   throws a [PlatformSecretStoreException] with the code `dpapi`.
 /// - **Linux:** the Secret Service (GNOME Keyring, KWallet) through
 ///   `libsecret`, which must be installed; without it, or without a
 ///   running Secret Service, every call throws a
@@ -140,7 +145,11 @@ class PlatformSecretStore implements SecretStore {
   /// The value stored under [key], or `null` when there is none (or it
   /// could not be decrypted any more, and was deleted).
   ///
-  /// Throws a [PlatformSecretStoreException] when the storage fails.
+  /// Throws a [PlatformSecretStoreException] when the storage fails, and
+  /// when it cannot give the value now (a keyring locked on Linux, a file
+  /// Windows cannot decrypt now): the value then stays, and a later read
+  /// may succeed, so a caller must not take it for missing and write a
+  /// new one over it.
   @override
   Future<String?> read(String key) => _platform.read(_checked(key));
 

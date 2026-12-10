@@ -391,9 +391,11 @@ final class LoginFixture {
     OAuth2UserService<OidcUserRequest, OidcUser>? oidcUserService,
     OAuth2UserService<OAuth2UserRequest, OAuth2User>? userService,
     SecretStore? secretStore,
+    OAuth2AuthorizedClientService? authorizedClientService,
+    OAuth2AuthorizedClientManager? authorizedClientManager,
   }) => NativeOAuth2LoginService(
     clientRegistrationRepository: repository,
-    authorizedClientService: clients,
+    authorizedClientService: authorizedClientService ?? clients,
     secretStore: secretStore ?? store,
     accessTokenResponseClient: RestClientAuthorizationCodeTokenResponseClient(
       provider.transport,
@@ -402,7 +404,7 @@ final class LoginFixture {
     userService: userService ?? DefaultOAuth2UserService(provider.transport),
     oidcUserService: oidcUserService ?? OidcUserService(provider.transport),
     authorizationWindow: withWindow ? (window ?? this.window) : null,
-    authorizedClientManager: manager,
+    authorizedClientManager: authorizedClientManager ?? manager,
     revocationClient: OAuth2TokenRevocationClient(provider.transport),
     dPoPKey: dPoPKey,
     idTokenDecoder: providerDecoder(

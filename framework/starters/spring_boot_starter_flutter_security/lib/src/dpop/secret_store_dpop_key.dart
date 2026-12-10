@@ -17,7 +17,13 @@ const _log = SpringLog('spring.security.oauth2.client');
 /// the Windows user, or kept by the Secret Service on Linux; it signs in
 /// the app's memory (a [SoftwareDPoPKey]). A stored value that is not a
 /// valid key is replaced by a new key: tokens bound to the old one are
-/// then refused, and the user logs in again.
+/// then refused, and the user logs in again. A value the store cannot
+/// read now (it throws: a keyring locked on Linux, a file Windows cannot
+/// decrypt now) is never replaced: [load] fails with the store's
+/// exception, with a warning, and a later call reads it again, so the
+/// tokens bound to it stay usable. A key that never reads again (a file
+/// of another Windows computer) fails every proof until it is deleted
+/// ([delete], or [SecretStore.deleteAll]).
 ///
 /// Applications rarely create one: the package's `PlatformDPoPKey` bean
 /// uses it on Windows and Linux. An app on another store (its own
@@ -72,7 +78,16 @@ final class SecretStoreDPoPKey implements StoredDPoPKey {
       _key != null ? Future.value() : _loading.run(_readOrCreate);
 
   Future<void> _readOrCreate() async {
-    final stored = await secretStore.read(key);
+    final String? stored;
+    try {
+      stored = await secretStore.read(key);
+    } on Exception catch (e) {
+      _log.warning(
+        'The stored DPoP key cannot be read now (${e.runtimeType}); it is '
+        'kept, and read again at its next use',
+      );
+      rethrow;
+    }
     if (stored != null) {
       try {
         _key = SoftwareDPoPKey.fromJwk(

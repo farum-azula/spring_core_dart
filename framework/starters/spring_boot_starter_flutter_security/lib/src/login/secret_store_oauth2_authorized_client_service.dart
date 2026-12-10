@@ -17,7 +17,10 @@ const _log = SpringLog('spring.security.oauth2.client');
 /// of that version (where a `.` stayed as it was) is still read, and
 /// moved to the new key. A stored value that cannot be read (written by
 /// another version, damaged) is removed and counts as none: the user
-/// logs in again.
+/// logs in again. A value the store cannot give now (it throws: a
+/// keyring locked on Linux, a file Windows cannot decrypt now) is left
+/// as it is, and [loadAuthorizedClient] fails with the store's exception:
+/// a later load reads it again.
 ///
 /// The access token's type is kept: `Bearer`, or `DPoP` for a token bound
 /// to the app's DPoP key (a record without a type, written before DPoP,

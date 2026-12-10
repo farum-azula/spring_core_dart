@@ -118,7 +118,11 @@ class PlatformDPoPKey implements LoadableDPoPKey {
   /// Makes the key, or reads the one made earlier. `DPoPProofBuilder`
   /// calls it before every proof; only the first call asks the platform.
   ///
-  /// Throws a [PlatformDPoPKeyException] when the platform fails.
+  /// Throws a [PlatformDPoPKeyException] when the platform fails. On
+  /// Windows and Linux it throws the [SecretStore]'s exception when the
+  /// store cannot give the stored key now (a keyring locked on Linux, a
+  /// file Windows cannot decrypt now): the key is kept, never replaced,
+  /// and the next call reads it again.
   @override
   Future<void> load() => _platform.load();
 

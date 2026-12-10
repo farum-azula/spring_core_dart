@@ -1,14 +1,51 @@
-// The Windows store's listing and clearing: they only read file names
-// (the key in hexadecimal), so they run on any desktop; reading and
-// writing need DPAPI and run on Windows only.
+// The Windows store's listing and clearing, which only read file names
+// (the key in hexadecimal), and what it does with each answer of DPAPI,
+// on a DPAPI of the test's own: they run on any desktop. Windows' own
+// DPAPI runs in desktop_secret_store_test.dart, on Windows.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spring_boot_starter_flutter_security/src/secret_store/platform_secret_store.dart';
 import 'package:spring_boot_starter_flutter_security/src/secret_store/windows_dpapi_secret_store.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart'
     show SpringLog, SpringLogLevel, SpringLogRecord;
+
+// A DPAPI of the test's own. A sealed value is the entropy, a zero and the
+// plain bytes, so another key's entropy does not open it (Windows' check
+// answers ERROR_INVALID_DATA then); with [failure] set, every call fails
+// with that Windows error code.
+final class _FakeDpapi implements Dpapi {
+  int? failure;
+
+  // What each unprotect call was given.
+  final List<List<int>> unprotected = [];
+
+  @override
+  DpapiResult protect(List<int> plain, List<int> entropy) => switch (failure) {
+    final code? => DpapiResult.failed(code),
+    null => DpapiResult.done(Uint8List.fromList([...entropy, 0, ...plain])),
+  };
+
+  @override
+  DpapiResult unprotect(List<int> sealed, List<int> entropy) {
+    unprotected.add(sealed);
+    if (failure case final code?) {
+      return DpapiResult.failed(code);
+    }
+    var ours = sealed.length > entropy.length && sealed[entropy.length] == 0;
+    for (var i = 0; ours && i < entropy.length; i++) {
+      ours = sealed[i] == entropy[i];
+    }
+    return ours
+        ? DpapiResult.done(
+            Uint8List.fromList(sealed.sublist(entropy.length + 1)),
+          )
+        : const DpapiResult.failed(13);
+  }
+}
 
 void main() {
   late Directory folder;
@@ -516,5 +553,130 @@ void main() {
     );
     expect(await store.keys(), isEmpty);
     await store.deleteAll();
+  });
+
+  group('what CryptUnprotectData answers', () {
+    const secret = 'a-refresh-token';
+    late _FakeDpapi dpapi;
+    late WindowsDpapiSecretStore store;
+    final logs = <SpringLogRecord>[];
+
+    setUp(() {
+      dpapi = _FakeDpapi();
+      store = WindowsDpapiSecretStore(directory: folder, dpapi: dpapi);
+      logs.clear();
+      final previousHandler = SpringLog.handler;
+      SpringLog.handler = logs.add;
+      addTearDown(() => SpringLog.handler = previousHandler);
+    });
+
+    File file(String key) =>
+        File('${folder.path}/${WindowsDpapiSecretStore.fileName(key)}');
+
+    Iterable<String> warnings() => logs
+        .where((record) => record.level == SpringLogLevel.warning)
+        .map((record) => record.message);
+
+    test('the value, when it decrypts', () async {
+      await store.write('oauth2.login', secret);
+      expect(file('oauth2.login').existsSync(), isTrue);
+      expect(await store.read('oauth2.login'), secret);
+      expect(warnings(), isEmpty);
+    });
+
+    for (final (code, name, text) in [
+      (8, 'ERROR_NOT_ENOUGH_MEMORY', 'Windows error 8'),
+      (14, 'ERROR_OUTOFMEMORY', 'Windows error 14'),
+      (0x8007000E, 'E_OUTOFMEMORY', 'Windows error 0x8007000E'),
+      (0x8009000B, 'NTE_BAD_KEY_STATE', 'Windows error 0x8009000B'),
+      (2, 'ERROR_FILE_NOT_FOUND', 'Windows error 2'),
+      (0, 'no code', 'Windows error 0'),
+    ]) {
+      test('$name: the read throws, the file stays, and a later read gets '
+          'the value', () async {
+        await store.write('oauth2.login', secret);
+        dpapi.failure = code;
+        await expectLater(
+          store.read('oauth2.login'),
+          throwsA(
+            isA<PlatformSecretStoreException>()
+                .having((e) => e.code, 'code', 'dpapi')
+                .having(
+                  (e) => '$e',
+                  'message',
+                  allOf(contains('$text)'), isNot(contains(secret))),
+                ),
+          ),
+        );
+        expect(file('oauth2.login').existsSync(), isTrue);
+        expect(await store.keys(), {'oauth2.login'});
+        dpapi.failure = null;
+        expect(await store.read('oauth2.login'), secret);
+      });
+    }
+
+    for (final (code, name) in [
+      (13, 'ERROR_INVALID_DATA'),
+      (87, 'ERROR_INVALID_PARAMETER'),
+      (0x8007000D, 'ERROR_INVALID_DATA as an HRESULT'),
+      (0x80070057, 'E_INVALIDARG'),
+      (0x80090005, 'NTE_BAD_DATA'),
+    ]) {
+      test('$name: null, and the file is deleted, with a warning', () async {
+        await store.write('oauth2.login', secret);
+        dpapi.failure = code;
+        expect(await store.read('oauth2.login'), isNull);
+        expect(file('oauth2.login').existsSync(), isFalse);
+        expect(
+          warnings().single,
+          allOf(contains('can never be decrypted'), isNot(contains(secret))),
+        );
+      });
+    }
+
+    test('only the codes of data that is not right delete the file', () {
+      for (final code in [13, 87, 0x8007000D, 0x80070057, 0x80090005]) {
+        expect(WindowsDpapiSecretStore.neverDecryptable(code), isTrue);
+      }
+      for (final code in [0, 2, 5, 8, 14, 1325, 1722, 0x8009000B]) {
+        expect(WindowsDpapiSecretStore.neverDecryptable(code), isFalse);
+      }
+    });
+
+    test(
+      "a file swapped with another key's does not decrypt: deleted",
+      () async {
+        await store.write('app.pin', '1234');
+        file('app.pin').copySync(file('app.theme').path);
+        expect(await store.read('app.theme'), isNull);
+        expect(file('app.theme').existsSync(), isFalse);
+        expect(await store.read('app.pin'), '1234');
+      },
+    );
+
+    test('a long key: DPAPI gets the sealed bytes after the header', () async {
+      final long = 'oauth2.authorized-client.${'k' * 80}';
+      await store.write(long, secret);
+      expect(await store.read(long), secret);
+      expect(utf8.decode(dpapi.unprotected.single), endsWith(secret));
+      expect(dpapi.unprotected.single.take(4), isNot('SSK1'.codeUnits));
+    });
+
+    test('a write DPAPI refuses throws and leaves the old value', () async {
+      await store.write('oauth2.login', secret);
+      dpapi.failure = 14;
+      await expectLater(
+        store.write('oauth2.login', 'another-token'),
+        throwsA(
+          isA<PlatformSecretStoreException>().having(
+            (e) => '$e',
+            'message',
+            allOf(contains('Windows error 14'), isNot(contains('another'))),
+          ),
+        ),
+      );
+      dpapi.failure = null;
+      expect(await store.read('oauth2.login'), secret);
+    });
   });
 }

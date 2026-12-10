@@ -139,6 +139,35 @@ void main() {
       expect(login.login('keycloak'), throwsA(isA<StateError>()));
       await first;
     });
+
+    test('the record of the last login, which the store cannot read now, '
+        'does not stop a new login: it is replaced', () async {
+      await login.login('keycloak');
+      final before = await fixture.store.read(
+        NativeOAuth2LoginService.sessionKey,
+      );
+      final unreadable = _UnreadableStore(
+        fixture.store,
+        (key) => key == NativeOAuth2LoginService.sessionKey,
+      );
+      final again = await fixture
+          .service(secretStore: unreadable)
+          .login(
+            'keycloak',
+          );
+      expect(again.authentication.name, 'user-1');
+      expect(
+        await fixture.store.read(NativeOAuth2LoginService.sessionKey),
+        allOf(isNotNull, isNot(before)),
+      );
+      expect(
+        logs.atLevel(SpringLogLevel.warning).map((r) => r.message),
+        contains(
+          'The record of the last login could not be read '
+          '(PlatformSecretStoreException); the new login replaces it',
+        ),
+      );
+    });
   });
 
   group('forged and broken redirects are refused', () {
@@ -750,6 +779,70 @@ void main() {
       expect(await login.restore(), isNull);
       expect(fixture.events, isEmpty);
     });
+
+    test('a login record the store cannot read now: not restored, nothing '
+        'removed, and the next start reads it again', () async {
+      await login.login('keycloak');
+      fixture.strategy.clearContext();
+      fixture.events.clear();
+      final stored = await fixture.store.keys();
+      final unreadable = _UnreadableStore(
+        fixture.store,
+        (key) => key == NativeOAuth2LoginService.sessionKey,
+      );
+      expect(await fixture.service(secretStore: unreadable).restore(), isNull);
+      expect(await fixture.store.keys(), stored);
+      expect(fixture.events, isEmpty);
+      expect(fixture.strategy.getContext().authentication, isNull);
+      expect(
+        logs.atLevel(SpringLogLevel.warning).map((r) => r.message),
+        contains(
+          'The stored login is not restored this time '
+          '(PlatformSecretStoreException); the next start reads it again',
+        ),
+      );
+      // The next start: the store reads it.
+      fixture.provider.tokenUnreachable = true;
+      expect((await fixture.service().restore())?.name, 'user-1');
+    });
+
+    test('tokens the store cannot read now: not restored, the login record '
+        'and the tokens stay', () async {
+      await login.login('keycloak');
+      final stored = await fixture.store.keys();
+      final unreadable = SecretStoreOAuth2AuthorizedClientService(
+        _UnreadableStore(
+          fixture.store,
+          (key) => key.startsWith(
+            SecretStoreOAuth2AuthorizedClientService.keyPrefix,
+          ),
+        ),
+        fixture.repository,
+      );
+      expect(
+        await fixture.service(authorizedClientService: unreadable).restore(),
+        isNull,
+      );
+      expect(await fixture.store.keys(), stored);
+      expect(
+        await fixture.clients.loadAuthorizedClient('keycloak', 'user-1'),
+        isNotNull,
+      );
+    });
+
+    test('a refresh whose DPoP key the store cannot read now: not restored, '
+        'nothing removed', () async {
+      await login.login('keycloak');
+      final stored = await fixture.store.keys();
+      fixture.provider.now = fixture.provider.now.add(const Duration(hours: 1));
+      expect(
+        await fixture
+            .service(authorizedClientManager: const _UnreadableKeyManager())
+            .restore(),
+        isNull,
+      );
+      expect(await fixture.store.keys(), stored);
+    });
   });
 
   group('logout', () {
@@ -881,6 +974,50 @@ final class _NoRegistrations implements ClientRegistrationRepository {
   Future<ClientRegistration?> findByRegistrationId(
     String registrationId,
   ) async => null;
+}
+
+/// A store that cannot give the values of the keys [unreadable] picks now,
+/// as DPAPI that cannot decrypt a file this time: their reads throw.
+final class _UnreadableStore implements SecretStore {
+  _UnreadableStore(this.inner, this.unreadable);
+  final SecretStore inner;
+  final bool Function(String key) unreadable;
+
+  @override
+  Future<String?> read(String key) async => unreadable(key)
+      ? throw const PlatformSecretStoreException(
+          'CryptUnprotectData failed (Windows error 14); the value is kept '
+          'for a later read',
+          code: 'dpapi',
+        )
+      : inner.read(key);
+
+  @override
+  Future<void> write(String key, String value) => inner.write(key, value);
+
+  @override
+  Future<void> delete(String key) => inner.delete(key);
+
+  @override
+  Future<Set<String>> keys() => inner.keys();
+
+  @override
+  Future<void> deleteAll() => inner.deleteAll();
+}
+
+/// A manager whose refresh needs the DPoP key, which the store cannot
+/// give now.
+final class _UnreadableKeyManager implements OAuth2AuthorizedClientManager {
+  const _UnreadableKeyManager();
+
+  @override
+  Future<OAuth2AuthorizedClient?> authorize(
+    OAuth2AuthorizeRequest authorizeRequest,
+  ) async => throw const PlatformSecretStoreException(
+    'CryptUnprotectData failed (Windows error 0x8009000B); the value is '
+    'kept for a later read',
+    code: 'dpapi',
+  );
 }
 
 /// A store whose deletes fail, as a Keychain that is locked.
