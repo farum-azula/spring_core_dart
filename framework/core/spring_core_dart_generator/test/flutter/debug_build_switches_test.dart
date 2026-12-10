@@ -12,6 +12,9 @@
 // and the console. The debug themes (the default theme's palette with
 // them) are made only in the panel's module and the console's, so they
 // leave the build with both.
+@Timeout(Duration(minutes: 6))
+library;
+
 import 'dart:io';
 import 'dart:isolate';
 

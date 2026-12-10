@@ -1,3 +1,8 @@
+// Several in-memory builds per test, three in some; a busy machine (CI
+// runners, other test processes) takes minutes for them.
+@Timeout(Duration(minutes: 6))
+library;
+
 import 'dart:isolate';
 
 import 'package:build_test/build_test.dart';
