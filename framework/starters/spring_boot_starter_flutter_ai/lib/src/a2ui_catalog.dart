@@ -1007,6 +1007,13 @@ final class A2uiCatalog {
     };
   }
 
+  // A shared type of A2UI as the basic catalog names it, by reference: the
+  // prompt of the Express format tells a child list and a component id from
+  // a static value by the name the reference carries.
+  static Map<String, Object?> _commonType(String name) => {
+    r'$ref': 'common_types.json#/\$defs/$name',
+  };
+
   Map<String, Object?> _property(
     Map<String, Object?> property,
     TypeInfo<Object?>? type,
@@ -1014,9 +1021,9 @@ final class A2uiCatalog {
     final description = property['description'] as String?;
     final Map<String, Object?> a2ui;
     if (type is ListType && _byType.containsKey(type.element.type)) {
-      a2ui = CommonSchemas.childList.value;
+      a2ui = _commonType('ChildList');
     } else if (type != null && _byType.containsKey(type.type)) {
-      a2ui = CommonSchemas.componentId.value;
+      a2ui = _commonType('ComponentId');
     } else {
       // A nullable property's type is a list with `null`.
       final kind = switch (property['type']) {

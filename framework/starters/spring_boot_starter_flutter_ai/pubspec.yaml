@@ -18,9 +18,9 @@ dependencies:
   # The Flutter team's A2UI (labs.flutter.dev): the messages and the
   # surfaces' state, their rendering with the basic catalog, the model's
   # prompt and the parsing of its reply.
-  a2ui_agent: ^0.5.0
-  a2ui_core: ^0.9.0
-  a2ui_flutter: ^0.5.0
+  a2ui_agent: ^0.6.0
+  a2ui_core: ^0.10.0
+  a2ui_flutter: ^0.6.0
   flutter:
     sdk: flutter
   # The schemas of the components (labs.flutter.dev, as A2UI).

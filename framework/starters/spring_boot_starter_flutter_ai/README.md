@@ -1876,10 +1876,11 @@ Future<void> askAboutCover(A2uiConversation conversation, Uint8List photo) =>
 `A2uiConversation.defaultInstructions` tells the model to answer in a
 sentence or two and to show forms, choices, lists and cards as surfaces
 of the app's catalog. It asks for a new `surfaceId` for each new surface
-and `"sendDataModel": true` on a surface with inputs. It explains that a
-user turn of JSON whose `a2ui` holds the renderer's messages is an
-action or an error, and that an error is corrected under the same
-`surfaceId`.
+and `sendDataModel` true on a surface with inputs (`"sendDataModel": true`
+in JSON, `surface("id", sendDataModel=true)` in Express, whose own prompt
+does not teach it). It explains that a user turn of JSON whose `a2ui`
+holds the renderer's messages is an action or an error, and that an
+error is corrected under the same `surfaceId`.
 
 Give your own with `instructions:`, and add to the defaults rather than
 replace them. [Small models](#small-models) shows instructions with an

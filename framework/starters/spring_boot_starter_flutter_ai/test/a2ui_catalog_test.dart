@@ -134,7 +134,7 @@ void main() {
       '{"minimum":0}.',
     );
     final editions = properties['editions']! as Map<String, Object?>;
-    expect(editions['commonTypesRef'], 'common_types.json#/\$defs/ChildList');
+    expect(editions[r'$ref'], r'common_types.json#/$defs/ChildList');
     expect(editions['description'], contains('"minItems":2'));
     expect(editions['description'], contains('"maxItems":4'));
     final edition = catalog.schemaOf(

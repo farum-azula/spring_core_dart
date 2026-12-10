@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Breaking: moves to `a2ui_core` 0.10, `a2ui_agent` 0.6 and `a2ui_flutter` 0.6 (the Flutter team's A2UI of 2026-12-01), which an application that pins the three older versions has to follow: a component may now nest function calls to any depth up to A2UI's own limit of 50 (a reply with six nested calls was refused, A2UI's limit being five), a function call nested in the arguments of a `callRendererFunction` is checked as the agent's (this starter registers no function the agent may call, so the model's call of any function of the basic catalog is refused as before).
+- Fix: the Express prompt marked the property of an application component that holds a list of children `(static)`, which told the model it could not be a template over the data model, and a property that holds a single child `(static)` instead of `(component ID)`: the two schemas are now A2UI's `ChildList` and `ComponentId` by reference, as the basic catalog writes them (the prompt of `a2ui_agent` tells them from literal values by the name of the reference alone).
+- Fix: `A2uiConversation.defaultInstructions` asked for `"sendDataModel": true` on a surface with inputs in JSON notation only, and the Express prompt of `a2ui_agent` never teaches `surface("id", sendDataModel=true)`, so a model answering in Express did not know how to ask for the data model; the instructions now give both notations.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
 
 ## 0.11.2

@@ -253,8 +253,10 @@ final class A2uiConversation extends ChangeNotifier {
   /// The default [instructions]: answer in a sentence or two, and show
   /// forms, choices, lists and cards as surfaces of the app's catalog; a
   /// new `surfaceId` for each new surface, and `"sendDataModel": true` on
-  /// a surface with inputs; a user turn of JSON whose `a2ui` holds the
-  /// renderer's messages is an action or an error; an action is answered
+  /// a surface with inputs (`surface("id", sendDataModel=true)` in
+  /// Express, whose own prompt does not teach it); a user turn of JSON
+  /// whose `a2ui` holds the renderer's messages is an action or an error;
+  /// an action is answered
   /// by updating its surface or with a new one, and an error by
   /// correcting its surface under the same `surfaceId`.
   ///
@@ -271,8 +273,9 @@ final class A2uiConversation extends ChangeNotifier {
 You are the assistant of an app that renders A2UI. Answer in a sentence or
 two, and show forms, choices, lists and cards as A2UI surfaces of the app's
 catalog.
-- Give each new surface a new surfaceId, and set "sendDataModel": true on a
-  surface with inputs.
+- Give each new surface a new surfaceId, and set sendDataModel to true on a
+  surface with inputs: "sendDataModel": true in A2UI's JSON,
+  surface("id", sendDataModel=true) in the compact format.
 - When the user acts on a surface, the next user turn is JSON whose "a2ui"
   holds the renderer's messages: an action with its name and context, or an
   error the renderer met. Answer an action by updating its surface or with a
