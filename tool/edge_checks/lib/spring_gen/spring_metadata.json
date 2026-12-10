@@ -16,7 +16,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 131,
+      "line": 132,
       "injects": [
         {
           "parameter": "reports",
@@ -58,7 +58,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 253,
+      "line": 254,
       "injects": [],
       "members": [
         {
@@ -81,7 +81,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 261,
+      "line": 262,
       "injects": [
         {
           "parameter": "http",
@@ -117,7 +117,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 191,
+      "line": 192,
       "injects": [
         {
           "parameter": "schedule",
@@ -365,7 +365,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 152,
+      "line": 153,
       "injects": [],
       "members": [
         {
@@ -396,7 +396,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 163,
+      "line": 164,
       "injects": [
         {
           "parameter": "rates",
@@ -433,7 +433,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 176,
+      "line": 177,
       "injects": [],
       "members": [
         {
@@ -463,7 +463,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 259,
+      "line": 260,
       "injects": [],
       "members": [
         {
