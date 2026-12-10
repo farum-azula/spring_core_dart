@@ -157,16 +157,31 @@ extension ServerHttpRequestBody on ServerHttpRequest {
 
   /// Reads the whole body as text, decoded with the `charset` of the
   /// `Content-Type`: ISO-8859-1 and US-ASCII are recognised, anything else
-  /// (or no charset) is read as UTF-8, with malformed bytes replaced.
-  /// [maxLength] limits the size in bytes as in [readBodyBytes].
+  /// (or no charset) is read as UTF-8. Bytes that are not valid in that
+  /// charset (a body in ISO-8859-1 or Windows-1252 sent without a
+  /// charset, a body cut in the middle of a character) throw a
+  /// [FormatException] naming the charset and the place, never the text,
+  /// as `jsonDecode` throws one for text that is not JSON: the client's
+  /// error, answered with a 400, not text with replacement characters to
+  /// store. [maxLength] limits the size in bytes as in [readBodyBytes].
   Future<String> readBodyText({int? maxLength}) async {
     final bytes = await readBodyBytes(maxLength: maxLength);
     final charset = contentType?.getParameter('charset')?.toLowerCase();
-    return switch (charset) {
-      'iso-8859-1' || 'latin1' || 'latin-1' => latin1.decode(bytes),
-      'us-ascii' || 'ascii' => ascii.decode(bytes, allowInvalid: true),
-      _ => utf8.decode(bytes, allowMalformed: true),
+    final encoding = switch (charset) {
+      'iso-8859-1' || 'latin1' || 'latin-1' => latin1,
+      'us-ascii' || 'ascii' => ascii,
+      _ => utf8,
     };
+    try {
+      return encoding.decode(bytes);
+    } on FormatException catch (error) {
+      throw FormatException(
+        'The request body is not valid ${encoding.name.toUpperCase()} '
+        '(${bytes.length} bytes): ${error.message}',
+        null,
+        error.offset,
+      );
+    }
   }
 }
 

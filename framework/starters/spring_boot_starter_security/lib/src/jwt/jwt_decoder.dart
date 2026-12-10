@@ -266,7 +266,18 @@ Future<String> _fetchJwkSet(RestClient rest, Uri uri) =>
       if (response.bodyBytes.length > 1 << 20) {
         throw JwtException('$uri answered more than 1 MiB');
       }
-      return response.bodyText;
+      try {
+        return HttpResponse.decodeBody(
+          response.bodyBytes,
+          response.headers.contentType,
+        );
+      } on FormatException catch (error) {
+        throw JwtException(
+          '$uri answered a body that cannot be read as text: '
+          '${error.message}',
+          error,
+        );
+      }
     });
 
 /// A [JwkSource] that fetches the keys from the identity provider's JWK

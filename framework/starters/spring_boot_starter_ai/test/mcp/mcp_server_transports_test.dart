@@ -447,6 +447,21 @@ void main() {
           ((response.json! as Map)['error'] as Map)['code'],
           McpError.parseError,
         );
+        // JSON whose string is not valid UTF-8: not read with a
+        // replacement character.
+        final latin = MockServerHttpRequest(HttpMethod.post, '/mcp')
+          ..setBody([
+            ...utf8.encode('{"jsonrpc":"2.0","id":1,"method":"pi'),
+            0xE9,
+            ...utf8.encode('"}'),
+          ]);
+        final refused = MockServerHttpResponse();
+        await transport.getHandler(latin)!.handle(latin, refused);
+        expect(refused.statusCode, 400);
+        expect(
+          ((refused.json! as Map)['error'] as Map)['code'],
+          McpError.parseError,
+        );
 
         final roomy = McpHttpServerTransport(
           _server(),

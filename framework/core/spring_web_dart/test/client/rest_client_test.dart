@@ -215,19 +215,161 @@ void main() {
           .when(HttpMethod.get, '/v1/page')
           .respond(
             200,
-            body: '<html></html>',
+            body: '<html>Sign in to the network</html>',
             headers: {'Content-Type': 'text/html'},
           );
       await expectLater(
         rest.get().uri('/page').retrieve().body(_json),
         throwsA(
-          isA<RestClientException>().having(
-            (e) => e.message,
-            'message',
-            contains('No HttpMessageConverter'),
-          ),
+          isA<UnknownContentTypeException>()
+              .having((e) => e.statusCode, 'statusCode', 200)
+              .having((e) => e.contentType, 'contentType', 'text/html')
+              .having((e) => e.targetType, 'targetType', _json)
+              .having((e) => utf8.decode(e.bodyBytes), 'body', contains('Sign'))
+              .having(
+                (e) => '$e',
+                'toString',
+                allOf(
+                  startsWith('UnknownContentTypeException: '),
+                  contains('No HttpMessageConverter'),
+                  contains('GET https://api.neon.books/v1/page (200)'),
+                  contains('35 bytes'),
+                  isNot(contains('Sign')),
+                ),
+              ),
         ),
       );
+    });
+
+    group('bytes that are not valid in the charset of the body', () {
+      // {"name":"café"} written in ISO-8859-1, sent without a charset.
+      final latin = [...'{"name":"caf'.codeUnits, 0xE9, ...'"}'.codeUnits];
+
+      test(
+        'a JSON body fails, it is not read with a replacement character',
+        () async {
+          server
+              .when(HttpMethod.get, '/v1/people/1')
+              .respond(
+                200,
+                bytes: latin,
+                headers: {'Content-Type': 'application/json'},
+              );
+          await expectLater(
+            rest.get().uri('/people/1').retrieve().body(_json),
+            throwsA(
+              isA<RestClientException>()
+                  .having((e) => e.cause, 'cause', isA<FormatException>())
+                  .having(
+                    (e) => e.message,
+                    'message',
+                    allOf(
+                      contains('GET https://api.neon.books/v1/people/1 (200)'),
+                      contains('[application/json]'),
+                      contains('not valid UTF-8 (15 bytes)'),
+                      isNot(contains('caf')),
+                    ),
+                  ),
+            ),
+          );
+        },
+      );
+
+      test('a String body fails too, and a body cut in a character', () async {
+        final cut = utf8.encode('ééé').sublist(0, 5);
+        server
+          ..when(HttpMethod.get, '/v1/note').respond(
+            200,
+            bytes: latin,
+            headers: {'Content-Type': 'text/plain'},
+          )
+          ..when(HttpMethod.get, '/v1/cut').respond(
+            200,
+            bytes: cut,
+            headers: {'Content-Type': 'text/plain; charset=utf-8'},
+          );
+        for (final path in ['/note', '/cut']) {
+          await expectLater(
+            rest.get().uri(path).retrieve().body<String>(),
+            throwsA(
+              isA<RestClientException>().having(
+                (e) => e.cause,
+                'cause',
+                isA<FormatException>(),
+              ),
+            ),
+            reason: path,
+          );
+        }
+      });
+
+      test('the declared charset is read, strictly', () async {
+        server
+          ..when(HttpMethod.get, '/v1/latin').respond(
+            200,
+            bytes: latin,
+            headers: {'Content-Type': 'application/json; charset=ISO-8859-1'},
+          )
+          ..when(HttpMethod.get, '/v1/ascii').respond(
+            200,
+            bytes: latin,
+            headers: {'Content-Type': 'application/json; charset=us-ascii'},
+          );
+        expect(await rest.get().uri('/latin').retrieve().body(_json), {
+          'name': 'café',
+        });
+        await expectLater(
+          rest.get().uri('/ascii').retrieve().body(_json),
+          throwsA(
+            isA<RestClientException>().having(
+              (e) => e.message,
+              'message',
+              contains('not valid US-ASCII'),
+            ),
+          ),
+        );
+      });
+
+      test(
+        'valid UTF-8 of several bytes a character reads as before',
+        () async {
+          const text = 'café, naïve, 5 €, ½ → ¾, 🎉';
+          server
+            ..when(
+              HttpMethod.get,
+              '/v1/person',
+            ).respond(200, json: {'name': text})
+            ..when(HttpMethod.get, '/v1/text').respond(
+              200,
+              body: text,
+              headers: {'Content-Type': 'text/plain; charset=utf-8'},
+            );
+          expect(await rest.get().uri('/person').retrieve().body(_json), {
+            'name': text,
+          });
+          expect(await rest.get().uri('/text').retrieve().body<String>(), text);
+        },
+      );
+
+      test('an error body stays readable for people', () async {
+        server
+            .when(HttpMethod.get, '/v1/broken')
+            .respond(
+              500,
+              bytes: latin,
+              headers: {'Content-Type': 'text/plain'},
+            );
+        await expectLater(
+          rest.get().uri('/broken').retrieve().body<String>(),
+          throwsA(
+            isA<HttpServerErrorException>().having(
+              (e) => e.bodyText,
+              'bodyText',
+              '{"name":"caf\u{FFFD}"}',
+            ),
+          ),
+        );
+      });
     });
 
     test('misuse: no body on GET or HEAD', () {
@@ -800,6 +942,98 @@ void main() {
         );
       },
     );
+
+    test('a POST answered with a page, not events, fails the stream', () async {
+      server
+          .when(HttpMethod.post, '/v1/chat')
+          .respond(
+            200,
+            body: '<html><body>Proxy login: please sign in</body></html>\n',
+            headers: {'Content-Type': 'text/html; charset=utf-8'},
+          );
+      await expectLater(
+        rest
+            .post()
+            .uri('/chat')
+            .body({'stream': true})
+            .retrieve()
+            .eventStream<String>()
+            .toList(),
+        throwsA(
+          isA<UnknownContentTypeException>()
+              .having((e) => e.statusCode, 'statusCode', 200)
+              .having(
+                (e) => e.contentType,
+                'contentType',
+                'text/html; charset=utf-8',
+              )
+              .having((e) => e.targetType, 'targetType', isNull)
+              .having((e) => e.bodyBytes, 'bodyBytes', isEmpty)
+              .having((e) => e.request?.method, 'request', HttpMethod.post)
+              .having(
+                (e) => e.message,
+                'message',
+                allOf(
+                  contains('POST https://api.neon.books/v1/chat (200)'),
+                  contains('[text/html; charset=utf-8]'),
+                  contains('[text/event-stream]'),
+                  isNot(contains('Proxy')),
+                ),
+              ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+
+    test('a GET answered with JSON, not events, fails once: no reconnect, '
+        'whatever the rules say', () async {
+      server
+          .when(HttpMethod.get, '/v1/events')
+          .respond(200, json: {'status': 'ok'});
+      final retries = <Object?>[];
+      final failure = Completer<Object>();
+      final subscription = rest
+          .get()
+          .uri('/events')
+          .retrieve()
+          .eventStream<String>(
+            reconnect: SseReconnect(
+              delay: const Duration(milliseconds: 10),
+              retryIf: (error) {
+                retries.add(error);
+                return true;
+              },
+            ),
+          )
+          .listen((_) {}, onError: failure.complete);
+      expect(await failure.future, isA<UnknownContentTypeException>());
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await subscription.cancel();
+      expect(server.requests, hasLength(1));
+      expect(retries, isEmpty);
+    });
+
+    test('an empty 200 is no event stream either', () async {
+      server.when(HttpMethod.get, '/v1/events').respond(200);
+      await expectLater(
+        rest
+            .get()
+            .uri('/events')
+            .retrieve()
+            .eventStream<String>(
+              reconnect: const SseReconnect(delay: Duration(milliseconds: 1)),
+            )
+            .toList(),
+        throwsA(
+          isA<UnknownContentTypeException>().having(
+            (e) => e.message,
+            'message',
+            contains('[none]'),
+          ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
 
     test('the bytes of the body as they arrive', () async {
       server

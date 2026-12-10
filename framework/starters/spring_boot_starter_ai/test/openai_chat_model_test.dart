@@ -499,6 +499,28 @@ void main() {
     },
   );
 
+  test('a success that is no event stream (a page that answered in the '
+      "server's place) fails the stream, sent once", () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        body: '<html><body>Sign in to the network</body></html>',
+        headers: {'Content-Type': 'text/html; charset=utf-8'},
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<OpenAiChatModel>().stream(Prompt.text('x')).toList(),
+        throwsA(
+          isA<UnknownContentTypeException>()
+              .having((e) => e.statusCode, 'status', 200)
+              .having((e) => e.contentType, 'type', startsWith('text/html'))
+              .having((e) => e.message, 'message', isNot(contains('Sign'))),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+  });
+
   test("an error status fails the call and the stream with Spring AI's "
       'exception, its cause the status', () async {
     final server = MockHttpTransport()

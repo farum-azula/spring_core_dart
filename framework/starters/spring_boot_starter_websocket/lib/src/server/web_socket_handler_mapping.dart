@@ -725,10 +725,13 @@ extension on WebSocketHandlerMapping {
     if (base == Object || type is DynamicType) {
       return message;
     }
-    final text = message is String
-        ? message
-        : utf8.decode(message as List<int>, allowMalformed: true);
     try {
+      // A binary message read as JSON strictly, as a text frame is: bytes
+      // that are not UTF-8 fail it, they do not become replacement
+      // characters in the object.
+      final text = message is String
+          ? message
+          : utf8.decode(message as List<int>);
       return mapper.treeToValue<Object?>(jsonDecode(text), type);
     } on Object catch (error) {
       throw FormatException('$where: cannot read the message as $type: $error');

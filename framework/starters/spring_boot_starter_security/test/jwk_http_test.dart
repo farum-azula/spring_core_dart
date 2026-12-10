@@ -36,6 +36,13 @@ void main() {
               response.write('a' * (1 << 20));
             case '/big':
               response.write('a' * ((1 << 20) + 1));
+            case '/latin':
+              // A key id in ISO-8859-1 without a charset: 0xE9 is no
+              // UTF-8.
+              response
+                ..headers.contentType = ContentType('application', 'json')
+                ..add([...utf8.encode('{"keys": [{"kid": "caf'), 0xE9])
+                ..write('"}]}');
             default:
               response
                 ..statusCode = HttpStatus.notFound
@@ -73,6 +80,23 @@ void main() {
       await expectLater(
         defaultJwkFetcher(base.resolve('/big')),
         throwsA(isA<JwtException>()),
+      );
+    });
+
+    test('a body that is not valid UTF-8 is an error, not a key set with '
+        'its bytes replaced', () async {
+      await expectLater(
+        defaultJwkFetcher(base.resolve('/latin')),
+        throwsA(
+          isA<JwtException>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('not valid UTF-8 (27 bytes)'),
+              isNot(contains('caf')),
+            ),
+          ),
+        ),
       );
     });
   });

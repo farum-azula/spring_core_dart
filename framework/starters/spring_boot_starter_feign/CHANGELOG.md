@@ -1,3 +1,8 @@
+## Unreleased
+
+- **Breaking:** an `EventStream<T>` (or `Stream<T>`) method answered with a success that is not `text/event-stream` (a proxy's page, JSON of a server that ignored the request for a stream, an empty body) ends its stream with a `DecodeException` naming the method, the status and the content type, never the body (which is not read), and nothing reconnects. It read such a body as events, found none, and connected again every `reconnect-delay`, with no limit by default: the stream got no event and no error, for ever. With a `fallback`, the fallback's stream takes over, as for any failure before the server sent an event; an event that cannot be read stays an error on the stream, which goes on.
+- **Breaking:** a `String` or JSON result is read from the body strictly in its charset (UTF-8 without one), as Jackson reads it: bytes that are not valid in it (a body in ISO-8859-1 or Windows-1252 sent without a charset, a body cut in the middle of a character) are a `DecodeException` naming the method, the content type, the size and the place, where they became replacement characters without a word (`café` read as `caf�`). Error bodies (`FeignException.responseBody`) and the logs still replace them: people read them.
+
 ## 0.10.1
 
 - **Discontinued after this version.** Spring Cloud OpenFeign is feature-complete and Spring points to its HTTP service clients instead; the family follows Spring as closely as it can, so it no longer supports Feign either. Its replacement is `RestClient` with `@HttpExchange` interfaces (`spring_web_dart`, `spring_boot_starter_restclient`), as Spring's HTTP service clients. No other package of the family depends on it any more, and the repository's CI no longer tests it.

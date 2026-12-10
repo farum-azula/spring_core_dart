@@ -32,7 +32,10 @@ import 'package:spring_web_dart/spring_web_dart.dart';
 /// `text/event-stream` responses: each listener opens its own connection,
 /// every event's data is decoded into `T`, and a lost connection is opened
 /// again with `Last-Event-ID` (see
-/// [FeignClientConfig.eventStreamReconnect]).
+/// [FeignClientConfig.eventStreamReconnect]). A success of another content
+/// type (a proxy's page, JSON of a server that ignored the request for a
+/// stream, no body) ends the stream with a `DecodeException`, never
+/// reconnected.
 ///
 /// The starter's `FeignClientFactory` creates one per client bean;
 /// applications never create or call it, they call the interface. Every
@@ -230,6 +233,7 @@ final class FeignInvocationHandler implements InvocationHandler {
             error is RetryableException ||
             (error is HttpTransportException && error.isRetryable),
       ),
+      ifNotEventStream: plan.notEventStream,
       onReconnect: (error, delay, attempt) {
         if (config.loggerLevel != FeignLoggerLevel.none) {
           _log.debug(
@@ -1508,6 +1512,24 @@ final class _Plan {
     }
   }
 
+  // The error of a successful answer to an event stream method that is no
+  // event stream (a proxy's page, JSON of a server that ignored the
+  // request for a stream): what it is, never what it holds, its body not
+  // read. The stream ends with it, never reconnected.
+  DecodeException notEventStream(StreamedHttpResponse response) {
+    final length = response.headers.contentLength;
+    return DecodeException(
+      response.statusCode,
+      'the response of $methodKey is no event stream: its content type is '
+      '[${response.headers.contentType ?? 'none'}]'
+      '${length < 0 ? '' : ', $length bytes'}, where '
+      '[${MediaType.textEventStream}] was asked for: a page that answered '
+      "in the server's place (a proxy's, a captive portal's) or a server "
+      'that ignored the request for a stream',
+      request: response.request,
+    );
+  }
+
   /// Whether [method] returns the raw `HttpResponse` (Feign's
   /// `Response`). Such a method gets every response as it is: no error
   /// decoding, no 404 handling, no body decoding.
@@ -1575,11 +1597,28 @@ final class _Plan {
     if (type.type == Uint8List) {
       return bytes;
     }
+    // Data, read strictly: bytes that are not valid in the charset of the
+    // body are no text of the service, not text with replacement
+    // characters.
+    final String text;
+    try {
+      text = HttpResponse.decodeBody(bytes, response.headers.contentType);
+    } on FormatException catch (error) {
+      throw DecodeException(
+        response.statusCode,
+        'cannot read the response of $methodKey as text '
+        '(${response.headers.contentType ?? 'no Content-Type'}): '
+        '${error.message}'
+        '${error.offset == null ? '' : ' (at byte ${error.offset})'}',
+        request: response.request,
+        cause: error,
+      );
+    }
     if (type.type == String) {
-      return response.bodyText;
+      return text;
     }
     try {
-      return mapper.treeToValue<Object?>(jsonDecode(response.bodyText), type);
+      return mapper.treeToValue<Object?>(jsonDecode(text), type);
     } on JsonMappingException catch (error) {
       throw DecodeException(
         response.statusCode,
@@ -1686,8 +1725,11 @@ final class _EventStreamFactory
   final ProxyMethod method;
   final List<Object?> arguments;
 
-  EventStream<T> _create<T>(TypeInfo<Object?> type) => EventStream<T>(
-    () => _withFallback<T>(
+  EventStream<T> _create<T>(TypeInfo<Object?> type) => EventStream<T>(() {
+    // Whether the server sent an event, one that cannot be read included:
+    // a failure after it is the listener's, not the fallback's.
+    var arrived = false;
+    return _withFallback<T>(
       handler
           ._openEvents(plan, arguments)
           .transform(
@@ -1696,6 +1738,7 @@ final class _EventStreamFactory
               ServerSentEvent<T>
             >.fromHandlers(
               handleData: (event, sink) {
+                arrived = true;
                 try {
                   final value = plan.decodeEvent(event.data, type);
                   if (!identical(value, _Plan._skip)) {
@@ -1707,29 +1750,29 @@ final class _EventStreamFactory
               },
             ),
           ),
-    ),
-  );
+      arrived: () => arrived,
+    );
+  });
 
-  // When the stream fails before its first event, the fallback's stream
-  // takes over (decoding errors do not count).
+  // When the stream fails before the server sent an event (an error
+  // status, no connection, an answer that is no event stream), the
+  // fallback's stream takes over; an event that cannot be read is an
+  // error of its own, and the stream goes on.
   Stream<ServerSentEvent<T>> _withFallback<T>(
-    Stream<ServerSentEvent<T>> source,
-  ) {
+    Stream<ServerSentEvent<T>> source, {
+    required bool Function() arrived,
+  }) {
     final fallback = handler.fallback;
     if (fallback == null) {
       return source;
     }
     return Stream<ServerSentEvent<T>>.multi((controller) {
-      var received = false;
       StreamSubscription<ServerSentEvent<T>>? current;
       void follow(Stream<ServerSentEvent<T>> stream, {required bool primary}) {
         current = stream.listen(
-          (event) {
-            received = true;
-            controller.add(event);
-          },
+          controller.add,
           onError: (Object error, StackTrace stackTrace) {
-            if (primary && !received && error is! DecodeException) {
+            if (primary && !arrived()) {
               final failed = current;
               current = null;
               unawaited(failed?.cancel());

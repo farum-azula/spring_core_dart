@@ -9,8 +9,10 @@ import 'package:spring_web_dart/src/http_status.dart';
 
 /// The base of what a `RestClient` throws: an error status
 /// ([RestClientResponseException] and its subclasses), no response at all
-/// ([ResourceAccessException]), or a body that could not be written or
-/// read.
+/// ([ResourceAccessException]), a successful answer of a content type the
+/// call cannot read ([UnknownContentTypeException]), or a body that could
+/// not be written or read (JSON of another shape, bytes that are not
+/// valid in the charset of the body).
 ///
 /// ```dart
 /// try {
@@ -103,9 +105,13 @@ class RestClientResponseException extends RestClientException {
   Uint8List get bodyBytes => _bodyBytes;
 
   /// The body as text, in the charset of its `Content-Type` (UTF-8 by
-  /// default).
-  String get bodyText =>
-      HttpResponse.decodeBody(_bodyBytes, headers.contentType);
+  /// default), for people: malformed bytes become replacement characters,
+  /// as in `HttpResponse.bodyText`. [bodyAs] reads it as data.
+  String get bodyText => HttpResponse.decodeBody(
+    _bodyBytes,
+    headers.contentType,
+    allowMalformed: true,
+  );
 
   /// The body read as [T] ([type] for a generic one) with the client's
   /// converters, or `null` when it is empty or cannot be read as [T] (an
@@ -267,6 +273,70 @@ class UnknownHttpStatusCodeException extends RestClientResponseException {
 
   @override
   String get kind => 'UnknownHttpStatusCodeException';
+}
+
+/// An answer of a `Content-Type` the call cannot read: an event stream
+/// answered with a page that answered in the server's place (a proxy's,
+/// a captive portal's), with JSON (a server that ignored the request for
+/// a stream) or with no body, or a body that no converter reads as the
+/// type asked for (`body<Book>()` answered with HTML).
+///
+/// Such an answer is the server's, and another try gets the same: no
+/// event stream reconnects after it and no retry of the starters takes
+/// it. Its message names the call, the status, the content type and the
+/// size, never what the body holds; [bodyBytes] has the body when it was
+/// read.
+///
+/// ```dart
+/// } on UnknownContentTypeException catch (error) {
+///   log.warning('${error.statusCode} answered as ${error.contentType}');
+/// }
+/// ```
+///
+/// Spring (Java): `UnknownContentTypeException`.
+class UnknownContentTypeException extends RestClientException {
+  /// The answer with [statusCode] and [headers] to [request] (when it is
+  /// known), whose content type cannot be read as [targetType] (`null`
+  /// for an event stream); [message] is what `toString` shows and must
+  /// not hold the body. [bodyBytes] is the body when it was read.
+  UnknownContentTypeException(
+    super.message, {
+    required this.statusCode,
+    required HttpHeaders headers,
+    this.targetType,
+    this.request,
+    Uint8List? bodyBytes,
+  }) : headers = HttpHeaders.readOnly(headers),
+       _bodyBytes = bodyBytes ?? Uint8List(0);
+
+  @override
+  String get kind => 'UnknownContentTypeException';
+
+  /// The type the body was to be read as; `null` for an event stream.
+  final TypeInfo<Object?>? targetType;
+
+  /// The status of the answer: a success, unless a status handler or an
+  /// `exchange` let another through.
+  final HttpStatusCode statusCode;
+
+  /// The reason phrase of [statusCode] (`OK`), empty for a status HTTP
+  /// does not name.
+  String get statusText => HttpStatus.resolve(statusCode)?.reasonPhrase ?? '';
+
+  /// The response headers, read-only.
+  final HttpHeaders headers;
+
+  /// The `Content-Type` of the answer as it was sent; `null` without one.
+  String? get contentType => headers.contentType;
+
+  /// The request the answer is for, when it is known.
+  final HttpRequest? request;
+
+  final Uint8List _bodyBytes;
+
+  /// The body, when it was read; empty for an event stream, whose body is
+  /// not read (it may never end).
+  Uint8List get bodyBytes => _bodyBytes;
 }
 
 /// No response arrived: the connection could not be opened or broke, a

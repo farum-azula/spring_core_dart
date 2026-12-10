@@ -588,12 +588,15 @@ class FeignCallTimeoutException extends FeignException {
 }
 
 /// The error of a call whose answer could not be read as the method's
-/// return type, such as JSON of another shape or text where an object
-/// was expected.
+/// return type, such as JSON of another shape, text where an object was
+/// expected, or bytes that are not valid in the charset of the body
+/// (UTF-8 without one).
 ///
-/// It usually means the interface does not match the service. For an
-/// event stream, an event that cannot be read is this error on the
-/// stream, which goes on. Feign's counterpart is `DecodeException`.
+/// It usually means the interface does not match the service, or that a
+/// page answered in its place (a proxy's). For an event stream, an event
+/// that cannot be read is this error on the stream, which goes on; an
+/// answer that is no event stream (not `text/event-stream`) is this error
+/// too, and ends the stream. Feign's counterpart is `DecodeException`.
 class DecodeException extends FeignException {
   /// A decoding failure of a response with [status]; [cause] is the
   /// parse error.

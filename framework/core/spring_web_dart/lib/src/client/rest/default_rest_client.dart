@@ -253,10 +253,19 @@ final class DefaultRestClient implements RestClient {
         }
       }
     }
-    throw RestClientException(
-      'No HttpMessageConverter for type [$type] and content type '
-      '[${contentType ?? 'none'}]'
-      '${response == null ? '' : ' (${_describe(response)})'}',
+    final message =
+        'No HttpMessageConverter for type [$type] and content type '
+        '[${contentType ?? 'none'}]';
+    if (response == null) {
+      throw RestClientException(message);
+    }
+    throw UnknownContentTypeException(
+      '$message (${_describe(response)}, ${bytes.length} bytes)',
+      statusCode: response.statusCode,
+      headers: response.headers,
+      targetType: type,
+      request: response.request,
+      bodyBytes: bytes,
     );
   }
 

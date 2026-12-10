@@ -413,8 +413,16 @@ when a part is streamed), a `Map` sent with
 `contentType(MediaType.applicationFormUrlencoded)` as a form, anything
 else as JSON through the `ObjectMapper`. Reading takes
 `String`, `Uint8List` or anything JSON can be read into; an empty body is
-`null` for a nullable type and an error otherwise. `get()`, `head()`,
-`delete()` and `options()` have no `body` at all.
+`null` for a nullable type and an error otherwise. A `String` or JSON is
+read in the `charset` of the `Content-Type` (UTF-8 unless it says
+ISO-8859-1 or US-ASCII) strictly, as Jackson reads JSON: bytes that are
+not valid in it are a `RestClientException`, not replacement characters
+(`HttpResponse.decodeBody(bytes, contentType, allowMalformed: true)`
+reads text for people, as `bodyText` does). A body that no converter
+reads into the type (an HTML page for a `Map`) is an
+`UnknownContentTypeException`, with the status, headers and body bytes,
+which its message never shows. `get()`, `head()`, `delete()` and
+`options()` have no `body` at all.
 
 **Status handling.** A 4xx throws an `HttpClientErrorException`, a 5xx
 an `HttpServerErrorException` (both `HttpStatusCodeException` instances and
@@ -467,7 +475,9 @@ await rest.get().uri('/books').attribute('tenant', 'farum')
 
 **Server-sent events and downloads.** `retrieve().eventStream<T>()`
 reads `text/event-stream` as an `EventStream<T>` (each event's data as
-`T`, a lost connection opened again with `Last-Event-ID`);
+`T`, a lost connection opened again with `Last-Event-ID`; a success of
+another `Content-Type` fails the stream with an
+`UnknownContentTypeException`, never opened again);
 `retrieve().bodyStream()` gives the bytes of a large body as they
 arrive. A `@Retryable` method that returns an `EventStream` is retried
 into one `EventStream` by `EventStreamRetryAdapter`, which the web and
@@ -736,12 +746,20 @@ any `HttpTransport`:
   a browser's `EventSource` does. `SseReconnect` sets the rules: it
   waits the delay, or the one the server sent in `retry:`, and sends
   `Last-Event-ID` so the server can resume. A `204 No Content` answer
-  stops the stream. Only a safe method (`GET`, `HEAD`, `OPTIONS`,
+  stops the stream. A success whose `Content-Type` is not
+  `text/event-stream` (a page that answered in the server's place, a
+  proxy's or a captive portal's, or a server that ignored the request for
+  a stream) fails it, as `EventSource` fails the connection: an
+  `UnknownContentTypeException` with the status and headers (or the
+  error `ifNotEventStream:` makes), which no `retryIf` sees, so it is
+  never reconnected. Only a safe method (`GET`, `HEAD`, `OPTIONS`,
   `TRACE`, `QUERY`) reconnects by default: a `POST` answered with events
   (a model's streamed answer, an MCP request) ends with its first
   connection, since sending it again would do its work again; pass
   `reconnect:` to choose.
-- `SseDecoder` parses the body following the HTML specification.
+- `SseDecoder` parses the body following the HTML specification (its
+  text as UTF-8 with replacement characters, as the specification
+  decodes it).
 
 > **Differs from Spring.** Spring has no `EventStream`: `WebClient` and
 > `@HttpExchange` interfaces return `Flux<ServerSentEvent<T>>` (or
@@ -855,7 +873,7 @@ or a library that plugs into the server.
 
 | Type | Spring | What |
 |---|---|---|
-| `ServerHttpRequest` | `ServerHttpRequest` | `method`, `uri`, `path`, `headers`, `queryParameters`, `cookies`, `remoteAddress`, `isSecure`, `attributes`, `principal`; `body` (a stream, read once) with `readBodyBytes`, `readBodyText`, `contentType`; `isWebSocketUpgrade`, `upgradeToWebSocket`. |
+| `ServerHttpRequest` | `ServerHttpRequest` | `method`, `uri`, `path`, `headers`, `queryParameters`, `cookies`, `remoteAddress`, `isSecure`, `attributes`, `principal`; `body` (a stream, read once) with `readBodyBytes`, `readBodyText` (strictly in the charset of the `Content-Type`: a `FormatException` for bytes that are not valid in it), `contentType`; `isWebSocketUpgrade`, `upgradeToWebSocket`. |
 | `ServerHttpResponse` | `ServerHttpResponse` | `statusCode` and `headers` (until `isCommitted`), `addCookie(ResponseCookie(...))`, `add`, `write`, `flush`, `addStream`, `close`, `done` (closed, or the client went away); `send(status, text)`. |
 | `ServerHttpRequestDecorator`, `ServerHttpResponseDecorator` | the same | Forward everything to a delegate. Extend one and override a single member, for example in a filter that changes the path or the principal. |
 | `AllowedOrigins` | `CorsConfiguration`'s origin checks | The browser origins a server allows, checked as Spring checks `allowedOrigins` and `allowedOriginPatterns`: `checkOrigin(origin)` gives the `Access-Control-Allow-Origin` value or `null`. Origins are compared without case, patterns with case; patterns take `*` (`https://*.shop.example`) and a port list at the end (`http://localhost:[3000,3001]`, `[*]`: any port or none); values may list several, separated by commas, and a trailing `/` is ignored. The web starter's CORS and the WebSocket starter's handshake check both use it. A pattern's `*` matches any text, as Spring's `.*` (`*.shop.example` takes any scheme). One difference from Spring: an origin longer than `maxOriginLength` (1024) characters is never allowed. Patterns are matched in time that grows with the origin's length (no backtracking regular expression). |
@@ -1058,7 +1076,8 @@ any size is delivered.
   `Content-Type` is invalid. A `charset` only has to be a legal name,
   though: Dart knows few encodings (UTF-8, ISO-8859-1, US-ASCII), so
   `charset` is `null` for the others instead of an "unsupported charset"
-  error, and `HttpResponse.bodyText` falls back to UTF-8.
+  error, and a body in such a charset is read as UTF-8 (strictly for
+  data, with replacement characters by `HttpResponse.bodyText`).
 - **`ResponseEntity` builders** end in `body(...)` or `build<T>()`.
   `ResponseEntity.ok(body)` is a constructor; Spring's `ok()` builder is
   `ResponseEntity.status(HttpStatus.ok)`. `ResponseEntity.of` takes a
@@ -1084,6 +1103,9 @@ any size is delivered.
   `uri` takes a template, a `Uri` or a `UriBuilder` function in one
   method, and its variables as a list, a map or one value; an extra
   value is an error. `body<T>()` returns `null` only for a nullable `T`.
+  `body<String>()` reads strictly, as JSON is read; Spring's
+  `StringHttpMessageConverter` turns bytes that are not valid in the
+  charset into replacement characters, as Java's readers do.
   `HttpClientErrorException.NotFound` and the other per-status classes
   are not there: compare `statusCode`. `eventStream` and `bodyStream`
   have no `RestClient` counterpart in Spring (`WebClient` streams).

@@ -491,6 +491,20 @@ void main() {
       },
     );
 
+    test('a body cut in the middle of a character is still shown', () async {
+      // `{"cost":"€` is 12 bytes: the limit cuts € after its first byte.
+      final journal = _journal(bodies: true, bodyLimit: 10);
+      final transport = RecordingHttpTransport(
+        _Transport(answer: (_) => _json('{"cost":"€5"}')),
+        journal,
+      );
+      await transport.send(_get('https://api.neon.books/prices'));
+
+      final response = (journal.entries.single as HttpCall).responseBody!;
+      expect(response.kept, 10);
+      expect(response.text, '{"cost":"\u{FFFD}');
+    });
+
     test('a binary body keeps its size, not its bytes as text', () async {
       final journal = _journal(bodies: true);
       final transport = RecordingHttpTransport(

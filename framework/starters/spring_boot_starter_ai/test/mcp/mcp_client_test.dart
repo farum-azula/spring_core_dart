@@ -616,6 +616,40 @@ void main() {
         ),
       );
     });
+
+    test('a JSON answer that is not valid UTF-8 fails its request, where '
+        'its bytes replaced read as the result', () async {
+      final transport = McpStreamableHttpClientTransport(
+        Uri.parse('http://books.test/mcp'),
+        _Answers(
+          (id) => Stream.value([
+            ...utf8.encode(
+              '{"jsonrpc":"2.0","id":$id,"result":{"tools":[{"name":"caf',
+            ),
+            0xE9,
+            ...utf8.encode('"}]}}'),
+          ]),
+          contentType: 'application/json',
+        ),
+      );
+      await transport.start((_) {});
+      await expectLater(
+        transport.request(const McpJsonRpcRequest(1, 'tools/list')),
+        throwsA(
+          isA<McpError>()
+              .having((e) => e.code, 'code', McpError.parseError)
+              .having(
+                (e) => e.message,
+                'message',
+                allOf(
+                  contains('its answer to tools/list is not valid UTF-8'),
+                  isNot(contains('caf')),
+                ),
+              ),
+        ),
+      );
+      await transport.close();
+    });
   });
 
   group('Streamable HTTP: a call that ends stops reading', () {

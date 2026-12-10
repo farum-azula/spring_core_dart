@@ -844,7 +844,7 @@ final class RequestMappingHandlerMapping
       }
       if (file != null) {
         return _convert(
-          [utf8.decode(await file.bytes, allowMalformed: true)],
+          [_strictly(utf8, await file.bytes, 'the part "$key"')],
           parameter,
           key,
         );
@@ -860,13 +860,11 @@ final class RequestMappingHandlerMapping
     } else {
       return missing();
     }
+    final text = _strictly(utf8, bytes, 'the part "$key"');
     final Object? value;
     try {
       // readValue: Jackson's limits on nesting and number length.
-      value = writer.mapper.readValue<Object?>(
-        utf8.decode(bytes, allowMalformed: true),
-        type,
-      );
+      value = writer.mapper.readValue<Object?>(text, type);
     } on Object catch (error) {
       throw HttpMessageNotReadableException(
         'JSON parse error in part "$key": $error',
@@ -1110,10 +1108,11 @@ final class RequestMappingHandlerMapping
     } else if (base == String) {
       value = _decodeText(bytes, request);
     } else {
+      final text = _decodeText(bytes, request);
       if (form) {
         final Map<String, String> fields;
         try {
-          fields = Uri.splitQueryString(_decodeText(bytes, request));
+          fields = Uri.splitQueryString(text);
         } on Object catch (error) {
           // A malformed %-escape, or one that is not UTF-8.
           throw HttpMessageNotReadableException(
@@ -1131,10 +1130,7 @@ final class RequestMappingHandlerMapping
       } else {
         try {
           // readValue: Jackson's limits on nesting and number length.
-          value = writer.mapper.readValue<Object?>(
-            _decodeText(bytes, request),
-            type,
-          );
+          value = writer.mapper.readValue<Object?>(text, type);
         } on Object catch (error) {
           throw HttpMessageNotReadableException(
             'JSON parse error: $error',
@@ -1165,12 +1161,35 @@ final class RequestMappingHandlerMapping
           (type.subtype == 'json' || type.subtype.endsWith('+json'))) ||
       type.isWildcardType;
 
+  // The body as text in the charset of its Content-Type (ISO-8859-1,
+  // US-ASCII, else UTF-8), strictly, as Jackson reads it: bytes that are
+  // not valid in it (a body in Windows-1252 sent without a charset, a body
+  // cut in the middle of a character) are the client's error, a 400, not
+  // text with replacement characters to store.
   static String _decodeText(Uint8List bytes, ServerHttpRequest request) {
     final charset = request.contentType?.getParameter('charset')?.toLowerCase();
-    return switch (charset) {
-      'iso-8859-1' || 'latin1' || 'latin-1' => latin1.decode(bytes),
-      _ => utf8.decode(bytes, allowMalformed: true),
+    final encoding = switch (charset) {
+      'iso-8859-1' || 'latin1' || 'latin-1' => latin1,
+      'us-ascii' || 'ascii' => ascii,
+      _ => utf8,
     };
+    return _strictly(encoding, bytes, 'the request body');
+  }
+
+  // [bytes] decoded with [encoding], refused with a 400 naming [what], the
+  // charset, the size and the place, never the text.
+  static String _strictly(Encoding encoding, Uint8List bytes, String what) {
+    try {
+      return encoding.decode(bytes);
+    } on FormatException catch (error) {
+      throw HttpMessageNotReadableException(
+        'Malformed text: $what is not valid '
+        '${encoding.name.toUpperCase()} (${bytes.length} bytes): '
+        '${error.message}'
+        '${error.offset == null ? '' : ' (at byte ${error.offset})'}',
+        error,
+      );
+    }
   }
 
   static bool _validates(MethodParameter parameter) =>

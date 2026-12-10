@@ -358,9 +358,11 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
             'The stream of ${request.method} ended without its answer',
           ));
     }
-    final text = utf8.decode(
+    final text = _answerText(
       await readMcpBody(body, maxMessageSize),
-      allowMalformed: true,
+      status,
+      type,
+      request.method,
     );
     final message = _message(text);
     if (message is McpJsonRpcResponse || message is McpJsonRpcErrorResponse) {
@@ -371,6 +373,31 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
       'HTTP $status from the MCP server: '
       '${text.length > 200 ? text.substring(0, 200) : text}',
     );
+  }
+
+  // The text of an answer that is no stream: a success's strictly, as the
+  // JSON-RPC message it must be, where bytes replaced would hand on a
+  // result that is not the server's; an error's with replacement
+  // characters, for its message.
+  static String _answerText(
+    List<int> bytes,
+    int status,
+    String type,
+    String method,
+  ) {
+    try {
+      return utf8.decode(bytes);
+    } on FormatException catch (error) {
+      if (status < 200 || status > 299) {
+        return utf8.decode(bytes, allowMalformed: true);
+      }
+      throw McpError(
+        McpError.parseError,
+        'HTTP $status from the MCP server: its answer to $method is not '
+        'valid UTF-8 (${bytes.length} bytes, '
+        '${type.isEmpty ? 'no Content-Type' : type}): ${error.message}',
+      );
+    }
   }
 
   @override

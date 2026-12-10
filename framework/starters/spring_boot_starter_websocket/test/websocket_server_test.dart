@@ -3,6 +3,7 @@
 // the same mapping; its tests run it over real sockets).
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart';
@@ -113,7 +114,24 @@ void main() {
       client.sendMessage('not json');
       expect(await replies.moveNext(), isTrue);
       expect(replies.current, contains('cannot read the message'));
-      expect(context.getBean<ChatLog>().errors, hasLength(2));
+      // JSON in a binary message whose text is not UTF-8: no message
+      // with a replacement character.
+      client.sendMessage(
+        Uint8List.fromList([
+          ...utf8.encode('{"user":"ann","text":"caf'),
+          0xE9,
+          ...utf8.encode('"}'),
+        ]),
+      );
+      expect(await replies.moveNext(), isTrue);
+      expect(
+        replies.current,
+        allOf(
+          contains('cannot read the message as ChatMessage'),
+          isNot(contains('caf')),
+        ),
+      );
+      expect(context.getBean<ChatLog>().errors, hasLength(3));
       expect(client.isOpen, isTrue);
       await client.close();
     }),

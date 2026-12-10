@@ -191,6 +191,58 @@ void main() {
       expect(stderr, ['\u{FFFD}\u{FFFD}\u{FFFD}']);
     });
 
+    test('an answer that is not valid UTF-8 fails its request at once, where '
+        'its bytes replaced read as the result', () async {
+      final server = _Server();
+      final stderr = <String>[];
+      var answer = <int>[];
+      server.onRequest = (request) {
+        switch (request['method']) {
+          case 'initialize':
+            server.answerInitialize(request);
+          case 'tools/list':
+            answer = [
+              ...utf8.encode(
+                '{"jsonrpc":"2.0","id":${request['id']},"result":{"tools":'
+                '[{"name":"caf',
+              ),
+              0xE9,
+              ...utf8.encode('","inputSchema":{"type":"object"}}]}}'),
+            ];
+            server.stdout.add([...answer, 0x0A]);
+        }
+      };
+      final client = McpClient(
+        'books',
+        McpStdioClientTransport(
+          'books-server',
+          onStderr: stderr.add,
+          start: (command, arguments, environment) async => server.process(),
+        ),
+        clientInfo: _info,
+        requestTimeout: const Duration(seconds: 30),
+      );
+      await client.initialize();
+      final failure = await client
+          .listTools()
+          .timeout(const Duration(seconds: 5))
+          .then<Object?>((_) => null, onError: (Object error) => error);
+      expect(
+        failure,
+        isA<McpError>()
+            .having((e) => e.code, 'code', McpError.parseError)
+            .having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('is not valid UTF-8 (${answer.length} bytes)'),
+                isNot(contains('caf')),
+              ),
+            ),
+      );
+      expect(stderr, isEmpty);
+    });
+
     test('bytes that are not UTF-8 on stderr: replaced', () async {
       final server = _Server();
       final stderr = <String>[];

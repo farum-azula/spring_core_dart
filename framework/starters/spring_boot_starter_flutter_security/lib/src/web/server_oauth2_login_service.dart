@@ -235,7 +235,7 @@ class ServerOAuth2LoginService implements OAuth2LoginService {
     }
     final Authentication user;
     try {
-      user = userFrom(jsonDecode(response.bodyText));
+      user = userFrom(jsonDecode(_text(response)));
     } on FormatException catch (e) {
       // Never log the answer itself: it describes the user.
       _log.warning(
@@ -296,6 +296,12 @@ class ServerOAuth2LoginService implements OAuth2LoginService {
         }
       });
 
+  // The text of an answer read as data, strictly: bytes that are not valid
+  // in its charset are a FormatException, not replacement characters in a
+  // user's name or a URL.
+  static String _text(HttpResponse response) =>
+      HttpResponse.decodeBody(response.bodyBytes, response.headers.contentType);
+
   // Where the page goes after the logout: the provider's logout page the
   // server answered, or null.
   Uri? _logoutTarget(Uri url, HttpResponse response) {
@@ -323,7 +329,7 @@ class ServerOAuth2LoginService implements OAuth2LoginService {
     String? target = response.headers[HttpHeaders.locationHeader];
     if (target == null && response.bodyBytes.isNotEmpty) {
       try {
-        if (jsonDecode(response.bodyText) case {
+        if (jsonDecode(_text(response)) case {
           'logoutUrl': final String logoutUrl,
         }) {
           target = logoutUrl;

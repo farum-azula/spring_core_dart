@@ -22,7 +22,12 @@ import 'package:spring_web_dart/src/media_type.dart';
 /// // `transport` is the application's `HttpTransport` bean.
 /// final response = await transport.send(request);
 /// if (response.isSuccess) {
-///   final book = jsonDecode(response.bodyText) as Map<String, Object?>;
+///   // Data: bytes that are not valid UTF-8 throw, they are not replaced.
+///   final text = HttpResponse.decodeBody(
+///     response.bodyBytes,
+///     response.headers.contentType,
+///   );
+///   final book = jsonDecode(text) as Map<String, Object?>;
 /// } else if (response.statusCode == HttpStatus.notFound) {
 ///   // No such book: not an error for this caller.
 /// }
@@ -67,20 +72,36 @@ final class HttpResponse {
   /// The body bytes as received; empty when the response has no body.
   Uint8List get bodyBytes => _body;
 
-  /// The body as text, decoded again on every read.
+  /// The body as text for people (a log line, the message of an error),
+  /// decoded again on every read.
   ///
   /// The encoding is the `charset` of the `Content-Type` header, quoted or
   /// not, when Dart knows it (UTF-8, ISO-8859-1, US-ASCII and their
   /// aliases). Without a charset, or with one Dart does not know, the body
   /// is read as UTF-8. Malformed bytes become replacement characters
-  /// instead of throwing.
-  String get bodyText => decodeBody(_body, headers.contentType);
+  /// instead of throwing, so there is always a text to show. Data (JSON,
+  /// text the application keeps) is read with [decodeBody], which refuses
+  /// them, or with the converters of a `RestClient`.
+  String get bodyText =>
+      decodeBody(_body, headers.contentType, allowMalformed: true);
 
   /// Decodes [bytes] with the `charset` of [contentType], by the same
-  /// rules as [bodyText]. For code that has the bytes and the header but
-  /// no [HttpResponse], such as a decoder of streamed bodies. A
-  /// `contentType` that cannot be parsed counts as no charset.
-  static String decodeBody(List<int> bytes, String? contentType) {
+  /// rules as [bodyText], as data: bytes that are not valid in that
+  /// charset (a body in ISO-8859-1 or Windows-1252 sent without a charset,
+  /// a body cut in the middle of a character) throw a [FormatException]
+  /// naming the charset, the size and the place, never the text. Replaced
+  /// instead, `{"name":"café"}` written in ISO-8859-1 would read as
+  /// `caf�` without a word. With [allowMalformed] they become replacement
+  /// characters, as for [bodyText].
+  ///
+  /// For code that has the bytes and the header but no [HttpResponse],
+  /// such as a converter or a decoder of streamed bodies. A `contentType`
+  /// that cannot be parsed counts as no charset.
+  static String decodeBody(
+    List<int> bytes,
+    String? contentType, {
+    bool allowMalformed = false,
+  }) {
     Encoding? encoding;
     if (contentType != null) {
       try {
@@ -89,12 +110,45 @@ final class HttpResponse {
         encoding = null;
       }
     }
-    return switch (encoding) {
-      AsciiCodec() => const AsciiDecoder(allowInvalid: true).convert(bytes),
-      Latin1Codec() => const Latin1Decoder(allowInvalid: true).convert(bytes),
-      final Encoding other when other is! Utf8Codec => other.decode(bytes),
-      _ => utf8.decode(bytes, allowMalformed: true),
-    };
+    if (allowMalformed) {
+      return switch (encoding) {
+        AsciiCodec() => const AsciiDecoder(allowInvalid: true).convert(bytes),
+        Latin1Codec() => const Latin1Decoder(allowInvalid: true).convert(
+          bytes,
+        ),
+        final Encoding other when other is! Utf8Codec => other.decode(bytes),
+        _ => utf8.decode(bytes, allowMalformed: true),
+      };
+    }
+    // Dart's codecs refuse malformed bytes unless told otherwise.
+    final codec = encoding ?? utf8;
+    try {
+      return codec.decode(bytes);
+    } on FormatException catch (error) {
+      throw FormatException(
+        'The body is not valid ${codec.name.toUpperCase()} '
+        '(${bytes.length} bytes${_readAs(contentType, encoding)}): '
+        '${error.message}',
+        null,
+        error.offset,
+      );
+    }
+  }
+
+  // The charset of [contentType] that Dart does not know, read as UTF-8
+  // in its place, for the message of a body that is not UTF-8 either.
+  static String _readAs(String? contentType, Encoding? encoding) {
+    if (contentType == null || encoding != null) {
+      return '';
+    }
+    try {
+      return switch (MediaType.parse(contentType).getParameter('charset')) {
+        final charset? => '; its charset, $charset, is read as UTF-8',
+        null => '',
+      };
+    } on ArgumentError {
+      return '';
+    }
   }
 
   /// Whether the status is 2xx. A redirect that was not followed (`3xx`,

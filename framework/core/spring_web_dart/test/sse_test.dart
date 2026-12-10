@@ -220,6 +220,106 @@ void main() {
       );
     });
 
+    test('a success that is no event stream ends it at once, whatever the '
+        'reconnect rules say', () async {
+      for (final (contentType, body) in [
+        ('text/html; charset=utf-8', '<html>Hotel wifi: sign in</html>'),
+        ('application/json', '{"choices":[]}'),
+        (null, ''),
+      ]) {
+        server
+          ..reset()
+          ..when(HttpMethod.get, url).respond(
+            200,
+            body: body,
+            headers: {
+              'Content-Type': ?contentType,
+              'Content-Length': '${utf8.encode(body).length}',
+            },
+          );
+        final retries = <Object?>[];
+        await expectLater(
+          connect(
+            reconnect: SseReconnect(
+              delay: const Duration(milliseconds: 1),
+              retryIf: (_) => true,
+            ),
+            onReconnect: (error, _, _) => retries.add(error),
+          ).toList(),
+          throwsA(
+            isA<UnknownContentTypeException>()
+                .having((e) => e.statusCode, 'statusCode', 200)
+                .having((e) => e.contentType, 'contentType', contentType)
+                .having((e) => e.bodyBytes, 'bodyBytes', isEmpty)
+                .having(
+                  (e) => '$e',
+                  'toString',
+                  allOf(
+                    startsWith(
+                      'UnknownContentTypeException: The response of '
+                      'GET https://api.neon.test/events (200) is no event '
+                      'stream',
+                    ),
+                    contains('[${contentType ?? 'none'}]'),
+                    contains('${utf8.encode(body).length} bytes'),
+                    isNot(contains('Hotel')),
+                  ),
+                ),
+          ),
+          reason: contentType,
+        );
+        expect(server.requests, hasLength(1), reason: contentType);
+        expect(retries, isEmpty, reason: contentType);
+      }
+    });
+
+    test('text/event-stream in any case and with parameters', () async {
+      for (final contentType in [
+        'text/event-stream;charset=UTF-8',
+        'Text/Event-Stream',
+        ' text/event-stream ; charset="utf-8"',
+      ]) {
+        server
+          ..reset()
+          ..when(HttpMethod.get, url).respondEvents(
+            [
+              const ServerSentEvent('x'),
+            ],
+            headers: {'Content-Type': contentType},
+          );
+        expect(
+          await connect(reconnect: SseReconnect.never)
+              .map((e) => e.data)
+              .toList(),
+          ['x'],
+          reason: contentType,
+        );
+      }
+    });
+
+    test('ifNotEventStream makes the error, still without a retry', () async {
+      server.when(HttpMethod.get, url).respond(200, json: {'a': 1});
+      await expectLater(
+        connectServerSentEvents(
+          (_) => server.stream(_get(url)),
+          reconnect: SseReconnect(
+            delay: const Duration(milliseconds: 1),
+            retryIf: (_) => true,
+          ),
+          ifNotEventStream: (response) =>
+              StateError('no events: ${response.headers.contentType}'),
+        ).toList(),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            'no events: application/json',
+          ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+
     test('cancelling closes the open connection', () async {
       var cancelled = false;
       server.when(HttpMethod.get, url).respondStream(200, () {
@@ -229,7 +329,7 @@ void main() {
           onCancel: () => cancelled = true,
         );
         return body.stream;
-      });
+      }, headers: {'Content-Type': MediaType.textEventStream});
       final first = await connect().first;
       expect(first.data, 'hi');
       expect(cancelled, isTrue);

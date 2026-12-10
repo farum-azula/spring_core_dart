@@ -16,12 +16,14 @@ McpError mcpMessageTooLarge(int maxSize) => McpError(
 );
 
 /// Cuts the bytes of a stdio server's output into lines (a line feed ends
-/// one, a carriage return before it is dropped), each decoded as UTF-8
-/// with malformed bytes replaced. A line longer than [maxLength] bytes is
-/// not given: it is skipped to its end and [onTooLong] gets its length.
+/// one, a carriage return before it is dropped), each decoded as UTF-8.
+/// A line longer than [maxLength] bytes is not given: it is skipped to its
+/// end and [onTooLong] gets its length. A line that is not valid UTF-8
+/// goes to [onMalformed] instead, when there is one; else it is given with
+/// its malformed bytes replaced, as text for people (stderr).
 final class McpLineSplitter extends StreamTransformerBase<List<int>, String> {
   /// The splitter of lines of at most [maxLength] bytes.
-  const McpLineSplitter(this.maxLength, {this.onTooLong});
+  const McpLineSplitter(this.maxLength, {this.onTooLong, this.onMalformed});
 
   /// The longest line given, in bytes.
   final int maxLength;
@@ -29,15 +31,21 @@ final class McpLineSplitter extends StreamTransformerBase<List<int>, String> {
   /// Gets the length of each line skipped for its size.
   final void Function(int length)? onTooLong;
 
+  /// Gets each line that is not valid UTF-8 in place of the stream: its
+  /// text with replacement characters, its length in bytes and the
+  /// failure.
+  final void Function(String text, int length, FormatException error)?
+  onMalformed;
+
   @override
   Stream<String> bind(Stream<List<int>> stream) => Stream.eventTransformed(
     stream,
-    (sink) => _LineSink(sink, maxLength, onTooLong),
+    (sink) => _LineSink(sink, maxLength, onTooLong, onMalformed),
   );
 }
 
 final class _LineSink implements EventSink<List<int>> {
-  _LineSink(this._out, this._maxLength, this._onTooLong);
+  _LineSink(this._out, this._maxLength, this._onTooLong, this._onMalformed);
 
   static const _lineFeed = 0x0A;
   static const _carriageReturn = 0x0D;
@@ -45,6 +53,8 @@ final class _LineSink implements EventSink<List<int>> {
   final EventSink<String> _out;
   final int _maxLength;
   final void Function(int length)? _onTooLong;
+  final void Function(String text, int length, FormatException error)?
+  _onMalformed;
   final _line = BytesBuilder(copy: false);
   var _tooLong = false;
   var _skipped = 0;
@@ -91,12 +101,20 @@ final class _LineSink implements EventSink<List<int>> {
     if (length > 0 && bytes[length - 1] == _carriageReturn) {
       length--;
     }
-    _out.add(
-      utf8.decode(
-        Uint8List.sublistView(bytes, 0, length),
-        allowMalformed: true,
-      ),
-    );
+    final line = Uint8List.sublistView(bytes, 0, length);
+    final onMalformed = _onMalformed;
+    if (onMalformed == null) {
+      _out.add(utf8.decode(line, allowMalformed: true));
+      return;
+    }
+    final String text;
+    try {
+      text = utf8.decode(line);
+    } on FormatException catch (error) {
+      onMalformed(utf8.decode(line, allowMalformed: true), length, error);
+      return;
+    }
+    _out.add(text);
   }
 
   @override

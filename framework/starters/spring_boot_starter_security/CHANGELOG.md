@@ -1,5 +1,7 @@
 ## Unreleased
 
+- The default JWK Set fetcher (`defaultJwkFetcher`, and the OpenID Connect metadata of an `issuer-uri`) fails with a `JwtException` naming the size and the place for an answer that is not valid UTF-8 (or not valid in the charset it declares), where it read the keys with the bad bytes replaced.
+
 - `CookieCsrfTokenRepository(cookieCustomizer: ...)` changes the cookie before it is written, as Spring Security's `setCookieCustomizer`: it gets a `ResponseCookieBuilder` holding the token, `Path`, `Domain`, `HttpOnly`, `SameSite` and the `Secure` of an HTTPS request, so a cookie can be `Secure` behind a proxy that ends TLS and sends no forwarded headers, or get a `Max-Age`; the cookie that removes a token keeps `Max-Age=0` whatever the customizer sets. `CookieCsrfTokenRepository.withHttpOnlyFalse` takes `parameterName`, `cookiePath`, `cookieDomain` and `cookieCustomizer`, as the main constructor does.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
 

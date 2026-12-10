@@ -112,6 +112,46 @@ void main() {
       expect(resolved.part('missing'), isNull);
     });
 
+    test(
+      'a field that is not valid UTF-8 is a 400 when it is read as text; '
+      'its bytes stay readable',
+      () async {
+        final request = MockServerHttpRequest(HttpMethod.post, '/upload');
+        request.headers.set(
+          'content-type',
+          'multipart/form-data; boundary=$_boundary',
+        );
+        final text = _part(
+          'Content-Disposition: form-data; name="u"',
+          'naïve 5 €',
+        );
+        request.setBody([
+          ...utf8.encode(
+            '--$_boundary\r\n'
+            'Content-Disposition: form-data; name="b"\r\n'
+            'Content-Type: application/octet-stream\r\n\r\n',
+          ),
+          0x4A, 0xE9, 0x00, 0xFF, //
+          ...utf8.encode('\r\n$text--$_boundary--\r\n'),
+        ]);
+        final resolved = await MultipartResolver().resolve(request);
+        expect(resolved.part('b')!.$2, [0x4A, 0xE9, 0x00, 0xFF]);
+        expect(resolved.fields['u'], ['naïve 5 €']);
+        expect(resolved.fields.containsKey('b'), isTrue);
+        expect(
+          () => resolved.fields['b'],
+          throwsA(
+            _problem(
+              400,
+              'the field "b" is not valid UTF-8 (4 bytes): Missing extension '
+              'byte (at byte 2)',
+            ),
+          ),
+        );
+        expect(() => Map.of(resolved.fields), throwsA(_problem(400, '"b"')));
+      },
+    );
+
     test('a part without a name is skipped', () async {
       final request = _request(
         _form([

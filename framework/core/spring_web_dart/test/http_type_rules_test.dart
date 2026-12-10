@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:spring_web_dart/spring_web_dart.dart';
+import 'package:spring_web_dart/testing.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -210,6 +211,133 @@ void main() {
         body: [0x61, 0xe9],
       );
       expect(response.bodyText, 'a�');
+    });
+  });
+
+  group('HttpResponse.decodeBody, for data', () {
+    // {"name":"café"} written in ISO-8859-1.
+    final latin = [...'{"name":"caf'.codeUnits, 0xE9, ...'"}'.codeUnits];
+
+    Matcher notValid(String charset, {String? readAs}) => isA<FormatException>()
+        .having(
+          (e) => e.message,
+          'message',
+          allOf(
+            startsWith('The body is not valid $charset (15 bytes'),
+            readAs == null ? isNot(contains('read as')) : contains(readAs),
+            isNot(contains('caf')),
+          ),
+        )
+        .having((e) => e.source, 'source', isNull);
+
+    test('refuses bytes that are not valid UTF-8', () {
+      for (final contentType in [null, 'application/json', 'not a type']) {
+        expect(
+          () => HttpResponse.decodeBody(latin, contentType),
+          throwsA(notValid('UTF-8')),
+          reason: contentType,
+        );
+      }
+      expect(
+        () => HttpResponse.decodeBody(latin, null),
+        throwsA(isA<FormatException>().having((e) => e.offset, 'offset', 13)),
+      );
+      expect(
+        () => HttpResponse.decodeBody(utf8.encode('ééé').sublist(0, 5), null),
+        throwsFormatException,
+      );
+    });
+
+    test('reads the declared charset strictly', () {
+      expect(
+        HttpResponse.decodeBody(latin, 'application/json; charset=latin1'),
+        '{"name":"café"}',
+      );
+      expect(
+        () => HttpResponse.decodeBody(latin, 'text/plain; charset=us-ascii'),
+        throwsA(notValid('US-ASCII')),
+      );
+      expect(
+        () =>
+            HttpResponse.decodeBody(latin, 'text/plain; charset=windows-1252'),
+        throwsA(
+          notValid(
+            'UTF-8',
+            readAs: 'its charset, windows-1252, is read as UTF-8',
+          ),
+        ),
+      );
+    });
+
+    test('valid text of several bytes a character as it is', () {
+      const text = 'café, naïve, 5 €, ½ → ¾, 🎉';
+      expect(HttpResponse.decodeBody(utf8.encode(text), null), text);
+      expect(
+        HttpResponse.decodeBody(utf8.encode(text), 'text/plain; charset=UTF-8'),
+        text,
+      );
+    });
+
+    test('allowMalformed replaces them, as bodyText does', () {
+      expect(
+        HttpResponse.decodeBody(latin, null, allowMalformed: true),
+        '{"name":"caf\u{FFFD}"}',
+      );
+      expect(
+        HttpResponse(200, body: latin).bodyText,
+        '{"name":"caf\u{FFFD}"}',
+      );
+    });
+  });
+
+  group('ServerHttpRequest.readBodyText', () {
+    final latin = [...'{"name":"caf'.codeUnits, 0xE9, ...'"}'.codeUnits];
+
+    MockServerHttpRequest post(List<int> body, [String? contentType]) =>
+        MockServerHttpRequest(
+          HttpMethod.post,
+          '/people',
+          headers: HttpHeaders({'Content-Type': ?contentType}),
+        )..setBody(body);
+
+    test('refuses bytes that are not valid in the charset', () async {
+      await expectLater(
+        post(latin, 'application/json').readBodyText(),
+        throwsA(
+          isA<FormatException>()
+              .having(
+                (e) => e.message,
+                'message',
+                allOf(
+                  startsWith('The request body is not valid UTF-8 (15 bytes)'),
+                  isNot(contains('caf')),
+                ),
+              )
+              .having((e) => e.offset, 'offset', 13),
+        ),
+      );
+      await expectLater(
+        post(latin, 'text/plain; charset=us-ascii').readBodyText(),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            startsWith('The request body is not valid US-ASCII'),
+          ),
+        ),
+      );
+    });
+
+    test('reads valid text and the charset it declares', () async {
+      const text = 'café, 5 €, ½ → ¾, 🎉';
+      expect(await post(utf8.encode(text)).readBodyText(), text);
+      expect(
+        await post(
+          latin,
+          'application/json; charset=ISO-8859-1',
+        ).readBodyText(),
+        '{"name":"café"}',
+      );
     });
   });
 

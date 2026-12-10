@@ -158,6 +158,65 @@ void main() {
     });
   });
 
+  test('a body whose bytes are not valid in its charset is a '
+      'DecodeException, not text with a replacement character', () async {
+    // {"isbn":"1","title":"café"} written in ISO-8859-1, sent without a
+    // charset.
+    final latin = [
+      ...'{"isbn":"1","title":"caf'.codeUnits,
+      0xE9,
+      ...'"}'.codeUnits,
+    ];
+    server
+      ..when(HttpMethod.get, '/v1/books/1').respond(
+        200,
+        bytes: latin,
+        headers: {'Content-Type': 'application/json'},
+      )
+      ..when(HttpMethod.get, '/v1/ping').respond(
+        200,
+        bytes: utf8.encode('ééé').sublist(0, 5),
+        headers: {'Content-Type': 'text/plain; charset=utf-8'},
+      );
+    await runner.runAsync((context) async {
+      final client = context.getBean<CatalogClient>();
+      await expectLater(
+        client.find('1'),
+        throwsA(
+          isA<DecodeException>()
+              .having((e) => e.status, 'status', 200)
+              .having((e) => e.cause, 'cause', isA<FormatException>())
+              .having(
+                (e) => e.message,
+                'message',
+                allOf(
+                  contains('CatalogClient#find(String)'),
+                  contains('(application/json)'),
+                  contains('not valid UTF-8 (27 bytes)'),
+                  isNot(contains('caf')),
+                ),
+              ),
+        ),
+      );
+      await expectLater(client.ping(), throwsA(isA<DecodeException>()));
+    });
+  });
+
+  test('valid UTF-8 of several bytes a character reads as before', () async {
+    const title = 'café, naïve, 5 €, ½ → ¾, 🎉';
+    server
+      ..when(
+        HttpMethod.get,
+        '/v1/books/1',
+      ).respond(200, json: {'isbn': '1', 'title': title})
+      ..when(HttpMethod.get, '/v1/ping').respond(200, body: title);
+    await runner.runAsync((context) async {
+      final client = context.getBean<CatalogClient>();
+      expect((await client.find('1')).title, title);
+      expect(await client.ping(), title);
+    });
+  });
+
   test('error responses become FeignException subclasses', () async {
     server
         .when(HttpMethod.get, '/v1/books/0')

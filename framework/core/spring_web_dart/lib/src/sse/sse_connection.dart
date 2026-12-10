@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:spring_web_dart/src/client/http_transport.dart';
+import 'package:spring_web_dart/src/client/rest/rest_client_exception.dart';
 import 'package:spring_web_dart/src/client/streamed_http_response.dart';
 import 'package:spring_web_dart/src/http_status.dart';
+import 'package:spring_web_dart/src/media_type.dart';
 import 'package:spring_web_dart/src/sse/server_sent_event.dart';
 import 'package:spring_web_dart/src/sse/sse_decoder.dart';
 
@@ -94,6 +96,15 @@ final class SseReconnect {
 ///
 /// - A `204 No Content` response ends the stream: the server's way to say
 ///   "stop", as for `EventSource`.
+/// - Any other response must be `text/event-stream` (in any case, with
+///   any parameters). One that is not (a page that answered in the
+///   server's place, a proxy's or a captive portal's; JSON of a server
+///   that ignored the request for a stream; no body) ends the stream with
+///   the error [ifNotEventStream] makes of it, by default an
+///   [UnknownContentTypeException] naming the call, the status and the
+///   content type. Its body is not read. Such an answer is the server's,
+///   so the stream never reconnects after it, whatever [reconnect] says,
+///   as an `EventSource` fails its connection.
 /// - A connection that ends, or fails with an error [reconnect] accepts,
 ///   is opened again after the delay, up to the limit of [reconnect].
 /// - Blocks without `data:` (heartbeat comments, a lone `retry:`) update
@@ -136,6 +147,8 @@ Stream<ServerSentEvent<String>> connectServerSentEvents(
   Future<StreamedHttpResponse> Function(String? lastEventId) connect, {
   SseReconnect reconnect = const SseReconnect(),
   void Function(Object? error, Duration delay, int attempt)? onReconnect,
+  Object Function(StreamedHttpResponse response) ifNotEventStream =
+      _unknownContentType,
 }) {
   late final StreamController<ServerSentEvent<String>> out;
   StreamSubscription<ServerSentEvent<String?>>? current;
@@ -196,6 +209,18 @@ Stream<ServerSentEvent<String>> connectServerSentEvents(
       finish();
       return;
     }
+    if (!_isEventStream(response.headers.contentType)) {
+      unawaited(response.discard());
+      final Object error;
+      try {
+        error = ifNotEventStream(response);
+      } on Object catch (failure, stackTrace) {
+        finish(failure, stackTrace);
+        return;
+      }
+      finish(error, StackTrace.current);
+      return;
+    }
     // Kept in `current`, which onCancel cancels.
     // ignore: cancel_subscriptions
     final subscription = current = response.body
@@ -239,4 +264,47 @@ Stream<ServerSentEvent<String>> connectServerSentEvents(
     },
   );
   return out.stream;
+}
+
+// Whether [contentType] is text/event-stream, in any case and with any
+// parameters (`text/event-stream; charset=utf-8`).
+bool _isEventStream(String? contentType) {
+  if (contentType == null) {
+    return false;
+  }
+  final semicolon = contentType.indexOf(';');
+  final type = semicolon < 0
+      ? contentType
+      : contentType.substring(0, semicolon);
+  return type.trim().toLowerCase() == MediaType.textEventStream;
+}
+
+// The error of a successful answer that is not an event stream: the call,
+// the status, the content type and the size the server announced, never
+// the body, which is not read.
+UnknownContentTypeException _unknownContentType(
+  StreamedHttpResponse response,
+) {
+  final request = response.request;
+  final call = request == null
+      ? ''
+      : ' of ${request.method.value} ${_withoutQuery(request.url)}';
+  final length = response.headers.contentLength;
+  return UnknownContentTypeException(
+    'The response$call (${response.statusCode}) is no event stream: its '
+    'content type is [${response.headers.contentType ?? 'none'}]'
+    '${length < 0 ? '' : ', $length bytes'}, where '
+    '[${MediaType.textEventStream}] was asked for: a page that answered in '
+    "the server's place (a proxy's, a captive portal's) or a server that "
+    'ignored the request for a stream',
+    statusCode: response.statusCode,
+    headers: response.headers,
+    request: request,
+  );
+}
+
+String _withoutQuery(Uri url) {
+  final text = '$url';
+  final question = text.indexOf('?');
+  return question < 0 ? text : text.substring(0, question);
 }

@@ -186,15 +186,18 @@ The return type says how the response is read:
 | `Future<Book>`, `Future<List<Book>>`, `Future<Map<String, int>>` | the JSON body, read through the `ObjectMapper` |
 | `Future<Book?>` | `null` for an empty body (or for a 404 with `dismiss404`) |
 | `Future<void>` | nothing; the status must be 2xx |
-| `Future<String>`, `Future<Uint8List>` | the body as text, or as bytes |
+| `Future<String>`, `Future<Uint8List>` | the body as text in its charset (UTF-8 without one), or as bytes |
 | `Future<ResponseEntity<Book>>` | the status, the headers (read-only) and the body |
 | `Future<ResponseEntity<void>>` | the status and headers; the body is ignored |
 | `Future<HttpResponse>` | the raw response, whatever its status: no error decoding, no `dismiss404` (Feign's `Response`) |
 | `EventStream<OrderEvent>`, `Stream<OrderEvent>` | the events of a `text/event-stream` response (see [Server-sent events](#server-sent-events)) |
 | `Stream<List<int>>` | the body of the answer as it arrives, whatever its content type (a large file): one request per listener, `Accept: */*` unless `produces` says otherwise, no reconnection |
 
-A non-nullable result with an empty body, or a body that does not fit
-the type, throws a `DecodeException`.
+A non-nullable result with an empty body, a body that does not fit the
+type, or text whose bytes are not valid in its charset (a body in
+ISO-8859-1 sent without one, a body cut in the middle of a character)
+throws a `DecodeException`: the text is read strictly, as Jackson reads
+it, so `café` never arrives as `caf�`.
 
 ### Form bodies
 
@@ -332,7 +335,10 @@ delay (a `retry:` field from the server replaces the configured one) and
 sends the last event id in `Last-Event-ID`. A `204 No Content` ends the
 stream. An error status ends it with the `FeignException` of the
 `ErrorDecoder`, unless that exception is a `RetryableException`, which
-reconnects.
+reconnects. A success that is not `text/event-stream` (a proxy's page,
+JSON of a server that ignored the request for a stream, no body) ends it
+with a `DecodeException` naming the method, the status and the content
+type, never reconnected: another connection would get the same answer.
 
 ```properties
 spring.feign.client.config.orders.event-stream.reconnect=true
@@ -347,7 +353,9 @@ spring.feign.client.config.orders.event-stream.max-attempts=10
 | `event-stream.max-attempts` | how many connections in a row may end without an event before the stream gives up (default: no limit) |
 
 With a `fallback`, the fallback's stream takes over when the stream fails
-before its first event. Later failures reach the listener.
+before the server sent an event (an answer that is no event stream
+included). Later failures, and events that cannot be read, reach the
+listener.
 
 In tests, `MockHttpTransport` answers with events:
 
@@ -478,7 +486,7 @@ subclass, so callers catch exactly the cases they handle:
 | another 5xx | `FeignServerException` |
 | a response with a `Retry-After` header | `RetryableException` with the response's status |
 | no response (connection failed, timeout) | `RetryableException` with status `-1` |
-| a body that does not fit the return type | `DecodeException` |
+| a body that does not fit the return type, or whose bytes are not valid in its charset; an answer to an event stream method that is no event stream | `DecodeException` |
 | arguments that cannot be written into the request | `EncodeException`, before anything is sent |
 
 ```dart

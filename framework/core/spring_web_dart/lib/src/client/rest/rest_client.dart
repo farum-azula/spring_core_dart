@@ -338,7 +338,10 @@ abstract interface class ResponseSpec {
   /// Sends the request and reads the body as [T] ([type] for a generic
   /// type, `const ListType(ClassType<Book>())` for `List<Book>`). An
   /// empty body is `null` for a nullable [T] and a
-  /// [RestClientException] otherwise.
+  /// [RestClientException] otherwise. A body that does not fit [T], or
+  /// whose bytes are not valid in its charset (UTF-8 without one), is a
+  /// [RestClientException] too; a content type no converter reads as [T]
+  /// (HTML where JSON was expected) an [UnknownContentTypeException].
   Future<T> body<T>([TypeInfo<T>? type]);
 
   /// Sends the request and returns the status, the headers and the body
@@ -352,8 +355,11 @@ abstract interface class ResponseSpec {
   /// The server-sent events (`text/event-stream`) of the response, each
   /// event's data read as [T] (a `String` as it is, anything else as
   /// JSON). It is cold: each listener sends its own request. An error
-  /// status fails the stream with the status handlers' exception. Each
-  /// connection waits for the headers within the deadline of the code
+  /// status fails the stream with the status handlers' exception. A
+  /// success that is not `text/event-stream` (a proxy's page, JSON of a
+  /// server that ignored the request for a stream, no body) fails it with
+  /// an [UnknownContentTypeException], and nothing reconnects after it.
+  /// Each connection waits for the headers within the deadline of the code
   /// that listens; the stream itself is not limited.
   ///
   /// A connection that ends or is lost is opened again by [reconnect]
@@ -398,7 +404,8 @@ final class ConvertibleClientHttpResponse {
   /// The body bytes.
   Uint8List get bodyBytes => response.bodyBytes;
 
-  /// The body as text.
+  /// The body as text for people, malformed bytes replaced (see
+  /// `HttpResponse.bodyText`); `bodyTo<String>()` reads it as data.
   String get bodyText => response.bodyText;
 
   /// The body read as [T] with the converters, as `ResponseSpec.body`

@@ -3,6 +3,8 @@
 // MockHttpTransport. The properties, the CSRF transport, and the
 // contracts of login (navigation), restore (the user endpoint) and logout
 // (the logout answer).
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter_security.dart';
 import 'package:spring_boot_starter_flutter_security/src/properties/bound_properties.dart';
@@ -496,6 +498,26 @@ void main() {
         expect(user!.name, 'root');
         expect(user.authorities, isEmpty);
         expect(user.principal, isA<OAuth2User>());
+      });
+
+      test('a name in UTF-8 is read with every character; one that is not '
+          'valid UTF-8 is nobody, not a name with a replacement '
+          'character', () async {
+        server
+          ..when(
+            HttpMethod.get,
+            'http://localhost:8080/user',
+          ).respond(200, json: {'name': 'naïve 5 €'})
+          ..when(HttpMethod.get, 'http://localhost:8080/user').respond(
+            200,
+            bytes: [...utf8.encode('{"name":"caf'), 0xE9, ...utf8.encode('"}')],
+            headers: {'Content-Type': 'application/json'},
+          );
+        final login = service();
+        expect((await login.restore())!.name, 'naïve 5 €');
+        strategy.clearContext();
+        expect(await login.restore(), isNull);
+        expect(strategy.getContext().authentication, isNull);
       });
 
       test('401, 403, 204 and redirects: nobody, a stale user '

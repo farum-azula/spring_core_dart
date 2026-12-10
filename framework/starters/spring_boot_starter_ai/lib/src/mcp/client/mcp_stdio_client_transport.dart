@@ -168,6 +168,7 @@ final class McpStdioClientTransport implements McpClientTransport {
               'over spring.ai.mcp.client.max-message-size ($maxMessageSize): '
               'skipped',
             ),
+            onMalformed: _receivedMalformed,
           ),
         )
         .listen(
@@ -221,6 +222,42 @@ final class McpStdioClientTransport implements McpClientTransport {
     } on Object catch (error) {
       _log.warning(
         "A message of the MCP server '$command' was not handled: $error",
+      );
+    }
+  }
+
+  // A line of stdout that is not valid UTF-8 is no message: the request it
+  // answers, when its id can be read, fails, where the answer with its
+  // bytes replaced handed on a result that is not the server's; any other
+  // such line is noise, for onStderr as text for people.
+  void _receivedMalformed(String text, int length, FormatException error) {
+    Object? answered;
+    try {
+      if (jsonDecode(text) case final Map<String, Object?> map
+          when !map.containsKey('method')) {
+        answered = map['id'];
+      }
+    } on FormatException {
+      answered = null;
+    }
+    try {
+      if (answered != null && _pending.containsKey(answered)) {
+        _pending
+            .remove(answered)!
+            .completeError(
+              McpError(
+                McpError.parseError,
+                "The answer of the MCP server '$command' to request "
+                '$answered is not valid UTF-8 ($length bytes): '
+                '${error.message}',
+              ),
+            );
+        return;
+      }
+      onStderr?.call(text);
+    } on Object catch (failure) {
+      _log.warning(
+        "A message of the MCP server '$command' was not handled: $failure",
       );
     }
   }

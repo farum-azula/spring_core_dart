@@ -226,7 +226,7 @@ Each parameter of a controller method says where its value comes from.
 | `@RequestParam('q') String query` | a query parameter, or else a field of a form body (`application/x-www-form-urlencoded`) or a text field of a multipart form. `List<int> ids` takes `?id=1&id=2` or `?id=1,2`; a `Map<String, String>` takes all of them; a `MultipartFile` takes the uploaded file of that name |
 | `@RequestHeader('X-Trace') String? trace` | a header; an `HttpHeaders` or `Map` parameter takes all of them |
 | `@CookieValue('session') String session` | a cookie |
-| `@RequestBody() Book book` | the body: JSON through the `ObjectMapper` (`application/json`, `*+json`). Without a `Content-Type` the body is `application/octet-stream`, as in Spring: a 415 for an object in a `POST`, `PUT` or `PATCH`, a missing body when there is none. Also a `String`, `Uint8List` or `List<int>` (any `Content-Type`), a `Stream<Uint8List>` (unread, for big uploads), or a `Map` from a form (`application/x-www-form-urlencoded`) |
+| `@RequestBody() Book book` | the body: JSON through the `ObjectMapper` (`application/json`, `*+json`). Without a `Content-Type` the body is `application/octet-stream`, as in Spring: a 415 for an object in a `POST`, `PUT` or `PATCH`, a missing body when there is none. Also a `String`, `Uint8List` or `List<int>` (any `Content-Type`), a `Stream<Uint8List>` (unread, for big uploads), or a `Map` from a form (`application/x-www-form-urlencoded`). A `String`, an object or a form is read as text in the `charset` of the `Content-Type` (UTF-8 unless it says ISO-8859-1 or US-ASCII), strictly, as Jackson reads JSON: bytes that are not valid in it are a 400, not replacement characters |
 | `@RequestBody() @Valid() NewBook book` | the body, validated (`@Validated([Group])` for groups): a violation is a 400 |
 | `@RequestPart('file') MultipartFile file` | a part of a `multipart/form-data` upload: a file, a text field or a JSON part; see [Files](#files-uploads-and-downloads) |
 | `ServerHttpRequest`, `ServerHttpResponse` | the request and the response |
@@ -547,7 +547,7 @@ with `Sec-WebSocket-Version: 13`) are problems.
 | the path is mapped, but not for this method | 405 with `Allow` |
 | `Content-Type` not in `consumes`, not JSON (or missing) for a `@RequestBody` object, or not a media type at all | 415 with `Accept` |
 | nothing in `produces` (or JSON) suits `Accept` | 406 |
-| a required value missing, a value that does not convert, an unreadable body, a form with a `%` escape that is malformed or not UTF-8, unmet `headers` conditions | 400 |
+| a required value missing, a value that does not convert, an unreadable body (not JSON, or not valid text in its charset), a form with a `%` escape that is malformed or not UTF-8, unmet `headers` conditions | 400 |
 | a request body that sends nothing for `server.connection-timeout` (60 s) | 408 |
 | `@Valid` violations | 400 with `errors`: `[{"field": "isbn", "message": "...", "rejectedValue": ""}]` (messages from the `MessageSource`) |
 | a body above `server.max-http-request-body-size` | 413 |
@@ -768,8 +768,8 @@ Future<Book> create(
 |---|---|
 | `@RequestPart('file') MultipartFile file` | the file of that part (the first one if there are several) |
 | `@RequestPart('files') List<MultipartFile> files` | every file of that name. When there is none: a 400 if required, `null` if nullable, an empty list for a non-nullable optional parameter |
-| `@RequestPart('note') String note`, `int`, ... | a text field, converted like a request parameter (or the text of a file part) |
-| `@RequestPart('data') Uint8List data` | the raw bytes of the part (`List<int>` too) |
+| `@RequestPart('note') String note`, `int`, ... | a text field, converted like a request parameter (or the text of a file part); one that is not valid UTF-8 (ISO-8859-1 when its part says so) is a 400 |
+| `@RequestPart('data') Uint8List data` | the raw bytes of the part (`List<int>` too), whatever they hold |
 | `@RequestPart('book') @Valid() NewBook book` | a part read as JSON into the type through the `ObjectMapper`, validated with `@Valid` |
 | `@RequestPart('cover') MultipartFile? cover` | optional: `null` when there is none |
 | `@RequestParam('file') MultipartFile file` | the same as `@RequestPart`, for files |

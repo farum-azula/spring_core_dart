@@ -2,6 +2,7 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -200,14 +201,18 @@ class MultipartRequestException extends ErrorResponseException {
 /// }
 /// ```
 final class MultipartRequest {
-  MultipartRequest._(this.files, this.fields, this._parts, this._cleanup);
+  MultipartRequest._(this.files, this._parts, this._cleanup)
+    : fields = _TextFields(_parts);
 
   /// The file parts (those with a `filename`), by field name; a name may
   /// carry several files.
   final Map<String, List<MultipartFile>> files;
 
   /// The text of the other parts, by field name, decoded as UTF-8 (or
-  /// Latin-1 when the part says so).
+  /// Latin-1 when the part says so) when a name is read, strictly: a part
+  /// that is not valid in its charset is a [MultipartRequestException], a
+  /// 400, for whoever reads it as text, while its bytes stay readable
+  /// through [part].
   final Map<String, List<String>> fields;
 
   final Map<String, List<(HttpHeaders, Uint8List)>> _parts;
@@ -220,6 +225,34 @@ final class MultipartRequest {
   /// Deletes the temporary files of the uploads. The starter calls it
   /// when the request ends; files moved away with `transferTo` are kept.
   Future<void> cleanup() => _cleanup();
+}
+
+// The text fields of a multipart request, decoded when a name is read: a
+// part that is not text (bytes sent without a file name, read through
+// MultipartRequest.part) fails only whoever asks for it as text.
+final class _TextFields extends UnmodifiableMapBase<String, List<String>> {
+  _TextFields(this._parts);
+
+  final Map<String, List<(HttpHeaders, Uint8List)>> _parts;
+  final _texts = <String, List<String>>{};
+
+  @override
+  Iterable<String> get keys => _parts.keys;
+
+  @override
+  bool containsKey(Object? key) => _parts.containsKey(key);
+
+  @override
+  List<String>? operator [](Object? key) {
+    final parts = _parts[key];
+    if (key is! String || parts == null) {
+      return null;
+    }
+    return _texts[key] ??= List.unmodifiable([
+      for (final (headers, bytes) in parts)
+        MultipartResolver._text(key, headers, bytes),
+    ]);
+  }
 }
 
 /// Reads the uploads of a multipart request: it splits the body into
@@ -303,7 +336,6 @@ final class MultipartResolver {
       throw MultipartRequestException('no boundary in the Content-Type');
     }
     final files = <String, List<MultipartFile>>{};
-    final fields = <String, List<String>>{};
     final parts = <String, List<(HttpHeaders, Uint8List)>>{};
     final temporary = <store.StoredFile>[];
     Future<void> cleanup() async {
@@ -401,7 +433,6 @@ final class MultipartResolver {
                 '${bytes.length} bytes',
           );
           (parts[name] ??= []).add((part.headers, bytes));
-          (fields[name] ??= []).add(_text(part.headers, bytes));
         }
       }
       failed = false;
@@ -423,10 +454,10 @@ final class MultipartResolver {
     _log.debug(
       () =>
           'Read a multipart request: ${files.values.expand((f) => f).length} '
-          'files, ${fields.values.expand((f) => f).length} fields, $total '
+          'files, ${parts.values.expand((f) => f).length} fields, $total '
           'bytes',
     );
-    return MultipartRequest._(files, fields, parts, cleanup);
+    return MultipartRequest._(files, parts, cleanup);
   }
 
   static Future<void> _quietly(Future<void> Function() body) async {
@@ -437,14 +468,26 @@ final class MultipartResolver {
     }
   }
 
-  static String _text(HttpHeaders headers, Uint8List bytes) {
+  // A text field in the charset of its part (ISO-8859-1, else UTF-8),
+  // strictly: bytes that are not valid in it are the client's error, a
+  // 400, not text with replacement characters to store.
+  static String _text(String name, HttpHeaders headers, Uint8List bytes) {
     final charset = switch (headers.contentType) {
       final type? => _charset(type),
       null => null,
     };
-    return charset == 'iso-8859-1' || charset == 'latin1'
-        ? latin1.decode(bytes)
-        : utf8.decode(bytes, allowMalformed: true);
+    if (charset == 'iso-8859-1' || charset == 'latin1') {
+      return latin1.decode(bytes);
+    }
+    try {
+      return utf8.decode(bytes);
+    } on FormatException catch (error) {
+      throw MultipartRequestException(
+        'the field "$name" is not valid UTF-8 (${bytes.length} bytes): '
+        '${error.message}'
+        '${error.offset == null ? '' : ' (at byte ${error.offset})'}',
+      );
+    }
   }
 
   static String? _charset(String type) {

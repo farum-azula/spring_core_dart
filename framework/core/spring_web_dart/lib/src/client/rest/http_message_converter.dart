@@ -186,7 +186,10 @@ final class ByteArrayHttpMessageConverter implements HttpMessageConverter {
 
 /// Text as it is: writes a `String` in UTF-8 (as `text/plain` unless the
 /// request says otherwise, so a JSON text written by hand keeps
-/// `application/json`) and reads a body as a `String` in its charset.
+/// `application/json`) and reads a body as a `String` in its charset
+/// (UTF-8 without one), strictly: bytes that are not valid in it (text in
+/// ISO-8859-1 sent without a charset, a body cut in the middle of a
+/// character) are a [FormatException], not replacement characters.
 ///
 /// Spring (Java): `StringHttpMessageConverter`.
 final class StringHttpMessageConverter implements HttpMessageConverter {
@@ -307,7 +310,10 @@ final class FormHttpMessageConverter implements HttpMessageConverter {
 /// JSON through the `ObjectMapper`: writes any value (as
 /// `application/json` unless the request says another JSON type) and reads
 /// a body of a JSON type (`application/json`, `application/*+json`) or of
-/// none into the type asked for.
+/// none into the type asked for. The body is text in its charset (UTF-8
+/// without one), read strictly as Jackson reads it: bytes that are not
+/// valid in it are a [FormatException], so `{"name":"café"}` written in
+/// ISO-8859-1 fails instead of giving `caf�`.
 ///
 /// Spring (Java): `JacksonJsonHttpMessageConverter` (Jackson 3).
 final class JsonHttpMessageConverter implements HttpMessageConverter {

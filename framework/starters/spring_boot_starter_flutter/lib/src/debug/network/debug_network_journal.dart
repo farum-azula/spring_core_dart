@@ -203,7 +203,11 @@ class DebugNetworkJournal extends ChangeNotifier {
       contentType: contentType,
       text: isText(contentType, kept)
           ? masking.body(
-              HttpResponse.decodeBody(kept, contentType),
+              HttpResponse.decodeBody(
+                kept,
+                contentType,
+                allowMalformed: true,
+              ),
               contentType,
             )
           : null,

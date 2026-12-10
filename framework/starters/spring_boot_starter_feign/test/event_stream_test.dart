@@ -171,6 +171,73 @@ void main() {
     });
   });
 
+  test('a success that is no event stream ends the stream with a '
+      'DecodeException, never reconnected', () async {
+    server.when(HttpMethod.get, '/ticks').respond(200, json: {'tick': 1});
+    await runner.runAsync((context) async {
+      final failure = Completer<Object>();
+      final subscription = context.getBean<OrdersClient>().ticks().listen(
+        (_) {},
+        onError: failure.complete,
+      );
+      expect(
+        await failure.future,
+        isA<DecodeException>()
+            .having((e) => e.status, 'status', 200)
+            .having((e) => e.request?.url.path, 'request', '/ticks')
+            .having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('OrdersClient#ticks()'),
+                contains('[application/json]'),
+                contains('[text/event-stream]'),
+                isNot(contains('tick"')),
+              ),
+            ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await subscription.cancel();
+      expect(server.requests, hasLength(1));
+    });
+  });
+
+  test('a page in place of the events, for typed events too', () async {
+    server
+        .when(HttpMethod.get, '/shops/neon/orders/events')
+        .respond(
+          200,
+          body: '<html><body>Hotel wifi: sign in</body></html>',
+          headers: {'Content-Type': 'text/html'},
+        );
+    await runner.runAsync((context) async {
+      await expectLater(
+        context.getBean<OrdersClient>().events('neon').toList(),
+        throwsA(
+          isA<DecodeException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('[text/html]'), isNot(contains('Hotel'))),
+          ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+  });
+
+  test(
+    'the fallback stream takes over when the answer is no event stream',
+    () async {
+      server.when(HttpMethod.get, '/news').respond(200);
+      await runner.runAsync((context) async {
+        expect(await context.getBean<NewsClient>().news().toList(), [
+          'offline',
+        ]);
+        expect(server.requests, hasLength(1));
+      });
+    },
+  );
+
   test('a bad event is an error, the stream goes on', () async {
     server
       ..when(HttpMethod.get, '/shops/neon/orders/events').respondEvents([

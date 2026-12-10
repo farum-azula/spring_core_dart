@@ -2502,9 +2502,6 @@ types:
   - match: org.springframework.web.client.RestClient$RequestHeadersSpec$RequiredValueExchangeFunction
     out: The exchange function of exchangeForRequiredValue; exchange takes a Dart function.
     kind: internal
-  - match: org.springframework.web.client.UnknownContentTypeException
-    out: A response of a content type no converter reads; RestClientException carries the failure.
-    kind: internal
   - match: org.springframework.web.client.support.NotFoundRestClientAdapterDecorator
     gap: unplanned
     note: Spring 7's decorator of HTTP service clients that turns a 404 into an empty result.
