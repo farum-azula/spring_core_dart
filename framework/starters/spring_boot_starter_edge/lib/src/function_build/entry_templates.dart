@@ -15,10 +15,24 @@ globalThis.scheduleImmediate ??= (callback) => queueMicrotask(callback);
 
 /// `index.ts` of a Supabase Edge Function named [name].
 ///
-/// The platform routes `/functions/v1/<name>/...` to the function and
-/// gives it the path with the name in front, so the name is the
-/// application's context path (`SERVER_CONTEXT_PATH`, which the
-/// function's own environment may replace). The context starts while the
+/// The platform serves the function at `/functions/v1/<name>/...` and
+/// hands it the request at an address of the Edge Runtime's own
+/// (`http://127.0.0.1:8081/<name>/...` behind the gateway of the
+/// Supabase CLI). The entry gives the application the address the client
+/// called, from the headers the gateway sets itself and replaces when a
+/// client sends them:
+///
+/// - the scheme of `X-Forwarded-Proto`, `https` without one;
+/// - the host of `X-Forwarded-Host` with the port of `X-Forwarded-Port`
+///   (none when it is the scheme's own), else the host the request came
+///   with;
+/// - the path with `/functions/v1` in front.
+///
+/// The application's context path is `/functions/v1/<name>`
+/// (`SERVER_CONTEXT_PATH`, which the function's own environment may
+/// replace), so its mappings are those of a server while
+/// `request.isSecure`, the links it builds and the paths of its cookies
+/// are those of the public address. The context starts while the
 /// instance loads.
 String supabaseEntry(String name) =>
     '''
@@ -27,7 +41,8 @@ import "./prelude.js";
 import "./main.js";
 
 const app = (globalThis as any).__springEdge;
-const env = { SERVER_CONTEXT_PATH: "/$name", ...Deno.env.toObject() };
+const prefix = "/functions/v1";
+const env = { SERVER_CONTEXT_PATH: "/functions/v1/$name", ...Deno.env.toObject() };
 const runtime = (globalThis as any).EdgeRuntime;
 
 function context(info?: any) {
@@ -40,13 +55,66 @@ function context(info?: any) {
   };
 }
 
+// A host name or an address, with an optional port: nothing that could
+// add a user, a path or a query to the address the application sees.
+const hostPattern = /^(?:\\[[0-9A-Fa-f:.]+\\]|[A-Za-z0-9._~-]+)(?::[0-9]{1,5})?\$/;
+
+// The first value of a header a proxy may have added to.
+function first(value: string | null): string | undefined {
+  const text = value?.split(",")[0]?.trim();
+  return text ? text : undefined;
+}
+
+// The request at the address the client called. The gateway sets the
+// X-Forwarded headers itself and replaces those a client sends.
+function publicRequest(request: Request): Request {
+  const seen = new URL(request.url);
+  const headers = request.headers;
+  const scheme = first(headers.get("x-forwarded-proto")) === "http" ? "http" : "https";
+  let host = first(headers.get("x-forwarded-host"));
+  if (host === undefined) {
+    host = seen.host;
+  } else {
+    const port = first(headers.get("x-forwarded-port"));
+    const own = scheme === "https" ? "443" : "80";
+    if (port !== undefined && /^[0-9]{1,5}\$/.test(port) && port !== own &&
+      !/:[0-9]+\$/.test(host)) {
+      host = `\${host}:\${port}`;
+    }
+  }
+  if (!hostPattern.test(host)) throw new TypeError("Invalid Host header");
+  // A GET or HEAD request can have no body here, as anywhere else.
+  const bodiless = request.method === "GET" || request.method === "HEAD";
+  return new Request(`\${scheme}://\${host}\${prefix}\${seen.pathname}\${seen.search}`, {
+    method: request.method,
+    headers,
+    body: bodiless ? null : request.body,
+    redirect: request.redirect,
+    signal: request.signal,
+    duplex: "half",
+  } as RequestInit);
+}
+
+const badRequest = () =>
+  new Response('{"type":"about:blank","title":"Bad Request","status":400}', {
+    status: 400,
+    headers: { "content-type": "application/problem+json" },
+  });
+
 app.start(env, context()).catch(() => {
   // Logged by the application; the next request tries again.
 });
 
-Deno.serve((request: Request, info: any) =>
-  app.fetch(request, env, context(info))
-);
+Deno.serve((request: Request, info: any) => {
+  let target: Request;
+  try {
+    target = publicRequest(request);
+  } catch (_) {
+    // A host that is no host is answered, not a failed request.
+    return badRequest();
+  }
+  return app.fetch(target, env, context(info));
+});
 ''';
 
 /// `worker.mjs` of a Cloudflare Worker.

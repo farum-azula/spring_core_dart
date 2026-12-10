@@ -124,10 +124,18 @@ repository themselves: give them the build command.
 
 ### Supabase Edge Functions
 
-- The platform gives the function its paths with the function's name in
-  front (`/functions/v1/api/books` arrives as `/api/books`). The entry
-  sets `SERVER_CONTEXT_PATH` to `/<name>`, so the mappings are those of a
-  server: `@GetMapping('/books')`.
+- The platform hands the function its requests at an address of its own
+  (`https://<project>.supabase.co/functions/v1/api/books` arrives as
+  `http://127.0.0.1:8081/api/books` behind the Supabase CLI's gateway).
+  The entry gives the application the address the client called, from
+  the headers the gateway sets itself and replaces when a client sends
+  them: the scheme of `X-Forwarded-Proto` (`https` without one), the host
+  and port of `X-Forwarded-Host` and `X-Forwarded-Port`, and the path with
+  `/functions/v1` in front. It sets `SERVER_CONTEXT_PATH` to
+  `/functions/v1/<name>`, so the mappings are those of a server
+  (`@GetMapping('/books')`) while `request.isSecure` (the `Secure`
+  attribute of the session and CSRF cookies), the links the application
+  builds and the paths of its cookies are those of the public address.
 - The context starts while the instance loads.
 - The function's environment is the application's environment: a secret
   `GREETING` is `${GREETING}`, and `SPRING_SUPABASE_AUTH_ISSUER` is

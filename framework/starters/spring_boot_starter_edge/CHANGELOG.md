@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Breaking: a Supabase Edge Function sees the address the client called rather than the Edge Runtime's own (`http://127.0.0.1:8081/<name>/...` behind the Supabase CLI's gateway): the entry takes the scheme from `X-Forwarded-Proto` (`https` without one), the host and port from `X-Forwarded-Host` and `X-Forwarded-Port` (else the host the request came with), which the gateway sets itself and replaces when a client sends them, and puts `/functions/v1` in front of the path; `SERVER_CONTEXT_PATH` defaults to `/functions/v1/<name>` instead of `/<name>`. So `request.isSecure` is true behind HTTPS (the session and CSRF cookies get `Secure`), the links an application builds point at the function, and the session cookie's path, the context path, is one the browser sends it back to (it was `/<name>`, under which no page of the function lies). A function whose own environment sets `SERVER_CONTEXT_PATH` to `/<name>` sets it to `/functions/v1/<name>` or removes it; the mappings stay what they were. A host that is no host is answered 400.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
 
 ## 0.11.2

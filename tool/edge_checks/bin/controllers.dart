@@ -25,6 +25,7 @@ class PublicController {
     'remote': request.remoteAddress,
     'greeting': environment.getProperty('greeting'),
     'path': request.path,
+    'url': '${request.uri}',
     'secure': request.isSecure,
   };
 

@@ -79,6 +79,7 @@ void main() {
           'remote': '203.0.113.9',
           'greeting': 'from-env',
           'path': '/hello',
+          'url': 'https://fn.example.com/hello?name=Ada',
           'secure': true,
         });
       },

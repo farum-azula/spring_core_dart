@@ -22,14 +22,14 @@ void main() {
   }) => function.fetch(
     FetchRequest(
       method,
-      // The platform gives the path with the name of the function.
-      Uri.parse('https://abcd.supabase.co/api$path'),
+      // The entry gives the address the client called.
+      Uri.parse('https://abcd.supabase.co/functions/v1/api$path'),
       headers: [
         for (final MapEntry(:key, :value) in headers.entries) (key, value),
       ],
     ),
     environment: const {
-      'SERVER_CONTEXT_PATH': '/api',
+      'SERVER_CONTEXT_PATH': '/functions/v1/api',
       'SUPABASE_URL': 'https://abcd.supabase.co',
       'SUPABASE_ANON_KEY': anonKey,
       'SUPABASE_SERVICE_ROLE_KEY': 'service-key',

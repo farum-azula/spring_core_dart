@@ -98,6 +98,27 @@ void main() {
       expect((answer.json! as Map)['path'], '/hello');
     });
 
+    test('the application sees the address the client called', () async {
+      final answer = await client.get('/hello?name=Ada');
+      final body = answer.json! as Map;
+      expect(body['url'], '$url/functions/v1/edge-test/hello?name=Ada');
+      expect(body['secure'], Uri.parse(url!).isScheme('https'));
+    });
+
+    test('a client cannot claim another address', () async {
+      final answer = await client.get(
+        '/hello',
+        headers: {
+          'x-forwarded-proto': 'https',
+          'x-forwarded-host': 'elsewhere.example',
+          'x-forwarded-port': '8443',
+        },
+      );
+      final body = answer.json! as Map;
+      expect(body['url'], '$url/functions/v1/edge-test/hello');
+      expect(body['secure'], Uri.parse(url!).isScheme('https'));
+    });
+
     test('the anon key as a bearer token is no token', () async {
       final open = await client.get(
         '/hello',
