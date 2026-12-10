@@ -6,10 +6,10 @@ Written by `dart run tool/spring_inventory/bin/spring_inventory.dart` on 2026-12
 
 | Project | Version | Artifacts compared / out / undecided | Types found / in scope | Type gaps | Types untriaged | Members missing / compared | Properties present / in scope | Renamed | Property gaps | Properties untriaged | Defaults differing, unexplained |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| [Spring Framework](spring-framework.md) | 7.1.0 | 13 / 9 / 0 | 684 / 1350 (50.7 %) | 666 | 0 | 2533 / 4497 | 0 / 0 (-) | 0 | 0 | 0 | 0 |
+| [Spring Framework](spring-framework.md) | 7.1.0 | 13 / 9 / 0 | 689 / 1351 (51.0 %) | 662 | 0 | 2535 / 4522 | 0 / 0 (-) | 0 | 0 | 0 | 0 |
 | [Spring Boot](spring-boot.md) | 4.2.0 | 43 / 274 / 0 | 241 / 637 (37.8 %) | 396 | 0 | 594 / 1230 | 218 / 533 (40.9 %) | 46 | 315 | 0 | 3 |
-| [Spring Security](spring-security.md) | 7.2.0 | 14 / 11 / 0 | 376 / 919 (40.9 %) | 543 | 0 | 557 / 1510 | 0 / 0 (-) | 0 | 0 | 0 | 0 |
-| [Spring Data](spring-data.md) | 2026.1.0 | 9 / 8 / 0 | 120 / 1843 (6.5 %) | 1723 | 0 | 460 / 695 | 0 / 0 (-) | 0 | 0 | 0 | 0 |
+| [Spring Security](spring-security.md) | 7.2.0 | 14 / 11 / 0 | 377 / 919 (41.0 %) | 542 | 0 | 559 / 1515 | 0 / 0 (-) | 0 | 0 | 0 | 0 |
+| [Spring Data](spring-data.md) | 2026.1.0 | 9 / 8 / 0 | 122 / 1843 (6.6 %) | 1721 | 0 | 460 / 699 | 0 / 0 (-) | 0 | 0 | 0 | 0 |
 | [Spring Session](spring-session.md) | 4.2.0 | 3 / 0 / 0 | 4 / 53 (7.5 %) | 49 | 0 | 13 / 30 | 0 / 0 (-) | 0 | 0 | 0 | 0 |
 | [Spring AI](spring-ai.md) | 2.1.0 | 58 / 125 / 0 | 667 / 716 (93.2 %) | 49 | 0 | 1323 / 3846 | 453 / 523 (86.6 %) | 33 | 70 | 0 | 0 |
 | [MCP Java SDK](mcp-java-sdk.md) | 2.2.0 | 1 / 4 / 0 | 151 / 176 (85.8 %) | 25 | 0 | 383 / 809 | 0 / 0 (-) | 0 | 0 | 0 | 0 |
@@ -17,4 +17,4 @@ Written by `dart run tool/spring_inventory/bin/spring_inventory.dart` on 2026-12
 
 ## Waiting for the owner
 
-Artifacts without a decision: 0. Decisions to leave something out that are proposed, not decided: 2222. Gaps (to be ported): 717 rules. Each project page lists them.
+Artifacts without a decision: 0. Decisions to leave something out that are proposed, not decided: 2221. Gaps (to be ported): 717 rules. Each project page lists them.

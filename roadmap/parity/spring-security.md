@@ -13,7 +13,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | `spring-security-config` | in | 28 / 66 | 38 | 0 | 102 / 203 | 0 / 0 |
 | `spring-security-core` | in | 103 / 199 | 96 | 0 | 107 / 338 | 0 / 0 |
 | `spring-security-crypto` | in | 7 / 28 | 21 | 0 | 14 / 24 | 0 / 0 |
-| `spring-security-data` | in | 0 / 1 | 1 | 0 | 0 / 0 | 0 / 0 |
+| `spring-security-data` | in | 1 / 1 | 0 | 0 | 3 / 5 | 0 / 0 |
 | `spring-security-kerberos-client` | out (jvm), decided (docs/security-spring-comparison.md): Kerberos and SPNEGO need GSS-API, a Java platform API. |  |  |  |  |  |
 | `spring-security-kerberos-core` | out (jvm), decided (docs/security-spring-comparison.md): Kerberos and SPNEGO need GSS-API, a Java platform API. |  |  |  |  |  |
 | `spring-security-kerberos-test` | out (jvm), decided (docs/security-spring-comparison.md): Kerberos and SPNEGO need GSS-API, a Java platform API. |  |  |  |  |  |
@@ -29,7 +29,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | `spring-security-saml2-service-provider` | out (differs), decided (docs/security-spring-comparison.md): SAML 2.0. |  |  |  |  |  |
 | `spring-security-taglibs` | out (jvm), decided (docs/security-spring-comparison.md): JSP tag libraries. |  |  |  |  |  |
 | `spring-security-test` | in | 3 / 14 | 11 | 0 | 2 / 10 | 0 / 0 |
-| `spring-security-web` | in | 94 / 198 | 104 | 0 | 185 / 370 | 0 / 0 |
+| `spring-security-web` | in | 94 / 198 | 104 | 0 | 184 / 370 | 0 / 0 |
 | `spring-security-webauthn` | in | 0 / 78 | 78 | 0 | 0 / 0 | 0 / 0 |
 
 ## spring-security-acl
@@ -548,9 +548,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 ## spring-security-data
 
-### Gap `org.springframework.security.data.repository`, planned in roadmap/spring_security_core.md: The principal in queries (?#{principal}), with the data starter. (1)
+### Found types with members missing (1)
 
-- `org.springframework.security.data.repository.query`: `SecurityEvaluationContextExtension`
+- `org.springframework.security.data.repository.query.SecurityEvaluationContextExtension`, 3 of 5: `setAuthorizationManagerFactory`, `setPermissionEvaluator`, `setSecurityContextHolderStrategy`
 
 ### Left out
 
@@ -1148,7 +1148,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.security.web.util.matcher`: `ParameterRequestMatcher`
 
-### Found types with members missing (46)
+### Found types with members missing (45)
 
 - `org.springframework.security.web.DefaultSecurityFilterChain`, 2 of 5: `setBeanFactory`, `setBeanName`
 - `org.springframework.security.web.FilterChainProxy`, 6 of 9: `afterPropertiesSet`, `getFilterChains`, `getFilters`, `setFilterChainDecorator`, `setFilterChainValidator`, `setSecurityContextHolderStrategy`
@@ -1177,7 +1177,6 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.security.web.context.RequestAttributeSecurityContextRepository`, 3 of 5: `DEFAULT_REQUEST_ATTR_NAME`, `loadDeferredContext`, `setSecurityContextHolderStrategy`
 - `org.springframework.security.web.context.SecurityContextHolderFilter`, 1 of 2: `setSecurityContextHolderStrategy`
 - `org.springframework.security.web.context.SecurityContextRepository`, 1 of 3: `loadDeferredContext`
-- `org.springframework.security.web.csrf.CookieCsrfTokenRepository`, 1 of 10: `setCookieCustomizer`
 - `org.springframework.security.web.csrf.CsrfAuthenticationStrategy`, 1 of 2: `setRequestHandler`
 - `org.springframework.security.web.csrf.CsrfFilter`, 2 of 5: `DEFAULT_CSRF_MATCHER`, `skipRequest`
 - `org.springframework.security.web.csrf.CsrfTokenRepository`, 1 of 4: `loadDeferredToken`

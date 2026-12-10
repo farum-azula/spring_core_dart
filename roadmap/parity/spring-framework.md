@@ -11,7 +11,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | `spring-beans` | in | 68 / 69 | 1 | 0 | 300 / 496 | 0 / 0 |
 | `spring-context` | in | 147 / 229 | 82 | 0 | 371 / 805 | 0 / 0 |
 | `spring-context-indexer` | out (generator), proposed: A javac index of components; the generator scans at build time. |  |  |  |  |  |
-| `spring-context-support` | in | 0 / 11 | 11 | 0 | 0 / 0 | 0 / 0 |
+| `spring-context-support` | in | 3 / 11 | 8 | 0 | 6 / 18 | 0 / 0 |
 | `spring-core` | in | 96 / 98 | 2 | 0 | 415 / 658 | 0 / 0 |
 | `spring-core-test` | out (jvm), proposed: Tests of Java code generation and compilation (AOT on the JVM). |  |  |  |  |  |
 | `spring-expression` | in | 44 / 44 | 0 | 0 | 86 / 333 | 0 / 0 |
@@ -23,10 +23,10 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | `spring-oxm` | out (jvm), proposed: XML marshalling (JAXB, XStream). |  |  |  |  |  |
 | `spring-r2dbc` | out (differs), proposed: Reactive database access; Dart's database access is asynchronous already. |  |  |  |  |  |
 | `spring-test` | in | 22 / 43 | 21 | 0 | 63 / 87 | 0 / 0 |
-| `spring-tx` | in | 45 / 64 | 19 | 0 | 118 / 194 | 0 / 0 |
-| `spring-web` | in | 159 / 259 | 100 | 0 | 612 / 1152 | 0 / 0 |
+| `spring-tx` | in | 46 / 64 | 18 | 0 | 117 / 194 | 0 / 0 |
+| `spring-web` | in | 160 / 260 | 100 | 0 | 614 / 1159 | 0 / 0 |
 | `spring-webflux` | out (differs), proposed: The reactive web stack; the port has one web stack, asynchronous, in the style of Web MVC. |  |  |  |  |  |
-| `spring-webmvc` | in | 23 / 155 | 132 | 0 | 197 / 257 | 0 / 0 |
+| `spring-webmvc` | in | 23 / 155 | 132 | 0 | 192 / 257 | 0 / 0 |
 | `spring-websocket` | in | 14 / 100 | 86 | 0 | 64 / 102 | 0 / 0 |
 
 ## spring-aop
@@ -614,13 +614,15 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 ## spring-context-support
 
-### Gap `org.springframework.cache.transaction`, planned in unplanned: Caches whose puts and evictions wait for the transaction's commit (TransactionAwareCacheDecorator). (3)
-
-- `org.springframework.cache.transaction`: `AbstractTransactionSupportingCacheManager`, `TransactionAwareCacheDecorator`, `TransactionAwareCacheManagerProxy`
-
 ### Gap `org.springframework.mail`, planned in unplanned: Sending mail (MailSender, SimpleMailMessage and their exceptions); Spring Boot's side is spring-boot-mail. (8)
 
 - `org.springframework.mail`: `MailAuthenticationException`, `MailException`, `MailMessage`, `MailParseException`, `MailPreparationException`, `MailSendException`, `MailSender`, `SimpleMailMessage`
+
+### Found types with members missing (3)
+
+- `org.springframework.cache.transaction.AbstractTransactionSupportingCacheManager` (Dart `TransactionAwareCacheManagerProxy`), 3 of 3: `decorateCache`, `isTransactionAware`, `setTransactionAware`
+- `org.springframework.cache.transaction.TransactionAwareCacheDecorator`, 2 of 11: `getNativeCache`, `retrieve`
+- `org.springframework.cache.transaction.TransactionAwareCacheManagerProxy`, 1 of 4: `afterPropertiesSet`
 
 ### Left out
 
@@ -1272,10 +1274,6 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 ## spring-tx
 
-### Gap `org.springframework.dao.DataRetrievalFailureException`, planned in unplanned: Classes of the DataAccessException hierarchy the data starter does not have (its IncorrectResultSizeDataAccessException extends NonTransientDataAccessException directly). (1)
-
-- `org.springframework.dao`: `DataRetrievalFailureException`
-
 ### Gap `org.springframework.dao.*DataAccessResourceException`, planned in unplanned: Classes of the DataAccessException hierarchy the data starter does not have. (2)
 
 - `org.springframework.dao`: `NonTransientDataAccessResourceException`, `TransientDataAccessResourceException`
@@ -1334,7 +1332,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.transaction.support.DefaultTransactionDefinition` (Dart `TransactionDefinition`), 11 of 17: `PREFIX_ISOLATION`, `PREFIX_PROPAGATION`, `PREFIX_TIMEOUT`, `READ_ONLY_MARKER`, `getDefinitionDescription`, `getIsolationLevel`, `getPropagationBehavior`, `setIsolationLevel`, `setIsolationLevelName`, `setPropagationBehavior`, `setPropagationBehaviorName`
 - `org.springframework.transaction.support.DefaultTransactionStatus`, 8 of 13: `flush`, `getSavepointManager`, `getSuspendedResources`, `getTransaction`, `isDebug`, `isNested`, `isNewSynchronization`, `isTransactionSavepointManager`
 - `org.springframework.transaction.support.TransactionOperations` (Dart `TransactionTemplate`), 1 of 3: `withoutTransaction`
-- `org.springframework.transaction.support.TransactionSynchronization`, 7 of 13: `STATUS_COMMITTED`, `STATUS_ROLLED_BACK`, `STATUS_UNKNOWN`, `flush`, `getOrder`, `resume`, `suspend`
+- `org.springframework.transaction.support.TransactionSynchronization`, 6 of 13: `STATUS_COMMITTED`, `STATUS_ROLLED_BACK`, `STATUS_UNKNOWN`, `flush`, `resume`, `suspend`
 - `org.springframework.transaction.support.TransactionSynchronizationManager`, 8 of 21: `bindSynchronizedResource`, `clear`, `clearSynchronization`, `getResourceMap`, `getSynchronizations`, `initSynchronization`, `isSynchronizationActive`, `unbindResourceIfPossible`
 - `org.springframework.transaction.support.TransactionTemplate`, 4 of 5: `afterPropertiesSet`, `getTransactionManager`, `logger`, `setTransactionManager`
 
@@ -1572,7 +1570,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.web.util`: `ContentCachingRequestWrapper`, `ContentCachingResponseWrapper`
 
-### Found types with members missing (116)
+### Found types with members missing (117)
 
 - `org.springframework.http.CacheControl`, 1 of 15: `mustUnderstand`
 - `org.springframework.http.ContentDisposition`, 3 of 13: `builder`, `empty`, `getCharset`
@@ -1583,7 +1581,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.http.MediaType`, 37 of 68: `ALL_VALUE`, `APPLICATION_ATOM_XML_VALUE`, `APPLICATION_CBOR_VALUE`, `APPLICATION_FORM_URLENCODED_VALUE`, `APPLICATION_GRAPHQL_RESPONSE_VALUE`, `APPLICATION_JSONL`, `APPLICATION_JSONL_VALUE`, `APPLICATION_JSON_VALUE`, `APPLICATION_NDJSON_VALUE`, `APPLICATION_OCTET_STREAM_VALUE`, `APPLICATION_PDF_VALUE`, `APPLICATION_PROBLEM_JSON_VALUE`, `APPLICATION_PROBLEM_XML_VALUE`, `APPLICATION_PROTOBUF_VALUE`, `APPLICATION_RSS_XML_VALUE`, `APPLICATION_XHTML_XML_VALUE`, `APPLICATION_XML_VALUE`, `APPLICATION_YAML_VALUE`, `IMAGE_GIF_VALUE`, `IMAGE_JPEG_VALUE`, `IMAGE_PNG_VALUE`, `MULTIPART_FORM_DATA_VALUE`, `MULTIPART_MIXED_VALUE`, `MULTIPART_RELATED_VALUE`, `TEXT_EVENT_STREAM_VALUE`, `TEXT_HTML_VALUE`, `TEXT_MARKDOWN_VALUE`, `TEXT_PLAIN_VALUE`, `TEXT_XML_VALUE`, `asMediaType`, `asMediaTypes`, `checkParameters`, `copyQualityValue`, `isLessSpecific`, `isMoreSpecific`, `parseMediaType`, `removeQualityValue`
 - `org.springframework.http.MediaTypeFactory`, 1 of 2: `getMediaTypes`
 - `org.springframework.http.ProblemDetail`, 1 of 16: `initToStringContent`
-- `org.springframework.http.ResponseCookie`, 3 of 10: `from`, `fromClientResponse`, `mutate`
+- `org.springframework.http.ResponseCookie`, 2 of 10: `from`, `fromClientResponse`
 - `org.springframework.http.ResponseEntity` (Dart `CallResponseSpec`), 12 of 12: `accepted`, `badRequest`, `created`, `getStatusCode`, `internalServerError`, `noContent`, `notFound`, `of`, `ofNullable`, `ok`, `status`, `unprocessableContent`
 - `org.springframework.http.ResponseEntity$BodyBuilder` (Dart `ResponseEntityBuilder`), 1 of 3: `contentLength`
 - `org.springframework.http.ResponseEntity$HeadersBuilder` (Dart `ResponseEntityBuilder`), 3 of 9: `allow`, `cacheControl`, `varyBy`
@@ -1647,6 +1645,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.web.client.RestClient$ResponseSpec` (Dart `ResponseSpec`), 2 of 6: `hint`, `requiredBody`
 - `org.springframework.web.client.RestClient$ResponseSpec$ErrorHandler` (Dart `RestClientErrorHandler`), 1 of 1: `handle`
 - `org.springframework.web.client.RestClientResponseException`, 5 of 7: `getResponseBodyAs`, `getResponseBodyAsByteArray`, `getResponseBodyAsString`, `getResponseHeaders`, `setBodyConvertFunction`
+- `org.springframework.web.client.UnknownContentTypeException`, 3 of 7: `getResponseBody`, `getResponseBodyAsString`, `getResponseHeaders`
 - `org.springframework.web.context.request.RequestContextHolder`, 4 of 4: `currentRequestAttributes`, `getRequestAttributes`, `resetRequestAttributes`, `setRequestAttributes`
 - `org.springframework.web.context.request.ServletWebRequest` (Dart `ResponseWriter`), 18 of 19: `getContextPath`, `getDescription`, `getHeader`, `getHeaderNames`, `getHeaderValues`, `getHttpMethod`, `getLocale`, `getNativeRequest`, `getNativeResponse`, `getParameter`, `getParameterMap`, `getParameterNames`, `getParameterValues`, `getRemoteUser`, `getUserPrincipal`, `isNotModified`, `isSecure`, `isUserInRole`
 - `org.springframework.web.context.request.async.DeferredResult` (Dart `AsyncRequestTimeoutException`), 9 of 9: `getResult`, `hasResult`, `isSetOrExpired`, `onCompletion`, `onError`, `onTimeout`, `setErrorResult`, `setResult`, `setResultHandler`
@@ -1783,7 +1782,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.web.util.JavaScriptUtils` (1, proposed): JavaScript escaping; dart:convert's jsonEncode.
   - `org.springframework.web.util.UriComponents` (1, proposed): A built URI; UriBuilder builds a Dart Uri, which has its parts.
   - `org.springframework.web.util.UriUtils` (1, proposed): URI encoding; Dart's Uri.encodeComponent and Uri.decodeComponent.
-- **internal** (83)
+- **internal** (82)
   - `org.springframework.http.HttpLogging` (1, proposed): The logger of the HTTP classes; SpringLog.
   - `org.springframework.http.HttpMessage` (1, proposed): The base of HTTP messages; HttpRequest, HttpResponse, ServerHttpRequest and ServerHttpResponse have their headers.
   - `org.springframework.http.HttpRange` (1, proposed): A parsed Range header; the web starter parses one range itself.
@@ -1817,7 +1816,6 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
   - `org.springframework.web.bind.UnsatisfiedServletRequestParameterException` (1, proposed): A params condition that does not match; the mapping does not apply and the request ends in 404 or 400.
   - `org.springframework.web.bind.support.SpringWebConstraintValidatorFactory` (1, proposed): Creates constraint validators of the web context as beans; the port's constraints validate themselves.
   - `org.springframework.web.client.RestClient$RequestHeadersSpec$RequiredValueExchangeFunction` (1, proposed): The exchange function of exchangeForRequiredValue; exchange takes a Dart function.
-  - `org.springframework.web.client.UnknownContentTypeException` (1, proposed): A response of a content type no converter reads; RestClientException carries the failure.
   - `org.springframework.web.client.support.RestClientHttpServiceGroupAdapter` (1, proposed): Adapts RestClient to the HTTP service groups; the restclient starter configures the groups' RestClients.
   - `org.springframework.web.context.request.async.DeferredResult$DeferredResultHandler` (1, proposed): The handler of a DeferredResult's value; the web starter awaits it.
   - `org.springframework.web.filter.PreFlightRequestFilter` (1, proposed): Answers CORS pre-flights; the web starter's router answers them.
@@ -2078,7 +2076,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.web.servlet.config.annotation.InterceptorRegistry`, 2 of 3: `addWebRequestInterceptor`, `getInterceptors`
 - `org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration`, 3 of 9: `resourceChain`, `setEtagGenerator`, `setOptimizeLocations`
 - `org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry` (Dart `ResourceHandlerMapping`), 3 of 4: `addResourceHandler`, `getHandlerMapping`, `hasMappingForPattern`
-- `org.springframework.web.servlet.config.annotation.WebMvcConfigurer` (Dart `StaticResourceLocations`), 20 of 20: `addArgumentResolvers`, `addCorsMappings`, `addErrorResponseInterceptors`, `addFormatters`, `addInterceptors`, `addResourceHandlers`, `addReturnValueHandlers`, `addViewControllers`, `configureApiVersioning`, `configureAsyncSupport`, `configureContentNegotiation`, `configureDefaultServletHandling`, `configureHandlerExceptionResolvers`, `configureMessageConverters`, `configurePathMatch`, `configureProblemDetails`, `configureViewResolvers`, `extendHandlerExceptionResolvers`, `getMessageCodesResolver`, `getValidator`
+- `org.springframework.web.servlet.config.annotation.WebMvcConfigurer`, 15 of 20: `addErrorResponseInterceptors`, `addFormatters`, `addReturnValueHandlers`, `addViewControllers`, `configureAsyncSupport`, `configureContentNegotiation`, `configureDefaultServletHandling`, `configureHandlerExceptionResolvers`, `configureMessageConverters`, `configurePathMatch`, `configureProblemDetails`, `configureViewResolvers`, `extendHandlerExceptionResolvers`, `getMessageCodesResolver`, `getValidator`
 - `org.springframework.web.servlet.handler.AbstractHandlerMapping` (Dart `RequestMappingHandlerMapping`), 23 of 32: `adaptInterceptor`, `detectMappedInterceptors`, `extendInterceptors`, `formatMappingName`, `getAdaptedInterceptors`, `getCorsConfiguration`, `getCorsHandlerExecutionChain`, `getCorsProcessor`, `getDefaultHandler`, `getHandlerExecutionChain`, `getHandlerInternal`, `getMappedInterceptors`, `getPatternParser`, `initApplicationContext`, `initInterceptors`, `initLookupPath`, `mappingsLogger`, `setBeanName`, `setCorsConfigurations`, `setCorsProcessor`, `setDefaultHandler`, `setPatternParser`, `usesPathPatterns`
 - `org.springframework.web.servlet.handler.SimpleUrlHandlerMapping` (Dart `ResourceHandlerMapping`), 4 of 5: `getUrlMap`, `initApplicationContext`, `registerHandlers`, `setUrlMap`
 - `org.springframework.web.servlet.mvc.condition.VersionRequestCondition` (Dart `RequestMappingHandlerMapping`), 5 of 5: `combine`, `compareTo`, `getMatchingCondition`, `getVersion`, `handleMatch`

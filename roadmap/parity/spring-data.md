@@ -7,7 +7,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | Artifact | Decision | Types found / in scope | Gaps | Untriaged | Members missing / compared | Properties present / in scope |
 |---|---|---|---|---|---|---|
 | `spring-data-cassandra` | out (integration), proposed: An integration with Cassandra, which the port has no client for. |  |  |  |  |  |
-| `spring-data-commons` | in | 59 / 196 | 137 | 0 | 222 / 364 | 0 / 0 |
+| `spring-data-commons` | in | 61 / 196 | 135 | 0 | 222 / 368 | 0 / 0 |
 | `spring-data-couchbase` | out (integration), proposed: An integration with Couchbase, which the port has no client for. |  |  |  |  |  |
 | `spring-data-elasticsearch` | out (integration), proposed: An integration with Elasticsearch, which the port has no client for. |  |  |  |  |  |
 | `spring-data-envers` | out (differs), decided (roadmap/spring_boot_starter_data.md): Hibernate Envers, of JPA; the port follows Spring Data JDBC's model, not JPA. |  |  |  |  |  |
@@ -147,10 +147,10 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.repository.support`: `DomainClassConverter`
 
-### Gap `org.springframework.data.spel`, planned in unplanned: EvaluationContextExtension, functions and variables added to the SpEL of every @Query (Spring Security's principal in queries); the port's expressions see the arguments, beans and the environment only. (5)
+### Gap `org.springframework.data.spel`, planned in unplanned: EvaluationContextExtension, functions and variables added to the SpEL of every @Query (Spring Security's principal in queries); the port's expressions see the arguments, beans and the environment only. (3)
 
 - `org.springframework.data.spel`: `EvaluationContextExtensionInformation.ExtensionTypeInformation`, `ExtensionAwareEvaluationContextProvider`
-- `org.springframework.data.spel.spi`: `EvaluationContextExtension`, `ExtensionIdAware`, `Function`
+- `org.springframework.data.spel.spi`: `Function`
 
 ### Gap `org.springframework.data.support.ExampleMatcherAccessor`, planned in unplanned: Query by Example (Example, ExampleMatcher, QueryByExampleExecutor, FluentQuery), which SimpleJdbcRepository implements. (1)
 
