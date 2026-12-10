@@ -2,6 +2,9 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:spring_core_dart/src/core/io/page_instead_of_file.dart';
+import 'package:spring_core_dart/src/core/secret_names.dart';
+
 /// The file and network access of the resource classes, through
 /// `dart:io`.
 ///
@@ -34,7 +37,15 @@ abstract final class FileAccess {
 
   /// The body of a GET request to [url]. A status of 400 or above throws
   /// an [HttpException]; network errors propagate.
-  static Future<Uint8List> readUrl(Uri url) async {
+  static Future<Uint8List> readUrl(Uri url) async => (await getUrl(url)).bytes;
+
+  /// The answer to a GET request to [url]: its status, its `Content-Type`
+  /// (`null` when it has none) and its body. A status of 400 or above
+  /// throws an [HttpException] naming the URL and the status, the body
+  /// drained, never read; network errors propagate.
+  static Future<({int status, String? contentType, Uint8List bytes})> getUrl(
+    Uri url,
+  ) async {
     final client = HttpClient();
     try {
       final response = await (await client.getUrl(url)).close();
@@ -47,10 +58,35 @@ abstract final class FileAccess {
       }
       final builder = BytesBuilder(copy: false);
       await response.forEach(builder.add);
-      return builder.takeBytes();
+      return (
+        status: response.statusCode,
+        contentType: response.headers.value(HttpHeaders.contentTypeHeader),
+        bytes: builder.takeBytes(),
+      );
     } finally {
       client.close();
     }
+  }
+
+  /// The body of [url] read as a property file (`.properties` or YAML):
+  /// as [readUrl], and an answer that is an HTML page
+  /// ([PageInsteadOfFile]) throws an [HttpException] naming the URL, its
+  /// password masked, the status, the `Content-Type` and the size, never
+  /// the body.
+  static Future<Uint8List> readPropertyFileUrl(Uri url) async {
+    final answer = await getUrl(url);
+    final reason = PageInsteadOfFile.reason(
+      status: answer.status,
+      contentType: answer.contentType,
+      size: answer.bytes.length,
+    );
+    if (reason != null) {
+      throw HttpException(
+        'Cannot read URL [${SecretNames.maskedUrl('$url')}] as a property '
+        'file: $reason',
+      );
+    }
+    return answer.bytes;
   }
 
   /// The status [url] answers: a `HEAD` request, repeated as a `GET` when

@@ -485,6 +485,16 @@ final class ThemeSourceLoader implements ApplicationRunner {
       _afterLoad(source, now);
       return;
     }
+    // An HTML page in the file's place (a sign-in portal, a proxy, a
+    // host's index page) is refused before it is read as YAML.
+    final page = PageInsteadOfFile.reason(
+      status: response.status,
+      contentType: response.headers[HttpHeaders.contentTypeHeader],
+      size: response.bytes.length,
+    );
+    if (page != null) {
+      throw StateError(page);
+    }
     final digest = sha256Hex(response.bytes);
     if (source.sha256 != null && source.sha256 != digest) {
       throw StateError(

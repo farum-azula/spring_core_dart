@@ -86,6 +86,7 @@ export 'package:spring_core_dart/src/core/error_handler.dart';
 export 'package:spring_core_dart/src/core/id_generator.dart';
 export 'package:spring_core_dart/src/core/io/cache_store.dart';
 export 'package:spring_core_dart/src/core/io/file_system_resource.dart';
+export 'package:spring_core_dart/src/core/io/page_instead_of_file.dart';
 export 'package:spring_core_dart/src/core/io/path_matcher.dart';
 export 'package:spring_core_dart/src/core/io/properties_parser.dart';
 export 'package:spring_core_dart/src/core/io/remote_address.dart';

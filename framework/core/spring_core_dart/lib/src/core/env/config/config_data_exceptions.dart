@@ -163,8 +163,10 @@ final class InvalidConfigDataPropertyException implements Exception {
 /// A URL fails with it, naming the status, when it answers an error other
 /// than 404 and 410 (a 503, a 401, a 403), `optional:` or not, and when
 /// its server gives no answer unless its location is written with
-/// `optional:`. Applications meet it as a failed start and fix the file or
-/// location.
+/// `optional:`, and when it answers an HTML page in the file's place (a
+/// sign-in portal, a proxy, a host's index page: `PageInsteadOfFile`),
+/// `optional:` or not. Applications meet it as a failed start and fix the
+/// file or location.
 ///
 /// ```dart
 /// try {

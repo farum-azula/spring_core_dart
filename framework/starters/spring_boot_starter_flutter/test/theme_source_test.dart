@@ -554,6 +554,46 @@ void main() {
       expect(await files.list('spring/themes/'), isEmpty);
     });
 
+    test('an HTML page in the file\'s place is refused, naming it without '
+        'its body', () async {
+      final bundled = _primary(SpringThemes(once), 'ocean');
+      const marker = 'portal-page-marker-9d2b';
+      // A page whose text is also valid YAML: only its type tells.
+      const page = 'colors.primary: "#123456" # $marker\n';
+      server.handler = (_) => HttpResponse(
+        200,
+        body: utf8.encode(page),
+        headers: HttpHeaders({'Content-Type': 'text/html; charset=utf-8'}),
+      );
+      final records = <SpringLogRecord>[];
+      final saved = SpringLog.handler;
+      SpringLog.handler = records.add;
+      addTearDown(() => SpringLog.handler = saved);
+      final (themes, _) = await start(once);
+      expect(_primary(themes, 'ocean'), bundled);
+      expect(await files.list('spring/themes/'), isEmpty);
+      expect(
+        records.map((record) => record.message),
+        contains(
+          allOf(
+            contains(_url),
+            contains('HTTP 200'),
+            contains('Content-Type text/html; charset=utf-8'),
+            contains('${page.length} bytes'),
+            isNot(contains(marker)),
+          ),
+        ),
+      );
+
+      server.handler = (_) => HttpResponse(
+        200,
+        body: utf8.encode(_ocean),
+        headers: HttpHeaders({'Content-Type': 'text/plain; charset=utf-8'}),
+      );
+      final (loaded, _) = await start(once);
+      expect(_primary(loaded, 'ocean'), const Color(0xFFFF0000));
+    });
+
     test('a redirect to http is refused, one to https is followed', () async {
       final bundled = _primary(SpringThemes(once), 'ocean');
       server.handler = (r) => HttpResponse(

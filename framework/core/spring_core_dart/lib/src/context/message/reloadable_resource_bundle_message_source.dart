@@ -6,6 +6,7 @@ import 'package:spring_core_dart/src/core/io/file_system_resource.dart';
 import 'package:spring_core_dart/src/core/io/properties_parser.dart';
 import 'package:spring_core_dart/src/core/io/resource.dart';
 import 'package:spring_core_dart/src/core/io/resource_loader.dart';
+import 'package:spring_core_dart/src/core/io/url_resource.dart';
 
 /// A message source that reads its texts from `.properties` files, one
 /// file per language, and can re-read them when they change.
@@ -134,7 +135,9 @@ class ReloadableResourceBundleMessageSource extends AbstractMessageSource {
   /// Call it before the first lookup when the files can only be read
   /// asynchronously, such as Flutter assets; a lookup of such a file that
   /// was not preloaded throws a `StateError`. Missing files count as
-  /// empty.
+  /// empty. A file of a URL basename that answers an HTML page in the
+  /// file's place (a sign-in portal, a proxy, a host's index page) throws
+  /// instead of becoming messages ([UrlResource.readAsPropertyFile]).
   ///
   /// ```dart
   /// // Flutter: the bundles are assets, read before the app shows text.
@@ -154,15 +157,20 @@ class ReloadableResourceBundleMessageSource extends AbstractMessageSource {
         final resource = resourceLoader.getResource(path);
         _cache[path] = _Bundle(
           resource.exists()
-              ? PropertiesParser.parse(
-                  await resource.readAsString(encoding: defaultEncoding),
-                )
+              ? PropertiesParser.parse(await _readAsync(resource))
               : const {},
           _lastModified(resource),
         );
       }
     }
   }
+
+  // The text of [resource], read by [preload]. A URL is read as a property
+  // file: an HTML page in its place (a sign-in portal, a proxy, a host's
+  // index page) throws instead of becoming messages.
+  Future<String> _readAsync(Resource resource) async => resource is UrlResource
+      ? defaultEncoding.decode(await resource.readAsPropertyFile())
+      : await resource.readAsString(encoding: defaultEncoding);
 
   /// Forgets all loaded files, including preloaded ones, so that the next
   /// lookups read them again.

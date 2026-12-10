@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:spring_core_dart/src/core/io/file_access_stub.dart'
     if (dart.library.io) 'package:spring_core_dart/src/core/io/file_access_io.dart';
+import 'package:spring_core_dart/src/core/io/page_instead_of_file.dart';
 import 'package:spring_core_dart/src/core/io/resource.dart';
 
 /// A [Resource] on a web server, read with an HTTP GET request.
@@ -20,8 +21,10 @@ import 'package:spring_core_dart/src/core/io/resource.dart';
 /// to report. `@PropertySource` (`ignoreResourceNotFound`) checks it
 /// before reading; config data (`spring.config.import=https://...`) reads
 /// the status with the same request and fails on an error status other
-/// than 404 and 410, `optional:` or not. Reading needs `dart:io`, so it
-/// does not work on the web.
+/// than 404 and 410, `optional:` or not. Both refuse an answer that is an
+/// HTML page in the file's place ([readAsPropertyFile],
+/// [PageInsteadOfFile]). Reading needs `dart:io`, so it does not work on
+/// the web.
 ///
 /// ```dart
 /// final resource = DefaultResourceLoader()
@@ -76,6 +79,20 @@ class UrlResource extends AbstractResource {
 
   @override
   Future<Uint8List> readAsBytes() => FileAccess.readUrl(url);
+
+  /// Reads the resource as a property file (`.properties` or YAML): as
+  /// [readAsBytes], and an answer whose `Content-Type` is an HTML page
+  /// ([PageInsteadOfFile]: a sign-in portal, a proxy's block page, a
+  /// static host's index page given for a misspelt file name) fails with
+  /// an `HttpException` naming the URL (its password masked), the status,
+  /// the type and the size, never the page. `@PropertySource` and message
+  /// bundles read a URL with it; an answer without a type, or with
+  /// another (`text/plain`, `application/yaml`), is read as it is.
+  ///
+  /// ```dart
+  /// final text = utf8.decode(await resource.readAsPropertyFile());
+  /// ```
+  Future<Uint8List> readAsPropertyFile() => FileAccess.readPropertyFileUrl(url);
 
   /// The resource at [relativePath] resolved against this URL, such as a
   /// profile variant next to a config file. A leading `/` is ignored, as

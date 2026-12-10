@@ -943,7 +943,12 @@ like the theme part of `application.yml` (under `spring.flutter.theme`, or
 its keys at the top, or one `themes.<any name>` block); it is shown under the
 name **you** gave it. Only the theme's own keys are taken: any other key
 (`spring.datasource.*`, `active`, `source`) is ignored with a warning, so a
-remote file never changes the app's other settings.
+remote file never changes the app's other settings. An answer whose
+`Content-Type` is an HTML page (`text/html`, `application/xhtml+xml`: a Wi-Fi
+sign-in portal, a proxy's block page, a static host's index page for a
+misspelt path) is not the file: it is refused with a warning naming the URL,
+the status, the type and the size, and the theme in use stays. Serve the file
+as `text/plain`, `application/yaml` or with no type.
 
 The theme is always cached in the app's directory (through
 [`FileTemplate`](#files-of-the-app), place `support`,

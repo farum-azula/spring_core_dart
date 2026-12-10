@@ -9,10 +9,11 @@ import 'package:spring_web_dart/spring_web_dart.dart'
         HttpTransport,
         platformHttpTransport;
 
-/// A downloaded file: its [bytes] and the response [headers].
+/// A downloaded file: its [bytes], the response [headers] and its 2xx
+/// [status].
 ///
 /// Internal to the starter.
-typedef RemoteFile = ({Uint8List bytes, HttpHeaders headers});
+typedef RemoteFile = ({Uint8List bytes, HttpHeaders headers, int status});
 
 /// Downloads files for the starter's caches (the theme from a URL, images
 /// from the network): GET with the request headers, redirects followed by
@@ -135,7 +136,11 @@ final class RemoteFetcher {
           throw StateError('the file is over the limit of $maxBytes bytes');
         }
       }
-      return (bytes: builder.takeBytes(), headers: response.headers);
+      return (
+        bytes: builder.takeBytes(),
+        headers: response.headers,
+        status: status.value,
+      );
     }
     throw StateError('too many redirects');
   }

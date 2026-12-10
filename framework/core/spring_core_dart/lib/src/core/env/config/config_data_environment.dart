@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:spring_core_dart/src/core/env/cloud_platform.dart';
 import 'package:spring_core_dart/src/core/env/config/config_data_exceptions.dart';
@@ -15,12 +16,14 @@ import 'package:spring_core_dart/src/core/env/property_source.dart';
 import 'package:spring_core_dart/src/core/io/file_access_stub.dart'
     if (dart.library.io) 'package:spring_core_dart/src/core/io/file_access_io.dart';
 import 'package:spring_core_dart/src/core/io/file_system_resource.dart';
+import 'package:spring_core_dart/src/core/io/page_instead_of_file.dart';
 import 'package:spring_core_dart/src/core/io/resource.dart';
 import 'package:spring_core_dart/src/core/io/resource_loader.dart';
 import 'package:spring_core_dart/src/core/io/resources.dart';
 import 'package:spring_core_dart/src/core/io/url_resource.dart';
 import 'package:spring_core_dart/src/core/log.dart';
 import 'package:spring_core_dart/src/core/log_format.dart';
+import 'package:spring_core_dart/src/core/secret_names.dart';
 
 /// Reads the application's config files (`application.properties`,
 /// `application.yml` and their profile variants, imports, config trees)
@@ -128,7 +131,11 @@ import 'package:spring_core_dart/src/core/log_format.dart';
 ///   only for a location written with `optional:` (its profile variants
 ///   included); a required location fails, and so does each of its
 ///   profile variants. `spring.config.on-not-found=ignore` is about
-///   missing files and skips neither.
+///   missing files and skips neither. An answer whose `Content-Type` is
+///   an HTML page (`text/html`, `application/xhtml+xml`: a sign-in
+///   portal, a proxy's block page, a static host's index page for a
+///   misspelt name) is not the file either and fails the same way, with
+///   the status, the type and the size ([PageInsteadOfFile]).
 /// - `configtree:` locations read a directory tree, one file per property
 ///   ([configTreePrefix]).
 ///
@@ -480,7 +487,11 @@ class ConfigDataEnvironment {
   //   only for a location written with `optional:` (its variants
   //   included); it fails any other, a profile variant of a required
   //   location too (Boot skips such a variant as missing), and is
-  //   recorded in [unreachable] for the other places that name the URL.
+  //   recorded in [unreachable] for the other places that name the URL;
+  // - a 2xx whose Content-Type is an HTML page ([PageInsteadOfFile]: a
+  //   sign-in portal, a proxy, a host's index page) fails, `optional:` or
+  //   not and for a profile variant too: it is not the file, and no
+  //   missing one either.
   //
   // The answer's body is never read into a message.
   static Future<String?> _readUrl(
@@ -519,10 +530,9 @@ class ConfigDataEnvironment {
         'error fails the start',
       );
     }
+    final ({int status, String? contentType, Uint8List bytes}) answer;
     try {
-      return await resource.readAsString(encoding: needed.encoding);
-    } on FormatException {
-      rethrow;
+      answer = await FileAccess.getUrl(resource.url);
     } on Exception catch (error) {
       throw ConfigDataLoadException(
         location,
@@ -530,6 +540,15 @@ class ConfigDataEnvironment {
         '($error)',
       );
     }
+    final page = PageInsteadOfFile.reason(
+      status: answer.status,
+      contentType: answer.contentType,
+      size: answer.bytes.length,
+    );
+    if (page != null) {
+      throw ConfigDataLoadException(SecretNames.maskedUrl(location), page);
+    }
+    return needed.encoding.decode(answer.bytes);
   }
 
   /// Does what [processAndApply] does, without waiting, for a synchronous

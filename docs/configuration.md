@@ -489,7 +489,7 @@ The same forms work in the keys above and in [imports](#5-imports).
 | `file:./legacy.properties[encoding=iso-8859-1]` | A file in that encoding (`.properties` only; YAML is always UTF-8) |
 | `file:./legacy.conf[.properties][encoding=latin1]` | Both hints, in any order |
 | `configtree:/run/secrets/` | A config tree, as Kubernetes mounts secrets: each file is one property named by its path (`db/password` is `db.password`), its content the value. It must end with `/`; `configtree:/run/*/` reads each subdirectory |
-| `https://cfg.example.com/app.yml` | A file over HTTP; only with asynchronous starts (`runAsync`, Flutter) |
+| `https://cfg.example.com/app.yml` | A file over HTTP; only with asynchronous starts (`runAsync`, Flutter). Only a 404 or a 410 is a missing file; another error status, or an HTML page in its place (`Content-Type: text/html`: a sign-in portal, a proxy, a static host's index page), fails the start, `optional:` or not |
 | `package:shop/defaults.yml` | A file of a Dart package |
 | `asset:config/app.yml` | A Flutter asset (`spring_boot_starter_flutter`) |
 | a plain path | A file, as with `file:` |
