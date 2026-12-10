@@ -50,8 +50,12 @@ void main() {
     });
 
     test('reads a stream whole and sends text as UTF-8', () async {
-      transport.when(HttpMethod.post, '/storage/v1/object/b/s').respond(200);
-      transport.when(HttpMethod.post, '/storage/v1/object/b/t').respond(200);
+      transport
+          .when(HttpMethod.post, '/storage/v1/object/b/s')
+          .respond(200, json: {'Key': 'b/s'});
+      transport
+          .when(HttpMethod.post, '/storage/v1/object/b/t')
+          .respond(200, json: {'Key': 'b/t'});
       await storage.upload(
         'b',
         's',
@@ -175,9 +179,7 @@ void main() {
   test('JSON is written and read through the ObjectMapper', () async {
     transport
         .when(HttpMethod.post, '/storage/v1/object/c/app.json')
-        .respond(
-          200,
-        );
+        .respond(200, json: {'Key': 'c/app.json'});
     transport
         .when(HttpMethod.get, '/storage/v1/object/authenticated/c/app.json')
         .respond(200, json: {'theme': 'dark'});
@@ -258,8 +260,12 @@ void main() {
             {'name': 'a.png'},
           ],
         );
-    transport.when(HttpMethod.post, '/storage/v1/object/move').respond(200);
-    transport.when(HttpMethod.post, '/storage/v1/object/copy').respond(200);
+    transport
+        .when(HttpMethod.post, '/storage/v1/object/move')
+        .respond(200, json: {'message': 'Successfully moved'});
+    transport
+        .when(HttpMethod.post, '/storage/v1/object/copy')
+        .respond(200, json: {'Key': 'other/c.png'});
     transport
         .when(HttpMethod.get, '/storage/v1/object/info/b/no.png')
         .respond(
@@ -332,5 +338,167 @@ void main() {
       storage.buckets(),
       throwsA(isA<SupabaseUnavailableException>()),
     );
+  });
+
+  group("a successful answer that is not Storage's is a StorageException", () {
+    // A page that answered in place of Storage, a proxy's, a body cut
+    // short. Read as nothing, a listing said the folder was empty, a
+    // delete that nothing was deleted, exists that the object was there,
+    // bucket that a bucket named "null" existed, a write that it was made.
+    const page = '<!doctype html><html><body>Sign in</body></html>';
+
+    Matcher unreadable(String what, String answered) => isA<StorageException>()
+        .having((e) => e.statusCode, 'statusCode', 200)
+        .having(
+          (e) => e.message,
+          'message',
+          allOf(
+            startsWith(
+              '$what: Storage answered 200 with $answered, which is no '
+              'answer of Storage',
+            ),
+            isNot(contains('Sign in')),
+          ),
+        );
+
+    test('a page: no listing, no delete, no object, no bucket', () async {
+      for (final (method, path) in [
+        (HttpMethod.post, '/storage/v1/object/list/b'),
+        (HttpMethod.delete, '/storage/v1/object/b'),
+        (HttpMethod.get, '/storage/v1/object/info/b/a.png'),
+        (HttpMethod.get, '/storage/v1/bucket'),
+        (HttpMethod.get, '/storage/v1/bucket/b'),
+      ]) {
+        transport
+            .when(method, path)
+            .respond(200, body: page, headers: {'Content-Type': 'text/html'});
+      }
+      const answered = 'a body that is not JSON (text/html, 48 bytes)';
+      await expectLater(storage.list('b'), throwsA(unreadable('b', answered)));
+      await expectLater(
+        storage.deleteAll('b', ['a.png']),
+        throwsA(unreadable('b', answered)),
+      );
+      await expectLater(
+        storage.exists('b', 'a.png'),
+        throwsA(unreadable('b/a.png', answered)),
+      );
+      await expectLater(
+        storage.info('b', 'a.png'),
+        throwsA(unreadable('b/a.png', answered)),
+      );
+      await expectLater(
+        storage.buckets(),
+        throwsA(unreadable('buckets', answered)),
+      );
+      await expectLater(
+        storage.bucket('b'),
+        throwsA(unreadable('b', answered)),
+      );
+    });
+
+    test('JSON of another shape, JSON cut short, no body', () async {
+      transport
+          .when(HttpMethod.post, '/storage/v1/object/list/b')
+          .respond(200, json: ['a.png', 'b.png']);
+      transport
+          .when(HttpMethod.get, '/storage/v1/object/info/b/a.png')
+          .respond(200, json: <String, Object?>{});
+      transport
+          .when(HttpMethod.get, '/storage/v1/bucket/b')
+          .respond(200, json: {'public': true});
+      transport
+          .when(HttpMethod.get, '/storage/v1/bucket')
+          .respond(
+            200,
+            body: '[{"id": "reports", "name": "rep',
+            headers: {'Content-Type': 'application/json'},
+          );
+      transport.when(HttpMethod.delete, '/storage/v1/object/b').respond(200);
+      await expectLater(
+        storage.list('b'),
+        throwsA(
+          unreadable(
+            'b',
+            'an array holding a string where it gives objects',
+          ),
+        ),
+      );
+      await expectLater(
+        storage.exists('b', 'a.png'),
+        throwsA(
+          unreadable(
+            'b/a.png',
+            'an object without a name where it gives an object',
+          ),
+        ),
+      );
+      await expectLater(
+        storage.bucket('b'),
+        throwsA(
+          unreadable('b', 'an object without an id where it gives an object'),
+        ),
+      );
+      await expectLater(
+        storage.buckets(),
+        throwsA(
+          unreadable(
+            'buckets',
+            'a body that is not JSON (application/json, 31 bytes)',
+          ),
+        ),
+      );
+      await expectLater(
+        storage.deleteAll('b', ['a.png']),
+        throwsA(unreadable('b', 'no body where it gives an array')),
+      );
+    });
+
+    test('a write answered by no answer of Storage was not made', () async {
+      transport
+          .when(HttpMethod.post, '/storage/v1/object/b/a.png')
+          .respond(200, body: page, headers: {'Content-Type': 'text/html'});
+      transport.when(HttpMethod.post, '/storage/v1/object/move').respond(200);
+      transport
+          .when(HttpMethod.post, '/storage/v1/bucket')
+          .respond(200, json: ['reports']);
+      await expectLater(
+        storage.upload('b', 'a.png', [1, 2, 3]),
+        throwsA(
+          unreadable(
+            'b/a.png',
+            'a body that is not JSON (text/html, 48 bytes)',
+          ),
+        ),
+      );
+      await expectLater(
+        storage.move('b', 'a.png', 'c.png'),
+        throwsA(unreadable('b/a.png', 'no body where it gives an object')),
+      );
+      await expectLater(
+        storage.createBucket('reports'),
+        throwsA(
+          unreadable('reports', 'an array where it gives an object'),
+        ),
+      );
+    });
+
+    test('a failure is still read from its body', () async {
+      transport
+          .when(HttpMethod.get, '/storage/v1/object/info/b/no.png')
+          .respond(502, body: page, headers: {'Content-Type': 'text/html'});
+      await expectLater(
+        storage.info('b', 'no.png'),
+        throwsA(
+          isA<StorageException>()
+              .having((e) => e.statusCode, 'statusCode', 502)
+              .having(
+                (e) => e.message,
+                'message',
+                'b/no.png: Storage answered 502',
+              ),
+        ),
+      );
+    });
   });
 }

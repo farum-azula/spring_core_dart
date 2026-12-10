@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_supabase/src/http/json_answer.dart';
 import 'package:spring_boot_starter_supabase/src/http/supabase_http.dart';
 import 'package:spring_boot_starter_supabase/src/storage/storage_exception.dart';
 import 'package:spring_boot_starter_supabase/src/storage/storage_model.dart';
@@ -85,7 +86,7 @@ final class StorageTemplate {
       body: bytes,
       timeout: _transfer,
     );
-    _check(response, '$bucket/$path');
+    _acknowledged(response, '$bucket/$path');
   });
 
   /// The bytes of the object at [path] of [bucket], as they arrive.
@@ -171,7 +172,7 @@ final class StorageTemplate {
           '/object/sign/${_bucket(bucket)}/${_path(path)}',
           json: {'expiresIn': seconds},
         );
-        final json = _json(_check(response, '$bucket/$path'));
+        final json = _object(response, '$bucket/$path');
         final signed = json['signedURL'] ?? json['signedUrl'];
         if (signed is! String || signed.isEmpty) {
           throw StorageException(
@@ -191,7 +192,7 @@ final class StorageTemplate {
           HttpMethod.post,
           '/object/upload/sign/${_bucket(bucket)}/${_path(path)}',
         );
-        final json = _json(_check(response, '$bucket/$path'));
+        final json = _object(response, '$bucket/$path');
         final url = json['url'];
         if (url is! String || url.isEmpty) {
           throw StorageException(
@@ -232,8 +233,8 @@ final class StorageTemplate {
       },
     );
     return [
-      for (final item in _list(_check(response, bucket)))
-        if (item is Map<String, Object?>) StorageObjectInfo.fromJson(item),
+      for (final item in _objects(response, bucket, key: 'name'))
+        StorageObjectInfo.fromJson(item),
     ];
   });
 
@@ -253,7 +254,7 @@ final class StorageTemplate {
       '/object/${_bucket(bucket)}',
       json: {'prefixes': paths},
     );
-    return _list(_check(response, bucket)).length;
+    return _objects(response, bucket, key: 'name').length;
   });
 
   /// Moves the object at [from] of [bucket] to [to] (of [toBucket] when
@@ -298,7 +299,7 @@ final class StorageTemplate {
         'destinationBucket': ?toBucket,
       },
     );
-    _check(response, '$bucket/$from');
+    _acknowledged(response, '$bucket/$from');
   });
 
   /// Whether there is an object at [path] of [bucket] that the caller may
@@ -320,7 +321,7 @@ final class StorageTemplate {
     );
     try {
       return StorageObjectInfo.fromJson(
-        _json(_check(response, '$bucket/$path')),
+        _object(response, '$bucket/$path', key: 'name'),
       );
     } on StorageObjectNotFoundException {
       return null;
@@ -338,8 +339,8 @@ final class StorageTemplate {
       '/bucket',
     );
     return [
-      for (final item in _list(_check(response, 'buckets')))
-        if (item is Map<String, Object?>) StorageBucketInfo.fromJson(item),
+      for (final item in _objects(response, 'buckets', key: 'id'))
+        StorageBucketInfo.fromJson(item),
     ];
   });
 
@@ -351,7 +352,7 @@ final class StorageTemplate {
       '/bucket/${_bucket(id)}',
     );
     try {
-      return StorageBucketInfo.fromJson(_json(_check(response, id)));
+      return StorageBucketInfo.fromJson(_object(response, id, key: 'id'));
     } on StorageObjectNotFoundException {
       return null;
     }
@@ -377,7 +378,7 @@ final class StorageTemplate {
         'allowed_mime_types': ?allowedMimeTypes,
       },
     );
-    _check(response, id);
+    _acknowledged(response, id);
   });
 
   /// Changes the bucket [id].
@@ -399,7 +400,7 @@ final class StorageTemplate {
         'allowed_mime_types': allowedMimeTypes,
       },
     );
-    _check(response, id);
+    _acknowledged(response, id);
   });
 
   /// Removes every object of the bucket [id].
@@ -409,7 +410,7 @@ final class StorageTemplate {
       HttpMethod.post,
       '/bucket/${_bucket(id)}/empty',
     );
-    _check(response, id);
+    _acknowledged(response, id);
   });
 
   /// Removes the bucket [id], which must be empty.
@@ -419,7 +420,7 @@ final class StorageTemplate {
       HttpMethod.delete,
       '/bucket/${_bucket(id)}',
     );
-    _check(response, id);
+    _acknowledged(response, id);
   });
 
   // Uploads are not cut off by the time limit of ordinary calls.
@@ -487,16 +488,102 @@ final class StorageTemplate {
     );
   }
 
-  static Map<String, Object?> _json(HttpResponse response) =>
+  // A write that succeeded: Storage answers every one with a JSON object
+  // (`{"Key": ...}`, `{"message": "Successfully moved"}`). A page that
+  // answered in its place said "done" for a write never made.
+  static void _acknowledged(HttpResponse response, String what) =>
+      _object(response, what);
+
+  // The object of a call that succeeded, with the string [key] when given
+  // (an object's `name`, a bucket's `id`). Anything else is no answer of
+  // Storage: read as an empty object, `info` said an object nobody named
+  // was there and `bucket` that a bucket named "null" existed.
+  static Map<String, Object?> _object(
+    HttpResponse response,
+    String what, {
+    String? key,
+  }) {
+    final answer = _answer(_check(response, what), what);
+    if (answer is Map<String, Object?> &&
+        (key == null || answer[key] is String)) {
+      return answer;
+    }
+    throw _unreadable(
+      response,
+      what,
+      _answered(response, answer, key, 'an object'),
+    );
+  }
+
+  // The objects of a call that succeeded, each with the string [key]. As
+  // an empty list, a listing said the folder was empty and a delete that
+  // nothing was deleted.
+  static List<Map<String, Object?>> _objects(
+    HttpResponse response,
+    String what, {
+    required String key,
+  }) {
+    final answer = _answer(_check(response, what), what);
+    if (answer is! List<Object?>) {
+      throw _unreadable(
+        response,
+        what,
+        _answered(response, answer, null, 'an array'),
+      );
+    }
+    return [
+      for (final item in answer)
+        if (item is Map<String, Object?> && item[key] is String)
+          item
+        else
+          throw _unreadable(
+            response,
+            what,
+            'an array holding ${_answered(response, item, key, 'objects')}',
+          ),
+    ];
+  }
+
+  static Object? _answer(HttpResponse response, String what) => jsonAnswer(
+    response,
+    (answered) => throw _unreadable(response, what, answered),
+  );
+
+  static String _answered(
+    HttpResponse response,
+    Object? answer,
+    String? key,
+    String expected,
+  ) => switch (answer) {
+    _ when response.bodyBytes.isEmpty => 'no body where it gives $expected',
+    Map() when key != null =>
+      'an object without ${'aeiou'.contains(key[0]) ? 'an' : 'a'} $key '
+          'where it gives $expected',
+    _ => '${jsonKind(answer)} where it gives $expected',
+  };
+
+  // The failure of a successful answer that cannot be read. The message
+  // names what the body is, never what it holds.
+  static StorageException _unreadable(
+    HttpResponse response,
+    String what,
+    String answered,
+  ) => StorageException(
+    unreadableAnswer(
+      what,
+      response,
+      answered,
+      service: 'Storage',
+      server: 'Storage',
+    ),
+    statusCode: response.statusCode.value,
+  );
+
+  // The fields of a failure's body, when it has them.
+  static Map<String, Object?> _errorFields(HttpResponse response) =>
       switch (_decode(response)) {
         final Map<String, Object?> map => map,
         _ => const {},
-      };
-
-  static List<Object?> _list(HttpResponse response) =>
-      switch (_decode(response)) {
-        final List<Object?> list => list,
-        _ => const [],
       };
 
   static Object? _decode(HttpResponse response) {
@@ -518,7 +605,7 @@ final class StorageTemplate {
     if (response.isSuccess) {
       return response;
     }
-    final json = _json(response);
+    final json = _errorFields(response);
     final http = response.statusCode.value;
     final status = switch (json['statusCode']) {
       final int value => value,

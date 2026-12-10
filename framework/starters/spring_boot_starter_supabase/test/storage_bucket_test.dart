@@ -27,7 +27,7 @@ void main() {
   test('an upload goes to the path of the current user', () async {
     transport
         .when(HttpMethod.post, '/storage/v1/object/avatars/ada/avatar.png')
-        .respond(200);
+        .respond(200, json: {'Key': 'avatars/ada/avatar.png'});
     await withAvatars(
       (avatars) => asUser(
         'ada',
@@ -64,10 +64,10 @@ void main() {
   test('parameters, an expression and the marked content', () async {
     transport
         .when(HttpMethod.post, '/storage/v1/object/avatars/u1/note.txt')
-        .respond(200);
+        .respond(200, json: {'Key': 'avatars/u1/note.txt'});
     transport
         .when(HttpMethod.post, '/storage/v1/object/avatars/u1/stream.bin')
-        .respond(200);
+        .respond(200, json: {'Key': 'avatars/u1/stream.bin'});
     transport
         .when(
           HttpMethod.get,
@@ -182,7 +182,7 @@ void main() {
         .respond(404, json: {'message': 'Object not found'});
     transport
         .when(HttpMethod.post, '/storage/v1/object/avatars/u1/settings.json')
-        .respond(200);
+        .respond(200, json: {'Key': 'avatars/u1/settings.json'});
     await withAvatars((avatars) async {
       final settings = await avatars.settings('u1');
       expect(settings?.theme, 'dark');

@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:spring_boot_starter_supabase/src/auth/supabase_auth_exception.dart';
 import 'package:spring_boot_starter_supabase/src/auth/supabase_user.dart';
+import 'package:spring_boot_starter_supabase/src/http/json_answer.dart';
 import 'package:spring_boot_starter_supabase/src/http/supabase_http.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
 
@@ -81,13 +80,17 @@ final class SupabaseAuthAdmin {
         },
         secrets: [password],
       ),
+      '/admin/users',
     );
   }
 
   /// The user with [id], or `null` when there is none.
   Future<SupabaseUser?> user(String id) async {
     try {
-      return _user(await _send(HttpMethod.get, '/admin/users/${_id(id)}'));
+      return _user(
+        await _send(HttpMethod.get, '/admin/users/${_id(id)}'),
+        _oneUser,
+      );
     } on SupabaseUserNotFoundException {
       return null;
     }
@@ -102,14 +105,29 @@ final class SupabaseAuthAdmin {
     if (perPage < 1) {
       throw ArgumentError.value(perPage, 'perPage', 'must be positive');
     }
-    final json = await _send(
+    final response = await _send(
       HttpMethod.get,
       '/admin/users',
       query: [MapEntry('page', '$page'), MapEntry('per_page', '$perPage')],
     );
+    // Read as no users, a page that is none of Auth's ended the paging of
+    // an export, a sync or a clean-up before its end.
+    final users = _object(response, '/admin/users')['users'];
+    if (users is! List<Object?>) {
+      throw _unreadable(
+        response,
+        '/admin/users',
+        'an object without its users where it gives a page of users',
+      );
+    }
     return [
-      if (json['users'] case final List<Object?> users)
-        for (final user in users) ?SupabaseUser.fromJson(user),
+      for (final user in users)
+        SupabaseUser.fromJson(user) ??
+            (throw _unreadable(
+              response,
+              '/admin/users',
+              'a page holding ${_noUser(user)} where it gives users',
+            )),
     ];
   }
 
@@ -146,6 +164,7 @@ final class SupabaseAuthAdmin {
       },
       secrets: [password],
     ),
+    _oneUser,
   );
 
   /// Deletes the user with [id], with their sessions. With [softDelete]
@@ -154,10 +173,13 @@ final class SupabaseAuthAdmin {
   /// Throws a [SupabaseUserNotFoundException] when there is no such
   /// user.
   Future<void> deleteUser(String id, {bool softDelete = false}) async {
-    await _send(
-      HttpMethod.delete,
-      '/admin/users/${_id(id)}',
-      json: {'should_soft_delete': softDelete},
+    _object(
+      await _send(
+        HttpMethod.delete,
+        '/admin/users/${_id(id)}',
+        json: {'should_soft_delete': softDelete},
+      ),
+      _oneUser,
     );
   }
 
@@ -166,13 +188,56 @@ final class SupabaseAuthAdmin {
       ? id
       : throw ArgumentError.value(id, 'id', 'is not the id of a user (UUID)');
 
-  SupabaseUser _user(Map<String, Object?> json) =>
-      SupabaseUser.fromJson(json) ??
-      (throw SupabaseAuthenticationException(
-        'Supabase Auth answered without a user',
+  // What a message says for a call about one user: never the id.
+  static const _oneUser = '/admin/users/{id}';
+
+  // The user of a successful answer; anything else is no answer of Auth.
+  static SupabaseUser _user(HttpResponse response, String what) =>
+      SupabaseUser.fromJson(_object(response, what)) ??
+      (throw _unreadable(
+        response,
+        what,
+        'an object that is no user where it gives a user',
       ));
 
-  Future<Map<String, Object?>> _send(
+  static String _noUser(Object? json) =>
+      json is Map ? 'an object that is no user' : jsonKind(json);
+
+  // The JSON object of a successful answer, an empty one for no body. A
+  // body that is not one is no answer of Auth: a failure of the service,
+  // never "no users".
+  static Map<String, Object?> _object(HttpResponse response, String what) =>
+      switch (jsonAnswer(
+        response,
+        (answered) => throw _unreadable(response, what, answered),
+      )) {
+        null => const {},
+        final Map<String, Object?> json => json,
+        final other => throw _unreadable(
+          response,
+          what,
+          '${jsonKind(other)} where it gives an object',
+        ),
+      };
+
+  static SupabaseAuthServiceException _unreadable(
+    HttpResponse response,
+    String what,
+    String answered,
+  ) => SupabaseAuthServiceException(
+    unreadableAnswer(
+      what,
+      response,
+      answered,
+      service: 'Auth',
+      server: 'Supabase Auth',
+    ),
+    statusCode: response.statusCode.value,
+  );
+
+  // The answer of a call that succeeded; the exception of its failure
+  // otherwise.
+  Future<HttpResponse> _send(
     HttpMethod method,
     String path, {
     Iterable<MapEntry<String, String>> query = const [],
@@ -195,14 +260,6 @@ final class SupabaseAuthAdmin {
         errors.read(response, secrets: [...secrets, key]),
       );
     }
-    if (response.bodyBytes.isEmpty) {
-      return const <String, Object?>{};
-    }
-    try {
-      final json = jsonDecode(response.bodyText);
-      return json is Map<String, Object?> ? json : const <String, Object?>{};
-    } on FormatException {
-      return const <String, Object?>{};
-    }
+    return response;
   });
 }

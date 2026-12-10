@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:spring_boot_starter_supabase/src/auth/supabase_auth_exception.dart';
 import 'package:spring_boot_starter_supabase/src/auth/supabase_authentication_token.dart';
@@ -7,6 +6,7 @@ import 'package:spring_boot_starter_supabase/src/auth/supabase_pkce.dart';
 import 'package:spring_boot_starter_supabase/src/auth/supabase_session.dart';
 import 'package:spring_boot_starter_supabase/src/auth/supabase_user.dart';
 import 'package:spring_boot_starter_supabase/src/config/supabase_properties.dart';
+import 'package:spring_boot_starter_supabase/src/http/json_answer.dart';
 import 'package:spring_boot_starter_supabase/src/http/supabase_http.dart';
 import 'package:spring_security_core/spring_security_core.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
@@ -288,13 +288,22 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
         bearer: _anonKey,
         secrets: [password],
       );
-    } on AuthenticationException {
-      // Refused: no link will come back. (Without an answer the email
-      // may be on its way, and the verifier stays.)
-      await _clearPkce(pkce);
+    } on AuthenticationException catch (failure) {
+      await _clearPkceWhenRefused(failure, pkce);
       rethrow;
     }
     if (json['access_token'] == null) {
+      if (SupabaseUser.fromJson(json) == null) {
+        // Neither a session nor the user to confirm: read as "confirm your
+        // address", the application said an email was on its way that may
+        // never come. The verifier stays, should it come.
+        throw SupabaseAuthServiceException(
+          '/signup: Auth answered an object with neither a session nor a '
+          'user, which is no answer of Supabase Auth: a page that answered '
+          "in its place (is spring.supabase.url the project's URL? a proxy "
+          'between?) or a body cut short',
+        );
+      }
       // The address is to be confirmed first.
       return null;
     }
@@ -358,10 +367,8 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
         },
         bearer: _anonKey,
       );
-    } on AuthenticationException {
-      // Refused: no link will come back. (Without an answer the email
-      // may be on its way, and the verifier stays.)
-      await _clearPkce(pkce);
+    } on AuthenticationException catch (failure) {
+      await _clearPkceWhenRefused(failure, pkce);
       rethrow;
     }
   }
@@ -579,10 +586,8 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
         json: {...identity, ...?_challenge(pkce)},
         bearer: _anonKey,
       );
-    } on AuthenticationException {
-      // Refused: no link will come back. (Without an answer the email
-      // may be on its way, and the verifier stays.)
-      await _clearPkce(pkce);
+    } on AuthenticationException catch (failure) {
+      await _clearPkceWhenRefused(failure, pkce);
       rethrow;
     }
   }
@@ -809,7 +814,7 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
         errors.read(response, secrets: _sent(secrets, bearer)),
       );
     }
-    return _object(response);
+    return _object(response, path);
   }
 
   // Every secret a request carried: its own, its bearer token and the
@@ -821,15 +826,49 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
     http.properties.serviceRoleKey?.trim(),
   ];
 
-  static Map<String, Object?> _object(HttpResponse response) {
-    if (response.bodyBytes.isEmpty) {
-      return const {};
-    }
-    try {
-      final json = jsonDecode(response.bodyText);
-      return json is Map<String, Object?> ? json : const {};
-    } on FormatException {
-      return const {};
+  // The JSON object of a successful answer, an empty one for no body (Auth
+  // answers some calls with none). A body that is not one is no answer of
+  // Auth: a failure of the service, never "no session", which read as a
+  // sign-up waiting for its confirmation, nor a refusal of the login.
+  static Map<String, Object?> _object(HttpResponse response, String what) =>
+      switch (jsonAnswer(
+        response,
+        (answered) => throw _unreadable(response, what, answered),
+      )) {
+        null => const {},
+        final Map<String, Object?> json => json,
+        final other => throw _unreadable(
+          response,
+          what,
+          '${jsonKind(other)} where it gives an object',
+        ),
+      };
+
+  static SupabaseAuthServiceException _unreadable(
+    HttpResponse response,
+    String what,
+    String answered,
+  ) => SupabaseAuthServiceException(
+    unreadableAnswer(
+      what,
+      response,
+      answered,
+      service: 'Auth',
+      server: 'Supabase Auth',
+    ),
+    statusCode: response.statusCode.value,
+  );
+
+  // Forgets [pkce] after a refusal of Auth: no link will come back for it.
+  // A failure of Auth itself (a status of 500 and above, an answer that is
+  // none of its own) or no answer at all may still have sent the email,
+  // and the verifier stays.
+  Future<void> _clearPkceWhenRefused(
+    AuthenticationException failure,
+    SupabasePkceFlow? pkce,
+  ) async {
+    if (failure is! AuthenticationServiceException) {
+      await _clearPkce(pkce);
     }
   }
 
@@ -853,7 +892,7 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
       bearer: token,
     );
     if (response.isSuccess) {
-      return _object(response);
+      return _object(response, '/user');
     }
     final error = errors.read(response, secrets: _sent(secrets, token));
     if (!_ends(error, sessionEndingCodes)) {
@@ -1218,8 +1257,13 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
   Future<SupabaseUser> _userChanged(Map<String, Object?> json) async {
     final user = SupabaseUser.fromJson(json);
     if (user == null) {
-      throw SupabaseAuthenticationException(
-        'Supabase Auth answered without a user',
+      // A failure of the service, as one of the admin API is: the user is
+      // still signed in.
+      throw SupabaseAuthServiceException(
+        '/user: Auth answered an object that is no user, which is no answer '
+        'of Supabase Auth: a page that answered in its place (is '
+        "spring.supabase.url the project's URL? a proxy between?) or a body "
+        'cut short',
       );
     }
     final session = _session;
@@ -1313,7 +1357,7 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
     }
     if (response.isSuccess) {
       final next = SupabaseSession.fromResponse(
-        _object(response),
+        _object(response, '/token'),
         _now(),
         user: session.user,
       );
@@ -1428,13 +1472,18 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
           json: {'refresh_token': session.refreshToken},
           bearer: _anonKey,
         );
-        final fresh = response.isSuccess
-            ? _object(response)['access_token']
-            : null;
-        if (fresh is! String || fresh.isEmpty) {
+        if (!response.isSuccess) {
           _log.debug(
             'Nothing to revoke at logout: the refresh token is no longer '
             'accepted (${response.statusCode.value})',
+          );
+          return;
+        }
+        final fresh = _object(response, '/token')['access_token'];
+        if (fresh is! String || fresh.isEmpty) {
+          _log.debug(
+            'The session was not revoked at logout: Auth answered the last '
+            'refresh (${response.statusCode.value}) without an access token',
           );
           return;
         }
@@ -1453,6 +1502,8 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
           '(${response.statusCode.value})',
         );
       }
+    } on SupabaseAuthServiceException catch (e) {
+      _log.debug('The session was not revoked at logout: ${e.message}');
     } on Object catch (e) {
       _log.debug('The session was not revoked at logout (${e.runtimeType})');
     }

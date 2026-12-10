@@ -6,6 +6,7 @@ import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_criteria.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_query.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_query_text.dart';
+import 'package:spring_boot_starter_supabase/src/http/json_answer.dart';
 import 'package:spring_boot_starter_supabase/src/http/supabase_http.dart';
 import 'package:spring_boot_starter_supabase/src/supabase_exception.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
@@ -1135,21 +1136,10 @@ final class PostgrestDataStore
 
   // The JSON of a successful answer, null for an empty body. A body that is
   // not JSON is no answer of PostgREST, never "nothing".
-  static Object? _answer(HttpResponse response, String what) {
-    if (response.bodyBytes.isEmpty) {
-      return null;
-    }
-    try {
-      return jsonDecode(response.bodyText);
-    } on FormatException {
-      final type = response.headers.contentType ?? 'no Content-Type';
-      throw _unreadable(
-        response,
-        what,
-        'a body that is not JSON ($type, ${response.bodyBytes.length} bytes)',
-      );
-    }
-  }
+  static Object? _answer(HttpResponse response, String what) => jsonAnswer(
+    response,
+    (answered) => throw _unreadable(response, what, answered),
+  );
 
   // The rows of a successful answer: PostgREST answers rows as a JSON array
   // of objects, or one object. Anything else, an empty body included, is
@@ -1172,14 +1162,14 @@ final class PostgrestDataStore
             throw _unreadable(
               response,
               what,
-              'an array holding ${_kindOf(row)} where it gives rows',
+              'an array holding ${jsonKind(row)} where it gives rows',
             ),
       ],
       final Map<String, Object?> row => [row],
       final other => throw _unreadable(
         response,
         what,
-        '${_kindOf(other)} where it gives rows',
+        '${jsonKind(other)} where it gives rows',
       ),
     };
   }
@@ -1192,20 +1182,14 @@ final class PostgrestDataStore
     String what,
     String answered,
   ) => DataRetrievalFailureException(
-    '$what: the REST API answered ${response.statusCode.value} with '
-    '$answered, which is no answer of PostgREST: a page that answered in '
-    "its place (is spring.supabase.url the project's URL? a proxy "
-    'between?) or a body cut short',
+    unreadableAnswer(
+      what,
+      response,
+      answered,
+      service: 'the REST API',
+      server: 'PostgREST',
+    ),
   );
-
-  static String _kindOf(Object? json) => switch (json) {
-    null => 'null',
-    bool() => 'true or false',
-    num() => 'a number',
-    String() => 'a string',
-    List() => 'an array',
-    _ => 'an object',
-  };
 
   // The response when it succeeded, else the data starter's exception of
   // its failure.

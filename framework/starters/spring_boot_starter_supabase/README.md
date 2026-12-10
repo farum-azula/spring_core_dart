@@ -1040,7 +1040,10 @@ await auth.logout();
 - **PKCE (S256).** Providers and email links use it. The verifier never
   leaves the application; for `authorizationUrl` and the email links it
   waits in the `SecretStore`, so the application may be restarted in
-  between. One login waits at a time.
+  between. One login waits at a time. An email asked for (`signUp`,
+  `signInWithOtp`, `resetPassword`) keeps its verifier after a failure of
+  Auth itself or no answer at all, since the email may be on its way;
+  only a refusal forgets it.
 - **Logout** never depends on the network: the user is signed out here
   first, then the session is revoked at Auth.
 - **Errors** are Spring Security's `AuthenticationException` instances with Auth's
@@ -1050,8 +1053,14 @@ await auth.logout();
   (`user_banned`), `CredentialsExpiredException`
   (`SupabaseSessionExpiredException`: the refresh token was refused),
   `UsernameNotFoundException`, `SupabaseWeakPasswordException`
-  (`reasons`), `AuthenticationServiceException` (a status of 500 and
-  above). A `SupabaseAuthErrorTranslator` bean gives an error code of
+  (`reasons`), `AuthenticationServiceException`
+  (`SupabaseAuthServiceException`: a status of 500 and above, or a
+  successful answer that is no answer of Auth, such as a page that
+  answered in its place or a body cut short; nobody is signed out because
+  of it, and its message names the call, the status, the `Content-Type`
+  and the size, never what the body holds). `signUp` returns null, "confirm
+  your address", only for the user to confirm: an answer with neither a
+  session nor a user fails. A `SupabaseAuthErrorTranslator` bean gives an error code of
   your project an exception of its own. No answer at all is a
   `SupabaseUnavailableException`. No token, password or code is ever in a
   message or a log.
@@ -1069,7 +1078,10 @@ web) and a browser build have none of its code, and an app cannot be
 made to call it. An edge function, compiled with
 `-DSPRING_ALL_PLATFORMS=true`, has it. Without `service-role-key` a call
 fails before any request. Roles are written there:
-`appMetadata: {'roles': ['editor']}`.
+`appMetadata: {'roles': ['editor']}`. A page of `users` that is none of
+Auth's, or holds anything but users, fails with a
+`SupabaseAuthServiceException`, never "no users": a loop over the pages
+does not stop early.
 
 Not there: anonymous sign-in, multi-factor authentication, linking
 identities, SSO (SAML), inviting users and generating links through the
@@ -1229,7 +1241,12 @@ the start, with every problem of the interface in one message.
 **Errors** are `StorageException` instances (a `SupabaseException`):
 `StorageObjectNotFoundException` (or the caller may not see it),
 `StorageObjectAlreadyExistsException`,
-`StoragePermissionDeniedException`, `StorageObjectTooLargeException`.
+`StoragePermissionDeniedException`, `StorageObjectTooLargeException`. A
+successful answer that is no answer of Storage (a page that answered in
+its place, a proxy's, a body cut short, JSON of another shape) is a
+`StorageException` that names the call, the status, the `Content-Type`
+and the size, never what the body holds: never "no objects", "it
+exists" or, for a write, "done".
 
 An upload is read whole before it is sent, a stream too. There is no
 resumable upload (TUS) and no `Resource` of an object.
