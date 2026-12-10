@@ -15,9 +15,9 @@
 ///     const StaticResourceLocations(['file:build/web/']);
 /// ```
 ///
-/// Spring Boot (Java): what a `WebMvcConfigurer`'s `addResourceHandlers`
-/// adding locations to `/**` is; this needs no dependency on the web
-/// starter.
+/// Spring Boot (Java): none; a `WebMvcConfigurer`'s `addResourceHandlers`
+/// adds locations to `/**` there, where this needs no dependency on the
+/// web starter.
 final class StaticResourceLocations {
   /// The [locations], in order.
   const StaticResourceLocations(this.locations);

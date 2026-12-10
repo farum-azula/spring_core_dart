@@ -1,4 +1,4 @@
-# MCP Security 0.1.14 (project mcp-security, Spring AI community): the
+# MCP Security 0.1.15 (project mcp-security, Spring AI community): the
 # parts of the artifacts that are in which the port leaves out (out, with
 # the kind), misses (gap, with where it is planned) or names otherwise
 # (names). The rule format is the one at the top of ../scope.yaml. The

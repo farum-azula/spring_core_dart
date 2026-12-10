@@ -43,7 +43,9 @@ November; the providers change every few weeks.
 
 ## Versions followed
 
-Checked 1 December 2026; the versions are those 0.11.1 follows.
+Checked 10 December 2026: Spring released nothing after the releases of
+19 and 20 November, so the versions are still those 0.11.1 follows (MCP
+Security, in [parity/](parity/README.md), moved to 0.1.15).
 
 | Package | Spring project | Version |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 Part of the [Spring parity inventory](README.md); written by the tool, not edited by hand.
 
-A community project the Spring AI reference documents ("MCP Security (WIP)", not endorsed by Spring AI yet). 0.1.14 is the newest version on Maven Central and follows Spring AI 2.0; its README names 0.2.x for Spring AI 2.1, not published.
+A community project the Spring AI reference documents ("MCP Security (WIP)", not endorsed by Spring AI yet). 0.1.15 (2 December 2026) is the newest version on Maven Central and follows Spring Boot 4.2.0, Spring AI 2.1.0 and the MCP Java SDK 2.2.0.
 
 ## Artifacts
 

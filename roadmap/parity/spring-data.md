@@ -7,7 +7,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | Artifact | Decision | Types found / in scope | Gaps | Untriaged | Members missing / compared | Properties present / in scope |
 |---|---|---|---|---|---|---|
 | `spring-data-cassandra` | out (integration), proposed: An integration with Cassandra, which the port has no client for. |  |  |  |  |  |
-| `spring-data-commons` | in | 58 / 196 | 138 | 0 | 212 / 353 | 0 / 0 |
+| `spring-data-commons` | in | 59 / 196 | 137 | 0 | 222 / 364 | 0 / 0 |
 | `spring-data-couchbase` | out (integration), proposed: An integration with Couchbase, which the port has no client for. |  |  |  |  |  |
 | `spring-data-elasticsearch` | out (integration), proposed: An integration with Elasticsearch, which the port has no client for. |  |  |  |  |  |
 | `spring-data-envers` | out (differs), decided (roadmap/spring_boot_starter_data.md): Hibernate Envers, of JPA; the port follows Spring Data JDBC's model, not JPA. |  |  |  |  |  |
@@ -79,9 +79,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.data.geo`: `Box`, `Circle`, `CustomMetric`, `Distance`, `GeoJacksonModule`, `GeoPage`, `GeoResult`, `GeoResults`, `Metric`, `Metrics`, `Point`, `Polygon`, `Shape`
 - `org.springframework.data.geo.format`: `DistanceFormatter`, `PointFormatter`
 
-### Gap `org.springframework.data.projection`, planned in unplanned: Projections of derived queries (interface and DTO projections, dynamic projections with a Class parameter); the port maps DTOs of @Query methods only, and a derived find must return the entity. (10)
+### Gap `org.springframework.data.projection`, planned in unplanned: Projections of derived queries (interface and DTO projections, dynamic projections with a Class parameter); the port maps DTOs of @Query methods only, and a derived find must return the entity. (9)
 
-- `org.springframework.data.projection`: `EntityProjection`, `EntityProjection.ContainerPropertyProjection`, `EntityProjection.ProjectionType`, `EntityProjection.PropertyProjection`, `EntityProjectionIntrospector`, `EntityProjectionIntrospector.ProjectionPredicate`, `ProjectionFactory`, `ProjectionInformation`, `SpelAwareProxyProjectionFactory`, `SpelAwareProxyProjectionFactory.SpelAwareProjectionInformation`
+- `org.springframework.data.projection`: `EntityProjection.ContainerPropertyProjection`, `EntityProjection.ProjectionType`, `EntityProjection.PropertyProjection`, `EntityProjectionIntrospector`, `EntityProjectionIntrospector.ProjectionPredicate`, `ProjectionFactory`, `ProjectionInformation`, `SpelAwareProxyProjectionFactory`, `SpelAwareProxyProjectionFactory.SpelAwareProjectionInformation`
 
 ### Gap `org.springframework.data.repository.config.*Implementation*`, planned in unplanned: Custom repository implementations (a fragment interface and its Impl class mixed into the repository) and a repository base class of the application. (3)
 
@@ -182,7 +182,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.web`: `ProxyingHandlerMethodArgumentResolver`
 
-### Found types with members missing (36)
+### Found types with members missing (37)
 
 - `org.springframework.data.annotation.Reference`, 2 of 2: `to`, `value`
 - `org.springframework.data.auditing.AuditingHandler`, 2 of 5: `afterPropertiesSet`, `from`
@@ -201,6 +201,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.data.mapping.PersistentPropertyAccessor` (Dart `EntityConverter`), 3 of 3: `getBean`, `getProperty`, `setProperty`
 - `org.springframework.data.mapping.callback.EntityCallbacks`, 3 of 3: `addEntityCallback`, `callback`, `create`
 - `org.springframework.data.mapping.context.MappingContext` (Dart `RelationalMappingContext`), 5 of 7: `findPersistentPropertyPaths`, `getManagedTypes`, `getPersistentEntities`, `getPersistentPropertyPath`, `hasPersistentEntityFor`
+- `org.springframework.data.projection.EntityProjection`, 11 of 11: `findProperty`, `forEachRecursive`, `getActualDomainType`, `getActualMappedType`, `getDomainType`, `getMappedType`, `isClosedProjection`, `isProjection`, `iterator`, `nonProjecting`, `projecting`
 - `org.springframework.data.repository.ListPagingAndSortingRepository`, 1 of 1: `findAll`
 - `org.springframework.data.repository.PagingAndSortingRepository`, 1 of 1: `findAll`
 - `org.springframework.data.repository.core.support.RepositoryFactoryBeanSupport` (Dart `InvocationHandlerFactory`), 25 of 25: `addRepositoryFactoryCustomizer`, `afterPropertiesSet`, `createDefaultEvaluationContextProvider`, `createRepositoryFactory`, `getEntityInformation`, `getObject`, `getObjectType`, `getPersistentEntity`, `getQueryMethods`, `getRepositoryFragmentsContributor`, `getRepositoryInformation`, `setApplicationEventPublisher`, `setBeanClassLoader`, `setBeanFactory`, `setCustomImplementation`, `setEnvironment`, `setEvaluationContextProvider`, `setExposeMetadata`, `setLazyInit`, `setMappingContext`, `setNamedQueries`, `setQueryLookupStrategyKey`, `setRepositoryBaseClass`, `setRepositoryFragments`, `setRepositoryFragmentsFunction`
@@ -211,7 +212,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.data.repository.query.parser.Part$Type` (Dart `PartType`), 12 of 32: `AFTER`, `ALL_KEYWORDS`, `BEFORE`, `EXISTS`, `IS_EMPTY`, `IS_NOT_EMPTY`, `NEAR`, `REGEX`, `WITHIN`, `extractProperty`, `fromProperty`, `getNumberOfArguments`
 - `org.springframework.data.repository.query.parser.PartTree`, 8 of 11: `getMaxResults`, `getResultLimit`, `isCountProjection`, `isDelete`, `isDistinct`, `isExistsProjection`, `isLimiting`, `iterator`
 - `org.springframework.data.repository.query.parser.PartTree$OrPart` (Dart `OrPart`), 1 of 1: `iterator`
-- `org.springframework.data.spel.EvaluationContextProvider` (Dart `QueryExpressionContext`), 2 of 2: `DEFAULT`, `getEvaluationContext`
+- `org.springframework.data.spel.EvaluationContextProvider` (Dart `QueryExpressionContext`), 1 of 2: `DEFAULT`
 - `org.springframework.data.support.PersistableIsNewStrategy` (Dart `IsNewStrategy`), 1 of 2: `INSTANCE`
 - `org.springframework.data.web.PageableArgumentResolver` (Dart `WebPaging`), 1 of 1: `resolveArgument`
 - `org.springframework.data.web.PageableDefault`, 1 of 5: `value`
