@@ -225,7 +225,12 @@ next login may need no password; that is the usual logout of a mobile
 app. When the secure storage cannot delete the stored login, `logout()`
 still logs the user out of the running app (the context cleared, the
 event published) and then throws the storage's error, so the app can
-tell the user the device still holds the login.
+tell the user the device still holds the login. When the secure storage
+cannot read the login record (a file Windows does not decrypt, a keyring
+locked on Linux), `logout()` deletes it unread, with the stored tokens
+and the DPoP key, so the login does not come back at the next start; it
+logs a warning, and skips what needs the record: the tokens are not
+revoked at the provider, and `endSession` opens no window.
 `logout(endSession: true)` also ends the provider's session in the
 login window (OpenID Connect RP-initiated logout, with the ID token as
 `id_token_hint`): for "switch account"; iOS and macOS announce that
@@ -836,8 +841,9 @@ as after a local user's password reset by an administrator (readable
 again once the password is set back) or while a domain controller is out
 of reach; a profile not loaded yet and low memory pass too. A file of
 another user or another computer gets the same code, so it is kept as
-well: writing its key replaces it (a new login does), deleting it
-removes it.
+well: writing its key replaces it (a new login does: the login record,
+the tokens and the DPoP key), deleting it removes it (a logout deletes
+an unreadable login record unread).
 
 | Property | Default | Meaning |
 |---|---|---|
@@ -1186,14 +1192,18 @@ key, and the refresh token, bound to the old key, is refused: the user
 logs in again.
 
 **A desktop key the store cannot read now** (a keyring locked on Linux,
-a file Windows cannot decrypt now) is never replaced: a new key would
-leave the stored tokens bound to one the app no longer uses. The proof
-that needed it fails with the store's `PlatformSecretStoreException`,
-with a warning, and the next proof reads the key again; `restore()`
-does not restore the user this time. A key that never reads again (a
-file of another Windows computer) fails every proof, the login's
-included, until it is deleted with `PlatformDPoPKey.delete()`; the next
-login then makes a new one.
+a file Windows cannot decrypt now) is never replaced by a proof, a
+refresh or `restore()`: a new key would leave the stored tokens bound to
+one the app no longer uses. The proof that needed it fails with the
+store's `PlatformSecretStoreException`, with a warning, and the next
+proof reads the key again; `restore()` does not restore the user this
+time. Only an explicit login replaces it: before the user goes to the
+provider, a registration that uses DPoP loads the key with
+`PlatformDPoPKey.loadOrReplace()`, which deletes a key the store cannot
+give and makes a new one, with a warning that names the store's error
+(the Windows error code, never the key). So a key that never reads
+again (the profile moved to another Windows computer) fails the API
+calls until the user logs in again, and that login works.
 
 **Logout.** `logout()` deletes the key after revoking and forgetting the
 tokens; the next login makes a new one. RFC 9449 lets a key live across

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:spring_boot_starter_flutter_security/src/dpop/stored_dpop_key.dart';
+import 'package:spring_boot_starter_flutter_security/src/secret_store/store_failure.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart';
 
 const _log = SpringLog('spring.security.oauth2.client');
@@ -19,11 +20,12 @@ const _log = SpringLog('spring.security.oauth2.client');
 /// valid key is replaced by a new key: tokens bound to the old one are
 /// then refused, and the user logs in again. A value the store cannot
 /// read now (it throws: a keyring locked on Linux, a file Windows cannot
-/// decrypt now) is never replaced: [load] fails with the store's
-/// exception, with a warning, and a later call reads it again, so the
-/// tokens bound to it stay usable. A key that never reads again (a file
-/// of another Windows computer) fails every proof until it is deleted
-/// ([delete], or [SecretStore.deleteAll]).
+/// decrypt now) is never replaced by a proof, a restore or a refresh:
+/// [load] fails with the store's exception, with a warning, and a later
+/// call reads it again, so the tokens bound to it stay usable. Only an
+/// explicit login replaces it ([loadOrReplace]): a key that never reads
+/// again (the profile moved to another Windows computer) fails every
+/// proof until the user logs in again, and that login makes a new key.
 ///
 /// Applications rarely create one: the package's `PlatformDPoPKey` bean
 /// uses it on Windows and Linux. An app on another store (its own
@@ -74,19 +76,34 @@ final class SecretStoreDPoPKey implements StoredDPoPKey {
       (_key ?? (throw StateError('The DPoP key is not loaded yet'))).publicJwk;
 
   @override
-  Future<void> load() =>
-      _key != null ? Future.value() : _loading.run(_readOrCreate);
+  Future<void> load() => _key != null
+      ? Future.value()
+      : _loading.run(() => _readOrCreate(replaceUnreadable: false));
 
-  Future<void> _readOrCreate() async {
-    final String? stored;
+  @override
+  Future<void> loadOrReplace() => _key != null
+      ? Future.value()
+      : _loading.run(() => _readOrCreate(replaceUnreadable: true));
+
+  Future<void> _readOrCreate({required bool replaceUnreadable}) async {
+    String? stored;
     try {
       stored = await secretStore.read(key);
     } on Exception catch (e) {
+      if (!replaceUnreadable) {
+        _log.warning(
+          'The stored DPoP key cannot be read now (${storeFailure(e)}); it '
+          'is kept, and read again at its next use',
+        );
+        rethrow;
+      }
       _log.warning(
-        'The stored DPoP key cannot be read now (${e.runtimeType}); it is '
-        'kept, and read again at its next use',
+        'The stored DPoP key cannot be read (${storeFailure(e)}); the login '
+        'deletes it and makes a new one, so the tokens bound to it can no '
+        'longer be used',
       );
-      rethrow;
+      await secretStore.delete(key);
+      stored = null;
     }
     if (stored != null) {
       try {

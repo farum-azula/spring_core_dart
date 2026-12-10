@@ -222,8 +222,7 @@ final class _LockedStore implements SecretStore {
   @override
   Future<String?> read(String key) async =>
       throw const PlatformSecretStoreException(
-        'CryptUnprotectData failed (Windows error 14); the value is kept '
-        'for a later read',
+        'CryptUnprotectData failed (Windows error 14)',
         code: 'dpapi',
       );
 

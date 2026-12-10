@@ -321,6 +321,7 @@ Future<ClientRegistration> registration(
   FakeProvider provider, {
   Set<String> scopes = const {'openid', 'profile', 'email'},
   String redirectUri = 'http://127.0.0.1/callback',
+  DPoPMode dpop = DPoPMode.auto,
 }) async =>
     (await ClientRegistrations.fromIssuerLocation(
           issuer,
@@ -332,6 +333,7 @@ Future<ClientRegistration> registration(
         .clientAuthenticationMethod(ClientAuthenticationMethod.none)
         .scope(scopes)
         .redirectUri(redirectUri)
+        .dpop(dpop)
         .build();
 
 /// Everything a NativeOAuth2LoginService needs, on the fake provider.
@@ -341,9 +343,10 @@ final class LoginFixture {
   static Future<LoginFixture> create({
     FakeProvider? provider,
     Set<String> scopes = const {'openid', 'profile', 'email'},
+    DPoPMode dpop = DPoPMode.auto,
   }) async {
     final fake = provider ?? FakeProvider();
-    final reg = await registration(fake, scopes: scopes);
+    final reg = await registration(fake, scopes: scopes, dpop: dpop);
     return LoginFixture._(
       fake,
       InMemoryClientRegistrationRepository([reg]),

@@ -117,6 +117,11 @@ final class MethodChannelDPoPKey implements StoredDPoPKey {
   @override
   Future<void> load() => _jwk != null ? Future.value() : _loading.run(_load);
 
+  /// [load]: the platform never hands the key out to be decrypted, so
+  /// there is nothing to replace; a key that is gone is made anew there.
+  @override
+  Future<void> loadOrReplace() => load();
+
   Future<void> _load() async {
     final answer = await _call<Map<Object?, Object?>>('dpopPublicJwk');
     final publicKey = answer?['publicKey'];

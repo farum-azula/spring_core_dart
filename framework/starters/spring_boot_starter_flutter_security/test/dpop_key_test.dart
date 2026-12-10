@@ -400,6 +400,51 @@ void main() {
       );
     });
 
+    test('loadOrReplace replaces a stored key the store cannot read, with '
+        'a warning naming the Windows error; load never does', () async {
+      final store = InMemorySecretStore();
+      final first = SecretStoreDPoPKey(store);
+      await first.load();
+      final stored = await store.read('oauth2.dpop-key');
+      final private = (jsonDecode(stored!) as Map<String, Object?>)['d']!;
+      final logs = <SpringLogRecord>[];
+      final previousHandler = SpringLog.handler;
+      SpringLog.handler = logs.add;
+      addTearDown(() => SpringLog.handler = previousHandler);
+      final key = SecretStoreDPoPKey(_LockedStore(store));
+
+      await expectLater(
+        key.load(),
+        throwsA(isA<PlatformSecretStoreException>()),
+      );
+      expect(await store.read('oauth2.dpop-key'), stored);
+
+      await key.loadOrReplace();
+      final replaced = await store.read('oauth2.dpop-key');
+      expect(replaced, isNot(stored));
+      expect(
+        SoftwareDPoPKey.fromJwk(
+          jsonDecode(replaced!) as Map<String, Object?>,
+        ).thumbprint,
+        allOf(
+          JwkThumbprint.of(key.publicJwk),
+          isNot(JwkThumbprint.of(first.publicJwk)),
+        ),
+      );
+      final warning = logs
+          .where((r) => r.level == SpringLogLevel.warning)
+          .last
+          .message;
+      expect(
+        warning,
+        allOf(
+          contains('Windows error 0x8009000B'),
+          contains('deletes it and makes a new one'),
+          isNot(contains(private as String)),
+        ),
+      );
+    });
+
     test('delete removes it; the next use makes a new key', () async {
       final store = InMemorySecretStore();
       final key = SecretStoreDPoPKey(store);
@@ -579,6 +624,66 @@ void main() {
     });
   });
 
+  group('login', () {
+    test('replaces a desktop key the store cannot decrypt any more, so the '
+        'login works again', () async {
+      on(TargetPlatform.windows);
+      final fixture = await LoginFixture.create(dpop: DPoPMode.enabled);
+      final old = SecretStoreDPoPKey(fixture.store);
+      await old.load();
+      final stored = await fixture.store.read('oauth2.dpop-key');
+      final logs = <SpringLogRecord>[];
+      final previousHandler = SpringLog.handler;
+      SpringLog.handler = logs.add;
+      addTearDown(() => SpringLog.handler = previousHandler);
+      final locked = _LockedStore(
+        fixture.store,
+        only: {SecretStoreDPoPKey.defaultKey},
+      );
+      final dPoPKey = PlatformDPoPKey(locked);
+      final service = fixture.service(dPoPKey: dPoPKey);
+
+      // A proof and a restore never replace it.
+      await expectLater(
+        DPoPProofBuilder(
+          dPoPKey,
+        ).build(method: 'GET', url: Uri.parse('https://api.test/')),
+        throwsA(isA<PlatformSecretStoreException>()),
+      );
+      expect(await service.restore(), isNull);
+      expect(await fixture.store.read('oauth2.dpop-key'), stored);
+
+      await service.login('keycloak');
+
+      expect(service.isLoggedIn, isTrue);
+      expect(dPoPKey.storage, DPoPKeyStorage.secretStore);
+      expect(
+        JwkThumbprint.of(dPoPKey.publicJwk),
+        isNot(JwkThumbprint.of(old.publicJwk)),
+      );
+      expect(await fixture.store.read('oauth2.dpop-key'), isNot(stored));
+      expect(
+        logs
+            .where((r) => r.level == SpringLogLevel.warning)
+            .map((r) => r.message),
+        contains(
+          allOf(
+            contains('Windows error 0x8009000B'),
+            contains('the login deletes it'),
+          ),
+        ),
+      );
+    });
+
+    test('a registration without DPoP leaves the key alone', () async {
+      on(TargetPlatform.windows);
+      final fixture = await LoginFixture.create(dpop: DPoPMode.disabled);
+      final service = fixture.service(dPoPKey: PlatformDPoPKey(fixture.store));
+      await service.login('keycloak');
+      expect(await fixture.store.read('oauth2.dpop-key'), isNull);
+    });
+  });
+
   group('logout', () {
     test('deletes the DPoP key, so the next login gets a new one', () async {
       final platform = FakePlatformKey()..install();
@@ -699,18 +804,20 @@ void main() {
   });
 }
 
-/// A store that cannot give a value while [locked], as a keyring locked on
-/// Linux or a file DPAPI cannot decrypt now: reads throw.
+/// A store that cannot give a value while [locked] (the values of the
+/// keys [only] names, when given), as a keyring locked on Linux or a file
+/// DPAPI cannot decrypt now: reads throw.
 final class _LockedStore implements SecretStore {
-  _LockedStore(this.inner);
+  _LockedStore(this.inner, {this.only});
   final SecretStore inner;
+  final Set<String>? only;
   bool locked = true;
 
   @override
-  Future<String?> read(String key) async => locked
+  Future<String?> read(String key) async =>
+      locked && (only?.contains(key) ?? true)
       ? throw const PlatformSecretStoreException(
-          'CryptUnprotectData failed (Windows error 0x8009000B); the value '
-          'is kept for a later read',
+          'CryptUnprotectData failed (Windows error 0x8009000B)',
           code: 'dpapi',
         )
       : inner.read(key);

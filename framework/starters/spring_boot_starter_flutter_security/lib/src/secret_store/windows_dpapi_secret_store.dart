@@ -551,8 +551,7 @@ final class WindowsDpapiSecretStore implements SecretStore {
     final error = _windowsError(result.error);
     if (!neverDecryptable(result.error)) {
       throw PlatformSecretStoreException(
-        'CryptUnprotectData failed ($error); the value is kept for a later '
-        'read',
+        'CryptUnprotectData failed ($error)',
         code: 'dpapi',
       );
     }

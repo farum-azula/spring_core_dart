@@ -7,6 +7,7 @@ import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_resu
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_service.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_token_revocation_client.dart';
 import 'package:spring_boot_starter_flutter_security/src/login/secret_store_oauth2_authorized_client_service.dart';
+import 'package:spring_boot_starter_flutter_security/src/secret_store/store_failure.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart';
 
 const _log = SpringLog('spring.security.oauth2.client.login');
@@ -197,6 +198,13 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
   /// `login_hint=ada@example.com`, `kc_idp_hint=google`). A user logged
   /// in before is replaced.
   ///
+  /// When the registration uses DPoP, the [dPoPKey] is loaded before the
+  /// user goes to the provider ([PlatformDPoPKey.loadOrReplace]): a key
+  /// the [secretStore] cannot give any more (a Windows profile moved to
+  /// another computer) is deleted and a new one made, with a warning, so
+  /// the login works again. [restore], refreshes and API calls never
+  /// replace it.
+  ///
   /// Throws an [OAuth2AuthenticationException] when the login fails or
   /// is refused (its `error` says why), an
   /// [AuthorizationCancelledException] when the user closed the page, an
@@ -257,6 +265,7 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
         ),
       );
     }
+    await _loadLoginDPoPKey(registration);
     final redirectTemplate = expandRedirectUri(registration, baseUrl: baseUrl);
     OAuth2AuthorizationRequest? request;
     final redirected = await window.authorize(
@@ -366,6 +375,7 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
         OidcParameterNames.nonce: nonce,
       },
     );
+    await _loadLoginDPoPKey(registration);
     final credential = await sheet.signIn(
       scopes: registration.scopes,
       nonce: sha256Base64Url(nonce),
@@ -815,6 +825,14 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
   /// published) and the store's error is rethrown: the stored login may
   /// come back at the next [restore], so tell the user.
   ///
+  /// When the [secretStore] cannot read the login record (a file Windows
+  /// does not decrypt, a keyring locked on Linux), the logout deletes it
+  /// unread, with every stored token of the
+  /// `SecretStoreOAuth2AuthorizedClientService` and the [dPoPKey], so the
+  /// login never comes back at the next start. What needs the record is
+  /// skipped, and the warning says so: the tokens are not revoked at the
+  /// provider, and the provider's session is not ended.
+  ///
   /// Throws a [StateError] while a login or restore runs.
   @override
   Future<void> logout({bool endSession = false, Uri? postLogoutRedirectUri}) =>
@@ -826,7 +844,11 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
     ClientRegistration? registration;
     OAuth2AuthorizedClient? client;
     try {
-      session = await _readSession();
+      try {
+        session = await _readSession();
+      } on Exception catch (e) {
+        await _deleteUnreadRecord(e);
+      }
       if (session != null) {
         try {
           registration = await clientRegistrationRepository
@@ -843,35 +865,14 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
         if (registration != null && client != null) {
           await _revoke(registration, client);
         }
-        // Each step runs even when one before failed; the first error is
-        // rethrown once the user is logged out of the app.
-        Object? failure;
-        StackTrace? failureTrace;
-        Future<void> attempt(Future<void> Function() step) async {
-          try {
-            await step();
-          } on Object catch (e, trace) {
-            failure ??= e;
-            failureTrace ??= trace;
-          }
-        }
-
         final stored = session;
-        await attempt(
+        await _removeAtLogout([
           () => authorizedClientService.removeAuthorizedClient(
             stored.registrationId,
             stored.principalName,
           ),
-        );
-        await attempt(() => secretStore.delete(sessionKey));
-        await _rotateDPoPKey();
-        if (failure case final error?) {
-          _log.warning(
-            'The stored login could not be removed at logout '
-            '(${error.runtimeType}); it may come back at the next restore',
-          );
-          Error.throwWithStackTrace(error, failureTrace!);
-        }
+          () => secretStore.delete(sessionKey),
+        ]);
       }
     } finally {
       // Logged out of the running app whatever the store did: failing
@@ -886,6 +887,58 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
     final idToken = client?.idToken?.tokenValue ?? session?.idToken;
     if (endSession && registration != null && idToken != null) {
       await _endSession(registration, idToken, postLogoutRedirectUri);
+    }
+  }
+
+  // The DPoP key of a login, before the user goes to the provider: a key
+  // the store cannot give any more (a file DPAPI does not decrypt) is
+  // replaced, as the user logs in again; restore, refresh and proofs
+  // never replace it.
+  Future<void> _loadLoginDPoPKey(ClientRegistration registration) async {
+    final key = dPoPKey;
+    if (key != null && registration.usesDPoP(key)) {
+      await key.loadOrReplace();
+    }
+  }
+
+  // A logout whose login record the store cannot read: deleted unread,
+  // so that the login never comes back, with the stored tokens it named
+  // (unknown now: every stored token goes). Revocation and the provider's
+  // logout need its contents and are skipped.
+  Future<void> _deleteUnreadRecord(Exception error) async {
+    _log.warning(
+      'The record of the last login cannot be read (${storeFailure(error)}); '
+      'the logout deletes it unread with the stored tokens, and skips what '
+      'needs its contents: the tokens are not revoked at the provider and '
+      "the provider's session is not ended",
+    );
+    await _removeAtLogout([
+      () => secretStore.delete(sessionKey),
+      _removeStoredClients,
+    ]);
+  }
+
+  // Runs every step even when one before failed, deletes the DPoP key,
+  // then rethrows the first error (the user is logged out of the app
+  // whatever happens here).
+  Future<void> _removeAtLogout(List<Future<void> Function()> steps) async {
+    Object? failure;
+    StackTrace? failureTrace;
+    for (final step in steps) {
+      try {
+        await step();
+      } on Object catch (e, trace) {
+        failure ??= e;
+        failureTrace ??= trace;
+      }
+    }
+    await _rotateDPoPKey();
+    if (failure case final error?) {
+      _log.warning(
+        'The stored login could not be removed at logout '
+        '(${error.runtimeType}); it may come back at the next restore',
+      );
+      Error.throwWithStackTrace(error, failureTrace!);
     }
   }
 
@@ -1048,18 +1101,21 @@ class NativeOAuth2LoginService implements OAuth2LoginService {
         );
         return;
       }
-      for (final key in await secretStore.keys()) {
-        if (key.startsWith(
-          SecretStoreOAuth2AuthorizedClientService.keyPrefix,
-        )) {
-          await secretStore.delete(key);
-        }
-      }
+      await _removeStoredClients();
     } on Object catch (e) {
       _log.warning(
         'The tokens of the unreadable login record could not be removed '
         '(${e.runtimeType})',
       );
+    }
+  }
+
+  // Every stored client of the store, deleted unread.
+  Future<void> _removeStoredClients() async {
+    for (final key in await secretStore.keys()) {
+      if (key.startsWith(SecretStoreOAuth2AuthorizedClientService.keyPrefix)) {
+        await secretStore.delete(key);
+      }
     }
   }
 

@@ -39,6 +39,13 @@ abstract interface class StoredDPoPKey implements LoadableDPoPKey {
   /// Where the key is, once [load] completed; `null` before.
   DPoPKeyStorage? get storage;
 
+  /// Loads the key as [load] does, except that a stored key the store
+  /// cannot give (it throws) is deleted and a new key made, with a
+  /// warning. Only an explicit login calls it: the user logs in again, so
+  /// the tokens bound to the old key are of no use any more. Proofs,
+  /// restore and refresh call [load], which never replaces the key.
+  Future<void> loadOrReplace();
+
   /// Removes the key; the next [load] (the next proof) makes a new one.
   /// Tokens bound to the removed key can no longer be used.
   Future<void> delete();

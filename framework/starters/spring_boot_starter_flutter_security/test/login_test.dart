@@ -930,6 +930,81 @@ void main() {
       await expectLater(failing.logout(), throwsA(isA<StateError>()));
     });
 
+    test('a login record the store cannot read: deleted unread with the '
+        'stored tokens, logged out, and it never comes back', () async {
+      var locked = false;
+      final store = _UnreadableStore(
+        fixture.store,
+        (key) => locked && key == NativeOAuth2LoginService.sessionKey,
+      );
+      final service = fixture.service(secretStore: store);
+      final authentication = (await service.login('keycloak')).authentication;
+      final idToken = fixture.provider.lastIdToken;
+      final opened = fixture.window.opened.length;
+      fixture.events.clear();
+      locked = true;
+
+      await service.logout(endSession: true);
+
+      expect(service.isLoggedIn, isFalse);
+      expect(fixture.strategy.getContext().authentication, isNull);
+      final event = fixture.events.single as LogoutSuccessEvent;
+      expect(event.authentication, same(authentication));
+      expect(
+        await fixture.store.read(NativeOAuth2LoginService.sessionKey),
+        isNull,
+      );
+      expect(
+        (await fixture.store.keys()).where(
+          (key) => key.startsWith(
+            SecretStoreOAuth2AuthorizedClientService.keyPrefix,
+          ),
+        ),
+        isEmpty,
+      );
+      // What needs the record's contents is skipped.
+      expect(fixture.provider.revoked, isEmpty);
+      expect(fixture.window.opened, hasLength(opened));
+      final warning = logs
+          .atLevel(SpringLogLevel.warning)
+          .map((r) => r.message)
+          .singleWhere((m) => m.contains('record of the last login'));
+      expect(
+        warning,
+        allOf(
+          contains('Windows error 14'),
+          contains('deletes it unread'),
+          contains('not revoked'),
+          contains('session is not ended'),
+          isNot(contains(idToken!)),
+        ),
+      );
+      // The next start: nobody.
+      expect(await fixture.service().restore(), isNull);
+    });
+
+    test('a login record the store can neither read nor delete: logged out '
+        'all the same, the error rethrown', () async {
+      await login.login('keycloak');
+      final failing = fixture.service(
+        secretStore: _UndeletableStore(
+          _UnreadableStore(
+            fixture.store,
+            (key) => key == NativeOAuth2LoginService.sessionKey,
+          ),
+        ),
+      );
+      await expectLater(failing.logout(), throwsA(isA<StateError>()));
+      expect(failing.isLoggedIn, isFalse);
+      expect(
+        logs.atLevel(SpringLogLevel.warning).map((r) => r.message),
+        contains(
+          'The stored login could not be removed at logout (StateError); it '
+          'may come back at the next restore',
+        ),
+      );
+    });
+
     test('without a revocation endpoint nothing is revoked', () async {
       fixture = await LoginFixture.create(
         provider: FakeProvider()..revocation = false,
@@ -986,8 +1061,7 @@ final class _UnreadableStore implements SecretStore {
   @override
   Future<String?> read(String key) async => unreadable(key)
       ? throw const PlatformSecretStoreException(
-          'CryptUnprotectData failed (Windows error 14); the value is kept '
-          'for a later read',
+          'CryptUnprotectData failed (Windows error 14)',
           code: 'dpapi',
         )
       : inner.read(key);
@@ -1014,8 +1088,7 @@ final class _UnreadableKeyManager implements OAuth2AuthorizedClientManager {
   Future<OAuth2AuthorizedClient?> authorize(
     OAuth2AuthorizeRequest authorizeRequest,
   ) async => throw const PlatformSecretStoreException(
-    'CryptUnprotectData failed (Windows error 0x8009000B); the value is '
-    'kept for a later read',
+    'CryptUnprotectData failed (Windows error 0x8009000B)',
     code: 'dpapi',
   );
 }

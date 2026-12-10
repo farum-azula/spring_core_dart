@@ -121,10 +121,26 @@ class PlatformDPoPKey implements LoadableDPoPKey {
   /// Throws a [PlatformDPoPKeyException] when the platform fails. On
   /// Windows and Linux it throws the [SecretStore]'s exception when the
   /// store cannot give the stored key now (a keyring locked on Linux, a
-  /// file Windows cannot decrypt now): the key is kept, never replaced,
-  /// and the next call reads it again.
+  /// file Windows cannot decrypt now): the key is kept, never replaced
+  /// (only a login replaces it: [loadOrReplace]), and the next call
+  /// reads it again.
   @override
   Future<void> load() => _platform.load();
+
+  /// Loads the key as [load] does, except that on Windows and Linux a
+  /// stored key the [SecretStore] cannot give (a file DPAPI does not
+  /// decrypt: the profile moved to another computer, the user's password
+  /// reset by an administrator) is deleted and a new key made, with a
+  /// warning that names the store's error (never the key). The login of
+  /// `NativeOAuth2LoginService` calls it before the user goes to the
+  /// provider, when the registration uses DPoP: the user logs in again,
+  /// so the tokens bound to the old key are of no use any more. Proofs,
+  /// `restore()` and refreshes call [load], which never replaces the key.
+  /// On Android, iOS and macOS it is [load].
+  ///
+  /// Throws as [load] does, and the store's exception when the key can
+  /// be neither deleted nor written.
+  Future<void> loadOrReplace() => _platform.loadOrReplace();
 
   /// The raw `R || S` signature of [input] (the platform's DER signature
   /// converted).
