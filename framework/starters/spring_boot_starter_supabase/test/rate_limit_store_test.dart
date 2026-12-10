@@ -148,6 +148,20 @@ void main() {
           throwsStateError,
         );
       });
+      // A page that answered in place of the REST API is no answer: not
+      // the "wrong function" of a StateError.
+      final page = MockHttpTransport()
+        ..when(HttpMethod.post, '/rest/v1/rpc/rate_limit_acquire').respond(
+          200,
+          body: '<html><body>Sign in</body></html>',
+          headers: {'Content-Type': 'text/html'},
+        );
+      await appRunner(page, on).runAsync((context) async {
+        await expectLater(
+          context.getBean<RateLimitStore>().tryAcquire('k', _limit),
+          throwsA(isA<DataRetrievalFailureException>()),
+        );
+      });
     });
   });
 

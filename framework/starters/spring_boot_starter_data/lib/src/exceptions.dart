@@ -87,12 +87,24 @@ class DuplicateKeyException extends DataIntegrityViolationException {
   });
 }
 
+/// Data that was asked for could not be read: the store answered, and its
+/// answer is not the rows it gives (a page that answered in place of a REST
+/// API, a body cut short), or holds a number of rows other than the one
+/// expected ([IncorrectResultSizeDataAccessException]). Never read as "no
+/// row": the caller cannot tell what the store holds.
+///
+/// Spring (Java): `org.springframework.dao.DataRetrievalFailureException`.
+class DataRetrievalFailureException extends NonTransientDataAccessException {
+  /// A failure to read data, described by [message].
+  DataRetrievalFailureException(super.message, {super.cause, super.sql});
+}
+
 /// A query returned a number of results other than the one expected.
 ///
 /// Spring (Java):
 /// `org.springframework.dao.IncorrectResultSizeDataAccessException`.
 class IncorrectResultSizeDataAccessException
-    extends NonTransientDataAccessException {
+    extends DataRetrievalFailureException {
   /// [actualSize] results where [expectedSize] were expected.
   IncorrectResultSizeDataAccessException(
     this.expectedSize,

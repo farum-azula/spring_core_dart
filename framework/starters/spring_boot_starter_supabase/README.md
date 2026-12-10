@@ -746,9 +746,16 @@ SQL path:
 | status 500 and above | `DataAccessResourceFailureException` |
 | anything else (a filter or a body the API cannot read) | `InvalidDataAccessApiUsageException` |
 | no answer | `DataAccessResourceFailureException`; `QueryTimeoutException` for a timeout |
+| status 2xx with a body that is not rows: not JSON, no body, JSON of another shape (a page that answered in place of the REST API, a proxy's, a body cut short) | `DataRetrievalFailureException`, never "no row" |
 
 A row that was inserted but may not be read back (the policies allow the
 insert and not the select) is a `PermissionDeniedDataAccessException`.
+
+A database function (`@Procedure`, `callFunction`) of no result answers no
+body or `null`, which come back as no row; one of a scalar type answers its
+value (`42`, `"text"`, `[1, 2]`), which comes back as rows holding the value
+under the function's name. Only a body that is not JSON is a
+`DataRetrievalFailureException`.
 
 ### SQL: `spring.supabase.db.url`
 

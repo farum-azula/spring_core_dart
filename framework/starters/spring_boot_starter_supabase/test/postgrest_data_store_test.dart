@@ -475,6 +475,265 @@ void main() {
     });
   });
 
+  group('a successful answer that is not rows is a retrieval failure', () {
+    // A page that answered in place of the REST API, a proxy's, a body cut
+    // short. Read as "no row", a find said the row was not there, an
+    // insert that the policies hid it, an update that someone changed it.
+    const answers = <String, ({String? body, String? type})>{
+      'a page': (
+        body: '<!doctype html><html><body>Sign in</body></html>',
+        type: 'text/html',
+      ),
+      'JSON cut short': (
+        body: '[{"id": 1, "title": "Private plan"',
+        type: 'application/json',
+      ),
+      'a number': (body: '42', type: 'application/json'),
+      'a string': (body: '"text"', type: 'application/json'),
+      'true or false': (body: 'true', type: 'application/json'),
+      'null': (body: 'null', type: 'application/json'),
+      'an array of numbers': (body: '[1, 2]', type: 'application/json'),
+      'a row and a number': (body: '[{"id": 1}, 5]', type: 'application/json'),
+      'no body': (body: null, type: null),
+    };
+
+    void answerEverything(({String? body, String? type}) answer) {
+      for (final method in [
+        HttpMethod.get,
+        HttpMethod.post,
+        HttpMethod.patch,
+        HttpMethod.delete,
+      ]) {
+        transport
+            .when(method, '/rest/v1/todos')
+            .respond(
+              200,
+              body: answer.body,
+              headers: {'Content-Type': ?answer.type},
+            );
+      }
+    }
+
+    for (final MapEntry(key: name, value: answer) in answers.entries) {
+      test('$name, whatever the call', () async {
+        answerEverything(answer);
+        await withTodos((todos) async {
+          Todo versioned() => Todo(title: 'x', listId: 'l1', id: 9, version: 2);
+          final calls = <String, Future<Object?> Function()>{
+            'findById': () => todos.findById(1),
+            'findAll': todos.findAll,
+            'existsById': () => todos.existsById(1),
+            'a derived find': () => todos.findByDoneOrderByCreatedAtDesc(false),
+            'findAllById': () => todos.findAllById([1, 2]),
+            'a page': () => todos.findByListId('l1', PageRequest.of(0, 10)),
+            'an insert': () => todos.save(Todo(title: 'x', listId: 'l1')),
+            'an update': () => todos.save(versioned()),
+            'deleteById': () => todos.deleteById(1),
+            'a delete of a version': () => todos.delete(versioned()),
+            'deleteAll': todos.deleteAll,
+          };
+          for (final MapEntry(key: call, value: run) in calls.entries) {
+            await expectLater(
+              run(),
+              throwsA(isA<DataRetrievalFailureException>()),
+              reason: call,
+            );
+          }
+        });
+      });
+    }
+
+    Future<DataRetrievalFailureException> failureOf(
+      ({String? body, String? type}) answer,
+    ) async {
+      answerEverything(answer);
+      DataRetrievalFailureException? failure;
+      await withTodos((todos) async {
+        try {
+          await todos.findAll();
+        } on DataRetrievalFailureException catch (error) {
+          failure = error;
+        }
+      });
+      return failure!;
+    }
+
+    test('a page: the message says what it is, not what it says', () async {
+      final failure = await failureOf(answers['a page']!);
+      expect(
+        failure.message,
+        'todos: the REST API answered 200 with a body that is not JSON '
+        '(text/html, 48 bytes), which is no answer of PostgREST: a page '
+        "that answered in its place (is spring.supabase.url the project's "
+        'URL? a proxy between?) or a body cut short',
+      );
+      expect(failure.toString(), isNot(contains('Sign in')));
+    });
+
+    test('JSON cut short: no value of its rows in the message', () async {
+      final failure = await failureOf(answers['JSON cut short']!);
+      expect(
+        failure.message,
+        startsWith(
+          'todos: the REST API answered 200 with a body that is not JSON '
+          '(application/json, 34 bytes)',
+        ),
+      );
+      expect(failure.toString(), isNot(contains('Private plan')));
+    });
+
+    test('JSON of another shape: the message names its kind', () async {
+      expect(
+        (await failureOf(answers['a row and a number']!)).message,
+        startsWith(
+          'todos: the REST API answered 200 with an array holding a number '
+          'where it gives rows',
+        ),
+      );
+    });
+
+    test('no body: the message says so', () async {
+      expect(
+        (await failureOf(answers['no body']!)).message,
+        startsWith(
+          'todos: the REST API answered 200 with no body where it gives rows',
+        ),
+      );
+    });
+
+    test('an update is not retried: the write may have been made', () async {
+      answerEverything(answers['a page']!);
+      await withTodos((todos) async {
+        await expectLater(
+          todos.save(Todo(title: 'x', listId: 'l1', id: 9, version: 2)),
+          throwsA(
+            allOf(
+              isA<DataRetrievalFailureException>(),
+              isNot(isA<TransientDataAccessException>()),
+            ),
+          ),
+        );
+      });
+    });
+
+    test('an empty array is still no row', () async {
+      transport.when(HttpMethod.get, '/rest/v1/todos').respond(200, json: []);
+      await withTodos((todos) async {
+        expect(await todos.findById(1), isNull);
+        expect(await todos.existsById(1), isFalse);
+        expect(await todos.findAll(), isEmpty);
+      });
+    });
+
+    test('one object is still one row', () async {
+      transport
+          .when(HttpMethod.get, '/rest/v1/todos')
+          .respond(200, json: _row(1, 'Buy milk'));
+      await withTodos((todos) async {
+        expect((await todos.findById(1))?.title, 'Buy milk');
+      });
+    });
+  });
+
+  group('a database function answers its result', () {
+    Future<List<Map<String, Object?>>> call() async {
+      late List<Map<String, Object?>> rows;
+      await appRunner(transport).runAsync((context) async {
+        expect(context.startupFailure, isNull);
+        rows = await context.getBean<PostgrestDataStore>().callFunction(
+          'restock',
+          const {},
+        );
+      });
+      return rows;
+    }
+
+    for (final (status, body, rows) in <(int, String?, Object)>[
+      (204, null, <Object>[]),
+      (200, 'null', <Object>[]),
+      (
+        200,
+        '42',
+        [
+          {'restock': 42},
+        ],
+      ),
+      (
+        200,
+        '"text"',
+        [
+          {'restock': 'text'},
+        ],
+      ),
+      (
+        200,
+        'true',
+        [
+          {'restock': true},
+        ],
+      ),
+      (
+        200,
+        '[1, 2]',
+        [
+          {'restock': 1},
+          {'restock': 2},
+        ],
+      ),
+      (
+        200,
+        '{"left": 3}',
+        [
+          {'left': 3},
+        ],
+      ),
+      (
+        200,
+        '[{"left": 3}]',
+        [
+          {'left': 3},
+        ],
+      ),
+    ]) {
+      test('$status ${body ?? 'with no body'}', () async {
+        transport
+            .when(HttpMethod.post, '/rest/v1/rpc/restock')
+            .respond(
+              status,
+              body: body,
+              headers: {if (body != null) 'Content-Type': 'application/json'},
+            );
+        expect(await call(), rows);
+      });
+    }
+
+    for (final (name, body, type) in [
+      ('a page', '<html><body>Sign in</body></html>', 'text/html'),
+      ('JSON cut short', '[{"left": 3', 'application/json'),
+    ]) {
+      test('$name is a retrieval failure', () async {
+        transport
+            .when(HttpMethod.post, '/rest/v1/rpc/restock')
+            .respond(200, body: body, headers: {'Content-Type': type});
+        await expectLater(
+          call(),
+          throwsA(
+            isA<DataRetrievalFailureException>()
+                .having(
+                  (e) => e.message,
+                  'message',
+                  startsWith(
+                    'function restock: the REST API answered 200 with a body '
+                    'that is not JSON ($type, ',
+                  ),
+                )
+                .having((e) => e.message, 'message', isNot(contains('Sign'))),
+          ),
+        );
+      });
+    }
+  });
+
   test('the calls are made as the caller says', () async {
     transport.when(HttpMethod.get, '/rest/v1/todos').respond(200, json: []);
     await appRunner(transport).runAsync((context) async {

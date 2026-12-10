@@ -49,6 +49,11 @@ typedef PostgrestChanges = Stream<PostgrestRowChange> Function({
 ///   together, in a transaction, which one request per call cannot give.
 /// - `@Version` works: an update names the version it read, and no row
 ///   updated is an `OptimisticLockingFailureException`.
+/// - A successful answer that is not rows (a body that is not JSON, no
+///   body, JSON of another shape: a page that answered in place of the
+///   REST API, a body cut short) is a `DataRetrievalFailureException`,
+///   never "no row": a find does not return null for it, nor an update
+///   say someone else changed the row.
 /// - A derived find that returns a class of the application instead of
 ///   the entity (a DTO projection, [findProjected]) asks only for what
 ///   the class takes: its columns, and the children of a collection it
@@ -548,7 +553,9 @@ final class PostgrestDataStore
       ),
       'function $name',
     );
-    return switch (_decode(response)) {
+    // A function of no result answers no body or null, one of a scalar
+    // type its value: each is a result. A body that is not JSON is not.
+    return switch (_answer(response, 'function $name')) {
       null => const [],
       final Map<String, Object?> row => [row],
       final List<Object?> list => [
@@ -1070,14 +1077,7 @@ final class PostgrestDataStore
       json: json,
       prefer: representation ? 'return=representation' : null,
     );
-    return switch (_decode(response)) {
-      final List<Object?> list => [
-        for (final row in list)
-          if (row is Map<String, Object?>) row,
-      ],
-      final Map<String, Object?> row => [row],
-      _ => const [],
-    };
+    return _rowsOf(response, entity.tableName);
   }
 
   Future<HttpResponse> _send(
@@ -1120,6 +1120,8 @@ final class PostgrestDataStore
     }
   }
 
+  // The body of an error as JSON, null when it is not: an error is read
+  // leniently, for its message.
   static Object? _decode(HttpResponse response) {
     if (response.bodyBytes.isEmpty) {
       return null;
@@ -1130,6 +1132,80 @@ final class PostgrestDataStore
       return null;
     }
   }
+
+  // The JSON of a successful answer, null for an empty body. A body that is
+  // not JSON is no answer of PostgREST, never "nothing".
+  static Object? _answer(HttpResponse response, String what) {
+    if (response.bodyBytes.isEmpty) {
+      return null;
+    }
+    try {
+      return jsonDecode(response.bodyText);
+    } on FormatException {
+      final type = response.headers.contentType ?? 'no Content-Type';
+      throw _unreadable(
+        response,
+        what,
+        'a body that is not JSON ($type, ${response.bodyBytes.length} bytes)',
+      );
+    }
+  }
+
+  // The rows of a successful answer: PostgREST answers rows as a JSON array
+  // of objects, or one object. Anything else, an empty body included, is
+  // not an answer of it: read as "no row", a find would say the row is not
+  // there, an insert that the row is hidden from its caller, an update
+  // that someone else changed it.
+  static List<Map<String, Object?>> _rowsOf(
+    HttpResponse response,
+    String what,
+  ) {
+    if (response.bodyBytes.isEmpty) {
+      throw _unreadable(response, what, 'no body where it gives rows');
+    }
+    return switch (_answer(response, what)) {
+      final List<Object?> list => [
+        for (final row in list)
+          if (row is Map<String, Object?>)
+            row
+          else
+            throw _unreadable(
+              response,
+              what,
+              'an array holding ${_kindOf(row)} where it gives rows',
+            ),
+      ],
+      final Map<String, Object?> row => [row],
+      final other => throw _unreadable(
+        response,
+        what,
+        '${_kindOf(other)} where it gives rows',
+      ),
+    };
+  }
+
+  // The failure of a successful answer that cannot be read. The message
+  // names what the body is, never what it holds: a body cut short may hold
+  // rows, and messages end up in logs.
+  static DataRetrievalFailureException _unreadable(
+    HttpResponse response,
+    String what,
+    String answered,
+  ) => DataRetrievalFailureException(
+    '$what: the REST API answered ${response.statusCode.value} with '
+    '$answered, which is no answer of PostgREST: a page that answered in '
+    "its place (is spring.supabase.url the project's URL? a proxy "
+    'between?) or a body cut short',
+  );
+
+  static String _kindOf(Object? json) => switch (json) {
+    null => 'null',
+    bool() => 'true or false',
+    num() => 'a number',
+    String() => 'a string',
+    List() => 'an array',
+    _ => 'an object',
+  };
 
   // The response when it succeeded, else the data starter's exception of
   // its failure.
