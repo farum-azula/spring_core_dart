@@ -109,6 +109,7 @@ export 'src/properties/flutter_security_properties.dart';
 export 'src/screens/brand_buttons.dart' hide BrandButton;
 export 'src/screens/login_design.dart' show LoginDesign;
 export 'src/screens/login_form.dart' hide PlainLoginButton;
+export 'src/screens/login_form_result.dart';
 export 'src/screens/oauth2_login_button.dart';
 export 'src/secret_store/platform_secret_store.dart';
 export 'src/secret_store/secret_template.dart';

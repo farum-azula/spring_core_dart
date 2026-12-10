@@ -26,15 +26,17 @@ class _LoginPageState extends SpringState<LoginPage, (SupabaseAuth,)> {
   bool _signUp = false;
   String? _notice;
 
-  Future<Authentication?> _authenticate(String email, String password) async {
+  Future<LoginFormResult> _authenticate(String email, String password) async {
     final (auth,) = beans;
     setState(() => _notice = null);
     if (!_signUp) {
-      return auth.signInWithPassword(email: email, password: password);
+      return LoginFormCompleted(
+        await auth.signInWithPassword(email: email, password: password),
+      );
     }
     switch (await auth.signUp(email: email, password: password)) {
       case final SupabaseAuthenticationToken signedIn:
-        return signedIn;
+        return LoginFormCompleted(signedIn);
       case SupabaseConfirmationRequired():
         // A project that confirms addresses signs nobody in yet.
         if (mounted) {
@@ -43,7 +45,7 @@ class _LoginPageState extends SpringState<LoginPage, (SupabaseAuth,)> {
             _signUp = false;
           });
         }
-        return null;
+        return const LoginFormPending();
     }
   }
 

@@ -639,14 +639,16 @@ void main() {
       tester,
     ) async {
       final calls = <(String, String)>[];
-      Authentication? succeeded = TestingAuthenticationToken('x', null);
+      Authentication? succeeded;
       await tester.pumpWidget(
         spring(
           _material(
             LoginForm(
               authenticate: (username, password) async {
                 calls.add((username, password));
-                return null;
+                return LoginFormCompleted(
+                  TestingAuthenticationToken('x', null),
+                );
               },
               onSuccess: (user) => succeeded = user,
             ),
@@ -660,9 +662,48 @@ void main() {
 
       expect(calls, [('ada', 'secret')]);
       expect(manager.requests, isEmpty);
-      expect(succeeded, isNull);
+      expect(succeeded?.name, 'x');
       expect(SecurityContextHolder.getContext().authentication, isNull);
       expect(events.received, isEmpty);
+    });
+
+    testWidgets('a pending login calls no onSuccess or onError, shows no '
+        'error, and the button can be pressed again', (tester) async {
+      var calls = 0;
+      var succeeded = 0;
+      await tester.pumpWidget(
+        spring(
+          _material(
+            LoginForm(
+              authenticate: (username, password) async {
+                calls++;
+                return const LoginFormPending();
+              },
+              onSuccess: (_) => succeeded++,
+              onError: (error) => fail('$error'),
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(_field('User name'), 'ada');
+      await tester.enterText(_field('Password'), 'secret');
+      await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+      await tester.pumpAndSettle();
+
+      expect(calls, 1);
+      expect(succeeded, 0);
+      expect(find.text('Wrong user name or password'), findsNothing);
+      expect(
+        find.text('The login could not be checked. Try again later.'),
+        findsNothing,
+      );
+      expect(SecurityContextHolder.getContext().authentication, isNull);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+      await tester.pumpAndSettle();
+      expect(calls, 2);
+      expect(succeeded, 0);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('in a CupertinoApp: Cupertino fields and button', (

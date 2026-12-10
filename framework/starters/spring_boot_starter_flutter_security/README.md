@@ -1393,7 +1393,7 @@ progress and the fields are locked. A success puts the user into the
 `SecurityContextHolder` (so `PrincipalNotifier`, `PrincipalBuilder` and
 `@PreAuthorize` see them), publishes an
 `InteractiveAuthenticationSuccessEvent`, tells the password manager to
-save the login and calls `onSuccess`. A failure clears the password,
+save the login and calls `onSuccess` with the user. A failure clears the password,
 shows an error and calls `onError`:
 
 - a wrong name or password, an unknown user and a refused account
@@ -1408,6 +1408,60 @@ managers fill and save them), the password is obscured with a show /
 hide control, nothing is logged. `authenticate:` replaces the manager
 for an app whose own service logs in (the form then sets no context and
 publishes nothing), `authenticationManager:` names another manager.
+
+`authenticate:` returns a `LoginFormResult`, a sealed class of two: a
+`LoginFormCompleted` with the user's authentication (then `onSuccess`
+runs), or a `LoginFormPending` when nobody is logged in yet, such as a
+sign-up that waits for the email's confirmation. A pending form is ready
+again, with no `onSuccess`, no `onError` and no error shown; the app's
+own function shows whatever notice it wants:
+
+```dart
+class SignUpPage extends StatefulWidget {
+  const SignUpPage({super.key, required this.accounts});
+
+  final AccountService accounts;
+
+  @override
+  State<SignUpPage> createState() => _SignUpPageState();
+}
+
+class _SignUpPageState extends State<SignUpPage> {
+  String? _notice;
+
+  Future<LoginFormResult> _signUp(String email, String password) async {
+    final account = await widget.accounts.signUp(email, password);
+    if (account.confirmed) {
+      return LoginFormCompleted(account.authentication);
+    }
+    setState(() => _notice = 'Open the link we sent to $email, then sign in.');
+    return const LoginFormPending();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      LoginForm(
+        usernameLabel: 'Email',
+        authenticate: _signUp,
+        onSuccess: (_) => Navigator.of(context).pop(),
+      ),
+      if (_notice case final notice?) Text(notice),
+    ],
+  );
+}
+
+abstract interface class AccountService {
+  Future<Account> signUp(String email, String password);
+}
+
+class Account {
+  const Account(this.authentication, {required this.confirmed});
+
+  final Authentication authentication;
+  final bool confirmed;
+}
+```
 
 Customise it with the theme, then with builders: `fieldBuilder` (gets a
 `LoginFormField`: the controller, focus, label, error, obscuring and

@@ -2,12 +2,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 import 'package:spring_boot_starter_flutter_security/src/screens/login_design.dart';
+import 'package:spring_boot_starter_flutter_security/src/screens/login_form_result.dart';
 import 'package:spring_boot_starter_oauth2_client/spring_boot_starter_oauth2_client.dart'
     hide Banner;
 
-/// Logs a user name and password in; the result is the authenticated
-/// user (`null` when the code that logged in keeps it to itself).
-typedef LoginFormAuthenticate = Future<Authentication?> Function(
+/// Logs a user name and password in: the user logged in
+/// ([LoginFormCompleted]), or nobody yet ([LoginFormPending]).
+typedef LoginFormAuthenticate = Future<LoginFormResult> Function(
   String username,
   String password,
 );
@@ -146,7 +147,10 @@ final class LoginFormSubmitButton {
 /// 3. on success puts the result into the `SecurityContextHolder` (so
 ///    `PrincipalNotifier`, `PrincipalBuilder` and `@PreAuthorize` see the
 ///    user), publishes an `InteractiveAuthenticationSuccessEvent`, tells
-///    password managers to save the login, and calls [onSuccess];
+///    password managers to save the login, and calls [onSuccess] with the
+///    user; an [authenticate] that ends with a [LoginFormPending] (nobody
+///    is logged in yet) tells the password managers too, but calls no
+///    [onSuccess]: the form is ready again;
 /// 4. on failure shows an error and calls [onError]: a wrong name or
 ///    password, an unknown user and a refused account
 ///    (`BadCredentialsException`, `UsernameNotFoundException`,
@@ -220,9 +224,10 @@ class LoginForm extends StatefulWidget {
     super.key,
   });
 
-  /// Called after a successful login with the authenticated user (`null`
-  /// when [authenticate] returned none): close the screen here.
-  final ValueChanged<Authentication?>? onSuccess;
+  /// Called with the authenticated user once they are logged in: close
+  /// the screen here. Not called when [authenticate] ended with a
+  /// [LoginFormPending].
+  final ValueChanged<Authentication>? onSuccess;
 
   /// Called after a refused or failed login with the error (the form
   /// shows its message anyway): count failures, log them here.
@@ -231,7 +236,10 @@ class LoginForm extends StatefulWidget {
   /// Logs in instead of the `AuthenticationManager`, for an app whose own
   /// service does the login (and more: events of its own). The form then
   /// sets no security context and publishes nothing; it shows what the
-  /// function throws as above.
+  /// function throws as above. It returns a [LoginFormCompleted] with the
+  /// user, or a [LoginFormPending] when nobody is logged in yet (a
+  /// sign-up that waits for the email's confirmation): the form is ready
+  /// again, with no [onSuccess], no [onError] and no error shown.
   final LoginFormAuthenticate? authenticate;
 
   /// The manager that checks the login; the application's
@@ -363,7 +371,12 @@ class _LoginFormState extends State<LoginForm> {
       }
       TextInput.finishAutofillContext();
       setState(() => _busy = false);
-      widget.onSuccess?.call(result);
+      switch (result) {
+        case LoginFormCompleted(:final authentication):
+          widget.onSuccess?.call(authentication);
+        case LoginFormPending():
+        // Nobody is logged in yet: the app's authenticate says what is next.
+      }
     } on Object catch (error) {
       if (!mounted) {
         return;
@@ -382,7 +395,7 @@ class _LoginFormState extends State<LoginForm> {
     }
   }
 
-  Future<Authentication?> _login(String username, String password) async {
+  Future<LoginFormResult> _login(String username, String password) async {
     if (widget.authenticate case final authenticate?) {
       return authenticate(username, password);
     }
@@ -404,7 +417,7 @@ class _LoginFormState extends State<LoginForm> {
       ..authentication = result;
     SecurityContextHolder.setContext(securityContext);
     spring?.publishEvent(InteractiveAuthenticationSuccessEvent(result));
-    return result;
+    return LoginFormCompleted(result);
   }
 
   @override

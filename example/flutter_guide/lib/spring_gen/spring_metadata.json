@@ -1271,7 +1271,7 @@
         {
           "name": "login",
           "kind": "method",
-          "type": "Future<void>",
+          "type": "Future<Authentication>",
           "parameters": [
             "String username",
             "String password"

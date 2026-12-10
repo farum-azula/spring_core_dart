@@ -84,10 +84,8 @@ class _LoginPageState extends SpringState<LoginPage, (Session,)> {
         submitLabel: context.message('login.submit'),
         // Through the Session: it sets the user and tells the app's
         // beans; the form shows the progress and the errors.
-        authenticate: (username, password) async {
-          await session.login(username, password);
-          return null;
-        },
+        authenticate: (username, password) async =>
+            LoginFormCompleted(await session.login(username, password)),
         errorMessage: (context, failure) => failure is BadCredentialsException
             ? context.message('login.failed')
             : errorMessage(context, failure),

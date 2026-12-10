@@ -87,15 +87,16 @@ class Session {
   /// `sso` profile) instead of the name and password.
   bool get usesKeycloak => _sso.enabled;
 
-  /// Logs in with the server; throws a `BadCredentialsException` for a
-  /// wrong name or password (any other `AuthenticationException` when
-  /// the server cannot be asked).
-  Future<void> login(String username, String password) async {
+  /// Logs in with the server and returns the user; throws a
+  /// `BadCredentialsException` for a wrong name or password (any other
+  /// `AuthenticationException` when the server cannot be asked).
+  Future<Authentication> login(String username, String password) async {
     final result = await _authenticationManager.authenticate(
       UsernamePasswordAuthenticationToken.unauthenticated(username, password),
     );
     SecurityContextHolder.setContext(SecurityContextImpl(result));
     _events.publishEvent(LoggedIn(result.name));
+    return result;
   }
 
   /// "Sign in with Keycloak". A native app opens Keycloak's page in the

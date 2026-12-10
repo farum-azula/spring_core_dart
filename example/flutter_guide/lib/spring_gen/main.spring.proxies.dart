@@ -18,11 +18,11 @@ class _$SessionProxy extends _i1.Session
 
   /// login: no advice of its own found by the build
   @override
-  _i4.Future<void> login(String username, String password) {
+  _i4.Future<_i5.Authentication> login(String username, String password) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.login(username, password)
-        : _$invoker.invokeAsync<void>(
+        : _$invoker.invokeAsync<_i5.Authentication>(
             proxy: this,
             target: this,
             methodIndex: 0,
@@ -34,11 +34,11 @@ class _$SessionProxy extends _i1.Session
 
   /// signInWithKeycloak: no advice of its own found by the build
   @override
-  _i4.Future<_i5.OAuth2LoginResult> signInWithKeycloak() {
+  _i4.Future<_i6.OAuth2LoginResult> signInWithKeycloak() {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.signInWithKeycloak()
-        : _$invoker.invokeAsync<_i5.OAuth2LoginResult>(
+        : _$invoker.invokeAsync<_i6.OAuth2LoginResult>(
             proxy: this,
             target: this,
             methodIndex: 1,
@@ -49,7 +49,7 @@ class _$SessionProxy extends _i1.Session
 
   /// restore: no advice of its own found by the build
   @override
-  _i4.Future<void> restore(_i6.ApplicationReadyEvent event) {
+  _i4.Future<void> restore(_i5.ApplicationReadyEvent event) {
     final _$invoker = this.aopInvoker;
     return _$invoker == null
         ? super.restore(event)
@@ -59,7 +59,7 @@ class _$SessionProxy extends _i1.Session
             methodIndex: 2,
             arguments: [event],
             original: (args) =>
-                super.restore((args[0] as _i6.ApplicationReadyEvent)),
+                super.restore((args[0] as _i5.ApplicationReadyEvent)),
           );
   }
 

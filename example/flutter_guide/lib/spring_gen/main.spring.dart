@@ -86,9 +86,9 @@ import 'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutt
 import 'package:spring_boot_starter_flutter_security/spring_auto_configuration.dart'
     as _i72;
 import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter_security.dart'
-    as _i6;
-import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_result.dart'
     as _i5;
+import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_result.dart'
+    as _i6;
 import 'package:spring_boot_starter_flutter_security/src/login/oauth2_login_service.dart'
     as _i45;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
@@ -202,7 +202,7 @@ class _$AccountClientHttpService implements _i30.AccountClient {
   final _i31.RestClient _rest;
 
   @override
-  _i4.Future<_i6.ResponseEntity<void>> login(
+  _i4.Future<_i5.ResponseEntity<void>> login(
     String username,
     String password,
   ) => _rest
@@ -214,7 +214,7 @@ class _$AccountClientHttpService implements _i30.AccountClient {
       .toBodilessEntity();
 
   @override
-  _i4.Future<_i6.ResponseEntity<void>> logout() =>
+  _i4.Future<_i5.ResponseEntity<void>> logout() =>
       _rest.post().uri(r'/api/logout').retrieve().toBodilessEntity();
 
   @override
@@ -230,7 +230,7 @@ class _$AdminClientHttpService implements _i32.AdminClient {
   final _i31.RestClient _rest;
 
   @override
-  _i4.Future<_i6.ResponseEntity<_i8.Book>> addBook(_i8.NewBook book) => _rest
+  _i4.Future<_i5.ResponseEntity<_i8.Book>> addBook(_i8.NewBook book) => _rest
       .post()
       .uri(r'/api/books')
       .body(book)
@@ -238,7 +238,7 @@ class _$AdminClientHttpService implements _i32.AdminClient {
       .toEntity<_i8.Book>();
 
   @override
-  _i4.Future<void> uploadCover(String isbn, _i6.MultipartFile file) => _rest
+  _i4.Future<void> uploadCover(String isbn, _i5.MultipartFile file) => _rest
       .put()
       .uri(r'/api/books/{isbn}/cover', {r'isbn': isbn})
       .body(
@@ -320,7 +320,7 @@ class _$ShopClientHttpService implements _i33.ShopClient {
       .toBodilessEntity();
 
   @override
-  _i4.Future<_i6.ResponseEntity<_i8.ShopOrder>> placeOrder() =>
+  _i4.Future<_i5.ResponseEntity<_i8.ShopOrder>> placeOrder() =>
       _rest.post().uri(r'/api/orders').retrieve().toEntity<_i8.ShopOrder>();
 
   @override
@@ -341,7 +341,7 @@ class _$StockClientHttpService implements _i34.StockClient {
   final _i31.RestClient _rest;
 
   @override
-  _i6.EventStream<_i8.StockChanged> events() => _rest
+  _i5.EventStream<_i8.StockChanged> events() => _rest
       .get()
       .uri(r'/api/stock/events')
       .retrieve()
@@ -358,19 +358,19 @@ class _$KeycloakConfigConfiguration extends _i35.KeycloakConfig {
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i6.GrantedAuthoritiesMapper keycloakRoles() =>
+  _i5.GrantedAuthoritiesMapper keycloakRoles() =>
       (this._$beanFactory.getBeanByName(r'keycloakRoles')
-          as _i6.GrantedAuthoritiesMapper);
+          as _i5.GrantedAuthoritiesMapper);
 
-  _i6.GrantedAuthoritiesMapper _$keycloakRoles(_i3.DependencyResolver r) =>
+  _i5.GrantedAuthoritiesMapper _$keycloakRoles(_i3.DependencyResolver r) =>
       super.keycloakRoles();
 
   @override
   _i36.RestClientHttpServiceGroupConfigurer keycloakTokens(
-    _i6.OAuth2AuthorizedClientManager manager,
-    _i6.OAuth2AuthorizedClientService clients,
+    _i5.OAuth2AuthorizedClientManager manager,
+    _i5.OAuth2AuthorizedClientService clients,
     _i37.SsoProperties sso,
-    _i6.DPoPKey? dPoPKey,
+    _i5.DPoPKey? dPoPKey,
   ) {
     final _$args = <Object?>[manager, clients, sso, dPoPKey];
     if (!_$args.contains(null)) {
@@ -390,17 +390,17 @@ class _$KeycloakConfigConfiguration extends _i35.KeycloakConfig {
     final _$args = this._$arguments.remove(r'keycloakTokens');
     if (_$args != null) {
       return super.keycloakTokens(
-        (_$args[0] as _i6.OAuth2AuthorizedClientManager),
-        (_$args[1] as _i6.OAuth2AuthorizedClientService),
+        (_$args[0] as _i5.OAuth2AuthorizedClientManager),
+        (_$args[1] as _i5.OAuth2AuthorizedClientService),
         (_$args[2] as _i37.SsoProperties),
-        (_$args[3] as _i6.DPoPKey?),
+        (_$args[3] as _i5.DPoPKey?),
       );
     }
     return super.keycloakTokens(
-      r.dependency<_i6.OAuth2AuthorizedClientManager>(name: r'manager'),
-      r.dependency<_i6.OAuth2AuthorizedClientService>(name: r'clients'),
+      r.dependency<_i5.OAuth2AuthorizedClientManager>(name: r'manager'),
+      r.dependency<_i5.OAuth2AuthorizedClientService>(name: r'clients'),
       r.dependency<_i37.SsoProperties>(name: r'sso'),
-      r.optionalDependency<_i6.DPoPKey>(name: r'dPoPKey'),
+      r.optionalDependency<_i5.DPoPKey>(name: r'dPoPKey'),
     );
   }
 }
@@ -415,37 +415,37 @@ class _$ApiConfigConfiguration extends _i38.ApiConfig {
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i6.HttpTransport networkTransport(
+  _i5.HttpTransport networkTransport(
     Duration connectTimeout,
-    _i6.AllowedAddresses allowedAddresses,
+    _i5.AllowedAddresses allowedAddresses,
   ) {
     final _$args = <Object?>[connectTimeout, allowedAddresses];
     this._$arguments[r'networkTransport'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'networkTransport')
-          as _i6.HttpTransport);
+          as _i5.HttpTransport);
     } finally {
       this._$arguments.remove(r'networkTransport');
     }
   }
 
-  _i6.HttpTransport _$networkTransport(_i3.DependencyResolver r) {
+  _i5.HttpTransport _$networkTransport(_i3.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'networkTransport');
     if (_$args != null) {
       return super.networkTransport(
         (_$args[0] as Duration),
-        (_$args[1] as _i6.AllowedAddresses),
+        (_$args[1] as _i5.AllowedAddresses),
       );
     }
     return super.networkTransport(
       r.value<Duration>(r'${api.connect-timeout:5s}'),
-      r.dependency<_i6.AllowedAddresses>(name: r'allowedAddresses'),
+      r.dependency<_i5.AllowedAddresses>(name: r'allowedAddresses'),
     );
   }
 
   @override
-  _i6.HttpTransport sessionTransport(
-    _i6.HttpTransport network,
+  _i5.HttpTransport sessionTransport(
+    _i5.HttpTransport network,
     _i39.CookieJar cookies,
     _i40.ApiProperties api,
   ) {
@@ -453,23 +453,23 @@ class _$ApiConfigConfiguration extends _i38.ApiConfig {
     this._$arguments[r'sessionTransport'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'sessionTransport')
-          as _i6.HttpTransport);
+          as _i5.HttpTransport);
     } finally {
       this._$arguments.remove(r'sessionTransport');
     }
   }
 
-  _i6.HttpTransport _$sessionTransport(_i3.DependencyResolver r) {
+  _i5.HttpTransport _$sessionTransport(_i3.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'sessionTransport');
     if (_$args != null) {
       return super.sessionTransport(
-        (_$args[0] as _i6.HttpTransport),
+        (_$args[0] as _i5.HttpTransport),
         (_$args[1] as _i39.CookieJar),
         (_$args[2] as _i40.ApiProperties),
       );
     }
     return super.sessionTransport(
-      r.dependency<_i6.HttpTransport>(
+      r.dependency<_i5.HttpTransport>(
         qualifier: r'networkTransport',
         name: r'network',
       ),
@@ -511,8 +511,8 @@ const _$target1 = _i3.AopTarget(
   r'Session',
   types: [r'Session'],
   annotations: [
-    _i6.ChangeNotifierComponent(),
-    _i6.BuildContextAccess(name: r'session'),
+    _i5.ChangeNotifierComponent(),
+    _i5.BuildContextAccess(name: r'session'),
     _i3.Log(topic: r'neon.account'),
   ],
   annotationTypes: [r'ChangeNotifierComponent', r'BuildContextAccess', r'Log'],
@@ -535,25 +535,25 @@ const _$target6 = _i3.AopTarget(
   annotationTypes: [r'Service', r'Log'],
 );
 Object? _$spel7(_i3.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
+    (input.root as _i5.MethodSecurityExpressionRoot).hasRole('ADMIN');
 Object? _$spel8(_i3.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
+    (input.root as _i5.MethodSecurityExpressionRoot).hasRole('ADMIN');
 Object? _$spel9(_i3.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
+    (input.root as _i5.MethodSecurityExpressionRoot).hasRole('ADMIN');
 Object? _$spel10(_i3.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
+    (input.root as _i5.MethodSecurityExpressionRoot).hasRole('ADMIN');
 const _$target11 = _i3.AopTarget(
   r'LanguageSelection',
   types: [r'LanguageSelection'],
-  annotations: [_i6.ChangeNotifierComponent(), _i6.BuildContextAccess()],
+  annotations: [_i5.ChangeNotifierComponent(), _i5.BuildContextAccess()],
   annotationTypes: [r'ChangeNotifierComponent', r'BuildContextAccess'],
 );
 const _$target12 = _i3.AopTarget(
   r'Basket',
   types: [r'Basket'],
   annotations: [
-    _i6.ChangeNotifierComponent(),
-    _i6.BuildContextAccess(),
+    _i5.ChangeNotifierComponent(),
+    _i5.BuildContextAccess(),
     _i3.Log(topic: r'neon.basket'),
   ],
   annotationTypes: [r'ChangeNotifierComponent', r'BuildContextAccess', r'Log'],
@@ -561,7 +561,7 @@ const _$target12 = _i3.AopTarget(
 const _$target13 = _i3.AopTarget(
   r'Catalog',
   types: [r'Catalog'],
-  annotations: [_i6.ChangeNotifierComponent(), _i6.BuildContextAccess()],
+  annotations: [_i5.ChangeNotifierComponent(), _i5.BuildContextAccess()],
   annotationTypes: [r'ChangeNotifierComponent', r'BuildContextAccess'],
 );
 Object? _$invoke14(_i42.CatalogRefresh bean, List<Object?> arguments) =>
@@ -593,15 +593,15 @@ const _$target21 = _i3.AopTarget(
   annotationTypes: [r'Service', r'Log'],
 );
 Object? _$spel22(_i3.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).isAuthenticated();
+    (input.root as _i5.MethodSecurityExpressionRoot).isAuthenticated();
 Object? _$spel23(_i3.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).isAuthenticated();
+    (input.root as _i5.MethodSecurityExpressionRoot).isAuthenticated();
 const _$target24 = _i3.AopTarget(
   r'LiveStock',
   types: [r'LiveStock', r'ChangeNotifier', r'Listenable'],
   annotations: [
     _i3.Component(),
-    _i6.NotifyListeners(exclude: [r'stop']),
+    _i5.NotifyListeners(exclude: [r'stop']),
     _i3.Log(topic: r'neon.stock'),
   ],
   annotationTypes: [r'Component', r'NotifyListeners', r'Log'],
@@ -611,7 +611,7 @@ const _$target25 = _i3.AopTarget(
   types: [r'SupportChat', r'ChangeNotifier', r'Listenable'],
   annotations: [
     _i3.Component(),
-    _i6.NotifyListeners(exclude: [r'join']),
+    _i5.NotifyListeners(exclude: [r'join']),
     _i3.Log(topic: r'neon.support'),
   ],
   annotationTypes: [r'Component', r'NotifyListeners', r'Log'],
@@ -620,9 +620,9 @@ const _$target26 = _i3.AopTarget(
   r'CatalogClient',
   types: [r'CatalogClient'],
   annotations: [
-    _i6.HttpExchange(r'/api/books'),
+    _i5.HttpExchange(r'/api/books'),
     _i3.Retryable(
-      includes: [_i6.ResourceAccessException],
+      includes: [_i5.ResourceAccessException],
       maxRetries: 2,
       delay: Duration(milliseconds: 150),
       multiplier: 1.5,
@@ -679,10 +679,10 @@ _i3.BeanModule get $application => _i3.BeanModule(
     _i3.BeanDefinition<_i35.KeycloakRolesMapper>(
       name: r'keycloakRoles',
       source: r'package:neon_books_app/src/account/keycloak.dart#KeycloakConfig.keycloakRoles',
-      types: const [_i35.KeycloakRolesMapper, _i6.GrantedAuthoritiesMapper],
+      types: const [_i35.KeycloakRolesMapper, _i5.GrantedAuthoritiesMapper],
       factoryBeanName: r'keycloakConfig',
       factoryMethodName: r'keycloakRoles',
-      factoryMethodReturnType: _i6.GrantedAuthoritiesMapper,
+      factoryMethodReturnType: _i5.GrantedAuthoritiesMapper,
       conditions: [
         _i3.ConditionGroup(
           r'package:neon_books_app/src/account/keycloak.dart#KeycloakConfig',
@@ -719,10 +719,10 @@ _i3.BeanModule get $application => _i3.BeanModule(
       ],
       dependencies: const [
         _i3.Dependency(_i35.KeycloakConfig, qualifier: r'keycloakConfig'),
-        _i3.Dependency(_i6.OAuth2AuthorizedClientManager, name: r'manager'),
-        _i3.Dependency(_i6.OAuth2AuthorizedClientService, name: r'clients'),
+        _i3.Dependency(_i5.OAuth2AuthorizedClientManager, name: r'manager'),
+        _i3.Dependency(_i5.OAuth2AuthorizedClientService, name: r'clients'),
         _i3.Dependency(_i37.SsoProperties, name: r'sso'),
-        _i3.Dependency(_i6.DPoPKey, optional: true, name: r'dPoPKey'),
+        _i3.Dependency(_i5.DPoPKey, optional: true, name: r'dPoPKey'),
       ],
       create: (r) => (r.dependency<_i35.KeycloakConfig>(
         qualifier: r'keycloakConfig',
@@ -737,7 +737,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       source: r'package:neon_books_app/src/account/server_authentication_provider.dart#ServerAuthenticationProvider',
       types: const [
         _i44.ServerAuthenticationProvider,
-        _i6.AuthenticationProvider,
+        _i5.AuthenticationProvider,
       ],
       dependencies: const [
         _i3.Dependency(_i30.AccountClient, name: r'_account'),
@@ -760,7 +760,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       source: r'package:neon_books_app/src/account/session.dart#Session',
       dependencies: const [
         _i3.Dependency(
-          _i6.AuthenticationManager,
+          _i5.AuthenticationManager,
           name: r'_authenticationManager',
         ),
         _i3.Dependency(_i30.AccountClient, name: r'_account'),
@@ -774,7 +774,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
       ],
       create: (r) => _$SessionProxy(
-        r.dependency<_i6.AuthenticationManager>(
+        r.dependency<_i5.AuthenticationManager>(
           name: r'_authenticationManager',
         ),
         r.dependency<_i30.AccountClient>(name: r'_account'),
@@ -784,7 +784,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         r.optionalDependency<_i45.OAuth2LoginService>(name: r'_login'),
       ),
       eventListeners: [
-        _i3.EventListenerMethod.of<_i1.Session, _i6.ApplicationReadyEvent>(
+        _i3.EventListenerMethod.of<_i1.Session, _i5.ApplicationReadyEvent>(
           r'Session.restore',
           (bean, event) {
             bean.restore(event);
@@ -793,8 +793,8 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
       ],
       annotations: const [
-        _i6.ChangeNotifierComponent(),
-        _i6.BuildContextAccess(name: r'session'),
+        _i5.ChangeNotifierComponent(),
+        _i5.BuildContextAccess(name: r'session'),
         _i3.Log(topic: r'neon.account'),
       ],
       aopProxy: _i3.AopProxyFactory.subclass(
@@ -895,7 +895,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           returnTypeInfo: _i3.ClassType<_i8.Book>(),
           isFuture: true,
           invoke: _$invoke2,
-          annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+          annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
         ),
         const _i3.IntrospectedMethod<_i7.AdminService>(
           r'uploadCover',
@@ -915,7 +915,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           isFuture: true,
           isVoid: true,
           invoke: _$invoke3,
-          annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+          annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
         ),
         const _i3.IntrospectedMethod<_i7.AdminService>(
           r'deleteBook',
@@ -930,14 +930,14 @@ _i3.BeanModule get $application => _i3.BeanModule(
           isFuture: true,
           isVoid: true,
           invoke: _$invoke4,
-          annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+          annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
         ),
         const _i3.IntrospectedMethod<_i7.AdminService>(
           r'serverLogs',
           returnTypeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
           isFuture: true,
           invoke: _$invoke5,
-          annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+          annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
         ),
       ],
       annotations: const [
@@ -952,11 +952,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'NewBook'],
             parameterNames: [r'book'],
-            annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
             expressions: [
               _i3.CompiledExpression(
-                _i6.PreAuthorize,
+                _i5.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
                 _$spel7,
@@ -969,11 +969,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'String', r'Uint8List'],
             parameterNames: [r'isbn', r'png'],
-            annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
             expressions: [
               _i3.CompiledExpression(
-                _i6.PreAuthorize,
+                _i5.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
                 _$spel8,
@@ -986,11 +986,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
-            annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
             expressions: [
               _i3.CompiledExpression(
-                _i6.PreAuthorize,
+                _i5.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
                 _$spel9,
@@ -1001,11 +1001,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
             r'serverLogs',
             _$target6,
             returnType: r'Future',
-            annotations: [_i6.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i5.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
             expressions: [
               _i3.CompiledExpression(
-                _i6.PreAuthorize,
+                _i5.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
                 _$spel10,
@@ -1039,7 +1039,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       create: (r) => _$ApiConfigConfiguration(r),
       annotations: const [
         _i3.Configuration(),
-        _i6.ImportHttpServices(
+        _i5.ImportHttpServices(
           group: r'server',
           types: [
             _i30.AccountClient,
@@ -1051,7 +1051,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
       ],
     ),
-    _i3.BeanDefinition<_i6.HttpTransport>(
+    _i3.BeanDefinition<_i5.HttpTransport>(
       name: r'networkTransport',
       source: r'package:neon_books_app/src/api/api_config.dart#ApiConfig.networkTransport',
       factoryBeanName: r'apiConfig',
@@ -1062,7 +1062,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       dependencies: const [
         _i3.Dependency(_i38.ApiConfig, qualifier: r'apiConfig'),
         _i3.Dependency.value(r'${api.connect-timeout:5s}'),
-        _i3.Dependency(_i6.AllowedAddresses, name: r'allowedAddresses'),
+        _i3.Dependency(_i5.AllowedAddresses, name: r'allowedAddresses'),
       ],
       create: (r) => (r.dependency<_i38.ApiConfig>(
         qualifier: r'apiConfig',
@@ -1082,18 +1082,18 @@ _i3.BeanModule get $application => _i3.BeanModule(
     _i3.BeanDefinition<_i47.SessionTransport>(
       name: r'sessionTransport',
       source: r'package:neon_books_app/src/api/api_config.dart#ApiConfig.sessionTransport',
-      types: const [_i47.SessionTransport, _i6.HttpTransport],
+      types: const [_i47.SessionTransport, _i5.HttpTransport],
       primary: true,
       factoryBeanName: r'apiConfig',
       factoryMethodName: r'sessionTransport',
-      factoryMethodReturnType: _i6.HttpTransport,
+      factoryMethodReturnType: _i5.HttpTransport,
       conditions: [
         const _i3.ProfileCondition([r'!web']),
       ],
       dependencies: const [
         _i3.Dependency(_i38.ApiConfig, qualifier: r'apiConfig'),
         _i3.Dependency(
-          _i6.HttpTransport,
+          _i5.HttpTransport,
           qualifier: r'networkTransport',
           name: r'network',
         ),
@@ -1156,19 +1156,19 @@ _i3.BeanModule get $application => _i3.BeanModule(
         _i3.Dependency(_i39.CookieJar, name: r'_cookies'),
         _i3.Dependency(_i37.SsoProperties, name: r'_sso'),
         _i3.Dependency(
-          _i6.OAuth2AuthorizedClientManager,
+          _i5.OAuth2AuthorizedClientManager,
           optional: true,
           name: r'_tokens',
         ),
-        _i3.Dependency(_i6.DPoPKey, optional: true, name: r'_dPoPKey'),
+        _i3.Dependency(_i5.DPoPKey, optional: true, name: r'_dPoPKey'),
       ],
       create: (r) => _i48.SupportHandshake(
         r.dependency<_i39.CookieJar>(name: r'_cookies'),
         r.dependency<_i37.SsoProperties>(name: r'_sso'),
-        r.optionalDependency<_i6.OAuth2AuthorizedClientManager>(
+        r.optionalDependency<_i5.OAuth2AuthorizedClientManager>(
           name: r'_tokens',
         ),
-        r.optionalDependency<_i6.DPoPKey>(name: r'_dPoPKey'),
+        r.optionalDependency<_i5.DPoPKey>(name: r'_dPoPKey'),
       ),
       annotations: const [
         _i3.Component(),
@@ -1206,8 +1206,8 @@ _i3.BeanModule get $application => _i3.BeanModule(
       source: r'package:neon_books_app/src/app/language.dart#LanguageSelection',
       create: (r) => _$LanguageSelectionProxy(),
       annotations: const [
-        _i6.ChangeNotifierComponent(),
-        _i6.BuildContextAccess(),
+        _i5.ChangeNotifierComponent(),
+        _i5.BuildContextAccess(),
       ],
       aopProxy: _i3.AopProxyFactory.subclass(
         signatures: const [
@@ -1234,7 +1234,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       name: r'languageCustomizer',
       source:
           r'package:neon_books_app/src/app/language.dart#LanguageCustomizer',
-      types: const [_i10.LanguageCustomizer, _i6.FlutterAppCustomizer],
+      types: const [_i10.LanguageCustomizer, _i5.FlutterAppCustomizer],
       dependencies: const [
         _i3.Dependency(_i10.LanguageSelection, name: r'_selection'),
       ],
@@ -1253,7 +1253,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       eventListeners: [
         _i3.EventListenerMethod.of<
           _i51.LifecycleLog,
-          _i6.AppLifecycleStateEvent
+          _i5.AppLifecycleStateEvent
         >(r'LifecycleLog.onState', (bean, event) {
           bean.onState(event);
           return null;
@@ -1317,8 +1317,8 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
       ],
       annotations: const [
-        _i6.ChangeNotifierComponent(),
-        _i6.BuildContextAccess(),
+        _i5.ChangeNotifierComponent(),
+        _i5.BuildContextAccess(),
         _i3.Log(topic: r'neon.basket'),
       ],
       aopProxy: _i3.AopProxyFactory.subclass(
@@ -1384,8 +1384,8 @@ _i3.BeanModule get $application => _i3.BeanModule(
       create: (r) =>
           _$CatalogProxy(r.dependency<_i13.CatalogService>(name: r'_service')),
       annotations: const [
-        _i6.ChangeNotifierComponent(),
-        _i6.BuildContextAccess(),
+        _i5.ChangeNotifierComponent(),
+        _i5.BuildContextAccess(),
       ],
       aopProxy: _i3.AopProxyFactory.subclass(
         signatures: const [
@@ -1578,7 +1578,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           returnTypeInfo: _i3.ClassType<_i8.ShopOrder>(),
           isFuture: true,
           invoke: _$invoke19,
-          annotations: [_i6.PreAuthorize(r'isAuthenticated()')],
+          annotations: [_i5.PreAuthorize(r'isAuthenticated()')],
         ),
         const _i3.IntrospectedMethod<_i14.OrderService>(
           r'orders',
@@ -1587,7 +1587,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           isFuture: true,
           invoke: _$invoke20,
-          annotations: [_i6.PreAuthorize(r'isAuthenticated()')],
+          annotations: [_i5.PreAuthorize(r'isAuthenticated()')],
         ),
       ],
       annotations: const [
@@ -1600,11 +1600,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
             r'placeOrder',
             _$target21,
             returnType: r'Future',
-            annotations: [_i6.PreAuthorize(r'isAuthenticated()')],
+            annotations: [_i5.PreAuthorize(r'isAuthenticated()')],
             annotationTypes: [r'PreAuthorize'],
             expressions: [
               _i3.CompiledExpression(
-                _i6.PreAuthorize,
+                _i5.PreAuthorize,
                 r'value',
                 r'isAuthenticated()',
                 _$spel22,
@@ -1615,11 +1615,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
             r'orders',
             _$target21,
             returnType: r'Future',
-            annotations: [_i6.PreAuthorize(r'isAuthenticated()')],
+            annotations: [_i5.PreAuthorize(r'isAuthenticated()')],
             annotationTypes: [r'PreAuthorize'],
             expressions: [
               _i3.CompiledExpression(
-                _i6.PreAuthorize,
+                _i5.PreAuthorize,
                 r'value',
                 r'isAuthenticated()',
                 _$spel23,
@@ -1640,7 +1640,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           _$LiveStockProxy(r.dependency<_i34.StockClient>(name: r'_client')),
       annotations: const [
         _i3.Component(),
-        _i6.NotifyListeners(exclude: [r'stop']),
+        _i5.NotifyListeners(exclude: [r'stop']),
         _i3.Log(topic: r'neon.stock'),
       ],
       aopProxy: _i3.AopProxyFactory.subclass(
@@ -1738,14 +1738,14 @@ _i3.BeanModule get $application => _i3.BeanModule(
       factoryBeanName: r'clockConfig',
       factoryMethodName: r'clock',
       factoryMethodReturnType: _i41.Clock,
-      conditions: [const _i6.ConditionalOnMissingBean(_i41.Clock)],
+      conditions: [const _i5.ConditionalOnMissingBean(_i41.Clock)],
       dependencies: const [
         _i3.Dependency(_i41.ClockConfig, qualifier: r'clockConfig'),
       ],
       create: (r) => ((r.dependency<_i41.ClockConfig>(
         qualifier: r'clockConfig',
       ) as _$ClockConfigConfiguration)._$clock(r) as _i41.SystemClock),
-      annotations: const [_i3.Bean(), _i6.ConditionalOnMissingBean(_i41.Clock)],
+      annotations: const [_i3.Bean(), _i5.ConditionalOnMissingBean(_i41.Clock)],
       aopProxy: const _i3.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
       ),
@@ -1781,7 +1781,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       ],
       annotations: const [
         _i3.Component(),
-        _i6.NotifyListeners(exclude: [r'join']),
+        _i5.NotifyListeners(exclude: [r'join']),
         _i3.Log(topic: r'neon.support'),
       ],
       aopProxy: _i3.AopProxyFactory.subclass(
@@ -1880,7 +1880,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       create: (r) => _$AccountClientHttpService(
         r.dependency<_i31.HttpServiceGroups>().restClient(r'server'),
       ),
-      annotations: const [_i6.HttpExchange(r'/api')],
+      annotations: const [_i5.HttpExchange(r'/api')],
       aopProxy: const _i3.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
       ),
@@ -1891,7 +1891,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       create: (r) => _$AdminClientHttpService(
         r.dependency<_i31.HttpServiceGroups>().restClient(r'server'),
       ),
-      annotations: const [_i6.HttpExchange(r'/api')],
+      annotations: const [_i5.HttpExchange(r'/api')],
       aopProxy: const _i3.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
       ),
@@ -1904,9 +1904,9 @@ _i3.BeanModule get $application => _i3.BeanModule(
         r.dependency<_i31.HttpServiceGroups>().restClient(r'server'),
       ),
       annotations: const [
-        _i6.HttpExchange(r'/api/books'),
+        _i5.HttpExchange(r'/api/books'),
         _i3.Retryable(
-          includes: [_i6.ResourceAccessException],
+          includes: [_i5.ResourceAccessException],
           maxRetries: 2,
           delay: Duration(milliseconds: 150),
           multiplier: 1.5,
@@ -1921,10 +1921,10 @@ _i3.BeanModule get $application => _i3.BeanModule(
             parameterTypes: [r'String', r'int'],
             parameterNames: [r'query', r'page'],
             parameterAnnotations: [
-              [_i6.RequestParam(r'q')],
-              [_i6.RequestParam(r'page')],
+              [_i5.RequestParam(r'q')],
+              [_i5.RequestParam(r'page')],
             ],
-            annotations: [_i6.GetExchange()],
+            annotations: [_i5.GetExchange()],
             annotationTypes: [r'GetExchange'],
           ),
           _i3.MethodSignature.of(
@@ -1934,9 +1934,9 @@ _i3.BeanModule get $application => _i3.BeanModule(
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
             parameterAnnotations: [
-              [_i6.PathVariable()],
+              [_i5.PathVariable()],
             ],
-            annotations: [_i6.GetExchange(r'/{isbn}')],
+            annotations: [_i5.GetExchange(r'/{isbn}')],
             annotationTypes: [r'GetExchange'],
           ),
           _i3.MethodSignature.of(
@@ -1946,10 +1946,10 @@ _i3.BeanModule get $application => _i3.BeanModule(
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
             parameterAnnotations: [
-              [_i6.PathVariable()],
+              [_i5.PathVariable()],
             ],
             annotations: [
-              _i6.GetExchange.of(url: r'/{isbn}/cover', accept: [r'image/*']),
+              _i5.GetExchange.of(url: r'/{isbn}/cover', accept: [r'image/*']),
             ],
             annotationTypes: [r'GetExchange'],
           ),
@@ -1964,7 +1964,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       create: (r) => _$ShopClientHttpService(
         r.dependency<_i31.HttpServiceGroups>().restClient(r'server'),
       ),
-      annotations: const [_i6.HttpExchange(r'/api')],
+      annotations: const [_i5.HttpExchange(r'/api')],
       aopProxy: const _i3.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
       ),
@@ -1975,7 +1975,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       create: (r) => _$StockClientHttpService(
         r.dependency<_i31.HttpServiceGroups>().restClient(r'server'),
       ),
-      annotations: const [_i6.HttpExchange(r'/api/stock')],
+      annotations: const [_i5.HttpExchange(r'/api/stock')],
       aopProxy: const _i3.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
       ),
@@ -2091,11 +2091,11 @@ _i3.BeanModule get $application => _i3.BeanModule(
         _i22.SpringWidgetBinding(
           widget:
               r'package:neon_books_app/src/logs/logs_page.dart#_LogsPageState',
-          beans: _$typeOf<(_i6.LogBuffer,)>(),
-          types: const [_i6.LogBuffer],
-          resolve: (f) => (_i22.SpringWidgetBinding.bean<_i6.LogBuffer>(f),),
+          beans: _$typeOf<(_i5.LogBuffer,)>(),
+          types: const [_i5.LogBuffer],
+          resolve: (f) => (_i22.SpringWidgetBinding.bean<_i5.LogBuffer>(f),),
           values: (r) {
-            final v = (r as (_i6.LogBuffer,));
+            final v = (r as (_i5.LogBuffer,));
             return [v.$1];
           },
         ),
@@ -2116,14 +2116,14 @@ _i3.BeanModule get $application => _i3.BeanModule(
           widget: r'package:neon_books_app/src/settings/settings_page.dart#SettingsPage',
           beans: _i59.SettingsPageBeans,
           types: const [
-            _i6.ThemeSelection,
-            _i6.SpringThemes,
+            _i5.ThemeSelection,
+            _i5.SpringThemes,
             _i10.LanguageSelection,
             _i43.AppAssets,
           ],
           resolve: (f) => (
-            _i22.SpringWidgetBinding.bean<_i6.ThemeSelection>(f),
-            _i22.SpringWidgetBinding.bean<_i6.SpringThemes>(f),
+            _i22.SpringWidgetBinding.bean<_i5.ThemeSelection>(f),
+            _i22.SpringWidgetBinding.bean<_i5.SpringThemes>(f),
             _i22.SpringWidgetBinding.bean<_i10.LanguageSelection>(f),
             _i22.SpringWidgetBinding.bean<_i43.AppAssets>(f),
           ),
@@ -2131,8 +2131,8 @@ _i3.BeanModule get $application => _i3.BeanModule(
             final v =
                 (r
                     as (
-                      _i6.ThemeSelection,
-                      _i6.SpringThemes,
+                      _i5.ThemeSelection,
+                      _i5.SpringThemes,
                       _i10.LanguageSelection,
                       _i43.AppAssets,
                     ));
@@ -2349,8 +2349,8 @@ _i3.BeanModule get $application => _i3.BeanModule(
     _i33.ShopClient: (value) => value is _i33.ShopClient,
     _i34.StockClient: (value) => value is _i34.StockClient,
     _i41.Clock: (value) => value is _i41.Clock,
-    _i6.ResourceAccessException: (value) =>
-        value is _i6.ResourceAccessException,
+    _i5.ResourceAccessException: (value) =>
+        value is _i5.ResourceAccessException,
   },
   typeDepths: {
     _i30.AccountClient: 1,
@@ -2359,7 +2359,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
     _i33.ShopClient: 1,
     _i34.StockClient: 1,
     _i41.Clock: 1,
-    _i6.ResourceAccessException: 3,
+    _i5.ResourceAccessException: 3,
   },
 );
 
