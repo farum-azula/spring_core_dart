@@ -19,7 +19,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 138,
+      "line": 139,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -39,7 +39,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 124,
+      "line": 125,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 130,
+      "line": 131,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -59,7 +59,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 134,
+      "line": 135,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -69,7 +69,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 120,
+      "line": 121,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -79,7 +79,7 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 141,
+      "line": 142,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -89,7 +89,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 184,
+      "line": 185,
       "class": "SupabaseCacheProperties"
     },
     {
@@ -149,7 +149,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 170,
+      "line": 171,
       "class": "SupabaseFunctionsProperties"
     },
     {
@@ -159,7 +159,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 174,
+      "line": 175,
       "class": "SupabaseFunctionsProperties"
     },
     {
@@ -169,7 +169,7 @@
       "default": "rate_limit_acquire",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 194,
+      "line": 195,
       "class": "SupabaseRateLimitProperties"
     },
     {
@@ -179,7 +179,7 @@
       "default": "25s",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 148,
+      "line": 149,
       "class": "SupabaseRealtimeProperties"
     },
     {
@@ -189,7 +189,7 @@
       "default": "4MB",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 155,
+      "line": 156,
       "class": "SupabaseRealtimeProperties"
     },
     {
@@ -199,7 +199,7 @@
       "default": "10s",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 151,
+      "line": 152,
       "class": "SupabaseRealtimeProperties"
     },
     {
@@ -219,7 +219,7 @@
       "default": "1h",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 162,
+      "line": 163,
       "class": "SupabaseStorageProperties"
     },
     {
@@ -811,7 +811,7 @@
         {
           "name": "completeSignIn",
           "kind": "method",
-          "type": "Future<SupabaseAuthenticationToken>",
+          "type": "Future<SupabaseSignInResult>",
           "parameters": [
             "Uri redirect"
           ]
@@ -936,7 +936,7 @@
         {
           "name": "signUp",
           "kind": "method",
-          "type": "Future<SupabaseAuthenticationToken?>",
+          "type": "Future<SupabaseSignInResult>",
           "parameters": [
             "{String password}",
             "{String? email}",
@@ -952,7 +952,8 @@
           "parameters": [
             "{String? email}",
             "{String? password}",
-            "{Map<String, Object?>? data}"
+            "{Map<String, Object?>? data}",
+            "{String? redirectTo}"
           ]
         },
         {
@@ -963,7 +964,7 @@
         {
           "name": "verifyOtp",
           "kind": "method",
-          "type": "Future<SupabaseAuthenticationToken>",
+          "type": "Future<SupabaseSignInResult>",
           "parameters": [
             "{String token}",
             "{SupabaseOtpType type}",
