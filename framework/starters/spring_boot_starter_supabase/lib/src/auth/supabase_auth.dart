@@ -568,7 +568,10 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
   /// [SupabaseConfirmation.emailChange], and the verifier waits for the
   /// other link. Throws an `AuthenticationException` when no login waits,
   /// when the address is another one (the waiting login stays), when it
-  /// carries an `error`, or when Auth refuses the code.
+  /// carries an `error`, or when Auth refuses the code. A link of an
+  /// email change that Auth refuses (opened twice, or first by a mail
+  /// scanner, `otp_expired`) leaves the verifier to the other link, which
+  /// still finishes the change.
   Future<SupabaseSignInResult> completeSignIn(Uri redirect) async {
     final pkce = await _readPkce();
     final asked = pkce?.redirectTo;
@@ -591,6 +594,14 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
         SupabaseConfirmation.emailChange,
       );
     }
+    if (pkce.emailChange) {
+      // One of the two links of an email change refused (opened twice,
+      // or first by a mail scanner): the other one still finishes the
+      // change, with this verifier.
+      if (_refusal(_parameters(redirect)) case final refusal?) {
+        throw refusal;
+      }
+    }
     // From here the verifier is spent, whatever the redirect carries.
     await _clearPkce(pkce);
     return await _exchange(_codeOf(redirect, expected), pkce.verifier);
@@ -600,12 +611,7 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
   // its message, neither a code nor an error. The code comes with the
   // other link.
   static bool _confirmsOneOfTwo(Uri redirect) {
-    final parameters = {
-      ..._fragmentParameters(redirect),
-      for (final MapEntry(:key, :value)
-          in (_query(redirect) ?? const <String, List<String>>{}).entries)
-        if (value.isNotEmpty) key: value.first,
-    };
+    final parameters = _parameters(redirect);
     bool has(String name) => parameters[name]?.isNotEmpty ?? false;
     return has('message') &&
         !has('code') &&
@@ -688,7 +694,9 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
       _secret(password, 'password');
     }
     final redirect = email == null ? null : _redirect(redirectTo);
-    final pkce = email == null ? null : await _startPkce(redirect);
+    final pkce = email == null
+        ? null
+        : await _startPkce(redirect, emailChange: true);
     final Map<String, Object?> json;
     try {
       json = await _asUser(
@@ -1170,31 +1178,11 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
         '(${_address(expected)})',
       );
     }
-    // Auth reports a failed login in the query and, still, in the
-    // fragment.
-    final query = {
-      for (final MapEntry(:key, :value) in _query(redirect)!.entries)
-        if (value.isNotEmpty) key: value.first,
-    };
-    final parameters = {..._fragmentParameters(redirect), ...query};
-    final error = parameters['error'];
-    final errorCode = parameters['error_code'];
-    if ((error != null && error.isNotEmpty) ||
-        (errorCode != null && errorCode.isNotEmpty)) {
-      final description = parameters['error_description'];
-      throw errors.translate(
-        SupabaseAuthError(
-          code: errorCode != null && errorCode.isNotEmpty ? errorCode : error,
-          message: SupabaseAuthErrors.protect(
-            description != null && description.isNotEmpty
-                ? description
-                : 'The login was refused',
-            const [],
-          ),
-        ),
-      );
+    if (_refusal(_parameters(redirect)) case final refusal?) {
+      throw refusal;
     }
-    final code = query['code'];
+    // From the query only: Auth puts the code nowhere else.
+    final code = _query(redirect)?['code']?.firstOrNull;
     if (code == null || code.isEmpty) {
       throw SupabaseAuthenticationException(
         'The redirect carries no authorization code',
@@ -1212,6 +1200,39 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
     } on Object {
       return const {};
     }
+  }
+
+  // What Auth added to a redirect: the first value of each parameter of
+  // the query, over those of the fragment (Auth reports a failed login in
+  // the query and, still, in the fragment).
+  static Map<String, String> _parameters(Uri redirect) => {
+    ..._fragmentParameters(redirect),
+    for (final MapEntry(:key, :value)
+        in (_query(redirect) ?? const <String, List<String>>{}).entries)
+      if (value.isNotEmpty) key: value.first,
+  };
+
+  // The failure a redirect reports, translated; null when it reports
+  // none.
+  AuthenticationException? _refusal(Map<String, String> parameters) {
+    final error = parameters['error'];
+    final errorCode = parameters['error_code'];
+    if ((error == null || error.isEmpty) &&
+        (errorCode == null || errorCode.isEmpty)) {
+      return null;
+    }
+    final description = parameters['error_description'];
+    return errors.translate(
+      SupabaseAuthError(
+        code: errorCode != null && errorCode.isNotEmpty ? errorCode : error,
+        message: SupabaseAuthErrors.protect(
+          description != null && description.isNotEmpty
+              ? description
+              : 'The login was refused',
+          const [],
+        ),
+      ),
+    );
   }
 
   Uri _authorizeUrl(
@@ -1249,8 +1270,14 @@ final class SupabaseAuth implements LoginSession, AsyncStartup, DisposableBean {
         };
 
   // A new login that waits for its redirect; it replaces the one before.
-  Future<SupabasePkceFlow> _startPkce(String? redirect) async {
-    final pkce = SupabasePkceFlow.start(redirectTo: redirect);
+  Future<SupabasePkceFlow> _startPkce(
+    String? redirect, {
+    bool emailChange = false,
+  }) async {
+    final pkce = SupabasePkceFlow.start(
+      redirectTo: redirect,
+      emailChange: emailChange,
+    );
     await secretStore.write(pkceKey, pkce.encode());
     return pkce;
   }

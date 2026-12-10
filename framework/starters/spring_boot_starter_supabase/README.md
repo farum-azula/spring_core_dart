@@ -1053,7 +1053,9 @@ second signs the user in with the new address. A code is checked by
 `verifyOtp` (`SupabaseOtpType.emailChange`, with the address it was sent
 to); a link comes back to `redirectTo` (one of `redirect-urls`, the first
 by default) and is finished by `completeSignIn`, with PKCE as every link of
-an email:
+an email. A link Auth refuses (opened a second time, or first by a mail
+scanner: a `BadCredentialsException` of `otp_expired`) leaves the verifier
+to the link of the other address, which still finishes the change:
 
 ```dart
 @Service()

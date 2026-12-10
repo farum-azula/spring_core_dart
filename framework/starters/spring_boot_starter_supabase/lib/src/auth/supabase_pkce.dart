@@ -13,17 +13,22 @@ import 'package:spring_security_core/spring_security_core.dart';
 /// [verifier] is a credential: it is kept only in the `SecretStore` and
 /// [toString] does not show it.
 final class SupabasePkceFlow {
-  /// A flow with [verifier], asked to come back to [redirectTo].
-  SupabasePkceFlow(this.verifier, {this.redirectTo});
+  /// A flow with [verifier], asked to come back to [redirectTo]; with
+  /// [emailChange], the flow of an email change.
+  SupabasePkceFlow(this.verifier, {this.redirectTo, this.emailChange = false});
 
   /// A new flow with a verifier of 256 random bits, from the platform's
   /// cryptographically secure generator.
-  factory SupabasePkceFlow.start({String? redirectTo}) {
+  factory SupabasePkceFlow.start({
+    String? redirectTo,
+    bool emailChange = false,
+  }) {
     final random = Random.secure();
     final bytes = List<int>.generate(32, (_) => random.nextInt(256));
     return SupabasePkceFlow(
       base64UrlEncode(bytes).replaceAll('=', ''),
       redirectTo: redirectTo,
+      emailChange: emailChange,
     );
   }
 
@@ -46,6 +51,7 @@ final class SupabasePkceFlow {
           final String redirect when redirect.isNotEmpty => redirect,
           _ => null,
         },
+        emailChange: json['email_change'] == true,
       );
     }
     return null;
@@ -61,14 +67,23 @@ final class SupabasePkceFlow {
   /// was (a code typed by the user needs none).
   final String? redirectTo;
 
+  /// Whether the flow is an email change (`updateUser(email: ...)`), whose
+  /// two links (the old address's and the new one's) share it: one that
+  /// Auth refuses leaves it to the other.
+  final bool emailChange;
+
   /// The `S256` code challenge of [verifier]: base64url(SHA-256).
   String get challenge => pkceS256Challenge(verifier);
 
   /// The flow as JSON, for the `SecretStore` only; read by [decode].
-  String encode() =>
-      jsonEncode({'verifier': verifier, 'redirect_to': ?redirectTo});
+  String encode() => jsonEncode({
+    'verifier': verifier,
+    'redirect_to': ?redirectTo,
+    if (emailChange) 'email_change': true,
+  });
 
   @override
   String toString() =>
-      'SupabasePkceFlow(redirectTo: $redirectTo, verifier: [PROTECTED])';
+      'SupabasePkceFlow(redirectTo: $redirectTo, emailChange: $emailChange, '
+      'verifier: [PROTECTED])';
 }

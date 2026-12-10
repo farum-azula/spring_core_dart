@@ -1,0 +1,85 @@
+# A second Supabase project for the level 4 tests of
+# spring_boot_starter_supabase: Auth as a hosted project has it by
+# default, every address confirmed (a sign-up, and an email change by
+# both the old address and the new one). Only Auth, its gateway, its
+# database and the mail catcher; the tests of
+# ../../stack_confirmations_test.dart run against it (how:
+# ../../stack/README.md). Its own project id and ports, so it runs beside
+# the project of ../../stack. Written for the Supabase CLI 3.1.0.
+project_id = "spring-supabase-confirmations"
+
+[api]
+enabled = true
+port = 55521
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 55522
+shadow_port = 55520
+major_version = 17
+
+[db.migrations]
+enabled = false
+
+[db.seed]
+enabled = false
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+[analytics]
+enabled = false
+
+[local_smtp]
+enabled = true
+port = 55524
+
+[storage]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+additional_redirect_urls = ["com.example.stack://login"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 0
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 6
+
+[auth.rate_limit]
+email_sent = 10000
+token_refresh = 10000
+sign_in_sign_ups = 10000
+token_verifications = 10000
+
+[auth.email]
+# Nobody is signed in by a sign-up: the link or the code of the mail
+# confirms the address first.
+enable_confirmations = true
+# A new address is confirmed by the old one and the new one, each with a
+# link or a code of its own.
+double_confirm_changes = true
+secure_password_change = false
+max_frequency = "1s"
+otp_length = 6
+otp_expiry = 3600
+
+# The mails of ../../stack (a copy of its template): the code, the token
+# hash and the link, each on a line of its own.
+[auth.email.template.confirmation]
+subject = "confirmations: sign-up"
+content_path = "./supabase/templates/mail.html"
+
+[auth.email.template.email_change]
+subject = "confirmations: email change"
+content_path = "./supabase/templates/mail.html"

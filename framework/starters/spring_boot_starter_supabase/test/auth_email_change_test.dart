@@ -230,9 +230,102 @@ void main() {
             '&error_code=otp_expired&error_description=Link+expired',
           ),
         ),
-        throwsA(isA<AuthenticationException>()),
+        throwsA(isA<BadCredentialsException>()),
       );
-      // A refused link spends the verifier, as before.
+      expect(auth.user?.email, 'ada@example.com');
+    });
+
+    test('a refused link leaves the verifier to the other one, which still '
+        'signs in with the new address', () async {
+      final auth = await harness.signedIn(redirectUrls: [_callback]);
+      transport
+          .when(HttpMethod.put, '/auth/v1/user')
+          .respond(200, json: changedUser());
+      transport
+          .when(HttpMethod.post, _exchange)
+          .respond(
+            200,
+            json: sessionJson(
+              accessToken: 'access-token-2',
+              refreshToken: 'refresh-token-2',
+              user: userJson(email: _newEmail),
+            ),
+          );
+      await auth.updateUser(email: _newEmail);
+      final verifier = await storedVerifier();
+      final message = Uri.encodeQueryComponent(_accepted);
+      expect(
+        await auth.completeSignIn(Uri.parse('$_callback?message=$message')),
+        const SupabaseConfirmationRequired(SupabaseConfirmation.emailChange),
+      );
+
+      // The first link again (a second click, a mail scanner before the
+      // user): Auth's redirect of a link already used, in the query and
+      // in the fragment, as GoTrue v2.197.0 sends it.
+      const expired =
+          'error=access_denied&error_code=otp_expired'
+          '&error_description=Email+link+is+invalid+or+has+expired';
+      await expectLater(
+        auth.completeSignIn(Uri.parse('$_callback?$expired#$expired&sb=')),
+        throwsA(
+          isA<SupabaseBadCredentialsException>().having(
+            (e) => e.errorCode,
+            'errorCode',
+            'otp_expired',
+          ),
+        ),
+      );
+      expect(await storedVerifier(), verifier);
+
+      final second = await auth.completeSignIn(
+        Uri.parse('$_callback?code=email-change-code'),
+      );
+      expect(
+        second,
+        isA<SupabaseAuthenticationToken>().having(
+          (token) => token.principal.email,
+          'email',
+          _newEmail,
+        ),
+      );
+      expect(bodyOf(transport.requests.last)['code_verifier'], verifier);
+      expect(await storedVerifier(), isNull);
+    });
+
+    test('the verifier of an email change says so across a restart', () async {
+      final auth = await harness.signedIn(redirectUrls: [_callback]);
+      transport
+          .when(HttpMethod.put, '/auth/v1/user')
+          .respond(200, json: changedUser());
+      await auth.updateUser(email: _newEmail);
+      final stored = SupabasePkceFlow.decode(
+        (await harness.store.read(SupabaseAuth.pkceKey))!,
+      )!;
+      expect(stored.emailChange, isTrue);
+      expect(stored.redirectTo, _callback);
+      expect('$stored', isNot(contains(stored.verifier)));
+      expect(
+        SupabasePkceFlow.decode(SupabasePkceFlow('v' * 43).encode())!
+            .emailChange,
+        isFalse,
+      );
+    });
+
+    test('a refused link of any other login still spends the '
+        'verifier', () async {
+      final auth = harness.auth(redirectUrls: [_callback]);
+      transport.when(HttpMethod.post, '/auth/v1/otp').respond(200, json: {});
+      await auth.signInWithOtp(email: 'ada@example.com');
+      expect(await storedVerifier(), isNotNull);
+      await expectLater(
+        auth.completeSignIn(
+          Uri.parse(
+            '$_callback?error=access_denied&error_code=otp_expired'
+            '&error_description=Email+link+is+invalid+or+has+expired',
+          ),
+        ),
+        throwsA(isA<BadCredentialsException>()),
+      );
       expect(await storedVerifier(), isNull);
     });
 

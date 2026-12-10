@@ -62,6 +62,40 @@ After a change of `config.toml` or of a mail template: `supabase stop`,
 then `supabase start` again. The functions are served from
 `supabase/functions` as they are, with hot reload.
 
+## Every address confirmed
+
+This project signs a new user in at once and changes an address without
+asking. A hosted project confirms both by default, so a second project,
+`../stack_confirmations`, has Auth that way: a sign-up waits for its code
+or its link, and an email change for the old address and the new one
+(`enable_confirmations`, `double_confirm_changes`). It has only Auth, its
+gateway, its database and the mail catcher, its own project id and the
+ports 55520 to 55524, so it runs beside this one. Its tests,
+`../stack_confirmations_test.dart`, are skipped unless
+`SUPABASE_EMAIL_CONFIRMATIONS=true` says the stack given is that project.
+From `../stack_confirmations`:
+
+```bash
+supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,realtime,storage-api,edge-runtime,postgrest
+
+set -a
+eval "$(supabase status -o env \
+  --override-name api.url=SUPABASE_URL \
+  --override-name auth.anon_key=SUPABASE_ANON_KEY \
+  --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
+  --override-name mailpit.url=SUPABASE_MAILPIT_URL \
+  | grep '^SUPABASE_')"
+set +a
+
+(cd ../.. && SUPABASE_EMAIL_CONFIRMATIONS=true \
+  dart test -j 1 test/stack_confirmations_test.dart --reporter expanded)
+
+supabase stop --no-backup
+```
+
+In CI the `stack` job of `.github/workflows/supabase.yml` runs them after
+the tests of this project.
+
 ## The variables
 
 | Variable | From | For |

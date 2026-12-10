@@ -223,11 +223,45 @@ jobs:
         working-directory: example/supabase/function
         run: dart test -j 1 --tags supabase-stack --reporter expanded
 
+      # A second project, beside the first (its own project id and
+      # ports), with Auth as a hosted project has it by default: every
+      # address confirmed, a sign-up by its code or its link, an email
+      # change by the old address and the new one. Only Auth, its gateway,
+      # its database and the mail catcher, from the images already pulled.
+      - name: Start the stack that confirms every address
+        working-directory: framework/starters/spring_boot_starter_supabase/test/stack_confirmations
+        run: supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,realtime,storage-api,edge-runtime,postgrest
+
+      # Its address and keys in this step only: the job's own are the
+      # first project's. Without them the tests would be skipped, so a
+      # missing one fails here.
+      - name: Tests against the stack that confirms every address
+        working-directory: framework/starters/spring_boot_starter_supabase/test/stack_confirmations
+        run: |
+          unset SUPABASE_URL SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY \
+            SUPABASE_JWT_SECRET SUPABASE_DB_URL SUPABASE_MAILPIT_URL
+          set -a
+          eval "$(supabase status -o env \
+            --override-name api.url=SUPABASE_URL \
+            --override-name auth.anon_key=SUPABASE_ANON_KEY \
+            --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
+            --override-name mailpit.url=SUPABASE_MAILPIT_URL \
+            | grep '^SUPABASE_')"
+          set +a
+          for name in SUPABASE_URL SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY SUPABASE_MAILPIT_URL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set: supabase status did not give it"
+              exit 1
+            fi
+          done
+          cd ../..
+          SUPABASE_EMAIL_CONFIRMATIONS=true dart test -j 1 test/stack_confirmations_test.dart --reporter expanded
+
       - name: Logs of the stack
         if: failure()
         run: |
           docker ps -a
-          for container in $(docker ps -a --format '{{.Names}}' | grep spring-supabase-stack); do
+          for container in $(docker ps -a --format '{{.Names}}' | grep -E 'spring-supabase-(stack|confirmations)'); do
             echo "::group::$container"
             docker logs --tail 200 "$container" 2>&1 || true
             echo "::endgroup::"
@@ -236,6 +270,11 @@ jobs:
       - name: Stop the stack
         if: always()
         working-directory: framework/starters/spring_boot_starter_supabase/test/stack
+        run: supabase stop --no-backup
+
+      - name: Stop the stack that confirms every address
+        if: always()
+        working-directory: framework/starters/spring_boot_starter_supabase/test/stack_confirmations
         run: supabase stop --no-backup
 
   # Level 4 again, against a hosted project: what the service answers
