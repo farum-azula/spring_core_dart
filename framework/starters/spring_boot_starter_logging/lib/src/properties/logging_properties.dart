@@ -38,11 +38,13 @@ enum ConsoleTarget {
 
 /// Whether the console output uses ANSI colours.
 enum AnsiOutput {
-  /// Colours when the console supports them.
+  /// Colours where the console shows them: a terminal on the Dart VM (not
+  /// a file or a pipe), the device log of a Flutter debug or profile build
+  /// (not on iOS), a browser's developer tools. The default.
   detect,
 
-  /// Always colours. The default, except where the console shows the
-  /// codes as text (a Flutter app on iOS).
+  /// Always colours, also where the console shows the codes as text (a
+  /// file, a pipe, a Flutter app's log on iOS, an edge function's log).
   always,
 
   /// Never colours.
@@ -96,6 +98,9 @@ class LoggingProperties {
 
   /// The console and the file written off the logging call.
   LoggingAsyncProperties async = LoggingAsyncProperties();
+
+  /// The messages of the records.
+  LoggingMessageProperties message = LoggingMessageProperties();
 }
 
 /// `logging.async.*`.
@@ -108,12 +113,37 @@ class LoggingAsyncProperties {
   bool enabled = false;
 
   /// How many records may wait to be written; from 80% of it on, records
-  /// below warnings are dropped (and counted), never warnings and errors.
+  /// below WARN are dropped and counted, and at it a warning or an error
+  /// waits for room (or is dropped, with never-block).
   @Range(1, 10000000)
   int queueSize = 8192;
 
-  /// How long closing the context waits for the records still waiting.
+  /// How many bytes the waiting records may take, each counted as 128
+  /// plus two a character of its message (and of its error, stack trace
+  /// and fields once they are text); from 80% of it on, records below WARN
+  /// are dropped and counted, and at it a warning or an error waits for
+  /// room (or is dropped, with never-block).
+  DataSize maxInMemorySize = DataSize.ofMegabytes(32);
+
+  /// Drops a warning or an error that finds the queue full, and counts
+  /// it, instead of making the caller wait until the console and the file
+  /// have taken enough records (at most max-flush-time while they take
+  /// none). The drops are reported in one warning once there is room.
+  bool neverBlock = false;
+
+  /// How long closing the context waits for the records still waiting,
+  /// and how long a caller waits at a full queue while the console and
+  /// the file take no records.
   Duration maxFlushTime = const Duration(seconds: 1);
+}
+
+/// `logging.message.*`.
+class LoggingMessageProperties {
+  /// The most characters (UTF-16 code units) of a message that reach the
+  /// outputs; a longer message is cut there and ends with
+  /// `...[cut N characters]`.
+  @Range(1, 1073741824)
+  int maxLength = 8192;
 }
 
 /// `logging.pattern.*`.
@@ -232,7 +262,7 @@ class ApplicationGroupProperties {
 @ConfigurationProperties('spring.output.ansi')
 class AnsiProperties {
   /// Colours on the console: `%clr`, or the time, level and logger of a
-  /// pattern without colours. Default: `always`, except where the console
-  /// shows the codes as text (a Flutter app on iOS): `never` there.
-  AnsiOutput? enabled;
+  /// pattern without colours. Default: `detect`, colours only where the
+  /// console shows them.
+  AnsiOutput enabled = AnsiOutput.detect;
 }

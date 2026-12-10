@@ -90,7 +90,7 @@ int parseDataSize(String value) {
 /// logging.pattern.level=%5p
 /// logging.include-application-name=true   # [spring.application.name] in lines
 /// logging.threshold.console=warn          # console: warnings only
-/// spring.output.ansi.enabled=always       # colours: always (default)/detect/never
+/// spring.output.ansi.enabled=detect       # colours: detect (default)/always/never
 /// logging.console.enabled=true
 /// logging.console.record-bar=true       # ▌ before every line of a record
 /// logging.buffer.enabled=true
@@ -105,7 +105,10 @@ int parseDataSize(String value) {
 /// logging.file.rolling-policy.clean-history-on-start=false
 /// logging.async.enabled=true              # console and file off the caller
 /// logging.async.queue-size=8192           # waiting records; 80%: drop < WARN
+/// logging.async.max-in-memory-size=32MB   # waiting bytes; 80%: drop < WARN
+/// logging.async.never-block=false         # full queue: WARN+ waits (false)
 /// logging.async.max-flush-time=1s         # how long closing waits for them
+/// logging.message.max-length=8192         # longer messages are cut
 /// logging.enabled=false                   # leave SpringLog alone
 /// ```
 ///
@@ -280,12 +283,21 @@ final class LoggingSystem {
   /// isolate cannot make again: `console.out`, or a `PlatformConsole` of
   /// yours without `inAnotherIsolate`.
   ///
-  /// At most [asyncQueueSize] records wait; from 80% of it on, the records
-  /// below warnings are dropped, never warnings and errors, and how many
-  /// were dropped is logged once the queue empties. Closing the context
-  /// waits at most [asyncMaxFlushTime] for the records still waiting.
-  /// `exit()`, a crash and a killed process may lose the last records:
-  /// `await LoggingSystem.instance.flush()` before `exit()`.
+  /// The queue has two ceilings, [asyncQueueSize] records and
+  /// [asyncMaxInMemorySize] bytes. From 80% of either on, the records
+  /// below WARN are dropped; a warning or an error that finds it full
+  /// makes the caller wait until the outputs have written enough for it,
+  /// as Logback's `AsyncAppender` does, so the lines stay whole and in
+  /// order. While they write nothing for [asyncMaxFlushTime] (a console
+  /// nobody reads), the caller goes on and the record is dropped, and so
+  /// are the next ones until they write again; with [asyncNeverBlock] a
+  /// full queue drops at once, as it does on the web and in an edge
+  /// function, where nothing can wait. Every drop is counted, by level,
+  /// and reported in one warning once less than 80% wait again:
+  /// `Dropped 1205 log records (1200 INFO, 5 WARN) since ...`. Closing the
+  /// context waits at most [asyncMaxFlushTime] for the records still
+  /// waiting. `exit()`, a crash and a killed process may lose the last
+  /// records: `await LoggingSystem.instance.flush()` before `exit()`.
   ///
   /// Set it before the application starts, or at any time: the outputs
   /// start when the system is installed, at once when it already is.
@@ -309,9 +321,42 @@ final class LoggingSystem {
 
   /// How many records may wait for the asynchronous outputs
   /// (`logging.async.queue-size`, 8192 by default); from 80% of it on,
-  /// records below warnings are dropped. Read when the outputs start or
-  /// are configured.
+  /// records below WARN are dropped (see [asyncEnabled]). Read when the
+  /// outputs start or are configured.
   int asyncQueueSize = 8192;
+
+  /// How many bytes the records waiting for the asynchronous outputs may
+  /// be counted as (`logging.async.max-in-memory-size`, 32 MB by default),
+  /// a record as 128 bytes and two a character of its message (and of its
+  /// error, stack trace and fields once they are text); from 80% of it
+  /// on, records below WARN are dropped (see [asyncEnabled]). Read when
+  /// the outputs start or are configured.
+  int asyncMaxInMemorySize = LogOutputSettings.defaultMaxInMemorySize;
+
+  /// Whether a warning or an error that finds the queue of the
+  /// asynchronous outputs full is dropped and counted
+  /// (`logging.async.never-block`), instead of the caller waiting for room
+  /// (`false`, the default; see [asyncEnabled]). Read when the outputs
+  /// start or are configured.
+  bool asyncNeverBlock = false;
+
+  /// The most characters (UTF-16 code units) of a message that reach the
+  /// outputs (`logging.message.max-length`, 8192 by default): a longer
+  /// message is cut there, a surrogate pair kept whole, and ends with
+  /// `...[cut N characters]`, N the characters left out. One record then
+  /// cannot fill the queue, the [buffer] or the file. It must be
+  /// positive. [configure] sets it from the property, as it does the
+  /// `async*` settings: a value of your own goes after it.
+  int get maxMessageLength => _maxMessageLength;
+
+  set maxMessageLength(int length) {
+    if (length < 1) {
+      throw ArgumentError.value(length, 'maxMessageLength', 'must be positive');
+    }
+    _maxMessageLength = length;
+  }
+
+  int _maxMessageLength = 8192;
 
   /// How long closing the context waits for the records still waiting:
   /// those of the asynchronous outputs, the last batch of a
@@ -376,6 +421,8 @@ final class LoggingSystem {
     file: _fileToOpen(),
     origin: logPatternOrigin,
     queueSize: asyncQueueSize,
+    maxInMemorySize: asyncMaxInMemorySize,
+    neverBlock: asyncNeverBlock,
     maxFlushTime: asyncMaxFlushTime,
   );
 
@@ -505,13 +552,39 @@ final class LoggingSystem {
   }
 
   void _dispatch(SpringLogRecord record) {
+    final kept = _withinMaxLength(record);
     for (final appender in _targets) {
       try {
-        appender.append(record);
+        appender.append(kept);
       } on Object catch (_) {
         // One broken appender must not hide the record from the others.
       }
     }
+  }
+
+  // [record], its message cut at maxMessageLength.
+  SpringLogRecord _withinMaxLength(SpringLogRecord record) {
+    final message = record.message;
+    if (message.length <= _maxMessageLength) {
+      return record;
+    }
+    var end = _maxMessageLength;
+    final last = message.codeUnitAt(end - 1);
+    if (last >= 0xD800 && last <= 0xDBFF) {
+      end--;
+    }
+    final left = message.length - end;
+    return SpringLogRecord(
+      record.level,
+      record.loggerName,
+      '${message.substring(0, end)}...[cut $left '
+      'character${left == 1 ? '' : 's'}]',
+      error: record.error,
+      stackTrace: record.stackTrace,
+      fields: record.fields,
+      time: record.time,
+      sequence: record.sequence,
+    );
   }
 
   /// Sets up the outputs from the `logging.*` properties of [environment],
@@ -556,7 +629,11 @@ final class LoggingSystem {
       consolePattern.trim().isEmpty ? '%m' : consolePattern,
       variables: variables,
       lookup: lookup,
-      ansi: _ansi(_bind(environment, AnsiProperties()).enabled),
+      ansi: switch (_bind(environment, AnsiProperties()).enabled) {
+        AnsiOutput.detect => console.output.supportsAnsi,
+        AnsiOutput.always => true,
+        AnsiOutput.never => false,
+      },
     );
     console.recordBar = logging.console.recordBar;
     console.threshold = _level(
@@ -567,8 +644,18 @@ final class LoggingSystem {
       ..threshold = _level(logging.threshold.buffer, 'logging.threshold.buffer')
       ..capacity = logging.buffer.capacity;
     _configureFile(environment, logging, variables, lookup);
+    final maxInMemorySize = logging.async.maxInMemorySize.toBytes();
+    if (maxInMemorySize < 1) {
+      throw ArgumentError(
+        'logging.async.max-in-memory-size must be positive, not '
+        '${logging.async.maxInMemorySize}',
+      );
+    }
     asyncQueueSize = logging.async.queueSize;
+    asyncMaxInMemorySize = maxInMemorySize;
+    asyncNeverBlock = logging.async.neverBlock;
     asyncMaxFlushTime = logging.async.maxFlushTime;
+    maxMessageLength = logging.message.maxLength;
     _reconcile(openFile: true);
   }
 
@@ -660,18 +747,6 @@ final class LoggingSystem {
           : PlatformConsole.current;
     _targetSet = true;
   }
-
-  // `spring.output.ansi.enabled`: the console's colours. On by default
-  // (Spring Boot detects a terminal: `detect`); `never` for plain text.
-  bool _ansi(AnsiOutput? value) => switch (value) {
-    AnsiOutput.detect => console.output.supportsAnsi,
-    // On by default, but not where the console shows the codes as text
-    // (a Flutter app on iOS, whose system log shows `\^[[32m`; the native
-    // logs of release builds; an edge function's log).
-    null => !console.output.escapesAnsi,
-    AnsiOutput.always => true,
-    AnsiOutput.never => false,
-  };
 
   void _configureFile(
     ConfigurableEnvironment environment,
@@ -875,7 +950,8 @@ final class LoggingSystem {
   // Records logged before this system took over (Spring Boot's
   // DeferredLogs): to every appender but the console, as the handler of
   // the time has shown them already.
-  void _replay(List<SpringLogRecord> records) {
+  void _replay(List<SpringLogRecord> deferred) {
+    final records = [for (final record in deferred) _withinMaxLength(record)];
     for (final record in records) {
       for (final appender in _targets) {
         if (identical(appender, console) ||

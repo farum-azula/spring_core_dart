@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:spring_core_dart/src/core/isolate/isolate_info.dart';
 import 'package:spring_core_dart/src/core/log_console.dart';
+import 'package:spring_core_dart/src/core/log_format.dart';
 
 /// How important a log message is, from [trace] (most detail) to [error];
 /// [off] silences a logger.
@@ -515,10 +516,22 @@ final class SpringLogHold {
 /// pipe, in a release build and in an edge function, the line is plain
 /// text. In an isolate other than the application's first the line starts
 /// with its name: `[isolate-2]`.
+///
+/// The message cannot forge a line or drive the terminal
+/// ([LogFormatUtils.escapeControlCharacters]): its line breaks are
+/// followed by two spaces, and an escape code or another control
+/// character is written visibly (`\x1B`). The error keeps its own line
+/// breaks.
 void printLogHandler(SpringLogRecord record) {
   final error = record.error;
   final name = record.level.name.toUpperCase();
-  final message = '${record.message}${error == null ? '' : ': $error'}';
+  final text = LogFormatUtils.escapeControlCharacters(record.message);
+  final message = error == null
+      ? text
+      : '$text: ${LogFormatUtils.escapeControlCharacters(
+          '$error',
+          keepLineBreaks: true,
+        )}';
   // Another isolate than the application's first says which it is.
   final isolate = IsolateInfo.current.primary
       ? ''

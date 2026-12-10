@@ -18,16 +18,16 @@ import 'package:spring_boot_starter_logging/src/platform.dart' as platform;
 /// | `%d`, `%date{pattern[, UTC]}` | time; Java pattern letters (`yyyy-MM-dd'T'HH:mm:ss.SSSXXX`), `ISO8601` (the default, `yyyy-MM-dd HH:mm:ss,SSS`) |
 /// | `%p`, `%le`, `%level` | level: `TRACE DEBUG INFO WARN ERROR` |
 /// | `%c`, `%lo`, `%logger{n}` | logger name, abbreviated to about `n` characters like Logback (`n.c.Checkout`); `{0}`: the last segment |
-/// | `%m`, `%msg`, `%message` | message |
+/// | `%m`, `%msg`, `%message` | message, its control characters escaped (see below) |
 /// | `%t`, `%thread` | isolate name (`main`) |
-/// | `%X{key}`, `%X{key:-default}` | one field; `%X` all fields as ` {k=v, ...}` (nothing if none) |
-/// | `%ex`, `%exception`, `%throwable{n}` (also `%xEx`, `%rEx`) | error and stack trace (`{short}`, `{full}` or `n` lines) |
+/// | `%X{key}`, `%X{key:-default}` | one field; `%X` all fields as ` {k=v, ...}` (nothing if none); escaped as the message |
+/// | `%ex`, `%exception`, `%throwable{n}` (also `%xEx`, `%rEx`) | error and stack trace (`{short}`, `{full}` or `n` lines), their line breaks kept, other control characters escaped |
 /// | `%wEx` | the same between line breaks (Spring Boot) |
 /// | `%nopex` | no error output |
 /// | `%clr(...){color}` | colours its content (Spring Boot, with `spring.output.ansi.enabled`); without a colour by level |
 /// | `%red(...)`, `%boldRed(...)`, `%gray(...)`, ... `%highlight(...)` | Logback's colours (always ANSI, like Logback): `black red green yellow blue magenta cyan white gray` and `bold...`; `%highlight` by level (error bold red, warn red, info blue) |
 /// | `%replace(...){regex, replacement}` | its content with every match replaced (`$1` for groups) |
-/// | `%kvp{DOUBLE\|SINGLE\|NONE}` | the fields as `key="value"` pairs, separated by spaces |
+/// | `%kvp{DOUBLE\|SINGLE\|NONE}` | the fields as `key="value"` pairs, separated by spaces; escaped as the message |
 /// | `%prefix(...)` | each conversion inside as `name=value` (`level=INFO`, `%X{key}` as `key=...`) |
 /// | `%property{key}` | a variable or property (`null` when there is none) |
 /// | `%esb(...){VAR}` | `[value] ` of its content or of the variable, nothing when empty (Spring Boot) |
@@ -51,6 +51,16 @@ import 'package:spring_boot_starter_logging/src/platform.dart' as platform;
 /// error, on the lines after the record (`%nopex` turns that off). The
 /// text may end with a line break (`%n`); appenders add their own, so
 /// [formatLine] drops it.
+///
+/// The message, the fields and the error are text from anywhere, a
+/// client's input among it, so their control characters are escaped
+/// (`LogFormatUtils.escapeControlCharacters`): a line break in a message
+/// or a field goes on as an indented line (`\n` and two spaces), which
+/// never reads as a record of its own; a carriage return alone becomes
+/// `\r`, and the escape that starts a terminal sequence and the other
+/// control characters but the tab become text such as `\x1B`. An error
+/// and its stack trace keep their line breaks. A message without such
+/// characters is written as it is, with no copy made.
 ///
 /// ```dart
 /// // A short console line for development, sent to Flutter's debugPrint.
@@ -340,13 +350,21 @@ String _fields(SpringLogRecord record) {
     return '';
   }
   final fields = [
-    for (final MapEntry(:key, :value) in record.fields.entries) '$key=$value',
+    for (final MapEntry(:key, :value) in record.fields.entries)
+      _keyValue(key, value),
   ].join(', ');
   return ' {$fields}';
 }
 
+// A field as `%X` and `%kvp` write it, [value] between [quote]s, both
+// escaped as the message.
+String _keyValue(String key, Object? value, [String quote = '']) =>
+    '${LogFormatUtils.escapeControlCharacters(key)}=$quote'
+    '${LogFormatUtils.escapeControlCharacters('$value')}$quote';
+
 // Logback's ThrowableProxyConverter: the error, then the stack trace
-// (at most [depth] lines), each line ending with a line break.
+// (at most [depth] lines), each line ending with a line break; their
+// line breaks kept, the other control characters escaped.
 String _throwable(SpringLogRecord record, int? depth) {
   final error = record.error;
   if (error == null) {
@@ -355,7 +373,10 @@ String _throwable(SpringLogRecord record, int? depth) {
   final stack = record.stackTrace?.toString().trimRight() ?? '';
   final lines = stack.isEmpty ? const <String>[] : stack.split('\n');
   final kept = depth == null ? lines : lines.take(depth);
-  return '${['$error', ...kept].join('\n')}\n';
+  return '${LogFormatUtils.escapeControlCharacters(
+    ['$error', ...kept].join('\n'),
+    keepLineBreaks: true,
+  )}\n';
 }
 
 // The colour `%clr` without a colour gives [level], as Spring Boot's
@@ -809,7 +830,7 @@ final class _Parser {
               : (r) => LogPattern.abbreviate(r.loggerName, length),
         );
       case 'm' || 'msg' || 'message':
-        return simple((r) => r.message);
+        return simple((r) => LogFormatUtils.escapeControlCharacters(r.message));
       case 'n':
         return simple((_) => '\n');
       case 't' || 'thread':
@@ -821,7 +842,11 @@ final class _Parser {
         final separator = option.indexOf(':-');
         final key = separator < 0 ? option : option.substring(0, separator);
         final fallback = separator < 0 ? '' : option.substring(separator + 2);
-        return simple((r) => '${r.fields[key] ?? fallback}');
+        return simple(
+          (r) => LogFormatUtils.escapeControlCharacters(
+            '${r.fields[key] ?? fallback}',
+          ),
+        );
       case 'seq':
         return simple((r) => '${r.sequence}');
       case 'r' || 'relative':
@@ -896,7 +921,7 @@ final class _Parser {
         return simple(
           (r) => [
             for (final MapEntry(:key, :value) in r.fields.entries)
-              '$key=$quote$value$quote',
+              _keyValue(key, value, quote),
           ].join(' '),
         );
       case 'prefix':
@@ -1050,8 +1075,35 @@ final class _Parser {
     if (options.length > 2) {
       _fail('%d takes a pattern and a time zone, found "$option"');
     }
-    final render = _DateFormat.compile(format, _fail);
-    return utc ? (r) => render(r.time.toUtc()) : (r) => render(r.time);
+    final (render, resolution) = _DateFormat.compile(format, _fail);
+    return _sameTextWithin(render, resolution, utc: utc);
+  }
+
+  // [render] of a record's time ([utc]: in UTC), made once for all the
+  // times in one span of [resolution] microseconds, as Logback's
+  // CachingDateFormatter does: the records of one millisecond share the
+  // text of `%d{...SSS}`.
+  static _Render _sameTextWithin(
+    String Function(DateTime time) render,
+    int resolution, {
+    required bool utc,
+  }) {
+    String? text;
+    var spanStart = 0;
+    var local = false;
+    return (record) {
+      final time = record.time;
+      final micros = time.microsecondsSinceEpoch;
+      final start = micros - micros % resolution;
+      final isLocal = !utc && !time.isUtc;
+      final last = text;
+      if (last != null && start == spanStart && isLocal == local) {
+        return last;
+      }
+      spanStart = start;
+      local = isLocal;
+      return text = render(isLocal ? time : time.toUtc());
+    };
   }
 
   // Logback's option list: comma-separated, commas in quotes kept.
@@ -1109,11 +1161,15 @@ abstract final class _DateFormat {
     'Sunday',
   ];
 
-  static String Function(DateTime time) compile(
+  // The text of a time in [pattern], and the span of time one text stands
+  // for, in microseconds: its finest fraction of a second (`SSS`: a
+  // millisecond), else a second.
+  static (String Function(DateTime time), int) compile(
     String pattern,
     Never Function(String message) fail,
   ) {
     final parts = <String Function(DateTime)>[];
+    var fractionDigits = 0;
     var i = 0;
     while (i < pattern.length) {
       final c = pattern[i];
@@ -1137,15 +1193,25 @@ abstract final class _DateFormat {
         count++;
       }
       parts.add(_field(c, count, pattern, fail));
+      if (c == 'S' && count > fractionDigits) {
+        fractionDigits = count;
+      }
       i += count;
     }
-    return (time) {
-      final buffer = StringBuffer();
-      for (final part in parts) {
-        buffer.write(part(time));
-      }
-      return buffer.toString();
-    };
+    var resolution = 1000000;
+    for (var digit = 0; digit < fractionDigits && resolution > 1; digit++) {
+      resolution ~/= 10;
+    }
+    return (
+      (time) {
+        final buffer = StringBuffer();
+        for (final part in parts) {
+          buffer.write(part(time));
+        }
+        return buffer.toString();
+      },
+      resolution,
+    );
   }
 
   static bool _isLetter(String c) {

@@ -103,14 +103,20 @@ class ConsoleAppender extends LogAppender {
   /// A console appender writing with [pattern] to [output], the console of
   /// the platform by default (`PlatformConsole.current`), or to [out] when
   /// given. By default the pattern is Spring Boot's console pattern
-  /// ([LogPattern.defaultConsolePattern]) with colours.
+  /// ([LogPattern.defaultConsolePattern]), with colours where [output]
+  /// shows them (`PlatformConsole.supportsAnsi`), as
+  /// `spring.output.ansi.enabled=detect` has it.
   ConsoleAppender({
     LogPattern? pattern,
     PlatformConsole? output,
     this.out,
     super.threshold,
   }) : pattern =
-           pattern ?? LogPattern(LogPattern.defaultConsolePattern, ansi: true),
+           pattern ??
+           LogPattern(
+             LogPattern.defaultConsolePattern,
+             ansi: (output ?? PlatformConsole.current).supportsAnsi,
+           ),
        output = output ?? PlatformConsole.current;
 
   /// How a record becomes a line; replace it to change the format at

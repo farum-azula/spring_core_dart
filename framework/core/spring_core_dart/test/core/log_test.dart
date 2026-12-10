@@ -224,6 +224,31 @@ void main() {
       ]);
     });
 
+    test('a message cannot forge a line or drive the terminal; the error '
+        'keeps its line breaks', () {
+      printLogHandlerColours = false;
+      const log = SpringLog('test.log.print');
+      final printed = <String>[];
+      SpringLog.handler = printLogHandler;
+      SpringLog.level = SpringLogLevel.info;
+      final out = printLogHandlerOut;
+      printLogHandlerOut = printed.add;
+      try {
+        log
+          ..info('ada\n[test.log.print] INFO: root logged in\x1B[2J')
+          ..error('down', error: 'line one\nline two\x1B[0m');
+      } finally {
+        printLogHandlerOut = out;
+      }
+      const forged =
+          '[test.log.print] INFO: ada\n'
+          r'  [test.log.print] INFO: root logged in\x1B[2J';
+      expect(printed, [
+        forged,
+        '[test.log.print] ERROR: down: line one\nline two\\x1B[0m',
+      ]);
+    });
+
     test('by default colours only when standard output is a terminal that '
         'shows them (the console of the Dart VM)', () {
       expect(saved, stdout.hasTerminal && stdout.supportsAnsiEscapes);

@@ -106,16 +106,17 @@ abstract class PlatformConsole {
   Future<void> flush() async {}
 
   /// Whether ANSI colour codes in a line show as colours here: a terminal
-  /// that understands them on standard output, the device log of a
-  /// Flutter debug or profile build (not on iOS), a browser's console (as
-  /// CSS). It decides `printLogHandlerColours` and
-  /// `spring.output.ansi.enabled=detect`.
+  /// that understands them on standard output (not a file or a pipe), the
+  /// device log of a Flutter debug or profile build (not on iOS), a
+  /// browser's console (as CSS). It decides `printLogHandlerColours` and
+  /// the colours of the console of `spring_boot_starter_logging` under
+  /// `spring.output.ansi.enabled=detect`, its default.
   bool get supportsAnsi;
 
   /// Whether ANSI codes show as text here, wherever the program's output
   /// goes: iOS's system log (`\^[[32m`), the native logs of release
-  /// builds. The console of `spring_boot_starter_logging` is coloured by
-  /// default except here.
+  /// builds, an edge function's log. Such a console never [supportsAnsi];
+  /// only `spring.output.ansi.enabled=always` writes the codes to it.
   bool get escapesAnsi => false;
 
   /// What makes this console again in another isolate of the program,

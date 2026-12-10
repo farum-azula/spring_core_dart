@@ -189,6 +189,9 @@ class _$LoggingPropertiesProxy
   _i3.LoggingAsyncProperties get async => this._target.async;
 
   @override
+  _i3.LoggingMessageProperties get message => this._target.message;
+
+  @override
   set enabled(bool value) {
     this._target.enabled = value;
   }
@@ -246,5 +249,10 @@ class _$LoggingPropertiesProxy
   @override
   set async(_i3.LoggingAsyncProperties value) {
     this._target.async = value;
+  }
+
+  @override
+  set message(_i3.LoggingMessageProperties value) {
+    this._target.message = value;
   }
 }

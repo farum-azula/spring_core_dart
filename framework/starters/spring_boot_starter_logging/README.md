@@ -97,7 +97,7 @@ logging.pattern.correlation=             # after [thread] in the default pattern
 logging.exception-conversion-word=%wEx   # the error of the default patterns
 logging.include-application-name=true    # [spring.application.name] in the default patterns
 logging.include-application-group=true   # [spring.application.group]
-spring.output.ansi.enabled=always        # console colours: always (default), detect, never
+spring.output.ansi.enabled=detect        # console colours: detect (default), always, never
 logging.threshold.console=warn           # console: warnings and errors only
 logging.console.enabled=true
 logging.console.target=stderr            # stdout (default), stderr
@@ -121,7 +121,12 @@ logging.file.rolling-policy.clean-history-on-start=false
 # The console and the file off the logging call (see "Writing off the logging call").
 logging.async.enabled=true               # default false; read by the build too
 logging.async.queue-size=8192            # records waiting; from 80% on, those below WARN are dropped
-logging.async.max-flush-time=1s          # how long closing waits for them
+logging.async.max-in-memory-size=32MB    # the bytes they may take; from 80% on, the same
+logging.async.never-block=false          # full queue: a warning waits (default), true: dropped
+logging.async.max-flush-time=1s          # how long closing, or a warning at a full queue, waits
+
+# Messages (see "Messages from outside").
+logging.message.max-length=8192          # characters kept; a longer message is cut
 
 logging.enabled=false                    # turn the starter off
 ```
@@ -134,11 +139,11 @@ logging.enabled=false                    # turn the starter off
   allow, such as a console that shows only warnings while the file gets
   everything. Levels are `trace`, `debug`, `info`, `warn`, `error`, `off`
   in any case.
-- `spring.output.ansi.enabled` is `always` by default, except where the
-  console shows the codes as text (iOS, the native logs of a release
-  build, an edge function's log): there the default is `never`. `detect`
-  colours only a terminal on standard output, a Flutter debug or profile
-  build (not on iOS) and a browser's console. See
+- `spring.output.ansi.enabled` is `detect` by default, as in Spring Boot:
+  colours where the console shows them, a terminal on standard output
+  (not a file or a pipe), a Flutter debug or profile build (not on iOS),
+  a browser's console. `always` writes the codes everywhere, into a file,
+  a pipe or a log collector too; `never` nowhere. See
   [The console on each platform](#the-console-on-each-platform).
 - `logging.console.record-bar=true` starts every line of a console record
   with `▌` and a space, coloured by level as the level column is (errors
@@ -181,17 +186,17 @@ the class is `LogPattern`.
 | `%d`, `%date{pattern[, UTC]}` | the time; Java pattern letters (`yyyy-MM-dd'T'HH:mm:ss.SSSXXX`, `EEE`, `MMM`, `a`, ...), or `ISO8601` (the default: `yyyy-MM-dd HH:mm:ss,SSS`) |
 | `%p`, `%le`, `%level` | `TRACE DEBUG INFO WARN ERROR` |
 | `%c`, `%lo`, `%logger{n}` | the logger name, shortened as Logback does (`%logger{15}`: `n.c.Payments`; `{0}`: the last segment) |
-| `%m`, `%msg`, `%message` | the message |
+| `%m`, `%msg`, `%message` | the message, its control characters escaped (see [Messages from outside](#messages-from-outside)) |
 | `%t`, `%thread` | the isolate name (`main`) |
-| `%X{key}`, `%X{key:-default}`, `%X` | one field; `%X` alone gives all fields as ` {k=v, ...}` |
-| `%ex`, `%exception`, `%throwable{short\|full\|n}`, `%xEx`, `%rEx` | the error and its stack trace |
+| `%X{key}`, `%X{key:-default}`, `%X` | one field; `%X` alone gives all fields as ` {k=v, ...}`; escaped as the message |
+| `%ex`, `%exception`, `%throwable{short\|full\|n}`, `%xEx`, `%rEx` | the error and its stack trace, their line breaks kept, the other control characters escaped |
 | `%wEx` | the same, between line breaks (Spring Boot) |
 | `%nopex` | no error output |
 | `%clr(...){color}` | colours its content (Spring Boot): `faint`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `black`, `white`, `bright_*`; without a colour, by level |
 | `%esb(...){VAR}` | `[value] ` of its content or of a variable, nothing when empty (Spring Boot) |
 | `%red(...)`, `%boldRed(...)`, `%gray(...)`, ..., `%highlight(...)` | Logback's colours, always ANSI: `black red green yellow blue magenta cyan white gray` and `bold...`; `%highlight` by level |
 | `%replace(...){regex, replacement}` | its content with every match replaced (`$1` for groups) |
-| `%kvp{DOUBLE\|SINGLE\|NONE}` | the fields as `key="value"` pairs |
+| `%kvp{DOUBLE\|SINGLE\|NONE}` | the fields as `key="value"` pairs; escaped as the message |
 | `%prefix(...)` | each conversion inside as `name=value` (`level=INFO`) |
 | `%property{key}` | a variable or property (`null` when there is none) |
 | `%(...)` | groups content for a format modifier |
@@ -214,6 +219,89 @@ error, on the lines after the record. Anything the parser cannot read (an
 unknown word, an unclosed `(`, an unknown colour, date letter or
 variable) fails the start.
 
+### Messages from outside
+
+A message often carries text the application did not write: a path, a
+user name, a header, a request body. Written as it is, a line break in it
+would start what reads as a record of its own (`ada\n2026-12-10 INFO ...
+root logged in`), and an escape code would recolour the terminal, clear
+it or set its title. So the console and the file write the message, the
+fields (`%X`, `%kvp`) and the error with their control characters made
+harmless:
+
+- a line break (`\n`, `\r\n`) goes on as a line indented by two spaces,
+  which never starts with a time, so it never reads as a record;
+- a carriage return alone, which would let the rest overwrite the line in
+  a terminal, is written `\r`;
+- the escape that starts a terminal sequence and every other control
+  character but the tab (C0, DEL, C1) are written as text: `\x1B`,
+  `\x00`, `\x9B`; the Unicode line and paragraph separators as `\u2028`
+  and `\u2029`;
+- an error and its stack trace keep their line breaks, on the lines after
+  the record; the rest is escaped all the same.
+
+```dart
+// lib/sign_in.dart
+import 'package:neon/spring_gen/log.spring.dart';
+import 'package:spring_boot_starter_logging/spring_boot_starter_logging.dart';
+
+@Service()
+@Log(topic: 'neon.signin')
+class SignIn {
+  void reject(String user) => log.warning('unknown user $user');
+}
+```
+
+A client that sends `ada`, a line break and
+`2026-12-10T09:00:00.000Z  INFO 1 --- [main] neon.signin : root signed in`
+as its user name gets one record, its second line indented:
+
+```text
+2026-12-10T09:00:00.101Z  WARN 4711 --- [           main] neon.signin                              : unknown user ada
+  2026-12-10T09:00:00.000Z  INFO 1 --- [main] neon.signin : root signed in
+```
+
+A logger made in code (`const log = SpringLog('neon.signin');`) writes
+the same line.
+
+A message without such characters is written as it is, with no copy
+made. The records themselves keep the message as logged: the buffer, your
+appenders and a `BatchLogAppender` get it unchanged, and an output that
+encodes it (a line of JSON) escapes it in its own way, once. In code the
+same escaping is `LogFormatUtils.escapeControlCharacters(text)` of
+`spring_core_dart`; core's `printLogHandler` writes through it too.
+
+A message also has a length limit: `logging.message.max-length`, 8192
+characters by default. A longer message is cut there for every output
+(the console, the file, the buffer, the queue of `logging.async.*`, your
+appenders) and ends with how much was left out, so one record cannot fill
+a queue, the buffer or the disk: a request body of 100,000 characters
+logged as `log.debug('body $body')` is written as its first 8192
+characters followed by `...[cut 91813 characters]`. To keep more:
+
+```properties
+logging.message.max-length=65536
+```
+
+In code, as a property of the launch: the starter sets the limit from the
+properties as the application starts, so a value set on
+`LoggingSystem.instance` before `run` would be replaced.
+
+```dart
+import 'spring_gen/main.spring.dart'; // the generated springApplication
+
+void main(List<String> args) {
+  springApplication.run(
+    args,
+    properties: {'logging.message.max-length': 65536},
+  );
+}
+```
+
+Without Spring Boot, set `LoggingSystem.instance.maxMessageLength` after
+`configure` (a value below 1 is refused); see
+[Without Spring Boot](#without-spring-boot).
+
 ## The console on each platform
 
 The console lines go to the console of the platform the code runs on,
@@ -223,11 +311,11 @@ to the same place, in any isolate:
 
 | Where | The lines go to | The record's level | Colours by default |
 |---|---|---|---|
-| Dart VM, `dart compile exe` | standard output (`logging.console.target=stderr`: standard error) | no | yes |
+| Dart VM, `dart compile exe` | standard output (`logging.console.target=stderr`: standard error) | no | in a terminal, not into a file or a pipe |
 | Flutter debug and profile builds | `print`: `flutter run`, the IDE's console | no | yes, not on iOS |
 | Flutter release build, Android | logcat, through liblog's `__android_log_write`, tag `flutter` | `VERBOSE`, `DEBUG`, `INFO`, `WARN`, `ERROR` | no |
 | Flutter release build, iOS and macOS | the unified system log, through `syslog` | trace and debug as Info, the rest as Default | no |
-| Flutter release build, Windows and Linux | `print` | no | yes |
+| Flutter release build, Windows and Linux | `print` | no | no |
 | Web page | `console.debug`, `console.info`, `console.warn`, `console.error` | yes: the DevTools filter | as CSS (`%c`) |
 | Edge function (JavaScript or WebAssembly outside a page) | `console.*` by level | yes | no |
 
@@ -239,9 +327,9 @@ to the same place, in any isolate:
   and errors are of the Default type, shown and kept by default; trace and
   debug records are of the Info type, shown with "Include Info Messages"
   in Console or `log stream --info`.
-- `spring.output.ansi.enabled=always` writes the codes everywhere,
-  `never` nowhere, `detect` where the console shows them as colours
-  (`PlatformConsole.supportsAnsi`).
+- `spring.output.ansi.enabled=detect`, the default, colours where the
+  console shows the codes as colours (`PlatformConsole.supportsAnsi`), as
+  the last column says; `always` writes them everywhere, `never` nowhere.
 
 The console is chosen once per isolate, by the first of
 `PlatformConsole.factories` that supports the platform. Insert a factory
@@ -374,8 +462,10 @@ without a profile:
 logging:
   async:
     enabled: true
-    queue-size: 8192      # the default
-    max-flush-time: 1s    # the default
+    queue-size: 8192          # the default
+    max-in-memory-size: 32MB  # the default
+    never-block: false        # the default
+    max-flush-time: 1s        # the default
 ```
 
 The build reads the switch too, when `build_runner` runs: without
@@ -416,11 +506,26 @@ How it works:
   `BatchLogAppender` queues by itself), and a console the log isolate
   cannot make again: `console.out`, or a `PlatformConsole` of yours
   without `inAnotherIsolate`.
-- At most `logging.async.queue-size` records wait. From 80% of it on,
-  records below WARN are dropped and counted; warnings and errors are
-  always kept, past the size too, and the call never waits. Once fewer
-  wait, one line says how many were dropped: `Dropped 93 log records below
-  WARN: the log output fell behind (logging.async.queue-size=8192)`.
+- The queue has two ceilings: `logging.async.queue-size` records and
+  `logging.async.max-in-memory-size` bytes, a record counted as 128 bytes
+  and two a character of its message (and of its error, stack trace and
+  fields once they are text). From 80% of either on, records below WARN
+  are dropped. A warning or an error that finds the queue full waits, as
+  with Logback's `AsyncAppender`, until the log isolate has written enough
+  for it: the lines stay whole and in order, and the file keeps its one
+  writer. When the log isolate writes nothing for
+  `logging.async.max-flush-time` (a console nobody reads), the caller goes
+  on: that record is dropped, and so are the next ones until it writes
+  again. With `logging.async.never-block: true` a full queue drops at
+  once, so the call never waits. In a browser and an edge function,
+  where nothing can wait, a full queue is written on the call, or dropped
+  with `never-block`.
+- Every drop is counted, by level, and once less than 80% wait again one
+  warning says how many: `Dropped 1205 log records (1200 INFO, 5 WARN)
+  since 2026-12-10T20:58:01.123456Z: the log output fell behind
+  (logging.async.queue-size=8192, logging.async.max-in-memory-size=32MB)`.
+- Each isolate that logs has its own queue and ceilings: in a pool of
+  four, up to four times as many records may wait.
 - Closing the context with `closeAsync()` (the shutdown hook does) waits
   up to `logging.async.max-flush-time` for the records still waiting.
   While records wait, the isolate that logged them stays alive, so the end
@@ -436,6 +541,12 @@ How it works:
 - A start that fails writes on the call again before the failure is
   reported, so the `APPLICATION FAILED TO START` report reaches the
   console and the file even when the process ends with it.
+- A console nobody reads stops the program, with or without
+  `logging.async.enabled`: once a pipe is full, the write blocks in the
+  operating system, and the Dart VM stops every isolate of the program at
+  its next garbage collection
+  ([`benchmark/async_logging_stall_benchmark.dart`](benchmark/async_logging_stall_benchmark.dart)).
+  Read standard output, or write a file instead.
 
 What it saves the code that logs, per record (from
 [`benchmark/async_logging_benchmark.dart`](benchmark/async_logging_benchmark.dart):
@@ -451,16 +562,33 @@ a foreground run):
 | Console and file | 24.3 µs | 2.2 µs |
 | Console, a pool of 4 isolates | 29.1 µs | 4.3 µs |
 
+On the slow pipe the cost with the log isolate varies from run to run,
+from 1.1 to 7.7 µs a record: a garbage collection that falls while the
+log isolate waits for the pipe waits with it, as with a console nobody
+reads (above).
+
 A flood like the benchmark's outruns the log isolate's formatting (about
 9 µs a record on those cores): at the default queue size the records
 below WARN are dropped, while a queue that holds them all writes every
 record, later.
 
+A flood of warnings of 1 KB, in a foreground run of 4 seconds
+([`benchmark/async_logging_flood_benchmark.dart`](benchmark/async_logging_flood_benchmark.dart)):
+a queue without ceilings for warnings and errors held 6 GB after 4
+seconds and grew until the process ran out of memory; with them the
+process stays at 61 MB, and the caller logs as fast as the lines get out
+(about 265,000 a second). The log isolate writes as fast as before the
+ceilings: 287,000 warnings a second through the default ones, against
+281,000
+([`benchmark/async_logging_drain_benchmark.dart`](benchmark/async_logging_drain_benchmark.dart)).
+
 Spring: Logback's `AsyncAppender` in front of the console and the file
 (`queueSize`, its default `discardingThreshold` of a fifth,
-`maxFlushTime`). Logback's full queue makes the call wait, or with
-`neverBlock` drops any record; here the call never waits, and warnings
-and errors are kept.
+`neverBlock`, `maxFlushTime`). Its full queue makes the call wait, or
+with `neverBlock` drops any record; the same here, with the wait bounded
+by `max-flush-time`, a second ceiling in bytes, and every drop counted and
+reported. Spring Boot has no property for it; `logging.async.*` is this
+starter's.
 
 ## A log screen (Flutter)
 
@@ -634,6 +762,8 @@ class AppLogAppender extends BatchLogAppender {
         threshold: SpringLogLevel.warning,
         batchSize: 50,
         interval: const Duration(seconds: 2),
+        queueSize: 2000, // records waiting at most (8192 by default)
+        maxInMemorySize: 4 * 1024 * 1024, // and their bytes (32 MB)
       );
 
   final AppLogRepository logs;
@@ -655,10 +785,15 @@ class AppLogAppender extends BatchLogAppender {
 In code it is added like any appender:
 `LoggingSystem.instance.addAppender(AppLogAppender(repository))`.
 
-- It keeps records as `logging.async.*` does: at most `queueSize` wait
-  (8192 by default); from 80% of it on, records below WARN are dropped and
-  counted, never warnings and errors, and the count is logged once the
-  queue empties.
+- Its queue has the two ceilings of `logging.async.*`, set in its
+  constructor: `queueSize` records (8192 by default) and
+  `maxInMemorySize` bytes (32 MB by default). From 80% of either on,
+  records below WARN are dropped; at the ceiling warnings and errors are
+  dropped too, as the code that logs cannot wait here for a service its
+  own event loop writes. Every drop is counted, by level, and reported in
+  one warning once there is room: `AppLogAppender dropped 13 log records
+  (12 INFO, 1 ERROR) since 2026-12-10T20:58:01.123456Z: it fell behind
+  (queueSize 2000, maxInMemorySize 4MB)`.
 - A batch whose `writeAll` fails is lost: the first failure is logged
   with its error, later losses are counted and logged once a batch is
   written again.
@@ -689,6 +824,8 @@ Future<void> main() async {
   LoggingSystem.instance
     ..asyncEnabled = true      // optional: the log isolate writes
     ..configure(environment)   // the outputs: patterns, thresholds, buffer, file
+    ..asyncNeverBlock = true   // optional: a full queue drops, never waits
+    ..maxMessageLength = 65536 // optional: characters of a message kept
     ..install();               // from now on SpringLog records come here
   const SpringLog('tool').info('started');
   await LoggingSystem.instance.flush(); // before exit(), with asyncEnabled
@@ -696,8 +833,12 @@ Future<void> main() async {
 }
 ```
 
-`configure` sets up the outputs and the default root level `info`. The
-per-logger levels (`logging.level.*`, `logging.group.*`) are applied by
+`configure` sets up the outputs and the default root level `info`. It
+also sets `asyncQueueSize`, `asyncMaxInMemorySize`, `asyncNeverBlock`,
+`asyncMaxFlushTime` and `maxMessageLength` from their properties (the
+defaults when unset), so a value of your own goes after it, and for the
+queue before `install`, which starts it. The per-logger levels
+(`logging.level.*`, `logging.group.*`) are applied by
 `SpringApplication.applyLoggingLevels(environment)`, or set them with
 `setLogLevel`.
 
@@ -777,17 +918,22 @@ each test and puts the old level back afterwards.
 - Not supported: `%marker`, `%contextName`, `%d` time zones other than
   UTC (Dart has no time zone database), `logback.xml` /
   `logback-spring.xml`.
-- The console is coloured by default (`spring.output.ansi.enabled=always`;
-  Spring Boot's default is `detect`), except where it shows the codes as
-  text: iOS, the native logs of a release build (logcat, the system log),
-  an edge function's log. Besides `%clr`, a pattern that colours nothing
-  itself (no `%clr`, no Logback colour) gets Spring Boot's colours: the
-  time faint, the level by level, the logger cyan. So a short
-  `logging.pattern.console=%d %5p [%logger] %m` is coloured too. Files are
-  never coloured. Where a program reads standard output (a log collector,
-  output redirected to a file), set `never`. Logback's colour words
-  (`%red(...)`, `%boldRed(...)`, `%highlight(...)`) always write ANSI
-  codes, as in Logback.
+- `spring.output.ansi.enabled=detect` (Spring Boot's default) knows the
+  consoles of each platform: a terminal, a Flutter debug or profile build
+  (not on iOS) and a browser's console are coloured; a file, a pipe, the
+  native logs of a release build and an edge function's log are not.
+  Besides `%clr`, a pattern that colours nothing itself (no `%clr`, no
+  Logback colour) gets Spring Boot's colours where the console is
+  coloured: the time faint, the level by level, the logger cyan. So a
+  short `logging.pattern.console=%d %5p [%logger] %m` is coloured too.
+  Files are never coloured. Logback's colour words (`%red(...)`,
+  `%boldRed(...)`, `%highlight(...)`) always write ANSI codes, as in
+  Logback.
+- Messages, fields and errors are written with their control characters
+  escaped ([Messages from outside](#messages-from-outside)); Logback
+  writes them as they are, and `%replace(%msg){'[\r\n]', ' '}` is the
+  usual guard there. `logging.message.max-length` has no Spring Boot
+  counterpart (Logback's `%.-8192msg` cuts without saying so).
 - `%kvp` prints the record's fields (Dart has no SLF4J key-value pairs).
   `%prefix` names conversions by Logback's long names (`level=`,
   `logger=`, `%X{key}` as `key=`). `%property` reads the pattern

@@ -110,8 +110,8 @@ final class FileOutputSettings {
 }
 
 /// The outputs' settings that do not change with each batch: the file
-/// (`null`: none), the origin of `%r`, the queue size and the longest
-/// flush on close.
+/// (`null`: none), the origin of `%r`, the ceilings of the queue, what a
+/// full queue does and the longest flush on close.
 final class LogOutputSettings {
   /// The settings.
   const LogOutputSettings({
@@ -119,7 +119,12 @@ final class LogOutputSettings {
     required this.origin,
     required this.queueSize,
     required this.maxFlushTime,
+    this.maxInMemorySize = defaultMaxInMemorySize,
+    this.neverBlock = false,
   });
+
+  /// `logging.async.max-in-memory-size` unless set: 32 MB.
+  static const int defaultMaxInMemorySize = 32 * 1024 * 1024;
 
   /// The log file; `null` when there is none.
   final FileOutputSettings? file;
@@ -127,11 +132,23 @@ final class LogOutputSettings {
   /// When `%r` counts from, in the application's isolate.
   final DateTime origin;
 
-  /// `logging.async.queue-size`: records waiting to be written, from
-  /// whose 80% on the records below warnings are dropped.
+  /// `logging.async.queue-size`: the most records waiting to be written;
+  /// from 80% of it on, the records below WARN are dropped.
   final int queueSize;
 
+  /// `logging.async.max-in-memory-size`: the most bytes the waiting
+  /// records are counted as (`LogOverflowPolicy.sizeOf`); from 80% of it
+  /// on, the records below WARN are dropped.
+  final int maxInMemorySize;
+
+  /// `logging.async.never-block`: whether a warning or an error that
+  /// finds the queue full is dropped and counted (`true`), or the caller
+  /// waits until the outputs have written enough for it (`false`, the
+  /// default).
+  final bool neverBlock;
+
   /// `logging.async.max-flush-time`: how long closing waits for the
-  /// records still waiting.
+  /// records still waiting, and how long a caller waits at a full queue
+  /// while the outputs write nothing.
   final Duration maxFlushTime;
 }

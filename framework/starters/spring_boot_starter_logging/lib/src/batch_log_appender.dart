@@ -17,10 +17,14 @@ final _writingBatch = Object();
 /// time, at the latest after [interval], one batch after another.
 ///
 /// It runs in the application's isolate, with or without
-/// `logging.async.enabled`, and keeps records as the asynchronous outputs
-/// do: from 80% of [queueSize] records waiting on, those below warnings
-/// are dropped and counted, never warnings and errors, and the count is
-/// logged once the queue empties. A batch whose [writeAll] fails is lost:
+/// `logging.async.enabled`, and bounds its queue as the asynchronous
+/// outputs do, at [queueSize] records and [maxInMemorySize] bytes: from
+/// 80% of either on, the records below WARN are dropped; warnings and
+/// errors are kept up to the ceilings, then dropped too, since a caller
+/// cannot wait here for the event loop it holds itself. Every drop is
+/// counted, by level, and reported in one warning (`dropped 12 log
+/// records (12 INFO) since ...`) once less than 80% of both wait again.
+/// A batch whose [writeAll] fails is lost:
 /// the first failure is logged with its error, then the lost records are
 /// counted and logged once a batch is written again. What [writeAll] logs
 /// itself (the lines of the client it calls) is not queued again, so a
@@ -59,13 +63,18 @@ final _writingBatch = Object();
 abstract class BatchLogAppender extends LogAppender {
   /// An appender writing [batchSize] records at a time, at the latest
   /// [interval] after the first one waits, keeping at most [queueSize]
-  /// records waiting.
+  /// records and [maxInMemorySize] bytes waiting (a record counted as 128
+  /// bytes and two a character of its message).
   BatchLogAppender({
     super.threshold,
     this.batchSize = 100,
     this.interval = const Duration(seconds: 1),
     int queueSize = 8192,
-  }) : _policy = LogOverflowPolicy(queueSize) {
+    int maxInMemorySize = 32 * 1024 * 1024,
+  }) : _policy = LogOverflowPolicy(
+         queueSize: queueSize,
+         maxInMemorySize: maxInMemorySize,
+       ) {
     if (batchSize < 1) {
       throw ArgumentError.value(batchSize, 'batchSize', 'must be positive');
     }
@@ -77,13 +86,19 @@ abstract class BatchLogAppender extends LogAppender {
   /// How long a record waits at most for its batch to fill up.
   final Duration interval;
 
-  /// How many records may wait; from 80% of it on, records below warnings
-  /// are dropped.
+  /// How many records may wait; from 80% of it on, records below WARN are
+  /// dropped.
   int get queueSize => _policy.queueSize;
+
+  /// How many bytes the waiting records may be counted as; from 80% of it
+  /// on, records below WARN are dropped.
+  int get maxInMemorySize => _policy.maxInMemorySize;
 
   final LogOverflowPolicy _policy;
   final _queue = ListQueue<SpringLogRecord>();
+  var _queueBytes = 0;
   var _writing = 0;
+  var _writingBytes = 0;
   Timer? _timer;
   // Whether [_timer] writes on the next turn of the event loop: a full
   // batch waits.
@@ -116,6 +131,9 @@ abstract class BatchLogAppender extends LogAppender {
   /// The records queued or being written.
   int get waiting => _queue.length + _writing;
 
+  /// The bytes the records queued or being written are counted as.
+  int get waitingBytes => _queueBytes + _writingBytes;
+
   /// Writes [records], at most [batchSize] of them, to the service; the
   /// next batch waits for the returned future. A failure loses the batch
   /// (see the class). Called in the application's isolate, never for two
@@ -132,10 +150,21 @@ abstract class BatchLogAppender extends LogAppender {
 
   @override
   void write(SpringLogRecord record) {
-    if (_closed || !_policy.keeps(record.level, waiting)) {
+    if (_closed) {
       return;
     }
+    final size = LogOverflowPolicy.sizeOf(record);
+    switch (_policy.admit(record.level, size, waiting, waitingBytes)) {
+      case LogAdmission.admitted:
+        break;
+      case LogAdmission.discarded:
+        return;
+      case LogAdmission.full:
+        _policy.drop(record.level);
+        return;
+    }
     _queue.add(record);
+    _queueBytes += size;
     if (_writing > 0) {
       return;
     }
@@ -162,10 +191,15 @@ abstract class BatchLogAppender extends LogAppender {
       return;
     }
     final batch = <SpringLogRecord>[];
+    var bytes = 0;
     while (batch.length < batchSize && _queue.isNotEmpty) {
-      batch.add(_queue.removeFirst());
+      final record = _queue.removeFirst();
+      bytes += LogOverflowPolicy.sizeOf(record);
+      batch.add(record);
     }
+    _queueBytes -= bytes;
     _writing = batch.length;
+    _writingBytes = bytes;
     unawaited(
       _zone
           .run(() => _invoke(batch))
@@ -186,6 +220,7 @@ abstract class BatchLogAppender extends LogAppender {
 
   void _written(int count) {
     _writing = 0;
+    _writingBytes = 0;
     if (_failing) {
       _failing = false;
       final lost = _lost;
@@ -202,6 +237,7 @@ abstract class BatchLogAppender extends LogAppender {
 
   void _failed(int count, Object error) {
     _writing = 0;
+    _writingBytes = 0;
     if (_failing) {
       _lost += count;
     } else {
@@ -217,12 +253,12 @@ abstract class BatchLogAppender extends LogAppender {
   }
 
   void _next() {
-    final dropped = _policy.takeDropped(waiting);
-    if (dropped > 0) {
+    final dropped = _policy.takeDropped(waiting, waitingBytes);
+    if (dropped != null) {
       _report(
         () => _log.warning(
-          '$runtimeType dropped $dropped log records below WARN: it fell '
-          'behind (queue size $queueSize)',
+          '$runtimeType dropped $dropped: it fell behind (queueSize '
+          '$queueSize, maxInMemorySize ${describeDataSize(maxInMemorySize)})',
         ),
       );
     }

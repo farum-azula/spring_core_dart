@@ -3,17 +3,22 @@ import 'dart:async';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_logging/src/appenders.dart';
 import 'package:spring_boot_starter_logging/src/outputs/log_output_settings.dart';
+import 'package:spring_boot_starter_logging/src/outputs/log_overflow_policy.dart';
 
 /// The console and the log file written later and in batches, not on the
 /// logging call: `logging.async.enabled`.
 ///
 /// Where `Isolate.spawn` exists, one log isolate per process formats and
 /// writes them; elsewhere (a browser, an edge function) they are written
-/// on the next turn of the event loop. Records wait in a queue of
-/// `logging.async.queue-size`; from 80% of it on, those below warnings
-/// are dropped and counted (`LogOverflowPolicy`).
+/// on the next turn of the event loop. Records wait in a queue of at most
+/// `logging.async.queue-size` records and
+/// `logging.async.max-in-memory-size` bytes (`LogOverflowPolicy`): from
+/// 80% of either on, those below WARN are dropped and counted; a warning
+/// or an error that finds the queue full waits for room, or with
+/// `logging.async.never-block` is dropped and counted.
 abstract interface class LogOutputs {
-  /// Takes [record], which the console or the file keeps, to write later.
+  /// Takes [record], which the console or the file keeps, to write later;
+  /// at a full queue waits for room first, or drops it (see the class).
   void add(SpringLogRecord record);
 
   /// Takes [records] the console has shown already (logged before the
@@ -25,6 +30,10 @@ abstract interface class LogOutputs {
 
   /// The records taken and not written yet.
   int get waiting;
+
+  /// The bytes the records of [waiting] are counted as
+  /// (`LogOverflowPolicy.sizeOf`).
+  int get waitingBytes;
 
   /// Whether the records are written in this isolate (the event loop's
   /// outputs), so any console can be written there, an `out` function
@@ -69,7 +78,16 @@ typedef LogOutputsFactory = LogOutputs Function(
   LogOutputSource source,
 );
 
-/// The line [LogOutputs] log when they dropped records below warnings.
-String droppedRecordsMessage(int dropped, int queueSize) =>
-    'Dropped $dropped log records below WARN: the log output fell behind '
-    '(logging.async.queue-size=$queueSize)';
+/// The line, a warning, that [LogOutputs] log once fewer records wait than
+/// 80% of their queue, after they [dropped] some: `Dropped 1205 log
+/// records (1200 INFO, 5 WARN) since 2026-12-10T20:58:01.123456Z: the log
+/// output fell behind (logging.async.queue-size=8192,
+/// logging.async.max-in-memory-size=32MB)`.
+String droppedRecordsMessage(
+  DroppedLogRecords dropped,
+  LogOutputSettings settings,
+) =>
+    'Dropped $dropped: the log output fell behind '
+    '(logging.async.queue-size=${settings.queueSize}, '
+    'logging.async.max-in-memory-size='
+    '${describeDataSize(settings.maxInMemorySize)})';

@@ -2147,6 +2147,9 @@ class _$LoggingPropertiesProxy
   _i7.LoggingAsyncProperties get async => this._target.async;
 
   @override
+  _i7.LoggingMessageProperties get message => this._target.message;
+
+  @override
   set enabled(bool value) {
     this._target.enabled = value;
   }
@@ -2204,6 +2207,11 @@ class _$LoggingPropertiesProxy
   @override
   set async(_i7.LoggingAsyncProperties value) {
     this._target.async = value;
+  }
+
+  @override
+  set message(_i7.LoggingMessageProperties value) {
+    this._target.message = value;
   }
 }
 

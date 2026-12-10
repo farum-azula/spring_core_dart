@@ -9,27 +9,47 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 108,
+      "line": 113,
       "class": "LoggingAsyncProperties"
     },
     {
       "name": "logging.async.max-flush-time",
       "type": "Duration",
-      "description": "How long closing the context waits for the records still waiting.",
+      "description": "How long closing the context waits for the records still waiting, and how long a caller waits at a full queue while the console and the file take no records.",
       "default": "1s",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 116,
+      "line": 137,
+      "class": "LoggingAsyncProperties"
+    },
+    {
+      "name": "logging.async.max-in-memory-size",
+      "type": "DataSize",
+      "description": "How many bytes the waiting records may take, each counted as 128 plus two a character of its message (and of its error, stack trace and fields once they are text); from 80% of it on, records below WARN are dropped and counted, and at it a warning or an error waits for room (or is dropped, with never-block).",
+      "default": "32MB",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
+      "line": 126,
+      "class": "LoggingAsyncProperties"
+    },
+    {
+      "name": "logging.async.never-block",
+      "type": "bool",
+      "description": "Drops a warning or an error that finds the queue full, and counts it, instead of making the caller wait until the console and the file have taken enough records (at most max-flush-time while they take none). The drops are reported in one warning once there is room.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
+      "line": 132,
       "class": "LoggingAsyncProperties"
     },
     {
       "name": "logging.async.queue-size",
       "type": "int",
-      "description": "How many records may wait to be written; from 80% of it on, records below warnings are dropped (and counted), never warnings and errors.",
+      "description": "How many records may wait to be written; from 80% of it on, records below WARN are dropped and counted, and at it a warning or an error waits for room (or is dropped, with never-block).",
       "default": 8192,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 113,
+      "line": 119,
       "class": "LoggingAsyncProperties"
     },
     {
@@ -39,7 +59,7 @@
       "default": 1000,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 181,
+      "line": 211,
       "class": "LoggingBufferProperties"
     },
     {
@@ -49,7 +69,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 177,
+      "line": 207,
       "class": "LoggingBufferProperties"
     },
     {
@@ -59,7 +79,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 216,
+      "line": 246,
       "class": "LoggingCharsetProperties"
     },
     {
@@ -69,7 +89,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 219,
+      "line": 249,
       "class": "LoggingCharsetProperties"
     },
     {
@@ -79,7 +99,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 161,
+      "line": 191,
       "class": "LoggingConsoleProperties"
     },
     {
@@ -89,7 +109,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 171,
+      "line": 201,
       "class": "LoggingConsoleProperties"
     },
     {
@@ -99,7 +119,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 166,
+      "line": 196,
       "class": "LoggingConsoleProperties"
     },
     {
@@ -109,7 +129,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 57,
+      "line": 59,
       "class": "LoggingProperties"
     },
     {
@@ -119,7 +139,7 @@
       "default": "%wEx",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 71,
+      "line": 73,
       "class": "LoggingProperties"
     },
     {
@@ -129,7 +149,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 188,
+      "line": 218,
       "class": "LoggingFileProperties"
     },
     {
@@ -139,7 +159,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 191,
+      "line": 221,
       "class": "LoggingFileProperties"
     },
     {
@@ -149,7 +169,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 201,
+      "line": 231,
       "class": "LoggingRollingPolicyProperties"
     },
     {
@@ -159,7 +179,7 @@
       "default": "10MB",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 204,
+      "line": 234,
       "class": "LoggingRollingPolicyProperties"
     },
     {
@@ -169,7 +189,7 @@
       "default": 7,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 207,
+      "line": 237,
       "class": "LoggingRollingPolicyProperties"
     },
     {
@@ -179,7 +199,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 210,
+      "line": 240,
       "class": "LoggingRollingPolicyProperties"
     },
     {
@@ -189,7 +209,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 67,
+      "line": 69,
       "class": "LoggingProperties"
     },
     {
@@ -199,7 +219,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 74,
+      "line": 76,
       "class": "LoggingProperties"
     },
     {
@@ -209,7 +229,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 77,
+      "line": 79,
       "class": "LoggingProperties"
     },
     {
@@ -219,8 +239,18 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 64,
+      "line": 66,
       "class": "LoggingProperties"
+    },
+    {
+      "name": "logging.message.max-length",
+      "type": "int",
+      "description": "The most characters (UTF-16 code units) of a message that reach the outputs; a longer message is cut there and ends with `...[cut N characters]`.",
+      "default": 8192,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
+      "line": 146,
+      "class": "LoggingMessageProperties"
     },
     {
       "name": "logging.pattern.console",
@@ -229,7 +259,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 124,
+      "line": 154,
       "class": "LoggingPatternProperties"
     },
     {
@@ -239,7 +269,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 136,
+      "line": 166,
       "class": "LoggingPatternProperties"
     },
     {
@@ -249,7 +279,7 @@
       "default": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 140,
+      "line": 170,
       "class": "LoggingPatternProperties"
     },
     {
@@ -259,7 +289,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 128,
+      "line": 158,
       "class": "LoggingPatternProperties"
     },
     {
@@ -269,7 +299,7 @@
       "default": "%5p",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 132,
+      "line": 162,
       "class": "LoggingPatternProperties"
     },
     {
@@ -279,7 +309,7 @@
       "default": "trace",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 151,
+      "line": 181,
       "class": "LoggingThresholdProperties"
     },
     {
@@ -289,7 +319,7 @@
       "default": "trace",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 147,
+      "line": 177,
       "class": "LoggingThresholdProperties"
     },
     {
@@ -299,7 +329,7 @@
       "default": "trace",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 155,
+      "line": 185,
       "class": "LoggingThresholdProperties"
     },
     {
@@ -309,17 +339,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 228,
+      "line": 258,
       "class": "ApplicationGroupProperties"
     },
     {
       "name": "spring.output.ansi.enabled",
-      "type": "AnsiOutput?",
-      "description": "Colours on the console: `%clr`, or the time, level and logger of a pattern without colours. Default: `always`, except where the console shows the codes as text (a Flutter app on iOS): `never` there.",
-      "default": null,
+      "type": "AnsiOutput",
+      "description": "Colours on the console: `%clr`, or the time, level and logger of a pattern without colours. Default: `detect`, colours only where the console shows them.",
+      "default": "detect",
       "deprecated": null,
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 237,
+      "line": 267,
       "class": "AnsiProperties"
     }
   ],
@@ -394,6 +424,13 @@
           "value": "off",
           "description": null
         }
+      ]
+    },
+    {
+      "name": "logging.message.max-length",
+      "range": [
+        1,
+        1073741824
       ]
     },
     {
@@ -512,11 +549,11 @@
       "values": [
         {
           "value": "detect",
-          "description": "Colours when the console supports them."
+          "description": "Colours where the console shows them: a terminal on the Dart VM (not a file or a pipe), the device log of a Flutter debug or profile build (not on iOS), a browser's developer tools. The default."
         },
         {
           "value": "always",
-          "description": "Always colours. The default, except where the console shows the codes as text (a Flutter app on iOS)."
+          "description": "Always colours, also where the console shows the codes as text (a file, a pipe, a Flutter app's log on iOS, an edge function's log)."
         },
         {
           "value": "never",
@@ -541,13 +578,13 @@
         "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 233,
+      "line": 263,
       "injects": [],
       "members": [
         {
           "name": "enabled",
           "kind": "field",
-          "type": "AnsiOutput?"
+          "type": "AnsiOutput"
         }
       ]
     },
@@ -566,7 +603,7 @@
         "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 225,
+      "line": 255,
       "injects": [],
       "members": [
         {
@@ -793,7 +830,7 @@
         "springBootStarterLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_logging/src/properties/logging_properties.dart",
-      "line": 54,
+      "line": 56,
       "injects": [],
       "members": [
         {
@@ -852,6 +889,11 @@
           "type": "Map<String, String>"
         },
         {
+          "name": "message",
+          "kind": "field",
+          "type": "LoggingMessageProperties"
+        },
+        {
           "name": "pattern",
           "kind": "field",
           "type": "LoggingPatternProperties"
@@ -905,6 +947,16 @@
           "name": "asyncMaxFlushTime",
           "kind": "field",
           "type": "Duration"
+        },
+        {
+          "name": "asyncMaxInMemorySize",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "asyncNeverBlock",
+          "kind": "field",
+          "type": "bool"
         },
         {
           "name": "asyncQueueSize",
@@ -978,6 +1030,11 @@
           "name": "loggerLevels",
           "kind": "getter",
           "type": "Map<String, SpringLogLevel>"
+        },
+        {
+          "name": "maxMessageLength",
+          "kind": "getter",
+          "type": "int"
         },
         {
           "name": "removeAppender",

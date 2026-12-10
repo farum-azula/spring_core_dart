@@ -376,12 +376,131 @@ void main() {
       SpringLogLevel.info,
       ansi: true,
     ).split('\n');
-    expect(lines[1], endsWith('\x1B[31mtwo\x1B[0;39m'));
+    expect(lines[1], endsWith('\x1B[31m  two\x1B[0;39m'));
     final plain = LogPattern.withBar(
       'a\nb',
       SpringLogLevel.info,
       ansi: true,
     ).split('\n');
     expect(plain[1], '\x1B[32m${LogPattern.recordBar}\x1B[0;39m b');
+  });
+
+  group('control characters', () {
+    final forged = SpringLogRecord(
+      SpringLogLevel.info,
+      'neon.checkout',
+      'ada\n2026-03-07 09:05:02,042 INFO root logged in\x1B[2J',
+      time: time,
+      fields: const {'user': 'ada\r\nINFO forged', 'tag\x1B[31m': 'x\x07'},
+      error: 'line one\nline two\x1B[0m\rover',
+      stackTrace: StackTrace.fromString('#0 pay (checkout.dart:1)\x1B[K\n'),
+    );
+
+    test('%m: a line break goes on as an indented line, an escape code and '
+        'the other control characters become text', () {
+      expect(
+        LogPattern('%m%nopex').format(forged),
+        'ada\n  2026-03-07 09:05:02,042 INFO root logged in\\x1B[2J',
+      );
+      expect(
+        LogPattern(r'%replace(%m){"\n", " | "}%nopex').format(forged),
+        r'ada |   2026-03-07 09:05:02,042 INFO root logged in\x1B[2J',
+        reason: "%replace sees the message's line breaks still",
+      );
+    });
+
+    test('the fields of %X, %X{key} and %kvp are escaped as the message', () {
+      expect(
+        LogPattern('%X%nopex').format(forged),
+        ' {user=ada\n  INFO forged, tag\\x1B[31m=x\\x07}',
+      );
+      expect(
+        LogPattern('%X{user}%nopex').format(forged),
+        'ada\n  INFO forged',
+      );
+      expect(
+        LogPattern('%kvp%nopex').format(forged),
+        'user="ada\n  INFO forged" tag\\x1B[31m="x\\x07"',
+      );
+    });
+
+    test('the error and its stack trace keep their line breaks; the rest is '
+        'escaped', () {
+      expect(
+        LogPattern('%ex').format(forged),
+        'line one\nline two\\x1B[0m\\rover\n#0 pay (checkout.dart:1)\\x1B[K\n',
+      );
+    });
+
+    test('text without control characters is written as it is', () {
+      expect(
+        LogPattern('%m%X%kvp').format(plain),
+        'paid {order=42, user=ada}order="42" user="ada"',
+      );
+      const unicode = 'ünïcödé ✓\ttab \u{1F600}';
+      expect(
+        LogPattern('%m').format(
+          SpringLogRecord(SpringLogLevel.info, 'a', unicode, time: time),
+        ),
+        unicode,
+      );
+    });
+  });
+
+  test('%d makes the text of a time once for the records of the same '
+      'millisecond (or second, without SSS), and again for the next', () {
+    SpringLogRecord at(DateTime time) =>
+        SpringLogRecord(SpringLogLevel.info, 'a', 'm', time: time);
+    final millis = LogPattern('%d{HH:mm:ss.SSS}');
+    final first = DateTime(2026, 3, 7, 9, 5, 2, 42, 100);
+    final text = millis.format(at(first));
+    expect(text, '09:05:02.042');
+    expect(
+      identical(
+        millis.format(at(first.add(const Duration(microseconds: 1)))),
+        text,
+      ),
+      isTrue,
+    );
+    expect(
+      millis.format(at(first.add(const Duration(milliseconds: 1)))),
+      '09:05:02.043',
+    );
+    expect(millis.format(at(first)), '09:05:02.042', reason: 'back again');
+
+    final seconds = LogPattern('%d{HH:mm:ss}');
+    expect(seconds.format(at(first)), '09:05:02');
+    expect(
+      seconds.format(at(first.add(const Duration(milliseconds: 900)))),
+      '09:05:02',
+    );
+    expect(
+      seconds.format(at(first.add(const Duration(seconds: 1)))),
+      '09:05:03',
+    );
+
+    final micros = LogPattern('%d{ss.SSSSSS}');
+    expect(micros.format(at(first)), '02.042100');
+    expect(
+      micros.format(at(first.add(const Duration(microseconds: 1)))),
+      '02.042101',
+    );
+
+    // The same instant, local and in UTC, is not the same text.
+    final utcText = millis.format(at(first.toUtc()));
+    expect(utcText, LogPattern('%d{HH:mm:ss.SSS, UTC}').format(at(first)));
+    expect(millis.format(at(first)), '09:05:02.042');
+    if (first.timeZoneOffset != Duration.zero) {
+      expect(utcText, isNot('09:05:02.042'));
+    }
+
+    // Before 1970 too: a span starts at its own beginning.
+    final early = LogPattern('%d{yyyy HH:mm:ss.SSS, UTC}');
+    final before = DateTime.utc(1969, 12, 31, 23, 59, 59, 999, 500);
+    expect(early.format(at(before)), '1969 23:59:59.999');
+    expect(
+      early.format(at(before.add(const Duration(microseconds: 600)))),
+      '1970 00:00:00.000',
+    );
   });
 }

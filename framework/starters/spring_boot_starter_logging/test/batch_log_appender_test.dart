@@ -16,6 +16,7 @@ final class RecordingAppender extends BatchLogAppender {
     super.batchSize,
     super.interval,
     super.queueSize,
+    super.maxInMemorySize,
   });
 
   final batches = <List<String>>[];
@@ -196,8 +197,9 @@ void main() {
     );
   });
 
-  test('from 80% of the queue on, records below warnings are dropped, '
-      'never warnings and errors; the count is logged once', () async {
+  test('from 80% of the queue on, records below WARN are dropped; warnings '
+      'and errors are kept up to queueSize, then dropped too; every drop is '
+      'counted and reported in one line, by level', () async {
     final appender = RecordingAppender(batchSize: 1, queueSize: 10)
       ..gate = Completer<void>();
     route(appender);
@@ -208,19 +210,48 @@ void main() {
       ..warning('w0')
       ..warning('w1')
       ..error('e0');
-    expect(appender.waiting, 11, reason: '8 infos (80% of 10) and 3 more');
+    expect(appender.waiting, 10, reason: '8 infos (80% of 10) and 2 more');
     appender.gate!.complete();
     await appender.flush();
-    expect(appender.written, [
-      for (var i = 0; i < 8; i++) 'i$i',
-      'w0',
-      'w1',
-      'e0',
-    ]);
+    expect(appender.written, [for (var i = 0; i < 8; i++) 'i$i', 'w0', 'w1']);
     expect(reports(SpringLogLevel.warning), [
-      contains('dropped 12 log records below WARN'),
+      matches(
+        RegExp(
+          r'^RecordingAppender dropped 13 log records \(12 INFO, 1 ERROR\) '
+          r'since \d{4}-\d\d-\d\dT[\d:.]+Z: it fell behind \(queueSize 10, '
+          r'maxInMemorySize 32MB\)$',
+        ),
+      ),
     ]);
   });
+
+  test(
+    'maxInMemorySize bounds the bytes the waiting records are counted as',
+    () async {
+      final appender = RecordingAppender(batchSize: 1, maxInMemorySize: 8192)
+        ..gate = Completer<void>();
+      route(appender);
+      // 128 + 2 * 1000 bytes each: three fit under 80% of 8KB.
+      final long = 'x' * 1000;
+      for (var i = 0; i < 5; i++) {
+        log.info(long);
+      }
+      expect(appender.waiting, 3);
+      expect(appender.waitingBytes, 3 * 2128);
+      log.error(long);
+      expect(appender.waiting, 3, reason: 'a fourth passes the ceiling');
+      appender.gate!.complete();
+      await appender.flush();
+      expect(appender.written, hasLength(3));
+      expect(appender.waitingBytes, 0);
+      expect(reports(SpringLogLevel.warning), [
+        allOf(
+          contains('dropped 3 log records (2 INFO, 1 ERROR) since '),
+          endsWith('(queueSize 8192, maxInMemorySize 8KB)'),
+        ),
+      ]);
+    },
+  );
 
   test('flush writes what waits without waiting for the interval', () async {
     final appender = RecordingAppender(interval: const Duration(hours: 1));
@@ -275,6 +306,7 @@ void main() {
   test('invalid sizes are refused', () {
     expect(() => RecordingAppender(batchSize: 0), throwsArgumentError);
     expect(() => RecordingAppender(queueSize: 0), throwsArgumentError);
+    expect(() => RecordingAppender(maxInMemorySize: 0), throwsArgumentError);
   });
 
   group('in an application', () {

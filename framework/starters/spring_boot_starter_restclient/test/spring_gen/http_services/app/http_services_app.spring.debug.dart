@@ -11,7 +11,7 @@ part of 'http_services_app.spring.dart';
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = '49034e5f';
+const _$fingerprint = 'cc06fbd8';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;

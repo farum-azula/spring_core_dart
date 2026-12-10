@@ -40,7 +40,10 @@
 // The caller pays 4 to 75 times less with the log isolate; on a slow pipe
 // it is no longer held up by the reader (142.5 us a record) and the
 // records below WARN that do not fit in the queue are dropped and
-// counted. A flood like this one outruns the log isolate's formatting
+// counted. On the slow pipe the async caller's cost varies from run to
+// run, 1.1 to 7.7 us a record (December 2026, 30 runs): a garbage
+// collection that falls while the log isolate's write is blocked waits
+// for that write. A flood like this one outruns the log isolate's formatting
 // (about 9 us a record here) at the default queue size; "keep all" runs a
 // queue that holds every record. The event loop's mode costs the caller
 // least, but writes in the same isolate on the next turn: the total does

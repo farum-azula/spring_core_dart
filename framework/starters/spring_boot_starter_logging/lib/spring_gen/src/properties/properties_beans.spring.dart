@@ -140,6 +140,12 @@ _i1.BeanModule get $loggingConfigBeans => _i1.BeanModule(
             returnType: r'LoggingAsyncProperties',
           ),
           _i1.MethodSignature.of(
+            r'message',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'LoggingMessageProperties',
+          ),
+          _i1.MethodSignature.of(
             r'enabled',
             _$target0,
             kind: _i1.MemberKind.setter,
@@ -231,6 +237,12 @@ _i1.BeanModule get $loggingConfigBeans => _i1.BeanModule(
             _$target0,
             kind: _i1.MemberKind.setter,
             returnType: r'LoggingAsyncProperties',
+          ),
+          _i1.MethodSignature.of(
+            r'message',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'LoggingMessageProperties',
           ),
         ],
       ),

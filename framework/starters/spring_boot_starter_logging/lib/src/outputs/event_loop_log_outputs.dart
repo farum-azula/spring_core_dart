@@ -13,11 +13,19 @@ const _log = SpringLog('spring_boot_starter_logging');
 /// function, compiled to JavaScript or WebAssembly): the records of one
 /// turn of the event loop are written together on the next turn, in this
 /// isolate. A burst of logging returns at once; the lines follow.
+///
+/// A warning or an error that finds the queue full is written at once
+/// with everything that waits, on the logging call, as without
+/// `logging.async.enabled`; with `logging.async.never-block` it is dropped
+/// and counted instead.
 final class EventLoopLogOutputs implements LogOutputs {
   /// Outputs writing as [settings] say, with the console [source] gives.
   EventLoopLogOutputs(LogOutputSettings settings, this.source)
     : _settings = settings,
-      _policy = LogOverflowPolicy(settings.queueSize) {
+      _policy = LogOverflowPolicy(
+        queueSize: settings.queueSize,
+        maxInMemorySize: settings.maxInMemorySize,
+      ) {
     _openFile(settings.file);
   }
 
@@ -28,6 +36,7 @@ final class EventLoopLogOutputs implements LogOutputs {
   LogOverflowPolicy _policy;
   FileAppender? _file;
   var _records = <SpringLogRecord>[];
+  var _bytes = 0;
   var _scheduled = false;
   var _closed = false;
 
@@ -35,14 +44,33 @@ final class EventLoopLogOutputs implements LogOutputs {
   int get waiting => _records.length;
 
   @override
+  int get waitingBytes => _bytes;
+
+  @override
   bool get inThisIsolate => true;
 
   @override
   void add(SpringLogRecord record) {
-    if (_closed || !_policy.keeps(record.level, _records.length)) {
+    if (_closed) {
       return;
     }
+    final size = LogOverflowPolicy.sizeOf(record);
+    switch (_policy.admit(record.level, size, _records.length, _bytes)) {
+      case LogAdmission.admitted:
+        break;
+      case LogAdmission.discarded:
+        return;
+      case LogAdmission.full:
+        if (_settings.neverBlock) {
+          _policy.drop(record.level);
+          return;
+        }
+        // The caller writes what waits: back-pressure, in this isolate,
+        // which writes the lines anyway.
+        _drain();
+    }
     _records.add(record);
+    _bytes += size;
     if (!_scheduled) {
       _scheduled = true;
       // Outside the caller's zone: a zone with a clock of its own (a fake
@@ -70,6 +98,7 @@ final class EventLoopLogOutputs implements LogOutputs {
     while (_records.isNotEmpty) {
       final batch = _records;
       _records = <SpringLogRecord>[];
+      _bytes = 0;
       try {
         source.asyncConsole?.writeAll(batch);
       } on Object catch (_) {
@@ -79,18 +108,19 @@ final class EventLoopLogOutputs implements LogOutputs {
         batch.forEach(file.append);
         file.flush();
       }
-      final dropped = _policy.takeDropped(_records.length);
-      if (dropped > 0) {
-        _log.warning(droppedRecordsMessage(dropped, _policy.queueSize));
+      final dropped = _policy.takeDropped(_records.length, _bytes);
+      if (dropped != null) {
+        _log.warning(droppedRecordsMessage(dropped, _settings));
       }
     }
   }
 
   @override
   void configure(LogOutputSettings settings) {
-    if (settings.queueSize != _settings.queueSize) {
-      _policy = LogOverflowPolicy(settings.queueSize);
-    }
+    _policy = _policy.resized(
+      queueSize: settings.queueSize,
+      maxInMemorySize: settings.maxInMemorySize,
+    );
     _settings = settings;
     _drain();
     _file?.close();
@@ -116,6 +146,7 @@ final class EventLoopLogOutputs implements LogOutputs {
   UnsentLogRecords takeUnsent() {
     final unsent = _records;
     _records = <SpringLogRecord>[];
+    _bytes = 0;
     return (records: unsent, replayed: const []);
   }
 

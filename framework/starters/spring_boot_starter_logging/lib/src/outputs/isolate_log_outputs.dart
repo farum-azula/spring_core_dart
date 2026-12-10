@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:collection';
+import 'dart:io' show sleep;
 import 'dart:isolate';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
@@ -8,6 +10,7 @@ import 'package:spring_boot_starter_logging/src/log_pattern.dart';
 import 'package:spring_boot_starter_logging/src/outputs/log_output_settings.dart';
 import 'package:spring_boot_starter_logging/src/outputs/log_outputs.dart';
 import 'package:spring_boot_starter_logging/src/outputs/log_overflow_policy.dart';
+import 'package:spring_boot_starter_logging/src/outputs/written_records.dart';
 import 'package:spring_boot_starter_logging/src/platform.dart' as platform;
 
 const _log = SpringLog('spring_boot_starter_logging');
@@ -28,9 +31,27 @@ const _log = SpringLog('spring_boot_starter_logging');
 /// once written, and the records not answered yet count as waiting
 /// ([waiting]): while some wait, this isolate is kept alive, so the end
 /// of `main` does not cut the last lines.
+///
+/// Each isolate that logs bounds its own queue (`LogOverflowPolicy`). A
+/// warning or an error that finds it full makes the caller wait, as
+/// Logback's `AsyncAppender` does, until the log isolate has written
+/// enough for it: the caller hands over what it holds and sleeps, reading
+/// how many records the log isolate has written in memory both isolates
+/// reach ([WrittenRecords]), since its answers cannot arrive while the
+/// caller's event loop waits. The lines stay whole and in order, and the
+/// log isolate stays the one writer of the console and the file. When the
+/// log isolate writes nothing for `logging.async.max-flush-time`, the
+/// record is dropped and counted, and so are the next ones until it
+/// writes again. With `logging.async.never-block`, before the log isolate
+/// has started, and where that memory cannot be had, a full queue drops
+/// and counts.
 final class IsolateLogOutputs implements LogOutputs {
   IsolateLogOutputs._(this._settings, this.source, this._owner)
-    : _policy = LogOverflowPolicy(_settings.queueSize) {
+    : _policy = LogOverflowPolicy(
+        queueSize: _settings.queueSize,
+        maxInMemorySize: _settings.maxInMemorySize,
+      ),
+      _written = WrittenRecords.allocate() {
     _answers = RawReceivePort(_received, 'spring-log-answers')
       ..keepIsolateAlive = false;
   }
@@ -73,12 +94,27 @@ final class IsolateLogOutputs implements LogOutputs {
   // known.
   final _queued = <Object>[];
   var _unsent = <SpringLogRecord>[];
+  var _unsentBytes = 0;
   var _scheduled = false;
-  // Records handed over (or queued for the log isolate) and not answered.
+  // Records handed over (or queued for the log isolate) and not known to
+  // be written, and the bytes they are counted as.
   var _unanswered = 0;
+  var _unansweredBytes = 0;
+  // The batches of those records, oldest first: two numbers each, its
+  // records and its bytes.
+  final _inFlight = ListQueue<int>();
   var _closed = false;
   Completer<void>? _drained;
   Completer<void>? _finished;
+
+  // What the log isolate has written for this isolate, as it counts it
+  // (null: no such memory, a full queue drops); the records of it known
+  // here, modulo 2^32; the batches known written from it whose answers
+  // are still to come; its count when a wait last gave up.
+  WrittenRecords? _written;
+  var _knownWritten = 0;
+  var _answersAhead = 0;
+  int? _stalledAt;
 
   // The console last described to the log isolate.
   var _consoleTold = false;
@@ -90,22 +126,41 @@ final class IsolateLogOutputs implements LogOutputs {
 
   static const _batchLimit = 512;
 
+  // How long a caller at a full queue sleeps between two looks at what
+  // the log isolate has written.
+  static const _pause = Duration(microseconds: 250);
+
   @override
   int get waiting => _unsent.length + _unanswered;
+
+  @override
+  int get waitingBytes => _unsentBytes + _unansweredBytes;
 
   @override
   bool get inThisIsolate => false;
 
   @override
   void add(SpringLogRecord record) {
-    final waiting = this.waiting;
-    if (_closed || !_policy.keeps(record.level, waiting)) {
+    if (_closed) {
       return;
+    }
+    final size = LogOverflowPolicy.sizeOf(record);
+    switch (_policy.admit(record.level, size, waiting, waitingBytes)) {
+      case LogAdmission.admitted:
+        break;
+      case LogAdmission.discarded:
+        return;
+      case LogAdmission.full:
+        if (!_waitForRoom(record.level, size)) {
+          _policy.drop(record.level);
+          return;
+        }
     }
     if (waiting == 0) {
       _answers.keepIsolateAlive = true;
     }
     _unsent.add(record);
+    _unsentBytes += size;
     if (_unsent.length >= _batchLimit) {
       _send();
     } else if (!_scheduled) {
@@ -116,15 +171,73 @@ final class IsolateLogOutputs implements LogOutputs {
     }
   }
 
+  // Whether a record of [level] and [size] fits once the log isolate has
+  // written enough; false when it cannot be waited for, or it writes
+  // nothing for max-flush-time.
+  bool _waitForRoom(SpringLogLevel level, int size) {
+    final written = _written;
+    if (_settings.neverBlock || written == null || _inbox == null) {
+      return false;
+    }
+    if (_fitsAfterCatchingUp(written, level, size)) {
+      return true;
+    }
+    if (_stalledAt == written.value) {
+      return false;
+    }
+    _send();
+    final idle = Stopwatch()..start();
+    var last = written.value;
+    while (!_fitsAfterCatchingUp(written, level, size)) {
+      final now = written.value;
+      if (now != last) {
+        last = now;
+        idle.reset();
+      } else if (idle.elapsed >= _settings.maxFlushTime) {
+        _stalledAt = now;
+        return false;
+      }
+      sleep(_pause);
+    }
+    _stalledAt = null;
+    return true;
+  }
+
+  bool _fitsAfterCatchingUp(
+    WrittenRecords written,
+    SpringLogLevel level,
+    int size,
+  ) {
+    _catchUp(written.value);
+    return _policy.admit(level, size, waiting, waitingBytes) ==
+        LogAdmission.admitted;
+  }
+
+  // Takes the batches the log isolate counts as written, [count] records
+  // in all so far, but has not answered yet: whole batches, oldest first.
+  void _catchUp(int count) {
+    var ahead = (count - _knownWritten) & 0xFFFFFFFF;
+    while (_inFlight.isNotEmpty && _inFlight.first <= ahead) {
+      final records = _inFlight.removeFirst();
+      final bytes = _inFlight.removeFirst();
+      ahead -= records;
+      _knownWritten = (_knownWritten + records) & 0xFFFFFFFF;
+      _unanswered -= records;
+      _unansweredBytes -= bytes;
+      _answersAhead++;
+    }
+  }
+
   void _send() {
     _scheduled = false;
     if (_unsent.isEmpty) {
       return;
     }
     final records = _unsent;
+    final bytes = _unsentBytes;
     _unsent = <SpringLogRecord>[];
-    _unanswered += records.length;
-    _post(records);
+    _unsentBytes = 0;
+    _postRecords(records, bytes, fileOnly: false);
   }
 
   @override
@@ -136,30 +249,58 @@ final class IsolateLogOutputs implements LogOutputs {
     if (waiting == 0) {
       _answers.keepIsolateAlive = true;
     }
-    _unanswered += records.length;
-    _post(_Replayed(records));
+    var bytes = 0;
+    for (final record in records) {
+      bytes += LogOverflowPolicy.sizeOf(record);
+    }
+    _postRecords(records, bytes, fileOnly: true);
   }
 
-  // Sends [item] (records or settings) to the log isolate, or queues it
-  // until its port is known.
-  void _post(Object item) {
+  // Sends [records] to the log isolate, counted as [bytes] until they are
+  // made text (then as that text), or queues them until its port is known.
+  void _postRecords(
+    List<SpringLogRecord> records,
+    int bytes, {
+    required bool fileOnly,
+  }) {
+    var counted = bytes;
     final inbox = _inbox;
     if (inbox == null) {
-      _queued.add(item);
+      _queued.add(fileOnly ? _Replayed(records) : records);
     } else {
-      inbox.send(_message(item));
+      final (message, size) = _encode(records, fileOnly: fileOnly);
+      counted = size;
+      inbox.send(message);
+    }
+    _unanswered += records.length;
+    _unansweredBytes += counted;
+    _inFlight
+      ..add(records.length)
+      ..add(counted);
+  }
+
+  // Sends [message] (settings, or the first isolate's last message) to the
+  // log isolate, or queues it until its port is known.
+  void _postControl(Object message) {
+    final inbox = _inbox;
+    if (inbox == null) {
+      _queued.add(message);
+    } else {
+      inbox.send(message);
     }
   }
 
   Object _message(Object item) => switch (item) {
-    final List<SpringLogRecord> records => _encode(records, fileOnly: false),
-    _Replayed(:final records) => _encode(records, fileOnly: true),
+    final List<SpringLogRecord> records => _encode(records, fileOnly: false).$1,
+    _Replayed(:final records) => _encode(records, fileOnly: true).$1,
     _ => item,
   };
 
   // [records] as a message: a header (the port to answer, the isolate's
-  // name, the console when it changed) and nine values per record.
-  List<Object?> _encode(
+  // name, the console when it changed, whether for the file only, where
+  // the log isolate counts what it writes) and nine values per record;
+  // and the bytes they are counted as, now that they are text.
+  (List<Object?>, int) _encode(
     List<SpringLogRecord> records, {
     required bool fileOnly,
   }) {
@@ -171,29 +312,39 @@ final class IsolateLogOutputs implements LogOutputs {
     message[1] = platform.isolateName;
     message[2] = _consoleChange();
     message[3] = fileOnly;
+    message[4] = _written?.address ?? 0;
+    var bytes = 0;
     var i = _LogWriter.header;
     for (final record in records) {
+      var text = 0;
       message[i] = record.level.index;
       message[i + 1] = record.loggerName;
       message[i + 2] = record.message;
       if (record.error case final error?) {
-        message[i + 3] = _text(error);
-        message[i + 4] = record.stackTrace?.toString();
+        final errorText = _text(error);
+        final stack = record.stackTrace?.toString();
+        message[i + 3] = errorText;
+        message[i + 4] = stack;
+        text += errorText.length + (stack?.length ?? 0);
       }
       if (record.fields.isNotEmpty) {
-        message[i + 5] = [
-          for (final MapEntry(:key, :value) in record.fields.entries) ...[
-            key,
-            if (value == null) null else _text(value),
-          ],
-        ];
+        final fields = <String?>[];
+        for (final MapEntry(:key, :value) in record.fields.entries) {
+          final valueText = value == null ? null : _text(value);
+          fields
+            ..add(key)
+            ..add(valueText);
+          text += key.length + (valueText?.length ?? 0);
+        }
+        message[i + 5] = fields;
       }
       message[i + 6] = record.time.microsecondsSinceEpoch;
       message[i + 7] = record.time.isUtc;
       message[i + 8] = record.sequence;
+      bytes += LogOverflowPolicy.sizeOf(record) + 2 * text;
       i += _LogWriter.slots;
     }
-    return message;
+    return (message, bytes);
   }
 
   static String _text(Object value) {
@@ -238,8 +389,8 @@ final class IsolateLogOutputs implements LogOutputs {
 
   void _received(Object? message) {
     switch (message) {
-      case final int written:
-        _unanswered -= written;
+      case int():
+        _answered();
         _progressed();
       case final SendPort inbox:
         _inbox = inbox;
@@ -259,18 +410,46 @@ final class IsolateLogOutputs implements LogOutputs {
     }
   }
 
+  // The log isolate answered the oldest batch not answered yet: taken
+  // already when a full queue read its count, else now.
+  void _answered() {
+    if (_answersAhead > 0) {
+      _answersAhead--;
+      return;
+    }
+    if (_inFlight.isEmpty) {
+      return;
+    }
+    final records = _inFlight.removeFirst();
+    final bytes = _inFlight.removeFirst();
+    _knownWritten = (_knownWritten + records) & 0xFFFFFFFF;
+    _unanswered -= records;
+    _unansweredBytes -= bytes;
+  }
+
   void _progressed() {
     // Logged first: a flush waits for the count too.
-    final dropped = _policy.takeDropped(waiting);
-    if (dropped > 0) {
-      _log.warning(droppedRecordsMessage(dropped, _policy.queueSize));
+    final dropped = _policy.takeDropped(waiting, waitingBytes);
+    if (dropped != null) {
+      _log.warning(droppedRecordsMessage(dropped, _settings));
     }
     if (waiting == 0) {
       _answers.keepIsolateAlive = false;
       final drained = _drained;
       _drained = null;
       drained?.complete();
+      if (_closed) {
+        _releaseWritten();
+      }
     }
+  }
+
+  // Once the log isolate has answered every batch: it reads the memory no
+  // more.
+  void _releaseWritten() {
+    final written = _written;
+    _written = null;
+    written?.free();
   }
 
   void _startLogIsolate() {
@@ -315,17 +494,19 @@ final class IsolateLogOutputs implements LogOutputs {
     _closed = true;
     _answers.close();
     _directory?.close();
+    _releaseWritten();
   }
 
   @override
   void configure(LogOutputSettings settings) {
-    if (settings.queueSize != _settings.queueSize) {
-      _policy = LogOverflowPolicy(settings.queueSize);
-    }
+    _policy = _policy.resized(
+      queueSize: settings.queueSize,
+      maxInMemorySize: settings.maxInMemorySize,
+    );
     _settings = settings;
     if (_owner && !_closed) {
       _send();
-      _post(settings);
+      _postControl(settings);
     }
   }
 
@@ -339,12 +520,19 @@ final class IsolateLogOutputs implements LogOutputs {
       for (final item in _queued)
         if (item is _Replayed) ...item.records,
     ];
-    _unanswered -= records.length + replayed.length;
+    if (records.isNotEmpty || replayed.isNotEmpty) {
+      // Queued only while the log isolate's port is unknown: then every
+      // batch not known to be written is one of these.
+      _unanswered = 0;
+      _unansweredBytes = 0;
+      _inFlight.clear();
+    }
     _queued.removeWhere(
       (item) => item is List<SpringLogRecord> || item is _Replayed,
     );
     records.addAll(_unsent);
     _unsent = <SpringLogRecord>[];
+    _unsentBytes = 0;
     return (records: records, replayed: replayed);
   }
 
@@ -368,9 +556,10 @@ final class IsolateLogOutputs implements LogOutputs {
     if (_owner) {
       IsolateHandoff.withdraw(handoffName);
       _directory?.close();
-      _post(_Finish(_answers.sendPort));
+      _postControl(_Finish(_answers.sendPort));
     }
     if (waiting == 0) {
+      _releaseWritten();
       // Before the log isolate's port is known the last message waits
       // for it (see _received).
       if (_inbox != null) {
@@ -433,7 +622,7 @@ final class _LogWriter {
     configure(settings);
   }
 
-  static const header = 4;
+  static const header = 5;
   static const slots = 9;
 
   final _consoles = <SendPort, ConsoleAppender?>{};
@@ -481,6 +670,11 @@ final class _LogWriter {
     if (_file case final file?) {
       records.forEach(file.append);
       file.flush();
+    }
+    // Counted before the answer: the isolate that logs may read the count
+    // before it receives the answer, never after.
+    if (batch[4] case final int address when address != 0) {
+      WrittenRecords.add(address, records.length);
     }
     answer.send(records.length);
   }

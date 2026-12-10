@@ -36,6 +36,14 @@ const Map<String, String> _$dartDefines = {
     'LOGGING_ASYNC_MAXFLUSHTIME': String.fromEnvironment(
       'LOGGING_ASYNC_MAXFLUSHTIME',
     ),
+  if (bool.hasEnvironment('LOGGING_ASYNC_MAXINMEMORYSIZE'))
+    'LOGGING_ASYNC_MAXINMEMORYSIZE': String.fromEnvironment(
+      'LOGGING_ASYNC_MAXINMEMORYSIZE',
+    ),
+  if (bool.hasEnvironment('LOGGING_ASYNC_NEVERBLOCK'))
+    'LOGGING_ASYNC_NEVERBLOCK': String.fromEnvironment(
+      'LOGGING_ASYNC_NEVERBLOCK',
+    ),
   if (bool.hasEnvironment('LOGGING_ASYNC_QUEUESIZE'))
     'LOGGING_ASYNC_QUEUESIZE': String.fromEnvironment(
       'LOGGING_ASYNC_QUEUESIZE',
@@ -103,6 +111,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('LOGGING_LEVEL_WEB_CLIENT'))
     'LOGGING_LEVEL_WEB_CLIENT': String.fromEnvironment(
       'LOGGING_LEVEL_WEB_CLIENT',
+    ),
+  if (bool.hasEnvironment('LOGGING_MESSAGE_MAXLENGTH'))
+    'LOGGING_MESSAGE_MAXLENGTH': String.fromEnvironment(
+      'LOGGING_MESSAGE_MAXLENGTH',
     ),
   if (bool.hasEnvironment('LOGGING_PATTERN_CONSOLE'))
     'LOGGING_PATTERN_CONSOLE': String.fromEnvironment(
@@ -1532,6 +1544,14 @@ const Map<String, String> _$dartDefines = {
     'logging.async.max-flush-time': String.fromEnvironment(
       'logging.async.max-flush-time',
     ),
+  if (bool.hasEnvironment('logging.async.max-in-memory-size'))
+    'logging.async.max-in-memory-size': String.fromEnvironment(
+      'logging.async.max-in-memory-size',
+    ),
+  if (bool.hasEnvironment('logging.async.never-block'))
+    'logging.async.never-block': String.fromEnvironment(
+      'logging.async.never-block',
+    ),
   if (bool.hasEnvironment('logging.async.queue-size'))
     'logging.async.queue-size': String.fromEnvironment(
       'logging.async.queue-size',
@@ -1600,6 +1620,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('logging.level.web.client'))
     'logging.level.web.client': String.fromEnvironment(
       'logging.level.web.client',
+    ),
+  if (bool.hasEnvironment('logging.message.max-length'))
+    'logging.message.max-length': String.fromEnvironment(
+      'logging.message.max-length',
     ),
   if (bool.hasEnvironment('logging.pattern.console'))
     'logging.pattern.console': String.fromEnvironment(

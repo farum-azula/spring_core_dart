@@ -17,6 +17,18 @@ class BrokenAppender extends LogAppender {
 
 const log = SpringLog('neon.shop');
 
+// A console that shows ANSI colours, or one that would show the codes as
+// text (a file, a pipe).
+final class AnsiConsole extends PlatformConsole {
+  const AnsiConsole({required this.supportsAnsi});
+
+  @override
+  final bool supportsAnsi;
+
+  @override
+  void write(String line, SpringLogLevel level) {}
+}
+
 void main() {
   final runner = const ApplicationContextRunner()
       .withAutoConfiguration(springBootStarterLoggingAutoConfiguration)
@@ -275,12 +287,22 @@ void main() {
     });
   });
 
-  group('colours by default', () {
+  group('spring.output.ansi.enabled: detect by default', () {
     final coloured = const ApplicationContextRunner().withAutoConfiguration(
       springBootStarterLoggingAutoConfiguration,
     );
 
-    test("a pattern without colours gets Spring Boot's", () {
+    // The console the lines are written for: one that shows colours (a
+    // terminal), or not (a file, a pipe).
+    void consoleShowing({required bool colours}) {
+      final previous = system.console.output;
+      system.console.output = AnsiConsole(supportsAnsi: colours);
+      addTearDown(() => system.console.output = previous);
+    }
+
+    test('on a console that shows colours, a pattern without colours gets '
+        "Spring Boot's", () {
+      consoleShowing(colours: true);
       coloured
           .withPropertyValues(['logging.pattern.console=%d{HH} %5p %logger %m'])
           .run((context) => log.warning('x'));
@@ -296,6 +318,7 @@ void main() {
     });
 
     test('a pattern with its own colours keeps them only', () {
+      consoleShowing(colours: true);
       coloured
           .withPropertyValues(['logging.pattern.console=%p %clr(%m){red}'])
           .run((context) => log.info('x'));
@@ -303,27 +326,105 @@ void main() {
     });
 
     test("Spring Boot's pattern", () {
+      consoleShowing(colours: true);
       coloured.run((context) => log.info('x'));
       expect(console.single, contains('\x1B[32m INFO\x1B[0;39m'));
     });
 
-    test('never and detect', () {
+    test('on a file or a pipe, plain text: no escape code at all', () {
+      consoleShowing(colours: false);
       coloured
-          .withPropertyValues([
-            'logging.pattern.console=%p %logger %m',
-            'spring.output.ansi.enabled=never',
-          ])
+          .withPropertyValues(['logging.pattern.console=%p %logger %m'])
           .run((context) => log.info('x'));
       expect(console.single, 'INFO neon.shop x');
       console.clear();
+      coloured.run((context) => log.info('x'));
+      expect(console.single, isNot(contains('\x1B')));
+    });
+
+    test('always colours on any console; never on none', () {
+      consoleShowing(colours: false);
       coloured
           .withPropertyValues([
             'logging.pattern.console=%p %m',
-            'spring.output.ansi.enabled=detect',
+            'spring.output.ansi.enabled=always',
           ])
           .run((context) => log.info('x'));
-      // Tests write to a pipe, not a terminal.
+      expect(console.single, '\x1B[32mINFO\x1B[0;39m x');
+      console.clear();
+      consoleShowing(colours: true);
+      coloured
+          .withPropertyValues([
+            'logging.pattern.console=%p %m',
+            'spring.output.ansi.enabled=never',
+          ])
+          .run((context) => log.info('x'));
       expect(console.single, 'INFO x');
+    });
+
+    test('a ConsoleAppender made in code colours as its console shows', () {
+      expect(
+        ConsoleAppender(output: const AnsiConsole(supportsAnsi: true))
+            .pattern
+            .ansi,
+        isTrue,
+      );
+      expect(
+        ConsoleAppender(output: const AnsiConsole(supportsAnsi: false))
+            .pattern
+            .ansi,
+        isFalse,
+      );
+    });
+  });
+
+  group('logging.message.max-length', () {
+    test('a longer message is cut there, and says how much was left out; '
+        'the rest of the record stays', () {
+      runner.withPropertyValues(['logging.message.max-length=10']).run((
+        context,
+      ) {
+        log.error('0123456789abcdef', error: 'boom', fields: {'order': 7});
+      });
+      expect(
+        console.single,
+        'ERROR [neon.shop] 0123456789...[cut 6 characters] {order=7}\nboom',
+      );
+      final record = system.buffer.records.last;
+      expect(record.message, '0123456789...[cut 6 characters]');
+      expect(record.error, 'boom');
+      expect(record.fields, {'order': 7});
+    });
+
+    test('a surrogate pair at the cut is kept whole', () {
+      runner.withPropertyValues(['logging.message.max-length=10']).run((
+        context,
+      ) {
+        log.info('abcdefghi\u{1F600}xyz');
+      });
+      expect(
+        system.buffer.records.last.message,
+        'abcdefghi...[cut 5 characters]',
+      );
+    });
+
+    test('8192 characters by default: such a message is whole, a longer one '
+        'cut', () {
+      runner.run((context) {
+        log
+          ..info('x' * 8192)
+          ..info('y' * 8193);
+      });
+      final records = system.buffer.records;
+      expect(records[records.length - 2].message, 'x' * 8192);
+      expect(records.last.message, '${'y' * 8192}...[cut 1 character]');
+    });
+
+    test('below 1 fails the start', () {
+      runner
+          .withPropertyValues(['logging.message.max-length=0'])
+          .run((context) => expect(context, hasFailed()));
+      expect(() => system.maxMessageLength = 0, throwsArgumentError);
     });
   });
 
@@ -363,7 +464,7 @@ void main() {
 
     test('is off by default', () {
       runner.run((context) => log.info('a\nb'));
-      expect(console.single, 'INFO  [neon.shop] a\nb');
+      expect(console.single, 'INFO  [neon.shop] a\n  b');
       expect(system.console.recordBar, isFalse);
     });
 
@@ -380,7 +481,7 @@ void main() {
       expect(
         console.single,
         '▌ ERROR [neon.shop] payment\n'
-        '▌ failed\n'
+        '▌   failed\n'
         '▌ Bad state: timeout\n'
         '▌ #0 pay (checkout.dart:1)\n'
         '▌ #1 main',
@@ -400,7 +501,7 @@ void main() {
           );
       expect(
         console.single,
-        '▌ <x\n▌ y>\n▌ cause\n▌ #0 pay (checkout.dart:1)',
+        '▌ <x\n▌   y>\n▌ cause\n▌ #0 pay (checkout.dart:1)',
       );
     });
 
@@ -411,6 +512,7 @@ void main() {
           .withPropertyValues([
             'logging.console.record-bar=true',
             'logging.pattern.console=%clr(%p) %m',
+            'spring.output.ansi.enabled=always',
           ])
           .run((context) {
             log
@@ -423,7 +525,7 @@ void main() {
       String bar(String code) => '\x1B[${code}m▌\x1B[0;39m ';
       String level(String code, String name) => '\x1B[${code}m$name\x1B[0;39m';
       expect(console, [
-        '${bar('31')}${level('31', 'ERROR')} e\n${bar('31')}e',
+        '${bar('31')}${level('31', 'ERROR')} e\n${bar('31')}  e',
         '${bar('33')}${level('33', 'WARN')} w',
         '${bar('32')}${level('32', 'INFO')} i',
         '${bar('32')}${level('32', 'DEBUG')} d',

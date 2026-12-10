@@ -53,131 +53,147 @@ void _$set23(_i1.LoggingProperties object, Object? value) =>
 Object? _$get24(_i1.LoggingProperties object) => object.async;
 void _$set25(_i1.LoggingProperties object, Object? value) =>
     object.async = (value as _i1.LoggingAsyncProperties);
-_i1.LoggingProperties _$create26(
+Object? _$get26(_i1.LoggingProperties object) => object.message;
+void _$set27(_i1.LoggingProperties object, Object? value) =>
+    object.message = (value as _i1.LoggingMessageProperties);
+_i1.LoggingProperties _$create28(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.LoggingProperties();
-Object? _$get27(_i1.LoggingPatternProperties object) => object.console;
-void _$set28(_i1.LoggingPatternProperties object, Object? value) =>
-    object.console = (value as String?);
-Object? _$get29(_i1.LoggingPatternProperties object) => object.file;
+Object? _$get29(_i1.LoggingPatternProperties object) => object.console;
 void _$set30(_i1.LoggingPatternProperties object, Object? value) =>
-    object.file = (value as String?);
-Object? _$get31(_i1.LoggingPatternProperties object) => object.level;
+    object.console = (value as String?);
+Object? _$get31(_i1.LoggingPatternProperties object) => object.file;
 void _$set32(_i1.LoggingPatternProperties object, Object? value) =>
-    object.level = (value as String);
-Object? _$get33(_i1.LoggingPatternProperties object) => object.correlation;
+    object.file = (value as String?);
+Object? _$get33(_i1.LoggingPatternProperties object) => object.level;
 void _$set34(_i1.LoggingPatternProperties object, Object? value) =>
-    object.correlation = (value as String?);
-Object? _$get35(_i1.LoggingPatternProperties object) => object.dateformat;
+    object.level = (value as String);
+Object? _$get35(_i1.LoggingPatternProperties object) => object.correlation;
 void _$set36(_i1.LoggingPatternProperties object, Object? value) =>
+    object.correlation = (value as String?);
+Object? _$get37(_i1.LoggingPatternProperties object) => object.dateformat;
+void _$set38(_i1.LoggingPatternProperties object, Object? value) =>
     object.dateformat = (value as String);
-_i1.LoggingPatternProperties _$create37(
+_i1.LoggingPatternProperties _$create39(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.LoggingPatternProperties();
-Object? _$get38(_i1.LoggingThresholdProperties object) => object.console;
-void _$set39(_i1.LoggingThresholdProperties object, Object? value) =>
-    object.console = (value as String);
-Object? _$get40(_i1.LoggingThresholdProperties object) => object.buffer;
+Object? _$get40(_i1.LoggingThresholdProperties object) => object.console;
 void _$set41(_i1.LoggingThresholdProperties object, Object? value) =>
-    object.buffer = (value as String);
-Object? _$get42(_i1.LoggingThresholdProperties object) => object.file;
+    object.console = (value as String);
+Object? _$get42(_i1.LoggingThresholdProperties object) => object.buffer;
 void _$set43(_i1.LoggingThresholdProperties object, Object? value) =>
+    object.buffer = (value as String);
+Object? _$get44(_i1.LoggingThresholdProperties object) => object.file;
+void _$set45(_i1.LoggingThresholdProperties object, Object? value) =>
     object.file = (value as String);
-_i1.LoggingThresholdProperties _$create44(
+_i1.LoggingThresholdProperties _$create46(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.LoggingThresholdProperties();
-Object? _$get45(_i1.LoggingConsoleProperties object) => object.enabled;
-void _$set46(_i1.LoggingConsoleProperties object, Object? value) =>
-    object.enabled = (value as bool);
-Object? _$get47(_i1.LoggingConsoleProperties object) => object.target;
+Object? _$get47(_i1.LoggingConsoleProperties object) => object.enabled;
 void _$set48(_i1.LoggingConsoleProperties object, Object? value) =>
-    object.target = (value as _i1.ConsoleTarget?);
-Object? _$get49(_i1.LoggingConsoleProperties object) => object.recordBar;
+    object.enabled = (value as bool);
+Object? _$get49(_i1.LoggingConsoleProperties object) => object.target;
 void _$set50(_i1.LoggingConsoleProperties object, Object? value) =>
+    object.target = (value as _i1.ConsoleTarget?);
+Object? _$get51(_i1.LoggingConsoleProperties object) => object.recordBar;
+void _$set52(_i1.LoggingConsoleProperties object, Object? value) =>
     object.recordBar = (value as bool);
-_i1.LoggingConsoleProperties _$create51(
+_i1.LoggingConsoleProperties _$create53(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.LoggingConsoleProperties();
-Object? _$get52(_i1.LoggingBufferProperties object) => object.enabled;
-void _$set53(_i1.LoggingBufferProperties object, Object? value) =>
-    object.enabled = (value as bool);
-Object? _$get54(_i1.LoggingBufferProperties object) => object.capacity;
+Object? _$get54(_i1.LoggingBufferProperties object) => object.enabled;
 void _$set55(_i1.LoggingBufferProperties object, Object? value) =>
+    object.enabled = (value as bool);
+Object? _$get56(_i1.LoggingBufferProperties object) => object.capacity;
+void _$set57(_i1.LoggingBufferProperties object, Object? value) =>
     object.capacity = (value as int);
-_i1.LoggingBufferProperties _$create56(
+_i1.LoggingBufferProperties _$create58(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.LoggingBufferProperties();
-Object? _$get57(_i1.LoggingFileProperties object) => object.name;
-void _$set58(_i1.LoggingFileProperties object, Object? value) =>
-    object.name = (value as String?);
-Object? _$get59(_i1.LoggingFileProperties object) => object.path;
+Object? _$get59(_i1.LoggingFileProperties object) => object.name;
 void _$set60(_i1.LoggingFileProperties object, Object? value) =>
-    object.path = (value as String?);
-Object? _$get61(_i1.LoggingFileProperties object) => object.rollingPolicy;
+    object.name = (value as String?);
+Object? _$get61(_i1.LoggingFileProperties object) => object.path;
 void _$set62(_i1.LoggingFileProperties object, Object? value) =>
+    object.path = (value as String?);
+Object? _$get63(_i1.LoggingFileProperties object) => object.rollingPolicy;
+void _$set64(_i1.LoggingFileProperties object, Object? value) =>
     object.rollingPolicy = (value as _i1.LoggingRollingPolicyProperties);
-_i1.LoggingFileProperties _$create63(
+_i1.LoggingFileProperties _$create65(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.LoggingFileProperties();
-Object? _$get64(_i1.LoggingRollingPolicyProperties object) =>
-    object.cleanHistoryOnStart;
-void _$set65(_i1.LoggingRollingPolicyProperties object, Object? value) =>
-    object.cleanHistoryOnStart = (value as bool);
 Object? _$get66(_i1.LoggingRollingPolicyProperties object) =>
-    object.maxFileSize;
+    object.cleanHistoryOnStart;
 void _$set67(_i1.LoggingRollingPolicyProperties object, Object? value) =>
-    object.maxFileSize = (value as _i2.DataSize);
-Object? _$get68(_i1.LoggingRollingPolicyProperties object) => object.maxHistory;
+    object.cleanHistoryOnStart = (value as bool);
+Object? _$get68(_i1.LoggingRollingPolicyProperties object) =>
+    object.maxFileSize;
 void _$set69(_i1.LoggingRollingPolicyProperties object, Object? value) =>
-    object.maxHistory = (value as int);
-Object? _$get70(_i1.LoggingRollingPolicyProperties object) =>
-    object.totalSizeCap;
+    object.maxFileSize = (value as _i2.DataSize);
+Object? _$get70(_i1.LoggingRollingPolicyProperties object) => object.maxHistory;
 void _$set71(_i1.LoggingRollingPolicyProperties object, Object? value) =>
+    object.maxHistory = (value as int);
+Object? _$get72(_i1.LoggingRollingPolicyProperties object) =>
+    object.totalSizeCap;
+void _$set73(_i1.LoggingRollingPolicyProperties object, Object? value) =>
     object.totalSizeCap = (value as _i2.DataSize?);
-_i1.LoggingRollingPolicyProperties _$create72(
+_i1.LoggingRollingPolicyProperties _$create74(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.LoggingRollingPolicyProperties();
-Object? _$get73(_i1.LoggingCharsetProperties object) => object.console;
-void _$set74(_i1.LoggingCharsetProperties object, Object? value) =>
-    object.console = (value as String?);
-Object? _$get75(_i1.LoggingCharsetProperties object) => object.file;
+Object? _$get75(_i1.LoggingCharsetProperties object) => object.console;
 void _$set76(_i1.LoggingCharsetProperties object, Object? value) =>
+    object.console = (value as String?);
+Object? _$get77(_i1.LoggingCharsetProperties object) => object.file;
+void _$set78(_i1.LoggingCharsetProperties object, Object? value) =>
     object.file = (value as String?);
-_i1.LoggingCharsetProperties _$create77(
+_i1.LoggingCharsetProperties _$create79(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.LoggingCharsetProperties();
-Object? _$get78(_i1.LoggingAsyncProperties object) => object.enabled;
-void _$set79(_i1.LoggingAsyncProperties object, Object? value) =>
-    object.enabled = (value as bool);
-Object? _$get80(_i1.LoggingAsyncProperties object) => object.queueSize;
+Object? _$get80(_i1.LoggingAsyncProperties object) => object.enabled;
 void _$set81(_i1.LoggingAsyncProperties object, Object? value) =>
-    object.queueSize = (value as int);
-Object? _$get82(_i1.LoggingAsyncProperties object) => object.maxFlushTime;
+    object.enabled = (value as bool);
+Object? _$get82(_i1.LoggingAsyncProperties object) => object.queueSize;
 void _$set83(_i1.LoggingAsyncProperties object, Object? value) =>
+    object.queueSize = (value as int);
+Object? _$get84(_i1.LoggingAsyncProperties object) => object.maxInMemorySize;
+void _$set85(_i1.LoggingAsyncProperties object, Object? value) =>
+    object.maxInMemorySize = (value as _i2.DataSize);
+Object? _$get86(_i1.LoggingAsyncProperties object) => object.neverBlock;
+void _$set87(_i1.LoggingAsyncProperties object, Object? value) =>
+    object.neverBlock = (value as bool);
+Object? _$get88(_i1.LoggingAsyncProperties object) => object.maxFlushTime;
+void _$set89(_i1.LoggingAsyncProperties object, Object? value) =>
     object.maxFlushTime = (value as Duration);
-_i1.LoggingAsyncProperties _$create84(
+_i1.LoggingAsyncProperties _$create90(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.LoggingAsyncProperties();
-Object? _$get85(_i1.ApplicationGroupProperties object) => object.group;
-void _$set86(_i1.ApplicationGroupProperties object, Object? value) =>
+Object? _$get91(_i1.LoggingMessageProperties object) => object.maxLength;
+void _$set92(_i1.LoggingMessageProperties object, Object? value) =>
+    object.maxLength = (value as int);
+_i1.LoggingMessageProperties _$create93(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.LoggingMessageProperties();
+Object? _$get94(_i1.ApplicationGroupProperties object) => object.group;
+void _$set95(_i1.ApplicationGroupProperties object, Object? value) =>
     object.group = (value as String?);
-_i1.ApplicationGroupProperties _$create87(
+_i1.ApplicationGroupProperties _$create96(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.ApplicationGroupProperties();
-Object? _$get88(_i1.AnsiProperties object) => object.enabled;
-void _$set89(_i1.AnsiProperties object, Object? value) =>
-    object.enabled = (value as _i1.AnsiOutput?);
-_i1.AnsiProperties _$create90(
+Object? _$get97(_i1.AnsiProperties object) => object.enabled;
+void _$set98(_i1.AnsiProperties object, Object? value) =>
+    object.enabled = (value as _i1.AnsiOutput);
+_i1.AnsiProperties _$create99(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.AnsiProperties();
@@ -295,6 +311,12 @@ get $loggingConfigBeansPropertiesIntrospections => [
         get: _$get24,
         set: _$set25,
       ),
+      _i2.IntrospectedProperty<_i1.LoggingProperties>(
+        r'message',
+        typeInfo: _i2.ClassType<_i1.LoggingMessageProperties>(),
+        get: _$get26,
+        set: _$set27,
+      ),
     ],
     annotations: [_i2.ConfigurationProperties(r'logging')],
     library: r'package:spring_boot_starter_logging/src/properties/logging_properties.dart',
@@ -302,7 +324,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.LoggingProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.LoggingProperties>(
       parameters: [],
-      create: _$create26,
+      create: _$create28,
     ),
   ),
   const _i2.Introspection<_i1.LoggingPatternProperties>(
@@ -312,16 +334,16 @@ get $loggingConfigBeansPropertiesIntrospections => [
         r'console',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get27,
-        set: _$set28,
+        get: _$get29,
+        set: _$set30,
         annotations: [_i3.RawValue()],
       ),
       _i2.IntrospectedProperty<_i1.LoggingPatternProperties>(
         r'file',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get29,
-        set: _$set30,
+        get: _$get31,
+        set: _$set32,
         annotations: [_i3.RawValue()],
       ),
       _i2.IntrospectedProperty<_i1.LoggingPatternProperties>(
@@ -329,16 +351,16 @@ get $loggingConfigBeansPropertiesIntrospections => [
         typeInfo: _i2.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'%5p',
-        get: _$get31,
-        set: _$set32,
+        get: _$get33,
+        set: _$set34,
         annotations: [_i3.RawValue()],
       ),
       _i2.IntrospectedProperty<_i1.LoggingPatternProperties>(
         r'correlation',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get33,
-        set: _$set34,
+        get: _$get35,
+        set: _$set36,
         annotations: [_i3.RawValue()],
       ),
       _i2.IntrospectedProperty<_i1.LoggingPatternProperties>(
@@ -346,8 +368,8 @@ get $loggingConfigBeansPropertiesIntrospections => [
         typeInfo: _i2.ClassType<String>(),
         hasInitialValue: true,
         initialValue: "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-        get: _$get35,
-        set: _$set36,
+        get: _$get37,
+        set: _$set38,
         annotations: [_i3.RawValue()],
       ),
     ],
@@ -356,7 +378,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.LoggingPatternProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.LoggingPatternProperties>(
       parameters: [],
-      create: _$create37,
+      create: _$create39,
     ),
   ),
   const _i2.Introspection<_i1.LoggingThresholdProperties>(
@@ -364,26 +386,6 @@ get $loggingConfigBeansPropertiesIntrospections => [
     properties: [
       _i2.IntrospectedProperty<_i1.LoggingThresholdProperties>(
         r'console',
-        typeInfo: _i2.ClassType<String>(),
-        hasInitialValue: true,
-        initialValue: r'trace',
-        get: _$get38,
-        set: _$set39,
-        annotations: [
-          _i2.PropertyValues([
-            r'trace',
-            r'debug',
-            r'info',
-            r'warn',
-            r'warning',
-            r'error',
-            r'fatal',
-            r'off',
-          ]),
-        ],
-      ),
-      _i2.IntrospectedProperty<_i1.LoggingThresholdProperties>(
-        r'buffer',
         typeInfo: _i2.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'trace',
@@ -403,12 +405,32 @@ get $loggingConfigBeansPropertiesIntrospections => [
         ],
       ),
       _i2.IntrospectedProperty<_i1.LoggingThresholdProperties>(
-        r'file',
+        r'buffer',
         typeInfo: _i2.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'trace',
         get: _$get42,
         set: _$set43,
+        annotations: [
+          _i2.PropertyValues([
+            r'trace',
+            r'debug',
+            r'info',
+            r'warn',
+            r'warning',
+            r'error',
+            r'fatal',
+            r'off',
+          ]),
+        ],
+      ),
+      _i2.IntrospectedProperty<_i1.LoggingThresholdProperties>(
+        r'file',
+        typeInfo: _i2.ClassType<String>(),
+        hasInitialValue: true,
+        initialValue: r'trace',
+        get: _$get44,
+        set: _$set45,
         annotations: [
           _i2.PropertyValues([
             r'trace',
@@ -428,7 +450,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.LoggingThresholdProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.LoggingThresholdProperties>(
       parameters: [],
-      create: _$create44,
+      create: _$create46,
     ),
   ),
   const _i2.Introspection<_i1.LoggingConsoleProperties>(
@@ -439,8 +461,8 @@ get $loggingConfigBeansPropertiesIntrospections => [
         typeInfo: _i2.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get45,
-        set: _$set46,
+        get: _$get47,
+        set: _$set48,
       ),
       _i2.IntrospectedProperty<_i1.LoggingConsoleProperties>(
         r'target',
@@ -449,16 +471,16 @@ get $loggingConfigBeansPropertiesIntrospections => [
           _i1.ConsoleTarget.values,
           nullable: true,
         ),
-        get: _$get47,
-        set: _$set48,
+        get: _$get49,
+        set: _$set50,
       ),
       _i2.IntrospectedProperty<_i1.LoggingConsoleProperties>(
         r'recordBar',
         typeInfo: _i2.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get49,
-        set: _$set50,
+        get: _$get51,
+        set: _$set52,
       ),
     ],
     library: r'package:spring_boot_starter_logging/src/properties/logging_properties.dart',
@@ -466,7 +488,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.LoggingConsoleProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.LoggingConsoleProperties>(
       parameters: [],
-      create: _$create51,
+      create: _$create53,
     ),
   ),
   const _i2.Introspection<_i1.LoggingBufferProperties>(
@@ -477,16 +499,16 @@ get $loggingConfigBeansPropertiesIntrospections => [
         typeInfo: _i2.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: true,
-        get: _$get52,
-        set: _$set53,
+        get: _$get54,
+        set: _$set55,
       ),
       _i2.IntrospectedProperty<_i1.LoggingBufferProperties>(
         r'capacity',
         typeInfo: _i2.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 1000,
-        get: _$get54,
-        set: _$set55,
+        get: _$get56,
+        set: _$set57,
         annotations: [_i2.Range(1, 1000000)],
       ),
     ],
@@ -495,7 +517,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.LoggingBufferProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.LoggingBufferProperties>(
       parameters: [],
-      create: _$create56,
+      create: _$create58,
     ),
   ),
   const _i2.Introspection<_i1.LoggingFileProperties>(
@@ -505,21 +527,21 @@ get $loggingConfigBeansPropertiesIntrospections => [
         r'name',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get57,
-        set: _$set58,
+        get: _$get59,
+        set: _$set60,
       ),
       _i2.IntrospectedProperty<_i1.LoggingFileProperties>(
         r'path',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get59,
-        set: _$set60,
+        get: _$get61,
+        set: _$set62,
       ),
       _i2.IntrospectedProperty<_i1.LoggingFileProperties>(
         r'rollingPolicy',
         typeInfo: _i2.ClassType<_i1.LoggingRollingPolicyProperties>(),
-        get: _$get61,
-        set: _$set62,
+        get: _$get63,
+        set: _$set64,
       ),
     ],
     library: r'package:spring_boot_starter_logging/src/properties/logging_properties.dart',
@@ -527,7 +549,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.LoggingFileProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.LoggingFileProperties>(
       parameters: [],
-      create: _$create63,
+      create: _$create65,
     ),
   ),
   const _i2.Introspection<_i1.LoggingRollingPolicyProperties>(
@@ -538,29 +560,29 @@ get $loggingConfigBeansPropertiesIntrospections => [
         typeInfo: _i2.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get64,
-        set: _$set65,
+        get: _$get66,
+        set: _$set67,
       ),
       _i2.IntrospectedProperty<_i1.LoggingRollingPolicyProperties>(
         r'maxFileSize',
         typeInfo: _i2.ClassType<_i2.DataSize>(),
-        get: _$get66,
-        set: _$set67,
+        get: _$get68,
+        set: _$set69,
       ),
       _i2.IntrospectedProperty<_i1.LoggingRollingPolicyProperties>(
         r'maxHistory',
         typeInfo: _i2.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 7,
-        get: _$get68,
-        set: _$set69,
+        get: _$get70,
+        set: _$set71,
       ),
       _i2.IntrospectedProperty<_i1.LoggingRollingPolicyProperties>(
         r'totalSizeCap',
         nullable: true,
         typeInfo: _i2.ClassType<_i2.DataSize>(nullable: true),
-        get: _$get70,
-        set: _$set71,
+        get: _$get72,
+        set: _$set73,
       ),
     ],
     library: r'package:spring_boot_starter_logging/src/properties/logging_properties.dart',
@@ -569,7 +591,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     constructor:
         _i2.IntrospectedConstructor<_i1.LoggingRollingPolicyProperties>(
           parameters: [],
-          create: _$create72,
+          create: _$create74,
         ),
   ),
   const _i2.Introspection<_i1.LoggingCharsetProperties>(
@@ -579,15 +601,15 @@ get $loggingConfigBeansPropertiesIntrospections => [
         r'console',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get73,
-        set: _$set74,
+        get: _$get75,
+        set: _$set76,
       ),
       _i2.IntrospectedProperty<_i1.LoggingCharsetProperties>(
         r'file',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get75,
-        set: _$set76,
+        get: _$get77,
+        set: _$set78,
       ),
     ],
     library: r'package:spring_boot_starter_logging/src/properties/logging_properties.dart',
@@ -595,7 +617,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.LoggingCharsetProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.LoggingCharsetProperties>(
       parameters: [],
-      create: _$create77,
+      create: _$create79,
     ),
   ),
   const _i2.Introspection<_i1.LoggingAsyncProperties>(
@@ -606,23 +628,37 @@ get $loggingConfigBeansPropertiesIntrospections => [
         typeInfo: _i2.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get78,
-        set: _$set79,
+        get: _$get80,
+        set: _$set81,
       ),
       _i2.IntrospectedProperty<_i1.LoggingAsyncProperties>(
         r'queueSize',
         typeInfo: _i2.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 8192,
-        get: _$get80,
-        set: _$set81,
+        get: _$get82,
+        set: _$set83,
         annotations: [_i2.Range(1, 10000000)],
+      ),
+      _i2.IntrospectedProperty<_i1.LoggingAsyncProperties>(
+        r'maxInMemorySize',
+        typeInfo: _i2.ClassType<_i2.DataSize>(),
+        get: _$get84,
+        set: _$set85,
+      ),
+      _i2.IntrospectedProperty<_i1.LoggingAsyncProperties>(
+        r'neverBlock',
+        typeInfo: _i2.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: false,
+        get: _$get86,
+        set: _$set87,
       ),
       _i2.IntrospectedProperty<_i1.LoggingAsyncProperties>(
         r'maxFlushTime',
         typeInfo: _i2.ClassType<Duration>(),
-        get: _$get82,
-        set: _$set83,
+        get: _$get88,
+        set: _$set89,
       ),
     ],
     library: r'package:spring_boot_starter_logging/src/properties/logging_properties.dart',
@@ -630,7 +666,28 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.LoggingAsyncProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.LoggingAsyncProperties>(
       parameters: [],
-      create: _$create84,
+      create: _$create90,
+    ),
+  ),
+  const _i2.Introspection<_i1.LoggingMessageProperties>(
+    className: r'LoggingMessageProperties',
+    properties: [
+      _i2.IntrospectedProperty<_i1.LoggingMessageProperties>(
+        r'maxLength',
+        typeInfo: _i2.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 8192,
+        get: _$get91,
+        set: _$set92,
+        annotations: [_i2.Range(1, 1073741824)],
+      ),
+    ],
+    library: r'package:spring_boot_starter_logging/src/properties/logging_properties.dart',
+    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    instantiate: _i1.LoggingMessageProperties.new,
+    constructor: _i2.IntrospectedConstructor<_i1.LoggingMessageProperties>(
+      parameters: [],
+      create: _$create93,
     ),
   ),
   const _i2.Introspection<_i1.ApplicationGroupProperties>(
@@ -640,8 +697,8 @@ get $loggingConfigBeansPropertiesIntrospections => [
         r'group',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get85,
-        set: _$set86,
+        get: _$get94,
+        set: _$set95,
       ),
     ],
     annotations: [_i2.ConfigurationProperties(r'spring.application')],
@@ -650,7 +707,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.ApplicationGroupProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.ApplicationGroupProperties>(
       parameters: [],
-      create: _$create87,
+      create: _$create96,
     ),
   ),
   const _i2.Introspection<_i1.AnsiProperties>(
@@ -658,13 +715,11 @@ get $loggingConfigBeansPropertiesIntrospections => [
     properties: [
       _i2.IntrospectedProperty<_i1.AnsiProperties>(
         r'enabled',
-        nullable: true,
-        typeInfo: _i2.EnumType<_i1.AnsiOutput>(
-          _i1.AnsiOutput.values,
-          nullable: true,
-        ),
-        get: _$get88,
-        set: _$set89,
+        typeInfo: _i2.EnumType<_i1.AnsiOutput>(_i1.AnsiOutput.values),
+        hasInitialValue: true,
+        initialValue: _i1.AnsiOutput.detect,
+        get: _$get97,
+        set: _$set98,
       ),
     ],
     annotations: [_i2.ConfigurationProperties(r'spring.output.ansi')],
@@ -673,7 +728,7 @@ get $loggingConfigBeansPropertiesIntrospections => [
     instantiate: _i1.AnsiProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.AnsiProperties>(
       parameters: [],
-      create: _$create90,
+      create: _$create99,
     ),
   ),
 ];
