@@ -537,9 +537,10 @@ class OpenAiChatCompletion {
   const OpenAiChatCompletion({
     this.id,
     this.model,
-    this.choices = const [],
+    this.choices,
     this.usage,
     this.serviceTier,
+    this.error,
   });
 
   /// The answer's id (`chatcmpl-...`).
@@ -548,14 +549,19 @@ class OpenAiChatCompletion {
   /// The model that answered.
   final String? model;
 
-  /// The answers, one unless `n` asked for more.
-  final List<OpenAiChoice> choices;
+  /// The answers, one unless `n` asked for more; `null` when the answer
+  /// has no `choices`, which the chat model refuses.
+  final List<OpenAiChoice>? choices;
 
   /// The tokens used.
   final OpenAiUsage? usage;
 
   /// The tier that processed the request.
   final String? serviceTier;
+
+  /// The failure a successful answer carries in place of choices, which
+  /// the chat model throws as a stream's.
+  final OpenAiError? error;
 }
 
 /// One answer of a completion.
@@ -737,7 +743,8 @@ class OpenAiDelta {
   final List<OpenAiToolCall>? toolCalls;
 }
 
-/// An error of the API, in an error body or a streamed chunk or event.
+/// An error of the API, in an error body, a successful answer or a
+/// streamed chunk or event.
 @Introspected()
 @JsonIgnoreProperties(ignoreUnknown: true)
 @JsonInclude(JsonInclusion.nonNull)

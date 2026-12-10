@@ -108,6 +108,12 @@ final class McpSessionExpiredException implements Exception {
 /// body of the `DELETE` that ends the session is read up to it and left.
 /// A message of the server that the client cannot read is dropped.
 ///
+/// A listen request answered `200` with no event stream is not read as
+/// one: with [modern] a JSON answer is the JSON-RPC answer that ends it
+/// (an error, which refused it, logged as a warning), and any other
+/// answer, as without [modern], is logged as a warning naming the status
+/// and the content type (never the body) and left.
+///
 /// A request, a notification, an answer to the server or the `DELETE`
 /// whose timeout runs out is given up: aborted while the headers of its
 /// answer have not arrived, its body cancelled (which closes the
@@ -134,6 +140,8 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
     this.maxMessageSize = defaultMcpMaxMessageSize,
     McpToolParamHeaders? toolParamHeaders,
   }) : toolParamHeaders = toolParamHeaders ?? McpToolParamHeaders();
+
+  static const _log = SpringLog('spring.ai.mcp.client');
 
   /// The arguments each tool mirrors into headers (2026-07-28), learned
   /// from the `tools/list` answers; the transports of the clients of one
@@ -193,7 +201,9 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
   }
 
   /// Starts listening to the server's own notifications; nothing when
-  /// [listen] is off, the transport is closed or the server streams none.
+  /// [listen] is off, the transport is closed or the server streams none
+  /// (any status but `200`, or a `200` with no event stream, which is
+  /// logged).
   Future<void> startListening(Map<String, Object?> meta) async {
     if (!listen || _closed) {
       return;
@@ -233,6 +243,17 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
       }
       return;
     }
+    final type = response.headers.contentType ?? '';
+    if (!_isMediaType(type, MediaType.textEventStream)) {
+      try {
+        await _notListened(body, type);
+      } on Object {
+        // Over max-message-size, or stopped: nothing listens anyway.
+      } finally {
+        _finish(exchange);
+      }
+      return;
+    }
     unawaited(
       body
           .transform(McpEventSizeLimit(maxMessageSize))
@@ -246,6 +267,63 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
           .catchError((Object _) {})
           .whenComplete(() => _finish(exchange)),
     );
+  }
+
+  // A listen request answered 200 with no event stream, of the content
+  // [type]. Revision 2026-07-28 (Streamable HTTP, Sending Messages, 6)
+  // answers every request, subscriptions/listen among them, with
+  // application/json or text/event-stream, and the client must read both:
+  // a JSON answer is the JSON-RPC answer that ends the listen request at
+  // once (an error refused it). Revisions 2025-03-26 to 2025-11-25
+  // (Streamable HTTP, Listening for Messages from the Server, 3) answer the
+  // GET with text/event-stream or 405 only. Any other answer (a page that
+  // answered in the server's place, say) is no stream: it is logged with
+  // its status and content type, never its body, and left.
+  Future<void> _notListened(Stream<List<int>> body, String type) async {
+    if (modern && _isMediaType(type, MediaType.applicationJson)) {
+      final bytes = await readMcpBody(body, maxMessageSize);
+      switch (_message(_strictText(bytes))) {
+        case McpJsonRpcErrorResponse(:final error):
+          _log.warning(
+            'The MCP server $_server refused subscriptions/listen '
+            '(${error.code}: ${error.message}): its notifications are not '
+            'listened to',
+          );
+        case McpJsonRpcResponse():
+          _log.info(
+            'The MCP server $_server ended subscriptions/listen at once: its '
+            'notifications are not listened to',
+          );
+        default:
+          _log.warning(
+            'The MCP server $_server answered subscriptions/listen with '
+            'HTTP 200 and ${bytes.length} bytes of [$type] that are no '
+            'JSON-RPC answer: its notifications are not listened to',
+          );
+      }
+      return;
+    }
+    _log.warning(
+      'The MCP server $_server answered '
+      "${modern ? 'subscriptions/listen' : 'the request of its listen stream'} "
+      'with HTTP 200 and the content type [${type.isEmpty ? 'none' : type}], '
+      'not [${MediaType.textEventStream}]: its notifications are not '
+      'listened to',
+    );
+    await drainMcpBody(body, maxMessageSize);
+  }
+
+  // Whether the content [type] is [mediaType], its parameters aside.
+  static bool _isMediaType(String type, String mediaType) =>
+      type.split(';').first.trim().toLowerCase() == mediaType;
+
+  // The text of [bytes], or null when they are not valid UTF-8.
+  static String? _strictText(List<int> bytes) {
+    try {
+      return utf8.decode(bytes);
+    } on FormatException {
+      return null;
+    }
   }
 
   @override
@@ -358,20 +436,18 @@ final class McpStreamableHttpClientTransport implements McpClientTransport {
             'The stream of ${request.method} ended without its answer',
           ));
     }
-    final text = _answerText(
-      await readMcpBody(body, maxMessageSize),
-      status,
-      type,
-      request.method,
-    );
-    final message = _message(text);
+    final bytes = await readMcpBody(body, maxMessageSize);
+    final message = _message(_answerText(bytes, status, type, request.method));
     if (message is McpJsonRpcResponse || message is McpJsonRpcErrorResponse) {
       return message!;
     }
+    // Its status, content type and size, never its body: a page that
+    // answered in the server's place, or one that repeats the request.
     throw McpError(
       McpError.internalError,
-      'HTTP $status from the MCP server: '
-      '${text.length > 200 ? text.substring(0, 200) : text}',
+      'HTTP $status from the MCP server $_server: its answer to '
+      '${request.method} is no JSON-RPC answer (${bytes.length} bytes, '
+      '${type.isEmpty ? 'no Content-Type' : type})',
     );
   }
 

@@ -3,7 +3,8 @@
 // its signature, a reference chunk as it came, tools, options, headers),
 // the answer's chunks read back as message parts, a tool round trip
 // through a ChatClient, the provider's structured output, a streamed
-// answer ending at `[DONE]`, failures, the properties and the build
+// answer ending at `[DONE]`, failures (a successful answer that carries
+// an error, lacks its choices or has none), the properties and the build
 // switches.
 import 'dart:async';
 import 'dart:convert';
@@ -701,6 +702,115 @@ void main() {
         throwsA(isA<NonTransientAiException>()),
       );
       expect(_posts(limited), hasLength(2));
+    });
+  });
+
+  test('a successful answer or a chunk that carries an error fails the '
+      'call or the stream, sent once', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: {
+          'error': {'message': 'quota'},
+        },
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<MistralAiChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'error: quota',
+          ),
+        ),
+      );
+      expect(_posts(server), hasLength(1));
+    });
+    final streamed = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respondEvents([
+        _chunk({'role': 'assistant', 'content': 'Du'}),
+        const ServerSentEvent<Object?>({
+          'error': {'message': 'quota', 'code': 'quota_exceeded'},
+        }),
+      ]);
+    await _runner(streamed).runAsync((context) async {
+      await expectLater(
+        context.getBean<MistralAiChatModel>().stream(Prompt.text('x')).toList(),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'quota_exceeded: quota',
+          ),
+        ),
+      );
+    });
+  });
+
+  test('a successful answer without choices fails the call naming the '
+      'status, the content type and the size, never the body', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: const <String, Object?>{},
+        headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<MistralAiChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'The Mistral AI chat completion answered 200 without choices '
+                '(content type [application/json], 2 bytes)',
+          ),
+        ),
+      );
+      expect(_posts(server), hasLength(1));
+    });
+    final marked = MockHttpTransport()
+      ..when(
+        HttpMethod.post,
+        _url,
+      ).respond(200, json: {'id': 'cmpl-marker-7f3a'});
+    await _runner(marked).runAsync((context) async {
+      await expectLater(
+        context.getBean<MistralAiChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('without choices'), isNot(contains('marker'))),
+          ),
+        ),
+      );
+    });
+  });
+
+  test('choices there and empty: a response without generations, with the '
+      "answer's metadata, and one warning, as Spring AI maps it", () async {
+    final server = MockHttpTransport()
+      ..when(
+        HttpMethod.post,
+        _url,
+      ).respond(200, json: {..._completion(), 'choices': <Object?>[]});
+    await _runner(server).runAsync((context) async {
+      final response = await context.getBean<MistralAiChatModel>().call(
+        Prompt.text('x'),
+      );
+      expect(response.results, isEmpty);
+      expect(response.metadata.id, 'cmpl-1');
+      expect(response.metadata.usage.totalTokens, 127);
+      expect(logs.atLevel(SpringLogLevel.warning), [
+        isA<SpringLogRecord>().having(
+          (r) => r.message,
+          'message',
+          'No choices returned for the Mistral AI chat completion of '
+              'mistral-medium-3-5',
+        ),
+      ]);
     });
   });
 

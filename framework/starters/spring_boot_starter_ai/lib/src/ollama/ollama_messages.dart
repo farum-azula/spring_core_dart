@@ -244,10 +244,11 @@ class OllamaChatResponse {
 @JsonIgnoreProperties(ignoreUnknown: true)
 class OllamaListModelResponse {
   /// The list of [models].
-  const OllamaListModelResponse({this.models = const []});
+  const OllamaListModelResponse({this.models});
 
-  /// The models.
-  final List<OllamaModelSummary> models;
+  /// The models; `null` when the answer has no `models`, which
+  /// `OllamaModelManager` refuses rather than read as none.
+  final List<OllamaModelSummary>? models;
 }
 
 /// A model Ollama has.

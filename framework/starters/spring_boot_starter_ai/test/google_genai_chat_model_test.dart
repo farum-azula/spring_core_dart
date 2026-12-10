@@ -3,8 +3,9 @@
 // headers, store false), the answer's steps read back as message parts
 // (thoughts with their signatures, server-side tools' steps, function
 // calls), a tool round trip through a ChatClient, the provider's
-// structured output, a streamed answer, failures, the properties and the
-// build switches.
+// structured output, a streamed answer, failures (a successful answer
+// that carries an error, lacks its steps or has none), the properties and
+// the build switches.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -171,6 +172,8 @@ const _titleSchema =
     '{"type":"object","properties":{"title":{"type":"string"}}}';
 
 void main() {
+  final logs = captureLogs();
+
   test('the request: system, steps, files, thoughts sent back, tools, '
       'options, headers, store false; the steps read back', () async {
     final server = MockHttpTransport()
@@ -871,6 +874,120 @@ void main() {
         model.stream(Prompt.text('x')).toList(),
         throwsA(isA<NonTransientAiException>()),
       );
+    });
+  });
+
+  test("a successful answer that carries Google's error fails the call as "
+      'an error event does, sent once', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: {
+          'error': {'message': 'quota'},
+        },
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<GoogleGenAiChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'error: quota',
+          ),
+        ),
+      );
+      expect(_posts(server), hasLength(1));
+    });
+  });
+
+  test('an interaction without steps fails the call naming the status, the '
+      'content type and the size, never the body; a failed one without '
+      'steps is read as failed', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: const <String, Object?>{},
+        headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<GoogleGenAiChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'The Google GenAI interaction answered 200 without steps '
+                '(content type [application/json], 2 bytes)',
+          ),
+        ),
+      );
+      expect(_posts(server), hasLength(1));
+    });
+    final marked = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: {'id': 'v1-marker-7f3a', 'status': 'completed'},
+      );
+    await _runner(marked).runAsync((context) async {
+      await expectLater(
+        context.getBean<GoogleGenAiChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('without steps'), isNot(contains('marker'))),
+          ),
+        ),
+      );
+    });
+    final blocked = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: {
+          'id': 'v1_b',
+          'status': 'failed',
+          'errors': [
+            {'code': 'prohibited_content', 'message': 'Blocked'},
+          ],
+        },
+      );
+    await _runner(blocked).runAsync((context) async {
+      final response = await context.getBean<GoogleGenAiChatModel>().call(
+        Prompt.text('x'),
+      );
+      expect(response.result!.metadata.category, FinishReasonCategory.filtered);
+      expect(response.result!.output.parts, isEmpty);
+      expect(logs.atLevel(SpringLogLevel.warning), isEmpty);
+    });
+  });
+
+  test('steps there and empty: one generation without parts, carrying its '
+      'end, and one warning', () async {
+    final server = MockHttpTransport()
+      ..when(
+        HttpMethod.post,
+        _url,
+      ).respond(200, json: {..._text('Ok'), 'steps': <Object?>[]});
+    await _runner(server).runAsync((context) async {
+      final response = await context.getBean<GoogleGenAiChatModel>().call(
+        Prompt.text('x'),
+      );
+      expect(response.results, hasLength(1));
+      expect(response.result!.output.parts, isEmpty);
+      expect(
+        response.result!.metadata.category,
+        FinishReasonCategory.completed,
+      );
+      expect(response.metadata.usage.totalTokens, 35);
+      expect(logs.atLevel(SpringLogLevel.warning), [
+        isA<SpringLogRecord>().having(
+          (r) => r.message,
+          'message',
+          'No steps returned for the Google GenAI interaction of '
+              'gemini-3.8-flash',
+        ),
+      ]);
     });
   });
 

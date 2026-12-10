@@ -30,6 +30,11 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// [ModelManagementOptions] say (by default it pulls nothing); a pull is
 /// awaited by `refreshAsync()` (`runApplicationAsync`).
 ///
+/// A successful answer that carries an `error` fails the call with a
+/// `TransientAiException`, as a streamed line's does; one without
+/// `message` is a `NonTransientAiException` that names the call, the
+/// status, the content type and the size, never the body.
+///
 /// A call is tried again by [retryTemplate]; a stream is not. Each call
 /// and each listen of a stream is an observation
 /// (`gen_ai.client.operation`) of the registry the model is given.
@@ -87,7 +92,10 @@ final class OllamaChatModel implements ChatModel, InitializingBean {
       _observations.call(prompt, defaultOptions, () async {
         final body = request(prompt, stream: false);
         return ollamaResponse(
-          await RetryUtils.execute(retryTemplate, () => _api.chat(body)),
+          await RetryUtils.execute(
+            retryTemplate,
+            () async => ollamaChat(await _api.chat(body)),
+          ),
         );
       });
 

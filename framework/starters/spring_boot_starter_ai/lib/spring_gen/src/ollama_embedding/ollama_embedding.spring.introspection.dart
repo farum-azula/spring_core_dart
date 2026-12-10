@@ -64,9 +64,7 @@ _i2.OllamaProgressResponse _$create18(
 _i2.OllamaListModelResponse _$create19(
   List<Object?> positional,
   Map<Symbol, Object?> named,
-) => _i2.OllamaListModelResponse(
-  models: named.argumentOr(#models, const <_i2.OllamaModelSummary>[]),
-);
+) => _i2.OllamaListModelResponse(models: named.argumentOr(#models, null));
 _i2.OllamaModelSummary _$create20(
   List<Object?> positional,
   Map<Symbol, Object?> named,
@@ -325,8 +323,10 @@ List<_i3.Introspection<Object>> get $ollamaEmbeddingBeansIntrospections => [
     properties: [
       _i3.IntrospectedProperty<_i2.OllamaListModelResponse>(
         r'models',
+        nullable: true,
         typeInfo: _i3.ListType<_i2.OllamaModelSummary>(
           _i3.ClassType<_i2.OllamaModelSummary>(),
+          nullable: true,
         ),
       ),
     ],
@@ -340,10 +340,9 @@ List<_i3.Introspection<Object>> get $ollamaEmbeddingBeansIntrospections => [
           r'models',
           type: _i3.ListType<_i2.OllamaModelSummary>(
             _i3.ClassType<_i2.OllamaModelSummary>(),
+            nullable: true,
           ),
           symbol: #models,
-          hasDefaultValue: true,
-          defaultValue: <_i2.OllamaModelSummary>[],
         ),
       ],
       create: _$create19,

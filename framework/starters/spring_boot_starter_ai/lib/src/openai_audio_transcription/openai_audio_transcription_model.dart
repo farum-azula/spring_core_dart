@@ -3,12 +3,13 @@ import 'package:spring_boot_dart/spring_boot_dart.dart'
 import 'package:spring_boot_starter_ai/src/audio/audio_models.dart';
 import 'package:spring_boot_starter_ai/src/audio/transcription_model_observation.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/chat_response.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/observation/ai_observation_conventions.dart';
 import 'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_api.dart';
 import 'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription_messages.dart';
 import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    show InMemoryMultipartFile, MultipartFile;
+    show InMemoryMultipartFile, MediaType, MultipartFile;
 
 /// The transcription model on OpenAI's `/audio/transcriptions`
 /// ([OpenAiAudioTranscriptionApi]), and on every server compatible with
@@ -28,12 +29,19 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// its metadata `text`) and the usage; each response's metadata says its
 /// `type`.
 ///
+/// A successful answer that is an HTML page, a JSON one without `text`
+/// (an error in its place among them), or a JSON body where a transcript
+/// was asked for, is a `NonTransientAiException` that names the call, the
+/// status, the content type and the size, never the body. An empty
+/// transcript (audio without speech) is an empty text.
+///
 /// A call is tried again by [retryTemplate]; a stream is not. Each call
 /// and each listen of a stream is an observation
 /// (`gen_ai.client.operation`) of the registry the model is given.
 ///
 /// Spring AI (Java): `OpenAiAudioTranscriptionModel` (whose SDK client
-/// retries by itself; here the starter's `retryTemplate`).
+/// retries by itself, and refuses a JSON answer without `text`; here the
+/// starter's `retryTemplate`).
 final class OpenAiAudioTranscriptionModel extends TranscriptionModel {
   /// The model on the API client, with [defaultOptions] under every
   /// prompt's own; the `ObjectMapper` reads the JSON answers.
@@ -70,26 +78,50 @@ final class OpenAiAudioTranscriptionModel extends TranscriptionModel {
     return _observations.call(prompt, options, () async {
       final model = _model(options);
       final file = await _file(prompt.audio);
-      final body = await RetryUtils.execute(
+      final json = options.responseFormat?.isJson ?? true;
+      return await RetryUtils.execute(
         retryTemplate,
-        () => _api.transcriptions(
-          file,
-          model,
-          responseFormat: options.responseFormat?.value,
-          language: options.language,
-          prompt: options.prompt,
-          temperature: options.temperature,
-          timestampGranularities: options.timestampGranularities?.names,
-          include: options.include,
-          chunkingStrategy: options.chunkingStrategy,
-          knownSpeakerNames: options.knownSpeakerNames,
-          knownSpeakerReferences: options.knownSpeakerReferences,
+        () async => _read(
+          SuccessfulAnswer(
+            'The OpenAI transcription',
+            await _api.transcriptions(
+              file,
+              model,
+              responseFormat: options.responseFormat?.value,
+              language: options.language,
+              prompt: options.prompt,
+              temperature: options.temperature,
+              timestampGranularities: options.timestampGranularities?.names,
+              include: options.include,
+              chunkingStrategy: options.chunkingStrategy,
+              knownSpeakerNames: options.knownSpeakerNames,
+              knownSpeakerReferences: options.knownSpeakerReferences,
+            ),
+          ),
+          json: json,
         ),
       );
-      return options.responseFormat?.isJson ?? true
-          ? _response(_mapper.readValue<OpenAiTranscription>(body))
-          : AudioTranscriptionResponse(body);
     });
+  }
+
+  // The response of [answer]: the text of a [json] one, which it must
+  // have; else the transcript (empty for audio without speech). An HTML
+  // page stands in for neither, nor a JSON body for a transcript.
+  AudioTranscriptionResponse _read(
+    SuccessfulAnswer<String> answer, {
+    required bool json,
+  }) {
+    if (answer.mediaType == MediaType.textHtml || (!json && answer.isJson)) {
+      throw answer.lacking(json ? 'a JSON transcription' : 'a transcript');
+    }
+    if (!json) {
+      return AudioTranscriptionResponse(answer.entity.body ?? '');
+    }
+    final transcription = _mapper.readValue<OpenAiTranscription>(answer.body);
+    if (transcription.text == null) {
+      throw answer.lacking('text');
+    }
+    return _response(transcription);
   }
 
   @override
@@ -144,7 +176,7 @@ final class OpenAiAudioTranscriptionModel extends TranscriptionModel {
 
   static AudioTranscriptionResponse _response(OpenAiTranscription answer) =>
       AudioTranscriptionResponse(
-        answer.text,
+        answer.text ?? '',
         metadata: {
           'duration': ?answer.duration,
           'language': ?answer.language,

@@ -363,14 +363,20 @@ class GeminiSafetySetting {
 class GeminiGenerateContentResponse {
   /// The answer of [candidates].
   const GeminiGenerateContentResponse({
-    this.candidates = const [],
+    this.candidates,
+    this.promptFeedback,
     this.usageMetadata,
     this.modelVersion,
     this.responseId,
   });
 
-  /// The answers, one per candidate asked for.
-  final List<GeminiCandidate> candidates;
+  /// The answers, one per candidate asked for; `null` when the answer has
+  /// no `candidates`, which the models refuse unless Google blocked the
+  /// prompt ([promptFeedback]).
+  final List<GeminiCandidate>? candidates;
+
+  /// What Google made of the prompt: why it blocked it, when it did.
+  final GeminiPromptFeedback? promptFeedback;
 
   /// The tokens used.
   final GeminiUsageMetadata? usageMetadata;
@@ -380,6 +386,23 @@ class GeminiGenerateContentResponse {
 
   /// The answer's id.
   final String? responseId;
+}
+
+/// Why Google blocked a prompt, when it did: it answered no candidates.
+///
+/// Spring AI (Java): Google's SDK `GenerateContentResponsePromptFeedback`.
+@Introspected()
+@JsonIgnoreProperties(ignoreUnknown: true)
+class GeminiPromptFeedback {
+  /// The feedback of [blockReason].
+  const GeminiPromptFeedback({this.blockReason, this.blockReasonMessage});
+
+  /// Such as `SAFETY`, `BLOCKLIST` or `PROHIBITED_CONTENT`; `null` when
+  /// the prompt was not blocked.
+  final String? blockReason;
+
+  /// What the reason means, when Google says it.
+  final String? blockReasonMessage;
 }
 
 /// One answer: its [content] and why it ended.

@@ -335,9 +335,10 @@ class GoogleGenAiInteraction {
     this.id,
     this.status,
     this.model,
-    this.steps = const [],
+    this.steps,
     this.usage,
     this.errors,
+    this.error,
   });
 
   /// The interaction's id, by which a stored one is read again.
@@ -351,14 +352,20 @@ class GoogleGenAiInteraction {
   final String? model;
 
   /// The model's steps: thoughts, outputs, function calls, server-side
-  /// tools' steps.
-  final List<GoogleGenAiStep> steps;
+  /// tools' steps; `null` when the answer has no `steps`, which the chat
+  /// model refuses unless the interaction failed.
+  final List<GoogleGenAiStep>? steps;
 
   /// The tokens used.
   final GoogleGenAiUsage? usage;
 
   /// Why a `failed` interaction failed.
   final List<GoogleGenAiError>? errors;
+
+  /// The failure a successful answer carries in place of an interaction
+  /// (Google's error body, `{"error": {"code": ..., "message": ...}}`),
+  /// which the chat model throws.
+  final GoogleGenAiError? error;
 }
 
 /// The tokens of an interaction. The input tokens include the cached

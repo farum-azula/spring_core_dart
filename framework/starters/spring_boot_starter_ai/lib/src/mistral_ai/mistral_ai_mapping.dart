@@ -9,7 +9,11 @@ import 'package:spring_boot_starter_ai/src/chat/model/cancellable_streams.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/chat_response.dart';
 import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_chat_options.dart';
 import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_messages.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
+import 'package:spring_boot_starter_ai/src/retry/ai_exceptions.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
+import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
+    show ResponseEntity;
 
 /// The name of Mistral AI's data in an `OpaquePayload`.
 const mistralAiProvider = 'mistral';
@@ -247,11 +251,39 @@ String mistralAiArguments(MistralAiFunctionCall? function) =>
       final other => jsonEncode(other),
     };
 
+/// The completion of [entity], a successful answer of the chat API: an
+/// error the answer carries fails the call ([mistralAiException]); an
+/// answer without `choices` is a [NonTransientAiException] that names the
+/// call, the status, the content type and the size, never the body.
+/// Choices that are there and empty are the model's to read.
+MistralAiChatCompletion mistralAiCompletion(
+  ResponseEntity<MistralAiChatCompletion> entity,
+) {
+  final answer = SuccessfulAnswer('The Mistral AI chat completion', entity);
+  final completion = answer.body;
+  if (completion.error case final error?) {
+    throw mistralAiException(error);
+  }
+  if (completion.choices == null) {
+    throw answer.lacking('choices');
+  }
+  return completion;
+}
+
+/// The failure an [error] in a successful answer or a streamed chunk is:
+/// a [NonTransientAiException] of its code (or type) and message.
+NonTransientAiException mistralAiException(MistralAiError error) =>
+    NonTransientAiException(
+      '${error.code ?? error.type ?? 'error'}: '
+      '${error.message ?? 'no message'}',
+      cause: error,
+    );
+
 /// [completion] as a chat response, a generation per choice.
 ChatResponse mistralAiResponse(MistralAiChatCompletion completion) =>
     ChatResponse(
       [
-        for (final choice in completion.choices)
+        for (final choice in completion.choices ?? const <MistralAiChoice>[])
           Generation(
             AssistantMessage([
               ...switch (choice.message?.content) {
@@ -288,7 +320,8 @@ ChatResponse mistralAiResponse(MistralAiChatCompletion completion) =>
 /// with what is new: the thinking and the text as they come (a thinking
 /// block closed by a part with Mistral's payload, its signature when it
 /// has one), a tool call's arguments in pieces and then whole when the
-/// answer ends, the reason to end, and the usage of the last chunk.
+/// answer ends, the reason to end, and the usage of the last chunk. A
+/// chunk's `error` fails the stream ([mistralAiException]).
 final class MistralAiStreamDecoder
     extends StreamTransformerBase<String, ChatResponse> {
   /// The decoder reading each chunk with [mapper].
@@ -358,6 +391,9 @@ final class MistralAiStreamDecoder
         continue;
       }
       final chunk = mapper.readValue<MistralAiChatCompletionChunk>(text);
+      if (chunk.error case final error?) {
+        throw mistralAiException(error);
+      }
       id ??= chunk.id;
       model ??= chunk.model;
       if (chunk.choices.firstOrNull case final choice?) {

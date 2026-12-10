@@ -25,14 +25,14 @@ import 'package:spring_boot_starter_ai/src/google_genai/google_genai_chat_model.
 import 'package:spring_boot_starter_ai/src/google_genai/google_genai_configuration.dart'
     as _i6;
 import 'package:spring_boot_starter_ai/src/google_genai/google_genai_interactions.dart'
-    as _i4;
+    as _i5;
 import 'package:spring_boot_starter_ai/src/google_genai/google_genai_properties.dart'
     as _i8;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i10;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
     as _i9;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i5;
+    as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
     as _i12;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
@@ -48,11 +48,11 @@ part 'google_genai.spring.proxies.dart';
 class _$GoogleGenAiApiHttpService implements _i2.GoogleGenAiApi {
   _$GoogleGenAiApiHttpService(this._rest);
 
-  final _i5.RestClient _rest;
+  final _i4.RestClient _rest;
 
   @override
-  _i3.Future<_i4.GoogleGenAiInteraction> createInteraction(
-    _i4.GoogleGenAiInteractionRequest request,
+  _i3.Future<_i4.ResponseEntity<_i5.GoogleGenAiInteraction>> createInteraction(
+    _i5.GoogleGenAiInteractionRequest request,
   ) => _rest
       .post()
       .uri(r'/interactions')
@@ -60,11 +60,11 @@ class _$GoogleGenAiApiHttpService implements _i2.GoogleGenAiApi {
       .contentType(r'application/json')
       .body(request)
       .retrieve()
-      .body<_i4.GoogleGenAiInteraction>();
+      .toEntity<_i5.GoogleGenAiInteraction>();
 
   @override
-  _i5.EventStream<String> streamInteraction(
-    _i4.GoogleGenAiInteractionRequest request,
+  _i4.EventStream<String> streamInteraction(
+    _i5.GoogleGenAiInteractionRequest request,
   ) => _rest
       .post()
       .uri(r'/interactions')
@@ -257,7 +257,7 @@ const _$target5 = _i1.AopTarget(
   r'GoogleGenAiApi',
   types: [r'GoogleGenAiApi'],
   annotations: [
-    _i5.HttpExchange.of(
+    _i4.HttpExchange.of(
       contentType: r'application/json',
       accept: [r'application/json'],
     ),
@@ -275,7 +275,7 @@ _i1.BeanModule get $googleGenAiBeans => _i1.BeanModule(
       create: (r) => _$GoogleGenAiConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i5.ImportHttpServices(
+        _i4.ImportHttpServices(
           group: r'google-genai',
           types: [_i2.GoogleGenAiApi],
         ),
@@ -487,10 +487,10 @@ _i1.BeanModule get $googleGenAiBeans => _i1.BeanModule(
       name: r'googleGenAiApi',
       source: r'package:spring_boot_starter_ai/src/google_genai/google_genai_api.dart#GoogleGenAiApi',
       create: (r) => _$GoogleGenAiApiHttpService(
-        r.dependency<_i5.HttpServiceGroups>().restClient(r'google-genai'),
+        r.dependency<_i4.HttpServiceGroups>().restClient(r'google-genai'),
       ),
       annotations: const [
-        _i5.HttpExchange.of(
+        _i4.HttpExchange.of(
           contentType: r'application/json',
           accept: [r'application/json'],
         ),
@@ -504,9 +504,9 @@ _i1.BeanModule get $googleGenAiBeans => _i1.BeanModule(
             parameterTypes: [r'GoogleGenAiInteractionRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i5.RequestBody()],
+              [_i4.RequestBody()],
             ],
-            annotations: [_i5.PostExchange(r'/interactions')],
+            annotations: [_i4.PostExchange(r'/interactions')],
             annotationTypes: [r'PostExchange'],
           ),
           _i1.MethodSignature.of(
@@ -516,10 +516,10 @@ _i1.BeanModule get $googleGenAiBeans => _i1.BeanModule(
             parameterTypes: [r'GoogleGenAiInteractionRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i5.RequestBody()],
+              [_i4.RequestBody()],
             ],
             annotations: [
-              _i5.PostExchange.of(
+              _i4.PostExchange.of(
                 url: r'/interactions',
                 accept: [r'text/event-stream'],
               ),
@@ -531,11 +531,11 @@ _i1.BeanModule get $googleGenAiBeans => _i1.BeanModule(
             _$GoogleGenAiApiProxy((target as _i2.GoogleGenAiApi), invoker),
       ),
     ),
-    _i1.BeanDefinition<_i5.HttpServiceGroup>(
+    _i1.BeanDefinition<_i4.HttpServiceGroup>(
       name: r'httpServiceGroup.google-genai#googleGenAiBeans.GoogleGenAiConfiguration',
       source: r'package:spring_boot_starter_restclient#HttpServiceGroup.google-genai',
-      types: const [_i5.HttpServiceGroup],
-      create: (r) => const _i5.HttpServiceGroup(
+      types: const [_i4.HttpServiceGroup],
+      create: (r) => const _i4.HttpServiceGroup(
         r'google-genai',
         types: [_i2.GoogleGenAiApi],
       ),

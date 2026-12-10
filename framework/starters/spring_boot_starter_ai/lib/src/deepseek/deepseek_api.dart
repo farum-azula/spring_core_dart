@@ -23,9 +23,10 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
   accept: [MediaType.applicationJson],
 )
 abstract interface class DeepSeekApi {
-  /// `POST /chat/completions`: the model's whole answer to [request].
+  /// `POST /chat/completions`: the model's whole answer to [request],
+  /// with its status and headers.
   @PostExchange('/chat/completions')
-  Future<OpenAiChatCompletion> chatCompletions(
+  Future<ResponseEntity<OpenAiChatCompletion>> chatCompletions(
     @RequestBody() DeepSeekChatRequest request,
   );
 
@@ -41,9 +42,10 @@ abstract interface class DeepSeekApi {
   );
 
   /// `POST /beta/chat/completions`: the whole answer to [request], whose
-  /// last message is the start of it (chat prefix completion).
+  /// last message is the start of it (chat prefix completion), with its
+  /// status and headers.
   @PostExchange('/beta/chat/completions')
-  Future<OpenAiChatCompletion> prefixCompletions(
+  Future<ResponseEntity<OpenAiChatCompletion>> prefixCompletions(
     @RequestBody() DeepSeekChatRequest request,
   );
 

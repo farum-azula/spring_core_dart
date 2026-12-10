@@ -45,10 +45,10 @@ abstract interface class OpenAiApi {
     @RequestHeader() Map<String, String> headers = const {},
   });
 
-  /// `POST /responses`: the model's whole answer to [request], with the
-  /// options' [headers].
+  /// `POST /responses`: the model's whole answer to [request] with its
+  /// status and headers, the options' [headers] sent.
   @PostExchange('/responses')
-  Future<OpenAiResponse> responses(
+  Future<ResponseEntity<OpenAiResponse>> responses(
     @RequestBody() OpenAiResponsesRequest request, {
     @RequestHeader() Map<String, String> headers = const {},
   });

@@ -29,17 +29,17 @@ class _$GoogleGenAiTextToSpeechApiProxy
 
   /// generateContent: no advice of its own found by the build
   @override
-  _i3.Future<_i4.GeminiGenerateContentResponse> generateContent(
-    String model,
-    _i4.GeminiGenerateContentRequest request,
-  ) => this.aopInvoker.invokeAsync<_i4.GeminiGenerateContentResponse>(
-    proxy: this,
-    target: this._target,
-    methodIndex: 0,
-    arguments: [model, request],
-    original: (args) => this._target.generateContent(
-      (args[0] as String),
-      (args[1] as _i4.GeminiGenerateContentRequest),
-    ),
-  );
+  _i3.Future<_i4.ResponseEntity<_i5.GeminiGenerateContentResponse>>
+  generateContent(String model, _i5.GeminiGenerateContentRequest request) =>
+      this.aopInvoker
+          .invokeAsync<_i4.ResponseEntity<_i5.GeminiGenerateContentResponse>>(
+            proxy: this,
+            target: this._target,
+            methodIndex: 0,
+            arguments: [model, request],
+            original: (args) => this._target.generateContent(
+              (args[0] as String),
+              (args[1] as _i5.GeminiGenerateContentRequest),
+            ),
+          );
 }

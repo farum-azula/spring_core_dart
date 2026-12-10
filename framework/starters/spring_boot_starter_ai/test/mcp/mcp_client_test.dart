@@ -5,9 +5,10 @@
 // The tools as a ToolCallbackProvider: names, filters, errors, list
 // changes. A call that ends (its timeout, close) stops reading: the listen
 // stream, a body that trickles, an event stream without end, headers that
-// never come; a closed client refuses requests and drops messages, and
-// McpClients closes its clients together. The auto-configuration of
-// spring.ai.mcp.client.*.
+// never come; a listen request answered with no event stream, and an
+// answer that is no JSON-RPC answer, never quoted; a closed client
+// refuses requests and drops messages, and McpClients closes its clients
+// together. The auto-configuration of spring.ai.mcp.client.*.
 import 'dart:async';
 import 'dart:convert';
 
@@ -419,6 +420,8 @@ void main() {
   });
 
   group('Streamable HTTP: what the server sends', () {
+    final logs = captureLogs();
+
     McpClient client(
       HttpTransport http, {
       int maxMessageSize = 1024,
@@ -644,6 +647,130 @@ void main() {
                 allOf(
                   contains('its answer to tools/list is not valid UTF-8'),
                   isNot(contains('caf')),
+                ),
+              ),
+        ),
+      );
+      await transport.close();
+    });
+
+    test('a listen request answered 200 with no event stream is not read '
+        'as one: nothing decoded, one warning, listening stops', () async {
+      const page =
+          'event: message\n'
+          'data: {"jsonrpc":"2.0","method":"notifications/tools/list_changed"}'
+          '\n\n<html><body>Sign in to the network</body></html>';
+      for (final modern in [false, true]) {
+        logs.clear();
+        final http = _Exchanges(
+          (method, request) => StreamedHttpResponse(
+            200,
+            headers: HttpHeaders({'content-type': 'text/html; charset=utf-8'}),
+            body: Stream.value(utf8.encode(page)),
+            request: request,
+          ),
+        );
+        final transport = McpStreamableHttpClientTransport(
+          Uri.parse('http://books.test/mcp'),
+          http,
+          modern: modern,
+          listen: true,
+        );
+        final messages = <McpJsonRpcMessage>[];
+        await transport.start(messages.add);
+        await transport
+            .startListening(const {})
+            .timeout(const Duration(seconds: 3));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(messages, isEmpty, reason: 'modern: $modern');
+        expect(http.methods, [if (modern) 'subscriptions/listen' else 'GET']);
+        final request = modern
+            ? 'subscriptions/listen'
+            : 'the request of its listen stream';
+        final warning =
+            'The MCP server at http://books.test/mcp answered $request with '
+            'HTTP 200 and the content type [text/html; charset=utf-8], not '
+            '[text/event-stream]: its notifications are not listened to';
+        expect(logs.atLevel(SpringLogLevel.warning).map((r) => r.message), [
+          warning,
+        ]);
+        await transport.close();
+      }
+    });
+
+    test('2026-07-28: a JSON answer to subscriptions/listen is the answer '
+        'that ends it: an error refused it (one warning), a result ended '
+        'it', () async {
+      Future<void> listen(Map<String, Object?> answer) async {
+        final transport = McpStreamableHttpClientTransport(
+          Uri.parse('http://books.test/mcp'),
+          _Exchanges(
+            (method, request) => StreamedHttpResponse(
+              200,
+              headers: HttpHeaders({'content-type': 'application/json'}),
+              body: Stream.value(
+                utf8.encode(
+                  jsonEncode({'jsonrpc': '2.0', 'id': 'listen-1', ...answer}),
+                ),
+              ),
+              request: request,
+            ),
+          ),
+          modern: true,
+          listen: true,
+        );
+        await transport.start((_) {});
+        await transport
+            .startListening(const {})
+            .timeout(const Duration(seconds: 3));
+        await transport.close();
+      }
+
+      const refused =
+          'The MCP server at http://books.test/mcp refused '
+          'subscriptions/listen (-32601: Method not found): its notifications '
+          'are not listened to';
+      const ended =
+          'The MCP server at http://books.test/mcp ended subscriptions/listen '
+          'at once: its notifications are not listened to';
+      await listen({
+        'error': {'code': -32601, 'message': 'Method not found'},
+      });
+      expect(logs.atLevel(SpringLogLevel.warning).map((r) => r.message), [
+        refused,
+      ]);
+      logs.clear();
+      await listen({'result': <String, Object?>{}});
+      expect(logs.atLevel(SpringLogLevel.warning), isEmpty);
+      expect(logs.atLevel(SpringLogLevel.info).map((r) => r.message), [ended]);
+    });
+
+    test('an answer that is no JSON-RPC answer fails its request naming the '
+        'status, the content type and the size, never the body', () async {
+      const page = '<html><body>Sign in: marker-7f3a</body></html>';
+      final transport = McpStreamableHttpClientTransport(
+        Uri.parse('http://books.test/mcp'),
+        _Answers(
+          (id) => Stream.value(utf8.encode(page)),
+          contentType: 'text/html; charset=utf-8',
+        ),
+      );
+      await transport.start((_) {});
+      await expectLater(
+        transport.request(const McpJsonRpcRequest(1, 'tools/list')),
+        throwsA(
+          isA<McpError>()
+              .having((e) => e.code, 'code', McpError.internalError)
+              .having(
+                (e) => e.message,
+                'message',
+                allOf(
+                  equals(
+                    'HTTP 200 from the MCP server at http://books.test/mcp: '
+                    'its answer to tools/list is no JSON-RPC answer '
+                    '(${page.length} bytes, text/html; charset=utf-8)',
+                  ),
+                  isNot(contains('marker')),
                 ),
               ),
         ),

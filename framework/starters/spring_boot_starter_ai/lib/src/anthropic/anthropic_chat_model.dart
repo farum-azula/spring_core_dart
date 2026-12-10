@@ -34,6 +34,13 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// limits of its headers (`ChatResponseMetadata.rateLimit`, an
 /// `AnthropicRateLimit`); a stream's has none.
 ///
+/// A successful answer that carries an `error` fails the call as a
+/// stream's `error` event does; one without `content` is a
+/// `NonTransientAiException` that names the call, the status, the content
+/// type and the size, never the body; one whose content is empty is
+/// logged as a warning and is a response without generations, as in
+/// Spring AI.
+///
 /// A call is tried again by [retryTemplate]; a stream is not. Each call
 /// and each listen of a stream is an observation
 /// (`gen_ai.client.operation`) of the registry the model is given.
@@ -78,16 +85,27 @@ final class AnthropicChatModel implements ChatModel {
       _observations.call(prompt, defaultOptions, () async {
         final options = defaultOptions.mergedWith(prompt.options);
         final body = _request(prompt, options);
-        final entity = await RetryUtils.execute(
+        final (message, rateLimit) = await RetryUtils.execute(
           retryTemplate,
-          () => _api.messages(body, headers: options.httpHeaders),
+          () async {
+            final entity = await _api.messages(
+              body,
+              headers: options.httpHeaders,
+            );
+            return (
+              anthropicMessage(entity),
+              AnthropicRateLimit.from(entity.headers),
+            );
+          },
         );
-        final message =
-            entity.body ?? (throw StateError('The message had no body'));
-        return anthropicResponse(
-          message,
-          rateLimit: AnthropicRateLimit.from(entity.headers),
-        );
+        if (message.content case []) {
+          _log.warning(
+            'No content blocks returned for the Anthropic message of '
+            '${body.model}',
+          );
+          return ChatResponse(const []);
+        }
+        return anthropicResponse(message, rateLimit: rateLimit);
       });
 
   @override

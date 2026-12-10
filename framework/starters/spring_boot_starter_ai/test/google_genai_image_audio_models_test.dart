@@ -3,7 +3,8 @@
 // generationConfig, imageConfig, speechConfig, safety settings, labels),
 // the answers read back (images with their metadata, the text, the PCM in
 // a WAV file), the properties bound, the key and base URL fallbacks,
-// missing models, the build switches.
+// missing models, a successful answer without candidates and a prompt
+// Google blocked, the build switches.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -275,7 +276,7 @@ void main() {
         ..when(
           HttpMethod.post,
           '$own/models/gemini-3-pro-image:generateContent',
-        ).respond(200, json: const <String, Object?>{});
+        ).respond(200, json: const {'candidates': <Object?>[]});
       await _runner(
         springBootStarterAiGoogleGenAiImageAutoConfiguration,
         server,
@@ -296,7 +297,7 @@ void main() {
         ..when(
           HttpMethod.post,
           '$shared/models/gemini-3-pro-image:generateContent',
-        ).respond(200, json: const <String, Object?>{});
+        ).respond(200, json: const {'candidates': <Object?>[]});
       await _runner(
         springBootStarterAiGoogleGenAiImageAutoConfiguration,
         sharedServer,
@@ -308,6 +309,61 @@ void main() {
         expect(context.startupFailure, isNull);
         await context.getBean<ImageModel>().call(ImagePrompt.text('a cat'));
         expect(sharedServer.lastRequest.headers['x-goog-api-key'], 'gk-test');
+      });
+    });
+
+    test('a successful answer without candidates fails naming the status, '
+        'the content type and the size, never the body; a prompt Google '
+        'blocked is no image, as in Spring AI', () async {
+      final server = MockHttpTransport()
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: const <String, Object?>{},
+          headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'error': {'message': 'quota'},
+          },
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'promptFeedback': {'blockReason': 'SAFETY'},
+            'usageMetadata': _usage,
+          },
+        );
+      await _runner(
+        springBootStarterAiGoogleGenAiImageAutoConfiguration,
+        server,
+        ['spring.ai.google.genai.image.model=gemini-2.5-flash-image'],
+      ).runAsync((context) async {
+        final model = context.getBean<ImageModel>();
+        await expectLater(
+          model.call(ImagePrompt.text('a cat')),
+          throwsA(
+            isA<NonTransientAiException>().having(
+              (e) => e.message,
+              'message',
+              'The Gemini image generation answered 200 without candidates '
+                  '(content type [application/json], 2 bytes)',
+            ),
+          ),
+        );
+        await expectLater(
+          model.call(ImagePrompt.text('a cat')),
+          throwsA(
+            isA<NonTransientAiException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('without candidates'), isNot(contains('quota'))),
+            ),
+          ),
+        );
+        final blocked = await model.call(ImagePrompt.text('a cat'));
+        expect(blocked.results, isEmpty);
+        expect(server.requests, hasLength(3));
       });
     });
 
@@ -462,6 +518,46 @@ void main() {
             },
           ],
         });
+      });
+    });
+
+    test('a successful answer without candidates fails naming the status, '
+        'the content type and the size, never the body; a prompt Google '
+        'blocked is an empty text, as in Spring AI', () async {
+      final server = MockHttpTransport()
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'error': {'message': 'quota'},
+          },
+          headers: {'Content-Type': 'application/json', 'Content-Length': '29'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'promptFeedback': {'blockReason': 'PROHIBITED_CONTENT'},
+          },
+        );
+      await _runner(
+        springBootStarterAiGoogleGenAiTranscriptionAutoConfiguration,
+        server,
+        ['spring.ai.google.genai.transcription.model=gemini-3.5-transcribe'],
+      ).runAsync((context) async {
+        final model = context.getBean<TranscriptionModel>();
+        final audio = ByteArrayResource(Uint8List.fromList([9]));
+        await expectLater(
+          model.transcribe(audio),
+          throwsA(
+            isA<NonTransientAiException>().having(
+              (e) => e.message,
+              'message',
+              'The Gemini transcription answered 200 without candidates '
+                  '(content type [application/json], 29 bytes)',
+            ),
+          ),
+        );
+        expect(await model.transcribe(audio), '');
+        expect(server.requests, hasLength(2));
       });
     });
 
@@ -708,6 +804,54 @@ void main() {
             ),
           ),
         );
+      });
+    });
+
+    test('a successful answer without candidates fails naming the status, '
+        'the content type and the size, never the body; a prompt Google '
+        'blocked has no audio, a StateError as in Spring AI', () async {
+      final server = MockHttpTransport()
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'error': {'message': 'quota'},
+          },
+          headers: {'Content-Type': 'application/json', 'Content-Length': '29'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'promptFeedback': {'blockReason': 'SAFETY'},
+          },
+        );
+      await _runner(
+        springBootStarterAiGoogleGenAiTextToSpeechAutoConfiguration,
+        server,
+        ['spring.ai.google.genai.tts.model=gemini-2.5-flash-tts'],
+      ).runAsync((context) async {
+        final model = context.getBean<TextToSpeechModel>();
+        await expectLater(
+          model.call(const TextToSpeechPrompt('Hello')),
+          throwsA(
+            isA<NonTransientAiException>().having(
+              (e) => e.message,
+              'message',
+              'The Gemini speech answered 200 without candidates '
+                  '(content type [application/json], 29 bytes)',
+            ),
+          ),
+        );
+        await expectLater(
+          model.call(const TextToSpeechPrompt('Hello')),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              'Gemini-TTS response contains no audio data',
+            ),
+          ),
+        );
+        expect(server.requests, hasLength(2));
       });
     });
 

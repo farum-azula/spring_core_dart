@@ -24,15 +24,15 @@ import 'package:spring_boot_starter_ai/src/deepseek/deepseek_chat_model.dart'
 import 'package:spring_boot_starter_ai/src/deepseek/deepseek_configuration.dart'
     as _i7;
 import 'package:spring_boot_starter_ai/src/deepseek/deepseek_messages.dart'
-    as _i5;
+    as _i6;
 import 'package:spring_boot_starter_ai/src/deepseek/deepseek_properties.dart'
     as _i9;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i11;
-import 'package:spring_boot_starter_ai/src/openai/openai_messages.dart' as _i4;
+import 'package:spring_boot_starter_ai/src/openai/openai_messages.dart' as _i5;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
     as _i10;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i6;
+    as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
     as _i13;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
@@ -48,11 +48,11 @@ part 'deepseek.spring.proxies.dart';
 class _$DeepSeekApiHttpService implements _i2.DeepSeekApi {
   _$DeepSeekApiHttpService(this._rest);
 
-  final _i6.RestClient _rest;
+  final _i4.RestClient _rest;
 
   @override
-  _i3.Future<_i4.OpenAiChatCompletion> chatCompletions(
-    _i5.DeepSeekChatRequest request,
+  _i3.Future<_i4.ResponseEntity<_i5.OpenAiChatCompletion>> chatCompletions(
+    _i6.DeepSeekChatRequest request,
   ) => _rest
       .post()
       .uri(r'/chat/completions')
@@ -60,11 +60,11 @@ class _$DeepSeekApiHttpService implements _i2.DeepSeekApi {
       .contentType(r'application/json')
       .body(request)
       .retrieve()
-      .body<_i4.OpenAiChatCompletion>();
+      .toEntity<_i5.OpenAiChatCompletion>();
 
   @override
-  _i6.EventStream<String> streamChatCompletions(
-    _i5.DeepSeekChatRequest request,
+  _i4.EventStream<String> streamChatCompletions(
+    _i6.DeepSeekChatRequest request,
   ) => _rest
       .post()
       .uri(r'/chat/completions')
@@ -75,8 +75,8 @@ class _$DeepSeekApiHttpService implements _i2.DeepSeekApi {
       .eventStream<String>();
 
   @override
-  _i3.Future<_i4.OpenAiChatCompletion> prefixCompletions(
-    _i5.DeepSeekChatRequest request,
+  _i3.Future<_i4.ResponseEntity<_i5.OpenAiChatCompletion>> prefixCompletions(
+    _i6.DeepSeekChatRequest request,
   ) => _rest
       .post()
       .uri(r'/beta/chat/completions')
@@ -84,11 +84,11 @@ class _$DeepSeekApiHttpService implements _i2.DeepSeekApi {
       .contentType(r'application/json')
       .body(request)
       .retrieve()
-      .body<_i4.OpenAiChatCompletion>();
+      .toEntity<_i5.OpenAiChatCompletion>();
 
   @override
-  _i6.EventStream<String> streamPrefixCompletions(
-    _i5.DeepSeekChatRequest request,
+  _i4.EventStream<String> streamPrefixCompletions(
+    _i6.DeepSeekChatRequest request,
   ) => _rest
       .post()
       .uri(r'/beta/chat/completions')
@@ -276,7 +276,7 @@ const _$target5 = _i1.AopTarget(
   r'DeepSeekApi',
   types: [r'DeepSeekApi'],
   annotations: [
-    _i6.HttpExchange.of(
+    _i4.HttpExchange.of(
       contentType: r'application/json',
       accept: [r'application/json'],
     ),
@@ -294,7 +294,7 @@ _i1.BeanModule get $deepSeekBeans => _i1.BeanModule(
       create: (r) => _$DeepSeekConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i6.ImportHttpServices(group: r'deepseek', types: [_i2.DeepSeekApi]),
+        _i4.ImportHttpServices(group: r'deepseek', types: [_i2.DeepSeekApi]),
       ],
     ),
     _i1.BeanDefinition<_i8.RestClientHttpServiceGroupConfigurer>(
@@ -501,10 +501,10 @@ _i1.BeanModule get $deepSeekBeans => _i1.BeanModule(
       name: r'deepSeekApi',
       source: r'package:spring_boot_starter_ai/src/deepseek/deepseek_api.dart#DeepSeekApi',
       create: (r) => _$DeepSeekApiHttpService(
-        r.dependency<_i6.HttpServiceGroups>().restClient(r'deepseek'),
+        r.dependency<_i4.HttpServiceGroups>().restClient(r'deepseek'),
       ),
       annotations: const [
-        _i6.HttpExchange.of(
+        _i4.HttpExchange.of(
           contentType: r'application/json',
           accept: [r'application/json'],
         ),
@@ -518,9 +518,9 @@ _i1.BeanModule get $deepSeekBeans => _i1.BeanModule(
             parameterTypes: [r'DeepSeekChatRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i4.RequestBody()],
             ],
-            annotations: [_i6.PostExchange(r'/chat/completions')],
+            annotations: [_i4.PostExchange(r'/chat/completions')],
             annotationTypes: [r'PostExchange'],
           ),
           _i1.MethodSignature.of(
@@ -530,10 +530,10 @@ _i1.BeanModule get $deepSeekBeans => _i1.BeanModule(
             parameterTypes: [r'DeepSeekChatRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i4.RequestBody()],
             ],
             annotations: [
-              _i6.PostExchange.of(
+              _i4.PostExchange.of(
                 url: r'/chat/completions',
                 accept: [r'text/event-stream'],
               ),
@@ -547,9 +547,9 @@ _i1.BeanModule get $deepSeekBeans => _i1.BeanModule(
             parameterTypes: [r'DeepSeekChatRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i4.RequestBody()],
             ],
-            annotations: [_i6.PostExchange(r'/beta/chat/completions')],
+            annotations: [_i4.PostExchange(r'/beta/chat/completions')],
             annotationTypes: [r'PostExchange'],
           ),
           _i1.MethodSignature.of(
@@ -559,10 +559,10 @@ _i1.BeanModule get $deepSeekBeans => _i1.BeanModule(
             parameterTypes: [r'DeepSeekChatRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i4.RequestBody()],
             ],
             annotations: [
-              _i6.PostExchange.of(
+              _i4.PostExchange.of(
                 url: r'/beta/chat/completions',
                 accept: [r'text/event-stream'],
               ),
@@ -574,13 +574,13 @@ _i1.BeanModule get $deepSeekBeans => _i1.BeanModule(
             _$DeepSeekApiProxy((target as _i2.DeepSeekApi), invoker),
       ),
     ),
-    _i1.BeanDefinition<_i6.HttpServiceGroup>(
+    _i1.BeanDefinition<_i4.HttpServiceGroup>(
       name: r'httpServiceGroup.deepseek#deepSeekBeans.DeepSeekConfiguration',
       source:
           r'package:spring_boot_starter_restclient#HttpServiceGroup.deepseek',
-      types: const [_i6.HttpServiceGroup],
+      types: const [_i4.HttpServiceGroup],
       create: (r) =>
-          const _i6.HttpServiceGroup(r'deepseek', types: [_i2.DeepSeekApi]),
+          const _i4.HttpServiceGroup(r'deepseek', types: [_i2.DeepSeekApi]),
     ),
   ],
   introspections: [

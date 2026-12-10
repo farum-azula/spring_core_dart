@@ -13,7 +13,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 class OpenAiTranscription {
   /// The transcription of [text].
   const OpenAiTranscription({
-    this.text = '',
+    this.text,
     this.language,
     this.duration,
     this.segments,
@@ -22,8 +22,9 @@ class OpenAiTranscription {
     this.usage,
   });
 
-  /// What was said.
-  final String text;
+  /// What was said; `null` when the answer has no `text`, which the
+  /// transcription model refuses.
+  final String? text;
 
   /// The language heard (`verbose_json`).
   final String? language;

@@ -35,6 +35,16 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// `temperature`, `topP`, `topK` and the penalties are not sent (a warning
 /// is logged once): see `GoogleGenAiChatOptions`.
 ///
+/// A successful answer that carries Google's `error` in place of an
+/// interaction fails the call with it; an interaction that did not fail
+/// and has no `steps` is a `NonTransientAiException` that names the call,
+/// the status, the content type and the size, never the body; one whose
+/// steps are empty is logged as a warning and is one generation without
+/// parts, carrying its end. A prompt a filter blocked is no error: its
+/// failed interaction is a generation of the kind `filtered` (Spring AI,
+/// on `generateContent`, reads a blocked prompt's missing candidates as
+/// no generations).
+///
 /// A call is tried again by [retryTemplate], also when the interaction
 /// failed with a transient error (`service_unavailable`); a stream is
 /// not. Each call and each listen of a stream is an observation
@@ -81,13 +91,18 @@ final class GoogleGenAiChatModel implements ChatModel {
       _observations.call(prompt, defaultOptions, () async {
         final body = request(prompt);
         final extended = _extendedUsage(prompt);
-        return await RetryUtils.execute(
-          retryTemplate,
-          () async => googleGenAiResponse(
+        return await RetryUtils.execute(retryTemplate, () async {
+          final interaction = googleGenAiInteraction(
             await _api.createInteraction(body),
-            extended: extended,
-          ),
-        );
+          );
+          if (interaction.steps case [] when interaction.status != 'failed') {
+            _log.warning(
+              'No steps returned for the Google GenAI interaction of '
+              '${body.model}',
+            );
+          }
+          return googleGenAiResponse(interaction, extended: extended);
+        });
       });
 
   @override

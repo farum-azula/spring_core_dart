@@ -23,6 +23,12 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// in a WAV file. [stream] gives the whole speech as one response, as in
 /// Spring AI: the API makes it in one piece.
 ///
+/// An answer without audio (a prompt Google blocked among them) is a
+/// `StateError`, as Spring AI's `IllegalStateException`; a successful
+/// answer without `candidates` that is no blocked prompt (an error in
+/// their place among them) is a `NonTransientAiException` that names the
+/// call, the status, the content type and the size, never the body.
+///
 /// A call is tried again by [retryTemplate] and observed
 /// (`gen_ai.client.operation`) in the registry the model is given.
 ///
@@ -82,7 +88,10 @@ final class GoogleGenAiTextToSpeechModel extends TextToSpeechModel {
       final model = geminiModelPath(options.model!);
       final response = await RetryUtils.execute(
         retryTemplate,
-        () => _api.generateContent(model, body),
+        () async => geminiAnswer(
+          await _api.generateContent(model, body),
+          'The Gemini speech',
+        ),
       );
       final pcm = _audio(response);
       return TextToSpeechResponse(
@@ -205,7 +214,8 @@ final class GoogleGenAiTextToSpeechModel extends TextToSpeechModel {
   // The bytes of the first part with data of the first candidate.
   static Uint8List _audio(GeminiGenerateContentResponse response) {
     final parts =
-        response.candidates.firstOrNull?.content?.parts ?? const <GeminiPart>[];
+        response.candidates?.firstOrNull?.content?.parts ??
+        const <GeminiPart>[];
     for (final part in parts) {
       if (part.inlineData?.data case final data?) {
         return base64Decode(data);

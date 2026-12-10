@@ -669,15 +669,45 @@ Future<void> essay(ChatClient chat) async {
 | `StateError: No ChatModel bean for the ChatClientBuilder: ...` | A `ChatClientBuilder` is injected and no provider is named in `spring.ai.model.chat` (the application itself starts without a chat model) |
 | `NonTransientAiException` | The provider answered a 4xx (a wrong key, a model that does not exist, a bad request); not retried |
 | `TransientAiException` | A 5xx, or a status of `spring.ai.retry.on-http-codes`, after the retries gave up |
+| `NonTransientAiException: The OpenAI chat completion answered 200 without choices (content type [text/html], 5120 bytes)` | A success that is no answer: a page that answered in the provider's place, or a body without the field the model reads (`choices`, `output`, `content`, `steps`, Ollama's `message`). It names the status, the content type and the size, never the body; not retried |
+| `NonTransientAiException: error: quota` (or a `TransientAiException`) | A success that carries an `error` (a gateway in front of the provider, say), read as the same error in a stream: a server error, an overload or a rate limit is a `TransientAiException`, retried; anything else a `NonTransientAiException` |
 | `ResourceAccessException` | No answer at all, after the retries; also an address that is not allowed (see [Outgoing addresses](#outgoing-addresses)) |
 | `GuardrailRefusalException` | `entity<T>()` on an answer a guard refused (`SafeGuardAdvisor`) |
 | `ContentFilteredException` | `entity<T>()` on an answer a filter stopped that has no text or cannot be read |
 | `StateError` | `entity<T>()` with no answer at all (`The model gave no answer to read as T`); a template placeholder without a value; two tools of one name |
 | `ArgumentError` | `prompt(text)` with blank text |
 
-Both AI exceptions read `HTTP <status> - <body>` and hold the
-`RestClientResponseException` as their `cause`, with the status, the
-headers and the body.
+For an error status, both AI exceptions read `HTTP <status> - <body>`
+and hold the `RestClientResponseException` as their `cause`, with the
+status, the headers and the body; for an `error` in a successful answer,
+`<code>: <message>`, with the provider's error as their `cause`.
+
+An answer whose generations are there and empty (`choices: []`, no
+content blocks) is no error, as in Spring AI: the response has no
+generations (`results` is empty, `text` is `''`; the Responses API and
+Google GenAI give one generation without parts), and the model logs one
+warning such as `No choices returned for the OpenAI chat completion of
+gpt-6.1-terra`, never the prompt. A prompt Google blocked is a generation
+of the kind `filtered`. So a caller tells the three apart:
+
+```dart
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+Future<String> reply(ChatClient chat, String question) async {
+  try {
+    final response = await chat.prompt(question).call().chatResponse();
+    if (response == null) return 'An advisor answered without the model.';
+    if (response.hasFinishReasonCategory(FinishReasonCategory.filtered)) {
+      return 'The question was blocked.';
+    }
+    return response.text.isEmpty ? 'No answer: ask again.' : response.text;
+  } on TransientAiException catch (e) {
+    return 'The provider is busy (${e.message}): try again later.';
+  } on NonTransientAiException catch (e) {
+    return 'The request failed: ${e.message}';
+  }
+}
+```
 
 ### Properties
 
@@ -1823,9 +1853,11 @@ const deepThought = OllamaChatOptions(
 
 Nothing is downloaded unless asked: the model is pulled at startup only
 when `spring.ai.ollama.init.pull-model-strategy` says so (`never`,
-`when-missing`, `always`); a failed pull fails the start. In code, each
-model has its `OllamaModelManager` (`modelManager`: `isModelAvailable`,
-`pullModel`, `deleteModel`).
+`when-missing`, `always`); a failed pull fails the start, and so does a
+model list without `models` (`The Ollama model list answered 200 without
+models ...`: no list is not a missing model). In code, each model has its
+`OllamaModelManager` (`modelManager`: `isModelAvailable`, `pullModel`,
+`deleteModel`).
 
 **Other models.** `OllamaEmbeddingModel` (`/api/embed`), built with
 `spring.ai.model.embedding: ollama`; `OllamaDecisionModel` on
@@ -4788,6 +4820,21 @@ repeats its cursor or gives more than `McpClient.maxPages` pages (1000)
 fails; and once a stdio server's process ends, or the client is closed,
 every request fails at once (the process is not started again).
 
+An HTTP answer that is no JSON-RPC message (a page that answered in the
+server's place) fails its request with an `McpError` that names the
+status, the server, the method, the size and the content type, never the
+body: `HTTP 200 from the MCP server at https://tools.example/mcp: its
+answer to tools/list is no JSON-RPC answer (5120 bytes, text/html)`. A
+listen request (`listen: true`) answered `200` with no event stream is
+not read as one. With `protocol: modern` (2026-07-28, where every
+request may be answered with JSON or an event stream) a JSON answer is
+the JSON-RPC answer that ends `subscriptions/listen` at once: an error
+refused it and is logged as a warning. Any other answer, in either
+protocol (the earlier revisions answer the listen `GET` with an event
+stream or `405` only), is logged as a warning naming the status and the
+content type, never the body. Then nothing listens to the server's
+notifications; requests are not affected.
+
 An HTTP exchange whose `request-timeout` runs out is given up: aborted
 before its headers, its body cancelled after them, so a body that
 trickles or an event stream without end holds neither a connection nor
@@ -4868,7 +4915,7 @@ request's tools.
 | `spring.ai.mcp.client.stdio.connections.<name>.command is not set` | A stdio connection without `command` |
 | A `TimeoutException` naming the server and the method | A request over `request-timeout` |
 | `UnsupportedError: MCP over stdio starts a process, which needs dart:io` | A stdio connection in a browser build (only HTTP connections work on the web) |
-| An `McpError` | A closed client, an ended process, a list that repeats its cursor or passes `maxPages`, an input request without a handler, more than 10 input rounds |
+| An `McpError` | A closed client, an ended process, a list that repeats its cursor or passes `maxPages`, an input request without a handler, more than 10 input rounds, an HTTP answer that is no JSON-RPC message (named by its status, size and content type, never quoted) |
 
 ### Properties
 
@@ -5104,6 +5151,7 @@ response with `DecisionResponse.of(prompt, answers)`, which checks it.
 | `No System One API key configured. Set spring.ai.systemone.api-key.` | TypeSafe's server without a key, at start |
 | `... beans of type DecisionModel match ...: openAiDecisionModel, systemOneDecisionModel. Mark one with @Primary or select one with @Qualifier.` | Two decision models, none `@Primary`, and a bean that injects one |
 | `ArgumentError` | A blank question, option or label; fewer than two options or levels; no question; an empty input |
+| `NonTransientAiException: The System One model list answered 200 without models (...)` | `listModels()` answered with a success that holds no list; the message names the status, the content type and the size, never the body |
 
 ### Properties
 
@@ -5374,6 +5422,8 @@ class ScannedCatalog {
 |---|---|
 | `No OpenAI image model: set spring.ai.openai.image.model (such as gpt-image-2.6-sunburst) or the prompt's model option` | No image model (the transcription, speech and Google models say the same of theirs) |
 | `UnsupportedError` | `stream(...)` of a model that does not stream |
+| `NonTransientAiException: The OpenAI moderation answered 200 without results (content type [application/json], 29 bytes)` | A success without what the call reads, an error in its place among them, never quoted: a moderation's `results` (no verdict is no verdict of "not flagged"), speech's audio (JSON, text or no bytes), a transcription that is a page, JSON for a text format or JSON without `text`, Gemini's `candidates` |
+| No images, `StateError: Gemini-TTS response contains no audio data`, an empty transcript | A prompt Google blocked (`promptFeedback.blockReason`), read as Spring AI reads it: no error for images and transcription |
 
 ### Properties
 
@@ -5707,6 +5757,18 @@ either), with the message `HTTP <status> - <body>` and the `RestClientResponseEx
 (status, headers, body) as the `cause`. No answer at all is a
 `ResourceAccessException`, retried. Each failed retry logs a warning in
 `spring.ai.retry`; when the retries give up, the last failure is thrown.
+
+A successful status is not enough. An `error` that a provider writes
+into a successful answer is the failure the same error in a stream is:
+OpenAI's `server_error`, `rate_limit_exceeded` and `service_unavailable`,
+Anthropic's `overloaded_error`, `rate_limit_error`, `api_error` and
+`timeout_error`, Google's rate limits, overloads and timeouts, and every
+Ollama error are a `TransientAiException`, retried; anything else (and
+every Mistral AI error) a `NonTransientAiException`. A successful answer
+without what the call reads (a chat answer's `choices`, a moderation's
+`results`, speech's audio, Gemini's `candidates`, a model list's
+`models`) is a `NonTransientAiException` naming the call, the status,
+the content type and the size, never the body, and is not retried.
 
 Declaratively:
 

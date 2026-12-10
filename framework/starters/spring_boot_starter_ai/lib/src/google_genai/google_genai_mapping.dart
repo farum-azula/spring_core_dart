@@ -10,8 +10,11 @@ import 'package:spring_boot_starter_ai/src/chat/model/cancellable_streams.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/chat_response.dart';
 import 'package:spring_boot_starter_ai/src/google_genai/google_genai_chat_options.dart';
 import 'package:spring_boot_starter_ai/src/google_genai/google_genai_interactions.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/retry/ai_exceptions.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
+import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
+    show ResponseEntity;
 
 /// The name of Google's data in an `OpaquePayload`, as Spring AI names it
 /// (`GoogleGenAiChatModel.GOOGLE_PROVIDER`).
@@ -468,6 +471,27 @@ Map<String, Object?> _invocationsMetadata(
             List<Map<String, Object?>>.unmodifiable(invocations),
       };
 
+/// The interaction of [entity], a successful answer of the Interactions
+/// API: an error the answer carries in place of an interaction fails the
+/// call ([googleGenAiException]); an interaction that did not fail and
+/// has no `steps` is a [NonTransientAiException] that names the call, the
+/// status, the content type and the size, never the body. A failed one
+/// (a blocked prompt among them) is [googleGenAiResponse]'s to read, and
+/// so are steps that are there and empty.
+GoogleGenAiInteraction googleGenAiInteraction(
+  ResponseEntity<GoogleGenAiInteraction> entity,
+) {
+  final answer = SuccessfulAnswer('The Google GenAI interaction', entity);
+  final interaction = answer.body;
+  if (interaction.error case final error?) {
+    throw googleGenAiException(error);
+  }
+  if (interaction.steps == null && interaction.status != 'failed') {
+    throw answer.lacking('steps');
+  }
+  return interaction;
+}
+
 /// [interaction] as a chat response; a failed one is `filtered` when a
 /// filter blocked it, else throws its error. The server-side tools' calls
 /// and results are also in the message's metadata
@@ -476,32 +500,33 @@ Map<String, Object?> _invocationsMetadata(
 ChatResponse googleGenAiResponse(
   GoogleGenAiInteraction interaction, {
   bool extended = true,
-}) => ChatResponse(
-  [
-    Generation(
-      AssistantMessage(
-        [for (final step in interaction.steps) ...googleGenAiParts(step)],
-        metadata: _invocationsMetadata([
-          for (final step in interaction.steps)
-            ?googleGenAiServerSideToolInvocation(step),
-        ]),
-      ),
-      metadata: interaction.status == 'failed'
-          ? googleGenAiFailure(interaction.errors)
-          : googleGenAiEnd(
-              interaction.status,
-              called: interaction.steps.any(
-                (step) => step.type == 'function_call',
+}) {
+  final steps = interaction.steps ?? const <GoogleGenAiStep>[];
+  return ChatResponse(
+    [
+      Generation(
+        AssistantMessage(
+          [for (final step in steps) ...googleGenAiParts(step)],
+          metadata: _invocationsMetadata([
+            for (final step in steps)
+              ?googleGenAiServerSideToolInvocation(step),
+          ]),
+        ),
+        metadata: interaction.status == 'failed'
+            ? googleGenAiFailure(interaction.errors)
+            : googleGenAiEnd(
+                interaction.status,
+                called: steps.any((step) => step.type == 'function_call'),
               ),
-            ),
+      ),
+    ],
+    metadata: ChatResponseMetadata(
+      id: interaction.id,
+      model: interaction.model,
+      usage: googleGenAiUsage(interaction.usage, extended: extended),
     ),
-  ],
-  metadata: ChatResponseMetadata(
-    id: interaction.id,
-    model: interaction.model,
-    usage: googleGenAiUsage(interaction.usage, extended: extended),
-  ),
-);
+  );
+}
 
 /// The events of a streamed interaction (each an event's JSON, read with
 /// the application's `ObjectMapper`, until `[DONE]`) as chat responses,

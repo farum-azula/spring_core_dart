@@ -42,14 +42,15 @@ class _$OllamaDecisionApiProxy
 
   /// listModels: no advice of its own found by the build
   @override
-  _i4.Future<_i7.OllamaListModelResponse> listModels() =>
-      this.aopInvoker.invokeAsync<_i7.OllamaListModelResponse>(
-        proxy: this,
-        target: this._target,
-        methodIndex: 1,
-        arguments: const [],
-        original: (args) => this._target.listModels(),
-      );
+  _i4.Future<_i5.ResponseEntity<_i7.OllamaListModelResponse>> listModels() =>
+      this.aopInvoker
+          .invokeAsync<_i5.ResponseEntity<_i7.OllamaListModelResponse>>(
+            proxy: this,
+            target: this._target,
+            methodIndex: 1,
+            arguments: const [],
+            original: (args) => this._target.listModels(),
+          );
 
   /// pullModel: no advice of its own found by the build
   @override

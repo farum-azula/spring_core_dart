@@ -7,10 +7,13 @@ import 'package:spring_boot_starter_ai/src/chat/messages/message.dart';
 import 'package:spring_boot_starter_ai/src/chat/messages/message_part.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/cancellable_streams.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/chat_response.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_chat_options.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_messages.dart';
 import 'package:spring_boot_starter_ai/src/retry/ai_exceptions.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
+import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
+    show ResponseEntity;
 
 /// The name of OpenAI's data in an `OpaquePayload`.
 const openAiProvider = 'openai';
@@ -446,7 +449,7 @@ ChatResponse openAiResponse(
   OpenAiAudioFormat? audioFormat,
 }) => ChatResponse(
   [
-    for (final choice in completion.choices)
+    for (final choice in completion.choices ?? const <OpenAiChoice>[])
       _generation(
         choice.message,
         choice.finishReason,
@@ -529,8 +532,32 @@ String _textOf(Object? content) => switch (content) {
   _ => '',
 };
 
-/// The failure an [error] of the API (in a stream) is: worth another try
-/// for a server error or a rate limit.
+/// The completion of [entity], a successful answer of [call] (such as
+/// `The OpenAI chat completion`): an error the answer carries fails the
+/// call as a stream's does ([openAiException]); an answer without
+/// `choices` is a [NonTransientAiException] that names the call, the
+/// status, the content type and the size, never the body. Choices that
+/// are there and empty are the model's to read.
+///
+/// Spring AI (Java): `OpenAiChatModel.call`, whose SDK refuses an answer
+/// without `choices`.
+OpenAiChatCompletion openAiCompletion(
+  ResponseEntity<OpenAiChatCompletion> entity, {
+  String call = 'The OpenAI chat completion',
+}) {
+  final answer = SuccessfulAnswer(call, entity);
+  final completion = answer.body;
+  if (completion.error case final error?) {
+    throw openAiException(error);
+  }
+  if (completion.choices == null) {
+    throw answer.lacking('choices');
+  }
+  return completion;
+}
+
+/// The failure an [error] of the API (in a successful answer or a
+/// stream) is: worth another try for a server error or a rate limit.
 Exception openAiException(OpenAiError? error) {
   final kind = error?.code ?? error?.type;
   final text = '${kind ?? 'error'}: ${error?.message ?? 'no message'}';

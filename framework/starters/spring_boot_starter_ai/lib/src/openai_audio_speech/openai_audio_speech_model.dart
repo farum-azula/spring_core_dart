@@ -4,6 +4,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart'
     show ObservationRegistry, RetryTemplate;
 import 'package:spring_boot_starter_ai/src/audio/audio_models.dart';
 import 'package:spring_boot_starter_ai/src/audio/text_to_speech_model_observation.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/observation/ai_observation_conventions.dart';
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_api.dart';
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_messages.dart';
@@ -19,12 +20,18 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// they come, a response per chunk: playing can start before the whole
 /// audio is made.
 ///
+/// A successful answer of a call without audio (an empty body, or a JSON
+/// or text body: an error, or a page that answered in the server's
+/// place) is a `NonTransientAiException` that names the call, the status,
+/// the content type and the size, never the body.
+///
 /// A call is tried again by [retryTemplate]; a stream is not. Each call
 /// and each listen of a stream is an observation
 /// (`gen_ai.client.operation`) of the registry the model is given.
 ///
 /// Spring AI (Java): `OpenAiAudioSpeechModel` (whose SDK client retries by
-/// itself; here the starter's `retryTemplate`).
+/// itself, and which reads an empty body as empty audio; here the
+/// starter's `retryTemplate`).
 final class OpenAiAudioSpeechModel extends TextToSpeechModel {
   /// The model on the API client, with [defaultOptions] under every
   /// prompt's own; [retryTemplate] is `RetryUtils.defaultRetryTemplate`
@@ -61,10 +68,18 @@ final class OpenAiAudioSpeechModel extends TextToSpeechModel {
     final said = _said(prompt);
     return _observations.call(said, () async {
       final body = request(said);
-      final audio = await RetryUtils.execute(
-        retryTemplate,
-        () => _api.speech(body),
-      );
+      final audio = await RetryUtils.execute(retryTemplate, () async {
+        final answer = SuccessfulAnswer(
+          'The OpenAI speech',
+          await _api.speech(body),
+        );
+        return switch (answer.entity.body) {
+          final audio?
+              when audio.isNotEmpty && !answer.isJson && !answer.isText =>
+            audio,
+          _ => throw answer.lacking('audio'),
+        };
+      });
       return TextToSpeechResponse(audio);
     });
   }

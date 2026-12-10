@@ -31,7 +31,7 @@ _i1.MistralAiModerationResponse _$create6(
 ) => _i1.MistralAiModerationResponse(
   id: named.argumentOr(#id, r''),
   model: named.argumentOr(#model, r''),
-  results: named.argumentOr(#results, const <_i1.MistralAiModerationResult>[]),
+  results: named.argumentOr(#results, null),
 );
 Object? _$get7(_i1.MistralAiModerationResult object) => object.categories;
 Object? _$get8(_i1.MistralAiModerationResult object) => object.categoryScores;
@@ -98,8 +98,10 @@ List<_i2.Introspection<Object>> get $mistralAiModerationBeansIntrospections => [
       ),
       _i2.IntrospectedProperty<_i1.MistralAiModerationResponse>(
         r'results',
+        nullable: true,
         typeInfo: _i2.ListType<_i1.MistralAiModerationResult>(
           _i2.ClassType<_i1.MistralAiModerationResult>(),
+          nullable: true,
         ),
         get: _$get5,
       ),
@@ -127,10 +129,9 @@ List<_i2.Introspection<Object>> get $mistralAiModerationBeansIntrospections => [
           r'results',
           type: _i2.ListType<_i1.MistralAiModerationResult>(
             _i2.ClassType<_i1.MistralAiModerationResult>(),
+            nullable: true,
           ),
           symbol: #results,
-          hasDefaultValue: true,
-          defaultValue: <_i1.MistralAiModerationResult>[],
         ),
       ],
       create: _$create6,

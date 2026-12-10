@@ -2,6 +2,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart'
     show ObservationRegistry, RetryTemplate;
 import 'package:spring_boot_starter_ai/src/decision/decision.dart';
 import 'package:spring_boot_starter_ai/src/decision/decision_model_observation.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 import 'package:spring_boot_starter_ai/src/systemone/system_one_decision_mapper.dart';
 import 'package:spring_boot_starter_ai/src/systemone/system_one_messages.dart';
@@ -104,9 +105,17 @@ final class SystemOneDecisionModel extends DecisionModel {
     );
   }
 
-  /// The server's models.
-  Future<List<SystemOneModelInfo>> listModels() async =>
-      (await RetryUtils.execute(retryTemplate, _api.listModels)).models;
+  /// The server's models. A successful answer without `models` is a
+  /// `NonTransientAiException` that names the call, the status, the
+  /// content type and the size, never the body.
+  Future<List<SystemOneModelInfo>> listModels() =>
+      RetryUtils.execute(retryTemplate, () async {
+        final answer = SuccessfulAnswer(
+          'The System One model list',
+          await _api.listModels(),
+        );
+        return answer.body.models ?? (throw answer.lacking('models'));
+      });
 }
 
 /// The options of the System One decision model: the model, the only

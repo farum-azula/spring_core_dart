@@ -29,14 +29,15 @@ class _$MistralAiModerationApiProxy
 
   /// moderate: no advice of its own found by the build
   @override
-  _i3.Future<_i4.MistralAiModerationResponse> moderate(
-    _i4.MistralAiModerationRequest request,
-  ) => this.aopInvoker.invokeAsync<_i4.MistralAiModerationResponse>(
-    proxy: this,
-    target: this._target,
-    methodIndex: 0,
-    arguments: [request],
-    original: (args) =>
-        this._target.moderate((args[0] as _i4.MistralAiModerationRequest)),
-  );
+  _i3.Future<_i4.ResponseEntity<_i5.MistralAiModerationResponse>> moderate(
+    _i5.MistralAiModerationRequest request,
+  ) => this.aopInvoker
+      .invokeAsync<_i4.ResponseEntity<_i5.MistralAiModerationResponse>>(
+        proxy: this,
+        target: this._target,
+        methodIndex: 0,
+        arguments: [request],
+        original: (args) =>
+            this._target.moderate((args[0] as _i5.MistralAiModerationRequest)),
+      );
 }

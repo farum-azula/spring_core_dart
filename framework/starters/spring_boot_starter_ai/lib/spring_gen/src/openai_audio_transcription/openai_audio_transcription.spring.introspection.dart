@@ -24,7 +24,7 @@ _i1.OpenAiTranscription _$create7(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.OpenAiTranscription(
-  text: named.argumentOr(#text, r''),
+  text: named.argumentOr(#text, null),
   language: named.argumentOr(#language, null),
   duration: named.argumentOr(#duration, null),
   segments: named.argumentOr(#segments, null),
@@ -124,7 +124,8 @@ get $openAiAudioTranscriptionBeansIntrospections => [
     properties: [
       _i2.IntrospectedProperty<_i1.OpenAiTranscription>(
         r'text',
-        typeInfo: _i2.ClassType<String>(),
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
         get: _$get0,
       ),
       _i2.IntrospectedProperty<_i1.OpenAiTranscription>(
@@ -183,10 +184,8 @@ get $openAiAudioTranscriptionBeansIntrospections => [
       parameters: [
         _i2.IntrospectedParameter(
           r'text',
-          type: _i2.ClassType<String>(),
+          type: _i2.ClassType<String>(nullable: true),
           symbol: #text,
-          hasDefaultValue: true,
-          defaultValue: r'',
         ),
         _i2.IntrospectedParameter(
           r'language',

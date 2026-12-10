@@ -50,9 +50,7 @@ Object? _$get9(_i1.SystemOneQuestion object) => object.criteria;
 _i2.OllamaListModelResponse _$create10(
   List<Object?> positional,
   Map<Symbol, Object?> named,
-) => _i2.OllamaListModelResponse(
-  models: named.argumentOr(#models, const <_i2.OllamaModelSummary>[]),
-);
+) => _i2.OllamaListModelResponse(models: named.argumentOr(#models, null));
 _i2.OllamaModelSummary _$create11(
   List<Object?> positional,
   Map<Symbol, Object?> named,
@@ -310,8 +308,10 @@ List<_i3.Introspection<Object>> get $ollamaDecisionBeansIntrospections => [
     properties: [
       _i3.IntrospectedProperty<_i2.OllamaListModelResponse>(
         r'models',
+        nullable: true,
         typeInfo: _i3.ListType<_i2.OllamaModelSummary>(
           _i3.ClassType<_i2.OllamaModelSummary>(),
+          nullable: true,
         ),
       ),
     ],
@@ -325,10 +325,9 @@ List<_i3.Introspection<Object>> get $ollamaDecisionBeansIntrospections => [
           r'models',
           type: _i3.ListType<_i2.OllamaModelSummary>(
             _i3.ClassType<_i2.OllamaModelSummary>(),
+            nullable: true,
           ),
           symbol: #models,
-          hasDefaultValue: true,
-          defaultValue: <_i2.OllamaModelSummary>[],
         ),
       ],
       create: _$create10,

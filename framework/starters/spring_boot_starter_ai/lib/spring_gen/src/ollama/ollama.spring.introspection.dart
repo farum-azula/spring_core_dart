@@ -129,9 +129,7 @@ Object? _$get46(_i1.OllamaListModelResponse object) => object.models;
 _i1.OllamaListModelResponse _$create47(
   List<Object?> positional,
   Map<Symbol, Object?> named,
-) => _i1.OllamaListModelResponse(
-  models: named.argumentOr(#models, const <_i1.OllamaModelSummary>[]),
-);
+) => _i1.OllamaListModelResponse(models: named.argumentOr(#models, null));
 Object? _$get48(_i1.OllamaModelSummary object) => object.name;
 Object? _$get49(_i1.OllamaModelSummary object) => object.model;
 Object? _$get50(_i1.OllamaModelSummary object) => object.modifiedAt;
@@ -758,8 +756,10 @@ List<_i2.Introspection<Object>> get $ollamaBeansIntrospections => [
     properties: [
       _i2.IntrospectedProperty<_i1.OllamaListModelResponse>(
         r'models',
+        nullable: true,
         typeInfo: _i2.ListType<_i1.OllamaModelSummary>(
           _i2.ClassType<_i1.OllamaModelSummary>(),
+          nullable: true,
         ),
         get: _$get46,
       ),
@@ -773,10 +773,9 @@ List<_i2.Introspection<Object>> get $ollamaBeansIntrospections => [
           r'models',
           type: _i2.ListType<_i1.OllamaModelSummary>(
             _i2.ClassType<_i1.OllamaModelSummary>(),
+            nullable: true,
           ),
           symbol: #models,
-          hasDefaultValue: true,
-          defaultValue: <_i1.OllamaModelSummary>[],
         ),
       ],
       create: _$create47,

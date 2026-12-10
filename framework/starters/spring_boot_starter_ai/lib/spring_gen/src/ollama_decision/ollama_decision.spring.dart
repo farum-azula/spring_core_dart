@@ -66,13 +66,14 @@ class _$OllamaDecisionApiHttpService implements _i2.OllamaDecisionApi {
       .toEntity<_i6.SystemOneResponse>();
 
   @override
-  _i4.Future<_i7.OllamaListModelResponse> listModels() => _rest
-      .get()
-      .uri(r'/api/tags')
-      .accept(r'application/json')
-      .header(r'Content-Type', r'application/json')
-      .retrieve()
-      .body<_i7.OllamaListModelResponse>();
+  _i4.Future<_i5.ResponseEntity<_i7.OllamaListModelResponse>> listModels() =>
+      _rest
+          .get()
+          .uri(r'/api/tags')
+          .accept(r'application/json')
+          .header(r'Content-Type', r'application/json')
+          .retrieve()
+          .toEntity<_i7.OllamaListModelResponse>();
 
   @override
   _i4.Stream<List<int>> pullModel(_i7.OllamaPullModelRequest request) => _rest

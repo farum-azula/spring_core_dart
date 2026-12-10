@@ -16,7 +16,7 @@ import 'package:spring_boot_dart/src/conditions.dart' as _i16;
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
     as _i11;
 import 'package:spring_boot_starter_ai/src/google_genai_generate_content/generate_content_messages.dart'
-    as _i4;
+    as _i5;
 import 'package:spring_boot_starter_ai/src/google_genai_image/google_genai_image_api.dart'
     as _i2;
 import 'package:spring_boot_starter_ai/src/google_genai_image/google_genai_image_configuration.dart'
@@ -32,7 +32,7 @@ import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i10;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
     as _i9;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i5;
+    as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
     as _i12;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
@@ -48,20 +48,19 @@ part 'google_genai_image.spring.proxies.dart';
 class _$GoogleGenAiImageApiHttpService implements _i2.GoogleGenAiImageApi {
   _$GoogleGenAiImageApiHttpService(this._rest);
 
-  final _i5.RestClient _rest;
+  final _i4.RestClient _rest;
 
   @override
-  _i3.Future<_i4.GeminiGenerateContentResponse> generateContent(
-    String model,
-    _i4.GeminiGenerateContentRequest request,
-  ) => _rest
-      .post()
-      .uri(r'/models/{model}:generateContent', {r'model': model})
-      .accept(r'application/json')
-      .contentType(r'application/json')
-      .body(request)
-      .retrieve()
-      .body<_i4.GeminiGenerateContentResponse>();
+  _i3.Future<_i4.ResponseEntity<_i5.GeminiGenerateContentResponse>>
+  generateContent(String model, _i5.GeminiGenerateContentRequest request) =>
+      _rest
+          .post()
+          .uri(r'/models/{model}:generateContent', {r'model': model})
+          .accept(r'application/json')
+          .contentType(r'application/json')
+          .body(request)
+          .retrieve()
+          .toEntity<_i5.GeminiGenerateContentResponse>();
 }
 
 /// `GoogleGenAiImageConfiguration` whose `@Bean` methods return the beans of
@@ -253,7 +252,7 @@ const _$target5 = _i1.AopTarget(
   r'GoogleGenAiImageApi',
   types: [r'GoogleGenAiImageApi'],
   annotations: [
-    _i5.HttpExchange.of(
+    _i4.HttpExchange.of(
       contentType: r'application/json',
       accept: [r'application/json'],
     ),
@@ -271,7 +270,7 @@ _i1.BeanModule get $googleGenAiImageBeans => _i1.BeanModule(
       create: (r) => _$GoogleGenAiImageConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i5.ImportHttpServices(
+        _i4.ImportHttpServices(
           group: r'google-genai-image',
           types: [_i2.GoogleGenAiImageApi],
         ),
@@ -639,10 +638,10 @@ _i1.BeanModule get $googleGenAiImageBeans => _i1.BeanModule(
       name: r'googleGenAiImageApi',
       source: r'package:spring_boot_starter_ai/src/google_genai_image/google_genai_image_api.dart#GoogleGenAiImageApi',
       create: (r) => _$GoogleGenAiImageApiHttpService(
-        r.dependency<_i5.HttpServiceGroups>().restClient(r'google-genai-image'),
+        r.dependency<_i4.HttpServiceGroups>().restClient(r'google-genai-image'),
       ),
       annotations: const [
-        _i5.HttpExchange.of(
+        _i4.HttpExchange.of(
           contentType: r'application/json',
           accept: [r'application/json'],
         ),
@@ -656,10 +655,10 @@ _i1.BeanModule get $googleGenAiImageBeans => _i1.BeanModule(
             parameterTypes: [r'String', r'GeminiGenerateContentRequest'],
             parameterNames: [r'model', r'request'],
             parameterAnnotations: [
-              [_i5.PathVariable()],
-              [_i5.RequestBody()],
+              [_i4.PathVariable()],
+              [_i4.RequestBody()],
             ],
-            annotations: [_i5.PostExchange(r'/models/{model}:generateContent')],
+            annotations: [_i4.PostExchange(r'/models/{model}:generateContent')],
             annotationTypes: [r'PostExchange'],
           ),
         ],
@@ -669,11 +668,11 @@ _i1.BeanModule get $googleGenAiImageBeans => _i1.BeanModule(
         ),
       ),
     ),
-    _i1.BeanDefinition<_i5.HttpServiceGroup>(
+    _i1.BeanDefinition<_i4.HttpServiceGroup>(
       name: r'httpServiceGroup.google-genai-image#googleGenAiImageBeans.GoogleGenAiImageConfiguration',
       source: r'package:spring_boot_starter_restclient#HttpServiceGroup.google-genai-image',
-      types: const [_i5.HttpServiceGroup],
-      create: (r) => const _i5.HttpServiceGroup(
+      types: const [_i4.HttpServiceGroup],
+      create: (r) => const _i4.HttpServiceGroup(
         r'google-genai-image',
         types: [_i2.GoogleGenAiImageApi],
       ),

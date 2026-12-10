@@ -511,27 +511,33 @@ class AnthropicOutputFormat {
 class AnthropicMessage {
   /// An answer [id] with its [content] blocks, stopped by [stopReason].
   const AnthropicMessage({
-    required this.id,
+    this.id,
     this.model,
-    this.content = const [],
+    this.content,
     this.stopReason,
     this.usage,
+    this.error,
   });
 
   /// The answer's id (`msg_...`).
-  final String id;
+  final String? id;
 
   /// The model that answered.
   final String? model;
 
-  /// The blocks of the answer.
-  final List<AnthropicContentBlock> content;
+  /// The blocks of the answer; `null` when it has no `content`, which the
+  /// chat model refuses.
+  final List<AnthropicContentBlock>? content;
 
   /// Why the answer ended: `end_turn`, `max_tokens`, `tool_use`, ...
   final String? stopReason;
 
   /// The tokens used.
   final AnthropicUsage? usage;
+
+  /// The failure a successful answer carries in place of content, which
+  /// the chat model throws as a stream's `error` event.
+  final AnthropicError? error;
 }
 
 /// The tokens of a call. The input tokens are those after the last cache
@@ -642,16 +648,17 @@ class AnthropicDelta {
   final String? stopReason;
 }
 
-/// An error of the API, in an `error` event or an error body.
+/// An error of the API, in an `error` event, an error body or a
+/// successful answer.
 @Introspected()
 @JsonIgnoreProperties(ignoreUnknown: true)
 class AnthropicError {
   /// The error of [type] saying [message].
-  const AnthropicError({required this.type, required this.message});
+  const AnthropicError({this.type, this.message});
 
   /// Such as `overloaded_error`.
-  final String type;
+  final String? type;
 
   /// What went wrong.
-  final String message;
+  final String? message;
 }

@@ -29,14 +29,15 @@ class _$OpenAiModerationApiProxy
 
   /// moderations: no advice of its own found by the build
   @override
-  _i3.Future<_i4.OpenAiModerationResponse> moderations(
-    _i4.OpenAiModerationRequest request,
-  ) => this.aopInvoker.invokeAsync<_i4.OpenAiModerationResponse>(
-    proxy: this,
-    target: this._target,
-    methodIndex: 0,
-    arguments: [request],
-    original: (args) =>
-        this._target.moderations((args[0] as _i4.OpenAiModerationRequest)),
-  );
+  _i3.Future<_i4.ResponseEntity<_i5.OpenAiModerationResponse>> moderations(
+    _i5.OpenAiModerationRequest request,
+  ) => this.aopInvoker
+      .invokeAsync<_i4.ResponseEntity<_i5.OpenAiModerationResponse>>(
+        proxy: this,
+        target: this._target,
+        methodIndex: 0,
+        arguments: [request],
+        original: (args) =>
+            this._target.moderations((args[0] as _i5.OpenAiModerationRequest)),
+      );
 }

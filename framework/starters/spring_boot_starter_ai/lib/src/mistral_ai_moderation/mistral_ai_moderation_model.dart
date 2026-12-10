@@ -1,6 +1,7 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart' show RetryTemplate;
 import 'package:spring_boot_starter_ai/src/mistral_ai_moderation/mistral_ai_moderation_api.dart';
 import 'package:spring_boot_starter_ai/src/mistral_ai_moderation/mistral_ai_moderation_messages.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/moderation/moderation_model.dart';
 import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 
@@ -8,6 +9,11 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// ([MistralAiModerationApi]): the verdict on the prompt's text, in
 /// Mistral AI's categories (OpenAI's own ones are `false` and 0). A text
 /// is flagged when a category is: Mistral AI sends no verdict of its own.
+///
+/// A successful answer without `results` (an error in its place among
+/// them) is a `NonTransientAiException` that names the call, the status,
+/// the content type and the size, never the body: no verdict is no
+/// verdict of "not flagged".
 ///
 /// A call is tried again by [retryTemplate]. There is no observation:
 /// Spring AI has none for moderation.
@@ -50,12 +56,22 @@ final class MistralAiModerationModel implements ModerationModel {
         _ => defaultModel,
       },
     );
-    final response = await RetryUtils.execute(
+    final (response, results) = await RetryUtils.execute(
       retryTemplate,
-      () => _api.moderate(body),
+      () async {
+        final answer = SuccessfulAnswer(
+          'The Mistral AI moderation',
+          await _api.moderate(body),
+        );
+        final response = answer.body;
+        return (
+          response,
+          response.results ?? (throw answer.lacking('results')),
+        );
+      },
     );
     return ModerationResponse(
-      [for (final result in response.results) _result(result)],
+      [for (final result in results) _result(result)],
       id: response.id,
       model: response.model,
     );

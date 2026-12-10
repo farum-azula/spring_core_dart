@@ -21,7 +21,8 @@ abstract interface class SystemOneApi {
     @RequestBody() SystemOneRequest request,
   );
 
-  /// `GET /v1/models`: the server's models.
+  /// `GET /v1/models`: the server's models, with the answer's status and
+  /// headers.
   @GetExchange('/v1/models')
-  Future<SystemOneModelList> listModels();
+  Future<ResponseEntity<SystemOneModelList>> listModels();
 }

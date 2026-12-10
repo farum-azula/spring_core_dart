@@ -18,9 +18,12 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
   accept: [MediaType.applicationOctetStream],
 )
 abstract interface class OpenAiAudioSpeechApi {
-  /// `POST /audio/speech`: the whole audio of the text.
+  /// `POST /audio/speech`: the whole audio of the text, with the answer's
+  /// status and headers (its body `null` when it is empty).
   @PostExchange('/audio/speech')
-  Future<Uint8List> speech(@RequestBody() OpenAiSpeechRequest request);
+  Future<ResponseEntity<Uint8List>> speech(
+    @RequestBody() OpenAiSpeechRequest request,
+  );
 
   /// `POST /audio/speech` with `stream_format: audio`: the audio's bytes
   /// as they are made. Sent once.

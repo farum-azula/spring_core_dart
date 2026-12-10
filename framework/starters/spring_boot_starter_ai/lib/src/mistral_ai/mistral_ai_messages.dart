@@ -282,8 +282,9 @@ class MistralAiChatCompletion {
     this.id,
     this.model,
     this.created,
-    this.choices = const [],
+    this.choices,
     this.usage,
+    this.error,
   });
 
   /// The answer's id.
@@ -295,11 +296,16 @@ class MistralAiChatCompletion {
   /// When it answered, in seconds since the epoch.
   final int? created;
 
-  /// The answers, one unless `n` asked for more.
-  final List<MistralAiChoice> choices;
+  /// The answers, one unless `n` asked for more; `null` when the answer
+  /// has no `choices`, which the chat model refuses.
+  final List<MistralAiChoice>? choices;
 
   /// The tokens used.
   final MistralAiUsage? usage;
+
+  /// The failure a successful answer carries in place of choices, which
+  /// the chat model throws.
+  final MistralAiError? error;
 }
 
 /// One answer of a completion.
@@ -376,6 +382,7 @@ class MistralAiChatCompletionChunk {
     this.model,
     this.choices = const [],
     this.usage,
+    this.error,
   });
 
   /// The answer's id, the same in every chunk.
@@ -389,6 +396,28 @@ class MistralAiChatCompletionChunk {
 
   /// The tokens used, in the last chunk.
   final MistralAiUsage? usage;
+
+  /// The failure that ends the stream.
+  final MistralAiError? error;
+}
+
+/// An error in a successful answer or a streamed chunk, as OpenAI's
+/// format writes it (`{"error": {"message": ..., "type": ..., "code":
+/// ...}}`).
+@Introspected()
+@JsonIgnoreProperties(ignoreUnknown: true)
+class MistralAiError {
+  /// The error saying [message].
+  const MistralAiError({this.message, this.type, this.code});
+
+  /// What went wrong.
+  final String? message;
+
+  /// Such as `invalid_request_error`.
+  final String? type;
+
+  /// Its code: a text or a number.
+  final Object? code;
 }
 
 /// The delta of one answer in a chunk.

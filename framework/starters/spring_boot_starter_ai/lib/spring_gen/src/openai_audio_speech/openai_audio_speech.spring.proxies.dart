@@ -29,25 +29,26 @@ class _$OpenAiAudioSpeechApiProxy
 
   /// speech: no advice of its own found by the build
   @override
-  _i3.Future<_i4.Uint8List> speech(_i5.OpenAiSpeechRequest request) =>
-      this.aopInvoker.invokeAsync<_i4.Uint8List>(
-        proxy: this,
-        target: this._target,
-        methodIndex: 0,
-        arguments: [request],
-        original: (args) =>
-            this._target.speech((args[0] as _i5.OpenAiSpeechRequest)),
-      );
+  _i3.Future<_i4.ResponseEntity<_i5.Uint8List>> speech(
+    _i6.OpenAiSpeechRequest request,
+  ) => this.aopInvoker.invokeAsync<_i4.ResponseEntity<_i5.Uint8List>>(
+    proxy: this,
+    target: this._target,
+    methodIndex: 0,
+    arguments: [request],
+    original: (args) =>
+        this._target.speech((args[0] as _i6.OpenAiSpeechRequest)),
+  );
 
   /// streamSpeech: no advice of its own found by the build
   @override
-  _i3.Stream<List<int>> streamSpeech(_i5.OpenAiSpeechRequest request) =>
+  _i3.Stream<List<int>> streamSpeech(_i6.OpenAiSpeechRequest request) =>
       (this.aopInvoker.invoke(
         proxy: this,
         target: this._target,
         methodIndex: 1,
         arguments: [request],
         original: (args) =>
-            this._target.streamSpeech((args[0] as _i5.OpenAiSpeechRequest)),
+            this._target.streamSpeech((args[0] as _i6.OpenAiSpeechRequest)),
       ) as _i3.Stream<List<int>>);
 }

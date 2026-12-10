@@ -24,7 +24,7 @@ import 'package:spring_boot_starter_ai/src/ollama/ollama_chat_model.dart'
     as _i14;
 import 'package:spring_boot_starter_ai/src/ollama/ollama_configuration.dart'
     as _i7;
-import 'package:spring_boot_starter_ai/src/ollama/ollama_messages.dart' as _i5;
+import 'package:spring_boot_starter_ai/src/ollama/ollama_messages.dart' as _i6;
 import 'package:spring_boot_starter_ai/src/ollama/ollama_models_api.dart'
     as _i3;
 import 'package:spring_boot_starter_ai/src/ollama/ollama_properties.dart'
@@ -32,7 +32,7 @@ import 'package:spring_boot_starter_ai/src/ollama/ollama_properties.dart'
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
     as _i10;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i6;
+    as _i5;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
     as _i13;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
@@ -48,21 +48,22 @@ part 'ollama.spring.proxies.dart';
 class _$OllamaApiHttpService implements _i2.OllamaApi {
   _$OllamaApiHttpService(this._rest);
 
-  final _i6.RestClient _rest;
+  final _i5.RestClient _rest;
 
   @override
-  _i4.Future<_i5.OllamaChatResponse> chat(_i5.OllamaChatRequest request) =>
-      _rest
-          .post()
-          .uri(r'/api/chat')
-          .accept(r'application/json')
-          .contentType(r'application/json')
-          .body(request)
-          .retrieve()
-          .body<_i5.OllamaChatResponse>();
+  _i4.Future<_i5.ResponseEntity<_i6.OllamaChatResponse>> chat(
+    _i6.OllamaChatRequest request,
+  ) => _rest
+      .post()
+      .uri(r'/api/chat')
+      .accept(r'application/json')
+      .contentType(r'application/json')
+      .body(request)
+      .retrieve()
+      .toEntity<_i6.OllamaChatResponse>();
 
   @override
-  _i4.Stream<List<int>> streamChat(_i5.OllamaChatRequest request) => _rest
+  _i4.Stream<List<int>> streamChat(_i6.OllamaChatRequest request) => _rest
       .post()
       .uri(r'/api/chat')
       .accept(r'application/x-ndjson')
@@ -72,16 +73,17 @@ class _$OllamaApiHttpService implements _i2.OllamaApi {
       .bodyStream();
 
   @override
-  _i4.Future<_i5.OllamaListModelResponse> listModels() => _rest
-      .get()
-      .uri(r'/api/tags')
-      .accept(r'application/json')
-      .header(r'Content-Type', r'application/json')
-      .retrieve()
-      .body<_i5.OllamaListModelResponse>();
+  _i4.Future<_i5.ResponseEntity<_i6.OllamaListModelResponse>> listModels() =>
+      _rest
+          .get()
+          .uri(r'/api/tags')
+          .accept(r'application/json')
+          .header(r'Content-Type', r'application/json')
+          .retrieve()
+          .toEntity<_i6.OllamaListModelResponse>();
 
   @override
-  _i4.Stream<List<int>> pullModel(_i5.OllamaPullModelRequest request) => _rest
+  _i4.Stream<List<int>> pullModel(_i6.OllamaPullModelRequest request) => _rest
       .post()
       .uri(r'/api/pull')
       .accept(r'application/x-ndjson')
@@ -91,8 +93,8 @@ class _$OllamaApiHttpService implements _i2.OllamaApi {
       .bodyStream();
 
   @override
-  _i4.Future<void> deleteModel(_i5.OllamaDeleteModelRequest request) => _rest
-      .method(_i6.HttpMethod.delete)
+  _i4.Future<void> deleteModel(_i6.OllamaDeleteModelRequest request) => _rest
+      .method(_i5.HttpMethod.delete)
       .uri(r'/api/delete')
       .accept(r'application/json')
       .contentType(r'application/json')
@@ -276,7 +278,7 @@ const _$target5 = _i1.AopTarget(
   r'OllamaApi',
   types: [r'OllamaApi', r'OllamaModelsApi'],
   annotations: [
-    _i6.HttpExchange.of(
+    _i5.HttpExchange.of(
       contentType: r'application/json',
       accept: [r'application/json'],
     ),
@@ -294,7 +296,7 @@ _i1.BeanModule get $ollamaBeans => _i1.BeanModule(
       create: (r) => _$OllamaConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i6.ImportHttpServices(group: r'ollama', types: [_i2.OllamaApi]),
+        _i5.ImportHttpServices(group: r'ollama', types: [_i2.OllamaApi]),
       ],
     ),
     _i1.BeanDefinition<_i8.RestClientHttpServiceGroupConfigurer>(
@@ -520,10 +522,10 @@ _i1.BeanModule get $ollamaBeans => _i1.BeanModule(
       source: r'package:spring_boot_starter_ai/src/ollama/ollama_api.dart#OllamaApi',
       types: const [_i2.OllamaApi, _i3.OllamaModelsApi],
       create: (r) => _$OllamaApiHttpService(
-        r.dependency<_i6.HttpServiceGroups>().restClient(r'ollama'),
+        r.dependency<_i5.HttpServiceGroups>().restClient(r'ollama'),
       ),
       annotations: const [
-        _i6.HttpExchange.of(
+        _i5.HttpExchange.of(
           contentType: r'application/json',
           accept: [r'application/json'],
         ),
@@ -537,9 +539,9 @@ _i1.BeanModule get $ollamaBeans => _i1.BeanModule(
             parameterTypes: [r'OllamaChatRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i5.RequestBody()],
             ],
-            annotations: [_i6.PostExchange(r'/api/chat')],
+            annotations: [_i5.PostExchange(r'/api/chat')],
             annotationTypes: [r'PostExchange'],
           ),
           _i1.MethodSignature.of(
@@ -549,10 +551,10 @@ _i1.BeanModule get $ollamaBeans => _i1.BeanModule(
             parameterTypes: [r'OllamaChatRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i5.RequestBody()],
             ],
             annotations: [
-              _i6.PostExchange.of(
+              _i5.PostExchange.of(
                 url: r'/api/chat',
                 accept: [r'application/x-ndjson'],
               ),
@@ -564,11 +566,11 @@ _i1.BeanModule get $ollamaBeans => _i1.BeanModule(
             _$target5,
             declaringType: r'OllamaModelsApi',
             returnType: r'Future',
-            annotations: [_i6.GetExchange(r'/api/tags')],
+            annotations: [_i5.GetExchange(r'/api/tags')],
             annotationTypes: [r'GetExchange'],
             implementingTypes: [r'OllamaModelsApi'],
             implementingTypeAnnotations: [
-              _i6.HttpExchange.of(
+              _i5.HttpExchange.of(
                 contentType: r'application/json',
                 accept: [r'application/json'],
               ),
@@ -583,10 +585,10 @@ _i1.BeanModule get $ollamaBeans => _i1.BeanModule(
             parameterTypes: [r'OllamaPullModelRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i5.RequestBody()],
             ],
             annotations: [
-              _i6.PostExchange.of(
+              _i5.PostExchange.of(
                 url: r'/api/pull',
                 accept: [r'application/x-ndjson'],
               ),
@@ -594,7 +596,7 @@ _i1.BeanModule get $ollamaBeans => _i1.BeanModule(
             annotationTypes: [r'PostExchange'],
             implementingTypes: [r'OllamaModelsApi'],
             implementingTypeAnnotations: [
-              _i6.HttpExchange.of(
+              _i5.HttpExchange.of(
                 contentType: r'application/json',
                 accept: [r'application/json'],
               ),
@@ -609,13 +611,13 @@ _i1.BeanModule get $ollamaBeans => _i1.BeanModule(
             parameterTypes: [r'OllamaDeleteModelRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i5.RequestBody()],
             ],
-            annotations: [_i6.DeleteExchange(r'/api/delete')],
+            annotations: [_i5.DeleteExchange(r'/api/delete')],
             annotationTypes: [r'DeleteExchange'],
             implementingTypes: [r'OllamaModelsApi'],
             implementingTypeAnnotations: [
-              _i6.HttpExchange.of(
+              _i5.HttpExchange.of(
                 contentType: r'application/json',
                 accept: [r'application/json'],
               ),
@@ -627,12 +629,12 @@ _i1.BeanModule get $ollamaBeans => _i1.BeanModule(
             _$OllamaApiProxy((target as _i2.OllamaApi), invoker),
       ),
     ),
-    _i1.BeanDefinition<_i6.HttpServiceGroup>(
+    _i1.BeanDefinition<_i5.HttpServiceGroup>(
       name: r'httpServiceGroup.ollama#ollamaBeans.OllamaConfiguration',
       source: r'package:spring_boot_starter_restclient#HttpServiceGroup.ollama',
-      types: const [_i6.HttpServiceGroup],
+      types: const [_i5.HttpServiceGroup],
       create: (r) =>
-          const _i6.HttpServiceGroup(r'ollama', types: [_i2.OllamaApi]),
+          const _i5.HttpServiceGroup(r'ollama', types: [_i2.OllamaApi]),
     ),
   ],
   introspections: [

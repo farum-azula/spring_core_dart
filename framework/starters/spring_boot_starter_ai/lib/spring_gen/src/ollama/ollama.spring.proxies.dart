@@ -29,60 +29,61 @@ class _$OllamaApiProxy
 
   /// chat: no advice of its own found by the build
   @override
-  _i4.Future<_i5.OllamaChatResponse> chat(_i5.OllamaChatRequest request) =>
-      this.aopInvoker.invokeAsync<_i5.OllamaChatResponse>(
-        proxy: this,
-        target: this._target,
-        methodIndex: 0,
-        arguments: [request],
-        original: (args) =>
-            this._target.chat((args[0] as _i5.OllamaChatRequest)),
-      );
+  _i4.Future<_i5.ResponseEntity<_i6.OllamaChatResponse>> chat(
+    _i6.OllamaChatRequest request,
+  ) => this.aopInvoker.invokeAsync<_i5.ResponseEntity<_i6.OllamaChatResponse>>(
+    proxy: this,
+    target: this._target,
+    methodIndex: 0,
+    arguments: [request],
+    original: (args) => this._target.chat((args[0] as _i6.OllamaChatRequest)),
+  );
 
   /// streamChat: no advice of its own found by the build
   @override
-  _i4.Stream<List<int>> streamChat(_i5.OllamaChatRequest request) =>
+  _i4.Stream<List<int>> streamChat(_i6.OllamaChatRequest request) =>
       (this.aopInvoker.invoke(
         proxy: this,
         target: this._target,
         methodIndex: 1,
         arguments: [request],
         original: (args) =>
-            this._target.streamChat((args[0] as _i5.OllamaChatRequest)),
+            this._target.streamChat((args[0] as _i6.OllamaChatRequest)),
       ) as _i4.Stream<List<int>>);
 
   /// listModels: no advice of its own found by the build
   @override
-  _i4.Future<_i5.OllamaListModelResponse> listModels() =>
-      this.aopInvoker.invokeAsync<_i5.OllamaListModelResponse>(
-        proxy: this,
-        target: this._target,
-        methodIndex: 2,
-        arguments: const [],
-        original: (args) => this._target.listModels(),
-      );
+  _i4.Future<_i5.ResponseEntity<_i6.OllamaListModelResponse>> listModels() =>
+      this.aopInvoker
+          .invokeAsync<_i5.ResponseEntity<_i6.OllamaListModelResponse>>(
+            proxy: this,
+            target: this._target,
+            methodIndex: 2,
+            arguments: const [],
+            original: (args) => this._target.listModels(),
+          );
 
   /// pullModel: no advice of its own found by the build
   @override
-  _i4.Stream<List<int>> pullModel(_i5.OllamaPullModelRequest request) =>
+  _i4.Stream<List<int>> pullModel(_i6.OllamaPullModelRequest request) =>
       (this.aopInvoker.invoke(
         proxy: this,
         target: this._target,
         methodIndex: 3,
         arguments: [request],
         original: (args) =>
-            this._target.pullModel((args[0] as _i5.OllamaPullModelRequest)),
+            this._target.pullModel((args[0] as _i6.OllamaPullModelRequest)),
       ) as _i4.Stream<List<int>>);
 
   /// deleteModel: no advice of its own found by the build
   @override
-  _i4.Future<void> deleteModel(_i5.OllamaDeleteModelRequest request) =>
+  _i4.Future<void> deleteModel(_i6.OllamaDeleteModelRequest request) =>
       this.aopInvoker.invokeAsync<void>(
         proxy: this,
         target: this._target,
         methodIndex: 4,
         arguments: [request],
         original: (args) =>
-            this._target.deleteModel((args[0] as _i5.OllamaDeleteModelRequest)),
+            this._target.deleteModel((args[0] as _i6.OllamaDeleteModelRequest)),
       );
 }

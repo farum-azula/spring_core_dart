@@ -236,9 +236,10 @@ _i2.OpenAiChatCompletion _$create84(
 ) => _i2.OpenAiChatCompletion(
   id: named.argumentOr(#id, null),
   model: named.argumentOr(#model, null),
-  choices: named.argumentOr(#choices, const <_i2.OpenAiChoice>[]),
+  choices: named.argumentOr(#choices, null),
   usage: named.argumentOr(#usage, null),
   serviceTier: named.argumentOr(#serviceTier, null),
+  error: named.argumentOr(#error, null),
 );
 _i2.OpenAiChoice _$create85(
   List<Object?> positional,
@@ -1326,8 +1327,10 @@ List<_i3.Introspection<Object>> get $deepSeekBeansIntrospections => [
       ),
       _i3.IntrospectedProperty<_i2.OpenAiChatCompletion>(
         r'choices',
+        nullable: true,
         typeInfo: _i3.ListType<_i2.OpenAiChoice>(
           _i3.ClassType<_i2.OpenAiChoice>(),
+          nullable: true,
         ),
       ),
       _i3.IntrospectedProperty<_i2.OpenAiChatCompletion>(
@@ -1339,6 +1342,11 @@ List<_i3.Introspection<Object>> get $deepSeekBeansIntrospections => [
         r'serviceTier',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
+      ),
+      _i3.IntrospectedProperty<_i2.OpenAiChatCompletion>(
+        r'error',
+        nullable: true,
+        typeInfo: _i3.ClassType<_i2.OpenAiError>(nullable: true),
       ),
     ],
     annotations: [
@@ -1364,10 +1372,9 @@ List<_i3.Introspection<Object>> get $deepSeekBeansIntrospections => [
           r'choices',
           type: _i3.ListType<_i2.OpenAiChoice>(
             _i3.ClassType<_i2.OpenAiChoice>(),
+            nullable: true,
           ),
           symbol: #choices,
-          hasDefaultValue: true,
-          defaultValue: <_i2.OpenAiChoice>[],
         ),
         _i3.IntrospectedParameter(
           r'usage',
@@ -1378,6 +1385,11 @@ List<_i3.Introspection<Object>> get $deepSeekBeansIntrospections => [
           r'serviceTier',
           type: _i3.ClassType<String>(nullable: true),
           symbol: #serviceTier,
+        ),
+        _i3.IntrospectedParameter(
+          r'error',
+          type: _i3.ClassType<_i2.OpenAiError>(nullable: true),
+          symbol: #error,
         ),
       ],
       create: _$create84,

@@ -352,7 +352,7 @@ class OpenAiResponse {
     this.id,
     this.model,
     this.status,
-    this.output = const [],
+    this.output,
     this.usage,
     this.incompleteDetails,
     this.error,
@@ -368,8 +368,9 @@ class OpenAiResponse {
   /// `queued`.
   final String? status;
 
-  /// The items of the answer.
-  final List<OpenAiResponsesOutputItem> output;
+  /// The items of the answer; `null` when it has no `output`, which the
+  /// chat model refuses.
+  final List<OpenAiResponsesOutputItem>? output;
 
   /// The tokens used.
   final OpenAiResponsesUsage? usage;
@@ -377,7 +378,8 @@ class OpenAiResponse {
   /// Why an `incomplete` answer stopped.
   final OpenAiIncompleteDetails? incompleteDetails;
 
-  /// Why a `failed` answer failed.
+  /// Why a `failed` answer failed, or the failure a successful answer
+  /// carries in its place.
   final OpenAiError? error;
 }
 

@@ -22,6 +22,13 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// strict `json_schema` format. `topK` is not sent: Mistral AI's API has
 /// no `top_k` (a warning is logged once).
 ///
+/// A successful answer (or a streamed chunk) that carries an `error`
+/// fails with a `NonTransientAiException` of its message; one without
+/// `choices` is a `NonTransientAiException` that names the call, the
+/// status, the content type and the size, never the body; one whose
+/// choices are empty is logged as a warning and is a response without
+/// generations (with the answer's metadata, as Spring AI maps it).
+///
 /// A call is tried again by [retryTemplate]; a stream is not. Each call
 /// and each listen of a stream is an observation
 /// (`gen_ai.client.operation`) of the registry the model is given.
@@ -65,12 +72,17 @@ final class MistralAiChatModel implements ChatModel {
   Future<ChatResponse> call(Prompt prompt) =>
       _observations.call(prompt, defaultOptions, () async {
         final body = request(prompt);
-        return mistralAiResponse(
-          await RetryUtils.execute(
-            retryTemplate,
-            () => _api.chatCompletions(body),
-          ),
+        final completion = await RetryUtils.execute(
+          retryTemplate,
+          () async => mistralAiCompletion(await _api.chatCompletions(body)),
         );
+        if (completion.choices case []) {
+          _log.warning(
+            'No choices returned for the Mistral AI chat completion of '
+            '${body.model}',
+          );
+        }
+        return mistralAiResponse(completion);
       });
 
   @override

@@ -8,9 +8,12 @@ import 'package:spring_boot_starter_ai/src/chat/messages/message_part.dart';
 import 'package:spring_boot_starter_ai/src/chat/messages/tool_call_arguments.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/cancellable_streams.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/chat_response.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/ollama/ollama_messages.dart';
 import 'package:spring_boot_starter_ai/src/retry/ai_exceptions.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
+import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
+    show ResponseEntity;
 
 /// [messages] as Ollama's messages: the system messages in their place,
 /// user text with its images (base64), the model's text, its thinking
@@ -171,6 +174,30 @@ List<MessagePart> ollamaParts(OllamaMessage? message, {int? firstIndex}) {
   ];
 }
 
+/// The answer of [entity], a successful answer of `/api/chat`: an
+/// `error` it carries fails the call as a streamed line's does
+/// ([ollamaException]); an answer without `message` is a
+/// [NonTransientAiException] that names the call, the status, the content
+/// type and the size, never the body.
+OllamaChatResponse ollamaChat(ResponseEntity<OllamaChatResponse> entity) {
+  final answer = SuccessfulAnswer('The Ollama chat', entity);
+  final response = answer.body;
+  if (response.error case final error?) {
+    throw ollamaException(error);
+  }
+  if (response.message == null) {
+    throw answer.lacking('message');
+  }
+  return response;
+}
+
+/// The failure an [error] of Ollama in a successful answer (a whole one,
+/// or a line of a stream, when the status can no longer say it) is: a
+/// [TransientAiException], as Ollama's status for it would have been
+/// `500`.
+TransientAiException ollamaException(String error) =>
+    TransientAiException('Ollama: $error');
+
 /// [response] as a chat response.
 ChatResponse ollamaResponse(OllamaChatResponse response) {
   final parts = ollamaParts(response.message);
@@ -229,7 +256,7 @@ final class OllamaStreamDecoder
       }
       final chunk = mapper.readValue<OllamaChatResponse>(line);
       if (chunk.error case final error?) {
-        throw TransientAiException('Ollama: $error');
+        throw ollamaException(error);
       }
       final parts = ollamaParts(chunk.message, firstIndex: calls);
       calls += parts.whereType<ToolCallPart>().length;

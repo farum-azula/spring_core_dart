@@ -10,7 +10,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'dart:async' as _i3;
-import 'dart:typed_data' as _i4;
+import 'dart:typed_data' as _i5;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_dart/src/conditions.dart' as _i18;
@@ -27,7 +27,7 @@ import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_spee
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_configuration.dart'
     as _i7;
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_messages.dart'
-    as _i5;
+    as _i6;
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_model.dart'
     as _i15;
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_properties.dart'
@@ -35,7 +35,7 @@ import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_spee
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
     as _i10;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i6;
+    as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
     as _i14;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
@@ -51,20 +51,22 @@ part 'openai_audio_speech.spring.proxies.dart';
 class _$OpenAiAudioSpeechApiHttpService implements _i2.OpenAiAudioSpeechApi {
   _$OpenAiAudioSpeechApiHttpService(this._rest);
 
-  final _i6.RestClient _rest;
+  final _i4.RestClient _rest;
 
   @override
-  _i3.Future<_i4.Uint8List> speech(_i5.OpenAiSpeechRequest request) => _rest
+  _i3.Future<_i4.ResponseEntity<_i5.Uint8List>> speech(
+    _i6.OpenAiSpeechRequest request,
+  ) => _rest
       .post()
       .uri(r'/audio/speech')
       .accept(r'application/octet-stream')
       .contentType(r'application/json')
       .body(request)
       .retrieve()
-      .body<_i4.Uint8List>();
+      .toEntity<_i5.Uint8List>();
 
   @override
-  _i3.Stream<List<int>> streamSpeech(_i5.OpenAiSpeechRequest request) => _rest
+  _i3.Stream<List<int>> streamSpeech(_i6.OpenAiSpeechRequest request) => _rest
       .post()
       .uri(r'/audio/speech')
       .accept(r'application/octet-stream')
@@ -295,7 +297,7 @@ const _$target5 = _i1.AopTarget(
   r'OpenAiAudioSpeechApi',
   types: [r'OpenAiAudioSpeechApi'],
   annotations: [
-    _i6.HttpExchange.of(
+    _i4.HttpExchange.of(
       contentType: r'application/json',
       accept: [r'application/octet-stream'],
     ),
@@ -313,7 +315,7 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
       create: (r) => _$OpenAiAudioSpeechConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i6.ImportHttpServices(
+        _i4.ImportHttpServices(
           group: r'openai-audio-speech',
           types: [_i2.OpenAiAudioSpeechApi],
         ),
@@ -701,12 +703,12 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
       name: r'openAiAudioSpeechApi',
       source: r'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech_api.dart#OpenAiAudioSpeechApi',
       create: (r) => _$OpenAiAudioSpeechApiHttpService(
-        r.dependency<_i6.HttpServiceGroups>().restClient(
+        r.dependency<_i4.HttpServiceGroups>().restClient(
           r'openai-audio-speech',
         ),
       ),
       annotations: const [
-        _i6.HttpExchange.of(
+        _i4.HttpExchange.of(
           contentType: r'application/json',
           accept: [r'application/octet-stream'],
         ),
@@ -720,9 +722,9 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
             parameterTypes: [r'OpenAiSpeechRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i4.RequestBody()],
             ],
-            annotations: [_i6.PostExchange(r'/audio/speech')],
+            annotations: [_i4.PostExchange(r'/audio/speech')],
             annotationTypes: [r'PostExchange'],
           ),
           _i1.MethodSignature.of(
@@ -732,9 +734,9 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
             parameterTypes: [r'OpenAiSpeechRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i6.RequestBody()],
+              [_i4.RequestBody()],
             ],
-            annotations: [_i6.PostExchange(r'/audio/speech')],
+            annotations: [_i4.PostExchange(r'/audio/speech')],
             annotationTypes: [r'PostExchange'],
           ),
         ],
@@ -744,11 +746,11 @@ _i1.BeanModule get $openAiAudioSpeechBeans => _i1.BeanModule(
         ),
       ),
     ),
-    _i1.BeanDefinition<_i6.HttpServiceGroup>(
+    _i1.BeanDefinition<_i4.HttpServiceGroup>(
       name: r'httpServiceGroup.openai-audio-speech#openAiAudioSpeechBeans.OpenAiAudioSpeechConfiguration',
       source: r'package:spring_boot_starter_restclient#HttpServiceGroup.openai-audio-speech',
-      types: const [_i6.HttpServiceGroup],
-      create: (r) => const _i6.HttpServiceGroup(
+      types: const [_i4.HttpServiceGroup],
+      create: (r) => const _i4.HttpServiceGroup(
         r'openai-audio-speech',
         types: [_i2.OpenAiAudioSpeechApi],
       ),

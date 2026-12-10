@@ -13,7 +13,10 @@ import 'package:spring_boot_starter_ai/src/chat/messages/message_part.dart';
 import 'package:spring_boot_starter_ai/src/chat/messages/tool_call_arguments.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/cancellable_streams.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/chat_response.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/retry/ai_exceptions.dart';
+import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
+    show ResponseEntity;
 
 /// The name of Anthropic's data in an `OpaquePayload`.
 const anthropicProvider = 'anthropic';
@@ -545,18 +548,15 @@ ChatResponse anthropicResponse(
   AnthropicMessage message, {
   AiRateLimit rateLimit = AiRateLimit.empty,
 }) {
-  final citations = [
-    for (final block in message.content) ..._citationsOf(block),
-  ];
+  final content = message.content ?? const <AnthropicContentBlock>[];
+  final citations = [for (final block in content) ..._citationsOf(block)];
   final webSearchResults = [
-    for (final block in message.content) ..._webSearchResultsOf(block),
+    for (final block in content) ..._webSearchResultsOf(block),
   ];
   return ChatResponse(
     [
       Generation(
-        AssistantMessage([
-          for (final block in message.content) anthropicPart(block),
-        ]),
+        AssistantMessage([for (final block in content) anthropicPart(block)]),
         metadata: ChatGenerationMetadata(
           finishReason: message.stopReason,
           category: anthropicCategory(message.stopReason),
@@ -735,9 +735,7 @@ final class AnthropicStreamDecoder
             ),
           );
         case 'error':
-          final error = event.error;
-          final text = '${error?.type}: ${error?.message}';
-          throw _anthropicException(error?.type, text);
+          throw anthropicException(event.error);
       }
     }
   }
@@ -753,12 +751,38 @@ Object? _inputOf(String json) {
   }
 }
 
-// The failure an error event (in a stream) is: worth another try when
-// Anthropic is overloaded, limits the rate or fails itself.
-Exception _anthropicException(String? type, String text) => switch (type) {
-  'overloaded_error' ||
-  'rate_limit_error' ||
-  'api_error' ||
-  'timeout_error' => TransientAiException(text),
-  _ => NonTransientAiException(text),
-};
+/// The message of [entity], a successful answer of the Messages API: an
+/// error the answer carries fails the call as a stream's `error` event
+/// does ([anthropicException]); an answer without `content` is a
+/// [NonTransientAiException] that names the call, the status, the content
+/// type and the size, never the body. Content that is there and empty is
+/// the model's to read.
+///
+/// Spring AI (Java): `AnthropicChatModel.internalCall`, whose SDK refuses
+/// an answer without `content`.
+AnthropicMessage anthropicMessage(ResponseEntity<AnthropicMessage> entity) {
+  final answer = SuccessfulAnswer('The Anthropic message', entity);
+  final message = answer.body;
+  if (message.error case final error?) {
+    throw anthropicException(error);
+  }
+  if (message.content == null) {
+    throw answer.lacking('content');
+  }
+  return message;
+}
+
+/// The failure an [error] of the API (an `error` event of a stream, or a
+/// successful answer's) is: worth another try when Anthropic is
+/// overloaded, limits the rate or fails itself.
+Exception anthropicException(AnthropicError? error) {
+  final type = error?.type;
+  final text = '${type ?? 'error'}: ${error?.message ?? 'no message'}';
+  return switch (type) {
+    'overloaded_error' ||
+    'rate_limit_error' ||
+    'api_error' ||
+    'timeout_error' => TransientAiException(text, cause: error),
+    _ => NonTransientAiException(text, cause: error),
+  };
+}

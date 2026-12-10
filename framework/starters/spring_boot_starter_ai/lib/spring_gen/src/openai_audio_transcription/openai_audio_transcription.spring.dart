@@ -52,7 +52,7 @@ class _$OpenAiAudioTranscriptionApiHttpService
   final _i4.RestClient _rest;
 
   @override
-  _i3.Future<String> transcriptions(
+  _i3.Future<_i4.ResponseEntity<String>> transcriptions(
     _i4.MultipartFile file,
     String model, {
     String? responseFormat,
@@ -99,7 +99,7 @@ class _$OpenAiAudioTranscriptionApiHttpService
         ]),
       )
       .retrieve()
-      .body<String>();
+      .toEntity<String>();
 
   @override
   _i4.EventStream<String> streamTranscriptions(

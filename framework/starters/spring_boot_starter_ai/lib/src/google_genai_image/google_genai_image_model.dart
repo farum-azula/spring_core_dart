@@ -19,7 +19,12 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// `raiFilteredReason` (its finish message, else its finish reason) in
 /// its metadata. The response's metadata has the `model` that answered
 /// and the `text` the model gave with (or instead of) the images, such as
-/// why it refused; no image is no error, as in Spring AI.
+/// why it refused; no image is no error, as in Spring AI, and neither is
+/// a prompt Google blocked (`promptFeedback.blockReason`, no candidates):
+/// a response without images. A successful answer without `candidates`
+/// for any other reason (an error in their place among them) is a
+/// `NonTransientAiException` that names the call, the status, the
+/// content type and the size, never the body.
 ///
 /// A call is tried again by [retryTemplate] and observed
 /// (`gen_ai.client.operation`) in the registry the model is given.
@@ -62,7 +67,10 @@ final class GoogleGenAiImageModel implements ImageModel {
       final model = geminiModelPath(options.model!);
       final response = await RetryUtils.execute(
         retryTemplate,
-        () => _api.generateContent(model, body),
+        () async => geminiAnswer(
+          await _api.generateContent(model, body),
+          'The Gemini image generation',
+        ),
       );
       return _response(response);
     });
@@ -157,14 +165,15 @@ final class GoogleGenAiImageModel implements ImageModel {
       value == null || value.trim().isEmpty ? null : value;
 
   static ImageResponse _response(GeminiGenerateContentResponse response) {
+    final candidates = response.candidates ?? const <GeminiCandidate>[];
     final texts = [
-      for (final candidate in response.candidates)
+      for (final candidate in candidates)
         for (final part in candidate.content?.parts ?? const <GeminiPart>[])
           if (part.inlineData == null) ?part.text,
     ];
     return ImageResponse(
       [
-        for (final candidate in response.candidates)
+        for (final candidate in candidates)
           for (final part in candidate.content?.parts ?? const <GeminiPart>[])
             if (part.inlineData case final blob?)
               ImageGeneration(

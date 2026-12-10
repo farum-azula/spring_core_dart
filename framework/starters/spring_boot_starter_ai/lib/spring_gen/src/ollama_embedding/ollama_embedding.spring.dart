@@ -20,7 +20,7 @@ import 'package:spring_boot_starter_ai/src/embedding/embedding_model.dart'
 import 'package:spring_boot_starter_ai/src/embedding/embedding_model_observation.dart'
     as _i16;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i11;
-import 'package:spring_boot_starter_ai/src/ollama/ollama_messages.dart' as _i6;
+import 'package:spring_boot_starter_ai/src/ollama/ollama_messages.dart' as _i7;
 import 'package:spring_boot_starter_ai/src/ollama/ollama_models_api.dart'
     as _i3;
 import 'package:spring_boot_starter_ai/src/ollama_embedding/ollama_embedding_api.dart'
@@ -36,7 +36,7 @@ import 'package:spring_boot_starter_ai/src/ollama_embedding/ollama_embedding_pro
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
     as _i10;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i7;
+    as _i6;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
     as _i13;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
@@ -52,7 +52,7 @@ part 'ollama_embedding.spring.proxies.dart';
 class _$OllamaEmbeddingApiHttpService implements _i2.OllamaEmbeddingApi {
   _$OllamaEmbeddingApiHttpService(this._rest);
 
-  final _i7.RestClient _rest;
+  final _i6.RestClient _rest;
 
   @override
   _i4.Future<_i5.OllamaEmbedResponse> embed(_i5.OllamaEmbedRequest request) =>
@@ -66,16 +66,17 @@ class _$OllamaEmbeddingApiHttpService implements _i2.OllamaEmbeddingApi {
           .body<_i5.OllamaEmbedResponse>();
 
   @override
-  _i4.Future<_i6.OllamaListModelResponse> listModels() => _rest
-      .get()
-      .uri(r'/api/tags')
-      .accept(r'application/json')
-      .header(r'Content-Type', r'application/json')
-      .retrieve()
-      .body<_i6.OllamaListModelResponse>();
+  _i4.Future<_i6.ResponseEntity<_i7.OllamaListModelResponse>> listModels() =>
+      _rest
+          .get()
+          .uri(r'/api/tags')
+          .accept(r'application/json')
+          .header(r'Content-Type', r'application/json')
+          .retrieve()
+          .toEntity<_i7.OllamaListModelResponse>();
 
   @override
-  _i4.Stream<List<int>> pullModel(_i6.OllamaPullModelRequest request) => _rest
+  _i4.Stream<List<int>> pullModel(_i7.OllamaPullModelRequest request) => _rest
       .post()
       .uri(r'/api/pull')
       .accept(r'application/x-ndjson')
@@ -85,8 +86,8 @@ class _$OllamaEmbeddingApiHttpService implements _i2.OllamaEmbeddingApi {
       .bodyStream();
 
   @override
-  _i4.Future<void> deleteModel(_i6.OllamaDeleteModelRequest request) => _rest
-      .method(_i7.HttpMethod.delete)
+  _i4.Future<void> deleteModel(_i7.OllamaDeleteModelRequest request) => _rest
+      .method(_i6.HttpMethod.delete)
       .uri(r'/api/delete')
       .accept(r'application/json')
       .contentType(r'application/json')
@@ -277,7 +278,7 @@ const _$target5 = _i1.AopTarget(
   r'OllamaEmbeddingApi',
   types: [r'OllamaEmbeddingApi', r'OllamaModelsApi'],
   annotations: [
-    _i7.HttpExchange.of(
+    _i6.HttpExchange.of(
       contentType: r'application/json',
       accept: [r'application/json'],
     ),
@@ -295,7 +296,7 @@ _i1.BeanModule get $ollamaEmbeddingBeans => _i1.BeanModule(
       create: (r) => _$OllamaEmbeddingConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i7.ImportHttpServices(
+        _i6.ImportHttpServices(
           group: r'ollama-embedding',
           types: [_i2.OllamaEmbeddingApi],
         ),
@@ -509,10 +510,10 @@ _i1.BeanModule get $ollamaEmbeddingBeans => _i1.BeanModule(
       source: r'package:spring_boot_starter_ai/src/ollama_embedding/ollama_embedding_api.dart#OllamaEmbeddingApi',
       types: const [_i2.OllamaEmbeddingApi, _i3.OllamaModelsApi],
       create: (r) => _$OllamaEmbeddingApiHttpService(
-        r.dependency<_i7.HttpServiceGroups>().restClient(r'ollama-embedding'),
+        r.dependency<_i6.HttpServiceGroups>().restClient(r'ollama-embedding'),
       ),
       annotations: const [
-        _i7.HttpExchange.of(
+        _i6.HttpExchange.of(
           contentType: r'application/json',
           accept: [r'application/json'],
         ),
@@ -526,9 +527,9 @@ _i1.BeanModule get $ollamaEmbeddingBeans => _i1.BeanModule(
             parameterTypes: [r'OllamaEmbedRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i7.RequestBody()],
+              [_i6.RequestBody()],
             ],
-            annotations: [_i7.PostExchange(r'/api/embed')],
+            annotations: [_i6.PostExchange(r'/api/embed')],
             annotationTypes: [r'PostExchange'],
           ),
           _i1.MethodSignature.of(
@@ -536,11 +537,11 @@ _i1.BeanModule get $ollamaEmbeddingBeans => _i1.BeanModule(
             _$target5,
             declaringType: r'OllamaModelsApi',
             returnType: r'Future',
-            annotations: [_i7.GetExchange(r'/api/tags')],
+            annotations: [_i6.GetExchange(r'/api/tags')],
             annotationTypes: [r'GetExchange'],
             implementingTypes: [r'OllamaModelsApi'],
             implementingTypeAnnotations: [
-              _i7.HttpExchange.of(
+              _i6.HttpExchange.of(
                 contentType: r'application/json',
                 accept: [r'application/json'],
               ),
@@ -555,10 +556,10 @@ _i1.BeanModule get $ollamaEmbeddingBeans => _i1.BeanModule(
             parameterTypes: [r'OllamaPullModelRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i7.RequestBody()],
+              [_i6.RequestBody()],
             ],
             annotations: [
-              _i7.PostExchange.of(
+              _i6.PostExchange.of(
                 url: r'/api/pull',
                 accept: [r'application/x-ndjson'],
               ),
@@ -566,7 +567,7 @@ _i1.BeanModule get $ollamaEmbeddingBeans => _i1.BeanModule(
             annotationTypes: [r'PostExchange'],
             implementingTypes: [r'OllamaModelsApi'],
             implementingTypeAnnotations: [
-              _i7.HttpExchange.of(
+              _i6.HttpExchange.of(
                 contentType: r'application/json',
                 accept: [r'application/json'],
               ),
@@ -581,13 +582,13 @@ _i1.BeanModule get $ollamaEmbeddingBeans => _i1.BeanModule(
             parameterTypes: [r'OllamaDeleteModelRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i7.RequestBody()],
+              [_i6.RequestBody()],
             ],
-            annotations: [_i7.DeleteExchange(r'/api/delete')],
+            annotations: [_i6.DeleteExchange(r'/api/delete')],
             annotationTypes: [r'DeleteExchange'],
             implementingTypes: [r'OllamaModelsApi'],
             implementingTypeAnnotations: [
-              _i7.HttpExchange.of(
+              _i6.HttpExchange.of(
                 contentType: r'application/json',
                 accept: [r'application/json'],
               ),
@@ -601,11 +602,11 @@ _i1.BeanModule get $ollamaEmbeddingBeans => _i1.BeanModule(
         ),
       ),
     ),
-    _i1.BeanDefinition<_i7.HttpServiceGroup>(
+    _i1.BeanDefinition<_i6.HttpServiceGroup>(
       name: r'httpServiceGroup.ollama-embedding#ollamaEmbeddingBeans.OllamaEmbeddingConfiguration',
       source: r'package:spring_boot_starter_restclient#HttpServiceGroup.ollama-embedding',
-      types: const [_i7.HttpServiceGroup],
-      create: (r) => const _i7.HttpServiceGroup(
+      types: const [_i6.HttpServiceGroup],
+      create: (r) => const _i6.HttpServiceGroup(
         r'ollama-embedding',
         types: [_i2.OllamaEmbeddingApi],
       ),

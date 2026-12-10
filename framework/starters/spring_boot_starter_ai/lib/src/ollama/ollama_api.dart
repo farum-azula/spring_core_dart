@@ -19,9 +19,11 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 )
 abstract interface class OllamaApi implements OllamaModelsApi {
   /// `POST /api/chat` with `stream: false`: the model's whole answer to
-  /// [request].
+  /// [request], with its status and headers.
   @PostExchange('/api/chat')
-  Future<OllamaChatResponse> chat(@RequestBody() OllamaChatRequest request);
+  Future<ResponseEntity<OllamaChatResponse>> chat(
+    @RequestBody() OllamaChatRequest request,
+  );
 
   /// `POST /api/chat` with `stream: true`: the answer as
   /// newline-delimited JSON, one `OllamaChatResponse` a line, the last one

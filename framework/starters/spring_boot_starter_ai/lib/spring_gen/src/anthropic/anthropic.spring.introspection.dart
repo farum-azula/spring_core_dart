@@ -215,21 +215,23 @@ Object? _$get81(_i1.AnthropicMessage object) => object.model;
 Object? _$get82(_i1.AnthropicMessage object) => object.content;
 Object? _$get83(_i1.AnthropicMessage object) => object.stopReason;
 Object? _$get84(_i1.AnthropicMessage object) => object.usage;
-_i1.AnthropicMessage _$create85(
+Object? _$get85(_i1.AnthropicMessage object) => object.error;
+_i1.AnthropicMessage _$create86(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.AnthropicMessage(
-  id: (named[#id] as String),
+  id: named.argumentOr(#id, null),
   model: named.argumentOr(#model, null),
-  content: named.argumentOr(#content, const <_i1.AnthropicContentBlock>[]),
+  content: named.argumentOr(#content, null),
   stopReason: named.argumentOr(#stopReason, null),
   usage: named.argumentOr(#usage, null),
+  error: named.argumentOr(#error, null),
 );
-Object? _$get86(_i1.AnthropicUsage object) => object.inputTokens;
-Object? _$get87(_i1.AnthropicUsage object) => object.outputTokens;
-Object? _$get88(_i1.AnthropicUsage object) => object.cacheCreationInputTokens;
-Object? _$get89(_i1.AnthropicUsage object) => object.cacheReadInputTokens;
-_i1.AnthropicUsage _$create90(
+Object? _$get87(_i1.AnthropicUsage object) => object.inputTokens;
+Object? _$get88(_i1.AnthropicUsage object) => object.outputTokens;
+Object? _$get89(_i1.AnthropicUsage object) => object.cacheCreationInputTokens;
+Object? _$get90(_i1.AnthropicUsage object) => object.cacheReadInputTokens;
+_i1.AnthropicUsage _$create91(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.AnthropicUsage(
@@ -238,14 +240,23 @@ _i1.AnthropicUsage _$create90(
   cacheCreationInputTokens: named.argumentOr(#cacheCreationInputTokens, null),
   cacheReadInputTokens: named.argumentOr(#cacheReadInputTokens, null),
 );
-Object? _$get91(_i1.AnthropicStreamEvent object) => object.type;
-Object? _$get92(_i1.AnthropicStreamEvent object) => object.index;
-Object? _$get93(_i1.AnthropicStreamEvent object) => object.message;
-Object? _$get94(_i1.AnthropicStreamEvent object) => object.contentBlock;
-Object? _$get95(_i1.AnthropicStreamEvent object) => object.delta;
-Object? _$get96(_i1.AnthropicStreamEvent object) => object.usage;
-Object? _$get97(_i1.AnthropicStreamEvent object) => object.error;
-_i1.AnthropicStreamEvent _$create98(
+Object? _$get92(_i1.AnthropicError object) => object.type;
+Object? _$get93(_i1.AnthropicError object) => object.message;
+_i1.AnthropicError _$create94(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.AnthropicError(
+  type: named.argumentOr(#type, null),
+  message: named.argumentOr(#message, null),
+);
+Object? _$get95(_i1.AnthropicStreamEvent object) => object.type;
+Object? _$get96(_i1.AnthropicStreamEvent object) => object.index;
+Object? _$get97(_i1.AnthropicStreamEvent object) => object.message;
+Object? _$get98(_i1.AnthropicStreamEvent object) => object.contentBlock;
+Object? _$get99(_i1.AnthropicStreamEvent object) => object.delta;
+Object? _$get100(_i1.AnthropicStreamEvent object) => object.usage;
+Object? _$get101(_i1.AnthropicStreamEvent object) => object.error;
+_i1.AnthropicStreamEvent _$create102(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.AnthropicStreamEvent(
@@ -257,14 +268,14 @@ _i1.AnthropicStreamEvent _$create98(
   usage: named.argumentOr(#usage, null),
   error: named.argumentOr(#error, null),
 );
-Object? _$get99(_i1.AnthropicDelta object) => object.type;
-Object? _$get100(_i1.AnthropicDelta object) => object.text;
-Object? _$get101(_i1.AnthropicDelta object) => object.partialJson;
-Object? _$get102(_i1.AnthropicDelta object) => object.thinking;
-Object? _$get103(_i1.AnthropicDelta object) => object.signature;
-Object? _$get104(_i1.AnthropicDelta object) => object.citation;
-Object? _$get105(_i1.AnthropicDelta object) => object.stopReason;
-_i1.AnthropicDelta _$create106(
+Object? _$get103(_i1.AnthropicDelta object) => object.type;
+Object? _$get104(_i1.AnthropicDelta object) => object.text;
+Object? _$get105(_i1.AnthropicDelta object) => object.partialJson;
+Object? _$get106(_i1.AnthropicDelta object) => object.thinking;
+Object? _$get107(_i1.AnthropicDelta object) => object.signature;
+Object? _$get108(_i1.AnthropicDelta object) => object.citation;
+Object? _$get109(_i1.AnthropicDelta object) => object.stopReason;
+_i1.AnthropicDelta _$create110(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.AnthropicDelta(
@@ -276,21 +287,12 @@ _i1.AnthropicDelta _$create106(
   citation: named.argumentOr(#citation, null),
   stopReason: named.argumentOr(#stopReason, null),
 );
-Object? _$get107(_i1.AnthropicError object) => object.type;
-Object? _$get108(_i1.AnthropicError object) => object.message;
-_i1.AnthropicError _$create109(
-  List<Object?> positional,
-  Map<Symbol, Object?> named,
-) => _i1.AnthropicError(
-  type: (named[#type] as String),
-  message: (named[#message] as String),
-);
-Object? _$get110(_i2.AnthropicWebSearchTool object) => object.allowedCallers;
-Object? _$get111(_i2.AnthropicWebSearchTool object) => object.allowedDomains;
-Object? _$get112(_i2.AnthropicWebSearchTool object) => object.blockedDomains;
-Object? _$get113(_i2.AnthropicWebSearchTool object) => object.maxUses;
-Object? _$get114(_i2.AnthropicWebSearchTool object) => object.userLocation;
-_i2.AnthropicWebSearchTool _$create115(
+Object? _$get111(_i2.AnthropicWebSearchTool object) => object.allowedCallers;
+Object? _$get112(_i2.AnthropicWebSearchTool object) => object.allowedDomains;
+Object? _$get113(_i2.AnthropicWebSearchTool object) => object.blockedDomains;
+Object? _$get114(_i2.AnthropicWebSearchTool object) => object.maxUses;
+Object? _$get115(_i2.AnthropicWebSearchTool object) => object.userLocation;
+_i2.AnthropicWebSearchTool _$create116(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.AnthropicWebSearchTool(
@@ -1321,7 +1323,8 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
     properties: [
       _i3.IntrospectedProperty<_i1.AnthropicMessage>(
         r'id',
-        typeInfo: _i3.ClassType<String>(),
+        nullable: true,
+        typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get80,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicMessage>(
@@ -1332,8 +1335,10 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
       ),
       _i3.IntrospectedProperty<_i1.AnthropicMessage>(
         r'content',
+        nullable: true,
         typeInfo: _i3.ListType<_i1.AnthropicContentBlock>(
           _i3.ClassType<_i1.AnthropicContentBlock>(),
+          nullable: true,
         ),
         get: _$get82,
       ),
@@ -1349,6 +1354,12 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
         typeInfo: _i3.ClassType<_i1.AnthropicUsage>(nullable: true),
         get: _$get84,
       ),
+      _i3.IntrospectedProperty<_i1.AnthropicMessage>(
+        r'error',
+        nullable: true,
+        typeInfo: _i3.ClassType<_i1.AnthropicError>(nullable: true),
+        get: _$get85,
+      ),
     ],
     annotations: [
       _i3.JsonIgnoreProperties(ignoreUnknown: true),
@@ -1356,13 +1367,13 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
     ],
     library:
         r'package:spring_boot_starter_ai/src/anthropic/anthropic_messages.dart',
+    instantiate: _i1.AnthropicMessage.new,
     constructor: _i3.IntrospectedConstructor<_i1.AnthropicMessage>(
       parameters: [
         _i3.IntrospectedParameter(
           r'id',
-          type: _i3.ClassType<String>(),
+          type: _i3.ClassType<String>(nullable: true),
           symbol: #id,
-          isRequired: true,
         ),
         _i3.IntrospectedParameter(
           r'model',
@@ -1373,10 +1384,9 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
           r'content',
           type: _i3.ListType<_i1.AnthropicContentBlock>(
             _i3.ClassType<_i1.AnthropicContentBlock>(),
+            nullable: true,
           ),
           symbol: #content,
-          hasDefaultValue: true,
-          defaultValue: <_i1.AnthropicContentBlock>[],
         ),
         _i3.IntrospectedParameter(
           r'stopReason',
@@ -1388,8 +1398,13 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
           type: _i3.ClassType<_i1.AnthropicUsage>(nullable: true),
           symbol: #usage,
         ),
+        _i3.IntrospectedParameter(
+          r'error',
+          type: _i3.ClassType<_i1.AnthropicError>(nullable: true),
+          symbol: #error,
+        ),
       ],
-      create: _$create85,
+      create: _$create86,
     ),
   ),
   const _i3.Introspection<_i1.AnthropicUsage>(
@@ -1399,25 +1414,25 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
         r'inputTokens',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get86,
+        get: _$get87,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicUsage>(
         r'outputTokens',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get87,
+        get: _$get88,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicUsage>(
         r'cacheCreationInputTokens',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get88,
+        get: _$get89,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicUsage>(
         r'cacheReadInputTokens',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get89,
+        get: _$get90,
       ),
     ],
     annotations: [
@@ -1450,7 +1465,43 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
           symbol: #cacheReadInputTokens,
         ),
       ],
-      create: _$create90,
+      create: _$create91,
+    ),
+  ),
+  const _i3.Introspection<_i1.AnthropicError>(
+    className: r'AnthropicError',
+    properties: [
+      _i3.IntrospectedProperty<_i1.AnthropicError>(
+        r'type',
+        nullable: true,
+        typeInfo: _i3.ClassType<String>(nullable: true),
+        get: _$get92,
+      ),
+      _i3.IntrospectedProperty<_i1.AnthropicError>(
+        r'message',
+        nullable: true,
+        typeInfo: _i3.ClassType<String>(nullable: true),
+        get: _$get93,
+      ),
+    ],
+    annotations: [_i3.JsonIgnoreProperties(ignoreUnknown: true)],
+    library:
+        r'package:spring_boot_starter_ai/src/anthropic/anthropic_messages.dart',
+    instantiate: _i1.AnthropicError.new,
+    constructor: _i3.IntrospectedConstructor<_i1.AnthropicError>(
+      parameters: [
+        _i3.IntrospectedParameter(
+          r'type',
+          type: _i3.ClassType<String>(nullable: true),
+          symbol: #type,
+        ),
+        _i3.IntrospectedParameter(
+          r'message',
+          type: _i3.ClassType<String>(nullable: true),
+          symbol: #message,
+        ),
+      ],
+      create: _$create94,
     ),
   ),
   const _i3.Introspection<_i1.AnthropicStreamEvent>(
@@ -1459,43 +1510,43 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
       _i3.IntrospectedProperty<_i1.AnthropicStreamEvent>(
         r'type',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get91,
+        get: _$get95,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicStreamEvent>(
         r'index',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get92,
+        get: _$get96,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicStreamEvent>(
         r'message',
         nullable: true,
         typeInfo: _i3.ClassType<_i1.AnthropicMessage>(nullable: true),
-        get: _$get93,
+        get: _$get97,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicStreamEvent>(
         r'contentBlock',
         nullable: true,
         typeInfo: _i3.ClassType<_i1.AnthropicContentBlock>(nullable: true),
-        get: _$get94,
+        get: _$get98,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicStreamEvent>(
         r'delta',
         nullable: true,
         typeInfo: _i3.ClassType<_i1.AnthropicDelta>(nullable: true),
-        get: _$get95,
+        get: _$get99,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicStreamEvent>(
         r'usage',
         nullable: true,
         typeInfo: _i3.ClassType<_i1.AnthropicUsage>(nullable: true),
-        get: _$get96,
+        get: _$get100,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicStreamEvent>(
         r'error',
         nullable: true,
         typeInfo: _i3.ClassType<_i1.AnthropicError>(nullable: true),
-        get: _$get97,
+        get: _$get101,
       ),
     ],
     annotations: [
@@ -1543,7 +1594,7 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
           symbol: #error,
         ),
       ],
-      create: _$create98,
+      create: _$create102,
     ),
   ),
   const _i3.Introspection<_i1.AnthropicDelta>(
@@ -1553,31 +1604,31 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
         r'type',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get99,
+        get: _$get103,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicDelta>(
         r'text',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get100,
+        get: _$get104,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicDelta>(
         r'partialJson',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get101,
+        get: _$get105,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicDelta>(
         r'thinking',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get102,
+        get: _$get106,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicDelta>(
         r'signature',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get103,
+        get: _$get107,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicDelta>(
         r'citation',
@@ -1588,13 +1639,13 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
           _i3.DynamicType(),
           nullable: true,
         ),
-        get: _$get104,
+        get: _$get108,
       ),
       _i3.IntrospectedProperty<_i1.AnthropicDelta>(
         r'stopReason',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get105,
+        get: _$get109,
       ),
     ],
     annotations: [
@@ -1646,42 +1697,7 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
           symbol: #stopReason,
         ),
       ],
-      create: _$create106,
-    ),
-  ),
-  const _i3.Introspection<_i1.AnthropicError>(
-    className: r'AnthropicError',
-    properties: [
-      _i3.IntrospectedProperty<_i1.AnthropicError>(
-        r'type',
-        typeInfo: _i3.ClassType<String>(),
-        get: _$get107,
-      ),
-      _i3.IntrospectedProperty<_i1.AnthropicError>(
-        r'message',
-        typeInfo: _i3.ClassType<String>(),
-        get: _$get108,
-      ),
-    ],
-    annotations: [_i3.JsonIgnoreProperties(ignoreUnknown: true)],
-    library:
-        r'package:spring_boot_starter_ai/src/anthropic/anthropic_messages.dart',
-    constructor: _i3.IntrospectedConstructor<_i1.AnthropicError>(
-      parameters: [
-        _i3.IntrospectedParameter(
-          r'type',
-          type: _i3.ClassType<String>(),
-          symbol: #type,
-          isRequired: true,
-        ),
-        _i3.IntrospectedParameter(
-          r'message',
-          type: _i3.ClassType<String>(),
-          symbol: #message,
-          isRequired: true,
-        ),
-      ],
-      create: _$create109,
+      create: _$create110,
     ),
   ),
   const _i3.Introspection<_i2.AnthropicWebSearchTool>(
@@ -1691,25 +1707,25 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
         r'allowedCallers',
         nullable: true,
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
-        get: _$get110,
+        get: _$get111,
       ),
       _i3.IntrospectedProperty<_i2.AnthropicWebSearchTool>(
         r'allowedDomains',
         nullable: true,
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
-        get: _$get111,
+        get: _$get112,
       ),
       _i3.IntrospectedProperty<_i2.AnthropicWebSearchTool>(
         r'blockedDomains',
         nullable: true,
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
-        get: _$get112,
+        get: _$get113,
       ),
       _i3.IntrospectedProperty<_i2.AnthropicWebSearchTool>(
         r'maxUses',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get113,
+        get: _$get114,
       ),
       _i3.IntrospectedProperty<_i2.AnthropicWebSearchTool>(
         r'userLocation',
@@ -1717,7 +1733,7 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
         typeInfo: _i3.ClassType<_i2.AnthropicWebSearchUserLocation>(
           nullable: true,
         ),
-        get: _$get114,
+        get: _$get115,
       ),
     ],
     annotations: [
@@ -1756,7 +1772,7 @@ List<_i3.Introspection<Object>> get $anthropicBeansIntrospections => [
           symbol: #userLocation,
         ),
       ],
-      create: _$create115,
+      create: _$create116,
     ),
   ),
 ];

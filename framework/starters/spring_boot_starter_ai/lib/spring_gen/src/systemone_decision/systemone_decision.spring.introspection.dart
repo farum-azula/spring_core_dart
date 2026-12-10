@@ -49,9 +49,7 @@ Object? _$get9(_i1.SystemOneQuestion object) => object.criteria;
 _i1.SystemOneModelList _$create10(
   List<Object?> positional,
   Map<Symbol, Object?> named,
-) => _i1.SystemOneModelList(
-  models: named.argumentOr(#models, const <_i1.SystemOneModelInfo>[]),
-);
+) => _i1.SystemOneModelList(models: named.argumentOr(#models, null));
 _i1.SystemOneModelInfo _$create11(
   List<Object?> positional,
   Map<Symbol, Object?> named,
@@ -304,8 +302,10 @@ List<_i2.Introspection<Object>> get $systemOneDecisionBeansIntrospections => [
     properties: [
       _i2.IntrospectedProperty<_i1.SystemOneModelList>(
         r'models',
+        nullable: true,
         typeInfo: _i2.ListType<_i1.SystemOneModelInfo>(
           _i2.ClassType<_i1.SystemOneModelInfo>(),
+          nullable: true,
         ),
       ),
     ],
@@ -319,10 +319,9 @@ List<_i2.Introspection<Object>> get $systemOneDecisionBeansIntrospections => [
           r'models',
           type: _i2.ListType<_i1.SystemOneModelInfo>(
             _i2.ClassType<_i1.SystemOneModelInfo>(),
+            nullable: true,
           ),
           symbol: #models,
-          hasDefaultValue: true,
-          defaultValue: <_i1.SystemOneModelInfo>[],
         ),
       ],
       create: _$create10,

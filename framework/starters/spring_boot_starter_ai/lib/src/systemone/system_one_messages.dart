@@ -185,10 +185,11 @@ class SystemOneUsage {
 @JsonIgnoreProperties(ignoreUnknown: true)
 class SystemOneModelList {
   /// The list of [models].
-  const SystemOneModelList({this.models = const []});
+  const SystemOneModelList({this.models});
 
-  /// The models.
-  final List<SystemOneModelInfo> models;
+  /// The models; `null` when the answer has no `models`, which the
+  /// decision model refuses rather than read as none.
+  final List<SystemOneModelInfo>? models;
 }
 
 /// A model a System One server serves.

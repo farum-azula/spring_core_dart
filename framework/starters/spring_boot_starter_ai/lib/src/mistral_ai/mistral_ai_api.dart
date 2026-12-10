@@ -19,9 +19,10 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
   accept: [MediaType.applicationJson],
 )
 abstract interface class MistralAiApi {
-  /// `POST /v1/chat/completions`: the model's whole answer to [request].
+  /// `POST /v1/chat/completions`: the model's whole answer to [request],
+  /// with its status and headers.
   @PostExchange('/v1/chat/completions')
-  Future<MistralAiChatCompletion> chatCompletions(
+  Future<ResponseEntity<MistralAiChatCompletion>> chatCompletions(
     @RequestBody() MistralAiChatRequest request,
   );
 

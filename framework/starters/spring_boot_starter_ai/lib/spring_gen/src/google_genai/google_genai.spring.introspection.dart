@@ -162,29 +162,31 @@ Object? _$get57(_i1.GoogleGenAiInteraction object) => object.model;
 Object? _$get58(_i1.GoogleGenAiInteraction object) => object.steps;
 Object? _$get59(_i1.GoogleGenAiInteraction object) => object.usage;
 Object? _$get60(_i1.GoogleGenAiInteraction object) => object.errors;
-_i1.GoogleGenAiInteraction _$create61(
+Object? _$get61(_i1.GoogleGenAiInteraction object) => object.error;
+_i1.GoogleGenAiInteraction _$create62(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GoogleGenAiInteraction(
   id: named.argumentOr(#id, null),
   status: named.argumentOr(#status, null),
   model: named.argumentOr(#model, null),
-  steps: named.argumentOr(#steps, const <_i1.GoogleGenAiStep>[]),
+  steps: named.argumentOr(#steps, null),
   usage: named.argumentOr(#usage, null),
   errors: named.argumentOr(#errors, null),
+  error: named.argumentOr(#error, null),
 );
-Object? _$get62(_i1.GoogleGenAiUsage object) => object.totalInputTokens;
-Object? _$get63(_i1.GoogleGenAiUsage object) => object.totalCachedTokens;
-Object? _$get64(_i1.GoogleGenAiUsage object) => object.totalOutputTokens;
-Object? _$get65(_i1.GoogleGenAiUsage object) => object.totalThoughtTokens;
-Object? _$get66(_i1.GoogleGenAiUsage object) => object.totalToolUseTokens;
-Object? _$get67(_i1.GoogleGenAiUsage object) => object.totalTokens;
-Object? _$get68(_i1.GoogleGenAiUsage object) => object.inputTokensByModality;
-Object? _$get69(_i1.GoogleGenAiUsage object) => object.cachedTokensByModality;
-Object? _$get70(_i1.GoogleGenAiUsage object) => object.outputTokensByModality;
-Object? _$get71(_i1.GoogleGenAiUsage object) => object.toolUseTokensByModality;
-Object? _$get72(_i1.GoogleGenAiUsage object) => object.groundingToolCount;
-_i1.GoogleGenAiUsage _$create73(
+Object? _$get63(_i1.GoogleGenAiUsage object) => object.totalInputTokens;
+Object? _$get64(_i1.GoogleGenAiUsage object) => object.totalCachedTokens;
+Object? _$get65(_i1.GoogleGenAiUsage object) => object.totalOutputTokens;
+Object? _$get66(_i1.GoogleGenAiUsage object) => object.totalThoughtTokens;
+Object? _$get67(_i1.GoogleGenAiUsage object) => object.totalToolUseTokens;
+Object? _$get68(_i1.GoogleGenAiUsage object) => object.totalTokens;
+Object? _$get69(_i1.GoogleGenAiUsage object) => object.inputTokensByModality;
+Object? _$get70(_i1.GoogleGenAiUsage object) => object.cachedTokensByModality;
+Object? _$get71(_i1.GoogleGenAiUsage object) => object.outputTokensByModality;
+Object? _$get72(_i1.GoogleGenAiUsage object) => object.toolUseTokensByModality;
+Object? _$get73(_i1.GoogleGenAiUsage object) => object.groundingToolCount;
+_i1.GoogleGenAiUsage _$create74(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GoogleGenAiUsage(
@@ -200,41 +202,41 @@ _i1.GoogleGenAiUsage _$create73(
   toolUseTokensByModality: named.argumentOr(#toolUseTokensByModality, null),
   groundingToolCount: named.argumentOr(#groundingToolCount, null),
 );
-Object? _$get74(_i1.GoogleGenAiModalityTokens object) => object.modality;
-Object? _$get75(_i1.GoogleGenAiModalityTokens object) => object.tokens;
-_i1.GoogleGenAiModalityTokens _$create76(
+Object? _$get75(_i1.GoogleGenAiModalityTokens object) => object.modality;
+Object? _$get76(_i1.GoogleGenAiModalityTokens object) => object.tokens;
+_i1.GoogleGenAiModalityTokens _$create77(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GoogleGenAiModalityTokens(
   modality: named.argumentOr(#modality, null),
   tokens: named.argumentOr(#tokens, null),
 );
-Object? _$get77(_i1.GoogleGenAiGroundingToolCount object) => object.type;
-Object? _$get78(_i1.GoogleGenAiGroundingToolCount object) => object.count;
-_i1.GoogleGenAiGroundingToolCount _$create79(
+Object? _$get78(_i1.GoogleGenAiGroundingToolCount object) => object.type;
+Object? _$get79(_i1.GoogleGenAiGroundingToolCount object) => object.count;
+_i1.GoogleGenAiGroundingToolCount _$create80(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GoogleGenAiGroundingToolCount(
   type: named.argumentOr(#type, null),
   count: named.argumentOr(#count, null),
 );
-Object? _$get80(_i1.GoogleGenAiError object) => object.code;
-Object? _$get81(_i1.GoogleGenAiError object) => object.message;
-_i1.GoogleGenAiError _$create82(
+Object? _$get81(_i1.GoogleGenAiError object) => object.code;
+Object? _$get82(_i1.GoogleGenAiError object) => object.message;
+_i1.GoogleGenAiError _$create83(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GoogleGenAiError(
   code: named.argumentOr(#code, null),
   message: named.argumentOr(#message, null),
 );
-Object? _$get83(_i1.GoogleGenAiStreamEvent object) => object.eventType;
-Object? _$get84(_i1.GoogleGenAiStreamEvent object) => object.interaction;
-Object? _$get85(_i1.GoogleGenAiStreamEvent object) => object.status;
-Object? _$get86(_i1.GoogleGenAiStreamEvent object) => object.index;
-Object? _$get87(_i1.GoogleGenAiStreamEvent object) => object.step;
-Object? _$get88(_i1.GoogleGenAiStreamEvent object) => object.delta;
-Object? _$get89(_i1.GoogleGenAiStreamEvent object) => object.error;
-_i1.GoogleGenAiStreamEvent _$create90(
+Object? _$get84(_i1.GoogleGenAiStreamEvent object) => object.eventType;
+Object? _$get85(_i1.GoogleGenAiStreamEvent object) => object.interaction;
+Object? _$get86(_i1.GoogleGenAiStreamEvent object) => object.status;
+Object? _$get87(_i1.GoogleGenAiStreamEvent object) => object.index;
+Object? _$get88(_i1.GoogleGenAiStreamEvent object) => object.step;
+Object? _$get89(_i1.GoogleGenAiStreamEvent object) => object.delta;
+Object? _$get90(_i1.GoogleGenAiStreamEvent object) => object.error;
+_i1.GoogleGenAiStreamEvent _$create91(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GoogleGenAiStreamEvent(
@@ -246,16 +248,16 @@ _i1.GoogleGenAiStreamEvent _$create90(
   delta: named.argumentOr(#delta, null),
   error: named.argumentOr(#error, null),
 );
-Object? _$get91(_i1.GoogleGenAiDelta object) => object.type;
-Object? _$get92(_i1.GoogleGenAiDelta object) => object.text;
-Object? _$get93(_i1.GoogleGenAiDelta object) => object.content;
-Object? _$get94(_i1.GoogleGenAiDelta object) => object.signature;
-Object? _$get95(_i1.GoogleGenAiDelta object) => object.arguments;
-Object? _$get96(_i1.GoogleGenAiDelta object) => object.data;
-Object? _$get97(_i1.GoogleGenAiDelta object) => object.uri;
-Object? _$get98(_i1.GoogleGenAiDelta object) => object.mimeType;
-Object? _$get99(_i1.GoogleGenAiDelta object) => object.extra;
-_i1.GoogleGenAiDelta _$create100(
+Object? _$get92(_i1.GoogleGenAiDelta object) => object.type;
+Object? _$get93(_i1.GoogleGenAiDelta object) => object.text;
+Object? _$get94(_i1.GoogleGenAiDelta object) => object.content;
+Object? _$get95(_i1.GoogleGenAiDelta object) => object.signature;
+Object? _$get96(_i1.GoogleGenAiDelta object) => object.arguments;
+Object? _$get97(_i1.GoogleGenAiDelta object) => object.data;
+Object? _$get98(_i1.GoogleGenAiDelta object) => object.uri;
+Object? _$get99(_i1.GoogleGenAiDelta object) => object.mimeType;
+Object? _$get100(_i1.GoogleGenAiDelta object) => object.extra;
+_i1.GoogleGenAiDelta _$create101(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GoogleGenAiDelta(
@@ -1010,8 +1012,10 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiInteraction>(
         r'steps',
+        nullable: true,
         typeInfo: _i2.ListType<_i1.GoogleGenAiStep>(
           _i2.ClassType<_i1.GoogleGenAiStep>(),
+          nullable: true,
         ),
         get: _$get58,
       ),
@@ -1029,6 +1033,12 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           nullable: true,
         ),
         get: _$get60,
+      ),
+      _i2.IntrospectedProperty<_i1.GoogleGenAiInteraction>(
+        r'error',
+        nullable: true,
+        typeInfo: _i2.ClassType<_i1.GoogleGenAiError>(nullable: true),
+        get: _$get61,
       ),
     ],
     annotations: [
@@ -1058,10 +1068,9 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           r'steps',
           type: _i2.ListType<_i1.GoogleGenAiStep>(
             _i2.ClassType<_i1.GoogleGenAiStep>(),
+            nullable: true,
           ),
           symbol: #steps,
-          hasDefaultValue: true,
-          defaultValue: <_i1.GoogleGenAiStep>[],
         ),
         _i2.IntrospectedParameter(
           r'usage',
@@ -1076,8 +1085,13 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           ),
           symbol: #errors,
         ),
+        _i2.IntrospectedParameter(
+          r'error',
+          type: _i2.ClassType<_i1.GoogleGenAiError>(nullable: true),
+          symbol: #error,
+        ),
       ],
-      create: _$create61,
+      create: _$create62,
     ),
   ),
   const _i2.Introspection<_i1.GoogleGenAiUsage>(
@@ -1087,37 +1101,37 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
         r'totalInputTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get62,
+        get: _$get63,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'totalCachedTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get63,
+        get: _$get64,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'totalOutputTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get64,
+        get: _$get65,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'totalThoughtTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get65,
+        get: _$get66,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'totalToolUseTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get66,
+        get: _$get67,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'totalTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get67,
+        get: _$get68,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'inputTokensByModality',
@@ -1126,7 +1140,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           _i2.ClassType<_i1.GoogleGenAiModalityTokens>(),
           nullable: true,
         ),
-        get: _$get68,
+        get: _$get69,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'cachedTokensByModality',
@@ -1135,7 +1149,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           _i2.ClassType<_i1.GoogleGenAiModalityTokens>(),
           nullable: true,
         ),
-        get: _$get69,
+        get: _$get70,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'outputTokensByModality',
@@ -1144,7 +1158,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           _i2.ClassType<_i1.GoogleGenAiModalityTokens>(),
           nullable: true,
         ),
-        get: _$get70,
+        get: _$get71,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'toolUseTokensByModality',
@@ -1153,7 +1167,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           _i2.ClassType<_i1.GoogleGenAiModalityTokens>(),
           nullable: true,
         ),
-        get: _$get71,
+        get: _$get72,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiUsage>(
         r'groundingToolCount',
@@ -1162,7 +1176,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           _i2.ClassType<_i1.GoogleGenAiGroundingToolCount>(),
           nullable: true,
         ),
-        get: _$get72,
+        get: _$get73,
       ),
     ],
     annotations: [
@@ -1244,7 +1258,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           symbol: #groundingToolCount,
         ),
       ],
-      create: _$create73,
+      create: _$create74,
     ),
   ),
   const _i2.Introspection<_i1.GoogleGenAiModalityTokens>(
@@ -1254,13 +1268,13 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
         r'modality',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get74,
+        get: _$get75,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiModalityTokens>(
         r'tokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get75,
+        get: _$get76,
       ),
     ],
     annotations: [_i2.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1279,7 +1293,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           symbol: #tokens,
         ),
       ],
-      create: _$create76,
+      create: _$create77,
     ),
   ),
   const _i2.Introspection<_i1.GoogleGenAiGroundingToolCount>(
@@ -1289,13 +1303,13 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
         r'type',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get77,
+        get: _$get78,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiGroundingToolCount>(
         r'count',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get78,
+        get: _$get79,
       ),
     ],
     annotations: [_i2.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1314,7 +1328,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           symbol: #count,
         ),
       ],
-      create: _$create79,
+      create: _$create80,
     ),
   ),
   const _i2.Introspection<_i1.GoogleGenAiError>(
@@ -1324,13 +1338,13 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
         r'code',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get80,
+        get: _$get81,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiError>(
         r'message',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get81,
+        get: _$get82,
       ),
     ],
     annotations: [_i2.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1349,7 +1363,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           symbol: #message,
         ),
       ],
-      create: _$create82,
+      create: _$create83,
     ),
   ),
   const _i2.Introspection<_i1.GoogleGenAiStreamEvent>(
@@ -1358,43 +1372,43 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.GoogleGenAiStreamEvent>(
         r'eventType',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get83,
+        get: _$get84,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiStreamEvent>(
         r'interaction',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GoogleGenAiInteraction>(nullable: true),
-        get: _$get84,
+        get: _$get85,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiStreamEvent>(
         r'status',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get85,
+        get: _$get86,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiStreamEvent>(
         r'index',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get86,
+        get: _$get87,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiStreamEvent>(
         r'step',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GoogleGenAiStep>(nullable: true),
-        get: _$get87,
+        get: _$get88,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiStreamEvent>(
         r'delta',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GoogleGenAiDelta>(nullable: true),
-        get: _$get88,
+        get: _$get89,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiStreamEvent>(
         r'error',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GoogleGenAiError>(nullable: true),
-        get: _$get89,
+        get: _$get90,
       ),
     ],
     annotations: [
@@ -1441,7 +1455,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           symbol: #error,
         ),
       ],
-      create: _$create90,
+      create: _$create91,
     ),
   ),
   const _i2.Introspection<_i1.GoogleGenAiDelta>(
@@ -1450,50 +1464,50 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.GoogleGenAiDelta>(
         r'type',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get91,
+        get: _$get92,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiDelta>(
         r'text',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get92,
+        get: _$get93,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiDelta>(
         r'content',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GoogleGenAiContent>(nullable: true),
-        get: _$get93,
+        get: _$get94,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiDelta>(
         r'signature',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get94,
+        get: _$get95,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiDelta>(
         r'arguments',
         type: Object,
         nullable: true,
         typeInfo: _i2.DynamicType(),
-        get: _$get95,
+        get: _$get96,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiDelta>(
         r'data',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get96,
+        get: _$get97,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiDelta>(
         r'uri',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get97,
+        get: _$get98,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiDelta>(
         r'mimeType',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get98,
+        get: _$get99,
       ),
       _i2.IntrospectedProperty<_i1.GoogleGenAiDelta>(
         r'extra',
@@ -1502,7 +1516,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           _i2.ClassType<String>(),
           _i2.DynamicType(),
         ),
-        get: _$get99,
+        get: _$get100,
         annotations: [_i2.JsonAnyGetter(), _i2.JsonAnySetter()],
       ),
     ],
@@ -1565,7 +1579,7 @@ List<_i2.Introspection<Object>> get $googleGenAiBeansIntrospections => [
           defaultValue: <String, Object?>{},
         ),
       ],
-      create: _$create100,
+      create: _$create101,
     ),
   ),
 ];

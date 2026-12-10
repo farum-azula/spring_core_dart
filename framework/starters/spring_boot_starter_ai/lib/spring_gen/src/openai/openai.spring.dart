@@ -81,7 +81,7 @@ class _$OpenAiApiHttpService implements _i2.OpenAiApi {
   }
 
   @override
-  _i3.Future<_i6.OpenAiResponse> responses(
+  _i3.Future<_i4.ResponseEntity<_i6.OpenAiResponse>> responses(
     _i6.OpenAiResponsesRequest request, {
     Map<String, String> headers = const {},
   }) {
@@ -94,7 +94,7 @@ class _$OpenAiApiHttpService implements _i2.OpenAiApi {
     for (final MapEntry(key: name, value: value) in headers.entries) {
       request2.header(name, value);
     }
-    return request2.retrieve().body<_i6.OpenAiResponse>();
+    return request2.retrieve().toEntity<_i6.OpenAiResponse>();
   }
 
   @override

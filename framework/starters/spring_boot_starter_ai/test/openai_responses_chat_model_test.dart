@@ -4,7 +4,8 @@
 // files, function calls and outputs, reasoning items sent back as they
 // came), always stateless with the reasoning's encrypted content; tools,
 // hosted tools, the tool choice, options and the text format; the output
-// items read back as message parts; a streamed answer; failures.
+// items read back as message parts; a streamed answer; failures, and a
+// successful answer that carries an error, lacks its output or has none.
 import 'dart:async';
 import 'dart:convert';
 
@@ -118,6 +119,8 @@ ServerSentEvent<Object?> _event(Map<String, Object?> data) =>
     ServerSentEvent<Object?>(data, event: data['type']! as String);
 
 void main() {
+  final logs = captureLogs();
+
   test('the request: input items, tools, options, the text format; the '
       'output items read back', () async {
     final server = MockHttpTransport()
@@ -612,6 +615,117 @@ void main() {
         model.stream(Prompt.text('x')).toList(),
         throwsA(isA<NonTransientAiException>()),
       );
+    });
+  });
+
+  test('a successful answer that carries an error, or a failed one, fails '
+      'the call as a streamed error does, sent once', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: {
+          'error': {'message': 'quota'},
+        },
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<OpenAiResponsesChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'error: quota',
+          ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+    final failed = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: {
+          'id': 'resp_f',
+          'status': 'failed',
+          'output': <Object?>[],
+          'error': {'code': 'invalid_prompt', 'message': 'Not allowed'},
+        },
+      );
+    await _runner(failed).runAsync((context) async {
+      await expectLater(
+        context.getBean<OpenAiResponsesChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'invalid_prompt: Not allowed',
+          ),
+        ),
+      );
+    });
+  });
+
+  test('a successful answer without output fails the call naming the '
+      'status, the content type and the size, never the body', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: const <String, Object?>{},
+        headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<OpenAiResponsesChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'The OpenAI response answered 200 without output '
+                '(content type [application/json], 2 bytes)',
+          ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+    final marked = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: {'id': 'resp-marker-7f3a', 'status': 'completed'},
+      );
+    await _runner(marked).runAsync((context) async {
+      await expectLater(
+        context.getBean<OpenAiResponsesChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('without output'), isNot(contains('marker'))),
+          ),
+        ),
+      );
+    });
+  });
+
+  test('output there and empty: one generation without parts and one '
+      'warning, as Spring AI maps it', () async {
+    final server = MockHttpTransport()
+      ..when(
+        HttpMethod.post,
+        _url,
+      ).respond(200, json: {..._answer, 'output': <Object?>[]});
+    await _runner(server).runAsync((context) async {
+      final response = await context.getBean<OpenAiResponsesChatModel>().call(
+        Prompt.text('x'),
+      );
+      expect(response.results, hasLength(1));
+      expect(response.result!.output.parts, isEmpty);
+      expect(response.metadata.usage.totalTokens, 150);
+      expect(logs.atLevel(SpringLogLevel.warning), [
+        isA<SpringLogRecord>().having(
+          (r) => r.message,
+          'message',
+          'No output returned for the OpenAI response of gpt-5-mini',
+        ),
+      ]);
     });
   });
 

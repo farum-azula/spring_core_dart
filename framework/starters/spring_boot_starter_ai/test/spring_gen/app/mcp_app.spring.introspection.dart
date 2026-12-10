@@ -199,24 +199,27 @@ _i1.GeminiSafetySetting _$create62(
 );
 Object? _$get63(_i1.GeminiGenerateContentResponse object) => object.candidates;
 Object? _$get64(_i1.GeminiGenerateContentResponse object) =>
-    object.usageMetadata;
+    object.promptFeedback;
 Object? _$get65(_i1.GeminiGenerateContentResponse object) =>
+    object.usageMetadata;
+Object? _$get66(_i1.GeminiGenerateContentResponse object) =>
     object.modelVersion;
-Object? _$get66(_i1.GeminiGenerateContentResponse object) => object.responseId;
-_i1.GeminiGenerateContentResponse _$create67(
+Object? _$get67(_i1.GeminiGenerateContentResponse object) => object.responseId;
+_i1.GeminiGenerateContentResponse _$create68(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GeminiGenerateContentResponse(
-  candidates: named.argumentOr(#candidates, const <_i1.GeminiCandidate>[]),
+  candidates: named.argumentOr(#candidates, null),
+  promptFeedback: named.argumentOr(#promptFeedback, null),
   usageMetadata: named.argumentOr(#usageMetadata, null),
   modelVersion: named.argumentOr(#modelVersion, null),
   responseId: named.argumentOr(#responseId, null),
 );
-Object? _$get68(_i1.GeminiCandidate object) => object.content;
-Object? _$get69(_i1.GeminiCandidate object) => object.finishReason;
-Object? _$get70(_i1.GeminiCandidate object) => object.finishMessage;
-Object? _$get71(_i1.GeminiCandidate object) => object.index;
-_i1.GeminiCandidate _$create72(
+Object? _$get69(_i1.GeminiCandidate object) => object.content;
+Object? _$get70(_i1.GeminiCandidate object) => object.finishReason;
+Object? _$get71(_i1.GeminiCandidate object) => object.finishMessage;
+Object? _$get72(_i1.GeminiCandidate object) => object.index;
+_i1.GeminiCandidate _$create73(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GeminiCandidate(
@@ -225,15 +228,24 @@ _i1.GeminiCandidate _$create72(
   finishMessage: named.argumentOr(#finishMessage, null),
   index: named.argumentOr(#index, null),
 );
-Object? _$get73(_i1.GeminiUsageMetadata object) => object.promptTokenCount;
-Object? _$get74(_i1.GeminiUsageMetadata object) =>
+Object? _$get74(_i1.GeminiPromptFeedback object) => object.blockReason;
+Object? _$get75(_i1.GeminiPromptFeedback object) => object.blockReasonMessage;
+_i1.GeminiPromptFeedback _$create76(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.GeminiPromptFeedback(
+  blockReason: named.argumentOr(#blockReason, null),
+  blockReasonMessage: named.argumentOr(#blockReasonMessage, null),
+);
+Object? _$get77(_i1.GeminiUsageMetadata object) => object.promptTokenCount;
+Object? _$get78(_i1.GeminiUsageMetadata object) =>
     object.cachedContentTokenCount;
-Object? _$get75(_i1.GeminiUsageMetadata object) => object.candidatesTokenCount;
-Object? _$get76(_i1.GeminiUsageMetadata object) => object.thoughtsTokenCount;
-Object? _$get77(_i1.GeminiUsageMetadata object) =>
+Object? _$get79(_i1.GeminiUsageMetadata object) => object.candidatesTokenCount;
+Object? _$get80(_i1.GeminiUsageMetadata object) => object.thoughtsTokenCount;
+Object? _$get81(_i1.GeminiUsageMetadata object) =>
     object.toolUsePromptTokenCount;
-Object? _$get78(_i1.GeminiUsageMetadata object) => object.totalTokenCount;
-_i1.GeminiUsageMetadata _$create79(
+Object? _$get82(_i1.GeminiUsageMetadata object) => object.totalTokenCount;
+_i1.GeminiUsageMetadata _$create83(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GeminiUsageMetadata(
@@ -244,11 +256,11 @@ _i1.GeminiUsageMetadata _$create79(
   toolUsePromptTokenCount: named.argumentOr(#toolUsePromptTokenCount, null),
   totalTokenCount: named.argumentOr(#totalTokenCount, null),
 );
-Object? _$get80(_i2.SystemOneRequest object) => object.model;
-Object? _$get81(_i2.SystemOneRequest object) => object.state;
-Object? _$get82(_i2.SystemOneRequest object) => object.questions;
-Object? _$get83(_i2.SystemOneRequest object) => object.keepAlive;
-_i2.SystemOneRequest _$create84(
+Object? _$get84(_i2.SystemOneRequest object) => object.model;
+Object? _$get85(_i2.SystemOneRequest object) => object.state;
+Object? _$get86(_i2.SystemOneRequest object) => object.questions;
+Object? _$get87(_i2.SystemOneRequest object) => object.keepAlive;
+_i2.SystemOneRequest _$create88(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.SystemOneRequest(
@@ -257,10 +269,10 @@ _i2.SystemOneRequest _$create84(
   questions: (named[#questions] as Map<String, _i2.SystemOneQuestion>),
   keepAlive: named.argumentOr(#keepAlive, null),
 );
-Object? _$get85(_i2.SystemOneQuestion object) => object.type;
-Object? _$get86(_i2.SystemOneQuestion object) => object.instructions;
-Object? _$get87(_i2.SystemOneQuestion object) => object.criteria;
-_i2.SystemOneQuestion _$create88(
+Object? _$get89(_i2.SystemOneQuestion object) => object.type;
+Object? _$get90(_i2.SystemOneQuestion object) => object.instructions;
+Object? _$get91(_i2.SystemOneQuestion object) => object.criteria;
+_i2.SystemOneQuestion _$create92(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.SystemOneQuestion(
@@ -268,10 +280,10 @@ _i2.SystemOneQuestion _$create88(
   instructions: named.argumentOr(#instructions, null),
   criteria: named.argumentOr(#criteria, null),
 );
-Object? _$get89(_i2.SystemOneResponse object) => object.model;
-Object? _$get90(_i2.SystemOneResponse object) => object.answers;
-Object? _$get91(_i2.SystemOneResponse object) => object.usage;
-_i2.SystemOneResponse _$create92(
+Object? _$get93(_i2.SystemOneResponse object) => object.model;
+Object? _$get94(_i2.SystemOneResponse object) => object.answers;
+Object? _$get95(_i2.SystemOneResponse object) => object.usage;
+_i2.SystemOneResponse _$create96(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.SystemOneResponse(
@@ -279,13 +291,13 @@ _i2.SystemOneResponse _$create92(
   answers: named.argumentOr(#answers, const <String, _i2.SystemOneAnswer>{}),
   usage: named.argumentOr(#usage, null),
 );
-Object? _$get93(_i2.SystemOneAnswer object) => object.type;
-Object? _$get94(_i2.SystemOneAnswer object) => object.noul;
-Object? _$get95(_i2.SystemOneAnswer object) => object.choice;
-Object? _$get96(_i2.SystemOneAnswer object) => object.score;
-Object? _$get97(_i2.SystemOneAnswer object) => object.probabilities;
-Object? _$get98(_i2.SystemOneAnswer object) => object.confidence;
-_i2.SystemOneAnswer _$create99(
+Object? _$get97(_i2.SystemOneAnswer object) => object.type;
+Object? _$get98(_i2.SystemOneAnswer object) => object.noul;
+Object? _$get99(_i2.SystemOneAnswer object) => object.choice;
+Object? _$get100(_i2.SystemOneAnswer object) => object.score;
+Object? _$get101(_i2.SystemOneAnswer object) => object.probabilities;
+Object? _$get102(_i2.SystemOneAnswer object) => object.confidence;
+_i2.SystemOneAnswer _$create103(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.SystemOneAnswer(
@@ -296,26 +308,24 @@ _i2.SystemOneAnswer _$create99(
   probabilities: named.argumentOr(#probabilities, null),
   confidence: named.argumentOr(#confidence, null),
 );
-Object? _$get100(_i2.SystemOneUsage object) => object.inputTokens;
-Object? _$get101(_i2.SystemOneUsage object) => object.outputTokens;
-_i2.SystemOneUsage _$create102(
+Object? _$get104(_i2.SystemOneUsage object) => object.inputTokens;
+Object? _$get105(_i2.SystemOneUsage object) => object.outputTokens;
+_i2.SystemOneUsage _$create106(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.SystemOneUsage(
   inputTokens: named.argumentOr(#inputTokens, null),
   outputTokens: named.argumentOr(#outputTokens, null),
 );
-Object? _$get103(_i2.SystemOneModelList object) => object.models;
-_i2.SystemOneModelList _$create104(
+Object? _$get107(_i2.SystemOneModelList object) => object.models;
+_i2.SystemOneModelList _$create108(
   List<Object?> positional,
   Map<Symbol, Object?> named,
-) => _i2.SystemOneModelList(
-  models: named.argumentOr(#models, const <_i2.SystemOneModelInfo>[]),
-);
-Object? _$get105(_i2.SystemOneModelInfo object) => object.name;
-Object? _$get106(_i2.SystemOneModelInfo object) => object.description;
-Object? _$get107(_i2.SystemOneModelInfo object) => object.releaseDate;
-_i2.SystemOneModelInfo _$create108(
+) => _i2.SystemOneModelList(models: named.argumentOr(#models, null));
+Object? _$get109(_i2.SystemOneModelInfo object) => object.name;
+Object? _$get110(_i2.SystemOneModelInfo object) => object.description;
+Object? _$get111(_i2.SystemOneModelInfo object) => object.releaseDate;
+_i2.SystemOneModelInfo _$create112(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.SystemOneModelInfo(
@@ -323,25 +333,25 @@ _i2.SystemOneModelInfo _$create108(
   description: named.argumentOr(#description, null),
   releaseDate: named.argumentOr(#releaseDate, null),
 );
-Object? _$get109(_i3.Shelf object) => object.name;
-Object? _$get110(_i3.Shelf object) => object.books;
-_i3.Shelf _$create111(List<Object?> positional, Map<Symbol, Object?> named) =>
+Object? _$get113(_i3.Shelf object) => object.name;
+Object? _$get114(_i3.Shelf object) => object.books;
+_i3.Shelf _$create115(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i3.Shelf(
       name: (named[#name] as String),
       books: (named[#books] as List<String>),
     );
-Object? _$get112(_i4.McpRequestContext object) => object.protocolVersion;
-Object? _$get113(_i4.McpRequestContext object) => object.clientInfo;
-Object? _$get114(_i4.McpRequestContext object) => object.clientCapabilities;
-Object? _$get115(_i4.McpRequestContext object) => object.meta;
-Object? _$get116(_i4.McpRequestContext object) => object.logLevel;
-Object? _$get117(_i4.McpRequestContext object) => object.sessionId;
-Object? _$get118(_i4.McpRequestContext object) => object.transport;
-Object? _$get119(_i4.McpRequestContext object) => object.inputResponses;
-Object? _$get120(_i4.McpRequestContext object) => object.requestState;
-Object? _$get121(_i4.McpRequestContext object) => object.isRetry;
-Object? _$get122(_i4.McpRequestContext object) => object.progressToken;
-_i4.McpRequestContext _$create123(
+Object? _$get116(_i4.McpRequestContext object) => object.protocolVersion;
+Object? _$get117(_i4.McpRequestContext object) => object.clientInfo;
+Object? _$get118(_i4.McpRequestContext object) => object.clientCapabilities;
+Object? _$get119(_i4.McpRequestContext object) => object.meta;
+Object? _$get120(_i4.McpRequestContext object) => object.logLevel;
+Object? _$get121(_i4.McpRequestContext object) => object.sessionId;
+Object? _$get122(_i4.McpRequestContext object) => object.transport;
+Object? _$get123(_i4.McpRequestContext object) => object.inputResponses;
+Object? _$get124(_i4.McpRequestContext object) => object.requestState;
+Object? _$get125(_i4.McpRequestContext object) => object.isRetry;
+Object? _$get126(_i4.McpRequestContext object) => object.progressToken;
+_i4.McpRequestContext _$create127(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i4.McpRequestContext(
@@ -360,13 +370,13 @@ _i4.McpRequestContext _$create123(
   notify: named.argumentOr(#notify, null),
   request: named.argumentOr(#request, null),
 );
-Object? _$get124(_i5.McpImplementation object) => object.name;
-Object? _$get125(_i5.McpImplementation object) => object.version;
-Object? _$get126(_i5.McpImplementation object) => object.title;
-Object? _$get127(_i5.McpImplementation object) => object.description;
-Object? _$get128(_i5.McpImplementation object) => object.websiteUrl;
-Object? _$get129(_i5.McpImplementation object) => object.icons;
-_i5.McpImplementation _$create130(
+Object? _$get128(_i5.McpImplementation object) => object.name;
+Object? _$get129(_i5.McpImplementation object) => object.version;
+Object? _$get130(_i5.McpImplementation object) => object.title;
+Object? _$get131(_i5.McpImplementation object) => object.description;
+Object? _$get132(_i5.McpImplementation object) => object.websiteUrl;
+Object? _$get133(_i5.McpImplementation object) => object.icons;
+_i5.McpImplementation _$create134(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i5.McpImplementation(
@@ -377,55 +387,55 @@ _i5.McpImplementation _$create130(
   websiteUrl: named.argumentOr(#websiteUrl, null),
   icons: named.argumentOr(#icons, const <_i5.McpIcon>[]),
 );
-_i5.McpImplementation _$fromJson131(Object? json) =>
+_i5.McpImplementation _$fromJson135(Object? json) =>
     _i5.McpImplementation.fromJson((json as Map<String, Object?>));
-Object? _$toJson132(_i5.McpImplementation object) => object.toJson();
-Object? _$get133(_i5.McpIcon object) => object.src;
-Object? _$get134(_i5.McpIcon object) => object.mimeType;
-Object? _$get135(_i5.McpIcon object) => object.sizes;
-Object? _$get136(_i5.McpIcon object) => object.theme;
-_i5.McpIcon _$create137(List<Object?> positional, Map<Symbol, Object?> named) =>
+Object? _$toJson136(_i5.McpImplementation object) => object.toJson();
+Object? _$get137(_i5.McpIcon object) => object.src;
+Object? _$get138(_i5.McpIcon object) => object.mimeType;
+Object? _$get139(_i5.McpIcon object) => object.sizes;
+Object? _$get140(_i5.McpIcon object) => object.theme;
+_i5.McpIcon _$create141(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i5.McpIcon(
       (positional[0] as String),
       mimeType: named.argumentOr(#mimeType, null),
       sizes: named.argumentOr(#sizes, const <String>[]),
       theme: named.argumentOr(#theme, null),
     );
-_i5.McpIcon _$fromJson138(Object? json) =>
+_i5.McpIcon _$fromJson142(Object? json) =>
     _i5.McpIcon.fromJson((json as Map<String, Object?>));
-Object? _$toJson139(_i5.McpIcon object) => object.toJson();
-Object? _$get140(_i5.McpClientCapabilities object) => object.json;
-Object? _$get141(_i5.McpClientCapabilities object) => object.roots;
-Object? _$get142(_i5.McpClientCapabilities object) => object.sampling;
-Object? _$get143(_i5.McpClientCapabilities object) => object.elicitation;
-Object? _$get144(_i5.McpClientCapabilities object) => object.elicitationForm;
-Object? _$get145(_i5.McpClientCapabilities object) => object.elicitationUrl;
-_i5.McpClientCapabilities _$create146(
+Object? _$toJson143(_i5.McpIcon object) => object.toJson();
+Object? _$get144(_i5.McpClientCapabilities object) => object.json;
+Object? _$get145(_i5.McpClientCapabilities object) => object.roots;
+Object? _$get146(_i5.McpClientCapabilities object) => object.sampling;
+Object? _$get147(_i5.McpClientCapabilities object) => object.elicitation;
+Object? _$get148(_i5.McpClientCapabilities object) => object.elicitationForm;
+Object? _$get149(_i5.McpClientCapabilities object) => object.elicitationUrl;
+_i5.McpClientCapabilities _$create150(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i5.McpClientCapabilities(
   positional.argumentOr(0, const <String, Object?>{}),
 );
-Object? _$toJson147(_i5.McpClientCapabilities object) => object.toJson();
-Object? _$toJson148(_i5.McpCallToolOutcome object) => object.toJson();
-Object? _$get149(_i4.McpMeta object) => object.meta;
-_i4.McpMeta _$create150(List<Object?> positional, Map<Symbol, Object?> named) =>
+Object? _$toJson151(_i5.McpClientCapabilities object) => object.toJson();
+Object? _$toJson152(_i5.McpCallToolOutcome object) => object.toJson();
+Object? _$get153(_i4.McpMeta object) => object.meta;
+_i4.McpMeta _$create154(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i4.McpMeta((positional[0] as Map<String, Object?>));
-Object? _$get151(_i6.Book object) => object.isbn;
-Object? _$get152(_i6.Book object) => object.title;
-_i6.Book _$create153(List<Object?> positional, Map<Symbol, Object?> named) =>
+Object? _$get155(_i6.Book object) => object.isbn;
+Object? _$get156(_i6.Book object) => object.title;
+_i6.Book _$create157(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i6.Book(isbn: (named[#isbn] as String), title: (named[#title] as String));
-Object? _$get154(_i6.Reasoning object) => object.innerThought;
-Object? _$get155(_i6.Reasoning object) => object.confidence;
-_i6.Reasoning _$create156(
+Object? _$get158(_i6.Reasoning object) => object.innerThought;
+Object? _$get159(_i6.Reasoning object) => object.confidence;
+_i6.Reasoning _$create160(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i6.Reasoning(
   innerThought: (named[#innerThought] as String),
   confidence: named.argumentOr(#confidence, null),
 );
-Object? _$get157(_i7.ToolContext object) => object.values;
-_i7.ToolContext _$create158(
+Object? _$get161(_i7.ToolContext object) => object.values;
+_i7.ToolContext _$create162(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i7.ToolContext((positional[0] as Map<String, Object?>));
@@ -1194,28 +1204,36 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
     properties: [
       _i8.IntrospectedProperty<_i1.GeminiGenerateContentResponse>(
         r'candidates',
+        nullable: true,
         typeInfo: _i8.ListType<_i1.GeminiCandidate>(
           _i8.ClassType<_i1.GeminiCandidate>(),
+          nullable: true,
         ),
         get: _$get63,
+      ),
+      _i8.IntrospectedProperty<_i1.GeminiGenerateContentResponse>(
+        r'promptFeedback',
+        nullable: true,
+        typeInfo: _i8.ClassType<_i1.GeminiPromptFeedback>(nullable: true),
+        get: _$get64,
       ),
       _i8.IntrospectedProperty<_i1.GeminiGenerateContentResponse>(
         r'usageMetadata',
         nullable: true,
         typeInfo: _i8.ClassType<_i1.GeminiUsageMetadata>(nullable: true),
-        get: _$get64,
+        get: _$get65,
       ),
       _i8.IntrospectedProperty<_i1.GeminiGenerateContentResponse>(
         r'modelVersion',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get65,
+        get: _$get66,
       ),
       _i8.IntrospectedProperty<_i1.GeminiGenerateContentResponse>(
         r'responseId',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get66,
+        get: _$get67,
       ),
     ],
     annotations: [_i8.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1227,10 +1245,14 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           r'candidates',
           type: _i8.ListType<_i1.GeminiCandidate>(
             _i8.ClassType<_i1.GeminiCandidate>(),
+            nullable: true,
           ),
           symbol: #candidates,
-          hasDefaultValue: true,
-          defaultValue: <_i1.GeminiCandidate>[],
+        ),
+        _i8.IntrospectedParameter(
+          r'promptFeedback',
+          type: _i8.ClassType<_i1.GeminiPromptFeedback>(nullable: true),
+          symbol: #promptFeedback,
         ),
         _i8.IntrospectedParameter(
           r'usageMetadata',
@@ -1248,7 +1270,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #responseId,
         ),
       ],
-      create: _$create67,
+      create: _$create68,
     ),
   ),
   const _i8.Introspection<_i1.GeminiCandidate>(
@@ -1258,25 +1280,25 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
         r'content',
         nullable: true,
         typeInfo: _i8.ClassType<_i1.GeminiContent>(nullable: true),
-        get: _$get68,
+        get: _$get69,
       ),
       _i8.IntrospectedProperty<_i1.GeminiCandidate>(
         r'finishReason',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get69,
+        get: _$get70,
       ),
       _i8.IntrospectedProperty<_i1.GeminiCandidate>(
         r'finishMessage',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get70,
+        get: _$get71,
       ),
       _i8.IntrospectedProperty<_i1.GeminiCandidate>(
         r'index',
         nullable: true,
         typeInfo: _i8.ClassType<int>(nullable: true),
-        get: _$get71,
+        get: _$get72,
       ),
     ],
     annotations: [_i8.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1305,7 +1327,42 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #index,
         ),
       ],
-      create: _$create72,
+      create: _$create73,
+    ),
+  ),
+  const _i8.Introspection<_i1.GeminiPromptFeedback>(
+    className: r'GeminiPromptFeedback',
+    properties: [
+      _i8.IntrospectedProperty<_i1.GeminiPromptFeedback>(
+        r'blockReason',
+        nullable: true,
+        typeInfo: _i8.ClassType<String>(nullable: true),
+        get: _$get74,
+      ),
+      _i8.IntrospectedProperty<_i1.GeminiPromptFeedback>(
+        r'blockReasonMessage',
+        nullable: true,
+        typeInfo: _i8.ClassType<String>(nullable: true),
+        get: _$get75,
+      ),
+    ],
+    annotations: [_i8.JsonIgnoreProperties(ignoreUnknown: true)],
+    library: r'package:spring_boot_starter_ai/src/google_genai_generate_content/generate_content_messages.dart',
+    instantiate: _i1.GeminiPromptFeedback.new,
+    constructor: _i8.IntrospectedConstructor<_i1.GeminiPromptFeedback>(
+      parameters: [
+        _i8.IntrospectedParameter(
+          r'blockReason',
+          type: _i8.ClassType<String>(nullable: true),
+          symbol: #blockReason,
+        ),
+        _i8.IntrospectedParameter(
+          r'blockReasonMessage',
+          type: _i8.ClassType<String>(nullable: true),
+          symbol: #blockReasonMessage,
+        ),
+      ],
+      create: _$create76,
     ),
   ),
   const _i8.Introspection<_i1.GeminiUsageMetadata>(
@@ -1315,37 +1372,37 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
         r'promptTokenCount',
         nullable: true,
         typeInfo: _i8.ClassType<int>(nullable: true),
-        get: _$get73,
+        get: _$get77,
       ),
       _i8.IntrospectedProperty<_i1.GeminiUsageMetadata>(
         r'cachedContentTokenCount',
         nullable: true,
         typeInfo: _i8.ClassType<int>(nullable: true),
-        get: _$get74,
+        get: _$get78,
       ),
       _i8.IntrospectedProperty<_i1.GeminiUsageMetadata>(
         r'candidatesTokenCount',
         nullable: true,
         typeInfo: _i8.ClassType<int>(nullable: true),
-        get: _$get75,
+        get: _$get79,
       ),
       _i8.IntrospectedProperty<_i1.GeminiUsageMetadata>(
         r'thoughtsTokenCount',
         nullable: true,
         typeInfo: _i8.ClassType<int>(nullable: true),
-        get: _$get76,
+        get: _$get80,
       ),
       _i8.IntrospectedProperty<_i1.GeminiUsageMetadata>(
         r'toolUsePromptTokenCount',
         nullable: true,
         typeInfo: _i8.ClassType<int>(nullable: true),
-        get: _$get77,
+        get: _$get81,
       ),
       _i8.IntrospectedProperty<_i1.GeminiUsageMetadata>(
         r'totalTokenCount',
         nullable: true,
         typeInfo: _i8.ClassType<int>(nullable: true),
-        get: _$get78,
+        get: _$get82,
       ),
     ],
     annotations: [_i8.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1384,7 +1441,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #totalTokenCount,
         ),
       ],
-      create: _$create79,
+      create: _$create83,
     ),
   ),
   const _i8.Introspection<_i2.SystemOneRequest>(
@@ -1393,13 +1450,13 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
       _i8.IntrospectedProperty<_i2.SystemOneRequest>(
         r'model',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get80,
+        get: _$get84,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneRequest>(
         r'state',
         type: Object,
         typeInfo: _i8.DynamicType(),
-        get: _$get81,
+        get: _$get85,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneRequest>(
         r'questions',
@@ -1407,13 +1464,13 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i8.ClassType<String>(),
           _i8.ClassType<_i2.SystemOneQuestion>(),
         ),
-        get: _$get82,
+        get: _$get86,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneRequest>(
         r'keepAlive',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get83,
+        get: _$get87,
       ),
     ],
     annotations: [
@@ -1450,7 +1507,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #keepAlive,
         ),
       ],
-      create: _$create84,
+      create: _$create88,
     ),
   ),
   const _i8.Introspection<_i2.SystemOneQuestion>(
@@ -1459,21 +1516,21 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
       _i8.IntrospectedProperty<_i2.SystemOneQuestion>(
         r'type',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get85,
+        get: _$get89,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneQuestion>(
         r'instructions',
         type: Object,
         nullable: true,
         typeInfo: _i8.DynamicType(),
-        get: _$get86,
+        get: _$get90,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneQuestion>(
         r'criteria',
         type: Object,
         nullable: true,
         typeInfo: _i8.DynamicType(),
-        get: _$get87,
+        get: _$get91,
       ),
     ],
     annotations: [_i8.JsonInclude(_i8.JsonInclusion.nonNull)],
@@ -1497,7 +1554,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #criteria,
         ),
       ],
-      create: _$create88,
+      create: _$create92,
     ),
   ),
   const _i8.Introspection<_i2.SystemOneResponse>(
@@ -1507,7 +1564,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
         r'model',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get89,
+        get: _$get93,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneResponse>(
         r'answers',
@@ -1515,13 +1572,13 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i8.ClassType<String>(),
           _i8.ClassType<_i2.SystemOneAnswer>(),
         ),
-        get: _$get90,
+        get: _$get94,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneResponse>(
         r'usage',
         nullable: true,
         typeInfo: _i8.ClassType<_i2.SystemOneUsage>(nullable: true),
-        get: _$get91,
+        get: _$get95,
       ),
     ],
     annotations: [_i8.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1550,7 +1607,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #usage,
         ),
       ],
-      create: _$create92,
+      create: _$create96,
     ),
   ),
   const _i8.Introspection<_i2.SystemOneAnswer>(
@@ -1560,25 +1617,25 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
         r'type',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get93,
+        get: _$get97,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneAnswer>(
         r'noul',
         nullable: true,
         typeInfo: _i8.ClassType<double>(nullable: true),
-        get: _$get94,
+        get: _$get98,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneAnswer>(
         r'choice',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get95,
+        get: _$get99,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneAnswer>(
         r'score',
         nullable: true,
         typeInfo: _i8.ClassType<double>(nullable: true),
-        get: _$get96,
+        get: _$get100,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneAnswer>(
         r'probabilities',
@@ -1588,13 +1645,13 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i8.ClassType<double>(),
           nullable: true,
         ),
-        get: _$get97,
+        get: _$get101,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneAnswer>(
         r'confidence',
         nullable: true,
         typeInfo: _i8.ClassType<double>(nullable: true),
-        get: _$get98,
+        get: _$get102,
       ),
     ],
     annotations: [_i8.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1637,7 +1694,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #confidence,
         ),
       ],
-      create: _$create99,
+      create: _$create103,
     ),
   ),
   const _i8.Introspection<_i2.SystemOneUsage>(
@@ -1647,13 +1704,13 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
         r'inputTokens',
         nullable: true,
         typeInfo: _i8.ClassType<int>(nullable: true),
-        get: _$get100,
+        get: _$get104,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneUsage>(
         r'outputTokens',
         nullable: true,
         typeInfo: _i8.ClassType<int>(nullable: true),
-        get: _$get101,
+        get: _$get105,
       ),
     ],
     annotations: [
@@ -1675,7 +1732,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #outputTokens,
         ),
       ],
-      create: _$create102,
+      create: _$create106,
     ),
   ),
   const _i8.Introspection<_i2.SystemOneModelList>(
@@ -1683,10 +1740,12 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
     properties: [
       _i8.IntrospectedProperty<_i2.SystemOneModelList>(
         r'models',
+        nullable: true,
         typeInfo: _i8.ListType<_i2.SystemOneModelInfo>(
           _i8.ClassType<_i2.SystemOneModelInfo>(),
+          nullable: true,
         ),
-        get: _$get103,
+        get: _$get107,
       ),
     ],
     annotations: [_i8.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1698,13 +1757,12 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           r'models',
           type: _i8.ListType<_i2.SystemOneModelInfo>(
             _i8.ClassType<_i2.SystemOneModelInfo>(),
+            nullable: true,
           ),
           symbol: #models,
-          hasDefaultValue: true,
-          defaultValue: <_i2.SystemOneModelInfo>[],
         ),
       ],
-      create: _$create104,
+      create: _$create108,
     ),
   ),
   const _i8.Introspection<_i2.SystemOneModelInfo>(
@@ -1713,19 +1771,19 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
       _i8.IntrospectedProperty<_i2.SystemOneModelInfo>(
         r'name',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get105,
+        get: _$get109,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneModelInfo>(
         r'description',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get106,
+        get: _$get110,
       ),
       _i8.IntrospectedProperty<_i2.SystemOneModelInfo>(
         r'releaseDate',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get107,
+        get: _$get111,
       ),
     ],
     annotations: [
@@ -1752,7 +1810,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #releaseDate,
         ),
       ],
-      create: _$create108,
+      create: _$create112,
     ),
   ),
   const _i8.Introspection<_i3.Shelf>(
@@ -1761,12 +1819,12 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
       _i8.IntrospectedProperty<_i3.Shelf>(
         r'name',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get109,
+        get: _$get113,
       ),
       _i8.IntrospectedProperty<_i3.Shelf>(
         r'books',
         typeInfo: _i8.ListType<String>(_i8.ClassType<String>()),
-        get: _$get110,
+        get: _$get114,
       ),
     ],
     library: r'asset:spring_boot_starter_ai/test/app/mcp_app.dart',
@@ -1785,7 +1843,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           isRequired: true,
         ),
       ],
-      create: _$create111,
+      create: _$create115,
     ),
   ),
   const _i8.Introspection<_i4.McpRequestContext>(
@@ -1794,18 +1852,18 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'protocolVersion',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get112,
+        get: _$get116,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'clientInfo',
         nullable: true,
         typeInfo: _i8.ClassType<_i5.McpImplementation>(nullable: true),
-        get: _$get113,
+        get: _$get117,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'clientCapabilities',
         typeInfo: _i8.ClassType<_i5.McpClientCapabilities>(),
-        get: _$get114,
+        get: _$get118,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'meta',
@@ -1814,7 +1872,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i8.ClassType<String>(),
           _i8.DynamicType(),
         ),
-        get: _$get115,
+        get: _$get119,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'logLevel',
@@ -1823,13 +1881,13 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i5.McpLoggingLevel.values,
           nullable: true,
         ),
-        get: _$get116,
+        get: _$get120,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'sessionId',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get117,
+        get: _$get121,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'transport',
@@ -1838,7 +1896,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i8.ClassType<String>(),
           _i8.DynamicType(),
         ),
-        get: _$get118,
+        get: _$get122,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'inputResponses',
@@ -1847,25 +1905,25 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i8.ClassType<String>(),
           _i8.DynamicType(),
         ),
-        get: _$get119,
+        get: _$get123,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'requestState',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get120,
+        get: _$get124,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'isRetry',
         typeInfo: _i8.ClassType<bool>(),
-        get: _$get121,
+        get: _$get125,
       ),
       _i8.IntrospectedProperty<_i4.McpRequestContext>(
         r'progressToken',
         type: Object,
         nullable: true,
         typeInfo: _i8.DynamicType(),
-        get: _$get122,
+        get: _$get126,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mcp/server/mcp_server_features.dart',
@@ -1949,7 +2007,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #request,
         ),
       ],
-      create: _$create123,
+      create: _$create127,
     ),
   ),
   const _i8.Introspection<_i5.McpImplementation>(
@@ -1958,35 +2016,35 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
       _i8.IntrospectedProperty<_i5.McpImplementation>(
         r'name',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get124,
+        get: _$get128,
       ),
       _i8.IntrospectedProperty<_i5.McpImplementation>(
         r'version',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get125,
+        get: _$get129,
       ),
       _i8.IntrospectedProperty<_i5.McpImplementation>(
         r'title',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get126,
+        get: _$get130,
       ),
       _i8.IntrospectedProperty<_i5.McpImplementation>(
         r'description',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get127,
+        get: _$get131,
       ),
       _i8.IntrospectedProperty<_i5.McpImplementation>(
         r'websiteUrl',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get128,
+        get: _$get132,
       ),
       _i8.IntrospectedProperty<_i5.McpImplementation>(
         r'icons',
         typeInfo: _i8.ListType<_i5.McpIcon>(_i8.ClassType<_i5.McpIcon>()),
-        get: _$get129,
+        get: _$get133,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart',
@@ -2028,10 +2086,10 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           defaultValue: <_i5.McpIcon>[],
         ),
       ],
-      create: _$create130,
+      create: _$create134,
     ),
-    fromJson: _$fromJson131,
-    toJson: _$toJson132,
+    fromJson: _$fromJson135,
+    toJson: _$toJson136,
   ),
   const _i8.Introspection<_i5.McpIcon>(
     className: r'McpIcon',
@@ -2039,24 +2097,24 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
       _i8.IntrospectedProperty<_i5.McpIcon>(
         r'src',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get133,
+        get: _$get137,
       ),
       _i8.IntrospectedProperty<_i5.McpIcon>(
         r'mimeType',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get134,
+        get: _$get138,
       ),
       _i8.IntrospectedProperty<_i5.McpIcon>(
         r'sizes',
         typeInfo: _i8.ListType<String>(_i8.ClassType<String>()),
-        get: _$get135,
+        get: _$get139,
       ),
       _i8.IntrospectedProperty<_i5.McpIcon>(
         r'theme',
         nullable: true,
         typeInfo: _i8.ClassType<String>(nullable: true),
-        get: _$get136,
+        get: _$get140,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart',
@@ -2086,10 +2144,10 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #theme,
         ),
       ],
-      create: _$create137,
+      create: _$create141,
     ),
-    fromJson: _$fromJson138,
-    toJson: _$toJson139,
+    fromJson: _$fromJson142,
+    toJson: _$toJson143,
   ),
   const _i8.Introspection<_i5.McpClientCapabilities>(
     className: r'McpClientCapabilities',
@@ -2101,32 +2159,32 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i8.ClassType<String>(),
           _i8.DynamicType(),
         ),
-        get: _$get140,
+        get: _$get144,
       ),
       _i8.IntrospectedProperty<_i5.McpClientCapabilities>(
         r'roots',
         typeInfo: _i8.ClassType<bool>(),
-        get: _$get141,
+        get: _$get145,
       ),
       _i8.IntrospectedProperty<_i5.McpClientCapabilities>(
         r'sampling',
         typeInfo: _i8.ClassType<bool>(),
-        get: _$get142,
+        get: _$get146,
       ),
       _i8.IntrospectedProperty<_i5.McpClientCapabilities>(
         r'elicitation',
         typeInfo: _i8.ClassType<bool>(),
-        get: _$get143,
+        get: _$get147,
       ),
       _i8.IntrospectedProperty<_i5.McpClientCapabilities>(
         r'elicitationForm',
         typeInfo: _i8.ClassType<bool>(),
-        get: _$get144,
+        get: _$get148,
       ),
       _i8.IntrospectedProperty<_i5.McpClientCapabilities>(
         r'elicitationUrl',
         typeInfo: _i8.ClassType<bool>(),
-        get: _$get145,
+        get: _$get149,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart',
@@ -2144,16 +2202,16 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           defaultValue: <String, Object?>{},
         ),
       ],
-      create: _$create146,
+      create: _$create150,
     ),
-    toJson: _$toJson147,
+    toJson: _$toJson151,
   ),
   const _i8.Introspection<_i5.McpCallToolOutcome>(
     className: r'McpCallToolOutcome',
     properties: [],
     library: r'package:spring_boot_starter_ai/src/mcp/schema/mcp_schema.dart',
     parts: {_i8.IntrospectionPart.read},
-    toJson: _$toJson148,
+    toJson: _$toJson152,
   ),
   const _i8.Introspection<_i4.McpMeta>(
     className: r'McpMeta',
@@ -2165,7 +2223,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i8.ClassType<String>(),
           _i8.DynamicType(),
         ),
-        get: _$get149,
+        get: _$get153,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mcp/server/mcp_server_features.dart',
@@ -2181,7 +2239,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           isRequired: true,
         ),
       ],
-      create: _$create150,
+      create: _$create154,
     ),
   ),
   const _i8.Introspection<_i6.Book>(
@@ -2190,12 +2248,12 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
       _i8.IntrospectedProperty<_i6.Book>(
         r'isbn',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get151,
+        get: _$get155,
       ),
       _i8.IntrospectedProperty<_i6.Book>(
         r'title',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get152,
+        get: _$get156,
       ),
     ],
     library: r'asset:spring_boot_starter_ai/test/app/tools_app.dart',
@@ -2214,7 +2272,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           isRequired: true,
         ),
       ],
-      create: _$create153,
+      create: _$create157,
     ),
   ),
   const _i8.Introspection<_i6.Reasoning>(
@@ -2223,7 +2281,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
       _i8.IntrospectedProperty<_i6.Reasoning>(
         r'innerThought',
         typeInfo: _i8.ClassType<String>(),
-        get: _$get154,
+        get: _$get158,
         annotations: [
           _i8.JsonPropertyDescription(r'Why you call this tool, step by step'),
         ],
@@ -2232,7 +2290,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
         r'confidence',
         nullable: true,
         typeInfo: _i8.ClassType<double>(nullable: true),
-        get: _$get155,
+        get: _$get159,
         annotations: [
           _i8.JsonPropertyDescription(r'How sure you are, from 0 to 1'),
         ],
@@ -2253,7 +2311,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           symbol: #confidence,
         ),
       ],
-      create: _$create156,
+      create: _$create160,
     ),
   ),
   const _i8.Introspection<_i7.ToolContext>(
@@ -2266,7 +2324,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           _i8.ClassType<String>(),
           _i8.DynamicType(),
         ),
-        get: _$get157,
+        get: _$get161,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/tool/tool_callback.dart',
@@ -2282,7 +2340,7 @@ List<_i8.Introspection<Object>> get $applicationIntrospections => [
           isRequired: true,
         ),
       ],
-      create: _$create158,
+      create: _$create162,
     ),
   ),
 ];

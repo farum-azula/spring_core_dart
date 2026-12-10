@@ -1,4 +1,5 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart' show RetryTemplate;
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/moderation/moderation_model.dart';
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_api.dart';
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_messages.dart';
@@ -10,11 +11,17 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// Mistral's are `false` and 0; `illicit` and `illicit/violent` have no
 /// place in Spring AI's categories and are left out, as there).
 ///
+/// A successful answer without `results` (an error in its place among
+/// them) is a `NonTransientAiException` that names the call, the status,
+/// the content type and the size, never the body: no verdict is no
+/// verdict of "not flagged".
+///
 /// A call is tried again by [retryTemplate]. There is no observation:
 /// Spring AI has none for moderation.
 ///
 /// Spring AI (Java): `OpenAiModerationModel` (whose SDK client retries by
-/// itself; here the starter's `retryTemplate`).
+/// itself, and refuses an answer without `results`; here the starter's
+/// `retryTemplate`).
 final class OpenAiModerationModel implements ModerationModel {
   /// The model on the API client, with [defaultOptions] under every
   /// prompt's own; [retryTemplate] is `RetryUtils.defaultRetryTemplate`
@@ -47,12 +54,22 @@ final class OpenAiModerationModel implements ModerationModel {
         _ => defaultModel,
       },
     );
-    final response = await RetryUtils.execute(
+    final (response, results) = await RetryUtils.execute(
       retryTemplate,
-      () => _api.moderations(body),
+      () async {
+        final answer = SuccessfulAnswer(
+          'The OpenAI moderation',
+          await _api.moderations(body),
+        );
+        final response = answer.body;
+        return (
+          response,
+          response.results ?? (throw answer.lacking('results')),
+        );
+      },
     );
     return ModerationResponse(
-      [for (final result in response.results) _result(result)],
+      [for (final result in results) _result(result)],
       id: response.id,
       model: response.model,
     );

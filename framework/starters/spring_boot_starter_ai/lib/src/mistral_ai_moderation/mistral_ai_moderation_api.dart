@@ -13,9 +13,10 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
   accept: [MediaType.applicationJson],
 )
 abstract interface class MistralAiModerationApi {
-  /// `POST /v1/moderations`: the verdict on the text.
+  /// `POST /v1/moderations`: the verdict on the text, with its status
+  /// and headers.
   @PostExchange('/v1/moderations')
-  Future<MistralAiModerationResponse> moderate(
+  Future<ResponseEntity<MistralAiModerationResponse>> moderate(
     @RequestBody() MistralAiModerationRequest request,
   );
 }

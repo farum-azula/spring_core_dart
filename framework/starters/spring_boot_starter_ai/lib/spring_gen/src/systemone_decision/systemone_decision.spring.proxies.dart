@@ -40,8 +40,8 @@ class _$SystemOneApiProxy with _i1.AdvisedWrapper implements _i2.SystemOneApi {
 
   /// listModels: no advice of its own found by the build
   @override
-  _i3.Future<_i5.SystemOneModelList> listModels() =>
-      this.aopInvoker.invokeAsync<_i5.SystemOneModelList>(
+  _i3.Future<_i4.ResponseEntity<_i5.SystemOneModelList>> listModels() =>
+      this.aopInvoker.invokeAsync<_i4.ResponseEntity<_i5.SystemOneModelList>>(
         proxy: this,
         target: this._target,
         methodIndex: 1,

@@ -2,8 +2,9 @@
 // transport gets (messages, images, thinking sent back, tools, options,
 // think, format), the answer read back as message parts, a tool round
 // trip through a ChatClient, the provider's structured output, a streamed
-// answer of newline-delimited JSON cut anywhere, failures, the
-// properties, the pull of the model at startup and the build switches.
+// answer of newline-delimited JSON cut anywhere, failures (a successful
+// answer that carries an error or lacks its message), the properties,
+// the pull of the model at startup and the build switches.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -498,6 +499,70 @@ void main() {
     });
   });
 
+  test("a successful answer that carries Ollama's error fails the call as "
+      'an error line does, worth a retry; one without a message names the '
+      'status, the content type and the size, never the body', () async {
+    final failing = MockHttpTransport()
+      ..when(HttpMethod.post, _chat).respond(
+        200,
+        json: {'error': 'an error was encountered while running the model'},
+      );
+    await _runner(failing, [
+      'spring.ai.retry.max-attempts=1',
+      'spring.ai.retry.backoff.initial-interval=1ms',
+    ]).runAsync((context) async {
+      await expectLater(
+        context.getBean<OllamaChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<TransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'Ollama: an error was encountered while running the model',
+          ),
+        ),
+      );
+      expect(_posts(failing), hasLength(2));
+    });
+
+    final empty = MockHttpTransport()
+      ..when(HttpMethod.post, _chat).respond(
+        200,
+        json: const <String, Object?>{},
+        headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+      );
+    await _runner(empty).runAsync((context) async {
+      await expectLater(
+        context.getBean<OllamaChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'The Ollama chat answered 200 without message '
+                '(content type [application/json], 2 bytes)',
+          ),
+        ),
+      );
+      expect(_posts(empty), hasLength(1));
+    });
+    final marked = MockHttpTransport()
+      ..when(HttpMethod.post, _chat).respond(
+        200,
+        json: {'model': 'marker-7f3a', 'done': true},
+      );
+    await _runner(marked).runAsync((context) async {
+      await expectLater(
+        context.getBean<OllamaChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('without message'), isNot(contains('marker'))),
+          ),
+        ),
+      );
+    });
+  });
+
   test("the properties: Ollama's cloud with a key, the chat options, think "
       'as a level or on or off; nothing pulled by default', () async {
     const cloud = 'https://ollama.com';
@@ -763,6 +828,32 @@ void main() {
           });
     },
   );
+
+  test('a model list without models fails the startup naming the status, '
+      'the content type and the size, never the body: no list is not a '
+      'missing model to pull', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.get, '$_base/api/tags').respond(
+        200,
+        json: {'error': 'marker-7f3a'},
+        headers: {'Content-Type': 'application/json', 'Content-Length': '23'},
+      );
+    await _runner(server, [
+      'spring.ai.ollama.init.pull-model-strategy=when-missing',
+    ]).runAsync((context) async {
+      expect(
+        '${context.startupFailure}',
+        allOf(
+          contains(
+            'The Ollama model list answered 200 without models '
+            '(content type [application/json], 23 bytes)',
+          ),
+          isNot(contains('marker')),
+        ),
+      );
+      expect(_posts(server), isEmpty);
+    });
+  });
 
   test('a pull that fails fails the startup', () async {
     final server = MockHttpTransport()

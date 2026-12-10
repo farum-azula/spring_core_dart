@@ -31,6 +31,12 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// Stop sequences, `topK` and the penalties are not sent: the Responses
 /// API has none of them (a warning is logged once).
 ///
+/// A `failed` answer, or a successful one that carries an `error`, fails
+/// the call with its error; one without `output` is a
+/// `NonTransientAiException` that names the call, the status, the content
+/// type and the size, never the body; one whose output is empty is logged
+/// as a warning and is one generation without parts, as Spring AI maps it.
+///
 /// A call is tried again by [retryTemplate]; a stream is not. Each call
 /// and each listen of a stream is an observation
 /// (`gen_ai.client.operation`) of the registry the model is given.
@@ -73,17 +79,25 @@ final class OpenAiResponsesChatModel implements ChatModel {
   bool _warnedUnsent = false;
 
   @override
-  Future<ChatResponse> call(Prompt prompt) =>
-      _observations.call(prompt, defaultOptions, () async {
-        final body = request(prompt);
-        final headers = _headers(prompt);
-        return openAiResponsesResponse(
-          await RetryUtils.execute(
-            retryTemplate,
-            () => _api.responses(body, headers: headers),
-          ),
+  Future<ChatResponse> call(Prompt prompt) => _observations.call(
+    prompt,
+    defaultOptions,
+    () async {
+      final body = request(prompt);
+      final headers = _headers(prompt);
+      final response = await RetryUtils.execute(
+        retryTemplate,
+        () async =>
+            openAiResponsesAnswer(await _api.responses(body, headers: headers)),
+      );
+      if (response.output case []) {
+        _log.warning(
+          'No output returned for the OpenAI response of ${body.model}',
         );
-      });
+      }
+      return openAiResponsesResponse(response);
+    },
+  );
 
   @override
   Stream<ChatResponse> stream(Prompt prompt) => _observations.stream(

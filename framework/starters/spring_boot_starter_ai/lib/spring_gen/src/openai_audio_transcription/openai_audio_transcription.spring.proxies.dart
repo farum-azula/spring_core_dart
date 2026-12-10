@@ -29,7 +29,7 @@ class _$OpenAiAudioTranscriptionApiProxy
 
   /// transcriptions: no advice of its own found by the build
   @override
-  _i3.Future<String> transcriptions(
+  _i3.Future<_i4.ResponseEntity<String>> transcriptions(
     _i4.MultipartFile file,
     String model, {
     String? responseFormat,
@@ -41,7 +41,7 @@ class _$OpenAiAudioTranscriptionApiProxy
     String? chunkingStrategy,
     List<String>? knownSpeakerNames,
     List<String>? knownSpeakerReferences,
-  }) => this.aopInvoker.invokeAsync<String>(
+  }) => this.aopInvoker.invokeAsync<_i4.ResponseEntity<String>>(
     proxy: this,
     target: this._target,
     methodIndex: 0,

@@ -60,10 +60,10 @@ class _$OpenAiApiProxy with _i1.AdvisedWrapper implements _i2.OpenAiApi {
 
   /// responses: no advice of its own found by the build
   @override
-  _i3.Future<_i6.OpenAiResponse> responses(
+  _i3.Future<_i4.ResponseEntity<_i6.OpenAiResponse>> responses(
     _i6.OpenAiResponsesRequest request, {
     Map<String, String> headers = const {},
-  }) => this.aopInvoker.invokeAsync<_i6.OpenAiResponse>(
+  }) => this.aopInvoker.invokeAsync<_i4.ResponseEntity<_i6.OpenAiResponse>>(
     proxy: this,
     target: this._target,
     methodIndex: 2,

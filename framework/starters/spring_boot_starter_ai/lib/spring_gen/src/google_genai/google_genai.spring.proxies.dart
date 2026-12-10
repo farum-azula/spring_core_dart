@@ -29,29 +29,30 @@ class _$GoogleGenAiApiProxy
 
   /// createInteraction: no advice of its own found by the build
   @override
-  _i3.Future<_i4.GoogleGenAiInteraction> createInteraction(
-    _i4.GoogleGenAiInteractionRequest request,
-  ) => this.aopInvoker.invokeAsync<_i4.GoogleGenAiInteraction>(
-    proxy: this,
-    target: this._target,
-    methodIndex: 0,
-    arguments: [request],
-    original: (args) => this._target.createInteraction(
-      (args[0] as _i4.GoogleGenAiInteractionRequest),
-    ),
-  );
+  _i3.Future<_i4.ResponseEntity<_i5.GoogleGenAiInteraction>> createInteraction(
+    _i5.GoogleGenAiInteractionRequest request,
+  ) => this.aopInvoker
+      .invokeAsync<_i4.ResponseEntity<_i5.GoogleGenAiInteraction>>(
+        proxy: this,
+        target: this._target,
+        methodIndex: 0,
+        arguments: [request],
+        original: (args) => this._target.createInteraction(
+          (args[0] as _i5.GoogleGenAiInteractionRequest),
+        ),
+      );
 
   /// streamInteraction: no advice of its own found by the build
   @override
-  _i5.EventStream<String> streamInteraction(
-    _i4.GoogleGenAiInteractionRequest request,
+  _i4.EventStream<String> streamInteraction(
+    _i5.GoogleGenAiInteractionRequest request,
   ) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
     methodIndex: 1,
     arguments: [request],
     original: (args) => this._target.streamInteraction(
-      (args[0] as _i4.GoogleGenAiInteractionRequest),
+      (args[0] as _i5.GoogleGenAiInteractionRequest),
     ),
-  ) as _i5.EventStream<String>);
+  ) as _i4.EventStream<String>);
 }

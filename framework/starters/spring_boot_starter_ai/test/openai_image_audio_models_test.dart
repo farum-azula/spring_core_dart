@@ -2,7 +2,8 @@
 // /images/generations (a URL or base64 image, the revised prompt, the
 // size of width and height), /audio/transcriptions (a multipart upload,
 // a JSON or a text answer, a stream of events), /audio/speech (the audio
-// bytes, a stream of them), missing models, the build switches.
+// bytes, a stream of them), missing models, a successful answer that is
+// no transcription or no audio, the build switches.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -245,6 +246,93 @@ void main() {
       });
     });
 
+    test('a successful answer that is no transcription fails naming the '
+        'status, the content type and the size, never the body: a JSON one '
+        'without text, a page in either format, JSON for a transcript', () {
+      final server = MockHttpTransport()
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: const <String, Object?>{},
+          headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'error': {'message': 'quota'},
+          },
+          headers: {'Content-Type': 'application/json', 'Content-Length': '29'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          body: '<html><body>Sign in to the network</body></html>',
+          headers: {'Content-Type': 'text/html; charset=utf-8'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          body: '<html><body>Sign in to the network</body></html>',
+          headers: {'Content-Type': 'text/html; charset=utf-8'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'error': {'message': 'quota'},
+          },
+        );
+      return _runner(
+        springBootStarterAiOpenAiAudioTranscriptionAutoConfiguration,
+        server,
+        ['spring.ai.openai.audio.transcription.model=gpt-4o-transcribe'],
+      ).runAsync((context) async {
+        final model = context.getBean<OpenAiAudioTranscriptionModel>();
+        const json = OpenAiAudioTranscriptionOptions(
+          responseFormat: OpenAiAudioTranscriptionResponseFormat.json,
+        );
+        Matcher fails(String message) => throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            message,
+          ),
+        );
+        await expectLater(
+          model.call(AudioTranscriptionPrompt(audio, options: json)),
+          fails(
+            'The OpenAI transcription answered 200 without text '
+            '(content type [application/json], 2 bytes)',
+          ),
+        );
+        await expectLater(
+          model.call(AudioTranscriptionPrompt(audio, options: json)),
+          fails(
+            'The OpenAI transcription answered 200 without text '
+            '(content type [application/json], 29 bytes)',
+          ),
+        );
+        await expectLater(
+          model.call(AudioTranscriptionPrompt(audio, options: json)),
+          fails(
+            'The OpenAI transcription answered 200 without a JSON '
+            'transcription (content type [text/html; charset=utf-8])',
+          ),
+        );
+        await expectLater(
+          model.transcribe(audio),
+          fails(
+            'The OpenAI transcription answered 200 without a transcript '
+            '(content type [text/html; charset=utf-8])',
+          ),
+        );
+        await expectLater(
+          model.transcribe(audio),
+          fails(
+            'The OpenAI transcription answered 200 without a transcript '
+            '(content type [application/json])',
+          ),
+        );
+        expect(server.requests, hasLength(5));
+      });
+    });
+
     test('a stream: the text deltas as they come, then the done event with '
         'the usage', () async {
       final server = MockHttpTransport()
@@ -371,6 +459,64 @@ void main() {
           [3],
         ]);
         expect(jsonBody(server.lastRequest)['stream_format'], 'audio');
+      });
+    });
+
+    test('a successful answer without audio fails naming the status, the '
+        'content type and the size, never the body: JSON, a page or no '
+        'bytes', () async {
+      final server = MockHttpTransport()
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'error': {'message': 'quota'},
+          },
+          headers: {'Content-Type': 'application/json', 'Content-Length': '29'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          body: '<html><body>Sign in to the network</body></html>',
+          headers: {'Content-Type': 'text/html; charset=utf-8'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          headers: {'Content-Type': 'audio/mpeg', 'Content-Length': '0'},
+        );
+      await _runner(
+        springBootStarterAiOpenAiAudioSpeechAutoConfiguration,
+        server,
+        ['spring.ai.openai.audio.speech.model=gpt-4o-mini-tts'],
+      ).runAsync((context) async {
+        final model = context.getBean<TextToSpeechModel>();
+        Matcher fails(String message) => throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            message,
+          ),
+        );
+        await expectLater(
+          model.speak('Hello'),
+          fails(
+            'The OpenAI speech answered 200 without audio '
+            '(content type [application/json], 29 bytes)',
+          ),
+        );
+        await expectLater(
+          model.speak('Hello'),
+          fails(
+            'The OpenAI speech answered 200 without audio '
+            '(content type [text/html; charset=utf-8])',
+          ),
+        );
+        await expectLater(
+          model.speak('Hello'),
+          fails(
+            'The OpenAI speech answered 200 without audio '
+            '(content type [audio/mpeg], 0 bytes)',
+          ),
+        );
+        expect(server.requests, hasLength(3));
       });
     });
 

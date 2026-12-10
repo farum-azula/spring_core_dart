@@ -12,9 +12,10 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
   accept: [MediaType.applicationJson],
 )
 abstract interface class OllamaModelsApi {
-  /// `GET /api/tags`: the models Ollama has.
+  /// `GET /api/tags`: the models Ollama has, with the answer's status and
+  /// headers.
   @GetExchange('/api/tags')
-  Future<OllamaListModelResponse> listModels();
+  Future<ResponseEntity<OllamaListModelResponse>> listModels();
 
   /// `POST /api/pull`: the download of a model, its progress as
   /// newline-delimited JSON (one `OllamaProgressResponse` a line), read

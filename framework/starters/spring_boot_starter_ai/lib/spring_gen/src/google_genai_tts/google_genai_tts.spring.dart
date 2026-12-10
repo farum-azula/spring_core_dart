@@ -19,7 +19,7 @@ import 'package:spring_boot_starter_ai/src/audio/text_to_speech_model_observatio
 import 'package:spring_boot_starter_ai/src/autoconfigure/api_key_startup.dart'
     as _i11;
 import 'package:spring_boot_starter_ai/src/google_genai_generate_content/generate_content_messages.dart'
-    as _i4;
+    as _i5;
 import 'package:spring_boot_starter_ai/src/google_genai_tts/google_genai_tts_api.dart'
     as _i2;
 import 'package:spring_boot_starter_ai/src/google_genai_tts/google_genai_tts_configuration.dart'
@@ -32,7 +32,7 @@ import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i10;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
     as _i9;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i5;
+    as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
     as _i12;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
@@ -49,20 +49,19 @@ class _$GoogleGenAiTextToSpeechApiHttpService
     implements _i2.GoogleGenAiTextToSpeechApi {
   _$GoogleGenAiTextToSpeechApiHttpService(this._rest);
 
-  final _i5.RestClient _rest;
+  final _i4.RestClient _rest;
 
   @override
-  _i3.Future<_i4.GeminiGenerateContentResponse> generateContent(
-    String model,
-    _i4.GeminiGenerateContentRequest request,
-  ) => _rest
-      .post()
-      .uri(r'/models/{model}:generateContent', {r'model': model})
-      .accept(r'application/json')
-      .contentType(r'application/json')
-      .body(request)
-      .retrieve()
-      .body<_i4.GeminiGenerateContentResponse>();
+  _i3.Future<_i4.ResponseEntity<_i5.GeminiGenerateContentResponse>>
+  generateContent(String model, _i5.GeminiGenerateContentRequest request) =>
+      _rest
+          .post()
+          .uri(r'/models/{model}:generateContent', {r'model': model})
+          .accept(r'application/json')
+          .contentType(r'application/json')
+          .body(request)
+          .retrieve()
+          .toEntity<_i5.GeminiGenerateContentResponse>();
 }
 
 /// `GoogleGenAiTextToSpeechConfiguration` whose `@Bean` methods return the
@@ -260,7 +259,7 @@ const _$target5 = _i1.AopTarget(
   r'GoogleGenAiTextToSpeechApi',
   types: [r'GoogleGenAiTextToSpeechApi'],
   annotations: [
-    _i5.HttpExchange.of(
+    _i4.HttpExchange.of(
       contentType: r'application/json',
       accept: [r'application/json'],
     ),
@@ -278,7 +277,7 @@ _i1.BeanModule get $googleGenAiTextToSpeechBeans => _i1.BeanModule(
       create: (r) => _$GoogleGenAiTextToSpeechConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i5.ImportHttpServices(
+        _i4.ImportHttpServices(
           group: r'google-genai-tts',
           types: [_i2.GoogleGenAiTextToSpeechApi],
         ),
@@ -600,10 +599,10 @@ _i1.BeanModule get $googleGenAiTextToSpeechBeans => _i1.BeanModule(
       name: r'googleGenAiTextToSpeechApi',
       source: r'package:spring_boot_starter_ai/src/google_genai_tts/google_genai_tts_api.dart#GoogleGenAiTextToSpeechApi',
       create: (r) => _$GoogleGenAiTextToSpeechApiHttpService(
-        r.dependency<_i5.HttpServiceGroups>().restClient(r'google-genai-tts'),
+        r.dependency<_i4.HttpServiceGroups>().restClient(r'google-genai-tts'),
       ),
       annotations: const [
-        _i5.HttpExchange.of(
+        _i4.HttpExchange.of(
           contentType: r'application/json',
           accept: [r'application/json'],
         ),
@@ -617,10 +616,10 @@ _i1.BeanModule get $googleGenAiTextToSpeechBeans => _i1.BeanModule(
             parameterTypes: [r'String', r'GeminiGenerateContentRequest'],
             parameterNames: [r'model', r'request'],
             parameterAnnotations: [
-              [_i5.PathVariable()],
-              [_i5.RequestBody()],
+              [_i4.PathVariable()],
+              [_i4.RequestBody()],
             ],
-            annotations: [_i5.PostExchange(r'/models/{model}:generateContent')],
+            annotations: [_i4.PostExchange(r'/models/{model}:generateContent')],
             annotationTypes: [r'PostExchange'],
           ),
         ],
@@ -630,11 +629,11 @@ _i1.BeanModule get $googleGenAiTextToSpeechBeans => _i1.BeanModule(
         ),
       ),
     ),
-    _i1.BeanDefinition<_i5.HttpServiceGroup>(
+    _i1.BeanDefinition<_i4.HttpServiceGroup>(
       name: r'httpServiceGroup.google-genai-tts#googleGenAiTextToSpeechBeans.GoogleGenAiTextToSpeechConfiguration',
       source: r'package:spring_boot_starter_restclient#HttpServiceGroup.google-genai-tts',
-      types: const [_i5.HttpServiceGroup],
-      create: (r) => const _i5.HttpServiceGroup(
+      types: const [_i4.HttpServiceGroup],
+      create: (r) => const _i4.HttpServiceGroup(
         r'google-genai-tts',
         types: [_i2.GoogleGenAiTextToSpeechApi],
       ),

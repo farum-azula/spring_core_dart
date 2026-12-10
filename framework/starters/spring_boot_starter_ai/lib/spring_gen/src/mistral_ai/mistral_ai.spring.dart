@@ -25,14 +25,14 @@ import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_chat_model.dart
 import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_configuration.dart'
     as _i6;
 import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_messages.dart'
-    as _i4;
+    as _i5;
 import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_properties.dart'
     as _i8;
 import 'package:spring_boot_starter_ai/src/model/api_key.dart' as _i10;
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
     as _i9;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i5;
+    as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
     as _i12;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
@@ -48,11 +48,11 @@ part 'mistral_ai.spring.proxies.dart';
 class _$MistralAiApiHttpService implements _i2.MistralAiApi {
   _$MistralAiApiHttpService(this._rest);
 
-  final _i5.RestClient _rest;
+  final _i4.RestClient _rest;
 
   @override
-  _i3.Future<_i4.MistralAiChatCompletion> chatCompletions(
-    _i4.MistralAiChatRequest request,
+  _i3.Future<_i4.ResponseEntity<_i5.MistralAiChatCompletion>> chatCompletions(
+    _i5.MistralAiChatRequest request,
   ) => _rest
       .post()
       .uri(r'/v1/chat/completions')
@@ -60,11 +60,11 @@ class _$MistralAiApiHttpService implements _i2.MistralAiApi {
       .contentType(r'application/json')
       .body(request)
       .retrieve()
-      .body<_i4.MistralAiChatCompletion>();
+      .toEntity<_i5.MistralAiChatCompletion>();
 
   @override
-  _i5.EventStream<String> streamChatCompletions(
-    _i4.MistralAiChatRequest request,
+  _i4.EventStream<String> streamChatCompletions(
+    _i5.MistralAiChatRequest request,
   ) => _rest
       .post()
       .uri(r'/v1/chat/completions')
@@ -254,7 +254,7 @@ const _$target5 = _i1.AopTarget(
   r'MistralAiApi',
   types: [r'MistralAiApi'],
   annotations: [
-    _i5.HttpExchange.of(
+    _i4.HttpExchange.of(
       contentType: r'application/json',
       accept: [r'application/json'],
     ),
@@ -272,7 +272,7 @@ _i1.BeanModule get $mistralAiBeans => _i1.BeanModule(
       create: (r) => _$MistralAiConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i5.ImportHttpServices(group: r'mistral-ai', types: [_i2.MistralAiApi]),
+        _i4.ImportHttpServices(group: r'mistral-ai', types: [_i2.MistralAiApi]),
       ],
     ),
     _i1.BeanDefinition<_i7.RestClientHttpServiceGroupConfigurer>(
@@ -479,10 +479,10 @@ _i1.BeanModule get $mistralAiBeans => _i1.BeanModule(
       name: r'mistralAiApi',
       source: r'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_api.dart#MistralAiApi',
       create: (r) => _$MistralAiApiHttpService(
-        r.dependency<_i5.HttpServiceGroups>().restClient(r'mistral-ai'),
+        r.dependency<_i4.HttpServiceGroups>().restClient(r'mistral-ai'),
       ),
       annotations: const [
-        _i5.HttpExchange.of(
+        _i4.HttpExchange.of(
           contentType: r'application/json',
           accept: [r'application/json'],
         ),
@@ -496,9 +496,9 @@ _i1.BeanModule get $mistralAiBeans => _i1.BeanModule(
             parameterTypes: [r'MistralAiChatRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i5.RequestBody()],
+              [_i4.RequestBody()],
             ],
-            annotations: [_i5.PostExchange(r'/v1/chat/completions')],
+            annotations: [_i4.PostExchange(r'/v1/chat/completions')],
             annotationTypes: [r'PostExchange'],
           ),
           _i1.MethodSignature.of(
@@ -508,10 +508,10 @@ _i1.BeanModule get $mistralAiBeans => _i1.BeanModule(
             parameterTypes: [r'MistralAiChatRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i5.RequestBody()],
+              [_i4.RequestBody()],
             ],
             annotations: [
-              _i5.PostExchange.of(
+              _i4.PostExchange.of(
                 url: r'/v1/chat/completions',
                 accept: [r'text/event-stream'],
               ),
@@ -523,14 +523,14 @@ _i1.BeanModule get $mistralAiBeans => _i1.BeanModule(
             _$MistralAiApiProxy((target as _i2.MistralAiApi), invoker),
       ),
     ),
-    _i1.BeanDefinition<_i5.HttpServiceGroup>(
+    _i1.BeanDefinition<_i4.HttpServiceGroup>(
       name:
           r'httpServiceGroup.mistral-ai#mistralAiBeans.MistralAiConfiguration',
       source:
           r'package:spring_boot_starter_restclient#HttpServiceGroup.mistral-ai',
-      types: const [_i5.HttpServiceGroup],
+      types: const [_i4.HttpServiceGroup],
       create: (r) =>
-          const _i5.HttpServiceGroup(r'mistral-ai', types: [_i2.MistralAiApi]),
+          const _i4.HttpServiceGroup(r'mistral-ai', types: [_i2.MistralAiApi]),
     ),
   ],
   introspections: [

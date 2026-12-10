@@ -22,6 +22,13 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// usage the tokens. [stream] gives the whole text as one response, as
 /// in Spring AI.
 ///
+/// A prompt Google blocked (`promptFeedback.blockReason`, no candidates)
+/// is an empty text, as Spring AI reads it (Google's SDK's `text()` is
+/// `null`); a successful answer without `candidates` for any other reason
+/// (an error in their place among them) is a `NonTransientAiException`
+/// that names the call, the status, the content type and the size, never
+/// the body.
+///
 /// A call is tried again by [retryTemplate] and observed
 /// (`gen_ai.client.operation`) in the registry the model is given.
 ///
@@ -73,7 +80,10 @@ final class GoogleGenAiTranscriptionModel extends TranscriptionModel {
       final model = geminiModelPath(options.model!);
       final response = await RetryUtils.execute(
         retryTemplate,
-        () => _api.generateContent(model, body),
+        () async => geminiAnswer(
+          await _api.generateContent(model, body),
+          'The Gemini transcription',
+        ),
       );
       return AudioTranscriptionResponse(
         geminiText(response) ?? '',

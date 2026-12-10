@@ -14,9 +14,10 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
   accept: [MediaType.applicationJson],
 )
 abstract interface class OpenAiModerationApi {
-  /// `POST /moderations`: the verdict on the text.
+  /// `POST /moderations`: the verdict on the text, with its status and
+  /// headers.
   @PostExchange('/moderations')
-  Future<OpenAiModerationResponse> moderations(
+  Future<ResponseEntity<OpenAiModerationResponse>> moderations(
     @RequestBody() OpenAiModerationRequest request,
   );
 }

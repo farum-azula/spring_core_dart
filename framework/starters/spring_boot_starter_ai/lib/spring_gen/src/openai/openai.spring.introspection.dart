@@ -346,21 +346,23 @@ Object? _$get129(_i1.OpenAiChatCompletion object) => object.model;
 Object? _$get130(_i1.OpenAiChatCompletion object) => object.choices;
 Object? _$get131(_i1.OpenAiChatCompletion object) => object.usage;
 Object? _$get132(_i1.OpenAiChatCompletion object) => object.serviceTier;
-_i1.OpenAiChatCompletion _$create133(
+Object? _$get133(_i1.OpenAiChatCompletion object) => object.error;
+_i1.OpenAiChatCompletion _$create134(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.OpenAiChatCompletion(
   id: named.argumentOr(#id, null),
   model: named.argumentOr(#model, null),
-  choices: named.argumentOr(#choices, const <_i1.OpenAiChoice>[]),
+  choices: named.argumentOr(#choices, null),
   usage: named.argumentOr(#usage, null),
   serviceTier: named.argumentOr(#serviceTier, null),
+  error: named.argumentOr(#error, null),
 );
-Object? _$get134(_i1.OpenAiChoice object) => object.index;
-Object? _$get135(_i1.OpenAiChoice object) => object.message;
-Object? _$get136(_i1.OpenAiChoice object) => object.finishReason;
-Object? _$get137(_i1.OpenAiChoice object) => object.logprobs;
-_i1.OpenAiChoice _$create138(
+Object? _$get135(_i1.OpenAiChoice object) => object.index;
+Object? _$get136(_i1.OpenAiChoice object) => object.message;
+Object? _$get137(_i1.OpenAiChoice object) => object.finishReason;
+Object? _$get138(_i1.OpenAiChoice object) => object.logprobs;
+_i1.OpenAiChoice _$create139(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.OpenAiChoice(
@@ -369,17 +371,17 @@ _i1.OpenAiChoice _$create138(
   finishReason: named.argumentOr(#finishReason, null),
   logprobs: named.argumentOr(#logprobs, null),
 );
-Object? _$get139(_i2.OpenAiResponsesStreamEvent object) => object.type;
-Object? _$get140(_i2.OpenAiResponsesStreamEvent object) => object.response;
-Object? _$get141(_i2.OpenAiResponsesStreamEvent object) => object.outputIndex;
-Object? _$get142(_i2.OpenAiResponsesStreamEvent object) => object.itemId;
-Object? _$get143(_i2.OpenAiResponsesStreamEvent object) => object.summaryIndex;
-Object? _$get144(_i2.OpenAiResponsesStreamEvent object) => object.item;
-Object? _$get145(_i2.OpenAiResponsesStreamEvent object) => object.delta;
-Object? _$get146(_i2.OpenAiResponsesStreamEvent object) => object.arguments;
-Object? _$get147(_i2.OpenAiResponsesStreamEvent object) => object.code;
-Object? _$get148(_i2.OpenAiResponsesStreamEvent object) => object.message;
-_i2.OpenAiResponsesStreamEvent _$create149(
+Object? _$get140(_i2.OpenAiResponsesStreamEvent object) => object.type;
+Object? _$get141(_i2.OpenAiResponsesStreamEvent object) => object.response;
+Object? _$get142(_i2.OpenAiResponsesStreamEvent object) => object.outputIndex;
+Object? _$get143(_i2.OpenAiResponsesStreamEvent object) => object.itemId;
+Object? _$get144(_i2.OpenAiResponsesStreamEvent object) => object.summaryIndex;
+Object? _$get145(_i2.OpenAiResponsesStreamEvent object) => object.item;
+Object? _$get146(_i2.OpenAiResponsesStreamEvent object) => object.delta;
+Object? _$get147(_i2.OpenAiResponsesStreamEvent object) => object.arguments;
+Object? _$get148(_i2.OpenAiResponsesStreamEvent object) => object.code;
+Object? _$get149(_i2.OpenAiResponsesStreamEvent object) => object.message;
+_i2.OpenAiResponsesStreamEvent _$create150(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponsesStreamEvent(
@@ -394,38 +396,38 @@ _i2.OpenAiResponsesStreamEvent _$create149(
   code: named.argumentOr(#code, null),
   message: named.argumentOr(#message, null),
 );
-Object? _$get150(_i2.OpenAiResponse object) => object.id;
-Object? _$get151(_i2.OpenAiResponse object) => object.model;
-Object? _$get152(_i2.OpenAiResponse object) => object.status;
-Object? _$get153(_i2.OpenAiResponse object) => object.output;
-Object? _$get154(_i2.OpenAiResponse object) => object.usage;
-Object? _$get155(_i2.OpenAiResponse object) => object.incompleteDetails;
-Object? _$get156(_i2.OpenAiResponse object) => object.error;
-_i2.OpenAiResponse _$create157(
+Object? _$get151(_i2.OpenAiResponse object) => object.id;
+Object? _$get152(_i2.OpenAiResponse object) => object.model;
+Object? _$get153(_i2.OpenAiResponse object) => object.status;
+Object? _$get154(_i2.OpenAiResponse object) => object.output;
+Object? _$get155(_i2.OpenAiResponse object) => object.usage;
+Object? _$get156(_i2.OpenAiResponse object) => object.incompleteDetails;
+Object? _$get157(_i2.OpenAiResponse object) => object.error;
+_i2.OpenAiResponse _$create158(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponse(
   id: named.argumentOr(#id, null),
   model: named.argumentOr(#model, null),
   status: named.argumentOr(#status, null),
-  output: named.argumentOr(#output, const <_i2.OpenAiResponsesOutputItem>[]),
+  output: named.argumentOr(#output, null),
   usage: named.argumentOr(#usage, null),
   incompleteDetails: named.argumentOr(#incompleteDetails, null),
   error: named.argumentOr(#error, null),
 );
-Object? _$get158(_i2.OpenAiResponsesOutputItem object) => object.type;
-Object? _$get159(_i2.OpenAiResponsesOutputItem object) => object.id;
-Object? _$get160(_i2.OpenAiResponsesOutputItem object) => object.status;
-Object? _$get161(_i2.OpenAiResponsesOutputItem object) => object.role;
-Object? _$get162(_i2.OpenAiResponsesOutputItem object) => object.content;
-Object? _$get163(_i2.OpenAiResponsesOutputItem object) => object.summary;
-Object? _$get164(_i2.OpenAiResponsesOutputItem object) =>
+Object? _$get159(_i2.OpenAiResponsesOutputItem object) => object.type;
+Object? _$get160(_i2.OpenAiResponsesOutputItem object) => object.id;
+Object? _$get161(_i2.OpenAiResponsesOutputItem object) => object.status;
+Object? _$get162(_i2.OpenAiResponsesOutputItem object) => object.role;
+Object? _$get163(_i2.OpenAiResponsesOutputItem object) => object.content;
+Object? _$get164(_i2.OpenAiResponsesOutputItem object) => object.summary;
+Object? _$get165(_i2.OpenAiResponsesOutputItem object) =>
     object.encryptedContent;
-Object? _$get165(_i2.OpenAiResponsesOutputItem object) => object.callId;
-Object? _$get166(_i2.OpenAiResponsesOutputItem object) => object.name;
-Object? _$get167(_i2.OpenAiResponsesOutputItem object) => object.arguments;
-Object? _$get168(_i2.OpenAiResponsesOutputItem object) => object.extra;
-_i2.OpenAiResponsesOutputItem _$create169(
+Object? _$get166(_i2.OpenAiResponsesOutputItem object) => object.callId;
+Object? _$get167(_i2.OpenAiResponsesOutputItem object) => object.name;
+Object? _$get168(_i2.OpenAiResponsesOutputItem object) => object.arguments;
+Object? _$get169(_i2.OpenAiResponsesOutputItem object) => object.extra;
+_i2.OpenAiResponsesOutputItem _$create170(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponsesOutputItem(
@@ -441,16 +443,16 @@ _i2.OpenAiResponsesOutputItem _$create169(
   arguments: named.argumentOr(#arguments, null),
   extra: named.argumentOr(#extra, const <String, Object?>{}),
 );
-Object? _$get170(_i2.OpenAiResponsesContent object) => object.type;
-Object? _$get171(_i2.OpenAiResponsesContent object) => object.text;
-Object? _$get172(_i2.OpenAiResponsesContent object) => object.refusal;
-Object? _$get173(_i2.OpenAiResponsesContent object) => object.imageUrl;
-Object? _$get174(_i2.OpenAiResponsesContent object) => object.detail;
-Object? _$get175(_i2.OpenAiResponsesContent object) => object.fileUrl;
-Object? _$get176(_i2.OpenAiResponsesContent object) => object.fileData;
-Object? _$get177(_i2.OpenAiResponsesContent object) => object.filename;
-Object? _$get178(_i2.OpenAiResponsesContent object) => object.extra;
-_i2.OpenAiResponsesContent _$create179(
+Object? _$get171(_i2.OpenAiResponsesContent object) => object.type;
+Object? _$get172(_i2.OpenAiResponsesContent object) => object.text;
+Object? _$get173(_i2.OpenAiResponsesContent object) => object.refusal;
+Object? _$get174(_i2.OpenAiResponsesContent object) => object.imageUrl;
+Object? _$get175(_i2.OpenAiResponsesContent object) => object.detail;
+Object? _$get176(_i2.OpenAiResponsesContent object) => object.fileUrl;
+Object? _$get177(_i2.OpenAiResponsesContent object) => object.fileData;
+Object? _$get178(_i2.OpenAiResponsesContent object) => object.filename;
+Object? _$get179(_i2.OpenAiResponsesContent object) => object.extra;
+_i2.OpenAiResponsesContent _$create180(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponsesContent(
@@ -464,12 +466,12 @@ _i2.OpenAiResponsesContent _$create179(
   filename: named.argumentOr(#filename, null),
   extra: named.argumentOr(#extra, const <String, Object?>{}),
 );
-Object? _$get180(_i2.OpenAiResponsesUsage object) => object.inputTokens;
-Object? _$get181(_i2.OpenAiResponsesUsage object) => object.outputTokens;
-Object? _$get182(_i2.OpenAiResponsesUsage object) => object.totalTokens;
-Object? _$get183(_i2.OpenAiResponsesUsage object) => object.inputTokensDetails;
-Object? _$get184(_i2.OpenAiResponsesUsage object) => object.outputTokensDetails;
-_i2.OpenAiResponsesUsage _$create185(
+Object? _$get181(_i2.OpenAiResponsesUsage object) => object.inputTokens;
+Object? _$get182(_i2.OpenAiResponsesUsage object) => object.outputTokens;
+Object? _$get183(_i2.OpenAiResponsesUsage object) => object.totalTokens;
+Object? _$get184(_i2.OpenAiResponsesUsage object) => object.inputTokensDetails;
+Object? _$get185(_i2.OpenAiResponsesUsage object) => object.outputTokensDetails;
+_i2.OpenAiResponsesUsage _$create186(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponsesUsage(
@@ -479,33 +481,33 @@ _i2.OpenAiResponsesUsage _$create185(
   inputTokensDetails: named.argumentOr(#inputTokensDetails, null),
   outputTokensDetails: named.argumentOr(#outputTokensDetails, null),
 );
-Object? _$get186(_i2.OpenAiIncompleteDetails object) => object.reason;
-_i2.OpenAiIncompleteDetails _$create187(
+Object? _$get187(_i2.OpenAiIncompleteDetails object) => object.reason;
+_i2.OpenAiIncompleteDetails _$create188(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiIncompleteDetails(reason: named.argumentOr(#reason, null));
-Object? _$get188(_i2.OpenAiResponsesRequest object) => object.model;
-Object? _$get189(_i2.OpenAiResponsesRequest object) => object.input;
-Object? _$get190(_i2.OpenAiResponsesRequest object) => object.instructions;
-Object? _$get191(_i2.OpenAiResponsesRequest object) => object.include;
-Object? _$get192(_i2.OpenAiResponsesRequest object) => object.maxOutputTokens;
-Object? _$get193(_i2.OpenAiResponsesRequest object) => object.temperature;
-Object? _$get194(_i2.OpenAiResponsesRequest object) => object.topP;
-Object? _$get195(_i2.OpenAiResponsesRequest object) => object.tools;
-Object? _$get196(_i2.OpenAiResponsesRequest object) => object.toolChoice;
-Object? _$get197(_i2.OpenAiResponsesRequest object) => object.parallelToolCalls;
-Object? _$get198(_i2.OpenAiResponsesRequest object) => object.maxToolCalls;
-Object? _$get199(_i2.OpenAiResponsesRequest object) => object.reasoning;
-Object? _$get200(_i2.OpenAiResponsesRequest object) => object.text;
-Object? _$get201(_i2.OpenAiResponsesRequest object) => object.truncation;
-Object? _$get202(_i2.OpenAiResponsesRequest object) => object.serviceTier;
-Object? _$get203(_i2.OpenAiResponsesRequest object) => object.promptCacheKey;
-Object? _$get204(_i2.OpenAiResponsesRequest object) => object.safetyIdentifier;
-Object? _$get205(_i2.OpenAiResponsesRequest object) => object.metadata;
-Object? _$get206(_i2.OpenAiResponsesRequest object) => object.store;
-Object? _$get207(_i2.OpenAiResponsesRequest object) => object.stream;
-Object? _$get208(_i2.OpenAiResponsesRequest object) => object.extra;
-_i2.OpenAiResponsesRequest _$create209(
+Object? _$get189(_i2.OpenAiResponsesRequest object) => object.model;
+Object? _$get190(_i2.OpenAiResponsesRequest object) => object.input;
+Object? _$get191(_i2.OpenAiResponsesRequest object) => object.instructions;
+Object? _$get192(_i2.OpenAiResponsesRequest object) => object.include;
+Object? _$get193(_i2.OpenAiResponsesRequest object) => object.maxOutputTokens;
+Object? _$get194(_i2.OpenAiResponsesRequest object) => object.temperature;
+Object? _$get195(_i2.OpenAiResponsesRequest object) => object.topP;
+Object? _$get196(_i2.OpenAiResponsesRequest object) => object.tools;
+Object? _$get197(_i2.OpenAiResponsesRequest object) => object.toolChoice;
+Object? _$get198(_i2.OpenAiResponsesRequest object) => object.parallelToolCalls;
+Object? _$get199(_i2.OpenAiResponsesRequest object) => object.maxToolCalls;
+Object? _$get200(_i2.OpenAiResponsesRequest object) => object.reasoning;
+Object? _$get201(_i2.OpenAiResponsesRequest object) => object.text;
+Object? _$get202(_i2.OpenAiResponsesRequest object) => object.truncation;
+Object? _$get203(_i2.OpenAiResponsesRequest object) => object.serviceTier;
+Object? _$get204(_i2.OpenAiResponsesRequest object) => object.promptCacheKey;
+Object? _$get205(_i2.OpenAiResponsesRequest object) => object.safetyIdentifier;
+Object? _$get206(_i2.OpenAiResponsesRequest object) => object.metadata;
+Object? _$get207(_i2.OpenAiResponsesRequest object) => object.store;
+Object? _$get208(_i2.OpenAiResponsesRequest object) => object.stream;
+Object? _$get209(_i2.OpenAiResponsesRequest object) => object.extra;
+_i2.OpenAiResponsesRequest _$create210(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponsesRequest(
@@ -531,16 +533,16 @@ _i2.OpenAiResponsesRequest _$create209(
   stream: named.argumentOr(#stream, null),
   extra: named.argumentOr(#extra, const <String, Object?>{}),
 );
-Object? _$get210(_i2.OpenAiResponsesInputItem object) => object.type;
-Object? _$get211(_i2.OpenAiResponsesInputItem object) => object.role;
-Object? _$get212(_i2.OpenAiResponsesInputItem object) => object.content;
-Object? _$get213(_i2.OpenAiResponsesInputItem object) => object.id;
-Object? _$get214(_i2.OpenAiResponsesInputItem object) => object.callId;
-Object? _$get215(_i2.OpenAiResponsesInputItem object) => object.name;
-Object? _$get216(_i2.OpenAiResponsesInputItem object) => object.arguments;
-Object? _$get217(_i2.OpenAiResponsesInputItem object) => object.output;
-Object? _$get218(_i2.OpenAiResponsesInputItem object) => object.extra;
-_i2.OpenAiResponsesInputItem _$create219(
+Object? _$get211(_i2.OpenAiResponsesInputItem object) => object.type;
+Object? _$get212(_i2.OpenAiResponsesInputItem object) => object.role;
+Object? _$get213(_i2.OpenAiResponsesInputItem object) => object.content;
+Object? _$get214(_i2.OpenAiResponsesInputItem object) => object.id;
+Object? _$get215(_i2.OpenAiResponsesInputItem object) => object.callId;
+Object? _$get216(_i2.OpenAiResponsesInputItem object) => object.name;
+Object? _$get217(_i2.OpenAiResponsesInputItem object) => object.arguments;
+Object? _$get218(_i2.OpenAiResponsesInputItem object) => object.output;
+Object? _$get219(_i2.OpenAiResponsesInputItem object) => object.extra;
+_i2.OpenAiResponsesInputItem _$create220(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponsesInputItem(
@@ -554,30 +556,30 @@ _i2.OpenAiResponsesInputItem _$create219(
   output: named.argumentOr(#output, null),
   extra: named.argumentOr(#extra, const <String, Object?>{}),
 );
-Object? _$get220(_i2.OpenAiReasoning object) => object.effort;
-Object? _$get221(_i2.OpenAiReasoning object) => object.summary;
-_i2.OpenAiReasoning _$create222(
+Object? _$get221(_i2.OpenAiReasoning object) => object.effort;
+Object? _$get222(_i2.OpenAiReasoning object) => object.summary;
+_i2.OpenAiReasoning _$create223(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiReasoning(
   effort: named.argumentOr(#effort, null),
   summary: named.argumentOr(#summary, null),
 );
-Object? _$get223(_i2.OpenAiResponsesText object) => object.format;
-Object? _$get224(_i2.OpenAiResponsesText object) => object.verbosity;
-_i2.OpenAiResponsesText _$create225(
+Object? _$get224(_i2.OpenAiResponsesText object) => object.format;
+Object? _$get225(_i2.OpenAiResponsesText object) => object.verbosity;
+_i2.OpenAiResponsesText _$create226(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponsesText(
   format: named.argumentOr(#format, null),
   verbosity: named.argumentOr(#verbosity, null),
 );
-Object? _$get226(_i2.OpenAiResponsesFormat object) => object.type;
-Object? _$get227(_i2.OpenAiResponsesFormat object) => object.name;
-Object? _$get228(_i2.OpenAiResponsesFormat object) => object.schema;
-Object? _$get229(_i2.OpenAiResponsesFormat object) => object.strict;
-Object? _$get230(_i2.OpenAiResponsesFormat object) => object.description;
-_i2.OpenAiResponsesFormat _$create231(
+Object? _$get227(_i2.OpenAiResponsesFormat object) => object.type;
+Object? _$get228(_i2.OpenAiResponsesFormat object) => object.name;
+Object? _$get229(_i2.OpenAiResponsesFormat object) => object.schema;
+Object? _$get230(_i2.OpenAiResponsesFormat object) => object.strict;
+Object? _$get231(_i2.OpenAiResponsesFormat object) => object.description;
+_i2.OpenAiResponsesFormat _$create232(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponsesFormat(
@@ -587,12 +589,12 @@ _i2.OpenAiResponsesFormat _$create231(
   strict: named.argumentOr(#strict, null),
   description: named.argumentOr(#description, null),
 );
-Object? _$get232(_i2.OpenAiResponsesTool object) => object.type;
-Object? _$get233(_i2.OpenAiResponsesTool object) => object.name;
-Object? _$get234(_i2.OpenAiResponsesTool object) => object.description;
-Object? _$get235(_i2.OpenAiResponsesTool object) => object.parameters;
-Object? _$get236(_i2.OpenAiResponsesTool object) => object.strict;
-_i2.OpenAiResponsesTool _$create237(
+Object? _$get233(_i2.OpenAiResponsesTool object) => object.type;
+Object? _$get234(_i2.OpenAiResponsesTool object) => object.name;
+Object? _$get235(_i2.OpenAiResponsesTool object) => object.description;
+Object? _$get236(_i2.OpenAiResponsesTool object) => object.parameters;
+Object? _$get237(_i2.OpenAiResponsesTool object) => object.strict;
+_i2.OpenAiResponsesTool _$create238(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i2.OpenAiResponsesTool(
@@ -2205,8 +2207,10 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
       ),
       _i3.IntrospectedProperty<_i1.OpenAiChatCompletion>(
         r'choices',
+        nullable: true,
         typeInfo: _i3.ListType<_i1.OpenAiChoice>(
           _i3.ClassType<_i1.OpenAiChoice>(),
+          nullable: true,
         ),
         get: _$get130,
       ),
@@ -2221,6 +2225,12 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get132,
+      ),
+      _i3.IntrospectedProperty<_i1.OpenAiChatCompletion>(
+        r'error',
+        nullable: true,
+        typeInfo: _i3.ClassType<_i1.OpenAiError>(nullable: true),
+        get: _$get133,
       ),
     ],
     annotations: [
@@ -2245,10 +2255,9 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           r'choices',
           type: _i3.ListType<_i1.OpenAiChoice>(
             _i3.ClassType<_i1.OpenAiChoice>(),
+            nullable: true,
           ),
           symbol: #choices,
-          hasDefaultValue: true,
-          defaultValue: <_i1.OpenAiChoice>[],
         ),
         _i3.IntrospectedParameter(
           r'usage',
@@ -2260,8 +2269,13 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           type: _i3.ClassType<String>(nullable: true),
           symbol: #serviceTier,
         ),
+        _i3.IntrospectedParameter(
+          r'error',
+          type: _i3.ClassType<_i1.OpenAiError>(nullable: true),
+          symbol: #error,
+        ),
       ],
-      create: _$create133,
+      create: _$create134,
     ),
   ),
   const _i3.Introspection<_i1.OpenAiChoice>(
@@ -2271,25 +2285,25 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
         r'index',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get134,
+        get: _$get135,
       ),
       _i3.IntrospectedProperty<_i1.OpenAiChoice>(
         r'message',
         typeInfo: _i3.ClassType<_i1.OpenAiMessage>(),
-        get: _$get135,
+        get: _$get136,
       ),
       _i3.IntrospectedProperty<_i1.OpenAiChoice>(
         r'finishReason',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get136,
+        get: _$get137,
       ),
       _i3.IntrospectedProperty<_i1.OpenAiChoice>(
         r'logprobs',
         type: Object,
         nullable: true,
         typeInfo: _i3.DynamicType(),
-        get: _$get137,
+        get: _$get138,
       ),
     ],
     annotations: [
@@ -2321,7 +2335,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           symbol: #logprobs,
         ),
       ],
-      create: _$create138,
+      create: _$create139,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponsesStreamEvent>(
@@ -2330,63 +2344,63 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'type',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get139,
+        get: _$get140,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'response',
         nullable: true,
         typeInfo: _i3.ClassType<_i2.OpenAiResponse>(nullable: true),
-        get: _$get140,
+        get: _$get141,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'outputIndex',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get141,
+        get: _$get142,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'itemId',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get142,
+        get: _$get143,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'summaryIndex',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get143,
+        get: _$get144,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'item',
         nullable: true,
         typeInfo: _i3.ClassType<_i2.OpenAiResponsesOutputItem>(nullable: true),
-        get: _$get144,
+        get: _$get145,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'delta',
         type: Object,
         nullable: true,
         typeInfo: _i3.DynamicType(),
-        get: _$get145,
+        get: _$get146,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'arguments',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get146,
+        get: _$get147,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'code',
         type: Object,
         nullable: true,
         typeInfo: _i3.DynamicType(),
-        get: _$get147,
+        get: _$get148,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesStreamEvent>(
         r'message',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get148,
+        get: _$get149,
       ),
     ],
     annotations: [
@@ -2448,7 +2462,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           symbol: #message,
         ),
       ],
-      create: _$create149,
+      create: _$create150,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponse>(
@@ -2458,44 +2472,46 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
         r'id',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get150,
+        get: _$get151,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponse>(
         r'model',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get151,
+        get: _$get152,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponse>(
         r'status',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get152,
+        get: _$get153,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponse>(
         r'output',
+        nullable: true,
         typeInfo: _i3.ListType<_i2.OpenAiResponsesOutputItem>(
           _i3.ClassType<_i2.OpenAiResponsesOutputItem>(),
+          nullable: true,
         ),
-        get: _$get153,
+        get: _$get154,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponse>(
         r'usage',
         nullable: true,
         typeInfo: _i3.ClassType<_i2.OpenAiResponsesUsage>(nullable: true),
-        get: _$get154,
+        get: _$get155,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponse>(
         r'incompleteDetails',
         nullable: true,
         typeInfo: _i3.ClassType<_i2.OpenAiIncompleteDetails>(nullable: true),
-        get: _$get155,
+        get: _$get156,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponse>(
         r'error',
         nullable: true,
         typeInfo: _i3.ClassType<_i1.OpenAiError>(nullable: true),
-        get: _$get156,
+        get: _$get157,
       ),
     ],
     annotations: [
@@ -2525,10 +2541,9 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           r'output',
           type: _i3.ListType<_i2.OpenAiResponsesOutputItem>(
             _i3.ClassType<_i2.OpenAiResponsesOutputItem>(),
+            nullable: true,
           ),
           symbol: #output,
-          hasDefaultValue: true,
-          defaultValue: <_i2.OpenAiResponsesOutputItem>[],
         ),
         _i3.IntrospectedParameter(
           r'usage',
@@ -2546,7 +2561,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           symbol: #error,
         ),
       ],
-      create: _$create157,
+      create: _$create158,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponsesOutputItem>(
@@ -2555,25 +2570,25 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'type',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get158,
+        get: _$get159,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'id',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get159,
+        get: _$get160,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'status',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get160,
+        get: _$get161,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'role',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get161,
+        get: _$get162,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'content',
@@ -2582,7 +2597,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           _i3.ClassType<_i2.OpenAiResponsesContent>(),
           nullable: true,
         ),
-        get: _$get162,
+        get: _$get163,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'summary',
@@ -2591,31 +2606,31 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           _i3.ClassType<_i2.OpenAiResponsesContent>(),
           nullable: true,
         ),
-        get: _$get163,
+        get: _$get164,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'encryptedContent',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get164,
+        get: _$get165,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'callId',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get165,
+        get: _$get166,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'name',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get166,
+        get: _$get167,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'arguments',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get167,
+        get: _$get168,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesOutputItem>(
         r'extra',
@@ -2624,7 +2639,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           _i3.ClassType<String>(),
           _i3.DynamicType(),
         ),
-        get: _$get168,
+        get: _$get169,
         annotations: [_i3.JsonAnySetter()],
       ),
     ],
@@ -2700,7 +2715,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           defaultValue: <String, Object?>{},
         ),
       ],
-      create: _$create169,
+      create: _$create170,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponsesContent>(
@@ -2709,49 +2724,49 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
       _i3.IntrospectedProperty<_i2.OpenAiResponsesContent>(
         r'type',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get170,
+        get: _$get171,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesContent>(
         r'text',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get171,
+        get: _$get172,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesContent>(
         r'refusal',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get172,
+        get: _$get173,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesContent>(
         r'imageUrl',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get173,
+        get: _$get174,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesContent>(
         r'detail',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get174,
+        get: _$get175,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesContent>(
         r'fileUrl',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get175,
+        get: _$get176,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesContent>(
         r'fileData',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get176,
+        get: _$get177,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesContent>(
         r'filename',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get177,
+        get: _$get178,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesContent>(
         r'extra',
@@ -2760,7 +2775,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           _i3.ClassType<String>(),
           _i3.DynamicType(),
         ),
-        get: _$get178,
+        get: _$get179,
         annotations: [_i3.JsonAnyGetter(), _i3.JsonAnySetter()],
       ),
     ],
@@ -2823,7 +2838,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           defaultValue: <String, Object?>{},
         ),
       ],
-      create: _$create179,
+      create: _$create180,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponsesUsage>(
@@ -2833,25 +2848,25 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
         r'inputTokens',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get180,
+        get: _$get181,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesUsage>(
         r'outputTokens',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get181,
+        get: _$get182,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesUsage>(
         r'totalTokens',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get182,
+        get: _$get183,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesUsage>(
         r'inputTokensDetails',
         nullable: true,
         typeInfo: _i3.ClassType<_i1.OpenAiPromptTokensDetails>(nullable: true),
-        get: _$get183,
+        get: _$get184,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesUsage>(
         r'outputTokensDetails',
@@ -2859,7 +2874,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
         typeInfo: _i3.ClassType<_i1.OpenAiCompletionTokensDetails>(
           nullable: true,
         ),
-        get: _$get184,
+        get: _$get185,
       ),
     ],
     annotations: [
@@ -2898,7 +2913,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           symbol: #outputTokensDetails,
         ),
       ],
-      create: _$create185,
+      create: _$create186,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiIncompleteDetails>(
@@ -2908,7 +2923,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
         r'reason',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get186,
+        get: _$get187,
       ),
     ],
     annotations: [_i3.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -2922,7 +2937,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           symbol: #reason,
         ),
       ],
-      create: _$create187,
+      create: _$create188,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponsesRequest>(
@@ -2931,106 +2946,106 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'model',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get188,
+        get: _$get189,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'input',
         typeInfo: _i3.ListType<_i2.OpenAiResponsesInputItem>(
           _i3.ClassType<_i2.OpenAiResponsesInputItem>(),
         ),
-        get: _$get189,
+        get: _$get190,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'instructions',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get190,
+        get: _$get191,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'include',
         nullable: true,
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
-        get: _$get191,
+        get: _$get192,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'maxOutputTokens',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get192,
+        get: _$get193,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'temperature',
         nullable: true,
         typeInfo: _i3.ClassType<double>(nullable: true),
-        get: _$get193,
+        get: _$get194,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'topP',
         nullable: true,
         typeInfo: _i3.ClassType<double>(nullable: true),
-        get: _$get194,
+        get: _$get195,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'tools',
         type: List<Object>,
         nullable: true,
         typeInfo: _i3.ListType<dynamic>(_i3.DynamicType(), nullable: true),
-        get: _$get195,
+        get: _$get196,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'toolChoice',
         type: Object,
         nullable: true,
         typeInfo: _i3.DynamicType(),
-        get: _$get196,
+        get: _$get197,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'parallelToolCalls',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get197,
+        get: _$get198,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'maxToolCalls',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get198,
+        get: _$get199,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'reasoning',
         nullable: true,
         typeInfo: _i3.ClassType<_i2.OpenAiReasoning>(nullable: true),
-        get: _$get199,
+        get: _$get200,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'text',
         nullable: true,
         typeInfo: _i3.ClassType<_i2.OpenAiResponsesText>(nullable: true),
-        get: _$get200,
+        get: _$get201,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'truncation',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get201,
+        get: _$get202,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'serviceTier',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get202,
+        get: _$get203,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'promptCacheKey',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get203,
+        get: _$get204,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'safetyIdentifier',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get204,
+        get: _$get205,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'metadata',
@@ -3040,19 +3055,19 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           _i3.ClassType<String>(),
           nullable: true,
         ),
-        get: _$get205,
+        get: _$get206,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'store',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get206,
+        get: _$get207,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'stream',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get207,
+        get: _$get208,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesRequest>(
         r'extra',
@@ -3061,7 +3076,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           _i3.ClassType<String>(),
           _i3.DynamicType(),
         ),
-        get: _$get208,
+        get: _$get209,
         annotations: [_i3.JsonAnyGetter()],
       ),
     ],
@@ -3191,7 +3206,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           defaultValue: <String, Object?>{},
         ),
       ],
-      create: _$create209,
+      create: _$create210,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponsesInputItem>(
@@ -3200,51 +3215,51 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
       _i3.IntrospectedProperty<_i2.OpenAiResponsesInputItem>(
         r'type',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get210,
+        get: _$get211,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesInputItem>(
         r'role',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get211,
+        get: _$get212,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesInputItem>(
         r'content',
         type: Object,
         nullable: true,
         typeInfo: _i3.DynamicType(),
-        get: _$get212,
+        get: _$get213,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesInputItem>(
         r'id',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get213,
+        get: _$get214,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesInputItem>(
         r'callId',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get214,
+        get: _$get215,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesInputItem>(
         r'name',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get215,
+        get: _$get216,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesInputItem>(
         r'arguments',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get216,
+        get: _$get217,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesInputItem>(
         r'output',
         type: Object,
         nullable: true,
         typeInfo: _i3.DynamicType(),
-        get: _$get217,
+        get: _$get218,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesInputItem>(
         r'extra',
@@ -3253,7 +3268,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           _i3.ClassType<String>(),
           _i3.DynamicType(),
         ),
-        get: _$get218,
+        get: _$get219,
         annotations: [_i3.JsonAnyGetter()],
       ),
     ],
@@ -3316,7 +3331,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           defaultValue: <String, Object?>{},
         ),
       ],
-      create: _$create219,
+      create: _$create220,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiReasoning>(
@@ -3326,13 +3341,13 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
         r'effort',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get220,
+        get: _$get221,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiReasoning>(
         r'summary',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get221,
+        get: _$get222,
       ),
     ],
     annotations: [_i3.JsonInclude(_i3.JsonInclusion.nonNull)],
@@ -3351,7 +3366,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           symbol: #summary,
         ),
       ],
-      create: _$create222,
+      create: _$create223,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponsesText>(
@@ -3361,13 +3376,13 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
         r'format',
         nullable: true,
         typeInfo: _i3.ClassType<_i2.OpenAiResponsesFormat>(nullable: true),
-        get: _$get223,
+        get: _$get224,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesText>(
         r'verbosity',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get224,
+        get: _$get225,
       ),
     ],
     annotations: [_i3.JsonInclude(_i3.JsonInclusion.nonNull)],
@@ -3386,7 +3401,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           symbol: #verbosity,
         ),
       ],
-      create: _$create225,
+      create: _$create226,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponsesFormat>(
@@ -3395,13 +3410,13 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
       _i3.IntrospectedProperty<_i2.OpenAiResponsesFormat>(
         r'type',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get226,
+        get: _$get227,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesFormat>(
         r'name',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get227,
+        get: _$get228,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesFormat>(
         r'schema',
@@ -3412,19 +3427,19 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           _i3.DynamicType(),
           nullable: true,
         ),
-        get: _$get228,
+        get: _$get229,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesFormat>(
         r'strict',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get229,
+        get: _$get230,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesFormat>(
         r'description',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get230,
+        get: _$get231,
       ),
     ],
     annotations: [_i3.JsonInclude(_i3.JsonInclusion.nonNull)],
@@ -3462,7 +3477,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           symbol: #description,
         ),
       ],
-      create: _$create231,
+      create: _$create232,
     ),
   ),
   const _i3.Introspection<_i2.OpenAiResponsesTool>(
@@ -3471,17 +3486,17 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
       _i3.IntrospectedProperty<_i2.OpenAiResponsesTool>(
         r'type',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get232,
+        get: _$get233,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesTool>(
         r'name',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get233,
+        get: _$get234,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesTool>(
         r'description',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get234,
+        get: _$get235,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesTool>(
         r'parameters',
@@ -3490,12 +3505,12 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           _i3.ClassType<String>(),
           _i3.DynamicType(),
         ),
-        get: _$get235,
+        get: _$get236,
       ),
       _i3.IntrospectedProperty<_i2.OpenAiResponsesTool>(
         r'strict',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get236,
+        get: _$get237,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/openai/openai_responses_messages.dart',
@@ -3537,7 +3552,7 @@ List<_i3.Introspection<Object>> get $openAiBeansIntrospections => [
           defaultValue: r'function',
         ),
       ],
-      create: _$create237,
+      create: _$create238,
     ),
   ),
 ];

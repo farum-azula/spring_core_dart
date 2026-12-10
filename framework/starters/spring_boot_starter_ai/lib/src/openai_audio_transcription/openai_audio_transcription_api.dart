@@ -17,12 +17,13 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// Spring AI (Java): the OpenAI SDK's `audio().transcriptions()`.
 @HttpExchange.of(accept: [MediaType.applicationJson, MediaType.textPlain])
 abstract interface class OpenAiAudioTranscriptionApi {
-  /// `POST /audio/transcriptions`: the text of the audio [file].
+  /// `POST /audio/transcriptions`: the text of the audio [file], with
+  /// the answer's status and headers (its body `null` when it is empty).
   @PostExchange.of(
     url: '/audio/transcriptions',
     contentType: MediaType.multipartFormData,
   )
-  Future<String> transcriptions(
+  Future<ResponseEntity<String>> transcriptions(
     @RequestPart('file') MultipartFile file,
     @RequestPart('model') String model, {
     @RequestPart('response_format') String? responseFormat,

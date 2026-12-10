@@ -34,6 +34,14 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// and ends at `[DONE]`; a tool call comes in pieces and then whole. It
 /// has no rate limits and no audio.
 ///
+/// A successful answer that carries an `error` fails the call as a
+/// streamed one does (a `TransientAiException` for a server error or a
+/// rate limit, else a `NonTransientAiException`); one without `choices`
+/// is a `NonTransientAiException` that names the call, the status, the
+/// content type and the size, never the body; one whose choices are empty
+/// is logged as a warning and is a response without generations, as in
+/// Spring AI.
+///
 /// A call is tried again by [retryTemplate]; a stream is not. Each call
 /// and each listen of a stream is an observation
 /// (`gen_ai.client.operation`) of the registry the model is given.
@@ -82,15 +90,26 @@ final class OpenAiChatModel implements ChatModel {
     () async {
       final body = request(prompt);
       final headers = _headers(prompt);
-      final entity = await RetryUtils.execute(
+      final (completion, rateLimit) = await RetryUtils.execute(
         retryTemplate,
-        () => _api.chatCompletions(body, headers: headers),
+        () async {
+          final entity = await _api.chatCompletions(body, headers: headers);
+          return (
+            openAiCompletion(entity),
+            OpenAiRateLimit.from(entity.headers),
+          );
+        },
       );
-      final completion =
-          entity.body ?? (throw StateError('The chat completion had no body'));
+      if (completion.choices case []) {
+        _log.warning(
+          'No choices returned for the OpenAI chat completion of '
+          '${body.model}',
+        );
+        return ChatResponse(const []);
+      }
       return openAiResponse(
         completion,
-        rateLimit: OpenAiRateLimit.from(entity.headers),
+        rateLimit: rateLimit,
         audioFormat: body.audio?.format,
       );
     },

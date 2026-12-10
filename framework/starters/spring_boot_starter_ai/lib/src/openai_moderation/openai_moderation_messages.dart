@@ -26,7 +26,7 @@ class OpenAiModerationResponse {
   const OpenAiModerationResponse({
     this.id = '',
     this.model = '',
-    this.results = const [],
+    this.results,
   });
 
   /// The request's id.
@@ -35,8 +35,9 @@ class OpenAiModerationResponse {
   /// The model that answered.
   final String model;
 
-  /// The verdicts.
-  final List<OpenAiModeration> results;
+  /// The verdicts; `null` when the answer has no `results`, which the
+  /// moderation model refuses.
+  final List<OpenAiModeration>? results;
 }
 
 /// The verdict on one input.

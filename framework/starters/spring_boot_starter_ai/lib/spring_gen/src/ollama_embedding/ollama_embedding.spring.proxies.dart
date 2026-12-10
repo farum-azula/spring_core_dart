@@ -41,36 +41,37 @@ class _$OllamaEmbeddingApiProxy
 
   /// listModels: no advice of its own found by the build
   @override
-  _i4.Future<_i6.OllamaListModelResponse> listModels() =>
-      this.aopInvoker.invokeAsync<_i6.OllamaListModelResponse>(
-        proxy: this,
-        target: this._target,
-        methodIndex: 1,
-        arguments: const [],
-        original: (args) => this._target.listModels(),
-      );
+  _i4.Future<_i6.ResponseEntity<_i7.OllamaListModelResponse>> listModels() =>
+      this.aopInvoker
+          .invokeAsync<_i6.ResponseEntity<_i7.OllamaListModelResponse>>(
+            proxy: this,
+            target: this._target,
+            methodIndex: 1,
+            arguments: const [],
+            original: (args) => this._target.listModels(),
+          );
 
   /// pullModel: no advice of its own found by the build
   @override
-  _i4.Stream<List<int>> pullModel(_i6.OllamaPullModelRequest request) =>
+  _i4.Stream<List<int>> pullModel(_i7.OllamaPullModelRequest request) =>
       (this.aopInvoker.invoke(
         proxy: this,
         target: this._target,
         methodIndex: 2,
         arguments: [request],
         original: (args) =>
-            this._target.pullModel((args[0] as _i6.OllamaPullModelRequest)),
+            this._target.pullModel((args[0] as _i7.OllamaPullModelRequest)),
       ) as _i4.Stream<List<int>>);
 
   /// deleteModel: no advice of its own found by the build
   @override
-  _i4.Future<void> deleteModel(_i6.OllamaDeleteModelRequest request) =>
+  _i4.Future<void> deleteModel(_i7.OllamaDeleteModelRequest request) =>
       this.aopInvoker.invokeAsync<void>(
         proxy: this,
         target: this._target,
         methodIndex: 3,
         arguments: [request],
         original: (args) =>
-            this._target.deleteModel((args[0] as _i6.OllamaDeleteModelRequest)),
+            this._target.deleteModel((args[0] as _i7.OllamaDeleteModelRequest)),
       );
 }

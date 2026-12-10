@@ -27,28 +27,29 @@ class _$MistralAiApiProxy with _i1.AdvisedWrapper implements _i2.MistralAiApi {
 
   /// chatCompletions: no advice of its own found by the build
   @override
-  _i3.Future<_i4.MistralAiChatCompletion> chatCompletions(
-    _i4.MistralAiChatRequest request,
-  ) => this.aopInvoker.invokeAsync<_i4.MistralAiChatCompletion>(
-    proxy: this,
-    target: this._target,
-    methodIndex: 0,
-    arguments: [request],
-    original: (args) =>
-        this._target.chatCompletions((args[0] as _i4.MistralAiChatRequest)),
-  );
+  _i3.Future<_i4.ResponseEntity<_i5.MistralAiChatCompletion>> chatCompletions(
+    _i5.MistralAiChatRequest request,
+  ) => this.aopInvoker
+      .invokeAsync<_i4.ResponseEntity<_i5.MistralAiChatCompletion>>(
+        proxy: this,
+        target: this._target,
+        methodIndex: 0,
+        arguments: [request],
+        original: (args) =>
+            this._target.chatCompletions((args[0] as _i5.MistralAiChatRequest)),
+      );
 
   /// streamChatCompletions: no advice of its own found by the build
   @override
-  _i5.EventStream<String> streamChatCompletions(
-    _i4.MistralAiChatRequest request,
+  _i4.EventStream<String> streamChatCompletions(
+    _i5.MistralAiChatRequest request,
   ) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
     methodIndex: 1,
     arguments: [request],
     original: (args) => this._target.streamChatCompletions(
-      (args[0] as _i4.MistralAiChatRequest),
+      (args[0] as _i5.MistralAiChatRequest),
     ),
-  ) as _i5.EventStream<String>);
+  ) as _i4.EventStream<String>);
 }

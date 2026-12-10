@@ -17,9 +17,9 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 )
 abstract interface class GoogleGenAiTranscriptionApi {
   /// `POST /models/{model}:generateContent`: the text the [model] writes
-  /// of [request]'s audio.
+  /// of [request]'s audio, with the answer's status and headers.
   @PostExchange('/models/{model}:generateContent')
-  Future<GeminiGenerateContentResponse> generateContent(
+  Future<ResponseEntity<GeminiGenerateContentResponse>> generateContent(
     @PathVariable() String model,
     @RequestBody() GeminiGenerateContentRequest request,
   );

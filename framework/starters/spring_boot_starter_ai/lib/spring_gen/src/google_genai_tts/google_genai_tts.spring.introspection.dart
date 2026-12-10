@@ -17,7 +17,8 @@ _i1.GeminiGenerateContentResponse _$create0(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GeminiGenerateContentResponse(
-  candidates: named.argumentOr(#candidates, const <_i1.GeminiCandidate>[]),
+  candidates: named.argumentOr(#candidates, null),
+  promptFeedback: named.argumentOr(#promptFeedback, null),
   usageMetadata: named.argumentOr(#usageMetadata, null),
   modelVersion: named.argumentOr(#modelVersion, null),
   responseId: named.argumentOr(#responseId, null),
@@ -71,7 +72,14 @@ _i1.GeminiFileData _$create15(
   mimeType: named.argumentOr(#mimeType, null),
   fileUri: named.argumentOr(#fileUri, null),
 );
-_i1.GeminiUsageMetadata _$create16(
+_i1.GeminiPromptFeedback _$create16(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.GeminiPromptFeedback(
+  blockReason: named.argumentOr(#blockReason, null),
+  blockReasonMessage: named.argumentOr(#blockReasonMessage, null),
+);
+_i1.GeminiUsageMetadata _$create17(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.GeminiUsageMetadata(
@@ -82,51 +90,51 @@ _i1.GeminiUsageMetadata _$create16(
   toolUsePromptTokenCount: named.argumentOr(#toolUsePromptTokenCount, null),
   totalTokenCount: named.argumentOr(#totalTokenCount, null),
 );
-Object? _$get17(_i1.GeminiGenerateContentRequest object) => object.contents;
-Object? _$get18(_i1.GeminiGenerateContentRequest object) =>
-    object.generationConfig;
+Object? _$get18(_i1.GeminiGenerateContentRequest object) => object.contents;
 Object? _$get19(_i1.GeminiGenerateContentRequest object) =>
+    object.generationConfig;
+Object? _$get20(_i1.GeminiGenerateContentRequest object) =>
     object.safetySettings;
-Object? _$get20(_i1.GeminiGenerateContentRequest object) => object.labels;
-Object? _$get21(_i1.GeminiGenerationConfig object) => object.responseModalities;
-Object? _$get22(_i1.GeminiGenerationConfig object) => object.candidateCount;
-Object? _$get23(_i1.GeminiGenerationConfig object) => object.seed;
-Object? _$get24(_i1.GeminiGenerationConfig object) => object.temperature;
-Object? _$get25(_i1.GeminiGenerationConfig object) => object.topP;
-Object? _$get26(_i1.GeminiGenerationConfig object) => object.topK;
-Object? _$get27(_i1.GeminiGenerationConfig object) => object.maxOutputTokens;
-Object? _$get28(_i1.GeminiGenerationConfig object) => object.stopSequences;
-Object? _$get29(_i1.GeminiGenerationConfig object) => object.responseMimeType;
-Object? _$get30(_i1.GeminiGenerationConfig object) => object.presencePenalty;
-Object? _$get31(_i1.GeminiGenerationConfig object) => object.frequencyPenalty;
-Object? _$get32(_i1.GeminiGenerationConfig object) => object.imageConfig;
-Object? _$get33(_i1.GeminiGenerationConfig object) => object.speechConfig;
-Object? _$get34(_i1.GeminiImageConfig object) => object.aspectRatio;
-Object? _$get35(_i1.GeminiImageConfig object) => object.imageSize;
-Object? _$get36(_i1.GeminiImageConfig object) => object.personGeneration;
-Object? _$get37(_i1.GeminiImageConfig object) => object.outputMimeType;
-Object? _$get38(_i1.GeminiImageConfig object) =>
+Object? _$get21(_i1.GeminiGenerateContentRequest object) => object.labels;
+Object? _$get22(_i1.GeminiGenerationConfig object) => object.responseModalities;
+Object? _$get23(_i1.GeminiGenerationConfig object) => object.candidateCount;
+Object? _$get24(_i1.GeminiGenerationConfig object) => object.seed;
+Object? _$get25(_i1.GeminiGenerationConfig object) => object.temperature;
+Object? _$get26(_i1.GeminiGenerationConfig object) => object.topP;
+Object? _$get27(_i1.GeminiGenerationConfig object) => object.topK;
+Object? _$get28(_i1.GeminiGenerationConfig object) => object.maxOutputTokens;
+Object? _$get29(_i1.GeminiGenerationConfig object) => object.stopSequences;
+Object? _$get30(_i1.GeminiGenerationConfig object) => object.responseMimeType;
+Object? _$get31(_i1.GeminiGenerationConfig object) => object.presencePenalty;
+Object? _$get32(_i1.GeminiGenerationConfig object) => object.frequencyPenalty;
+Object? _$get33(_i1.GeminiGenerationConfig object) => object.imageConfig;
+Object? _$get34(_i1.GeminiGenerationConfig object) => object.speechConfig;
+Object? _$get35(_i1.GeminiImageConfig object) => object.aspectRatio;
+Object? _$get36(_i1.GeminiImageConfig object) => object.imageSize;
+Object? _$get37(_i1.GeminiImageConfig object) => object.personGeneration;
+Object? _$get38(_i1.GeminiImageConfig object) => object.outputMimeType;
+Object? _$get39(_i1.GeminiImageConfig object) =>
     object.outputCompressionQuality;
-Object? _$get39(_i1.GeminiSpeechConfig object) => object.voiceConfig;
-Object? _$get40(_i1.GeminiSpeechConfig object) =>
+Object? _$get40(_i1.GeminiSpeechConfig object) => object.voiceConfig;
+Object? _$get41(_i1.GeminiSpeechConfig object) =>
     object.multiSpeakerVoiceConfig;
-Object? _$get41(_i1.GeminiSpeechConfig object) => object.languageCode;
-Object? _$get42(_i1.GeminiVoiceConfig object) => object.prebuiltVoiceConfig;
-Object? _$get43(_i1.GeminiVoiceConfig object) => object.replicatedVoiceConfig;
-Object? _$get44(_i1.GeminiPrebuiltVoiceConfig object) => object.voiceName;
-Object? _$get45(_i1.GeminiReplicatedVoiceConfig object) => object.mimeType;
-Object? _$get46(_i1.GeminiReplicatedVoiceConfig object) =>
+Object? _$get42(_i1.GeminiSpeechConfig object) => object.languageCode;
+Object? _$get43(_i1.GeminiVoiceConfig object) => object.prebuiltVoiceConfig;
+Object? _$get44(_i1.GeminiVoiceConfig object) => object.replicatedVoiceConfig;
+Object? _$get45(_i1.GeminiPrebuiltVoiceConfig object) => object.voiceName;
+Object? _$get46(_i1.GeminiReplicatedVoiceConfig object) => object.mimeType;
+Object? _$get47(_i1.GeminiReplicatedVoiceConfig object) =>
     object.voiceSampleAudio;
-Object? _$get47(_i1.GeminiReplicatedVoiceConfig object) => object.consentAudio;
-Object? _$get48(_i1.GeminiReplicatedVoiceConfig object) =>
+Object? _$get48(_i1.GeminiReplicatedVoiceConfig object) => object.consentAudio;
+Object? _$get49(_i1.GeminiReplicatedVoiceConfig object) =>
     object.voiceConsentSignature;
-Object? _$get49(_i1.GeminiVoiceConsentSignature object) => object.signature;
-Object? _$get50(_i1.GeminiMultiSpeakerVoiceConfig object) =>
+Object? _$get50(_i1.GeminiVoiceConsentSignature object) => object.signature;
+Object? _$get51(_i1.GeminiMultiSpeakerVoiceConfig object) =>
     object.speakerVoiceConfigs;
-Object? _$get51(_i1.GeminiSpeakerVoiceConfig object) => object.speaker;
-Object? _$get52(_i1.GeminiSpeakerVoiceConfig object) => object.voiceConfig;
-Object? _$get53(_i1.GeminiSafetySetting object) => object.category;
-Object? _$get54(_i1.GeminiSafetySetting object) => object.threshold;
+Object? _$get52(_i1.GeminiSpeakerVoiceConfig object) => object.speaker;
+Object? _$get53(_i1.GeminiSpeakerVoiceConfig object) => object.voiceConfig;
+Object? _$get54(_i1.GeminiSafetySetting object) => object.category;
+Object? _$get55(_i1.GeminiSafetySetting object) => object.threshold;
 
 /// The descriptions of the classes the module `googleGenAiTextToSpeechBeans`
 /// uses: its `@Introspected` classes, and those its beans read, write or call
@@ -139,9 +147,16 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
     properties: [
       _i2.IntrospectedProperty<_i1.GeminiGenerateContentResponse>(
         r'candidates',
+        nullable: true,
         typeInfo: _i2.ListType<_i1.GeminiCandidate>(
           _i2.ClassType<_i1.GeminiCandidate>(),
+          nullable: true,
         ),
+      ),
+      _i2.IntrospectedProperty<_i1.GeminiGenerateContentResponse>(
+        r'promptFeedback',
+        nullable: true,
+        typeInfo: _i2.ClassType<_i1.GeminiPromptFeedback>(nullable: true),
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerateContentResponse>(
         r'usageMetadata',
@@ -169,10 +184,14 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
           r'candidates',
           type: _i2.ListType<_i1.GeminiCandidate>(
             _i2.ClassType<_i1.GeminiCandidate>(),
+            nullable: true,
           ),
           symbol: #candidates,
-          hasDefaultValue: true,
-          defaultValue: <_i1.GeminiCandidate>[],
+        ),
+        _i2.IntrospectedParameter(
+          r'promptFeedback',
+          type: _i2.ClassType<_i1.GeminiPromptFeedback>(nullable: true),
+          symbol: #promptFeedback,
         ),
         _i2.IntrospectedParameter(
           r'usageMetadata',
@@ -426,6 +445,40 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
       create: _$create15,
     ),
   ),
+  const _i2.Introspection<_i1.GeminiPromptFeedback>(
+    className: r'GeminiPromptFeedback',
+    properties: [
+      _i2.IntrospectedProperty<_i1.GeminiPromptFeedback>(
+        r'blockReason',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
+      ),
+      _i2.IntrospectedProperty<_i1.GeminiPromptFeedback>(
+        r'blockReasonMessage',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
+      ),
+    ],
+    annotations: [_i2.JsonIgnoreProperties(ignoreUnknown: true)],
+    library: r'package:spring_boot_starter_ai/src/google_genai_generate_content/generate_content_messages.dart',
+    parts: {_i2.IntrospectionPart.write},
+    instantiate: _i1.GeminiPromptFeedback.new,
+    constructor: _i2.IntrospectedConstructor<_i1.GeminiPromptFeedback>(
+      parameters: [
+        _i2.IntrospectedParameter(
+          r'blockReason',
+          type: _i2.ClassType<String>(nullable: true),
+          symbol: #blockReason,
+        ),
+        _i2.IntrospectedParameter(
+          r'blockReasonMessage',
+          type: _i2.ClassType<String>(nullable: true),
+          symbol: #blockReasonMessage,
+        ),
+      ],
+      create: _$create16,
+    ),
+  ),
   const _i2.Introspection<_i1.GeminiUsageMetadata>(
     className: r'GeminiUsageMetadata',
     properties: [
@@ -497,7 +550,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
           symbol: #totalTokenCount,
         ),
       ],
-      create: _$create16,
+      create: _$create17,
     ),
   ),
   const _i2.Introspection<_i1.GeminiGenerateContentRequest>(
@@ -508,13 +561,13 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
         typeInfo: _i2.ListType<_i1.GeminiContent>(
           _i2.ClassType<_i1.GeminiContent>(),
         ),
-        get: _$get17,
+        get: _$get18,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerateContentRequest>(
         r'generationConfig',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GeminiGenerationConfig>(nullable: true),
-        get: _$get18,
+        get: _$get19,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerateContentRequest>(
         r'safetySettings',
@@ -523,7 +576,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
           _i2.ClassType<_i1.GeminiSafetySetting>(),
           nullable: true,
         ),
-        get: _$get19,
+        get: _$get20,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerateContentRequest>(
         r'labels',
@@ -533,7 +586,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
           _i2.ClassType<String>(),
           nullable: true,
         ),
-        get: _$get20,
+        get: _$get21,
       ),
     ],
     annotations: [_i2.JsonInclude(_i2.JsonInclusion.nonNull)],
@@ -547,79 +600,79 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
         r'responseModalities',
         nullable: true,
         typeInfo: _i2.ListType<String>(_i2.ClassType<String>(), nullable: true),
-        get: _$get21,
+        get: _$get22,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'candidateCount',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get22,
+        get: _$get23,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'seed',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get23,
+        get: _$get24,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'temperature',
         nullable: true,
         typeInfo: _i2.ClassType<double>(nullable: true),
-        get: _$get24,
+        get: _$get25,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'topP',
         nullable: true,
         typeInfo: _i2.ClassType<double>(nullable: true),
-        get: _$get25,
+        get: _$get26,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'topK',
         nullable: true,
         typeInfo: _i2.ClassType<double>(nullable: true),
-        get: _$get26,
+        get: _$get27,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'maxOutputTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get27,
+        get: _$get28,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'stopSequences',
         nullable: true,
         typeInfo: _i2.ListType<String>(_i2.ClassType<String>(), nullable: true),
-        get: _$get28,
+        get: _$get29,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'responseMimeType',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get29,
+        get: _$get30,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'presencePenalty',
         nullable: true,
         typeInfo: _i2.ClassType<double>(nullable: true),
-        get: _$get30,
+        get: _$get31,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'frequencyPenalty',
         nullable: true,
         typeInfo: _i2.ClassType<double>(nullable: true),
-        get: _$get31,
+        get: _$get32,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'imageConfig',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GeminiImageConfig>(nullable: true),
-        get: _$get32,
+        get: _$get33,
       ),
       _i2.IntrospectedProperty<_i1.GeminiGenerationConfig>(
         r'speechConfig',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GeminiSpeechConfig>(nullable: true),
-        get: _$get33,
+        get: _$get34,
       ),
     ],
     annotations: [_i2.JsonInclude(_i2.JsonInclusion.nonNull)],
@@ -633,31 +686,31 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
         r'aspectRatio',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get34,
+        get: _$get35,
       ),
       _i2.IntrospectedProperty<_i1.GeminiImageConfig>(
         r'imageSize',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get35,
+        get: _$get36,
       ),
       _i2.IntrospectedProperty<_i1.GeminiImageConfig>(
         r'personGeneration',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get36,
+        get: _$get37,
       ),
       _i2.IntrospectedProperty<_i1.GeminiImageConfig>(
         r'outputMimeType',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get37,
+        get: _$get38,
       ),
       _i2.IntrospectedProperty<_i1.GeminiImageConfig>(
         r'outputCompressionQuality',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get38,
+        get: _$get39,
       ),
     ],
     annotations: [_i2.JsonInclude(_i2.JsonInclusion.nonNull)],
@@ -671,7 +724,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
         r'voiceConfig',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GeminiVoiceConfig>(nullable: true),
-        get: _$get39,
+        get: _$get40,
       ),
       _i2.IntrospectedProperty<_i1.GeminiSpeechConfig>(
         r'multiSpeakerVoiceConfig',
@@ -679,13 +732,13 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
         typeInfo: _i2.ClassType<_i1.GeminiMultiSpeakerVoiceConfig>(
           nullable: true,
         ),
-        get: _$get40,
+        get: _$get41,
       ),
       _i2.IntrospectedProperty<_i1.GeminiSpeechConfig>(
         r'languageCode',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get41,
+        get: _$get42,
       ),
     ],
     annotations: [_i2.JsonInclude(_i2.JsonInclusion.nonNull)],
@@ -699,7 +752,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
         r'prebuiltVoiceConfig',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.GeminiPrebuiltVoiceConfig>(nullable: true),
-        get: _$get42,
+        get: _$get43,
       ),
       _i2.IntrospectedProperty<_i1.GeminiVoiceConfig>(
         r'replicatedVoiceConfig',
@@ -707,7 +760,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
         typeInfo: _i2.ClassType<_i1.GeminiReplicatedVoiceConfig>(
           nullable: true,
         ),
-        get: _$get43,
+        get: _$get44,
       ),
     ],
     annotations: [_i2.JsonInclude(_i2.JsonInclusion.nonNull)],
@@ -720,7 +773,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.GeminiPrebuiltVoiceConfig>(
         r'voiceName',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get44,
+        get: _$get45,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/google_genai_generate_content/generate_content_messages.dart',
@@ -732,18 +785,18 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.GeminiReplicatedVoiceConfig>(
         r'mimeType',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get45,
+        get: _$get46,
       ),
       _i2.IntrospectedProperty<_i1.GeminiReplicatedVoiceConfig>(
         r'voiceSampleAudio',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get46,
+        get: _$get47,
       ),
       _i2.IntrospectedProperty<_i1.GeminiReplicatedVoiceConfig>(
         r'consentAudio',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get47,
+        get: _$get48,
       ),
       _i2.IntrospectedProperty<_i1.GeminiReplicatedVoiceConfig>(
         r'voiceConsentSignature',
@@ -751,7 +804,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
         typeInfo: _i2.ClassType<_i1.GeminiVoiceConsentSignature>(
           nullable: true,
         ),
-        get: _$get48,
+        get: _$get49,
       ),
     ],
     annotations: [_i2.JsonInclude(_i2.JsonInclusion.nonNull)],
@@ -764,7 +817,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.GeminiVoiceConsentSignature>(
         r'signature',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get49,
+        get: _$get50,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/google_genai_generate_content/generate_content_messages.dart',
@@ -778,7 +831,7 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
         typeInfo: _i2.ListType<_i1.GeminiSpeakerVoiceConfig>(
           _i2.ClassType<_i1.GeminiSpeakerVoiceConfig>(),
         ),
-        get: _$get50,
+        get: _$get51,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/google_genai_generate_content/generate_content_messages.dart',
@@ -790,12 +843,12 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.GeminiSpeakerVoiceConfig>(
         r'speaker',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get51,
+        get: _$get52,
       ),
       _i2.IntrospectedProperty<_i1.GeminiSpeakerVoiceConfig>(
         r'voiceConfig',
         typeInfo: _i2.ClassType<_i1.GeminiVoiceConfig>(),
-        get: _$get52,
+        get: _$get53,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/google_genai_generate_content/generate_content_messages.dart',
@@ -807,12 +860,12 @@ get $googleGenAiTextToSpeechBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.GeminiSafetySetting>(
         r'category',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get53,
+        get: _$get54,
       ),
       _i2.IntrospectedProperty<_i1.GeminiSafetySetting>(
         r'threshold',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get54,
+        get: _$get55,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/google_genai_generate_content/generate_content_messages.dart',

@@ -7,11 +7,15 @@ import 'package:spring_boot_starter_ai/src/chat/messages/message.dart';
 import 'package:spring_boot_starter_ai/src/chat/messages/message_part.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/cancellable_streams.dart';
 import 'package:spring_boot_starter_ai/src/chat/model/chat_response.dart';
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_mapping.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_messages.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_responses_messages.dart';
 import 'package:spring_boot_starter_ai/src/openai/openai_responses_options.dart';
+import 'package:spring_boot_starter_ai/src/retry/ai_exceptions.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart';
+import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
+    show ResponseEntity;
 
 /// The first system message's text, the request's `instructions`
 /// (`null` without one), and [messages] as the input items of the
@@ -413,21 +417,43 @@ Usage openAiResponsesUsage(OpenAiResponsesUsage? usage) => usage == null
         nativeUsage: usage,
       );
 
-/// [response] as a chat response; a `failed` one throws its error.
-ChatResponse openAiResponsesResponse(OpenAiResponse response) {
-  if (response.status == 'failed') {
+/// The answer of [entity], a successful answer of the Responses API: a
+/// `failed` one, or one that carries an `error`, throws its error
+/// ([openAiException]); one without `output` is a
+/// [NonTransientAiException] that names the call, the status, the content
+/// type and the size, never the body. Output that is there and empty is
+/// the model's to read.
+///
+/// Spring AI (Java): `OpenAiResponsesChatModel.call` (a `failed` answer is
+/// its `OpenAiResponsesException`), whose SDK refuses an answer without
+/// `output`.
+OpenAiResponse openAiResponsesAnswer(ResponseEntity<OpenAiResponse> entity) {
+  final answer = SuccessfulAnswer('The OpenAI response', entity);
+  final response = answer.body;
+  if (response.error != null || response.status == 'failed') {
     throw openAiException(response.error);
   }
+  if (response.output == null) {
+    throw answer.lacking('output');
+  }
+  return response;
+}
+
+/// [response] as a chat response: one generation of its output items.
+///
+/// Spring AI (Java): `ResponsesItemMapper.toGeneration`.
+ChatResponse openAiResponsesResponse(OpenAiResponse response) {
+  final output = response.output ?? const <OpenAiResponsesOutputItem>[];
   return ChatResponse(
     [
       Generation(
         AssistantMessage([
-          for (final item in response.output) ...openAiResponsesParts(item),
+          for (final item in output) ...openAiResponsesParts(item),
         ]),
         metadata: openAiResponsesEnd(
           response,
-          called: response.output.any((item) => item.type == 'function_call'),
-          refused: response.output.any(_refused),
+          called: output.any((item) => item.type == 'function_call'),
+          refused: output.any(_refused),
         ),
       ),
     ],

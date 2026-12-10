@@ -25,7 +25,7 @@ import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_a
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_configuration.dart'
     as _i6;
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_messages.dart'
-    as _i4;
+    as _i5;
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_model.dart'
     as _i14;
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_properties.dart'
@@ -33,7 +33,7 @@ import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_p
 import 'package:spring_boot_starter_ai/src/retry/ai_response_error_handler.dart'
     as _i9;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i5;
+    as _i4;
 import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor.dart'
     as _i13;
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart'
@@ -49,11 +49,11 @@ part 'openai_moderation.spring.proxies.dart';
 class _$OpenAiModerationApiHttpService implements _i2.OpenAiModerationApi {
   _$OpenAiModerationApiHttpService(this._rest);
 
-  final _i5.RestClient _rest;
+  final _i4.RestClient _rest;
 
   @override
-  _i3.Future<_i4.OpenAiModerationResponse> moderations(
-    _i4.OpenAiModerationRequest request,
+  _i3.Future<_i4.ResponseEntity<_i5.OpenAiModerationResponse>> moderations(
+    _i5.OpenAiModerationRequest request,
   ) => _rest
       .post()
       .uri(r'/moderations')
@@ -61,7 +61,7 @@ class _$OpenAiModerationApiHttpService implements _i2.OpenAiModerationApi {
       .contentType(r'application/json')
       .body(request)
       .retrieve()
-      .body<_i4.OpenAiModerationResponse>();
+      .toEntity<_i5.OpenAiModerationResponse>();
 }
 
 /// `OpenAiModerationConfiguration` whose `@Bean` methods return the beans of
@@ -271,7 +271,7 @@ const _$target5 = _i1.AopTarget(
   r'OpenAiModerationApi',
   types: [r'OpenAiModerationApi'],
   annotations: [
-    _i5.HttpExchange.of(
+    _i4.HttpExchange.of(
       contentType: r'application/json',
       accept: [r'application/json'],
     ),
@@ -289,7 +289,7 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
       create: (r) => _$OpenAiModerationConfigurationConfiguration(r),
       annotations: const [
         _i1.Configuration(),
-        _i5.ImportHttpServices(
+        _i4.ImportHttpServices(
           group: r'openai-moderation',
           types: [_i2.OpenAiModerationApi],
         ),
@@ -581,10 +581,10 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
       name: r'openAiModerationApi',
       source: r'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation_api.dart#OpenAiModerationApi',
       create: (r) => _$OpenAiModerationApiHttpService(
-        r.dependency<_i5.HttpServiceGroups>().restClient(r'openai-moderation'),
+        r.dependency<_i4.HttpServiceGroups>().restClient(r'openai-moderation'),
       ),
       annotations: const [
-        _i5.HttpExchange.of(
+        _i4.HttpExchange.of(
           contentType: r'application/json',
           accept: [r'application/json'],
         ),
@@ -598,9 +598,9 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
             parameterTypes: [r'OpenAiModerationRequest'],
             parameterNames: [r'request'],
             parameterAnnotations: [
-              [_i5.RequestBody()],
+              [_i4.RequestBody()],
             ],
-            annotations: [_i5.PostExchange(r'/moderations')],
+            annotations: [_i4.PostExchange(r'/moderations')],
             annotationTypes: [r'PostExchange'],
           ),
         ],
@@ -610,11 +610,11 @@ _i1.BeanModule get $openAiModerationBeans => _i1.BeanModule(
         ),
       ),
     ),
-    _i1.BeanDefinition<_i5.HttpServiceGroup>(
+    _i1.BeanDefinition<_i4.HttpServiceGroup>(
       name: r'httpServiceGroup.openai-moderation#openAiModerationBeans.OpenAiModerationConfiguration',
       source: r'package:spring_boot_starter_restclient#HttpServiceGroup.openai-moderation',
-      types: const [_i5.HttpServiceGroup],
-      create: (r) => const _i5.HttpServiceGroup(
+      types: const [_i4.HttpServiceGroup],
+      create: (r) => const _i4.HttpServiceGroup(
         r'openai-moderation',
         types: [_i2.OpenAiModerationApi],
       ),

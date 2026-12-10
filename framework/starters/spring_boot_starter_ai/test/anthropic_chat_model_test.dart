@@ -6,7 +6,8 @@
 // minimum lengths, the 4 breakpoints), citation documents and the
 // citations read back, the web search and its results, Agent Skills with
 // their beta header, the request's own headers, the connection's timeout
-// and headers, the options merged, and every property bound.
+// and headers, the options merged, every property bound, and a
+// successful answer that carries an error, lacks its content or has none.
 import 'dart:async';
 import 'dart:convert';
 
@@ -95,6 +96,8 @@ const _fiveMinutes = {'type': 'ephemeral', 'ttl': '5m'};
 const _oneHour = {'type': 'ephemeral', 'ttl': '1h'};
 
 void main() {
+  final logs = captureLogs();
+
   test(
     'the request: system, turns, thinking sent back, tools, headers',
     () async {
@@ -425,6 +428,82 @@ void main() {
       });
     },
   );
+
+  test('a successful answer that carries an error fails the call as an '
+      'error event does, sent once', () async {
+    final server = _server({
+      'error': {'message': 'quota'},
+    });
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<AnthropicChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'error: quota',
+          ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+  });
+
+  test('a successful answer without content fails the call naming the '
+      'status, the content type and the size, never the body', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: const <String, Object?>{},
+        headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<AnthropicChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'The Anthropic message answered 200 without content '
+                '(content type [application/json], 2 bytes)',
+          ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+    final marked = _server({'id': 'msg-marker-7f3a'});
+    await _runner(marked).runAsync((context) async {
+      await expectLater(
+        context.getBean<AnthropicChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('without content'), isNot(contains('marker'))),
+          ),
+        ),
+      );
+    });
+  });
+
+  test('content there and empty: a response without generations and one '
+      'warning, as in Spring AI', () async {
+    final server = _server({..._answer, 'content': <Object?>[]});
+    await _runner(server).runAsync((context) async {
+      final response = await context.getBean<AnthropicChatModel>().call(
+        Prompt.text('x'),
+      );
+      expect(response.results, isEmpty);
+      expect(logs.atLevel(SpringLogLevel.warning), [
+        isA<SpringLogRecord>().having(
+          (r) => r.message,
+          'message',
+          'No content blocks returned for the Anthropic message of '
+              'claude-sonnet-5-5',
+        ),
+      ]);
+    });
+  });
 
   test('the rate limits of the headers in the metadata, the input and '
       'output tokens too; none without them', () async {

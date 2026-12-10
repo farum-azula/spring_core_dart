@@ -1,7 +1,8 @@
 // The moderation models on the wire: OpenAI's /moderations and Mistral
 // AI's /v1/moderations, each verdict in Spring AI's categories, the
 // default model and a prompt's own, the connection of the chat model
-// shared or its own, an error, the build switches.
+// shared or its own, an error, a successful answer without results, the
+// build switches.
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
@@ -168,6 +169,52 @@ void main() {
       });
     });
 
+    test('a successful answer without results, or with an error in their '
+        'place, fails naming the status, the content type and the size, '
+        'never the body: no verdict is no verdict of not flagged', () async {
+      final server = MockHttpTransport()
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: const <String, Object?>{},
+          headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {
+            'error': {'message': 'quota'},
+          },
+        );
+      await _runner(
+        springBootStarterAiOpenAiModerationAutoConfiguration,
+        server,
+        ['spring.ai.openai.api-key=sk-test'],
+      ).runAsync((context) async {
+        final model = context.getBean<ModerationModel>();
+        await expectLater(
+          model.call(const ModerationPrompt('x')),
+          throwsA(
+            isA<NonTransientAiException>().having(
+              (e) => e.message,
+              'message',
+              'The OpenAI moderation answered 200 without results '
+                  '(content type [application/json], 2 bytes)',
+            ),
+          ),
+        );
+        await expectLater(
+          model.call(const ModerationPrompt('x')),
+          throwsA(
+            isA<NonTransientAiException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('without results'), isNot(contains('quota'))),
+            ),
+          ),
+        );
+        expect(server.requests, hasLength(2));
+      });
+    });
+
     test('the build switch: spring.ai.model.moderation names openai', () {
       expectBuildSwitch(
         'springBootStarterAiOpenAiModerationAutoConfiguration',
@@ -315,6 +362,50 @@ void main() {
           context.getBean<ModerationModel>().call(const ModerationPrompt('x')),
           throwsA(isA<NonTransientAiException>()),
         );
+      });
+    });
+
+    test('a successful answer without results, or with an error in their '
+        'place, fails naming the status, the content type and the size, '
+        'never the body: no verdict is no verdict of not flagged', () async {
+      final server = MockHttpTransport()
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: const <String, Object?>{},
+          headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+        )
+        ..when(HttpMethod.post, url).respond(
+          200,
+          json: {'object': 'error', 'message': 'quota', 'type': 'limit'},
+        );
+      await _runner(
+        springBootStarterAiMistralAiModerationAutoConfiguration,
+        server,
+        ['spring.ai.mistralai.api-key=mk-test'],
+      ).runAsync((context) async {
+        final model = context.getBean<ModerationModel>();
+        await expectLater(
+          model.call(const ModerationPrompt('x')),
+          throwsA(
+            isA<NonTransientAiException>().having(
+              (e) => e.message,
+              'message',
+              'The Mistral AI moderation answered 200 without results '
+                  '(content type [application/json], 2 bytes)',
+            ),
+          ),
+        );
+        await expectLater(
+          model.call(const ModerationPrompt('x')),
+          throwsA(
+            isA<NonTransientAiException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('without results'), isNot(contains('quota'))),
+            ),
+          ),
+        );
+        expect(server.requests, hasLength(2));
       });
     });
 

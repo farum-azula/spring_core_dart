@@ -31,7 +31,7 @@ _i1.OpenAiModerationResponse _$create6(
 ) => _i1.OpenAiModerationResponse(
   id: named.argumentOr(#id, r''),
   model: named.argumentOr(#model, r''),
-  results: named.argumentOr(#results, const <_i1.OpenAiModeration>[]),
+  results: named.argumentOr(#results, null),
 );
 Object? _$get7(_i1.OpenAiModeration object) => object.flagged;
 Object? _$get8(_i1.OpenAiModeration object) => object.categories;
@@ -178,8 +178,10 @@ List<_i2.Introspection<Object>> get $openAiModerationBeansIntrospections => [
       ),
       _i2.IntrospectedProperty<_i1.OpenAiModerationResponse>(
         r'results',
+        nullable: true,
         typeInfo: _i2.ListType<_i1.OpenAiModeration>(
           _i2.ClassType<_i1.OpenAiModeration>(),
+          nullable: true,
         ),
         get: _$get5,
       ),
@@ -207,10 +209,9 @@ List<_i2.Introspection<Object>> get $openAiModerationBeansIntrospections => [
           r'results',
           type: _i2.ListType<_i1.OpenAiModeration>(
             _i2.ClassType<_i1.OpenAiModeration>(),
+            nullable: true,
           ),
           symbol: #results,
-          hasDefaultValue: true,
-          defaultValue: <_i1.OpenAiModeration>[],
         ),
       ],
       create: _$create6,

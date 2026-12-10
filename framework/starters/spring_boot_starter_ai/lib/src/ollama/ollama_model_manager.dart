@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart'
     show ObjectMapper, SpringLog;
+import 'package:spring_boot_starter_ai/src/model/successful_answer.dart';
 import 'package:spring_boot_starter_ai/src/ollama/ollama_messages.dart';
 import 'package:spring_boot_starter_ai/src/ollama/ollama_models_api.dart';
 
@@ -91,11 +92,19 @@ final class OllamaModelManager {
     }();
   }
 
-  /// Whether Ollama has [model] (`model` is `model:latest`).
+  /// Whether Ollama has [model] (`model` is `model:latest`). A successful
+  /// answer without `models` is a `NonTransientAiException` that names the
+  /// call, the status, the content type and the size, never the body: it
+  /// is not read as no models, which would pull the model again or skip
+  /// its deletion.
   Future<bool> isModelAvailable(String model) async {
     final wanted = _normalized(model);
-    final listed = await api.listModels();
-    return listed.models.any((m) => m.name == wanted);
+    final answer = SuccessfulAnswer(
+      'The Ollama model list',
+      await api.listModels(),
+    );
+    final models = answer.body.models ?? (throw answer.lacking('models'));
+    return models.any((m) => m.name == wanted);
   }
 
   /// Deletes [model], when Ollama has it.

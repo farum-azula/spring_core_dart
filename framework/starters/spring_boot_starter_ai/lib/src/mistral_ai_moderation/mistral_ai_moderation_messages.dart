@@ -26,7 +26,7 @@ class MistralAiModerationResponse {
   const MistralAiModerationResponse({
     this.id = '',
     this.model = '',
-    this.results = const [],
+    this.results,
   });
 
   /// The request's id.
@@ -35,8 +35,9 @@ class MistralAiModerationResponse {
   /// The model that answered.
   final String model;
 
-  /// The verdicts.
-  final List<MistralAiModerationResult> results;
+  /// The verdicts; `null` when the answer has no `results`, which the
+  /// moderation model refuses.
+  final List<MistralAiModerationResult>? results;
 }
 
 /// The verdict on one text: each category, flagged or not, and its score,

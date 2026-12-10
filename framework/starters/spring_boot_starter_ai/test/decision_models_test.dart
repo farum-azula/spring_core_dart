@@ -628,6 +628,41 @@ void main() {
       },
     );
 
+    test('a model list without models fails naming the status, the content '
+        'type and the size, never the body', () async {
+      final server = MockHttpTransport()
+        ..when(HttpMethod.get, 'https://api.typesafe.ai/v1/models').respond(
+          200,
+          json: {
+            'error': {'message': 'marker-7f3a'},
+          },
+          headers: {'Content-Type': 'application/json', 'Content-Length': '35'},
+        );
+      await _runner(
+        springBootStarterAiSystemOneDecisionAutoConfiguration,
+        server,
+        [
+          'spring.ai.model.decision=systemone',
+          'spring.ai.systemone.api-key=ts-key',
+          'spring.ai.systemone.decision.model=jev-latest',
+        ],
+      ).runAsync((context) async {
+        await expectLater(
+          (context.getBean<DecisionModel>() as SystemOneDecisionModel)
+              .listModels(),
+          throwsA(
+            isA<NonTransientAiException>().having(
+              (e) => e.message,
+              'message',
+              'The System One model list answered 200 without models '
+                  '(content type [application/json], 35 bytes)',
+            ),
+          ),
+        );
+        expect(server.requests, hasLength(1));
+      });
+    });
+
     test("without a key for TypeSafe's server the application fails at "
         'startup naming the property', () async {
       await _runner(

@@ -17,9 +17,10 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
   accept: [MediaType.applicationJson],
 )
 abstract interface class GoogleGenAiApi {
-  /// `POST /interactions`: the model's whole answer to [request].
+  /// `POST /interactions`: the model's whole answer to [request], with
+  /// its status and headers.
   @PostExchange('/interactions')
-  Future<GoogleGenAiInteraction> createInteraction(
+  Future<ResponseEntity<GoogleGenAiInteraction>> createInteraction(
     @RequestBody() GoogleGenAiInteractionRequest request,
   );
 

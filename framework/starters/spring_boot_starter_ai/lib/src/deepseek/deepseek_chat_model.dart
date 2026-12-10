@@ -27,6 +27,13 @@ import 'package:spring_boot_starter_ai/src/retry/retry_utils.dart';
 /// A streamed answer ends at `[DONE]`; its reasoning and text come as
 /// they are written, a tool call in pieces and then whole.
 ///
+/// A successful answer that carries an `error` fails the call as a
+/// streamed one does; one without `choices` is a
+/// `NonTransientAiException` that names the call, the status, the content
+/// type and the size, never the body; one whose choices are empty is
+/// logged as a warning and is a response without generations (with the
+/// answer's metadata, as Spring AI maps an empty list).
+///
 /// A call is tried again by [retryTemplate]; a stream is not. Each call
 /// and each listen of a stream is an observation
 /// (`gen_ai.client.operation`) of the registry the model is given.
@@ -98,9 +105,19 @@ final class DeepSeekChatModel implements ChatModel {
       final prefix = deepSeekIsPrefix(prompt.messages);
       final completion = await RetryUtils.execute(
         retryTemplate,
-        () =>
-            prefix ? _api.prefixCompletions(body) : _api.chatCompletions(body),
+        () async => openAiCompletion(
+          await (prefix
+              ? _api.prefixCompletions(body)
+              : _api.chatCompletions(body)),
+          call: 'The DeepSeek chat completion',
+        ),
       );
+      if (completion.choices case []) {
+        _log.warning(
+          'No choices returned for the DeepSeek chat completion of '
+          '${body.model}',
+        );
+      }
       return openAiResponse(completion);
     },
   );

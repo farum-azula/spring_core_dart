@@ -17,9 +17,9 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 )
 abstract interface class GoogleGenAiImageApi {
   /// `POST /models/{model}:generateContent`: the images (and any text) the
-  /// [model] makes of [request].
+  /// [model] makes of [request], with the answer's status and headers.
   @PostExchange('/models/{model}:generateContent')
-  Future<GeminiGenerateContentResponse> generateContent(
+  Future<ResponseEntity<GeminiGenerateContentResponse>> generateContent(
     @PathVariable() String model,
     @RequestBody() GeminiGenerateContentRequest request,
   );

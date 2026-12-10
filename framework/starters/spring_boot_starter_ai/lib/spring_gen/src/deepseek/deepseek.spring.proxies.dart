@@ -27,55 +27,58 @@ class _$DeepSeekApiProxy with _i1.AdvisedWrapper implements _i2.DeepSeekApi {
 
   /// chatCompletions: no advice of its own found by the build
   @override
-  _i3.Future<_i4.OpenAiChatCompletion> chatCompletions(
-    _i5.DeepSeekChatRequest request,
-  ) => this.aopInvoker.invokeAsync<_i4.OpenAiChatCompletion>(
-    proxy: this,
-    target: this._target,
-    methodIndex: 0,
-    arguments: [request],
-    original: (args) =>
-        this._target.chatCompletions((args[0] as _i5.DeepSeekChatRequest)),
-  );
+  _i3.Future<_i4.ResponseEntity<_i5.OpenAiChatCompletion>> chatCompletions(
+    _i6.DeepSeekChatRequest request,
+  ) =>
+      this.aopInvoker.invokeAsync<_i4.ResponseEntity<_i5.OpenAiChatCompletion>>(
+        proxy: this,
+        target: this._target,
+        methodIndex: 0,
+        arguments: [request],
+        original: (args) =>
+            this._target.chatCompletions((args[0] as _i6.DeepSeekChatRequest)),
+      );
 
   /// streamChatCompletions: no advice of its own found by the build
   @override
-  _i6.EventStream<String> streamChatCompletions(
-    _i5.DeepSeekChatRequest request,
+  _i4.EventStream<String> streamChatCompletions(
+    _i6.DeepSeekChatRequest request,
   ) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
     methodIndex: 1,
     arguments: [request],
     original: (args) => this._target.streamChatCompletions(
-      (args[0] as _i5.DeepSeekChatRequest),
+      (args[0] as _i6.DeepSeekChatRequest),
     ),
-  ) as _i6.EventStream<String>);
+  ) as _i4.EventStream<String>);
 
   /// prefixCompletions: no advice of its own found by the build
   @override
-  _i3.Future<_i4.OpenAiChatCompletion> prefixCompletions(
-    _i5.DeepSeekChatRequest request,
-  ) => this.aopInvoker.invokeAsync<_i4.OpenAiChatCompletion>(
-    proxy: this,
-    target: this._target,
-    methodIndex: 2,
-    arguments: [request],
-    original: (args) =>
-        this._target.prefixCompletions((args[0] as _i5.DeepSeekChatRequest)),
-  );
+  _i3.Future<_i4.ResponseEntity<_i5.OpenAiChatCompletion>> prefixCompletions(
+    _i6.DeepSeekChatRequest request,
+  ) =>
+      this.aopInvoker.invokeAsync<_i4.ResponseEntity<_i5.OpenAiChatCompletion>>(
+        proxy: this,
+        target: this._target,
+        methodIndex: 2,
+        arguments: [request],
+        original: (args) => this._target.prefixCompletions(
+          (args[0] as _i6.DeepSeekChatRequest),
+        ),
+      );
 
   /// streamPrefixCompletions: no advice of its own found by the build
   @override
-  _i6.EventStream<String> streamPrefixCompletions(
-    _i5.DeepSeekChatRequest request,
+  _i4.EventStream<String> streamPrefixCompletions(
+    _i6.DeepSeekChatRequest request,
   ) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
     methodIndex: 3,
     arguments: [request],
     original: (args) => this._target.streamPrefixCompletions(
-      (args[0] as _i5.DeepSeekChatRequest),
+      (args[0] as _i6.DeepSeekChatRequest),
     ),
-  ) as _i6.EventStream<String>);
+  ) as _i4.EventStream<String>);
 }

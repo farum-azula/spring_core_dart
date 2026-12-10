@@ -6,7 +6,8 @@
 // answers), the reasoning sent back when asked, the properties bound,
 // Groq's recorded answer through base-url (its own fields ignored even
 // with fail-on-unknown-properties), Microsoft Foundry and GitHub Models,
-// a missing model, and an error status.
+// a missing model, an error status, and a successful answer that carries
+// an error, lacks its choices or has none.
 import 'dart:async';
 import 'dart:convert';
 
@@ -95,6 +96,8 @@ ServerSentEvent<Object?> _chunk(
 });
 
 void main() {
+  final logs = captureLogs();
+
   test('the request: messages, images, tool calls and results, tools, '
       'options, headers; the answer read back', () async {
     final server = MockHttpTransport()
@@ -556,6 +559,93 @@ void main() {
         model.stream(Prompt.text('x')).toList(),
         throwsA(isA<NonTransientAiException>()),
       );
+    });
+  });
+
+  test('a successful answer that carries an error fails the call as a '
+      'streamed error does, sent once', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: {
+          'error': {'message': 'quota'},
+        },
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<OpenAiChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'error: quota',
+          ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+  });
+
+  test('a successful answer without choices fails the call naming the '
+      'status, the content type and the size, never the body', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.post, _url).respond(
+        200,
+        json: const <String, Object?>{},
+        headers: {'Content-Type': 'application/json', 'Content-Length': '2'},
+      );
+    await _runner(server).runAsync((context) async {
+      await expectLater(
+        context.getBean<OpenAiChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            'The OpenAI chat completion answered 200 without choices '
+                '(content type [application/json], 2 bytes)',
+          ),
+        ),
+      );
+      expect(server.requests, hasLength(1));
+    });
+    final marked = MockHttpTransport()
+      ..when(
+        HttpMethod.post,
+        _url,
+      ).respond(200, json: {'id': 'chatcmpl-marker-7f3a'});
+    await _runner(marked).runAsync((context) async {
+      await expectLater(
+        context.getBean<OpenAiChatModel>().call(Prompt.text('x')),
+        throwsA(
+          isA<NonTransientAiException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('without choices'), isNot(contains('marker'))),
+          ),
+        ),
+      );
+    });
+  });
+
+  test('choices there and empty: a response without generations and one '
+      'warning, as in Spring AI', () async {
+    final server = MockHttpTransport()
+      ..when(
+        HttpMethod.post,
+        _url,
+      ).respond(200, json: {..._completion(), 'choices': <Object?>[]});
+    await _runner(server).runAsync((context) async {
+      final response = await context.getBean<OpenAiChatModel>().call(
+        Prompt.text('x'),
+      );
+      expect(response.results, isEmpty);
+      expect(logs.atLevel(SpringLogLevel.warning), [
+        isA<SpringLogRecord>().having(
+          (r) => r.message,
+          'message',
+          'No choices returned for the OpenAI chat completion of gpt-5-mini',
+        ),
+      ]);
     });
   });
 

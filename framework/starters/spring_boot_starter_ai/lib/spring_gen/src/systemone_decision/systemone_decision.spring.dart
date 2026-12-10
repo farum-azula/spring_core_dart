@@ -63,13 +63,13 @@ class _$SystemOneApiHttpService implements _i2.SystemOneApi {
       .toEntity<_i5.SystemOneResponse>();
 
   @override
-  _i3.Future<_i5.SystemOneModelList> listModels() => _rest
+  _i3.Future<_i4.ResponseEntity<_i5.SystemOneModelList>> listModels() => _rest
       .get()
       .uri(r'/v1/models')
       .accept(r'application/json')
       .header(r'Content-Type', r'application/json')
       .retrieve()
-      .body<_i5.SystemOneModelList>();
+      .toEntity<_i5.SystemOneModelList>();
 }
 
 /// `SystemOneConfiguration` whose `@Bean` methods return the beans of the

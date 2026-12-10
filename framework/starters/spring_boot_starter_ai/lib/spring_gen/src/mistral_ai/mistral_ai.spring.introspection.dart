@@ -17,7 +17,8 @@ Object? _$get0(_i1.MistralAiChatCompletionChunk object) => object.id;
 Object? _$get1(_i1.MistralAiChatCompletionChunk object) => object.model;
 Object? _$get2(_i1.MistralAiChatCompletionChunk object) => object.choices;
 Object? _$get3(_i1.MistralAiChatCompletionChunk object) => object.usage;
-_i1.MistralAiChatCompletionChunk _$create4(
+Object? _$get4(_i1.MistralAiChatCompletionChunk object) => object.error;
+_i1.MistralAiChatCompletionChunk _$create5(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiChatCompletionChunk(
@@ -25,11 +26,12 @@ _i1.MistralAiChatCompletionChunk _$create4(
   model: named.argumentOr(#model, null),
   choices: named.argumentOr(#choices, const <_i1.MistralAiChunkChoice>[]),
   usage: named.argumentOr(#usage, null),
+  error: named.argumentOr(#error, null),
 );
-Object? _$get5(_i1.MistralAiChunkChoice object) => object.index;
-Object? _$get6(_i1.MistralAiChunkChoice object) => object.delta;
-Object? _$get7(_i1.MistralAiChunkChoice object) => object.finishReason;
-_i1.MistralAiChunkChoice _$create8(
+Object? _$get6(_i1.MistralAiChunkChoice object) => object.index;
+Object? _$get7(_i1.MistralAiChunkChoice object) => object.delta;
+Object? _$get8(_i1.MistralAiChunkChoice object) => object.finishReason;
+_i1.MistralAiChunkChoice _$create9(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiChunkChoice(
@@ -37,12 +39,12 @@ _i1.MistralAiChunkChoice _$create8(
   delta: named.argumentOr(#delta, null),
   finishReason: named.argumentOr(#finishReason, null),
 );
-Object? _$get9(_i1.MistralAiMessage object) => object.role;
-Object? _$get10(_i1.MistralAiMessage object) => object.content;
-Object? _$get11(_i1.MistralAiMessage object) => object.name;
-Object? _$get12(_i1.MistralAiMessage object) => object.toolCalls;
-Object? _$get13(_i1.MistralAiMessage object) => object.toolCallId;
-_i1.MistralAiMessage _$create14(
+Object? _$get10(_i1.MistralAiMessage object) => object.role;
+Object? _$get11(_i1.MistralAiMessage object) => object.content;
+Object? _$get12(_i1.MistralAiMessage object) => object.name;
+Object? _$get13(_i1.MistralAiMessage object) => object.toolCalls;
+Object? _$get14(_i1.MistralAiMessage object) => object.toolCallId;
+_i1.MistralAiMessage _$create15(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiMessage(
@@ -52,11 +54,11 @@ _i1.MistralAiMessage _$create14(
   toolCalls: named.argumentOr(#toolCalls, null),
   toolCallId: named.argumentOr(#toolCallId, null),
 );
-Object? _$get15(_i1.MistralAiToolCall object) => object.id;
-Object? _$get16(_i1.MistralAiToolCall object) => object.type;
-Object? _$get17(_i1.MistralAiToolCall object) => object.function;
-Object? _$get18(_i1.MistralAiToolCall object) => object.index;
-_i1.MistralAiToolCall _$create19(
+Object? _$get16(_i1.MistralAiToolCall object) => object.id;
+Object? _$get17(_i1.MistralAiToolCall object) => object.type;
+Object? _$get18(_i1.MistralAiToolCall object) => object.function;
+Object? _$get19(_i1.MistralAiToolCall object) => object.index;
+_i1.MistralAiToolCall _$create20(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiToolCall(
@@ -65,20 +67,20 @@ _i1.MistralAiToolCall _$create19(
   function: named.argumentOr(#function, null),
   index: named.argumentOr(#index, null),
 );
-Object? _$get20(_i1.MistralAiFunctionCall object) => object.name;
-Object? _$get21(_i1.MistralAiFunctionCall object) => object.arguments;
-_i1.MistralAiFunctionCall _$create22(
+Object? _$get21(_i1.MistralAiFunctionCall object) => object.name;
+Object? _$get22(_i1.MistralAiFunctionCall object) => object.arguments;
+_i1.MistralAiFunctionCall _$create23(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiFunctionCall(
   name: named.argumentOr(#name, null),
   arguments: named.argumentOr(#arguments, null),
 );
-Object? _$get23(_i1.MistralAiUsage object) => object.promptTokens;
-Object? _$get24(_i1.MistralAiUsage object) => object.completionTokens;
-Object? _$get25(_i1.MistralAiUsage object) => object.totalTokens;
-Object? _$get26(_i1.MistralAiUsage object) => object.promptTokensDetails;
-_i1.MistralAiUsage _$create27(
+Object? _$get24(_i1.MistralAiUsage object) => object.promptTokens;
+Object? _$get25(_i1.MistralAiUsage object) => object.completionTokens;
+Object? _$get26(_i1.MistralAiUsage object) => object.totalTokens;
+Object? _$get27(_i1.MistralAiUsage object) => object.promptTokensDetails;
+_i1.MistralAiUsage _$create28(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiUsage(
@@ -87,30 +89,41 @@ _i1.MistralAiUsage _$create27(
   totalTokens: named.argumentOr(#totalTokens, null),
   promptTokensDetails: named.argumentOr(#promptTokensDetails, null),
 );
-Object? _$get28(_i1.MistralAiPromptTokensDetails object) => object.cachedTokens;
-_i1.MistralAiPromptTokensDetails _$create29(
+Object? _$get29(_i1.MistralAiPromptTokensDetails object) => object.cachedTokens;
+_i1.MistralAiPromptTokensDetails _$create30(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiPromptTokensDetails(
   cachedTokens: named.argumentOr(#cachedTokens, null),
 );
-Object? _$get30(_i1.MistralAiChatRequest object) => object.model;
-Object? _$get31(_i1.MistralAiChatRequest object) => object.messages;
-Object? _$get32(_i1.MistralAiChatRequest object) => object.tools;
-Object? _$get33(_i1.MistralAiChatRequest object) => object.toolChoice;
-Object? _$get34(_i1.MistralAiChatRequest object) => object.temperature;
-Object? _$get35(_i1.MistralAiChatRequest object) => object.topP;
-Object? _$get36(_i1.MistralAiChatRequest object) => object.maxTokens;
-Object? _$get37(_i1.MistralAiChatRequest object) => object.n;
-Object? _$get38(_i1.MistralAiChatRequest object) => object.presencePenalty;
-Object? _$get39(_i1.MistralAiChatRequest object) => object.frequencyPenalty;
-Object? _$get40(_i1.MistralAiChatRequest object) => object.stream;
-Object? _$get41(_i1.MistralAiChatRequest object) => object.safePrompt;
-Object? _$get42(_i1.MistralAiChatRequest object) => object.stop;
-Object? _$get43(_i1.MistralAiChatRequest object) => object.reasoningEffort;
-Object? _$get44(_i1.MistralAiChatRequest object) => object.randomSeed;
-Object? _$get45(_i1.MistralAiChatRequest object) => object.responseFormat;
-_i1.MistralAiChatRequest _$create46(
+Object? _$get31(_i1.MistralAiError object) => object.message;
+Object? _$get32(_i1.MistralAiError object) => object.type;
+Object? _$get33(_i1.MistralAiError object) => object.code;
+_i1.MistralAiError _$create34(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.MistralAiError(
+  message: named.argumentOr(#message, null),
+  type: named.argumentOr(#type, null),
+  code: named.argumentOr(#code, null),
+);
+Object? _$get35(_i1.MistralAiChatRequest object) => object.model;
+Object? _$get36(_i1.MistralAiChatRequest object) => object.messages;
+Object? _$get37(_i1.MistralAiChatRequest object) => object.tools;
+Object? _$get38(_i1.MistralAiChatRequest object) => object.toolChoice;
+Object? _$get39(_i1.MistralAiChatRequest object) => object.temperature;
+Object? _$get40(_i1.MistralAiChatRequest object) => object.topP;
+Object? _$get41(_i1.MistralAiChatRequest object) => object.maxTokens;
+Object? _$get42(_i1.MistralAiChatRequest object) => object.n;
+Object? _$get43(_i1.MistralAiChatRequest object) => object.presencePenalty;
+Object? _$get44(_i1.MistralAiChatRequest object) => object.frequencyPenalty;
+Object? _$get45(_i1.MistralAiChatRequest object) => object.stream;
+Object? _$get46(_i1.MistralAiChatRequest object) => object.safePrompt;
+Object? _$get47(_i1.MistralAiChatRequest object) => object.stop;
+Object? _$get48(_i1.MistralAiChatRequest object) => object.reasoningEffort;
+Object? _$get49(_i1.MistralAiChatRequest object) => object.randomSeed;
+Object? _$get50(_i1.MistralAiChatRequest object) => object.responseFormat;
+_i1.MistralAiChatRequest _$create51(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiChatRequest(
@@ -131,19 +144,19 @@ _i1.MistralAiChatRequest _$create46(
   randomSeed: named.argumentOr(#randomSeed, null),
   responseFormat: named.argumentOr(#responseFormat, null),
 );
-Object? _$get47(_i1.MistralAiTool object) => object.type;
-Object? _$get48(_i1.MistralAiTool object) => object.function;
-_i1.MistralAiTool _$create49(
+Object? _$get52(_i1.MistralAiTool object) => object.type;
+Object? _$get53(_i1.MistralAiTool object) => object.function;
+_i1.MistralAiTool _$create54(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiTool(
   function: (named[#function] as _i1.MistralAiFunction),
   type: named.argumentOr(#type, r'function'),
 );
-Object? _$get50(_i1.MistralAiFunction object) => object.name;
-Object? _$get51(_i1.MistralAiFunction object) => object.description;
-Object? _$get52(_i1.MistralAiFunction object) => object.parameters;
-_i1.MistralAiFunction _$create53(
+Object? _$get55(_i1.MistralAiFunction object) => object.name;
+Object? _$get56(_i1.MistralAiFunction object) => object.description;
+Object? _$get57(_i1.MistralAiFunction object) => object.parameters;
+_i1.MistralAiFunction _$create58(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiFunction(
@@ -151,19 +164,19 @@ _i1.MistralAiFunction _$create53(
   description: (named[#description] as String),
   parameters: (named[#parameters] as Map<String, Object?>),
 );
-Object? _$get54(_i1.MistralAiResponseFormat object) => object.type;
-Object? _$get55(_i1.MistralAiResponseFormat object) => object.jsonSchema;
-_i1.MistralAiResponseFormat _$create56(
+Object? _$get59(_i1.MistralAiResponseFormat object) => object.type;
+Object? _$get60(_i1.MistralAiResponseFormat object) => object.jsonSchema;
+_i1.MistralAiResponseFormat _$create61(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiResponseFormat(
   type: (named[#type] as String),
   jsonSchema: named.argumentOr(#jsonSchema, null),
 );
-Object? _$get57(_i1.MistralAiJsonSchema object) => object.name;
-Object? _$get58(_i1.MistralAiJsonSchema object) => object.schema;
-Object? _$get59(_i1.MistralAiJsonSchema object) => object.strict;
-_i1.MistralAiJsonSchema _$create60(
+Object? _$get62(_i1.MistralAiJsonSchema object) => object.name;
+Object? _$get63(_i1.MistralAiJsonSchema object) => object.schema;
+Object? _$get64(_i1.MistralAiJsonSchema object) => object.strict;
+_i1.MistralAiJsonSchema _$create65(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiJsonSchema(
@@ -171,25 +184,27 @@ _i1.MistralAiJsonSchema _$create60(
   schema: (named[#schema] as Map<String, Object?>),
   strict: named.argumentOr(#strict, null),
 );
-Object? _$get61(_i1.MistralAiChatCompletion object) => object.id;
-Object? _$get62(_i1.MistralAiChatCompletion object) => object.model;
-Object? _$get63(_i1.MistralAiChatCompletion object) => object.created;
-Object? _$get64(_i1.MistralAiChatCompletion object) => object.choices;
-Object? _$get65(_i1.MistralAiChatCompletion object) => object.usage;
-_i1.MistralAiChatCompletion _$create66(
+Object? _$get66(_i1.MistralAiChatCompletion object) => object.id;
+Object? _$get67(_i1.MistralAiChatCompletion object) => object.model;
+Object? _$get68(_i1.MistralAiChatCompletion object) => object.created;
+Object? _$get69(_i1.MistralAiChatCompletion object) => object.choices;
+Object? _$get70(_i1.MistralAiChatCompletion object) => object.usage;
+Object? _$get71(_i1.MistralAiChatCompletion object) => object.error;
+_i1.MistralAiChatCompletion _$create72(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiChatCompletion(
   id: named.argumentOr(#id, null),
   model: named.argumentOr(#model, null),
   created: named.argumentOr(#created, null),
-  choices: named.argumentOr(#choices, const <_i1.MistralAiChoice>[]),
+  choices: named.argumentOr(#choices, null),
   usage: named.argumentOr(#usage, null),
+  error: named.argumentOr(#error, null),
 );
-Object? _$get67(_i1.MistralAiChoice object) => object.index;
-Object? _$get68(_i1.MistralAiChoice object) => object.message;
-Object? _$get69(_i1.MistralAiChoice object) => object.finishReason;
-_i1.MistralAiChoice _$create70(
+Object? _$get73(_i1.MistralAiChoice object) => object.index;
+Object? _$get74(_i1.MistralAiChoice object) => object.message;
+Object? _$get75(_i1.MistralAiChoice object) => object.finishReason;
+_i1.MistralAiChoice _$create76(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.MistralAiChoice(
@@ -231,6 +246,12 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         typeInfo: _i2.ClassType<_i1.MistralAiUsage>(nullable: true),
         get: _$get3,
       ),
+      _i2.IntrospectedProperty<_i1.MistralAiChatCompletionChunk>(
+        r'error',
+        nullable: true,
+        typeInfo: _i2.ClassType<_i1.MistralAiError>(nullable: true),
+        get: _$get4,
+      ),
     ],
     annotations: [_i2.JsonIgnoreProperties(ignoreUnknown: true)],
     library: r'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_messages.dart',
@@ -261,8 +282,13 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           type: _i2.ClassType<_i1.MistralAiUsage>(nullable: true),
           symbol: #usage,
         ),
+        _i2.IntrospectedParameter(
+          r'error',
+          type: _i2.ClassType<_i1.MistralAiError>(nullable: true),
+          symbol: #error,
+        ),
       ],
-      create: _$create4,
+      create: _$create5,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiChunkChoice>(
@@ -272,19 +298,19 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         r'index',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get5,
+        get: _$get6,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChunkChoice>(
         r'delta',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.MistralAiMessage>(nullable: true),
-        get: _$get6,
+        get: _$get7,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChunkChoice>(
         r'finishReason',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get7,
+        get: _$get8,
       ),
     ],
     annotations: [
@@ -311,7 +337,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #finishReason,
         ),
       ],
-      create: _$create8,
+      create: _$create9,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiMessage>(
@@ -321,20 +347,20 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         r'role',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get9,
+        get: _$get10,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiMessage>(
         r'content',
         type: Object,
         nullable: true,
         typeInfo: _i2.DynamicType(),
-        get: _$get10,
+        get: _$get11,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiMessage>(
         r'name',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get11,
+        get: _$get12,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiMessage>(
         r'toolCalls',
@@ -343,13 +369,13 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           _i2.ClassType<_i1.MistralAiToolCall>(),
           nullable: true,
         ),
-        get: _$get12,
+        get: _$get13,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiMessage>(
         r'toolCallId',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get13,
+        get: _$get14,
       ),
     ],
     annotations: [
@@ -390,7 +416,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #toolCallId,
         ),
       ],
-      create: _$create14,
+      create: _$create15,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiToolCall>(
@@ -400,25 +426,25 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         r'id',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get15,
+        get: _$get16,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiToolCall>(
         r'type',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get16,
+        get: _$get17,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiToolCall>(
         r'function',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.MistralAiFunctionCall>(nullable: true),
-        get: _$get17,
+        get: _$get18,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiToolCall>(
         r'index',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get18,
+        get: _$get19,
       ),
     ],
     annotations: [
@@ -450,7 +476,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #index,
         ),
       ],
-      create: _$create19,
+      create: _$create20,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiFunctionCall>(
@@ -460,14 +486,14 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         r'name',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get20,
+        get: _$get21,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiFunctionCall>(
         r'arguments',
         type: Object,
         nullable: true,
         typeInfo: _i2.DynamicType(),
-        get: _$get21,
+        get: _$get22,
       ),
     ],
     annotations: [
@@ -489,7 +515,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #arguments,
         ),
       ],
-      create: _$create22,
+      create: _$create23,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiUsage>(
@@ -499,19 +525,19 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         r'promptTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get23,
+        get: _$get24,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiUsage>(
         r'completionTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get24,
+        get: _$get25,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiUsage>(
         r'totalTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get25,
+        get: _$get26,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiUsage>(
         r'promptTokensDetails',
@@ -519,7 +545,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         typeInfo: _i2.ClassType<_i1.MistralAiPromptTokensDetails>(
           nullable: true,
         ),
-        get: _$get26,
+        get: _$get27,
       ),
     ],
     annotations: [
@@ -551,7 +577,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #promptTokensDetails,
         ),
       ],
-      create: _$create27,
+      create: _$create28,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiPromptTokensDetails>(
@@ -561,7 +587,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         r'cachedTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get28,
+        get: _$get29,
       ),
     ],
     annotations: [
@@ -578,7 +604,54 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #cachedTokens,
         ),
       ],
-      create: _$create29,
+      create: _$create30,
+    ),
+  ),
+  const _i2.Introspection<_i1.MistralAiError>(
+    className: r'MistralAiError',
+    properties: [
+      _i2.IntrospectedProperty<_i1.MistralAiError>(
+        r'message',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
+        get: _$get31,
+      ),
+      _i2.IntrospectedProperty<_i1.MistralAiError>(
+        r'type',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
+        get: _$get32,
+      ),
+      _i2.IntrospectedProperty<_i1.MistralAiError>(
+        r'code',
+        type: Object,
+        nullable: true,
+        typeInfo: _i2.DynamicType(),
+        get: _$get33,
+      ),
+    ],
+    annotations: [_i2.JsonIgnoreProperties(ignoreUnknown: true)],
+    library: r'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_messages.dart',
+    instantiate: _i1.MistralAiError.new,
+    constructor: _i2.IntrospectedConstructor<_i1.MistralAiError>(
+      parameters: [
+        _i2.IntrospectedParameter(
+          r'message',
+          type: _i2.ClassType<String>(nullable: true),
+          symbol: #message,
+        ),
+        _i2.IntrospectedParameter(
+          r'type',
+          type: _i2.ClassType<String>(nullable: true),
+          symbol: #type,
+        ),
+        _i2.IntrospectedParameter(
+          r'code',
+          type: _i2.DynamicType(),
+          symbol: #code,
+        ),
+      ],
+      create: _$create34,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiChatRequest>(
@@ -587,14 +660,14 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'model',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get30,
+        get: _$get35,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'messages',
         typeInfo: _i2.ListType<_i1.MistralAiMessage>(
           _i2.ClassType<_i1.MistralAiMessage>(),
         ),
-        get: _$get31,
+        get: _$get36,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'tools',
@@ -603,85 +676,85 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           _i2.ClassType<_i1.MistralAiTool>(),
           nullable: true,
         ),
-        get: _$get32,
+        get: _$get37,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'toolChoice',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get33,
+        get: _$get38,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'temperature',
         nullable: true,
         typeInfo: _i2.ClassType<double>(nullable: true),
-        get: _$get34,
+        get: _$get39,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'topP',
         nullable: true,
         typeInfo: _i2.ClassType<double>(nullable: true),
-        get: _$get35,
+        get: _$get40,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'maxTokens',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get36,
+        get: _$get41,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'n',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get37,
+        get: _$get42,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'presencePenalty',
         nullable: true,
         typeInfo: _i2.ClassType<double>(nullable: true),
-        get: _$get38,
+        get: _$get43,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'frequencyPenalty',
         nullable: true,
         typeInfo: _i2.ClassType<double>(nullable: true),
-        get: _$get39,
+        get: _$get44,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'stream',
         nullable: true,
         typeInfo: _i2.ClassType<bool>(nullable: true),
-        get: _$get40,
+        get: _$get45,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'safePrompt',
         nullable: true,
         typeInfo: _i2.ClassType<bool>(nullable: true),
-        get: _$get41,
+        get: _$get46,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'stop',
         nullable: true,
         typeInfo: _i2.ListType<String>(_i2.ClassType<String>(), nullable: true),
-        get: _$get42,
+        get: _$get47,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'reasoningEffort',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get43,
+        get: _$get48,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'randomSeed',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get44,
+        get: _$get49,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatRequest>(
         r'responseFormat',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.MistralAiResponseFormat>(nullable: true),
-        get: _$get45,
+        get: _$get50,
       ),
     ],
     annotations: [
@@ -779,7 +852,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #responseFormat,
         ),
       ],
-      create: _$create46,
+      create: _$create51,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiTool>(
@@ -788,12 +861,12 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.MistralAiTool>(
         r'type',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get47,
+        get: _$get52,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiTool>(
         r'function',
         typeInfo: _i2.ClassType<_i1.MistralAiFunction>(),
-        get: _$get48,
+        get: _$get53,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_messages.dart',
@@ -813,7 +886,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           defaultValue: r'function',
         ),
       ],
-      create: _$create49,
+      create: _$create54,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiFunction>(
@@ -822,12 +895,12 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.MistralAiFunction>(
         r'name',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get50,
+        get: _$get55,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiFunction>(
         r'description',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get51,
+        get: _$get56,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiFunction>(
         r'parameters',
@@ -836,7 +909,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           _i2.ClassType<String>(),
           _i2.DynamicType(),
         ),
-        get: _$get52,
+        get: _$get57,
       ),
     ],
     library: r'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai_messages.dart',
@@ -864,7 +937,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           isRequired: true,
         ),
       ],
-      create: _$create53,
+      create: _$create58,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiResponseFormat>(
@@ -873,13 +946,13 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.MistralAiResponseFormat>(
         r'type',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get54,
+        get: _$get59,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiResponseFormat>(
         r'jsonSchema',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.MistralAiJsonSchema>(nullable: true),
-        get: _$get55,
+        get: _$get60,
       ),
     ],
     annotations: [
@@ -901,7 +974,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #jsonSchema,
         ),
       ],
-      create: _$create56,
+      create: _$create61,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiJsonSchema>(
@@ -910,7 +983,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.MistralAiJsonSchema>(
         r'name',
         typeInfo: _i2.ClassType<String>(),
-        get: _$get57,
+        get: _$get62,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiJsonSchema>(
         r'schema',
@@ -919,13 +992,13 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           _i2.ClassType<String>(),
           _i2.DynamicType(),
         ),
-        get: _$get58,
+        get: _$get63,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiJsonSchema>(
         r'strict',
         nullable: true,
         typeInfo: _i2.ClassType<bool>(nullable: true),
-        get: _$get59,
+        get: _$get64,
       ),
     ],
     annotations: [_i2.JsonInclude(_i2.JsonInclusion.nonNull)],
@@ -953,7 +1026,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #strict,
         ),
       ],
-      create: _$create60,
+      create: _$create65,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiChatCompletion>(
@@ -963,32 +1036,40 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         r'id',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get61,
+        get: _$get66,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatCompletion>(
         r'model',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get62,
+        get: _$get67,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatCompletion>(
         r'created',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get63,
+        get: _$get68,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatCompletion>(
         r'choices',
+        nullable: true,
         typeInfo: _i2.ListType<_i1.MistralAiChoice>(
           _i2.ClassType<_i1.MistralAiChoice>(),
+          nullable: true,
         ),
-        get: _$get64,
+        get: _$get69,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChatCompletion>(
         r'usage',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.MistralAiUsage>(nullable: true),
-        get: _$get65,
+        get: _$get70,
+      ),
+      _i2.IntrospectedProperty<_i1.MistralAiChatCompletion>(
+        r'error',
+        nullable: true,
+        typeInfo: _i2.ClassType<_i1.MistralAiError>(nullable: true),
+        get: _$get71,
       ),
     ],
     annotations: [_i2.JsonIgnoreProperties(ignoreUnknown: true)],
@@ -1015,18 +1096,22 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           r'choices',
           type: _i2.ListType<_i1.MistralAiChoice>(
             _i2.ClassType<_i1.MistralAiChoice>(),
+            nullable: true,
           ),
           symbol: #choices,
-          hasDefaultValue: true,
-          defaultValue: <_i1.MistralAiChoice>[],
         ),
         _i2.IntrospectedParameter(
           r'usage',
           type: _i2.ClassType<_i1.MistralAiUsage>(nullable: true),
           symbol: #usage,
         ),
+        _i2.IntrospectedParameter(
+          r'error',
+          type: _i2.ClassType<_i1.MistralAiError>(nullable: true),
+          symbol: #error,
+        ),
       ],
-      create: _$create66,
+      create: _$create72,
     ),
   ),
   const _i2.Introspection<_i1.MistralAiChoice>(
@@ -1036,19 +1121,19 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
         r'index',
         nullable: true,
         typeInfo: _i2.ClassType<int>(nullable: true),
-        get: _$get67,
+        get: _$get73,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChoice>(
         r'message',
         nullable: true,
         typeInfo: _i2.ClassType<_i1.MistralAiMessage>(nullable: true),
-        get: _$get68,
+        get: _$get74,
       ),
       _i2.IntrospectedProperty<_i1.MistralAiChoice>(
         r'finishReason',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get69,
+        get: _$get75,
       ),
     ],
     annotations: [
@@ -1075,7 +1160,7 @@ List<_i2.Introspection<Object>> get $mistralAiBeansIntrospections => [
           symbol: #finishReason,
         ),
       ],
-      create: _$create70,
+      create: _$create76,
     ),
   ),
 ];
