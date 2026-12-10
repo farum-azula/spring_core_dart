@@ -24,6 +24,7 @@ import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart'
     as _i7;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i17;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
+import 'package:spring_security_core/spring_security_core.dart' as _i18;
 import 'package:supabase_example_function/src/account/account_controller.dart'
     as _i2;
 import 'package:supabase_example_function/src/project/project_controller.dart'
@@ -34,7 +35,7 @@ import 'package:supabase_example_function/src/todos/todo_controller.dart'
 import 'package:supabase_example_function/src/web/api_errors.dart' as _i16;
 import 'package:supabase_example_function/src/web/security_config.dart' as _i9;
 
-import 'app.spring.introspection.dart' as _i18;
+import 'app.spring.introspection.dart' as _i19;
 
 part 'app.spring.proxies.dart';
 
@@ -533,13 +534,26 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
     ),
+    _i1.BeanDefinition<_i5.EvaluationContextExtension>(
+      name: r'securityEvaluationContextExtension',
+      source: r'package:spring_boot_starter_data#spring_security_core',
+      types: const [_i5.EvaluationContextExtension],
+      conditions: [
+        _i5.ConditionalOnMissingBean.named(
+          r'securityEvaluationContextExtension',
+        ),
+      ],
+      create: (r) => _$securityEvaluationContextExtension(
+        r.optionalDependency<_i18.MethodSecurityExpressionHandler>(),
+      ),
+    ),
   ],
   resources: const {
     r'application.yml': _i1.EmbeddedResource.text(
       '# In a Supabase Edge Function the project is the function\'s environment\n# (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY): the edge\n# starter makes spring.supabase.* of them. Run as a server\n# (`dart run bin/main.dart`), the same variables are read here.\nspring:\n  application:\n    name: supabase-example-function\n  main:\n    banner-mode: off\n  supabase:\n    url: \${SUPABASE_URL:http://127.0.0.1:54321}\n    anon-key: \${SUPABASE_ANON_KEY:}\n    service-role-key: \${SUPABASE_SERVICE_ROLE_KEY:}\n  web:\n    rate-limit:\n      # The counters live in the project\'s database (the function\n      # rate_limit_acquire of supabase/migrations), called as the service\n      # role: the default store with the Supabase starter.\n      enabled: true\n\nserver:\n  port: 8083\n',
     ),
   },
-  introspections: [..._i18.$appBeansIntrospections],
+  introspections: [..._i19.$appBeansIntrospections],
 );
 
 final class _$DataAccessExceptionResolver
@@ -667,3 +681,15 @@ _i17.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
         _i5.WebPaging(_i5.WebPagingProperties.of(environment)),
       ),
     );
+
+final class _$SecurityEvaluationContextExtension
+    extends _i18.SecurityEvaluationContextExtension
+    implements _i5.EvaluationContextExtension {
+  _$SecurityEvaluationContextExtension(super.expressionHandler);
+}
+
+_i5.EvaluationContextExtension? _$securityEvaluationContextExtension(
+  _i18.MethodSecurityExpressionHandler? expressionHandler,
+) => expressionHandler == null
+    ? null
+    : _$SecurityEvaluationContextExtension(expressionHandler);

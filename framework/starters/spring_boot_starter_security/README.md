@@ -981,6 +981,55 @@ controllers and services. A denied call becomes a `403`; a caller who is
 not logged in is asked to log in instead (a `401`, or the login page for a
 browser).
 
+### In repository queries
+
+With [`spring_boot_starter_data`](../spring_boot_starter_data/README.md)
+in the application too, a query reads the user of the request it runs in:
+the expressions of a `@Query` (and of a store's own query, such as the
+Supabase starter's `@PostgrestQuery`) see `authentication`, `principal`
+and the functions of `@PreAuthorize`, through Spring Security's
+`SecurityEvaluationContextExtension`, which the build adds as the bean
+`securityEvaluationContextExtension`:
+
+```dart
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+import 'package:spring_boot_starter_security/spring_boot_starter_security.dart';
+
+@Table('notes')
+class Note {
+  Note({required this.owner, required this.text, this.id});
+
+  @Id()
+  int? id;
+
+  String owner;
+  String text;
+}
+
+abstract interface class NoteRepository
+    implements ListCrudRepository<Note, int> {
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> findMine();
+}
+
+@RestController()
+@RequestMapping('/notes')
+class NoteController {
+  NoteController(this.notes);
+
+  final NoteRepository notes;
+
+  /// The notes of the user who sends the request.
+  @GetMapping()
+  Future<List<Note>> mine() => notes.findMine();
+}
+```
+
+Each request has its own security context, so two requests at once each
+get their own rows. What an expression sees, what the build compiles and
+the extension without the build:
+[`spring_security_core`](../../core/spring_security_core/README.md#the-user-in-repository-queries).
+
 ## Tests
 
 `package:spring_boot_starter_security/testing.dart` makes `MockMvc`

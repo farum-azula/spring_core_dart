@@ -378,6 +378,7 @@ extension _RepositoryEmitter on DataEmitter {
           member: member,
           beans: beans,
           cast: (value, type) => value.asA(emission.anyType(type, element)),
+          extensions: data.queryExtensions,
         )) {
           SpelCompiled(:final code) => Method(
             (m) => m

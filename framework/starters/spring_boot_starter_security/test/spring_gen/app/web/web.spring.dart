@@ -12,6 +12,7 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i13;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i12;
+import 'package:spring_security_core/spring_security_core.dart' as _i14;
 import 'package:spring_security_core/src/context/security_context.dart' as _i5;
 import 'package:spring_security_core/src/core/authentication.dart' as _i3;
 import 'package:spring_security_core/src/core/principal_annotations.dart'
@@ -504,6 +505,19 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
     ],
     create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
   ),
+  _i1.BeanDefinition<_i13.EvaluationContextExtension>(
+    name: r'securityEvaluationContextExtension',
+    source: r'package:spring_boot_starter_data#spring_security_core',
+    types: const [_i13.EvaluationContextExtension],
+    conditions: [
+      _i13.ConditionalOnMissingBean.named(
+        r'securityEvaluationContextExtension',
+      ),
+    ],
+    create: (r) => _$securityEvaluationContextExtension(
+      r.optionalDependency<_i14.MethodSecurityExpressionHandler>(),
+    ),
+  ),
 ]);
 
 final class _$DataAccessExceptionResolver
@@ -631,3 +645,15 @@ _i12.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
         _i13.WebPaging(_i13.WebPagingProperties.of(environment)),
       ),
     );
+
+final class _$SecurityEvaluationContextExtension
+    extends _i14.SecurityEvaluationContextExtension
+    implements _i13.EvaluationContextExtension {
+  _$SecurityEvaluationContextExtension(super.expressionHandler);
+}
+
+_i13.EvaluationContextExtension? _$securityEvaluationContextExtension(
+  _i14.MethodSecurityExpressionHandler? expressionHandler,
+) => expressionHandler == null
+    ? null
+    : _$SecurityEvaluationContextExtension(expressionHandler);

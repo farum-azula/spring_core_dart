@@ -13,9 +13,9 @@ import 'dart:async' as _i3;
 
 import 'package:signals_checks/main.dart' as _i2;
 import 'package:signals_checks/matrix.dart' as _i5;
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i27;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i28;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i10;
-import 'package:spring_boot_dart/src/annotations.dart' as _i24;
+import 'package:spring_boot_dart/src/annotations.dart' as _i25;
 import 'package:spring_boot_dart/src/properties/boot_properties.dart' as _i6;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
     as _i11;
@@ -43,18 +43,19 @@ import 'package:spring_boot_starter_flutter_signals/src/signal_errors.dart'
 import 'package:spring_boot_starter_flutter_signals/src/signal_queue.dart'
     as _i21;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i28;
+    as _i29;
 import 'package:spring_boot_starter_logging/src/properties/logging_properties.dart'
     as _i7;
 import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart'
-    as _i29;
+    as _i30;
 import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i19;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
-import 'package:spring_security_core/spring_auto_configuration.dart' as _i30;
+import 'package:spring_security_core/spring_auto_configuration.dart' as _i31;
+import 'package:spring_security_core/spring_security_core.dart' as _i24;
 import 'package:spring_security_core/src/method/annotations.dart' as _i17;
-import 'package:sqlite3/sqlite3.dart' as _i26;
+import 'package:sqlite3/sqlite3.dart' as _i27;
 
-import 'main.spring.introspection.dart' as _i25;
+import 'main.spring.introspection.dart' as _i26;
 
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
@@ -2620,6 +2621,19 @@ _i1.BeanModule get $application => _i1.BeanModule(
       conditions: [_i23.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
       create: (r) => _$sqlite3JdbcDriver(),
     ),
+    _i1.BeanDefinition<_i23.EvaluationContextExtension>(
+      name: r'securityEvaluationContextExtension',
+      source: r'package:spring_boot_starter_data#spring_security_core',
+      types: const [_i23.EvaluationContextExtension],
+      conditions: [
+        _i23.ConditionalOnMissingBean.named(
+          r'securityEvaluationContextExtension',
+        ),
+      ],
+      create: (r) => _$securityEvaluationContextExtension(
+        r.optionalDependency<_i24.MethodSecurityExpressionHandler>(),
+      ),
+    ),
   ],
   resources: const {
     r'application.yml': _i1.EmbeddedResource.text(
@@ -2635,7 +2649,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               _$target76,
               kind: _i1.MemberKind.getter,
               returnType: r'Duration',
-              annotations: [_i24.DurationUnit(_i1.ChronoUnit.seconds)],
+              annotations: [_i25.DurationUnit(_i1.ChronoUnit.seconds)],
               annotationTypes: [r'DurationUnit'],
             ),
             _i1.MethodSignature.of(
@@ -2643,7 +2657,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               _$target76,
               kind: _i1.MemberKind.setter,
               returnType: r'Duration',
-              annotations: [_i24.DurationUnit(_i1.ChronoUnit.seconds)],
+              annotations: [_i25.DurationUnit(_i1.ChronoUnit.seconds)],
               annotationTypes: [r'DurationUnit'],
             ),
           ],
@@ -2661,7 +2675,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               _$target77,
               kind: _i1.MemberKind.getter,
               returnType: r'String',
-              annotations: [_i24.RawValue()],
+              annotations: [_i25.RawValue()],
               annotationTypes: [r'RawValue'],
             ),
             _i1.MethodSignature.of(
@@ -2669,7 +2683,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               _$target77,
               kind: _i1.MemberKind.setter,
               returnType: r'String',
-              annotations: [_i24.RawValue()],
+              annotations: [_i25.RawValue()],
               annotationTypes: [r'RawValue'],
             ),
           ],
@@ -2680,7 +2694,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
         ),
   },
-  introspections: [..._i25.$applicationIntrospections],
+  introspections: [..._i26.$applicationIntrospections],
 );
 
 final class _$Sqlite3Binding implements _i23.SqliteBinding {
@@ -2693,9 +2707,9 @@ final class _$Sqlite3Binding implements _i23.SqliteBinding {
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
-      _i26.sqlite3.open(
+      _i27.sqlite3.open(
         filename,
-        mode: _i26.OpenMode.values.byName(mode.name),
+        mode: _i27.OpenMode.values.byName(mode.name),
         uri: uri,
       ),
     ),
@@ -2705,7 +2719,7 @@ final class _$Sqlite3Binding implements _i23.SqliteBinding {
 final class _$Sqlite3Database implements _i23.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
-  final _i26.Database _database;
+  final _i27.Database _database;
 
   @override
   void execute(String sql, [List<Object?> parameters = const []]) =>
@@ -2741,7 +2755,7 @@ final class _$Sqlite3Database implements _i23.SqliteDatabase {
     () => _database.createFunction(
       functionName: name,
       function: function,
-      argumentCount: _i26.AllowedArgumentCount(argumentCount),
+      argumentCount: _i27.AllowedArgumentCount(argumentCount),
       deterministic: true,
     ),
   );
@@ -2762,8 +2776,8 @@ final class _$Sqlite3Database implements _i23.SqliteDatabase {
 final class _$Sqlite3Cursor implements _i23.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
-  final _i26.PreparedStatement _statement;
-  final _i26.IteratingCursor _cursor;
+  final _i27.PreparedStatement _statement;
+  final _i27.IteratingCursor _cursor;
 
   @override
   List<String> get columns => _cursor.columnNames;
@@ -2787,7 +2801,7 @@ final class _$Sqlite3Cursor implements _i23.SqliteCursor {
 T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
-  } on _i26.SqliteException catch (e) {
+  } on _i27.SqliteException catch (e) {
     throw _i23.SqlError(
       e.message,
       vendorCode: e.resultCode,
@@ -2799,20 +2813,32 @@ T _$sqlite3Guard<T>(T Function() action) {
 _i23.JdbcDriver _$sqlite3JdbcDriver() =>
     _i23.SqliteJdbcDriver(const _$Sqlite3Binding());
 
+final class _$SecurityEvaluationContextExtension
+    extends _i24.SecurityEvaluationContextExtension
+    implements _i23.EvaluationContextExtension {
+  _$SecurityEvaluationContextExtension(super.expressionHandler);
+}
+
+_i23.EvaluationContextExtension? _$securityEvaluationContextExtension(
+  _i24.MethodSecurityExpressionHandler? expressionHandler,
+) => expressionHandler == null
+    ? null
+    : _$SecurityEvaluationContextExtension(expressionHandler);
+
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
 _i10.SpringApplication get springApplication => _i10.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i27.springBootAutoConfiguration,
+    _i28.springBootAutoConfiguration,
     _i11.springBootStarterCacheAutoConfiguration,
     _i12.springBootStarterDataAutoConfiguration,
     _i13.springBootStarterFlutterAutoConfiguration,
     _i14.springBootStarterFlutterNavigationAutoConfiguration,
     _i15.springBootStarterFlutterSignalsAutoConfiguration,
-    _i28.springBootStarterLoggingAutoConfiguration,
-    _i29.springBootStarterSchedulingAutoConfiguration,
-    _i30.springSecurityCoreAutoConfiguration,
+    _i29.springBootStarterLoggingAutoConfiguration,
+    _i30.springBootStarterSchedulingAutoConfiguration,
+    _i31.springSecurityCoreAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,

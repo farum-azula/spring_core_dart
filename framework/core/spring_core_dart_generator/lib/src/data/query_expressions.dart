@@ -2,9 +2,10 @@
 //
 // The starter evaluates the SpEL of a `:#{...}` marker at each call, from the
 // method's arguments (its variables `#name`, `#p0`, `#a0`, `#root` the list of
-// the arguments, `#entityName`, `#methodName`, `@bean` the beans); the build
-// knows the method's types, so `compileSpel` writes what the interpreter would
-// do as a function of the arguments and of the starter's
+// the arguments, `#entityName`, `#methodName`, `@bean` the beans, and the bare
+// names of the `EvaluationContextExtension`s: Spring Security's `principal`);
+// the build knows the method's types, so `compileSpel` writes what the
+// interpreter would do as a function of the arguments and of the starter's
 // `QueryExpressionContext`:
 //
 // ```dart
@@ -23,14 +24,18 @@ import 'package:code_builder/code_builder.dart'
     show Expression, literalNum, literalString, refer;
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
+import 'package:spring_core_dart_generator/src/data/query_extensions.dart';
 
 /// Compiles [text], an expression of the `@Query` method [member] of a
 /// repository in [repository].
 ///
 /// [beans] are the application's beans by name (the others are known to
 /// the run time only, so a member of one is left to the interpreter).
-/// [cast] gives the code that reads an argument or a bean as its type: the
-/// scanner passes the value itself, the emitter a cast to the type.
+/// [extensions] give bare names (`principal`): those of the extensions the
+/// build knows compile, a name of one the application lacks is a problem
+/// naming the package that gives it. [cast] gives the code that reads an
+/// argument, a bean or an extension's root as its type: the scanner passes
+/// the value itself, the emitter a cast to the type.
 ///
 /// ```dart
 /// compileQueryExpression(
@@ -47,6 +52,7 @@ SpelCompilation compileQueryExpression(
   required ProxyMember member,
   required Map<String, InterfaceType> beans,
   required Expression Function(Expression value, DartType type) cast,
+  QueryExtensions extensions = QueryExtensions.none,
 }) {
   // The generated code is not a part of the repository's library: it sees
   // the public members of its classes, as `dart:core` does.
@@ -108,6 +114,9 @@ SpelCompilation compileQueryExpression(
             : SpelBinding(type, cast(read, type));
       },
       environment: context.property('environment').nullChecked,
+      extensions: extensions.spel(context, cast),
+      otherExtensions: extensions.others,
+      missingName: extensions.missing,
     ),
   );
 }

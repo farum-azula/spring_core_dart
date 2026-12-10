@@ -10,9 +10,9 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'dart:async' as _i3;
-import 'dart:io' as _i25;
+import 'dart:io' as _i26;
 
-import 'package:postgres/postgres.dart' as _i24;
+import 'package:postgres/postgres.dart' as _i25;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i11;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i10;
@@ -33,6 +33,7 @@ import 'package:spring_boot_starter_supabase/src/supabase_credentials.dart'
     as _i5;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i22;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
+import 'package:spring_security_core/spring_security_core.dart' as _i23;
 import 'package:supabase_example_server/src/account/account_controller.dart'
     as _i2;
 import 'package:supabase_example_server/src/project/avatars.dart' as _i7;
@@ -45,7 +46,7 @@ import 'package:supabase_example_server/src/todos/todo_lists.dart' as _i6;
 import 'package:supabase_example_server/src/web/api_errors.dart' as _i19;
 import 'package:supabase_example_server/src/web/security_config.dart' as _i13;
 
-import 'app.spring.introspection.dart' as _i23;
+import 'app.spring.introspection.dart' as _i24;
 
 part 'app.spring.proxies.dart';
 
@@ -773,13 +774,26 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
     ),
+    _i1.BeanDefinition<_i11.EvaluationContextExtension>(
+      name: r'securityEvaluationContextExtension',
+      source: r'package:spring_boot_starter_data#spring_security_core',
+      types: const [_i11.EvaluationContextExtension],
+      conditions: [
+        _i11.ConditionalOnMissingBean.named(
+          r'securityEvaluationContextExtension',
+        ),
+      ],
+      create: (r) => _$securityEvaluationContextExtension(
+        r.optionalDependency<_i23.MethodSecurityExpressionHandler>(),
+      ),
+    ),
   ],
   resources: const {
     r'application.yml': _i1.EmbeddedResource.text(
       '# The server of the Supabase example. Nothing of a project is written\n# here: its address and keys come from the environment (the variables\n# `supabase status -o env` gives, see ../../README.md), and the start fails\n# with the name of the variable that is missing.\nspring:\n  application:\n    name: supabase-example\n  main:\n    # Close the context on Ctrl+C / SIGTERM.\n    register-shutdown-hook: true\n  supabase:\n    # The local stack unless SUPABASE_URL says otherwise.\n    url: \${SUPABASE_URL:http://127.0.0.1:54321}\n    anon-key: \${SUPABASE_ANON_KEY}\n    # Only inside SupabaseCredentials.asServiceRole (AdminReports).\n    service-role-key: \${SUPABASE_SERVICE_ROLE_KEY}\n    db:\n      # Set: the repositories use SQL over the project\'s database, so\n      # @Transactional works (TodoLists.addPair).\n      url: \${SUPABASE_DB_URL}\n      # Every transaction, and every statement outside one, runs as the\n      # caller: the role `authenticated` and the claims of their token, so\n      # auth.uid() and the policies of the project see who asks.\n      rls: user\n  datasource:\n    postgresql:\n      # The local stack\'s database has no TLS; a hosted project\'s has\n      # (SUPABASE_DB_SSLMODE=require).\n      sslmode: \${SUPABASE_DB_SSLMODE:disable}\n  data:\n    jdbc:\n      # The tables are the project\'s (../../supabase/migrations): nothing\n      # is created or checked at startup.\n      schema: none\n\n# The project\'s access tokens are accepted as bearer tokens with the\n# starter\'s defaults (spring.security.oauth2.resourceserver.jwt.*): signed\n# by one of the project\'s keys (ES256 or RS256, read from\n# <url>/auth/v1/.well-known/jwks.json), its issuer, the audience and the\n# role `authenticated`, roles from app_metadata.roles. A project that still\n# signs with its legacy secret (HS256) sets\n# spring.supabase.auth.jwt-secret (SPRING_SUPABASE_AUTH_JWT_SECRET).\n\nserver:\n  port: 8082\n  shutdown: graceful\n',
     ),
   },
-  introspections: [..._i23.$appBeansIntrospections],
+  introspections: [..._i24.$appBeansIntrospections],
 );
 
 final class _$PostgresBinding implements _i11.PostgresBinding {
@@ -790,23 +804,23 @@ final class _$PostgresBinding implements _i11.PostgresBinding {
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
-          await _i24.Connection.open(
-            _i24.Endpoint(
+          await _i25.Connection.open(
+            _i25.Endpoint(
               host: endpoint.host,
               port: endpoint.port,
               database: endpoint.database,
               username: endpoint.username,
               password: endpoint.password,
             ),
-            settings: _i24.ConnectionSettings(
+            settings: _i25.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i11.PostgresSslMode.disable => _i24.SslMode.disable,
-                _i11.PostgresSslMode.require => _i24.SslMode.require,
-                _i11.PostgresSslMode.verifyFull => _i24.SslMode.verifyFull,
+                _i11.PostgresSslMode.disable => _i25.SslMode.disable,
+                _i11.PostgresSslMode.require => _i25.SslMode.require,
+                _i11.PostgresSslMode.verifyFull => _i25.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
-                  : (_i25.SecurityContext(withTrustedRoots: false)
+                  : (_i26.SecurityContext(withTrustedRoots: false)
                       ..setTrustedCertificates(roots)),
               connectTimeout: endpoint.connectTimeout,
               applicationName: endpoint.applicationName,
@@ -819,7 +833,7 @@ final class _$PostgresBinding implements _i11.PostgresBinding {
 final class _$PostgresSession implements _i11.PostgresSession {
   _$PostgresSession(this._connection);
 
-  final _i24.Connection _connection;
+  final _i25.Connection _connection;
 
   @override
   bool get isOpen => _connection.isOpen;
@@ -836,7 +850,7 @@ final class _$PostgresSession implements _i11.PostgresSession {
       parameters: parameters.isEmpty
           ? null
           : [for (final value in parameters) _$postgresParameter(value)],
-      queryMode: simple ? _i24.QueryMode.simple : null,
+      queryMode: simple ? _i25.QueryMode.simple : null,
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
@@ -878,18 +892,18 @@ final class _$PostgresSession implements _i11.PostgresSession {
 // The package writes a double that is not finite (`Infinity`, `NaN`) as a
 // quoted text the server refuses, unless it knows the type.
 Object? _$postgresParameter(Object? value) => value is double && !value.isFinite
-    ? _i24.TypedValue(_i24.Type.double, value)
+    ? _i25.TypedValue(_i25.Type.double, value)
     : value;
 
-List<String> _$postgresColumns(_i24.ResultSchema schema) => [
+List<String> _$postgresColumns(_i25.ResultSchema schema) => [
   for (final column in schema.columns) column.columnName ?? '',
 ];
 
 // A value of a type the package does not decode (an enum, `citext`...) as
 // its text or bytes.
-List<Object?> _$postgresValues(_i24.ResultRow row) => [
+List<Object?> _$postgresValues(_i25.ResultRow row) => [
   for (final value in row)
-    value is _i24.UndecodedBytes
+    value is _i25.UndecodedBytes
         ? (value.isBinary ? value.bytes : value.asString)
         : value,
 ];
@@ -898,17 +912,17 @@ List<Object?> _$postgresValues(_i24.ResultRow row) => [
 // driver understands: the message, the SQL state, the constraint's name;
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
-  if (error is _i24.ServerException) {
+  if (error is _i25.ServerException) {
     return _i11.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
       connectionLost:
-          error.severity == _i24.Severity.fatal ||
-          error.severity == _i24.Severity.panic,
+          error.severity == _i25.Severity.fatal ||
+          error.severity == _i25.Severity.panic,
     );
   }
-  if (error is _i24.PgException) {
+  if (error is _i25.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
     return _i11.SqlError(
@@ -918,7 +932,7 @@ Object _$postgresError(Object error) {
       connectionLost: !inference,
     );
   }
-  if (error is _i25.SocketException || error is _i25.TlsException) {
+  if (error is _i26.SocketException || error is _i26.TlsException) {
     return _i11.SqlError('$error', connectionLost: true);
   }
   if (error is _i3.TimeoutException) {
@@ -1066,6 +1080,18 @@ _i22.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
         _i11.WebPaging(_i11.WebPagingProperties.of(environment)),
       ),
     );
+
+final class _$SecurityEvaluationContextExtension
+    extends _i23.SecurityEvaluationContextExtension
+    implements _i11.EvaluationContextExtension {
+  _$SecurityEvaluationContextExtension(super.expressionHandler);
+}
+
+_i11.EvaluationContextExtension? _$securityEvaluationContextExtension(
+  _i23.MethodSecurityExpressionHandler? expressionHandler,
+) => expressionHandler == null
+    ? null
+    : _$SecurityEvaluationContextExtension(expressionHandler);
 
 /// `@Log` of [ApiErrors]: the logger 'supabase_example_server.ApiErrors'.
 extension $ApiErrorsLog on _i19.ApiErrors {

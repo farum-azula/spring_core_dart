@@ -1,0 +1,37 @@
+// The glue between this package and spring_boot_starter_data, as the
+// generator writes it into a module whose package reaches both. This is NOT
+// a Dart library: this package does not depend on the data starter (nor the
+// data starter on this one), so no analyzer and no pub check may see an
+// import of it. The generator reads this file (an asset of
+// `spring_security_core`), resolves the placeholders and appends the result
+// to the generated library, as it does for the database drivers (see the
+// data starter's `sqlite3.dart.tmpl` for the placeholder syntax: every
+// symbol of another library is written
+// `{{package:<library uri without "package:">#<Symbol>}}`, and no `import`
+// line).
+//
+// The generator makes the bean `securityEvaluationContextExtension` from the
+// function `_$securityEvaluationContextExtension` below (the name is in the
+// generator's table), with the application's
+// `MethodSecurityExpressionHandler`, unless the application has a bean of
+// that name: the data starter's `EvaluationContextExtension` that gives the
+// SpEL of repository queries `principal`, `authentication` and the
+// functions of `@PreAuthorize`, as Spring Boot's `SecurityDataConfiguration`
+// registers Spring Security's when both are on the classpath. Without a
+// handler (this package's auto-configuration left out, and no bean of the
+// application's) the function returns null and there is no extension, as
+// Spring Boot's goes with its `SecurityAutoConfiguration`. The build checks
+// and compiles the expressions that use it in the same modules. Keep it
+// small: each line is copied into every application.
+
+final class _$SecurityEvaluationContextExtension
+    extends {{package:spring_security_core/spring_security_core.dart#SecurityEvaluationContextExtension}}
+    implements {{package:spring_boot_starter_data/spring_boot_starter_data.dart#EvaluationContextExtension}} {
+  _$SecurityEvaluationContextExtension(super.expressionHandler);
+}
+
+{{package:spring_boot_starter_data/spring_boot_starter_data.dart#EvaluationContextExtension}}? _$securityEvaluationContextExtension(
+  {{package:spring_security_core/spring_security_core.dart#MethodSecurityExpressionHandler}}? expressionHandler,
+) => expressionHandler == null
+    ? null
+    : _$SecurityEvaluationContextExtension(expressionHandler);

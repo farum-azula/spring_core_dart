@@ -75,6 +75,21 @@ class BookRepositoryTest {
   }
 
   @Test()
+  Future<void> keepsTheExtensionOfTheQueries() async {
+    await books.save(Book(title: 'Dune', year: 1965));
+    await jdbc
+        .sql(
+          'insert into books (title, year, created_by) '
+          "values ('Emma', 1815, 'someone else')",
+        )
+        .update();
+
+    expect(context.containsBean('auditorExtension'), isTrue);
+    final mine = await books.findMine();
+    expect(mine.map((book) => book.title), ['Dune']);
+  }
+
+  @Test()
   void leavesOutTheServiceAndTheRunner() {
     expect(service, isNull);
     expect(context.containsBean('bookService'), isFalse);

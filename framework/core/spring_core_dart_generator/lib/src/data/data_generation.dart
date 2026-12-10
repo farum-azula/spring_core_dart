@@ -16,6 +16,7 @@ import 'package:spring_core_dart_generator/src/data/data_scanner.dart';
 import 'package:spring_core_dart_generator/src/data/data_stores.dart';
 import 'package:spring_core_dart_generator/src/data/driver_glue.dart';
 import 'package:spring_core_dart_generator/src/data/open_sort_warning.dart';
+import 'package:spring_core_dart_generator/src/data/query_extensions.dart';
 
 /// The part of `spring_boot_starter_data` in the module build.
 ///
@@ -79,6 +80,24 @@ final class DataGeneration extends PackageGeneration {
         build.dependencies,
         reachable: build.importablePackages,
       );
+    // The extensions of the queries' SpEL the glue registers, and whether
+    // a package the application reaches registers one of its own.
+    final known = <QueryExtension>[];
+    for (final glue in data.glue) {
+      if (glue.glue.queryExtension case final description?) {
+        if (await QueryExtension.resolve(buildStep, description)
+            case final extension?) {
+          known.add(extension);
+        }
+      }
+    }
+    data.queryExtensions = QueryExtensions(
+      known,
+      others: await packagesDeclareQueryExtensions(
+        buildStep,
+        build.importablePackages ?? build.dependencies,
+      ),
+    );
   }
 
   @override

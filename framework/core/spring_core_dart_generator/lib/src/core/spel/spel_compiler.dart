@@ -96,6 +96,47 @@ final class SpelBinding {
   final Expression read;
 }
 
+/// An extension of what an expression sees (Spring Data's
+/// `EvaluationContextExtension`): a bare name or `method()` of the
+/// expression that is one of [members] or [interpreted] is a member of the
+/// extension's [root] object, and its [id] reaches it alone
+/// (`security.principal`). Extensions are asked before the members of the
+/// expression's root.
+///
+/// ```dart
+/// // `principal` and `hasRole('ADMIN')` of Spring Security's extension.
+/// SpelExtension(
+///   'security',
+///   SpelBinding(rootType, refer('context').property('security')),
+///   members: {'principal', 'hasRole'},
+///   interpreted: {'hasAnyRole'},
+/// );
+/// ```
+final class SpelExtension {
+  /// The extension [id], whose [root] has [members] and [interpreted].
+  const SpelExtension(
+    this.id,
+    this.root, {
+    this.members = const {},
+    this.interpreted = const {},
+  });
+
+  /// The name that reaches this extension alone.
+  final String id;
+
+  /// The root object of the extension: its static type, and the code that
+  /// reads it, once for each reference.
+  final SpelBinding root;
+
+  /// The names of the members of [root] (properties and methods) that an
+  /// expression may use, compiled through its static type.
+  final Set<String> members;
+
+  /// The names the interpreter gives the root that the build leaves to it
+  /// (a function of any number of arguments).
+  final Set<String> interpreted;
+}
+
 /// What an expression can see: its `#variables`, `#root`, beans and the
 /// library whose members it may use.
 ///
@@ -116,6 +157,9 @@ final class SpelScope {
     this.beans,
     this.beanNames = const [],
     this.environment,
+    this.extensions = const [],
+    this.otherExtensions = false,
+    this.missingName,
   });
 
   /// The library the generated code lives in: it decides which members are
@@ -144,6 +188,22 @@ final class SpelScope {
   /// member (the interpreter reads `@environment.name` as a property of the
   /// configuration) is left to the interpreter.
   final Expression? environment;
+
+  /// What a bare name or `method()` of the expression (a member of [root])
+  /// is looked for in first, in this order; a name one of them has hides
+  /// the root's own member, as in the interpreter.
+  final List<SpelExtension> extensions;
+
+  /// Whether extensions the build does not know may give bare names (the
+  /// application's): such a name, unless one of [extensions] has it, is
+  /// left to the interpreter.
+  final bool otherExtensions;
+
+  /// The problem of a bare name or `method()` that nothing in the scope
+  /// has, when it can say what would give it (the extension the
+  /// application lacks); `null`, or a `null` answer, for the usual
+  /// problem.
+  final String? Function(String name)? missingName;
 }
 
 /// Something wrong with an expression, which the build reports.
@@ -263,6 +323,7 @@ final class _Value {
     this.type, [
     this.precedence = _pPostfix,
     this.isEnvironment = false,
+    this.extension,
   ]);
 
   final Expression code;
@@ -271,6 +332,10 @@ final class _Value {
 
   // Whether this is `@environment` of the scope: its members are not Dart's.
   final bool isEnvironment;
+
+  // The extension whose id this is (`security` of `security.principal`):
+  // its members are the extension's.
+  final SpelExtension? extension;
 }
 
 // The state of a position in the tree, as in the interpreter's
@@ -461,7 +526,8 @@ final class _Compiler {
   // arguments of the steps see the object the chain started from.
   _Value? _compound(ast.CompoundExpression node, _Context context) {
     final scoped = _Context(context.root, context.active, context.active);
-    var value = _compile(node.children.first, scoped);
+    final first = node.children.first;
+    var value = _extensionNamed(first, scoped) ?? _compile(first, scoped);
     for (final child in node.children.skip(1)) {
       if (value == null) {
         return null;
@@ -471,9 +537,79 @@ final class _Compiler {
     return value;
   }
 
+  // `security` of `security.principal`: the extension of that id, whose
+  // members the next step reads. Not as a value of its own: the interpreter
+  // gives an object of its own for it.
+  _Value? _extensionNamed(ast.SpelNode node, _Context context) {
+    if (node is! ast.PropertyOrFieldReference ||
+        node.nullSafe ||
+        !identical(context.active, context.root)) {
+      return null;
+    }
+    for (final extension in scope.extensions) {
+      if (extension.id == node.name) {
+        return _Value(
+          extension.root.read,
+          provider.objectType,
+          _pPostfix,
+          false,
+          extension,
+        );
+      }
+    }
+    return null;
+  }
+
   // -------------------------------------------------------------------------
   // Members
   // -------------------------------------------------------------------------
+
+  // The names of the extensions' members, for the suggestion of an unknown
+  // bare name.
+  Iterable<String> get _extensionNames => {
+    for (final extension in scope.extensions) ...[
+      ...extension.members,
+      ...extension.interpreted,
+    ],
+  };
+
+  // The extension that gives the bare name [name], with whether the build
+  // compiles it; null when none does.
+  (SpelExtension, bool)? _extensionWith(String name) {
+    for (final extension in scope.extensions) {
+      if (extension.members.contains(name)) {
+        return (extension, true);
+      }
+      if (extension.interpreted.contains(name)) {
+        return (extension, false);
+      }
+    }
+    return null;
+  }
+
+  // The problem of [name] on [type], or what is missing for a bare name
+  // ([atRoot]) when the scope can say.
+  String _unknownMember(
+    String name,
+    InterfaceType type, {
+    required bool atRoot,
+    required bool method,
+  }) {
+    if (atRoot) {
+      if (scope.missingName?.call(name) case final missing?) {
+        return missing;
+      }
+    }
+    return _unknown(
+      "No ${method ? 'method' : 'property'} '$name' on type '${_show(type)}'",
+      name,
+      method ? 'methods' : 'properties',
+      [
+        ..._memberNames(type, properties: !method, methods: method),
+        if (atRoot) ..._extensionNames,
+      ],
+    );
+  }
 
   _Value? _property(ast.PropertyOrFieldReference node, _Context context) {
     final target = context.active;
@@ -483,6 +619,43 @@ final class _Compiler {
         "Property '${node.name}' needs a root object, but the expression "
         'has none',
       );
+    }
+    final name = node.name;
+    if (target.extension case final extension?) {
+      if (extension.members.contains(name)) {
+        return _property(node, context.withActive(_bound(extension.root)));
+      }
+      if (extension.interpreted.contains(name)) {
+        return _unsupported(node.start, "'${extension.id}.$name'");
+      }
+      return _problem(
+        node.start,
+        _unknown(
+          "No property '$name' in the extension '${extension.id}'",
+          name,
+          'members',
+          {...extension.members, ...extension.interpreted},
+        ),
+      );
+    }
+    final atRoot = identical(target, context.root);
+    if (atRoot) {
+      if (scope.extensions.any((extension) => extension.id == name)) {
+        return _unsupported(node.start, "the extension '$name' as a value");
+      }
+      if (_extensionWith(name) case (final extension, final compiled)) {
+        return compiled
+            ? _property(node, context.withActive(_bound(extension.root)))
+            : _unsupported(node.start, "'$name' of '${extension.id}'");
+      }
+      // No extension the build knows has it: the interpreter's, when
+      // another may give it.
+      if (scope.otherExtensions) {
+        return _unsupported(
+          node.start,
+          "'$name', which an extension of the application may give",
+        );
+      }
     }
     if (target.isEnvironment) {
       // The interpreter reads it as a property of the configuration.
@@ -501,7 +674,6 @@ final class _Compiler {
       return null;
     }
     final type = receiver.type;
-    final name = node.name;
     // A map reads the entry of that name before anything else, so what
     // `m.name` is depends on its keys at run time.
     if (_supertype(type, (t) => t.isDartCoreMap) != null) {
@@ -534,12 +706,7 @@ final class _Compiler {
     }
     return _problem(
       node.start,
-      _unknown(
-        "No property '$name' on type '${_show(type)}'",
-        name,
-        'properties',
-        _memberNames(type, methods: false),
-      ),
+      _unknownMember(name, type, atRoot: atRoot, method: false),
     );
   }
 
@@ -552,8 +719,47 @@ final class _Compiler {
         'has none',
       );
     }
+    final name = node.name;
     // The arguments see the object the chain started from.
     final inner = _Context(context.root, context.scopeRoot, context.scopeRoot);
+    // A member the interpreter answers: its arguments are still checked.
+    _Value? interpreted(String construct) {
+      for (final argument in node.arguments) {
+        _compile(argument, inner);
+      }
+      return _unsupported(node.start, construct);
+    }
+
+    if (target.extension case final extension?) {
+      if (extension.members.contains(name)) {
+        return _method(node, context.withActive(_bound(extension.root)));
+      }
+      if (extension.interpreted.contains(name)) {
+        return interpreted("'${extension.id}.$name(...)'");
+      }
+      return _problem(
+        node.start,
+        _unknown(
+          "No method '$name' in the extension '${extension.id}'",
+          name,
+          'members',
+          {...extension.members, ...extension.interpreted},
+        ),
+      );
+    }
+    final atRoot = identical(target, context.root);
+    if (atRoot) {
+      if (_extensionWith(name) case (final extension, final compiled)) {
+        return compiled
+            ? _method(node, context.withActive(_bound(extension.root)))
+            : interpreted("'$name(...)' of '${extension.id}'");
+      }
+      if (scope.otherExtensions) {
+        return interpreted(
+          "'$name(...)', which an extension of the application may give",
+        );
+      }
+    }
     final arguments = [
       for (final argument in node.arguments) _compile(argument, inner),
     ];
@@ -572,7 +778,6 @@ final class _Compiler {
       return null;
     }
     final type = receiver.type;
-    final name = node.name;
     final method = type.lookUpMethod(name, library);
     if (method != null && !method.isStatic) {
       return _invoke(node, receiver, method, [...arguments.nonNulls]);
@@ -599,12 +804,7 @@ final class _Compiler {
     }
     return _problem(
       node.start,
-      _unknown(
-        "No method '$name' on type '${_show(type)}'",
-        name,
-        'methods',
-        _memberNames(type, properties: false),
-      ),
+      _unknownMember(name, type, atRoot: atRoot, method: true),
     );
   }
 

@@ -12,6 +12,7 @@ import 'package:spring_core_dart_generator/src/core/introspection/introspection_
 import 'package:spring_core_dart_generator/src/data/data_stores.dart';
 import 'package:spring_core_dart_generator/src/data/driver_glue.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree.dart';
+import 'package:spring_core_dart_generator/src/data/query_extensions.dart';
 import 'package:spring_core_dart_generator/src/data/store_query_syntax.dart';
 
 /// What the part of `spring_boot_starter_data` found in a module and read
@@ -42,6 +43,12 @@ final class DataModuleModel {
   /// The glue of the drivers (and of the web starter) the module writes:
   /// the code after the module getter, the beans in its list.
   List<DriverGlueOutput> glue = const [];
+
+  /// The extensions of the queries' SpEL (Spring Security's `principal`):
+  /// those the glue registers, which the build compiles, and whether the
+  /// application has others. [QueryExtensions.none] until the module
+  /// build reads them.
+  QueryExtensions queryExtensions = QueryExtensions.none;
 
   /// The repositories whose `@Query` texts wait for the end of the scan.
   final repositoryChecks = <RepositoryCheck>[];

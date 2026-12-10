@@ -522,11 +522,15 @@ abstract interface class SectionQueries
   `null`, so a null there is refused before any request.
 - **Expressions.** `:#{...}` is SpEL, as in a `@Query`: the arguments are
   `#name`, `#p0` and `#a0`, a bean is `@name`, `#methodName` is the
-  method's name and `#entityName` the entity's table. The build compiles
-  what it can into the generated code and checks it (a misspelled
-  property fails the build); the rest is interpreted at each call. Its
-  value goes where an argument goes, written as one. A parameter read only
-  by an expression is used.
+  method's name and `#entityName` the entity's table. Bare names come from
+  the `EvaluationContextExtension` beans: Spring Security's, which the
+  starter brings, gives `authentication` (its name is the user's id),
+  `principal` (the `SupabaseUser`) and the functions of `@PreAuthorize`
+  (`hasRole('EDITOR')`), read at each call for the user of that call (see
+  below). The build compiles what it can into the generated code and
+  checks it (a misspelled property fails the build); the rest is
+  interpreted at each call. Its value goes where an argument goes, written
+  as one. A parameter read only by an expression is used.
 - **The entity's table.** `#{#entityName}` in the text is the table of
   the repository's entity (`select=*,parent:#{#entityName}(*)`); any
   other `#{...}` is refused: a value is bound with `:#{...}`.
@@ -545,6 +549,43 @@ abstract interface class SectionQueries
   `limit`, as for a derived find.
 - **Reads only**, as the REST API's `GET`: write in a database function
   (`@Procedure`).
+
+**The current user** in a query, as in the data starter's `@Query`:
+
+```dart
+import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';
+
+@Table('notes')
+class Note {
+  Note({required this.owner, required this.text, this.id});
+
+  @Id()
+  int? id;
+
+  String owner;
+  String text;
+}
+
+abstract interface class Notes implements DataRepository<Note, int> {
+  // The notes of the signed-in user.
+  @PostgrestQuery('owner=eq.:#{authentication?.name}&order=id.asc')
+  Future<List<Note>> mine();
+
+  // An editor reads anyone's notes, anyone else their own.
+  @PostgrestQuery(
+    "owner=eq.:#{hasRole('EDITOR') ? #owner : authentication?.name}",
+  )
+  Future<List<Note>> of(String owner);
+}
+```
+
+`mine()` sends `owner=eq.<the user's id>&order=id.asc` for the user of
+each call, never one kept from an earlier call. Without a user,
+`authentication?.name` is null, and a null after `eq.` is refused before
+any request. The filter only chooses among the rows the project's
+row-level security lets the user read: it is no access rule of its own.
+What the build compiles and what it interprets:
+[the data starter](../spring_boot_starter_data/README.md#the-current-user-and-names-of-your-own-evaluationcontextextension).
 
 Under the annotation, the generated method calls the repository's
 operations with a constant `StoreQueryMethod`, which the store runs

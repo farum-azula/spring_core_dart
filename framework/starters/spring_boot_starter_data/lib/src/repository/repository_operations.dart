@@ -14,6 +14,7 @@ import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
 import 'package:spring_boot_starter_data/src/query/part_tree.dart';
 import 'package:spring_boot_starter_data/src/repository/page.dart';
 import 'package:spring_boot_starter_data/src/repository/query/dto_projection.dart';
+import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/store_query_method.dart';
@@ -146,6 +147,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     this.isNewStrategy = const IsNewStrategy(),
     this.environment,
     this.beanFactory,
+    this.extensions = const [],
     this.introspector,
     this.mappingContext,
     EntityCallbacks? callbacks,
@@ -220,6 +222,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         mappingContext: mappingContext,
         beanFactory: beanFactory,
         environment: environment,
+        extensions: extensions,
       );
       if (compiled != null) {
         _storeQueries[method] = compiled;
@@ -277,6 +280,10 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
 
   /// Gives the SpEL of a `@Query` its `@bean` references; null for none.
   final BeanFactory? beanFactory;
+
+  /// Give the SpEL of the queries names of their own (Spring Security's
+  /// `principal`).
+  final List<EvaluationContextExtension> extensions;
 
   /// Lets SpEL read the properties of `@Introspected` arguments and maps
   /// the DTOs of a `@Query` that are `@Introspected`; null for the store's.
@@ -1017,6 +1024,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         problems: problems,
         environment: environment,
         beanFactory: beanFactory,
+        extensions: extensions,
         introspector: introspector,
         mappingContext: mappingContext,
       );

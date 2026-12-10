@@ -11,6 +11,7 @@ import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_introspection.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/naming_strategy.dart';
+import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 import 'package:spring_boot_starter_data/src/repository/repository.dart';
 import 'package:spring_boot_starter_data/src/repository/repository_factory.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
@@ -61,7 +62,8 @@ final class DataTestSlice implements BeanDefinitionRegistryPostProcessor {
   /// repositories, the entities' introspections, the entity types of the
   /// entity callback classes (so a callback the test includes is called), the
   /// database drivers, and the types the starter's auto-configuration looks
-  /// up or replaces.
+  /// up or replaces (the extensions of the queries' SpEL among them:
+  /// Spring Security's `principal` in a query).
   static const Set<Type> dataTypes = {
     DataRepository<dynamic, dynamic>,
     EntityIntrospections,
@@ -83,6 +85,7 @@ final class DataTestSlice implements BeanDefinitionRegistryPostProcessor {
     AuditorAware<dynamic>,
     DateTimeProvider,
     AuditingHandler,
+    EvaluationContextExtension,
   };
 
   /// The beans added to the slice by the types of their classes.

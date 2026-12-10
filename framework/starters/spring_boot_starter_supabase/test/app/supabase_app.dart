@@ -154,6 +154,18 @@ abstract interface class Todos implements ListCrudRepository<Todo, int> {
   @Procedure('close_all')
   Future<int> closeAll(String listId);
 
+  // The current user through Spring Security's extension, read at each
+  // call: the list named after the user (compiled by the build).
+  @PostgrestQuery('list_id=eq.:#{authentication?.name}&order=id.asc')
+  Future<List<Todo>> mine();
+
+  // A function of @PreAuthorize: an editor reads any list, another user
+  // their own (`principal` is the interpreter's).
+  @PostgrestQuery(
+    "list_id=eq.:#{hasRole('EDITOR') ? #listId : principal}&order=id.asc",
+  )
+  Future<List<Todo>> listFor(String listId);
+
   Stream<List<Todo>> watchByListId(String listId);
 
   Stream<RowChange<Todo>> changesByListId(String listId);

@@ -1,5 +1,6 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/annotations.dart';
+import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 
 /// How the result of a `@Query` method is shaped.
 ///
@@ -40,18 +41,20 @@ enum QueryChange {
 /// What a compiled `:#{...}` expression of a `@Query` (or of a store's own
 /// query) may use besides the method's arguments: the beans (`@clock`),
 /// the environment (`@environment.getProperty('x')`), the table of the
-/// entity (`#entityName`) and the method's name (`#methodName`).
+/// entity (`#entityName`), the method's name (`#methodName`) and the
+/// [extensions] (`principal`, `hasRole('ADMIN')` with Spring Security).
 ///
 /// Spring (Java): the `EvaluationContext` of
 /// `org.springframework.data.spel.EvaluationContextProvider`.
 final class QueryExpressionContext {
-  /// A context over [beanFactory] and [environment] for the method
-  /// [methodName] of the entity stored in [entityName].
+  /// A context over [beanFactory], [environment] and [extensions] for the
+  /// method [methodName] of the entity stored in [entityName].
   const QueryExpressionContext({
     required this.entityName,
     required this.methodName,
     this.beanFactory,
     this.environment,
+    this.extensions = const [],
   });
 
   /// The table of the repository's entity: `#entityName`; quoted for a
@@ -67,6 +70,11 @@ final class QueryExpressionContext {
   /// The configuration, or `null` when the repository has none.
   final Environment? environment;
 
+  /// What the expressions read besides the arguments: the bare names each
+  /// extension gives (Spring Security's `principal`), and the extension
+  /// itself by its id (`security.principal`).
+  final List<EvaluationContextExtension> extensions;
+
   /// The bean called [name]: `@name`. Throws an
   /// `ArgumentError` when there is no bean factory.
   Object bean(String name) =>
@@ -76,12 +84,36 @@ final class QueryExpressionContext {
               )))
           .getBeanByName(name);
 
+  /// The extension of [extensions] whose id is [id], which a compiled
+  /// expression reaches the members of its root object through, at each
+  /// call: `principal` is the `principal` of the `rootObject` of
+  /// `context.extension('security')`.
+  ///
+  /// Throws a [StateError] when there is none: the build compiled the
+  /// expression for an application that has it, and the repository was
+  /// created without it.
+  EvaluationContextExtension extension(String id) {
+    for (final extension in extensions) {
+      if (extension.extensionId == id) {
+        return extension;
+      }
+    }
+    final ids = [for (final extension in extensions) extension.extensionId];
+    throw StateError(
+      'An expression of $methodName uses the EvaluationContextExtension '
+      '"$id", which the repository does not have (its extensions: '
+      '${ids.isEmpty ? 'none' : ids.join(', ')}). The build compiled it for '
+      'an application with that extension: leave its bean in the context, '
+      'or pass it to the RepositoryFactory.',
+    );
+  }
+
   /// What the SpEL interpreter evaluates an expression of the method in,
   /// for one call with [arguments]: they are its root, and each is `#p0`,
   /// `#a0` and `#name` by its place among [parameters]; `#entityName`,
-  /// `#methodName`, the beans (`@name`) and the environment are as a
-  /// compiled expression has them, and [introspector] reads the
-  /// properties and calls the methods of what they give.
+  /// `#methodName`, the beans (`@name`), the environment and the
+  /// [extensions] are as a compiled expression has them, and [introspector]
+  /// reads the properties and calls the methods of what they give.
   EvaluationContext evaluationContext(
     List<Object?> arguments, {
     required List<String> parameters,
@@ -92,6 +124,7 @@ final class QueryExpressionContext {
       ..addPropertyAccessor(IntrospectionPropertyAccessor(introspector))
       ..addMethodResolver(const EnvironmentMethodResolver())
       ..addMethodResolver(IntrospectionMethodResolver(introspector));
+    applyEvaluationContextExtensions(context, extensions);
     if (beanFactory case final factory?) {
       context.beanResolver = BeanFactoryResolver(factory);
     }

@@ -5,6 +5,7 @@ import 'package:spring_boot_starter_data/src/exceptions.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
+import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_result_mapper.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
@@ -128,8 +129,9 @@ final class StoreQuery {
   ///
   /// [translateError] wraps what a stream fails with in a
   /// `DataAccessException`; [introspector] and [mappingContext] describe
-  /// the classes the rows become; [beanFactory] and [environment] are what
-  /// the text's expressions read (`@clock`, `@environment`).
+  /// the classes the rows become; [beanFactory], [environment] and
+  /// [extensions] are what the text's expressions read (`@clock`,
+  /// `@environment`, Spring Security's `principal`).
   static StoreQuery? compile({
     required String typeName,
     required StoreQueryMethod method,
@@ -142,6 +144,7 @@ final class StoreQuery {
     RelationalMappingContext? mappingContext,
     BeanFactory? beanFactory,
     Environment? environment,
+    List<EvaluationContextExtension> extensions = const [],
   }) {
     final where = '$typeName.${method.name}';
     if (store is! StoreQueryDataStore || !store.runsStoreQuery(method)) {
@@ -217,6 +220,7 @@ final class StoreQuery {
           methodName: method.name,
           beanFactory: beanFactory,
           environment: environment,
+          extensions: extensions,
         ),
         introspector ?? converter.introspector,
       ),

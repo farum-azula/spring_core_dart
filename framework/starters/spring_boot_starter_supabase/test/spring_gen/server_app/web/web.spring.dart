@@ -10,12 +10,13 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'dart:async' as _i4;
-import 'dart:io' as _i12;
+import 'dart:io' as _i13;
 
-import 'package:postgres/postgres.dart' as _i11;
+import 'package:postgres/postgres.dart' as _i12;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i9;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i10;
+import 'package:spring_security_core/spring_security_core.dart' as _i11;
 import 'package:spring_security_core/src/core/authentication.dart' as _i3;
 import 'package:spring_security_core/src/method/annotations.dart' as _i8;
 import 'package:spring_web_dart/src/annotations.dart' as _i7;
@@ -190,6 +191,19 @@ _i1.BeanModule get $supabaseServerBeans =>
         create: (r) =>
             _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
       ),
+      _i1.BeanDefinition<_i9.EvaluationContextExtension>(
+        name: r'securityEvaluationContextExtension',
+        source: r'package:spring_boot_starter_data#spring_security_core',
+        types: const [_i9.EvaluationContextExtension],
+        conditions: [
+          _i9.ConditionalOnMissingBean.named(
+            r'securityEvaluationContextExtension',
+          ),
+        ],
+        create: (r) => _$securityEvaluationContextExtension(
+          r.optionalDependency<_i11.MethodSecurityExpressionHandler>(),
+        ),
+      ),
     ]);
 
 final class _$PostgresBinding implements _i9.PostgresBinding {
@@ -200,23 +214,23 @@ final class _$PostgresBinding implements _i9.PostgresBinding {
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
-          await _i11.Connection.open(
-            _i11.Endpoint(
+          await _i12.Connection.open(
+            _i12.Endpoint(
               host: endpoint.host,
               port: endpoint.port,
               database: endpoint.database,
               username: endpoint.username,
               password: endpoint.password,
             ),
-            settings: _i11.ConnectionSettings(
+            settings: _i12.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i9.PostgresSslMode.disable => _i11.SslMode.disable,
-                _i9.PostgresSslMode.require => _i11.SslMode.require,
-                _i9.PostgresSslMode.verifyFull => _i11.SslMode.verifyFull,
+                _i9.PostgresSslMode.disable => _i12.SslMode.disable,
+                _i9.PostgresSslMode.require => _i12.SslMode.require,
+                _i9.PostgresSslMode.verifyFull => _i12.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
-                  : (_i12.SecurityContext(withTrustedRoots: false)
+                  : (_i13.SecurityContext(withTrustedRoots: false)
                       ..setTrustedCertificates(roots)),
               connectTimeout: endpoint.connectTimeout,
               applicationName: endpoint.applicationName,
@@ -229,7 +243,7 @@ final class _$PostgresBinding implements _i9.PostgresBinding {
 final class _$PostgresSession implements _i9.PostgresSession {
   _$PostgresSession(this._connection);
 
-  final _i11.Connection _connection;
+  final _i12.Connection _connection;
 
   @override
   bool get isOpen => _connection.isOpen;
@@ -246,7 +260,7 @@ final class _$PostgresSession implements _i9.PostgresSession {
       parameters: parameters.isEmpty
           ? null
           : [for (final value in parameters) _$postgresParameter(value)],
-      queryMode: simple ? _i11.QueryMode.simple : null,
+      queryMode: simple ? _i12.QueryMode.simple : null,
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
@@ -288,18 +302,18 @@ final class _$PostgresSession implements _i9.PostgresSession {
 // The package writes a double that is not finite (`Infinity`, `NaN`) as a
 // quoted text the server refuses, unless it knows the type.
 Object? _$postgresParameter(Object? value) => value is double && !value.isFinite
-    ? _i11.TypedValue(_i11.Type.double, value)
+    ? _i12.TypedValue(_i12.Type.double, value)
     : value;
 
-List<String> _$postgresColumns(_i11.ResultSchema schema) => [
+List<String> _$postgresColumns(_i12.ResultSchema schema) => [
   for (final column in schema.columns) column.columnName ?? '',
 ];
 
 // A value of a type the package does not decode (an enum, `citext`...) as
 // its text or bytes.
-List<Object?> _$postgresValues(_i11.ResultRow row) => [
+List<Object?> _$postgresValues(_i12.ResultRow row) => [
   for (final value in row)
-    value is _i11.UndecodedBytes
+    value is _i12.UndecodedBytes
         ? (value.isBinary ? value.bytes : value.asString)
         : value,
 ];
@@ -308,17 +322,17 @@ List<Object?> _$postgresValues(_i11.ResultRow row) => [
 // driver understands: the message, the SQL state, the constraint's name;
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
-  if (error is _i11.ServerException) {
+  if (error is _i12.ServerException) {
     return _i9.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
       connectionLost:
-          error.severity == _i11.Severity.fatal ||
-          error.severity == _i11.Severity.panic,
+          error.severity == _i12.Severity.fatal ||
+          error.severity == _i12.Severity.panic,
     );
   }
-  if (error is _i11.PgException) {
+  if (error is _i12.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
     return _i9.SqlError(
@@ -328,7 +342,7 @@ Object _$postgresError(Object error) {
       connectionLost: !inference,
     );
   }
-  if (error is _i12.SocketException || error is _i12.TlsException) {
+  if (error is _i13.SocketException || error is _i13.TlsException) {
     return _i9.SqlError('$error', connectionLost: true);
   }
   if (error is _i4.TimeoutException) {
@@ -476,3 +490,15 @@ _i10.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
         _i9.WebPaging(_i9.WebPagingProperties.of(environment)),
       ),
     );
+
+final class _$SecurityEvaluationContextExtension
+    extends _i11.SecurityEvaluationContextExtension
+    implements _i9.EvaluationContextExtension {
+  _$SecurityEvaluationContextExtension(super.expressionHandler);
+}
+
+_i9.EvaluationContextExtension? _$securityEvaluationContextExtension(
+  _i11.MethodSecurityExpressionHandler? expressionHandler,
+) => expressionHandler == null
+    ? null
+    : _$SecurityEvaluationContextExtension(expressionHandler);

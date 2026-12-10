@@ -1,8 +1,9 @@
 // The @DataTest slice written as functions (springBootTest with a
 // DataTestSetup) on the application of the class tests: an included entity
-// callback runs, and the JdbcClient and the JdbcTemplate map rows into the
-// application's @Table entity. The class form is in entity_callback_test.dart
-// and book_repository_test.dart.
+// callback runs, the JdbcClient and the JdbcTemplate map rows into the
+// application's @Table entity, and a query reads the application's
+// extension of its SpEL. The class form is in entity_callback_test.dart and
+// book_repository_test.dart.
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 import 'package:spring_boot_starter_data/testing.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
@@ -41,6 +42,22 @@ void main() {
           .list();
       expect(books.map((book) => (book.title, book.year)), [('Emma', 1815)]);
       expect(books.single.id, isNotNull);
+    });
+  });
+
+  test("a query reads the application's extension of its SpEL", () async {
+    await inTransaction(() async {
+      final books = app.getBean<BookRepository>();
+      await books.save(Book(title: 'Dune', year: 1965));
+      await app
+          .getBean<JdbcClient>()
+          .sql(
+            'insert into books (title, year, created_by) '
+            "values ('Emma', 1815, 'someone else')",
+          )
+          .update();
+      final mine = await books.findMine();
+      expect(mine.map((book) => book.title), ['Dune']);
     });
   });
 

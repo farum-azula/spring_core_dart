@@ -10,6 +10,7 @@ import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/naming_strategy.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/repository/page.dart';
+import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_result_mapper.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_text.dart';
@@ -36,8 +37,9 @@ import 'package:spring_boot_starter_data/src/store/jdbc/jdbc_data_store.dart';
 ///   marker bound to the value of an expression at each call: the one the
 ///   build compiled, else SpEL, which reads the method's parameters as its
 ///   variables `#name`, `#p0`, `#a0` (`#root` is the list of the arguments),
-///   `@bean` names a bean, and the `environment` bean answers
-///   `@environment.getProperty('x')`;
+///   `@bean` names a bean, the `environment` bean answers
+///   `@environment.getProperty('x')`, and the `EvaluationContextExtension`s
+///   give their names (Spring Security's `principal`);
 /// - a DTO result must be described (its module registered).
 ///
 /// **Values are always bound**, never written into the SQL text: a list
@@ -157,7 +159,8 @@ final class StringBasedJdbcQuery {
   /// [inTransaction] runs a `@Modifying` query in the repository's write
   /// transaction; [translateError] wraps what a stream fails with in a
   /// `DataAccessException`. [environment] resolves `${...}` and answers
-  /// SpEL's `@environment`; [beanFactory] gives SpEL its `@bean` references;
+  /// SpEL's `@environment`; [beanFactory] gives SpEL its `@bean` references
+  /// and [extensions] the names of the `EvaluationContextExtension`s;
   /// [introspector] lets SpEL read the properties of `@Introspected`
   /// arguments and maps `@Introspected` DTOs; [mappingContext] describes
   /// the other DTOs and the entities of `{Entity}` placeholders.
@@ -172,6 +175,7 @@ final class StringBasedJdbcQuery {
     required List<String> problems,
     Environment? environment,
     BeanFactory? beanFactory,
+    List<EvaluationContextExtension> extensions = const [],
     Introspector? introspector,
     RelationalMappingContext? mappingContext,
   }) {
@@ -254,6 +258,7 @@ final class StringBasedJdbcQuery {
         methodName: method.name,
         beanFactory: beanFactory,
         environment: environment,
+        extensions: extensions,
       ),
       inTransaction: inTransaction,
       translateError: translateError,

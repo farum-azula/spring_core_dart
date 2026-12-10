@@ -9,6 +9,7 @@ import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
+import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/store_query_method.dart';
@@ -79,10 +80,12 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_definition.
 final class RepositoryFactory {
   /// A factory whose repositories use [mappingContext] and [converter] and
   /// the [stores] there are (each under its `name`); [auditing] fills the
-  /// audit properties when given.
+  /// audit properties when given; [extensions] give the SpEL of the
+  /// queries their names.
   ///
   /// The store named `memory` is made when [stores] holds none. Two stores
-  /// of one name are an [InvalidDataAccessApiUsageException].
+  /// of one name, or two [extensions] of one id, are an
+  /// [InvalidDataAccessApiUsageException].
   RepositoryFactory({
     required this.mappingContext,
     required this.converter,
@@ -95,9 +98,11 @@ final class RepositoryFactory {
     this.jdbcLogSettings = const JdbcLogSettings(),
     this.environment,
     this.beanFactory,
+    List<EvaluationContextExtension> extensions = const [],
     EntityCallbacks? callbacks,
     EntityLifecycleEventDelegate? events,
   }) : stores = _byName(stores),
+       extensions = _distinct(extensions),
        callbacks =
            callbacks ??
            (beanFactory == null
@@ -134,6 +139,26 @@ final class RepositoryFactory {
       byName[store.name] = store;
     }
     return byName;
+  }
+
+  static List<EvaluationContextExtension> _distinct(
+    List<EvaluationContextExtension> extensions,
+  ) {
+    final byId = <String, EvaluationContextExtension>{};
+    for (final extension in extensions) {
+      final id = extension.extensionId;
+      if (byId[id] case final other? when !identical(other, extension)) {
+        throw InvalidDataAccessApiUsageException(
+          "two EvaluationContextExtensions have the id '$id' "
+          '(${other.runtimeType} and ${extension.runtimeType}): give each an '
+          "id of its own. Spring Security's is the bean "
+          'securityEvaluationContextExtension: a bean of that name replaces '
+          'it',
+        );
+      }
+      byId[id] = extension;
+    }
+    return List.unmodifiable(extensions);
   }
 
   /// The key of the primary data source in [jdbcDataSources]: the one a
@@ -179,6 +204,11 @@ final class RepositoryFactory {
   /// Gives the SpEL of `@Query` methods their `@bean` references; null for
   /// none.
   final BeanFactory? beanFactory;
+
+  /// Give the SpEL of the queries (`@Query`, a store's own) the names of
+  /// their own, in this order: Spring Security's `principal` and
+  /// `hasRole(...)`, the application's.
+  final List<EvaluationContextExtension> extensions;
 
   /// The `EntityCallback` beans every repository runs: those of
   /// [beanFactory], found when the first aggregate needs them.
@@ -264,6 +294,7 @@ final class RepositoryFactory {
       isNewStrategy: isNewStrategy,
       environment: environment,
       beanFactory: beanFactory,
+      extensions: extensions,
       introspector: converter.introspector,
       mappingContext: mappingContext,
       callbacks: callbacks,

@@ -10,6 +10,7 @@ import 'package:spring_boot_starter_data/src/mapping/naming_strategy.dart';
 import 'package:spring_boot_starter_data/src/properties/data_properties.dart';
 import 'package:spring_boot_starter_data/src/properties_binding.dart';
 import 'package:spring_boot_starter_data/src/repository/jdbc_aggregate_template.dart';
+import 'package:spring_boot_starter_data/src/repository/query/evaluation_context_extension.dart';
 import 'package:spring_boot_starter_data/src/repository/repository_factory.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 import 'package:spring_boot_starter_data/src/store/in_memory_data_sources.dart';
@@ -193,8 +194,9 @@ const _defaultMemoryStore = 'inMemoryDataStore';
 ///   [AuditorAware] and [DateTimeProvider] beans (see
 ///   [auditingHandlerFromAnnotation]);
 /// - `repositoryFactory` — builds the operations of each repository with the
-///   mapping context, the converter, every [DataStore] bean and the
-///   auditing handler, and fails the startup with the reasons when a
+///   mapping context, the converter, every [DataStore] bean, the auditing
+///   handler and every [EvaluationContextExtension] bean (the names of the
+///   queries' SpEL), and fails the startup with the reasons when a
 ///   repository is wrong (its store, its entity, a `@Query`);
 /// - `transactionInterceptor` and `transactionAdvisor` — `@Transactional`
 ///   on bean methods: the interceptor runs them in transactions, and the
@@ -371,6 +373,8 @@ final dataAutoConfiguration = <BeanDefinition<Object>>[
             r.optionalDependency<JdbcLogSettings>() ?? const JdbcLogSettings(),
         environment: r.dependency<Environment>(),
         beanFactory: beans,
+        extensions:
+            r.optionalDependencyList<EvaluationContextExtension>() ?? const [],
       );
     },
   ),

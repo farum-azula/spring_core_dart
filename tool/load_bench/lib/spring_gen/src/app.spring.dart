@@ -9,8 +9,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i25;
-import 'dart:io' as _i24;
+import 'dart:async' as _i26;
+import 'dart:io' as _i25;
 
 import 'package:load_bench/src/bench_files.dart' as _i15;
 import 'package:load_bench/src/bench_properties.dart' as _i8;
@@ -21,7 +21,7 @@ import 'package:load_bench/src/item.dart' as _i2;
 import 'package:load_bench/src/json_controller.dart' as _i13;
 import 'package:load_bench/src/security_config.dart' as _i4;
 import 'package:load_bench/src/text_controller.dart' as _i14;
-import 'package:postgres/postgres.dart' as _i23;
+import 'package:postgres/postgres.dart' as _i24;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i1;
 import 'package:spring_boot_starter_data/src/annotations.dart' as _i19;
 import 'package:spring_boot_starter_data/src/repository/repository.dart'
@@ -36,10 +36,11 @@ import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i11;
 import 'package:spring_boot_starter_web/src/isolates/isolate_scaler.dart'
     as _i16;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
-import 'package:sqlite3/sqlite3.dart' as _i22;
+import 'package:spring_security_core/spring_security_core.dart' as _i20;
+import 'package:sqlite3/sqlite3.dart' as _i23;
 
-import 'app.spring.introspection.dart' as _i20;
-import 'app.spring.properties.dart' as _i21;
+import 'app.spring.introspection.dart' as _i21;
+import 'app.spring.properties.dart' as _i22;
 
 /// Implements `ItemRepository`: `SimpleRepository` has the CRUD methods.
 class _$ItemRepositoryImpl extends _i1.SimpleRepository<_i2.Item, int>
@@ -691,6 +692,19 @@ _i3.BeanModule get $appBeans => _i3.BeanModule(
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i3.Environment>()),
     ),
+    _i3.BeanDefinition<_i1.EvaluationContextExtension>(
+      name: r'securityEvaluationContextExtension',
+      source: r'package:spring_boot_starter_data#spring_security_core',
+      types: const [_i1.EvaluationContextExtension],
+      conditions: [
+        _i1.ConditionalOnMissingBean.named(
+          r'securityEvaluationContextExtension',
+        ),
+      ],
+      create: (r) => _$securityEvaluationContextExtension(
+        r.optionalDependency<_i20.MethodSecurityExpressionHandler>(),
+      ),
+    ),
   ],
   resources: const {
     r'application.properties': _i3.EmbeddedResource.text(
@@ -707,8 +721,8 @@ _i3.BeanModule get $appBeans => _i3.BeanModule(
     ),
   },
   introspections: [
-    ..._i20.$appBeansIntrospections,
-    ..._i21.$appBeansPropertiesIntrospections,
+    ..._i21.$appBeansIntrospections,
+    ..._i22.$appBeansPropertiesIntrospections,
   ],
 );
 
@@ -722,9 +736,9 @@ final class _$Sqlite3Binding implements _i1.SqliteBinding {
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
-      _i22.sqlite3.open(
+      _i23.sqlite3.open(
         filename,
-        mode: _i22.OpenMode.values.byName(mode.name),
+        mode: _i23.OpenMode.values.byName(mode.name),
         uri: uri,
       ),
     ),
@@ -734,7 +748,7 @@ final class _$Sqlite3Binding implements _i1.SqliteBinding {
 final class _$Sqlite3Database implements _i1.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
-  final _i22.Database _database;
+  final _i23.Database _database;
 
   @override
   void execute(String sql, [List<Object?> parameters = const []]) =>
@@ -770,7 +784,7 @@ final class _$Sqlite3Database implements _i1.SqliteDatabase {
     () => _database.createFunction(
       functionName: name,
       function: function,
-      argumentCount: _i22.AllowedArgumentCount(argumentCount),
+      argumentCount: _i23.AllowedArgumentCount(argumentCount),
       deterministic: true,
     ),
   );
@@ -791,8 +805,8 @@ final class _$Sqlite3Database implements _i1.SqliteDatabase {
 final class _$Sqlite3Cursor implements _i1.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
-  final _i22.PreparedStatement _statement;
-  final _i22.IteratingCursor _cursor;
+  final _i23.PreparedStatement _statement;
+  final _i23.IteratingCursor _cursor;
 
   @override
   List<String> get columns => _cursor.columnNames;
@@ -816,7 +830,7 @@ final class _$Sqlite3Cursor implements _i1.SqliteCursor {
 T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
-  } on _i22.SqliteException catch (e) {
+  } on _i23.SqliteException catch (e) {
     throw _i1.SqlError(
       e.message,
       vendorCode: e.resultCode,
@@ -836,23 +850,23 @@ final class _$PostgresBinding implements _i1.PostgresBinding {
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
-          await _i23.Connection.open(
-            _i23.Endpoint(
+          await _i24.Connection.open(
+            _i24.Endpoint(
               host: endpoint.host,
               port: endpoint.port,
               database: endpoint.database,
               username: endpoint.username,
               password: endpoint.password,
             ),
-            settings: _i23.ConnectionSettings(
+            settings: _i24.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i1.PostgresSslMode.disable => _i23.SslMode.disable,
-                _i1.PostgresSslMode.require => _i23.SslMode.require,
-                _i1.PostgresSslMode.verifyFull => _i23.SslMode.verifyFull,
+                _i1.PostgresSslMode.disable => _i24.SslMode.disable,
+                _i1.PostgresSslMode.require => _i24.SslMode.require,
+                _i1.PostgresSslMode.verifyFull => _i24.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
-                  : (_i24.SecurityContext(withTrustedRoots: false)
+                  : (_i25.SecurityContext(withTrustedRoots: false)
                       ..setTrustedCertificates(roots)),
               connectTimeout: endpoint.connectTimeout,
               applicationName: endpoint.applicationName,
@@ -865,7 +879,7 @@ final class _$PostgresBinding implements _i1.PostgresBinding {
 final class _$PostgresSession implements _i1.PostgresSession {
   _$PostgresSession(this._connection);
 
-  final _i23.Connection _connection;
+  final _i24.Connection _connection;
 
   @override
   bool get isOpen => _connection.isOpen;
@@ -882,7 +896,7 @@ final class _$PostgresSession implements _i1.PostgresSession {
       parameters: parameters.isEmpty
           ? null
           : [for (final value in parameters) _$postgresParameter(value)],
-      queryMode: simple ? _i23.QueryMode.simple : null,
+      queryMode: simple ? _i24.QueryMode.simple : null,
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
@@ -924,18 +938,18 @@ final class _$PostgresSession implements _i1.PostgresSession {
 // The package writes a double that is not finite (`Infinity`, `NaN`) as a
 // quoted text the server refuses, unless it knows the type.
 Object? _$postgresParameter(Object? value) => value is double && !value.isFinite
-    ? _i23.TypedValue(_i23.Type.double, value)
+    ? _i24.TypedValue(_i24.Type.double, value)
     : value;
 
-List<String> _$postgresColumns(_i23.ResultSchema schema) => [
+List<String> _$postgresColumns(_i24.ResultSchema schema) => [
   for (final column in schema.columns) column.columnName ?? '',
 ];
 
 // A value of a type the package does not decode (an enum, `citext`...) as
 // its text or bytes.
-List<Object?> _$postgresValues(_i23.ResultRow row) => [
+List<Object?> _$postgresValues(_i24.ResultRow row) => [
   for (final value in row)
-    value is _i23.UndecodedBytes
+    value is _i24.UndecodedBytes
         ? (value.isBinary ? value.bytes : value.asString)
         : value,
 ];
@@ -944,17 +958,17 @@ List<Object?> _$postgresValues(_i23.ResultRow row) => [
 // driver understands: the message, the SQL state, the constraint's name;
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
-  if (error is _i23.ServerException) {
+  if (error is _i24.ServerException) {
     return _i1.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
       connectionLost:
-          error.severity == _i23.Severity.fatal ||
-          error.severity == _i23.Severity.panic,
+          error.severity == _i24.Severity.fatal ||
+          error.severity == _i24.Severity.panic,
     );
   }
-  if (error is _i23.PgException) {
+  if (error is _i24.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
     return _i1.SqlError(
@@ -964,10 +978,10 @@ Object _$postgresError(Object error) {
       connectionLost: !inference,
     );
   }
-  if (error is _i24.SocketException || error is _i24.TlsException) {
+  if (error is _i25.SocketException || error is _i25.TlsException) {
     return _i1.SqlError('$error', connectionLost: true);
   }
-  if (error is _i25.TimeoutException) {
+  if (error is _i26.TimeoutException) {
     return _i1.SqlError(
       error.message ?? 'The connection timed out',
       connectionLost: true,
@@ -1112,3 +1126,15 @@ _i11.WebMvcConfigurer _$pagingArgumentResolvers(_i3.Environment environment) =>
         _i1.WebPaging(_i1.WebPagingProperties.of(environment)),
       ),
     );
+
+final class _$SecurityEvaluationContextExtension
+    extends _i20.SecurityEvaluationContextExtension
+    implements _i1.EvaluationContextExtension {
+  _$SecurityEvaluationContextExtension(super.expressionHandler);
+}
+
+_i1.EvaluationContextExtension? _$securityEvaluationContextExtension(
+  _i20.MethodSecurityExpressionHandler? expressionHandler,
+) => expressionHandler == null
+    ? null
+    : _$SecurityEvaluationContextExtension(expressionHandler);

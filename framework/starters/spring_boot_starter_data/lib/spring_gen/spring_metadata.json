@@ -1216,7 +1216,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 326,
+      "line": 328,
       "injects": [],
       "members": [
         {
@@ -1595,7 +1595,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 315,
+      "line": 317,
       "injects": [],
       "members": [
         {
@@ -1660,7 +1660,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 258,
+      "line": 260,
       "injects": [],
       "members": [
         {
@@ -1817,7 +1817,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 287,
+      "line": 289,
       "injects": [],
       "members": [
         {
@@ -1866,7 +1866,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 272,
+      "line": 274,
       "injects": [],
       "members": [
         {
@@ -2123,7 +2123,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 377,
+      "line": 381,
       "injects": [],
       "members": [
         {
@@ -2959,7 +2959,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 237,
+      "line": 239,
       "injects": [],
       "members": [
         {
@@ -3047,7 +3047,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 341,
+      "line": 343,
       "injects": [],
       "members": [
         {
@@ -3089,6 +3089,11 @@
           "name": "events",
           "kind": "field",
           "type": "EntityLifecycleEventDelegate"
+        },
+        {
+          "name": "extensions",
+          "kind": "field",
+          "type": "List<EvaluationContextExtension>"
         },
         {
           "name": "isNewStrategy",
@@ -3191,7 +3196,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 397,
+      "line": 401,
       "injects": [],
       "members": [
         {
@@ -3233,7 +3238,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 388,
+      "line": 392,
       "injects": [],
       "members": [
         {
@@ -3295,7 +3300,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 223,
+      "line": 225,
       "injects": [],
       "members": [
         {
@@ -3333,7 +3338,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 301,
+      "line": 303,
       "injects": [],
       "members": [
         {
@@ -3638,7 +3643,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_auto_configuration.dart",
-      "line": 407,
+      "line": 411,
       "injects": [],
       "members": [
         {

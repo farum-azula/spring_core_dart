@@ -10,53 +10,56 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'dart:async' as _i3;
-import 'dart:io' as _i25;
+import 'dart:io' as _i27;
 import 'dart:typed_data' as _i7;
 
-import 'package:postgres/postgres.dart' as _i24;
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i26;
+import 'package:postgres/postgres.dart' as _i26;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i28;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
     as _i4;
-import 'package:spring_boot_starter_cache/src/annotations.dart' as _i20;
+import 'package:spring_boot_starter_cache/src/annotations.dart' as _i21;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i5;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i13;
 import 'package:spring_boot_starter_data/src/annotations.dart' as _i14;
-import 'package:spring_boot_starter_data/src/repository/page.dart' as _i15;
+import 'package:spring_boot_starter_data/src/repository/page.dart' as _i17;
 import 'package:spring_boot_starter_data/src/repository/repository.dart'
-    as _i19;
-import 'package:spring_boot_starter_data/src/store/row_change.dart' as _i16;
+    as _i20;
+import 'package:spring_boot_starter_data/src/store/row_change.dart' as _i18;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i27;
-import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
-    as _i28;
-import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
     as _i29;
+import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
+    as _i30;
+import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
+    as _i31;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i11;
 import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
-    as _i30;
-import 'package:spring_boot_starter_supabase/src/config/config.dart' as _i22;
+    as _i32;
+import 'package:spring_boot_starter_supabase/src/config/config.dart' as _i24;
 import 'package:spring_boot_starter_supabase/src/data/postgrest_query.dart'
-    as _i17;
+    as _i15;
 import 'package:spring_boot_starter_supabase/src/functions/edge_functions.dart'
-    as _i18;
+    as _i19;
 import 'package:spring_boot_starter_supabase/src/realtime/realtime_channel.dart'
     as _i9;
 import 'package:spring_boot_starter_supabase/src/realtime/realtime_model.dart'
     as _i10;
 import 'package:spring_boot_starter_supabase/src/storage/storage_bucket.dart'
     as _i6;
-import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i31;
-import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i21;
+import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i33;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i22;
 import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
-    as _i32;
-import 'package:spring_security_core/spring_auto_configuration.dart' as _i33;
+    as _i34;
+import 'package:spring_security_core/spring_auto_configuration.dart' as _i35;
+import 'package:spring_security_core/spring_security_core.dart' as _i23;
+import 'package:spring_security_core/src/method/expression_handler.dart'
+    as _i16;
 import 'package:spring_web_dart/src/annotations.dart' as _i8;
 import 'package:spring_web_dart/src/sse/event_stream.dart' as _i12;
 
 import '../../app/supabase_app.dart' as _i2;
-import 'supabase_app.spring.introspection.dart' as _i23;
+import 'supabase_app.spring.introspection.dart' as _i25;
 
 part 'supabase_app.spring.debug.dart';
 part 'supabase_app.spring.env.dart';
@@ -714,6 +717,44 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
     element: _i1.ClassType<int>(),
   );
 
+  static final _mine = _i13.StoreQueryMethod(
+    r'mine',
+    const _i15.PostgrestQuery(
+      r'list_id=eq.:#{authentication?.name}&order=id.asc',
+    ),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    element: const _i1.ClassType<_i2.Todo>(),
+    expressions: [
+      (arguments, context) =>
+          (context.extension(r'security').rootObject
+                  as _i16.MethodSecurityExpressionRoot)
+              .authentication
+              ?.name,
+    ],
+  );
+
+  static final _listFor = _i13.StoreQueryMethod(
+    r'listFor',
+    const _i15.PostgrestQuery(
+      "list_id=eq.:#{hasRole('EDITOR') ? #listId : principal}&order=id.asc",
+    ),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: const [r'listId'],
+    element: const _i1.ClassType<_i2.Todo>(),
+    expressions: [
+      (arguments, context) =>
+          (context.extension(r'security').rootObject
+                  as _i16.MethodSecurityExpressionRoot)
+              .hasRole('EDITOR')
+          ? (arguments[0] as String)
+          : (context.extension(r'security').rootObject
+                    as _i16.MethodSecurityExpressionRoot)
+                .principal,
+    ],
+  );
+
   static const _watchByListId = _i13.PartTree(r'watchByListId', [
     _i13.OrPart([_i13.Part(r'listId')]),
   ]);
@@ -727,6 +768,7 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
       r'Todos',
       annotations: const [_i14.UseStore(r'supabase')],
       functions: [_closeAll],
+      storeQueries: [_mine, _listFor],
       requirements: const [
         _i13.StoreRequirement(r'closeAll', _i13.DataStoreCapability.functions),
         _i13.StoreRequirement(
@@ -761,9 +803,9 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
   ]);
 
   @override
-  _i3.Future<_i15.Page<_i2.Todo>> findByListId(
+  _i3.Future<_i17.Page<_i2.Todo>> findByListId(
     String listId,
-    _i15.Pageable pageable,
+    _i17.Pageable pageable,
   ) => this.operations.page(_findByListId, [listId], pageable);
 
   @override
@@ -797,11 +839,19 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
       this.operations.procedure<int>(_closeAll, [listId]);
 
   @override
+  _i3.Future<List<_i2.Todo>> mine() =>
+      this.operations.storeQuery<List<_i2.Todo>>(_mine, const []);
+
+  @override
+  _i3.Future<List<_i2.Todo>> listFor(String listId) =>
+      this.operations.storeQuery<List<_i2.Todo>>(_listFor, [listId]);
+
+  @override
   _i3.Stream<List<_i2.Todo>> watchByListId(String listId) =>
       this.operations.watch(_watchByListId, [listId]);
 
   @override
-  _i3.Stream<_i16.RowChange<_i2.Todo>> changesByListId(String listId) =>
+  _i3.Stream<_i18.RowChange<_i2.Todo>> changesByListId(String listId) =>
       this.operations.changes(_changesByListId, [listId]);
 }
 
@@ -847,7 +897,7 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
 
   static const _named = _i13.StoreQueryMethod(
     r'named',
-    _i17.PostgrestQuery(
+    _i15.PostgrestQuery(
       r'select=*,instruments:instruments!section_id(*)&name=in.:names&order=name.asc',
     ),
     store: r'supabase',
@@ -858,7 +908,7 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
 
   static const _withFamily = _i13.StoreQueryMethod(
     r'withFamily',
-    _i17.PostgrestQuery(
+    _i15.PostgrestQuery(
       r'select=name,instruments:instruments!section_id(name)&instruments.family=eq.:family&instruments.order=position.asc&order=name.asc',
     ),
     store: r'supabase',
@@ -869,7 +919,7 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
 
   static const _nameOf = _i13.StoreQueryMethod(
     r'nameOf',
-    _i17.PostgrestQuery(r'select=name&id=eq.:id'),
+    _i15.PostgrestQuery(r'select=name&id=eq.:id'),
     store: r'supabase',
     annotationName: r'PostgrestQuery',
     parameters: [r'id'],
@@ -879,7 +929,7 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
 
   static const _after = _i13.StoreQueryMethod(
     r'after',
-    _i17.PostgrestQuery(r'id=gt.:after&order=id.asc'),
+    _i15.PostgrestQuery(r'id=gt.:after&order=id.asc'),
     store: r'supabase',
     annotationName: r'PostgrestQuery',
     parameters: [r'after'],
@@ -888,7 +938,7 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
 
   static const _streamNamed = _i13.StoreQueryMethod(
     r'streamNamed',
-    _i17.PostgrestQuery(r'name=eq.:name'),
+    _i15.PostgrestQuery(r'name=eq.:name'),
     store: r'supabase',
     annotationName: r'PostgrestQuery',
     parameters: [r'name'],
@@ -898,7 +948,7 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
 
   static final _trimmed = _i13.StoreQueryMethod(
     r'trimmed',
-    const _i17.PostgrestQuery(
+    const _i15.PostgrestQuery(
       r'select=*,instruments:instruments!section_id(*)&name=eq.:#{#name.trim()}&id=gt.:#{#after - 1}',
     ),
     store: r'supabase',
@@ -959,9 +1009,9 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
       ], projection: const _i1.ClassType<_i2.SectionCard>());
 
   @override
-  _i3.Future<_i15.Page<_i2.SectionCard>> findByNameNot(
+  _i3.Future<_i17.Page<_i2.SectionCard>> findByNameNot(
     String name,
-    _i15.Pageable pageable,
+    _i17.Pageable pageable,
   ) => this.operations.pageAs<_i2.SectionCard>(
     _findByNameNot,
     [name],
@@ -1034,7 +1084,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           r'supabase-functions',
         ),
       ),
-      annotations: const [_i18.EdgeFunctions()],
+      annotations: const [_i19.EdgeFunctions()],
       aopProxy: const _i1.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
       ),
@@ -1044,12 +1094,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart#Parcels',
       types: const [
         _i2.Parcels,
-        _i19.ListCrudRepository<_i2.Parcel, int>,
-        _i19.CrudRepository<_i2.Parcel, int>,
-        _i19.DataRepository<_i2.Parcel, int>,
-        _i19.ListCrudRepository<dynamic, dynamic>,
-        _i19.CrudRepository<dynamic, dynamic>,
-        _i19.DataRepository<dynamic, dynamic>,
+        _i20.ListCrudRepository<_i2.Parcel, int>,
+        _i20.CrudRepository<_i2.Parcel, int>,
+        _i20.DataRepository<_i2.Parcel, int>,
+        _i20.ListCrudRepository<dynamic, dynamic>,
+        _i20.CrudRepository<dynamic, dynamic>,
+        _i20.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$ParcelsImpl.$create(r),
       annotations: const [_i14.UseStore(r'supabase')],
@@ -1062,12 +1112,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart#Todos',
       types: const [
         _i2.Todos,
-        _i19.ListCrudRepository<_i2.Todo, int>,
-        _i19.CrudRepository<_i2.Todo, int>,
-        _i19.DataRepository<_i2.Todo, int>,
-        _i19.ListCrudRepository<dynamic, dynamic>,
-        _i19.CrudRepository<dynamic, dynamic>,
-        _i19.DataRepository<dynamic, dynamic>,
+        _i20.ListCrudRepository<_i2.Todo, int>,
+        _i20.CrudRepository<_i2.Todo, int>,
+        _i20.DataRepository<_i2.Todo, int>,
+        _i20.ListCrudRepository<dynamic, dynamic>,
+        _i20.CrudRepository<dynamic, dynamic>,
+        _i20.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$TodosImpl.$create(r),
       annotations: const [_i14.UseStore(r'supabase')],
@@ -1080,12 +1130,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart#Notes',
       types: const [
         _i2.Notes,
-        _i19.ListCrudRepository<_i2.Note, String>,
-        _i19.CrudRepository<_i2.Note, String>,
-        _i19.DataRepository<_i2.Note, String>,
-        _i19.ListCrudRepository<dynamic, dynamic>,
-        _i19.CrudRepository<dynamic, dynamic>,
-        _i19.DataRepository<dynamic, dynamic>,
+        _i20.ListCrudRepository<_i2.Note, String>,
+        _i20.CrudRepository<_i2.Note, String>,
+        _i20.DataRepository<_i2.Note, String>,
+        _i20.ListCrudRepository<dynamic, dynamic>,
+        _i20.CrudRepository<dynamic, dynamic>,
+        _i20.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$NotesImpl.$create(r),
       annotations: const [_i14.UseStore(r'supabase')],
@@ -1098,8 +1148,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart#Sections',
       types: const [
         _i2.Sections,
-        _i19.DataRepository<_i2.Section, int>,
-        _i19.DataRepository<dynamic, dynamic>,
+        _i20.DataRepository<_i2.Section, int>,
+        _i20.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SectionsImpl.$create(r),
       annotations: const [_i14.UseStore(r'supabase')],
@@ -1143,7 +1193,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
-            annotations: [_i20.Cacheable(r'reports')],
+            annotations: [_i21.Cacheable(r'reports')],
             annotationTypes: [r'Cacheable'],
           ),
           _i1.MethodSignature.of(
@@ -1153,7 +1203,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
             annotations: [
-              _i20.Cacheable(r'reports', key: "'explicit:' + #year"),
+              _i21.Cacheable(r'reports', key: "'explicit:' + #year"),
             ],
             annotationTypes: [r'Cacheable'],
           ),
@@ -1163,7 +1213,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
-            annotations: [_i20.Cacheable(r'catalog')],
+            annotations: [_i21.Cacheable(r'catalog')],
             annotationTypes: [r'Cacheable'],
           ),
         ],
@@ -1461,27 +1511,40 @@ _i1.BeanModule get $application => _i1.BeanModule(
       conditions: [_i13.ConditionalOnMissingBean.named(r'postgresJdbcDriver')],
       create: (r) => _$postgresJdbcDriver(),
     ),
-    _i1.BeanDefinition<_i21.HandlerExceptionResolver>(
+    _i1.BeanDefinition<_i22.HandlerExceptionResolver>(
       name: r'dataAccessExceptionResolver',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i21.HandlerExceptionResolver],
+      types: const [_i22.HandlerExceptionResolver],
       conditions: [
         _i13.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
       ],
       create: (r) => _$dataAccessExceptionResolver(),
     ),
-    _i1.BeanDefinition<_i21.WebMvcConfigurer>(
+    _i1.BeanDefinition<_i22.WebMvcConfigurer>(
       name: r'pagingArgumentResolvers',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i21.WebMvcConfigurer],
+      types: const [_i22.WebMvcConfigurer],
       conditions: [
         _i13.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
     ),
+    _i1.BeanDefinition<_i13.EvaluationContextExtension>(
+      name: r'securityEvaluationContextExtension',
+      source: r'package:spring_boot_starter_data#spring_security_core',
+      types: const [_i13.EvaluationContextExtension],
+      conditions: [
+        _i13.ConditionalOnMissingBean.named(
+          r'securityEvaluationContextExtension',
+        ),
+      ],
+      create: (r) => _$securityEvaluationContextExtension(
+        r.optionalDependency<_i23.MethodSecurityExpressionHandler>(),
+      ),
+    ),
   ],
-  imports: [_i22.supabaseConfigBeans],
-  introspections: [..._i23.$applicationIntrospections],
+  imports: [_i24.supabaseConfigBeans],
+  introspections: [..._i25.$applicationIntrospections],
 );
 
 final class _$PostgresBinding implements _i13.PostgresBinding {
@@ -1492,23 +1555,23 @@ final class _$PostgresBinding implements _i13.PostgresBinding {
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
-          await _i24.Connection.open(
-            _i24.Endpoint(
+          await _i26.Connection.open(
+            _i26.Endpoint(
               host: endpoint.host,
               port: endpoint.port,
               database: endpoint.database,
               username: endpoint.username,
               password: endpoint.password,
             ),
-            settings: _i24.ConnectionSettings(
+            settings: _i26.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i13.PostgresSslMode.disable => _i24.SslMode.disable,
-                _i13.PostgresSslMode.require => _i24.SslMode.require,
-                _i13.PostgresSslMode.verifyFull => _i24.SslMode.verifyFull,
+                _i13.PostgresSslMode.disable => _i26.SslMode.disable,
+                _i13.PostgresSslMode.require => _i26.SslMode.require,
+                _i13.PostgresSslMode.verifyFull => _i26.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
-                  : (_i25.SecurityContext(withTrustedRoots: false)
+                  : (_i27.SecurityContext(withTrustedRoots: false)
                       ..setTrustedCertificates(roots)),
               connectTimeout: endpoint.connectTimeout,
               applicationName: endpoint.applicationName,
@@ -1521,7 +1584,7 @@ final class _$PostgresBinding implements _i13.PostgresBinding {
 final class _$PostgresSession implements _i13.PostgresSession {
   _$PostgresSession(this._connection);
 
-  final _i24.Connection _connection;
+  final _i26.Connection _connection;
 
   @override
   bool get isOpen => _connection.isOpen;
@@ -1538,7 +1601,7 @@ final class _$PostgresSession implements _i13.PostgresSession {
       parameters: parameters.isEmpty
           ? null
           : [for (final value in parameters) _$postgresParameter(value)],
-      queryMode: simple ? _i24.QueryMode.simple : null,
+      queryMode: simple ? _i26.QueryMode.simple : null,
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
@@ -1580,18 +1643,18 @@ final class _$PostgresSession implements _i13.PostgresSession {
 // The package writes a double that is not finite (`Infinity`, `NaN`) as a
 // quoted text the server refuses, unless it knows the type.
 Object? _$postgresParameter(Object? value) => value is double && !value.isFinite
-    ? _i24.TypedValue(_i24.Type.double, value)
+    ? _i26.TypedValue(_i26.Type.double, value)
     : value;
 
-List<String> _$postgresColumns(_i24.ResultSchema schema) => [
+List<String> _$postgresColumns(_i26.ResultSchema schema) => [
   for (final column in schema.columns) column.columnName ?? '',
 ];
 
 // A value of a type the package does not decode (an enum, `citext`...) as
 // its text or bytes.
-List<Object?> _$postgresValues(_i24.ResultRow row) => [
+List<Object?> _$postgresValues(_i26.ResultRow row) => [
   for (final value in row)
-    value is _i24.UndecodedBytes
+    value is _i26.UndecodedBytes
         ? (value.isBinary ? value.bytes : value.asString)
         : value,
 ];
@@ -1600,17 +1663,17 @@ List<Object?> _$postgresValues(_i24.ResultRow row) => [
 // driver understands: the message, the SQL state, the constraint's name;
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
-  if (error is _i24.ServerException) {
+  if (error is _i26.ServerException) {
     return _i13.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
       connectionLost:
-          error.severity == _i24.Severity.fatal ||
-          error.severity == _i24.Severity.panic,
+          error.severity == _i26.Severity.fatal ||
+          error.severity == _i26.Severity.panic,
     );
   }
-  if (error is _i24.PgException) {
+  if (error is _i26.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
     return _i13.SqlError(
@@ -1620,7 +1683,7 @@ Object _$postgresError(Object error) {
       connectionLost: !inference,
     );
   }
-  if (error is _i25.SocketException || error is _i25.TlsException) {
+  if (error is _i27.SocketException || error is _i27.TlsException) {
     return _i13.SqlError('$error', connectionLost: true);
   }
   if (error is _i3.TimeoutException) {
@@ -1644,47 +1707,47 @@ _i13.JdbcDriver _$postgresJdbcDriver() =>
     _i13.PostgresJdbcDriver(const _$PostgresBinding());
 
 final class _$DataAccessExceptionResolver
-    implements _i21.HandlerExceptionResolver {
+    implements _i22.HandlerExceptionResolver {
   const _$DataAccessExceptionResolver();
 
   @override
-  _i21.ErrorResponse? resolveException(
-    _i21.ServerHttpRequest request,
+  _i22.ErrorResponse? resolveException(
+    _i22.ServerHttpRequest request,
     Object error, {
-    _i21.HandlerMethod? handler,
+    _i22.HandlerMethod? handler,
   }) => switch (error) {
-    _i13.OptimisticLockingFailureException() => _i21.ResponseStatusException(
-      _i21.HttpStatus.conflict,
+    _i13.OptimisticLockingFailureException() => _i22.ResponseStatusException(
+      _i22.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i13.DuplicateKeyException() => _i21.ResponseStatusException(
-      _i21.HttpStatus.conflict,
+    _i13.DuplicateKeyException() => _i22.ResponseStatusException(
+      _i22.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i13.PermissionDeniedDataAccessException() => _i21.ResponseStatusException(
-      _i21.HttpStatus.forbidden,
+    _i13.PermissionDeniedDataAccessException() => _i22.ResponseStatusException(
+      _i22.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i13.EmptyResultDataAccessException() => _i21.ResponseStatusException(
-      _i21.HttpStatus.notFound,
+    _i13.EmptyResultDataAccessException() => _i22.ResponseStatusException(
+      _i22.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i13.PropertyReferenceException() => _i21.ResponseStatusException(
-      _i21.HttpStatus.badRequest,
+    _i13.PropertyReferenceException() => _i22.ResponseStatusException(
+      _i22.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i13.InvalidPagingRequestException() => _i21.ResponseStatusException(
-      _i21.HttpStatus.badRequest,
+    _i13.InvalidPagingRequestException() => _i22.ResponseStatusException(
+      _i22.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i13.InvalidDataArgumentException() => _i21.ResponseStatusException(
-      _i21.HttpStatus.badRequest,
+    _i13.InvalidDataArgumentException() => _i22.ResponseStatusException(
+      _i22.HttpStatus.badRequest,
       'Invalid request value',
       error,
     ),
@@ -1692,17 +1755,17 @@ final class _$DataAccessExceptionResolver
   };
 }
 
-_i21.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+_i22.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
     const _$DataAccessExceptionResolver();
 
 final class _$PagingArgumentResolver
-    implements _i21.HandlerMethodArgumentResolver {
+    implements _i22.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
   final _i13.WebPaging _paging;
 
   @override
-  bool supportsParameter(_i21.MethodParameter parameter) {
+  bool supportsParameter(_i22.MethodParameter parameter) {
     final type = parameter.type.type;
     if (type == _i13.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
@@ -1725,9 +1788,9 @@ final class _$PagingArgumentResolver
 
   @override
   Object? resolveArgument(
-    _i21.MethodParameter parameter,
-    _i21.ServerHttpRequest request,
-    _i21.ServerHttpResponse response,
+    _i22.MethodParameter parameter,
+    _i22.ServerHttpRequest request,
+    _i22.ServerHttpResponse response,
   ) {
     final qualifier = parameter.annotation<_i13.Qualifier>()?.value;
     final defaults = parameter.annotations
@@ -1751,76 +1814,88 @@ final class _$PagingArgumentResolver
   }
 }
 
-final class _$PagingWebMvcConfigurer with _i21.WebMvcConfigurer {
+final class _$PagingWebMvcConfigurer with _i22.WebMvcConfigurer {
   const _$PagingWebMvcConfigurer(this._resolver);
 
   final _$PagingArgumentResolver _resolver;
 
   @override
   void addArgumentResolvers(
-    List<_i21.HandlerMethodArgumentResolver> resolvers,
+    List<_i22.HandlerMethodArgumentResolver> resolvers,
   ) => resolvers.add(_resolver);
 }
 
-_i21.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
+_i22.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
         _i13.WebPaging(_i13.WebPagingProperties.of(environment)),
       ),
     );
 
+final class _$SecurityEvaluationContextExtension
+    extends _i23.SecurityEvaluationContextExtension
+    implements _i13.EvaluationContextExtension {
+  _$SecurityEvaluationContextExtension(super.expressionHandler);
+}
+
+_i13.EvaluationContextExtension? _$securityEvaluationContextExtension(
+  _i23.MethodSecurityExpressionHandler? expressionHandler,
+) => expressionHandler == null
+    ? null
+    : _$SecurityEvaluationContextExtension(expressionHandler);
+
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i26.springBootAutoConfiguration,
+    _i28.springBootAutoConfiguration,
     _i4.springBootStarterCacheAutoConfiguration,
     _i5.springBootStarterDataAutoConfiguration,
-    _i27.springBootStarterLoggingAutoConfiguration,
-    _i28.springBootStarterOauth2ClientAutoConfiguration,
-    _i29.springBootStarterRestclientAutoConfiguration,
+    _i29.springBootStarterLoggingAutoConfiguration,
+    _i30.springBootStarterOauth2ClientAutoConfiguration,
+    _i31.springBootStarterRestclientAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i30.springBootStarterSecurityAutoConfiguration,
+      _i32.springBootStarterSecurityAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i30.springBootStarterSecurityOAuth2ClientAutoConfiguration,
+      _i32.springBootStarterSecurityOAuth2ClientAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i31.springBootStarterWebAutoConfiguration,
+      _i33.springBootStarterWebAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i31.springBootStarterWebRateLimitAutoConfiguration,
-    _i32.springBootStarterWebsocketAutoConfiguration,
+      _i33.springBootStarterWebRateLimitAutoConfiguration,
+    _i34.springBootStarterWebsocketAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i32.springBootStarterWebsocketServerAutoConfiguration,
-    _i33.springSecurityCoreAutoConfiguration,
+      _i34.springBootStarterWebsocketServerAutoConfiguration,
+    _i35.springSecurityCoreAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i29.springBootStarterRestclientAutoConfiguration:
+    _i31.springBootStarterRestclientAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i30.springBootStarterSecurityAutoConfiguration:
+      _i32.springBootStarterSecurityAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i30.springBootStarterSecurityOAuth2ClientAutoConfiguration:
+      _i32.springBootStarterSecurityOAuth2ClientAutoConfiguration:
           const _i1.AutoConfigurationModule(
             before: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i31.springBootStarterWebRateLimitAutoConfiguration:
+      _i33.springBootStarterWebRateLimitAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [
               r'springBootStarterDataAutoConfiguration',

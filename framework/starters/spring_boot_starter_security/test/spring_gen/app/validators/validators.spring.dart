@@ -15,6 +15,7 @@ import 'package:spring_boot_starter_oauth2_client/src/core/token_validator.dart'
     as _i3;
 import 'package:spring_boot_starter_security/src/jwt/jwt.dart' as _i4;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i5;
+import 'package:spring_security_core/spring_security_core.dart' as _i7;
 
 import '../../../app/validators/validators.dart' as _i2;
 
@@ -135,6 +136,17 @@ _i1.BeanModule get $jwtValidatorBeans => _i1.BeanModule(r'jwtValidatorBeans', [
       _i6.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
     ],
     create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
+  ),
+  _i1.BeanDefinition<_i6.EvaluationContextExtension>(
+    name: r'securityEvaluationContextExtension',
+    source: r'package:spring_boot_starter_data#spring_security_core',
+    types: const [_i6.EvaluationContextExtension],
+    conditions: [
+      _i6.ConditionalOnMissingBean.named(r'securityEvaluationContextExtension'),
+    ],
+    create: (r) => _$securityEvaluationContextExtension(
+      r.optionalDependency<_i7.MethodSecurityExpressionHandler>(),
+    ),
   ),
 ]);
 
@@ -263,3 +275,15 @@ _i5.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
         _i6.WebPaging(_i6.WebPagingProperties.of(environment)),
       ),
     );
+
+final class _$SecurityEvaluationContextExtension
+    extends _i7.SecurityEvaluationContextExtension
+    implements _i6.EvaluationContextExtension {
+  _$SecurityEvaluationContextExtension(super.expressionHandler);
+}
+
+_i6.EvaluationContextExtension? _$securityEvaluationContextExtension(
+  _i7.MethodSecurityExpressionHandler? expressionHandler,
+) => expressionHandler == null
+    ? null
+    : _$SecurityEvaluationContextExtension(expressionHandler);

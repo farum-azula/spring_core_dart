@@ -147,6 +147,7 @@ void main() {
         RelationalMappingContext,
         EntityConverter,
         RepositoryFactory,
+        EvaluationContextExtension,
       ]),
     );
   });

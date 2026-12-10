@@ -1,7 +1,7 @@
 // The application of the @DataTest tests: a book entity and its repository,
-// beans a data slice keeps (the auditor behind @EnableDataAuditing) and beans
-// it leaves out (an entity callback, a service, a runner that writes at
-// startup). The generator
+// beans a data slice keeps (the auditor behind @EnableDataAuditing, an
+// extension of the queries' SpEL) and beans it leaves out (an entity
+// callback, a service, a runner that writes at startup). The generator
 // writes the repository and the module (data_test_app.spring.dart, from
 // `dart run build_runner build`); the database is configured as a file that
 // no test may create: a slice replaces it with an in-memory SQLite one.
@@ -38,6 +38,11 @@ abstract interface class BookRepository
   Future<List<Book>> findByTitle(String title);
 
   Future<List<Book>> findByYearGreaterThan(int year);
+
+  /// The books of the current auditor, which [AuditorExtension] gives the
+  /// expression.
+  @Query('select * from books where created_by = :#{auditor} order by id')
+  Future<List<Book>> findMine();
 }
 
 /// Switches the audit properties on, with the auditor below.
@@ -50,6 +55,23 @@ class AuditingSetup {}
 class Reader implements AuditorAware<String> {
   @override
   String? getCurrentAuditor() => 'reader';
+}
+
+/// Gives the queries' SpEL the current auditor (`:#{auditor}`): a data bean
+/// (an `EvaluationContextExtension`), so the slice keeps it.
+@Component()
+class AuditorExtension extends EvaluationContextExtension {
+  AuditorExtension(this.auditors);
+
+  final AuditorAware<String> auditors;
+
+  @override
+  String get extensionId => 'audit';
+
+  @override
+  Map<String, Object?> get properties => {
+    'auditor': auditors.getCurrentAuditor(),
+  };
 }
 
 /// Trims the titles before a book is converted to a row: an entity

@@ -73,6 +73,13 @@ void runSpringTests() {
       ),
     );
     _sbt.test(
+      'keeps the extension of the queries',
+      () => _data.runInTestTransaction(
+        $app.context,
+        () => $instance.keepsTheExtensionOfTheQueries(),
+      ),
+    );
+    _sbt.test(
       'leaves out the service and the runner',
       () => _data.runInTestTransaction(
         $app.context,

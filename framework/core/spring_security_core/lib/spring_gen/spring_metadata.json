@@ -184,6 +184,14 @@
           ]
         },
         {
+          "name": "customizeEvaluationContext",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "StandardEvaluationContext context"
+          ]
+        },
+        {
           "name": "customizers",
           "kind": "field",
           "type": "List<SecurityExpressionContextCustomizer>"

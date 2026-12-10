@@ -396,6 +396,25 @@ final class MethodSecurityExpressionHandler {
     return context;
   }
 
+  /// Adds to [context], made for the expressions of something other than
+  /// method security (the SpEL of a repository query), what a security
+  /// expression reads the user with: the members of a
+  /// [MethodSecurityExpressionRoot] (`principal`, `authentication`,
+  /// `hasRole(...)` and the other functions), the properties of
+  /// authentications, users and authorities, and what the [customizers]
+  /// add, in that order.
+  ///
+  /// `SecurityEvaluationContextExtension` calls it for the root it gives
+  /// the queries; [createEvaluationContext] gives method security the same.
+  void customizeEvaluationContext(StandardEvaluationContext context) {
+    context
+      ..addPropertyAccessor(const _SecurityPropertyAccessor())
+      ..addMethodResolver(const _RootMethodResolver());
+    for (final customizer in customizers) {
+      customizer.customize(context);
+    }
+  }
+
   /// Evaluates the expression [text] in [context] and returns its `bool`.
   ///
   /// A broken expression must never let a call through: any error while

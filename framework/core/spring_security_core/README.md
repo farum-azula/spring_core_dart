@@ -281,6 +281,125 @@ To hear about logins and logouts, wrap the strategy in a
 with the contexts before and after. `spring_boot_starter_flutter_security`
 does this so that widgets follow the logged-in user.
 
+## The user in repository queries
+
+With [`spring_boot_starter_data`](../../starters/spring_boot_starter_data/README.md)
+in the application too, the expressions of repository queries (`:#{...}`
+in a `@Query`, or in a store's own query such as the Supabase starter's
+`@PostgrestQuery`) read the current user with the names of `@PreAuthorize`:
+`authentication`, `principal`, `hasRole(...)`, `hasAuthority(...)`,
+`isAuthenticated()` and the other functions of the table above. This is
+Spring Security's `SecurityEvaluationContextExtension` (of
+`spring-security-data`), which Spring Boot registers when Spring Data is
+there too. Neither package depends on the other: the build adds the
+extension, the bean `securityEvaluationContextExtension`, when the
+application has both.
+
+```dart
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+import 'package:spring_security_core/spring_security_core.dart';
+
+@Table('notes')
+class Note {
+  Note({required this.owner, required this.text, this.id});
+
+  @Id()
+  int? id;
+
+  String owner;
+  String text;
+}
+
+abstract interface class NoteRepository
+    implements ListCrudRepository<Note, int> {
+  /// The notes of the current user.
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> findMine();
+
+  /// Every note for an editor, their own for anyone else.
+  @Query(
+    "select * from notes where :#{hasRole('EDITOR')} "
+    'or owner = :#{principal.username}',
+  )
+  Future<List<Note>> findVisible();
+}
+
+@Service()
+class NightlyReport {
+  NightlyReport(this.notes);
+
+  final NoteRepository notes;
+
+  /// The notes the report user sees, whoever started the job.
+  Future<List<Note>> run(Authentication reporter) =>
+      SecurityContextHolder.runWithContext(
+        notes.findVisible,
+        SecurityContextImpl(reporter),
+      );
+}
+```
+
+Each call reads the user of its own security context (see
+[Who is logged in](#who-is-logged-in)): two requests at once each get
+their own rows, and nothing is kept from one call to the next. With no
+user, `authentication` and `principal` are `null` and
+`isAuthenticated()` is `false`. The functions decide as in
+`@PreAuthorize`, with the same `RoleHierarchy`, `GrantedAuthorityDefaults`,
+`PermissionEvaluator` and `SecurityExpressionContextCustomizer` beans
+(Spring Boot's extension uses the defaults).
+
+The build compiles `authentication`, `principal`, `hasRole`,
+`hasAuthority`, `isAuthenticated()`, `isFullyAuthenticated()`,
+`isAnonymous()` and `isRememberMe()` into Dart; the any- and all-of
+functions, `hasPermission`, and the members of the `principal` (an
+`Object` to the build) are interpreted at each call. A misspelt name is a
+build error with a suggestion (`'principl'; did you mean 'principal'?`),
+and so is `authentication.name` without `?.`. Without this package, the
+build error says that `authentication` is Spring Security's and which
+dependency gives it.
+
+The extension is a plain object. A `RepositoryFactory` built by hand takes
+it in its `extensions`, declared as the data starter's extension (what the
+build writes for the bean), and an expression evaluated by hand sees the
+same names:
+
+```dart
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+import 'package:spring_security_core/spring_security_core.dart';
+
+final class SecurityQueries extends SecurityEvaluationContextExtension
+    implements EvaluationContextExtension {
+  SecurityQueries(super.expressionHandler);
+}
+
+RepositoryFactory notesFactory(
+  RelationalMappingContext mappingContext,
+  MethodSecurityExpressionHandler expressionHandler,
+) => RepositoryFactory(
+  mappingContext: mappingContext,
+  converter: EntityConverter(),
+  extensions: [SecurityQueries(expressionHandler)],
+);
+
+Object? evaluate(String expression) {
+  final extension = SecurityEvaluationContextExtension(
+    MethodSecurityExpressionHandler(),
+  );
+  final context = StandardEvaluationContext(extension.rootObject);
+  extension.customize(context);
+  return SpelExpressionParser().parseExpression(expression).getValue(context);
+}
+```
+
+`SecurityEvaluationContextExtension(handler, authentication: user)` gives
+every evaluation that user instead of the current one, as Spring's
+constructor with an `Authentication` does. The bean goes with this
+package's auto-configuration, as Spring Boot's goes with
+`SecurityAutoConfiguration`: with `springSecurityCoreAutoConfiguration`
+left out (`spring.autoconfigure.exclude`) and no
+`MethodSecurityExpressionHandler` bean of yours, there is no extension,
+and a query that uses it fails its call, naming it.
+
 ## The login of a client application
 
 A client application (a Flutter app, a command-line tool) has one user,
@@ -494,6 +613,14 @@ what a single event loop shows.
   the startup.
 - **Beans called from expressions** (`@shop.isOpen()`) need
   `@Introspected`, since there is no reflection.
+- **`SecurityEvaluationContextExtension`** takes the
+  `MethodSecurityExpressionHandler`, so the role hierarchy, the role
+  prefix, the permission evaluator and the customizers of `@PreAuthorize`
+  apply in queries too; Spring Boot's bean of
+  `SecurityDataConfiguration` is made with the defaults. Its root is a
+  `MethodSecurityExpressionRoot` (Spring: a `SecurityExpressionRoot`), and
+  the bean is written by the build when the data starter is there (Spring
+  Boot: `@ConditionalOnClass`).
 - **The context is kept per `Zone`**, not per thread.
 - **`Authentication.toBuilder()` has no default** (a Dart interface has
   none): a class that implements `Authentication` directly returns

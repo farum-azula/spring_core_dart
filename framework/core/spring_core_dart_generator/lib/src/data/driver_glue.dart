@@ -1,5 +1,6 @@
 import 'package:build/build.dart';
 import 'package:code_builder/code_builder.dart';
+import 'package:spring_core_dart_generator/src/data/query_extensions.dart';
 
 // The package whose assets hold the templates, and the library everything
 // the glue and its bean definition name is imported from.
@@ -8,6 +9,8 @@ const _starterUrl =
     'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 const _springUrl = 'package:spring_core_dart/spring_core_dart.dart';
 const _webUrl = 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
+const _securityPackage = 'spring_security_core';
+const _securityUrl = 'package:spring_security_core/spring_security_core.dart';
 
 /// A database driver package that `spring_boot_starter_data` has glue for.
 ///
@@ -28,22 +31,33 @@ const _webUrl = 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
 /// application reaches the web starter, listed by it or brought by a
 /// package it lists, as the data starter itself is reached.
 ///
+/// Another package may own the template of its glue with the data starter
+/// ([templatePackage]): spring_security_core's makes Spring Security's
+/// `SecurityEvaluationContextExtension` an `EvaluationContextExtension` of
+/// the queries' SpEL, and the build then compiles the expressions that use
+/// it ([queryExtension]).
+///
 /// Spring (Java): the driver jar on the classpath that
-/// `DataSourceAutoConfiguration` finds by its class.
+/// `DataSourceAutoConfiguration` finds by its class, and the
+/// `@ConditionalOnClass` of an auto-configuration such as Spring Boot's
+/// `SecurityDataConfiguration`.
 final class DriverGlue {
-  /// The glue for the package [package]: [template] is its asset in the
-  /// starter, [beanName] the bean it makes and [factory] the function of
-  /// the template that creates it, a [type] (`JdbcDriver` of the starter's
-  /// library unless said otherwise).
+  /// The glue for the package [package]: [template] is its asset in
+  /// [templatePackage] (the starter unless said otherwise), [beanName] the
+  /// bean it makes and [factory] the function of the template that creates
+  /// it, a [type] (`JdbcDriver` of the starter's library unless said
+  /// otherwise).
   const DriverGlue({
     required this.package,
     required this.template,
     required this.beanName,
     required this.factory,
+    this.templatePackage = _starterPackage,
     this.type = 'JdbcDriver',
     this.typeUrl = _starterUrl,
-    this.takesEnvironment = false,
+    this.argument,
     this.direct = false,
+    this.queryExtension,
   });
 
   /// The dependency that switches it on (`sqlite3`).
@@ -53,9 +67,12 @@ final class DriverGlue {
   /// rather than reached in any way (a starter).
   final bool direct;
 
-  /// The template's path inside the starter (`lib/src/jdbc/drivers/
+  /// The template's path inside [templatePackage] (`lib/src/jdbc/drivers/
   /// sqlite3.dart.tmpl`).
   final String template;
+
+  /// The package whose asset [template] is.
+  final String templatePackage;
 
   /// The name of the bean (`sqlite3JdbcDriver`); a module registers it only
   /// when no bean of this name exists yet, so several modules of one
@@ -71,9 +88,34 @@ final class DriverGlue {
   /// The library [type] is imported from.
   final String typeUrl;
 
-  /// Whether [factory] takes the context's `Environment` (the glue reads
-  /// properties) instead of no argument.
-  final bool takesEnvironment;
+  /// The bean [factory] takes (the context's `Environment` for glue that
+  /// reads properties); `null` when it takes nothing.
+  final GlueArgument? argument;
+
+  /// The extension of the queries' SpEL the bean is, which the build then
+  /// knows; `null` for glue of another kind.
+  final QueryExtensionDescription? queryExtension;
+}
+
+/// The bean the factory of a [DriverGlue] takes.
+final class GlueArgument {
+  /// The bean of the type [type], declared in [url]; [optional] when the
+  /// factory takes `null` for none.
+  const GlueArgument(this.type, this.url, {this.optional = false});
+
+  /// The name of the bean's type (`Environment`).
+  final String type;
+
+  /// The library that declares [type].
+  final String url;
+
+  /// Whether the factory takes `null` when the context has no such bean
+  /// (and returns `null`, so that the glue makes no bean), where a required
+  /// one fails the start: Spring Security's extension goes with the
+  /// `MethodSecurityExpressionHandler` of spring_security_core's
+  /// auto-configuration, as Spring Boot's `SecurityDataConfiguration` goes
+  /// with its `SecurityAutoConfiguration`.
+  final bool optional;
 }
 
 /// The drivers the starter has glue for.
@@ -112,14 +154,34 @@ const driverGlues = [
     factory: r'_$pagingArgumentResolvers',
     type: 'WebMvcConfigurer',
     typeUrl: _webUrl,
-    takesEnvironment: true,
+    argument: GlueArgument('Environment', _springUrl),
+  ),
+  // Spring Security's extension of the queries' SpEL (`principal`,
+  // `hasRole(...)`): the template is spring_security_core's, the type the
+  // data starter's.
+  DriverGlue(
+    package: _securityPackage,
+    templatePackage: _securityPackage,
+    template: 'lib/src/data/security_evaluation_context_extension.dart.tmpl',
+    beanName: 'securityEvaluationContextExtension',
+    factory: r'_$securityEvaluationContextExtension',
+    type: 'EvaluationContextExtension',
+    argument: GlueArgument(
+      'MethodSecurityExpressionHandler',
+      _securityUrl,
+      optional: true,
+    ),
+    queryExtension: securityQueryExtension,
   ),
 ];
 
 /// What the generator adds to a module for one driver.
 final class DriverGlueOutput {
-  /// The template's [code] and the bean [definition] using it.
-  DriverGlueOutput(this.code, this.definition);
+  /// The template's [code] and the bean [definition] using it, for [glue].
+  DriverGlueOutput(this.code, this.definition, this.glue);
+
+  /// The entry of [driverGlues] written.
+  final DriverGlue glue;
 
   /// The template with its placeholders resolved, as a top-level spec.
   final Spec code;
@@ -139,11 +201,11 @@ final _placeholder = RegExp(r'\{\{((?:package|dart):[^#{}\s]+)#(\w+)\}\}');
 /// packages whose auto-configurations the application gets); `null` when
 /// unknown, and then only [dependencies] count.
 ///
-/// - The data starter, and the web starter of the web glue, are looked for
-///   in [reachable]: an application that lists `spring_boot_starter_supabase`
-///   has the data starter without naming it. The generated code imports
-///   the starter's library, which resolves for any package of the package
-///   config.
+/// - The data starter, and the web starter of the web glue (the security
+///   package of the security glue), are looked for in [reachable]: an
+///   application that lists `spring_boot_starter_supabase` has the data
+///   starter without naming it. The generated code imports the starter's
+///   library, which resolves for any package of the package config.
 /// - A driver package ([DriverGlue.direct]) is looked for in
 ///   [dependencies]: `postgres` that only arrives with another package is
 ///   not the application's choice.
@@ -168,7 +230,7 @@ Future<List<DriverGlueOutput>> driverGlueFor(
     if (!(glue.direct ? dependencies : reached).contains(glue.package)) {
       continue;
     }
-    final asset = AssetId(_starterPackage, glue.template);
+    final asset = AssetId(glue.templatePackage, glue.template);
     if (!await buildStep.canRead(asset)) {
       continue;
     }
@@ -176,6 +238,7 @@ Future<List<DriverGlueOutput>> driverGlueFor(
       DriverGlueOutput(
         _resolve(await buildStep.readAsString(asset)),
         _definition(glue),
+        glue,
       ),
     );
   }
@@ -224,12 +287,12 @@ Expression _definition(DriverGlue glue) {
           ..requiredParameters.add(Parameter((p) => p..name = 'r'))
           ..lambda = true
           ..body = refer(glue.factory).call([
-            if (glue.takesEnvironment)
-              refer('r').property('dependency').call(
-                [],
-                {},
-                [refer('Environment', _springUrl)],
-              ),
+            if (glue.argument case final argument?)
+              refer('r')
+                  .property(
+                    argument.optional ? 'optionalDependency' : 'dependency',
+                  )
+                  .call([], {}, [refer(argument.type, argument.url)]),
           ]).code,
       ).closure,
     },

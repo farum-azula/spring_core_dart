@@ -35,6 +35,10 @@ const _jdbcDriver =
     'package:spring_boot_starter_data/src/jdbc/jdbc_driver.dart';
 const _jdbcRow = TypeChecker.fromUrl('$_jdbcDriver#JdbcRow');
 const _jdbcResult = TypeChecker.fromUrl('$_jdbcDriver#JdbcResult');
+const _evaluationContextExtension = TypeChecker.fromUrl(
+  'package:spring_boot_starter_data/src/repository/query/'
+  'evaluation_context_extension.dart#EvaluationContextExtension',
+);
 
 extension _QueryScanning on DataScanner {
   /// What the starter is told of the `@Query` method [member], or `null`
@@ -324,6 +328,13 @@ extension _QueryScanning on DataScanner {
           entity.element.name!: entity.type,
     };
     final beans = _expressionBeans();
+    // An extension bean of the module's own: the names it gives are the
+    // interpreter's.
+    if (module.beans.any(
+      (bean) => _evaluationContextExtension.isAssignableFromType(bean.type),
+    )) {
+      data.queryExtensions = data.queryExtensions.withOthers(others: true);
+    }
     for (final check in data.repositoryChecks) {
       for (final query in check.queries) {
         final entities = <String, InterfaceType>{};
@@ -526,6 +537,7 @@ extension _QueryScanning on DataScanner {
       member: member,
       beans: beans,
       cast: (value, type) => value,
+      extensions: data.queryExtensions,
     );
     if (result is SpelInvalid) {
       for (final problem in result.problems) {

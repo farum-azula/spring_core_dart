@@ -111,7 +111,8 @@ problem of the interface is one build error:
   The variables are `#name` of each parameter, `#p0` and `#a0`, `#root` (the
   list of the arguments), `#entityName` and `#methodName`; `@bean` is a bean
   of the application and `@environment.getProperty(key, default)` the
-  environment. An unknown `#variable`, a wrong call, a member of a value
+  environment; bare names come from the extensions (with Spring Security,
+  `authentication`, `principal`, `hasRole(...)`: see below). An unknown `#variable`, a wrong call, a member of a value
   that can be null without `?.` and a syntax error are build errors too.
   What the compiler leaves alone (`T(...)`, `new`, selection, `matches`,
   `instanceof`, Java-style `size()`, a member of `Object`) is interpreted at
@@ -155,6 +156,135 @@ problem of the interface is one build error:
   class of the application, and close to none, is left to the start up (an
   entity of another package the repository's library can see is written
   through it).
+
+### The current user and names of your own: `EvaluationContextExtension`
+
+An `EvaluationContextExtension` bean gives the `:#{...}` expressions of every
+query (a `@Query`, a store's own query such as `@PostgrestQuery`) names of
+its own: the `properties` a bare `name` reads, the `functions` a bare
+`name(...)` calls, and a `rootObject` whose properties and methods are bare
+names too. A bare name is looked for in the extensions first, in the order
+of their beans, then among the arguments' list (`#root`); the extension's
+id reaches it alone (`security.principal`).
+
+With Spring Security in the application (`spring_security_core`, which
+`spring_boot_starter_security` brings), the build adds its extension, the
+bean `securityEvaluationContextExtension`: a query reads the current user
+with the names of `@PreAuthorize`.
+
+```dart
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+
+@Table('notes')
+class Note {
+  Note({required this.owner, required this.text, this.id});
+
+  @Id()
+  int? id;
+
+  String owner;
+  String text;
+}
+
+abstract interface class NoteRepository
+    implements ListCrudRepository<Note, int> {
+  /// The notes of the current user.
+  @Query('select * from notes where owner = :#{authentication?.name}')
+  Future<List<Note>> findMine();
+
+  /// Every note for an admin, their own for anyone else.
+  @Query(
+    "select * from notes where :#{hasRole('ADMIN')} "
+    'or owner = :#{authentication?.name}',
+  )
+  Future<List<Note>> findVisible();
+}
+```
+
+The user is read at each call, from the security context of that call;
+nothing is kept from one call to the next. The functions answer as in
+`@PreAuthorize`, with the application's `RoleHierarchy`,
+`PermissionEvaluator`, `GrantedAuthorityDefaults` and
+`SecurityExpressionContextCustomizer` beans (Spring Boot's extension uses
+the defaults). The build compiles `authentication`, `principal`,
+`hasRole`, `hasAuthority`, `isAuthenticated()`, `isFullyAuthenticated()`,
+`isAnonymous()` and `isRememberMe()`; `hasAnyRole`, `hasAllRoles`,
+`hasAnyAuthority`, `hasAllAuthorities` and `hasPermission` (any number of
+arguments) and a member of the `principal` (an `Object` to the build) are
+interpreted at each call. `authentication` can be null (no user): read its
+members with `?.`, or the build says so. Without Spring Security such an
+expression is a build error that names what is missing:
+
+```text
+Invalid repository NoteRepository:
+  - NoteRepository.findMine: the expression :#{authentication?.name} is
+    invalid: 'authentication' is Spring Security's: its
+    SecurityEvaluationContextExtension gives query expressions
+    authentication, principal and the functions of @PreAuthorize. Add
+    spring_security_core to the dependencies of the package
+    (spring_boot_starter_security brings it)
+```
+
+An extension of yours is a bean (here a class, `@Component`). Its names are
+interpreted at each call, as the build does not know what it gives:
+
+```dart
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+
+/// `:#{today}`: the date of the call, in every query.
+@Component()
+class CalendarExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'calendar';
+
+  @override
+  Map<String, Object?> get properties => {
+    'today': DateTime.now().toUtc().toIso8601String().substring(0, 10),
+  };
+}
+
+@Table('tasks')
+class Task {
+  Task({required this.title, required this.due, this.id});
+
+  @Id()
+  int? id;
+
+  String title;
+  String due;
+}
+
+abstract interface class TaskRepository
+    implements ListCrudRepository<Task, int> {
+  @Query('select * from tasks where due < :#{today}')
+  Future<List<Task>> findOverdue();
+}
+```
+
+The same extension without the annotation, registered as a bean
+definition, or handed to a factory you build yourself:
+
+```dart
+final calendarModule = BeanModule('calendar', [
+  BeanDefinition<EvaluationContextExtension>(
+    name: 'calendarExtension',
+    create: (r) => CalendarExtension(),
+  ),
+]);
+
+RepositoryFactory tasksFactory(RelationalMappingContext mappingContext) =>
+    RepositoryFactory(
+      mappingContext: mappingContext,
+      converter: EntityConverter(),
+      extensions: [CalendarExtension()],
+    );
+```
+
+Dart has no reflection: the members of a `rootObject` are read as those of
+an `@Introspected` class, or by what the extension's `customize` adds to the
+evaluation context (a `FunctionPropertyAccessor`, a
+`FunctionMethodResolver`). Two extensions of one id stop the start. A
+`@DataTest` keeps the extension beans.
 
 ### In the editor
 
@@ -708,6 +838,15 @@ the caller at once, and a debug build says so once per method. Put
 `UnexpectedRollbackException` or a `TransactionSystemException` (the
 commit may have happened) is never retried.
 
+With a cache annotation of the cache starter on the same method
+(`@Cacheable`, `@CachePut`, `@CacheEvict`), the cache runs outside the
+transaction and inside the retries: a hit opens no transaction, and a
+result is stored once its transaction has committed. Inside an outer
+transaction the method joins, what the cache stores or evicts waits for
+the outer commit, and a transaction that does not commit has the entries
+it wrote evicted (`spring.cache.transaction-aware`, on by default; the
+cache starter's README has the details).
+
 Packages that must not depend on this starter hear its transactions
 through the bean `transactionLifecycleRegistry` (spring_core_dart's
 `TransactionLifecycleRegistry`): begin, commit, rollback or an unknown
@@ -839,15 +978,6 @@ build).
 
 | Module | Key | What |
 |---|---|---|
-With a cache annotation of the cache starter on the same method
-(`@Cacheable`, `@CachePut`, `@CacheEvict`), the cache runs outside the
-transaction and inside the retries: a hit opens no transaction, and a
-result is stored once its transaction has committed. Inside an outer
-transaction the method joins, what the cache stores or evicts waits for
-the outer commit, and a transaction that does not commit has the entries
-it wrote evicted (`spring.cache.transaction-aware`, on by default; the
-cache starter's README has the details).
-
 | `springBootStarterDataStartupChecksAutoConfiguration` | `spring.main.startup-checks.enabled` | `transactionValidator` (a `@Transactional` method that is not async, or names a manager that does not exist, stops the start; without it, its first call fails) and `dataFailureAnalyzer` |
 | `springBootStarterDataSqlLoggingAutoConfiguration` | `spring.data.jdbc.show-sql` | `jdbcLogSettings`: what `show-sql`, `format-sql` and `show-parameters` do. Without it the slow statements are still logged at warn (`jdbcSlowQueryLogSettings`), the statements at debug and their values at trace |
 
@@ -1403,7 +1533,8 @@ A language with SpEL places (`:#{#tag.trim()}`, as in a `@Query`) lists
 them in `storeQueryExpressions`, in the order of the text. The repository
 evaluates them at each call with what a `@Query`'s expressions have (the
 arguments as `#name`, `#p0` and `#a0`, the beans as `@name`,
-`#entityName` for the entity's table, `#methodName`) and gives their
+`#entityName` for the entity's table, `#methodName`, the names of the
+`EvaluationContextExtension`s: Spring Security's `principal`) and gives their
 values to `runStoreQuery`, in the same order. The build compiles the
 expressions of a language it knows (the Supabase starter's
 `@PostgrestQuery`) into the method's `StoreQueryMethod`; the others are
@@ -1500,3 +1631,11 @@ written as functions.
 - `@DataTest` replaces `@DataJdbcTest` with `@AutoConfigureTestDatabase`: it
   is transactional by itself, and the database is always an in-memory SQLite
   one (`replaceDatabase: false` keeps yours).
+- An `EvaluationContextExtension` gives the bare names of an expression
+  only: `#book.name` stays the book's (in Spring Data, an extension's
+  property `name` answers it too, whatever value it is read on). Its
+  `functions` are Dart functions (or a `VarargsFunction`), and its root
+  object is read as an `@Introspected` class or through its `customize`,
+  where Spring reads it by reflection. Spring Security's extension takes the
+  beans of `@PreAuthorize` (a `RoleHierarchy`...), which Spring Boot's
+  `SecurityEvaluationContextExtension` bean ignores.
