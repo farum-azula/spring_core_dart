@@ -123,6 +123,109 @@ void main() {
       );
     });
 
+    test('a failing afterCommit stops no other: the first error is thrown '
+        'once afterCompletion has run, the later ones are logged', () async {
+      final records = <SpringLogRecord>[];
+      final stop = SpringLog.listen(records.add);
+      addTearDown(stop);
+      final log = <String>[];
+      final first = _Boom();
+      final second = _Boom();
+      await expectLater(
+        template.execute((_) {
+          TransactionSynchronizationManager.registerSynchronization(
+            _Hooked(after: () => throw first),
+          );
+          TransactionSynchronizationManager.registerSynchronization(
+            RecordingSynchronization(log, 'b'),
+          );
+          TransactionSynchronizationManager.registerSynchronization(
+            _Hooked(after: () => throw second),
+          );
+          TransactionSynchronizationManager.registerSynchronization(
+            RecordingSynchronization(log, 'd'),
+          );
+        }),
+        throwsA(same(first)),
+      );
+      expect(log, [
+        for (final phase in _phases)
+          for (final name in ['b', 'd']) '$name $phase',
+      ]);
+      expect(manager.calls, ['begin 1', 'commit 1']);
+      expect(manager.events.last, 'cleanup 1');
+      final logged = [
+        for (final record in records)
+          if (record.error != null) record,
+      ];
+      expect(logged, hasLength(1));
+      expect(logged.single.error, same(second));
+      expect(
+        logged.single.message,
+        'TransactionSynchronization.afterCommit threw an exception',
+      );
+    });
+
+    test('they run by their order, then in the order they were '
+        'registered', () async {
+      final log = <String>[];
+      await template.execute((_) {
+        for (final (name, order) in [
+          ('last', null),
+          ('ten', 10),
+          ('first', -5),
+          ('ten again', 10),
+        ]) {
+          TransactionSynchronizationManager.registerSynchronization(
+            RecordingSynchronization(log, name, order),
+          );
+        }
+      });
+      expect(log, [
+        for (final phase in _phases)
+          for (final name in ['first', 'ten', 'ten again', 'last'])
+            '$name $phase',
+      ]);
+    });
+
+    test('a failing savepoint callback stops no other', () async {
+      final records = <SpringLogRecord>[];
+      final stop = SpringLog.listen(records.add);
+      addTearDown(stop);
+      final log = <String>[];
+      final nested = TransactionTemplate(
+        manager,
+        const TransactionDefinition(propagation: Propagation.nested),
+      );
+      await expectLater(
+        template.execute((_) async {
+          TransactionSynchronizationManager.registerSynchronization(
+            _Savepoints(log, 'failing', fail: true),
+          );
+          TransactionSynchronizationManager.registerSynchronization(
+            _Savepoints(log, 'told'),
+          );
+          TransactionSynchronizationManager.registerSynchronization(
+            _Savepoints(log, 'failing too', fail: true),
+          );
+          await nested.execute((_) {});
+        }),
+        throwsA(isA<_Boom>()),
+      );
+      expect(log, [
+        'failing savepoint',
+        'told savepoint',
+        'failing too savepoint',
+      ]);
+      expect(
+        [
+          for (final record in records)
+            if (record.error is _Boom) record.message,
+        ],
+        ['TransactionSynchronization.savepoint threw an exception'],
+      );
+    });
+
     test('a failing commit gives afterCompletion(unknown)', () async {
       final log = <String>[];
       manager.failCommit = _Boom();
@@ -177,6 +280,117 @@ void main() {
           throwsA(isA<IllegalTransactionStateException>()),
         );
       });
+    });
+  });
+
+  group('the end of a transaction', () {
+    test('a commit decides the outcome before afterCommit: the transaction '
+        'is still the current one, and takes no synchronization', () async {
+      final log = <String>[];
+      await template.execute((_) {
+        expect(
+          TransactionSynchronizationManager.currentTransaction!.outcome,
+          isNull,
+        );
+        TransactionSynchronizationManager.registerSynchronization(
+          _EndProbe(log),
+        );
+      });
+      expect(log, [
+        'beforeCommit: outcome null, active true, registered',
+        'beforeCompletion: outcome null, active true, registered',
+        'afterCommit: outcome committed, active true, refused',
+        'afterCompletion committed: outcome committed, active true, refused',
+      ]);
+    });
+
+    test('a rollback decides it before afterCompletion', () async {
+      final log = <String>[];
+      await expectLater(
+        template.execute((_) {
+          TransactionSynchronizationManager.registerSynchronization(
+            _EndProbe(log),
+          );
+          throw _Boom();
+        }),
+        throwsA(isA<_Boom>()),
+      );
+      expect(log, [
+        'beforeCompletion: outcome null, active true, registered',
+        'afterCompletion rolledBack: outcome rolledBack, active true, refused',
+      ]);
+    });
+
+    test('a failed commit decides it as unknown', () async {
+      final log = <String>[];
+      manager.failCommit = _Boom();
+      await expectLater(
+        template.execute((_) {
+          TransactionSynchronizationManager.registerSynchronization(
+            _EndProbe(log),
+          );
+        }),
+        throwsA(isA<TransactionSystemException>()),
+      );
+      expect(
+        log.last,
+        'afterCompletion unknown: outcome unknown, active true, refused',
+      );
+    });
+
+    test('registering once it is decided says why', () async {
+      Object? refused;
+      await TransactionTemplate(
+        manager,
+        const TransactionDefinition(name: 'orders'),
+      ).execute((_) {
+        TransactionSynchronizationManager.registerSynchronization(
+          _Hooked(
+            after: () {
+              try {
+                TransactionSynchronizationManager.registerSynchronization(
+                  RecordingSynchronization([]),
+                );
+              } on IllegalTransactionStateException catch (error) {
+                refused = error;
+              }
+            },
+          ),
+        );
+      });
+      expect(
+        refused,
+        isA<IllegalTransactionStateException>().having(
+          (e) => e.message,
+          'message',
+          allOf(
+            contains("'orders' has ended (committed)"),
+            contains('Propagation.requiresNew'),
+          ),
+        ),
+      );
+    });
+
+    test('a requiresNew transaction from afterCommit has synchronizations '
+        'of its own', () async {
+      final log = <String>[];
+      final isolated = TransactionTemplate(
+        manager,
+        const TransactionDefinition(propagation: Propagation.requiresNew),
+      );
+      await template.execute((_) {
+        TransactionSynchronizationManager.registerSynchronization(
+          _Awaited(
+            () => isolated.execute((_) {
+              TransactionSynchronizationManager.registerSynchronization(
+                RecordingSynchronization(log, 'inner'),
+              );
+            }),
+          ),
+        );
+      });
+      expect(log, contains('inner afterCommit'));
+      expect(manager.calls, ['begin 1', 'commit 1', 'begin 2', 'commit 2']);
     });
   });
 
@@ -468,6 +682,77 @@ final class _Hooked extends TransactionSynchronization {
 
   @override
   void afterCompletion(TransactionCompletion status) => afterDone?.call();
+}
+
+// What RecordingSynchronization records of a commit, in order.
+const _phases = [
+  'beforeCommit readOnly=false',
+  'beforeCompletion',
+  'afterCommit',
+  'afterCompletion committed',
+];
+
+final class _Savepoints extends TransactionSynchronization {
+  _Savepoints(this.log, this.name, {this.fail = false});
+
+  final List<String> log;
+  final String name;
+  final bool fail;
+
+  @override
+  void savepoint(Object savepoint) {
+    log.add('$name savepoint');
+    if (fail) {
+      throw _Boom();
+    }
+  }
+}
+
+final class _Awaited extends TransactionSynchronization {
+  _Awaited(this.body);
+
+  final Future<void> Function() body;
+
+  @override
+  Future<void> afterCommit() => body();
+}
+
+// Records, in each callback, the transaction's outcome, whether one is
+// active, and whether a synchronization can still be registered.
+final class _EndProbe extends TransactionSynchronization {
+  _EndProbe(this.log);
+
+  final List<String> log;
+
+  void _probe(String phase) {
+    final current = TransactionSynchronizationManager.currentTransaction;
+    final active = TransactionSynchronizationManager.isActualTransactionActive;
+    var registering = 'registered';
+    try {
+      TransactionSynchronizationManager.registerSynchronization(
+        RecordingSynchronization([]),
+      );
+    } on IllegalTransactionStateException {
+      registering = 'refused';
+    }
+    log.add(
+      '$phase: outcome ${current?.outcome?.name}, active $active, '
+      '$registering',
+    );
+  }
+
+  @override
+  void beforeCommit({required bool readOnly}) => _probe('beforeCommit');
+
+  @override
+  void beforeCompletion() => _probe('beforeCompletion');
+
+  @override
+  void afterCommit() => _probe('afterCommit');
+
+  @override
+  void afterCompletion(TransactionCompletion status) =>
+      _probe('afterCompletion ${status.name}');
 }
 
 final class _FailingBegin extends RecordingTransactionManager {

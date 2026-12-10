@@ -1,0 +1,5 @@
+# Read by the build too: without a profile, false leaves the caches that
+# wait for a transaction's commit out of the generated application.
+spring:
+  cache:
+    transaction-aware: false

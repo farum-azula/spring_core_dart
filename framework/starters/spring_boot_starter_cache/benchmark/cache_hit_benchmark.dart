@@ -10,15 +10,21 @@
 //   dart run benchmark/cache_hit_benchmark.dart
 //   dart compile exe benchmark/cache_hit_benchmark.dart -o /tmp/ch && /tmp/ch
 //
-// December 2026, Apple M5, AOT, nanoseconds per call (medians of 5 runs of
-// 200 000 calls, three runs): a hit without a registry 261-277, with one
-// 270-288, while another transaction holds writes 279-300 (on the entry
-// read 283-307), inside a transaction that wrote 276-297. A @CachePut
-// (a SpEL key) 20 000-21 000 either way: holding the put until the commit,
-// the commit included, costs nothing measurable beside the expression.
-// The data starter's registry answers which transaction runs in about
-// 230 ns (JIT), asked only for an entry a transaction holding writes wrote
-// and for a sync=true @Cacheable.
+// December 2026, Apple M5, AOT, run at background priority
+// (`taskpolicy -b`, the efficiency cores: about five times the numbers of
+// the performance cores), nanoseconds per call (medians of 5 runs of
+// 200 000 calls, three runs): a hit without a registry 1241-1350, with
+// one 1371-1421, while another transaction holds writes 1325-1558 (on the
+// entry read 1418-1495), inside a transaction that wrote 1317-1511. A
+// @CachePut (a SpEL key) 104 000-107 000 either way: holding the put until
+// the commit, the commit included, costs nothing measurable beside the
+// expression. The interceptor that decorated the caches itself, before
+// the TransactionAwareCachePostProcessor, ran 1173-1519 for the hits and
+// 94 000-109 000 for the puts, in runs interleaved with these: the same,
+// within the noise. The data starter's registry answers which transaction
+// runs in 77-86 ns in one (its benchmark/transaction_registry_benchmark.dart),
+// asked by a hit only for an entry a transaction holding writes wrote, and
+// by a sync=true @Cacheable, a put and an eviction.
 import 'dart:async';
 
 import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
@@ -46,7 +52,10 @@ Books _proxy(CacheManager manager, Transactions? transactions) =>
         const CacheAnnotationPointcut(),
         CacheInterceptor(
           cacheManager: manager,
-          transactionLifecycleRegistry: transactions,
+          cachePostProcessors: [
+            if (transactions != null)
+              TransactionAwareCachePostProcessor(transactions),
+          ],
         ),
       ),
     ]) as Books;

@@ -44,6 +44,7 @@ export 'src/cache_error_handler.dart';
 export 'src/cache_interceptor.dart';
 export 'src/cache_operation.dart';
 export 'src/cache_operation_validator.dart';
+export 'src/cache_post_processor.dart';
 export 'src/cache_resolver.dart';
 export 'src/caching_configurer.dart';
 export 'src/composite_cache_manager.dart';

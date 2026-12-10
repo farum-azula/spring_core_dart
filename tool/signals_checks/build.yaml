@@ -4,4 +4,4 @@ targets:
       spring_core_dart_generator:spring_core_dart:
         generate_for: [lib/main.dart]
       spring_core_dart_generator:spring_test:
-        enabled: false
+        generate_for: [test/after_commit_spring_boot_test.dart]

@@ -77,6 +77,18 @@ class _$LedgerProxy with _i1.AdvisedWrapper implements _i2.Ledger {
     original: (args) => this._target.syncFails((args[0] as int)),
   );
 
+  /// assignAfterCommit: `@Transactional()`
+  @override
+  _i3.Future<void> assignAfterCommit(int v, bool inBody) =>
+      this.aopInvoker.invokeAsync<void>(
+        proxy: this,
+        target: this._target,
+        methodIndex: 5,
+        arguments: [v, inBody],
+        original: (args) =>
+            this._target.assignAfterCommit((args[0] as int), (args[1] as bool)),
+      );
+
   @override
   _i3.Future<void> setUp() => this._target.setUp();
 

@@ -134,12 +134,17 @@ class RecordingTransactionManager extends AbstractPlatformTransactionManager {
   }
 }
 
-/// A synchronization that records its callbacks in [log].
+/// A synchronization that records its callbacks in [log]; [order] as
+/// [TransactionSynchronization.order] when given.
 final class RecordingSynchronization extends TransactionSynchronization {
-  RecordingSynchronization(this.log, [this.name = 's']);
+  RecordingSynchronization(this.log, [this.name = 's', this._order]);
 
   final List<String> log;
   final String name;
+  final int? _order;
+
+  @override
+  int get order => _order ?? super.order;
 
   @override
   void beforeCommit({required bool readOnly}) =>

@@ -693,6 +693,7 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
     _i17.springBootAutoConfiguration,
     _i18.springBootStarterCacheAutoConfiguration,
     _i18.springBootStarterCacheStartupChecksAutoConfiguration,
+    _i18.springBootStarterCacheTransactionAwareAutoConfiguration,
     _i19.springBootStarterEdgeAutoConfiguration,
     _i19.springBootStarterEdgeStartupChecksAutoConfiguration,
     _i20.springBootStarterLoggingAutoConfiguration,
@@ -715,6 +716,10 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
   ],
   autoConfigurationMetadata: {
     _i18.springBootStarterCacheStartupChecksAutoConfiguration:
+        const _i3.AutoConfigurationModule(
+          after: [r'springBootStarterCacheAutoConfiguration'],
+        ),
+    _i18.springBootStarterCacheTransactionAwareAutoConfiguration:
         const _i3.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),

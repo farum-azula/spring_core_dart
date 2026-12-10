@@ -326,9 +326,11 @@ Map<String, CacheSpec> _perCacheSpecs(
 ///   `cacheResolver` (as in Spring Boot), with the `Cache` and
 ///   [CacheManagerCustomizer] beans;
 /// - `cacheInterceptor`, the [CacheInterceptor] that does the caching; it
-///   checks the annotations of a member at its first call, and holds the
-///   writes of a call inside a transaction until its commit
-///   (`spring.cache.transaction-aware`);
+///   checks the annotations of a member at its first call, and puts the
+///   caches through the `CachePostProcessor` beans (the
+///   `transactionAwareCachePostProcessor` of
+///   `spring.cache.transaction-aware`, a module of its own, holds the
+///   writes of a call inside a transaction until its commit);
 /// - `cacheAdvisor`, which applies the interceptor to the members that
 ///   have cache annotations, at `AdvisorOrder.cache`: inside the retries,
 ///   outside the transaction.
@@ -364,12 +366,11 @@ final cacheAutoConfiguration = <BeanDefinition<Object>>[
     types: const [CacheInterceptor, MethodInterceptor],
     source: _source,
     create: (r) {
-      final properties = r.dependency<CacheProperties>();
+      _reportMissingTransactionAwareCaches(r);
       return CacheInterceptor(
         beanFactory: r.dependency<BeanFactory>(),
         introspector: r.dependency<Introspector>(),
-        resourceVersion: properties.resourceVersion,
-        transactionAware: properties.transactionAware,
+        resourceVersion: r.dependency<CacheProperties>().resourceVersion,
       );
     },
   ),
@@ -384,6 +385,30 @@ final cacheAutoConfiguration = <BeanDefinition<Object>>[
     ),
   ),
 ];
+
+// `spring.cache.transaction-aware` is a build switch: `false` in
+// application.yml (or application.properties) without a profile leaves
+// the transaction-aware caches out of the build. Set to true only where
+// the build does not read it (a profile, the command line, an environment
+// variable), it can turn nothing on: said once, at the start.
+void _reportMissingTransactionAwareCaches(DependencyResolver r) {
+  if (r.containsBeanDefinition('transactionAwareCachePostProcessor')) {
+    return;
+  }
+  final value = r.dependency<Environment>().getProperty(
+    'spring.cache.transaction-aware',
+  );
+  if (value?.trim().toLowerCase() == 'true') {
+    _log.warning(
+      'spring.cache.transaction-aware is true, but this build has no '
+      'transaction-aware caches: set spring.cache.transaction-aware: true '
+      '(or leave it out) in application.yml (or application.properties) '
+      'without a profile and run build_runner again',
+    );
+  }
+}
+
+const _log = SpringLog('spring.cache');
 
 /// The startup checks of the starter, in the build by
 /// `spring.main.startup-checks.enabled` (by default in debug builds only, so a

@@ -123,6 +123,7 @@ void main() {
       expect(data.properties, {
         'spring.autoconfigure.exclude':
             'springBootStarterCacheAutoConfiguration,'
+            'springBootStarterCacheTransactionAwareAutoConfiguration,'
             'springBootStarterCacheStartupChecksAutoConfiguration',
       });
       expect(DataTestSetup.autoConfigurationNames, [

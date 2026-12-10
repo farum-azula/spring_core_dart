@@ -53,7 +53,11 @@ class CacheProperties {
   /// transaction runs (the data starter's); outside a transaction the
   /// writes are made at once. On by default; `false` makes every write at
   /// once, as Spring does unless its cache manager is transaction-aware.
-  /// Not Spring Boot's.
+  /// Also a build switch: `false` in `application.yml` (or
+  /// `application.properties`) without a profile leaves the
+  /// transaction-aware caches out of the build; `false` only in a profile
+  /// or at run time turns them off, and `true` there in a build without
+  /// them is reported at the start. Not Spring Boot's.
   bool transactionAware = true;
 }
 

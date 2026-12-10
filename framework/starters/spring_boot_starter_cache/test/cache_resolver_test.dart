@@ -59,6 +59,23 @@ final class _Beans implements BeanFactory {
       findBean<T>() ?? (throw StateError('no bean of $T'));
 
   @override
+  ObjectProvider<T> getBeanProvider<T extends Object>({String? qualifier}) =>
+      _Provider<T>(beans.values.whereType<T>().toList());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The beans of one type, in the order of the map.
+final class _Provider<T extends Object> implements ObjectProvider<T> {
+  _Provider(this.beans);
+
+  final List<T> beans;
+
+  @override
+  List<T> orderedList() => beans;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

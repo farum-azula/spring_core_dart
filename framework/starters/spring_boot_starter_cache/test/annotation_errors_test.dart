@@ -106,6 +106,19 @@ final class _Factory implements BeanFactory {
   @override
   T? findBean<T extends Object>({String? qualifier}) => null;
 
+  // No beans of any type (the interceptor asks for its CachePostProcessors).
+  @override
+  ObjectProvider<T> getBeanProvider<T extends Object>({String? qualifier}) =>
+      _NoBeans<T>();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _NoBeans<T extends Object> implements ObjectProvider<T> {
+  @override
+  List<T> orderedList() => const [];
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

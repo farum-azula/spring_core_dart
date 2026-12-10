@@ -19,11 +19,18 @@
 /// of it other packages need.
 abstract interface class TransactionLifecycleRegistry {
   /// The transaction that runs for the current code, compared by
-  /// identity; `null` outside one.
+  /// identity; `null` outside one, and from the moment its outcome is
+  /// decided (it has committed or rolled back and its listeners are being
+  /// told): what the code that still runs then writes is not held for a
+  /// commit that has already happened.
   Object? get transactionKey;
 
   /// Tells [listener] how the current transaction goes on and ends. Fails
-  /// outside a transaction.
+  /// when [transactionKey] is `null`.
+  ///
+  /// Every listener of a transaction is told, even when one before it
+  /// throws; the listeners hear of the end before the rest of the
+  /// transaction's callbacks (the application's) run.
   void registerListener(TransactionLifecycleListener listener);
 }
 

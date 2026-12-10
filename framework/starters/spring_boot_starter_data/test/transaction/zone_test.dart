@@ -217,6 +217,83 @@ void main() {
     });
   });
 
+  group('currentTransaction', () {
+    const a = 'store a';
+    const b = 'store b';
+    TransactionDefinition named(String name) =>
+        TransactionDefinition(name: name);
+    String? current() =>
+        TransactionSynchronizationManager.currentTransactionName;
+    Future<void> inScope(FutureOr<void> Function() body) =>
+        TransactionSynchronizationManager.runInScope(body);
+
+    test('the last one started in the innermost scope that has one', () async {
+      await inScope(() async {
+        TransactionSynchronizationManager.initTransaction(named('a'), key: a);
+        TransactionSynchronizationManager.initTransaction(named('b'), key: b);
+        expect(current(), 'b');
+        await inScope(() => expect(current(), 'b'));
+      });
+    });
+
+    test('a scope that sets a store aside sees the others', () async {
+      await inScope(() async {
+        TransactionSynchronizationManager.initTransaction(named('a'), key: a);
+        TransactionSynchronizationManager.initTransaction(named('b'), key: b);
+        await inScope(() async {
+          TransactionSynchronizationManager.isolate(b);
+          expect(current(), 'a');
+          await inScope(() => expect(current(), 'a'));
+        });
+        await inScope(() async {
+          TransactionSynchronizationManager.isolate(a);
+          await inScope(() => expect(current(), 'b'));
+        });
+        await inScope(() async {
+          TransactionSynchronizationManager.isolate();
+          await inScope(() => expect(current(), isNull));
+        });
+        expect(current(), 'b');
+      });
+    });
+
+    test('a transaction started where its store is set aside is seen from '
+        'the scopes inside', () async {
+      await inScope(() async {
+        TransactionSynchronizationManager.initTransaction(named('a'), key: a);
+        TransactionSynchronizationManager.initTransaction(named('b'), key: b);
+        await inScope(() async {
+          TransactionSynchronizationManager.isolate(a);
+          TransactionSynchronizationManager.initTransaction(
+            named('new a'),
+            key: a,
+          );
+          expect(current(), 'new a');
+          await inScope(() async {
+            TransactionSynchronizationManager.isolate(b);
+            expect(current(), 'new a');
+          });
+        });
+        expect(current(), 'b');
+      });
+    });
+
+    test('none once the innermost one has ended', () async {
+      await inScope(() async {
+        TransactionSynchronizationManager.initTransaction(named('a'), key: a);
+        await inScope(() {
+          TransactionSynchronizationManager.initTransaction(
+            named('b'),
+            key: b,
+          );
+          TransactionSynchronizationManager.completeTransaction();
+          expect(current(), isNull);
+        });
+        expect(current(), 'a');
+      });
+    });
+  });
+
   group('timeout', () {
     test('checkDeadline passes before and throws after the timeout', () async {
       await TransactionTemplate(

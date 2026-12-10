@@ -123,7 +123,9 @@ void main() {
           const CacheAnnotationPointcut(),
           CacheInterceptor(
             cacheManager: manager,
-            transactionLifecycleRegistry: transactions,
+            cachePostProcessors: [
+              TransactionAwareCachePostProcessor(transactions),
+            ],
           ),
           order: AdvisorOrder.cache,
         ),
@@ -187,11 +189,10 @@ void main() {
 
     Cache cache(String name) => manager.getCache(name)!;
 
-    void start({bool transactionAware = true}) {
+    void start() {
       interceptor = CacheInterceptor(
         cacheManager: manager,
-        transactionLifecycleRegistry: transactions,
-        transactionAware: transactionAware,
+        cachePostProcessors: [TransactionAwareCachePostProcessor(transactions)],
       );
       books = Books();
       proxy = booksProxyFactory.createProxy(books, [
@@ -275,18 +276,10 @@ void main() {
       expect(cache('books').get('1'), isNull);
     });
 
-    test('transactionAware: false makes every write at once', () async {
-      start(transactionAware: false);
-      expect(interceptor.transactionLifecycleRegistry, isNull);
-      await transactions.run((_) {
-        proxy.find('1');
-        expect(cache('books').get('1')?.value, 'title of 1');
-      });
-    });
-
-    test('without a registry every write is made at once', () async {
+    test('without the TransactionAwareCachePostProcessor every write is made '
+        'at once', () async {
       final plain = CacheInterceptor(cacheManager: manager);
-      expect(plain.transactionLifecycleRegistry, isNull);
+      expect(plain.cachePostProcessors, isEmpty);
       final direct = booksProxyFactory.createProxy(Books(), [
         DefaultPointcutAdvisor(const CacheAnnotationPointcut(), plain),
       ]) as Books;
@@ -296,12 +289,41 @@ void main() {
       });
     });
 
+    test('what a listener of the commit writes is made at once, after the '
+        'writes held for the commit', () async {
+      await transactions.run((transaction) {
+        proxy.save('1', 'held for the commit');
+        transaction.listeners.add(
+          _OnCommit(() {
+            expect(transactions.transactionKey, isNull);
+            proxy.save('1', 'written on the commit');
+            expect(cache('books').get('1')?.value, 'written on the commit');
+          }),
+        );
+      });
+      expect(cache('books').get('1')?.value, 'written on the commit');
+    });
+
+    test('a listener of the commit that throws keeps no other from its '
+        'end', () async {
+      await expectLater(
+        transactions.run((transaction) {
+          transaction.listeners.add(
+            _OnCommit(() => throw StateError('a listener failed')),
+          );
+          proxy.save('1', 'new');
+        }),
+        throwsStateError,
+      );
+      expect(cache('books').get('1')?.value, 'new');
+    });
+
     test('a cache the manager already makes transaction-aware is used as '
         'it is', () async {
       final aware = TransactionAwareCacheManagerProxy(manager, transactions);
       interceptor = CacheInterceptor(
         cacheManager: aware,
-        transactionLifecycleRegistry: transactions,
+        cachePostProcessors: [TransactionAwareCachePostProcessor(transactions)],
       );
       proxy = booksProxyFactory.createProxy(Books(), [
         DefaultPointcutAdvisor(
@@ -347,60 +369,304 @@ void main() {
   group('the auto-configuration', () {
     late Transactions transactions;
 
-    ApplicationContextRunner runner() => const ApplicationContextRunner()
-        .withAutoConfiguration(springBootStarterCacheAutoConfiguration)
-        .withUserConfiguration(
+    // The starter's main module, and the module of
+    // spring.cache.transaction-aware unless the build left it out.
+    ApplicationContextRunner runner({bool inTheBuild = true}) {
+      var runner = const ApplicationContextRunner().withAutoConfiguration(
+        springBootStarterCacheAutoConfiguration,
+      );
+      if (inTheBuild) {
+        runner = runner.withAutoConfiguration(
+          springBootStarterCacheTransactionAwareAutoConfiguration,
+          const AutoConfigurationModule(
+            after: ['springBootStarterCacheAutoConfiguration'],
+          ),
+        );
+      }
+      return runner.withUserConfiguration(
+        BeanModule('app', [
+          BeanDefinition<Books>(
+            name: 'books',
+            create: (_) => Books(),
+            aopProxy: booksProxyFactory,
+          ),
+        ]),
+      );
+    }
+
+    Future<void> findInATransaction(
+      AssertableApplicationContext context, {
+      required bool heldForTheCommit,
+    }) async {
+      final books = context.getBean<Books>();
+      final cache = context.getBean<CacheManager>().getCache('books')!;
+      await transactions.run((_) {
+        books.find('1');
+        expect(cache.get('1'), heldForTheCommit ? isNull : isNotNull);
+      });
+      expect(cache.get('1')?.value, 'title of 1');
+    }
+
+    List<String> reported(List<SpringLogRecord> records) => [
+      for (final record in records)
+        if (record.message.contains('spring.cache.transaction-aware'))
+          record.message,
+    ];
+
+    late List<SpringLogRecord> records;
+
+    setUp(() {
+      transactions = Transactions();
+      records = [];
+      addTearDown(SpringLog.listen(records.add));
+    });
+
+    test('with the TransactionLifecycleRegistry bean, the '
+        'TransactionAwareCachePostProcessor holds the writes for the commit '
+        'by default', () async {
+      await runner()
+          .withBean<TransactionLifecycleRegistry>(() => transactions)
+          .runAsync((context) async {
+            expect(context.startupFailure, isNull);
+            expect(context.getBean<CacheProperties>().transactionAware, isTrue);
+            final processors = context
+                .getBean<CacheInterceptor>()
+                .cachePostProcessors;
+            expect(processors, [isA<TransactionAwareCachePostProcessor>()]);
+            expect(
+              (processors.single as TransactionAwareCachePostProcessor)
+                  .registry,
+              same(transactions),
+            );
+            await findInATransaction(context, heldForTheCommit: true);
+          });
+      expect(reported(records), isEmpty);
+    });
+
+    test('spring.cache.transaction-aware=false leaves the bean out: every '
+        'write at once', () async {
+      await runner()
+          .withBean<TransactionLifecycleRegistry>(() => transactions)
+          .withPropertyValues(['spring.cache.transaction-aware=false'])
+          .runAsync((context) async {
+            expect(
+              context.context.containsBeanDefinition(
+                TransactionAwareCachePostProcessor.beanName,
+              ),
+              isFalse,
+            );
+            expect(
+              context.getBean<CacheInterceptor>().cachePostProcessors,
+              isEmpty,
+            );
+            await findInATransaction(context, heldForTheCommit: false);
+          });
+    });
+
+    test('without a TransactionLifecycleRegistry bean there is no '
+        'TransactionAwareCachePostProcessor', () async {
+      await runner().runAsync((context) async {
+        expect(context.startupFailure, isNull);
+        expect(
+          context.getBean<CacheInterceptor>().cachePostProcessors,
+          isEmpty,
+        );
+      });
+    });
+
+    test(
+      'a build without the module: every write at once, and '
+      'spring.cache.transaction-aware=true is reported at the start',
+      () async {
+        await runner(inTheBuild: false)
+            .withBean<TransactionLifecycleRegistry>(() => transactions)
+            .withPropertyValues(['spring.cache.transaction-aware=true'])
+            .runAsync((context) async {
+              expect(context.startupFailure, isNull);
+              expect(
+                context.getBean<CacheInterceptor>().cachePostProcessors,
+                isEmpty,
+              );
+              await findInATransaction(context, heldForTheCommit: false);
+            });
+        expect(reported(records), [
+          allOf(
+            contains('this build has no transaction-aware caches'),
+            contains('without a profile and run build_runner again'),
+          ),
+        ]);
+      },
+    );
+
+    test('a build without the module and without the property reports '
+        'nothing', () async {
+      await runner(inTheBuild: false)
+          .withBean<TransactionLifecycleRegistry>(() => transactions)
+          .runAsync((context) async {
+            await findInATransaction(context, heldForTheCommit: false);
+          });
+      expect(reported(records), isEmpty);
+    });
+
+    test('a CachePostProcessor bean of the application comes before the '
+        "starter's, whose decorator is then in front of what it "
+        'returns', () async {
+      final seen = <String>[];
+      await runner()
+          .withBean<TransactionLifecycleRegistry>(() => transactions)
+          .withBean<CachePostProcessor>(() => _Naming('mine', seen))
+          .runAsync((context) async {
+            expect(context.getBean<CacheInterceptor>().cachePostProcessors, [
+              isA<_Naming>(),
+              isA<TransactionAwareCachePostProcessor>(),
+            ]);
+            await findInATransaction(context, heldForTheCommit: true);
+          });
+      expect(seen, ['mine: InMemoryCache']);
+    });
+  });
+
+  group('the application started by springBootTest, its build without the '
+      'module of spring.cache.transaction-aware', () {
+    final transactions = Transactions();
+    final records = <SpringLogRecord>[];
+    // Before springBootTest's own setUpAll, which starts the application.
+    late void Function() stopListening;
+    setUpAll(() => stopListening = SpringLog.listen(records.add));
+    tearDownAll(() => stopListening());
+    final app = springBootTest(
+      SpringApplication(
+        [
           BeanModule('app', [
             BeanDefinition<Books>(
               name: 'books',
               create: (_) => Books(),
               aopProxy: booksProxyFactory,
             ),
+            BeanDefinition<TransactionLifecycleRegistry>(
+              name: 'transactionLifecycleRegistry',
+              create: (_) => transactions,
+            ),
           ]),
-        )
-        .withBean<TransactionLifecycleRegistry>(() => transactions);
-
-    setUp(() => transactions = Transactions());
-
-    test('the interceptor takes the TransactionLifecycleRegistry bean; the '
-        'writes wait for the commit by default', () async {
-      await runner().runAsync((context) async {
-        expect(context.startupFailure, isNull);
-        expect(context.getBean<CacheProperties>().transactionAware, isTrue);
-        expect(
-          context.getBean<CacheInterceptor>().transactionLifecycleRegistry,
-          same(transactions),
-        );
-        final books = context.getBean<Books>();
-        final cache = context.getBean<CacheManager>().getCache('books')!;
-        await transactions.run((_) {
-          books.find('1');
-          expect(cache.get('1'), isNull);
-        });
-        expect(cache.get('1')?.value, 'title of 1');
-      });
-    });
-
-    test(
-      'spring.cache.transaction-aware=false makes every write at once',
-      () async {
-        await runner()
-            .withPropertyValues(['spring.cache.transaction-aware=false'])
-            .runAsync((context) async {
-              expect(
-                context
-                    .getBean<CacheInterceptor>()
-                    .transactionLifecycleRegistry,
-                isNull,
-              );
-              final books = context.getBean<Books>();
-              final cache = context.getBean<CacheManager>().getCache('books')!;
-              await transactions.run((_) {
-                books.find('1');
-                expect(cache.get('1')?.value, 'title of 1');
-              });
-            });
+        ],
+        autoConfigurations: [
+          springBootAutoConfiguration,
+          springBootStarterCacheAutoConfiguration,
+        ],
+      ),
+      properties: {
+        'spring.main.banner-mode': 'off',
+        'spring.cache.transaction-aware': 'true',
       },
     );
+
+    test('the property set where the build does not read it is reported at '
+        'the start', () {
+      expect(
+        [
+          for (final record in records)
+            if (record.message.contains('no transaction-aware caches'))
+              record.level,
+        ],
+        [SpringLogLevel.warning],
+      );
+    });
+
+    test('the writes of a transaction are made at once', () async {
+      final books = app.getBean<Books>();
+      final cache = app.getBean<CacheManager>().getCache('books')!;
+      await transactions.run((_) {
+        books.find('2');
+        expect(cache.get('2')?.value, 'title of 2');
+      });
+    });
   });
+
+  group('the application started by springBootTest, with the module', () {
+    final transactions = Transactions();
+    final app = springBootTest(
+      SpringApplication(
+        [
+          BeanModule('app', [
+            BeanDefinition<Books>(
+              name: 'books',
+              create: (_) => Books(),
+              aopProxy: booksProxyFactory,
+            ),
+            BeanDefinition<TransactionLifecycleRegistry>(
+              name: 'transactionLifecycleRegistry',
+              create: (_) => transactions,
+            ),
+          ]),
+        ],
+        autoConfigurations: [
+          springBootAutoConfiguration,
+          springBootStarterCacheAutoConfiguration,
+          springBootStarterCacheTransactionAwareAutoConfiguration,
+        ],
+      ),
+      properties: {'spring.main.banner-mode': 'off'},
+    );
+
+    test('the writes wait for the commit; what a listener of the commit '
+        'writes is made at once', () async {
+      final books = app.getBean<Books>();
+      final cache = app.getBean<CacheManager>().getCache('books')!;
+      await transactions.run((transaction) {
+        books.save('3', 'held for the commit');
+        expect(cache.get('3'), isNull);
+        transaction.listeners.add(
+          _OnCommit(() => books.save('3', 'written on the commit')),
+        );
+      });
+      expect(cache.get('3')?.value, 'written on the commit');
+    });
+
+    test('a rollback evicts what the transaction wrote', () async {
+      final books = app.getBean<Books>();
+      final cache = app.getBean<CacheManager>().getCache('books')!
+        ..put('4', 'before');
+      await expectLater(
+        transactions.run<void>((_) {
+          books.save('4', 'never committed');
+          throw StateError('rolled back');
+        }),
+        throwsStateError,
+      );
+      expect(cache.get('4'), isNull);
+    });
+  });
+}
+
+// A listener of a transaction's end that runs [body] on its commit.
+final class _OnCommit implements TransactionLifecycleListener {
+  _OnCommit(this.body);
+
+  final void Function() body;
+
+  @override
+  void savepoint(Object savepoint) {}
+
+  @override
+  void savepointRollback(Object savepoint) {}
+
+  @override
+  void afterCommit() => body();
+
+  @override
+  void afterRollbackOrUnknown() {}
+}
+
+// A CachePostProcessor that notes the caches it is given and keeps them.
+final class _Naming implements CachePostProcessor {
+  _Naming(this.name, this.seen);
+
+  final String name;
+  final List<String> seen;
+
+  @override
+  Cache postProcessCache(Cache cache, CacheErrorHandler errorHandler) {
+    seen.add('$name: ${cache.runtimeType}');
+    return cache;
+  }
 }

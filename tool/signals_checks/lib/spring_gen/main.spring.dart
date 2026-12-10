@@ -503,6 +503,15 @@ _i1.BeanModule get $application => _i1.BeanModule(
             annotations: [_i16.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
+          _i1.MethodSignature.of(
+            r'assignAfterCommit',
+            _$target0,
+            returnType: r'Future',
+            parameterTypes: [r'int', r'bool'],
+            parameterNames: [r'v', r'inBody'],
+            annotations: [_i16.Transactional()],
+            annotationTypes: [r'Transactional'],
+          ),
         ],
         knownAdvisors: _$knownAdvisors1,
         create: (target, invoker) =>
@@ -2832,6 +2841,7 @@ _i10.SpringApplication get springApplication => _i10.SpringApplication(
   autoConfigurations: [
     _i28.springBootAutoConfiguration,
     _i11.springBootStarterCacheAutoConfiguration,
+    _i11.springBootStarterCacheTransactionAwareAutoConfiguration,
     _i12.springBootStarterDataAutoConfiguration,
     _i13.springBootStarterFlutterAutoConfiguration,
     _i14.springBootStarterFlutterNavigationAutoConfiguration,
@@ -2844,6 +2854,10 @@ _i10.SpringApplication get springApplication => _i10.SpringApplication(
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
+    _i11.springBootStarterCacheTransactionAwareAutoConfiguration:
+        const _i10.AutoConfigurationModule(
+          after: [r'springBootStarterCacheAutoConfiguration'],
+        ),
     ...!const bool.fromEnvironment('dart.vm.product') &&
             !const bool.fromEnvironment('dart.vm.profile')
         ? _$debugAutoConfigurationMetadata

@@ -345,6 +345,45 @@ class Shelves {
 }
 ```
 
+**After the commit, at once.** Once the transaction has committed or
+rolled back, nothing waits for its end any more: what the application's
+`afterCommit` and `afterCompletion` callbacks (a
+`TransactionSynchronization`) write, themselves or through a cached
+method they call, is made at once. The writes the transaction held are
+made before those callbacks run, so a newer value written in
+`afterCommit` is not overwritten by an older one held for the commit. In Spring, a write made there through its
+`TransactionAwareCacheDecorator` is held for a commit that has already
+happened, and lost.
+
+```dart
+@Service()
+class Editions {
+  Editions(this.catalog);
+  final Catalog catalog;
+
+  @Transactional()
+  Future<void> retitle(String isbn, String title) async {
+    await catalog.rename(isbn, title); // the eviction waits for the commit
+    TransactionSynchronizationManager.registerSynchronization(
+      WarmTitle(catalog, isbn),
+    );
+  }
+}
+
+// Reads the title again once the rename has committed: the eviction is
+// made first, then the new title is cached at once.
+final class WarmTitle extends TransactionSynchronization {
+  WarmTitle(this.catalog, this.isbn);
+  final Catalog catalog;
+  final String isbn;
+
+  @override
+  Future<void> afterCommit() async {
+    await catalog.title(isbn);
+  }
+}
+```
+
 **On by default, unlike Spring.** Spring writes at once unless its cache
 manager is made transaction-aware (`TransactionAwareCacheManagerProxy`,
 or `setTransactionAware(true)`). Here the annotations hold their writes
@@ -358,6 +397,18 @@ spring:
   cache:
     transaction-aware: false
 ```
+
+**`false` also leaves the code out of the build.** The generator reads the
+key in `application.yml` or `application.properties` without a profile.
+There, `false` leaves out the module
+`springBootStarterCacheTransactionAwareAutoConfiguration`, which holds the
+writes: none of its code is compiled into the application. Not set, or
+`true`, keeps it. In a build that has the module, `false` set in a profile
+or at run time (an environment variable, a command-line argument) turns
+it off as well. `true` set there cannot bring back what the build left
+out: the start logs a warning on `spring.cache` that says to set the key
+without a profile and run `build_runner` again, and the writes are made
+at once.
 
 A write made when the transaction ends that fails goes to the
 `CacheErrorHandler`; when the handler throws it again (the default one
@@ -421,6 +472,12 @@ class CacheSetup {
 An `AsyncCache` (the caches on disk) stays one behind the decorator, and
 a `KeyScopingCache` keeps its own keys.
 
+The annotations reach the decorator through a `CachePostProcessor` bean
+([below](#8-around-every-cache-cachepostprocessor)),
+`TransactionAwareCachePostProcessor`, which the module above declares. A `CacheInterceptor` you build yourself, for a proxy made by
+hand, takes it in the same way:
+`CacheInterceptor(cachePostProcessors: [TransactionAwareCachePostProcessor(registry)])`.
+
 ## The default: caches in memory
 
 Without any setup the starter creates the `cacheManager` bean, an
@@ -464,7 +521,7 @@ application declares no `CacheManager` of its own:
 | `spring.cache.disk.directory` | `.spring/cache` | the folder where no `CacheStore` bean gives a place (a server; a Flutter app keeps them in its `cache` place) |
 | `spring.cache.disk.version` | none | the version entries are written by; an entry of another one is not read |
 | `spring.cache.resource-version` | `false` | a key made of a resource that knows its content's version is its address and that version |
-| `spring.cache.transaction-aware` | `true` | what the annotations put, evict or clear inside a transaction waits for its commit (see [Transactions](#transactions)); `false` writes at once, as Spring does. Not Spring Boot's; it applies whatever the cache manager, the application's own included |
+| `spring.cache.transaction-aware` | `true` | what the annotations put, evict or clear inside a transaction waits for its commit (see [Transactions](#transactions)); `false` writes at once, as Spring does. Read by the build too: `false` without a profile leaves the code that holds the writes out of the application, and `true` set only in a profile or at run time is reported at the start. Not Spring Boot's; it applies whatever the cache manager, the application's own included |
 
 A cache name with dots goes in brackets, as in any Spring Boot map
 (`spring.cache.simple.caches[books.byIsbn].max-size=2`; in YAML the key
@@ -893,6 +950,99 @@ a miss (the method runs) and a failed `put`, `evict` or `clear` is
 skipped. `LoggingCacheErrorHandler` logs them at warning level to
 `spring.cache` (`logStackTraces: true` adds the stack trace).
 
+### 8. Around every cache: `CachePostProcessor`
+
+A `CachePostProcessor` bean puts the caches the annotations use behind a
+cache of its own, one that counts, logs or checks, without replacing the
+cache manager or the resolver: code that reaches a cache by hand
+(`caches.getCache('books')`) still gets it as it is. Each cache goes
+through every `CachePostProcessor` once, the first time a call uses it,
+in their order (`@Order`, `Ordered`), each one wrapping what the one
+before returned; the annotations use what the last one returns.
+
+```dart
+import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
+
+/// Counts the hits and misses of every cache the annotations use.
+@Component()
+class CacheStatistics implements CachePostProcessor {
+  final Map<String, int> hits = {};
+  final Map<String, int> misses = {};
+
+  @override
+  Cache postProcessCache(Cache cache, CacheErrorHandler errorHandler) =>
+      switch (cache) {
+        // A cache on disk answers through AsyncCache.retrieve, and a
+        // KeyScopingCache shares sync calls by its own keys: a counting
+        // cache in front would hide both, so they stay as they are.
+        AsyncCache() || KeyScopingCache() => cache,
+        _ => CountingCache(cache, this),
+      };
+
+  void count(String cache, {required bool hit}) {
+    final counts = hit ? hits : misses;
+    counts[cache] = (counts[cache] ?? 0) + 1;
+  }
+}
+
+/// Counts the reads of a cache, and leaves everything to it.
+final class CountingCache implements Cache {
+  CountingCache(this.target, this.statistics);
+
+  final Cache target;
+  final CacheStatistics statistics;
+
+  @override
+  String get name => target.name;
+
+  @override
+  ValueWrapper? get(Object? key) {
+    final value = target.get(key);
+    statistics.count(name, hit: value != null);
+    return value;
+  }
+
+  @override
+  void put(Object? key, Object? value) => target.put(key, value);
+
+  @override
+  ValueWrapper? putIfAbsent(Object? key, Object? value) =>
+      target.putIfAbsent(key, value);
+
+  @override
+  void evict(Object? key) => target.evict(key);
+
+  @override
+  bool evictIfPresent(Object? key) => target.evictIfPresent(key);
+
+  @override
+  void clear() => target.clear();
+
+  @override
+  bool invalidate() => target.invalidate();
+}
+```
+
+- `errorHandler` is the interceptor's (`CachingConfigurer.errorHandler()`,
+  else `SimpleCacheErrorHandler`): a cache that writes later, when the
+  call that asked has returned, reports its failures to it.
+- The beans are looked up at the first cached call, not when the
+  interceptor is made: a `CachePostProcessor` and what it injects are
+  created then.
+- The starter's own, `TransactionAwareCachePostProcessor`
+  ([Transactions](#transactions)), has the lowest precedence and comes
+  after the application's: its decorator is in front of your cache, which
+  sees the writes when they are made, at the commit.
+- A cache whose readers do not all see the same entries implements
+  `ReaderScopingCache`: `sync: true` callers share a running call only
+  when their `readerScope` is equal. The transaction-aware decorator is
+  one, whose scope is the transaction: only it sees what it wrote. A cache
+  that keeps an entry under another key than the one it is asked with
+  implements `KeyScopingCache` ([below](#differences-from-spring)). The
+  interceptor asks the cache the last `CachePostProcessor` returned, so a
+  wrapper of such a cache implements the interface too, and answers what
+  the cache behind it answers.
+
 ## Testing
 
 Cached results carry over between calls, which can hide behaviour in
@@ -1006,6 +1156,16 @@ entry 1.2 seconds later; now it is gone. So, to test expiry:
   drops the writes of a transaction that does not commit and lets the
   transaction read the cache as it is, this one evicts the entries such a
   transaction wrote, and the transaction's own reads miss them.
+- A write made in a transaction's `afterCommit` or `afterCompletion` is
+  made at once. Spring's `TransactionAwareCacheDecorator` registers a
+  synchronization for it then, whose `afterCommit` is never called: the
+  write is lost.
+- The annotations reach the transaction-aware decorator through a
+  `CachePostProcessor`, an interface of this starter that wraps every
+  cache the annotations use; Spring's `CacheInterceptor` uses the caches
+  as the resolver gives them. `ReaderScopingCache` (a cache whose readers
+  see different entries, so `sync: true` callers of different scopes never
+  share a call) is this starter's too.
 - Spring leaves the waiting of `sync` to the cache
   (`Cache.get(key, Callable)`). `Cache` has no value loader here: the
   interceptor keeps the calls that are running, by the cache's name and

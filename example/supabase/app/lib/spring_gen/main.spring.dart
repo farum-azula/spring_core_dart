@@ -456,6 +456,7 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
   autoConfigurations: [
     _i26.springBootAutoConfiguration,
     _i2.springBootStarterCacheAutoConfiguration,
+    _i2.springBootStarterCacheTransactionAwareAutoConfiguration,
     _i3.springBootStarterDataAutoConfiguration,
     _i4.springBootStarterFlutterAutoConfiguration,
     _i27.springBootStarterFlutterMaterialAutoConfiguration,
@@ -484,6 +485,10 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
+    _i2.springBootStarterCacheTransactionAwareAutoConfiguration:
+        const _i1.AutoConfigurationModule(
+          after: [r'springBootStarterCacheAutoConfiguration'],
+        ),
     _i27.springBootStarterFlutterMaterialAutoConfiguration:
         const _i1.AutoConfigurationModule(
           factories: [_i35.MaterialThemeDesign()],

@@ -4051,6 +4051,7 @@
     "springBootResilienceAutoConfiguration",
     "springBootStarterCacheAutoConfiguration",
     "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterCacheTransactionAwareAutoConfiguration",
     "springBootStarterLoggingAutoConfiguration",
     "springBootStarterOauth2ClientAutoConfiguration",
     "springBootStarterRestclientAutoConfiguration",

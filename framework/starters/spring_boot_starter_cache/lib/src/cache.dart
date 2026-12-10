@@ -314,6 +314,21 @@ abstract interface class KeyScopingCache implements Cache {
   Object? storedKey(Object? key);
 }
 
+/// A [Cache] whose readers do not all see the same entries: the
+/// `TransactionAwareCacheDecorator` hides from a transaction what it wrote
+/// and has not committed yet, and from nobody else.
+///
+/// `@Cacheable(sync: true)` lets the callers that miss the same key at once
+/// share one run of the method; with such a cache only the callers with an
+/// equal [readerScope] share it, so no caller gets what was computed from
+/// another one's view of the data.
+abstract interface class ReaderScopingCache implements Cache {
+  /// Whom the current code reads as, compared with `==`: the transaction it
+  /// runs in, for the `TransactionAwareCacheDecorator`; `null` for a reader
+  /// that sees the entries as everybody does.
+  Object? get readerScope;
+}
+
 /// A [Cache] whose store answers later (files on a disk, the browser's
 /// IndexedDB, a server over the network): Spring's `Cache.retrieve`.
 ///

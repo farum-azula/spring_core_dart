@@ -853,7 +853,123 @@ through the bean `transactionLifecycleRegistry` (spring_core_dart's
 outcome (`afterRollbackOrUnknown`), savepoints included. The signals
 starter publishes the writes of a transaction on commit and drops them on
 rollback this way; the cache starter holds the writes of the cache
-annotations until the commit.
+annotations until the commit. Once the outcome of a transaction is
+decided, the registry reports no transaction (`transactionKey` is
+`null`), so what those packages are given from then on, in the
+transaction's `afterCommit` or `afterCompletion`, is made at once
+([below](#work-at-the-end-transactionsynchronization)).
+
+### Work at the end: `TransactionSynchronization`
+
+Code inside a transaction registers a `TransactionSynchronization`
+(Spring's) with `TransactionSynchronizationManager.registerSynchronization`
+to run something as the transaction ends: `beforeCommit` before the
+store commits, `beforeCompletion` before it commits or rolls back,
+`afterCommit` once it has committed, `afterCompletion` with the outcome
+(`committed`, `rolledBack` or `unknown`), and `savepoint` and
+`savepointRollback` around a nested block.
+Mail, a message to another system, a cache to warm: work that must not
+happen when the transaction rolls back goes in `afterCommit`.
+
+```dart
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+
+@Table('shipments')
+class Shipment {
+  Shipment({required this.address, this.id});
+
+  @Id()
+  int? id;
+  String address;
+}
+
+abstract interface class ShipmentRepository
+    implements ListCrudRepository<Shipment, int> {}
+
+/// The warehouse's API, a bean of the application.
+abstract interface class Warehouse {
+  Future<void> dispatch(int shipmentId);
+}
+
+// Tells the warehouse once the shipment is committed: a rollback tells
+// it nothing.
+final class DispatchAfterCommit extends TransactionSynchronization {
+  DispatchAfterCommit(this.warehouse, this.shipmentId);
+
+  final Warehouse warehouse;
+  final int shipmentId;
+
+  @override
+  Future<void> afterCommit() => warehouse.dispatch(shipmentId);
+}
+
+@Service()
+class Shipping {
+  Shipping(this.shipments, this.warehouse, this.transactions);
+
+  final ShipmentRepository shipments;
+  final Warehouse warehouse;
+  final TransactionTemplate transactions;
+
+  // Declarative: the transaction of the method.
+  @Transactional()
+  Future<void> ship(String address) async {
+    final shipment = await shipments.save(Shipment(address: address));
+    TransactionSynchronizationManager.registerSynchronization(
+      DispatchAfterCommit(warehouse, shipment.id!),
+    );
+  }
+
+  // Programmatic: the transaction of a TransactionTemplate.
+  Future<void> shipByHand(String address) =>
+      transactions.executeWithoutResult((_) async {
+        final shipment = await shipments.save(Shipment(address: address));
+        TransactionSynchronizationManager.registerSynchronization(
+          DispatchAfterCommit(warehouse, shipment.id!),
+        );
+      });
+}
+```
+
+What holds once the store has committed or rolled back:
+
+- **The transaction is still the current one.** In `afterCommit` and
+  `afterCompletion`, `TransactionSynchronizationManager.currentTransaction`
+  is the transaction that ended, and a `@Transactional` method called
+  there joins it, as in Spring, but no commit follows: to write to the
+  database there, use a transaction of its own
+  (`Propagation.requiresNew`), which has its own synchronizations.
+- **The outcome is decided.** `TransactionInfo.outcome` is set once the
+  store has committed (before `afterCommit`) or rolled back (before
+  `afterCompletion`), and from then on the `transactionLifecycleRegistry`
+  reports no transaction: a cached method or a `@Signal` written in
+  `afterCommit` is written at once, not held for a commit that has
+  already happened.
+- **No synchronization can join it.** `registerSynchronization`, and the
+  registry's `registerListener`, throw `IllegalTransactionStateException`
+  from then on: a synchronization registered there would never be told of
+  the end. Spring takes one registered in `afterCommit` and calls only its
+  `afterCompletion`, so its `afterCommit` work is silently lost; one
+  registered in `afterCompletion` fails there too.
+- **Every synchronization is told.** Each one gets its `afterCommit` even
+  when one before it throws: the first exception goes to the code that
+  committed (the caller of the `@Transactional` method, or of
+  `TransactionTemplate.execute`) once every `afterCompletion` has run, and
+  the later ones are logged by the manager. The commit stands: the
+  exception does not roll anything back. Spring's
+  `TransactionSynchronizationUtils.invokeAfterCommit` stops at the first
+  exception, and the synchronizations after it never hear of the commit.
+  `savepoint` and `savepointRollback` tell every one the same way; an
+  exception from `afterCompletion` is logged, as in Spring.
+- **In order.** The synchronizations are called by their `order`
+  (`Ordered`, the lowest value first; equal ones in the order they were
+  registered), as Spring sorts them. The registry's listeners
+  (`DataTransactionLifecycleRegistry.listenerOrder`,
+  `Ordered.lowestPrecedence - 1000`) come before the application's
+  synchronizations, which keep `Ordered.lowestPrecedence` unless they
+  override `order`: what the cache and the signals held is written before
+  the application's `afterCommit` runs, so a newer value written there is
+  not overwritten by an older one held for the commit.
 
 ### Compared with Spring
 
@@ -1609,6 +1725,15 @@ written as functions.
   every exception rolls back unless listed in `noRollbackFor` (Dart has
   no checked exceptions); when `rollbackFor` and `noRollbackFor` both match,
   the entry closest to the exception's class wins, as in Spring.
+- At the end of a transaction every synchronization gets its
+  `afterCommit`, `savepoint` and `savepointRollback` even when one before
+  it throws (Spring's `TransactionSynchronizationUtils.invokeAfterCommit`
+  stops at the first exception); the first exception is thrown once the
+  `afterCompletion` callbacks have run, the later ones are logged. Once
+  the outcome is decided, `registerSynchronization` throws
+  `IllegalTransactionStateException` (Spring takes a synchronization in
+  `afterCommit` and calls only its `afterCompletion`). See
+  [Work at the end](#work-at-the-end-transactionsynchronization).
 - A store declares its `DataStoreCapabilities`, and a repository that
   needs more fails at startup (Spring Data has a module for each store
   instead). `@Procedure('name')` calls a database function (Spring Data JPA's

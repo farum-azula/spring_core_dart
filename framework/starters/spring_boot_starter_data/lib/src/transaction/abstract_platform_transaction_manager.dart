@@ -44,6 +44,14 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_synchroniza
 /// `notSupported`, `never`) has no synchronizations. A failed commit throws
 /// the store's `DataAccessException` as it is (Spring's `RuntimeException`
 /// rule); any other error is wrapped in a [TransactionSystemException].
+/// Every synchronization gets its `afterCommit` even when one before it
+/// throws (Spring stops at the first): the first exception is thrown once
+/// the `afterCompletion` callbacks have run, the later ones are logged; the
+/// same for `savepoint` and `savepointRollback`. Once the store has
+/// committed or rolled back, the outcome is decided
+/// ([TransactionInfo.outcome]) and no synchronization can be registered
+/// with the transaction (Spring takes one in `afterCommit` and calls only
+/// its `afterCompletion`).
 abstract class AbstractPlatformTransactionManager
     implements PlatformTransactionManager, TransactionManagerHooks {
   /// A manager; the logger is named after the concrete class.
@@ -292,18 +300,48 @@ abstract class AbstractPlatformTransactionManager
           cause: error,
         );
       }
+      (Object, StackTrace)? afterCommitFailure;
       try {
-        if (s.isNewTransaction) {
-          for (final sync in s._synchronizations) {
-            await sync.afterCommit();
-          }
+        if (s._info case final info? when s.isNewTransaction) {
+          TransactionSynchronizationManager.decideTransaction(
+            info,
+            TransactionCompletion.committed,
+          );
+          afterCommitFailure = await _afterCommit(s);
         }
       } finally {
         await _afterCompletion(s, TransactionCompletion.committed);
       }
+      if (afterCommitFailure case (final error, final stackTrace)) {
+        Error.throwWithStackTrace(error, stackTrace);
+      }
     } finally {
       await _cleanup(s);
     }
+  }
+
+  // Every synchronization gets its afterCommit, even when one before it
+  // threw (Spring's invokeAfterCommit stops at the first exception): the
+  // first exception is thrown to the code that committed once the
+  // afterCompletion callbacks have run, the later ones are logged.
+  Future<(Object, StackTrace)?> _afterCommit(DefaultTransactionStatus s) async {
+    (Object, StackTrace)? first;
+    for (final sync in s._synchronizations) {
+      try {
+        await sync.afterCommit();
+      } on Object catch (error, stackTrace) {
+        if (first == null) {
+          first = (error, stackTrace);
+        } else {
+          _log.error(
+            'TransactionSynchronization.afterCommit threw an exception',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+    }
+    return first;
   }
 
   Future<void> _processRollback(
@@ -402,7 +440,8 @@ abstract class AbstractPlatformTransactionManager
     }
   }
 
-  // Once per status: the commit failure path may reach it twice.
+  // Once per status: the commit failure path may reach it twice. The
+  // outcome is decided first (a commit decided it before afterCommit).
   Future<void> _afterCompletion(
     DefaultTransactionStatus s,
     TransactionCompletion completion,
@@ -411,6 +450,9 @@ abstract class AbstractPlatformTransactionManager
       return;
     }
     s._afterCompletionDone = true;
+    if (s._info case final info?) {
+      TransactionSynchronizationManager.decideTransaction(info, completion);
+    }
     for (final sync in s._synchronizations) {
       try {
         await sync.afterCompletion(completion);
@@ -529,15 +571,38 @@ final class DefaultTransactionStatus implements TransactionStatus {
     _toldOfSavepointRollback(savepoint);
   }
 
-  void _toldOfSavepoint(Object savepoint) {
-    for (final sync in _currentSynchronizations) {
-      sync.savepoint(savepoint);
-    }
-  }
+  void _toldOfSavepoint(Object savepoint) =>
+      _tellAll('savepoint', (sync) => sync.savepoint(savepoint));
 
-  void _toldOfSavepointRollback(Object savepoint) {
+  void _toldOfSavepointRollback(Object savepoint) => _tellAll(
+    'savepointRollback',
+    (sync) => sync.savepointRollback(savepoint),
+  );
+
+  // Every synchronization is told, even when one before it threw: the
+  // first exception is thrown once all were told, the later ones logged.
+  void _tellAll(
+    String callback,
+    void Function(TransactionSynchronization sync) tell,
+  ) {
+    (Object, StackTrace)? first;
     for (final sync in _currentSynchronizations) {
-      sync.savepointRollback(savepoint);
+      try {
+        tell(sync);
+      } on Object catch (error, stackTrace) {
+        if (first == null) {
+          first = (error, stackTrace);
+        } else {
+          _log.error(
+            'TransactionSynchronization.$callback threw an exception',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+    }
+    if (first case (final error, final stackTrace)) {
+      Error.throwWithStackTrace(error, stackTrace);
     }
   }
 

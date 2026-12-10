@@ -1216,12 +1216,17 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
   autoConfigurations: [
     _i15.springBootAutoConfiguration,
     _i5.springBootStarterCacheAutoConfiguration,
+    _i5.springBootStarterCacheTransactionAwareAutoConfiguration,
     _i16.springBootStarterLoggingAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
+    _i5.springBootStarterCacheTransactionAwareAutoConfiguration:
+        const _i1.AutoConfigurationModule(
+          after: [r'springBootStarterCacheAutoConfiguration'],
+        ),
     ...!const bool.fromEnvironment('dart.vm.product') &&
             !const bool.fromEnvironment('dart.vm.profile')
         ? _$debugAutoConfigurationMetadata

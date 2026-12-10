@@ -16,7 +16,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 532,
+      "line": 558,
       "injects": [
         {
           "parameter": "factory",
@@ -667,7 +667,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 613,
+      "line": 639,
       "injects": [],
       "members": [
         {
@@ -689,7 +689,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 572,
+      "line": 598,
       "injects": [
         {
           "parameter": "selfish",
@@ -962,7 +962,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 620,
+      "line": 646,
       "injects": [
         {
           "parameter": "state",
@@ -1134,7 +1134,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 319,
+      "line": 345,
       "injects": [
         {
           "parameter": "vault",
@@ -1168,7 +1168,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 41,
+      "line": 49,
       "injects": [
         {
           "parameter": "jdbc",
@@ -1177,6 +1177,15 @@
         }
       ],
       "members": [
+        {
+          "name": "assignAfterCommit",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "int v",
+            "bool inBody"
+          ]
+        },
         {
           "name": "asyncBody",
           "kind": "method",
@@ -1267,7 +1276,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 122,
+      "line": 148,
       "injects": [
         {
           "parameter": "ledger",
@@ -1504,7 +1513,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 583,
+      "line": 609,
       "injects": [
         {
           "parameter": "factory",
@@ -1540,7 +1549,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 542,
+      "line": 568,
       "injects": [
         {
           "parameter": "unadvised",
@@ -1614,7 +1623,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 345,
+      "line": 371,
       "injects": [
         {
           "parameter": "jdbc",
@@ -1766,7 +1775,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 425,
+      "line": 451,
       "injects": [],
       "members": [
         {
@@ -1953,7 +1962,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 439,
+      "line": 465,
       "injects": [
         {
           "parameter": "jdbc",
@@ -2114,7 +2123,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 596,
+      "line": 622,
       "injects": [
         {
           "parameter": "selfish",
@@ -2476,7 +2485,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 246,
+      "line": 272,
       "injects": [
         {
           "parameter": "jdbc",
@@ -2530,7 +2539,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 522,
+      "line": 548,
       "injects": [
         {
           "parameter": "factory",
@@ -2570,7 +2579,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 335,
+      "line": 361,
       "injects": [
         {
           "parameter": "vault",
@@ -2604,7 +2613,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 133,
+      "line": 159,
       "injects": [],
       "members": [
         {
@@ -2727,7 +2736,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 303,
+      "line": 329,
       "injects": [
         {
           "parameter": "vault",
@@ -2761,7 +2770,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/main.dart",
-      "line": 274,
+      "line": 300,
       "injects": [
         {
           "parameter": "vault",
@@ -2896,6 +2905,7 @@
     "springBootAutoConfiguration",
     "springBootStarterCacheAutoConfiguration",
     "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterCacheTransactionAwareAutoConfiguration",
     "springBootStarterDataAutoConfiguration",
     "springBootStarterDataSqlLoggingAutoConfiguration",
     "springBootStarterDataStartupChecksAutoConfiguration",

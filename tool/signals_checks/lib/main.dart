@@ -36,6 +36,14 @@ void hook() {
   TransactionSynchronizationManager.registerSynchronization(TxHook());
 }
 
+/// Runs [body] when its transaction has committed.
+class AfterCommit extends TransactionSynchronization {
+  AfterCommit(this.body);
+  final void Function() body;
+  @override
+  void afterCommit() => body();
+}
+
 // ---------- 1. @Transactional ----------
 @Service()
 class Ledger {
@@ -115,6 +123,24 @@ class Ledger {
       t('body throws');
       throw StateError('boom');
     });
+  }
+
+  /// Assigns balance from the afterCommit of its transaction, registered
+  /// before the body; with [inBody], the body assigns other first.
+  @Transactional()
+  Future<void> assignAfterCommit(int v, bool inBody) async {
+    TransactionSynchronizationManager.registerSynchronization(
+      AfterCommit(() {
+        t('afterCommit assign balance=$v');
+        balance = v;
+      }),
+    );
+    if (inBody) {
+      t('body assign other=$v');
+      other = v;
+    }
+    await jdbc.update('update acc set v=?', [v]);
+    t('body end');
   }
 }
 

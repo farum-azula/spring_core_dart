@@ -1,13 +1,75 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart'
     show
         IsolateLocalState,
+        Ordered,
         SpringLog,
         TransactionLifecycleListener,
         TransactionLifecycleRegistry;
 import 'package:spring_boot_starter_cache/src/cache.dart';
 import 'package:spring_boot_starter_cache/src/cache_error_handler.dart';
+import 'package:spring_boot_starter_cache/src/cache_post_processor.dart';
 
 const _log = SpringLog('spring.cache');
+
+/// The [CachePostProcessor] of `spring.cache.transaction-aware`: every
+/// cache the cache annotations use goes behind a
+/// [TransactionAwareCacheDecorator] over [registry], so that inside a
+/// transaction what they put, evict or clear waits for its commit. A cache
+/// that already is one (from a [TransactionAwareCacheManagerProxy]) is
+/// used as it is; the errors of the writes made when a transaction ends go
+/// to the interceptor's `CacheErrorHandler`.
+///
+/// The starter's bean `transactionAwareCachePostProcessor`, when the
+/// application has a [TransactionLifecycleRegistry] bean (the data
+/// starter's) and `spring.cache.transaction-aware` is not `false`. Its
+/// auto-configuration is in the build unless `application.yml` (or
+/// `application.properties`) without a profile sets the property to
+/// `false`: an application that turns it off there ships none of this
+/// code. Give it to a `CacheInterceptor` you build yourself:
+///
+/// ```dart
+/// final interceptor = CacheInterceptor(
+///   cacheManager: InMemoryCacheManager(),
+///   cachePostProcessors: [TransactionAwareCachePostProcessor(registry)],
+/// );
+/// ```
+///
+/// Spring (Java): none; Spring's annotations are transaction-aware when
+/// the cache manager is (`TransactionAwareCacheManagerProxy`, or
+/// `setTransactionAware(true)`).
+final class TransactionAwareCachePostProcessor
+    implements CachePostProcessor, Ordered {
+  /// The decorators of the caches over [registry].
+  const TransactionAwareCachePostProcessor(this.registry);
+
+  /// The name of the starter's bean.
+  static const String beanName = 'transactionAwareCachePostProcessor';
+
+  /// What tells which transaction the code runs in.
+  final TransactionLifecycleRegistry registry;
+
+  /// Last ([Ordered.lowestPrecedence]; an application's
+  /// `CachePostProcessor` of the default order is registered before it):
+  /// the decorator is in front of what the others return, so their caches
+  /// get the writes when the transaction commits, and the interceptor sees
+  /// it as a [ReaderScopingCache].
+  @override
+  int get order => Ordered.lowestPrecedence;
+
+  @override
+  Cache postProcessCache(Cache cache, CacheErrorHandler errorHandler) =>
+      switch (cache) {
+        TransactionAwareCacheDecorator() => cache,
+        _ => TransactionAwareCacheDecorator(
+          cache,
+          registry,
+          errorHandler: errorHandler,
+        ),
+      };
+
+  @override
+  String toString() => 'TransactionAwareCachePostProcessor';
+}
 
 /// A [Cache] whose puts, evictions and clears wait for the commit of the
 /// transaction the code runs in: nobody reads what the transaction has
@@ -36,13 +98,20 @@ const _log = SpringLog('spring.cache');
 ///   Spring: they answer what the cache holds now.
 ///
 /// An [AsyncCache] stays one, and the key of a [KeyScopingCache] is the
-/// one it keeps the entry under ([storedKey]).
+/// one it keeps the entry under ([storedKey]). The transaction the code
+/// runs in is its [readerScope]: `@Cacheable(sync: true)` callers in
+/// different transactions do not share a computation.
+///
+/// Once the transaction's outcome is decided (its `afterCommit` and
+/// `afterCompletion` callbacks run, and [registry] reports no transaction),
+/// a write is made at once.
 ///
 /// The cache annotations go through one for each cache they use when the
 /// application has a transaction manager (the data starter's
 /// `TransactionLifecycleRegistry` bean), unless
-/// `spring.cache.transaction-aware` is `false`. Wrap a cache yourself for
-/// code that writes to it by hand, or a whole manager with
+/// `spring.cache.transaction-aware` is `false` (see
+/// [TransactionAwareCachePostProcessor]). Wrap a cache yourself for code
+/// that writes to it by hand, or a whole manager with
 /// [TransactionAwareCacheManagerProxy].
 ///
 /// A write made when the transaction ends that fails goes to
@@ -66,7 +135,8 @@ const _log = SpringLog('spring.cache');
 /// Spring (Java): `TransactionAwareCacheDecorator`. Spring drops the
 /// writes of a transaction that does not commit, and its reads find the
 /// cache as it is (an entry the transaction evicted is still found).
-final class TransactionAwareCacheDecorator implements KeyScopingCache {
+final class TransactionAwareCacheDecorator
+    implements KeyScopingCache, ReaderScopingCache {
   /// A decorator of [targetCache] for the transactions [registry] tells
   /// of; the errors of the writes made when a transaction ends go to
   /// [errorHandler]. An [AsyncCache] gives an [AsyncCache], and a
@@ -109,6 +179,11 @@ final class TransactionAwareCacheDecorator implements KeyScopingCache {
     final KeyScopingCache scoping => scoping.storedKey(key),
     _ => key,
   };
+
+  /// The transaction the code runs in, as [registry] tells; `null` outside
+  /// one.
+  @override
+  Object? get readerScope => registry.transactionKey;
 
   @override
   ValueWrapper? get(Object? key) => _hides(key) ? null : targetCache.get(key);

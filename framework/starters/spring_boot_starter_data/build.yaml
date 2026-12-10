@@ -24,6 +24,7 @@ targets:
           - test/data_test/memory_app/**
           - test/data_test/mixed_app/**
           - test/data_test/postgres_app/**
+          - test/data_test/cache_app/**
       spring_core_dart_generator:spring_properties:
         enabled: true
         generate_for: [lib/src/properties/**]

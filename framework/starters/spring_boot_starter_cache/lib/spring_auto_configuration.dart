@@ -9,6 +9,7 @@ library;
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_cache/src/cache_auto_configuration.dart';
 import 'package:spring_boot_starter_cache/src/config/config.dart';
+import 'package:spring_boot_starter_cache/src/transaction_aware_cache_auto_configuration.dart';
 
 // The auto-configurations this starter builds on (logging, and through it
 // spring_boot_dart's), so a test of an application that lists only this
@@ -24,6 +25,30 @@ final BeanModule springBootStarterCacheAutoConfiguration = BeanModule(
   [...cacheAutoConfiguration],
   imports: [cacheConfigBeans],
 );
+
+/// The caches that wait for the commit (`spring.cache.transaction-aware`):
+/// the `transactionAwareCachePostProcessor`, which puts every cache the
+/// annotations use behind a `TransactionAwareCacheDecorator`.
+///
+/// In the build unless `application.yml` (or `application.properties`)
+/// without a profile sets `spring.cache.transaction-aware: false`, so an
+/// application that turns it off there ships none of its code (the
+/// decorator, the manager proxy, what they keep of a transaction). Set to
+/// `false` only in a profile or at run time, the code is in the build and
+/// the bean is left out; set to `true` there in a build without the
+/// module, it is reported at the start.
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild(
+    'spring.cache.transaction-aware',
+    whenMissing: BuildInclusion.always,
+  ),
+  after: ['springBootStarterCacheAutoConfiguration'],
+)
+final BeanModule springBootStarterCacheTransactionAwareAutoConfiguration =
+    BeanModule(
+      'springBootStarterCacheTransactionAwareAutoConfiguration',
+      transactionAwareCacheAutoConfiguration,
+    );
 
 /// The startup check of the cache starter (`cacheStartupChecks`): the
 /// `cacheOperationValidator`, which checks the cache annotations of every

@@ -586,6 +586,7 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
   autoConfigurations: [
     _i15.springBootAutoConfiguration,
     _i4.springBootStarterCacheAutoConfiguration,
+    _i4.springBootStarterCacheTransactionAwareAutoConfiguration,
     _i5.springBootStarterDataAutoConfiguration,
     _i16.springBootStarterLoggingAutoConfiguration,
     _i17.springBootStarterOauth2ClientAutoConfiguration,
@@ -612,6 +613,10 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
+    _i4.springBootStarterCacheTransactionAwareAutoConfiguration:
+        const _i1.AutoConfigurationModule(
+          after: [r'springBootStarterCacheAutoConfiguration'],
+        ),
     _i18.springBootStarterRestclientAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],

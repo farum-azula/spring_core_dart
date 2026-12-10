@@ -543,6 +543,7 @@
     "springBootAutoConfiguration",
     "springBootStarterCacheAutoConfiguration",
     "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterCacheTransactionAwareAutoConfiguration",
     "springBootStarterDataAutoConfiguration",
     "springBootStarterDataSqlLoggingAutoConfiguration",
     "springBootStarterDataStartupChecksAutoConfiguration",

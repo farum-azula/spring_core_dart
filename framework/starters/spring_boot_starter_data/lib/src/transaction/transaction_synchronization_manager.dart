@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:spring_boot_dart/spring_boot_dart.dart' show Ordered;
 import 'package:spring_boot_starter_data/src/transaction/transaction_definition.dart';
 import 'package:spring_boot_starter_data/src/transaction/transaction_exceptions.dart';
 
@@ -158,7 +159,9 @@ abstract final class TransactionSynchronizationManager {
     if (timeout != null && timeout <= Duration.zero) {
       throw InvalidTimeoutException('Invalid transaction timeout: $timeout');
     }
-    scope._transactions[k] = TransactionInfo._(definition);
+    final info = TransactionInfo._(definition, k);
+    scope._transactions[k] = info;
+    scope._started.add(info);
   }
 
   static final Object _defaultKey = Object();
@@ -178,23 +181,44 @@ abstract final class TransactionSynchronizationManager {
   }
 
   /// The innermost transaction visible from the current scope, of any
-  /// store, or null.
+  /// store, or null. It stays the current one while the callbacks of its
+  /// end run (its [TransactionInfo.outcome] is set then), as in Spring:
+  /// data access from them still takes part in it.
+  ///
+  /// Asked on the cache's writes, on a cached read of an entry a
+  /// transaction holds, and on every write of a signal: it allocates
+  /// nothing.
   static TransactionInfo? get currentTransaction {
-    final hidden = <Object>{};
-    for (var scope = _current; scope != null; scope = scope.parent) {
-      for (final MapEntry(:key, :value) in [
-        ...scope._transactions.entries,
-      ].reversed) {
-        if (!hidden.contains(key)) {
-          return value.isCompleted ? null : value;
+    final current = _current;
+    for (var scope = current; scope != null; scope = scope.parent) {
+      final started = scope._started;
+      for (var i = started.length - 1; i >= 0; i--) {
+        final info = started[i];
+        if (!_setAside(current!, scope, info._key)) {
+          return info.isCompleted ? null : info;
         }
       }
       if (scope._isolatedAll) {
         return null;
       }
-      hidden.addAll(scope._isolatedKeys);
     }
     return null;
+  }
+
+  // Whether a scope from [inner] out to [owner] ([owner] left out) set
+  // aside the transactions of [key] around it: the transaction of [key]
+  // that [owner] started is not seen from [inner] then.
+  static bool _setAside(
+    TransactionScope inner,
+    TransactionScope owner,
+    Object key,
+  ) {
+    for (var scope = inner; !identical(scope, owner); scope = scope.parent!) {
+      if (scope._isolatedKeys.contains(key)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// Whether a transaction is running for the current code.
@@ -212,7 +236,14 @@ abstract final class TransactionSynchronizationManager {
       currentTransaction?.isolation;
 
   /// Registers [synchronization] with the current transaction. Throws an
-  /// [IllegalTransactionStateException] without one.
+  /// [IllegalTransactionStateException] without one, and once the
+  /// transaction's outcome is decided ([TransactionInfo.outcome], from its
+  /// commit or rollback on): registered from its `afterCommit` or
+  /// `afterCompletion`, the synchronization would never be called.
+  ///
+  /// Spring (Java) takes one registered in `afterCommit` and calls only
+  /// its `afterCompletion`; one registered in `afterCompletion` fails, as
+  /// here.
   static void registerSynchronization(
     TransactionSynchronization synchronization,
   ) {
@@ -221,8 +252,35 @@ abstract final class TransactionSynchronizationManager {
         (throw IllegalTransactionStateException(
           'No transaction to register a synchronization with',
         ));
+    if (info._outcome case final outcome?) {
+      final name = switch (info.name) {
+        null => '',
+        final name => " '$name'",
+      };
+      throw IllegalTransactionStateException(
+        'The transaction$name has ended (${outcome.name}): a synchronization '
+        'registered in its afterCommit or afterCompletion would never be '
+        'called. Do the work at once, or in a transaction of its own '
+        '(Propagation.requiresNew)',
+      );
+    }
     info._synchronizations.add(synchronization);
   }
+
+  /// Records [outcome] as how [transaction] ended, once the store has
+  /// committed or rolled back (or failed to), before the synchronizations
+  /// hear of it: from then on its [TransactionInfo.outcome] is set, no
+  /// synchronization can be registered with it, and the data starter's
+  /// `TransactionLifecycleRegistry` reports no transaction for the code
+  /// that still runs in it (its `afterCommit` and `afterCompletion`
+  /// callbacks), so what that code would hold until a commit is made at
+  /// once. It is still the current transaction until [completeTransaction].
+  /// A second call keeps the first outcome. Called by the transaction
+  /// manager.
+  static void decideTransaction(
+    TransactionInfo transaction,
+    TransactionCompletion outcome,
+  ) => transaction._outcome ??= outcome;
 
   /// Marks a transaction as ended: its [TransactionInfo] reports
   /// [TransactionInfo.isCompleted] and is no longer current. Without
@@ -258,18 +316,25 @@ final class TransactionScope {
   final _resources = <Object, Object>{};
   final _transactions = <Object, TransactionInfo>{};
 
+  // The values of [_transactions] in the order they started, for a lookup
+  // from the last one that allocates nothing.
+  final _started = <TransactionInfo>[];
+
   bool _hides(Object key) => _isolatedAll || _isolatedKeys.contains(key);
 }
 
 /// What is known of a running transaction: its settings, its deadline, its
 /// synchronizations.
 final class TransactionInfo {
-  TransactionInfo._(TransactionDefinition definition)
+  TransactionInfo._(TransactionDefinition definition, this._key)
     : name = definition.name,
       readOnly = definition.readOnly,
       isolation = definition.isolation,
       timeout = definition.timeout,
       _clock = Stopwatch()..start();
+
+  // The resource it was started for (see initTransaction).
+  final Object _key;
 
   /// The name in logs.
   final String? name;
@@ -286,13 +351,33 @@ final class TransactionInfo {
   final Stopwatch _clock;
   final _synchronizations = <TransactionSynchronization>[];
   bool _completed = false;
+  TransactionCompletion? _outcome;
 
   /// Whether it has ended.
   bool get isCompleted => _completed;
 
-  /// The synchronizations registered with it, in order.
-  List<TransactionSynchronization> get synchronizations =>
-      List.unmodifiable(_synchronizations);
+  /// How it ended, from the moment that is decided: once the store has
+  /// committed or rolled back (or failed to, [TransactionCompletion.unknown]),
+  /// before the synchronizations' `afterCommit` and `afterCompletion` run.
+  /// `null` while it runs. [isCompleted] comes after those callbacks.
+  TransactionCompletion? get outcome => _outcome;
+
+  /// The synchronizations registered with it, by their
+  /// [TransactionSynchronization.order], then in the order they were
+  /// registered; a copy, so one registered meanwhile is not in it.
+  List<TransactionSynchronization> get synchronizations {
+    final sorted = [..._synchronizations];
+    // An insertion sort keeps the registration order within one order.
+    for (var i = 1; i < sorted.length; i++) {
+      final synchronization = sorted[i];
+      var j = i - 1;
+      for (; j >= 0 && sorted[j].order > synchronization.order; j--) {
+        sorted[j + 1] = sorted[j];
+      }
+      sorted[j + 1] = synchronization;
+    }
+    return List.unmodifiable(sorted);
+  }
 
   /// The time left before its timeout; null without one, never negative.
   Duration? get timeLeft {
@@ -323,32 +408,60 @@ final class TransactionInfo {
 /// commit (flush a buffer), or after it (send an event only once the data
 /// is committed).
 ///
+/// The synchronizations of a transaction are called by their [order],
+/// then in the order they were registered. Each one gets its
+/// `afterCommit` and its `afterCompletion` even when another one throws
+/// there; see the methods for what becomes of the error.
+///
 /// Spring (Java): `org.springframework.transaction.support.
 /// TransactionSynchronization`.
-abstract class TransactionSynchronization {
-  /// A savepoint of the transaction was made (a nested block starts).
+abstract class TransactionSynchronization implements Ordered {
+  /// Where it stands among the synchronizations of its transaction: a
+  /// smaller order is called first. [Ordered.lowestPrecedence] by default;
+  /// the listeners of the data starter's `TransactionLifecycleRegistry`
+  /// (the cache's writes, the signals' buffers) come before it, so what
+  /// they hold until the commit is made before anything that reacts to the
+  /// commit runs.
+  ///
+  /// Spring (Java): `TransactionSynchronization.getOrder()`.
+  @override
+  int get order => Ordered.lowestPrecedence;
+
+  /// A savepoint of the transaction was made (a nested block starts). An
+  /// exception here does not keep the other synchronizations from hearing
+  /// of it; the first one is thrown once all were told, the others are
+  /// logged.
   ///
   /// Spring (Java): `TransactionSynchronization.savepoint`.
   void savepoint(Object savepoint) {}
 
   /// The transaction went back to [savepoint]: what was done after it is
-  /// undone, and the transaction goes on.
+  /// undone, and the transaction goes on. Errors as in [savepoint].
   ///
   /// Spring (Java): `TransactionSynchronization.savepointRollback`.
   void savepointRollback(Object savepoint) {}
 
-  /// Before the commit, in order of registration; an exception here rolls
-  /// the transaction back.
+  /// Before the commit, by [order]; an exception here rolls the
+  /// transaction back.
   FutureOr<void> beforeCommit({required bool readOnly}) {}
 
-  /// Before the commit or the rollback.
+  /// Before the commit or the rollback; an exception here is logged.
   FutureOr<void> beforeCompletion() {}
 
-  /// After a successful commit.
+  /// After a successful commit. The transaction's outcome is decided
+  /// ([TransactionInfo.outcome]): data access from here still takes part in
+  /// it, but no commit follows (write in a `Propagation.requiresNew`
+  /// transaction), no synchronization can be registered with it, and what
+  /// the cache and the signals would hold until a commit is made at once.
+  ///
+  /// An exception here does not keep the other synchronizations from
+  /// their `afterCommit`: the first one is thrown to the code that
+  /// committed, once every `afterCompletion` has run; the others are
+  /// logged.
   FutureOr<void> afterCommit() {}
 
-  /// After the commit or the rollback, with how it ended; an exception
-  /// here is logged, not thrown.
+  /// After the commit or the rollback, with how it ended (as
+  /// [TransactionInfo.outcome]); an exception here is logged, not thrown.
   FutureOr<void> afterCompletion(TransactionCompletion status) {}
 }
 

@@ -1,7 +1,8 @@
 // The transactions of the tests: a TransactionLifecycleRegistry over a
 // zone value, whose listeners hear of the savepoints and of the end the
-// way the data starter's do (the transaction is still the current one
-// while they run).
+// way the data starter's do: once the end is decided the registry reports
+// no transaction (the code still runs in it), and every listener is told
+// even when one before it throws.
 import 'dart:async';
 
 import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
@@ -14,11 +15,14 @@ final class Transactions implements TransactionLifecycleRegistry {
   int begun = 0;
 
   @override
-  Object? get transactionKey => Zone.current[_zoneKey];
+  Object? get transactionKey => switch (Zone.current[_zoneKey]) {
+    final Transaction transaction when !transaction.ended => transaction,
+    _ => null,
+  };
 
   @override
   void registerListener(TransactionLifecycleListener listener) {
-    final transaction = Zone.current[_zoneKey];
+    final transaction = transactionKey;
     if (transaction is! Transaction) {
       throw StateError('No transaction to register a listener with');
     }
@@ -58,28 +62,41 @@ final class Transaction {
   /// What hears how it goes, in the order of registration.
   final listeners = <TransactionLifecycleListener>[];
 
+  /// Whether its end is decided: its listeners are being told of it, or
+  /// were.
+  bool ended = false;
+
   /// Makes [savepoint] (a nested block starts).
-  void savepoint(Object savepoint) {
-    for (final listener in [...listeners]) {
-      listener.savepoint(savepoint);
-    }
-  }
+  void savepoint(Object savepoint) =>
+      _tellAll((listener) => listener.savepoint(savepoint));
 
   /// Goes back to [savepoint] and goes on.
-  void rollbackTo(Object savepoint) {
-    for (final listener in [...listeners]) {
-      listener.savepointRollback(savepoint);
-    }
-  }
+  void rollbackTo(Object savepoint) =>
+      _tellAll((listener) => listener.savepointRollback(savepoint));
 
   /// Ends the transaction: a commit, or a rollback.
   void end({required bool committed}) {
+    ended = true;
+    _tellAll(
+      (listener) => committed
+          ? listener.afterCommit()
+          : listener.afterRollbackOrUnknown(),
+    );
+  }
+
+  // Every listener is told, even when one before it throws; the first
+  // error is thrown once all were told.
+  void _tellAll(void Function(TransactionLifecycleListener listener) tell) {
+    (Object, StackTrace)? first;
     for (final listener in [...listeners]) {
-      if (committed) {
-        listener.afterCommit();
-      } else {
-        listener.afterRollbackOrUnknown();
+      try {
+        tell(listener);
+      } on Object catch (error, stackTrace) {
+        first ??= (error, stackTrace);
       }
+    }
+    if (first case (final error, final stackTrace)) {
+      Error.throwWithStackTrace(error, stackTrace);
     }
   }
 }

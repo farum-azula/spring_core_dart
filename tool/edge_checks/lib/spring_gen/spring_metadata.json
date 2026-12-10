@@ -482,6 +482,7 @@
     "springBootAutoConfiguration",
     "springBootStarterCacheAutoConfiguration",
     "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterCacheTransactionAwareAutoConfiguration",
     "springBootStarterEdgeAutoConfiguration",
     "springBootStarterEdgeStartupChecksAutoConfiguration",
     "springBootStarterLoggingAutoConfiguration",

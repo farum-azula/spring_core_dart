@@ -19,7 +19,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 91,
+      "line": 95,
       "class": "DiskCacheLimits"
     },
     {
@@ -29,7 +29,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 76,
+      "line": 80,
       "class": "DiskCacheProperties"
     },
     {
@@ -39,7 +39,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 71,
+      "line": 75,
       "class": "DiskCacheProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 65,
+      "line": 69,
       "class": "DiskCacheProperties"
     },
     {
@@ -59,7 +59,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 81,
+      "line": 85,
       "class": "DiskCacheProperties"
     },
     {
@@ -79,7 +79,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 123,
+      "line": 127,
       "class": "CacheLimits"
     },
     {
@@ -89,7 +89,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 119,
+      "line": 123,
       "class": "CacheLimits"
     },
     {
@@ -99,7 +99,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 106,
+      "line": 110,
       "class": "SimpleCacheProperties"
     },
     {
@@ -109,17 +109,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 101,
+      "line": 105,
       "class": "SimpleCacheProperties"
     },
     {
       "name": "spring.cache.transaction-aware",
       "type": "bool",
-      "description": "Whether what a cached method puts, evicts or clears inside a transaction waits for that transaction to commit, as a `TransactionAwareCacheDecorator` does: until then a concurrent reader cannot store what the transaction is about to change again, and a transaction that does not commit leaves no value of its own. It applies when a `TransactionLifecycleRegistry` bean tells which transaction runs (the data starter's); outside a transaction the writes are made at once. On by default; `false` makes every write at once, as Spring does unless its cache manager is transaction-aware. Not Spring Boot's.",
+      "description": "Whether what a cached method puts, evicts or clears inside a transaction waits for that transaction to commit, as a `TransactionAwareCacheDecorator` does: until then a concurrent reader cannot store what the transaction is about to change again, and a transaction that does not commit leaves no value of its own. It applies when a `TransactionLifecycleRegistry` bean tells which transaction runs (the data starter's); outside a transaction the writes are made at once. On by default; `false` makes every write at once, as Spring does unless its cache manager is transaction-aware. Also a build switch: `false` in `application.yml` (or `application.properties`) without a profile leaves the transaction-aware caches out of the build; `false` only in a profile or at run time turns them off, and `true` there in a build without them is reported at the start. Not Spring Boot's.",
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_cache/src/config/cache_properties.dart",
-      "line": 57,
+      "line": 61,
       "class": "CacheProperties"
     },
     {
@@ -175,7 +175,7 @@
         "springBootStarterCacheAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
-      "line": 376,
+      "line": 377,
       "injects": [],
       "members": [
         {
@@ -217,7 +217,7 @@
         "springBootStarterCacheAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
-      "line": 362,
+      "line": 364,
       "injects": [],
       "members": [
         {
@@ -242,6 +242,11 @@
           "parameters": [
             "MethodSignature signature"
           ]
+        },
+        {
+          "name": "cachePostProcessors",
+          "kind": "getter",
+          "type": "List<CachePostProcessor>"
         },
         {
           "name": "cacheResolver",
@@ -275,16 +280,6 @@
           "name": "resourceVersion",
           "kind": "field",
           "type": "bool"
-        },
-        {
-          "name": "transactionAware",
-          "kind": "field",
-          "type": "bool"
-        },
-        {
-          "name": "transactionLifecycleRegistry",
-          "kind": "getter",
-          "type": "TransactionLifecycleRegistry?"
         }
       ]
     },
@@ -306,7 +301,7 @@
         "springBootStarterCacheAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
-      "line": 339,
+      "line": 341,
       "injects": [],
       "members": [
         {
@@ -344,7 +339,7 @@
         "springBootStarterCacheStartupChecksAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_cache/src/cache_auto_configuration.dart",
-      "line": 401,
+      "line": 426,
       "injects": [],
       "members": [
         {
