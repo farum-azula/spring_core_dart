@@ -1,7 +1,8 @@
 // web/_headers from spring.web.resources.cache.cachecontrol.*: the
-// Cache-Control value built as Spring builds it, the block written into a
-// new file, replaced among the app's own rules and removed when the keys
-// go, by the page loader's builder too.
+// Cache-Control value built as Spring builds it, the rules of the assets,
+// and the page loader's builder writing them into the app's file, inside
+// its own rules where it has them, replacing and removing them as the keys
+// change.
 @Timeout(Duration(minutes: 2))
 library;
 
@@ -10,6 +11,7 @@ import 'package:build_test/build_test.dart';
 import 'package:spring_core_dart/core.dart'
     show MapPropertySource, StandardEnvironment;
 import 'package:spring_core_dart_generator/src/flutter/web_cache_headers.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_headers_file.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader_builder.dart';
 import 'package:test/test.dart';
 
@@ -29,53 +31,6 @@ import 'package:test/test.dart';
   );
   return (value: value, problems: problems);
 }
-
-const _block = '''
-# spring:cache:start
-# Generated from spring.web.resources.cache.cachecontrol.* on every build: change the configuration, not these lines.
-/*
-  ! Cache-Control
-  Cache-Control: no-cache
-/assets/*
-  ! Cache-Control
-  Cache-Control: max-age=2592000, public
-/assets/AssetManifest*
-  ! Cache-Control
-  Cache-Control: no-cache
-/assets/FontManifest.json
-  ! Cache-Control
-  Cache-Control: no-cache
-/assets/NOTICES
-  ! Cache-Control
-  Cache-Control: no-cache
-/assets/*/manifest.json
-  ! Cache-Control
-  Cache-Control: no-cache
-/assets/shaders/*
-  ! Cache-Control
-  Cache-Control: no-cache
-/assets/fonts/MaterialIcons-Regular.otf
-  ! Cache-Control
-  Cache-Control: no-cache
-/assets/packages/cupertino_icons/*
-  ! Cache-Control
-  Cache-Control: no-cache
-/assets/lib/resources/*
-  ! Cache-Control
-  Cache-Control: no-cache
-# spring:cache:end''';
-
-const _before = '''
-# The app's own rules.
-/*
-  X-Frame-Options: DENY
-''';
-
-const _after = '''
-/fonts/*
-  ! Cache-Control
-  Cache-Control: max-age=31536000, immutable
-''';
 
 final class _Files implements WebPageFiles {
   _Files(this.files);
@@ -129,6 +84,16 @@ spring.web.resources.cache.cachecontrol:
   max-age: 30d
   cache-public: true
 ''';
+
+// The app's own rules: /* with a header of its own.
+const _app = "# The app's own rules.\n/*\n  X-Frame-Options: DENY\n";
+
+// [_app] with the cache rules of [value].
+String _written(String value) => WebHeadersFile.apply(
+  _app,
+  WebCacheHeaders.rules(value),
+  problem: (message) => fail(message),
+)!;
 
 void main() {
   group('the Cache-Control value', () {
@@ -202,99 +167,97 @@ void main() {
     });
   });
 
-  group('the block', () {
-    test('everything no-cache, the assets the value, the assets that change '
-        'with every build no-cache again', () {
-      expect(WebCacheHeaders.block('max-age=2592000, public'), _block);
-    });
-
-    test('written into a new file, and written again unchanged', () {
-      const value = 'max-age=2592000, public';
-      final written = WebCacheHeaders.apply(null, value);
-      expect(written, '$_block\n');
-      expect(WebCacheHeaders.apply(written, value), written);
-      expect(WebCacheHeaders.apply('', value), '$_block\n');
-    });
-
-    test("put after the app's own rules, which are kept", () {
-      final written = WebCacheHeaders.apply(_before, 'no-cache');
-      expect(written, startsWith(_before));
-      expect(written, '$_before\n${WebCacheHeaders.block('no-cache')}\n');
-      // Without a line break at the end of the file.
+  test('the rules: everything no-cache, the assets the value, the assets '
+      'that change with every build no-cache again, the most general '
+      'first', () {
+    final rules = WebCacheHeaders.rules('max-age=2592000, public');
+    expect(
+      [for (final rule in rules) rule.path],
+      [
+        '/*',
+        '/assets/*',
+        ...WebCacheHeaders.changingAssets,
+      ],
+    );
+    expect(
+      [for (final rule in rules) rule.level],
+      [
+        0,
+        1,
+        for (final _ in WebCacheHeaders.changingAssets) 2,
+      ],
+    );
+    for (final rule in rules) {
       expect(
-        WebCacheHeaders.apply(_before.trimRight(), 'no-cache'),
-        written,
+        [for (final line in rule.lines) line.text],
+        [
+          '! Cache-Control',
+          if (rule.path == '/assets/*')
+            'Cache-Control: max-age=2592000, public'
+          else
+            'Cache-Control: no-cache',
+        ],
       );
-    });
-
-    test("replaced where it is, the app's rules before and after it "
-        'untouched', () {
-      final file =
-          '$_before\n${WebCacheHeaders.block('no-cache')}\n'
-          '\n$_after';
-      final replaced = WebCacheHeaders.apply(file, 'max-age=2592000, public');
-      expect(replaced, '$_before\n$_block\n\n$_after');
       expect(
-        WebCacheHeaders.apply(replaced, 'no-cache'),
-        file,
-        reason: 'and back',
+        {for (final line in rule.lines) line.source},
+        {
+          WebCacheHeaders.source,
+        },
       );
-    });
-
-    test('a second block in the file is removed', () {
-      final old = WebCacheHeaders.block('no-cache');
-      final file = '$_before\n$old\n\n$_after\n$old\n';
-      expect(
-        WebCacheHeaders.apply(file, 'max-age=2592000, public'),
-        '$_before\n$_block\n\n$_after',
-      );
-    });
-
-    test("removed when the keys go, the app's rules kept as they were", () {
-      const value = 'max-age=2592000, public';
-      final written = WebCacheHeaders.apply(_before, value);
-      expect(WebCacheHeaders.apply(written, null), _before);
-      const between = '$_before\n$_block\n\n$_after';
-      expect(WebCacheHeaders.apply(between, null), '$_before\n$_after');
-      const first = '$_block\n\n$_after';
-      expect(WebCacheHeaders.apply(first, null), _after);
-    });
-
-    test('a file with only the block is left empty, so it can go; a file '
-        'without the block is not touched', () {
-      expect(WebCacheHeaders.apply('$_block\n', null), '');
-      expect(WebCacheHeaders.apply(null, null), '');
-      expect(WebCacheHeaders.apply(_after, null), _after);
-      expect(WebCacheHeaders.apply('\n', null), '\n');
-    });
+    }
   });
 
   group('the page loader builder', () {
     test('writes web/_headers from the keys, creating it', () async {
       final files = _Files({'web/index.html': _page});
       await _build(files, _cacheYaml);
-      expect(files.files[WebCacheHeaders.path], '$_block\n');
+      expect(
+        files.files[WebHeadersFile.path],
+        WebHeadersFile.apply(
+          null,
+          WebCacheHeaders.rules('max-age=2592000, public'),
+          problem: (message) => fail(message),
+        ),
+      );
     });
 
-    test("replaces its block among the app's rules; removes it, and the "
-        'file it alone made, when the keys go', () async {
+    test("writes /* into the app's own /*, replaces its lines as the keys "
+        'change, and removes them, and the file they alone made, when the '
+        'keys go', () async {
       final files = _Files({
         'web/index.html': _page,
-        WebCacheHeaders.path:
-            '$_before\n'
-            '${WebCacheHeaders.block('no-cache')}\n\n$_after',
+        WebHeadersFile.path: _app,
       });
       await _build(files, _cacheYaml);
-      expect(files.files[WebCacheHeaders.path], '$_before\n$_block\n\n$_after');
+      final written = files.files[WebHeadersFile.path]!;
+      expect(written, _written('max-age=2592000, public'));
+      expect(written, startsWith('$_app  ${WebHeadersFile.start}\n'));
+      expect(written.split('\n').where((line) => line == '/*'), hasLength(1));
+      await _build(files, _cacheYaml);
+      expect(files.files[WebHeadersFile.path], written, reason: 'again');
+      await _build(files, '${WebCacheHeaders.prefix}.no-cache: true\n');
+      expect(files.files[WebHeadersFile.path], _written('no-cache'));
       await _build(files, 'spring.flutter.app.title: App\n');
-      expect(files.files[WebCacheHeaders.path], '$_before\n$_after');
+      expect(files.files[WebHeadersFile.path], _app);
 
-      final alone = _Files({
-        'web/index.html': _page,
-        WebCacheHeaders.path: '$_block\n',
-      });
+      final alone = _Files({'web/index.html': _page});
+      await _build(alone, _cacheYaml);
       await _build(alone, 'spring.flutter.app.title: App\n');
-      expect(alone.files, isNot(contains(WebCacheHeaders.path)));
+      expect(alone.files, isNot(contains(WebHeadersFile.path)));
+    });
+
+    test('replaces the block of 0.11, which wrote a second /*', () async {
+      final files = _Files({
+        'web/index.html': _page,
+        WebHeadersFile.path:
+            '$_app\n# spring:cache:start\n/*\n  ! Cache-Control\n'
+            '  Cache-Control: no-cache\n# spring:cache:end\n',
+      });
+      await _build(files, _cacheYaml);
+      expect(
+        files.files[WebHeadersFile.path],
+        _written('max-age=2592000, public'),
+      );
     });
 
     test("the web profile's values count", () async {
@@ -305,7 +268,7 @@ void main() {
         web: '${WebCacheHeaders.prefix}.max-age=1h\n',
       );
       expect(
-        files.files[WebCacheHeaders.path],
+        files.files[WebHeadersFile.path],
         contains('  Cache-Control: max-age=3600, public\n'),
       );
     });
@@ -314,27 +277,43 @@ void main() {
         'is', () async {
       final files = _Files({
         'web/index.html': _page,
-        WebCacheHeaders.path: '$_block\n',
+        WebHeadersFile.path: _app,
       });
       final logs = await _build(
         files,
         '${WebCacheHeaders.prefix}.max-age: thirty days\n',
       );
-      expect(files.files[WebCacheHeaders.path], '$_block\n');
+      expect(files.files[WebHeadersFile.path], _app);
       expect(
-        logs.join('\n'),
-        contains(
-          'The cache headers: ${WebCacheHeaders.prefix}.max-age is a '
-          'duration (30d, 3600, PT1H), not thirty days.',
+        logs.where((log) => log.startsWith('SEVERE: ')).single,
+        endsWith(
+          '\nweb/_headers: ${WebCacheHeaders.prefix}.max-age is a duration '
+          '(30d, 3600, PT1H), not thirty days.\n'
+          'web/_headers is left as it is.',
         ),
       );
-      expect(logs, contains(startsWith('SEVERE: ')));
+    });
+
+    test("a header the app's /* sets itself fails the build and leaves the "
+        'file as it is', () async {
+      const app = '/*\n  Cache-Control: no-store\n';
+      final files = _Files({'web/index.html': _page, WebHeadersFile.path: app});
+      final logs = await _build(files, _cacheYaml);
+      expect(files.files[WebHeadersFile.path], app);
+      expect(
+        logs.where((log) => log.startsWith('SEVERE: ')).single,
+        endsWith(
+          '\nweb/_headers: line 2 sets Cache-Control for /* itself, and the '
+          'build writes it there from ${WebCacheHeaders.source}: keep one of '
+          'them.\nweb/_headers is left as it is.',
+        ),
+      );
     });
 
     test('no keys and no file: no file', () async {
       final files = _Files({'web/index.html': _page});
       await _build(files, 'spring.flutter.app.title: App\n');
-      expect(files.files, isNot(contains(WebCacheHeaders.path)));
+      expect(files.files, isNot(contains(WebHeadersFile.path)));
     });
   });
 }

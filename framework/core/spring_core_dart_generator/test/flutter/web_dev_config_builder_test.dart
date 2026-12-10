@@ -1360,6 +1360,153 @@ spring:
     });
   });
 
+  group("production's headers (spring.flutter.web.headers.*, "
+      '.content-security-policy)', () {
+    // The headers the generated file sends.
+    Map<String, String> headers(_Files files) {
+      final server = (loadYaml(files.content!) as YamlMap)['server'] as YamlMap;
+      return {
+        for (final header in (server['headers'] as YamlList? ?? YamlList()))
+          (header as YamlMap)['name'] as String: header['value'] as String,
+      };
+    }
+
+    const production =
+        'spring.flutter.web.headers.Strict-Transport-Security=max-age=60\n'
+        'spring.flutter.web.headers.X-Frame-Options=DENY\n'
+        "spring.flutter.web.content-security-policy=default-src 'self'\n";
+
+    test('the dev server sends them too: they alone write the file, and no '
+        'key from before dev-server is reported', () async {
+      final files = _Files();
+      final logs = await _build(files, {
+        'application-web.properties': production,
+      });
+      expect(_problems(logs), isEmpty);
+      expect(headers(files), {
+        'Strict-Transport-Security': 'max-age=60',
+        'X-Frame-Options': 'DENY',
+        'Content-Security-Policy': "default-src 'self'",
+      });
+    });
+
+    test('a dev-server key takes the place of the production key of its '
+        'name; an empty value leaves the header out', () async {
+      final files = _Files();
+      await _build(files, {
+        'application.properties': production,
+        'application-web.properties':
+            '$_p.headers.strict-transport-security=\n'
+            '$_p.headers.x-frame-options=SAMEORIGIN\n'
+            '$_p.headers.X-Dev=1\n'
+            '$_p.content-security-policy-report-only=true\n',
+      });
+      expect(headers(files), {
+        'x-frame-options': 'SAMEORIGIN',
+        'X-Dev': '1',
+        'Content-Security-Policy-Report-Only': "default-src 'self'",
+      });
+    });
+
+    test("a policy of the dev server's takes the place of production's, "
+        'whichever way either gives it', () async {
+      for (final (dev, policy) in [
+        (
+          "$_p.content-security-policy=default-src 'none'\n",
+          {'Content-Security-Policy': "default-src 'none'"},
+        ),
+        (
+          '$_p.headers.Content-Security-Policy-Report-Only=default-src *\n',
+          {'Content-Security-Policy-Report-Only': 'default-src *'},
+        ),
+        // None in development.
+        ('$_p.headers.Content-Security-Policy=\n', <String, String>{}),
+      ]) {
+        for (final own in [
+          'spring.flutter.web.content-security-policy',
+          'spring.flutter.web.headers.Content-Security-Policy',
+        ]) {
+          final files = _Files();
+          await _build(files, {
+            'application.properties':
+                'spring.flutter.web.headers.X-Frame-Options=DENY\n'
+                "$own=default-src 'self'\n",
+            'application-web.properties': dev,
+          });
+          expect(
+            headers(files),
+            {'X-Frame-Options': 'DENY', ...policy},
+            reason: '$own$dev',
+          );
+        }
+      }
+    });
+
+    test("production's policy wins over the ready policy of spa mode; "
+        'content-security-policy-connect-src with it fails', () async {
+      const spa =
+          'spring.flutter.security.web.mode=spa\n'
+          "spring.flutter.web.content-security-policy=default-src 'self'\n";
+      final files = _Files();
+      await _build(files, {'application-web.properties': spa});
+      expect(headers(files), {'Content-Security-Policy': "default-src 'self'"});
+
+      final failing = _Files();
+      final logs = await _build(failing, {
+        'application-web.properties':
+            '$spa$_p.content-security-policy-connect-src='
+            'https://api.example.com\n',
+      });
+      expect(
+        _severe(logs).single,
+        contains(
+          'but the app sets its own '
+          '(spring.flutter.web.content-security-policy): put the origins into '
+          "that policy's connect-src",
+        ),
+      );
+      expect(failing.content, isNull);
+    });
+
+    test('they alone leave a hand-written web_dev_config.yaml alone, without '
+        'a word', () async {
+      const handWritten = 'server:\n  port: 4040\n';
+      final files = _Files(handWritten);
+      final logs = await _build(files, {
+        'application-web.properties': production,
+      });
+      expect(_problems(logs), isEmpty);
+      expect(files.content, handWritten);
+      expect(files.writes, 0);
+    });
+
+    test('a generated file goes when they go; an invalid one fails the build '
+        'and leaves the file as it is', () async {
+      final files = _Files();
+      await _build(files, {'application-web.properties': production});
+      final written = files.content;
+      expect(written, isNotNull);
+      final logs = await _build(files, {
+        'application-web.properties':
+            '$production'
+            'spring.flutter.web.headers.Content-Security-Policy=x\n',
+      });
+      expect(
+        _severe(logs).single,
+        contains(
+          'spring.flutter.web.content-security-policy and '
+          'spring.flutter.web.headers.Content-Security-Policy are both set: '
+          'keep one of them.',
+        ),
+      );
+      expect(files.content, written);
+      await _build(files, {
+        'application-web.properties': 'spring.flutter.app.title=Shop\n',
+      });
+      expect(files.content, isNull);
+    });
+  });
+
   test('an unknown property is a warning', () async {
     final files = _Files();
     final logs = await _build(files, {

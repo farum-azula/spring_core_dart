@@ -1,7 +1,8 @@
 import 'package:spring_core_dart/core.dart'
     show ChronoUnit, ConversionException, DurationStyle, PropertyResolver;
+import 'package:spring_core_dart_generator/src/flutter/web_headers_file.dart';
 
-/// The app's `web/_headers` (the headers file of Cloudflare Pages; its
+/// The rules of the app's `web/_headers` ([WebHeadersFile]; its
 /// `! Cache-Control` lines are Cloudflare's) from Spring Boot's
 /// `spring.web.resources.cache.cachecontrol.*`: how long browsers keep the
 /// files of a Flutter web build.
@@ -17,31 +18,20 @@ import 'package:spring_core_dart/core.dart'
 /// either asked for everything again (every open downloaded all the
 /// images) or kept an old build.
 ///
-/// The rules go between [start] and [end]; the rest of the file is the
-/// app's own and kept as it is. The host applies every rule whose path
-/// matches, in order, and `! Cache-Control` takes off what an earlier rule
-/// set: the block's rules have the last word over the app's rules before
-/// it, and an app's rule after it has the last word over them.
+/// Each rule takes off what the rules before it set (`! Cache-Control`),
+/// so of the rules that match a file the last one has the last word: `/*`
+/// first, then `/assets/*`, then the assets that change
+/// ([HeadersRule.level]). [WebHeadersFile] writes them into the app's own
+/// rules of these patterns, and into a block where the app has none.
 ///
 /// Spring has no counterpart: a Spring Boot server sends the header itself.
 abstract final class WebCacheHeaders {
   /// The keys the header is made from, as Spring Boot names them.
   static const prefix = 'spring.web.resources.cache.cachecontrol';
 
-  /// The headers file, below the app's directory.
-  static const path = 'web/_headers';
-
-  /// Where the block starts.
-  static const start = '# spring:cache:start';
-
-  /// Where it ends.
-  static const end = '# spring:cache:end';
-
-  /// The block's first line after [start], so a reader knows where its
-  /// rules come from.
-  static const comment =
-      '# Generated from $prefix.* on every build: change the configuration, '
-      'not these lines.';
+  /// Where the lines of the rules come from, as the file's comment names
+  /// it.
+  static const source = '$prefix.*';
 
   /// The assets of a Flutter web build that have no hash in their names
   /// and change with every build, asked again as the page is: the asset
@@ -134,79 +124,21 @@ abstract final class WebCacheHeaders {
     return directives.isEmpty ? null : directives.join(', ');
   }
 
-  /// The block for the assets' [cacheControl]: everything `no-cache`, the
+  /// The rules of the assets' [cacheControl]: everything `no-cache`, the
   /// assets [cacheControl], the [changingAssets] `no-cache` again.
-  static String block(String cacheControl) {
-    String rule(String path, String value) =>
-        '$path\n  ! Cache-Control\n  Cache-Control: $value\n';
+  static List<HeadersRule> rules(String cacheControl) {
+    HeadersRule rule(String path, String value, int level) => HeadersRule(
+      path,
+      [
+        (text: '! Cache-Control', source: source),
+        (text: 'Cache-Control: $value', source: source),
+      ],
+      level: level,
+    );
     return [
-      '$start\n',
-      '$comment\n',
-      rule('/*', 'no-cache'),
-      rule('/assets/*', cacheControl),
-      for (final asset in changingAssets) rule(asset, 'no-cache'),
-      end,
-    ].join();
-  }
-
-  static final _block = RegExp(
-    '^${RegExp.escape(start)}\\r?\$[\\s\\S]*?^${RegExp.escape(end)}\\r?\$',
-    multiLine: true,
-  );
-
-  // The block with the empty line before it and its line break.
-  static final _blockLines = RegExp(
-    '(?:^\\r?\\n)?${_block.pattern}\\n?',
-    multiLine: true,
-  );
-
-  /// [headers] (the file's text, `null` when there is none) with the block
-  /// of [cacheControl] where it is, or after the app's rules when it has
-  /// none; without the block when [cacheControl] is `null`. The rest of the
-  /// file is kept as it is. An empty text when the block was all the file
-  /// had, so the file need not be there.
-  static String apply(String? headers, String? cacheControl) {
-    final text = headers ?? '';
-    if (cacheControl == null) {
-      if (!_block.hasMatch(text)) {
-        return text;
-      }
-      final rest = _without(text);
-      return rest.trim().isEmpty ? '' : rest;
-    }
-    final written = block(cacheControl);
-    final match = _block.firstMatch(text);
-    if (match != null) {
-      return text.substring(0, match.start) +
-          written +
-          _without(text.substring(match.end));
-    }
-    if (text.trim().isEmpty) {
-      return '$written\n';
-    }
-    final gap = text.endsWith('\n\n')
-        ? ''
-        : text.endsWith('\n')
-        ? '\n'
-        : '\n\n';
-    return '$text$gap$written\n';
-  }
-
-  // [text] without its blocks; a block at the top takes the empty line
-  // after it, any other the one before it.
-  static String _without(String text) {
-    var result = text;
-    for (
-      var match = _blockLines.firstMatch(result);
-      match != null;
-      match = _blockLines.firstMatch(result)
-    ) {
-      var after = match.end;
-      if (match.start == 0 && result.startsWith('\n', after)) {
-        after++;
-      }
-      result = result.substring(0, match.start) + result.substring(after);
-    }
-    return result;
+      rule('/*', 'no-cache', 0),
+      rule('/assets/*', cacheControl, 1),
+      for (final asset in changingAssets) rule(asset, 'no-cache', 2),
+    ];
   }
 }

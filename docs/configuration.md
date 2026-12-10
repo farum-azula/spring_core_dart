@@ -5093,8 +5093,11 @@ the config (any `.properties`, `.yml` or `.yaml` file of
 names with a file hint, such as `resources:dev.conf[.yaml]` or
 `resources:web.properties[encoding=iso-8859-1]` (a file that is not UTF-8
 is read only that way), its placeholders resolved with their defaults or
-the files' values) sets a `spring.flutter.web.dev-server.*` key or
-`spring.flutter.security.web.mode`. An import whose name only the running
+the files' values) sets a `spring.flutter.web.dev-server.*` key,
+`spring.flutter.security.web.mode`, or a header of the web build
+(`spring.flutter.web.headers.*`, `spring.flutter.web.content-security-policy`,
+[below](#the-headers-of-the-web-build-web_headers)), which the dev server
+sends too. An import whose name only the running
 app knows (`resources:${ENV}.conf[.yaml]`, `ENV` without a default) cannot
 be followed there, so keys that only its file sets do not count. Without
 such a key, the config is not loaded: nothing is written, a file
@@ -5178,13 +5181,13 @@ spring.flutter.web.dev-server.proxy[0].target=http://localhost:8080
 | `spring.flutter.web.dev-server.base-href` | path starting and ending with `/` | `/` | The path the app is served under (`/shop/`) |
 | `spring.flutter.web.dev-server.https.cert-path` | file path | none (HTTP) | The TLS certificate (PEM). With `cert-key-path`, the dev server speaks HTTPS; set both or neither |
 | `spring.flutter.web.dev-server.https.cert-key-path` | file path | none | The certificate's private key (PEM) |
-| `spring.flutter.web.dev-server.headers.<Name>` | string | none | A header added to every response; the map merges across files, the more specific file winning per header |
+| `spring.flutter.web.dev-server.headers.<Name>` | string | the web build's headers | A header added to every response, in place of the web build's header of that name (`spring.flutter.web.headers.<Name>`, sent too); the map merges across files, the more specific file winning per header. An empty value leaves the header out (`Strict-Transport-Security=` keeps a browser from pinning `localhost` to HTTPS) |
 | `spring.flutter.web.dev-server.proxy[n].target` | absolute URL | none | Where requests matching rule `n` are forwarded (`http://localhost:8080`). Required in every rule |
 | `spring.flutter.web.dev-server.proxy[n].prefix` | path | none | Rule `n` matches paths starting with it (`/api/`) |
 | `spring.flutter.web.dev-server.proxy[n].regex` | regular expression | none | Or the paths matching it; each rule sets exactly one of `prefix` and `regex` |
 | `spring.flutter.web.dev-server.proxy[n].replace` | string | the path unchanged | The forwarded path: the matched part replaced, `$1` for the first group |
-| `spring.flutter.web.dev-server.content-security-policy` | string, not empty | none; in spa mode a ready policy (below) | The page's Content Security Policy, sent as the `Content-Security-Policy` header. Setting it and `headers.Content-Security-Policy` both fails the build |
-| `spring.flutter.web.dev-server.content-security-policy-report-only` | `true` / `false` | `false` | Send the policy as `Content-Security-Policy-Report-Only`: violations are reported in the console, nothing is blocked (for development). Any other value fails the build; `FlutterWebProperties` declares the field as text (`String?`), so an editor accepts anything there, but only `true` or `false` works |
+| `spring.flutter.web.dev-server.content-security-policy` | string, not empty | the web build's policy; else, in spa mode, a ready policy (below) | The page's Content Security Policy, sent as the `Content-Security-Policy` header in place of the web build's (`spring.flutter.web.content-security-policy` or its `headers.Content-Security-Policy`), the hashes of the page's scripts added as in `web/_headers`. Setting it and `headers.Content-Security-Policy` both fails the build; `headers.Content-Security-Policy=` (empty) sends no policy in development |
+| `spring.flutter.web.dev-server.content-security-policy-report-only` | `true` / `false` | the web build's `content-security-policy-report-only`, else `false` | Send the policy as `Content-Security-Policy-Report-Only`: violations are reported in the console, nothing is blocked (for development). Any other value fails the build |
 | `spring.flutter.web.dev-server.content-security-policy-connect-src` | list of origins (`https://api.neon.books`, `wss://...`) | none | Origins added to the `connect-src` of spa mode's ready policy (below): the APIs the app calls, a provider's endpoints on other hosts. Setting it with an own policy fails the build; without spa mode it is ignored (a warning) |
 
 The proxy list comes whole from the most specific file that has one, as
@@ -5194,20 +5197,48 @@ and the API share one origin, so a session login works in every browser.
 
 An invalid value fails the build with the key's name; an unknown
 `spring.flutter.web.dev-server.*` key is a warning. Without any of these keys (and
-not in spa mode) no file is written, and a hand-written
-`web_dev_config.yaml` is never changed or deleted: with the keys set as
-well, the build fails and asks to remove one of the two.
+not in spa mode, and without the web build's headers) no file is written,
+and a hand-written `web_dev_config.yaml` is never changed or deleted:
+with these keys set as well, the build fails and asks to remove one of
+the two; the web build's headers alone leave it as it is.
+
+The dev server sends the headers of the web build
+([`web/_headers`](#the-headers-of-the-web-build-web_headers)), so
+development runs under what production sends; each
+`spring.flutter.web.dev-server.*` key above takes the place of the web
+build's key of its name:
+
+```properties
+# application.properties: what the host sends, and flutter run too
+spring.flutter.web.headers.Strict-Transport-Security=max-age=31536000
+spring.flutter.web.headers.X-Frame-Options=DENY
+spring.flutter.web.content-security-policy=default-src 'self'; \
+  script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; \
+  style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; \
+  font-src 'self' https://fonts.gstatic.com; \
+  connect-src 'self' https://www.gstatic.com https://fonts.gstatic.com; \
+  worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'
+# application-web.properties: but not in development
+spring.flutter.web.dev-server.headers.Strict-Transport-Security=
+spring.flutter.web.dev-server.content-security-policy-report-only=true
+# flutter run sends X-Frame-Options: DENY and the policy, report-only
+```
 
 ### The Content Security Policy
 
 A Content Security Policy tells the browser which scripts, styles and
 connections the page may use, so a script injected into it (or loaded
-from a place the app never meant) is refused. The generator sends
-`spring.flutter.web.dev-server.content-security-policy` with every answer of
-`flutter run`, so development runs under the policy production sends.
-An app whose browser logs in by itself
-(`spring.flutter.security.web.mode=spa`) and sets no policy gets this
-one, with the origins its login fetches from in `connect-src`:
+from a place the app never meant) is refused. The build writes
+`spring.flutter.web.content-security-policy` into `web/_headers`, so the
+host sends it with every file
+([below](#the-headers-of-the-web-build-web_headers)), and the generator
+sends it (or `spring.flutter.web.dev-server.content-security-policy` in
+its place) with every answer of `flutter run`, so development runs under
+the policy production sends. Both get the hashes of the scripts the build
+writes into `web/index.html` in `script-src`. An app whose browser logs
+in by itself (`spring.flutter.security.web.mode=spa`) and sets no policy
+gets this one in development, with the origins its login fetches from in
+`connect-src`:
 
 ```text
 default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com;
@@ -5246,34 +5277,36 @@ are added after the providers:
 spring:
   flutter:
     web:
-      content-security-policy-connect-src:
-        - https://api.neon.books
-        - wss://api.neon.books
+      dev-server:
+        content-security-policy-connect-src:
+          - https://api.neon.books
+          - wss://api.neon.books
 ```
 
-Or set the whole policy yourself:
+Or set the whole policy yourself, for the host and the dev server both:
 
 ```properties
 # application-web.properties
-spring.flutter.web.dev-server.content-security-policy=default-src 'self'; \
+spring.flutter.web.content-security-policy=default-src 'self'; \
   script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; \
   style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; \
   font-src 'self' https://fonts.gstatic.com; \
   connect-src 'self' https://www.gstatic.com https://fonts.gstatic.com \
   https://id.neon.books https://api.neon.books; \
-  object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  worker-src 'self' blob:; object-src 'none'; base-uri 'self'; \
+  frame-ancestors 'none'
 ```
 
-The dev server is not production: send the same policy from the web
-server or CDN that serves `build/web` (the `Content-Security-Policy`
-header of `index.html`), and build with `flutter build web --csp` (no
-dynamically generated code). Where the host sets no headers, a
-`<meta http-equiv="Content-Security-Policy" content="...">` in
-`web/index.html` works as a fallback, except for `frame-ancestors`,
-which browsers ignore in a `<meta>`. Hot reload evaluates code in debug
-runs, which the policy forbids: use
-`content-security-policy-report-only=true` in a development profile when
-it gets in the way.
+`web/_headers` is the headers file of Cloudflare Pages. Another host
+needs the same policy from the web server or CDN that serves `build/web`
+(the `Content-Security-Policy` header of `index.html`). Build with
+`flutter build web --csp` (no dynamically generated code). Where the host
+sets no headers, a `<meta http-equiv="Content-Security-Policy"
+content="...">` in `web/index.html` works as a fallback, except for
+`frame-ancestors`, which browsers ignore in a `<meta>`. Hot reload
+evaluates code in debug runs, which the policy forbids: set
+`spring.flutter.web.dev-server.content-security-policy-report-only=true`
+when it gets in the way.
 
 ### The page in apps' own browsers
 
@@ -5899,16 +5932,43 @@ spring.flutter.navigation.languages=en,ja
   `llms-full.txt` stay in the default language; the `.md` copy of a
   translation is at `/ja/<path>.md`.
 
-### The browser cache of the web build: `web/_headers`
+### The headers of the web build: `web/_headers`
 
-The generator reads Spring Boot's keys
-`spring.web.resources.cache.cachecontrol.*` (the same as the web server's,
-section 18) at build time and writes the app's `web/_headers`, the headers
-file of Cloudflare Pages, which `flutter build web` copies into the build.
+The generator writes the app's `web/_headers`, the headers file of
+Cloudflare Pages, which `flutter build web` copies into the build, from
+keys it reads at build time as the app reads its config in a browser
+(`application.*`, then `application-web.*` and the profiles named there):
+the headers of every file (`spring.flutter.web.headers.*`), the page's
+Content Security Policy (`spring.flutter.web.content-security-policy`)
+and Spring Boot's browser cache keys
+(`spring.web.resources.cache.cachecontrol.*`, the same as the web
+server's, section 18). Nothing is written while none of them is set, and
+nothing of them is in the app: they are read at build time only. The dev
+server of `flutter run` sends the headers and the policy too
+([above](#the-web-dev-server)).
+
+<table>
+<tr><th>YAML</th><th>.properties</th></tr>
+<tr><td>
 
 ```yaml
 # lib/resources/application-web.yml
 spring:
+  flutter:
+    web:
+      headers:
+        Strict-Transport-Security: max-age=31536000; includeSubDomains
+        X-Content-Type-Options: nosniff
+        Referrer-Policy: strict-origin-when-cross-origin
+      content-security-policy: >-
+        default-src 'self';
+        script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com;
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: blob:;
+        font-src 'self' https://fonts.gstatic.com;
+        connect-src 'self' https://www.gstatic.com https://fonts.gstatic.com;
+        worker-src 'self' blob:;
+        object-src 'none'; base-uri 'self'; frame-ancestors 'none'
   web:
     resources:
       cache:
@@ -5917,25 +5977,151 @@ spring:
           cache-public: true
 ```
 
+</td><td>
+
+```properties
+# lib/resources/application-web.properties
+spring.flutter.web.headers.Strict-Transport-Security=max-age=31536000; includeSubDomains
+spring.flutter.web.headers.X-Content-Type-Options=nosniff
+spring.flutter.web.headers.Referrer-Policy=strict-origin-when-cross-origin
+spring.flutter.web.content-security-policy=default-src 'self'; \
+  script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; \
+  style-src 'self' 'unsafe-inline'; \
+  img-src 'self' data: blob:; \
+  font-src 'self' https://fonts.gstatic.com; \
+  connect-src 'self' https://www.gstatic.com https://fonts.gstatic.com; \
+  worker-src 'self' blob:; \
+  object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+spring.web.resources.cache.cachecontrol.max-age=30d
+spring.web.resources.cache.cachecontrol.cache-public=true
+```
+
+</td></tr>
+</table>
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `spring.flutter.web.headers.<Name>` | string | none | A header sent with every file (the rule of `/*`). The map merges across files, the more specific file winning per header; an empty value leaves the header out; a value on several lines is one line. A name with a character no header name has fails the build |
+| `spring.flutter.web.content-security-policy` | string, not empty | none | The page's Content Security Policy, sent as `Content-Security-Policy` with every file, white space made single spaces, the hashes of the build's scripts added (below). Setting it and `headers.Content-Security-Policy` (or `-Report-Only`) both fails the build |
+| `spring.flutter.web.content-security-policy-report-only` | `true` / `false` | `false` | Send the policy as `Content-Security-Policy-Report-Only`: browsers report what it would block and block nothing, a way to try a policy on the live site first. Any other value fails the build |
+| `spring.web.resources.cache.cachecontrol.*` | as in section 18 | none | The `Cache-Control` of the app's assets (below) |
+
+Cloudflare keeps one rule per path pattern: it reads the file into an
+object keyed by the pattern, so a second rule of `/*` takes the place of
+the first, whose headers are then not sent. Rules of different patterns
+all apply to a file they match, in the order their patterns first appear
+(a header two of them set is sent with both values, unless the later one
+takes it off first: `! Cache-Control`). So the build never writes a rule
+of a pattern the file has: its lines for that pattern go into the app's
+own rule, after the rule's last header, between
+`# spring:headers:start` and `# spring:headers:end` (comment lines, which
+Cloudflare skips inside a rule as anywhere else). A rule of a pattern the
+app has none of goes into a block between the same markers: after the
+app's rules of the patterns that match more files and before those that
+match fewer, at the end of the file when none comes after. A file written
+by hand,
+
+```text
+/*
+  X-Frame-Options: DENY
+```
+
+is, after a build with the keys above,
+
+```text
+/*
+  X-Frame-Options: DENY
+  # spring:headers:start
+  # Generated from spring.flutter.web.headers.*, spring.flutter.web.content-security-policy and spring.web.resources.cache.cachecontrol.* on every build: change the configuration, not these lines.
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://www.gstatic.com https://fonts.gstatic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  ! Cache-Control
+  Cache-Control: no-cache
+  # spring:headers:end
+
+# spring:headers:start
+# Generated from spring.web.resources.cache.cachecontrol.* on every build: change the configuration, not these lines.
+/assets/*
+  ! Cache-Control
+  Cache-Control: max-age=2592000, public
+/assets/AssetManifest*
+  ! Cache-Control
+  Cache-Control: no-cache
+/assets/FontManifest.json
+  ! Cache-Control
+  Cache-Control: no-cache
+/assets/NOTICES
+  ! Cache-Control
+  Cache-Control: no-cache
+/assets/*/manifest.json
+  ! Cache-Control
+  Cache-Control: no-cache
+/assets/shaders/*
+  ! Cache-Control
+  Cache-Control: no-cache
+/assets/fonts/MaterialIcons-Regular.otf
+  ! Cache-Control
+  Cache-Control: no-cache
+/assets/packages/cupertino_icons/*
+  ! Cache-Control
+  Cache-Control: no-cache
+/assets/lib/resources/*
+  ! Cache-Control
+  Cache-Control: no-cache
+# spring:headers:end
+```
+
+(the policy as the app above has it: a page loader or another script of
+the build adds its hash to `script-src`). Every build replaces exactly
+the lines between the markers and gives the same bytes for the same file
+and keys; without any key the lines are removed (the file too when
+nothing else is in it). The rest of the file is the app's and stays as
+it is: its rules, comments, blank lines and line breaks (`\r\n` too).
+The build fails, naming the line, and leaves the file as it is when the
+app's rule of a pattern sets a header the build writes there (keep one
+of them), when the app's rules of two of the build's patterns are in the
+wrong order (`/assets/*` above `/*`: the later, more general rule would
+take the place of what the build writes into the other; move it up),
+when one header comes from two keys (`headers.Cache-Control` and the
+cache keys), when a marker has no pair, and when a line is longer than
+the 2000 characters Cloudflare reads. Two rules of one pattern in the
+app's file are a warning: Cloudflare keeps only the last, where the
+first is, and the build writes into the last. The block of 0.11 (between
+`# spring:cache:start` and `# spring:cache:end`, with a second `/*`) is
+replaced by the next build.
+
+The policy allows the scripts the build writes into `web/index.html`
+(the page loader of the theme's splash, the script of
+`spring.flutter.web.page.wasm-allow-list`, the blocks of
+`swipe-to-close: false` and `max-pixel-ratio`, a page part's script such
+as Telegram's): the hash of exactly the text of each
+(`'sha256-...'`) and the origins they load from are added to the
+policy's `script-src`, and to `script-src-elem` when it has one; a
+policy with neither gets a `script-src` made of its `default-src` and
+them. The dev server's policy gets the same sources, from the same code.
+A policy that restricts no script (no `script-src`, no `default-src`) or
+allows none (`'none'`) is left as it is, and a directive that allows
+inline scripts by `'unsafe-inline'` alone gets the origins but no hash,
+which would turn `'unsafe-inline'` off. A policy written as
+`headers.Content-Security-Policy` is written as it is.
+
 A Flutter web build names its files without a hash (`index.html`,
-`main.dart.js`, `main.dart.wasm`, `flutter_bootstrap.js`), so the block
-the build writes between `# spring:cache:start` and `# spring:cache:end`
-gives every path `no-cache`, the keys' `Cache-Control` to `/assets/*`
-(the app's images and fonts; `max-age=2592000, public` above), and
-`no-cache` again to the assets that change with every build:
+`main.dart.js`, `main.dart.wasm`, `flutter_bootstrap.js`), so the cache
+keys give every path `no-cache`, the keys' `Cache-Control` to
+`/assets/*` (the app's images and fonts; `max-age=2592000, public`
+above), and `no-cache` again to the assets that change with every build:
 `/assets/AssetManifest*`, `/assets/FontManifest.json`, `/assets/NOTICES`,
 `/assets/*/manifest.json`, `/assets/shaders/*`, the icon fonts Flutter
 cuts to the icons the app uses (`/assets/fonts/MaterialIcons-Regular.otf`,
 `/assets/packages/cupertino_icons/*`) and the app's resources read at run
 time (`/assets/lib/resources/*`: Markdown pages, messages, a search
-index). Each rule first takes off the earlier rules' header
+index). Each of these rules first takes off the earlier rules' header
 (`! Cache-Control`, Cloudflare's syntax), so the last rule that matches
-wins. The app's own rules before and after the
-block stay as they are; the file is made when missing. Without the keys
-the block is removed (the file too when nothing else is in it); a value
-that cannot be read fails the build and leaves the file as it is.
-`spring.web.resources.cache.period` and `use-last-modified` are the
-server's alone.
+wins. A value that cannot be read fails the build and leaves the file as
+it is. `spring.web.resources.cache.period` and `use-last-modified` are
+the server's alone.
 
 On a domain of its own the site is behind the zone's cache settings,
 which come after the file: with Caching → Configuration → Browser Cache

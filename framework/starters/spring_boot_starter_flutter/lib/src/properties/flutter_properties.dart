@@ -816,9 +816,14 @@ final class DesktopWindowProperties {
 ///
 /// Nothing reads it at run time: the generator reads these keys from the
 /// configuration files at build time and writes `web_dev_config.yaml`. The
-/// class describes them for editors. Before 0.7.1 the keys were directly
-/// under `spring.flutter.web`; such a key now fails the build with its new
-/// name.
+/// class describes them for editors. The dev server sends the headers of
+/// the web build too (`spring.flutter.web.headers.*`,
+/// `spring.flutter.web.content-security-policy`); a key of its own takes
+/// the place of the production key of its name. Before 0.7.1 the keys
+/// were directly under `spring.flutter.web`; such a key now fails the
+/// build with its new name, except `headers.*`,
+/// `content-security-policy` and `content-security-policy-report-only`,
+/// now the web build's own keys.
 @ConfigurationProperties('spring.flutter.web.dev-server')
 final class FlutterWebProperties {
   /// Settings with these values; all unset by default.
@@ -859,16 +864,20 @@ final class FlutterWebProperties {
   /// TLS for the web dev server.
   final FlutterWebHttps? https;
 
-  /// A header added to every response of the web dev server.
+  /// A header added to every response of the web dev server, in place of
+  /// the web build's header of that name
+  /// (`spring.flutter.web.headers.<Name>`); an empty value leaves it out.
   final Map<String, String>? headers;
 
-  /// The Content-Security-Policy header of the web dev server.
+  /// The Content-Security-Policy header of the web dev server, in place of
+  /// the web build's policy (`spring.flutter.web.content-security-policy`).
   final String? contentSecurityPolicy;
 
-  /// Whether `content-security-policy` is sent as
-  /// `Content-Security-Policy-Report-Only`: the browser reports what the
-  /// policy would block and blocks nothing. `false` (the default) enforces
-  /// it.
+  /// Whether the policy is sent as `Content-Security-Policy-Report-Only`:
+  /// the browser reports what the policy would block and blocks nothing.
+  /// Default: the web build's
+  /// `spring.flutter.web.content-security-policy-report-only`, else
+  /// `false` (enforced).
   final bool? contentSecurityPolicyReportOnly;
 
   /// Origins added to the `connect-src` of spa mode's ready policy: the APIs
@@ -1021,12 +1030,13 @@ final class FlutterWebSeoProperties {
 /// `spring.web.resources.cache.cachecontrol.*`.
 ///
 /// Nothing reads it at run time: the generator reads these keys from the
-/// configuration files at build time and writes a block of rules into the
-/// app's `web/_headers` (Cloudflare Pages): `no-cache` for the files without
-/// a hash in their names, the `Cache-Control` these keys build for the
-/// app's images and fonts (`/assets/*`). The class describes them for
-/// editors; a server of `spring_boot_starter_web` reads the same keys for
-/// its static resources.
+/// configuration files at build time and writes rules into the app's
+/// `web/_headers` (Cloudflare Pages), inside the app's own rule of a
+/// pattern when it has one: `no-cache` for the files without a hash in
+/// their names, the `Cache-Control` these keys build for the app's images
+/// and fonts (`/assets/*`). The class describes them for editors; a server
+/// of `spring_boot_starter_web` reads the same keys for its static
+/// resources.
 @ConfigurationProperties('spring.web.resources.cache.cachecontrol')
 final class FlutterWebCacheControlProperties {
   /// Settings with these values; all unset by default.

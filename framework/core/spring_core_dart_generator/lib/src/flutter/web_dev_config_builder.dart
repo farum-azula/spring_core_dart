@@ -7,14 +7,8 @@ import 'package:spring_core_dart/core.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
-import 'package:spring_core_dart_generator/src/flutter/spring_key_files.dart';
-import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
-import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
-import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
-import 'package:spring_core_dart_generator/src/flutter/web_page_loader.dart';
-import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
-import 'package:spring_core_dart_generator/src/flutter/web_wasm_allow_list.dart';
-import 'package:spring_core_dart_generator/src/packages.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_headers.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_page_scripts.dart';
 
 /// Writes the Flutter web dev server's `web_dev_config.yaml` from the
 /// `spring.flutter.web.*` properties in `lib/resources/`.
@@ -102,14 +96,25 @@ import 'package:spring_core_dart_generator/src/packages.dart';
 ///       target: "http://localhost:8080"
 /// ```
 ///
-/// `spring.flutter.web.dev-server.content-security-policy` adds the page's
-/// Content
-/// Security Policy to the dev server's answers (the
-/// `Content-Security-Policy` header, or `Content-Security-Policy-Report-Only`
-/// with `content-security-policy-report-only=true`), so development runs
-/// under the policy production sends. An app whose browser logs in by
-/// itself (`spring.flutter.security.web.mode=spa`) gets a ready policy
-/// when it sets none ([WebDevServerSettings.spaContentSecurityPolicy]):
+/// The dev server sends the headers production sends, those the build
+/// writes into `web/_headers` from `spring.flutter.web.headers.<Name>` and
+/// `spring.flutter.web.content-security-policy` ([WebHeaders]), so
+/// development runs under them. A `spring.flutter.web.dev-server.*` key
+/// takes the place of the production key of its name:
+/// `dev-server.headers.<Name>` of that header (an empty value leaves it
+/// out), `dev-server.content-security-policy` (or a policy in
+/// `dev-server.headers.Content-Security-Policy`) of the production policy,
+/// `dev-server.content-security-policy-report-only` of the production
+/// one. A policy of a `content-security-policy` key allows the scripts the
+/// build writes into the page ([ContentSecurityPolicy.allowScripts]), the
+/// same as in `web/_headers`; one written as a header is sent as written.
+/// `content-security-policy-report-only=true` sends the policy as
+/// `Content-Security-Policy-Report-Only`. Production's keys alone write no
+/// file over a hand-written `web_dev_config.yaml`.
+///
+/// An app whose browser logs in by itself
+/// (`spring.flutter.security.web.mode=spa`) gets a ready policy when
+/// neither gives one ([WebDevServerSettings.spaContentSecurityPolicy]):
 /// its scripts and Flutter's only, no `eval`, connections to its own
 /// origin, Flutter's CDN, the endpoints its login fetches that are known
 /// at build time and the origins of
@@ -125,7 +130,8 @@ import 'package:spring_core_dart_generator/src/packages.dart';
 /// - properties set and a hand-written file: a build error asks to remove
 ///   one of them, the file is left alone;
 /// - no properties and a generated file: the file is deleted;
-/// - no properties and a hand-written file: nothing happens;
+/// - no properties, or only production's headers, and a hand-written
+///   file: nothing happens;
 /// - invalid properties: a build error names the property, the file is
 ///   left as it is;
 /// - a config file the app reads that does not parse, with a property set
@@ -166,7 +172,9 @@ final class WebDevConfigBuilder implements Builder {
       '# Written by spring_core_dart_generator from the\n'
       '# spring.flutter.web.dev-server.* properties in lib/resources/\n'
       '# (application.yaml, application-web.yaml,\n'
-      '# ...). Change those properties instead: this file is rewritten on\n'
+      '# ...), with the headers production sends\n'
+      '# (spring.flutter.web.headers.*, .content-security-policy).\n'
+      '# Change those properties instead: this file is rewritten on\n'
       '# every build, and deleted when the properties are removed.\n'
       '# The Flutter tool reads it when it runs the web version\n'
       '# (flutter run -d chrome / -d web-server); --web-port and the other\n'
@@ -203,8 +211,9 @@ final class WebDevConfigBuilder implements Builder {
       settings = WebDevServerSettings.read(
         texts,
         generated: generated,
+        handWritten: existing != null && !generated,
         binary: binary,
-        scriptHashes: await _pageLoaderHashes(buildStep, texts),
+        scriptHashes: await WebPageScripts.sources(buildStep, texts),
       );
     } on BuildConfigException catch (e) {
       log.severe('$e\n$fileName is left as it is.');
@@ -213,7 +222,10 @@ final class WebDevConfigBuilder implements Builder {
     if (settings == null) {
       if (generated) {
         await _files.delete(buildStep, package);
-        log.info('Deleted $fileName: no $prefix.* property is set any more.');
+        log.info(
+          'Deleted $fileName: no property it is written from is set any '
+          'more.',
+        );
       }
       return;
     }
@@ -234,71 +246,6 @@ final class WebDevConfigBuilder implements Builder {
       await _files.write(buildStep, package, content);
     }
   }
-}
-
-// The hashes of the scripts the build writes into web/index.html, so the
-// policy of spa mode lets them run: the page loader's when the app has a
-// splash (or the script of `wasm-allow-list` without one), the swipe
-// block's with `spring.flutter.web.page.swipe-to-close:
-// false` (or a page part that keeps the page open), the pixel ratio
-// block's with `max-pixel-ratio`, and what the packages' page parts need
-// (Telegram's script and its early script).
-Future<List<String>> _pageLoaderHashes(
-  BuildStep buildStep,
-  Map<String, String> texts,
-) async {
-  if (!await SpringKeyFiles.usesFlutterStarter(buildStep)) {
-    return const [];
-  }
-  final diagnostics = KeysDiagnostics();
-  final set = ThemeSet.read(
-    SpringKeyFiles.readProperties(
-      await SpringKeyFiles.withImports(buildStep, texts),
-      diagnostics,
-    ),
-    diagnostics,
-  );
-  String? page(String key) {
-    try {
-      final value = readPlatformEnvironment(
-        texts,
-        profiles: const ['web'],
-      ).getProperty('spring.flutter.web.page.$key')?.trim();
-      return value == null || value.isEmpty ? null : value.toLowerCase();
-    } on Exception {
-      return null; // the config's own reading reports it
-    }
-  }
-
-  final max = double.tryParse(page('max-pixel-ratio') ?? '');
-  Map<String, bool>? wasmAllowList;
-  try {
-    wasmAllowList = WasmAllowList.read(
-      readPlatformEnvironment(texts, profiles: const ['web']),
-      problem: (_) {}, // the page loader's builder reports it
-    );
-  } on Exception {
-    wasmAllowList = null;
-  }
-  Environment? environment;
-  try {
-    environment = readPlatformEnvironment(texts, profiles: const ['web']);
-  } on Exception {
-    environment = null;
-  }
-  final parts = await WebPageParts.of(buildStep, environment, webPageParts);
-  final keepsPageOpen = parts.any((p) => p.block?.keepsPageOpen ?? false);
-  return {
-    for (final (part: _, :block) in parts) ...?block?.scriptSources,
-    if (set != null && WebPageLoader.hasSplash(set))
-      WebPageHead.hashOf(WebPageLoader.scriptFor(wasmAllowList: wasmAllowList))
-    else if (wasmAllowList != null)
-      WebPageHead.hashOf(WebPageLoader.wasmScript(wasmAllowList)),
-    if (page('swipe-to-close') == 'false' || keepsPageOpen)
-      WebPageHead.hashOf(WebPageHead.swipeScript),
-    if (max != null && max >= 1)
-      WebPageHead.hashOf(WebPageHead.pixelRatioScript(max)),
-  }.toList();
 }
 
 /// Reads, writes and deletes the `web_dev_config.yaml` of a package for
@@ -496,11 +443,12 @@ final class WebDevServerSettings {
   /// (PEM).
   final String? certKeyPath;
 
-  /// `spring.flutter.web.dev-server.headers.<Name>=<value>`: headers added to
-  /// every
-  /// response of the dev server, with the Content Security Policy of
-  /// `spring.flutter.web.dev-server.content-security-policy` (or the spa
-  /// mode's).
+  /// The headers added to every response of the dev server: production's
+  /// (`spring.flutter.web.headers.<Name>`) under those of
+  /// `spring.flutter.web.dev-server.headers.<Name>`, with the Content
+  /// Security Policy of
+  /// `spring.flutter.web.dev-server.content-security-policy`, else
+  /// production's, else the spa mode's.
   final Map<String, String> headers;
 
   /// `spring.flutter.web.dev-server.proxy[n].*`: requests forwarded to other
@@ -536,14 +484,22 @@ final class WebDevServerSettings {
   /// whose `spring.config.activate.*` guard has one is skipped), with a
   /// warning.
   ///
-  /// [scriptHashes] are `'sha256-...'` sources the policy of spa mode
-  /// allows in `script-src`: the page loader's script.
+  /// The keys of production's headers (`spring.flutter.web.headers.*`,
+  /// `.content-security-policy`) count too, as the dev server sends those
+  /// headers, unless [handWritten] tells that the package has a
+  /// `web_dev_config.yaml` this builder did not write: they alone then
+  /// give nothing to write, the file being the app's.
+  ///
+  /// [scriptHashes] are the `'sha256-...'` sources of the scripts the
+  /// build writes into the page ([WebPageScripts.sources]), which a policy
+  /// of a `content-security-policy` key and that of spa mode allow.
   ///
   /// Throws [BuildConfigException] for an invalid value and for a config
   /// file that does not parse or cannot be read.
   static WebDevServerSettings? read(
     Map<String, String> files, {
     bool generated = false,
+    bool handWritten = false,
     Map<String, Uint8List> binary = const {},
     Iterable<String> scriptHashes = const [],
   }) {
@@ -557,7 +513,9 @@ final class WebDevServerSettings {
         'spring.flutter.web.dev-server.$rest.',
       );
     }
-    if (!config.setsWebKeys && !(generated && config.unparsed.isNotEmpty)) {
+    final productionHeaders = config.setsWebHeaders && !handWritten;
+    final sets = config.setsWebKeys || productionHeaders;
+    if (!sets && !(generated && config.unparsed.isNotEmpty)) {
       return null;
     }
     final reading = BuildConfigReading(files, binary, config);
@@ -565,7 +523,7 @@ final class WebDevServerSettings {
     try {
       environment = reading.read();
     } on BuildConfigException {
-      if (config.setsWebKeys || reading.unparsed) {
+      if (sets || reading.unparsed) {
         rethrow;
       }
       log.fine(
@@ -576,13 +534,17 @@ final class WebDevServerSettings {
       );
       return null;
     }
-    if (!config.setsWebKeys) {
+    if (!sets) {
       // Read only for the file that does not parse, which the app does
       // not read: nothing to write.
       return null;
     }
     reading.warnings.forEach(log.warning);
-    final settings = _Reader(environment, scriptHashes).read();
+    final settings = _Reader(
+      environment,
+      scriptHashes,
+      productionHeaders: productionHeaders,
+    ).read();
     // Only an app with something to write hears of a required import a
     // browser cannot read.
     final unreadable = reading.unreadable;
@@ -657,39 +619,36 @@ final class WebDevServerSettings {
 // Reads the settings from an environment the config files were loaded
 // into, sources in precedence order.
 final class _Reader {
-  _Reader(this._environment, this._scriptHashes);
+  _Reader(
+    this._environment,
+    this._scriptHashes, {
+    required this.productionHeaders,
+  });
 
   final StandardEnvironment _environment;
 
   // Hashes of the inline scripts the app's page has (the page loader),
-  // which the policy of spa mode allows.
+  // which the policies allow.
   final Iterable<String> _scriptHashes;
 
-  static final _web = ConfigurationPropertyName.of(WebDevConfigBuilder.prefix);
+  // Whether production's headers count (see WebDevServerSettings.read).
+  final bool productionHeaders;
 
   static const _proxyFields = {'target', 'prefix', 'regex', 'replace'};
 
-  // Each config source with its property names below spring.flutter.web.
-  late final List<
-    (EnumerablePropertySource<Object>, Map<ConfigurationPropertyName, String>)
-  >
-  _sources = [
-    for (final source in _environment.propertySources)
-      if (source is EnumerablePropertySource<Object> &&
-          source is! ConfigurationPropertySourcesPropertySource)
-        (
-          source,
-          {
-            for (final MapEntry(key: name, value: keys)
-                in ConfigurationPropertySources.propertyNames(source).entries)
-              if (_web.isAncestorOf(name) && keys.isNotEmpty) name: keys.first,
-          },
-        ),
-  ];
+  // The keys of the dev server, and of production's headers.
+  late final _keys = WebHeaderKeys(_environment, WebDevConfigBuilder.prefix);
+  late final _production = WebHeaderKeys(_environment, WebHeaders.prefix);
+
+  // Each config source with its property names below
+  // spring.flutter.web.dev-server.
+  late final List<WebKeySource> _sources = _keys.sources;
 
   WebDevServerSettings? read() {
     final spa = _spaMode();
-    if (!spa && _sources.every((source) => source.$2.isEmpty)) {
+    if (!spa &&
+        _sources.every((source) => source.$2.isEmpty) &&
+        !(productionHeaders && _production.isSet)) {
       return null;
     }
     _warnUnknown();
@@ -708,7 +667,7 @@ final class _Reader {
       baseHref: _baseHref(),
       certPath: certPath,
       certKeyPath: certKeyPath,
-      headers: _withContentSecurityPolicy(_headers(), spa: spa),
+      headers: _headers(spa: spa),
       proxy: _proxy(),
     );
     if (settings.host == null &&
@@ -722,37 +681,15 @@ final class _Reader {
     return settings;
   }
 
-  // The value of [name] (below spring.flutter.web), placeholders resolved,
-  // trimmed; `null` when not set.
-  String? _string(String name) {
-    final full = ConfigurationPropertyName.of(
-      '${WebDevConfigBuilder.prefix}.$name',
-    );
-    for (final (source, _) in _sources) {
-      final value = ConfigurationPropertySources.getProperty(source, full);
-      if (value != null) {
-        return _resolve(full.toString(), value, source);
-      }
-    }
-    return null;
-  }
+  // The value of [name] (below spring.flutter.web.dev-server),
+  // placeholders resolved, trimmed; `null` when not set.
+  String? _string(String name) => _keys.string(name);
 
   String _resolve(
     String name,
     Object value,
     AbstractPropertySource<Object> source,
-  ) {
-    try {
-      return _environment.resolveRequiredPlaceholders('$value').trim();
-    } on Exception catch (e) {
-      throw BuildConfigException(
-        "$name${_origin(source)}: '$value' cannot be resolved at build "
-        'time ($e). The dev server is configured when the app is built, '
-        'so only config files count, not --dart-define or environment '
-        'variables.',
-      );
-    }
-  }
+  ) => _keys.resolve(name, value, source);
 
   // ` (in lib/resources/application-web.yaml)` for a config file source.
   static String _origin(AbstractPropertySource<Object> source) =>
@@ -815,28 +752,6 @@ final class _Reader {
     return baseHref;
   }
 
-  // Map entries merge across sources, the first source winning per name
-  // (header names compared without case, as HTTP does).
-  Map<String, String> _headers() {
-    final headers = <String, String>{};
-    final seen = <String>{};
-    for (final (source, names) in _sources) {
-      for (final MapEntry(key: name, value: key) in names.entries) {
-        if (_field(name) != 'headers' || name.numberOfElements != 6) {
-          continue;
-        }
-        final header = name.getElement(5);
-        if (seen.add(header.toLowerCase())) {
-          final value = source.getProperty(key);
-          if (value != null) {
-            headers[header] = _resolve(key, value, source);
-          }
-        }
-      }
-    }
-    return headers;
-  }
-
   // Whether the browser logs in by itself:
   // spring.flutter.security.web.mode=spa. A placeholder in it is resolved
   // at build time, as in the spring.flutter.web.* values: one only the
@@ -853,52 +768,54 @@ final class _Reader {
     return false;
   }
 
-  // [headers] with the Content Security Policy: the property's, else the
-  // spa mode's default; a policy in headers.<Name> as well is an error.
-  Map<String, String> _withContentSecurityPolicy(
-    Map<String, String> headers, {
-    required bool spa,
-  }) {
-    const enforced = 'Content-Security-Policy';
-    const reportOnly = 'Content-Security-Policy-Report-Only';
-    final policy = _string('content-security-policy');
-    final reportOnlyText = _string('content-security-policy-report-only');
-    final reportOnlyValue = switch (reportOnlyText?.toLowerCase()) {
-      null || 'false' => false,
-      'true' => true,
-      _ => throw BuildConfigException(
-        '${WebDevConfigBuilder.prefix}.content-security-policy-report-only: '
-        "'$reportOnlyText' is not true or false.",
-      ),
+  // The headers the dev server sends: production's under its own, each key
+  // of the dev server in place of the production key of its name (a
+  // header by its name, compared without case as HTTP does; a policy of
+  // the dev server's in place of production's, whichever way either gives
+  // it), then the Content Security Policy of a content-security-policy
+  // key, else the spa mode's default when no header gives one. A header
+  // with an empty value is left out.
+  Map<String, String> _headers({required bool spa}) {
+    final (headers: own, policy: ownPolicy) = _keys.headersAndPolicy();
+    final ownReportOnly = _keys.reportOnly();
+    var production = const <String, String>{};
+    String? productionPolicy;
+    bool? productionReportOnly;
+    if (productionHeaders) {
+      (headers: production, policy: productionPolicy) = _production
+          .headersAndPolicy();
+      productionReportOnly = _production.reportOnly();
+    }
+    final ownGivesPolicy =
+        ownPolicy != null || own.keys.any(ContentSecurityPolicy.isHeader);
+    final ownNames = {for (final name in own.keys) name.toLowerCase()};
+    final headers = {
+      for (final MapEntry(key: name, :value) in production.entries)
+        if (!ownNames.contains(name.toLowerCase()) &&
+            !(ownGivesPolicy && ContentSecurityPolicy.isHeader(name)))
+          name: value,
+      ...own,
     };
-    final existing = headers.keys.where(
-      (name) =>
-          name.toLowerCase() == enforced.toLowerCase() ||
-          name.toLowerCase() == reportOnly.toLowerCase(),
-    );
-    if (policy != null && existing.isNotEmpty) {
-      throw BuildConfigException(
-        '${WebDevConfigBuilder.prefix}.content-security-policy and '
-        '${WebDevConfigBuilder.prefix}.headers.${existing.first} are both '
-        'set: keep one of them.',
-      );
-    }
-    if (policy != null && policy.isEmpty) {
-      throw BuildConfigException(
-        '${WebDevConfigBuilder.prefix}.content-security-policy is empty: '
-        "give the policy, such as default-src 'self'.",
-      );
-    }
+    final policy = ownGivesPolicy ? ownPolicy : productionPolicy;
+    // Where the policy comes from, for a message.
+    final policyKey = switch (headers.keys
+        .where(ContentSecurityPolicy.isHeader)
+        .firstOrNull) {
+      _ when policy != null =>
+        '${ownGivesPolicy ? _keys.prefix : _production.prefix}'
+            '.content-security-policy',
+      final header? =>
+        '${own.containsKey(header) ? _keys.prefix : _production.prefix}'
+            '.headers.$header',
+      null => null,
+    };
     final connectSrc = _connectSrc();
-    if (connectSrc != null && (policy != null || existing.isNotEmpty)) {
-      final own = policy != null
-          ? 'content-security-policy'
-          : 'headers.${existing.first}';
+    if (connectSrc != null && policyKey != null) {
       throw BuildConfigException(
         '${WebDevConfigBuilder.prefix}.content-security-policy-connect-src '
         'adds origins to the ready policy of spa mode, but the app sets its '
-        'own (${WebDevConfigBuilder.prefix}.$own): put the origins into that '
-        "policy's connect-src and remove the property.",
+        "own ($policyKey): put the origins into that policy's connect-src "
+        'and remove the property.',
       );
     }
     if (connectSrc != null && !spa) {
@@ -908,18 +825,23 @@ final class _Reader {
         '(spring.flutter.security.web.mode=spa) only.',
       );
     }
-    final value =
-        policy ??
-        (spa && existing.isEmpty
-            ? WebDevServerSettings.spaContentSecurityPolicy({
-                ..._providerOrigins(),
-                ...?connectSrc,
-              }, scriptHashes: _scriptHashes)
-            : null);
+    final value = policy != null
+        ? ContentSecurityPolicy.allowScripts(policy, _scriptHashes)
+        : spa && policyKey == null
+        ? WebDevServerSettings.spaContentSecurityPolicy({
+            ..._providerOrigins(),
+            ...?connectSrc,
+          }, scriptHashes: _scriptHashes)
+        : null;
+    headers.removeWhere((_, value) => value.isEmpty);
     if (value == null) {
       return headers;
     }
-    return {...headers, reportOnlyValue ? reportOnly : enforced: value};
+    final reportOnly = ownReportOnly ?? productionReportOnly ?? false;
+    return {
+      ...headers,
+      ContentSecurityPolicy.headerFor(reportOnly: reportOnly): value,
+    };
   }
 
   // spring.flutter.web.dev-server.content-security-policy-connect-src: a list

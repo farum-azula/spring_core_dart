@@ -353,8 +353,13 @@ Builder springFlutterDeepLinksBuilder(BuilderOptions options) =>
 /// `web/index.html` it writes the page loader of the `splash` of the active
 /// theme between `<!-- spring:loader:start -->` and
 /// `<!-- spring:loader:end -->`, so the browser shows the app's look from
-/// the first byte; the Flutter splash takes over without a jump. It takes
-/// no options.
+/// the first byte; the Flutter splash takes over without a jump. Into
+/// `web/_headers` (Cloudflare Pages) it writes the headers of
+/// `spring.flutter.web.headers.*` and
+/// `spring.flutter.web.content-security-policy` and the cache rules of
+/// `spring.web.resources.cache.cachecontrol.*`, inside the app's own rule
+/// of a pattern when it has one, between `# spring:headers:start` and
+/// `# spring:headers:end`. It takes no options.
 ///
 /// ```yaml
 /// # lib/resources/application.yaml

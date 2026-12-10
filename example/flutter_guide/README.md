@@ -700,11 +700,13 @@ flutter run -d chrome --dart-define=SPRING_PROFILES_ACTIVE=sso,spa
 - `lib/resources/application-spa.properties`: the mode, the registration
   of Keycloak's public browser client `neon-web` (redirect URI
   `{baseUrl}/`, the page; `dpop=auto`), the post-logout address, and the
-  page's Content Security Policy for a production host. The dev server
-  reads only the files the build sees (`application-web.properties` and
-  profiles named in files), so this run gets no CSP header; name the
-  profile in a file (`spring.profiles.active=sso,spa` in
-  `application-web.properties`) to have `flutter run` send it.
+  page's Content Security Policy
+  (`spring.flutter.web.content-security-policy`). The build reads only
+  the files it sees (`application-web.properties` and profiles named in
+  files), so this run gets no CSP header; name the profile in a file
+  (`spring.profiles.active=sso,spa` in `application-web.properties`) to
+  have the build write the policy into `web/_headers` for a production
+  host and `flutter run` send it.
 - Keycloak's `neon-web` client allows the page's origin
   (`http://localhost:5050`) on its token, user info and revocation
   endpoints (CORS) and the page as redirect and post-logout URI; a

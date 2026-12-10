@@ -8,7 +8,8 @@ import 'package:spring_core_dart/core.dart'
         InsecureConnectionException,
         RemoteAddress,
         RemoteAddressPolicy,
-        RemoteAddresses;
+        RemoteAddresses,
+        StandardEnvironment;
 import 'package:spring_core_dart_generator/src/core/builder/build_download.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
@@ -17,9 +18,12 @@ import 'package:spring_core_dart_generator/src/flutter/spring_key_files.dart';
 import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_cache_headers.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_headers.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_headers_file.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_page_scripts.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_wasm_allow_list.dart';
 import 'package:spring_core_dart_generator/src/packages.dart';
 import 'package:yaml/yaml.dart';
@@ -121,10 +125,14 @@ Future<String?> _fromDependency(BuildStep buildStep, String path) async {
 /// ([WasmAllowList]): the splash's script passes it to Flutter's loader;
 /// without a splash, the block has only a script that does.
 ///
-/// `spring.web.resources.cache.cachecontrol.*` goes into a block of
-/// `web/_headers`, the host's headers file ([WebCacheHeaders]), created
-/// when missing and removed when no key is set; a value it cannot read
-/// fails the build and leaves the file as it is.
+/// The headers of `spring.flutter.web.headers.*` and
+/// `spring.flutter.web.content-security-policy` ([WebHeaders]) and the
+/// cache rules of `spring.web.resources.cache.cachecontrol.*`
+/// ([WebCacheHeaders]) go into `web/_headers`, the host's headers file
+/// ([WebHeadersFile]): into the app's own rule of a pattern when it has
+/// one, else into a block of rules, the file created when missing and the
+/// lines removed when no key is set. A value it cannot use fails the build
+/// and leaves the file as it is.
 ///
 /// It runs for a package that depends on `spring_boot_starter_flutter`,
 /// reads `lib/resources/` as the keys builder does, and never fails a
@@ -288,7 +296,7 @@ final class WebPageLoaderBuilder implements Builder {
             translate: app.translate,
           );
     await _manifest(buildStep, package, app, colors);
-    await _cacheHeaders(buildStep, package, texts);
+    await _headersFile(buildStep, package, texts);
     // Theme errors are the typed keys' to report.
     diagnostics.warnings.forEach(log.warning);
     problems.forEach(log.warning);
@@ -378,50 +386,81 @@ final class WebPageLoaderBuilder implements Builder {
     }
   }
 
-  // web/_headers from spring.web.resources.cache.cachecontrol.* as the app
-  // reads them in a browser.
-  Future<void> _cacheHeaders(
+  // web/_headers from spring.flutter.web.headers.*,
+  // spring.flutter.web.content-security-policy and
+  // spring.web.resources.cache.cachecontrol.* as the app reads them in a
+  // browser; a value it cannot use fails the build and leaves the file as
+  // it is.
+  Future<void> _headersFile(
     BuildStep buildStep,
     String package,
     Map<String, String> texts,
   ) async {
-    var unread = false;
-    final String? cacheControl;
+    const path = WebHeadersFile.path;
+    final StandardEnvironment environment;
     try {
-      cacheControl = WebCacheHeaders.cacheControl(
-        readPlatformEnvironment(texts, profiles: const ['web']),
-        problem: (message) {
-          unread = true;
-          log.severe('The cache headers: $message');
-        },
-      );
+      environment = readPlatformEnvironment(texts, profiles: const ['web']);
     } on Exception {
       return; // the config's own reading reports it
     }
-    if (unread) {
+    final problems = <String>[];
+    // Every problem in one record, as the file stays as it is for all.
+    void fail() => log.severe(
+      [
+        for (final problem in problems) '$path: $problem',
+        '$path is left as it is.',
+      ].join('\n'),
+    );
+
+    final cacheControl = WebCacheHeaders.cacheControl(
+      environment,
+      problem: problems.add,
+    );
+    var headerRules = const <HeadersRule>[];
+    try {
+      headerRules = await WebHeaders.rules(
+        environment,
+        scriptSources: () => WebPageScripts.sources(buildStep, texts),
+      );
+    } on BuildConfigException catch (e) {
+      problems.add(e.message);
+    }
+    if (problems.isNotEmpty) {
+      fail();
       return;
     }
-    const path = WebCacheHeaders.path;
+    final rules = [
+      ...headerRules,
+      if (cacheControl != null) ...WebCacheHeaders.rules(cacheControl),
+    ];
     final headers = await _files.read(buildStep, package, path);
-    final updated = WebCacheHeaders.apply(headers, cacheControl);
+    final updated = WebHeadersFile.apply(
+      headers,
+      rules,
+      problem: problems.add,
+      warning: (message) => log.warning('$path: $message'),
+    );
+    if (updated == null) {
+      fail();
+      return;
+    }
     if (updated == (headers ?? '')) {
       return;
     }
     if (updated.isEmpty) {
       await _files.delete(buildStep, package, path);
       log.info(
-        'Removed $path: it had only the cache headers, and no '
-        '${WebCacheHeaders.prefix}.* is set.',
+        'Removed $path: it had only the lines the build wrote, and the '
+        'configuration has none to write.',
       );
       return;
     }
     await _files.write(buildStep, package, path, updated);
     log.info(
-      cacheControl == null
-          ? 'Removed the cache headers from $path: no '
-                '${WebCacheHeaders.prefix}.* is set.'
-          : 'Wrote the cache headers of ${WebCacheHeaders.prefix}.* into '
-                '$path.',
+      rules.isEmpty
+          ? 'Removed the lines the build wrote from $path: the configuration '
+                'has none to write.'
+          : 'Wrote the headers of the configuration into $path.',
     );
   }
 

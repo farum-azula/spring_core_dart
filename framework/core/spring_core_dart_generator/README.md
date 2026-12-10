@@ -963,6 +963,26 @@ keeping the page open on a swipe down in apps' own browsers). Spa mode's policy 
 (`WebPageHead.hashOf`). The profile files are read after the files without
 one (`application-web.yml` wins over `application.yml`), as in the browser.
 
+The same builder writes `web/_headers`, the headers file of Cloudflare
+Pages, from `spring.flutter.web.headers.<Name>`,
+`spring.flutter.web.content-security-policy` (or
+`content-security-policy-report-only: true`), to which it adds the hashes
+of the page's inline scripts, computed by the same code as the dev server's
+(`WebPageScripts`), and Spring Boot's browser cache keys
+`spring.web.resources.cache.cachecontrol.*` (`WebHeadersFile`,
+`WebHeaders`, `WebCacheHeaders`). The host keeps one rule per path pattern,
+so the builder never writes a second rule of a pattern the file has: its
+lines go into the app's own rule (`/*`, `/assets/*`), between
+`# spring:headers:start` and `# spring:headers:end`, and a pattern the file
+lacks gets a rule of its own between the same markers. The next build
+replaces exactly these lines; without the keys they are removed and the
+file is the app's again. A header the app's rule sets as well, one header
+from two keys, the app's rules of these patterns in another order than
+`/*`, `/assets/*`, markers without their pair or a line over 2000
+characters fail the build and leave the file as it is. See [docs/configuration.md,
+*The headers of the web
+build*](../../../docs/configuration.md#the-headers-of-the-web-build-web_headers).
+
 ## Metadata for editors
 
 For every package with Spring code the generator writes
@@ -1155,7 +1175,7 @@ names; applications do not import it.
 | `springPropertiesBuilder` | the main builder for `lib/` only, in a phase before it, with its options | `spring_properties`: `auto_apply: none` (a hand-written starter turns it on in its `build.yaml` to generate the binding of its typed properties, which its example imports), `build_to: source`, `lib/{{}}.dart` → `lib/spring_gen/{{}}.spring.dart` |
 | `springLogBuilder` | the loggers of `@Log`, no options | `spring_log`: `auto_apply: dependents`, `build_to: source`, `$package$` → `lib/spring_gen/log.spring.dart`, `bin/spring_gen/log.spring.dart`, `test/spring_gen/log.spring.dart`, `example/spring_gen/log.spring.dart` (each only when its directory has `@Log` classes; before the main builder) |
 | `springTestBuilder` | the test builder, no options | `spring_test`: `auto_apply: dependents`, `build_to: source`, `test/<name>_test.dart` → `test/spring_gen/<name>.test.spring.dart` |
-| `springFlutterPageLoaderBuilder` | the page loader builder, no options | `spring_flutter_page_loader`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes `web/index.html` itself) |
+| `springFlutterPageLoaderBuilder` | the page loader builder, no options | `spring_flutter_page_loader`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes `web/index.html` and `web/_headers` itself) |
 | `springFlutterWebBuilder` | the `web_dev_config.yaml` builder, no options | `spring_flutter_web`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes `web_dev_config.yaml` itself) |
 | `springFlutterSeoBuilder` | the site's pages, no options | `spring_flutter_seo`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes the pages into `web/` itself, after `spring_metadata` and `spring_flutter_page_loader`) |
 | `springFlutterDeepLinksBuilder` | the deep links, no options | `spring_flutter_deep_links`: `auto_apply: dependents`, `build_to: source`, `$package$` → no declared output (writes its blocks into `Info.plist`, `Runner.entitlements`, `AndroidManifest.xml` and the domain files itself) |

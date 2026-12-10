@@ -2951,6 +2951,15 @@ const Map<String, String> _$dartDefines = {
     'SPRING_FLUTTER_SPLASH_YIELDFRAMES': String.fromEnvironment(
       'SPRING_FLUTTER_SPLASH_YIELDFRAMES',
     ),
+  if (bool.hasEnvironment('SPRING_FLUTTER_WEB_CONTENTSECURITYPOLICY'))
+    'SPRING_FLUTTER_WEB_CONTENTSECURITYPOLICY': String.fromEnvironment(
+      'SPRING_FLUTTER_WEB_CONTENTSECURITYPOLICY',
+    ),
+  if (bool.hasEnvironment('SPRING_FLUTTER_WEB_CONTENTSECURITYPOLICYREPORTONLY'))
+    'SPRING_FLUTTER_WEB_CONTENTSECURITYPOLICYREPORTONLY':
+        String.fromEnvironment(
+          'SPRING_FLUTTER_WEB_CONTENTSECURITYPOLICYREPORTONLY',
+        ),
   if (bool.hasEnvironment('SPRING_FLUTTER_WEB_DEVSERVER_BASEHREF'))
     'SPRING_FLUTTER_WEB_DEVSERVER_BASEHREF': String.fromEnvironment(
       'SPRING_FLUTTER_WEB_DEVSERVER_BASEHREF',
@@ -6543,6 +6552,17 @@ const Map<String, String> _$dartDefines = {
     'spring.flutter.splash.yield-frames': String.fromEnvironment(
       'spring.flutter.splash.yield-frames',
     ),
+  if (bool.hasEnvironment('spring.flutter.web.content-security-policy'))
+    'spring.flutter.web.content-security-policy': String.fromEnvironment(
+      'spring.flutter.web.content-security-policy',
+    ),
+  if (bool.hasEnvironment(
+    'spring.flutter.web.content-security-policy-report-only',
+  ))
+    'spring.flutter.web.content-security-policy-report-only':
+        String.fromEnvironment(
+          'spring.flutter.web.content-security-policy-report-only',
+        ),
   if (bool.hasEnvironment('spring.flutter.web.dev-server.base-href'))
     'spring.flutter.web.dev-server.base-href': String.fromEnvironment(
       'spring.flutter.web.dev-server.base-href',

@@ -591,8 +591,11 @@ with user HTML, `javascript:` URLs, other content on the same origin, and
 browser extensions. Keep those out, and send a Content Security Policy.
 
 **The Content Security Policy.** In spa mode the generator gives
-`flutter run` a ready policy (`spring.flutter.web.dev-server.content-security-policy`
-sets your own; see the
+`flutter run` a ready policy. `spring.flutter.web.content-security-policy`
+sets your own, which the build also writes into `web/_headers` (the
+headers file of Cloudflare Pages) with the hashes of the page's scripts;
+`spring.flutter.web.dev-server.content-security-policy` sets one for
+`flutter run` alone (see the
 [configuration reference](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#the-content-security-policy)):
 
 ```text

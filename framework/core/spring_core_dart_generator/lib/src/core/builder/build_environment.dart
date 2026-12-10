@@ -42,6 +42,16 @@ const webDevServerPrefix = 'spring.flutter.web.dev-server';
 /// The file the Flutter web dev server reads, `web_dev_config.yaml`.
 const webDevConfigFileName = 'web_dev_config.yaml';
 
+/// The keys of `spring.flutter.web` that give the headers of a web build,
+/// in the relaxed form: `headers.<Name>`, `content-security-policy` and
+/// `content-security-policy-report-only`. The build writes them into
+/// `web/_headers`, and the dev server sends them too.
+const webHeadersFields = {
+  'headers',
+  'contentsecuritypolicy',
+  'contentsecuritypolicyreportonly',
+};
+
 /// A property read at build time that cannot be read or is invalid; the
 /// message names it.
 final class BuildConfigException implements Exception {
@@ -231,8 +241,14 @@ final class StaticBuildConfig {
   /// ([webDevServerPrefix]).
   bool setsWebKeys = false;
 
-  /// The keys of `spring.flutter.web.*` that are neither `dev-server` nor
-  /// `seo` (the dev server's keys before 0.7.1), with their files.
+  /// Whether a file sets a header the web build sends
+  /// ([webHeadersFields] of `spring.flutter.web`), which the dev server
+  /// sends too.
+  bool setsWebHeaders = false;
+
+  /// The keys of `spring.flutter.web.*` that are none of `dev-server`,
+  /// `seo`, `page` and [webHeadersFields] (the dev server's keys before
+  /// 0.7.1), with their files.
   final moved = <String, String>{};
 
   /// The files that do not parse.
@@ -322,11 +338,14 @@ final class StaticBuildConfig {
         if (_web.isAncestorOf(name) || name == _spaMode) {
           setsWebKeys = true;
         }
-        // A key of the dev server before it moved under dev-server.
-        if (_flutterWeb.isAncestorOf(name) &&
-            !const {'devserver', 'seo', 'page'}.contains(
-              name.getElement(3, form: ConfigurationPropertyNameForm.uniform),
-            )) {
+        final field = _flutterWeb.isAncestorOf(name)
+            ? name.getElement(3, form: ConfigurationPropertyNameForm.uniform)
+            : null;
+        if (webHeadersFields.contains(field)) {
+          setsWebHeaders = true;
+        } else if (field != null &&
+            !const {'devserver', 'seo', 'page'}.contains(field)) {
+          // A key of the dev server before it moved under dev-server.
           moved.putIfAbsent(keys.first, () => path);
         }
         for (final key in keys) {
