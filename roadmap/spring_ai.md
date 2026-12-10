@@ -203,6 +203,18 @@ before it is built (they were not on 28 November).
 `DecisionDocumentReranker`, `DecisionDocumentFilter`, `DecisionToolIndex`),
 `Evaluator`, `RelevancyEvaluator`, `FactCheckingEvaluator`.
 
+**Planned after 0.12.0 (the owner, 11 December 2026): OpenAI speech over the
+Realtime API.** OpenAI's deprecations page (checked on 10 December 2026)
+shuts down every model of `/v1/audio/speech` (`tts-1`, `tts-1-hd`,
+`gpt-4o-mini-tts`) on 6 January 2027, after which
+`OpenAiAudioSpeechModel` has nothing to call; Google GenAI's speech keeps
+working. OpenAI's voice output stays only in the Realtime API (the
+`gpt-realtime-*` models, a WebSocket session in which the model speaks), so
+a `TextToSpeechModel` on it (one session per call, the audio collected,
+streaming through `stream`) keeps OpenAI speech alive. Check the
+deprecations page again before starting; the docs already carry the
+warning.
+
 ## 9. Providers
 
 Each: an `@HttpExchange` interface, its DTOs (`@JsonNaming`, unknown
