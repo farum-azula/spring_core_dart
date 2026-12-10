@@ -198,8 +198,10 @@ void main() {
       expect(
         problem.message,
         'CaseQueries.bare: @PostgrestQuery puts :title where no value goes: '
-        'an argument is the value after an operator (title=eq.:title), an '
-        'item of a list (id=in.(:ids)), or the limit or the offset',
+        'an argument is the value after an operator (title=eq.:title) or '
+        'after the wildcards of a like or a match (title=ilike.*:q*, '
+        'title=imatch.^:q), an item of a list (id=in.(:ids)), or the limit '
+        'or the offset',
       );
       expect(_underlined(_repository(methods), problem), ':title');
     });
