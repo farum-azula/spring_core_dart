@@ -15,10 +15,13 @@ import 'package:spring_core_dart/src/core/io/resource.dart';
 /// imports need an asynchronous start (`runAsync`, Flutter). A status of
 /// 400 or above fails the read. [exists] cannot ask the server
 /// synchronously and is always `true`; [existsAsync] sends the `HEAD`
-/// request Spring's `exists()` sends, so a 404 means not found. Config
-/// data (`optional:https://...`) and `@PropertySource`
-/// (`ignoreResourceNotFound`) check it before reading. Reading needs
-/// `dart:io`, so it does not work on the web.
+/// request Spring's `exists()` sends: only a 404, a 410 or no answer at
+/// all means not found, and any other error status is left for the read
+/// to report. `@PropertySource` (`ignoreResourceNotFound`) checks it
+/// before reading; config data (`spring.config.import=https://...`) reads
+/// the status with the same request and fails on an error status other
+/// than 404 and 410, `optional:` or not. Reading needs `dart:io`, so it
+/// does not work on the web.
 ///
 /// ```dart
 /// final resource = DefaultResourceLoader()
@@ -45,9 +48,12 @@ class UrlResource extends AbstractResource {
   bool exists() => true;
 
   /// Asks the server whether the resource is there: a `HEAD` request (a
-  /// `GET` when the server rejects `HEAD`) answered below 400, like
-  /// Spring's `exists()`. A 404 or a connection error means it does not
-  /// exist. Always `true` on the web, where reading then fails.
+  /// `GET` when the server rejects `HEAD`), like Spring's `exists()`. A
+  /// 404, a 410 or no answer at all (a connection refused, a host that
+  /// does not resolve) means it does not exist. Any other status means it
+  /// does, an error status too (a 503, a 403): reading it then fails with
+  /// that status, so an outage is never taken for a missing file. Always
+  /// `true` on the web, where reading then fails.
   ///
   /// ```dart
   /// if (await resource.existsAsync()) {

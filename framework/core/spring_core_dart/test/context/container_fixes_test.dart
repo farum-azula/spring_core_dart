@@ -186,9 +186,11 @@ void main() {
     });
   });
 
-  group('URL resources are probed with HEAD (404 is not found)', () {
+  group('URL resources are probed with HEAD (404 and 410 are not found)', () {
     late String base;
     final heads = <String>[];
+    // The body of the 503 answer, which no failure message may contain.
+    const downBody = 'down-body-marker';
 
     setUp(() async {
       heads.clear();
@@ -207,6 +209,12 @@ void main() {
             } else {
               request.response.write('b=2');
             }
+          case '/gone.properties':
+            request.response.statusCode = HttpStatus.gone;
+          case '/down.properties':
+            request.response
+              ..statusCode = HttpStatus.serviceUnavailable
+              ..write(downBody);
           default:
             request.response.statusCode = HttpStatus.notFound;
         }
@@ -228,6 +236,21 @@ void main() {
       expect(
         await UrlResource(Uri.parse('http://127.0.0.1:1/x')).existsAsync(),
         isFalse,
+      );
+      final gone = loader.getResource('$base/gone.properties') as UrlResource;
+      expect(await gone.existsAsync(), isFalse);
+      // Another error status is no missing file: the read reports it.
+      final down = loader.getResource('$base/down.properties') as UrlResource;
+      expect(await down.existsAsync(), isTrue);
+      await expectLater(
+        down.readAsBytes(),
+        throwsA(
+          isA<HttpException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('HTTP 503'), isNot(contains(downBody))),
+          ),
+        ),
       );
     });
 
@@ -286,6 +309,41 @@ void main() {
       await expectLater(
         strict.refreshAsync(),
         throwsA(isA<PropertySourceNotFoundException>()),
+      );
+    });
+
+    test('@PropertySource(ignoreResourceNotFound: true) skips a 410 and '
+        'fails the refresh on a 503, naming the URL and the status', () async {
+      AnnotationConfigApplicationContext context(String location) =>
+          AnnotationConfigApplicationContext([
+            BeanModule(
+              'm',
+              const [],
+              propertySources: [
+                PropertySourceDeclaration([
+                  location,
+                  '$base/app.properties',
+                ], ignoreResourceNotFound: true),
+              ],
+            ),
+          ], environment: StandardEnvironment(systemEnvironment: {}));
+      final gone = context('$base/gone.properties');
+      await gone.refreshAsync();
+      expect(gone.environment.getProperty('from.url'), '1');
+      gone.close();
+      await expectLater(
+        context('$base/down.properties').refreshAsync(),
+        throwsA(
+          isA<HttpException>().having(
+            (e) => '$e',
+            'message',
+            allOf(
+              contains('$base/down.properties'),
+              contains('HTTP 503'),
+              isNot(contains(downBody)),
+            ),
+          ),
+        ),
       );
     });
   });

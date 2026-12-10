@@ -53,11 +53,14 @@ abstract final class FileAccess {
     }
   }
 
-  /// Whether [url] answers: a `HEAD` request (repeated as a `GET` when
-  /// the server rejects `HEAD` with 405 or 501) with a status below 400.
-  /// A connection error counts as "does not exist". Spring's
-  /// `AbstractFileResolvingResource.exists()` checks the same way.
-  static Future<bool> urlExists(Uri url) async {
+  /// The status [url] answers: a `HEAD` request, repeated as a `GET` when
+  /// the server rejects `HEAD` with 405 or 501, redirects followed. The
+  /// body of the answer is drained, never read.
+  ///
+  /// Throws the [IOException] of a server that gives no answer: a
+  /// connection refused or reset, a host that does not resolve, a TLS
+  /// failure, a redirect loop.
+  static Future<int> urlStatus(Uri url) async {
     final client = HttpClient();
     try {
       var response = await (await client.headUrl(url)).close();
@@ -67,11 +70,28 @@ abstract final class FileAccess {
         response = await (await client.getUrl(url)).close();
         await response.drain<void>();
       }
-      return response.statusCode < 400;
-    } on IOException {
-      return false;
+      return response.statusCode;
     } finally {
       client.close();
+    }
+  }
+
+  /// Whether [url] is there to be read: `false` when it answers 404 or 410
+  /// (the two statuses Java's `HttpURLConnection` reads as a missing file)
+  /// or gives no answer at all ([urlStatus] throws); `true` for any other
+  /// status, an error status included, so that the read then fails with
+  /// that status instead of the resource being taken for missing.
+  ///
+  /// Spring's `AbstractFileResolvingResource.exists()` also takes a 404
+  /// and no answer for missing, but another error status only when its
+  /// answer has no body (with a body it exists, and the read fails); here
+  /// the body never decides.
+  static Future<bool> urlExists(Uri url) async {
+    try {
+      final status = await urlStatus(url);
+      return status != HttpStatus.notFound && status != HttpStatus.gone;
+    } on IOException {
+      return false;
     }
   }
 

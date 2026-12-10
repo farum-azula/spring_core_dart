@@ -272,7 +272,10 @@ class PropertySourceProcessor {
   /// that a later [processPropertySource] can use them synchronously.
   ///
   /// Locations whose placeholders cannot be resolved yet, and missing
-  /// resources, are skipped here; [processPropertySource] reports them.
+  /// resources, are skipped here; [processPropertySource] reports them. A
+  /// URL is missing when it answers 404 or 410 or does not answer at all;
+  /// any other error status (a 503, a 403) throws here, naming the URL and
+  /// the status, `ignoreResourceNotFound` or not.
   /// `ConfigurableApplicationContext.refreshAsync` calls it for every
   /// `@PropertySource`, which is why such files need an asynchronous
   /// start.
@@ -298,7 +301,11 @@ class PropertySourceProcessor {
         continue;
       }
       // A URL is asked with a HEAD request first (Spring's
-      // UrlResource.exists()), so a 404 is a missing resource.
+      // UrlResource.exists()): a 404, a 410 or no answer is a missing
+      // resource. Another error status fails the read below, with or
+      // without ignoreResourceNotFound, as Spring's PropertySourceProcessor
+      // skips only a missing file (Java's FileNotFoundException, a 404 or
+      // a 410) and a host it cannot reach.
       if (resource is UrlResource && !await resource.existsAsync()) {
         _missing.add(key);
         continue;

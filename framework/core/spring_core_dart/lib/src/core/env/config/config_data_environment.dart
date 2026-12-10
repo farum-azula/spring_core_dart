@@ -116,6 +116,19 @@ import 'package:spring_core_dart/src/core/log_format.dart';
 ///   ([fileHints]; [PropertySourceLoader.encodingFor] decides whether a
 ///   format uses it: `.properties` does, YAML does not). XML properties
 ///   files (Boot's `application.xml`) are not read.
+/// - An `http:` or `https:` location (a config server, read by
+///   [processAndApply]) is a missing file only when it answers 404 or 410.
+///   Any other status of 400 or above fails with a
+///   [ConfigDataLoadException] naming the location and the status (never
+///   the answer's body), `optional:` or not and for a profile variant too:
+///   a 503 or a 403 for `app-prod.properties` never starts the
+///   application with the values of `app.properties` in its place. A
+///   server that gives no answer at all (a connection refused, a host
+///   that does not resolve, a TLS failure) is skipped, with a warning,
+///   only for a location written with `optional:` (its profile variants
+///   included); a required location fails, and so does each of its
+///   profile variants. `spring.config.on-not-found=ignore` is about
+///   missing files and skips neither.
 /// - `configtree:` locations read a directory tree, one file per property
 ///   ([configTreePrefix]).
 ///
@@ -189,7 +202,14 @@ import 'package:spring_core_dart/src/core/log_format.dart';
 /// is relative to that file; Boot resolves it against the wildcard
 /// pattern (reading it from every subdirectory, and failing on a path with
 /// a directory). A directory location ends with `/`, also on Windows
-/// (Boot also takes `\` there).
+/// (Boot also takes `\` there). A URL location is stricter than in Boot,
+/// whose `UrlResource.exists()` takes an error status without a body, and
+/// a server that gives no answer, for a missing file: Boot then skips a
+/// profile variant, and an `optional:` location, in silence. Here only a
+/// 404 or a 410 is missing, any other error status fails, and a server
+/// that gives no answer fails a profile variant of a required location
+/// too, so that an outage of the config server never starts a `prod`
+/// application on its base file alone.
 class ConfigDataEnvironment {
   /// Creates a loader that will fill [environment]; nothing is read until
   /// [processAndApply] or [processAndApplySync].
@@ -410,20 +430,26 @@ class ConfigDataEnvironment {
     // can only be read asynchronously, it aborts with _NeedsContent; the
     // content is then read into the cache and the whole pass is re-run.
     final cache = <String, String?>{};
+    // The URLs whose server gave no answer, by cache key, with the error:
+    // missing for an `optional:` location only.
+    final unreachable = <String, String>{};
     while (true) {
       try {
-        _apply(_Run(this, cache, allowAsync: true).process());
+        _apply(
+          _Run(
+            this,
+            cache,
+            unreachable: unreachable,
+            allowAsync: true,
+          ).process(),
+        );
         return;
       } on _NeedsContent catch (needed) {
         final resource = needed.resource;
-        // A URL is asked with a HEAD request first, so a 404 is a missing
-        // resource (skipped when optional or a profile variant), like
-        // Boot's UrlResource.exists().
-        final exists = resource is UrlResource
-            ? await resource.existsAsync()
-            : resource.isReadable;
         try {
-          cache[needed.key] = exists
+          cache[needed.key] = resource is UrlResource
+              ? await _readUrl(resource, needed, unreachable)
+              : resource.isReadable
               ? await resource.readAsString(encoding: needed.encoding)
               : null;
         } on FormatException catch (error) {
@@ -435,6 +461,74 @@ class ConfigDataEnvironment {
           );
         }
       }
+    }
+  }
+
+  // The text of the URL config file [resource], or `null` when it is
+  // missing. A HEAD request asks for its status first, as Boot's
+  // UrlResource.exists() does, with stricter rules for an answer that is
+  // not the file:
+  //
+  // - only a 404 or a 410 is a missing file (skipped when optional or a
+  //   profile variant, as any missing file);
+  // - any other status of 400 or above fails, `optional:` or not and for
+  //   a profile variant too: the server is there and does not give the
+  //   file (an outage, a refused authorization), and the start must not
+  //   go on with the base file's values in its place (Boot takes such an
+  //   answer without a body for a missing file);
+  // - a server that gives no answer at all is skipped, with a warning,
+  //   only for a location written with `optional:` (its variants
+  //   included); it fails any other, a profile variant of a required
+  //   location too (Boot skips such a variant as missing), and is
+  //   recorded in [unreachable] for the other places that name the URL.
+  //
+  // The answer's body is never read into a message.
+  static Future<String?> _readUrl(
+    UrlResource resource,
+    _NeedsContent needed,
+    Map<String, String> unreachable,
+  ) async {
+    final location = needed.location;
+    final int status;
+    try {
+      status = await FileAccess.urlStatus(resource.url);
+    } on Exception catch (error) {
+      if (!needed.explicitlyOptional) {
+        throw _Run._unreachable(
+          location,
+          '$error',
+          profileSpecific: needed.profileSpecific,
+        );
+      }
+      unreachable[needed.key] = '$error';
+      _log.warning(
+        'Skipping the optional config data location '
+        '${LogFormatUtils.formatValue(location)}: the server gave no answer '
+        '($error)',
+      );
+      return null;
+    }
+    if (status == 404 || status == 410) {
+      return null;
+    }
+    if (status >= 400) {
+      throw ConfigDataLoadException(
+        location,
+        'the server answered HTTP $status. Only a 404 or a 410 is a missing '
+        "file, which 'optional:' and profile variants may be; any other "
+        'error fails the start',
+      );
+    }
+    try {
+      return await resource.readAsString(encoding: needed.encoding);
+    } on FormatException {
+      rethrow;
+    } on Exception catch (error) {
+      throw ConfigDataLoadException(
+        location,
+        'the server answered HTTP $status, then reading the file failed '
+        '($error)',
+      );
     }
   }
 
@@ -485,21 +579,27 @@ final class _Result {
 
 // Signals that [resource] (the file at [location], read by [loader] and
 // decoded with [encoding]) must be read asynchronously, into the cache
-// under [key], before retrying.
+// under [key], before retrying. [explicitlyOptional] when its location is
+// written with `optional:` (a server that gives no answer is skipped then),
+// [profileSpecific] for a `-{profile}` variant.
 final class _NeedsContent implements Exception {
   _NeedsContent(
     this.resource,
     this.location,
     this.loader,
     this.encoding,
-    this.key,
-  );
+    this.key, {
+    required this.explicitlyOptional,
+    required this.profileSpecific,
+  });
 
   final Resource resource;
   final String location;
   final PropertySourceLoader loader;
   final Encoding encoding;
   final String key;
+  final bool explicitlyOptional;
+  final bool profileSpecific;
 }
 
 // A location value of `spring.config.location`,
@@ -647,11 +747,20 @@ final class _Candidate {
 
 // A single processing pass; re-run after async content arrives.
 final class _Run {
-  _Run(this.owner, this.cache, {required this.allowAsync});
+  _Run(
+    this.owner,
+    this.cache, {
+    required this.allowAsync,
+    this.unreachable = const {},
+  });
 
   final ConfigDataEnvironment owner;
   final Map<String, String?> cache;
   final bool allowAsync;
+  // The cache keys of the URLs whose server gave no answer, with the
+  // error: cached as missing for the `optional:` location that asked,
+  // failing for any other place that names the same URL.
+  final Map<String, String> unreachable;
 
   // Boot's contributor tree below its root: the initial imports, highest
   // precedence first (see [process]).
@@ -1350,7 +1459,11 @@ final class _Run {
     }
     final suffix = profile == null ? '' : '-$profile';
     final variant = profile != null;
-    final ignoreMissing = optional || group.optional || _ignoreNotFound;
+    // Written with `optional:` (the entry or its group): a URL whose server
+    // gives no answer is skipped only then, not for
+    // `spring.config.on-not-found=ignore`, which is about missing files.
+    final explicitlyOptional = optional || group.optional;
+    final ignoreMissing = explicitlyOptional || _ignoreNotFound;
     // The documents a resource of this location loads, marking it found.
     List<_Document>? found(List<_Document>? documents) {
       if (documents != null) {
@@ -1422,6 +1535,7 @@ final class _Run {
                       _loadFile(
                         '$directory$name$suffix.$extension',
                         optional: true,
+                        explicitlyOptional: explicitlyOptional,
                         profileSpecific: variant,
                       ),
                     ),
@@ -1494,6 +1608,7 @@ final class _Run {
                   _loadFile(
                     '$directory${file.substring(slash + 1)}',
                     optional: true,
+                    explicitlyOptional: explicitlyOptional,
                     profileSpecific: variant,
                     extension: hint == null ? null : extension,
                     encoding: encoding,
@@ -1514,6 +1629,7 @@ final class _Run {
               _loadFile(
                 file,
                 optional: ignoreMissing || variant,
+                explicitlyOptional: explicitlyOptional,
                 profileSpecific: variant,
                 extension: hint == null ? null : extension,
                 encoding: encoding,
@@ -1712,10 +1828,13 @@ final class _Run {
   // (and is optional), an empty list if it was already loaded. A missing
   // required one is reported as [reportedAs], the location as written
   // (Boot's ConfigDataResourceNotFoundException.withLocation: the whole
-  // `;` group, relative, its extension hint kept).
+  // `;` group, relative, its extension hint kept). [explicitlyOptional]
+  // when the location is written with `optional:`, the only case where a
+  // URL whose server gives no answer is skipped.
   List<_Document>? _loadFile(
     String location, {
     required bool optional,
+    required bool explicitlyOptional,
     required bool profileSpecific,
     String? extension,
     Encoding? encoding,
@@ -1755,6 +1874,8 @@ final class _Run {
       location,
       loader,
       encoding == null ? loader.encoding : loader.encodingFor(encoding),
+      explicitlyOptional: explicitlyOptional,
+      profileSpecific: profileSpecific,
     );
     if (content == null) {
       if (optional) {
@@ -1820,15 +1941,22 @@ final class _Run {
   // Content of [resource] decoded with [encoding] from the cache or a
   // synchronous read; `null` if it does not exist (or is a directory).
   // Cached by description (and encoding) so a re-run after an async read
-  // does not touch the resource again.
+  // does not touch the resource again. A URL whose server gave no answer
+  // is cached as missing for the `optional:` location that asked for it,
+  // and fails here for any other location that names it.
   String? _read(
     Resource resource,
     String location,
     PropertySourceLoader loader,
-    Encoding encoding,
-  ) {
+    Encoding encoding, {
+    required bool explicitlyOptional,
+    required bool profileSpecific,
+  }) {
     final key = '${encoding.name} ${resource.description}';
     if (cache.containsKey(key)) {
+      if (unreachable[key] case final error? when !explicitlyOptional) {
+        throw _unreachable(location, error, profileSpecific: profileSpecific);
+      }
       return cache[key];
     }
     if (!resource.isReadable) {
@@ -1842,11 +1970,39 @@ final class _Run {
       }
     }
     if (allowAsync) {
-      throw _NeedsContent(resource, location, loader, encoding, key);
+      throw _NeedsContent(
+        resource,
+        location,
+        loader,
+        encoding,
+        key,
+        explicitlyOptional: explicitlyOptional,
+        profileSpecific: profileSpecific,
+      );
     }
     throw ConfigDataLoadException(
       location,
       'the resource can only be read asynchronously; use processAndApply()',
+    );
+  }
+
+  // The failure of the URL [location], not written with `optional:`,
+  // whose server gave no answer ([error]). A profile variant fails as its
+  // location does: skipped, it would leave the base file's values in its
+  // place (Boot skips it, as missing).
+  static ConfigDataLoadException _unreachable(
+    String location,
+    String error, {
+    required bool profileSpecific,
+  }) {
+    final rule = profileSpecific
+        ? 'A profile variant is skipped then only when its location is '
+              "written with 'optional:'; the start does not go on with the "
+              "base file's values in its place"
+        : "Only a location written with 'optional:' is skipped then";
+    return ConfigDataLoadException(
+      location,
+      'the server gave no answer ($error). $rule',
     );
   }
 

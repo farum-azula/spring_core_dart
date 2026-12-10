@@ -824,6 +824,41 @@ an on-profile guard is resolved against the command line and the
 environment first, then the files. An unresolvable placeholder in an
 `optional:` import just skips it.
 
+**URL imports.** An `http:` or `https:` location reads a file from a
+config server; `processAndApply()` reads it (`processAndApplySync()`
+fails on it, as it cannot wait). A `HEAD` request asks for the file first
+(a `GET` when the server rejects `HEAD`):
+
+```properties
+# application.properties
+spring.config.import=https://config.example.com/app.properties,optional:https://config.example.com/local.properties
+```
+
+- Only a 404 or a 410 is a missing file: an `optional:` location and the
+  `-{profile}` variants (`app-prod.properties` when `prod` is active) are
+  skipped, a required location fails with
+  `ConfigDataResourceNotFoundException`.
+- Any other status of 400 or above (a 503, a 401, a 403) fails the start
+  with a `ConfigDataLoadException` naming the location and the status,
+  never the answer's body: `optional:` or not, for a `-{profile}` variant
+  too. A server that answers 403 for a file it does not have (an object
+  store without the permission to list) fails the start this way, for a
+  variant that does not exist too: let it answer 404 instead.
+- A server that gives no answer at all (a connection refused or timed
+  out, a host that does not resolve, a TLS failure) is skipped, with a
+  warning, only for a location written with `optional:` and its
+  `-{profile}` variants. A required location fails the start, and so does
+  each of its variants. `spring.config.on-not-found=ignore` is about
+  missing files and skips neither.
+
+This is stricter than Spring Boot, whose `UrlResource.exists()` takes an
+error answer without a body, and a server that gives no answer, for a
+missing file, so that Boot skips a profile variant then in silence: with
+`prod` active, an outage of the config server starts the application on
+`app.properties` alone, without the production values of
+`app-prod.properties`. Here that start fails; write `optional:` where
+going on without the server is fine.
+
 **Profiles** follow Boot's rules:
 
 - the command line wins over a file's `spring.profiles.active`;
@@ -910,6 +945,11 @@ class MailConfig {}
 - Resources that can only be read asynchronously (Flutter assets behind a
   `ProtocolResolver`) work with `refreshAsync()` / `runAsync`, which read
   them before the modules are loaded.
+- An `http:` or `https:` file is missing (skipped with
+  `ignoreResourceNotFound: true`) when its server answers 404 or 410 or
+  gives no answer at all. Any other error status (a 503, a 403) fails the
+  refresh with an `HttpException` naming the URL and the status, never
+  the answer's body, `ignoreResourceNotFound` or not, as in Spring.
 
 ### Conditions
 
@@ -2790,7 +2830,7 @@ to the `PasswordEncoder` instances of `spring_security_core`.
 | `@Retryable` before method security; every exception retried by default | Method security runs first (a denial is never retried); Dart `Error` subclasses, `NonRetryableException` instances and a call inside a transaction it did not open are never retried; a `Future` is retried when it fails, not only when it throws; a synchronous method cannot pause | A denial or a bug does not get better on a new attempt; Dart's failures are asynchronous; Dart cannot wait without returning |
 | `@EnableResilientMethods` | `spring.resilience.enabled: true` (a build switch) | Without it the build writes no proxy for the annotations |
 | A `ConfigurationCondition` of the `registerBean` phase on a `@Bean` method sees the `@Bean` methods of the configuration classes processed before it | It is decided when its class is read, in the same class order. But `@Bean` methods without a `registerBean`-phase condition (in classes the reader does not decide) register while parsing, so it also sees those of later classes and modules | Only conditional definitions wait for the reader; the others keep the definition order |
-| `UrlResource.exists()` sends a `HEAD` request | `exists()` is `true`; `existsAsync()` sends the `HEAD` request (config data imports, `optional:` and `@PropertySource(ignoreResourceNotFound: true)` use it, so a 404 is a missing file). Reading fails for a status of 400 or above | No synchronous HTTP in Dart |
+| `UrlResource.exists()` sends a `HEAD` request; an error answer without a body, or no answer, is a missing file | `exists()` is `true`; `existsAsync()` sends the `HEAD` request, and only a 404, a 410 or no answer is a missing file (`@PropertySource(ignoreResourceNotFound: true)` uses it). Config data imports read the status the same way and fail on any other status of 400 or above, `optional:` or not, and on no answer unless the location is written with `optional:`, a profile variant too. Reading fails for a status of 400 or above | No synchronous HTTP in Dart; an outage of a config server must not start the application without its files |
 | `SmartFactoryBean.getObject(Class)` | `getObjectForType(Type)`; the extra product types are served once the factory exists | No overloading; no reflection on types not created yet |
 | `@Lookup` methods with arguments (passed to the bean's constructor by `getBean(name, args)`) | Lookup methods take no parameters (build error): inject an `ObjectProvider<T>` or a factory and pass the values yourself | Generated bean definitions resolve the constructor arguments themselves |
 | CGLIB subclass for `@Lookup` methods | A generated subclass in the `.spring.dart` file: the class must be extendable from another library and the methods public. An abstract class may have no abstract members besides its lookup methods (a build error; Spring fails when one is called) | No runtime bytecode generation |

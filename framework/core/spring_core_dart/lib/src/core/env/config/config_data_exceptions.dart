@@ -8,7 +8,9 @@
 /// prefix. Applications meet it as a failed start and fix the location or
 /// add `optional:`; `spring.config.on-not-found=ignore` makes every
 /// location optional. A missing `configtree:` directory fails the same
-/// way.
+/// way. A URL is missing only when it answers 404 or 410; another error
+/// status, or no answer for a location not written with `optional:`, is a
+/// [ConfigDataLoadException].
 ///
 /// ```dart
 /// // application.properties: spring.config.import=file:./missing.properties
@@ -158,7 +160,11 @@ final class InvalidConfigDataPropertyException implements Exception {
 /// `*`), an invalid `spring.config.activate.on-cloud-platform` or
 /// `spring.config.on-not-found` value, and a resource that can only be
 /// read asynchronously (a Flutter asset, a URL) during a synchronous load.
-/// Applications meet it as a failed start and fix the file or location.
+/// A URL fails with it, naming the status, when it answers an error other
+/// than 404 and 410 (a 503, a 401, a 403), `optional:` or not, and when
+/// its server gives no answer unless its location is written with
+/// `optional:`. Applications meet it as a failed start and fix the file or
+/// location.
 ///
 /// ```dart
 /// try {

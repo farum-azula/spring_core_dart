@@ -33,6 +33,10 @@ abstract final class FileAccess {
   static Future<Uint8List> readUrl(Uri url) async =>
       throw UnsupportedError('Reading URLs is not supported');
 
+  /// Completes with an [UnsupportedError], as reading does.
+  static Future<int> urlStatus(Uri url) async =>
+      throw UnsupportedError('Reading URLs is not supported');
+
   /// Always `true`, so that the following read fails with a clear "URLs
   /// are not supported" error instead of a misleading "not found".
   static Future<bool> urlExists(Uri url) async => true;
