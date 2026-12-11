@@ -110,3 +110,21 @@ message. The docs say that a getter on a prototype bean gives a new
 instance at each read (`reports.clock == reports.clock` is false), as the
 method does; a deliberate departure from Spring (getters are Dart's form).
 Misuse tests, the language server and the docs updated with it.
+
+## Deferred: the post-processor chain per prototype (not in 0.12.x)
+
+The owner, 12 December 2026: deferred, maybe later; no departure from
+Spring for now. A report measured ~2–8 µs per prototype creation after
+warm-up (the full `BeanPostProcessor` chain) against 0.04 µs for the
+work itself (`DateTime.now()`), the same through a full-mode
+`@Configuration` proxy call, while a singleton lookup by name costs
+0.03 µs. If taken up: measure first (AOT benchmarks in
+framework/core/spring_core_dart/benchmark/); a design correct by
+construction (each framework post-processor declares the definitions it
+can apply to, the context caches the list per definition, a post-processor
+that declares nothing always applies), not "the chain returned the bean
+unchanged once"; and first what Spring itself caches on this path
+(`BeanPostProcessorCache` by kind, `beforeInstantiationResolved`, the
+auto-proxy creator's `advisedBeans`, `InjectionMetadata` per class, the
+resolved factory method, the by-type name caches, the per-method advice
+chain).
