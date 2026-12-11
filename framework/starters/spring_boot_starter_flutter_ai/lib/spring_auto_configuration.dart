@@ -1,5 +1,6 @@
 /// The beans the A2UI starter adds to an application: `a2uiCatalog`, the
-/// catalog of its `A2uiComponent` and `A2uiActionHandler` beans.
+/// catalog of its `A2uiComponent`, `A2uiActionHandler` and `A2uiFunction`
+/// beans and its beans' `@A2uiFunctionMapping` methods.
 ///
 /// The generator finds this library in every dependency that has one and
 /// registers its module (marked `@AutoConfigurationModule()`). A test
@@ -10,6 +11,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_actions.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_function.dart';
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_function_methods.dart';
 import 'package:spring_boot_starter_flutter_ai/src/properties/a2ui_properties.dart';
 import 'package:spring_boot_starter_flutter_ai/src/properties/properties_beans.dart';
 
@@ -21,8 +24,9 @@ const _source =
 
 /// The starter's module: `a2uiCatalog`, unless the app has an `A2uiCatalog`
 /// bean. Its components and handlers are the `A2uiComponent` and
-/// `A2uiActionHandler` beans, its mapper the `ObjectMapper` bean, its id
-/// `spring.ai.a2ui.catalog-id` (default `<spring.application.name>:a2ui/v1`),
+/// `A2uiActionHandler` beans, its functions the `A2uiFunction` beans and
+/// the beans' `@A2uiFunctionMapping` methods, its mapper the
+/// `ObjectMapper` bean, its id `spring.ai.a2ui.catalog-id` (default `<spring.application.name>:a2ui/v1`),
 /// its media origins `spring.ai.a2ui.media.allowed-origins` (default none).
 @AutoConfigurationModule()
 final BeanModule springBootStarterFlutterAiAutoConfiguration = BeanModule(
@@ -43,6 +47,10 @@ final BeanModule springBootStarterFlutterAiAutoConfiguration = BeanModule(
         r.dependency<ObjectMapper>(),
         handlers:
             r.optionalDependencyList<A2uiActionHandler<Object>>() ?? const [],
+        functions: [
+          ...?r.optionalDependencyList<A2uiFunction<Object, Object?>>(),
+          ...a2uiFunctionMethods(r),
+        ],
         validator: r.optionalDependency<BeanValidator>(),
         id:
             r.dependency<A2uiProperties>().catalogId ??

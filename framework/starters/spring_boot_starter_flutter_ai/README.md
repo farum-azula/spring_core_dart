@@ -34,6 +34,7 @@ validated, never a map of JSON.
 - [Property names](#property-names)
 - [Actions and action handlers](#actions-and-action-handlers)
 - [Bindings](#bindings)
+- [Functions](#functions)
 - [Validation and errors](#validation-and-errors)
 - [The conversation](#the-conversation)
 - [The view](#the-view)
@@ -1636,6 +1637,240 @@ history.
 change it` (the class's name, also for a component given a `name:`).
 
 More: [Bindings](https://farum-azula.org/components/spring-boot-starter-flutter-ai/bindings).
+
+## Functions
+
+**Why.** A surface often needs a value the model should not compute
+itself: a price in the user's currency, a temperature in another unit, a
+check of a field, the state of something only the device knows. A2UI
+lets a surface call a **function** of its catalog from a property, a
+check or an action: `{"@call": "lateFee", "args": {"days": 3}}` in a
+text. The renderer runs it on the device, with no round trip to the
+model. A function the app allows may also be called by the model
+itself: it asks the renderer to run it (A2UI's `callRendererFunction`)
+and reads the value in its next turn, which is how an agent on a server
+asks the device for something.
+
+The starter's catalog has A2UI's basic functions (`formatString`,
+`formatNumber`, `required`, `email`...); an application adds its own,
+each one an `A2uiFunction` over an `@Introspected` class of arguments,
+as a component is one over an `@Introspected` class of data.
+
+### Example: a late fee and the copies on a shelf
+
+The arguments of each function are a class, so the model is told their
+names, descriptions and constraints, and the function gets them typed
+and checked:
+
+```dart
+// lib/library/library_arguments.dart
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+@Introspected()
+@JsonClassDescription('The late fee of a book returned late')
+class LateFee {
+  const LateFee({required this.days});
+
+  @JsonPropertyDescription('How many days late the book is')
+  @Min(0)
+  @Max(365)
+  final int days;
+}
+
+@Introspected()
+@JsonClassDescription('How many copies of a book are on the shelf')
+class TitleQuery {
+  const TitleQuery({required this.title});
+
+  @JsonPropertyDescription('The title of the book')
+  @NotBlank()
+  final String title;
+}
+```
+
+Programmatic: each function is an `A2uiFunction` bean (or one in the
+`functions:` of a catalog built in code). Its name is what the model
+writes; the type of its value comes from the function's (`String` is
+`string`):
+
+```dart
+// lib/library/library_functions.dart
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+import 'library_arguments.dart';
+
+@Configuration()
+class LibraryFunctions {
+  // The renderer alone calls it, the default.
+  @Bean()
+  A2uiFunction<LateFee, String> lateFee() => A2uiFunction(
+    'lateFee',
+    (fee) => '€${(fee.days * 0.25).toStringAsFixed(2)}',
+  );
+
+  // The model may call it too.
+  @Bean()
+  A2uiFunction<TitleQuery, int> copiesOnShelf() => A2uiFunction(
+    'copiesOnShelf',
+    (query) => query.title == 'Dune' ? 3 : 0,
+    allowedCallers: AllowedCallers.rendererOrAgent,
+  );
+}
+```
+
+Declarative: `@A2uiFunctionMapping()` on a public method of a bean. The
+starter makes the same `A2uiFunction` of it: its name is the method's
+(or `name:`), its arguments the method's one parameter, its value the
+method's result, or its `Future`'s:
+
+```dart
+// lib/library/shelves.dart
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+import 'library_arguments.dart';
+
+@Component()
+class Shelves {
+  final Map<String, int> copies = {'Dune': 3, 'Emma': 0};
+
+  @A2uiFunctionMapping()
+  String lateFee(LateFee fee) => '€${(fee.days * 0.25).toStringAsFixed(2)}';
+
+  @A2uiFunctionMapping(allowedCallers: AllowedCallers.rendererOrAgent)
+  Future<int> copiesOnShelf(TitleQuery query) async =>
+      copies[query.title] ??
+      (throw FormatException('No book is titled ${query.title}'));
+}
+```
+
+The two forms make the same catalog; an application uses one of them per
+function (two functions of one name fail at start).
+
+What the model writes: a call in a component's property, its arguments
+literals or bindings into the data model. The renderer draws the
+function's value:
+
+```json
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "loan",
+    "catalogId": "library:a2ui/v1",
+    "dataModel": {"loan": {"days": 3}},
+    "components": [
+      {
+        "id": "root",
+        "component": "BookEdition",
+        "format": {
+          "@call": "lateFee",
+          "args": {"days": {"@path": "/loan/days"}}
+        }
+      }
+    ]
+  }
+}
+```
+
+A call bound to the data model runs again when the data changes. In
+Express the same property is `lateFee(days=$/loan/days)`.
+
+And a call of the model's own, for a function it may call:
+
+```json
+{
+  "version": "1.0",
+  "callRendererFunction": {
+    "functionCallId": "shelf-1",
+    "callFunction": {
+      "@call": "copiesOnShelf",
+      "catalogId": "library:a2ui/v1",
+      "args": {"title": "Dune"}
+    }
+  }
+}
+```
+
+A conversation sends the renderer's answer back as the next user turn:
+`{"rendererFunctionResponse": {"functionCallId": "shelf-1", "value": 3}}`
+inside its `a2ui` messages.
+
+### A2uiFunction
+
+| Parameter | What it is |
+|---|---|
+| `name` | What the model writes: an A2UI identifier, unique in the catalog, none of the basic catalog's |
+| `function` | Gets the arguments, read and checked; returns the value or a `Future` of it |
+| `description:` | What the model is told the function does; the arguments' `@JsonClassDescription` by default |
+| `returnType:` | The type of its value; inferred: `string`, `number`, `boolean`, `array` (a list or a set), `object` (a map or an `@Introspected` class), `validationResult` (a `ValidationResult`, for a check), `void` (`void`, `Null`), else `any` |
+| `allowedCallers:` | `AllowedCallers.rendererOnly` (the default), `rendererOrAgent`, `agentOnly` |
+
+`@A2uiFunctionMapping` takes the same `name:`, `description:`,
+`returnType:` and `allowedCallers:`.
+
+A value of an `@Introspected` class goes out as its JSON (written with
+the catalog's `ObjectMapper`); a `String`, a number, a `bool`, a list, a
+map and a `ValidationResult` as they are.
+
+### The arguments are checked first
+
+The arguments' schema is their class's, in A2UI's types as a
+component's properties are: a `String` is a `DynamicString` (a literal,
+a binding or another call), a number a `DynamicNumber`, and each
+field's constraints are added to its description (`It must satisfy
+{"minimum":0,"maximum":365}.`). Before the function runs, the catalog
+reads the call's arguments into the class with its `ObjectMapper` and
+checks its constraints with its `BeanValidator`. Arguments that cannot
+be read, or break a constraint, fail the call and the function does not
+run:
+
+- a call from the model gets `INVALID_FUNCTION_CALL`
+  (`Invalid arguments of copiesOnShelf: title must not be blank`);
+- a call from a surface is an `EXECUTION_ERROR` on the surface, which a
+  conversation sends to the model to correct.
+
+### Who may call it
+
+A function is the renderer's alone by default, as in A2UI: the model's
+`callRendererFunction` of it is refused with `INVALID_FUNCTION_CALL`
+(`allowedCallers is rendererOnly`), also when it is nested in the
+arguments of a function the model may call. `rendererOrAgent` lets both
+call it; `agentOnly` the model alone (a surface's call of it is
+refused). The prompts follow: both formats list every function with its
+arguments and description, and the Express rule for standalone calls
+names only those the model may call.
+
+### A function that fails
+
+A failure of the function, thrown or of its `Future`, is reported to
+`FlutterError.reportError` with its stack trace. The caller gets a
+message alone, never a stack trace:
+
+- an `A2uiError`'s or an `Exception`'s own text, without its type
+  (`No book is titled Emma`);
+- for anything else (an `Error`, a bug), none of its text:
+  `The function copiesOnShelf failed.`
+
+The code is `EXECUTION_ERROR`.
+
+### What fails
+
+At start, with a `StateError`: a name that is no A2UI identifier; two
+functions of one name; a function named as one of the basic catalog's;
+arguments that are no `@Introspected` class with a constructor; an
+argument whose JSON name is no A2UI identifier.
+
+At build time (`dart run build_runner build`, every error in one
+report), for `@A2uiFunctionMapping`: on a method of a class that is no
+bean, on a private or static method, a getter or a setter; a method
+without exactly one required positional parameter; a parameter that is
+no `@Introspected` class (or an abstract one, or nullable); a method
+returning a `Stream`; a name that is no A2UI identifier, a function of
+the basic catalog, or the name of another function of the module.
+
+An application without any function has none of this in its catalog:
+its catalog document and its prompts are as before.
+
+More: [Functions](https://farum-azula.org/components/spring-boot-starter-flutter-ai/functions).
 
 ## Validation and errors
 

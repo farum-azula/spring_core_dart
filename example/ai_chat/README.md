@@ -27,6 +27,14 @@ that answers in a second or two.
   | `BookCard` + `BookEdition` | A book whose editions are components of their own (`List<BookEdition>`); a tap runs the `ReserveEdition` action, which a bean of the app handles: the reservation is kept in `Reservations`, the model is not asked again |
   | `Rating` | Stars bound two ways to the surface's data (`@A2uiBinding`); its `SendRating` action has no handler in the app, so the conversation sends it to the model as the next turn, with the data |
 
+  Two A2UI functions come with the components. `fahrenheit` (an
+  `A2uiFunction` bean in `FunctionBeans`) turns a Celsius temperature
+  into text: a `WeatherCard` whose `summary` is
+  `fahrenheit(degrees=21)` shows `70 °F`, run on the device.
+  `reservationOf` (an `@A2uiFunctionMapping` method of `Reservations`)
+  gives the format reserved of a book; the model may call it too
+  (`callRendererFunction`), since the reservations are on the device.
+
   Try the suggestions on the empty screen: the weather in Paris, the
   steps to brew green tea, a book about the sea, a rating.
 
@@ -72,6 +80,9 @@ OLLAMA_LIVE=1 OLLAMA_RUNS=6 flutter test test/live/ # the books run six times
 - `test/generative_ui_instructions_test.dart`: each example of the
   instructions, given as the model's reply in Express, makes its surfaces
   with no error (three BookCards for three books).
+- `test/functions_test.dart`: `fahrenheit` drawn in a weather card's
+  summary, `reservationOf` called by the model and its answer sent back
+  as the next turn.
 - `test/programmatic_catalog_test.dart`: the weather card without the
   application (below).
 - `test/live/ollama_live_test.dart`: both modes through the screens
@@ -97,6 +108,7 @@ model.
 | The chat client | `ChatService` gets the `ChatClientBuilder` bean, set up from `spring.ai.*` | `GenerativeUi` builds one in code: `ChatClient.builder(chatModel)` |
 | An A2UI component | `@Bean() A2uiComponent<WeatherCard> weatherCard()` in `ComponentBeans`; the starter's `a2uiCatalog` bean gathers them | `A2uiCatalog([A2uiComponent<WeatherCard>(...)], mapper)` in `test/programmatic_catalog_test.dart`, with no application at all |
 | An action | an `A2uiActionHandler<ReserveEdition>` bean | `A2uiCatalog(..., handlers: [...])` |
+| A function | `@A2uiFunctionMapping()` on `Reservations.reservationOf` | an `A2uiFunction<Celsius, String>` bean, `fahrenheit`, in `FunctionBeans` (or `A2uiCatalog(..., functions: [...])`) |
 
 The settings reach the two clients two ways as well. The chat passes
 them to each request (`.options(settings.options)`, `.system(...)`). The

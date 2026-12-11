@@ -204,6 +204,76 @@ class Rating {
   int stars;
 }
 
+/// The arguments of the late fee of a loan.
+@Introspected()
+@JsonClassDescription('The late fee of a book returned late')
+class LateFee {
+  /// The arguments.
+  const LateFee({required this.days});
+
+  /// How many days late the book is.
+  @JsonPropertyDescription('How many days late the book is')
+  @Min(0)
+  @Max(365)
+  final int days;
+}
+
+/// The arguments of a question about one title.
+@Introspected()
+class TitleQuery {
+  /// The arguments.
+  const TitleQuery({required this.title});
+
+  /// The title of the book.
+  @JsonPropertyDescription('The title of the book')
+  @NotBlank()
+  final String title;
+}
+
+/// Where a book stands in the library.
+@Introspected()
+class ShelfPlace {
+  /// The place.
+  const ShelfPlace({required this.aisle, required this.shelf});
+
+  /// The aisle's number.
+  final int aisle;
+
+  /// The shelf's letter.
+  final String shelf;
+}
+
+/// The library's shelves, which the surfaces and the model ask about
+/// through their annotated functions.
+@Component()
+class Shelves {
+  /// The copies on the shelf by title.
+  final Map<String, int> copies = {'Dune': 3, 'Emma': 0};
+
+  /// How many copies of a title are on the shelf: the renderer and the
+  /// model may ask. "Broken" fails as a bug would, a title the library
+  /// does not have as the model's mistake.
+  @A2uiFunctionMapping(
+    description: 'How many copies of a book are on the shelf',
+    allowedCallers: AllowedCallers.rendererOrAgent,
+  )
+  int copiesOnShelf(TitleQuery query) {
+    if (query.title == 'Broken') {
+      throw StateError('shelf index at /var/library/index.db is corrupt');
+    }
+    return copies[query.title] ??
+        (throw FormatException('No book is titled ${query.title}'));
+  }
+
+  /// Where a title stands: the model alone may ask, and waits for it.
+  @A2uiFunctionMapping(
+    name: 'placeOf',
+    allowedCallers: AllowedCallers.agentOnly,
+  )
+  Future<ShelfPlace> shelfPlace(TitleQuery query) async =>
+      const ShelfPlace(aisle: 3, shelf: 'B');
+}
+
 /// The reservations made: one per title.
 @Component()
 class Reservations {
@@ -257,6 +327,13 @@ class LibraryComponents {
       onTap: () => ui.write(rating..stars = rating.stars + 1),
       child: Text('${rating.stars} stars'),
     ),
+  );
+
+  /// The late fee of a loan, as text: the renderer alone calls it.
+  @Bean()
+  A2uiFunction<LateFee, String> lateFee() => A2uiFunction(
+    'lateFee',
+    (fee) => '€${(fee.days * 0.25).toStringAsFixed(2)}',
   );
 
   /// A reservation, recorded in the reservations.

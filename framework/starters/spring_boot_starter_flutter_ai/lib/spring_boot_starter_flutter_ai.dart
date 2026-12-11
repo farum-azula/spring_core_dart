@@ -18,6 +18,9 @@
 ///   does, handled in the app or sent to the model.
 /// - [A2uiBinding]: an input the user sets, written back to the surface's
 ///   data.
+/// - [A2uiFunction] and [A2uiFunctionMapping]: a function the surfaces
+///   call from their values, checks and actions, and the model too when
+///   it is allowed.
 /// - [A2uiConversation]: the turns with a `ChatClient`, which also sends
 ///   the model the actions and the errors it should know of.
 /// - [A2uiConversationView]: the widget that shows a conversation.
@@ -81,11 +84,14 @@ export 'package:a2ui_core/a2ui_core.dart'
         A2uiErrorDetail,
         A2uiRendererAction,
         A2uiRendererError,
+        A2uiReturnType,
         A2uiValidationError,
+        AllowedCallers,
         MessageProcessor,
         OpenUrlCallback,
         RendererToAgentMessage,
-        SurfaceModel;
+        SurfaceModel,
+        ValidationResult;
 export 'package:a2ui_flutter/a2ui_flutter.dart'
     show A2uiSurface, CatalogImplementation, ComponentImplementation;
 // The AI starter's `Image` (a generated image) and `TextInput` (a decision
@@ -107,3 +113,4 @@ export 'src/a2ui_catalog.dart';
 export 'src/a2ui_component.dart';
 export 'src/a2ui_conversation.dart';
 export 'src/a2ui_conversation_view.dart';
+export 'src/a2ui_function.dart';

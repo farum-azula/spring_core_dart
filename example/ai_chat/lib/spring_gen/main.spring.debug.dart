@@ -12,110 +12,110 @@ part of 'main.spring.dart';
 /// The auto-configurations only debug builds have (their build key leaves
 /// them out of a profile or a release build), which `springApplication` adds
 /// to its own in debug builds.
-List<_i14.BeanModule> get _$debugAutoConfigurations => [
-  _i15.springBootStarterDataSqlLoggingAutoConfiguration,
-  _i15.springBootStarterDataStartupChecksAutoConfiguration,
-  _i16.springBootStarterFlutterDebugAutoConfiguration,
-  _i16.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
-  _i16.springBootStarterFlutterDebugConsoleAutoConfiguration,
-  _i16.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
-  _i16.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
-  _i16.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
-  _i16.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
-  _i16.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
-  _i16.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
-  _i16.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
-  _i16.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
-  _i16.springBootStarterFlutterDebugIsolatesAutoConfiguration,
-  _i16.springBootStarterFlutterDebugLogsExportAutoConfiguration,
-  _i16.springBootStarterFlutterDebugMotionAutoConfiguration,
-  _i16.springBootStarterFlutterDebugTimelineAutoConfiguration,
-  _i16.springBootStarterFlutterDebugWidgetsGraphAutoConfiguration,
+List<_i15.BeanModule> get _$debugAutoConfigurations => [
+  _i16.springBootStarterDataSqlLoggingAutoConfiguration,
+  _i16.springBootStarterDataStartupChecksAutoConfiguration,
+  _i17.springBootStarterFlutterDebugAutoConfiguration,
+  _i17.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
+  _i17.springBootStarterFlutterDebugConsoleAutoConfiguration,
+  _i17.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
+  _i17.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
+  _i17.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
+  _i17.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
+  _i17.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
+  _i17.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
+  _i17.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
+  _i17.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
+  _i17.springBootStarterFlutterDebugIsolatesAutoConfiguration,
+  _i17.springBootStarterFlutterDebugLogsExportAutoConfiguration,
+  _i17.springBootStarterFlutterDebugMotionAutoConfiguration,
+  _i17.springBootStarterFlutterDebugTimelineAutoConfiguration,
+  _i17.springBootStarterFlutterDebugWidgetsGraphAutoConfiguration,
 ];
 
 /// The orderings of [_$debugAutoConfigurations] (`AutoConfigurationModule`).
-Map<_i14.BeanModule, _i14.AutoConfigurationModule>
+Map<_i15.BeanModule, _i15.AutoConfigurationModule>
 get _$debugAutoConfigurationMetadata => {
-  _i15.springBootStarterDataSqlLoggingAutoConfiguration:
-      const _i14.AutoConfigurationModule(
+  _i16.springBootStarterDataSqlLoggingAutoConfiguration:
+      const _i15.AutoConfigurationModule(
         before: [r'springBootStarterDataAutoConfiguration'],
       ),
-  _i15.springBootStarterDataStartupChecksAutoConfiguration:
-      const _i14.AutoConfigurationModule(
+  _i16.springBootStarterDataStartupChecksAutoConfiguration:
+      const _i15.AutoConfigurationModule(
         after: [r'springBootStarterDataAutoConfiguration'],
       ),
 };
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = '2e92c574';
+const _$fingerprint = 'e92dc61d';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;
 /// [runners]: whether ApplicationRunner / CommandLineRunner beans run again.
-_i14.ConfigurableApplicationContext reloadApplication(
-  _i14.ConfigurableApplicationContext running, {
+_i15.ConfigurableApplicationContext reloadApplication(
+  _i15.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reload(running, runners: runners);
 
 /// Like [reloadApplication], reading config files asynchronously.
-Future<_i14.ConfigurableApplicationContext> reloadApplicationAsync(
-  _i14.ConfigurableApplicationContext running, {
+Future<_i15.ConfigurableApplicationContext> reloadApplicationAsync(
+  _i15.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reloadAsync(running, runners: runners);
 
 /// The public fields of the application's widgets and their states, which the
 /// cards of the debug graph show (`DebugWidgetFields`).
 List<_i2.BeanDefinition<Object>> get _$debugWidgetFields => [
-  _i2.BeanDefinition<_i17.DebugWidgetFields>(
+  _i2.BeanDefinition<_i18.DebugWidgetFields>(
     name: r'debugWidgetFields',
     source: r'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart#DebugWidgetFields',
     lazy: true,
-    create: (r) => _i17.DebugWidgetFields({
-      _i18.BookCardView: [
-        (r'card', (o) => (o as _i18.BookCardView).card),
-        (r'editions', (o) => (o as _i18.BookCardView).editions),
+    create: (r) => _i18.DebugWidgetFields({
+      _i19.BookCardView: [
+        (r'card', (o) => (o as _i19.BookCardView).card),
+        (r'editions', (o) => (o as _i19.BookCardView).editions),
       ],
-      _i19.BookEditionView: [
-        (r'edition', (o) => (o as _i19.BookEditionView).edition),
-        (r'card', (o) => (o as _i19.BookEditionView).card),
-        (r'onTap', (o) => (o as _i19.BookEditionView).onTap),
+      _i20.BookEditionView: [
+        (r'edition', (o) => (o as _i20.BookEditionView).edition),
+        (r'card', (o) => (o as _i20.BookEditionView).card),
+        (r'onTap', (o) => (o as _i20.BookEditionView).onTap),
       ],
-      _i20.ComponentCard: [(r'child', (o) => (o as _i20.ComponentCard).child)],
-      _i21.InfoListView: [(r'list', (o) => (o as _i21.InfoListView).list)],
-      _i22.RatingView: [
-        (r'rating', (o) => (o as _i22.RatingView).rating),
-        (r'onStars', (o) => (o as _i22.RatingView).onStars),
-        (r'onSend', (o) => (o as _i22.RatingView).onSend),
+      _i21.ComponentCard: [(r'child', (o) => (o as _i21.ComponentCard).child)],
+      _i22.InfoListView: [(r'list', (o) => (o as _i22.InfoListView).list)],
+      _i23.RatingView: [
+        (r'rating', (o) => (o as _i23.RatingView).rating),
+        (r'onStars', (o) => (o as _i23.RatingView).onStars),
+        (r'onSend', (o) => (o as _i23.RatingView).onSend),
       ],
-      _i23.WeatherCardView: [
-        (r'card', (o) => (o as _i23.WeatherCardView).card),
+      _i24.WeatherCardView: [
+        (r'card', (o) => (o as _i24.WeatherCardView).card),
       ],
-      _i24.PromptSuggestions: [
-        (r'onSend', (o) => (o as _i24.PromptSuggestions).onSend),
+      _i25.PromptSuggestions: [
+        (r'onSend', (o) => (o as _i25.PromptSuggestions).onSend),
       ],
-      _i25.MessageBubble: [
-        (r'text', (o) => (o as _i25.MessageBubble).text),
-        (r'author', (o) => (o as _i25.MessageBubble).author),
+      _i26.MessageBubble: [
+        (r'text', (o) => (o as _i26.MessageBubble).text),
+        (r'author', (o) => (o as _i26.MessageBubble).author),
       ],
-      _i26.MessageInput: [
-        (r'onSend', (o) => (o as _i26.MessageInput).onSend),
-        (r'enabled', (o) => (o as _i26.MessageInput).enabled),
+      _i27.MessageInput: [
+        (r'onSend', (o) => (o as _i27.MessageInput).onSend),
+        (r'enabled', (o) => (o as _i27.MessageInput).enabled),
       ],
-      _i27.SliderSetting: [
-        (r'label', (o) => (o as _i27.SliderSetting).label),
-        (r'value', (o) => (o as _i27.SliderSetting).value),
-        (r'min', (o) => (o as _i27.SliderSetting).min),
-        (r'max', (o) => (o as _i27.SliderSetting).max),
-        (r'divisions', (o) => (o as _i27.SliderSetting).divisions),
-        (r'fractionDigits', (o) => (o as _i27.SliderSetting).fractionDigits),
-        (r'onChanged', (o) => (o as _i27.SliderSetting).onChanged),
+      _i28.SliderSetting: [
+        (r'label', (o) => (o as _i28.SliderSetting).label),
+        (r'value', (o) => (o as _i28.SliderSetting).value),
+        (r'min', (o) => (o as _i28.SliderSetting).min),
+        (r'max', (o) => (o as _i28.SliderSetting).max),
+        (r'divisions', (o) => (o as _i28.SliderSetting).divisions),
+        (r'fractionDigits', (o) => (o as _i28.SliderSetting).fractionDigits),
+        (r'onChanged', (o) => (o as _i28.SliderSetting).onChanged),
       ],
-      _i28.TextSetting: [
-        (r'label', (o) => (o as _i28.TextSetting).label),
-        (r'initial', (o) => (o as _i28.TextSetting).initial),
-        (r'onChanged', (o) => (o as _i28.TextSetting).onChanged),
-        (r'maxLines', (o) => (o as _i28.TextSetting).maxLines),
+      _i29.TextSetting: [
+        (r'label', (o) => (o as _i29.TextSetting).label),
+        (r'initial', (o) => (o as _i29.TextSetting).initial),
+        (r'onChanged', (o) => (o as _i29.TextSetting).onChanged),
+        (r'maxLines', (o) => (o as _i29.TextSetting).maxLines),
       ],
     }),
   ),

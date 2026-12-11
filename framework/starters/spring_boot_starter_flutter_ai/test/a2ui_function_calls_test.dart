@@ -1,12 +1,9 @@
 // The function calls of a model's reply: a call nested six deep (A2UI no
-// longer limits the nesting to five) is taken; a function the renderer
-// alone may call is refused when the model asks for it. The nesting of a
-// call in the arguments of one the model may call cannot be tested: the
-// starter registers no function the agent may call (the basic catalog's
-// are all the renderer's alone), so the refusal of the outer call comes
-// first.
+// longer limits the nesting to five) is taken; a function of the basic
+// catalog, the renderer's alone, is refused when the model asks for it.
+// The application's functions the model may call, and a call of the
+// renderer's nested in their arguments: a2ui_functions_test.dart.
 import 'package:a2ui_agent/a2ui_agent.dart' as agent;
-import 'package:a2ui_core/a2ui_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
@@ -84,13 +81,11 @@ void main() {
     expect(surfacesOf(conversation), hasLength(1));
   });
 
-  // The catalogs of the starter hold the basic catalog's functions only,
-  // all of them the renderer's alone: the application cannot register a
-  // function the model may call, so the boundary is tested where it is
-  // reachable, with those.
-  test('the starter registers no function the agent may call', () async {
+  // The basic catalog's functions are all the renderer's alone: the model
+  // may call only the application's functions it allows.
+  test('the basic catalog has no function the agent may call', () async {
     final (catalog, _) = await startLibrary();
-    for (final implementation in catalog.catalogs) {
+    for (final implementation in [catalog.basic]) {
       for (final function in implementation.functions.values) {
         expect(
           function.allowedCallers,

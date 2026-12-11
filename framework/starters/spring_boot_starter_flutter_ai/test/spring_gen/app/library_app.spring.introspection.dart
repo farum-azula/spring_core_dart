@@ -95,6 +95,23 @@ Object? _$get32(_i1.Rating object) => object.stars;
 void _$set33(_i1.Rating object, Object? value) => object.stars = (value as int);
 _i1.Rating _$create34(List<Object?> positional, Map<Symbol, Object?> named) =>
     _i1.Rating(stars: (named[#stars] as int));
+Object? _$get35(_i1.LateFee object) => object.days;
+_i1.LateFee _$create36(List<Object?> positional, Map<Symbol, Object?> named) =>
+    _i1.LateFee(days: (named[#days] as int));
+Object? _$get37(_i1.TitleQuery object) => object.title;
+_i1.TitleQuery _$create38(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.TitleQuery(title: (named[#title] as String));
+Object? _$get39(_i1.ShelfPlace object) => object.aisle;
+Object? _$get40(_i1.ShelfPlace object) => object.shelf;
+_i1.ShelfPlace _$create41(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.ShelfPlace(
+  aisle: (named[#aisle] as int),
+  shelf: (named[#shelf] as String),
+);
 
 /// The descriptions of the classes the module `application` uses: its
 /// `@Introspected` classes, and those its beans read, write or call by
@@ -517,6 +534,95 @@ List<_i2.Introspection<Object>> get $applicationIntrospections => [
         ),
       ],
       create: _$create34,
+    ),
+  ),
+  const _i2.Introspection<_i1.LateFee>(
+    className: r'LateFee',
+    properties: [
+      _i2.IntrospectedProperty<_i1.LateFee>(
+        r'days',
+        typeInfo: _i2.ClassType<int>(),
+        get: _$get35,
+        annotations: [
+          _i2.JsonPropertyDescription(r'How many days late the book is'),
+          _i2.Min(0),
+          _i2.Max(365),
+        ],
+      ),
+    ],
+    annotations: [
+      _i2.JsonClassDescription(r'The late fee of a book returned late'),
+    ],
+    library: r'asset:spring_boot_starter_flutter_ai/test/app/library_app.dart',
+    constructor: _i2.IntrospectedConstructor<_i1.LateFee>(
+      parameters: [
+        _i2.IntrospectedParameter(
+          r'days',
+          type: _i2.ClassType<int>(),
+          symbol: #days,
+          isRequired: true,
+        ),
+      ],
+      create: _$create36,
+    ),
+  ),
+  const _i2.Introspection<_i1.TitleQuery>(
+    className: r'TitleQuery',
+    properties: [
+      _i2.IntrospectedProperty<_i1.TitleQuery>(
+        r'title',
+        typeInfo: _i2.ClassType<String>(),
+        get: _$get37,
+        annotations: [
+          _i2.JsonPropertyDescription(r'The title of the book'),
+          _i2.NotBlank(),
+        ],
+      ),
+    ],
+    library: r'asset:spring_boot_starter_flutter_ai/test/app/library_app.dart',
+    constructor: _i2.IntrospectedConstructor<_i1.TitleQuery>(
+      parameters: [
+        _i2.IntrospectedParameter(
+          r'title',
+          type: _i2.ClassType<String>(),
+          symbol: #title,
+          isRequired: true,
+        ),
+      ],
+      create: _$create38,
+    ),
+  ),
+  const _i2.Introspection<_i1.ShelfPlace>(
+    className: r'ShelfPlace',
+    properties: [
+      _i2.IntrospectedProperty<_i1.ShelfPlace>(
+        r'aisle',
+        typeInfo: _i2.ClassType<int>(),
+        get: _$get39,
+      ),
+      _i2.IntrospectedProperty<_i1.ShelfPlace>(
+        r'shelf',
+        typeInfo: _i2.ClassType<String>(),
+        get: _$get40,
+      ),
+    ],
+    library: r'asset:spring_boot_starter_flutter_ai/test/app/library_app.dart',
+    constructor: _i2.IntrospectedConstructor<_i1.ShelfPlace>(
+      parameters: [
+        _i2.IntrospectedParameter(
+          r'aisle',
+          type: _i2.ClassType<int>(),
+          symbol: #aisle,
+          isRequired: true,
+        ),
+        _i2.IntrospectedParameter(
+          r'shelf',
+          type: _i2.ClassType<String>(),
+          symbol: #shelf,
+          isRequired: true,
+        ),
+      ],
+      create: _$create41,
     ),
   ),
 ];

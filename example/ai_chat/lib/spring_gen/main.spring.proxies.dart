@@ -265,6 +265,22 @@ class _$ReservationsProxy extends _i8.Reservations
     }
   }
 
+  /// reservationOf: no advice of its own found by the build
+  @override
+  String reservationOf(_i11.BookTitle book) {
+    final _$invoker = this.aopInvoker;
+    return _$invoker == null
+        ? super.reservationOf(book)
+        : (_$invoker.invoke(
+            proxy: this,
+            target: this,
+            methodIndex: 1,
+            arguments: [book],
+            original: (args) =>
+                super.reservationOf((args[0] as _i11.BookTitle)),
+          ) as String);
+  }
+
   /// clear: no advice of its own found by the build
   @override
   void clear() {
@@ -275,7 +291,7 @@ class _$ReservationsProxy extends _i8.Reservations
       _$invoker.invoke(
         proxy: this,
         target: this,
-        methodIndex: 1,
+        methodIndex: 2,
         arguments: const [],
         original: (args) {
           super.clear();
@@ -294,7 +310,7 @@ class _$ReservationsProxy extends _i8.Reservations
         : (_$invoker.invoke(
             proxy: this,
             target: this,
-            methodIndex: 2,
+            methodIndex: 3,
             arguments: const [],
             original: (_) => super.reserved,
           ) as Map<String, String>);
@@ -306,10 +322,10 @@ class _$ReservationsProxy extends _i8.Reservations
 /// `@ChangeNotifierComponent()`.
 class _$ChatSettingsProxy
     with _i6.ChangeNotifier, _i2.AdvisedWrapper
-    implements _i11.ChatSettings {
+    implements _i12.ChatSettings {
   _$ChatSettingsProxy(this._target, this.aopInvoker);
 
-  final _i11.ChatSettings _target;
+  final _i12.ChatSettings _target;
 
   @override
   final _i2.ProxyInvoker aopInvoker;
@@ -322,13 +338,13 @@ class _$ChatSettingsProxy
 
   /// mode: no advice of its own found by the build
   @override
-  _i12.ChatMode get mode => (this.aopInvoker.invoke(
+  _i13.ChatMode get mode => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
     methodIndex: 0,
     arguments: const [],
     original: (_) => this._target.mode,
-  ) as _i12.ChatMode);
+  ) as _i13.ChatMode);
 
   /// model: no advice of its own found by the build
   @override
@@ -402,24 +418,24 @@ class _$ChatSettingsProxy
 
   /// options: no advice of its own found by the build
   @override
-  _i13.OllamaChatOptions get options => (this.aopInvoker.invoke(
+  _i14.OllamaChatOptions get options => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
     methodIndex: 8,
     arguments: const [],
     original: (_) => this._target.options,
-  ) as _i13.OllamaChatOptions);
+  ) as _i14.OllamaChatOptions);
 
   /// mode: no advice of its own found by the build
   @override
-  set mode(_i12.ChatMode value) {
+  set mode(_i13.ChatMode value) {
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
       methodIndex: 9,
       arguments: [value],
       original: (args) {
-        this._target.mode = (args[0] as _i12.ChatMode);
+        this._target.mode = (args[0] as _i13.ChatMode);
         return null;
       },
     );

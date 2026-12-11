@@ -23,8 +23,11 @@ import 'package:spring_boot_dart/spring_boot_dart.dart'
         ObjectMapper,
         SetType,
         TypeInfo;
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
+    show DefaultToolExecutionExceptionProcessor;
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_actions.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_function.dart';
 
 /// The application's A2UI catalog: its [components], and A2UI's basic
 /// catalog beside them (`Row`, `Column`, `List`, `Card`, `Text`,
@@ -52,15 +55,25 @@ import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
 /// (none by default), and a conversation leaves them out of the model's
 /// prompt while there is none.
 ///
+/// The application's [functions] are in the catalog beside its
+/// components: what the surfaces call by name from their dynamic values,
+/// checks and actions, and, for a function the model may call, what the
+/// model asks the renderer to run (see `A2uiFunction`). Their schemas are
+/// their arguments' classes', in A2UI's types as a component's properties
+/// are.
+///
 /// With the starter the catalog is a bean, `a2uiCatalog`, made of every
-/// `A2uiComponent` and `A2uiActionHandler` bean, the `ObjectMapper` bean,
+/// `A2uiComponent`, `A2uiActionHandler` and `A2uiFunction` bean and every
+/// `@A2uiFunctionMapping` method of a bean, the `ObjectMapper` bean,
 /// the `BeanValidator` bean when there is one, its id
 /// `spring.ai.a2ui.catalog-id` (by default
 /// `<spring.application.name>:a2ui/v1`, `app:a2ui/v1` without a name) and
 /// its media origins `spring.ai.a2ui.media.allowed-origins`. An
 /// `A2uiCatalog` bean of the application replaces it, for the
 /// constructor's options that have no property (`openUrl`, `locale`); the
-/// `spring.ai.a2ui.*` properties then no longer apply:
+/// `spring.ai.a2ui.*` properties then no longer apply, and the
+/// `@A2uiFunctionMapping` methods are not added (the `A2uiFunction` beans
+/// are injected as here):
 ///
 /// ```dart
 /// @Configuration()
@@ -69,12 +82,14 @@ import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
 ///   A2uiCatalog libraryCatalog(
 ///     List<A2uiComponent<Object>> components,
 ///     List<A2uiActionHandler<Object>>? handlers,
+///     List<A2uiFunction<Object, Object?>>? functions,
 ///     ObjectMapper mapper,
 ///     BeanValidator? validator,
 ///   ) => A2uiCatalog(
 ///     components,
 ///     mapper,
 ///     handlers: handlers ?? const [],
+///     functions: functions ?? const [],
 ///     validator: validator,
 ///     id: 'library:a2ui/v1',
 ///     locale: 'en-GB',
@@ -92,6 +107,7 @@ final class A2uiCatalog {
   /// - [id]: the catalog's id, which the model names in each surface;
   ///   `app:a2ui/v1` by default.
   /// - [handlers]: the `A2uiActionHandler` of each action context class.
+  /// - [functions]: the application's functions (see `A2uiFunction`).
   /// - [validator]: what checks the components' data, the written bindings
   ///   and the actions' contexts; by default a `BeanValidator` of
   ///   [mapper]'s introspector.
@@ -113,7 +129,10 @@ final class A2uiCatalog {
   /// type is no `@Introspected` class with a constructor; two action
   /// context classes of one name; two handlers of one context class; a
   /// handler of a class no component has an `@A2uiAction` field of (it
-  /// would never run). An
+  /// would never run); a function whose name is no A2UI identifier, or is
+  /// the name of another function or of a function of the basic catalog;
+  /// a function whose arguments are no `@Introspected` class with a
+  /// constructor, or have a property name that is no A2UI identifier. An
   /// origin with another scheme, a path, user information, a query or a
   /// fragment (a trailing `/` aside) throws an `ArgumentError`.
   A2uiCatalog(
@@ -121,11 +140,13 @@ final class A2uiCatalog {
     this.mapper, {
     this.id = 'app:a2ui/v1',
     List<A2uiActionHandler<Object>> handlers = const [],
+    List<A2uiFunction<Object, Object?>> functions = const [],
     BeanValidator? validator,
     OpenUrlCallback? openUrl,
     String locale = 'en-US',
     Iterable<String> allowedMediaOrigins = const [],
   }) : components = List.unmodifiable(components),
+       functions = List.unmodifiable(functions),
        validator =
            validator ?? BeanValidator(introspector: mapper.introspector),
        allowedMediaOrigins = Set.unmodifiable(
@@ -182,6 +203,7 @@ final class A2uiCatalog {
       }
       _handlers[type] = handler;
     }
+    functions.forEach(_checkFunction);
     final schemas = {
       for (final entry in _byName.values) entry: _checkedSchema(entry),
     };
@@ -195,6 +217,20 @@ final class A2uiCatalog {
             schema: Schema.fromMap(schema),
             builder: (context, node, props, buildChild) =>
                 _build(entry, context, node, buildChild),
+          ),
+      ],
+      functions: [
+        for (final entry in _functions.values)
+          _CatalogFunction(
+            name: entry.function.name,
+            argumentSchema: Schema.fromMap(entry.schema),
+            returnType: entry.returnType,
+            description: entry.function.description ?? entry.description,
+            allowedCallers:
+                entry.function.allowedCallers == AllowedCallers.rendererOnly
+                ? null
+                : entry.function.allowedCallers,
+            run: (args) => _execute(entry, args),
           ),
       ],
     );
@@ -226,6 +262,9 @@ final class A2uiCatalog {
   /// The application's components, as given (unmodifiable).
   final List<A2uiComponent<Object>> components;
 
+  /// The application's functions, as given (unmodifiable).
+  final List<A2uiFunction<Object, Object?>> functions;
+
   /// What reads the components' data and their actions' contexts, and
   /// names their properties: the schema, what is read back and the paths
   /// of errors use its names (a field's `@JsonProperty`, else its class's
@@ -254,6 +293,7 @@ final class A2uiCatalog {
   final _byName = <String, _Component>{};
   final _handlers = <Type, A2uiActionHandler<Object>>{};
   final _contexts = <Type, _Context>{};
+  final _functions = <String, _Function>{};
   // What each built object is: the node of a component's data, the parent
   // data of a child node, the action of a context, the writable bindings
   // of a data object's @A2uiBinding fields with the values they had. All
@@ -626,6 +666,144 @@ final class A2uiCatalog {
     ...?introspection.getProperty(parameter.name)?.annotations,
   ].any((annotation) => annotation is A2uiBinding);
 
+  // A function of the catalog: its name an A2UI identifier, its own and
+  // none of the basic catalog's; its arguments an introspected class with
+  // a constructor, their property names A2UI identifiers, in A2UI's types
+  // as a component's properties are.
+  void _checkFunction(A2uiFunction<Object, Object?> function) {
+    final name = function.name;
+    if (!isValidUax31Identifier(name)) {
+      throw StateError(
+        'The A2uiFunction name "$name" is no A2UI identifier (UAX #31: a '
+        'letter or "_" first, then letters, digits or "_")',
+      );
+    }
+    if (_functions.containsKey(name)) {
+      throw StateError('Two A2uiFunction functions are named $name');
+    }
+    if (basic.functions.containsKey(name)) {
+      throw StateError(
+        "The A2uiFunction $name has the name of a function of A2UI's basic "
+        'catalog: give it another name',
+      );
+    }
+    final introspection = mapper.introspector.forType(function.argsType);
+    if (introspection == null || introspection.constructor == null) {
+      throw StateError(
+        'The arguments of the A2uiFunction $name, ${function.argsType}, are '
+        'no @Introspected class with a constructor',
+      );
+    }
+    final schema = _objectAtRoot(_schemas.schemaOf(function.argsType));
+    final properties = (schema['properties'] as Map<String, Object?>?) ?? {};
+    for (final property in properties.keys) {
+      if (!isValidUax31Identifier(property)) {
+        throw StateError(
+          'The argument "$property" of the A2uiFunction $name is no A2UI '
+          'identifier (UAX #31: a letter or "_" first, then letters, digits '
+          'or "_"): name it otherwise with @JsonProperty, or its class with '
+          '@JsonNaming',
+        );
+      }
+    }
+    _functions[name] = _Function(
+      function,
+      introspection,
+      schema: {
+        'type': 'object',
+        'properties': {
+          for (final MapEntry(key: property, value: value)
+              in properties.entries)
+            property: _property(value! as Map<String, Object?>, null),
+        },
+        'required': ?schema['required'],
+        'unevaluatedProperties': false,
+      },
+      description: schema['description'] as String?,
+      returnType: function.returnTypeOf(
+        (type) => mapper.introspector.forType(type) != null,
+      ),
+    );
+  }
+
+  // Runs [entry]'s function with [args], the call's arguments as A2UI
+  // resolved them: read as its class and checked first, its value as A2UI
+  // takes it. Arguments refused are INVALID_FUNCTION_CALL; a failure of
+  // the function is reported here, and its caller gets only a message.
+  Object? _execute(_Function entry, Map<String, dynamic> args) {
+    final name = entry.function.name;
+    final Object input;
+    try {
+      input = _read(args, entry.introspection.classType);
+    } on Object catch (error) {
+      throw A2uiRpcError(
+        'Invalid arguments of $name: ${_unreadable(error)}',
+        RpcErrorCode.invalidFunctionCall,
+      );
+    }
+    final violations = validator.validateObject(input);
+    if (violations.isNotEmpty) {
+      throw A2uiRpcError(
+        'Invalid arguments of $name: ${[
+          for (final violation in violations) '${_jsonPath(entry.introspection, violation.propertyPath)} '
+                '${violation.message}',
+        ].join('; ')}',
+        RpcErrorCode.invalidFunctionCall,
+      );
+    }
+    final FutureOr<Object?> result;
+    try {
+      result = entry.function.call(input);
+    } on Object catch (error, stack) {
+      throw _failure(name, error, stack);
+    }
+    if (result is Future<Object?>) {
+      return result.then(
+        (value) => _valueOf(name, value),
+        onError: (Object error, StackTrace stack) =>
+            throw _failure(name, error, stack),
+      );
+    }
+    return _valueOf(name, result);
+  }
+
+  // [value], a function's, as A2UI takes it: JSON, or a ValidationResult.
+  Object? _valueOf(String name, Object? value) {
+    switch (value) {
+      case null || String() || num() || bool() || ValidationResult():
+        return value;
+    }
+    try {
+      return mapper.valueToTree(value);
+    } on Object catch (error, stack) {
+      throw _failure(name, error, stack);
+    }
+  }
+
+  // The failure [error] of the function [name], reported with its [stack]
+  // to FlutterError.reportError, as its caller gets it: a message of its
+  // own (an A2uiError's, an Exception's without its type), never a stack
+  // trace, and for anything else (an Error, a bug) none of its text.
+  A2uiRpcError _failure(String name, Object error, StackTrace stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'spring_boot_starter_flutter_ai',
+        context: ErrorDescription('while running the A2UI function $name'),
+      ),
+    );
+    final message = switch (error) {
+      A2uiError(:final message) => message,
+      Exception() => DefaultToolExecutionExceptionProcessor.messageOf(error),
+      _ => '',
+    }.split('\n').first.trim();
+    return A2uiRpcError(
+      message.isEmpty ? 'The function $name failed.' : message,
+      error is A2uiRpcError ? error.rpcCode : RpcErrorCode.executionError,
+    );
+  }
+
   /// The constraints the application's components on [surface] break as
   /// the surface is built now. Each component's data is made from the
   /// surface's components and data model, as the renderer makes it, and
@@ -899,6 +1077,20 @@ final class A2uiCatalog {
           'is not a component of this catalog',
         )),
   );
+
+  /// The JSON schema of [function]'s arguments, in A2UI's types: what the
+  /// model is told of them. Throws an [ArgumentError] for a function that
+  /// is not one of this catalog's (the same object).
+  Map<String, Object?> argumentsSchemaOf(
+    A2uiFunction<Object, Object?> function,
+  ) => switch (_functions[function.name]) {
+    final entry? when identical(entry.function, function) => entry.schema,
+    _ => throw ArgumentError.value(
+      function,
+      'function',
+      'is not a function of this catalog',
+    ),
+  };
 
   // The schema of [entry]'s component, each of its property names an A2UI
   // identifier (UAX #31), or the catalog fails: A2UI's catalog document
@@ -1407,6 +1599,47 @@ final class _Context {
   final Type type;
   final String name;
   final Introspection<Object> introspection;
+}
+
+/// A function of the catalog: the application's [function], its
+/// arguments' [introspection], their [schema] and [description] for the
+/// model, the [returnType] of its value.
+final class _Function {
+  _Function(
+    this.function,
+    this.introspection, {
+    required this.schema,
+    required this.description,
+    required this.returnType,
+  });
+
+  final A2uiFunction<Object, Object?> function;
+  final Introspection<Object> introspection;
+  final Map<String, Object?> schema;
+  final String? description;
+  final A2uiReturnType returnType;
+}
+
+/// An application's function as A2UI's renderer runs it: [run] with the
+/// call's arguments, resolved.
+final class _CatalogFunction extends FunctionImplementation {
+  _CatalogFunction({
+    required super.name,
+    required super.argumentSchema,
+    required super.returnType,
+    required this.run,
+    super.description,
+    super.allowedCallers,
+  });
+
+  final Object? Function(Map<String, dynamic> args) run;
+
+  @override
+  Object? execute(
+    Map<String, dynamic> args,
+    DataContext context, [
+    CancellationSignal? cancellationSignal,
+  ]) => run(args);
 }
 
 /// An action of a built component: A2UI's closure that [run]s it, the

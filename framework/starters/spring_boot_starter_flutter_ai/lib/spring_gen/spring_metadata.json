@@ -42,13 +42,21 @@
         "springBootStarterFlutterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart",
-      "line": 31,
+      "line": 35,
       "injects": [],
       "members": [
         {
           "name": "allowedMediaOrigins",
           "kind": "field",
           "type": "Set<String>"
+        },
+        {
+          "name": "argumentsSchemaOf",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": [
+            "A2uiFunction<Object, Object?> function"
+          ]
         },
         {
           "name": "basic",
@@ -70,6 +78,11 @@
           "kind": "method",
           "type": "Map<String, Object?>",
           "parameters": []
+        },
+        {
+          "name": "functions",
+          "kind": "field",
+          "type": "List<A2uiFunction<Object, Object?>>"
         },
         {
           "name": "id",

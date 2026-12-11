@@ -14,8 +14,10 @@ import 'package:ai_chat/src/generative_ui/components/book_edition.dart' as _i2;
 import 'package:ai_chat/src/generative_ui/components/info_list.dart' as _i3;
 import 'package:ai_chat/src/generative_ui/components/rating.dart' as _i4;
 import 'package:ai_chat/src/generative_ui/components/weather_card.dart' as _i5;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_actions.dart' as _i7;
-import 'package:spring_core_dart/spring_core_dart.dart' as _i6;
+import 'package:ai_chat/src/generative_ui/functions/book_title.dart' as _i6;
+import 'package:ai_chat/src/generative_ui/functions/celsius.dart' as _i7;
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_actions.dart' as _i9;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i8;
 
 Object? _$get0(_i1.BookCard object) => object.title;
 Object? _$get1(_i1.BookCard object) => object.author;
@@ -75,68 +77,76 @@ _i5.WeatherCard _$create22(
   temperature: (named[#temperature] as int),
   summary: named.argumentOr(#summary, null),
 );
+Object? _$get23(_i6.BookTitle object) => object.title;
+_i6.BookTitle _$create24(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i6.BookTitle(title: (named[#title] as String));
+Object? _$get25(_i7.Celsius object) => object.degrees;
+_i7.Celsius _$create26(List<Object?> positional, Map<Symbol, Object?> named) =>
+    _i7.Celsius(degrees: (named[#degrees] as num));
 
 /// The descriptions of the classes the module `application` uses: its
 /// `@Introspected` classes, and those its beans read, write or call by
 /// name. The module hands them to the context; a unit test registers them
 /// without one (`Introspector.shared.registerAll(...)`).
-List<_i6.Introspection<Object>> get $applicationIntrospections => [
-  const _i6.Introspection<_i1.BookCard>(
+List<_i8.Introspection<Object>> get $applicationIntrospections => [
+  const _i8.Introspection<_i1.BookCard>(
     className: r'BookCard',
     properties: [
-      _i6.IntrospectedProperty<_i1.BookCard>(
+      _i8.IntrospectedProperty<_i1.BookCard>(
         r'title',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get0,
         annotations: [
-          _i6.JsonPropertyDescription(r'The title of the book'),
-          _i6.NotBlank(),
+          _i8.JsonPropertyDescription(r'The title of the book'),
+          _i8.NotBlank(),
         ],
       ),
-      _i6.IntrospectedProperty<_i1.BookCard>(
+      _i8.IntrospectedProperty<_i1.BookCard>(
         r'author',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get1,
         annotations: [
-          _i6.JsonPropertyDescription(r'The author of the book'),
-          _i6.NotBlank(),
+          _i8.JsonPropertyDescription(r'The author of the book'),
+          _i8.NotBlank(),
         ],
       ),
-      _i6.IntrospectedProperty<_i1.BookCard>(
+      _i8.IntrospectedProperty<_i1.BookCard>(
         r'editions',
-        typeInfo: _i6.ListType<_i2.BookEdition>(
-          _i6.ClassType<_i2.BookEdition>(),
+        typeInfo: _i8.ListType<_i2.BookEdition>(
+          _i8.ClassType<_i2.BookEdition>(),
         ),
         get: _$get2,
         annotations: [
-          _i6.JsonPropertyDescription(r'The ids of its BookEdition components'),
-          _i6.Length(min: 2, max: 4),
+          _i8.JsonPropertyDescription(r'The ids of its BookEdition components'),
+          _i8.Length(min: 2, max: 4),
         ],
       ),
     ],
     annotations: [
-      _i6.JsonClassDescription(
+      _i8.JsonClassDescription(
         r'A book the library has, with the editions a reader can reserve',
       ),
     ],
     library: r'package:ai_chat/src/generative_ui/components/book_card.dart',
-    constructor: _i6.IntrospectedConstructor<_i1.BookCard>(
+    constructor: _i8.IntrospectedConstructor<_i1.BookCard>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'title',
-          type: _i6.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #title,
           isRequired: true,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'author',
-          type: _i6.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #author,
           isRequired: true,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'editions',
-          type: _i6.ListType<_i2.BookEdition>(_i6.ClassType<_i2.BookEdition>()),
+          type: _i8.ListType<_i2.BookEdition>(_i8.ClassType<_i2.BookEdition>()),
           symbol: #editions,
           isRequired: true,
         ),
@@ -144,118 +154,118 @@ List<_i6.Introspection<Object>> get $applicationIntrospections => [
       create: _$create3,
     ),
   ),
-  const _i6.Introspection<_i2.BookEdition>(
+  const _i8.Introspection<_i2.BookEdition>(
     className: r'BookEdition',
     properties: [
-      _i6.IntrospectedProperty<_i2.BookEdition>(
+      _i8.IntrospectedProperty<_i2.BookEdition>(
         r'format',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get4,
         annotations: [
-          _i6.JsonPropertyDescription(
+          _i8.JsonPropertyDescription(
             r'The format, a few words: hardcover, paperback, e-book, audiobook',
           ),
-          _i6.NotBlank(),
+          _i8.NotBlank(),
         ],
       ),
-      _i6.IntrospectedProperty<_i2.BookEdition>(
+      _i8.IntrospectedProperty<_i2.BookEdition>(
         r'available',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i8.ClassType<bool>(),
         get: _$get5,
         annotations: [
-          _i6.JsonPropertyDescription(r'Whether a copy is on the shelf now'),
+          _i8.JsonPropertyDescription(r'Whether a copy is on the shelf now'),
         ],
       ),
-      _i6.IntrospectedProperty<_i2.BookEdition>(
+      _i8.IntrospectedProperty<_i2.BookEdition>(
         r'onReserve',
         nullable: true,
-        typeInfo: _i6.ClassType<_i2.ReserveEdition>(nullable: true),
+        typeInfo: _i8.ClassType<_i2.ReserveEdition>(nullable: true),
         get: _$get6,
         annotations: [
-          _i7.A2uiAction(),
-          _i6.JsonPropertyDescription(r'What a tap on the edition does'),
+          _i9.A2uiAction(),
+          _i8.JsonPropertyDescription(r'What a tap on the edition does'),
         ],
       ),
     ],
     annotations: [
-      _i6.JsonClassDescription(
+      _i8.JsonClassDescription(
         r'One edition of a BookCard, tapped to reserve it',
       ),
     ],
     library: r'package:ai_chat/src/generative_ui/components/book_edition.dart',
-    constructor: _i6.IntrospectedConstructor<_i2.BookEdition>(
+    constructor: _i8.IntrospectedConstructor<_i2.BookEdition>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'format',
-          type: _i6.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #format,
           isRequired: true,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'available',
-          type: _i6.ClassType<bool>(),
+          type: _i8.ClassType<bool>(),
           symbol: #available,
           hasDefaultValue: true,
           defaultValue: false,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'onReserve',
-          type: _i6.ClassType<_i2.ReserveEdition>(nullable: true),
+          type: _i8.ClassType<_i2.ReserveEdition>(nullable: true),
           symbol: #onReserve,
         ),
       ],
       create: _$create7,
     ),
   ),
-  const _i6.Introspection<_i2.ReserveEdition>(
+  const _i8.Introspection<_i2.ReserveEdition>(
     className: r'ReserveEdition',
     properties: [],
     library: r'package:ai_chat/src/generative_ui/components/book_edition.dart',
     instantiate: _i2.ReserveEdition.new,
-    constructor: _i6.IntrospectedConstructor<_i2.ReserveEdition>(
+    constructor: _i8.IntrospectedConstructor<_i2.ReserveEdition>(
       parameters: [],
       create: _$create8,
     ),
   ),
-  const _i6.Introspection<_i3.InfoList>(
+  const _i8.Introspection<_i3.InfoList>(
     className: r'InfoList',
     properties: [
-      _i6.IntrospectedProperty<_i3.InfoList>(
+      _i8.IntrospectedProperty<_i3.InfoList>(
         r'title',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get9,
         annotations: [
-          _i6.JsonPropertyDescription(r'The title of the list'),
-          _i6.NotBlank(),
+          _i8.JsonPropertyDescription(r'The title of the list'),
+          _i8.NotBlank(),
         ],
       ),
-      _i6.IntrospectedProperty<_i3.InfoList>(
+      _i8.IntrospectedProperty<_i3.InfoList>(
         r'items',
-        typeInfo: _i6.ListType<String>(_i6.ClassType<String>()),
+        typeInfo: _i8.ListType<String>(_i8.ClassType<String>()),
         get: _$get10,
         annotations: [
-          _i6.JsonPropertyDescription(r'The items, each a few words'),
-          _i6.Length(min: 1, max: 12),
+          _i8.JsonPropertyDescription(r'The items, each a few words'),
+          _i8.Length(min: 1, max: 12),
         ],
       ),
     ],
     annotations: [
-      _i6.JsonClassDescription(
+      _i8.JsonClassDescription(
         r'A titled list of short items, such as steps, facts or ingredients',
       ),
     ],
     library: r'package:ai_chat/src/generative_ui/components/info_list.dart',
-    constructor: _i6.IntrospectedConstructor<_i3.InfoList>(
+    constructor: _i8.IntrospectedConstructor<_i3.InfoList>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'title',
-          type: _i6.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #title,
           isRequired: true,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'items',
-          type: _i6.ListType<String>(_i6.ClassType<String>()),
+          type: _i8.ListType<String>(_i8.ClassType<String>()),
           symbol: #items,
           isRequired: true,
         ),
@@ -263,145 +273,203 @@ List<_i6.Introspection<Object>> get $applicationIntrospections => [
       create: _$create11,
     ),
   ),
-  const _i6.Introspection<_i4.Rating>(
+  const _i8.Introspection<_i4.Rating>(
     className: r'Rating',
     properties: [
-      _i6.IntrospectedProperty<_i4.Rating>(
+      _i8.IntrospectedProperty<_i4.Rating>(
         r'label',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get12,
         annotations: [
-          _i6.JsonPropertyDescription(r'What the user rates, a few words'),
-          _i6.NotBlank(),
+          _i8.JsonPropertyDescription(r'What the user rates, a few words'),
+          _i8.NotBlank(),
         ],
       ),
-      _i6.IntrospectedProperty<_i4.Rating>(
+      _i8.IntrospectedProperty<_i4.Rating>(
         r'stars',
-        typeInfo: _i6.ClassType<int>(),
+        typeInfo: _i8.ClassType<int>(),
         get: _$get13,
         set: _$set14,
-        annotations: [_i7.A2uiBinding(), _i6.Min(0), _i6.Max(5)],
+        annotations: [_i9.A2uiBinding(), _i8.Min(0), _i8.Max(5)],
       ),
-      _i6.IntrospectedProperty<_i4.Rating>(
+      _i8.IntrospectedProperty<_i4.Rating>(
         r'onSend',
         nullable: true,
-        typeInfo: _i6.ClassType<_i4.SendRating>(nullable: true),
+        typeInfo: _i8.ClassType<_i4.SendRating>(nullable: true),
         get: _$get15,
         annotations: [
-          _i7.A2uiAction(),
-          _i6.JsonPropertyDescription(r'What the send button does'),
+          _i9.A2uiAction(),
+          _i8.JsonPropertyDescription(r'What the send button does'),
         ],
       ),
     ],
     annotations: [
-      _i6.JsonClassDescription(
+      _i8.JsonClassDescription(
         r'Stars from 0 to 5 the user sets, and a button that sends them to you',
       ),
     ],
     library: r'package:ai_chat/src/generative_ui/components/rating.dart',
-    constructor: _i6.IntrospectedConstructor<_i4.Rating>(
+    constructor: _i8.IntrospectedConstructor<_i4.Rating>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'label',
-          type: _i6.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #label,
           isRequired: true,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'stars',
-          type: _i6.ClassType<int>(),
+          type: _i8.ClassType<int>(),
           symbol: #stars,
           hasDefaultValue: true,
           defaultValue: 0,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'onSend',
-          type: _i6.ClassType<_i4.SendRating>(nullable: true),
+          type: _i8.ClassType<_i4.SendRating>(nullable: true),
           symbol: #onSend,
         ),
       ],
       create: _$create16,
     ),
   ),
-  const _i6.Introspection<_i4.SendRating>(
+  const _i8.Introspection<_i4.SendRating>(
     className: r'SendRating',
     properties: [],
     library: r'package:ai_chat/src/generative_ui/components/rating.dart',
     instantiate: _i4.SendRating.new,
-    constructor: _i6.IntrospectedConstructor<_i4.SendRating>(
+    constructor: _i8.IntrospectedConstructor<_i4.SendRating>(
       parameters: [],
       create: _$create17,
     ),
   ),
-  const _i6.Introspection<_i5.WeatherCard>(
+  const _i8.Introspection<_i5.WeatherCard>(
     className: r'WeatherCard',
     properties: [
-      _i6.IntrospectedProperty<_i5.WeatherCard>(
+      _i8.IntrospectedProperty<_i5.WeatherCard>(
         r'city',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get18,
-        annotations: [_i6.JsonPropertyDescription(r'The city'), _i6.NotBlank()],
+        annotations: [_i8.JsonPropertyDescription(r'The city'), _i8.NotBlank()],
       ),
-      _i6.IntrospectedProperty<_i5.WeatherCard>(
+      _i8.IntrospectedProperty<_i5.WeatherCard>(
         r'condition',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i8.ClassType<String>(),
         get: _$get19,
         annotations: [
-          _i6.JsonPropertyDescription(
+          _i8.JsonPropertyDescription(
             r'One word: sunny, cloudy, rainy, snowy or stormy',
           ),
-          _i6.NotBlank(),
+          _i8.NotBlank(),
         ],
       ),
-      _i6.IntrospectedProperty<_i5.WeatherCard>(
+      _i8.IntrospectedProperty<_i5.WeatherCard>(
         r'temperature',
-        typeInfo: _i6.ClassType<int>(),
+        typeInfo: _i8.ClassType<int>(),
         get: _$get20,
         annotations: [
-          _i6.JsonPropertyDescription(r'The temperature in degrees Celsius'),
-          _i6.Min(-90),
-          _i6.Max(60),
+          _i8.JsonPropertyDescription(r'The temperature in degrees Celsius'),
+          _i8.Min(-90),
+          _i8.Max(60),
         ],
       ),
-      _i6.IntrospectedProperty<_i5.WeatherCard>(
+      _i8.IntrospectedProperty<_i5.WeatherCard>(
         r'summary',
         nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
+        typeInfo: _i8.ClassType<String>(nullable: true),
         get: _$get21,
         annotations: [
-          _i6.JsonPropertyDescription(r'One short sentence about the day'),
+          _i8.JsonPropertyDescription(r'One short sentence about the day'),
         ],
       ),
     ],
-    annotations: [_i6.JsonClassDescription("A card with one city's weather")],
+    annotations: [_i8.JsonClassDescription("A card with one city's weather")],
     library: r'package:ai_chat/src/generative_ui/components/weather_card.dart',
-    constructor: _i6.IntrospectedConstructor<_i5.WeatherCard>(
+    constructor: _i8.IntrospectedConstructor<_i5.WeatherCard>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'city',
-          type: _i6.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #city,
           isRequired: true,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'condition',
-          type: _i6.ClassType<String>(),
+          type: _i8.ClassType<String>(),
           symbol: #condition,
           isRequired: true,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'temperature',
-          type: _i6.ClassType<int>(),
+          type: _i8.ClassType<int>(),
           symbol: #temperature,
           isRequired: true,
         ),
-        _i6.IntrospectedParameter(
+        _i8.IntrospectedParameter(
           r'summary',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i8.ClassType<String>(nullable: true),
           symbol: #summary,
         ),
       ],
       create: _$create22,
+    ),
+  ),
+  const _i8.Introspection<_i6.BookTitle>(
+    className: r'BookTitle',
+    properties: [
+      _i8.IntrospectedProperty<_i6.BookTitle>(
+        r'title',
+        typeInfo: _i8.ClassType<String>(),
+        get: _$get23,
+        annotations: [
+          _i8.JsonPropertyDescription(
+            r'The title of the book, as its BookCard shows it',
+          ),
+          _i8.NotBlank(),
+        ],
+      ),
+    ],
+    library: r'package:ai_chat/src/generative_ui/functions/book_title.dart',
+    constructor: _i8.IntrospectedConstructor<_i6.BookTitle>(
+      parameters: [
+        _i8.IntrospectedParameter(
+          r'title',
+          type: _i8.ClassType<String>(),
+          symbol: #title,
+          isRequired: true,
+        ),
+      ],
+      create: _$create24,
+    ),
+  ),
+  const _i8.Introspection<_i7.Celsius>(
+    className: r'Celsius',
+    properties: [
+      _i8.IntrospectedProperty<_i7.Celsius>(
+        r'degrees',
+        typeInfo: _i8.ClassType<num>(),
+        get: _$get25,
+        annotations: [
+          _i8.JsonPropertyDescription(r'The temperature in degrees Celsius'),
+          _i8.Min(-90),
+          _i8.Max(60),
+        ],
+      ),
+    ],
+    annotations: [
+      _i8.JsonClassDescription(r'A temperature in degrees Fahrenheit, as text'),
+    ],
+    library: r'package:ai_chat/src/generative_ui/functions/celsius.dart',
+    constructor: _i8.IntrospectedConstructor<_i7.Celsius>(
+      parameters: [
+        _i8.IntrospectedParameter(
+          r'degrees',
+          type: _i8.ClassType<num>(),
+          symbol: #degrees,
+          isRequired: true,
+        ),
+      ],
+      create: _$create26,
     ),
   ),
 ];

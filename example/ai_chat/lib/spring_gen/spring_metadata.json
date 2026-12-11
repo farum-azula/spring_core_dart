@@ -378,6 +378,93 @@
       ]
     },
     {
+      "name": "fahrenheit",
+      "type": "A2uiFunction<Celsius, String>",
+      "types": [
+        "A2uiFunction<Celsius, String>",
+        "A2uiFunction<Object, Object?>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/functions/function_beans.dart",
+      "line": 13,
+      "injects": [],
+      "members": [
+        {
+          "name": "allowedCallers",
+          "kind": "field",
+          "type": "AllowedCallers"
+        },
+        {
+          "name": "argsType",
+          "kind": "getter",
+          "type": "Type"
+        },
+        {
+          "name": "call",
+          "kind": "method",
+          "type": "FutureOr<Object?>",
+          "parameters": [
+            "Object args"
+          ]
+        },
+        {
+          "name": "description",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "function",
+          "kind": "field",
+          "type": "FutureOr<R> Function(A)"
+        },
+        {
+          "name": "name",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "returnType",
+          "kind": "field",
+          "type": "A2uiReturnType?"
+        },
+        {
+          "name": "returnTypeOf",
+          "kind": "method",
+          "type": "A2uiReturnType",
+          "parameters": [
+            "bool Function(Type) introspected"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "functionBeans",
+      "type": "FunctionBeans",
+      "types": [
+        "FunctionBeans"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:ai_chat/src/generative_ui/functions/function_beans.dart",
+      "line": 9,
+      "injects": [],
+      "members": [
+        {
+          "name": "fahrenheit",
+          "kind": "method",
+          "type": "A2uiFunction<Celsius, String>",
+          "parameters": []
+        }
+      ]
+    },
+    {
       "name": "generativeUi",
       "type": "GenerativeUi",
       "types": [
@@ -554,7 +641,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:ai_chat/src/generative_ui/reservations.dart",
-      "line": 9,
+      "line": 10,
       "injects": [],
       "members": [
         {
@@ -562,6 +649,14 @@
           "kind": "method",
           "type": "void",
           "parameters": []
+        },
+        {
+          "name": "reservationOf",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "BookTitle book"
+          ]
         },
         {
           "name": "reserve",

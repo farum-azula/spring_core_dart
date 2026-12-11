@@ -14,69 +14,74 @@ import 'dart:async' as _i3;
 
 import 'package:ai_chat/src/chat/chat_conversation.dart' as _i1;
 import 'package:ai_chat/src/chat/chat_message.dart' as _i4;
-import 'package:ai_chat/src/chat/chat_service.dart' as _i36;
-import 'package:ai_chat/src/chat/session_configuration.dart' as _i29;
+import 'package:ai_chat/src/chat/chat_service.dart' as _i40;
+import 'package:ai_chat/src/chat/session_configuration.dart' as _i30;
 import 'package:ai_chat/src/generative_ui/components/book_card.dart' as _i9;
 import 'package:ai_chat/src/generative_ui/components/book_card_view.dart'
-    as _i18;
+    as _i19;
 import 'package:ai_chat/src/generative_ui/components/book_edition.dart' as _i10;
 import 'package:ai_chat/src/generative_ui/components/book_edition_view.dart'
-    as _i19;
-import 'package:ai_chat/src/generative_ui/components/component_beans.dart'
-    as _i30;
-import 'package:ai_chat/src/generative_ui/components/component_card.dart'
     as _i20;
-import 'package:ai_chat/src/generative_ui/components/info_list.dart' as _i33;
-import 'package:ai_chat/src/generative_ui/components/info_list_view.dart'
+import 'package:ai_chat/src/generative_ui/components/component_beans.dart'
+    as _i31;
+import 'package:ai_chat/src/generative_ui/components/component_card.dart'
     as _i21;
-import 'package:ai_chat/src/generative_ui/components/rating.dart' as _i34;
-import 'package:ai_chat/src/generative_ui/components/rating_view.dart' as _i22;
-import 'package:ai_chat/src/generative_ui/components/weather_card.dart' as _i32;
+import 'package:ai_chat/src/generative_ui/components/info_list.dart' as _i34;
+import 'package:ai_chat/src/generative_ui/components/info_list_view.dart'
+    as _i22;
+import 'package:ai_chat/src/generative_ui/components/rating.dart' as _i35;
+import 'package:ai_chat/src/generative_ui/components/rating_view.dart' as _i23;
+import 'package:ai_chat/src/generative_ui/components/weather_card.dart' as _i33;
 import 'package:ai_chat/src/generative_ui/components/weather_card_view.dart'
-    as _i23;
+    as _i24;
+import 'package:ai_chat/src/generative_ui/functions/book_title.dart' as _i11;
+import 'package:ai_chat/src/generative_ui/functions/celsius.dart' as _i39;
+import 'package:ai_chat/src/generative_ui/functions/function_beans.dart'
+    as _i37;
 import 'package:ai_chat/src/generative_ui/generative_ui.dart' as _i5;
-import 'package:ai_chat/src/generative_ui/prompt_suggestions.dart' as _i24;
+import 'package:ai_chat/src/generative_ui/prompt_suggestions.dart' as _i25;
 import 'package:ai_chat/src/generative_ui/reservations.dart' as _i8;
-import 'package:ai_chat/src/generative_ui/settings_advisor.dart' as _i38;
-import 'package:ai_chat/src/home/new_conversation_button.dart' as _i39;
-import 'package:ai_chat/src/messages/message_bubble.dart' as _i25;
-import 'package:ai_chat/src/messages/message_input.dart' as _i26;
-import 'package:ai_chat/src/settings/chat_mode.dart' as _i12;
-import 'package:ai_chat/src/settings/chat_settings.dart' as _i11;
-import 'package:ai_chat/src/settings/slider_setting.dart' as _i27;
-import 'package:ai_chat/src/settings/text_setting.dart' as _i28;
+import 'package:ai_chat/src/generative_ui/settings_advisor.dart' as _i42;
+import 'package:ai_chat/src/home/new_conversation_button.dart' as _i43;
+import 'package:ai_chat/src/messages/message_bubble.dart' as _i26;
+import 'package:ai_chat/src/messages/message_input.dart' as _i27;
+import 'package:ai_chat/src/settings/chat_mode.dart' as _i13;
+import 'package:ai_chat/src/settings/chat_settings.dart' as _i12;
+import 'package:ai_chat/src/settings/slider_setting.dart' as _i28;
+import 'package:ai_chat/src/settings/text_setting.dart' as _i29;
 import 'package:flutter/foundation.dart' as _i6;
 import 'package:flutter/widgets.dart';
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i41;
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i14;
-import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i42;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i45;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i15;
+import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i46;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart'
-    as _i15;
-import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart'
     as _i16;
-import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
+import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart'
     as _i17;
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
+import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
+    as _i18;
 import 'package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart'
-    as _i43;
+    as _i47;
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart'
-    as _i13;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_actions.dart' as _i35;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart' as _i37;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart' as _i31;
+    as _i14;
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_actions.dart' as _i36;
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart' as _i41;
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart' as _i32;
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_conversation.dart'
     as _i7;
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_function.dart' as _i38;
 import 'package:spring_boot_starter_flutter_material/spring_auto_configuration.dart'
-    as _i44;
+    as _i48;
 import 'package:spring_boot_starter_flutter_material/src/material_theme_design.dart'
-    as _i47;
+    as _i51;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i45;
+    as _i49;
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
-    as _i46;
+    as _i50;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i2;
 
-import 'main.spring.introspection.dart' as _i40;
+import 'main.spring.introspection.dart' as _i44;
 
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
@@ -85,23 +90,23 @@ part 'theme.spring.keys.dart';
 
 /// `SessionConfiguration` whose `@Bean` methods return the beans of the
 /// container (full-mode `@Configuration`).
-class _$SessionConfigurationConfiguration extends _i29.SessionConfiguration {
+class _$SessionConfigurationConfiguration extends _i30.SessionConfiguration {
   _$SessionConfigurationConfiguration(this._$beanFactory);
 
   final _i2.BeanFactory _$beanFactory;
 
   @override
-  _i13.SessionRepository sessionRepository() =>
+  _i14.SessionRepository sessionRepository() =>
       (this._$beanFactory.getBeanByName(r'sessionRepository')
-          as _i13.SessionRepository);
+          as _i14.SessionRepository);
 
-  _i13.SessionRepository _$sessionRepository(_i2.DependencyResolver r) =>
+  _i14.SessionRepository _$sessionRepository(_i2.DependencyResolver r) =>
       super.sessionRepository();
 }
 
 /// `ComponentBeans` whose `@Bean` methods return the beans of the container
 /// (full-mode `@Configuration`).
-class _$ComponentBeansConfiguration extends _i30.ComponentBeans {
+class _$ComponentBeansConfiguration extends _i31.ComponentBeans {
   _$ComponentBeansConfiguration(this._$beanFactory);
 
   final _i2.BeanFactory _$beanFactory;
@@ -109,62 +114,62 @@ class _$ComponentBeansConfiguration extends _i30.ComponentBeans {
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i31.A2uiComponent<_i32.WeatherCard> weatherCard() =>
+  _i32.A2uiComponent<_i33.WeatherCard> weatherCard() =>
       (this._$beanFactory.getBeanByName(r'weatherCard')
-          as _i31.A2uiComponent<_i32.WeatherCard>);
+          as _i32.A2uiComponent<_i33.WeatherCard>);
 
-  _i31.A2uiComponent<_i32.WeatherCard> _$weatherCard(
+  _i32.A2uiComponent<_i33.WeatherCard> _$weatherCard(
     _i2.DependencyResolver r,
   ) => super.weatherCard();
 
   @override
-  _i31.A2uiComponent<_i33.InfoList> infoList() =>
+  _i32.A2uiComponent<_i34.InfoList> infoList() =>
       (this._$beanFactory.getBeanByName(r'infoList')
-          as _i31.A2uiComponent<_i33.InfoList>);
+          as _i32.A2uiComponent<_i34.InfoList>);
 
-  _i31.A2uiComponent<_i33.InfoList> _$infoList(_i2.DependencyResolver r) =>
+  _i32.A2uiComponent<_i34.InfoList> _$infoList(_i2.DependencyResolver r) =>
       super.infoList();
 
   @override
-  _i31.A2uiComponent<_i9.BookCard> bookCard() =>
+  _i32.A2uiComponent<_i9.BookCard> bookCard() =>
       (this._$beanFactory.getBeanByName(r'bookCard')
-          as _i31.A2uiComponent<_i9.BookCard>);
+          as _i32.A2uiComponent<_i9.BookCard>);
 
-  _i31.A2uiComponent<_i9.BookCard> _$bookCard(_i2.DependencyResolver r) =>
+  _i32.A2uiComponent<_i9.BookCard> _$bookCard(_i2.DependencyResolver r) =>
       super.bookCard();
 
   @override
-  _i31.A2uiComponent<_i10.BookEdition> bookEdition() =>
+  _i32.A2uiComponent<_i10.BookEdition> bookEdition() =>
       (this._$beanFactory.getBeanByName(r'bookEdition')
-          as _i31.A2uiComponent<_i10.BookEdition>);
+          as _i32.A2uiComponent<_i10.BookEdition>);
 
-  _i31.A2uiComponent<_i10.BookEdition> _$bookEdition(
+  _i32.A2uiComponent<_i10.BookEdition> _$bookEdition(
     _i2.DependencyResolver r,
   ) => super.bookEdition();
 
   @override
-  _i31.A2uiComponent<_i34.Rating> rating() =>
+  _i32.A2uiComponent<_i35.Rating> rating() =>
       (this._$beanFactory.getBeanByName(r'rating')
-          as _i31.A2uiComponent<_i34.Rating>);
+          as _i32.A2uiComponent<_i35.Rating>);
 
-  _i31.A2uiComponent<_i34.Rating> _$rating(_i2.DependencyResolver r) =>
+  _i32.A2uiComponent<_i35.Rating> _$rating(_i2.DependencyResolver r) =>
       super.rating();
 
   @override
-  _i35.A2uiActionHandler<_i10.ReserveEdition> reserveEdition(
+  _i36.A2uiActionHandler<_i10.ReserveEdition> reserveEdition(
     _i8.Reservations reservations,
   ) {
     final _$args = <Object?>[reservations];
     this._$arguments[r'reserveEdition'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'reserveEdition')
-          as _i35.A2uiActionHandler<_i10.ReserveEdition>);
+          as _i36.A2uiActionHandler<_i10.ReserveEdition>);
     } finally {
       this._$arguments.remove(r'reserveEdition');
     }
   }
 
-  _i35.A2uiActionHandler<_i10.ReserveEdition> _$reserveEdition(
+  _i36.A2uiActionHandler<_i10.ReserveEdition> _$reserveEdition(
     _i2.DependencyResolver r,
   ) {
     final _$args = this._$arguments.remove(r'reserveEdition');
@@ -177,10 +182,27 @@ class _$ComponentBeansConfiguration extends _i30.ComponentBeans {
   }
 }
 
+/// `FunctionBeans` whose `@Bean` methods return the beans of the container
+/// (full-mode `@Configuration`).
+class _$FunctionBeansConfiguration extends _i37.FunctionBeans {
+  _$FunctionBeansConfiguration(this._$beanFactory);
+
+  final _i2.BeanFactory _$beanFactory;
+
+  @override
+  _i38.A2uiFunction<_i39.Celsius, String> fahrenheit() =>
+      (this._$beanFactory.getBeanByName(r'fahrenheit')
+          as _i38.A2uiFunction<_i39.Celsius, String>);
+
+  _i38.A2uiFunction<_i39.Celsius, String> _$fahrenheit(
+    _i2.DependencyResolver r,
+  ) => super.fahrenheit();
+}
+
 const _$target0 = _i2.AopTarget(
   r'ChatConversation',
   types: [r'ChatConversation', r'ChangeNotifier', r'Listenable'],
-  annotations: [_i2.Component(), _i13.NotifyListeners()],
+  annotations: [_i2.Component(), _i14.NotifyListeners()],
   annotationTypes: [r'Component', r'NotifyListeners'],
 );
 const _$knownAdvisors1 = {
@@ -202,24 +224,27 @@ const _$target7 = _i2.AopTarget(
   r'A2uiActionHandler',
   types: [r'A2uiActionHandler'],
 );
-const _$target8 = _i2.AopTarget(
+const _$target8 = _i2.AopTarget(r'A2uiFunction', types: [r'A2uiFunction']);
+const _$target9 = _i2.AopTarget(
   r'GenerativeUi',
   types: [r'GenerativeUi'],
   annotations: [
-    _i13.ChangeNotifierComponent(exclude: [r'close']),
+    _i14.ChangeNotifierComponent(exclude: [r'close']),
   ],
   annotationTypes: [r'ChangeNotifierComponent'],
 );
-const _$target9 = _i2.AopTarget(
+Object? _$invoke10(_i8.Reservations bean, List<Object?> arguments) =>
+    bean.reservationOf((arguments[0] as _i11.BookTitle));
+const _$target11 = _i2.AopTarget(
   r'Reservations',
   types: [r'Reservations'],
-  annotations: [_i13.ChangeNotifierComponent()],
+  annotations: [_i14.ChangeNotifierComponent()],
   annotationTypes: [r'ChangeNotifierComponent'],
 );
-const _$target10 = _i2.AopTarget(
+const _$target12 = _i2.AopTarget(
   r'ChatSettings',
   types: [r'ChatSettings'],
-  annotations: [_i13.ChangeNotifierComponent()],
+  annotations: [_i14.ChangeNotifierComponent()],
   annotationTypes: [r'ChangeNotifierComponent'],
 );
 
@@ -236,16 +261,16 @@ _i2.BeanModule get $application => _i2.BeanModule(
           r'package:ai_chat/src/chat/chat_conversation.dart#ChatConversation',
       types: const [_i1.ChatConversation, _i6.ChangeNotifier, _i6.Listenable],
       dependencies: const [
-        _i2.Dependency(_i36.ChatService, name: r'_chat'),
-        _i2.Dependency(_i11.ChatSettings, name: r'_settings'),
-        _i2.Dependency(_i13.SessionService, name: r'_sessions'),
+        _i2.Dependency(_i40.ChatService, name: r'_chat'),
+        _i2.Dependency(_i12.ChatSettings, name: r'_settings'),
+        _i2.Dependency(_i14.SessionService, name: r'_sessions'),
       ],
       create: (r) => _$ChatConversationProxy(
-        r.dependency<_i36.ChatService>(name: r'_chat'),
-        r.dependency<_i11.ChatSettings>(name: r'_settings'),
-        r.dependency<_i13.SessionService>(name: r'_sessions'),
+        r.dependency<_i40.ChatService>(name: r'_chat'),
+        r.dependency<_i12.ChatSettings>(name: r'_settings'),
+        r.dependency<_i14.SessionService>(name: r'_sessions'),
       ),
-      annotations: const [_i2.Component(), _i13.NotifyListeners()],
+      annotations: const [_i2.Component(), _i14.NotifyListeners()],
       aopProxy: _i2.AopProxyFactory.subclass(
         signatures: const [
           _i2.MethodSignature.of(
@@ -328,70 +353,70 @@ _i2.BeanModule get $application => _i2.BeanModule(
             : null,
       ),
     ),
-    _i2.BeanDefinition<_i36.ChatService>(
+    _i2.BeanDefinition<_i40.ChatService>(
       name: r'chatService',
       source: r'package:ai_chat/src/chat/chat_service.dart#ChatService',
       dependencies: const [
-        _i2.Dependency(_i13.ChatClientBuilder, name: r'builder'),
-        _i2.Dependency(_i13.SessionService, name: r'sessions'),
+        _i2.Dependency(_i14.ChatClientBuilder, name: r'builder'),
+        _i2.Dependency(_i14.SessionService, name: r'sessions'),
       ],
-      create: (r) => _i36.ChatService(
-        r.dependency<_i13.ChatClientBuilder>(name: r'builder'),
-        r.dependency<_i13.SessionService>(name: r'sessions'),
+      create: (r) => _i40.ChatService(
+        r.dependency<_i14.ChatClientBuilder>(name: r'builder'),
+        r.dependency<_i14.SessionService>(name: r'sessions'),
       ),
       annotations: const [_i2.Service()],
       aopProxy: const _i2.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors1,
       ),
     ),
-    _i2.BeanDefinition<_i29.SessionConfiguration>(
+    _i2.BeanDefinition<_i30.SessionConfiguration>(
       name: r'sessionConfiguration',
       source: r'package:ai_chat/src/chat/session_configuration.dart#SessionConfiguration',
       create: (r) => _$SessionConfigurationConfiguration(r),
       annotations: const [_i2.Configuration()],
     ),
-    _i2.BeanDefinition<_i13.InMemorySessionRepository>(
+    _i2.BeanDefinition<_i14.InMemorySessionRepository>(
       name: r'sessionRepository',
       source: r'package:ai_chat/src/chat/session_configuration.dart#SessionConfiguration.sessionRepository',
-      types: const [_i13.InMemorySessionRepository, _i13.SessionRepository],
+      types: const [_i14.InMemorySessionRepository, _i14.SessionRepository],
       factoryBeanName: r'sessionConfiguration',
       factoryMethodName: r'sessionRepository',
-      factoryMethodReturnType: _i13.SessionRepository,
+      factoryMethodReturnType: _i14.SessionRepository,
       dependencies: const [
         _i2.Dependency(
-          _i29.SessionConfiguration,
+          _i30.SessionConfiguration,
           qualifier: r'sessionConfiguration',
         ),
       ],
       create: (r) =>
-          ((r.dependency<_i29.SessionConfiguration>(
+          ((r.dependency<_i30.SessionConfiguration>(
                 qualifier: r'sessionConfiguration',
               ) as _$SessionConfigurationConfiguration)._$sessionRepository(r)
-              as _i13.InMemorySessionRepository),
+              as _i14.InMemorySessionRepository),
       annotations: const [_i2.Bean()],
       aopProxy: const _i2.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors1,
       ),
     ),
-    _i2.BeanDefinition<_i30.ComponentBeans>(
+    _i2.BeanDefinition<_i31.ComponentBeans>(
       name: r'componentBeans',
       source: r'package:ai_chat/src/generative_ui/components/component_beans.dart#ComponentBeans',
       create: (r) => _$ComponentBeansConfiguration(r),
       annotations: const [_i2.Configuration()],
     ),
-    _i2.BeanDefinition<_i31.A2uiComponent<_i32.WeatherCard>>(
+    _i2.BeanDefinition<_i32.A2uiComponent<_i33.WeatherCard>>(
       name: r'weatherCard',
       source: r'package:ai_chat/src/generative_ui/components/component_beans.dart#ComponentBeans.weatherCard',
       types: const [
-        _i31.A2uiComponent<_i32.WeatherCard>,
-        _i31.A2uiComponent<Object>,
+        _i32.A2uiComponent<_i33.WeatherCard>,
+        _i32.A2uiComponent<Object>,
       ],
       factoryBeanName: r'componentBeans',
       factoryMethodName: r'weatherCard',
       dependencies: const [
-        _i2.Dependency(_i30.ComponentBeans, qualifier: r'componentBeans'),
+        _i2.Dependency(_i31.ComponentBeans, qualifier: r'componentBeans'),
       ],
-      create: (r) => (r.dependency<_i30.ComponentBeans>(
+      create: (r) => (r.dependency<_i31.ComponentBeans>(
         qualifier: r'componentBeans',
       ) as _$ComponentBeansConfiguration)._$weatherCard(r),
       annotations: const [_i2.Bean()],
@@ -445,19 +470,19 @@ _i2.BeanModule get $application => _i2.BeanModule(
         reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
       ),
     ),
-    _i2.BeanDefinition<_i31.A2uiComponent<_i33.InfoList>>(
+    _i2.BeanDefinition<_i32.A2uiComponent<_i34.InfoList>>(
       name: r'infoList',
       source: r'package:ai_chat/src/generative_ui/components/component_beans.dart#ComponentBeans.infoList',
       types: const [
-        _i31.A2uiComponent<_i33.InfoList>,
-        _i31.A2uiComponent<Object>,
+        _i32.A2uiComponent<_i34.InfoList>,
+        _i32.A2uiComponent<Object>,
       ],
       factoryBeanName: r'componentBeans',
       factoryMethodName: r'infoList',
       dependencies: const [
-        _i2.Dependency(_i30.ComponentBeans, qualifier: r'componentBeans'),
+        _i2.Dependency(_i31.ComponentBeans, qualifier: r'componentBeans'),
       ],
-      create: (r) => (r.dependency<_i30.ComponentBeans>(
+      create: (r) => (r.dependency<_i31.ComponentBeans>(
         qualifier: r'componentBeans',
       ) as _$ComponentBeansConfiguration)._$infoList(r),
       annotations: const [_i2.Bean()],
@@ -511,19 +536,19 @@ _i2.BeanModule get $application => _i2.BeanModule(
         reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
       ),
     ),
-    _i2.BeanDefinition<_i31.A2uiComponent<_i9.BookCard>>(
+    _i2.BeanDefinition<_i32.A2uiComponent<_i9.BookCard>>(
       name: r'bookCard',
       source: r'package:ai_chat/src/generative_ui/components/component_beans.dart#ComponentBeans.bookCard',
       types: const [
-        _i31.A2uiComponent<_i9.BookCard>,
-        _i31.A2uiComponent<Object>,
+        _i32.A2uiComponent<_i9.BookCard>,
+        _i32.A2uiComponent<Object>,
       ],
       factoryBeanName: r'componentBeans',
       factoryMethodName: r'bookCard',
       dependencies: const [
-        _i2.Dependency(_i30.ComponentBeans, qualifier: r'componentBeans'),
+        _i2.Dependency(_i31.ComponentBeans, qualifier: r'componentBeans'),
       ],
-      create: (r) => (r.dependency<_i30.ComponentBeans>(
+      create: (r) => (r.dependency<_i31.ComponentBeans>(
         qualifier: r'componentBeans',
       ) as _$ComponentBeansConfiguration)._$bookCard(r),
       annotations: const [_i2.Bean()],
@@ -577,19 +602,19 @@ _i2.BeanModule get $application => _i2.BeanModule(
         reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
       ),
     ),
-    _i2.BeanDefinition<_i31.A2uiComponent<_i10.BookEdition>>(
+    _i2.BeanDefinition<_i32.A2uiComponent<_i10.BookEdition>>(
       name: r'bookEdition',
       source: r'package:ai_chat/src/generative_ui/components/component_beans.dart#ComponentBeans.bookEdition',
       types: const [
-        _i31.A2uiComponent<_i10.BookEdition>,
-        _i31.A2uiComponent<Object>,
+        _i32.A2uiComponent<_i10.BookEdition>,
+        _i32.A2uiComponent<Object>,
       ],
       factoryBeanName: r'componentBeans',
       factoryMethodName: r'bookEdition',
       dependencies: const [
-        _i2.Dependency(_i30.ComponentBeans, qualifier: r'componentBeans'),
+        _i2.Dependency(_i31.ComponentBeans, qualifier: r'componentBeans'),
       ],
-      create: (r) => (r.dependency<_i30.ComponentBeans>(
+      create: (r) => (r.dependency<_i31.ComponentBeans>(
         qualifier: r'componentBeans',
       ) as _$ComponentBeansConfiguration)._$bookEdition(r),
       annotations: const [_i2.Bean()],
@@ -643,19 +668,19 @@ _i2.BeanModule get $application => _i2.BeanModule(
         reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
       ),
     ),
-    _i2.BeanDefinition<_i31.A2uiComponent<_i34.Rating>>(
+    _i2.BeanDefinition<_i32.A2uiComponent<_i35.Rating>>(
       name: r'rating',
       source: r'package:ai_chat/src/generative_ui/components/component_beans.dart#ComponentBeans.rating',
       types: const [
-        _i31.A2uiComponent<_i34.Rating>,
-        _i31.A2uiComponent<Object>,
+        _i32.A2uiComponent<_i35.Rating>,
+        _i32.A2uiComponent<Object>,
       ],
       factoryBeanName: r'componentBeans',
       factoryMethodName: r'rating',
       dependencies: const [
-        _i2.Dependency(_i30.ComponentBeans, qualifier: r'componentBeans'),
+        _i2.Dependency(_i31.ComponentBeans, qualifier: r'componentBeans'),
       ],
-      create: (r) => (r.dependency<_i30.ComponentBeans>(
+      create: (r) => (r.dependency<_i31.ComponentBeans>(
         qualifier: r'componentBeans',
       ) as _$ComponentBeansConfiguration)._$rating(r),
       annotations: const [_i2.Bean()],
@@ -709,20 +734,20 @@ _i2.BeanModule get $application => _i2.BeanModule(
         reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
       ),
     ),
-    _i2.BeanDefinition<_i35.A2uiActionHandler<_i10.ReserveEdition>>(
+    _i2.BeanDefinition<_i36.A2uiActionHandler<_i10.ReserveEdition>>(
       name: r'reserveEdition',
       source: r'package:ai_chat/src/generative_ui/components/component_beans.dart#ComponentBeans.reserveEdition',
       types: const [
-        _i35.A2uiActionHandler<_i10.ReserveEdition>,
-        _i35.A2uiActionHandler<Object>,
+        _i36.A2uiActionHandler<_i10.ReserveEdition>,
+        _i36.A2uiActionHandler<Object>,
       ],
       factoryBeanName: r'componentBeans',
       factoryMethodName: r'reserveEdition',
       dependencies: const [
-        _i2.Dependency(_i30.ComponentBeans, qualifier: r'componentBeans'),
+        _i2.Dependency(_i31.ComponentBeans, qualifier: r'componentBeans'),
         _i2.Dependency(_i8.Reservations, name: r'reservations'),
       ],
-      create: (r) => (r.dependency<_i30.ComponentBeans>(
+      create: (r) => (r.dependency<_i31.ComponentBeans>(
         qualifier: r'componentBeans',
       ) as _$ComponentBeansConfiguration)._$reserveEdition(r),
       annotations: const [_i2.Bean()],
@@ -754,35 +779,121 @@ _i2.BeanModule get $application => _i2.BeanModule(
         reason: r'A2uiActionHandler cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
       ),
     ),
+    _i2.BeanDefinition<_i37.FunctionBeans>(
+      name: r'functionBeans',
+      source: r'package:ai_chat/src/generative_ui/functions/function_beans.dart#FunctionBeans',
+      create: (r) => _$FunctionBeansConfiguration(r),
+      annotations: const [_i2.Configuration()],
+    ),
+    _i2.BeanDefinition<_i38.A2uiFunction<_i39.Celsius, String>>(
+      name: r'fahrenheit',
+      source: r'package:ai_chat/src/generative_ui/functions/function_beans.dart#FunctionBeans.fahrenheit',
+      types: const [
+        _i38.A2uiFunction<_i39.Celsius, String>,
+        _i38.A2uiFunction<Object, Object?>,
+      ],
+      factoryBeanName: r'functionBeans',
+      factoryMethodName: r'fahrenheit',
+      dependencies: const [
+        _i2.Dependency(_i37.FunctionBeans, qualifier: r'functionBeans'),
+      ],
+      create: (r) => (r.dependency<_i37.FunctionBeans>(
+        qualifier: r'functionBeans',
+      ) as _$FunctionBeansConfiguration)._$fahrenheit(r),
+      annotations: const [_i2.Bean()],
+      aopProxy: _i2.AopProxyFactory.unavailable(
+        signatures: const [
+          _i2.MethodSignature.of(
+            r'call',
+            _$target8,
+            declaringTypes: [],
+            returnType: r'FutureOr',
+            parameterTypes: [r'Object'],
+            parameterNames: [r'args'],
+          ),
+          _i2.MethodSignature.of(
+            r'returnTypeOf',
+            _$target8,
+            declaringTypes: [],
+            returnType: r'A2uiReturnType',
+            parameterTypes: [r'Function'],
+            parameterNames: [r'introspected'],
+          ),
+          _i2.MethodSignature.of(
+            r'name',
+            _$target8,
+            declaringTypes: [],
+            kind: _i2.MemberKind.getter,
+            returnType: r'String',
+          ),
+          _i2.MethodSignature.of(
+            r'function',
+            _$target8,
+            declaringTypes: [],
+            kind: _i2.MemberKind.getter,
+            returnType: r'Function',
+          ),
+          _i2.MethodSignature.of(
+            r'description',
+            _$target8,
+            declaringTypes: [],
+            kind: _i2.MemberKind.getter,
+            returnType: r'String',
+          ),
+          _i2.MethodSignature.of(
+            r'returnType',
+            _$target8,
+            declaringTypes: [],
+            kind: _i2.MemberKind.getter,
+            returnType: r'A2uiReturnType',
+          ),
+          _i2.MethodSignature.of(
+            r'allowedCallers',
+            _$target8,
+            declaringTypes: [],
+            kind: _i2.MemberKind.getter,
+            returnType: r'AllowedCallers',
+          ),
+          _i2.MethodSignature.of(
+            r'argsType',
+            _$target8,
+            declaringTypes: [],
+            kind: _i2.MemberKind.getter,
+            returnType: r'Type',
+          ),
+        ],
+        reason: r'A2uiFunction cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
+      ),
+    ),
     _i2.BeanDefinition<_i5.GenerativeUi>(
       name: r'generativeUi',
       source:
           r'package:ai_chat/src/generative_ui/generative_ui.dart#GenerativeUi',
       dependencies: const [
-        _i2.Dependency(_i13.ChatModel, name: r'chatModel'),
-        _i2.Dependency(_i37.A2uiCatalog, name: r'_catalog'),
+        _i2.Dependency(_i14.ChatModel, name: r'chatModel'),
+        _i2.Dependency(_i41.A2uiCatalog, name: r'_catalog'),
         _i2.Dependency(_i8.Reservations, name: r'_reservations'),
-        _i2.Dependency(_i38.SettingsAdvisor, name: r'settings'),
+        _i2.Dependency(_i42.SettingsAdvisor, name: r'settings'),
       ],
       create: (r) => _$GenerativeUiProxy(
-        r.dependency<_i13.ChatModel>(name: r'chatModel'),
-        r.dependency<_i37.A2uiCatalog>(name: r'_catalog'),
+        r.dependency<_i14.ChatModel>(name: r'chatModel'),
+        r.dependency<_i41.A2uiCatalog>(name: r'_catalog'),
         r.dependency<_i8.Reservations>(name: r'_reservations'),
-        r.dependency<_i38.SettingsAdvisor>(name: r'settings'),
+        r.dependency<_i42.SettingsAdvisor>(name: r'settings'),
       ),
       preDestroy: (bean) {
         bean.close();
       },
       annotations: const [
-        _i13.ChangeNotifierComponent(exclude: [r'close']),
+        _i14.ChangeNotifierComponent(exclude: [r'close']),
       ],
       aopProxy: _i2.AopProxyFactory.subclass(
         signatures: const [
-          _i2.MethodSignature.of(r'restart', _$target8, returnType: r'void'),
-          _i2.MethodSignature.of(r'close', _$target8, returnType: r'void'),
+          _i2.MethodSignature.of(r'restart', _$target9, returnType: r'void'),
+          _i2.MethodSignature.of(r'close', _$target9, returnType: r'void'),
           _i2.MethodSignature.of(
             r'conversation',
-            _$target8,
+            _$target9,
             kind: _i2.MemberKind.getter,
             returnType: r'A2uiConversation',
           ),
@@ -796,20 +907,55 @@ _i2.BeanModule get $application => _i2.BeanModule(
       source:
           r'package:ai_chat/src/generative_ui/reservations.dart#Reservations',
       create: (r) => _$ReservationsProxy(),
-      annotations: const [_i13.ChangeNotifierComponent()],
+      annotatedMethods: [
+        const _i2.IntrospectedMethod<_i8.Reservations>(
+          r'reservationOf',
+          parameterTypes: [_i11.BookTitle],
+          parameters: [
+            _i2.IntrospectedParameter(
+              r'book',
+              type: _i2.ClassType<_i11.BookTitle>(),
+              isRequired: true,
+            ),
+          ],
+          returnTypeInfo: _i2.ClassType<String>(),
+          invoke: _$invoke10,
+          annotations: [
+            _i38.A2uiFunctionMapping(
+              description: r'The format reserved of a book, or none',
+              allowedCallers: _i14.AllowedCallers.rendererOrAgent,
+            ),
+          ],
+        ),
+      ],
+      annotations: const [_i14.ChangeNotifierComponent()],
       aopProxy: _i2.AopProxyFactory.subclass(
         signatures: const [
           _i2.MethodSignature.of(
             r'reserve',
-            _$target9,
+            _$target11,
             returnType: r'void',
             parameterTypes: [r'BookCard', r'BookEdition'],
             parameterNames: [r'card', r'edition'],
           ),
-          _i2.MethodSignature.of(r'clear', _$target9, returnType: r'void'),
+          _i2.MethodSignature.of(
+            r'reservationOf',
+            _$target11,
+            returnType: r'String',
+            parameterTypes: [r'BookTitle'],
+            parameterNames: [r'book'],
+            annotations: [
+              _i38.A2uiFunctionMapping(
+                description: r'The format reserved of a book, or none',
+                allowedCallers: _i14.AllowedCallers.rendererOrAgent,
+              ),
+            ],
+            annotationTypes: [r'A2uiFunctionMapping'],
+          ),
+          _i2.MethodSignature.of(r'clear', _$target11, returnType: r'void'),
           _i2.MethodSignature.of(
             r'reserved',
-            _$target9,
+            _$target11,
             kind: _i2.MemberKind.getter,
             returnType: r'Map',
           ),
@@ -818,209 +964,209 @@ _i2.BeanModule get $application => _i2.BeanModule(
             bean is _$ReservationsProxy ? (bean..aopInvoker = invoker) : null,
       ),
     ),
-    _i2.BeanDefinition<_i38.SettingsAdvisor>(
+    _i2.BeanDefinition<_i42.SettingsAdvisor>(
       name: r'settingsAdvisor',
       source: r'package:ai_chat/src/generative_ui/settings_advisor.dart#SettingsAdvisor',
       types: const [
-        _i38.SettingsAdvisor,
-        _i13.BaseAdvisor,
-        _i13.CallAdvisor,
-        _i13.Advisor,
+        _i42.SettingsAdvisor,
+        _i14.BaseAdvisor,
+        _i14.CallAdvisor,
+        _i14.Advisor,
         _i2.Ordered,
-        _i13.StreamAdvisor,
+        _i14.StreamAdvisor,
       ],
       dependencies: const [
-        _i2.Dependency(_i11.ChatSettings, name: r'_settings'),
+        _i2.Dependency(_i12.ChatSettings, name: r'_settings'),
       ],
-      create: (r) => _i38.SettingsAdvisor(
-        r.dependency<_i11.ChatSettings>(name: r'_settings'),
+      create: (r) => _i42.SettingsAdvisor(
+        r.dependency<_i12.ChatSettings>(name: r'_settings'),
       ),
       annotations: const [_i2.Component()],
       aopProxy: const _i2.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors1,
       ),
     ),
-    _i2.BeanDefinition<_i11.ChatSettings>(
+    _i2.BeanDefinition<_i12.ChatSettings>(
       name: r'chatSettings',
       source: r'package:ai_chat/src/settings/chat_settings.dart#ChatSettings',
-      dependencies: const [_i2.Dependency(_i13.ChatModel, name: r'chatModel')],
+      dependencies: const [_i2.Dependency(_i14.ChatModel, name: r'chatModel')],
       create: (r) =>
-          _i11.ChatSettings(r.dependency<_i13.ChatModel>(name: r'chatModel')),
-      annotations: const [_i13.ChangeNotifierComponent()],
+          _i12.ChatSettings(r.dependency<_i14.ChatModel>(name: r'chatModel')),
+      annotations: const [_i14.ChangeNotifierComponent()],
       aopProxy: _i2.AopProxyFactory(
         signatures: const [
           _i2.MethodSignature.of(
             r'mode',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.getter,
             returnType: r'ChatMode',
           ),
           _i2.MethodSignature.of(
             r'model',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.getter,
             returnType: r'String',
           ),
           _i2.MethodSignature.of(
             r'systemPrompt',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.getter,
             returnType: r'String',
           ),
           _i2.MethodSignature.of(
             r'temperature',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.getter,
             returnType: r'double',
           ),
           _i2.MethodSignature.of(
             r'topP',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.getter,
             returnType: r'double',
           ),
           _i2.MethodSignature.of(
             r'maxTokens',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.getter,
             returnType: r'int',
           ),
           _i2.MethodSignature.of(
             r'think',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.getter,
             returnType: r'bool',
           ),
           _i2.MethodSignature.of(
             r'streaming',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.getter,
             returnType: r'bool',
           ),
           _i2.MethodSignature.of(
             r'options',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.getter,
             returnType: r'OllamaChatOptions',
           ),
           _i2.MethodSignature.of(
             r'mode',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.setter,
             returnType: r'ChatMode',
           ),
           _i2.MethodSignature.of(
             r'model',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.setter,
             returnType: r'String',
           ),
           _i2.MethodSignature.of(
             r'systemPrompt',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.setter,
             returnType: r'String',
           ),
           _i2.MethodSignature.of(
             r'temperature',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.setter,
             returnType: r'double',
           ),
           _i2.MethodSignature.of(
             r'topP',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.setter,
             returnType: r'double',
           ),
           _i2.MethodSignature.of(
             r'maxTokens',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.setter,
             returnType: r'int',
           ),
           _i2.MethodSignature.of(
             r'think',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.setter,
             returnType: r'bool',
           ),
           _i2.MethodSignature.of(
             r'streaming',
-            _$target10,
+            _$target12,
             kind: _i2.MemberKind.setter,
             returnType: r'bool',
           ),
         ],
         create: (target, invoker) =>
-            _$ChatSettingsProxy((target as _i11.ChatSettings), invoker),
+            _$ChatSettingsProxy((target as _i12.ChatSettings), invoker),
       ),
     ),
-    _i2.BeanDefinition<_i17.SpringWidgetBindings>(
+    _i2.BeanDefinition<_i18.SpringWidgetBindings>(
       name: r'flutterSpringWidgetBindings#application',
       source: r'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart#SpringWidgetBindings',
       autowireCandidate: false,
-      create: (r) => _i17.SpringWidgetBindings([
-        _i17.SpringWidgetBinding(
+      create: (r) => _i18.SpringWidgetBindings([
+        _i18.SpringWidgetBinding(
           widget: r'package:ai_chat/src/chat/chat_screen.dart#ChatScreen',
           beans: _$typeOf<(_i1.ChatConversation,)>(),
           types: const [_i1.ChatConversation],
           resolve: (f) =>
-              (_i17.SpringWidgetBinding.bean<_i1.ChatConversation>(f),),
+              (_i18.SpringWidgetBinding.bean<_i1.ChatConversation>(f),),
           values: (r) {
             final v = (r as (_i1.ChatConversation,));
             return [v.$1];
           },
         ),
-        _i17.SpringWidgetBinding(
+        _i18.SpringWidgetBinding(
           widget: r'package:ai_chat/src/generative_ui/components/book_card_view.dart#BookCardView',
           beans: _$typeOf<(_i8.Reservations,)>(),
           types: const [_i8.Reservations],
-          resolve: (f) => (_i17.SpringWidgetBinding.bean<_i8.Reservations>(f),),
+          resolve: (f) => (_i18.SpringWidgetBinding.bean<_i8.Reservations>(f),),
           values: (r) {
             final v = (r as (_i8.Reservations,));
             return [v.$1];
           },
         ),
-        _i17.SpringWidgetBinding(
+        _i18.SpringWidgetBinding(
           widget: r'package:ai_chat/src/generative_ui/generative_ui_screen.dart#GenerativeUiScreen',
           beans: _$typeOf<(_i5.GenerativeUi,)>(),
           types: const [_i5.GenerativeUi],
-          resolve: (f) => (_i17.SpringWidgetBinding.bean<_i5.GenerativeUi>(f),),
+          resolve: (f) => (_i18.SpringWidgetBinding.bean<_i5.GenerativeUi>(f),),
           values: (r) {
             final v = (r as (_i5.GenerativeUi,));
             return [v.$1];
           },
         ),
-        _i17.SpringWidgetBinding(
+        _i18.SpringWidgetBinding(
           widget: r'package:ai_chat/src/home/mode_body.dart#ModeBody',
-          beans: _$typeOf<(_i11.ChatSettings,)>(),
-          types: const [_i11.ChatSettings],
+          beans: _$typeOf<(_i12.ChatSettings,)>(),
+          types: const [_i12.ChatSettings],
           resolve: (f) =>
-              (_i17.SpringWidgetBinding.bean<_i11.ChatSettings>(f),),
+              (_i18.SpringWidgetBinding.bean<_i12.ChatSettings>(f),),
           values: (r) {
-            final v = (r as (_i11.ChatSettings,));
+            final v = (r as (_i12.ChatSettings,));
             return [v.$1];
           },
         ),
-        _i17.SpringWidgetBinding(
+        _i18.SpringWidgetBinding(
           widget: r'package:ai_chat/src/home/new_conversation_button.dart#NewConversationButton',
-          beans: _i39.NewConversationButtonBeans,
+          beans: _i43.NewConversationButtonBeans,
           types: const [
-            _i11.ChatSettings,
+            _i12.ChatSettings,
             _i1.ChatConversation,
             _i5.GenerativeUi,
           ],
           resolve: (f) => (
-            _i17.SpringWidgetBinding.bean<_i11.ChatSettings>(f),
-            _i17.SpringWidgetBinding.bean<_i1.ChatConversation>(f),
-            _i17.SpringWidgetBinding.bean<_i5.GenerativeUi>(f),
+            _i18.SpringWidgetBinding.bean<_i12.ChatSettings>(f),
+            _i18.SpringWidgetBinding.bean<_i1.ChatConversation>(f),
+            _i18.SpringWidgetBinding.bean<_i5.GenerativeUi>(f),
           ),
           values: (r) {
             final v =
                 (r
                     as (
-                      _i11.ChatSettings,
+                      _i12.ChatSettings,
                       _i1.ChatConversation,
                       _i5.GenerativeUi,
                     ));
@@ -1038,47 +1184,47 @@ _i2.BeanModule get $application => _i2.BeanModule(
       "# The app, its look and its model, read when the app starts. The settings\n# sheet changes the model's options at run time, for each request; these\n# are the defaults it starts from.\nspring:\n  application:\n    # Names the A2UI catalog the model is told of: ai_chat:a2ui/v1.\n    name: ai_chat\n\n  flutter:\n    app:\n      title: AI Chat\n      debug-banner: false\n    theme:\n      active: system\n      seed-color: teal\n    desktop:\n      window:\n        title: AI Chat\n        initial-size: 1100x760\n        min-size: 720x520\n\n  ai:\n    # The provider in the build: only Ollama's code is compiled into the\n    # app. Another provider is another name here, with its own keys (see\n    # the README).\n    model:\n      chat: ollama\n    ollama:\n      base-url: http://127.0.0.1:11434\n      chat:\n        model: qwen3:1.7b\n        # A small model answers in seconds without thinking first.\n        think: false\n        # The context window: room for the generative UI's catalog prompt.\n        # Under 32k tokens the conversation uses A2UI's compact format.\n        num-ctx: 8192\n    # The memory of the conversations: a SessionService on the app's\n    # SessionRepository bean (lib/src/chat/session_configuration.dart).\n    session:\n      enabled: true\n",
     ),
   },
-  introspections: [..._i40.$applicationIntrospections],
+  introspections: [..._i44.$applicationIntrospections],
 );
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
-_i14.SpringApplication get springApplication => _i14.SpringApplication(
+_i15.SpringApplication get springApplication => _i15.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i41.springBootAutoConfiguration,
-    _i42.springBootStarterAiAutoConfiguration,
-    _i42.springBootStarterAiOllamaAutoConfiguration,
-    _i42.springBootStarterAiSessionAutoConfiguration,
-    _i15.springBootStarterDataAutoConfiguration,
-    _i16.springBootStarterFlutterAutoConfiguration,
-    _i43.springBootStarterFlutterAiAutoConfiguration,
-    _i44.springBootStarterFlutterMaterialAutoConfiguration,
-    _i45.springBootStarterLoggingAutoConfiguration,
-    _i46.springBootStarterRestclientAutoConfiguration,
+    _i45.springBootAutoConfiguration,
+    _i46.springBootStarterAiAutoConfiguration,
+    _i46.springBootStarterAiOllamaAutoConfiguration,
+    _i46.springBootStarterAiSessionAutoConfiguration,
+    _i16.springBootStarterDataAutoConfiguration,
+    _i17.springBootStarterFlutterAutoConfiguration,
+    _i47.springBootStarterFlutterAiAutoConfiguration,
+    _i48.springBootStarterFlutterMaterialAutoConfiguration,
+    _i49.springBootStarterLoggingAutoConfiguration,
+    _i50.springBootStarterRestclientAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i42.springBootStarterAiAutoConfiguration:
-        const _i14.AutoConfigurationModule(
+    _i46.springBootStarterAiAutoConfiguration:
+        const _i15.AutoConfigurationModule(
           after: [r'springBootStarterRestclientAutoConfiguration'],
         ),
-    _i42.springBootStarterAiOllamaAutoConfiguration:
-        const _i14.AutoConfigurationModule(
+    _i46.springBootStarterAiOllamaAutoConfiguration:
+        const _i15.AutoConfigurationModule(
           after: [r'springBootStarterRestclientAutoConfiguration'],
         ),
-    _i42.springBootStarterAiSessionAutoConfiguration:
-        const _i14.AutoConfigurationModule(
+    _i46.springBootStarterAiSessionAutoConfiguration:
+        const _i15.AutoConfigurationModule(
           after: [r'springBootStarterAiAutoConfiguration'],
         ),
-    _i44.springBootStarterFlutterMaterialAutoConfiguration:
-        const _i14.AutoConfigurationModule(
-          factories: [_i47.MaterialThemeDesign()],
+    _i48.springBootStarterFlutterMaterialAutoConfiguration:
+        const _i15.AutoConfigurationModule(
+          factories: [_i51.MaterialThemeDesign()],
         ),
-    _i46.springBootStarterRestclientAutoConfiguration:
-        const _i14.AutoConfigurationModule(
+    _i50.springBootStarterRestclientAutoConfiguration:
+        const _i15.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
     ...!const bool.fromEnvironment('dart.vm.product') &&
@@ -1097,11 +1243,11 @@ _i14.SpringApplication get springApplication => _i14.SpringApplication(
 /// Starts the application: config files, environment, context, runners
 /// (asynchronous runners go on one after another after it returns;
 /// [runApplicationAsync] waits for them).
-_i14.ConfigurableApplicationContext runApplication(List<String> args) =>
+_i15.ConfigurableApplicationContext runApplication(List<String> args) =>
     springApplication.run(args, hotReload: () => springApplication);
 
 /// Like [runApplication], reading config files asynchronously (Flutter assets)
 /// and completing once every runner has finished.
-Future<_i14.ConfigurableApplicationContext> runApplicationAsync(
+Future<_i15.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);
