@@ -281,23 +281,29 @@ void main() {
       final (_, ada) = await signUp();
       final (_, bob) = await signUp();
       final list = _unique('limit-');
+      // 10/1m gives a permit back every six seconds, so a slow runner may
+      // be given one or more back before the burst ends: send until the
+      // first refusal, and allow one more 201 for every six seconds spent.
       final answers = <_Answer>[];
-      for (var i = 0; i < 11; i++) {
+      final clock = Stopwatch()..start();
+      while (answers.length < 20 &&
+          (answers.isEmpty || answers.last.status == 201)) {
         answers.add(
           await api(
             'POST',
             '/todos',
             token: ada,
-            body: {'title': 'todo $i', 'listId': list},
+            body: {'title': 'todo ${answers.length}', 'listId': list},
           ),
         );
       }
+      final givenBack = clock.elapsed.inSeconds ~/ 6;
+      final statuses = [for (final answer in answers) answer.status];
+      expect(statuses.last, 429, reason: '$statuses');
       expect(
-        [for (final answer in answers) answer.status],
-        [
-          ...List.filled(10, 201),
-          429,
-        ],
+        statuses.length - 1,
+        inInclusiveRange(10, 10 + givenBack),
+        reason: '$statuses in ${clock.elapsed}',
       );
       // The refusal's own header: a later request may find a permit given
       // back already (10/1m gives one back every six seconds).
