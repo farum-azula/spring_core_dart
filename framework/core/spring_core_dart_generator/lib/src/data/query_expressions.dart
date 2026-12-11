@@ -11,8 +11,13 @@
 // ```dart
 // // @Query('select * from books where title = :#{#book.title}')
 // // Future<List<Book>> sameTitle(Book book);
-// expressions: [(input) => (input.arguments[0] as Book).title],
+// expressions: [_$spelBookTitle],
+// ...
+// Object? _$spelBookTitle(SpelInput input) =>
+//     (input.arguments[0] as Book).title;
 // ```
+//
+// Identical expressions of one generated file share that top-level function.
 //
 // The scanner compiles each expression to learn whether it compiles (and to
 // report its problems), with plain reads of the arguments; the emitter
