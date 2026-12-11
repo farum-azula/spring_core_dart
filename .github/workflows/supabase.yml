@@ -172,7 +172,25 @@ jobs:
 
       - name: Start the stack
         working-directory: framework/starters/spring_boot_starter_supabase/test/stack
-        run: supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor
+        run: |
+          supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor
+          # Auth reads the mail templates from the gateway once, at its
+          # start, and a gateway that is not up yet leaves it on the default
+          # templates (no code in the mail): started again now that the
+          # gateway answers, and waited for.
+          restarted=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          docker restart supabase_auth_spring-supabase-stack > /dev/null
+          for attempt in $(seq 1 60); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' supabase_auth_spring-supabase-stack)" = healthy ]; then
+              break
+            fi
+            sleep 1
+          done
+          if docker logs --since "$restarted" supabase_auth_spring-supabase-stack 2>&1 | grep -q templatemailer_template_body_http_error; then
+            echo "::error::Auth of spring-supabase-stack could not read its mail templates"
+            docker logs --tail 50 supabase_auth_spring-supabase-stack
+            exit 1
+          fi
 
       # The values come quoted (NAME="value"); the environment file of
       # GitHub takes them as they are written.
@@ -230,7 +248,25 @@ jobs:
       # its database and the mail catcher, from the images already pulled.
       - name: Start the stack that confirms every address
         working-directory: framework/starters/spring_boot_starter_supabase/test/stack_confirmations
-        run: supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,realtime,storage-api,edge-runtime,postgrest
+        run: |
+          supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,realtime,storage-api,edge-runtime,postgrest
+          # Auth reads the mail templates from the gateway once, at its
+          # start, and a gateway that is not up yet leaves it on the default
+          # templates (no code in the mail): started again now that the
+          # gateway answers, and waited for.
+          restarted=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          docker restart supabase_auth_spring-supabase-confirmations > /dev/null
+          for attempt in $(seq 1 60); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' supabase_auth_spring-supabase-confirmations)" = healthy ]; then
+              break
+            fi
+            sleep 1
+          done
+          if docker logs --since "$restarted" supabase_auth_spring-supabase-confirmations 2>&1 | grep -q templatemailer_template_body_http_error; then
+            echo "::error::Auth of spring-supabase-confirmations could not read its mail templates"
+            docker logs --tail 50 supabase_auth_spring-supabase-confirmations
+            exit 1
+          fi
 
       # Its address and keys in this step only: the job's own are the
       # first project's. Without them the tests would be skipped, so a
