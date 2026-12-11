@@ -150,6 +150,8 @@ final class SpelSiteScope {
     this.memberTypes = const {},
     this.parameters = false,
     this.closedVariables = false,
+    this.extensible = false,
+    this.checkedMembers = const {},
   });
 
   /// The names of the root; empty when the root is open (beans).
@@ -164,13 +166,86 @@ final class SpelSiteScope {
   /// Whether a variable outside the known ones is reported: nothing can
   /// add one to this scope's context.
   final bool closedVariables;
+
+  /// Whether the names the application's `EvaluationContextExtension`
+  /// beans give are names of the root too (`SpelExtensionNames`).
+  final bool extensible;
+
+  /// The [memberTypes] whose members are all an expression can read on
+  /// them, as the build knows them: another member is reported. The
+  /// others (a principal of any type, what the interpreter reads on the
+  /// request) are only completed.
+  final Set<String> checkedMembers;
+}
+
+/// Where a [SpelSite] is: what the declaration that carries its
+/// annotation, or the declarations around it, are annotated with. One
+/// annotation reads its arguments in another language on a bot's handler
+/// than on a controller's (`@RateLimiter`'s key), as the build's parts
+/// declare it (`SpelAttributeIn`).
+abstract interface class SpelPlacement {
+  /// Whether [annotation], where it is written, is in this place.
+  bool holds(Annotation annotation);
+}
+
+bool _annotatedWith(NodeList<Annotation>? metadata, Set<String> names) =>
+    metadata?.any((annotation) => names.contains(annotationName(annotation))) ??
+    false;
+
+/// A method annotated with one of [annotations], or in a class that is,
+/// and a class that is or has such a method: a handler of a kind.
+final class HandlerPlacement implements SpelPlacement {
+  /// The handlers annotated with one of [annotations].
+  const HandlerPlacement(this.annotations);
+
+  /// The annotations of the handlers or of their classes.
+  final Set<String> annotations;
+
+  @override
+  bool holds(Annotation annotation) => switch (annotation.parent) {
+    final MethodDeclaration method =>
+      _annotatedWith(method.metadata, annotations) ||
+          _annotatedWith(
+            method.thisOrAncestorOfType<ClassDeclaration>()?.metadata,
+            annotations,
+          ),
+    final ClassDeclaration type =>
+      _annotatedWith(type.metadata, annotations) ||
+          type.body.members.whereType<MethodDeclaration>().any(
+            (method) => _annotatedWith(method.metadata, annotations),
+          ),
+    _ => false,
+  };
+}
+
+/// A class annotated with one of [annotations]: the annotation is on the
+/// class itself, not on one of its methods.
+final class ClassPlacement implements SpelPlacement {
+  /// The classes annotated with one of [annotations].
+  const ClassPlacement(this.annotations);
+
+  /// The annotations of the class.
+  final Set<String> annotations;
+
+  @override
+  bool holds(Annotation annotation) => switch (annotation.parent) {
+    final ClassDeclaration type => _annotatedWith(type.metadata, annotations),
+    _ => false,
+  };
 }
 
 /// One annotation (or call) whose arguments the framework evaluates.
 final class SpelSite {
   /// The [arguments] of [callee] (`'0'` for the first positional one, else
-  /// the name), read in [form] over [scope].
-  const SpelSite(this.callee, this.arguments, this.form, this.scope);
+  /// the name), read in [form] over [scope]; only where [placement] holds
+  /// when there is one.
+  const SpelSite(
+    this.callee,
+    this.arguments,
+    this.form,
+    this.scope, {
+    this.placement,
+  });
 
   /// The annotation or constructor, or `Type.method`.
   final String callee;
@@ -183,6 +258,16 @@ final class SpelSite {
 
   /// What they can read.
   final SpelSiteScope scope;
+
+  /// Where the site is; `null`: wherever [callee] is written.
+  final SpelPlacement? placement;
+
+  /// Whether the site is the one of an argument of [annotation] (`null`
+  /// for a call or a `super(...)` of a composed annotation).
+  bool appliesTo(Annotation? annotation) => switch (placement) {
+    null => true,
+    final placement => annotation != null && placement.holds(annotation),
+  };
 }
 
 /// The root of a `CallTemplates` expression: a method security root with
@@ -207,6 +292,68 @@ final callTemplateScope = SpelSiteScope(
 final principalScope = SpelSiteScope(
   names: _callTemplateNames,
   memberTypes: securityMembers,
+  extensible: true,
+);
+
+/// `@PreAuthorize` on a `@ScreenRoute` class: the guard of the screen's
+/// route, evaluated for the current user with no call around it, so
+/// without arguments, target or return value; the build compiles and
+/// checks it.
+final screenScope = SpelSiteScope(
+  names: _callTemplateNames,
+  memberTypes: securityMembers,
+  closedVariables: true,
+  extensible: true,
+  checkedMembers: const {'Authentication'},
+);
+
+/// What a Telegram sender is in an expression: the properties of a
+/// `TelegramUser` principal.
+const _telegramUserMembers = <String, String?>{
+  'id': null,
+  'name': null,
+  'firstName': null,
+  'lastName': null,
+  'username': null,
+  'languageCode': null,
+  'isPremium': null,
+  'isBot': null,
+};
+
+/// `from:` of a bot's mapping or `@BotController`, and a `@RateLimiter`'s
+/// key on a bot's handler: an expression about the sender, in the language
+/// of `@PreAuthorize` without the arguments, with the Telegram starter's
+/// `isChatAdmin()`; the build compiles and checks it.
+final botSenderScope = SpelSiteScope(
+  names: {
+    ..._callTemplateNames,
+    'principal': const SecurityName(
+      'principal',
+      'principal',
+      'The sender, a `TelegramUser`: `principal.id`, '
+          '`principal.languageCode`.',
+      isProperty: true,
+      memberType: 'TelegramUser',
+    ),
+    'isChatAdmin': const SecurityName(
+      'isChatAdmin',
+      'isChatAdmin()',
+      'Whether the sender administers the chat of the update (the owner '
+          'included); `false` in a private chat.',
+      isMethod: true,
+    ),
+  },
+  memberTypes: {
+    ...securityMembers,
+    'Authentication': {
+      ...?securityMembers['Authentication'],
+      'principal': 'TelegramUser',
+    },
+    'TelegramUser': _telegramUserMembers,
+  },
+  closedVariables: true,
+  extensible: true,
+  checkedMembers: const {'Authentication'},
 );
 
 /// The root of `ExpressionRateLimitKeyResolver`.
@@ -217,7 +364,7 @@ const rateLimitNames = <String, SecurityName>{
     'The HTTP request: `path`, `method`, `remoteAddress`, `principal`, '
         '`headers`.',
     isProperty: true,
-    memberType: 'RateLimitHttpRequest',
+    memberType: 'ServerHttpRequest',
   ),
   'headers': SecurityName(
     'headers',
@@ -230,14 +377,14 @@ const rateLimitNames = <String, SecurityName>{
     'principal',
     'The authenticated user; `null` for an anonymous request.',
     isProperty: true,
-    memberType: 'RateLimitPrincipal',
+    memberType: 'Principal',
   ),
   'authentication': SecurityName(
     'authentication',
     'authentication',
     'The authenticated user, as `principal`.',
     isProperty: true,
-    memberType: 'RateLimitPrincipal',
+    memberType: 'Principal',
   ),
   'address': SecurityName(
     'address',
@@ -261,25 +408,48 @@ const rateLimitNames = <String, SecurityName>{
 
 /// `#{...}` of a rate limit key.
 const rateLimitScope = SpelSiteScope(
+  extensible: true,
   names: rateLimitNames,
   memberTypes: {
-    'RateLimitHttpRequest': {
+    'ServerHttpRequest': {
       'path': null,
       'method': null,
       'remoteAddress': null,
-      'principal': 'RateLimitPrincipal',
+      'principal': 'Principal',
       'headers': null,
     },
-    'RateLimitPrincipal': {'name': null},
+    'Principal': {'name': null},
   },
   closedVariables: true,
+  checkedMembers: {'Principal'},
 );
 
 /// `@ConditionalOnExpression`: beans and the environment on the root.
 const beanExpressionScope = SpelSiteScope();
 
+/// The mappings of a bot's handlers that take a `from:`.
+const botRouteAnnotations = {
+  'BotController',
+  'CommandMapping',
+  'CallbackMapping',
+  'InlineQueryMapping',
+  'WidgetQueryMapping',
+  'TextMapping',
+  'UpdateMapping',
+  'ChannelPostMapping',
+};
+
+/// What makes a method a bot's handler, on it or on its class.
+const Set<String> botHandlerAnnotations = {
+  ...botRouteAnnotations,
+  'BotMapping',
+  'MessageMapping',
+};
+
 /// Every argument the framework evaluates as SpEL that no other role
-/// reads: a new one is one entry here.
+/// reads, and those another role reads elsewhere (`@PreAuthorize` on a
+/// screen): a new one is one entry here. Of the sites of one callee, the
+/// first whose placement holds is the argument's.
 final List<SpelSite> spelSites = [
   for (final annotation in const [
     'Upload',
@@ -307,7 +477,23 @@ final List<SpelSite> spelSites = [
     SpelForm.template,
     callTemplateScope,
   ),
+  for (final annotation in botRouteAnnotations)
+    SpelSite(annotation, const {'from'}, SpelForm.expression, botSenderScope),
+  SpelSite(
+    'RateLimiter',
+    const {'key'},
+    SpelForm.template,
+    botSenderScope,
+    placement: const HandlerPlacement(botHandlerAnnotations),
+  ),
   const SpelSite('RateLimiter', {'key'}, SpelForm.template, rateLimitScope),
+  SpelSite(
+    'PreAuthorize',
+    const {'0'},
+    SpelForm.expression,
+    screenScope,
+    placement: const ClassPlacement({'ScreenRoute'}),
+  ),
   SpelSite(
     'PrincipalView',
     const {

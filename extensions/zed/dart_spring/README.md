@@ -117,6 +117,22 @@ the name the warning suggests.
   warning naming it, since which extension a bare read takes depends on
   the order of the beans, as in Spring Data: an expression reads it by the
   id of the extension it means where the order must not decide;
+- the SpEL the build compiles on the methods and classes a starter calls
+  itself, where a misspelled name fails the build: the `key` of a
+  `@RateLimiter` on a controller's handler (the names of the request:
+  `address`, `path`, `headers`, `authentication`...; what is read through
+  `request` is not checked, it is interpreted) and on a bot's handler (the
+  sender, as in `@PreAuthorize`), the `from:` of `@BotController` and of
+  the bot mappings (`@CommandMapping`, `@TextMapping`...; `isChatAdmin()`
+  included), and `@PreAuthorize` on a `@ScreenRoute` class (the guard of
+  the screen's route, with no arguments, target or return value): an
+  unknown name or a misspelled member of the user
+  (`authentication.nmae`) is a warning with the name it means, and a
+  `#variable` is one too, since none of these places has arguments. A name
+  an `EvaluationContextExtension` gives is known: Spring Security's (with
+  `spring_security_core`), the Telegram starter's, and those of your
+  extension classes (the literal `extensionId`, the literal keys of
+  `properties`, `functions` and `rootObject`, `@SpelContributes(names:)`);
 - a `${key}` without a default that no properties file and no property of
   the metadata defines: a warning;
 - `@Value('${key}')` in a normal (non-raw) string: an error, because in
@@ -142,8 +158,10 @@ types, annotations, bean patterns, method names and named pointcuts
 **SpEL in every annotation that evaluates it:** `@PreAuthorize`,
 `@PostAuthorize`, `@PreFilter`, `@PostFilter`, the cache annotations,
 `@Value`, `@Query`, `@ConditionalOnExpression`, the Supabase storage and
-Realtime annotations (`@SignedUrl`, `@RealtimeChannel`...), `@RateLimiter`,
-`PrincipalView` and `RouteSecurity.preAuthorize`: highlighting, syntax
+Realtime annotations (`@SignedUrl`, `@RealtimeChannel`...), `@RateLimiter`
+(read as the request on a controller and as the sender on a bot), the
+`from:` of the bot mappings, `PrincipalView` and
+`RouteSecurity.preAuthorize`: highlighting, syntax
 errors, completion and hovers of what that annotation can read, and, after
 `#order.`, `returnObject.`, `filterObject.` or `this.`, completion, hover and
 go to definition of the fields of your classes, with a warning for an unknown

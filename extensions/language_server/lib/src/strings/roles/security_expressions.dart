@@ -195,6 +195,7 @@ const securityMembers = <String, Map<String, String?>>{
     'authorities': null,
     'details': null,
     'authenticated': null,
+    'isAuthenticated': null,
   },
   'UserDetails': {
     'username': null,

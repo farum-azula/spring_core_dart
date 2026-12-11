@@ -8,6 +8,7 @@ import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/strings/roles/security_expressions.dart';
 import 'package:dart_spring_language_server/src/strings/roles/spel_expression_target.dart';
 import 'package:dart_spring_language_server/src/strings/roles/spel_scopes.dart';
+import 'package:dart_spring_language_server/src/strings/roles/spel_site_role.dart';
 import 'package:dart_spring_language_server/src/strings/spel_paths.dart';
 import 'package:dart_spring_language_server/src/strings/string_context.dart';
 import 'package:dart_spring_language_server/src/strings/string_role.dart';
@@ -34,7 +35,9 @@ typedef _SecurityString = ({String annotation, MethodDeclaration? method});
 /// method's parameters complete, explain themselves on hover and are
 /// checked. A name an `EvaluationContextExtension` bean adds is possible,
 /// so an unknown one is a warning; an extension may not give one of these
-/// names (see `SpelContributesRole`).
+/// names (see `SpelContributesRole`). On a `@ScreenRoute` class the
+/// expression is the screen's guard, read in its own scope by
+/// `SpelSiteRole`.
 final class SecurityExpressionRole extends StringRole {
   /// The role, over [model].
   const SecurityExpressionRole(this.model);
@@ -42,7 +45,9 @@ final class SecurityExpressionRole extends StringRole {
   /// What the workspace knows.
   final ProjectModel model;
 
-  static _SecurityString? _claim(StringContext string) {
+  // A security expression of a place that reads it in its own scope (a
+  // screen's `@PreAuthorize`) is that site's (`SpelSiteRole`).
+  _SecurityString? _claim(StringContext string) {
     final arguments = string.literal.parent;
     if (arguments is! ArgumentList ||
         arguments.arguments.isEmpty ||
@@ -60,7 +65,9 @@ final class SecurityExpressionRole extends StringRole {
             .lexeme,
       _ => null,
     };
-    if (name == null || !securityAnnotations.contains(name)) {
+    if (name == null ||
+        !securityAnnotations.contains(name) ||
+        SpelSiteClaims(model).claim(string) != null) {
       return null;
     }
     return (

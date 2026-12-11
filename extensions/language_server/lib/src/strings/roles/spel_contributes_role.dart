@@ -78,7 +78,7 @@ final class SpelContributesRole extends StringRole {
       for (final info in model.classes.allClasses)
         if (info.declaration != own &&
             info.annotations.any(
-              (annotation) => _declaredNames(annotation).contains(name),
+              (annotation) => spelContributedNames(annotation).contains(name),
             ))
           info.name,
     ]..sort();
@@ -102,7 +102,7 @@ final class SpelContributesRole extends StringRole {
 
   /// The names [annotation] declares when it is `@SpelContributes`
   /// (`names: {...}`); none for another annotation.
-  static Set<String> _declaredNames(Annotation annotation) {
+  static Set<String> spelContributedNames(Annotation annotation) {
     if (annotationName(annotation) != 'SpelContributes') {
       return const {};
     }

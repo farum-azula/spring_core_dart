@@ -7,6 +7,7 @@ import 'package:dart_spring_language_server/src/handled.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/spel_editor.dart';
 import 'package:dart_spring_language_server/src/strings/roles/spel_expression_target.dart';
+import 'package:dart_spring_language_server/src/strings/roles/spel_extension_names.dart';
 import 'package:dart_spring_language_server/src/strings/roles/spel_scopes.dart';
 import 'package:dart_spring_language_server/src/strings/spel_paths.dart';
 import 'package:dart_spring_language_server/src/strings/string_context.dart';
@@ -27,26 +28,32 @@ final _positional = RegExp(r'^(root|this|[pa]\d+)$');
 /// One expression of a string: its text and where it starts in the string.
 typedef _Piece = ({String text, int start});
 
-/// The arguments of [spelSites]: what each can read at run time is in its
-/// scope. The `#{...}` of a template is also the template role's, which
-/// colours and parses it; this role adds what depends on the scope.
-final class SpelSiteRole extends StringRole {
-  /// The role, over [model].
-  SpelSiteRole(this.model)
-    : _sites = {for (final site in spelSites) site.callee: site};
+/// The sites of [spelSites] by callee, in their order.
+final Map<String, List<SpelSite>> _sitesByCallee = () {
+  final sites = <String, List<SpelSite>>{};
+  for (final site in spelSites) {
+    (sites[site.callee] ??= []).add(site);
+  }
+  return sites;
+}();
+
+/// Which [SpelSite] a string is an argument of, directly or through a
+/// composed annotation (`class Avatar extends SignedUrl`): of the sites of
+/// its callee, the first that takes the argument and whose placement holds.
+final class SpelSiteClaims {
+  /// The claims, over [model].
+  const SpelSiteClaims(this.model);
 
   /// What the workspace knows.
   final ProjectModel model;
-
-  final Map<String, SpelSite> _sites;
 
   static String _positionalIndex(ArgumentList list, Expression literal) {
     final positional = list.arguments.where((a) => a is! NamedArgument);
     return '${positional.toList().indexOf(literal)}';
   }
 
-  // The site of [string], directly or through a composed annotation.
-  SpelSite? _claim(StringContext string) {
+  /// The site of [string]; `null` when it is no argument of one.
+  SpelSite? claim(StringContext string) {
     final literal = string.literal;
     final (list, key) = switch (literal.parent) {
       final NamedArgument named => (named.parent, named.name.lexeme),
@@ -80,24 +87,32 @@ final class SpelSiteRole extends StringRole {
     if (callee == null) {
       return null;
     }
-    final direct = _sites[callee];
+    final annotation = string.annotation;
+    final direct = _sitesByCallee[callee];
     if (direct != null) {
-      return direct.arguments.contains(key) ? direct : null;
+      return direct
+          .where(
+            (site) =>
+                site.arguments.contains(key) && site.appliesTo(annotation),
+          )
+          .firstOrNull;
     }
-    return list.parent is Annotation ? _composed(callee, key) : null;
+    return list.parent is Annotation
+        ? _composed(callee, key, annotation)
+        : null;
   }
 
   // `class Avatar extends SignedUrl { const Avatar(super.path); }`: the
   // site of the argument [key] of `@Avatar(...)`, when it goes to `super`.
-  SpelSite? _composed(String callee, String key) {
+  SpelSite? _composed(String callee, String key, Annotation? annotation) {
     final classes = model.classes.classesNamed(callee);
     if (classes.length != 1) {
       return null;
     }
     final declaration = classes.single.declaration;
     final parent = declaration.extendsClause?.superclass.name.lexeme;
-    final site = parent == null ? null : _sites[parent];
-    if (site == null) {
+    final sites = parent == null ? null : _sitesByCallee[parent];
+    if (sites == null) {
       return null;
     }
     final positionalIndex = int.tryParse(key);
@@ -112,8 +127,10 @@ final class SpelSiteRole extends StringRole {
       final forwarded = parameter.isNamed
           ? parameter.name.lexeme
           : '${_superIndex(positional, parameter)}';
-      if (site.arguments.contains(forwarded)) {
-        return site;
+      for (final site in sites) {
+        if (site.arguments.contains(forwarded) && site.appliesTo(annotation)) {
+          return site;
+        }
       }
     }
     return null;
@@ -136,6 +153,32 @@ final class SpelSiteRole extends StringRole {
       }
     }
   }
+}
+
+/// The arguments of [spelSites]: what each can read at run time is in its
+/// scope, with the names the application's extensions give where the
+/// scope is extensible. The `#{...}` of a template is also the template
+/// role's, which colours and parses it; this role adds what depends on the
+/// scope.
+final class SpelSiteRole extends StringRole {
+  /// The role, over [model].
+  SpelSiteRole(this.model)
+    : _claims = SpelSiteClaims(model),
+      _extensions = SpelExtensionNames(model);
+
+  /// What the workspace knows.
+  final ProjectModel model;
+
+  final SpelSiteClaims _claims;
+
+  final SpelExtensionNames _extensions;
+
+  SpelSite? _claim(StringContext string) => _claims.claim(string);
+
+  // The names the extensions give an expression of [string] at [site]:
+  // none where its scope is not extensible.
+  Set<String> _extensionNames(SpelSite site, StringContext string) =>
+      site.scope.extensible ? _extensions.of(string.path) : const {};
 
   static bool _whole(SpelSite site, StringContext string) =>
       site.form == SpelForm.expression ||
@@ -330,9 +373,10 @@ final class SpelSiteRole extends StringRole {
       return _whole(site, string) ? const Handled(null) : null;
     }
     final typed = RegExp(r'\w*$').firstMatch(before)!.group(0)!;
+    final names = site.scope.names;
     return Handled(
       result(before.length - typed.length, [
-        for (final known in site.scope.names.values)
+        for (final known in names.values)
           Completion(
             known.name,
             kind: known.isMethod && !known.isProperty ? 2 : 10,
@@ -340,6 +384,8 @@ final class SpelSiteRole extends StringRole {
             documentation: known.documentation,
             insertText: known.insertText,
           ),
+        for (final name in _extensionNames(site, string))
+          if (!names.containsKey(name)) Completion(name, detail: 'extension'),
       ]),
     );
   }
@@ -409,6 +455,7 @@ final class SpelSiteRole extends StringRole {
     final method = _method(string);
     final env = _env(site, method);
     final whole = _whole(site, string);
+    final extensions = _extensionNames(site, string);
     for (final piece in _pieces(site, string)) {
       final base = string.contentStart + piece.start;
       void report(SpelIssue issue) {
@@ -441,7 +488,8 @@ final class SpelSiteRole extends StringRole {
         }
       }
       _variableIssues(site, method, piece.text).forEach(report);
-      _rootIssues(site, piece.text, env).forEach(report);
+      _rootIssues(site, piece.text, env, extensions).forEach(report);
+      _memberIssues(site, piece.text, env).forEach(report);
       model.spelPaths.issues(piece.text, env).forEach(report);
     }
   }
@@ -494,17 +542,71 @@ final class SpelSiteRole extends StringRole {
     }
   }
 
+  // A member of a name of the root whose type's members are all known
+  // ([SpelSiteScope.checkedMembers]) that is not one of them:
+  // `authentication.nmae`.
+  Iterable<SpelIssue> _memberIssues(
+    SpelSite site,
+    String expression,
+    SpelEnv env,
+  ) sync* {
+    final scope = site.scope;
+    if (scope.checkedMembers.isEmpty) {
+      return;
+    }
+    final List<Token> tokens;
+    try {
+      tokens = Tokenizer(expression).process();
+    } on Object {
+      return;
+    }
+    for (final root in model.spelPaths.read(expression, env).roots) {
+      if (root.called) {
+        continue;
+      }
+      var type = scope.names[root.name]?.memberType;
+      var i = tokens.indexWhere((token) => token.start == root.start);
+      while (type != null &&
+          scope.checkedMembers.contains(type) &&
+          i >= 0 &&
+          i + 2 < tokens.length &&
+          _steps.contains(tokens[i + 1].kind) &&
+          tokens[i + 2].kind == TokenKind.identifier) {
+        final members = scope.memberTypes[type] ?? const {};
+        final token = tokens[i + 2];
+        final name = expression.substring(token.start, token.end);
+        if (!members.containsKey(name)) {
+          final guess = didYouMean(name, members.keys.toList());
+          yield SpelIssue(
+            token.start,
+            token.end,
+            "Unknown member '$name' of $type"
+            "${guess == null ? '' : ". Did you mean '$guess'?"}",
+            error: false,
+            guess: guess,
+          );
+          break;
+        }
+        type = members[name];
+        i += 2;
+      }
+    }
+  }
+
+  static const Set<TokenKind> _steps = {TokenKind.dot, TokenKind.safeNavi};
+
   Iterable<SpelIssue> _rootIssues(
     SpelSite site,
     String expression,
     SpelEnv env,
+    Set<String> extensions,
   ) sync* {
     final names = site.scope.names;
     if (names.isEmpty) {
       return;
     }
     for (final root in model.spelPaths.read(expression, env).roots) {
-      if (names.containsKey(root.name)) {
+      if (names.containsKey(root.name) || extensions.contains(root.name)) {
         continue;
       }
       final guess = model.beans.beansNamed(root.name).isNotEmpty
