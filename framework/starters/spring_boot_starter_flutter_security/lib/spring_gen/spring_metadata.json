@@ -763,6 +763,12 @@
           "parameters": []
         },
         {
+          "name": "loadOrReplace",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
           "name": "persistent",
           "kind": "getter",
           "type": "bool"
