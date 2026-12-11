@@ -120,6 +120,10 @@ void runSpringTests() {
       'a joined call is not retried',
       () => $instance.aJoinedCallIsNotRetried(),
     );
+    _sbt.test(
+      'a joined call of no rollback for is not retried',
+      () => $instance.aJoinedCallOfNoRollbackForIsNotRetried(),
+    );
   });
   _sbt.group('CacheOutsideTheTransactionSpringBootTest', () {
     final $instance = CacheOutsideTheTransactionSpringBootTest();

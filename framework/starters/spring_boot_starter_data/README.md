@@ -958,10 +958,13 @@ or rolls back on its own.
 
 With `@Retryable` on the same method (`spring.resilience.enabled: true`)
 each attempt is a new transaction: the retry runs outside it. A call that
-runs inside a transaction it did not open is not retried, since its
-failure has marked that transaction rollback-only: the exception goes to
-the caller at once, and a debug build says so once per method. Put
-`@Retryable` on the method that opens the transaction, or give this one
+runs inside a transaction it did not open (its own `@Transactional`
+joins one, or it has none and is called inside one) is not retried, even
+for an error of `noRollbackFor`: a failed attempt may have marked that
+transaction rollback-only, so a new attempt in it could not succeed.
+Spring has no such rule. The exception goes to the caller as it is, and a
+debug build says so once per method. Put `@Retryable` outside the
+transaction, on the method that opens it, or give the retried method
 `@Transactional(propagation: Propagation.requiresNew)`. An
 `UnexpectedRollbackException` or a `TransactionSystemException` (the
 commit may have happened) is never retried.

@@ -134,6 +134,10 @@ class RetryAroundCacheAndTransactionSpringBootTest extends Beans {
 
   @Test()
   Future<void> aJoinedCallIsNotRetried() => matrix.aJoinedCallIsNotRetried();
+
+  @Test()
+  Future<void> aJoinedCallOfNoRollbackForIsNotRetried() =>
+      matrix.aJoinedCallOfNoRollbackForIsNotRetried();
 }
 
 @SpringBootTest(application: 'lib/main.dart')

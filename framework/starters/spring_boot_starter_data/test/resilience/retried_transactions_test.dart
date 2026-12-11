@@ -60,6 +60,32 @@ void main() {
     });
   });
 
+  test('the log says what happened and what to do', () {
+    final records = <SpringLogRecord>[];
+    final saved = SpringLog.handler;
+    SpringLog.handler = records.add;
+    addTearDown(() => SpringLog.handler = saved);
+    return _withApp((bookings, agency, manager) async {
+      await expectLater(agency.joined(), throwsA(isA<TimeoutException>()));
+      final warnings = [
+        for (final record in records)
+          if (record.level == SpringLogLevel.warning &&
+              record.message.contains('was not retried'))
+            record.message,
+      ];
+      expect(warnings, hasLength(1));
+      expect(
+        warnings.single,
+        allOf(
+          contains('did not open'),
+          contains('may have marked that transaction rollback-only'),
+          contains('put @Retryable outside the transaction'),
+          contains('Propagation.requiresNew'),
+        ),
+      );
+    });
+  });
+
   test('one with a transaction of its own (requiresNew) is retried', () {
     return _withApp((bookings, agency, manager) async {
       expect(await agency.separate(), 3);

@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Docs: the README says why `@Retryable` with `@Transactional` on a bean with `@Signal` fields still needs `@SignalBuffer` (the build fails without it, whether or not `@Transactional` is there).
 - **Breaking:** the debug console's segments and panes of this starter follow `spring.flutter.debug.console.enabled` as the Flutter starter's: not set, in debug builds only (with the console); before, not set left them out of every build.
 
 ## 0.11.2

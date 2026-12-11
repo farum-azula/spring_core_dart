@@ -388,7 +388,14 @@ annotations, then `@Transactional`. So:
   fails, stores nothing, and the entries its `@CachePut` and
   `@CacheEvict` name are removed ([When the call fails](#when-the-call-fails));
 - with `@Retryable`, each attempt is a new transaction, and a failed
-  attempt caches nothing.
+  attempt caches nothing. The failure removal of a `@CachePut` or a
+  `@CacheEvict` ([When the call fails](#when-the-call-fails)) is made once
+  per failed attempt, since the cache is inside the retries: a method
+  retried twice before it succeeds evicts its key twice, then puts the
+  value of the attempt that succeeded after its commit; one that fails
+  every attempt evicts once per attempt. Called inside a transaction it
+  did not open, a `@Retryable` method is not retried at all (the data
+  starter's rule), so there is one attempt and one removal.
 
 Before 0.12 the cache ran inside the transaction: a hit still opened one,
 and a result was stored before its commit, where a reader could see a

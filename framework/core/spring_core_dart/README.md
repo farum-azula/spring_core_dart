@@ -2623,13 +2623,24 @@ Each attribute has a `*String` form with `${...}` placeholders
 - **A synchronous method** is retried at once: Dart cannot wait without
   returning, so a delay, a jitter or a timeout on one fails the build.
   Write `delay: Duration.zero`, or return a `Future`.
-- **Inside a transaction it did not open**, a call is not retried: its
-  failure has marked that transaction rollback-only, so a new attempt
-  would write twice and the commit would fail anyway. The failure goes to
-  the caller at once, and a debug build logs it once per method. Put
-  `@Retryable` on the method that opens the transaction, or give this one
-  `Propagation.requiresNew`. (The data starter adds this rule, a
-  `MethodRetryVeto`.)
+- **Inside a transaction it did not open**, a call is not retried, even
+  for an error that `@Transactional(noRollbackFor: ...)` keeps from
+  rolling back: a failed attempt may have marked that transaction
+  rollback-only (and what it wrote stays in it), so a new attempt in it
+  could not succeed, or would write twice and meet an
+  `UnexpectedRollbackException` at the commit. Spring has no such rule;
+  the rule does not look at what the failed attempt did, only at where it
+  ran. It holds when the method's own `@Transactional` joins an outer
+  transaction, and when it has none and is called inside one. The failure
+  goes to the caller as it is, and a debug build logs it once per method.
+  Put `@Retryable` outside the transaction, on the method that opens it,
+  or give the retried method `Propagation.requiresNew` (`nested` and
+  `notSupported` are retried too), so that each attempt has a transaction
+  of its own. (The data starter adds this rule, a `MethodRetryVeto`.)
+- **A cached method that fails** (`@CachePut`, `@CacheEvict` in the cache
+  starter) removes the entries its arguments name, as the cache starter
+  does for any failed call, so under `@Retryable` it removes them once per
+  failed attempt: the cache is inside the retries.
 - **The request's deadline** (`RequestDeadline`): a retry whose pause
   would end after it is not made.
 - **A call the bean makes on itself** (`this.charge(...)`) skips the proxy

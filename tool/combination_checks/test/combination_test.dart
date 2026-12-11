@@ -82,6 +82,9 @@ void main() {
     test('a joined call is not retried', () {
       return matrix.aJoinedCallIsNotRetried();
     });
+    test('a joined call of noRollbackFor is not retried', () {
+      return matrix.aJoinedCallOfNoRollbackForIsNotRetried();
+    });
   });
 
   group('cache outside the transaction:', () {

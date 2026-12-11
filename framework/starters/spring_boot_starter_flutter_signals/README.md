@@ -451,6 +451,13 @@ a plain object: its fields work, nothing follows them.
   them. Elsewhere it fails the build: on a method without a buffer, on an
   `@Effect` or a `@Computed` (they run again by themselves), and on the
   class.
+- **`@Retryable` with `@Transactional` still needs `@SignalBuffer`.** A
+  failed attempt must not publish what it wrote, and a transaction does
+  not hold every write of an attempt: an attempt that fails with a
+  `noRollbackFor` error commits what it wrote, and the retry starts from
+  it. So the build asks for `@SignalBuffer()` on a retried method whether
+  or not `@Transactional` is there; the buffer tells each attempt's
+  writes only when the attempt succeeds.
 - **A guard protects the member it is on, not what is under it.** With
   `@PreAuthorize` on a `@Computed` getter and a plain `@Signal` field
   under it, anybody reads and assigns the field: guard the field's

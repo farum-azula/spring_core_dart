@@ -7,7 +7,9 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_synchroniza
 /// inside a transaction it did not open: a failure there has marked that
 /// transaction rollback-only (and what the attempt wrote stays in it), so
 /// a new attempt would write twice and the commit would end in an
-/// `UnexpectedRollbackException`. The failure goes to the caller at once.
+/// `UnexpectedRollbackException`. The failure goes to the caller at once,
+/// whatever its type, a `noRollbackFor` one too: the rule does not look at
+/// what the failed attempt did to the transaction.
 ///
 /// A method whose own `@Transactional` starts a transaction of its own
 /// (`Propagation.requiresNew`), runs in a savepoint (`nested`) or outside
@@ -47,10 +49,12 @@ final class JoinedTransactionRetryVeto implements MethodRetryVeto {
       null => 'a transaction',
       final name => "the transaction '$name'",
     };
-    return 'it runs inside $which, which it did '
-        'not open, and its failure has marked that transaction '
-        'rollback-only; put @Retryable on the method that opens the '
-        'transaction, or give this one '
-        '@Transactional(propagation: Propagation.requiresNew)';
+    return 'it runs inside $which, which it did not open, and a failed '
+        'attempt may have marked that transaction rollback-only, so a '
+        'new attempt in it could not succeed (the failure goes to the '
+        'caller as it is); put @Retryable outside the transaction, on the '
+        'method that opens it, or give this method '
+        '@Transactional(propagation: Propagation.requiresNew) so that each '
+        'attempt has a transaction of its own';
   }
 }

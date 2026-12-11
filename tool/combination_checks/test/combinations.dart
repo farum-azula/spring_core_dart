@@ -326,6 +326,22 @@ final class Combinations {
     expect(journal.failures, hasLength(1));
   }
 
+  /// The same with an error of noRollbackFor: the rule does not look at what
+  /// the failed attempt did to the transaction, so it is not retried either
+  /// (Spring would retry it).
+  Future<void> aJoinedCallOfNoRollbackForIsNotRetried() async {
+    journal.failures.addAll([const Declined(), const Declined()]);
+    await expectLater(
+      transactions.execute((_) => prices.repriceKeeping(1)),
+      throwsA(isA<Declined>()),
+    );
+    expect(journal.failures, hasLength(1));
+    expect(journal.of(['begin', 'commit', 'rollback']), [
+      'begin #1',
+      'rollback #1',
+    ]);
+  }
+
   // ------------------------------------------ cache outside the transaction
 
   /// @Cacheable + @Transactional: a miss is stored after its commit, a hit
