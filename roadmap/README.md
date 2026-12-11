@@ -84,6 +84,8 @@ Then, in the same release, **envelope encryption** (the owner, 11 December
 [spring_security_crypto.md](spring_security_crypto.md); the apps'
 end-to-end part in the release after it. Nothing else goes into that
 release but bugs found on the way.
+Between them, **a quick patch: our own lints** (the owner, 11 December
+2026), before the crypto work starts: [spring_lints.md](spring_lints.md).
 
 **First, as soon as possible (the owner, November 2026): the generator,
 one module per starter** ([generator_by_starter.md](generator_by_starter.md)):
