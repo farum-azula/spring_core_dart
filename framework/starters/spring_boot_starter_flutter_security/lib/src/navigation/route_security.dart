@@ -40,7 +40,11 @@ class RouteRequestCache {
 /// The expression is the language of `@PreAuthorize`
 /// (`isAuthenticated()`, `hasRole('ADMIN')`,
 /// `principal.username == 'ada'`), evaluated by the application's
-/// `MethodSecurityExpressionHandler`, so a role hierarchy applies. When it
+/// `MethodSecurityExpressionHandler`, so a role hierarchy applies. It runs
+/// as the build compiled it (the route's `expressions`, or the `compiled:`
+/// of [RouteSecurity.preAuthorize]); when the compiled form throws, or
+/// there is none, the text is interpreted, and the interpreter's answer
+/// (its error too) is final. When it
 /// is `false` for nobody logged in, the navigation goes to the login
 /// (`spring.flutter.navigation.login`) and back after it; without a login
 /// route it shows the route's error screen. A logged-in user it is `false`
@@ -57,6 +61,13 @@ class RouteRequestCache {
 ///     .nest((admin) => admin
 ///         .screen('/admin/users', (r) => const UsersPage())
 ///         .filter(RouteSecurity.preAuthorize("hasRole('ADMIN')")))
+///
+/// // With its compiled form, as the build writes it for a screen:
+/// RouteSecurity.preAuthorize(
+///   "hasRole('ADMIN')",
+///   compiled: (input) =>
+///       (input.root! as MethodSecurityExpressionRoot).hasRole('ADMIN'),
+/// )
 /// ```
 ///
 /// Spring (Java): `AuthorizationFilter` with `authorizeHttpRequests`, and
@@ -72,9 +83,13 @@ final class RouteSecurity implements RouteAuthorizationFilter {
 
   /// A filter of the routes it is added to: they open only when
   /// [expression] is `true` for the user. The [RouteSecurity] bean
-  /// enforces it; without that bean the start fails.
-  static RouteAuthorizationRequirement preAuthorize(String expression) =>
-      _Requirement(expression);
+  /// enforces it; without that bean the start fails. [compiled] is its
+  /// compiled form, run instead of interpreting it (see
+  /// [RouteAuthorizationRequirement.compiled]).
+  static RouteAuthorizationRequirement preAuthorize(
+    String expression, {
+    CompiledExpressionFunction? compiled,
+  }) => _Requirement(expression, compiled);
 
   /// Keeps the address a guard turned away.
   final RouteRequestCache requests;
@@ -98,22 +113,29 @@ final class RouteSecurity implements RouteAuthorizationFilter {
       return null;
     }
     final expressions = [
-      if (route.attributes[RouteAttributes.preAuthorize] case final String e) e,
+      if (route.attributes[RouteAttributes.preAuthorize] case final String e)
+        (
+          e,
+          route.compiledExpression(PreAuthorize, 'value', e)?.evaluate,
+        ),
       for (final requirement
           in route.filters.whereType<RouteAuthorizationRequirement>())
-        requirement.expression,
+        (requirement.expression, requirement.compiled),
     ];
     if (expressions.isEmpty) {
       return null;
     }
     final authentication = SecurityContextHolder.getContext().authentication;
     final root = handler.createRoot(() => authentication);
-    for (final expression in expressions) {
+    for (final (expression, compiled) in expressions) {
       final bool allowed;
       try {
-        allowed = handler.evaluate(
+        allowed = handler.evaluateCall(
           expression,
-          handler.createEvaluationContext(root, _signature, const []),
+          compiled,
+          root,
+          _signature,
+          const [],
         );
       } on AuthenticationException {
         return _toLogin(request);
@@ -148,10 +170,13 @@ final class RouteSecurity implements RouteAuthorizationFilter {
 }
 
 final class _Requirement implements RouteAuthorizationRequirement {
-  const _Requirement(this.expression);
+  const _Requirement(this.expression, this.compiled);
 
   @override
   final String expression;
+
+  @override
+  final CompiledExpressionFunction? compiled;
 
   // Declares only; RouteSecurity enforces it.
   @override

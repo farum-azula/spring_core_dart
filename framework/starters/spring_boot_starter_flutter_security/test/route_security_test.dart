@@ -2,7 +2,10 @@
 // `preAuthorize` attribute) and RouteSecurity.preAuthorize in Dart
 // configuration. Nobody logged in goes to the login and back after it; a
 // user without the role gets the error screen; a logout sends a guarded
-// screen to the login.
+// screen to the login. The compiled form of a guard (what the build
+// writes for @PreAuthorize on a screen, or RouteSecurity.preAuthorize's
+// `compiled:`) decides instead of the text; when it throws or gives no
+// bool, the interpreter does.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spring_boot_starter_flutter_security/spring_auto_configuration.dart';
@@ -22,6 +25,24 @@ class _Page extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(body: Text(label));
 }
 
+// The compiled forms the routes of the next start get, as the build gives
+// them: of the `/admin` screen's @PreAuthorize, and of the guard of
+// `/account`.
+var _adminExpressions = <CompiledExpression>[];
+CompiledExpressionFunction? _accountCompiled;
+
+// How often a compiled form ran.
+var _compiledCalls = 0;
+
+// A compiled `hasRole('ADMIN')` (on the `/admin` screen) that counts its
+// runs and answers [answer] of the root.
+CompiledExpression _admin(
+  Object? Function(MethodSecurityExpressionRoot) answer,
+) => CompiledExpression(PreAuthorize, 'value', "hasRole('ADMIN')", (input) {
+  _compiledCalls++;
+  return answer(input.root! as MethodSecurityExpressionRoot);
+});
+
 ScreenRoutes _routes() => ScreenRoutes.route()
     .screen('/', (r) => const _Page('home'))
     .screen('/login', (r) => const _Page('login'))
@@ -29,11 +50,17 @@ ScreenRoutes _routes() => ScreenRoutes.route()
       '/admin',
       (r) => const _Page('admin'),
       attributes: {RouteAttributes.preAuthorize: "hasRole('ADMIN')"},
+      expressions: _adminExpressions,
     )
     .nest(
       (account) => account
           .screen('/account', (r) => const _Page('account'))
-          .filter(RouteSecurity.preAuthorize('isAuthenticated()')),
+          .filter(
+            RouteSecurity.preAuthorize(
+              'isAuthenticated()',
+              compiled: _accountCompiled,
+            ),
+          ),
     )
     .screen(
       '/docs/{*path}',
@@ -84,8 +111,80 @@ Future<RouteTemplate> _start(WidgetTester tester) async {
 }
 
 void main() {
-  setUp(SecurityContextHolder.clearContext);
+  setUp(() {
+    SecurityContextHolder.clearContext();
+    _adminExpressions = [];
+    _accountCompiled = null;
+    _compiledCalls = 0;
+  });
   tearDown(SecurityContextHolder.clearContext);
+
+  // The `/admin` screen for bob (a user) and ada (an admin).
+  Future<List<String>> visitAdmin(WidgetTester tester) async {
+    final shown = <String>[];
+    SecurityContextHolder.setContext(_user('bob', ['ROLE_USER']));
+    final route = await _start(tester);
+    await route.go('/admin');
+    await tester.pumpAndSettle();
+    shown.add(find.text('admin').evaluate().isEmpty ? 'denied' : 'admin');
+    SecurityContextHolder.setContext(_user('ada', ['ROLE_ADMIN']));
+    await route.go('/admin');
+    await tester.pumpAndSettle();
+    shown.add(find.text('admin').evaluate().isEmpty ? 'denied' : 'admin');
+    return shown;
+  }
+
+  testWidgets("a screen's compiled @PreAuthorize decides instead of the text", (
+    tester,
+  ) async {
+    _adminExpressions = [_admin((root) => root.hasRole('ADMIN'))];
+    expect(await visitAdmin(tester), ['denied', 'admin']);
+    expect(_compiledCalls, greaterThanOrEqualTo(2));
+  });
+
+  testWidgets('a compiled guard that throws: the interpreter answers', (
+    tester,
+  ) async {
+    _adminExpressions = [_admin((root) => throw StateError('compiled'))];
+    expect(await visitAdmin(tester), ['denied', 'admin']);
+    expect(_compiledCalls, greaterThanOrEqualTo(2));
+  });
+
+  testWidgets('a compiled guard that gives a Future: the interpreter '
+      'answers', (tester) async {
+    _adminExpressions = [_admin((root) => Future.syncValue(true))];
+    expect(await visitAdmin(tester), ['denied', 'admin']);
+    expect(_compiledCalls, greaterThanOrEqualTo(2));
+  });
+
+  testWidgets("another annotation's expression is not the screen's guard", (
+    tester,
+  ) async {
+    _adminExpressions = [
+      CompiledExpression(Secured, 'value', "hasRole('ADMIN')", (input) {
+        _compiledCalls++;
+        return true;
+      }),
+    ];
+    expect(await visitAdmin(tester), ['denied', 'admin']);
+    expect(_compiledCalls, 0);
+  });
+
+  testWidgets("RouteSecurity.preAuthorize's compiled: decides instead of the "
+      'text', (tester) async {
+    _accountCompiled = (input) {
+      _compiledCalls++;
+      return (input.root! as MethodSecurityExpressionRoot).isAuthenticated();
+    };
+    final route = await _start(tester);
+    await route.go('/account');
+    await tester.pumpAndSettle();
+    expect(find.text('login'), findsOneWidget);
+    SecurityContextHolder.setContext(_user('ada'));
+    await tester.pumpAndSettle();
+    expect(find.text('account'), findsOneWidget);
+    expect(_compiledCalls, greaterThanOrEqualTo(2));
+  });
 
   testWidgets('nobody logged in: to the login, and back after it', (
     tester,

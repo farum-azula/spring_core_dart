@@ -33,6 +33,7 @@ import 'package:spring_core_dart_generator/src/core/builder/package_directory.da
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/json_schemas/json_schema_module_parts.dart';
 import 'package:spring_core_dart_generator/src/core/properties/dart_define_keys.dart';
+import 'package:spring_core_dart_generator/src/core/spel/annotated_method_expressions.dart';
 import 'package:spring_core_dart_generator/src/core/spel/member_expressions.dart';
 import 'package:yaml/yaml.dart';
 
@@ -623,8 +624,10 @@ class SpringBuilder implements Builder {
     ModuleBuild build,
     List<PackageGeneration> started,
   ) async {
-    // The SpEL of the annotations of the proxied members, every bean known.
+    // The SpEL of the annotations of the proxied members, every bean known,
+    // then of the annotated methods the starters call.
     await compileMemberExpressions(build);
+    await compileAnnotatedMethodExpressions(build, started);
     for (final generation in started) {
       await generation.checkModule(build);
     }

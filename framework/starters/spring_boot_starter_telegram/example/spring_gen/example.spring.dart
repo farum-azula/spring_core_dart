@@ -455,6 +455,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'String',
               r'int',
               r'RateLimiter',
+              r'List',
             ],
             parameterNames: [
               r'name',
@@ -468,6 +469,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'from',
               r'topic',
               r'rateLimit',
+              r'expressions',
             ],
           ),
           _i1.MethodSignature.of(
@@ -483,6 +485,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'String',
               r'int',
               r'RateLimiter',
+              r'List',
             ],
             parameterNames: [
               r'pattern',
@@ -492,6 +495,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'from',
               r'topic',
               r'rateLimit',
+              r'expressions',
             ],
           ),
           _i1.MethodSignature.of(
@@ -507,6 +511,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'String',
               r'int',
               r'RateLimiter',
+              r'List',
             ],
             parameterNames: [
               r'shortName',
@@ -516,6 +521,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'from',
               r'topic',
               r'rateLimit',
+              r'expressions',
             ],
           ),
           _i1.MethodSignature.of(
@@ -523,8 +529,20 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _$target16,
             declaringTypes: [],
             returnType: r'BotRouter',
-            parameterTypes: [r'Function', r'String', r'String', r'RateLimiter'],
-            parameterNames: [r'handler', r'query', r'from', r'rateLimit'],
+            parameterTypes: [
+              r'Function',
+              r'String',
+              r'String',
+              r'RateLimiter',
+              r'List',
+            ],
+            parameterNames: [
+              r'handler',
+              r'query',
+              r'from',
+              r'rateLimit',
+              r'expressions',
+            ],
           ),
           _i1.MethodSignature.of(
             r'widgetQuery',
@@ -539,6 +557,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'String',
               r'int',
               r'RateLimiter',
+              r'List',
             ],
             parameterNames: [
               r'handler',
@@ -548,6 +567,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'from',
               r'topic',
               r'rateLimit',
+              r'expressions',
             ],
           ),
           _i1.MethodSignature.of(
@@ -563,6 +583,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'String',
               r'int',
               r'RateLimiter',
+              r'List',
             ],
             parameterNames: [
               r'text',
@@ -572,6 +593,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'from',
               r'topic',
               r'rateLimit',
+              r'expressions',
             ],
           ),
           _i1.MethodSignature.of(
@@ -587,6 +609,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'String',
               r'int',
               r'RateLimiter',
+              r'List',
             ],
             parameterNames: [
               r'pattern',
@@ -596,6 +619,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'from',
               r'topic',
               r'rateLimit',
+              r'expressions',
             ],
           ),
           _i1.MethodSignature.of(
@@ -611,6 +635,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'String',
               r'int',
               r'RateLimiter',
+              r'List',
             ],
             parameterNames: [
               r'handler',
@@ -620,6 +645,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'from',
               r'topic',
               r'rateLimit',
+              r'expressions',
             ],
           ),
           _i1.MethodSignature.of(
@@ -634,6 +660,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'String',
               r'bool',
               r'RateLimiter',
+              r'List',
             ],
             parameterNames: [
               r'handler',
@@ -642,6 +669,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'pattern',
               r'edited',
               r'rateLimit',
+              r'expressions',
             ],
           ),
           _i1.MethodSignature.of(
@@ -656,6 +684,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'String',
               r'int',
               r'RateLimiter',
+              r'List',
             ],
             parameterNames: [
               r'handler',
@@ -664,6 +693,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               r'from',
               r'topic',
               r'rateLimit',
+              r'expressions',
             ],
           ),
           _i1.MethodSignature.of(

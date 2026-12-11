@@ -118,6 +118,21 @@ final class WebGeneration extends PackageGeneration {
     ),
   ];
 
+  // A `@RateLimiter`'s key on a controller's handler (or its class) is an
+  // expression about the request, as the web starter declares it next to
+  // the resolver that evaluates it.
+  @override
+  List<SpelAttributeIn> spelAttributes(ModuleBuild build) => const [
+    SpelAttributeIn(
+      _rateLimiter,
+      'key',
+      methodsWith: [_mapping, _httpExchange],
+      declaration:
+          'package:spring_boot_starter_web/src/ratelimit/rate_limit_key.dart'
+          '#rateLimitKeyExpressions',
+    ),
+  ];
+
   // The answer is written out, and a test reads it back
   // (`mapper.readValue<BookDto>(res.body)`, and test/ is not scanned):
   // both. A body or a part is read in (and checked, with `@Valid()`).

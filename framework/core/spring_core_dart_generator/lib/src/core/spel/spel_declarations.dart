@@ -63,11 +63,13 @@ enum SpelTextForm {
 }
 
 /// What a `@SpelAttribute` on a field of an annotation class says of the
-/// field's expressions.
+/// field's expressions, or what a starter declares for an attribute of
+/// another package's annotation in the places it reads it
+/// (`SpelAttributeIn`).
 final class SpelAttributeDeclaration {
-  /// The declaration of [field].
+  /// The declaration on [element].
   const SpelAttributeDeclaration({
-    required this.field,
+    required this.element,
     this.root,
     this.rootValues = const {},
     this.variables = const {},
@@ -75,10 +77,12 @@ final class SpelAttributeDeclaration {
     this.form = SpelTextForm.expression,
     this.elementsOf,
     this.extendedBy = const [],
+    this.keepRootNames = false,
   });
 
-  /// The field it is on.
-  final FieldElement field;
+  /// The field it is on, or the constant that holds it: what a problem of
+  /// the declaration points at.
+  final Element element;
 
   /// The class of the root object, or `null`.
   final InterfaceType? root;
@@ -102,16 +106,26 @@ final class SpelAttributeDeclaration {
   /// Bean types that add names at run time.
   final List<InterfaceType> extendedBy;
 
+  /// Whether the root's names win over those the beans of [extendedBy]
+  /// add (`SpelAttribute.keepRootNames`).
+  final bool keepRootNames;
+
   /// The declaration on [field], or `null` when it has none.
   static SpelAttributeDeclaration? of(FieldElement field) {
     final annotation = _spelAttribute.firstAnnotationOf(
       field,
       throwOnUnresolved: false,
     );
-    if (annotation == null) {
-      return null;
-    }
-    final reader = ConstantReader(annotation);
+    return annotation == null ? null : fromObject(annotation, field);
+  }
+
+  /// The declaration [attribute], a `SpelAttribute` constant, made by
+  /// [element].
+  static SpelAttributeDeclaration fromObject(
+    DartObject attribute,
+    Element element,
+  ) {
+    final reader = ConstantReader(attribute);
     Map<String, SpelValueKind> values(String name) {
       final map = reader.peek(name)?.mapValue ?? const {};
       return {
@@ -124,7 +138,7 @@ final class SpelAttributeDeclaration {
     final formName = _enumName(reader.peek('form')?.objectValue) ?? '';
     final elementsOf = reader.peek('elementsOf');
     return SpelAttributeDeclaration(
-      field: field,
+      element: element,
       root: switch (reader.peek('root')?.typeValue) {
         final InterfaceType type => type,
         _ => null,
@@ -144,6 +158,7 @@ final class SpelAttributeDeclaration {
             in reader.peek('extendedBy')?.listValue ?? const <DartObject>[])
           if (type.toTypeValue() case final InterfaceType interface) interface,
       ],
+      keepRootNames: reader.peek('keepRootNames')?.boolValue ?? false,
     );
   }
 
@@ -214,30 +229,7 @@ Iterable<SpelExpressionUse> spelExpressionUses(DartObject annotation) sync* {
     }
     final declaration = SpelAttributeDeclaration.of(field);
     if (declaration != null) {
-      final text = value.toStringValue();
-      if (text == null || text.trim().isEmpty) {
-        continue;
-      }
-      for (final (expression, offset) in spelExpressionsIn(
-        text,
-        declaration.form,
-      )) {
-        // The run time resolves a `${property}` first, so the expression
-        // is known only then: the advice interprets it.
-        if (declaration.form != SpelTextForm.expression &&
-            expression.contains(r'${')) {
-          continue;
-        }
-        yield SpelExpressionUse(
-          annotation: annotation,
-          annotationClass: element,
-          attribute: field.name!,
-          text: text,
-          expression: expression,
-          offset: offset,
-          declaration: declaration,
-        );
-      }
+      yield* _usesOf(annotation, element, field.name!, value, declaration);
       continue;
     }
     // Annotations held by the annotation.
@@ -247,6 +239,58 @@ Iterable<SpelExpressionUse> spelExpressionUses(DartObject annotation) sync* {
         yield* spelExpressionUses(held);
       }
     }
+  }
+}
+
+/// The expressions of [attribute] of [annotation] as [declaration] says
+/// they are written: a starter's declaration of another package's
+/// annotation (`SpelAttributeIn`). None when the annotation has no such
+/// field, or no text in it.
+Iterable<SpelExpressionUse> spelAttributeUses(
+  DartObject annotation,
+  String attribute,
+  SpelAttributeDeclaration declaration,
+) sync* {
+  final type = annotation.type;
+  final value = _fieldOf(annotation, attribute);
+  if (type is! InterfaceType || value == null || value.isNull) {
+    return;
+  }
+  yield* _usesOf(annotation, type.element, attribute, value, declaration);
+}
+
+// The expressions of the text [value] of the field [attribute] of
+// [annotation] (of the class [element]), declared by [declaration].
+Iterable<SpelExpressionUse> _usesOf(
+  DartObject annotation,
+  InterfaceElement element,
+  String attribute,
+  DartObject value,
+  SpelAttributeDeclaration declaration,
+) sync* {
+  final text = value.toStringValue();
+  if (text == null || text.trim().isEmpty) {
+    return;
+  }
+  for (final (expression, offset) in spelExpressionsIn(
+    text,
+    declaration.form,
+  )) {
+    // The run time resolves a `${property}` first, so the expression is
+    // known only then: the advice interprets it.
+    if (declaration.form != SpelTextForm.expression &&
+        expression.contains(r'${')) {
+      continue;
+    }
+    yield SpelExpressionUse(
+      annotation: annotation,
+      annotationClass: element,
+      attribute: attribute,
+      text: text,
+      expression: expression,
+      offset: offset,
+      declaration: declaration,
+    );
   }
 }
 

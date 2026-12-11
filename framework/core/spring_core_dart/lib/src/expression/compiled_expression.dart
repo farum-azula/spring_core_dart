@@ -50,6 +50,7 @@ final class SpelAttribute {
     this.form = SpelForm.expression,
     this.elementsOf,
     this.extendedBy = const [],
+    this.keepRootNames = false,
   });
 
   /// The class of the root object the advice evaluates the expression on
@@ -86,8 +87,19 @@ final class SpelAttribute {
   /// when the build cannot see all of a bean's names, every name it does
   /// not know is left to the interpreter instead of being a build error.
   /// A name of an extension that is also a name of [root] (or of
-  /// [rootValues]) is a build error: an extension must not shadow it.
+  /// [rootValues]) is a build error: an extension must not shadow it,
+  /// unless [keepRootNames].
   final List<Type> extendedBy;
+
+  /// Whether the names of [root] keep their meaning whatever the
+  /// extensions of [extendedBy] give: the advice applies the extensions
+  /// with the root's names as `rootNames`
+  /// (`applyEvaluationContextExtensions`), so a bare name of the root reads
+  /// the root, and an extension that gives it (Spring Security's
+  /// `principal`, for the request's `principal` of a rate limit key) is no
+  /// build error. `false`: such an extension is refused, as method security
+  /// refuses it.
+  final bool keepRootNames;
 }
 
 /// A value of the call an expression of a [SpelAttribute] reads, with the

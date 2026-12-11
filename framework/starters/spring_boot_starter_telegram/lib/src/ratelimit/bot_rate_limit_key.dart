@@ -80,9 +80,27 @@ final class ChatRateLimitKey implements BotRateLimitKeyResolver {
   };
 }
 
+/// How the build compiles the `#{...}` of a `@RateLimiter`'s `key` on a
+/// bot's handler (or its class): an expression about the sender, whose
+/// root is the `MethodSecurityExpressionRoot` of the update, as
+/// `@PreAuthorize`'s without the arguments. The generator reads it; the
+/// compiled expression goes into the handler's `IntrospectedMethod`, where
+/// the interceptor finds it ([ExpressionRateLimitKey.resolveCompiled]).
+const SpelAttribute botRateLimitKeyExpressions = SpelAttribute(
+  root: MethodSecurityExpressionRoot,
+  arguments: false,
+  form: SpelForm.template,
+  extendedBy: [EvaluationContextExtension],
+);
+
 /// `#{...}`: a SpEL expression over the sender's authentication
 /// (`authentication`, `principal`), read by [expressions]; `null` without
 /// the bot's security, where such a key stops the start.
+///
+/// The build compiles the key of a `@RateLimiter` on a handler
+/// ([botRateLimitKeyExpressions]); [resolveCompiled] runs that function
+/// instead of interpreting the text, and interprets the text when it
+/// throws.
 final class ExpressionRateLimitKey implements BotRateLimitKeyResolver {
   /// The resolver of [expressions].
   const ExpressionRateLimitKey(this.expressions);
@@ -117,11 +135,72 @@ final class ExpressionRateLimitKey implements BotRateLimitKeyResolver {
     final root = expressions.createRoot(
       () => SecurityContextHolder.getContext().authentication,
     );
-    final value = expressions
+    return _subject(_interpret(key, root, null));
+  }
+
+  /// The compiled expression of [key] among those [find] gives by their
+  /// text (the key without `#{` and `}`), or `null`.
+  CompiledExpressionFunction? compiledKey(
+    String key,
+    CompiledExpression? Function(String expression) find,
+  ) => find(_text(key).trim())?.evaluate;
+
+  /// Who the update of [context] is counted as under [key], whose compiled
+  /// form is [compiled]: a function of a `SpelInput` whose root is the
+  /// update's `MethodSecurityExpressionRoot`. When it throws or gives a
+  /// `Future`, [key] is interpreted, and what the interpreter answers (its
+  /// error too) is final.
+  String? resolveCompiled(
+    String key,
+    CompiledExpressionFunction compiled,
+    BotContext context,
+  ) {
+    final expressions = this.expressions!;
+    final root = expressions.createRoot(
+      () => SecurityContextHolder.getContext().authentication,
+    );
+    // Made once: for the properties of a value whose type the build did not
+    // know, and for the interpreter.
+    StandardEvaluationContext? made;
+    StandardEvaluationContext evaluationContext() => made ??= expressions
+        .createEvaluationContext(root, _signature, const []);
+    Object? value;
+    try {
+      value = compiled(
+        SpelInput(
+          const [],
+          root: root,
+          beans: expressions.beanFactory,
+          extensions: expressions.extensions,
+          properties: SpelInput.readingThrough(evaluationContext),
+        ),
+      );
+    } on Object {
+      return _subject(_interpret(key, root, evaluationContext()));
+    }
+    // A value still to come is no key the compiled form gives: the
+    // interpreter's answer, as when it throws.
+    if (value is Future) {
+      return _subject(_interpret(key, root, evaluationContext()));
+    }
+    return _subject(value);
+  }
+
+  Object? _interpret(
+    String key,
+    MethodSecurityExpressionRoot root,
+    StandardEvaluationContext? made,
+  ) {
+    final expressions = this.expressions!;
+    return expressions
         .parse(_text(key))
         .getValue(
-          expressions.createEvaluationContext(root, _signature, const []),
+          made ??
+              expressions.createEvaluationContext(root, _signature, const []),
         );
+  }
+
+  static String? _subject(Object? value) {
     final text = value?.toString() ?? '';
     return text.isEmpty ? null : 'key:$text';
   }

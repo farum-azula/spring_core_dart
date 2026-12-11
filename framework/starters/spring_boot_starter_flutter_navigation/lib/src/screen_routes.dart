@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:spring_boot_dart/spring_boot_dart.dart'
+    show CompiledExpression, CompiledExpressionFunction;
 import 'package:spring_boot_starter_flutter_navigation/src/route_location.dart';
 import 'package:spring_boot_starter_flutter_navigation/src/route_state.dart';
 import 'package:spring_boot_starter_flutter_navigation/src/shell_state.dart';
@@ -121,6 +123,12 @@ abstract interface class RouteAuthorizationFilter implements RouteFilter {}
 abstract interface class RouteAuthorizationRequirement implements RouteFilter {
   /// The expression, in the language of `@PreAuthorize`.
   String get expression;
+
+  /// The compiled form of [expression], a function of a `SpelInput` whose
+  /// root is the `MethodSecurityExpressionRoot` of the user, which the
+  /// [RouteAuthorizationFilter] runs instead of interpreting it (and
+  /// interprets it when the function throws); `null` to interpret it.
+  CompiledExpressionFunction? get compiled;
 }
 
 /// A [RouteFilter] from a function: `RouteFilterFunction((request) => ...)`.
@@ -155,6 +163,7 @@ final class ScreenRouteDefinition {
     this.source,
     this.notFound = false,
     this.link = true,
+    this.expressions = const [],
   });
 
   /// The path pattern (Spring's syntax).
@@ -208,6 +217,25 @@ final class ScreenRouteDefinition {
   /// `false` opens the app's first screen instead.
   final bool link;
 
+  /// The SpEL of the screen's annotations the build compiled (its
+  /// `@PreAuthorize`, as [RouteAttributes.preAuthorize] holds it); empty
+  /// for a route declared in Dart, and when none compiled. The
+  /// [RouteAuthorizationFilter] finds an expression's with
+  /// [compiledExpression].
+  final List<CompiledExpression> expressions;
+
+  /// The compiled expression of [annotation]'s [attribute] whose text is
+  /// [expression], or `null` when the build compiled none.
+  ///
+  /// ```dart
+  /// route.compiledExpression(PreAuthorize, 'value', "hasRole('ADMIN')");
+  /// ```
+  CompiledExpression? compiledExpression(
+    Type annotation,
+    String attribute,
+    String expression,
+  ) => CompiledExpression.find(expressions, annotation, attribute, expression);
+
   /// The name of the pattern's `{*name}` variable, or `null`.
   String? get restVariable =>
       RegExp(r'\{\*([A-Za-z_][A-Za-z0-9_]*)\}\s*$')
@@ -234,6 +262,7 @@ final class ScreenRouteDefinition {
           source: source,
           notFound: notFound,
           link: link,
+          expressions: expressions,
         );
 
   /// This definition in [shell].
@@ -253,6 +282,7 @@ final class ScreenRouteDefinition {
     source: source,
     notFound: notFound,
     link: link,
+    expressions: expressions,
   );
 
   @override
@@ -383,6 +413,9 @@ final class ScreenRoutesBuilder {
 
   /// Adds the screen at [path] built by [builder]; [source] names where
   /// it is declared, for errors (the builder's source by default).
+  /// [expressions] are the compiled forms of the expressions of its
+  /// [attributes] (`CompiledExpression(PreAuthorize, 'value', text,
+  /// function)`), as the build writes them for a `@ScreenRoute`.
   ScreenRoutesBuilder screen(
     String path,
     ScreenBuilder builder, {
@@ -397,6 +430,7 @@ final class ScreenRoutesBuilder {
     String? content,
     String? source,
     bool link = true,
+    List<CompiledExpression> expressions = const [],
   }) {
     // Declared in a branch but not under its path (`/motion` in `/more`):
     // in that branch all the same.
@@ -419,6 +453,7 @@ final class ScreenRoutesBuilder {
         content: content,
         source: source ?? _source,
         link: link,
+        expressions: expressions,
       ),
     );
     return this;

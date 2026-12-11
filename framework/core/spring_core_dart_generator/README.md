@@ -1105,6 +1105,28 @@ Among the checks:
   startup. A syntax error fails the build with the aspect, the advice and
   the character position. A reference to a pointcut of a class outside
   the module is left to the runtime.
+- **SpEL of annotations.** The expressions of the cache and method
+  security annotations of a proxied bean, the `#{...}` key of
+  `@RateLimiter` on a web controller's or a Telegram bot's handler,
+  `from:` of a bot's handlers and `@PreAuthorize` on a Flutter screen are
+  checked against what they read (the arguments, the result, the root of
+  the expression, the beans), and compiled to Dart where the build can.
+  A misspelled name fails the build with a suggestion, every expression's
+  in one report (`@RateLimiter on Reports.list: the key expression
+  #{adress} is invalid ... did you mean 'address'?`); a name of an
+  application's `EvaluationContextExtension` bean, a value that may be a
+  `Future`, and what a root keeps for the interpreter run interpreted.
+  The run time interprets an expression whenever its compiled form
+  throws, so both answer alike. `spring.expression.compiler.mode` in the
+  application's configuration is the switch: `mixed` (the default) writes
+  the compiled form, `off` writes none and keeps the checks:
+
+  ```yaml
+  spring:
+    expression:
+      compiler:
+        mode: off
+  ```
 - **Validation constraints** on a type they cannot check (`@Length` on an
   `int`, `@NotBlank` on a `List`), and invalid attributes
   (`@Length(min: -1)`, `min > max`, malformed `@DecimalMin` values and

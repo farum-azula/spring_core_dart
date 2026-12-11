@@ -770,12 +770,22 @@ class _$LimitedControllerProxy
     original: (args) => this._target.byUser((args[0] as _i9.ServerHttpRequest)),
   ) as String);
 
+  /// byTenant: no advice of its own found by the build
+  @override
+  String byTenant() => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 3,
+    arguments: const [],
+    original: (args) => this._target.byTenant(),
+  ) as String);
+
   /// placeholder: no advice of its own found by the build
   @override
   String placeholder() => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 3,
+    methodIndex: 4,
     arguments: const [],
     original: (args) => this._target.placeholder(),
   ) as String);
@@ -785,7 +795,7 @@ class _$LimitedControllerProxy
   String echo(String body) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 4,
+    methodIndex: 5,
     arguments: [body],
     original: (args) => this._target.echo((args[0] as String)),
   ) as String);
@@ -795,7 +805,7 @@ class _$LimitedControllerProxy
   String plain(_i9.ServerHttpRequest request) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 5,
+    methodIndex: 6,
     arguments: [request],
     original: (args) => this._target.plain((args[0] as _i9.ServerHttpRequest)),
   ) as String);

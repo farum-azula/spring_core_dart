@@ -307,6 +307,60 @@ limit gets an alert, a message a reply: "Too many requests: try again in
 N s" (`telegram.bot.rate-limited` in the messages). The buckets live in
 the application's `RateLimitStore`, else in memory.
 
+### Compiled expressions
+
+The build compiles `from:` of `@BotController` and of the mapping
+annotations, and the `#{...}` key of `@RateLimiter`, to Dart: each update
+runs a function instead of interpreting the text. A misspelled name fails
+the build, every expression's in one report (`@CommandMapping on
+Admin.ban: the from expression 'isAuthenticatd()' is invalid ... did you
+mean 'isAuthenticated'?`), and a handler's arguments are no variables of
+them. The run time interprets the text when the compiled form throws, or
+gives no `bool` (`from:`) or a `Future` (the key), and the interpreter's
+answer is final; the names of the application's
+`EvaluationContextExtension` beans (`isChatAdmin()`) are interpreted.
+
+A `BotRouter` route takes the compiled forms in `expressions:`, as the
+build gives them to an annotated handler:
+
+```dart
+import 'package:spring_boot_starter_telegram/spring_boot_starter_telegram.dart';
+
+@Configuration()
+class AdminRoutes {
+  @Bean()
+  BotRouter adminRouter() => BotRouter()
+    ..command(
+      '/purge',
+      (_) => 'Purged',
+      from: "hasRole('ADMIN')",
+      rateLimit: const RateLimiter('1/1m', key: '#{authentication.name}'),
+      expressions: [
+        CompiledExpression(
+          CommandMapping,
+          'from',
+          "hasRole('ADMIN')",
+          (input) =>
+              (input.root! as MethodSecurityExpressionRoot).hasRole('ADMIN'),
+        ),
+        CompiledExpression(
+          RateLimiter,
+          'key',
+          'authentication.name',
+          (input) => (input.root! as MethodSecurityExpressionRoot)
+              .authentication
+              ?.name,
+        ),
+      ],
+    );
+}
+```
+
+`spring.expression.compiler.mode: off` in the application's
+configuration leaves every expression interpreted;
+`spring.telegram.bot.rate-limit.enabled: false` leaves the keys out of
+the build.
+
 ## Observations and health
 
 The updates (`telegram.bot.updates`: kind, outcome, the handler's time)

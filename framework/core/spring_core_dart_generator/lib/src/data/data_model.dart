@@ -50,6 +50,11 @@ final class DataModuleModel {
   /// until the module build reads them.
   QueryExtensions queryExtensions = QueryExtensions.none;
 
+  /// Whether the build writes the compiled form of the queries' SpEL
+  /// (`spring.expression.compiler.mode` is not `off`); read with the
+  /// extensions.
+  bool compilesExpressions = true;
+
   /// The repositories whose `@Query` texts wait for the end of the scan.
   final repositoryChecks = <RepositoryCheck>[];
 

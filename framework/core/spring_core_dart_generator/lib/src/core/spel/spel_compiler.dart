@@ -200,6 +200,7 @@ final class SpelScope {
     this.addedNames = const {},
     this.addedMember,
     this.untypedProperty,
+    this.keptRootNames = const {},
   });
 
   /// The library the generated code lives in: it decides which members are
@@ -280,6 +281,12 @@ final class SpelScope {
   /// it). Without it such a property is left to the interpreter.
   final Expression Function(Expression target, String name, bool nullSafe)?
   untypedProperty;
+
+  /// Bare names of [root] that keep their meaning whatever the extensions
+  /// give (`SpelAttribute.keepRootNames`): read on the root, never left to
+  /// an extension, as the run time applies the extensions with them as
+  /// `rootNames`.
+  final Set<String> keptRootNames;
 }
 
 /// The members a class lets expressions use: [compiled] through the class,
@@ -786,7 +793,7 @@ final class _Compiler {
       );
     }
     final atRoot = identical(target, context.root);
-    if (atRoot) {
+    if (atRoot && !scope.keptRootNames.contains(name)) {
       if (scope.addedNames.contains(name)) {
         return _unsupported(node.start, "'$name', which a bean gives");
       }
@@ -998,7 +1005,7 @@ final class _Compiler {
       );
     }
     final atRoot = identical(target, context.root);
-    if (atRoot) {
+    if (atRoot && !scope.keptRootNames.contains(name)) {
       if (scope.addedNames.contains(name)) {
         return interpreted("'$name(...)', which a bean gives");
       }

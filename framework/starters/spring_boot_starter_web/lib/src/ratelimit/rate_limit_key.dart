@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+// Framework metadata of the expression roots, which spring_core_dart does
+// not export.
+// ignore: implementation_imports
+import 'package:spring_core_dart/src/expression/spel_members.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
 
 /// Who a request is counted as: a [kind] (`ip`, `user`, ...) and its
@@ -190,7 +194,9 @@ final class UserRateLimitKeyResolver implements RateLimitKeyResolver {
 /// A rule may carry the key's compiled form too
 /// (`RateLimitRule.compiledKey`), which [resolveCompiled] runs instead of
 /// interpreting the text; when it throws, the text is interpreted, and
-/// what the interpreter answers is final.
+/// what the interpreter answers is final. The build compiles the key of a
+/// `@RateLimiter` on a controller's handler ([rateLimitKeyExpressions]),
+/// and [compiledKey] makes the rule's compiled key of it.
 ///
 /// ```yaml
 /// key: "#{request.headers['X-Api-Key']}"
@@ -231,6 +237,71 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
   /// the start. Throws the parser's error.
   void validate(String key) => _expression(key);
 
+  /// The compiled form of [key] (see [resolveCompiled]) made of the
+  /// expressions the build compiled, which [find] gives by their text (a
+  /// `#{...}` part without its delimiters): the function of the expression
+  /// when [key] is one `#{...}`; for a template, a function that joins its
+  /// text and the value of each part as the interpreter does (a `null`
+  /// part adds nothing; a value other than a `String`, an `int` or a `bool`
+  /// throws, so that the interpreter, which converts it, answers). `null`
+  /// when a part has no compiled form: the key is interpreted. Throws the
+  /// parser's error for a malformed [key].
+  ///
+  /// ```dart
+  /// // @RateLimiter('10/1m', key: '#{path}:#{authentication?.name}')
+  /// final compiled = resolver.compiledKey(
+  ///   annotation.key!,
+  ///   (expression) =>
+  ///       method.compiledExpression(RateLimiter, 'key', expression),
+  /// );
+  /// ```
+  CompiledExpressionFunction? compiledKey(
+    String key,
+    CompiledExpression? Function(String expression) find,
+  ) {
+    final parsed = _expression(key);
+    if (parsed is! CompositeStringExpression) {
+      return find(parsed.expressionString.trim())?.evaluate;
+    }
+    final parts = <(String?, CompiledExpressionFunction?)>[];
+    for (final part in parsed.parts) {
+      if (part is LiteralExpression) {
+        parts.add((part.expressionString, null));
+        continue;
+      }
+      final compiled = find(part.expressionString.trim());
+      if (compiled == null) {
+        return null;
+      }
+      parts.add((null, compiled.evaluate));
+    }
+    return (input) {
+      final text = StringBuffer();
+      for (final (literal, compiled) in parts) {
+        if (literal != null) {
+          text.write(literal);
+          continue;
+        }
+        switch (compiled!(input)) {
+          case null:
+            break;
+          case final String value:
+            text.write(value);
+          case final int value:
+            text.write(value);
+          case final bool value:
+            text.write(value);
+          case final value:
+            throw StateError(
+              'A ${value.runtimeType} in a template key: converted by the '
+              'interpreter.',
+            );
+        }
+      }
+      return text.toString();
+    };
+  }
+
   @override
   RateLimitSubject? resolve(String key, RateLimitRequest request) =>
       _interpret(key, RateLimitKeyRoot(request));
@@ -238,8 +309,9 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
   /// Who [request] is counted as under [key], whose compiled form is
   /// [compiled]: a function of a `SpelInput` whose root is the request's
   /// [RateLimitKeyRoot] and whose extensions are [extensions]. When it
-  /// throws, [key] is interpreted, and what the interpreter answers
-  /// (a value, no value, a [RateLimitKeyException]) is final.
+  /// throws or gives a `Future`, [key] is interpreted, and what the
+  /// interpreter answers (a value, no value, a [RateLimitKeyException]) is
+  /// final.
   RateLimitSubject? resolveCompiled(
     String key,
     CompiledExpressionFunction compiled,
@@ -261,6 +333,11 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
         ),
       );
     } on Object {
+      return _interpret(key, root, context());
+    }
+    // A value still to come is no key the compiled form gives: the
+    // interpreter's answer, as when it throws.
+    if (value is Future) {
       return _interpret(key, root, context());
     }
     return _subject(value);
@@ -370,8 +447,31 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
   );
 }
 
+/// How the build compiles the `#{...}` of a `@RateLimiter`'s `key` on a
+/// controller's handler (or its class): a template of expressions about
+/// the request, whose root is a [RateLimitKeyRoot], with the names of the
+/// application's `EvaluationContextExtension` beans, which never change
+/// what the root's names mean. The method's arguments are not variables:
+/// the key is resolved before they are bound.
+///
+/// The generator reads it; the compiled expressions go into the
+/// `IntrospectedMethod` of the handler, where the rate limiter finds them
+/// ([ExpressionRateLimitKeyResolver.compiledKey]).
+const SpelAttribute rateLimitKeyExpressions = SpelAttribute(
+  root: RateLimitKeyRoot,
+  arguments: false,
+  form: SpelForm.template,
+  extendedBy: [EvaluationContextExtension],
+  keepRootNames: true,
+);
+
 /// What the expression of a `#{...}` rate limit key reads: the root
 /// object of its evaluation, and of the `SpelInput` of its compiled form.
+///
+/// The build compiles a read of `headers`, `principal`, `authentication`,
+/// `address`, `method` and `path` through the class; `request` and what is
+/// read on it are interpreted (the interpreter reads the request's
+/// `method` as its text and its `headers` as a map).
 ///
 /// ```dart
 /// RateLimitRule(
@@ -382,6 +482,17 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
 ///       (input.root! as RateLimitKeyRoot).headers['X-Api-Key'],
 /// );
 /// ```
+@SpelMembers(
+  compiled: {
+    'headers',
+    'principal',
+    'authentication',
+    'address',
+    'method',
+    'path',
+  },
+  interpreted: {'request'},
+)
 final class RateLimitKeyRoot {
   /// The root of an expression about [_request].
   RateLimitKeyRoot(this._request);

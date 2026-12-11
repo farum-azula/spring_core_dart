@@ -24,6 +24,17 @@ abstract interface class MessageEndpoint {
   /// The parameters the endpoint takes from a message.
   List<IntrospectedParameter> get parameters;
 
+  /// The compiled expression of [annotation]'s [attribute] whose text is
+  /// [expression], among [annotations] and [classAnnotations] (a route's
+  /// `from:`, a `@RateLimiter`'s key); `null` when there is none, and the
+  /// text is interpreted. A method's are those the build wrote into its
+  /// `IntrospectedMethod`; a function's, those its router was given.
+  CompiledExpression? compiledExpression(
+    Type annotation,
+    String attribute,
+    String expression,
+  );
+
   /// The type of its result; `null` when it returns nothing to handle.
   TypeInfo<Object?>? get resultType;
 
@@ -92,6 +103,13 @@ final class MessageHandlerMethod implements MessageEndpoint {
 
   @override
   List<IntrospectedParameter> get parameters => method.parameters;
+
+  @override
+  CompiledExpression? compiledExpression(
+    Type annotation,
+    String attribute,
+    String expression,
+  ) => method.compiledExpression(annotation, attribute, expression);
 
   @override
   TypeInfo<Object?>? get resultType {

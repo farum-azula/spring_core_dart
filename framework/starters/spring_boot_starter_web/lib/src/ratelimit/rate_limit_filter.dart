@@ -88,7 +88,10 @@ final class RateLimitFilter implements WebFilter, Ordered {
 /// read; the filters of the rules have run before it.
 ///
 /// The annotations are read when the application starts, and a limit or
-/// a key that cannot be read stops the start.
+/// a key that cannot be read stops the start. A `#{...}` key runs as the
+/// build compiled it into the handler's `IntrospectedMethod`
+/// (`RateLimitRule.compiledKey`), and is interpreted when it throws or has
+/// no compiled form.
 final class RateLimiterInterceptor
     with HandlerInterceptor
     implements SmartInitializingSingleton {
@@ -116,12 +119,18 @@ final class RateLimiterInterceptor
     )) {
       _byMethod[method] = [
         for (final (annotation, onClass) in annotations)
-          _rule(annotation, onClass ? type : '$type.${method.name}'),
+          _rule(annotation, onClass ? type : '$type.${method.name}', method),
       ];
     }
   }
 
-  RateLimitRule _rule(RateLimiter annotation, String name) {
+  // The rule of [annotation] on [method] (or its class), called [name];
+  // with the compiled form of its key the build wrote into the method.
+  RateLimitRule _rule(
+    RateLimiter annotation,
+    String name,
+    IntrospectedMethod<Object> method,
+  ) {
     final RateLimit limit;
     try {
       limit = RateLimit.parse(
@@ -131,14 +140,31 @@ final class RateLimiterInterceptor
     } on FormatException catch (error) {
       throw StateError('@RateLimiter on $name: ${error.message}');
     }
+    final key = annotation.key ?? 'user';
     final rule = RateLimitRule(
       name: annotation.name ?? name,
       limit: limit,
-      key: annotation.key ?? 'user',
+      key: key,
       onStoreFailure: annotation.onStoreFailure,
     );
     limiter.validate(rule);
-    return rule;
+    final compiled = limiter.compiledKey(
+      key,
+      (expression) => method.compiledExpression(
+        annotation.runtimeType,
+        'key',
+        expression,
+      ),
+    );
+    return compiled == null
+        ? rule
+        : RateLimitRule(
+            name: rule.name,
+            limit: limit,
+            key: key,
+            compiledKey: compiled,
+            onStoreFailure: annotation.onStoreFailure,
+          );
   }
 
   @override

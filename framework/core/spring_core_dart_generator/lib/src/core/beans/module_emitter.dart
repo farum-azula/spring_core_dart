@@ -1212,6 +1212,11 @@ class ModuleEmitter {
           for (final annotation in method.declaringTypeAnnotations)
             _constant(annotation, element),
         ]),
+      'expressions': ?_compiledExpressionList(
+        method.expressions,
+        '${beanType.element.name}.${method.name}',
+        element,
+      ),
     };
     return isConst
         ? _spring('IntrospectedMethod')
@@ -1637,9 +1642,21 @@ class ModuleEmitter {
     ProxyModel proxy,
     ProxyMember member,
     Element element,
+  ) => _compiledExpressionList(
+    member.expressions,
+    '${proxy.targetType.element.name}.${member.name}',
+    element,
+  );
+
+  // The compiled ones of [expressions], of [owner] (`Books.find`), as the
+  // constant list of their `CompiledExpression`s; `null` when none is.
+  Expression? _compiledExpressionList(
+    List<MemberExpression> expressions,
+    String owner,
+    Element element,
   ) {
     final compiled = [
-      for (final expression in member.expressions)
+      for (final expression in expressions)
         if (expression.compiled) expression,
     ];
     if (compiled.isEmpty) {
@@ -1648,9 +1665,8 @@ class ModuleEmitter {
     return literalConstList([
       for (final expression in compiled)
         _compiledExpressions[expression] ??= _compiledExpression(
-          proxy,
-          member,
           expression,
+          owner,
           element,
         ),
     ]);
@@ -1661,9 +1677,8 @@ class ModuleEmitter {
   final _compiledExpressions = Map<MemberExpression, Expression>.identity();
 
   Expression _compiledExpression(
-    ProxyModel proxy,
-    ProxyMember member,
     MemberExpression expression,
+    String owner,
     Element element,
   ) {
     final use = expression.use;
@@ -1671,9 +1686,7 @@ class ModuleEmitter {
       use.expression,
       memberSpelScope(
         use,
-        member,
-        target: proxy.targetType,
-        library: proxy.targetType.element.library,
+        expression.place,
         beans: expression.beans,
         cast: (value, type) => value.asA(_anyType(type, element)),
         contributions: expression.contributions,
@@ -1682,8 +1695,7 @@ class ModuleEmitter {
     if (result is! SpelCompiled) {
       throw StateError(
         'The expression ${use.shown} of @${use.annotationClass.name} on '
-        '${proxy.targetType.element.name}.${member.name} compiled when the '
-        'bean was scanned, not now.',
+        '$owner compiled when the bean was scanned, not now.',
       );
     }
     final function = _compiledSpelFunction(use.expression, result.code);
@@ -3317,6 +3329,16 @@ final class ModuleEmission {
   /// expression with the same types shares.
   Expression compiledSpelFunction(String expression, Expression code) =>
       _emitter._compiledSpelFunction(expression, code);
+
+  /// The constant list of the `CompiledExpression`s of the compiled ones
+  /// of [expressions], those of [owner] (`AdminPage`, for its messages),
+  /// each function shared as [compiledSpelFunction] shares them; `null`
+  /// when none is compiled.
+  Expression? compiledExpressions(
+    List<MemberExpression> expressions,
+    String owner,
+    Element element,
+  ) => _emitter._compiledExpressionList(expressions, owner, element);
 
   /// [value] (a user string: a bean name) for a generated `///` comment,
   /// on one line.

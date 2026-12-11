@@ -1551,8 +1551,10 @@ limit of `@Value` expressions.
 The expressions of the framework's annotations are compiled to Dart by the
 build, with the types of the member that carries them: the `key`,
 `condition` and `unless` of the cache annotations, `@PreAuthorize` and its
-siblings, the `#{...}` of the Supabase interfaces and the `:#{...}` of
-`@Query`. A misspelt argument or member (`#book.titel`) is a build error
+siblings, the `#{...}` of the Supabase interfaces, the `:#{...}` of
+`@Query`, the `#{...}` key of `@RateLimiter` on a web controller's or a
+Telegram bot's handler, `from:` of a bot's handlers and `@PreAuthorize` on
+a Flutter screen. A misspelt argument or member (`#book.titel`) is a build error
 with a suggestion, in the build's one report, and the advice calls the
 compiled function instead of interpreting the text. When the function
 throws, the advice interprets the text, and the interpreter's value or
@@ -1568,13 +1570,20 @@ every text known only at run time (a property, an expression built in
 code) are interpreted as above. An advice whose parser has an operation limit below
 the default interprets every expression
 (`SpelParserConfiguration.allowsCompiledExpressions`), so its limit still
-applies.
+applies. `spring.expression.compiler.mode: off` in the application's
+configuration (Spring's key; `mixed` is the default) makes the build write
+no compiled form at all, and keeps its checks.
 
 A package declares the fields of its annotations that hold SpEL with
 `@SpelAttribute`, saying what the expressions see (the root object, the
 variables such as `#result`); the build then lists the compiled functions
 in the member's `MethodSignature` (`expressions`,
-`compiledExpression(annotation, attribute, text)`). Every programmatic API
+`compiledExpression(annotation, attribute, text)`). A starter that calls a
+bean's annotated method itself (a controller's handler, a bot's handler)
+finds them in the method's `IntrospectedMethod`, with the same lookup: the
+expressions of its annotations and of its class's, except those a proxy
+evaluates. `@SpelAttribute(keepRootNames: true)` says that the root's
+names win over an extension's, as at run time with `rootNames`. Every programmatic API
 that takes an expression's text also takes its compiled form, a
 `CompiledExpressionFunction` (a function of a `SpelInput`: the arguments,
 the root object, the result, the extensions), and the annotations compile

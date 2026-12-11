@@ -1,5 +1,6 @@
 import 'package:spring_core_dart/src/beans/object_methods.dart';
 import 'package:spring_core_dart/src/beans/type_info.dart';
+import 'package:spring_core_dart/src/expression/compiled_expression.dart';
 
 /// Marks a class whose properties, constructor and methods the generator
 /// describes, so the framework can read and fill its objects without
@@ -321,6 +322,7 @@ final class IntrospectedMethod<T extends Object> {
     this.isVoid = false,
     this.annotations = const [],
     this.declaringTypeAnnotations = const [],
+    this.expressions = const [],
   });
 
   /// The method's name.
@@ -365,6 +367,17 @@ final class IntrospectedMethod<T extends Object> {
   /// Spring (Java): what `MergedAnnotations` finds on the type hierarchy
   /// (`SearchStrategy.TYPE_HIERARCHY`).
   final List<Object> declaringTypeAnnotations;
+
+  /// The SpEL expressions the build compiled of the method's annotations
+  /// and of its class's (the fields declared with `SpelAttribute`, and
+  /// those a starter declares for the methods it calls, such as a
+  /// `@RateLimiter`'s `key` on a controller's handler; one per `#{...}` of
+  /// a template). Written by the generator for the methods of
+  /// `BeanDefinition.annotatedMethods`; empty when it compiled none, and in
+  /// other descriptions. What reads an annotation of the method finds its
+  /// compiled form with [compiledExpression], and interprets the text when
+  /// there is none.
+  final List<CompiledExpression> expressions;
   final Object? Function(T object, List<Object?> arguments) _invoke;
   final Object? Function(
     T object,
@@ -400,6 +413,20 @@ final class IntrospectedMethod<T extends Object> {
 
   /// The first annotation of type [A] on the method, or `null`.
   A? annotation<A>() => annotations.whereType<A>().firstOrNull;
+
+  /// The compiled expression of [annotation]'s [attribute] whose text is
+  /// [expression] (on the method or its class), or `null` when the build
+  /// compiled none.
+  ///
+  /// ```dart
+  /// // The rate limiter, for `@RateLimiter('10/1m', key: '#{path}')`.
+  /// method.compiledExpression(RateLimiter, 'key', 'path');
+  /// ```
+  CompiledExpression? compiledExpression(
+    Type annotation,
+    String attribute,
+    String expression,
+  ) => CompiledExpression.find(expressions, annotation, attribute, expression);
 
   /// Whether [object] can be passed to [invoke]: an instance of `T`. A
   /// proxy that implements only the bean's interfaces (`aop_proxies:

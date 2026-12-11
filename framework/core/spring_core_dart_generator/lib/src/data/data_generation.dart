@@ -119,6 +119,7 @@ final class DataGeneration extends PackageGeneration {
     // What the application's other extensions add to the queries' SpEL,
     // every bean known: their names are the interpreter's.
     if (data.repositoryChecks.isNotEmpty) {
+      data.compilesExpressions = SpelExpressionCheck.of(build).compiles;
       if (await evaluationContextExtensionType(build.buildStep)
           case final extension?) {
         data.queryExtensions = data.queryExtensions.withAdded(

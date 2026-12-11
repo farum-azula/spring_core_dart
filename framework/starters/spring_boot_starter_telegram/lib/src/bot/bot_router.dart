@@ -16,6 +16,32 @@ import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
 /// exception advice; `rateLimit:` is a `@RateLimiter` on the route. The
 /// annotations are this, written on methods.
 ///
+/// A route's `from:` and its `rateLimit:` key are interpreted, unless
+/// `expressions:` gives their compiled form, as the build gives it to the
+/// annotated handlers: a `CompiledExpression` of the mapping's class (or
+/// `RateLimiter`), the attribute, the text (a key's `#{...}` without its
+/// delimiters) and the Dart function of a `SpelInput` whose root is the
+/// `MethodSecurityExpressionRoot` of the update. When the function throws,
+/// the text is interpreted, and the interpreter's answer is final.
+///
+/// ```dart
+/// BotRouter()
+///   ..command(
+///     '/stats',
+///     (context) => stats.today(),
+///     from: "hasRole('ADMIN')",
+///     expressions: [
+///       CompiledExpression(
+///         CommandMapping,
+///         'from',
+///         "hasRole('ADMIN')",
+///         (input) => (input.root! as MethodSecurityExpressionRoot)
+///             .hasRole('ADMIN'),
+///       ),
+///     ],
+///   );
+/// ```
+///
 /// A `BotRouter` bean is read at the start, after the annotated
 /// controllers; several are read in their order (`@Order`). A function
 /// takes the update's [BotContext] (its `text`, `variable('id')`, chat,
@@ -71,6 +97,7 @@ final class BotRouter {
     String? from,
     int? topic,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     "command('$name')",
     CommandMapping(
@@ -87,6 +114,7 @@ final class BotRouter {
     _resultType<R>(),
     _context(handler),
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   /// A press of an inline button whose `callback_data` matches [pattern]
@@ -99,6 +127,7 @@ final class BotRouter {
     String? from,
     int? topic,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     "callback('$pattern')",
     CallbackMapping(
@@ -111,6 +140,7 @@ final class BotRouter {
     _resultType<R>(),
     _context(handler),
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   /// A press of the game button (`callback_game`) of the game
@@ -123,6 +153,7 @@ final class BotRouter {
     String? from,
     int? topic,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     "game('$shortName')",
     CallbackMapping.game(
@@ -135,6 +166,7 @@ final class BotRouter {
     _resultType<R>(),
     _context(handler),
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   /// An inline query whose text matches [query] (`find {term}`:
@@ -145,12 +177,14 @@ final class BotRouter {
     String? query,
     String? from,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     "inlineQuery('${query ?? ''}')",
     InlineQueryMapping(query: query, from: from),
     _resultType<R>(),
     _context(handler),
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   /// A query of an HTML widget whose `data` matches [data]; any query
@@ -163,6 +197,7 @@ final class BotRouter {
     String? from,
     int? topic,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     "widgetQuery('${data ?? ''}')",
     WidgetQueryMapping(
@@ -175,6 +210,7 @@ final class BotRouter {
     _resultType<R>(),
     _context(handler),
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   /// A message whose whole text is [text] (a reply keyboard's button).
@@ -186,6 +222,7 @@ final class BotRouter {
     String? from,
     int? topic,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     "text('$text')",
     TextMapping(
@@ -198,6 +235,7 @@ final class BotRouter {
     _resultType<R>(),
     _context(handler),
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   /// A message whose whole text matches the regular expression [pattern].
@@ -209,6 +247,7 @@ final class BotRouter {
     String? from,
     int? topic,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     "textMatching('$pattern')",
     TextMapping.matching(
@@ -221,6 +260,7 @@ final class BotRouter {
     _resultType<R>(),
     _context(handler),
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   /// An update by the type of [handler]'s first parameter: a kind's
@@ -240,6 +280,7 @@ final class BotRouter {
     String? from,
     int? topic,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     'on<$T>()',
     UpdateMapping(
@@ -253,6 +294,7 @@ final class BotRouter {
     (context, value) => handler(value as T, context),
     parameters: [IntrospectedParameter('value', type: ClassType<T>())],
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   /// A post of a channel the bot administers (of [channels], all when
@@ -265,6 +307,7 @@ final class BotRouter {
     String? pattern,
     bool edited = false,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     'channelPost()',
     ChannelPostMapping(
@@ -276,6 +319,7 @@ final class BotRouter {
     _resultType<R>(),
     _context(handler),
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   /// What no other route took.
@@ -286,6 +330,7 @@ final class BotRouter {
     String? from,
     int? topic,
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) => _add(
     'fallback()',
     UpdateMapping(
@@ -298,6 +343,7 @@ final class BotRouter {
     _resultType<R>(),
     _context(handler),
     rateLimit: rateLimit,
+    expressions: expressions,
   );
 
   BotRouter _add(
@@ -307,6 +353,7 @@ final class BotRouter {
     FutureOr<Object?> Function(BotContext context, Object? value) call, {
     List<IntrospectedParameter> parameters = const [],
     RateLimiter? rateLimit,
+    List<CompiledExpression> expressions = const [],
   }) {
     _registrations.add(
       MessageHandlerRegistration(
@@ -317,6 +364,7 @@ final class BotRouter {
           resultType,
           parameters,
           call,
+          List.unmodifiable(expressions),
         ),
       ),
     );
@@ -350,7 +398,10 @@ final class _FunctionEndpoint implements MessageEndpoint {
     this.resultType,
     this.parameters,
     this._call,
+    this._expressions,
   );
+
+  final List<CompiledExpression> _expressions;
 
   @override
   final String description;
@@ -371,6 +422,13 @@ final class _FunctionEndpoint implements MessageEndpoint {
 
   @override
   String? get beanName => null;
+
+  @override
+  CompiledExpression? compiledExpression(
+    Type annotation,
+    String attribute,
+    String expression,
+  ) => CompiledExpression.find(_expressions, annotation, attribute, expression);
 
   @override
   FutureOr<Object?> Function(GenericMessage<Object?> message) bind(

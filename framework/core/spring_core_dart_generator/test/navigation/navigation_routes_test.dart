@@ -122,7 +122,8 @@ class ScreenRoutesBuilder {
       Type? extra, Object? shell, String? branch,
       PageTransition transition = PageTransition.theme,
       String? content, String? source,
-      Map<String, Object?> attributes = const {}, bool link = true}) => this;
+      Map<String, Object?> attributes = const {}, bool link = true,
+      List<Object> expressions = const []}) => this;
   ScreenRoutesBuilder shell(Widget Function(ShellState) builder,
       void Function(ShellBranchesBuilder) branches,
       {Object? key, String? source}) => this;
@@ -366,6 +367,80 @@ void main() {
     expect(code, _has("static const path = RouteVar<String>(r'path');"));
     expect(code, _has("static const pattern = r'/docs/{*path}';"));
     expect(code, isNot(contains('extensionNotFoundPageRoute')));
+  });
+
+  group("a screen's @PreAuthorize", () {
+    test('is compiled into the screen, with the method security root, and '
+        'the generated code compiles', () async {
+      final code = await _generate('''
+@ScreenRoute('/admin')
+@PreAuthorize("isAuthenticated() and hasRole('ADMIN')")
+class AdminPage extends StatelessWidget {
+  const AdminPage({super.key});
+  @override
+  Widget build(BuildContext context) => this;
+}
+''');
+      expect(
+        code,
+        _has(
+          "expressions: const [CompiledExpression(PreAuthorize, r'value', "
+          "\"isAuthenticated() and hasRole('ADMIN')\"",
+        ),
+      );
+      expect(code, _has('MethodSecurityExpressionRoot'));
+    });
+
+    test("a misspelled name is a build error, every screen's in one "
+        'report', () async {
+      final errors = await _errors('''
+@ScreenRoute('/admin')
+@PreAuthorize('isAuthenticatd()')
+class AdminPage extends StatelessWidget {
+  const AdminPage({super.key});
+  @override
+  Widget build(BuildContext context) => this;
+}
+
+@ScreenRoute('/me')
+@PreAuthorize('authentication.nmae != null')
+class MePage extends StatelessWidget {
+  const MePage({super.key});
+  @override
+  Widget build(BuildContext context) => this;
+}
+''');
+      expect(
+        errors,
+        allOf(
+          contains(
+            '@PreAuthorize on AdminPage: the value expression '
+            "'isAuthenticatd()' is invalid",
+          ),
+          contains("did you mean 'isAuthenticated'"),
+          contains(
+            '@PreAuthorize on MePage: the value expression '
+            "'authentication.nmae != null' is invalid",
+          ),
+          contains("did you mean 'name'?"),
+        ),
+      );
+    });
+
+    test('a screen has no arguments: #name is a build error', () async {
+      expect(
+        await _errors('''
+@ScreenRoute('/a')
+@PreAuthorize('#id != null')
+class A extends StatelessWidget {
+  const A({super.key});
+  @override
+  Widget build(BuildContext context) => this;
+}
+'''),
+        contains("@PreAuthorize on A: the value expression '#id != null'"),
+      );
+    });
   });
 
   group('build errors', () {

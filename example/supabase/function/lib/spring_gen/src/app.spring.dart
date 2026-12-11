@@ -155,9 +155,11 @@ Object? _$invoke9(_i15.TodoController bean, List<Object?> arguments) =>
     bean.list((arguments[0] as String));
 Object? _$invoke10(_i15.TodoController bean, List<Object?> arguments) =>
     bean.add((arguments[0] as _i15.NewTodo));
-Object? _$invoke11(_i15.TodoController bean, List<Object?> arguments) =>
+Object? _$spelAuthenticationName(_i1.SpelInput input) =>
+    (input.root as _i12.RateLimitKeyRoot).authentication!.name;
+Object? _$invoke12(_i15.TodoController bean, List<Object?> arguments) =>
     bean.closeAll((arguments[0] as String));
-Object? _$invoke12(_i16.ApiErrors bean, List<Object?> arguments) =>
+Object? _$invoke13(_i16.ApiErrors bean, List<Object?> arguments) =>
     bean.denied((arguments[0] as _i7.PermissionDeniedDataAccessException));
 
 /// Beans found by `@ComponentScan` in `lib/src`.
@@ -373,6 +375,14 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
               name: r'add-todo',
             ),
           ],
+          expressions: [
+            _i1.CompiledExpression(
+              _i12.RateLimiter,
+              r'key',
+              r'authentication.name',
+              _$spelAuthenticationName,
+            ),
+          ],
         ),
         const _i1.IntrospectedMethod<_i15.TodoController>(
           r'closeAll',
@@ -387,7 +397,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<_i15.Closed>(),
           isFuture: true,
-          invoke: _$invoke11,
+          invoke: _$invoke12,
           annotations: [_i12.PostMapping(r'/close-all')],
         ),
       ],
@@ -415,7 +425,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i7.ProblemDetail>(),
-          invoke: _$invoke12,
+          invoke: _$invoke13,
           annotations: [_i7.ExceptionHandler()],
         ),
       ],

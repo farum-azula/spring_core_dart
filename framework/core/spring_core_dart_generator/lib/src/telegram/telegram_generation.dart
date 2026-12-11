@@ -49,6 +49,10 @@ const List<String> _chatlessPayloads = [
 const _widgetQueryMapping = TypeChecker.fromUrl('$_bot#WidgetQueryMapping');
 const _channelPostMapping = TypeChecker.fromUrl('$_bot#ChannelPostMapping');
 const _linkedChannel = TypeChecker.fromUrl('$_bot#LinkedChannel');
+// The rate limits of spring_boot_dart, read by the starter on the handlers.
+const _rateLimiter = TypeChecker.fromUrl(
+  'package:spring_boot_dart/src/ratelimit/rate_limiter.dart#RateLimiter',
+);
 // The model's classes are parts of one library.
 const _chat = TypeChecker.fromUrl(
   'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/'
@@ -94,6 +98,10 @@ final class TelegramModuleModel {
   /// Whether the bot's security is in the build
   /// (`spring.telegram.bot.security.enabled`).
   bool security = true;
+
+  /// Whether the bot's rate limiting is in the build
+  /// (`spring.telegram.bot.rate-limit.enabled`).
+  bool rateLimit = true;
 
   /// Whether the Mini App is in the build
   /// (`spring.telegram.mini-app.enabled`).
@@ -201,6 +209,8 @@ final class TelegramGeneration extends PackageGeneration {
       ..hosting = property('spring.telegram.bot.hosting')
       ..updates = property('spring.telegram.bot.updates')
       ..security = property('spring.telegram.bot.security.enabled') != 'false'
+      ..rateLimit =
+          property('spring.telegram.bot.rate-limit.enabled') != 'false'
       ..miniApp = property('spring.telegram.mini-app.enabled') == 'true'
       ..settingsRoute = property('spring.telegram.mini-app.settings-route');
     if (model.miniApp) {
@@ -212,6 +222,23 @@ final class TelegramGeneration extends PackageGeneration {
       }
     }
   }
+
+  // A `@RateLimiter`'s key on a bot's handler (or its class) is an
+  // expression about the sender, as the starter declares it next to the
+  // resolver that evaluates it; nothing when the bot's rate limiting is out
+  // of the build.
+  @override
+  List<SpelAttributeIn> spelAttributes(ModuleBuild build) => [
+    if (build.module.packageModel(TelegramModuleModel.new).rateLimit)
+      const SpelAttributeIn(
+        _rateLimiter,
+        'key',
+        methodsWith: [_messageMapping],
+        declaration:
+            'package:spring_boot_starter_telegram/src/ratelimit/'
+            'bot_rate_limit_key.dart#botRateLimitKeyExpressions',
+      ),
+  ];
 
   // Whether the module of [build] is an application's (`main` with
   // `@SpringBootApplication`).

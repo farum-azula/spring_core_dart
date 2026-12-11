@@ -9,7 +9,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 import 'package:spring_web_dart/src/annotations.dart' as _i4;
 import 'package:spring_web_dart/src/controller_annotations.dart' as _i3;
 import 'package:spring_web_dart/src/http_method.dart' as _i5;

@@ -33,8 +33,9 @@ void main() {
 
   IntrospectedMethod<_Bot> method(
     String name,
-    List<Object> annotations,
-  ) => IntrospectedMethod<_Bot>(
+    List<Object> annotations, {
+    List<CompiledExpression> expressions = const [],
+  }) => IntrospectedMethod<_Bot>(
     name,
     invoke: (_, _) {
       handled.add(name);
@@ -42,6 +43,7 @@ void main() {
     },
     isVoid: true,
     annotations: annotations,
+    expressions: expressions,
   );
 
   TelegramMessageHandler handlers({
@@ -52,6 +54,7 @@ void main() {
     RateLimitStoreFailure onStoreFailure = RateLimitStoreFailure.deny,
     MessageSource? messages,
     bool limits = true,
+    bool security = false,
   }) {
     telegram = FakeTelegram();
     handled = [];
@@ -72,15 +75,23 @@ void main() {
         if (limits)
           BotRateLimitInterceptor(
             store ?? InMemoryRateLimitStore(clockMicros: () => 0),
-            keys: const [
-              UserRateLimitKey(),
-              ChatRateLimitKey(),
-              ExpressionRateLimitKey(null),
+            keys: [
+              const UserRateLimitKey(),
+              const ChatRateLimitKey(),
+              ExpressionRateLimitKey(
+                security ? MethodSecurityExpressionHandler() : null,
+              ),
             ],
             messages: BotMessages(messages),
             onStoreFailure: onStoreFailure,
             placeholders: (text) => text.replaceAll(r'${limit}', '1/1m'),
           ),
+      ],
+      updateInterceptors: [
+        if (security)
+          TelegramSecurityInterceptor([
+            SenderAuthenticationConverter(TelegramAuthoritiesMapper.defaults()),
+          ]),
       ],
     )..afterPropertiesSet();
   }
@@ -286,6 +297,115 @@ void main() {
         ),
       ],
     );
+  });
+
+  group('a compiled SpEL key', () {
+    var calls = 0;
+    setUp(() => calls = 0);
+    CompiledExpression sender(
+      Type annotation, [
+      Object? Function(MethodSecurityExpressionRoot root)? value,
+    ]) => CompiledExpression(annotation, 'key', 'authentication.name', (input) {
+      calls++;
+      final root = input.root! as MethodSecurityExpressionRoot;
+      return (value ?? (root) => root.authentication?.name)(root);
+    });
+
+    Future<List<String>> send(TelegramMessageHandler bot) async {
+      for (final from in [1, 1, 2]) {
+        await bot.handleUpdate(message('/poll', command: true, from: from));
+      }
+      return handled;
+    }
+
+    test("a handler's: counts the senders as its text would", () async {
+      final bot = handlers(
+        security: true,
+        methods: [
+          method(
+            'poll',
+            const [
+              CommandMapping('/poll'),
+              RateLimiter('1/1m', key: '#{authentication.name}'),
+            ],
+            expressions: [sender(RateLimiter)],
+          ),
+        ],
+      );
+      expect(await send(bot), ['poll', 'poll']);
+      expect(calls, 3);
+    });
+
+    test("a BotRouter route's, given by expressions:", () async {
+      final bot = handlers(
+        security: true,
+        routers: [
+          BotRouter()..command(
+            '/poll',
+            (_) => 'poll',
+            rateLimit: const RateLimiter(
+              '1/1m',
+              key: '#{authentication.name}',
+            ),
+            expressions: [sender(RateLimiter)],
+          ),
+        ],
+      );
+      for (final from in [1, 1, 2]) {
+        await bot.handleUpdate(message('/poll', command: true, from: from));
+      }
+      expect(replies(), [
+        'poll',
+        'Too many requests: try again in 60 s',
+        'poll',
+      ]);
+      expect(calls, 3);
+    });
+
+    test(
+      'when it throws, or gives a Future, the interpreter answers',
+      () async {
+        for (final value in <Object? Function(MethodSecurityExpressionRoot)>[
+          (root) => throw StateError('compiled'),
+          (root) => Future.syncValue('everyone'),
+        ]) {
+          calls = 0;
+          final bot = handlers(
+            security: true,
+            methods: [
+              method(
+                'poll',
+                const [
+                  CommandMapping('/poll'),
+                  RateLimiter('1/1m', key: '#{authentication.name}'),
+                ],
+                expressions: [sender(RateLimiter, value)],
+              ),
+            ],
+          );
+          expect(await send(bot), ['poll', 'poll']);
+          expect(calls, 3);
+        }
+      },
+    );
+
+    test("the class's key, compiled into each method", () async {
+      final bot = handlers(
+        security: true,
+        classAnnotations: const [
+          RateLimiter('1/1m', key: '#{authentication.name}'),
+        ],
+        methods: [
+          method(
+            'poll',
+            const [CommandMapping('/poll')],
+            expressions: [sender(RateLimiter)],
+          ),
+        ],
+      );
+      expect(await send(bot), ['poll', 'poll']);
+      expect(calls, 3);
+    });
   });
 
   group('the module', () {

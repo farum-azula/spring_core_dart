@@ -12,17 +12,19 @@
 import 'dart:async' as _i3;
 import 'dart:typed_data' as _i11;
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/ratelimit/rate_limiter.dart' as _i29;
-import 'package:spring_boot_starter_web/src/handler_method.dart' as _i32;
+import 'package:spring_boot_dart/src/ratelimit/rate_limiter.dart' as _i30;
+import 'package:spring_boot_starter_web/src/handler_method.dart' as _i33;
 import 'package:spring_boot_starter_web/src/isolates/isolate_scaler.dart'
     as _i17;
+import 'package:spring_boot_starter_web/src/ratelimit/rate_limit_key.dart'
+    as _i29;
 import 'package:spring_boot_starter_web/src/response_writer.dart' as _i15;
 import 'package:spring_boot_starter_web/src/sse_emitter.dart' as _i7;
 import 'package:spring_boot_starter_websocket/src/server/web_socket_endpoint.dart'
     as _i28;
 import 'package:spring_boot_starter_websocket/src/web_socket_client.dart'
-    as _i30;
+    as _i31;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 import 'package:spring_web_dart/src/annotations.dart' as _i27;
 import 'package:spring_web_dart/src/controller_annotations.dart' as _i26;
 import 'package:spring_web_dart/src/multipart/multipart.dart' as _i14;
@@ -31,7 +33,7 @@ import 'package:spring_web_dart/src/response_entity.dart' as _i5;
 import 'package:spring_web_dart/src/server/server_http_request.dart' as _i9;
 import 'package:spring_web_dart/src/server/server_http_response.dart' as _i25;
 import 'package:spring_web_dart/src/server/web_filter.dart' as _i24;
-import 'package:spring_web_dart/src/service/http_exchange.dart' as _i31;
+import 'package:spring_web_dart/src/service/http_exchange.dart' as _i32;
 import 'package:spring_web_dart/src/sse/event_stream.dart' as _i6;
 
 import '../../app/book_controller.dart' as _i2;
@@ -46,7 +48,7 @@ import '../../app/plain_controller.dart' as _i20;
 import '../../app/review_controller.dart' as _i21;
 import '../../app/session_controller.dart' as _i22;
 import '../../app/web_config.dart' as _i23;
-import 'app.spring.introspection.dart' as _i33;
+import 'app.spring.introspection.dart' as _i34;
 
 part 'app.spring.proxies.dart';
 
@@ -217,71 +219,81 @@ Object? _$invoke50(_i18.LimitedController bean, List<Object?> arguments) =>
     bean.annotated();
 Object? _$invoke51(_i18.LimitedController bean, List<Object?> arguments) =>
     bean.byHeader();
-Object? _$invoke52(_i18.LimitedController bean, List<Object?> arguments) =>
-    bean.byUser((arguments[0] as _i9.ServerHttpRequest));
+Object? _$spelHeadersXApiKey(_i1.SpelInput input) =>
+    (input.root as _i29.RateLimitKeyRoot).headers['x-api-key'];
 Object? _$invoke53(_i18.LimitedController bean, List<Object?> arguments) =>
-    bean.placeholder();
-Object? _$invoke54(_i18.LimitedController bean, List<Object?> arguments) =>
-    bean.echo((arguments[0] as String));
+    bean.byUser((arguments[0] as _i9.ServerHttpRequest));
+Object? _$spelAuthenticationName(_i1.SpelInput input) =>
+    (input.root as _i29.RateLimitKeyRoot).authentication!.name;
 Object? _$invoke55(_i18.LimitedController bean, List<Object?> arguments) =>
+    bean.byTenant();
+Object? _$spelPath(_i1.SpelInput input) =>
+    (input.root as _i29.RateLimitKeyRoot).path;
+Object? _$spelHeadersXTenant(_i1.SpelInput input) =>
+    (input.root as _i29.RateLimitKeyRoot).headers['x-tenant'];
+Object? _$invoke58(_i18.LimitedController bean, List<Object?> arguments) =>
+    bean.placeholder();
+Object? _$invoke59(_i18.LimitedController bean, List<Object?> arguments) =>
+    bean.echo((arguments[0] as String));
+Object? _$invoke60(_i18.LimitedController bean, List<Object?> arguments) =>
     bean.plain((arguments[0] as _i9.ServerHttpRequest));
-const _$target56 = _i1.AopTarget(
+const _$target61 = _i1.AopTarget(
   r'LimitedController',
   types: [r'LimitedController'],
   annotations: [
     _i26.RestController(),
     _i27.RequestMapping(r'/limited'),
-    _i29.RateLimiter(r'50/1m', key: r'ip', name: r'limited'),
+    _i30.RateLimiter(r'50/1m', key: r'ip', name: r'limited'),
   ],
   annotationTypes: [r'RestController', r'RequestMapping', r'RateLimiter'],
 );
-Object? _$invoke57(_i19.NoteController bean, List<Object?> arguments) =>
+Object? _$invoke62(_i19.NoteController bean, List<Object?> arguments) =>
     bean.notes();
-Object? _$invokeNamed58(
+Object? _$invokeNamed63(
   _i19.NoteController bean,
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => bean.notes(done: named.argumentOr(#done, null));
-Object? _$invoke59(_i19.NoteController bean, List<Object?> arguments) =>
+Object? _$invoke64(_i19.NoteController bean, List<Object?> arguments) =>
     bean.find((arguments[0] as int));
-Object? _$invoke60(_i19.NoteController bean, List<Object?> arguments) =>
+Object? _$invoke65(_i19.NoteController bean, List<Object?> arguments) =>
     bean.add((arguments[0] as _i19.NewNote));
-Object? _$invoke61(_i19.NoteController bean, List<Object?> arguments) =>
+Object? _$invoke66(_i19.NoteController bean, List<Object?> arguments) =>
     bean.markDone((arguments[0] as int));
-Object? _$invoke62(_i19.NoteController bean, List<Object?> arguments) {
+Object? _$invoke67(_i19.NoteController bean, List<Object?> arguments) {
   bean.remove((arguments[0] as int));
   return null;
 }
 
-const _$target63 = _i1.AopTarget(
+const _$target68 = _i1.AopTarget(
   r'NoteController',
   types: [r'NoteController', r'NoteApi'],
   annotations: [_i26.RestController()],
   annotationTypes: [r'RestController'],
 );
-Object? _$invoke64(_i20.PlainController bean, List<Object?> arguments) =>
+Object? _$invoke69(_i20.PlainController bean, List<Object?> arguments) =>
     bean.badHeader();
-Object? _$invoke65(_i20.PlainController bean, List<Object?> arguments) =>
+Object? _$invoke70(_i20.PlainController bean, List<Object?> arguments) =>
     bean.text((arguments[0] as String));
-const _$target66 = _i1.AopTarget(
+const _$target71 = _i1.AopTarget(
   r'PlainController',
   types: [r'PlainController'],
   annotations: [_i26.RestController(), _i27.RequestMapping(r'/plain')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
-Object? _$invoke67(_i21.ReviewController bean, List<Object?> arguments) =>
-    bean.cors();
-Object? _$invoke68(_i21.ReviewController bean, List<Object?> arguments) =>
-    bean.format();
-Object? _$invoke69(_i21.ReviewController bean, List<Object?> arguments) =>
-    bean.argument();
-Object? _$invoke70(_i21.ReviewController bean, List<Object?> arguments) =>
-    bean.unsupported();
-Object? _$invoke71(_i21.ReviewController bean, List<Object?> arguments) =>
-    bean.entityEvents();
 Object? _$invoke72(_i21.ReviewController bean, List<Object?> arguments) =>
+    bean.cors();
+Object? _$invoke73(_i21.ReviewController bean, List<Object?> arguments) =>
+    bean.format();
+Object? _$invoke74(_i21.ReviewController bean, List<Object?> arguments) =>
+    bean.argument();
+Object? _$invoke75(_i21.ReviewController bean, List<Object?> arguments) =>
+    bean.unsupported();
+Object? _$invoke76(_i21.ReviewController bean, List<Object?> arguments) =>
+    bean.entityEvents();
+Object? _$invoke77(_i21.ReviewController bean, List<Object?> arguments) =>
     bean.entityEmitter();
-const _$target73 = _i1.AopTarget(
+const _$target78 = _i1.AopTarget(
   r'ReviewController',
   types: [r'ReviewController'],
   annotations: [
@@ -291,9 +303,9 @@ const _$target73 = _i1.AopTarget(
   ],
   annotationTypes: [r'RestController', r'RequestMapping', r'ReviewApi'],
 );
-Object? _$invoke74(_i21.ReviewFirstErrors bean, List<Object?> arguments) =>
+Object? _$invoke79(_i21.ReviewFirstErrors bean, List<Object?> arguments) =>
     bean.any((arguments[0] as Exception));
-const _$target75 = _i1.AopTarget(
+const _$target80 = _i1.AopTarget(
   r'ReviewFirstErrors',
   types: [r'ReviewFirstErrors'],
   annotations: [
@@ -301,11 +313,11 @@ const _$target75 = _i1.AopTarget(
   ],
   annotationTypes: [r'RestControllerAdvice'],
 );
-Object? _$invoke76(_i21.ReviewSecondErrors bean, List<Object?> arguments) =>
+Object? _$invoke81(_i21.ReviewSecondErrors bean, List<Object?> arguments) =>
     bean.format((arguments[0] as FormatException));
-Object? _$invoke77(_i21.ReviewSecondErrors bean, List<Object?> arguments) =>
+Object? _$invoke82(_i21.ReviewSecondErrors bean, List<Object?> arguments) =>
     bean.argument((arguments[0] as ArgumentError));
-const _$target78 = _i1.AopTarget(
+const _$target83 = _i1.AopTarget(
   r'ReviewSecondErrors',
   types: [r'ReviewSecondErrors'],
   annotations: [
@@ -317,9 +329,9 @@ const _$target78 = _i1.AopTarget(
   ],
   annotationTypes: [r'RestControllerAdvice'],
 );
-Object? _$invoke79(_i21.ReviewThirdErrors bean, List<Object?> arguments) =>
+Object? _$invoke84(_i21.ReviewThirdErrors bean, List<Object?> arguments) =>
     bean.unsupported((arguments[0] as UnsupportedError));
-const _$target80 = _i1.AopTarget(
+const _$target85 = _i1.AopTarget(
   r'ReviewThirdErrors',
   types: [r'ReviewThirdErrors'],
   annotations: [
@@ -327,24 +339,24 @@ const _$target80 = _i1.AopTarget(
   ],
   annotationTypes: [r'RestControllerAdvice'],
 );
-Object? _$invoke81(_i22.SessionController bean, List<Object?> arguments) =>
+Object? _$invoke86(_i22.SessionController bean, List<Object?> arguments) =>
     bean.count((arguments[0] as _i9.ServerHttpRequest));
-Object? _$invoke82(_i22.SessionController bean, List<Object?> arguments) =>
+Object? _$invoke87(_i22.SessionController bean, List<Object?> arguments) =>
     bean.peek((arguments[0] as _i9.ServerHttpRequest));
-Object? _$invoke83(_i22.SessionController bean, List<Object?> arguments) =>
+Object? _$invoke88(_i22.SessionController bean, List<Object?> arguments) =>
     bean.rotate((arguments[0] as _i9.ServerHttpRequest));
-Object? _$invoke84(_i22.SessionController bean, List<Object?> arguments) {
+Object? _$invoke89(_i22.SessionController bean, List<Object?> arguments) {
   bean.invalidate((arguments[0] as _i9.ServerHttpRequest));
   return null;
 }
 
-const _$target85 = _i1.AopTarget(
+const _$target90 = _i1.AopTarget(
   r'SessionController',
   types: [r'SessionController'],
   annotations: [_i26.RestController(), _i27.RequestMapping(r'/session')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
-const _$target86 = _i1.AopTarget(
+const _$target91 = _i1.AopTarget(
   r'TraceFilter',
   types: [r'TraceFilter', r'WebFilter'],
   annotations: [_i1.Component()],
@@ -1063,7 +1075,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<_i12.Shout>(),
           invoke: _$invoke28,
-          annotations: [_i30.OnMessage()],
+          annotations: [_i31.OnMessage()],
         ),
       ],
       annotations: const [_i28.WebSocketEndpoint(r'/ws/echo/{name}')],
@@ -1080,7 +1092,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
               [],
               [],
             ],
-            annotations: [_i30.OnMessage()],
+            annotations: [_i31.OnMessage()],
             annotationTypes: [r'OnMessage'],
           ),
         ],
@@ -1537,7 +1549,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           invoke: _$invoke50,
           annotations: [
             _i27.GetMapping(r'/annotated'),
-            _i29.RateLimiter(r'2/1m'),
+            _i30.RateLimiter(r'2/1m'),
           ],
         ),
         const _i1.IntrospectedMethod<_i18.LimitedController>(
@@ -1546,7 +1558,15 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           invoke: _$invoke51,
           annotations: [
             _i27.GetMapping(r'/by-header'),
-            _i29.RateLimiter(r'1/1m', key: "#{headers['x-api-key']}"),
+            _i30.RateLimiter(r'1/1m', key: "#{headers['x-api-key']}"),
+          ],
+          expressions: [
+            _i1.CompiledExpression(
+              _i30.RateLimiter,
+              r'key',
+              "headers['x-api-key']",
+              _$spelHeadersXApiKey,
+            ),
           ],
         ),
         const _i1.IntrospectedMethod<_i18.LimitedController>(
@@ -1560,19 +1580,50 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke52,
+          invoke: _$invoke53,
           annotations: [
             _i27.GetMapping(r'/by-user'),
-            _i29.RateLimiter(r'1/1m', key: r'#{authentication.name}'),
+            _i30.RateLimiter(r'1/1m', key: r'#{authentication.name}'),
+          ],
+          expressions: [
+            _i1.CompiledExpression(
+              _i30.RateLimiter,
+              r'key',
+              r'authentication.name',
+              _$spelAuthenticationName,
+            ),
+          ],
+        ),
+        const _i1.IntrospectedMethod<_i18.LimitedController>(
+          r'byTenant',
+          returnTypeInfo: _i1.ClassType<String>(),
+          invoke: _$invoke55,
+          annotations: [
+            _i27.GetMapping(r'/by-tenant'),
+            _i30.RateLimiter(r'1/1m', key: "#{path}:#{headers['x-tenant']}"),
+          ],
+          expressions: [
+            _i1.CompiledExpression(
+              _i30.RateLimiter,
+              r'key',
+              r'path',
+              _$spelPath,
+            ),
+            _i1.CompiledExpression(
+              _i30.RateLimiter,
+              r'key',
+              "headers['x-tenant']",
+              _$spelHeadersXTenant,
+            ),
           ],
         ),
         const _i1.IntrospectedMethod<_i18.LimitedController>(
           r'placeholder',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke53,
+          invoke: _$invoke58,
           annotations: [
             _i27.GetMapping(r'/placeholder'),
-            _i29.RateLimiter(r'${limited.placeholder:1/1h}', burst: 3),
+            _i30.RateLimiter(r'${limited.placeholder:1/1h}', burst: 3),
           ],
         ),
         const _i1.IntrospectedMethod<_i18.LimitedController>(
@@ -1587,7 +1638,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke54,
+          invoke: _$invoke59,
           annotations: [_i27.PostMapping(r'/echo')],
         ),
         const _i1.IntrospectedMethod<_i18.LimitedController>(
@@ -1601,62 +1652,72 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke55,
+          invoke: _$invoke60,
           annotations: [_i27.GetMapping(r'/plain')],
         ),
       ],
       annotations: const [
         _i26.RestController(),
         _i27.RequestMapping(r'/limited'),
-        _i29.RateLimiter(r'50/1m', key: r'ip', name: r'limited'),
+        _i30.RateLimiter(r'50/1m', key: r'ip', name: r'limited'),
       ],
       aopProxy: _i1.AopProxyFactory(
         signatures: const [
           _i1.MethodSignature.of(
             r'annotated',
-            _$target56,
+            _$target61,
             returnType: r'String',
             annotations: [
               _i27.GetMapping(r'/annotated'),
-              _i29.RateLimiter(r'2/1m'),
+              _i30.RateLimiter(r'2/1m'),
             ],
             annotationTypes: [r'GetMapping', r'RateLimiter'],
           ),
           _i1.MethodSignature.of(
             r'byHeader',
-            _$target56,
+            _$target61,
             returnType: r'String',
             annotations: [
               _i27.GetMapping(r'/by-header'),
-              _i29.RateLimiter(r'1/1m', key: "#{headers['x-api-key']}"),
+              _i30.RateLimiter(r'1/1m', key: "#{headers['x-api-key']}"),
             ],
             annotationTypes: [r'GetMapping', r'RateLimiter'],
           ),
           _i1.MethodSignature.of(
             r'byUser',
-            _$target56,
+            _$target61,
             returnType: r'String',
             parameterTypes: [r'ServerHttpRequest'],
             parameterNames: [r'request'],
             annotations: [
               _i27.GetMapping(r'/by-user'),
-              _i29.RateLimiter(r'1/1m', key: r'#{authentication.name}'),
+              _i30.RateLimiter(r'1/1m', key: r'#{authentication.name}'),
+            ],
+            annotationTypes: [r'GetMapping', r'RateLimiter'],
+          ),
+          _i1.MethodSignature.of(
+            r'byTenant',
+            _$target61,
+            returnType: r'String',
+            annotations: [
+              _i27.GetMapping(r'/by-tenant'),
+              _i30.RateLimiter(r'1/1m', key: "#{path}:#{headers['x-tenant']}"),
             ],
             annotationTypes: [r'GetMapping', r'RateLimiter'],
           ),
           _i1.MethodSignature.of(
             r'placeholder',
-            _$target56,
+            _$target61,
             returnType: r'String',
             annotations: [
               _i27.GetMapping(r'/placeholder'),
-              _i29.RateLimiter(r'${limited.placeholder:1/1h}', burst: 3),
+              _i30.RateLimiter(r'${limited.placeholder:1/1h}', burst: 3),
             ],
             annotationTypes: [r'GetMapping', r'RateLimiter'],
           ),
           _i1.MethodSignature.of(
             r'echo',
-            _$target56,
+            _$target61,
             returnType: r'String',
             parameterTypes: [r'String'],
             parameterNames: [r'body'],
@@ -1668,7 +1729,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'plain',
-            _$target56,
+            _$target61,
             returnType: r'String',
             parameterTypes: [r'ServerHttpRequest'],
             parameterNames: [r'request'],
@@ -1699,11 +1760,11 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ListType<_i19.Note>(_i1.ClassType<_i19.Note>()),
-          invoke: _$invoke57,
-          invokeNamed: _$invokeNamed58,
-          annotations: [_i31.GetExchange()],
+          invoke: _$invoke62,
+          invokeNamed: _$invokeNamed63,
+          annotations: [_i32.GetExchange()],
           declaringTypeAnnotations: [
-            _i31.HttpExchange.of(
+            _i32.HttpExchange.of(
               url: r'/api/notes',
               accept: [r'application/json'],
             ),
@@ -1721,10 +1782,10 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i19.Note>(),
-          invoke: _$invoke59,
-          annotations: [_i31.GetExchange(r'/{id}')],
+          invoke: _$invoke64,
+          annotations: [_i32.GetExchange(r'/{id}')],
           declaringTypeAnnotations: [
-            _i31.HttpExchange.of(
+            _i32.HttpExchange.of(
               url: r'/api/notes',
               accept: [r'application/json'],
             ),
@@ -1742,13 +1803,13 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i19.Note>(),
-          invoke: _$invoke60,
+          invoke: _$invoke65,
           annotations: [
             _i26.ResponseStatus(201),
-            _i31.PostExchange.of(contentType: r'application/json'),
+            _i32.PostExchange.of(contentType: r'application/json'),
           ],
           declaringTypeAnnotations: [
-            _i31.HttpExchange.of(
+            _i32.HttpExchange.of(
               url: r'/api/notes',
               accept: [r'application/json'],
             ),
@@ -1766,13 +1827,13 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i19.Note>(),
-          invoke: _$invoke61,
+          invoke: _$invoke66,
           annotations: [
-            _i29.RateLimiter(r'1/1m', key: r'ip', name: r'notes-done'),
-            _i31.PostExchange(r'/{id}/done'),
+            _i30.RateLimiter(r'1/1m', key: r'ip', name: r'notes-done'),
+            _i32.PostExchange(r'/{id}/done'),
           ],
           declaringTypeAnnotations: [
-            _i31.HttpExchange.of(
+            _i32.HttpExchange.of(
               url: r'/api/notes',
               accept: [r'application/json'],
             ),
@@ -1790,13 +1851,13 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke62,
+          invoke: _$invoke67,
           annotations: [
             _i26.ResponseStatus(204),
-            _i31.DeleteExchange(r'/{id}'),
+            _i32.DeleteExchange(r'/{id}'),
           ],
           declaringTypeAnnotations: [
-            _i31.HttpExchange.of(
+            _i32.HttpExchange.of(
               url: r'/api/notes',
               accept: [r'application/json'],
             ),
@@ -1808,7 +1869,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'notes',
-            _$target63,
+            _$target68,
             declaringType: r'NoteApi',
             declaringTypes: [r'NoteController', r'NoteApi'],
             returnType: r'List',
@@ -1817,12 +1878,12 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             parameterAnnotations: [
               [_i27.RequestParam(r'done')],
             ],
-            annotations: [_i31.GetExchange()],
+            annotations: [_i32.GetExchange()],
             annotationTypes: [r'GetExchange'],
           ),
           _i1.MethodSignature.of(
             r'find',
-            _$target63,
+            _$target68,
             declaringType: r'NoteApi',
             declaringTypes: [r'NoteController', r'NoteApi'],
             returnType: r'Note',
@@ -1831,12 +1892,12 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             parameterAnnotations: [
               [_i27.PathVariable()],
             ],
-            annotations: [_i31.GetExchange(r'/{id}')],
+            annotations: [_i32.GetExchange(r'/{id}')],
             annotationTypes: [r'GetExchange'],
           ),
           _i1.MethodSignature.of(
             r'add',
-            _$target63,
+            _$target68,
             declaringType: r'NoteApi',
             declaringTypes: [r'NoteController', r'NoteApi'],
             returnType: r'Note',
@@ -1847,13 +1908,13 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ],
             annotations: [
               _i26.ResponseStatus(201),
-              _i31.PostExchange.of(contentType: r'application/json'),
+              _i32.PostExchange.of(contentType: r'application/json'),
             ],
             annotationTypes: [r'ResponseStatus', r'PostExchange'],
           ),
           _i1.MethodSignature.of(
             r'markDone',
-            _$target63,
+            _$target68,
             declaringType: r'NoteApi',
             declaringTypes: [r'NoteController', r'NoteApi'],
             returnType: r'Note',
@@ -1863,14 +1924,14 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
               [_i27.PathVariable(r'id')],
             ],
             annotations: [
-              _i29.RateLimiter(r'1/1m', key: r'ip', name: r'notes-done'),
-              _i31.PostExchange(r'/{id}/done'),
+              _i30.RateLimiter(r'1/1m', key: r'ip', name: r'notes-done'),
+              _i32.PostExchange(r'/{id}/done'),
             ],
             annotationTypes: [r'RateLimiter', r'PostExchange'],
           ),
           _i1.MethodSignature.of(
             r'remove',
-            _$target63,
+            _$target68,
             declaringType: r'NoteApi',
             declaringTypes: [r'NoteController', r'NoteApi'],
             returnType: r'void',
@@ -1881,7 +1942,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ],
             annotations: [
               _i26.ResponseStatus(204),
-              _i31.DeleteExchange(r'/{id}'),
+              _i32.DeleteExchange(r'/{id}'),
             ],
             annotationTypes: [r'ResponseStatus', r'DeleteExchange'],
           ),
@@ -1900,7 +1961,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           returnTypeInfo: _i1.GenericType<_i5.ResponseEntity<String>>([
             _i1.ClassType<String>(),
           ]),
-          invoke: _$invoke64,
+          invoke: _$invoke69,
           annotations: [_i27.GetMapping(r'/bad-header')],
         ),
         const _i1.IntrospectedMethod<_i20.PlainController>(
@@ -1915,7 +1976,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke65,
+          invoke: _$invoke70,
           annotations: [_i27.PostMapping(r'/text')],
         ),
       ],
@@ -1927,14 +1988,14 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'badHeader',
-            _$target66,
+            _$target71,
             returnType: r'ResponseEntity',
             annotations: [_i27.GetMapping(r'/bad-header')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'text',
-            _$target66,
+            _$target71,
             returnType: r'String',
             parameterTypes: [r'String'],
             parameterNames: [r'body'],
@@ -1957,7 +2018,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i21.ReviewController>(
           r'cors',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke67,
+          invoke: _$invoke72,
           annotations: [
             _i26.CrossOrigin(methods: [r'PUT']),
             _i27.PutMapping(r'/cors'),
@@ -1966,19 +2027,19 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i21.ReviewController>(
           r'format',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke68,
+          invoke: _$invoke73,
           annotations: [_i27.GetMapping(r'/format')],
         ),
         const _i1.IntrospectedMethod<_i21.ReviewController>(
           r'argument',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke69,
+          invoke: _$invoke74,
           annotations: [_i27.GetMapping(r'/argument')],
         ),
         const _i1.IntrospectedMethod<_i21.ReviewController>(
           r'unsupported',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke70,
+          invoke: _$invoke75,
           annotations: [_i27.GetMapping(r'/unsupported')],
         ),
         const _i1.IntrospectedMethod<_i21.ReviewController>(
@@ -1989,7 +2050,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
                   _i1.ClassType<String>(),
                 ]),
               ]),
-          invoke: _$invoke71,
+          invoke: _$invoke76,
           annotations: [_i27.GetMapping(r'/entity-events')],
         ),
         const _i1.IntrospectedMethod<_i21.ReviewController>(
@@ -1997,7 +2058,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           returnTypeInfo: _i1.GenericType<_i5.ResponseEntity<_i7.SseEmitter>>([
             _i1.ClassType<_i7.SseEmitter>(),
           ]),
-          invoke: _$invoke72,
+          invoke: _$invoke77,
           annotations: [_i27.GetMapping(r'/entity-emitter')],
         ),
       ],
@@ -2010,7 +2071,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'cors',
-            _$target73,
+            _$target78,
             returnType: r'String',
             annotations: [
               _i26.CrossOrigin(methods: [r'PUT']),
@@ -2020,35 +2081,35 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'format',
-            _$target73,
+            _$target78,
             returnType: r'String',
             annotations: [_i27.GetMapping(r'/format')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'argument',
-            _$target73,
+            _$target78,
             returnType: r'String',
             annotations: [_i27.GetMapping(r'/argument')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'unsupported',
-            _$target73,
+            _$target78,
             returnType: r'String',
             annotations: [_i27.GetMapping(r'/unsupported')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'entityEvents',
-            _$target73,
+            _$target78,
             returnType: r'ResponseEntity',
             annotations: [_i27.GetMapping(r'/entity-events')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'entityEmitter',
-            _$target73,
+            _$target78,
             returnType: r'ResponseEntity',
             annotations: [_i27.GetMapping(r'/entity-emitter')],
             annotationTypes: [r'GetMapping'],
@@ -2077,7 +2138,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           returnTypeInfo: _i1.GenericType<_i5.ResponseEntity<String>>([
             _i1.ClassType<String>(),
           ]),
-          invoke: _$invoke74,
+          invoke: _$invoke79,
           annotations: [_i26.ExceptionHandler()],
         ),
       ],
@@ -2089,7 +2150,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'any',
-            _$target75,
+            _$target80,
             returnType: r'ResponseEntity',
             parameterTypes: [r'Exception'],
             parameterNames: [r'error'],
@@ -2122,7 +2183,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           returnTypeInfo: _i1.GenericType<_i5.ResponseEntity<String>>([
             _i1.ClassType<String>(),
           ]),
-          invoke: _$invoke76,
+          invoke: _$invoke81,
           annotations: [_i26.ExceptionHandler()],
         ),
         const _i1.IntrospectedMethod<_i21.ReviewSecondErrors>(
@@ -2138,7 +2199,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           returnTypeInfo: _i1.GenericType<_i5.ResponseEntity<String>>([
             _i1.ClassType<String>(),
           ]),
-          invoke: _$invoke77,
+          invoke: _$invoke82,
           annotations: [_i26.ExceptionHandler()],
         ),
       ],
@@ -2154,7 +2215,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'format',
-            _$target78,
+            _$target83,
             returnType: r'ResponseEntity',
             parameterTypes: [r'FormatException'],
             parameterNames: [r'error'],
@@ -2163,7 +2224,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'argument',
-            _$target78,
+            _$target83,
             returnType: r'ResponseEntity',
             parameterTypes: [r'ArgumentError'],
             parameterNames: [r'error'],
@@ -2196,7 +2257,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           returnTypeInfo: _i1.GenericType<_i5.ResponseEntity<String>>([
             _i1.ClassType<String>(),
           ]),
-          invoke: _$invoke79,
+          invoke: _$invoke84,
           annotations: [_i26.ExceptionHandler()],
         ),
       ],
@@ -2208,7 +2269,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'unsupported',
-            _$target80,
+            _$target85,
             returnType: r'ResponseEntity',
             parameterTypes: [r'UnsupportedError'],
             parameterNames: [r'error'],
@@ -2238,7 +2299,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<int>(),
-          invoke: _$invoke81,
+          invoke: _$invoke86,
           annotations: [_i27.GetMapping(r'/count')],
         ),
         const _i1.IntrospectedMethod<_i22.SessionController>(
@@ -2252,7 +2313,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<bool>(),
-          invoke: _$invoke82,
+          invoke: _$invoke87,
           annotations: [_i27.GetMapping(r'/peek')],
         ),
         const _i1.IntrospectedMethod<_i22.SessionController>(
@@ -2267,7 +2328,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<String>(),
           isFuture: true,
-          invoke: _$invoke83,
+          invoke: _$invoke88,
           annotations: [_i27.PostMapping(r'/rotate')],
         ),
         const _i1.IntrospectedMethod<_i22.SessionController>(
@@ -2281,7 +2342,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke84,
+          invoke: _$invoke89,
           annotations: [_i27.PostMapping(r'/invalidate')],
         ),
       ],
@@ -2293,7 +2354,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'count',
-            _$target85,
+            _$target90,
             returnType: r'int',
             parameterTypes: [r'ServerHttpRequest'],
             parameterNames: [r'request'],
@@ -2302,7 +2363,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'peek',
-            _$target85,
+            _$target90,
             returnType: r'bool',
             parameterTypes: [r'ServerHttpRequest'],
             parameterNames: [r'request'],
@@ -2311,7 +2372,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'rotate',
-            _$target85,
+            _$target90,
             returnType: r'Future',
             parameterTypes: [r'ServerHttpRequest'],
             parameterNames: [r'request'],
@@ -2320,7 +2381,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'invalidate',
-            _$target85,
+            _$target90,
             returnType: r'void',
             parameterTypes: [r'ServerHttpRequest'],
             parameterNames: [r'request'],
@@ -2346,7 +2407,7 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'doFilter',
-            _$target86,
+            _$target91,
             declaringType: r'WebFilter',
             declaringTypes: [r'TraceFilter', r'WebFilter'],
             returnType: r'Future',
@@ -2366,12 +2427,12 @@ _i1.BeanModule get $webTestBeans => _i1.BeanModule(
       name: r'webConfig',
       source:
           r'asset:spring_boot_starter_web/test/app/web_config.dart#WebConfig',
-      types: const [_i23.WebConfig, _i32.WebMvcConfigurer],
+      types: const [_i23.WebConfig, _i33.WebMvcConfigurer],
       create: (r) => _i23.WebConfig(),
       annotations: const [_i1.Configuration()],
     ),
   ],
-  introspections: [..._i33.$webTestBeansIntrospections],
+  introspections: [..._i34.$webTestBeansIntrospections],
   typeTests: {
     _i21.ReviewController: (value) => value is _i21.ReviewController,
     _i21.ReviewApi: (value) => value is _i21.ReviewApi,

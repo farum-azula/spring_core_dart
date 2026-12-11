@@ -411,4 +411,128 @@ class Notes {
       );
     },
   );
+
+  group("the SpEL of a bot's handlers, compiled", () {
+    // The module of [source], normalized; the build's errors.
+    Future<({String errors, String module})> compiled(
+      String source, {
+      String? configuration,
+    }) async {
+      final result = await buildPackage({
+        'lib/src/beans.dart': scanRoot,
+        'lib/src/service.dart': '$_imports$source',
+        'lib/resources/application.yml': ?configuration,
+      }, proxyMode: ProxyMode.all);
+      return (
+        errors: result.errors.join('\n'),
+        module: result.succeeded ? normalize(moduleText(result)) : '',
+      );
+    }
+
+    const admin = """
+@BotController(from: "hasRole('ADMIN')")
+class Admin {
+  @CommandMapping('/ban', from: 'principal != null')
+  @RateLimiter('5/1m', key: '#{authentication.name}')
+  String ban() => '';
+}
+""";
+
+    test('from: of the class and the method, and the rate key, go into the '
+        "handler's IntrospectedMethod", () async {
+      final result = await compiled(admin);
+      expect(result.errors, isEmpty);
+      for (final code in [
+        "CompiledExpression(BotController, r'from', \"hasRole('ADMIN')\"",
+        "CompiledExpression(CommandMapping, r'from', r'principal != null'",
+        "CompiledExpression(RateLimiter, r'key', r'authentication.name'",
+        'MethodSecurityExpressionRoot',
+      ]) {
+        expect(result.module, contains(normalize(code)), reason: code);
+      }
+    });
+
+    test('the generated code compiles', () async {
+      final errors = await compileErrors({
+        'lib/src/service.dart': '$_imports$admin',
+      });
+      expect(errors, isEmpty);
+    });
+
+    test('misspelled names are build errors, all in one report', () async {
+      final result = await compiled("""
+@BotController(from: "hasRol('ADMIN')")
+class Admin {
+  @CommandMapping('/ban', from: 'isAuthenticatd()')
+  @RateLimiter('5/1m', key: '#{authentication.nmae}')
+  String ban() => '';
+}
+""");
+      expect(
+        result.errors,
+        allOf([
+          contains(
+            '@BotController on Admin.ban: the from expression '
+            "'hasRol('ADMIN')' is invalid",
+          ),
+          contains(
+            '@CommandMapping on Admin.ban: the from expression '
+            "'isAuthenticatd()' is invalid",
+          ),
+          contains("did you mean 'isAuthenticated'?"),
+          contains(
+            '@RateLimiter on Admin.ban: the key expression '
+            '#{authentication.nmae} is invalid',
+          ),
+          contains("did you mean 'name'?"),
+        ]),
+      );
+    });
+
+    test('a handler has no arguments in from:', () async {
+      final result = await compiled("""
+@BotController()
+class Admin {
+  @CommandMapping('/ban', from: '#chatId == 1')
+  String ban(int chatId) => '';
+}
+""");
+      expect(
+        result.errors,
+        contains(
+          "@CommandMapping on Admin.ban: the from expression '#chatId == 1'",
+        ),
+      );
+    });
+
+    test('with the rate limiting off, the keys are not compiled', () async {
+      final result = await compiled(
+        """
+@BotController()
+class Notes {
+  @CommandMapping('/note', from: 'principal != null')
+  String note() => '';
+}
+""",
+        configuration:
+            'spring:\n  telegram:\n    bot:\n      rate-limit:\n'
+            '        enabled: false\n',
+      );
+      expect(result.errors, isEmpty);
+      expect(
+        result.module,
+        contains(normalize("CompiledExpression(CommandMapping, r'from'")),
+      );
+      expect(result.module, isNot(contains('CompiledExpression(RateLimiter')));
+    });
+
+    test('spring.expression.compiler.mode: off compiles none', () async {
+      final result = await compiled(
+        admin,
+        configuration: 'spring.expression.compiler.mode: off\n',
+      );
+      expect(result.errors, isEmpty);
+      expect(result.module, isNot(contains('CompiledExpression(')));
+    });
+  });
 }

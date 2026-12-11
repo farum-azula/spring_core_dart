@@ -21,6 +21,7 @@ IntrospectedMethod<_Bot> _method(
   Object mapping, {
   List<IntrospectedParameter> parameters = const [],
   Object? Function(_Bot bot, List<Object?> arguments)? invoke,
+  List<CompiledExpression> expressions = const [],
 }) => IntrospectedMethod<_Bot>(
   name,
   invoke:
@@ -32,6 +33,7 @@ IntrospectedMethod<_Bot> _method(
   parameters: parameters,
   isVoid: true,
   annotations: [mapping],
+  expressions: expressions,
 );
 
 void main() {
@@ -236,6 +238,88 @@ void main() {
       await telegramBot.handleUpdate(message('/ban', command: true, from: 43));
       await telegramBot.handleUpdate(message('/ban', command: true, from: 42));
       expect(bot.calls, hasLength(1));
+    });
+
+    group('compiled', () {
+      var calls = 0;
+      setUp(() => calls = 0);
+      CompiledExpression admin(
+        Type annotation, [
+        Object? Function(MethodSecurityExpressionRoot root)? value,
+      ]) => CompiledExpression(annotation, 'from', "hasRole('ADMIN')", (input) {
+        calls++;
+        final root = input.root! as MethodSecurityExpressionRoot;
+        return (value ?? (root) => root.hasRole('ADMIN'))(root);
+      });
+
+      Future<List<String>> run(List<CompiledExpression> expressions) async {
+        final telegramBot = handlers(
+          [
+            _method(
+              'ban',
+              const CommandMapping('/ban', from: "hasRole('ADMIN')"),
+              expressions: expressions,
+            ),
+            _method('rest', const UpdateMapping(fallback: true)),
+          ],
+          admins: {42},
+        );
+        await telegramBot.handleUpdate(
+          message('/ban', command: true, from: 42),
+        );
+        await telegramBot.handleUpdate(message('/ban', command: true));
+        return [for (final call in bot.calls) call.split(' ').first];
+      }
+
+      test('the compiled form decides instead of the text', () async {
+        expect(await run([admin(CommandMapping)]), ['ban', 'rest']);
+        expect(calls, 2);
+      });
+
+      test('when it throws, the interpreter answers', () async {
+        expect(
+          await run([
+            admin(CommandMapping, (root) => throw StateError('compiled')),
+          ]),
+          ['ban', 'rest'],
+        );
+        expect(calls, 2);
+      });
+
+      test('a Future is no answer: the interpreter answers', () async {
+        expect(
+          await run([admin(CommandMapping, (root) => Future.syncValue(true))]),
+          ['ban', 'rest'],
+        );
+        expect(calls, 2);
+      });
+
+      test("another annotation's expression of the same text is not "
+          "this one's", () async {
+        expect(await run([admin(UpdateMapping)]), ['ban', 'rest']);
+        expect(calls, 0);
+      });
+
+      test("the class's from:, compiled into each method", () async {
+        final telegramBot = handlers(
+          [
+            _method(
+              'ban',
+              const CommandMapping('/ban'),
+              expressions: [admin(BotController)],
+            ),
+            _method('rest', const UpdateMapping(fallback: true)),
+          ],
+          controller: const BotController(from: "hasRole('ADMIN')"),
+          admins: {42},
+        );
+        await telegramBot.handleUpdate(
+          message('/ban', command: true, from: 42),
+        );
+        await telegramBot.handleUpdate(message('/ban', command: true));
+        expect(bot.calls.map((c) => c.split(' ').first), ['ban']);
+        expect(calls, greaterThanOrEqualTo(2));
+      });
     });
 
     test('isChatAdmin(): the administrators, fetched once', () async {

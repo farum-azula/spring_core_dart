@@ -8,6 +8,8 @@ import 'package:spring_boot_starter_web/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
 import 'package:test/test.dart';
 
+import 'app/app.dart';
+import 'app/limited_controller.dart';
 import 'support.dart';
 
 // Stands for the security filter chain, at its order: it "authenticates"
@@ -1424,6 +1426,24 @@ void main() {
       );
     });
 
+    test('when the compiled form gives a Future, the interpreter '
+        'answers', () async {
+      var calls = 0;
+      Object? later(SpelInput input) {
+        calls++;
+        return Future.syncValue('later');
+      }
+
+      expect(
+        await keys(
+          [rule("#{headers['X-Api-Key']}", compiled: later)],
+          headers: {'X-Api-Key': 'k-3'},
+        ),
+        ['r:key:k-3'],
+      );
+      expect(calls, 1);
+    });
+
     test('when the compiled form throws, the interpreter answers', () async {
       Object? failing(SpelInput input) => throw StateError('compiled');
       expect(
@@ -1438,6 +1458,147 @@ void main() {
         await keys([rule('#{nothing}', compiled: failing)]),
         ['r:ip:203.0.113.9'],
       );
+    });
+
+    group("the limiter's compiled key, made of the build's expressions", () {
+      const template = "#{path}:#{headers['x-tenant']}";
+      var calls = 0;
+      CompiledExpression? Function(String) expressions(
+        Object? Function(SpelInput) path,
+      ) =>
+          (expression) => switch (expression) {
+            'path' => CompiledExpression(RateLimiter, 'key', 'path', (input) {
+              calls++;
+              return path(input);
+            }),
+            "headers['x-tenant']" => CompiledExpression(
+              RateLimiter,
+              'key',
+              "headers['x-tenant']",
+              (input) => (input.root! as RateLimitKeyRoot).headers['x-tenant'],
+            ),
+            _ => null,
+          };
+      final limiter = RequestRateLimiter(
+        store: InMemoryRateLimitStore(),
+        addresses: TrustedProxyClientAddressResolver(),
+      );
+      setUp(() => calls = 0);
+
+      test('a template joins its text and the value of each part', () async {
+        final compiled = limiter.compiledKey(
+          template,
+          expressions((input) => (input.root! as RateLimitKeyRoot).path),
+        );
+        expect(compiled, isNotNull);
+        expect(
+          await keys(
+            [
+              rule(template, compiled: compiled),
+            ],
+            headers: {'X-Tenant': 't1'},
+          ),
+          ['r:key:/:t1'],
+        );
+        expect(calls, 1);
+      });
+
+      test('a part whose value is a Future: the interpreter answers', () async {
+        final compiled = limiter.compiledKey(
+          template,
+          expressions((input) => Future.syncValue('/elsewhere')),
+        );
+        expect(
+          await keys(
+            [
+              rule(template, compiled: compiled),
+            ],
+            headers: {'X-Tenant': 't1'},
+          ),
+          ['r:key:/:t1'],
+        );
+        expect(calls, 1);
+      });
+
+      test('a part that throws: the interpreter answers', () async {
+        final compiled = limiter.compiledKey(
+          template,
+          expressions((input) => throw StateError('compiled')),
+        );
+        expect(
+          await keys(
+            [
+              rule(template, compiled: compiled),
+            ],
+            headers: {'X-Tenant': 't2'},
+          ),
+          ['r:key:/:t2'],
+        );
+        expect(calls, 1);
+      });
+
+      test('none when a part has no compiled form, or the key is not the '
+          "expression resolver's", () {
+        final find = expressions((input) => '/');
+        expect(limiter.compiledKey('#{path}:#{address}', find), isNull);
+        expect(limiter.compiledKey('ip', find), isNull);
+        expect(limiter.compiledKey('user', find), isNull);
+        expect(limiter.compiledKey('#{path}', find), isNotNull);
+      });
+    });
+
+    test('the build compiles the keys of the handlers of a controller, '
+        'templates part by part; what is read on the request it leaves to '
+        'the interpreter', () {
+      final controller = webTestBeans.definitions.firstWhere(
+        (definition) => definition.types.contains(LimitedController),
+      );
+      IntrospectedMethod<Object> method(String name) =>
+          controller.annotatedMethods.firstWhere((m) => m.name == name);
+      expect(
+        method(
+          'byHeader',
+        ).compiledExpression(RateLimiter, 'key', "headers['x-api-key']"),
+        isNotNull,
+      );
+      expect(
+        method(
+          'byUser',
+        ).compiledExpression(RateLimiter, 'key', 'authentication.name'),
+        isNotNull,
+      );
+      final byTenant = method('byTenant');
+      expect(
+        byTenant.compiledExpression(RateLimiter, 'key', 'path'),
+        isNotNull,
+      );
+      expect(
+        byTenant.compiledExpression(RateLimiter, 'key', "headers['x-tenant']"),
+        isNotNull,
+      );
+    });
+
+    test('a compiled template key counts as its text would', () async {
+      await _runner(
+        [
+          'spring.web.rate-limit.enabled=true',
+        ],
+        beans: [_recordingStore],
+      ).runAsync((context) async {
+        final mvc = MockMvc.of(context.context);
+        MockRequestBuilder tenant(String name) =>
+            _from('/limited/by-tenant', headers: {'X-Tenant': name});
+        await mvc.perform(tenant('t1')).andExpect(status: 200);
+        await mvc.perform(tenant('t1')).andExpect(status: 429);
+        await mvc.perform(tenant('t2')).andExpect(status: 200);
+        expect(
+          context.getBean<_RecordingStore>().ruleKeys.toSet(),
+          containsAll([
+            'LimitedController.byTenant:key:/limited/by-tenant:t1',
+            'LimitedController.byTenant:key:/limited/by-tenant:t2',
+          ]),
+        );
+      });
     });
 
     test('a compiled form of a key that is no expression stops the '

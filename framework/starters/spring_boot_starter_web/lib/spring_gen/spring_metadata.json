@@ -2346,6 +2346,15 @@
           ]
         },
         {
+          "name": "compiledKey",
+          "kind": "method",
+          "type": "Object? Function(SpelInput)?",
+          "parameters": [
+            "String key",
+            "CompiledExpression? Function(String) find"
+          ]
+        },
+        {
           "name": "headers",
           "kind": "field",
           "type": "bool"

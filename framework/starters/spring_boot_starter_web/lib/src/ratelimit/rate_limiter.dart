@@ -286,6 +286,17 @@ final class RequestRateLimiter {
         'user, ip, a SpEL expression in #{...}, or declare a resolver bean',
       ));
 
+  /// The compiled form of [key] made of the expressions the build
+  /// compiled, which [find] gives by their text, for a `#{...}` key of the
+  /// built-in resolver ([ExpressionRateLimitKeyResolver.compiledKey]);
+  /// `null` for any other key, and when an expression of [key] has none.
+  CompiledExpressionFunction? compiledKey(
+    String key,
+    CompiledExpression? Function(String expression) find,
+  ) => identical(resolverOf(key), _expressions)
+      ? _expressions.compiledKey(key, find)
+      : null;
+
   /// Whether [rule] is decided before authentication (its key does not
   /// read the user).
   bool beforeAuthentication(RateLimitRule rule) =>

@@ -548,6 +548,7 @@ extension _QueryScanning on DataScanner {
     // The run time has no count of a compiled expression's operations: one
     // the interpreter's default limit could refuse stays interpreted.
     final compiled =
+        data.compilesExpressions &&
         result is SpelCompiled &&
         result.operations <= spel.SpelParserConfiguration.defaultMaxOperations;
     return QueryExpressionModel(

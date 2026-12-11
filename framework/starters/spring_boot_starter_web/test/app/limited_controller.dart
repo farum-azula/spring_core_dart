@@ -22,6 +22,12 @@ class LimitedController {
   String byUser(ServerHttpRequest request) =>
       request.principal?.name ?? 'nobody';
 
+  // One a minute for each tenant of each path, by a template the build
+  // compiles part by part.
+  @GetMapping('/by-tenant')
+  @RateLimiter('1/1m', key: "#{path}:#{headers['x-tenant']}")
+  String byTenant() => 'by-tenant';
+
   // The limit from the configuration.
   @GetMapping('/placeholder')
   @RateLimiter(r'${limited.placeholder:1/1h}', burst: 3)

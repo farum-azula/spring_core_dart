@@ -12,6 +12,7 @@ import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart
 import 'package:spring_core_dart_generator/src/core/builder/generated_path.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/introspection_scanner.dart';
+import 'package:spring_core_dart_generator/src/core/spel/annotated_method_expressions.dart';
 
 export 'package:spring_core_dart_generator/src/core/beans/annotation_placement.dart';
 export 'package:spring_core_dart_generator/src/core/beans/bean_scanner.dart'
@@ -22,6 +23,8 @@ export 'package:spring_core_dart_generator/src/core/introspection/introspection_
     show IntrospectionNeed;
 export 'package:spring_core_dart_generator/src/core/introspection/introspection_scanner.dart'
     show IntrospectionRequests, JsonWriter;
+export 'package:spring_core_dart_generator/src/core/spel/annotated_method_expressions.dart'
+    show SpelAttributeIn;
 
 /// One package's part of a module build: what a package (a starter such as
 /// `spring_boot_starter_flutter`, or a library such as `spring_web_dart`)
@@ -259,6 +262,16 @@ abstract class PackageGeneration {
   /// their methods can be called; `null` when the annotation is not the
   /// part's. The first part that answers decides.
   SpelUse? expressionUse(DartObject annotation, ModuleScan scan) => null;
+
+  /// The SpEL the part's starter reads from attributes of another
+  /// package's annotations on the bean methods it calls, and how it is
+  /// written: the web part declares a `@RateLimiter`'s `key` on a
+  /// controller's handler, an expression about the request. The build
+  /// checks and compiles those expressions into the methods'
+  /// `IntrospectedMethod.expressions`, as it does the fields declared with
+  /// `@SpelAttribute`. Asked once every library of [build] is scanned; a
+  /// part leaves out what its build switch leaves out.
+  List<SpelAttributeIn> spelAttributes(ModuleBuild build) => const [];
 
   /// The methods of the package that write an argument out as JSON through
   /// the `ObjectMapper` (the WebSocket session's `sendJson(value)`): the

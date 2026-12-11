@@ -2813,6 +2813,11 @@ class AnnotatedMethodModel {
   /// `@HttpExchange`); empty for a method of the bean's own class, whose
   /// annotations are the bean's.
   final List<DartObject> declaringTypeAnnotations;
+
+  /// The SpEL of the method's annotations and its class's, checked once
+  /// every bean is known (`compileAnnotatedMethodExpressions`), for
+  /// `IntrospectedMethod.expressions`; empty before.
+  List<MemberExpression> expressions = const [];
 }
 
 /// An abstract class with an annotation marked `@InterfaceProxy()` (such

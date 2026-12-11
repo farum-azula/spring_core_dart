@@ -6,6 +6,8 @@ import 'package:code_builder/code_builder.dart';
 import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata.dart';
+import 'package:spring_core_dart_generator/src/core/spel/member_expressions.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_declarations.dart';
 import 'package:spring_core_dart_generator/src/navigation/navigation_emitter.dart';
 import 'package:spring_core_dart_generator/src/navigation/navigation_scanning.dart';
 
@@ -49,6 +51,36 @@ final class NavigationGeneration extends PackageGeneration {
   void scanClass(ClassElement element, ModuleScan scan) => scan.collectErrors(
     () => scanNavigation(element, NavigationModuleModel.of(scan.module)),
   );
+
+  // The SpEL of the screens' annotations (a `@PreAuthorize`), every bean
+  // known: checked as a method's is, with no call and no bean around it;
+  // what compiles goes into the route, where the guard finds it.
+  @override
+  Future<void> checkModule(ModuleBuild build) async {
+    final navigation = NavigationModuleModel.of(build.module);
+    final check = SpelExpressionCheck.of(build);
+    for (final screen in navigation.screens) {
+      final element = screen.element;
+      final uses = [
+        for (final annotation in element.metadata.annotations)
+          if (annotation.computeConstantValue() case final value?)
+            ...spelExpressionUses(value),
+      ];
+      if (uses.isEmpty) {
+        continue;
+      }
+      final place = SpelPlace(library: element.library);
+      screen.expressions = [
+        for (final use in uses)
+          await check.check(
+            use,
+            place,
+            owner: element.name ?? '',
+            element: element,
+          ),
+      ];
+    }
+  }
 
   @override
   Iterable<Expression> beanDefinitions(ModuleEmission emission) {

@@ -7,6 +7,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
+import 'package:spring_core_dart_generator/src/core/spel/member_expressions.dart';
 
 /// What the part of `spring_boot_starter_flutter_navigation` found in a
 /// module: its screens and shells. It lives in the module
@@ -163,6 +164,11 @@ class ScreenRouteModel {
 
   /// `@RouteInfo`'s paths: addresses of a screen with path variables.
   final List<String> paths;
+
+  /// The SpEL of the screen's annotations (its `@PreAuthorize`), checked
+  /// once every bean is known, for the route's `expressions`; empty
+  /// before.
+  List<MemberExpression> expressions = const [];
 
   /// The screen for the editor and the site's build, in
   /// `spring_metadata.json`.

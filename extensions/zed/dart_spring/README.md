@@ -173,11 +173,11 @@ one text) and in derived query names:
   (warning; `Pageable` and `Sort` excepted), invalid SpEL in `:#{...}` with
   the parameters as `#name` variables, a name of Spring Security's
   (`authentication`, `hasRole(...)`) in a package without
-  `spring_security_core` (the build's error, which says to add it), a bare
+  `spring_security_core` (the build's error, which says to add it; a bare
   name that Spring Security's extension and an extension bean of the
-  project declare both (`:#{principal}`: the build's error, which says to
-  read it by the id of the one meant, `security.principal`), a
-  `@Cacheable` or `@CachePut` on a query that reads the current user with
+  project both give, `:#{principal}`, is no error: the extension sorted
+  later answers, as in Spring Data, and `security.principal` reads the one
+  meant), a `@Cacheable` or `@CachePut` on a query that reads the current user with
   a key that does not (the build's error on the annotation, with the key
   to write: one user would get the rows cached for another), a
   plain `?`, unbalanced quotes,

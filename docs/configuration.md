@@ -7271,6 +7271,14 @@ Two limits of SpEL expressions are compile-time defines (`-D` or
 `--dart-define`), not properties: `spring.context.expression.maxLength`
 (the longest `@Value` expression) and `spring.expression.maxOperations`.
 
+`spring.expression.compiler.mode` in the application's configuration is
+read by the build: `mixed` (the default) compiles the SpEL of annotations
+to Dart (cache and method security expressions, `@Query`'s `:#{...}`,
+`@RateLimiter` keys, a bot's `from:`, a screen's `@PreAuthorize`), and the
+run time interprets an expression when its compiled form fails; `off`
+writes no compiled form, so every expression is interpreted. The build
+checks the expressions either way; another value fails it.
+
 ---
 
 ## Differences from Spring Boot

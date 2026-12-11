@@ -366,6 +366,44 @@ the guards. In Dart configuration, `.filter(RouteSecurity.preAuthorize(
 "hasRole('ADMIN')"))`. A guard hides screens on the device; the server
 still checks every request.
 
+The build compiles a screen's `@PreAuthorize` to Dart (the screen's
+`expressions:` in the generated routes), so a navigation runs a function
+instead of interpreting the text. A misspelled name fails the build, every
+screen's in one report (`@PreAuthorize on AdminPage: the value expression
+'hasRol('ADMIN')' is invalid ...`); a screen has no arguments, so `#name`
+fails it too. When the compiled form throws or gives no `bool`, the text is
+interpreted and its answer is final; the names of the app's
+`EvaluationContextExtension` beans are interpreted. In Dart configuration,
+`compiled:` takes the compiled form:
+
+```dart
+import 'package:spring_boot_starter_flutter_security/spring_boot_starter_flutter_security.dart';
+
+ScreenRoutes adminRoutes() => ScreenRoutes.route()
+    .nest(
+      (admin) => admin
+          .screen('/admin', (r) => const AdminPage())
+          .filter(
+            RouteSecurity.preAuthorize(
+              "hasRole('ADMIN')",
+              compiled: (input) =>
+                  (input.root! as MethodSecurityExpressionRoot).hasRole('ADMIN'),
+            ),
+          ),
+    )
+    .build();
+
+class AdminPage extends StatelessWidget {
+  const AdminPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Text('Admin');
+}
+```
+
+`spring.expression.compiler.mode: off` in the app's configuration leaves
+every guard interpreted.
+
 ## Beans per screen or branch
 
 ```dart

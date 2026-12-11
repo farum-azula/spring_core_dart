@@ -113,6 +113,11 @@ final class NavigationEmitter {
                     expression,
                   ),
                 }),
+              'expressions': ?emission.compiledExpressions(
+                screen.expressions,
+                screen.element.name ?? '',
+                screen.element,
+              ),
               'source': emission.string(screen.source),
             },
           );

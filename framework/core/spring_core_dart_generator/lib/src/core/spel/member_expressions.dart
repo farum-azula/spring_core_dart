@@ -24,16 +24,57 @@ import 'package:spring_core_dart/expression.dart' as spel;
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_compiler_mode.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_declarations.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_metadata.dart';
 
-/// An expression of a declared attribute of a proxied member, as the scan
-/// found it: whether it [compiled], and what its scope needs again when
-/// the emitter compiles it ([contributions], [beans]).
+/// Where expressions are evaluated, as the build compiles them: a call
+/// with its [parameters] (the arguments `#name`, `#p0`, `#a0`) and its
+/// [result], on the [target] bean, written in the types of [library]. A
+/// proxied member is one ([SpelPlace.ofMember]), an annotated method of a
+/// bean another, a screen a place without a call.
+final class SpelPlace {
+  /// A place of [library]; without the rest, one with no call.
+  const SpelPlace({
+    required this.library,
+    this.parameters = const [],
+    this.result,
+    this.target,
+  });
+
+  /// The place of [member] of [proxy]: its parameters, the value of its
+  /// result (awaited), the proxy's target class.
+  factory SpelPlace.ofMember(ProxyModel proxy, ProxyMember member) => SpelPlace(
+    library: proxy.targetType.element.library,
+    parameters: [
+      for (final parameter in member.parameters)
+        (name: parameter.name, type: parameter.type),
+    ],
+    result: _awaited(member.returnType),
+    target: proxy.targetType,
+  );
+
+  /// The library whose classes the place is written in.
+  final LibraryElement library;
+
+  /// The parameters of the call, positional first.
+  final List<({String name, DartType type})> parameters;
+
+  /// What the call gives (the value of a `Future`); `null` without a call.
+  final DartType? result;
+
+  /// The class of the bean whose method is called; `null` without one.
+  final InterfaceType? target;
+}
+
+/// An expression of a declared attribute, as the scan found it: whether it
+/// [compiled], and what its scope needs again when the emitter compiles it
+/// ([place], [contributions], [beans]).
 final class MemberExpression {
-  /// The expression [use].
+  /// The expression [use] of [place].
   const MemberExpression(
     this.use, {
+    required this.place,
     required this.compiled,
     required this.contributions,
     required this.beans,
@@ -41,6 +82,9 @@ final class MemberExpression {
 
   /// Where the expression is and what its package declares of it.
   final SpelExpressionUse use;
+
+  /// Where it is evaluated.
+  final SpelPlace place;
 
   /// Whether the build compiles it (else the advice interprets it).
   final bool compiled;
@@ -52,17 +96,15 @@ final class MemberExpression {
   final Map<String, InterfaceType> beans;
 }
 
-/// The scope of [use], an expression on [member], for the compiler:
-/// the arguments (`#name`, `#p0`, `#a0`), the variables and root values the
-/// package declares, the root object, the [beans], the member policies of
-/// the classes and what beans add at run time ([contributions]). [cast]
-/// writes a value read from the `SpelInput` as its type: the scan passes
-/// the value itself, the emitter a cast.
+/// The scope of [use], an expression evaluated at [place], for the
+/// compiler: the arguments (`#name`, `#p0`, `#a0`), the variables and root
+/// values the package declares, the root object, the [beans], the member
+/// policies of the classes and what beans add at run time
+/// ([contributions]). [cast] writes a value read from the `SpelInput` as
+/// its type: the scan passes the value itself, the emitter a cast.
 SpelScope memberSpelScope(
   SpelExpressionUse use,
-  ProxyMember member, {
-  required InterfaceType target,
-  required LibraryElement library,
+  SpelPlace place, {
   required Map<String, InterfaceType> beans,
   required Expression Function(Expression value, DartType type) cast,
   SpelContributions? contributions,
@@ -70,7 +112,7 @@ SpelScope memberSpelScope(
   final added = contributions ?? SpelContributions.none;
   // The generated code is not a part of the bean's library: it sees the
   // public members of its classes, as `dart:core` does.
-  final core = library.typeProvider.objectType.element.library;
+  final core = place.library.typeProvider.objectType.element.library;
   final provider = core.typeProvider;
   final types = core.typeSystem;
   final unknown = types.leastUpperBound(
@@ -85,15 +127,15 @@ SpelScope memberSpelScope(
       ? SpelBinding(type, cast(value, type))
       : SpelBinding(unknown, value);
 
-  final result = _awaited(member.returnType);
+  final result = place.result;
   DartType? valueType(SpelValueKind kind) => switch (kind) {
     SpelValueKind.result => result,
     SpelValueKind.resultElement => _elementOf(result, provider),
     SpelValueKind.argumentElement => _elementOf(
-      _elementsArgument(use, member)?.type,
+      _elementsArgument(use, place)?.type,
       provider,
     ),
-    SpelValueKind.target => target,
+    SpelValueKind.target => place.target,
   };
   Expression valueRead(SpelValueKind kind) => switch (kind) {
     SpelValueKind.result => input.property('result'),
@@ -104,7 +146,7 @@ SpelScope memberSpelScope(
   final variables = <String, SpelBinding>{};
   if (declaration.arguments) {
     // As the advice sets them: `#p0`, `#a0`, then the name, which wins.
-    for (final (index, parameter) in member.parameters.indexed) {
+    for (final (index, parameter) in place.parameters.indexed) {
       final binding = read(
         input.property('arguments').index(literalNum(index)),
         parameter.type,
@@ -123,6 +165,10 @@ SpelScope memberSpelScope(
   final rootRead = rootType == null
       ? null
       : cast(input.property('root'), rootType);
+  // The root's names the extensions cannot take (`keepRootNames`).
+  final kept = rootType == null || !declaration.keepRootNames
+      ? const <String>{}
+      : _rootNames(rootType, core);
   return SpelScope(
     library: core,
     variables: variables,
@@ -147,8 +193,9 @@ SpelScope memberSpelScope(
     open: added.undeclared,
     otherExtensions: added.undeclaredNames,
     addedVariables: added.variables,
-    addedNames: added.names,
+    addedNames: kept.isEmpty ? added.names : added.names.difference(kept),
     addedMember: added.members.isEmpty ? null : added.addsMember,
+    keptRootNames: kept,
     untypedProperty: (target, name, nullSafe) => input
         .property('property')
         .call(
@@ -158,6 +205,23 @@ SpelScope memberSpelScope(
           },
         ),
   );
+}
+
+// The bare names of the root class [root]: those its `@SpelMembers` lets
+// expressions use, else its public instance getters and methods.
+Set<String> _rootNames(InterfaceType root, LibraryElement library) {
+  if (SpelMemberPolicy.on(root.element) case final policy?) {
+    return policy.names;
+  }
+  return {
+    for (final type in [root, ...root.allSupertypes])
+      if (!type.isDartCoreObject) ...[
+        for (final getter in type.element.getters)
+          if (!getter.isStatic && getter.isPublic) ?getter.name,
+        for (final method in type.element.methods)
+          if (!method.isStatic && method.isPublic) ?method.name,
+      ],
+  };
 }
 
 // [type] without its Future: what the advice gets of the call.
@@ -201,16 +265,19 @@ DartType? _mapEntry(InterfaceType map, TypeProvider provider) {
 
 // The parameter whose elements an argument element is: the one the
 // attribute `elementsOf` names, else the only collection parameter.
-ProxyParameter? _elementsArgument(SpelExpressionUse use, ProxyMember member) {
+({String name, DartType type})? _elementsArgument(
+  SpelExpressionUse use,
+  SpelPlace place,
+) {
   final field = use.declaration.elementsOf;
   final named = field == null
       ? null
       : ConstantReader(use.annotation).peek(field)?.stringValue;
   if (named != null && named.isNotEmpty) {
-    return member.parameters.where((p) => p.name == named).firstOrNull;
+    return place.parameters.where((p) => p.name == named).firstOrNull;
   }
   final collections = [
-    for (final parameter in member.parameters)
+    for (final parameter in place.parameters)
       if (_isCollection(parameter.type)) parameter,
   ];
   return collections.length == 1 ? collections.single : null;
@@ -252,63 +319,115 @@ Future<void> compileMemberExpressions(ModuleBuild build) async {
   if (proxies.isEmpty) {
     return;
   }
-  final beans = {
-    for (final bean in module.beans)
-      if (bean.factoryObjectTypes == null && bean.type.element.isPublic)
-        for (final name in [bean.name, ...bean.aliases]) name: bean.type,
-  };
-  final extensions = SpelExtendingBeans(build);
-  final reported = <String>{};
+  final check = SpelExpressionCheck.of(build);
   for (final proxy in proxies) {
     for (final member in proxy.members) {
       final uses = memberExpressionUses(proxy, member);
       if (uses.isEmpty) {
         continue;
       }
-      final checked = <MemberExpression>[];
-      for (final use in uses) {
-        final contributions = await extensions.contributions(
-          use.declaration.extendedBy,
-          roots: [?use.declaration.root],
-        );
-        _checkShadowing(build, use, contributions, reported);
-        final library = proxy.targetType.element.library;
-        final result = compileSpel(
-          use.expression,
-          memberSpelScope(
+      final place = SpelPlace.ofMember(proxy, member);
+      member.expressions = [
+        for (final use in uses)
+          await check.check(
             use,
-            member,
-            target: proxy.targetType,
-            library: library,
-            beans: beans,
-            cast: (value, type) => value,
-            contributions: contributions,
+            place,
+            owner: '${proxy.targetType.element.name}.${member.name}',
+            element: _memberElement(proxy, member),
           ),
-        );
-        if (result is SpelInvalid) {
-          build.collectErrors(
-            () => throw InvalidGenerationSource(
-              _problems(proxy, member, use, result.problems),
-              element: _memberElement(proxy, member),
-            ),
-          );
-        }
-        // An expression the interpreter's default operation limit could
-        // refuse stays interpreted (`allowsCompiledExpressions`).
-        checked.add(
-          MemberExpression(
-            use,
-            compiled:
-                result is SpelCompiled &&
-                result.operations <=
-                    spel.SpelParserConfiguration.defaultMaxOperations,
-            contributions: contributions,
-            beans: beans,
-          ),
-        );
-      }
-      member.expressions = checked;
+      ];
     }
+  }
+}
+
+/// What checks and compiles the expressions of one module build: the
+/// proxied members' ([compileMemberExpressions]), the annotated methods'
+/// and those a part finds elsewhere (a screen's `@PreAuthorize`), with the
+/// same beans, extensions and compiler mode ([SpelCompilerMode]), each
+/// shadowing problem reported once.
+final class SpelExpressionCheck {
+  SpelExpressionCheck._(this.build);
+
+  /// The check of [build], made once.
+  static SpelExpressionCheck of(ModuleBuild build) =>
+      _checks[build] ??= SpelExpressionCheck._(build);
+
+  static final _checks = Expando<SpelExpressionCheck>('SpEL check');
+
+  /// The module's build.
+  final ModuleBuild build;
+
+  /// The application's beans by name (and alias) that a compiled
+  /// expression may name with their type: those of a public class the
+  /// generated code can write; a factory bean gives another object.
+  late final Map<String, InterfaceType> beans = {
+    for (final bean in build.module.beans)
+      if (bean.factoryObjectTypes == null && bean.type.element.isPublic)
+        for (final name in [bean.name, ...bean.aliases]) name: bean.type,
+  };
+
+  /// What the beans that add names at run time add.
+  late final SpelExtendingBeans extensions = SpelExtendingBeans(build);
+
+  /// Whether the build writes compiled expressions
+  /// (`spring.expression.compiler.mode`); a mode that is no mode is a build
+  /// error, and the build goes on as with the default.
+  late final bool compiles = () {
+    var mode = SpelCompilerMode.mixed;
+    build.collectErrors(() => mode = SpelCompilerMode.of(build.resources));
+    return mode.compiles;
+  }();
+
+  final _reported = <String>{};
+
+  /// Checks [use], an expression evaluated at [place] of [owner]
+  /// (`Books.find`, `AdminPage`): what is wrong is a build error pointing
+  /// at [element]; the answer says whether the build writes its compiled
+  /// form.
+  Future<MemberExpression> check(
+    SpelExpressionUse use,
+    SpelPlace place, {
+    required String owner,
+    required Element element,
+  }) async {
+    final contributions = await extensions.contributions(
+      use.declaration.extendedBy,
+      roots: [?use.declaration.root],
+    );
+    _checkShadowing(build, use, contributions, _reported);
+    final result = compileSpel(
+      use.expression,
+      memberSpelScope(
+        use,
+        place,
+        beans: beans,
+        cast: (value, type) => value,
+        contributions: contributions,
+      ),
+    );
+    if (result is SpelInvalid) {
+      build.collectErrors(
+        () => throw InvalidGenerationSource(
+          _problems('@${use.annotationClass.name} on $owner', use, [
+            ...result.problems,
+          ]),
+          element: element,
+        ),
+      );
+    }
+    // An expression the interpreter's default operation limit could refuse
+    // stays interpreted (`allowsCompiledExpressions`).
+    return MemberExpression(
+      use,
+      place: place,
+      compiled:
+          compiles &&
+          result is SpelCompiled &&
+          result.operations <=
+              spel.SpelParserConfiguration.defaultMaxOperations,
+      contributions: contributions,
+      beans: beans,
+    );
   }
 }
 
@@ -332,7 +451,8 @@ void _checkDeclaredContributions(ModuleBuild build) {
 
 // An extension that gives a name of the expressions' root (or one of the
 // root values) would hide it: a build error, once for each attribute and
-// name.
+// name. Not where the root's names win (`keepRootNames`): there the
+// extension's name serves other expressions.
 void _checkShadowing(
   ModuleBuild build,
   SpelExpressionUse use,
@@ -341,7 +461,9 @@ void _checkShadowing(
 ) {
   final declaration = use.declaration;
   final root = declaration.root;
-  if (root == null || contributions.names.isEmpty) {
+  if (root == null ||
+      declaration.keepRootNames ||
+      contributions.names.isEmpty) {
     return;
   }
   final policy = SpelMemberPolicy.on(root.element);
@@ -357,23 +479,20 @@ void _checkShadowing(
       build.collectErrors(
         () => throw InvalidGenerationSource(
           message,
-          element: use.declaration.field,
+          element: use.declaration.element,
         ),
       );
     }
   }
 }
 
-// The build error of [problems] of [use] on [member].
+// The build error of [problems] of [use] on [where] (`@Cacheable on
+// Books.find`).
 String _problems(
-  ProxyModel proxy,
-  ProxyMember member,
+  String where,
   SpelExpressionUse use,
   List<SpelProblem> problems,
 ) {
-  final where =
-      '@${use.annotationClass.name} on '
-      '${proxy.targetType.element.name}.${member.name}';
   final expression = use.declaration.form == SpelTextForm.expression
       ? "'${use.expression}'"
       : use.shown;
@@ -531,11 +650,21 @@ final class SpelExtendingBeans {
         found.add((objects.first.element, "The bean '${bean.name}'"));
       }
     }
+    // The metadata of the module's own package lists its beans too (an
+    // application's under bin/): those already found are the same beans.
+    final own = {
+      for (final (element, _) in found)
+        if (element != null) (element.library.uri, element.name),
+    };
     for (final element in await packageBeanClasses(
       build.buildStep,
       build.importablePackages ?? build.dependencies,
       type.element.name ?? '',
     )) {
+      if (element != null &&
+          own.contains((element.library.uri, element.name))) {
+        continue;
+      }
       found.add((
         element,
         element == null

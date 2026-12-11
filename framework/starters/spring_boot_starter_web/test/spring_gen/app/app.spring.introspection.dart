@@ -11,9 +11,9 @@
 
 import 'dart:async' as _i6;
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i8;
 import 'package:spring_boot_starter_web/src/response_writer.dart' as _i5;
 import 'package:spring_boot_starter_web/src/sse_emitter.dart' as _i2;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i8;
 
 import '../../app/echo_endpoint.dart' as _i3;
 import '../../app/files_controller.dart' as _i4;

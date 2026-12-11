@@ -1207,6 +1207,39 @@ authentication.name}`). The request's names (`request`, `headers`,
 `principal`, `authentication`, `address`, `method`, `path`) keep their
 meaning whatever an extension gives.
 
+**Compiled keys.** The build compiles the `#{...}` key of a
+`@RateLimiter` on a controller's handler or class to Dart, as it compiles
+the expressions of proxied methods, so a request runs a function instead
+of interpreting the text. A template key is compiled part by part:
+
+```dart
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
+
+@RestController()
+@RequestMapping('/tenants')
+class TenantController {
+  // One bucket per tenant and path: both parts are compiled.
+  @GetMapping('/usage')
+  @RateLimiter('30/1m', key: "#{path}:#{headers['X-Tenant']}")
+  String usage() => 'usage';
+
+  // A misspelled name fails the build, every key's in one report:
+  // "@RateLimiter on TenantController.usage: the key expression
+  //  #{adress} is invalid: ... did you mean 'address'?"
+}
+```
+
+The run time interprets the key when the compiled function throws or
+gives a `Future` (in a template, when a part gives a value other than a
+`String`, an `int`, a `bool` or nothing), and the interpreter's answer is
+final, so a compiled and an interpreted key count a request alike. What
+is read on `request` stays interpreted (the interpreter reads its
+`method` as text and its `headers` as a map), as do the names of the
+application's `EvaluationContextExtension` beans; the handler's arguments
+are no variables of a key. `spring.expression.compiler.mode: off` in the
+application's configuration leaves every expression of the build
+interpreted.
+
 A rule written in code may carry the key's compiled form, a function of a
 `SpelInput` whose root is the request's `RateLimitKeyRoot`, which the
 limiter runs instead of interpreting the text; when it throws, the text is
@@ -1224,7 +1257,7 @@ final apiKeys = RateLimitRule(
 ```
 
 A compiled key on a rule whose key is not a `#{...}` expression fails the
-start. The keys of the properties and of `@RateLimiter` are interpreted.
+start. The keys of the rules of the properties are interpreted.
 
 **The client's address** is the connection's own. Behind reverse proxies,
 name them:

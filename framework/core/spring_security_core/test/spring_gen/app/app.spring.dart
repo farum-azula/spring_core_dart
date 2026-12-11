@@ -120,14 +120,14 @@ Object? _$spelShopIsOpen(_i1.SpelInput input) =>
 Object? _$spelNotABoolean(_i1.SpelInput input) => 'not a boolean';
 Object? _$invoke26(_i2.AdminService bean, List<Object?> arguments) =>
     bean.status();
-const _$target27 = _i1.AopTarget(
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
+    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN');
+const _$target28 = _i1.AopTarget(
   r'AdminService',
   types: [r'AdminService'],
   annotations: [_i1.Service(), _i9.PreAuthorize("hasRole('ADMIN')")],
   annotationTypes: [r'Service', r'PreAuthorize'],
 );
-Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN');
 Object? _$invoke29(_i2.Reports bean, List<Object?> arguments) =>
     bean.report((arguments[0] as String));
 const _$target30 = _i1.AopTarget(
@@ -689,6 +689,14 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke26,
           annotations: [_i9.PreAuthorize(r'permitAll')],
+          expressions: [
+            _i1.CompiledExpression(
+              _i9.PreAuthorize,
+              r'value',
+              "hasRole('ADMIN')",
+              _$spelHasRoleAdmin,
+            ),
+          ],
         ),
       ],
       annotations: const [_i1.Service(), _i9.PreAuthorize("hasRole('ADMIN')")],
@@ -696,7 +704,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'report',
-            _$target27,
+            _$target28,
             returnType: r'String',
             expressions: [
               _i1.CompiledExpression(
@@ -709,7 +717,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'status',
-            _$target27,
+            _$target28,
             returnType: r'String',
             annotations: [_i9.PreAuthorize(r'permitAll')],
             annotationTypes: [r'PreAuthorize'],

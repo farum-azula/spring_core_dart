@@ -1,6 +1,8 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
 import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
+import 'package:spring_security_core/spring_security_core.dart'
+    show MethodSecurityExpressionRoot;
 import 'package:spring_web_dart/spring_web_dart.dart' show ControllerAdvice;
 
 /// Where a bot's handler runs.
@@ -47,7 +49,14 @@ class BotController extends Controller {
   /// posts, these channels: ids, `@username`s or `${...}` placeholders.
   final List<String> channels;
 
-  /// A SpEL condition on the sender every handler requires.
+  /// A SpEL condition on the sender every handler requires, in the
+  /// language of `@PreAuthorize` without the arguments; the build compiles
+  /// it.
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    arguments: false,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? from;
 
   /// Put before every `@CallbackMapping` pattern of the class
@@ -82,7 +91,13 @@ abstract class BotMapping extends MessageMapping {
   /// The channels (see [BotController.channels]); empty: its class's.
   final List<String> channels;
 
-  /// A SpEL condition on the sender, besides its class's.
+  /// A SpEL condition on the sender, besides its class's, in the language
+  /// of `@PreAuthorize` without the arguments; the build compiles it.
+  @SpelAttribute(
+    root: MethodSecurityExpressionRoot,
+    arguments: false,
+    extendedBy: [EvaluationContextExtension],
+  )
   final String? from;
 
   /// The topic (`message_thread_id`) of a forum the handler runs in.

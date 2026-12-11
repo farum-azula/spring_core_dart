@@ -9,21 +9,22 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i9;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i10;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i10;
-import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i11;
+    as _i11;
+import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i12;
 import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
-    as _i12;
-import 'package:spring_web_dart/src/annotations.dart' as _i3;
-import 'package:spring_web_dart/src/controller_annotations.dart' as _i7;
-import 'package:spring_web_dart/src/problem_detail.dart' as _i6;
-import 'package:spring_web_dart/src/response_entity.dart' as _i4;
-import 'package:spring_web_dart/src/sse/event_stream.dart' as _i5;
+    as _i13;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
+import 'package:spring_web_dart/src/annotations.dart' as _i4;
+import 'package:spring_web_dart/src/controller_annotations.dart' as _i8;
+import 'package:spring_web_dart/src/problem_detail.dart' as _i7;
+import 'package:spring_web_dart/src/response_entity.dart' as _i5;
+import 'package:spring_web_dart/src/sse/event_stream.dart' as _i6;
 
 import '../example.dart' as _i2;
-import 'example.spring.introspection.dart' as _i8;
+import 'example.spring.introspection.dart' as _i9;
 
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
@@ -44,97 +45,97 @@ Object? _$invoke4(_i2.BookController bean, List<Object?> arguments) =>
     bean.notFound((arguments[0] as _i2.BookNotFound));
 
 /// Beans found by `@ComponentScan` in `example/`.
-_i1.BeanModule get $application => _i1.BeanModule(
+_i3.BeanModule get $application => _i3.BeanModule(
   r'application',
   [
-    _i1.BeanDefinition<_i2.BookService>(
+    _i3.BeanDefinition<_i2.BookService>(
       name: r'bookService',
       source: r'asset:spring_boot_starter_web/example/example.dart#BookService',
       create: (r) => _i2.BookService(),
       postConstruct: (bean) {
         bean.init();
       },
-      annotations: const [_i1.Service()],
-      aopProxy: const _i1.AopProxyFactory.pruned(
+      annotations: const [_i3.Service()],
+      aopProxy: const _i3.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i1.BeanDefinition<_i2.BookController>(
+    _i3.BeanDefinition<_i2.BookController>(
       name: r'bookController',
       source:
           r'asset:spring_boot_starter_web/example/example.dart#BookController',
-      dependencies: const [_i1.Dependency(_i2.BookService, name: r'books')],
+      dependencies: const [_i3.Dependency(_i2.BookService, name: r'books')],
       create: (r) =>
           _i2.BookController(r.dependency<_i2.BookService>(name: r'books')),
       annotatedMethods: [
-        const _i1.IntrospectedMethod<_i2.BookController>(
+        const _i3.IntrospectedMethod<_i2.BookController>(
           r'find',
           parameterTypes: [String],
           parameters: [
-            _i1.IntrospectedParameter(
+            _i3.IntrospectedParameter(
               r'isbn',
-              type: _i1.ClassType<String>(),
+              type: _i3.ClassType<String>(),
               isRequired: true,
-              annotations: [_i3.PathVariable()],
+              annotations: [_i4.PathVariable()],
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i2.Book>(),
+          returnTypeInfo: _i3.ClassType<_i2.Book>(),
           invoke: _$invoke1,
-          annotations: [_i3.GetMapping(r'/{isbn}')],
+          annotations: [_i4.GetMapping(r'/{isbn}')],
         ),
-        const _i1.IntrospectedMethod<_i2.BookController>(
+        const _i3.IntrospectedMethod<_i2.BookController>(
           r'create',
           parameterTypes: [_i2.NewBook],
           parameters: [
-            _i1.IntrospectedParameter(
+            _i3.IntrospectedParameter(
               r'book',
-              type: _i1.ClassType<_i2.NewBook>(),
+              type: _i3.ClassType<_i2.NewBook>(),
               isRequired: true,
-              annotations: [_i3.RequestBody(), _i1.Valid()],
+              annotations: [_i4.RequestBody(), _i3.Valid()],
             ),
           ],
-          returnTypeInfo: _i1.GenericType<_i4.ResponseEntity<_i2.Book>>([
-            _i1.ClassType<_i2.Book>(),
+          returnTypeInfo: _i3.GenericType<_i5.ResponseEntity<_i2.Book>>([
+            _i3.ClassType<_i2.Book>(),
           ]),
           invoke: _$invoke2,
-          annotations: [_i3.PostMapping()],
+          annotations: [_i4.PostMapping()],
         ),
-        const _i1.IntrospectedMethod<_i2.BookController>(
+        const _i3.IntrospectedMethod<_i2.BookController>(
           r'added',
-          returnTypeInfo: _i1.GenericType<_i5.EventStream<_i2.Book>>([
-            _i1.ClassType<_i2.Book>(),
+          returnTypeInfo: _i3.GenericType<_i6.EventStream<_i2.Book>>([
+            _i3.ClassType<_i2.Book>(),
           ]),
           invoke: _$invoke3,
-          annotations: [_i3.GetMapping(r'/added')],
+          annotations: [_i4.GetMapping(r'/added')],
         ),
-        const _i1.IntrospectedMethod<_i2.BookController>(
+        const _i3.IntrospectedMethod<_i2.BookController>(
           r'notFound',
           parameterTypes: [_i2.BookNotFound],
           parameters: [
-            _i1.IntrospectedParameter(
+            _i3.IntrospectedParameter(
               r'e',
-              type: _i1.ClassType<_i2.BookNotFound>(),
+              type: _i3.ClassType<_i2.BookNotFound>(),
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i6.ProblemDetail>(),
+          returnTypeInfo: _i3.ClassType<_i7.ProblemDetail>(),
           invoke: _$invoke4,
-          annotations: [_i7.ExceptionHandler(), _i7.ResponseStatus(404)],
+          annotations: [_i8.ExceptionHandler(), _i8.ResponseStatus(404)],
         ),
       ],
       annotations: const [
-        _i7.RestController(),
-        _i3.RequestMapping(r'/api/books'),
+        _i8.RestController(),
+        _i4.RequestMapping(r'/api/books'),
       ],
-      aopProxy: const _i1.AopProxyFactory.pruned(
+      aopProxy: const _i3.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
   ],
   resources: const {
-    r'application.properties': _i1.EmbeddedResource.text('server.port=8085\n'),
+    r'application.properties': _i3.EmbeddedResource.text('server.port=8085\n'),
   },
-  introspections: [..._i8.$applicationIntrospections],
+  introspections: [..._i9.$applicationIntrospections],
 );
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
@@ -142,23 +143,23 @@ _i1.BeanModule get $application => _i1.BeanModule(
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i9.springBootAutoConfiguration,
-    _i10.springBootStarterLoggingAutoConfiguration,
+    _i10.springBootAutoConfiguration,
+    _i11.springBootStarterLoggingAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i11.springBootStarterWebAutoConfiguration,
+      _i12.springBootStarterWebAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i11.springBootStarterWebRateLimitAutoConfiguration,
-    _i12.springBootStarterWebsocketAutoConfiguration,
+      _i12.springBootStarterWebRateLimitAutoConfiguration,
+    _i13.springBootStarterWebsocketAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i12.springBootStarterWebsocketServerAutoConfiguration,
+      _i13.springBootStarterWebsocketServerAutoConfiguration,
   ],
   autoConfigurationMetadata: {
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i11.springBootStarterWebRateLimitAutoConfiguration:
+      _i12.springBootStarterWebRateLimitAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [
               r'springBootStarterDataAutoConfiguration',

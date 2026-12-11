@@ -58,7 +58,7 @@ Future<List<InterfaceElement?>> packageBeanClasses(
       for (final bean in beans) {
         if (bean case {'types': final List<Object?> types}
             when types.contains(type)) {
-          found.add(await _beanClass(buildStep, bean));
+          found.add(await _beanClass(buildStep, package, bean));
         }
       }
     }
@@ -66,16 +66,22 @@ Future<List<InterfaceElement?>> packageBeanClasses(
   return found;
 }
 
-// The class of a bean of the metadata: the one its `type` names, declared
-// in or imported by its `source` library.
+// The class of a bean of the metadata of [package]: the one its `type`
+// names, declared in or imported by its `source` library (a `package:`
+// URI, or a path below [package] for a library outside `lib/`, as
+// `bin/main.dart` of an application).
 Future<InterfaceElement?> _beanClass(
   BuildStep buildStep,
+  String package,
   Map<Object?, Object?> bean,
 ) async {
   if (bean case {'type': final String name, 'source': final String source}) {
     final AssetId asset;
     try {
-      asset = AssetId.resolve(Uri.parse(source));
+      asset = AssetId.resolve(
+        Uri.parse(source),
+        from: AssetId(package, 'pubspec.yaml'),
+      );
     } on Object {
       return null;
     }

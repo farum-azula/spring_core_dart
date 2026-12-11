@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
+import 'package:spring_boot_starter_telegram/src/bot/bot_annotations.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_routes.dart';
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
@@ -23,6 +24,12 @@ final RegExp _chatAdmin = RegExp(r'\bisChatAdmin\s*\(');
 /// authentication. A sender who does not meet it leaves the update to
 /// the other routes. An expression that fails to evaluate counts as not
 /// met (logged as a warning): a route never runs on a broken check.
+///
+/// An expression runs as the build compiled it into the handler's
+/// `IntrospectedMethod` (or as a `BotRouter` route's `expressions:` give
+/// it), through `MethodSecurityExpressionHandler.evaluateCall`: when the
+/// compiled form throws or has none, the text is interpreted, and the
+/// interpreter's answer (its error too) is final.
 final class SenderConditionFactory implements RouteConditionFactory {
   /// The factory, the expressions read by [expressions]; `isChatAdmin()`
   /// asks [directory] for the administrators first.
@@ -72,6 +79,7 @@ final class SenderConditionFactory implements RouteConditionFactory {
     }
     return _SenderCondition(
       filters.from,
+      [for (final text in filters.from) _compiled(endpoint, text)],
       expressions,
       directory,
       MethodSignature(
@@ -84,9 +92,31 @@ final class SenderConditionFactory implements RouteConditionFactory {
   }
 }
 
+// The compiled form of the `from:` [text] of [endpoint] (its class's or its
+// mapping's), or `null`.
+CompiledExpressionFunction? _compiled(MessageEndpoint endpoint, String text) {
+  for (final annotation in [
+    ...endpoint.classAnnotations,
+    ...endpoint.annotations,
+  ]) {
+    final from = switch (annotation) {
+      BotController(:final from) || BotMapping(:final from) => from,
+      _ => null,
+    };
+    if (from == text) {
+      if (endpoint.compiledExpression(annotation.runtimeType, 'from', text)
+          case final compiled?) {
+        return compiled.evaluate;
+      }
+    }
+  }
+  return null;
+}
+
 final class _SenderCondition implements RouteCondition {
   _SenderCondition(
     this.texts,
+    this.compiled,
     this.expressions,
     this.directory,
     this.signature,
@@ -94,6 +124,8 @@ final class _SenderCondition implements RouteCondition {
   ) : needsAdministrators = texts.any(_chatAdmin.hasMatch);
 
   final List<String> texts;
+  // The compiled form of each of [texts], or null.
+  final List<CompiledExpressionFunction?> compiled;
   final MethodSecurityExpressionHandler expressions;
   final TelegramChatDirectory directory;
   final MethodSignature signature;
@@ -120,12 +152,18 @@ final class _SenderCondition implements RouteCondition {
       final root = expressions.createRoot(
         () => SecurityContextHolder.getContext().authentication,
       );
-      final context = expressions.createEvaluationContext(
-        root,
-        signature,
-        const [],
-      );
-      return texts.every((text) => expressions.evaluate(text, context));
+      for (final (index, text) in texts.indexed) {
+        if (!expressions.evaluateCall(
+          text,
+          compiled[index],
+          root,
+          signature,
+          const [],
+        )) {
+          return false;
+        }
+      }
+      return true;
     } on Object catch (error) {
       _log.warning('$description: from: is not met, it failed: $error');
       return false;

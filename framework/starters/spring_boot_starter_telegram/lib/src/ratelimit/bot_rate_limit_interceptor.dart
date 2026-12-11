@@ -115,10 +115,35 @@ final class BotRateLimitInterceptor with MessageHandlerInterceptor {
     return _Rule(
       limiter.name ?? name,
       key,
-      resolver,
+      _resolveOf(resolver, key, limiter, endpoint),
       limit,
       limiter.onStoreFailure ?? onStoreFailure,
     );
+  }
+
+  // How [resolver] resolves [key] of [limiter] on [endpoint]: through the
+  // compiled form the build wrote into the handler, when the key is a
+  // `#{...}` of the built-in resolver that has one.
+  static String? Function(BotContext context) _resolveOf(
+    BotRateLimitKeyResolver resolver,
+    String key,
+    RateLimiter limiter,
+    MessageEndpoint endpoint,
+  ) {
+    if (resolver case final ExpressionRateLimitKey expressions) {
+      final compiled = expressions.compiledKey(
+        key,
+        (expression) => endpoint.compiledExpression(
+          limiter.runtimeType,
+          'key',
+          expression,
+        ),
+      );
+      if (compiled != null) {
+        return (context) => expressions.resolveCompiled(key, compiled, context);
+      }
+    }
+    return (context) => resolver.resolve(key, context);
   }
 
   @override
@@ -132,7 +157,7 @@ final class BotRateLimitInterceptor with MessageHandlerInterceptor {
 
   Future<bool> _acquire(List<_Rule> rules, BotContext context) async {
     for (final rule in rules) {
-      final subject = rule.resolver.resolve(rule.key, context);
+      final subject = rule.resolve(context);
       if (subject == null) {
         continue;
       }
@@ -198,14 +223,14 @@ final class _Rule {
   const _Rule(
     this.name,
     this.key,
-    this.resolver,
+    this.resolve,
     this.limit,
     this.onStoreFailure,
   );
 
   final String name;
   final String key;
-  final BotRateLimitKeyResolver resolver;
+  final String? Function(BotContext context) resolve;
   final RateLimit limit;
   final RateLimitStoreFailure onStoreFailure;
 }
