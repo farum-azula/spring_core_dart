@@ -66,6 +66,20 @@ database explorer in the Flutter debug tools, and last Flutter tests
 with annotations (`@WidgetTest`); maybe, not decided, the recording of a
 debug session.
 
+**The release after 0.12.0 (the owner, 11 December 2026): passkeys
+(WebAuthn).** A login without a password and without an outside
+provider, as Spring Security's `webAuthn()` (6.4+). The server part in
+[spring_boot_starter_security.md](spring_boot_starter_security.md#passkeys-webauthn-the-release-after-0120)
+(the endpoints, the credential repositories in memory and through the
+data starter, the verification, the `FACTOR_WEBAUTHN` factor) and the
+app part in
+[spring_boot_starter_flutter_security.md](spring_boot_starter_flutter_security.md#8-passkeys-the-release-after-0120)
+(web, Android, iOS/macOS, Windows). Server and web first (about two days
+of work), then the mobile and desktop platforms (about two more), then
+the site's docs. Passkeys on Android and iOS need a real domain
+(`assetlinks.json`, `apple-app-site-association`): the owner verifies
+them on devices.
+
 **First, as soon as possible (the owner, November 2026): the generator,
 one module per starter** ([generator_by_starter.md](generator_by_starter.md)):
 a folder and one interface per starter in the generator, a part runs only

@@ -131,7 +131,7 @@ Left:
 - **From the comparison with Spring Security 7**
   ([docs/security-spring-comparison.md](../docs/security-spring-comparison.md)),
   not planned elsewhere yet:
-  - logins: `oneTimeTokenLogin()`, passkeys (`webAuthn()`), `x509()` (the
+  - logins: `oneTimeTokenLogin()`, `x509()` (the
     web starter already asks for client certificates), pre-authentication
     (`RequestHeaderAuthenticationFilter`), switch user,
     `passwordManagement()` (`/.well-known/change-password`); the web part
@@ -155,3 +155,33 @@ Left:
   - tests: `oauth2Login()`, `oidcLogin()`, `oauth2Client()` and
     `opaqueToken()` post-processors, `formLogin()` and `logout()` request
     builders, `authenticated()` / `unauthenticated()` result matchers.
+
+## Passkeys (WebAuthn): the release after 0.12.0
+
+Planned by the owner on 11 December 2026. It works as Spring Security's
+`http.webAuthn(...)` does (6.4+, 7):
+
+- **Endpoints:**
+  - `POST /webauthn/register/options` and `POST /webauthn/register` register
+    a passkey for the logged-in user;
+  - `POST /webauthn/authenticate/options` and `POST /login/webauthn` log in
+    with one;
+  - the default login page gets the passkey button and its script
+    (`navigator.credentials`).
+- **Repositories:** `PublicKeyCredentialUserEntityRepository` and
+  `UserCredentialRepository`, with in-memory implementations and
+  implementations through spring_boot_starter_data (Spring's JDBC ones).
+- **Verification of the authenticator's answer:**
+  - the challenge, the origin (`allowedOrigins`) and the `rpId`
+    (`rpName`, `rpId` in the DSL);
+  - the user-present and user-verified flags, and the signature counter;
+  - the signature (ES256, RS256 and EdDSA, reusing the JWT verifiers);
+  - a small CBOR/COSE reader of our own;
+  - attestation `none` only, as Spring's default; verifying attestation
+    formats is out of scope.
+- **The login:** a passkey login yields the `FACTOR_WEBAUTHN` authority,
+  so it works both as the first factor and as the second factor of
+  multi-factor authentication.
+- **Checks:** a differential test against Spring Security 7's `webAuthn()`,
+  and the README in both styles.
+

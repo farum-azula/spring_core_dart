@@ -739,6 +739,27 @@ in October 2026, except where said:
   and browsers, without the `dart:io` server.~~ Done (the client's
   README).
 
+## 8. Passkeys: the release after 0.12.0
+
+Planned by the owner on 11 December 2026. The app's side of the server's
+`webAuthn()` (see
+[spring_boot_starter_security.md](spring_boot_starter_security.md#passkeys-webauthn-the-release-after-0120)):
+it creates a passkey and logs in with it, through the platform's own API.
+
+- **Web:** `navigator.credentials.create` / `get`. This comes first,
+  together with the server.
+- **Android:** Credential Manager, in Kotlin through the plugin's method
+  channel.
+- **iOS and macOS:** `ASAuthorizationController` (platform public-key
+  credentials), in Swift.
+- **Windows:** `webauthn.dll`.
+- **Linux:** the OS has no passkey API, so it is web only.
+- **In the app:** a passkey login button next to the OAuth2 buttons, and
+  `Session` integration (login, logout, the current user).
+- **Verification:** Android and iOS passkeys need a real domain serving
+  `assetlinks.json` and `apple-app-site-association`, so the owner
+  verifies them on devices.
+
 ## Order
 
 The whole plan (1-7) is the security work, started on 30 October 2026 with DPoP's design above.
