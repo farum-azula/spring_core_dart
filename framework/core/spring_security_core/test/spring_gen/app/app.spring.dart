@@ -85,85 +85,84 @@ const _$target17 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel18(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdminOrOrderOwner(_i1.SpelInput input) =>
+    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
+    _i1.SpelOperations.equals(
+      (input.arguments[0] as _i2.Purchase).owner,
+      _i1.SpelOperations.futureFree(
+        _i1.SpelOperations.synchronous(
+          input.property(
+            _i1.SpelOperations.synchronous(
+              (input.root as _i4.MethodSecurityExpressionRoot).principal,
+            ),
+            r'username',
+          ),
+        ),
+      ),
+    );
+Object? _$spelHasRoleAdminOrOrderOwner2(_i1.SpelInput input) =>
     (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
     (input.arguments[0] as _i2.Purchase).owner ==
         (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel19(_i1.SpelInput input) =>
+Object? _$spelReturnObjectOwnerAuthenticationName(_i1.SpelInput input) =>
     (input.result as _i2.Purchase).owner ==
     (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel20(_i1.SpelInput input) =>
-    (input.result as _i2.Purchase).owner ==
-    (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel21(_i1.SpelInput input) =>
+Object? _$spelFilterObjectOwnerAuthenticationName(_i1.SpelInput input) =>
     (input.element as _i2.Purchase).owner ==
     (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel22(_i1.SpelInput input) =>
-    (input.element as _i2.Purchase).owner ==
-    (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel23(_i1.SpelInput input) =>
-    (input.element as _i2.Purchase).owner ==
-    (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel24(_i1.SpelInput input) =>
-    (input.element as _i2.Purchase).owner ==
-    (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel25(_i1.SpelInput input) =>
+Object? _$spelFilterObjectValueAuthenticationName(_i1.SpelInput input) =>
     (input.element as MapEntry<String, String>).value ==
     (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel26(_i1.SpelInput input) =>
+Object? _$spelIsAnonymous(_i1.SpelInput input) =>
     (input.root as _i4.MethodSecurityExpressionRoot).isAnonymous();
-Object? _$spel27(_i1.SpelInput input) =>
+Object? _$spelShopIsOpen(_i1.SpelInput input) =>
     (input.beans!.getBeanByName(r'shop') as _i2.Shop).isOpen();
-Object? _$spel28(_i1.SpelInput input) => 'not a boolean';
-Object? _$invoke29(_i2.AdminService bean, List<Object?> arguments) =>
+Object? _$spelNotABoolean(_i1.SpelInput input) => 'not a boolean';
+Object? _$invoke26(_i2.AdminService bean, List<Object?> arguments) =>
     bean.status();
-const _$target30 = _i1.AopTarget(
+const _$target27 = _i1.AopTarget(
   r'AdminService',
   types: [r'AdminService'],
   annotations: [_i1.Service(), _i9.PreAuthorize("hasRole('ADMIN')")],
   annotationTypes: [r'Service', r'PreAuthorize'],
 );
-Object? _$spel31(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$invoke32(_i2.Reports bean, List<Object?> arguments) =>
+Object? _$invoke29(_i2.Reports bean, List<Object?> arguments) =>
     bean.report((arguments[0] as String));
-const _$target33 = _i1.AopTarget(
+const _$target30 = _i1.AopTarget(
   r'Reports',
   types: [r'Reports'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel34(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN');
-const _$target35 = _i1.AopTarget(
+const _$target31 = _i1.AopTarget(
   r'Shop',
   types: [r'Shop'],
   annotations: [_i1.Component(r'shop')],
   annotationTypes: [r'Component'],
 );
-const _$target36 = _i1.AopTarget(
+const _$target32 = _i1.AopTarget(
   r'OrderPermissions',
   types: [r'OrderPermissions', r'PermissionEvaluator'],
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-const _$target37 = _i1.AopTarget(
+const _$target33 = _i1.AopTarget(
   r'RoleHierarchyImpl',
   types: [r'RoleHierarchyImpl', r'RoleHierarchy'],
 );
-Object? _$invoke38(_i8.RetriedOrders bean, List<Object?> arguments) =>
+Object? _$invoke34(_i8.RetriedOrders bean, List<Object?> arguments) =>
     bean.cancel((arguments[0] as String));
-Object? _$invoke39(_i8.RetriedOrders bean, List<Object?> arguments) =>
+Object? _$invoke35(_i8.RetriedOrders bean, List<Object?> arguments) =>
     bean.owner((arguments[0] as String));
-const _$target40 = _i1.AopTarget(
+const _$target36 = _i1.AopTarget(
   r'RetriedOrders',
   types: [r'RetriedOrders'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel41(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel42(_i1.SpelInput input) =>
+Object? _$spelReturnObjectAuthenticationName(_i1.SpelInput input) =>
     (input.result as String) ==
     (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
 
@@ -406,6 +405,14 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
               ),
             ],
             annotationTypes: [r'PreAuthorize'],
+            expressions: [
+              _i1.CompiledExpression(
+                _i9.PreAuthorize,
+                r'value',
+                "hasRole('ADMIN') or #order.owner == principal.username",
+                _$spelHasRoleAdminOrOrderOwner,
+              ),
+            ],
           ),
           _i1.MethodSignature.of(
             r'cancelLater',
@@ -424,7 +431,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN') or #order.owner == authentication.name",
-                _$spel18,
+                _$spelHasRoleAdminOrOrderOwner2,
               ),
             ],
           ),
@@ -443,7 +450,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PostAuthorize,
                 r'value',
                 r'returnObject.owner == authentication.name',
-                _$spel19,
+                _$spelReturnObjectOwnerAuthenticationName,
               ),
             ],
           ),
@@ -462,7 +469,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PostAuthorize,
                 r'value',
                 r'returnObject.owner == authentication.name',
-                _$spel20,
+                _$spelReturnObjectOwnerAuthenticationName,
               ),
             ],
           ),
@@ -492,7 +499,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PreFilter,
                 r'value',
                 r'filterObject.owner == authentication.name',
-                _$spel21,
+                _$spelFilterObjectOwnerAuthenticationName,
               ),
             ],
           ),
@@ -514,7 +521,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PreFilter,
                 r'value',
                 r'filterObject.owner == authentication.name',
-                _$spel22,
+                _$spelFilterObjectOwnerAuthenticationName,
               ),
             ],
           ),
@@ -531,7 +538,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PostFilter,
                 r'value',
                 r'filterObject.owner == authentication.name',
-                _$spel23,
+                _$spelFilterObjectOwnerAuthenticationName,
               ),
             ],
           ),
@@ -548,7 +555,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PostFilter,
                 r'value',
                 r'filterObject.owner == authentication.name',
-                _$spel24,
+                _$spelFilterObjectOwnerAuthenticationName,
               ),
             ],
           ),
@@ -566,7 +573,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PostFilter,
                 r'value',
                 r'filterObject.value == authentication.name',
-                _$spel25,
+                _$spelFilterObjectValueAuthenticationName,
               ),
             ],
           ),
@@ -604,7 +611,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PreAuthorize,
                 r'value',
                 r'isAnonymous()',
-                _$spel26,
+                _$spelIsAnonymous,
               ),
             ],
           ),
@@ -630,7 +637,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PreAuthorize,
                 r'value',
                 r'@shop.isOpen()',
-                _$spel27,
+                _$spelShopIsOpen,
               ),
             ],
           ),
@@ -645,7 +652,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PreAuthorize,
                 r'value',
                 "'not a boolean'",
-                _$spel28,
+                _$spelNotABoolean,
               ),
             ],
           ),
@@ -680,7 +687,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.AdminService>(
           r'status',
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke29,
+          invoke: _$invoke26,
           annotations: [_i9.PreAuthorize(r'permitAll')],
         ),
       ],
@@ -689,20 +696,20 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'report',
-            _$target30,
+            _$target27,
             returnType: r'String',
             expressions: [
               _i1.CompiledExpression(
                 _i9.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
-                _$spel31,
+                _$spelHasRoleAdmin,
               ),
             ],
           ),
           _i1.MethodSignature.of(
             r'status',
-            _$target30,
+            _$target27,
             returnType: r'String',
             annotations: [_i9.PreAuthorize(r'permitAll')],
             annotationTypes: [r'PreAuthorize'],
@@ -728,7 +735,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke32,
+          invoke: _$invoke29,
           annotations: [
             _i9.PreAuthorize("hasRole('ADMIN')"),
             _i10.Cacheable(r'reports'),
@@ -740,7 +747,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'report',
-            _$target33,
+            _$target30,
             returnType: r'String',
             parameterTypes: [r'String'],
             parameterNames: [r'id'],
@@ -754,13 +761,13 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
-                _$spel34,
+                _$spelHasRoleAdmin,
               ),
             ],
           ),
           _i1.MethodSignature.of(
             r'own',
-            _$target33,
+            _$target30,
             returnType: r'String',
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
@@ -774,25 +781,25 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'runs',
-            _$target33,
+            _$target30,
             kind: _i1.MemberKind.getter,
             returnType: r'int',
           ),
           _i1.MethodSignature.of(
             r'ownRuns',
-            _$target33,
+            _$target30,
             kind: _i1.MemberKind.getter,
             returnType: r'int',
           ),
           _i1.MethodSignature.of(
             r'runs',
-            _$target33,
+            _$target30,
             kind: _i1.MemberKind.setter,
             returnType: r'int',
           ),
           _i1.MethodSignature.of(
             r'ownRuns',
-            _$target33,
+            _$target30,
             kind: _i1.MemberKind.setter,
             returnType: r'int',
           ),
@@ -808,16 +815,16 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
       annotations: const [_i1.Component(r'shop'), _i1.Introspected()],
       aopProxy: _i1.AopProxyFactory(
         signatures: const [
-          _i1.MethodSignature.of(r'isOpen', _$target35, returnType: r'bool'),
+          _i1.MethodSignature.of(r'isOpen', _$target31, returnType: r'bool'),
           _i1.MethodSignature.of(
             r'open',
-            _$target35,
+            _$target31,
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'open',
-            _$target35,
+            _$target31,
             kind: _i1.MemberKind.setter,
             returnType: r'bool',
           ),
@@ -836,7 +843,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'hasPermission',
-            _$target36,
+            _$target32,
             declaringType: r'PermissionEvaluator',
             declaringTypes: [r'OrderPermissions', r'PermissionEvaluator'],
             returnType: r'bool',
@@ -849,7 +856,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'hasPermissionById',
-            _$target36,
+            _$target32,
             declaringType: r'PermissionEvaluator',
             declaringTypes: [r'OrderPermissions', r'PermissionEvaluator'],
             returnType: r'bool',
@@ -898,7 +905,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'getReachableGrantedAuthorities',
-            _$target37,
+            _$target33,
             declaringType: r'RoleHierarchy',
             returnType: r'List',
             parameterTypes: [r'Iterable'],
@@ -928,7 +935,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<String>(),
           isFuture: true,
-          invoke: _$invoke38,
+          invoke: _$invoke34,
           annotations: [
             _i9.PreAuthorize("hasRole('ADMIN')"),
             _i1.Retryable(delay: Duration(milliseconds: 1)),
@@ -946,7 +953,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<String>(),
           isFuture: true,
-          invoke: _$invoke39,
+          invoke: _$invoke35,
           annotations: [
             _i9.PostAuthorize(r'returnObject == authentication.name'),
             _i1.Retryable(delay: Duration(milliseconds: 1)),
@@ -958,7 +965,7 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'cancel',
-            _$target40,
+            _$target36,
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'id'],
@@ -972,13 +979,13 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
-                _$spel41,
+                _$spelHasRoleAdmin,
               ),
             ],
           ),
           _i1.MethodSignature.of(
             r'owner',
-            _$target40,
+            _$target36,
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'id'],
@@ -992,13 +999,13 @@ _i1.BeanModule get $securityTestBeans => _i1.BeanModule(
                 _i9.PostAuthorize,
                 r'value',
                 r'returnObject == authentication.name',
-                _$spel42,
+                _$spelReturnObjectAuthenticationName,
               ),
             ],
           ),
           _i1.MethodSignature.of(
             r'calls',
-            _$target40,
+            _$target36,
             kind: _i1.MemberKind.getter,
             returnType: r'List',
           ),

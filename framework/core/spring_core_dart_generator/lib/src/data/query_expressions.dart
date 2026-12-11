@@ -21,7 +21,7 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:code_builder/code_builder.dart'
-    show Expression, literalNum, literalString, refer;
+    show Expression, literalNum, literalString, literalTrue, refer;
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_declarations.dart';
@@ -128,8 +128,15 @@ SpelCompilation compileQueryExpression(
       otherExtensions: added.undeclaredNames,
       addedVariables: added.variables,
       addedNames: added.names,
-      addedGivers: added.givers,
       addedMember: added.members.isEmpty ? null : added.addsMember,
+      untypedProperty: (target, name, nullSafe) => input
+          .property('property')
+          .call(
+            [target, literalString(name, raw: true)],
+            {
+              if (nullSafe) 'nullSafe': literalTrue,
+            },
+          ),
     ),
   );
 }

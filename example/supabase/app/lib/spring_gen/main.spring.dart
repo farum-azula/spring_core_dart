@@ -108,7 +108,7 @@ class _$AvatarsImpl implements _i6.Avatars {
               _i8.Upload,
               r'path',
               r'authentication.name',
-              _$spel0,
+              _$spelAuthenticationName,
             ),
           ],
           call: (target, arguments) =>
@@ -126,7 +126,7 @@ class _$AvatarsImpl implements _i6.Avatars {
               _i8.Download,
               r'path',
               r'authentication.name',
-              _$spel1,
+              _$spelAuthenticationName,
             ),
           ],
           call: (target, arguments) => (target as _i6.Avatars).mine(),
@@ -196,11 +196,9 @@ class _$TodosImpl extends _i13.SimpleRepository<_i14.Todo, int>
       this.operations.watch(_watchByListIdOrderByIdAsc, [listId]);
 }
 
-Object? _$spel0(_i7.SpelInput input) =>
+Object? _$spelAuthenticationName(_i7.SpelInput input) =>
     (input.root as _i15.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel1(_i7.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).authentication!.name;
-const _$knownAdvisors2 = {
+const _$knownAdvisors1 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
@@ -234,7 +232,7 @@ _i7.BeanModule get $application => _i7.BeanModule(
       ),
       annotations: const [_i16.EdgeFunctions()],
       aopProxy: const _i7.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors1,
       ),
     ),
     _i7.BeanDefinition<_i6.Avatars>(
@@ -244,7 +242,7 @@ _i7.BeanModule get $application => _i7.BeanModule(
       create: (r) => _$AvatarsImpl.$create(r),
       annotations: const [_i8.StorageBucket(r'avatars')],
       aopProxy: const _i7.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors1,
       ),
     ),
     _i7.BeanDefinition<_i6.AvatarPainter>(
@@ -253,7 +251,7 @@ _i7.BeanModule get $application => _i7.BeanModule(
       create: (r) => _i6.AvatarPainter(),
       annotations: const [_i7.Component()],
       aopProxy: const _i7.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors1,
       ),
     ),
     _i7.BeanDefinition<_i14.Todos>(
@@ -270,7 +268,7 @@ _i7.BeanModule get $application => _i7.BeanModule(
       ],
       create: (r) => _$TodosImpl.$create(r),
       aopProxy: const _i7.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors1,
       ),
     ),
     _i7.BeanDefinition<_i17.TodoProperties>(
@@ -279,7 +277,7 @@ _i7.BeanModule get $application => _i7.BeanModule(
       create: (r) => _i17.TodoProperties(),
       annotations: const [_i7.ConfigurationProperties(r'todos')],
       aopProxy: const _i7.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors1,
       ),
     ),
     _i7.BeanDefinition<_i18.SpringWidgetBindings>(

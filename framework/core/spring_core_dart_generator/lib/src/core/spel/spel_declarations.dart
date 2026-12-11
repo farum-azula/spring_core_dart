@@ -21,6 +21,7 @@ import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
+import 'package:spring_core_dart_generator/src/core/spel/extension_code_names.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
 
 const TypeChecker _spelAttribute = TypeChecker.typeNamedLiterally(
@@ -445,9 +446,102 @@ InterfaceType? extensionRootType(InterfaceElement element) {
   return type is InterfaceType && !type.isDartCoreObject ? type : null;
 }
 
+/// The names the declared type of the `rootObject` of the extension class
+/// [element] shows: those its `@SpelMembers` lets expressions use, else
+/// its public members; `null` when the type is `Object` or unknown.
+Set<String>? extensionRootNames(InterfaceElement element) {
+  final root = extensionRootType(element);
+  if (root == null) {
+    return null;
+  }
+  final policy = [
+    root,
+    ...root.allSupertypes,
+  ].map((type) => SpelMemberPolicy.on(type.element)).nonNulls.firstOrNull;
+  return policy?.names ??
+      {
+        for (final member in [
+          ...root.element.getters,
+          ...root.element.methods,
+          for (final supertype in root.allSupertypes)
+            if (!supertype.isDartCoreObject) ...[
+              ...supertype.element.getters,
+              ...supertype.element.methods,
+            ],
+        ])
+          if (member.isPublic && !member.isStatic) ?member.name,
+      };
+}
+
+/// The problems of the `@SpelContributes` of the extension class
+/// [element]: each name or variable it declares that its code clearly does
+/// not give. A name is clear when the code shows everything that could give
+/// one (a literal id, literal properties and functions, a root object of a
+/// class the build reads or a map literal, and no `customize` that could
+/// read more of the root object); a variable when the functions are
+/// literal and no `customize` may set one. Empty without the annotation.
+List<String> undeclaredSpelContributions(InterfaceElement element) {
+  final annotation = spelContributesOf(element);
+  if (annotation == null) {
+    return const [];
+  }
+  final code = ExtensionCodeNames.of(element);
+  final rootNames = extensionRootNames(element);
+  final reader = ConstantReader(annotation);
+  Set<String> strings(String field) => {
+    for (final name
+        in reader.peek(field)?.objectValue.toSetValue() ?? const <DartObject>{})
+      ?name.toStringValue(),
+  };
+  final problems = <String>[];
+  final properties = code.properties;
+  final functions = code.functions;
+  final id = code.id;
+  final rootShown =
+      !code.overridesRoot ||
+      code.rootKeys != null ||
+      (rootNames != null && !code.customizes);
+  if (id != null && properties != null && functions != null && rootShown) {
+    final given = {
+      id,
+      ...properties,
+      ...functions,
+      ...?code.rootKeys,
+      ...?rootNames,
+    };
+    final missing = [
+      for (final name in strings('names'))
+        if (!given.contains(name)) name,
+    ];
+    if (missing.isNotEmpty) {
+      problems.add(
+        '@SpelContributes on ${element.name} declares names its code does '
+        'not give: ${missing.join(', ')}. Its code gives '
+        '${(given.toList()..sort()).join(', ')}. Take them out of the '
+        'declaration, or give them.',
+      );
+    }
+  }
+  if (functions != null && !code.customizes) {
+    final missing = [
+      for (final name in strings('variables'))
+        if (!functions.contains(name)) '#$name',
+    ];
+    if (missing.isNotEmpty) {
+      problems.add(
+        '@SpelContributes on ${element.name} declares variables its code '
+        'does not set: ${missing.join(', ')}. Its functions are its only '
+        'variables, as it does not override customize. Take them out of the '
+        'declaration, or give them.',
+      );
+    }
+  }
+  return problems;
+}
+
 /// The names beans add to expressions at run time, as their root objects'
-/// declared types show and their classes' `@SpelContributes` say: those
-/// expressions are left to the interpreter.
+/// declared types show, their code shows and their classes'
+/// `@SpelContributes` say: those expressions are left to the interpreter.
 final class SpelContributions {
   /// What the beans add; [undeclared] when one may add names, members and
   /// variables the build cannot see, [undeclaredNames] bare names only.
@@ -511,20 +605,39 @@ final class SpelContributions {
       members.isEmpty;
 
   /// Adds what [element], the class of the bean [bean] that adds names,
-  /// gives: the names the declared type of its `rootObject` shows, and what
-  /// it declares with `@SpelContributes`. Without the declaration, an
-  /// extension that overrides `customize` makes [undeclared] `true`, one
-  /// that overrides its properties or functions, or gives a root object of
-  /// type `Object`, [undeclaredNames].
+  /// gives: the names the declared type of its `rootObject` shows, those
+  /// its code shows ([ExtensionCodeNames]: the literal of its
+  /// `extensionId`, the literal keys of what its `properties`, `functions`
+  /// and `rootObject` return) and what it declares with `@SpelContributes`.
+  /// What neither the code nor the declaration shows may be anything: an
+  /// extension that overrides `customize` makes [undeclared] `true`; one
+  /// whose properties, functions or root object of type `Object` are not
+  /// literals, [undeclaredNames].
   void addClass(InterfaceElement? element, {String bean = ''}) {
     if (element == null) {
       undeclared = true;
       return;
     }
     _addRootNames(element, bean);
+    final code = ExtensionCodeNames.of(element);
+    for (final name in [
+      ?code.id,
+      ...?code.properties,
+      ...?code.functions,
+      ...?code.rootKeys,
+    ]) {
+      _give(name, element, bean);
+    }
     final annotation = spelContributesOf(element);
     if (annotation == null) {
-      _addUnseenNames(element);
+      if (code.customizes) {
+        undeclared = true;
+      }
+      if (code.properties == null ||
+          code.functions == null ||
+          (code.rootKeys == null && extensionRootType(element) == null)) {
+        undeclaredNames = true;
+      }
       return;
     }
     final reader = ConstantReader(annotation);
@@ -548,55 +661,8 @@ final class SpelContributions {
   // shows: those its `@SpelMembers` lets expressions use, else its public
   // members.
   void _addRootNames(InterfaceElement element, String bean) {
-    final root = extensionRootType(element);
-    if (root == null) {
-      return;
-    }
-    final policy = [
-      root,
-      ...root.allSupertypes,
-    ].map((type) => SpelMemberPolicy.on(type.element)).nonNulls.firstOrNull;
-    final shown =
-        policy?.names ??
-        {
-          for (final member in [
-            ...root.element.getters,
-            ...root.element.methods,
-            for (final supertype in root.allSupertypes)
-              if (!supertype.isDartCoreObject) ...[
-                ...supertype.element.getters,
-                ...supertype.element.methods,
-              ],
-          ])
-            if (member.isPublic && !member.isStatic) ?member.name,
-        };
-    for (final name in shown) {
+    for (final name in extensionRootNames(element) ?? const <String>{}) {
       _give(name, element, bean);
-    }
-  }
-
-  // What the undeclared extension class [element] may give that the build
-  // cannot see: anything, through its customize; bare names, through its
-  // properties, functions or a root object of type `Object`.
-  void _addUnseenNames(InterfaceElement element) {
-    final library = element.library;
-    final type = element.thisType;
-    bool overrides(String name, {bool method = false}) {
-      final member = method
-          ? type.lookUpMethod(name, library)
-          : type.lookUpGetter(name, library);
-      final owner = member?.enclosingElement;
-      return owner is InterfaceElement &&
-          !_evaluationContextExtension.isExactly(owner);
-    }
-
-    if (overrides('customize', method: true)) {
-      undeclared = true;
-    }
-    if (overrides('properties') ||
-        overrides('functions') ||
-        (extensionRootType(element) == null && overrides('rootObject'))) {
-      undeclaredNames = true;
     }
   }
 

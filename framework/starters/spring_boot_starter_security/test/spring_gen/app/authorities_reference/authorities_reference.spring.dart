@@ -171,27 +171,27 @@ const _$target31 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel32(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityBooksWrite(_i1.SpelInput input) =>
     (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
       'books:write',
     );
-Object? _$spel33(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityBooksRead(_i1.SpelInput input) =>
     (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
       'books:read',
     );
-Object? _$spel34(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel35(_i1.SpelInput input) =>
+Object? _$spelHasRoleRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ROLE_ADMIN');
-Object? _$spel36(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityFactorPassword(_i1.SpelInput input) =>
     (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
       'FACTOR_PASSWORD',
     );
-Object? _$spel37(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityScopeRead(_i1.SpelInput input) =>
     (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
       'SCOPE_read',
     );
-Object? _$spel38(_i1.SpelInput input) => null;
+Object? _$spelNull(_i1.SpelInput input) => null;
 Object? _$invoke39(_i12.RefDesk bean, List<Object?> arguments) => bean.purge();
 Object? _$invoke40(_i12.RefDesk bean, List<Object?> arguments) => bean.status();
 Object? _$invoke41(_i12.RefDesk bean, List<Object?> arguments) => bean.burn();
@@ -224,12 +224,6 @@ const _$target50 = _i1.AopTarget(
   annotations: [_i1.Service(), _i16.PreAuthorize("hasRole('ADMIN')")],
   annotationTypes: [r'Service', r'PreAuthorize'],
 );
-Object? _$spel51(_i1.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel52(_i1.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel53(_i1.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/app/authorities_reference`.
 _i1.BeanModule
@@ -820,7 +814,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               "hasAuthority('books:write')",
-              _$spel32,
+              _$spelHasAuthorityBooksWrite,
             ),
           ],
         ),
@@ -844,7 +838,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               "hasAuthority('books:read')",
-              _$spel33,
+              _$spelHasAuthorityBooksRead,
             ),
           ],
         ),
@@ -859,7 +853,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel34,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -908,7 +902,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               "hasRole('ROLE_ADMIN')",
-              _$spel35,
+              _$spelHasRoleRoleAdmin,
             ),
           ],
         ),
@@ -923,7 +917,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               "hasAuthority('FACTOR_PASSWORD')",
-              _$spel36,
+              _$spelHasAuthorityFactorPassword,
             ),
           ],
         ),
@@ -938,7 +932,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               "hasAuthority('SCOPE_read')",
-              _$spel37,
+              _$spelHasAuthorityScopeRead,
             ),
           ],
         ),
@@ -960,7 +954,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               r'null',
-              _$spel38,
+              _$spelNull,
             ),
           ],
         ),
@@ -1141,7 +1135,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel51,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -1156,7 +1150,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel52,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -1169,7 +1163,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
               _i16.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel53,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),

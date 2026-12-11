@@ -542,12 +542,42 @@ class _$GuardsProxy with _i1.AdvisedWrapper implements _i2.Guards {
     );
   }
 
+  /// principalName: no advice of its own found by the build
+  @override
+  void principalName(String owner) {
+    this.aopInvoker.invoke(
+      proxy: this,
+      target: this._target,
+      methodIndex: 12,
+      arguments: [owner],
+      original: (args) {
+        this._target.principalName((args[0] as String));
+        return null;
+      },
+    );
+  }
+
+  /// nullablePrincipalName: no advice of its own found by the build
+  @override
+  void nullablePrincipalName(String? owner) {
+    this.aopInvoker.invoke(
+      proxy: this,
+      target: this._target,
+      methodIndex: 13,
+      arguments: [owner],
+      original: (args) {
+        this._target.nullablePrincipalName((args[0] as String?));
+        return null;
+      },
+    );
+  }
+
   /// echo: no advice of its own found by the build
   @override
   String echo(String owner) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 12,
+    methodIndex: 14,
     arguments: [owner],
     original: (args) => this._target.echo((args[0] as String)),
   ) as String);
@@ -557,7 +587,7 @@ class _$GuardsProxy with _i1.AdvisedWrapper implements _i2.Guards {
   _i2.Item find(String owner) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 13,
+    methodIndex: 15,
     arguments: [owner],
     original: (args) => this._target.find((args[0] as String)),
   ) as _i2.Item);
@@ -567,7 +597,7 @@ class _$GuardsProxy with _i1.AdvisedWrapper implements _i2.Guards {
   String? maybe(String? value) => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 14,
+    methodIndex: 16,
     arguments: [value],
     original: (args) => this._target.maybe((args[0] as String?)),
   ) as String?);
@@ -577,7 +607,7 @@ class _$GuardsProxy with _i1.AdvisedWrapper implements _i2.Guards {
   List<_i2.Item> items() => (this.aopInvoker.invoke(
     proxy: this,
     target: this._target,
-    methodIndex: 15,
+    methodIndex: 17,
     arguments: const [],
     original: (args) => this._target.items(),
   ) as List<_i2.Item>);
@@ -588,7 +618,7 @@ class _$GuardsProxy with _i1.AdvisedWrapper implements _i2.Guards {
     this.aopInvoker.invoke(
       proxy: this,
       target: this._target,
-      methodIndex: 16,
+      methodIndex: 18,
       arguments: [items],
       original: (args) {
         this._target.keep((args[0] as List<_i2.Item>));

@@ -481,6 +481,33 @@ abstract final class SpelOperations {
       ? throw StateError('An expression cannot wait for a Future')
       : value;
 
+  /// [value] itself, unless it is a `Future` or a collection that holds
+  /// one, at any depth, which throws a [StateError].
+  ///
+  /// Compiled code compares a value whose type may hold a `Future`
+  /// (`Object`, `List<Object>`) through it: the interpreter of an advice
+  /// may refuse a `Future` among the operands of `==` (method security
+  /// does), and the advice evaluates an expression whose compiled code
+  /// failed again with its interpreter, which decides.
+  static T futureFree<T>(T value) {
+    final seen = Set<Object>.identity();
+    final pending = <Object?>[value];
+    while (pending.isNotEmpty) {
+      final next = pending.removeLast();
+      if (next is Future) {
+        throw StateError('A compared value holds a Future');
+      }
+      if (next is Iterable && seen.add(next)) {
+        pending.addAll(next);
+      } else if (next is Map && seen.add(next)) {
+        pending
+          ..addAll(next.keys)
+          ..addAll(next.values);
+      }
+    }
+    return value;
+  }
+
   // The type name of [value] for messages (`null` for `null`).
   static String _typeName(Object? value) =>
       value == null ? 'null' : '${value.runtimeType}';

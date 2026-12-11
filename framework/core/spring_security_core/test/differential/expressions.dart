@@ -159,6 +159,12 @@ class Guards {
   @PreAuthorize("#name.startsWith('a') and #name.length() > 2")
   void name(String name) {}
 
+  @PreAuthorize('principal.username == #owner')
+  void principalName(String owner) {}
+
+  @PreAuthorize('principal?.username == #owner')
+  void nullablePrincipalName(String? owner) {}
+
   @PostAuthorize('returnObject == #owner')
   String echo(String owner) => owner;
 

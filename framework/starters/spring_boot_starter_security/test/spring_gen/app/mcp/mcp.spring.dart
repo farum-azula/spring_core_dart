@@ -100,15 +100,11 @@ const _$target9 = _i1.AopTarget(
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-Object? _$spel10(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i9.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel11(_i1.SpelInput input) =>
+Object? _$spelOwnerAuthenticationName(_i1.SpelInput input) =>
     (input.arguments[0] as String) ==
     (input.root as _i9.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel12(_i1.SpelInput input) =>
-    (input.root as _i9.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel13(_i1.SpelInput input) =>
-    (input.root as _i9.MethodSecurityExpressionRoot).hasRole('ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/app/mcp`.
 _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
@@ -362,7 +358,7 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
               _i11.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel10,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -406,7 +402,7 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
               _i11.PreAuthorize,
               r'value',
               r'#owner == authentication.name',
-              _$spel11,
+              _$spelOwnerAuthenticationName,
             ),
           ],
         ),
@@ -427,7 +423,7 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
               _i11.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel12,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -445,7 +441,7 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
               _i11.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel13,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),

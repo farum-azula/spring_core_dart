@@ -12,7 +12,6 @@ library;
 
 export 'package:spring_core_dart_generator/src/core/builder/closest_name.dart'
     show closestName;
-export 'package:spring_core_dart_generator/src/core/spel/extension_name_ambiguity.dart';
 export 'package:spring_core_dart_generator/src/data/cached_caller_reads.dart';
 export 'package:spring_core_dart_generator/src/data/data_schema.dart'
     show

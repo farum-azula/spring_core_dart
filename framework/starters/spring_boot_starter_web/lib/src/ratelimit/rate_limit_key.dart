@@ -246,16 +246,27 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
     RateLimitRequest request,
   ) {
     final root = RateLimitKeyRoot(request);
+    // Made once: for the properties of a value whose type the build did not
+    // know, and for the interpreter.
+    StandardEvaluationContext? made;
+    StandardEvaluationContext context() => made ??= _context(root);
     Object? value;
     try {
-      value = compiled(SpelInput(const [], root: root, extensions: extensions));
+      value = compiled(
+        SpelInput(
+          const [],
+          root: root,
+          extensions: extensions,
+          properties: SpelInput.readingThrough(context),
+        ),
+      );
     } on Object {
-      return _interpret(key, root);
+      return _interpret(key, root, context());
     }
     return _subject(value);
   }
 
-  RateLimitSubject? _interpret(String key, RateLimitKeyRoot root) {
+  StandardEvaluationContext _context(RateLimitKeyRoot root) {
     final context = StandardEvaluationContext(root)
       ..addPropertyAccessor(_rootAccessor)
       ..addPropertyAccessor(_requestAccessor)
@@ -266,6 +277,15 @@ final class ExpressionRateLimitKeyResolver implements RateLimitKeyResolver {
       extensions,
       rootNames: RateLimitKeyRoot.names,
     );
+    return context;
+  }
+
+  RateLimitSubject? _interpret(
+    String key,
+    RateLimitKeyRoot root, [
+    StandardEvaluationContext? made,
+  ]) {
+    final context = made ?? _context(root);
     Object? value;
     try {
       value = _expression(key).getValue(context);

@@ -85,7 +85,6 @@ import 'package:spring_core_dart/expression.dart' as spel;
 // ignore: implementation_imports
 import 'package:spring_core_dart/src/expression/ast.dart' as ast;
 import 'package:spring_core_dart_generator/src/core/builder/closest_name.dart';
-import 'package:spring_core_dart_generator/src/core/spel/extension_name_ambiguity.dart';
 
 /// A value an expression reads: [type] is what the build knows of it and
 /// [read] the code that reads it in the generated code.
@@ -111,24 +110,37 @@ final class SpelBinding {
 /// An extension of what an expression sees (Spring Data's
 /// `EvaluationContextExtension`): a bare name or `method()` of the
 /// expression that is one of [members] or [interpreted] is a member of the
-/// extension's [root] object, and its [id] reaches it alone
-/// (`security.principal`). Extensions are asked before the members of the
-/// expression's root.
+/// extension's root object, of type [rootType], and its [id] reaches it
+/// alone (`security.principal`). Extensions are asked before the members
+/// of the expression's root.
+///
+/// The build cannot know the order of the beans, which decides what
+/// extension answers a name several give; [readRoot] writes the code that
+/// reads the root object for one member, which checks at run time that
+/// the lookup reads the member there (else it throws, and the interpreter
+/// answers).
 ///
 /// ```dart
 /// // `principal` and `hasRole('ADMIN')` of Spring Security's extension.
 /// SpelExtension(
 ///   'security',
-///   SpelBinding(rootType, refer('context').property('security')),
+///   rootType,
+///   (member) => refer('input')
+///       .property('extensionFor')
+///       .call([literalString(member.name), literalString('security')])
+///       .property('rootObject')
+///       .asA(refer('MethodSecurityExpressionRoot')),
 ///   members: {'principal', 'hasRole'},
 ///   interpreted: {'hasAnyRole'},
 /// );
 /// ```
 final class SpelExtension {
-  /// The extension [id], whose [root] has [members] and [interpreted].
+  /// The extension [id], whose root object of type [rootType] has
+  /// [members] and [interpreted], read by [readRoot].
   const SpelExtension(
     this.id,
-    this.root, {
+    this.rootType,
+    this.readRoot, {
     this.members = const {},
     this.interpreted = const {},
   });
@@ -136,18 +148,27 @@ final class SpelExtension {
   /// The name that reaches this extension alone.
   final String id;
 
-  /// The root object of the extension: its static type, and the code that
-  /// reads it, once for each reference.
-  final SpelBinding root;
+  /// The static type of the extension's root object.
+  final DartType rootType;
 
-  /// The names of the members of [root] (properties and methods) that an
-  /// expression may use, compiled through its static type.
+  /// The code that reads the root object, as [rootType], for one reference
+  /// to its [SpelExtensionMember].
+  final Expression Function(SpelExtensionMember member) readRoot;
+
+  /// The names of the members of the root object (properties and methods)
+  /// that an expression may use, compiled through its static type.
   final Set<String> members;
 
   /// The names the interpreter gives the root that the build leaves to it
   /// (a function of any number of arguments).
   final Set<String> interpreted;
 }
+
+/// The member of an extension's root object one reference of an expression
+/// reads: `name`, a method taking `arguments` arguments when that is not
+/// null, reached through the extension's id when `qualified`
+/// (`security.principal`), else a bare name of the expression.
+typedef SpelExtensionMember = ({String name, int? arguments, bool qualified});
 
 /// What an expression can see: its `#variables`, `#root`, beans and the
 /// library whose members it may use.
@@ -177,8 +198,8 @@ final class SpelScope {
     this.open = false,
     this.addedVariables = const {},
     this.addedNames = const {},
-    this.addedGivers = const {},
     this.addedMember,
+    this.untypedProperty,
   });
 
   /// The library the generated code lives in: it decides which members are
@@ -248,15 +269,17 @@ final class SpelScope {
   /// interpreter, also when the root has a member of that name.
   final Set<String> addedNames;
 
-  /// The beans that add each of [addedNames], as messages name them: a
-  /// bare name that two of them add, or one of them and one of
-  /// [extensions], is a problem, as the run time refuses it. One bean is
-  /// assumed for a name it has no entry for.
-  final Map<String, List<String>> addedGivers;
-
   /// Whether the run time may add the member `name` to a value of `type`:
   /// such a member is left to the interpreter.
   final bool Function(InterfaceType type, String name)? addedMember;
+
+  /// The code that reads the property `name` of `target`, a value of type
+  /// `Object` or `dynamic` (`principal.username`), at run time as the
+  /// advice's interpreter reads it (`input.property(target, 'username')`,
+  /// which throws, so that the interpreter answers, when nothing reads
+  /// it). Without it such a property is left to the interpreter.
+  final Expression Function(Expression target, String name, bool nullSafe)?
+  untypedProperty;
 }
 
 /// The members a class lets expressions use: [compiled] through the class,
@@ -644,6 +667,11 @@ final class _Compiler {
       if (value == null) {
         return null;
       }
+      if (value.extension != null &&
+          child is! ast.PropertyOrFieldReference &&
+          child is! ast.MethodReference) {
+        return _unsupported(child.start, "'${value.extension!.id}' as a value");
+      }
       value = _compile(child, scoped.withActive(value));
     }
     return value;
@@ -651,20 +679,20 @@ final class _Compiler {
 
   // `security` of `security.principal`: the extension of that id, whose
   // members the next step reads. Not as a value of its own: the interpreter
-  // gives an object of its own for it.
+  // gives an object of its own for it. An id comes before every property
+  // of that name, as in Spring Data.
   _Value? _extensionNamed(ast.SpelNode node, _Context context) {
     if (node is! ast.PropertyOrFieldReference ||
         node.nullSafe ||
-        !identical(context.active, context.root) ||
-        // A name more than one extension gives: the property's problem.
-        _ambiguity(node.name, method: false) != null) {
+        !identical(context.active, context.root)) {
       return null;
     }
     for (final extension in scope.extensions) {
       if (extension.id == node.name) {
         nodes++;
+        // Never written: the next step reads a member of the extension.
         return _Value(
-          extension.root.read,
+          literalNull,
           provider.objectType,
           _pPostfix,
           false,
@@ -688,36 +716,9 @@ final class _Compiler {
     ],
   };
 
-  // The problem of the bare name [name] when more than one extension gives
-  // it: one of the scope's extensions (by a member, or, for a property, by
-  // its id) and the beans that add it. The run time refuses such a name
-  // too: which extension an expression reads must not depend on the order
-  // of the beans. Null when one gives it, or none.
-  //
-  // A bean's id is no name the build knows: the expression reaches the
-  // bean's extension by it once the extension's `@SpelContributes` lists
-  // it among its names.
-  String? _ambiguity(String name, {required bool method}) {
-    final ids = [
-      for (final extension in scope.extensions)
-        if ((!method && extension.id == name) ||
-            extension.members.contains(name) ||
-            extension.interpreted.contains(name))
-          extension.id,
-    ];
-    final beans = scope.addedNames.contains(name)
-        ? scope.addedGivers[name] ?? const ['a bean']
-        : const <String>[];
-    return extensionNameAmbiguity(
-      name,
-      ids: ids,
-      beans: beans,
-      method: method,
-    );
-  }
-
   // The extension that gives the bare name [name], with whether the build
-  // compiles it; null when none does.
+  // compiles it; null when none does. Of two that give it, the code reads
+  // the first, and checks at run time that the lookup reads it there.
   (SpelExtension, bool)? _extensionWith(String name) {
     for (final extension in scope.extensions) {
       if (extension.members.contains(name)) {
@@ -749,7 +750,7 @@ final class _Compiler {
       method ? 'methods' : 'properties',
       [
         ..._memberNames(type, properties: !method, methods: method),
-        if (atRoot) ..._extensionNames,
+        if (atRoot) ...{..._extensionNames, ...scope.addedNames},
       ],
     );
   }
@@ -766,7 +767,10 @@ final class _Compiler {
     final name = node.name;
     if (target.extension case final extension?) {
       if (extension.members.contains(name)) {
-        return _property(node, context.withActive(_extensionRoot(extension)));
+        return _property(
+          node,
+          context.withActive(_extensionRoot(extension, name, qualified: true)),
+        );
       }
       if (extension.interpreted.contains(name)) {
         return _unsupported(node.start, "'${extension.id}.$name'");
@@ -783,9 +787,6 @@ final class _Compiler {
     }
     final atRoot = identical(target, context.root);
     if (atRoot) {
-      if (_ambiguity(name, method: false) case final problem?) {
-        return _problem(node.start, problem);
-      }
       if (scope.addedNames.contains(name)) {
         return _unsupported(node.start, "'$name', which a bean gives");
       }
@@ -798,7 +799,10 @@ final class _Compiler {
       }
       if (_extensionWith(name) case (final extension, final compiled)) {
         return compiled
-            ? _property(node, context.withActive(_extensionRoot(extension)))
+            ? _property(
+                node,
+                context.withActive(_extensionRoot(extension, name)),
+              )
             : _unsupported(node.start, "'$name' of '${extension.id}'");
       }
       // No extension the build knows has it: the interpreter's, when
@@ -815,6 +819,18 @@ final class _Compiler {
       return _unsupported(
         node.start,
         "property '${node.name}' of @environment",
+      );
+    }
+    if (scope.untypedProperty case final read?
+        when target.type is DynamicType ||
+            (target.type is InterfaceType &&
+                (target.type as InterfaceType).isDartCoreObject)) {
+      // Its class is known at run time only: read as the interpreter
+      // reads it, through the advice's property accessors.
+      final type = _nullable(provider.objectType);
+      return _Value(
+        _synchronous(read(_receiverCode(target), name, node.nullSafe), type),
+        type,
       );
     }
     final receiver = _receiver(
@@ -956,7 +972,17 @@ final class _Compiler {
 
     if (target.extension case final extension?) {
       if (extension.members.contains(name)) {
-        return _method(node, context.withActive(_extensionRoot(extension)));
+        return _method(
+          node,
+          context.withActive(
+            _extensionRoot(
+              extension,
+              name,
+              arguments: node.arguments.length,
+              qualified: true,
+            ),
+          ),
+        );
       }
       if (extension.interpreted.contains(name)) {
         return interpreted("'${extension.id}.$name(...)'");
@@ -973,18 +999,21 @@ final class _Compiler {
     }
     final atRoot = identical(target, context.root);
     if (atRoot) {
-      if (_ambiguity(name, method: true) case final problem?) {
-        for (final argument in node.arguments) {
-          _compile(argument, inner);
-        }
-        return _problem(node.start, problem);
-      }
       if (scope.addedNames.contains(name)) {
         return interpreted("'$name(...)', which a bean gives");
       }
       if (_extensionWith(name) case (final extension, final compiled)) {
         return compiled
-            ? _method(node, context.withActive(_extensionRoot(extension)))
+            ? _method(
+                node,
+                context.withActive(
+                  _extensionRoot(
+                    extension,
+                    name,
+                    arguments: node.arguments.length,
+                  ),
+                ),
+              )
             : interpreted("'$name(...)' of '${extension.id}'");
       }
       if (scope.otherExtensions) {
@@ -1602,9 +1631,19 @@ final class _Compiler {
     required bool negated,
   }) {
     // An advice may refuse a Future among the operands (method security
-    // does): only the interpreter sees what the value holds.
+    // does): a value that may hold one is checked at each call, and one
+    // that does leaves the expression to the interpreter, which decides.
     if (_mayHoldFuture(left.type) || _mayHoldFuture(right.type)) {
-      return _unsupported(node.start, '== on a value that may hold a Future');
+      Expression checked(_Value value) => _mayHoldFuture(value.type)
+          ? _ops.property('futureFree').call([value.code])
+          : value.code;
+      final call = _ops.property('equals').call([
+        checked(left),
+        checked(right),
+      ]);
+      return negated
+          ? _Value(call.negate(), provider.boolType, _pUnary)
+          : _Value(call, provider.boolType);
     }
     final l = _equalityKind(left.type);
     final r = _equalityKind(right.type);
@@ -1942,10 +1981,26 @@ final class _Compiler {
   _Value _bound(SpelBinding binding) =>
       _Value(binding.read, binding.type, _precedenceOf(binding.read));
 
-  // The root object of [extension], whose members a name of it reads.
-  _Value _extensionRoot(SpelExtension extension) {
+  // The root object of [extension], read for its member [name] (a method
+  // taking [arguments] when not null; reached by the extension's id when
+  // [qualified]).
+  _Value _extensionRoot(
+    SpelExtension extension,
+    String name, {
+    int? arguments,
+    bool qualified = false,
+  }) {
     usedExtensions.add(extension.id);
-    return _bound(extension.root);
+    return _bound(
+      SpelBinding(
+        extension.rootType,
+        extension.readRoot((
+          name: name,
+          arguments: arguments,
+          qualified: qualified,
+        )),
+      ),
+    );
   }
 
   // How tightly the code of the caller binds: names, member accesses, calls

@@ -182,14 +182,22 @@ final class CallTemplate {
           :final compiled,
           :final encoder,
         ):
-          root ??= _templates._root();
+          final callRoot = root ??= _templates._root();
+          // Made once: for the properties of a value whose type the build
+          // did not know (`principal.username`), and for the interpreter.
+          StandardEvaluationContext interpreterContext() =>
+              context ??= _templates._context(callRoot, method, arguments);
           final Object? value;
-          if (_templates._compiledValue(compiled, root, arguments) case (
-            final compiledValue,
-          )) {
+          if (_templates._compiledValue(
+                compiled,
+                callRoot,
+                arguments,
+                interpreterContext,
+              )
+              case (final compiledValue,)) {
             value = compiledValue;
           } else {
-            context ??= _templates._context(root, method, arguments);
+            final context = interpreterContext();
             try {
               value = expression.getValue(context);
             } on ExpressionException catch (error) {
@@ -389,6 +397,7 @@ final class CallTemplates {
     CompiledExpression? compiled,
     MethodSecurityExpressionRoot root,
     List<Object?> arguments,
+    StandardEvaluationContext Function() context,
   ) {
     if (compiled == null || !_parser.configuration.allowsCompiledExpressions) {
       return null;
@@ -402,6 +411,7 @@ final class CallTemplates {
             beans: security.beanFactory,
             environment: environment,
             extensions: security.extensions,
+            properties: SpelInput.readingThrough(context),
           ),
         ),
       );

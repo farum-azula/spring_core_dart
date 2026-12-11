@@ -725,7 +725,12 @@ void main() {
       final handler = MethodSecurityExpressionHandler(
         extensions: [
           _Extension((context) => context.setVariable('tenant', 'acme')),
-          _Extension((context) => context.addPropertyAccessor(_Tenant())),
+          // Of an id of its own: two of one id fail the lookup, as Spring's
+          // Duplicate key.
+          _Extension(
+            (context) => context.addPropertyAccessor(_Tenant()),
+            id: 'tenants',
+          ),
         ],
       );
       expect(
@@ -1008,12 +1013,13 @@ final class _Extension extends EvaluationContextExtension {
     this.properties = const {},
     this.functions = const {},
     this.rootObject,
-  });
+    String id = 'app',
+  }) : extensionId = id;
 
   final void Function(StandardEvaluationContext context) _customize;
 
   @override
-  String get extensionId => 'app';
+  final String extensionId;
 
   @override
   final Map<String, Object?> properties;

@@ -1,6 +1,7 @@
 // What the SpEL of annotations costs per call, through the generated
 // proxies of test/benchmark: a @Cacheable hit with a key and a condition,
-// @PreAuthorize with hasRole and with an argument compared with the user,
+// @PreAuthorize with hasRole, with an argument compared with the user and
+// with one compared with a property of the principal (an Object),
 // and, for reference, an event listener whose condition is a Dart
 // function. Not part of the tests; run with
 //   dart run benchmark/spel_benchmark.dart
@@ -75,6 +76,10 @@ Future<void> main() async {
             record(
               "@PreAuthorize('#owner == authentication.name')",
               _nanosPerCall((_) => vault.openOwn('ada')),
+            );
+            record(
+              "@PreAuthorize('principal.username == #owner')",
+              _nanosPerCall((_) => vault.openByUsername('ada')),
             );
             record(
               '@EventListener(condition: isHeavy)',

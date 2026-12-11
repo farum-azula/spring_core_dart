@@ -72,6 +72,16 @@ class _$VaultProxy with _i1.AdvisedWrapper implements _i2.Vault {
     arguments: [owner],
     original: (args) => this._target.openOwn((args[0] as String)),
   ) as int);
+
+  /// openByUsername: no advice of its own found by the build
+  @override
+  int openByUsername(String owner) => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 2,
+    arguments: [owner],
+    original: (args) => this._target.openByUsername((args[0] as String)),
+  ) as int);
 }
 
 /// Wraps `Dock`: each call runs the advice that matches it at run time (each

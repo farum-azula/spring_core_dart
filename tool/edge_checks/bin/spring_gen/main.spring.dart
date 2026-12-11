@@ -174,7 +174,7 @@ const _$target31 = _i2.AopTarget(
   annotations: [_i2.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel32(_i2.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i2.SpelInput input) =>
     (input.root as _i7.MethodSecurityExpressionRoot).hasRole('ADMIN');
 
 /// Beans found by `@ComponentScan` in `lib/ and bin/`.
@@ -655,7 +655,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
                 _i7.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
-                _$spel32,
+                _$spelHasRoleAdmin,
               ),
             ],
           ),

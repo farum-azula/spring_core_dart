@@ -8,11 +8,17 @@
 // package that gives it. The names of the application's other extensions
 // are left to the interpreter (`SpelContributions`).
 //
+// Which extension answers a name several give depends on the order of the
+// beans, which the build does not know: the compiled code reads the root
+// object through `SpelInput.extensionFor`, which throws, so that the
+// interpreter answers, when Spring Data's lookup may read the name
+// elsewhere.
+//
 // ```dart
 // // @Query('select * from notes where owner = :#{authentication?.name}')
 // expressions: [
 //   (input) =>
-//       (input.extension('security').rootObject
+//       (input.extensionFor('authentication', 'security').rootObject
 //               as MethodSecurityExpressionRoot)
 //           .authentication
 //           ?.name,
@@ -23,7 +29,8 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:build/build.dart';
-import 'package:code_builder/code_builder.dart' show Expression, literalString;
+import 'package:code_builder/code_builder.dart'
+    show Expression, literalNum, literalString, literalTrue;
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_declarations.dart';
 import 'package:spring_core_dart_generator/src/data/query_extension_descriptions.dart';
@@ -114,7 +121,8 @@ final class QueryExtensions {
 
   /// The extensions as the SpEL compiler sees them: [input] is the
   /// `SpelInput` of the call, and [cast] writes the root object as its
-  /// class.
+  /// class. The root object of each member is read through
+  /// `input.extensionFor(name, id)`, which checks Spring Data's order.
   List<SpelExtension> spel(
     Expression input,
     Expression Function(Expression value, DartType type) cast,
@@ -122,15 +130,23 @@ final class QueryExtensions {
     for (final extension in known)
       SpelExtension(
         extension.description.id,
-        SpelBinding(
+        extension.rootType,
+        (member) => cast(
+          input
+              .property('extensionFor')
+              .call(
+                [
+                  literalString(member.name, raw: true),
+                  literalString(extension.description.id, raw: true),
+                ],
+                {
+                  if (member.arguments case final arguments?)
+                    'arguments': literalNum(arguments),
+                  if (member.qualified) 'qualified': literalTrue,
+                },
+              )
+              .property('rootObject'),
           extension.rootType,
-          cast(
-            input
-                .property('extension')
-                .call([literalString(extension.description.id, raw: true)])
-                .property('rootObject'),
-            extension.rootType,
-          ),
         ),
         members: extension.members,
         interpreted: extension.interpreted,

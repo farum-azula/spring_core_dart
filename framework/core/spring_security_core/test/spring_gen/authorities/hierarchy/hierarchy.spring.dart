@@ -66,33 +66,33 @@ const _$target17 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel18(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityBooksWrite(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasAuthority(
       'books:write',
     );
-Object? _$spel19(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityBooksRead(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasAuthority('books:read');
-Object? _$spel20(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel21(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityBooksReadAndShelf(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasAuthority(
       'books:read',
     ) &&
     (input.arguments[0] as String) == 'public';
-Object? _$spel22(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdminOrOwnerAuthentication(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
     (input.arguments[0] as String) ==
         (input.root as _i6.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel23(_i1.SpelInput input) =>
+Object? _$spelHasRoleRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ROLE_ADMIN');
-Object? _$spel24(_i1.SpelInput input) =>
+Object? _$spelHasRoleRoleRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ROLE_ROLE_ADMIN');
-Object? _$spel25(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityFactorPassword(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasAuthority(
       'FACTOR_PASSWORD',
     );
-Object? _$spel26(_i1.SpelInput input) => 'granted';
-Object? _$spel27(_i1.SpelInput input) => null;
+Object? _$spelGranted(_i1.SpelInput input) => 'granted';
+Object? _$spelNull(_i1.SpelInput input) => null;
 Object? _$invoke28(_i2.Desk bean, List<Object?> arguments) => bean.purge();
 Object? _$invoke29(_i2.Desk bean, List<Object?> arguments) => bean.status();
 Object? _$invoke30(_i2.Desk bean, List<Object?> arguments) => bean.burn();
@@ -123,19 +123,13 @@ const _$target39 = _i1.AopTarget(
   annotations: [_i1.Service(), _i7.PreAuthorize("hasRole('ADMIN')")],
   annotationTypes: [r'Service', r'PreAuthorize'],
 );
-Object? _$spel40(_i1.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel41(_i1.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel42(_i1.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ADMIN');
-const _$target43 = _i1.AopTarget(
+const _$target40 = _i1.AopTarget(
   r'Archive',
   types: [r'Archive', r'GuardedBase'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-const _$target44 = _i1.AopTarget(
+const _$target41 = _i1.AopTarget(
   r'RoleHierarchyImpl',
   types: [r'RoleHierarchyImpl', r'RoleHierarchy'],
 );
@@ -294,7 +288,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasAuthority('books:write')",
-              _$spel18,
+              _$spelHasAuthorityBooksWrite,
             ),
           ],
         ),
@@ -318,7 +312,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasAuthority('books:read')",
-              _$spel19,
+              _$spelHasAuthorityBooksRead,
             ),
           ],
         ),
@@ -333,7 +327,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel20,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -388,7 +382,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasAuthority('books:read') and #shelf == 'public'",
-              _$spel21,
+              _$spelHasAuthorityBooksReadAndShelf,
             ),
           ],
         ),
@@ -409,7 +403,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('ADMIN') or #owner == authentication.name",
-              _$spel22,
+              _$spelHasRoleAdminOrOwnerAuthentication,
             ),
           ],
         ),
@@ -424,7 +418,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('ROLE_ADMIN')",
-              _$spel23,
+              _$spelHasRoleRoleAdmin,
             ),
           ],
         ),
@@ -439,7 +433,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('ROLE_ROLE_ADMIN')",
-              _$spel24,
+              _$spelHasRoleRoleRoleAdmin,
             ),
           ],
         ),
@@ -461,7 +455,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasAuthority('FACTOR_PASSWORD')",
-              _$spel25,
+              _$spelHasAuthorityFactorPassword,
             ),
           ],
         ),
@@ -476,7 +470,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "'granted'",
-              _$spel26,
+              _$spelGranted,
             ),
           ],
         ),
@@ -491,7 +485,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               r'null',
-              _$spel27,
+              _$spelNull,
             ),
           ],
         ),
@@ -678,7 +672,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel40,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -693,7 +687,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel41,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -706,7 +700,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel42,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -724,7 +718,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
       signatures: const [
         _i1.MethodSignature.of(
           r'browse',
-          _$target43,
+          _$target40,
           returnType: r'String',
           superclassAnnotations: [
             [
@@ -734,7 +728,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
         ),
         _i1.MethodSignature.of(
           r'guarded',
-          _$target43,
+          _$target40,
           declaringType: r'GuardedBase',
           returnType: r'String',
           implementingTypes: [r'GuardedBase'],
@@ -774,7 +768,7 @@ _i1.BeanModule get $hierarchyBeans => _i1.BeanModule(r'hierarchyBeans', [
       signatures: const [
         _i1.MethodSignature.of(
           r'getReachableGrantedAuthorities',
-          _$target44,
+          _$target41,
           declaringType: r'RoleHierarchy',
           returnType: r'List',
           parameterTypes: [r'Iterable'],

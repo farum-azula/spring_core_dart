@@ -208,8 +208,10 @@ its type, `methodName` the method's name. The interceptor calls the
 compiled function instead of interpreting the text. A misspelt argument or
 member (`#book.titel`, with "did you mean 'title'?") is a build error, and
 so is `#result` where the call has not run yet, all in the build's one
-report. What the build does not compile (`T(...)`, a selection, a String
-method such as `length()`, a value of type `Object`) and an expression
+report. A property of a value the build sees as `Object` is read by its
+name through the property accessors the interpreter's context has. What
+the build does not compile (`T(...)`, a selection, a String method such
+as `length()`, a method of a value of type `Object`) and an expression
 that uses a name of an extension (below) are interpreted at each call; a
 compiled function that throws is interpreted again, and the interpreter's
 value or error is the answer.
@@ -287,7 +289,6 @@ class TenantHolder {
 }
 
 /// `tenant` in every expression.
-@SpelContributes(names: {'tenant'})
 @Component()
 class TenantExtension extends EvaluationContextExtension {
   TenantExtension(this.holder);
@@ -319,20 +320,22 @@ final interceptor = CacheInterceptor(
 ```
 
 An expression that uses a name of an extension is interpreted at each call.
-`@SpelContributes` tells the build which names are the extension's: the
-other expressions are still compiled, and a misspelt name is still a build
-error (without it, every name the build does not know is left to the
-interpreter). The names of the root (`methodName`, `method`, `args`,
+The build reads the extension's names from its code (the literal keys of
+`properties` here, and its id): the other expressions are still compiled,
+and a misspelt name is still a build error. Keys the code cannot show (read
+from the configuration) are declared with `@SpelContributes`; without it,
+every name the build does not know is left to the interpreter. The names of the root (`methodName`, `method`, `args`,
 `target`, `targetClass`, `caches`) keep their meaning whatever an extension
 gives, and an extension that declares one fails the build. The interceptor
 reads the extensions at the first expression, so the beans an extension
 needs (a cached one, say) are still advised.
 
-The extension's id, `tenancy`, is none of its names. An id `tenant` beside
-the property `tenant` would let a bare `tenant` mean the extension as well
-as the tenant, and a key that read the extension would be the same for
-every tenant: such an extension stops the start, and an expression that
-reads the name is refused.
+The extension's id, `tenancy`, is none of its names. As in Spring Data, a
+bare name that is an extension's id is the extension itself, before any
+property of that name: with an id `tenant` beside the property `tenant`, a
+key `tenant` would read the extension, the same for every tenant, and only
+`tenant.tenant` the property. Of two extensions that give a name, the one
+sorted later answers it (by `Ordered`, then the order of the beans).
 
 ## Async methods
 
@@ -1434,10 +1437,9 @@ entry 1.2 seconds later; now it is gone. So, to test expiry:
   and reports such mistakes there.
 - The expressions read the names of the `EvaluationContextExtension`
   beans (`authentication?.name`, a `tenant` of yours); in Spring only the
-  queries of Spring Data read them. A name two extensions give is refused
-  unless the expression names one by its id (`security.principal`), and so
-  is an extension's id that is also a property it gives; Spring reads the
-  extension of that id, else the first extension that has the name.
+  queries of Spring Data read them, which look a name up as here: an
+  extension's id first, then the extensions sorted by their order and
+  asked from the last.
 - A `@Cacheable` or `@CachePut` on a repository query that reads the
   current user, with a key that does not, fails the build; Spring caches
   it under the arguments, and every user gets the rows cached for the

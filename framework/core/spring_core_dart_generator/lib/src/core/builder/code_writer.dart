@@ -160,6 +160,54 @@ final class CodeWriter {
     return refer(name);
   }
 
+  /// A top-level function of the library named after [name] (`_$<name>`,
+  /// with a number when another function has that name) with [parameters],
+  /// returning [returns], whose body is the expression [body]: one for each
+  /// distinct function, so that two places of the library that need the
+  /// same code (the same compiled expression with the same types) share it.
+  /// Returns a reference to it.
+  Expression sharedTopLevelFunction(
+    String name,
+    Reference returns,
+    List<(String, Reference)> parameters,
+    Code body,
+  ) {
+    Method method(String name) => Method(
+      (m) => m
+        ..returns = returns
+        ..name = name
+        ..requiredParameters.addAll([
+          for (final (parameterName, type) in parameters)
+            Parameter(
+              (p) => p
+                ..name = parameterName
+                ..type = type,
+            ),
+        ])
+        ..lambda = true
+        ..body = body,
+    );
+    // The code with the libraries of its names: two functions that read
+    // classes of one name from two libraries differ.
+    final key = method(
+      '',
+    ).accept(DartEmitter(allocator: _QualifyingAllocator())).toString();
+    if (_sharedFunctions[key] case final known?) {
+      return known;
+    }
+    var unique = '_\$$name';
+    for (var n = 2; !_sharedNames.add(unique); n++) {
+      unique = '_\$$name$n';
+    }
+    topLevelDeclarations.add(method(unique));
+    return _sharedFunctions[key] = refer(unique);
+  }
+
+  // The functions of sharedTopLevelFunction, by their code, and the names
+  // they took.
+  final _sharedFunctions = <String, Expression>{};
+  final _sharedNames = <String>{};
+
   /// An untyped closure of [parameters] with [body] (an expression when
   /// [lambda], else a block); the parameter types are inferred from the
   /// runtime API's function types.
@@ -715,4 +763,15 @@ class _ReexportingAllocator implements Allocator {
 
   @override
   Iterable<Directive> get imports => _inner.imports;
+}
+
+// Writes each name with the library it comes from, for a key of the code.
+final class _QualifyingAllocator implements Allocator {
+  @override
+  String allocate(Reference reference) => reference.url == null
+      ? reference.symbol!
+      : '${reference.url}#${reference.symbol}';
+
+  @override
+  Iterable<Directive> get imports => const [];
 }

@@ -1,6 +1,8 @@
 import 'package:spring_core_dart/src/beans/bean_factory.dart';
 import 'package:spring_core_dart/src/core/env/property_resolver.dart';
+import 'package:spring_core_dart/src/expression/evaluation_context.dart';
 import 'package:spring_core_dart/src/expression/evaluation_context_extension.dart';
+import 'package:spring_core_dart/src/expression/extension_lookup.dart';
 import 'package:spring_core_dart/src/expression/spel_parser_configuration.dart';
 
 /// Declares that a field of an annotation holds SpEL, and what its
@@ -117,28 +119,43 @@ enum SpelForm {
 }
 
 /// Declares the names an [EvaluationContextExtension] bean adds to
-/// expressions, on the extension's class: sugar that lets the build check
-/// and compile the expressions around them.
+/// expressions that its code does not show, on the extension's class: sugar
+/// that lets the build check and compile the expressions around them.
 ///
-/// The build knows the names the declared type of the extension's
-/// `rootObject` shows (the members its class lets expressions use). This
-/// declaration adds those its `properties`, `functions` and `customize`
-/// give, and says that it gives no others. The build leaves to the
-/// interpreter every expression that uses one of the extension's names,
-/// and keeps compiling the others; a misspelled name is still a build
-/// error. Without the declaration, an extension that overrides
-/// `properties`, `functions` or `customize` may give any name, so every
-/// name the build does not know is left to the interpreter instead of
-/// being a build error. At the start, the application checks that the
-/// extension really gives the names declared here
-/// ([checkSpelContributions]).
+/// The build reads most names from the extension's code: the literal its
+/// `extensionId` returns, the literal keys of the map literals its
+/// `properties` and `functions` return (and `rootObject`, when it returns
+/// one), and the members the declared type of its `rootObject` shows (those
+/// its class lets expressions use). An extension written that way needs no
+/// declaration. The declaration is for what the code cannot show: keys read
+/// at run time (`properties => _settings`, from the configuration), the
+/// variables and member accessors its `customize` adds. It adds those names,
+/// and says that the extension gives no others.
+///
+/// The build leaves to the interpreter every expression that uses one of
+/// the extension's names, and keeps compiling the others; a misspelled name
+/// is still a build error. Without the declaration, an extension whose
+/// `properties` or `functions` are no literals, or that overrides
+/// `customize`, may give any name, so every name the build does not know is
+/// left to the interpreter instead of being a build error. A declared name
+/// that literal code clearly does not give is a build error; at the start,
+/// the application checks that the extension really gives the names
+/// declared here ([checkSpelContributions]).
 ///
 /// ```dart
-/// // Lets expressions call `isOwner()` and read `tenant` of an Account.
-/// @SpelContributes(names: {'isOwner'}, members: {Account: {'tenant'}})
+/// // The keys come from the configuration: the code cannot show them.
+/// @SpelContributes(names: {'region', 'plan'})
 /// @Component()
-/// class AccountExtension extends EvaluationContextExtension {
-///   ...
+/// class SettingsExtension extends EvaluationContextExtension {
+///   SettingsExtension(this._settings);
+///
+///   final Map<String, Object?> _settings;
+///
+///   @override
+///   String get extensionId => 'settings';
+///
+///   @override
+///   Map<String, Object?> get properties => _settings;
 /// }
 /// ```
 ///
@@ -160,10 +177,10 @@ final class SpelContributes {
   final Set<String> variables;
 
   /// The bare names and methods it gives: its `properties` and the
-  /// members of its root object. Its `extensionId` among them lets an
-  /// expression name the extension (`tenant.principal`, when another
-  /// extension gives `principal` too); the build leaves it to the
-  /// interpreter, as the other names.
+  /// members of its root object. Its `extensionId` is one when it is no
+  /// literal: it lets an expression name the extension (`tenant.principal`
+  /// reads its own `principal`, whatever another extension gives); the
+  /// build leaves it to the interpreter, as the other names.
   final Set<String> names;
 
   /// The members its `customize` makes readable on the instances of each
@@ -191,6 +208,7 @@ final class SpelInput {
     this.environment,
     this.variables = const {},
     this.extensions = const [],
+    this.properties,
   });
 
   /// The arguments of the call, in the order of the parameters.
@@ -223,15 +241,74 @@ final class SpelInput {
   /// The extensions the advice applies, in order.
   final List<EvaluationContextExtension> extensions;
 
+  /// Reads a property of a value whose type the build did not know (the
+  /// `username` of a `principal` typed `Object`) as the advice's
+  /// interpreter reads it: through the property accessors of its
+  /// evaluation context ([readingThrough]); `null` when the advice has
+  /// none, and a compiled expression that needs one throws.
+  final Object? Function(Object target, String name)? properties;
+
+  /// What reads the properties of values through the property accessors
+  /// of the evaluation context [context] makes, as the interpreter does:
+  /// the first that can read the property reads it. [context] is called at
+  /// the first read; the advice gives the same context to the interpreter
+  /// when the compiled expression fails, so it is made once per call.
+  ///
+  /// ```dart
+  /// StandardEvaluationContext? made;
+  /// StandardEvaluationContext context() => made ??= createContext();
+  /// final input = SpelInput(
+  ///   args,
+  ///   properties: SpelInput.readingThrough(context),
+  /// );
+  /// ```
+  static Object? Function(Object target, String name) readingThrough(
+    EvaluationContext Function() context,
+  ) => (target, name) {
+    final made = context();
+    for (final accessor in made.propertyAccessors) {
+      if (accessor.canRead(made, target, name)) {
+        return accessor.read(made, target, name);
+      }
+    }
+    throw StateError(
+      "No property accessor reads '$name' of a ${target.runtimeType}: the "
+      'expression is left to the interpreter.',
+    );
+  };
+
+  /// The property [name] of [target], a value whose type the build did not
+  /// know, read by [properties]; `null` for a null [target] when
+  /// [nullSafe] (`principal?.username`).
+  ///
+  /// Throws a [StateError] for a null [target] otherwise, when there is no
+  /// [properties], and when nothing reads the property: the advice then
+  /// evaluates the expression with the interpreter, whose answer (its
+  /// error too) is Spring's.
+  Object? property(Object? target, String name, {bool nullSafe = false}) {
+    if (target == null) {
+      if (nullSafe) {
+        return null;
+      }
+      throw StateError("'$name' of null: left to the interpreter.");
+    }
+    final read =
+        properties ??
+        (throw StateError(
+          "'$name' of a ${target.runtimeType} needs the advice's property "
+          'accessors: left to the interpreter.',
+        ));
+    return read(target, name);
+  }
+
   /// The extension of [extensions] whose id is [id].
   ///
-  /// Throws a [StateError] when there is none: the build compiled the
-  /// expression for an application that has it.
+  /// Throws a [StateError] when there is none (the build compiled the
+  /// expression for an application that has it), and when two extensions
+  /// have one id, as every lookup of Spring Data fails then.
   EvaluationContextExtension extension(String id) {
-    for (final extension in extensions) {
-      if (extension.extensionId == id) {
-        return extension;
-      }
+    if (ExtensionLookup.of(extensions).withId(id) case final extension?) {
+      return extension;
     }
     final ids = [for (final extension in extensions) extension.extensionId];
     throw StateError(
@@ -241,6 +318,45 @@ final class SpelInput {
       'an application with that extension: keep its bean in the context, '
       'or pass the extension to the API that evaluates the expression.',
     );
+  }
+
+  /// The extension of id [id], whose root object a compiled expression
+  /// reads [name] of: a property, or a method taking [arguments] arguments
+  /// when that is given. [name] is a bare name of the expression
+  /// (`authentication`), or, when [qualified], the member of the extension
+  /// reached by its id (`security.principal`).
+  ///
+  /// The build cannot know the beans' order, so the compiled code asks
+  /// here whether Spring Data's lookup of [extensions] reads [name] from
+  /// that root object: the extensions sorted by their order and asked from
+  /// the last, an id before any property, an extension's own properties
+  /// and functions before its root's. Throws a [StateError] when it may
+  /// read it elsewhere (another extension asked first gives [name] or has a
+  /// root object of its own, the extension gives [name] itself, an
+  /// extension's id is [name]): the advice then evaluates the expression
+  /// with the interpreter, whose answer is Spring's. Throws as [extension]
+  /// does when no extension, or more than one, has the id [id].
+  EvaluationContextExtension extensionFor(
+    String name,
+    String id, {
+    int? arguments,
+    bool qualified = false,
+  }) {
+    final extension = this.extension(id);
+    if (ExtensionLookup.of(extensions).rootOf(
+          name,
+          id,
+          arguments: arguments,
+          qualified: qualified,
+        ) ==
+        null) {
+      throw StateError(
+        "The lookup of the EvaluationContextExtensions may read '$name' "
+        "elsewhere than from the root object of '${extension.extensionId}': "
+        'the expression is left to the interpreter.',
+      );
+    }
+    return extension;
   }
 }
 

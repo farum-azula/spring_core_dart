@@ -114,9 +114,9 @@ the name the warning suggests.
   `principal`, ...) or of the cache expressions' root (`methodName`,
   `args`, ...) is an error, as the build reports it: an extension must not
   shadow it; a name another extension of the project declares too is a
-  warning naming it, since an expression that reads such a name bare is
-  refused (the build, the start or the evaluation): it reads it by the id
-  of the extension it means;
+  warning naming it, since which extension a bare read takes depends on
+  the order of the beans, as in Spring Data: an expression reads it by the
+  id of the extension it means where the order must not decide;
 - a `${key}` without a default that no properties file and no property of
   the metadata defines: a warning;
 - `@Value('${key}')` in a normal (non-raw) string: an error, because in

@@ -73,7 +73,7 @@ const _$target15 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel16(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i10.MethodSecurityExpressionRoot).hasRole('ADMIN');
 Object? _$invoke17(_i2.FormController bean, List<Object?> arguments) =>
     bean.form((arguments[0] as _i7.ServerHttpRequest));
@@ -425,7 +425,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
               _i12.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel16,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),

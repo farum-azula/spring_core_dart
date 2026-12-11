@@ -113,7 +113,7 @@ const _$target1 = _i2.AopTarget(
   annotations: [_i2.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel2(_i2.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i2.SpelInput input) =>
     (input.root as _i8.MethodSecurityExpressionRoot).hasRole('ADMIN');
 const _$knownAdvisors3 = {
   r'package:spring_boot_dart',
@@ -176,7 +176,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
               _i11.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel2,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),

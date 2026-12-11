@@ -52,9 +52,9 @@ const _$target7 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel8(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spel9(_i1.SpelInput input) =>
+Object? _$spelHasRoleRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ROLE_ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/authorities/no_prefix`.
@@ -150,7 +150,7 @@ _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
               _i5.PreAuthorize,
               r'value',
               "hasRole('ADMIN')",
-              _$spel8,
+              _$spelHasRoleAdmin,
             ),
           ],
         ),
@@ -165,7 +165,7 @@ _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
               _i5.PreAuthorize,
               r'value',
               "hasRole('ROLE_ADMIN')",
-              _$spel9,
+              _$spelHasRoleRoleAdmin,
             ),
           ],
         ),

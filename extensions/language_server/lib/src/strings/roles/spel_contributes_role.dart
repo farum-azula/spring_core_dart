@@ -25,9 +25,8 @@ final Map<String, Set<String>> reservedSpelNames = {
 /// expressions: one of a root of the framework's expressions
 /// ([reservedSpelNames]) is an error, as the build reports it (and, for
 /// method security, the start). One that another extension of the
-/// workspace declares too is a warning: an expression that reads it bare
-/// is refused, by the build when it knows both, else at the start or at
-/// the evaluation, whatever the order of the beans.
+/// workspace declares too is a warning: which extension a bare read of it
+/// takes depends on the order of the beans, as in Spring Data.
 final class SpelContributesRole extends StringRole {
   /// The role, over [model].
   const SpelContributesRole(this.model);
@@ -79,7 +78,7 @@ final class SpelContributesRole extends StringRole {
       for (final info in model.classes.allClasses)
         if (info.declaration != own &&
             info.annotations.any(
-              (annotation) => declaredNames(annotation).contains(name),
+              (annotation) => _declaredNames(annotation).contains(name),
             ))
           info.name,
     ]..sort();
@@ -93,18 +92,17 @@ final class SpelContributesRole extends StringRole {
           string.contentStart,
           string.contentEnd,
         ),
-        "'$name' is given by ${others.join(', ')} too: an expression that "
-        'reads it bare is refused, whatever the order of the beans (the '
-        'build fails when it knows both). Read it by the id of the '
-        'extension it means (<id>.$name), listed among the names of the '
-        "extension's @SpelContributes.",
+        "'$name' is given by ${others.join(', ')} too: a bare read takes "
+        'the extension sorted later (by Ordered, then the order of the '
+        'beans), as Spring Data does. Read it by the id of the extension it '
+        'means (<id>.$name) where the order must not decide.',
       ),
     );
   }
 
   /// The names [annotation] declares when it is `@SpelContributes`
   /// (`names: {...}`); none for another annotation.
-  static Set<String> declaredNames(Annotation annotation) {
+  static Set<String> _declaredNames(Annotation annotation) {
     if (annotationName(annotation) != 'SpelContributes') {
       return const {};
     }

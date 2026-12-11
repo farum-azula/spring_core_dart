@@ -1022,7 +1022,8 @@ class Cutoffs {
     test('the variables, the beans and the environment are compiled', () async {
       final raw = await _generate('$classes${_repository(compiled)}');
       final output = flat(raw);
-      const input = '(input) =>';
+      // Each a function of the file, of the SpelInput.
+      const input = '(SpelInput input) =>';
       const bean = "(input.beans!.getBeanByName(r'cutoffs') as Cutoffs)";
       const concat = '$input SpelOperations.concat';
       const variables =
@@ -1072,12 +1073,14 @@ class Cutoffs {
       );
       final output = flat(raw);
       // The first is compiled, the second is for the interpreter.
+      expect(output, contains(flat(r'expressions: [_$spelBookYear, null]')));
+      // One function for every site of the same expression.
       expect(
         output,
         contains(
           flat(
-            'expressions: [(input) => '
-            '(input.arguments[0] as Book).year, null]',
+            r'Object? _$spelBookYear(SpelInput input) => '
+            '(input.arguments[0] as Book).year;',
           ),
         ),
       );
@@ -1087,10 +1090,7 @@ class Cutoffs {
         output,
         contains(
           flat(
-            'expressions: [(input) => '
-            '(input.arguments[0] as Book).year, '
-            '(input) => (input.arguments[1] as int), '
-            '(input) => (input.arguments[0] as Book).year]',
+            r'expressions: [_$spelBookYear, _$spelYear, _$spelBookYear]',
           ),
         ),
       );

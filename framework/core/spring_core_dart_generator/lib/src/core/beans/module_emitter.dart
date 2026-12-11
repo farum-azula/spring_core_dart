@@ -20,6 +20,7 @@ import 'package:spring_core_dart_generator/src/core/introspection/object_methods
 import 'package:spring_core_dart_generator/src/core/spel/member_expressions.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_declarations.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_function_name.dart';
 
 part 'configuration_emitter.dart';
 part 'lookup_emitter.dart';
@@ -244,6 +245,17 @@ class ModuleEmitter {
     bool lambda = true,
   }) =>
       _writer.topLevelFunction(kind, returns, parameters, body, lambda: lambda);
+
+  // The function of the compiled SpEL [expression] whose value is [code]:
+  // one for each distinct code in the library, named after the expression
+  // (`_$spelHasRoleAdmin`).
+  Expression _compiledSpelFunction(String expression, Expression code) =>
+      _writer.sharedTopLevelFunction(
+        spelFunctionName(expression),
+        _objectOrNull,
+        [('input', _spring('SpelInput'))],
+        code.code,
+      );
 
   Expression _constantDeclaration(String kind, Expression value) =>
       _writer.topLevelConstant(kind, value);
@@ -1619,7 +1631,8 @@ class ModuleEmitter {
   );
 
   // The SpEL of [member]'s annotations the scan compiled: a function each
-  // (`_$spel4`), listed for the advice with what it is the expression of.
+  // (`_$spelIsbn`, shared by the places that compiled the same code), listed
+  // for the advice with what it is the expression of.
   Expression? _expressions(
     ProxyModel proxy,
     ProxyMember member,
@@ -1673,12 +1686,7 @@ class ModuleEmitter {
         'bean was scanned, not now.',
       );
     }
-    final function = _function(
-      'spel',
-      _objectOrNull,
-      [('input', _spring('SpelInput'))],
-      result.code.code,
-    );
+    final function = _compiledSpelFunction(use.expression, result.code);
     return _spring('CompiledExpression').newInstance(
       [
         refer(
@@ -3301,6 +3309,14 @@ final class ModuleEmission {
   /// A raw string literal of [value], so `$` and backslashes are written as
   /// they are.
   Expression string(String value) => _str(value);
+
+  /// The function `Object? Function(SpelInput input)` of the compiled SpEL
+  /// [expression] whose value is [code], a top-level function of the
+  /// library named after the expression (`_$spelHasRoleAdmin`): one for
+  /// each distinct code, which every place that compiled the same
+  /// expression with the same types shares.
+  Expression compiledSpelFunction(String expression, Expression code) =>
+      _emitter._compiledSpelFunction(expression, code);
 
   /// [value] (a user string: a bean name) for a generated `///` comment,
   /// on one line.

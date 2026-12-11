@@ -1393,7 +1393,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     ),
     parameters: const [r'book'],
     element: const _i1.ClassType<_i4.Book>(),
-    expressions: [(input) => (input.arguments[0] as _i4.Book).title],
+    expressions: [_$spelBookTitle],
   );
 
   static final _byFirstArgument = _i3.QueryMethod(
@@ -1401,9 +1401,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     const _i7.Query(r'select * from books where year = :#{[0]} order by id'),
     parameters: const [r'year'],
     element: const _i1.ClassType<_i4.Book>(),
-    expressions: [
-      (input) => _i1.SpelOperations.listElement(input.arguments, 0),
-    ],
+    expressions: [_$spelExpression],
   );
 
   static final _sinceCutoff = _i3.QueryMethod(
@@ -1412,9 +1410,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
       r'select * from books where year >= :#{@years.cutoff} order by id',
     ),
     element: const _i1.ClassType<_i4.Book>(),
-    expressions: [
-      (input) => (input.beans!.getBeanByName(r'years') as _i4.Years).cutoff,
-    ],
+    expressions: [_$spelYearsCutoff],
   );
 
   static final _yearBefore = _i3.QueryMethod(
@@ -1424,11 +1420,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     ),
     parameters: const [r'year'],
     element: const _i1.ClassType<_i4.Book>(),
-    expressions: [
-      (input) => (input.beans!.getBeanByName(r'years') as _i4.Years).before(
-        (input.arguments[0] as int),
-      ),
-    ],
+    expressions: [_$spelYearsBeforeYear],
   );
 
   static final _afterConfiguredCutoff = _i3.QueryMethod(
@@ -1437,10 +1429,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
       r'select * from books where year > :#{@environment.getProperty("books.cutoff", "0")} order by id',
     ),
     element: const _i1.ClassType<_i4.Book>(),
-    expressions: [
-      (input) =>
-          input.environment!.getProperty('books.cutoff', defaultValue: '0'),
-    ],
+    expressions: [_$spelEnvironmentGetPropertyBooksCutoff],
   );
 
   static final _afterSum = _i3.QueryMethod(
@@ -1450,9 +1439,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     ),
     parameters: const [r'year', r'more'],
     element: const _i1.ClassType<_i4.Book>(),
-    expressions: [
-      (input) => (input.arguments[0] as int) + (input.arguments[1] as int),
-    ],
+    expressions: [_$spelP0A1],
   );
 
   static final _broken = _i3.QueryMethod(
@@ -1460,7 +1447,7 @@ class _$SqlBooksImpl extends _i3.SimpleRepository<_i4.Book, int>
     const _i7.Query(r'select * from books where title = :#{#year} order by id'),
     parameters: const [r'year'],
     element: const _i1.ClassType<_i4.Book>(),
-    expressions: [(input) => (input.arguments[0] as int)],
+    expressions: [_$spelYear],
   );
 
   static const _viaEntityName = _i3.QueryMethod(
@@ -4062,7 +4049,22 @@ class _$SqlProfilesImpl extends _i3.SimpleRepository<_i4.UserProfile, int>
       this.operations.query<List<_i4.ProfileCard>>(_cards, const []);
 }
 
-const _$knownAdvisors0 = {
+Object? _$spelBookTitle(_i1.SpelInput input) =>
+    (input.arguments[0] as _i4.Book).title;
+Object? _$spelExpression(_i1.SpelInput input) =>
+    _i1.SpelOperations.listElement(input.arguments, 0);
+Object? _$spelYearsCutoff(_i1.SpelInput input) =>
+    (input.beans!.getBeanByName(r'years') as _i4.Years).cutoff;
+Object? _$spelYearsBeforeYear(_i1.SpelInput input) =>
+    (input.beans!.getBeanByName(r'years') as _i4.Years).before(
+      (input.arguments[0] as int),
+    );
+Object? _$spelEnvironmentGetPropertyBooksCutoff(_i1.SpelInput input) =>
+    input.environment!.getProperty('books.cutoff', defaultValue: '0');
+Object? _$spelP0A1(_i1.SpelInput input) =>
+    (input.arguments[0] as int) + (input.arguments[1] as int);
+Object? _$spelYear(_i1.SpelInput input) => (input.arguments[0] as int);
+const _$knownAdvisors7 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
@@ -4079,7 +4081,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _i4.Years(),
       annotations: const [_i1.Component(), _i1.Introspected()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.BookQueries>(
@@ -4100,7 +4102,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ],
       create: (r) => _$BookQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryBooks>(
@@ -4123,7 +4125,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryBooksImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlBooks>(
@@ -4146,7 +4148,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlBooksImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.OrderQueries>(
@@ -4163,7 +4165,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ],
       create: (r) => _$OrderQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryOrders>(
@@ -4182,7 +4184,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryOrdersImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlOrders>(
@@ -4201,7 +4203,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlOrdersImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryShelves>(
@@ -4219,7 +4221,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryShelvesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlShelves>(
@@ -4237,7 +4239,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlShelvesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryAccounts>(
@@ -4253,7 +4255,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryAccountsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlAccounts>(
@@ -4269,7 +4271,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlAccountsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryTickets>(
@@ -4287,7 +4289,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryTicketsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlTickets>(
@@ -4305,7 +4307,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlTicketsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryNotes>(
@@ -4323,7 +4325,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryNotesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlNotes>(
@@ -4341,7 +4343,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlNotesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlCrates>(
@@ -4359,7 +4361,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlCratesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlAuthors>(
@@ -4377,7 +4379,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlAuthorsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryAuthors>(
@@ -4395,7 +4397,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryAuthorsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlStocks>(
@@ -4413,7 +4415,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlStocksImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.FanQueries>(
@@ -4430,7 +4432,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ],
       create: (r) => _$FanQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryFans>(
@@ -4449,7 +4451,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryFansImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlFans>(
@@ -4468,7 +4470,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlFansImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.CitizenQueries>(
@@ -4485,7 +4487,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ],
       create: (r) => _$CitizenQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryCitizens>(
@@ -4504,7 +4506,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryCitizensImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlCitizens>(
@@ -4523,7 +4525,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlCitizensImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.CategoryQueries>(
@@ -4540,7 +4542,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ],
       create: (r) => _$CategoryQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryCategories>(
@@ -4559,7 +4561,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryCategoriesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlCategories>(
@@ -4578,7 +4580,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlCategoriesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.EmployeeQueries>(
@@ -4595,7 +4597,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ],
       create: (r) => _$EmployeeQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryEmployees>(
@@ -4614,7 +4616,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryEmployeesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlEmployees>(
@@ -4633,7 +4635,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlEmployeesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryClubs>(
@@ -4651,7 +4653,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryClubsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlClubs>(
@@ -4669,7 +4671,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlClubsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemorySponsors>(
@@ -4687,7 +4689,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemorySponsorsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlSponsors>(
@@ -4705,7 +4707,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlSponsorsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryPlayers>(
@@ -4723,7 +4725,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryPlayersImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlPlayers>(
@@ -4741,7 +4743,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlPlayersImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryGoals>(
@@ -4759,7 +4761,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryGoalsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlGoals>(
@@ -4777,7 +4779,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlGoalsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryCoaches>(
@@ -4795,7 +4797,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryCoachesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlCoaches>(
@@ -4813,7 +4815,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlCoachesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemorySquads>(
@@ -4831,7 +4833,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemorySquadsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlSquads>(
@@ -4849,7 +4851,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlSquadsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryFolders>(
@@ -4867,7 +4869,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryFoldersImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlFolders>(
@@ -4885,7 +4887,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlFoldersImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlMembers>(
@@ -4903,7 +4905,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlMembersImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryGauges>(
@@ -4921,7 +4923,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryGaugesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlGauges>(
@@ -4939,7 +4941,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlGaugesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.MemoryProfiles>(
@@ -4957,7 +4959,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$MemoryProfilesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i4.SqlProfiles>(
@@ -4975,7 +4977,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SqlProfilesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors0,
+        knownAdvisors: _$knownAdvisors7,
       ),
     ),
     _i1.BeanDefinition<_i3.EntityIntrospections>(

@@ -197,9 +197,7 @@ const _defaultMemoryStore = 'inMemoryDataStore';
 ///   mapping context, the converter, every [DataStore] bean, the auditing
 ///   handler and every [EvaluationContextExtension] bean (the names of the
 ///   queries' SpEL), and fails the startup with the reasons when a
-///   repository is wrong (its store, its entity, a `@Query`), or, once
-///   every singleton is made, when a query expression reads a name two
-///   extensions give;
+///   repository is wrong (its store, its entity, a `@Query`);
 /// - `transactionInterceptor` and `transactionAdvisor` — `@Transactional`
 ///   on bean methods: the interceptor runs them in transactions, and the
 ///   advisor applies the interceptor to the annotated methods. The advisor
@@ -345,7 +343,6 @@ final dataAutoConfiguration = <BeanDefinition<Object>>[
   BeanDefinition<RepositoryFactory>(
     name: 'repositoryFactory',
     factoryMethodName: 'repositoryFactory',
-    types: const [RepositoryFactory, SmartInitializingSingleton],
     source: _source,
     conditions: const [
       ConditionGroup('$_source.repositoryFactory', [

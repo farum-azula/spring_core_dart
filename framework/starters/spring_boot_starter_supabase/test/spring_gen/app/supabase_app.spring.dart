@@ -22,10 +22,10 @@ import 'package:spring_boot_starter_cache/src/annotations.dart' as _i21;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i5;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i13;
 import 'package:spring_boot_starter_data/src/annotations.dart' as _i14;
-import 'package:spring_boot_starter_data/src/repository/page.dart' as _i17;
+import 'package:spring_boot_starter_data/src/repository/page.dart' as _i16;
 import 'package:spring_boot_starter_data/src/repository/repository.dart'
     as _i20;
-import 'package:spring_boot_starter_data/src/store/row_change.dart' as _i18;
+import 'package:spring_boot_starter_data/src/store/row_change.dart' as _i17;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
     as _i28;
 import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
@@ -53,7 +53,7 @@ import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
     as _i33;
 import 'package:spring_security_core/spring_auto_configuration.dart' as _i34;
 import 'package:spring_security_core/src/method/expression_handler.dart'
-    as _i16;
+    as _i18;
 import 'package:spring_web_dart/src/annotations.dart' as _i8;
 import 'package:spring_web_dart/src/sse/event_stream.dart' as _i12;
 
@@ -97,7 +97,7 @@ class _$AvatarsImpl implements _i2.Avatars {
               _i6.Upload,
               r'path',
               r'authentication.name',
-              _$spel0,
+              _$spelAuthenticationName,
             ),
           ],
           call: (target, arguments) =>
@@ -183,7 +183,7 @@ class _$AvatarsImpl implements _i2.Avatars {
               _i6.Download,
               r'path',
               r'#kind.name',
-              _$spel1,
+              _$spelKindName,
             ),
           ],
           call: (target, arguments) => (target as _i2.Avatars).get(
@@ -740,13 +740,7 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
     store: r'supabase',
     annotationName: r'PostgrestQuery',
     element: const _i1.ClassType<_i2.Todo>(),
-    expressions: [
-      (input) =>
-          (input.extension(r'security').rootObject
-                  as _i16.MethodSecurityExpressionRoot)
-              .authentication
-              ?.name,
-    ],
+    expressions: [_$spelAuthenticationName2],
     extensionIds: const {r'security'},
   );
 
@@ -759,18 +753,7 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
     annotationName: r'PostgrestQuery',
     parameters: const [r'listId'],
     element: const _i1.ClassType<_i2.Todo>(),
-    expressions: [
-      (input) =>
-          (input.extension(r'security').rootObject
-                  as _i16.MethodSecurityExpressionRoot)
-              .hasRole('EDITOR')
-          ? (input.arguments[0] as String)
-          : _i1.SpelOperations.synchronous(
-              (input.extension(r'security').rootObject
-                      as _i16.MethodSecurityExpressionRoot)
-                  .principal,
-            ),
-    ],
+    expressions: [_$spelHasRoleEditorListIdPrincipal],
     extensionIds: const {r'security'},
   );
 
@@ -822,9 +805,9 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
   ]);
 
   @override
-  _i3.Future<_i17.Page<_i2.Todo>> findByListId(
+  _i3.Future<_i16.Page<_i2.Todo>> findByListId(
     String listId,
-    _i17.Pageable pageable,
+    _i16.Pageable pageable,
   ) => this.operations.page(_findByListId, [listId], pageable);
 
   @override
@@ -870,7 +853,7 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
       this.operations.watch(_watchByListId, [listId]);
 
   @override
-  _i3.Stream<_i18.RowChange<_i2.Todo>> changesByListId(String listId) =>
+  _i3.Stream<_i17.RowChange<_i2.Todo>> changesByListId(String listId) =>
       this.operations.changes(_changesByListId, [listId]);
 }
 
@@ -974,10 +957,7 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
     annotationName: r'PostgrestQuery',
     parameters: const [r'name', r'after'],
     element: const _i1.ClassType<_i2.Section>(),
-    expressions: [
-      (input) => (input.arguments[0] as String).trim(),
-      (input) => (input.arguments[1] as int) - 1,
-    ],
+    expressions: [_$spelNameTrim, _$spelAfter],
   );
 
   static const _addInstrument = _i13.ProcedureMethod(
@@ -1028,9 +1008,9 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
       ], projection: const _i1.ClassType<_i2.SectionCard>());
 
   @override
-  _i3.Future<_i17.Page<_i2.SectionCard>> findByNameNot(
+  _i3.Future<_i16.Page<_i2.SectionCard>> findByNameNot(
     String name,
-    _i17.Pageable pageable,
+    _i16.Pageable pageable,
   ) => this.operations.pageAs<_i2.SectionCard>(
     _findByNameNot,
     [name],
@@ -1071,11 +1051,29 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
       ]);
 }
 
-Object? _$spel0(_i1.SpelInput input) =>
-    (input.root as _i16.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel1(_i1.SpelInput input) =>
+Object? _$spelAuthenticationName(_i1.SpelInput input) =>
+    (input.root as _i18.MethodSecurityExpressionRoot).authentication!.name;
+Object? _$spelKindName(_i1.SpelInput input) =>
     (input.arguments[1] as _i2.AvatarKind).name;
-const _$knownAdvisors2 = {
+Object? _$spelAuthenticationName2(_i1.SpelInput input) =>
+    (input.extensionFor(r'authentication', r'security').rootObject
+            as _i18.MethodSecurityExpressionRoot)
+        .authentication
+        ?.name;
+Object? _$spelHasRoleEditorListIdPrincipal(_i1.SpelInput input) =>
+    (input.extensionFor(r'hasRole', r'security', arguments: 1).rootObject
+            as _i18.MethodSecurityExpressionRoot)
+        .hasRole('EDITOR')
+    ? (input.arguments[0] as String)
+    : _i1.SpelOperations.synchronous(
+        (input.extensionFor(r'principal', r'security').rootObject
+                as _i18.MethodSecurityExpressionRoot)
+            .principal,
+      );
+Object? _$spelNameTrim(_i1.SpelInput input) =>
+    (input.arguments[0] as String).trim();
+Object? _$spelAfter(_i1.SpelInput input) => (input.arguments[1] as int) - 1;
+const _$knownAdvisors6 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
@@ -1088,13 +1086,13 @@ const _$knownAdvisors2 = {
   r'package:spring_boot_starter_websocket',
   r'package:spring_security_core',
 };
-const _$target3 = _i1.AopTarget(
+const _$target7 = _i1.AopTarget(
   r'Reports',
   types: [r'Reports'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel4(_i1.SpelInput input) =>
+Object? _$spelExplicitYear(_i1.SpelInput input) =>
     _i1.SpelOperations.concat('explicit:', (input.arguments[0] as int));
 
 /// Beans found by `@ComponentScan` in `lib/ and test/app/`.
@@ -1111,7 +1109,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ),
       annotations: const [_i19.EdgeFunctions()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors6,
       ),
     ),
     _i1.BeanDefinition<_i2.Parcels>(
@@ -1129,7 +1127,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$ParcelsImpl.$create(r),
       annotations: const [_i14.UseStore(r'supabase')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors6,
       ),
     ),
     _i1.BeanDefinition<_i2.Todos>(
@@ -1147,7 +1145,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$TodosImpl.$create(r),
       annotations: const [_i14.UseStore(r'supabase')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors6,
       ),
     ),
     _i1.BeanDefinition<_i2.Notes>(
@@ -1165,7 +1163,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$NotesImpl.$create(r),
       annotations: const [_i14.UseStore(r'supabase')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors6,
       ),
     ),
     _i1.BeanDefinition<_i2.Sections>(
@@ -1179,7 +1177,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$SectionsImpl.$create(r),
       annotations: const [_i14.UseStore(r'supabase')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors6,
       ),
     ),
     _i1.BeanDefinition<_i2.Avatars>(
@@ -1189,7 +1187,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$AvatarsImpl.$create(r),
       annotations: const [_i6.StorageBucket(r'${app.buckets.avatars:avatars}')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors6,
       ),
     ),
     _i1.BeanDefinition<_i2.Room>(
@@ -1200,7 +1198,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$RoomImpl.$create(r),
       annotations: const [_i9.RealtimeChannel(r'room:{id}')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors6,
       ),
     ),
     _i1.BeanDefinition<_i2.Reports>(
@@ -1214,7 +1212,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'byYear',
-            _$target3,
+            _$target7,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
@@ -1223,7 +1221,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'byYearWithKey',
-            _$target3,
+            _$target7,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
@@ -1236,13 +1234,13 @@ _i1.BeanModule get $application => _i1.BeanModule(
                 _i21.Cacheable,
                 r'key',
                 "'explicit:' + #year",
-                _$spel4,
+                _$spelExplicitYear,
               ),
             ],
           ),
           _i1.MethodSignature.of(
             r'shared',
-            _$target3,
+            _$target7,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
@@ -1250,7 +1248,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             annotationTypes: [r'Cacheable'],
           ),
         ],
-        knownAdvisors: _$knownAdvisors2,
+        knownAdvisors: _$knownAdvisors6,
         create: (target, invoker) =>
             _$ReportsProxy((target as _i2.Reports), invoker),
       ),

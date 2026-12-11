@@ -1556,10 +1556,16 @@ siblings, the `#{...}` of the Supabase interfaces and the `:#{...}` of
 with a suggestion, in the build's one report, and the advice calls the
 compiled function instead of interpreting the text. When the function
 throws, the advice interprets the text, and the interpreter's value or
-error is the answer, as in Spring's mixed compiler mode. What the build
-cannot compile (`T(...)`, selections, a value of type `Object`) and every
-text known only at run time (a property, an expression built in code) are
-interpreted as above. An advice whose parser has an operation limit below
+error is the answer, as in Spring's mixed compiler mode. A property of a
+value whose type the build does not know (`Object`: `principal.username`)
+is compiled to a read by its name through the property accessors of the
+interpreter's context (`SpelInput.properties`, which the advice gives,
+making that context once for the call and keeping it for the interpreter):
+it reads what the interpreter would read, and an advice that gives no
+reader leaves the expression to the interpreter. What the build cannot
+compile (`T(...)`, selections, a method of a value of type `Object`) and
+every text known only at run time (a property, an expression built in
+code) are interpreted as above. An advice whose parser has an operation limit below
 the default interprets every expression
 (`SpelParserConfiguration.allowsCompiledExpressions`), so its limit still
 applies.
@@ -1598,7 +1604,6 @@ by reflection):
 import 'package:spring_core_dart/spring_core_dart.dart';
 
 /// `now` and `daysAgo(n)` in every expression, in UTC.
-@SpelContributes(names: {'now', 'daysAgo'})
 @Component()
 class TimeExtension extends EvaluationContextExtension {
   @override
@@ -1618,31 +1623,64 @@ class TimeExtension extends EvaluationContextExtension {
 A bare name is looked for in the extensions before the root object; a
 member of another value (`#task.now`) stays that value's, and each
 extension is asked once per evaluation, so nothing is kept from one call to
-the next. The extension's id reaches it alone (`time.now`). A name two
-extensions give (a property, a function, a member of the root, or one's id
-and the other's name) is refused, whatever the order of their beans, since
-which one an expression reads must not depend on it (Spring Data takes the
-first extension that has the name): the evaluation fails
-(`EL1021E` for a property), naming both and their ids. So is an id that is
-also a property of its own extension (an extension `tenant` that gives
-`tenant`), which a bare `tenant` could mean as well: give the extension an
-id of its own (Spring reads the extension there). Another arity of a
-function is no clash. `ambiguousExtensionNames(expression, extensions)`
-lists those names without evaluating anything (the data starter checks
-every query with it once the application has started).
+the next. The lookup is Spring Data's:
 
-`@SpelContributes` declares the names to the build: an expression that
-uses one is interpreted at each call, the others are still compiled, and a
-misspelt name is still a build error. Without it, the build knows only the
-names the declared type of `rootObject` shows, and leaves every other name
-it does not know to the interpreter. A name two extensions give is a build
-error when the build knows both; for the build to let an expression reach
-an extension by its id, the id is among the declared names
-(`names: {'now', 'daysAgo', 'time'}`). A name the annotation declares and
-the extension does not give stops the start (`checkSpelContributions`), as
-does an id that is one of the extension's properties. An
-expression evaluated in code gets the extensions with
-`applyEvaluationContextExtensions`:
+- an extension's id comes first: a bare `time` is the extension itself,
+  whatever property another extension gives, and `time.now` reads that
+  extension's own `now` (`null` when it has none and another one has the
+  name). An extension `tenant` that gives `tenant` makes a bare `tenant`
+  the extension; `tenant.tenant` reads the property;
+- then the extensions are sorted by their order (`PriorityOrdered`,
+  `Ordered`, `@Order`; the others last, in the order of their beans) and
+  asked from the last: of two extensions that give a name, the one sorted
+  later answers. Within an extension, its `properties` hide the members of
+  its `rootObject` and its `functions` the root's methods; a function is the
+  first one asked that takes the call's arguments;
+- two extensions of one id fail every lookup with a `StateError`
+  (Spring's `Duplicate key`); an expression that reads no bare name is
+  evaluated all the same.
+
+Where the order of the beans must not decide, an expression names the
+extension it means by its id (`security.principal`).
+
+The build reads an extension's names from its code: the literal its
+`extensionId` returns, the literal keys of the maps its `properties` and
+`functions` return (and `rootObject`, when it returns a map), and the
+members the declared type of `rootObject` shows. An expression that uses
+one of them is interpreted at each call, the others are still compiled, and
+a misspelt name is still a build error. A name the build compiles through
+an extension it knows (Spring Security's `authentication`) is checked at
+each call against the lookup above: when another extension may answer, the
+interpreter answers instead.
+
+`@SpelContributes` declares what the code cannot show: keys read at run
+time, the variables and member accessors `customize` adds. Without it, an
+extension whose maps are no literals may give any name, so the build leaves
+every name it does not know to the interpreter:
+
+```dart
+/// The settings of the deployment, read from the configuration: `region`,
+/// `plan`.
+@SpelContributes(names: {'region', 'plan'})
+@Component()
+class SettingsExtension extends EvaluationContextExtension {
+  SettingsExtension(@Value(r'${deployment.region}') String region)
+    : _settings = {'region': region, 'plan': 'standard'};
+
+  final Map<String, Object?> _settings;
+
+  @override
+  String get extensionId => 'settings';
+
+  @override
+  Map<String, Object?> get properties => _settings;
+}
+```
+
+A declared name that literal code clearly does not give is a build error,
+reported with the others; one the extension does not give at run time
+stops the start (`checkSpelContributions`). An expression evaluated in code
+gets the extensions with `applyEvaluationContextExtensions`:
 
 ```dart
 final context = StandardEvaluationContext(const <Object?>[]);

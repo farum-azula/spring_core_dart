@@ -1107,7 +1107,7 @@ static const _viaPlaceholder = QueryMethod(
     test('an expression the build compiles is a function of the arguments', () {
       expect(
         output,
-        _has("""
+        _has(r"""
 static final _viaExpressions = QueryMethod(
   r'viaExpressions',
   const Query(
@@ -1116,11 +1116,21 @@ static final _viaExpressions = QueryMethod(
   parameters: const [r'year'],
   shape: QueryShape.set,
   element: const ClassType<Book>(),
-  expressions: [
-    (input) => (input.arguments[0] as int) + 1,
-    (input) => SpelOperations.listElement(input.arguments, 0),
-  ],
+  expressions: [_$spelYear, _$spelExpression],
 );"""),
+      );
+      expect(
+        output,
+        allOf(
+          _has(
+            r'Object? _$spelYear(SpelInput input) => '
+            '(input.arguments[0] as int) + 1;',
+          ),
+          _has(
+            r'Object? _$spelExpression(SpelInput input) => '
+            'SpelOperations.listElement(input.arguments, 0);',
+          ),
+        ),
       );
     });
 
@@ -2865,7 +2875,7 @@ abstract interface class Catalog implements DataRepository<Book, int> {
       );
       expect(
         output,
-        _has('''
+        _has(r'''
 static final _after = StoreQueryMethod(
   r'after',
   const PostgrestQuery(r'year=gt.:#{#year + 1}&title=eq.:#{#p0}'),
@@ -2873,11 +2883,21 @@ static final _after = StoreQueryMethod(
   annotationName: r'PostgrestQuery',
   parameters: const [r'title', r'year'],
   element: const ClassType<Book>(),
-  expressions: [
-    (input) => (input.arguments[1] as int) + 1,
-    (input) => (input.arguments[0] as String),
-  ],
+  expressions: [_$spelYear, _$spelP0],
 );'''),
+      );
+      expect(
+        output,
+        allOf(
+          _has(
+            r'Object? _$spelYear(SpelInput input) => '
+            '(input.arguments[1] as int) + 1;',
+          ),
+          _has(
+            r'Object? _$spelP0(SpelInput input) => '
+            '(input.arguments[0] as String);',
+          ),
+        ),
       );
       expect(output, _has('static const _titled = StoreQueryMethod('));
     });

@@ -81,14 +81,21 @@ final class QueryExpressionContext {
   /// `methodName` its variables, and the beans, the environment and the
   /// [extensions] are the context's. A compiled expression reaches the
   /// members of an extension's root object through
-  /// `input.extension('security').rootObject`.
-  SpelInput input(List<Object?> arguments) => SpelInput(
+  /// `input.extensionFor('authentication', 'security').rootObject`, and
+  /// reads the properties of a value whose type the build did not know
+  /// with [properties] (`SpelInput.readingThrough` of the interpreter's
+  /// context).
+  SpelInput input(
+    List<Object?> arguments, {
+    Object? Function(Object target, String name)? properties,
+  }) => SpelInput(
     arguments,
     root: arguments,
     beans: beanFactory,
     environment: environment,
     variables: {'entityName': entityName, 'methodName': methodName},
     extensions: extensions,
+    properties: properties,
   );
 
   /// What the SpEL interpreter evaluates an expression of the method in,

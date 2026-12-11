@@ -59,14 +59,14 @@ const _$target3 = _i2.AopTarget(
   annotations: [_i2.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel4(_i2.SpelInput input) =>
+Object? _$spelHasRoleAdminOrOrderOwner(_i2.SpelInput input) =>
     (input.root as _i7.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
     (input.arguments[0] as _i1.Order).owner ==
         (input.root as _i7.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel5(_i2.SpelInput input) =>
+Object? _$spelReturnObjectOwnerAuthenticationName(_i2.SpelInput input) =>
     (input.result as _i1.Order).owner ==
     (input.root as _i7.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spel6(_i2.SpelInput input) =>
+Object? _$spelHasRoleAdminOrFilterObjectOwner(_i2.SpelInput input) =>
     (input.root as _i7.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
     (input.element as _i1.Order).owner ==
         (input.root as _i7.MethodSecurityExpressionRoot).authentication!.name;
@@ -154,7 +154,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
                 _i8.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN') or #order.owner == authentication.name",
-                _$spel4,
+                _$spelHasRoleAdminOrOrderOwner,
               ),
             ],
           ),
@@ -173,7 +173,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
                 _i8.PostAuthorize,
                 r'value',
                 r'returnObject.owner == authentication.name',
-                _$spel5,
+                _$spelReturnObjectOwnerAuthenticationName,
               ),
             ],
           ),
@@ -192,7 +192,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
                 _i8.PostFilter,
                 r'value',
                 "hasRole('ADMIN') or filterObject.owner == authentication.name",
-                _$spel6,
+                _$spelHasRoleAdminOrFilterObjectOwner,
               ),
             ],
           ),

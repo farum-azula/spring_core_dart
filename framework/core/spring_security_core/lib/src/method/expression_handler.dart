@@ -519,6 +519,11 @@ final class MethodSecurityExpressionHandler
     List<Object?> args, {
     StandardEvaluationContext Function()? context,
   }) {
+    // Made once for the call: for the properties of a value whose type the
+    // build did not know (`principal.username`), and for the interpreter.
+    StandardEvaluationContext? made;
+    StandardEvaluationContext interpreterContext() => made ??=
+        context?.call() ?? createEvaluationContext(root, signature, args);
     if (compiled != null && _parser.configuration.allowsCompiledExpressions) {
       try {
         if (compiled(
@@ -530,6 +535,7 @@ final class MethodSecurityExpressionHandler
                 target: root.target,
                 beans: beanFactory,
                 extensions: extensions,
+                properties: SpelInput.readingThrough(interpreterContext),
               ),
             )
             case final bool granted) {
@@ -539,10 +545,7 @@ final class MethodSecurityExpressionHandler
         // The interpreter's answer, below: its value or its error.
       }
     }
-    return evaluate(
-      text,
-      context?.call() ?? createEvaluationContext(root, signature, args),
-    );
+    return evaluate(text, interpreterContext());
   }
 
   /// Evaluates the expression [text] in [context] and returns its `bool`.

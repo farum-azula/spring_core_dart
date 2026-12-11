@@ -13,7 +13,6 @@ import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
 import 'package:spring_boot_starter_data/src/query/part_tree.dart';
 import 'package:spring_boot_starter_data/src/repository/page.dart';
-import 'package:spring_boot_starter_data/src/repository/query/ambiguous_extension_names.dart';
 import 'package:spring_boot_starter_data/src/repository/query/dto_projection.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
@@ -306,63 +305,6 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
   // The compiled store queries, by the StoreQueryMethod the generated class
   // passes.
   final _storeQueries = Map<StoreQueryMethod, StoreQuery>.identity();
-
-  /// The problems of the query expressions of the repository (of its
-  /// `@Query` methods and its store's own queries) that read a bare name
-  /// two of the [extensions] give, or one that is both an extension's id
-  /// and a property it gives (see `ambiguousExtensionNames`): their
-  /// evaluation refuses such a name, compiled or interpreted, as which
-  /// extension they mean is not known. The `RepositoryFactory` asks for
-  /// them once the application has started: the extensions are asked what
-  /// they give, as an evaluation asks them.
-  ///
-  /// They are found once. A repository whose factory never sees the end of
-  /// a start (one made without a container) has them found before its
-  /// first query, and a method whose expressions have one is refused at
-  /// each call, as the start would have been.
-  List<String> extensionNameProblems() => [
-    for (final problems in _extensionNameProblems.values) ...problems,
-  ];
-
-  // The problems of extensionNameProblems, by the QueryMethod or the
-  // StoreQueryMethod whose expressions have them.
-  late final Map<Object, List<String>> _extensionNameProblems =
-      _findExtensionNameProblems();
-
-  Map<Object, List<String>> _findExtensionNameProblems() {
-    final found = Map<Object, List<String>>.identity();
-    if (extensions.isEmpty) {
-      return found;
-    }
-    for (final (method, name, sources) in [
-      for (final MapEntry(:key, :value) in _queries.entries)
-        (key, key.name, value.expressionSources),
-      for (final MapEntry(:key, :value) in _storeQueries.entries)
-        (key, key.name, value.expressionSources),
-    ]) {
-      for (final source in sources) {
-        for (final problem in ambiguousExtensionNames(
-          source,
-          extensions,
-          introspector: introspector,
-        )) {
-          (found[method] ??= []).add(
-            '$typeName.$name: the expression :#{$source}: $problem',
-          );
-        }
-      }
-    }
-    return found;
-  }
-
-  // Refuses a query of [method] whose expressions have a problem of
-  // extensionNameProblems: the compiled expressions read the extension the
-  // build knew, so they are refused as the interpreter refuses the name.
-  void _refuseAmbiguousNames(Object method) {
-    if (_extensionNameProblems[method] case final problems?) {
-      throw ambiguousExtensionNamesFailure(problems);
-    }
-  }
 
   // The DTO projections of the derived finds, by the class, made on first
   // use.
@@ -1052,7 +994,6 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
           'operations were created',
         ));
     _called(method.name, method.parameters, arguments);
-    _refuseAmbiguousNames(method);
     return compiled;
   }
 
@@ -1197,7 +1138,6 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
           'operations were created',
         ));
     _called(method.name, method.parameters, arguments);
-    _refuseAmbiguousNames(method);
     return compiled;
   }
 

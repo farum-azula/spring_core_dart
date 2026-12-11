@@ -46,7 +46,7 @@ const _$target5 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel6(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i8.MethodSecurityExpressionRoot).hasRole('ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/server_app/web`.
@@ -167,7 +167,7 @@ _i1.BeanModule get $supabaseServerBeans => _i1.BeanModule(
                 _i9.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
-                _$spel6,
+                _$spelHasRoleAdmin,
               ),
             ],
           ),

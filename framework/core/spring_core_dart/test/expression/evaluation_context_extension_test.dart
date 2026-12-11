@@ -1,8 +1,9 @@
 // EvaluationContextExtension, the one way names are added to the
-// framework's SpEL: what an extension gives, that a name two extensions
-// give is refused (at the evaluation, and by the check the start runs),
-// what an extension cannot change, when the beans are read, and the start
-// check of what an extension declares with @SpelContributes.
+// framework's SpEL: what an extension gives, which extension answers a name
+// several give (Spring Data's order: ids first, then the extensions sorted
+// and asked from the last), what an extension cannot change, when the beans
+// are read, the start check of what an extension declares with
+// @SpelContributes, and the check a compiled expression makes of the order.
 import 'package:spring_core_dart/spring_core_dart.dart';
 import 'package:spring_core_dart/src/expression/root_names.dart';
 import 'package:test/test.dart';
@@ -81,6 +82,22 @@ final class Given extends EvaluationContextExtension {
   }
 }
 
+// A Given with an order of its own.
+final class OrderedGiven extends Given implements Ordered {
+  OrderedGiven(super.extensionId, this.order, {super.properties});
+
+  @override
+  final int order;
+}
+
+// A Given sorted before every Ordered one.
+final class PriorityGiven extends Given implements PriorityOrdered {
+  PriorityGiven(super.extensionId, this.order, {super.properties});
+
+  @override
+  final int order;
+}
+
 Object? evaluate(
   String expression,
   List<EvaluationContextExtension> extensions, {
@@ -112,121 +129,126 @@ void main() {
       expect(evaluate('#root.year', [time]), 2026);
     });
 
-    test('a name two extensions give is refused, whatever their order; '
-        'the id reaches one alone', () {
+    test('of two extensions that give a name, the one sorted later answers '
+        'it: Spring reverses the sorted extensions; the id reaches one '
+        'alone', () {
       final first = Given('first', properties: {'name': 'one'});
       final also = Given('also', properties: {'name': 'two'});
       final second = Given('second', root: Account('two'));
       final named = Given('named', properties: {'tenant': 'acme'});
-      Matcher refused(String name, String suggestion) => throwsA(
-        isA<SpelEvaluationException>().having(
-          (error) => error.message,
-          'message',
-          allOf(
-            contains(
-              "'$name' is given by more than one EvaluationContextExtension",
-            ),
-            contains(suggestion),
-          ),
-        ),
-      );
-      expect(
-        () => evaluate('name', [first, also]),
-        refused('name', 'first.name or also.name'),
-      );
-      expect(
-        () => evaluate('name', [also, first]),
-        refused('name', 'also.name or first.name'),
-      );
-      expect(evaluate('also.name', [first, also]), 'two');
+      expect(evaluate('name', [first, also]), 'two');
+      expect(evaluate('name', [also, first]), 'one');
+      expect(evaluate('first.name', [first, also]), 'one');
+      expect(evaluate('also.name', [also, first]), 'two');
       // A root object's property and a property of another extension.
-      expect(
-        () => evaluate('tenant', [second, named]),
-        refused('tenant', 'second.tenant or named.tenant'),
-      );
+      expect(evaluate('tenant', [second, named]), 'acme');
+      expect(evaluate('tenant', [named, second]), 'two');
       expect(evaluate('second.tenant', [second, named]), 'two');
-      expect(evaluate('named.tenant', [second, named]), 'acme');
+      expect(evaluate('named.tenant', [named, second]), 'acme');
       expect(evaluate('#root.name', [first, second]), 'one');
     });
 
-    test('a function two extensions give is refused, the id reaches one '
-        'alone, and another arity is no clash', () {
+    test('the extensions are sorted by PriorityOrdered and Ordered first, '
+        'the others after them in their place', () {
+      final early = OrderedGiven('early', 1, properties: {'name': 'early'});
+      final late = OrderedGiven('late', 2, properties: {'name': 'late'});
+      final plain = Given('plain', properties: {'name': 'plain'});
+      final priority = PriorityGiven(
+        'priority',
+        100,
+        properties: {'name': 'priority'},
+      );
+      expect(evaluate('name', [late, early]), 'late');
+      expect(evaluate('name', [early, late]), 'late');
+      expect(evaluate('name', [plain, late, early]), 'plain');
+      expect(evaluate('name', [late, priority]), 'late');
+      expect(evaluate('name', [priority]), 'priority');
+    });
+
+    test('a function is the first extension asked that has one taking the '
+        "call's arguments; the id reaches one alone", () {
       final once = Given(
         'once',
         functions: {'twice': (int value) => value * 2},
       );
       final again = Given(
         'again',
-        functions: {'twice': (int value) => value + value},
+        functions: {'twice': (int value) => value * 10},
       );
       final other = Given(
         'other',
         functions: {'twice': (int value, int times) => value * times},
       );
-      expect(
-        () => evaluate('twice(2)', [once, again]),
-        throwsA(
-          isA<SpelEvaluationException>().having(
-            (error) => error.message,
-            'message',
-            contains('once.twice(...) or again.twice(...)'),
-          ),
-        ),
-      );
-      expect(evaluate('again.twice(2)', [once, again]), 4);
+      expect(evaluate('twice(2)', [once, again]), 20);
+      expect(evaluate('twice(2)', [again, once]), 4);
+      expect(evaluate('once.twice(2)', [once, again]), 4);
       expect(evaluate('twice(2)', [once, other]), 4);
       expect(evaluate('twice(2, 5)', [once, other]), 10);
     });
 
-    test("an extension's id and another extension's name are one clash: "
-        'principal.username must not read the wrong one', () {
+    test("an extension's id is the extension, before another extension's "
+        'property of that name, whatever their order', () {
       final principal = Given('principal', properties: {'username': 'ada'});
       final security = Given('security', properties: {'principal': 'grace'});
+      for (final extensions in [
+        [principal, security],
+        [security, principal],
+      ]) {
+        expect(evaluate('principal.username', extensions), 'ada');
+        expect(evaluate('security.principal', extensions), 'grace');
+        expect(
+          evaluate('principal', extensions).toString(),
+          'EvaluationContextExtension(principal)',
+        );
+      }
+    });
+
+    test("an extension's id that is a property it gives is the extension: "
+        'the property is read through it', () {
+      for (final tenant in [
+        Given('tenant', properties: {'tenant': 'acme'}),
+        Given('tenant', root: Account('acme')),
+      ]) {
+        expect(evaluate('tenant.tenant', [tenant]), 'acme');
+        expect(
+          evaluate('tenant', [tenant]).toString(),
+          'EvaluationContextExtension(tenant)',
+        );
+      }
+    });
+
+    test("a name read through an id is that extension's alone: null when "
+        'it does not give it and another one does, an error when none '
+        'does', () {
+      final first = Given('first', properties: {'name': 'one'});
+      final second = Given('second', root: Account('two'));
+      expect(evaluate('second.name', [first, second]), isNull);
       expect(
-        () => evaluate('principal', [principal, security]),
-        throwsA(
-          isA<SpelEvaluationException>().having(
-            (error) => error.message,
-            'message',
-            allOf(
-              contains("'principal' (its id) and 'security'"),
-              contains('security.principal'),
-              contains("give the extension 'principal' another id"),
-            ),
+        () => evaluate('second.missing', [first, second]),
+        throwsA(isA<SpelEvaluationException>()),
+      );
+    });
+
+    test('two extensions of one id fail the lookup of a bare name, as '
+        "Spring's Duplicate key; an expression that reads none is "
+        'evaluated', () {
+      final extensions = [
+        Given('dup', properties: {'a': 1}),
+        Given('dup', properties: {'b': 2}),
+      ];
+      final duplicate = throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          allOf(
+            contains('Duplicate key dup'),
+            contains('Give each an id of its own'),
           ),
         ),
       );
-      expect(evaluate('security.principal', [principal, security]), 'grace');
-    });
-
-    test("an extension's id that is a property it gives is refused, alone "
-        'or read through: a cache key must not read the extension instead', () {
-      final tenant = Given('tenant', properties: {'tenant': 'acme'});
-      final byRoot = Given('account', root: Account('acme'));
-      for (final (expression, extension) in [
-        ('tenant', tenant),
-        ("tenant + ':' + 1", tenant),
-        ('tenant.tenant', tenant),
-        ('tenant', Given('tenant', root: Account('acme'))),
-      ]) {
-        expect(
-          () => evaluate(expression, [extension]),
-          throwsA(
-            isA<SpelEvaluationException>().having(
-              (error) => error.message,
-              'message',
-              contains(
-                "'${extension.extensionId}' is the id of the "
-                "EvaluationContextExtension '${extension.extensionId}' and a "
-                'property it gives: a bare ${extension.extensionId} could '
-                'mean either. Give the extension another id',
-              ),
-            ),
-          ),
-          reason: expression,
-        );
-      }
-      expect(evaluate('account.tenant', [byRoot]), 'acme');
+      expect(() => evaluate('a', extensions), duplicate);
+      expect(() => evaluate('dup.a', extensions), duplicate);
+      expect(evaluate('1 + 1', extensions), 2);
     });
 
     test("a member of another value stays that value's", () {
@@ -279,77 +301,6 @@ void main() {
       final accessors = context.propertyAccessors.length;
       applyEvaluationContextExtensions(context, const []);
       expect(context.propertyAccessors, hasLength(accessors));
-    });
-  });
-
-  group('ambiguousExtensionNames', () {
-    final tenant = Given('tenant', properties: {'principal': 'ada'});
-    final security = Given('security', root: Account('acme'));
-    final both = Given('both', properties: {'tenant': 'other'});
-
-    test('names each bare name two extensions give, as the evaluation '
-        'refuses it, and nothing of the expression runs', () {
-      expect(
-        ambiguousExtensionNames("tenant + '/' + #owner", [security, both]),
-        [
-          allOf(
-            contains("'tenant' is given by more than one"),
-            contains('security.tenant or both.tenant'),
-          ),
-        ],
-      );
-      expect(
-        ambiguousExtensionNames('#root.tenant', [security, both]),
-        hasLength(1),
-      );
-      final again = Given('again', properties: {'principal': 1});
-      expect(
-        ambiguousExtensionNames('@clock.now() == principal', [tenant, again]),
-        [contains("'principal' is given by more than one")],
-      );
-    });
-
-    test('a name read through an id, of another value, inside a selection, '
-        'or given once is no problem', () {
-      for (final expression in [
-        'security.tenant',
-        'both.tenant',
-        '#account.tenant',
-        '{1, 2}.?[#this > 0].size() > 0',
-        'principal',
-        "'tenant'",
-      ]) {
-        expect(
-          ambiguousExtensionNames(expression, [tenant, security, Given('x')]),
-          isEmpty,
-          reason: expression,
-        );
-      }
-      expect(ambiguousExtensionNames('tenant', [security]), isEmpty);
-      expect(
-        ambiguousExtensionNames(
-          'tenant',
-          [security, both],
-          rootNames: {'tenant'},
-        ),
-        isEmpty,
-      );
-    });
-
-    test('an expression that is no valid SpEL is left to its parse', () {
-      expect(ambiguousExtensionNames('tenant +', [security, both]), isEmpty);
-    });
-
-    test('names the id of an extension that is a property it gives, with '
-        'that extension alone', () {
-      final named = Given('tenant', properties: {'tenant': 'acme'});
-      expect(ambiguousExtensionNames("tenant + ':' + #id", [named]), [
-        contains(
-          "'tenant' is the id of the EvaluationContextExtension 'tenant' and "
-          'a property it gives',
-        ),
-      ]);
-      expect(ambiguousExtensionNames('tenant', [both]), isEmpty);
     });
   });
 
@@ -488,31 +439,17 @@ void main() {
     });
 
     test('an id that is a property it gives, of its own or of its root, '
-        'stops the start', () {
+        'is no problem: a bare id is the extension, as in Spring', () {
       for (final extension in [
         Given('tenant', properties: {'tenant': 'acme'}),
         Given('tenant', root: Account('acme')),
       ]) {
         expect(
-          () => checkSpelContributions(
+          checkSpelContributions(
             extension,
             const SpelContributes(names: {'tenant'}),
           ),
-          throwsA(
-            isA<StateError>().having(
-              (error) => error.message,
-              'message',
-              allOf(
-                contains(
-                  'The EvaluationContextExtension "tenant" (Given) gives a '
-                  "property named as its id, 'tenant': a bare tenant could "
-                  'mean either',
-                ),
-                contains('Give the extension another id.'),
-                isNot(contains('declares with @SpelContributes names')),
-              ),
-            ),
-          ),
+          same(extension),
         );
       }
     });
@@ -564,6 +501,29 @@ void main() {
       );
     });
 
+    test('compare no value that holds a Future, at any depth', () {
+      final nested = <Object?>[
+        1,
+        {'a': 'b'},
+        <Object?>{null},
+      ];
+      expect(SpelOperations.futureFree(nested), same(nested));
+      expect(SpelOperations.futureFree<Object?>(null), isNull);
+      final cyclic = <Object?>[1];
+      cyclic.add(cyclic);
+      expect(SpelOperations.futureFree(cyclic), same(cyclic));
+      for (final holding in <Object>[
+        Future<int>.syncValue(1),
+        [
+          [Future<int>.syncValue(1)],
+        ],
+        {'key': Future<int>.syncValue(1)},
+        {Future<int>.syncValue(1): 'value'},
+      ]) {
+        expect(() => SpelOperations.futureFree(holding), throwsStateError);
+      }
+    });
+
     test('find their own form in a signature by annotation, attribute and '
         'text', () {
       final key = CompiledExpression(
@@ -595,6 +555,135 @@ void main() {
             contains('"missing"'),
           ),
         ),
+      );
+      final twice = SpelInput(
+        const [],
+        extensions: [Given('time'), Given('time')],
+      );
+      expect(
+        () => twice.extension('time'),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('Duplicate key time'),
+          ),
+        ),
+      );
+    });
+
+    test("read a root object's member only where Spring's lookup reads it "
+        'there, else throw for the interpreter', () {
+      final security = Given('security', root: Account('acme'));
+      final tenants = Given('tenants', properties: {'tenant': 'other'});
+      final rooted = Given('rooted', root: Account('other'));
+      final functions = Given('functions', functions: {'f': (int a) => a});
+      SpelInput input(List<EvaluationContextExtension> extensions) =>
+          SpelInput(const [], extensions: extensions);
+      final elsewhere = throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          contains("may read 'tenant' elsewhere"),
+        ),
+      );
+
+      expect(
+        input([security]).extensionFor('tenant', 'security'),
+        same(security),
+      );
+      // Asked after it: the security extension answers first.
+      expect(
+        input([tenants, security]).extensionFor('tenant', 'security'),
+        same(security),
+      );
+      // Asked before it, with the name or with a root of its own.
+      expect(
+        () => input([security, tenants]).extensionFor('tenant', 'security'),
+        elsewhere,
+      );
+      expect(
+        () => input([security, rooted]).extensionFor('tenant', 'security'),
+        elsewhere,
+      );
+      // Its own property hides its root's.
+      expect(
+        () => input([
+          Given('security', properties: {'tenant': 'own'}, root: Account('a')),
+        ]).extensionFor('tenant', 'security'),
+        elsewhere,
+      );
+      // An id is the extension.
+      expect(
+        () => input([
+          security,
+          Given('tenant'),
+        ]).extensionFor('tenant', 'security'),
+        elsewhere,
+      );
+      // Through its id, only its own name comes first.
+      expect(
+        input([security, tenants, Given('tenant')]).extensionFor(
+          'tenant',
+          'security',
+          qualified: true,
+        ),
+        same(security),
+      );
+      // A function of another arity is no answer.
+      expect(
+        input([security, functions]).extensionFor(
+          'f',
+          'security',
+          arguments: 2,
+        ),
+        same(security),
+      );
+      expect(
+        () => input([security, functions]).extensionFor(
+          'f',
+          'security',
+          arguments: 1,
+        ),
+        throwsStateError,
+      );
+      expect(
+        () => input([tenants]).extensionFor('tenant', 'security'),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('"security"'),
+          ),
+        ),
+      );
+    });
+    test('read a property of an untyped value through the accessors of the '
+        "advice's context, made once, and throw for the interpreter", () {
+      var made = 0;
+      StandardEvaluationContext? context;
+      StandardEvaluationContext interpreter() {
+        if (context case final known?) {
+          return known;
+        }
+        made++;
+        return context = StandardEvaluationContext()
+          ..addPropertyAccessor(_accounts);
+      }
+
+      final input = SpelInput(
+        const [],
+        properties: SpelInput.readingThrough(interpreter),
+      );
+      expect(input.property(Account('acme'), 'tenant'), 'acme');
+      expect(input.property(Account('other'), 'tenant'), 'other');
+      expect(made, 1);
+      expect(input.property(null, 'tenant', nullSafe: true), isNull);
+      expect(() => input.property(null, 'tenant'), throwsStateError);
+      expect(() => input.property(Account('a'), 'missing'), throwsStateError);
+      expect(
+        () => const SpelInput([]).property(Account('a'), 'tenant'),
+        throwsStateError,
       );
     });
   });

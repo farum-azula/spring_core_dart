@@ -8,7 +8,8 @@ class Catalog {
   String title(String isbn, bool fresh) => 'title of $isbn';
 }
 
-/// Secured methods: a role, and an argument compared with the user.
+/// Secured methods: a role, an argument compared with the user, and one
+/// compared with a property of the principal, whose type is `Object`.
 @Service()
 class Vault {
   @PreAuthorize("hasRole('USER')")
@@ -16,6 +17,9 @@ class Vault {
 
   @PreAuthorize('#owner == authentication.name')
   int openOwn(String owner) => 1;
+
+  @PreAuthorize('principal.username == #owner')
+  int openByUsername(String owner) => 1;
 }
 
 /// The event of the listener with a condition.

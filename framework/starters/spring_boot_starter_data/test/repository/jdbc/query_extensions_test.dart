@@ -1,15 +1,13 @@
 // The EvaluationContextExtensions of the queries' SpEL, with fake
 // extensions: what a bare name reads (a property, a function, a member of
-// the root object), the id that reaches one extension alone (refused when
-// it is a property the extension gives), that a name two extensions give
-// is refused whatever their order (an extension that gives `principal`
-// beside Spring Security's), what a compiled expression
-// reaches through its input, that every call asks the extension again, the
-// check of the start that refuses an expression reading such a name (before
-// the first query, for a factory without a container), and the startup
-// check of the extensions compiled expressions read. Spring
-// Security's extension is tested in spring_security_core, and the build's
-// checks in the generator.
+// the root object), the id that reaches one extension alone (before any
+// property of that name), which extension answers a name two give (Spring
+// Data's order: the one sorted later; an extension that gives `principal`
+// beside Spring Security's), what a compiled expression reaches through its
+// input and when it leaves the name to the interpreter, that every call
+// asks the extension again, and the startup check of the extensions
+// compiled expressions read. Spring Security's extension is tested in
+// spring_security_core, and the build's checks in the generator.
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 import 'package:test/test.dart';
 
@@ -145,85 +143,47 @@ void main() {
       expect(evaluate('label', [shelf]), 'property');
     });
 
-    test('a name two extensions give is refused in either order; the id '
-        'reaches one extension alone', () {
+    test('of two extensions that give a name, the one sorted later answers '
+        'it, as Spring Data reverses them; the id reaches one alone', () {
       final shelf = _ShelfExtension(Shelf(1960, 'root'));
       const year = _YearExtension();
-      for (final extensions in [
-        [year, shelf],
-        [shelf, year],
-      ]) {
-        expect(
-          () => evaluate('from', extensions),
-          throwsA(
-            isA<SpelEvaluationException>().having(
-              (e) => e.message,
-              'message',
-              contains(
-                "'from' is given by more than one EvaluationContextExtension",
-              ),
-            ),
-          ),
-        );
-      }
-      expect(evaluate('shelf.from', [year, shelf]), 1960);
-      expect(evaluate('year.from', [shelf, year]), 1984);
-      expect(evaluate('shelf.until(1)', [year, shelf]), 1961);
-      expect(evaluate('latest', [shelf, year]), 1999);
+      expect(evaluate('from', [year, shelf]), 1960);
+      expect(evaluate('from', [shelf, year]), 1984);
+      expect(evaluate('shelf.from', [shelf, year]), 1960);
+      expect(evaluate('year.from', [year, shelf]), 1984);
+      expect(evaluate('shelf.until(1)', [shelf, year]), 1961);
+      expect(evaluate('latest', [year, shelf]), 1999);
     });
 
-    test('an extension that gives principal too makes principal.username '
-        "fail, not read the other extension's", () {
+    test('an extension that gives principal too answers principal.username '
+        "when it is asked first; security.principal is Spring Security's", () {
       const security = _Given('security', {'principal': _User('alice')});
       const tenant = _Given('tenant', {
         'principal': _User('value-from-other-extension'),
         'tenantId': 7,
       });
+      expect(evaluate('principal.username', [tenant, security]), 'alice');
+      expect(
+        evaluate('principal.username', [security, tenant]),
+        'value-from-other-extension',
+      );
       for (final extensions in [
         [tenant, security],
         [security, tenant],
       ]) {
-        expect(
-          () => evaluate('principal.username', extensions),
-          throwsA(
-            isA<SpelEvaluationException>().having(
-              (e) => e.message,
-              'message',
-              allOf(
-                contains("'principal' is given by more than one"),
-                contains('tenant.principal'),
-                contains('security.principal'),
-              ),
-            ),
-          ),
-        );
+        expect(evaluate('security.principal.username', extensions), 'alice');
+        expect(evaluate('tenantId', extensions), 7);
       }
-      expect(
-        evaluate('security.principal.username', [tenant, security]),
-        'alice',
-      );
-      expect(evaluate('tenantId', [tenant, security]), 7);
     });
 
-    test("an extension's id that is a property it gives is refused, read "
-        'alone or through the id', () {
+    test("an extension's id that is a property it gives is the extension; "
+        'the property is read through the id', () {
       const tenant = _Given('tenant', {'tenant': 'acme'});
-      for (final text in ['tenant', "tenant + ':1'", 'tenant.tenant']) {
-        expect(
-          () => evaluate(text, [tenant]),
-          throwsA(
-            isA<SpelEvaluationException>().having(
-              (e) => e.message,
-              'message',
-              contains(
-                "'tenant' is the id of the EvaluationContextExtension "
-                "'tenant' and a property it gives",
-              ),
-            ),
-          ),
-          reason: text,
-        );
-      }
+      expect(evaluate('tenant.tenant', [tenant]), 'acme');
+      expect(
+        evaluate('tenant', [tenant]).toString(),
+        'EvaluationContextExtension(tenant)',
+      );
     });
 
     test('a bare name of the expression only: an argument keeps its own', () {
@@ -438,189 +398,47 @@ void main() {
     );
 
     test(
-      'a query expression that reads a name two extensions give stops the '
-      'start, compiled or interpreted, and after the start the creation',
-      () => withJdbc((jdbc) async {
-        const security = _Given('security', {'principal': _User('alice')});
-        const tenant = _Given('tenant', {'principal': _User('bob')});
-        final factory = factoryFor(jdbc, [tenant, security])
-          ..operations<Book, int>(
-            'NoteRepository',
-            annotations: const [UseStore('jdbc')],
-            queries: [
-              const QueryMethod(
-                'interpreted',
-                Query(
-                  'select * from books where title = :#{principal.username}',
-                ),
-                element: ClassType<Book>(),
-              ),
-              QueryMethod(
-                'compiled',
-                const Query('select * from books where title = :#{principal}'),
-                element: const ClassType<Book>(),
-                expressions: [
-                  (input) =>
-                      input.extension('security').properties['principal'],
-                ],
-                extensionIds: const {'security'},
-              ),
-              const QueryMethod(
-                'qualified',
-                Query(
-                  'select * from books where title = '
-                  ':#{security.principal.username}',
-                ),
-                element: ClassType<Book>(),
-              ),
-            ],
-          );
-        expect(
-          factory.afterSingletonsInstantiated,
-          throwsA(
-            isA<InvalidDataAccessApiUsageException>().having(
-              (e) => e.message,
-              'message',
-              allOf(
-                contains(
-                  'NoteRepository.interpreted: the expression '
-                  ':#{principal.username}: ',
-                ),
-                contains(
-                  'NoteRepository.compiled: the expression :#{principal}: ',
-                ),
-                contains('tenant.principal or security.principal'),
-                isNot(contains('NoteRepository.qualified')),
-              ),
-            ),
-          ),
-        );
-        expect(
-          () => factory.operations<Book, int>(
-            'LateRepository',
-            annotations: const [UseStore('jdbc')],
-            queries: const [
-              QueryMethod(
-                'late',
-                Query('select * from books where title = :#{principal}'),
-                element: ClassType<Book>(),
-              ),
-            ],
-          ),
-          throwsA(
-            isA<InvalidDataAccessApiUsageException>().having(
-              (e) => e.message,
-              'message',
-              contains('LateRepository.late: the expression :#{principal}'),
-            ),
-          ),
-        );
-      }),
-    );
-
-    test(
-      'of a factory without a container refuses, from its first query, '
-      'each call of a method whose expressions read a name two extensions '
-      'give; its other methods run',
+      'a compiled expression reads the root object the build knew only '
+      "where Spring Data's order reads it there; else the interpreter "
+      'answers',
       () => withJdbc((jdbc) async {
         await seedBooks(jdbc.sqlAuthors, jdbc.sqlBooks);
-        const security = _Given('security', {'principal': 'Neuromancer'});
-        const tenant = _Given('tenant', {'principal': 'Snow Crash'});
         final compiled = QueryMethod(
           'compiled',
-          const Query('select * from books where title = :#{principal}'),
+          const Query('select * from books where year = :#{from}'),
           element: const ClassType<Book>(),
           expressions: [
-            (input) => input.extension('security').properties['principal'],
+            (input) =>
+                (input.extensionFor('from', 'shelf').rootObject! as Shelf).from,
           ],
-          extensionIds: const {'security'},
+          extensionIds: const {'shelf'},
         );
-        const qualified = QueryMethod(
-          'qualified',
-          Query('select * from books where title = :#{tenant.principal}'),
-          element: ClassType<Book>(),
-        );
-        final operations = factoryFor(jdbc, [tenant, security])
-            .operations<Book, int>(
-              'NoteRepository',
-              annotations: const [UseStore('jdbc')],
-              queries: [compiled, qualified],
-            );
-        final refused = throwsA(
-          isA<InvalidDataAccessApiUsageException>().having(
-            (e) => e.message,
-            'message',
-            allOf(
-              contains(
-                'NoteRepository.compiled: the expression :#{principal}: ',
-              ),
-              contains('tenant.principal or security.principal'),
-            ),
-          ),
-        );
-        expect(() => operations.query<List<Book>>(compiled, const []), refused);
-        expect(() => operations.query<List<Book>>(compiled, const []), refused);
-        final books = await operations.query<List<Book>>(qualified, const []);
-        expect([for (final book in books) book.title], ['Snow Crash']);
-      }),
-    );
-
-    test(
-      "a query expression that reads an extension's id that is a property "
-      'it gives stops the start, with that extension alone',
-      () => withJdbc((jdbc) async {
-        const tenant = _Given('tenant', {'tenant': 'acme'});
-        final factory = factoryFor(jdbc, [tenant])
-          ..operations<Book, int>(
-            'NoteRepository',
-            annotations: const [UseStore('jdbc')],
-            queries: const [
-              QueryMethod(
-                'ofTheTenant',
-                Query('select * from books where title = :#{tenant}'),
-                element: ClassType<Book>(),
-              ),
-            ],
-          );
-        expect(
-          factory.afterSingletonsInstantiated,
-          throwsA(
-            isA<InvalidDataAccessApiUsageException>().having(
-              (e) => e.message,
-              'message',
-              contains(
-                'NoteRepository.ofTheTenant: the expression :#{tenant}: '
-                "'tenant' is the id of the EvaluationContextExtension "
-                "'tenant' and a property it gives",
-              ),
-            ),
-          ),
-        );
-      }),
-    );
-
-    test(
-      'names each extension gives alone pass the check of the start',
-      () => withJdbc((jdbc) async {
-        factoryFor(jdbc, [
-            _ShelfExtension(Shelf(1980, 'root')),
-            const _YearExtension(),
-          ])
-          ..operations<Book, int>(
+        Future<List<String>> titles(
+          List<EvaluationContextExtension> extensions,
+        ) async {
+          final operations = factoryFor(jdbc, extensions).operations<Book, int>(
             'ShelfRepository',
             annotations: const [UseStore('jdbc')],
-            queries: const [
-              QueryMethod(
-                'between',
-                Query(
-                  'select * from books where year >= :#{shelf.from} '
-                  'and year < :#{latest} and :#{twice(1)} > 0',
-                ),
-                element: ClassType<Book>(),
-              ),
-            ],
-          )
-          ..afterSingletonsInstantiated();
+            queries: [compiled],
+          );
+          return [
+            for (final book in await operations.query<List<Book>>(
+              compiled,
+              const [],
+            ))
+              book.title,
+          ];
+        }
+
+        final shelf = _ShelfExtension(Shelf(1984, 'root'));
+        // The shelf is asked first: its root's `from`, compiled.
+        expect(await titles([const _YearExtension(), shelf]), ['Neuromancer']);
+        expect(shelf.roots, 1);
+        shelf.shelf = Shelf(1980, 'moved');
+        expect(await titles([const _YearExtension(), shelf]), isEmpty);
+        // The year extension is asked first and gives `from`: the
+        // interpreter reads its 1984.
+        expect(await titles([shelf, const _YearExtension()]), ['Neuromancer']);
       }),
     );
 

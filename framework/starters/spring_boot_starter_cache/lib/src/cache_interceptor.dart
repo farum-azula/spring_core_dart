@@ -914,6 +914,11 @@ final class _Call {
       target: _invocation.target,
       caches: operation.cacheNames,
     );
+    // Made once: for the properties of a value whose type the build did
+    // not know (`principal.username`), and for the interpreter.
+    StandardEvaluationContext? made;
+    StandardEvaluationContext context() =>
+        made ??= _context(root, signature, args, result);
     if (compiled != null && _interceptor._compiles) {
       try {
         return compiled(
@@ -924,12 +929,23 @@ final class _Call {
             target: root.target,
             beans: _interceptor.beanFactory,
             extensions: _interceptor.extensions,
+            properties: SpelInput.readingThrough(context),
           ),
         );
       } on Object {
         // The interpreter's answer, below: its value or its error.
       }
     }
+    return _interceptor._expression(text).getValue(context());
+  }
+
+  // What the interpreter evaluates an expression of the call in.
+  StandardEvaluationContext _context(
+    CacheExpressionRoot root,
+    MethodSignature signature,
+    List<Object?> args,
+    _Result? result,
+  ) {
     final context = StandardEvaluationContext(root)
       ..addPropertyAccessor(_rootAccessor)
       ..addPropertyAccessor(const _MethodSignatureAccessor())
@@ -958,7 +974,7 @@ final class _Call {
     if (result != null) {
       context.setVariable('result', result.value);
     }
-    return _interceptor._expression(text).getValue(context);
+    return context;
   }
 
   static final _rootAccessor = FunctionPropertyAccessor<CacheExpressionRoot>(

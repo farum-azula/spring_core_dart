@@ -78,7 +78,7 @@ const _$target1 = _i1.AopTarget(
   ],
   annotationTypes: [r'Service', r'CacheConfig'],
 );
-Object? _$spel2(_i1.SpelInput input) => (input.arguments[0] as String);
+Object? _$spelIsbn(_i1.SpelInput input) => (input.arguments[0] as String);
 
 /// Beans found by `@ComponentScan` in `example/`.
 _i1.BeanModule get $application => _i1.BeanModule(
@@ -132,7 +132,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
             annotations: [_i7.CacheEvict.of(key: r'#isbn')],
             annotationTypes: [r'CacheEvict'],
             expressions: [
-              _i1.CompiledExpression(_i7.CacheEvict, r'key', r'#isbn', _$spel2),
+              _i1.CompiledExpression(
+                _i7.CacheEvict,
+                r'key',
+                r'#isbn',
+                _$spelIsbn,
+              ),
             ],
           ),
           _i1.MethodSignature.of(

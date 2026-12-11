@@ -128,8 +128,11 @@ String _flat(String code) => code
     .replaceAll(RegExp(r'\s'), '')
     .replaceAllMapped(RegExp(r',([)\]}])'), (m) => m[1]!);
 
-const _root =
-    "(input.extension(r'security').rootObjectasMethodSecurityExpressionRoot)";
+// The root of the security extension, read for [name] (with [more] the
+// rest of the call: `,arguments:1`, `,qualified:true`).
+String _root(String name, [String more = '']) =>
+    "(input.extensionFor(r'$name',r'security'$more).rootObject"
+    'asMethodSecurityExpressionRoot)';
 
 // The methods of [_compiled], each with expressions the build compiles.
 const _compiled = r'''
@@ -150,13 +153,16 @@ const _compiled = r'''
 
   @Query('select * from notes where owner = :#{#owner ?: authentication?.name}')
   Future<List<Note>> ownedBy(String? owner);
+
+  @Query('select * from notes where owner = :#{principal.username}')
+  Future<List<Note>> byUsername();
+
+  @Query('select * from notes where owner = :#{authentication?.name} or :#{#owner == authentication?.name}')
+  Future<List<Note>> again(String owner);
 ''';
 
 // The methods of expressions the interpreter runs.
 const _interpreted = r'''
-  @Query('select * from notes where owner = :#{principal.username}')
-  Future<List<Note>> byUsername();
-
   @Query('select * from notes where :#{hasAnyRole(\'ADMIN\', \'EDITOR\')}')
   Future<List<Note>> editable();
 
@@ -190,19 +196,69 @@ void main() {
       // must find.
       expect(
         flat,
-        isNot(matches(RegExp(r"QueryMethod\(r'byUsername',[^;]*extensionIds"))),
+        isNot(matches(RegExp(r"QueryMethod\(r'editable',[^;]*extensionIds"))),
       );
     });
 
     test('authentication, principal and the root functions compile', () {
       final flat = _flat(output);
-      expect(flat, contains('(input)=>$_root.authentication?.name'));
-      expect(flat, contains("$_root.hasRole('ADMIN')"));
-      expect(flat, contains('$_root.isAuthenticated()'));
-      expect(flat, contains('!$_root.isAnonymous()'));
-      expect(flat, contains("$_root.hasAuthority('SCOPE_read')"));
+      final authentication = _root('authentication');
+      expect(
+        flat,
+        contains('(SpelInputinput)=>$authentication.authentication?.name'),
+      );
+      expect(
+        flat,
+        contains("${_root('hasRole', ',arguments:1')}.hasRole('ADMIN')"),
+      );
+      expect(
+        flat,
+        contains(
+          '${_root('isAuthenticated', ',arguments:0')}.isAuthenticated()',
+        ),
+      );
+      expect(
+        flat,
+        contains('!${_root('isAnonymous', ',arguments:0')}.isAnonymous()'),
+      );
+      expect(
+        flat,
+        contains(
+          "${_root('hasAuthority', ',arguments:1')}.hasAuthority('SCOPE_read')",
+        ),
+      );
+      // Read through the id: only the extension's own name comes first.
+      expect(
+        flat,
+        contains(
+          "${_root('authentication', ',qualified:true')}.authentication?.name",
+        ),
+      );
+      // The principal is an Object: its username is read at run time as
+      // the interpreter reads it.
+      expect(
+        flat,
+        contains(
+          'SpelInputinput)=>SpelOperations.synchronous(input.property('
+          "SpelOperations.synchronous(${_root('principal')}.principal),"
+          "r'username'))",
+        ),
+      );
+      // One function for one expression, wherever it is.
+      expect(
+        RegExp(r'Object\?_\$spelAuthenticationName\(').allMatches(flat),
+        hasLength(1),
+      );
+      expect(
+        flat,
+        matches(
+          RegExp(
+            r"QueryMethod\(r'again',[^;]*expressions:\[_\$spelAuthenticationName,",
+          ),
+        ),
+      );
       // `?:` takes the right side for null and for an empty text too.
-      expect(flat, contains("null||''=>$_root.authentication?.name"));
+      expect(flat, contains("null||''=>$authentication.authentication?.name"));
     });
 
     test('the generated code compiles against the packages', () async {
@@ -234,9 +290,8 @@ void main() {
 
     test('an expression the build cannot type is interpreted', () {
       final flat = _flat(output);
-      // principal is an Object?; hasAnyRole and hasPermission take any
-      // number of arguments.
-      for (final method in ['byUsername', 'editable', 'permitted']) {
+      // hasAnyRole and hasPermission take any number of arguments.
+      for (final method in ['editable', 'permitted']) {
         expect(
           flat,
           matches(
@@ -290,7 +345,12 @@ void main() {
   @Query('select * from notes where owner = :#{authentication.name}')
   Future<List<Note>> mine();
 ''');
-      expect(_flat(output), contains('(input)=>$_root.authentication!.name'));
+      expect(
+        _flat(output),
+        contains(
+          '(SpelInputinput)=>${_root('authentication')}.authentication!.name',
+        ),
+      );
     });
 
     test("an extension of the application's own leaves its names to the "
@@ -316,7 +376,13 @@ class OwnerExtension extends EvaluationContextExtension {
       // `hasRole` is still Spring Security's.
       expect(
         _flat(output),
-        contains("expressions:[null,(input)=>$_root.hasRole('ADMIN')]"),
+        allOf(
+          contains(r'expressions:[null,_$spelHasRoleAdmin]'),
+          contains(
+            r'Object?_$spelHasRoleAdmin(SpelInputinput)=>'
+            "${_root('hasRole', ',arguments:1')}.hasRole('ADMIN')",
+          ),
+        ),
       );
     });
 
@@ -411,33 +477,21 @@ class TenantExtension extends EvaluationContextExtension {
 }
 """;
 
-      test("is a build error naming both, Spring Security's and the "
-          "application's, whatever reads it", () async {
-        final message = await _errors('''
+      test('builds, whatever reads it: the interpreter answers it, in '
+          "Spring Data's order", () async {
+        final output = await _generate('''
   @Query('select * from notes where owner = :#{principal}')
   Future<List<Note>> mine();
-
-  @Query('select * from notes where owner = :#{principal.username}')
-  Future<List<Note>> byUsername();
 
   @Query('select * from notes where owner = :#{#owner ?: principal}')
   Future<List<Note>> ownedBy(String? owner);
 ''', more: tenant);
-        for (final (method, expression) in [
-          ('mine', 'principal'),
-          ('byUsername', 'principal.username'),
-          ('ownedBy', '#owner ?: principal'),
-        ]) {
+        final flat = _flat(output);
+        for (final method in ['mine', 'ownedBy']) {
           expect(
-            message,
-            contains(
-              'NoteRepository.$method: the expression :#{$expression} is '
-              "invalid: 'principal' is given by more than one "
-              "EvaluationContextExtension: the extension 'security' and the "
-              "bean 'tenantExtension' (TenantExtension). Name the one the "
-              'expression means by its id (security.principal or '
-              "<id>.principal, the bean's id listed in the names of its "
-              '@SpelContributes)',
+            flat,
+            matches(
+              RegExp("QueryMethod\\(r'$method',[^;]*expressions:\\[null\\]"),
             ),
             reason: method,
           );
@@ -460,9 +514,17 @@ class TenantExtension extends EvaluationContextExtension {
         final flat = _flat(output);
         expect(
           flat,
-          contains('(input)=>SpelOperations.synchronous($_root.principal)'),
+          contains(
+            '(SpelInputinput)=>SpelOperations.synchronous('
+            "${_root('principal', ',qualified:true')}.principal)",
+          ),
         );
-        expect(flat, contains('(input)=>$_root.authentication?.name'));
+        expect(
+          flat,
+          contains(
+            '(SpelInputinput)=>${_root('authentication')}.authentication?.name',
+          ),
+        );
         expect(
           flat,
           matches(
@@ -471,9 +533,9 @@ class TenantExtension extends EvaluationContextExtension {
         );
       });
 
-      test('by two extensions of the application is a build error naming '
-          'both beans', () async {
-        final message = await _errors(
+      test('by two extensions of the application builds: the interpreter '
+          'answers it', () async {
+        final output = await _generate(
           '''
   @Query('select * from notes where owner = :#{owner}')
   Future<List<Note>> ofTheDay();
@@ -504,19 +566,16 @@ class OtherOwnerExtension extends EvaluationContextExtension {
 }
 """,
         );
-        expect(
-          message,
-          contains(
-            'NoteRepository.ofTheDay: the expression :#{owner} is invalid: '
-            "'owner' is given by more than one EvaluationContextExtension: "
-            "the bean 'ownerExtension' (OwnerExtension) and the bean "
-            "'otherOwnerExtension' (OtherOwnerExtension). Name the one the "
-            "expression means by its id (<id>.owner, the bean's id listed in "
-            'the names of its @SpelContributes)',
-          ),
-        );
-        // The id one of them declares reaches it alone.
-        expect(message, isNot(contains('NoteRepository.ofTheOwners')));
+        final flat = _flat(output);
+        for (final method in ['ofTheDay', 'ofTheOwners']) {
+          expect(
+            flat,
+            matches(
+              RegExp("QueryMethod\\(r'$method',[^;]*expressions:\\[null\\]"),
+            ),
+            reason: method,
+          );
+        }
       });
     });
   });

@@ -122,11 +122,14 @@ How the checks run:
 - **Compiled by the build.** Each expression is compiled to Dart with the
   method's types (`#order.owner` reads the argument as an `Order`): a
   misspelt argument or member (`#ordr`, `#order.ownr`) is a build error
-  with a suggestion, and the check runs as plain Dart. What the build does
-  not compile (`hasAnyRole`, `hasPermission`, the members of `principal`,
-  a value of type `Object`) is interpreted at each call and parsed at
-  startup, so a typo there stops the application instead of opening the
-  method. A compiled check that throws is evaluated again by the
+  with a suggestion, and the check runs as plain Dart. A property of a
+  value the build sees as `Object` (`principal.username`, the `principal`
+  being any object) is read by its name through the property accessors of
+  the interpreter's context, so it reads what the interpreter would read
+  and fails as it fails. What the build does not compile (`hasAnyRole`,
+  `hasPermission`, a method of a value of type `Object`) is interpreted at
+  each call and parsed at startup, so a typo there stops the application
+  instead of opening the method. A compiled check that throws is evaluated again by the
   interpreter, whose answer is final: compiled and interpreted checks
   grant, deny and fail alike.
 - **Before every other advice.** `@Cacheable`, `@Validated` and the
@@ -165,7 +168,6 @@ class TenantHolder {
 }
 
 /// Every expression reads `tenant`, the tenant of the current request.
-@SpelContributes(names: {'tenant'})
 @Component()
 class TenantExtension extends EvaluationContextExtension {
   TenantExtension(this.holder);
@@ -205,14 +207,14 @@ final handler = MethodSecurityExpressionHandler(
 );
 ```
 
-`@SpelContributes` tells the build that `tenant` is the extension's: an
-expression that uses it is interpreted at each call, the others are still
-compiled, and a misspelt `tenat` is still a build error. Without the
-annotation the build cannot see what `properties` gives, so every name it
-does not know is left to the interpreter; a name the annotation declares
-and the extension does not give stops the start, as does an id that is one
-of its properties (its id here is `tenancy`, not `tenant`, so that a bare
-`tenant` reads the property). An extension may not give
+The build reads from the extension's code that `tenant` is its own (the
+literal keys of `properties`): an expression that uses it is interpreted
+at each call, the others are still compiled, and a misspelt `tenat` is
+still a build error. Keys the code cannot show (read from the
+configuration) are declared with `@SpelContributes`; without it, every name
+the build does not know is left to the interpreter. Its id here is
+`tenancy`, not `tenant`: as in Spring Data, a bare name that is an
+extension's id is the extension itself, before any property. An extension may not give
 a name of Spring Security's (`hasRole`, `principal`, `returnObject`, `this`
 and the others of `MethodSecurityExpressionHandler.reservedNames`): the
 build refuses one it sees, and the start one only the extension's values
@@ -433,9 +435,11 @@ Boot's extension uses the defaults).
 
 The build compiles `authentication`, `principal`, `hasRole`,
 `hasAuthority`, `isAuthenticated()`, `isFullyAuthenticated()`,
-`isAnonymous()` and `isRememberMe()` into Dart; the any- and all-of
-functions, `hasPermission`, and the members of the `principal` (an
-`Object` to the build) are interpreted at each call. A misspelt name is a
+`isAnonymous()` and `isRememberMe()` into Dart, and a property of the
+`principal` (an `Object` to the build: `principal.username`) into a read
+by its name through the interpreter's property accessors; the any- and
+all-of functions, `hasPermission` and the methods of the `principal` are
+interpreted at each call. A misspelt name is a
 build error with a suggestion (`'principl'; did you mean 'principal'?`).
 `authentication` is `null` without a user: `authentication?.name` is
 `null` then, and `authentication.name` fails the call with the

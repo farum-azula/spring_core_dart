@@ -4,11 +4,7 @@ import 'package:spring_core_dart/src/beans/introspection.dart';
 import 'package:spring_core_dart/src/beans/object_provider.dart';
 import 'package:spring_core_dart/src/expression/compiled_expression.dart';
 import 'package:spring_core_dart/src/expression/evaluation_context.dart';
-import 'package:spring_core_dart/src/expression/expression.dart';
-import 'package:spring_core_dart/src/expression/expression_exceptions.dart';
-import 'package:spring_core_dart/src/expression/introspection_access.dart';
-import 'package:spring_core_dart/src/expression/root_names.dart';
-import 'package:spring_core_dart/src/expression/spel_parser.dart';
+import 'package:spring_core_dart/src/expression/extension_lookup.dart';
 import 'package:spring_core_dart/src/expression/spel_type.dart';
 
 /// Gives the SpEL of the framework names of its own: the [properties] a
@@ -27,8 +23,8 @@ import 'package:spring_core_dart/src/expression/spel_type.dart';
 /// `:#{hasRole('ADMIN')}`).
 ///
 /// ```dart
-/// // Every expression may read the time of the call: `now`.
-/// @SpelContributes(names: {'now'})
+/// // Every expression may read the time of the call: `now`. The build
+/// // reads the names from the literals: no declaration is needed.
 /// @Component()
 /// class TimeExtension extends EvaluationContextExtension {
 ///   @override
@@ -44,23 +40,36 @@ import 'package:spring_core_dart/src/expression/spel_type.dart';
 ///
 /// A bare name of an expression (`now`, `hasRole('ADMIN')`, `#root.now`;
 /// not a property of another value: `#task.now` is the task's) is looked
-/// for in the extensions before the root of the expression: the extension
-/// whose [properties], [functions] or root object has it, or whose
-/// [extensionId] it is, gives it. A name two extensions have is refused,
-/// whatever the order of their beans: the build refuses the expression
-/// when it knows both extensions, the start when it reads them (the
-/// queries of the repositories), the evaluation in any case. The
-/// expression names the extension it means by its id instead, which
-/// reaches one extension alone: `time.now`. So is a name that is both an
-/// extension's id and a property it gives (an extension `tenant` with a
-/// property `tenant`): give the extension another id. In method security
-/// expressions an extension may not give a name of Spring Security's
-/// (`hasRole`, `principal`, ...): the build or the start fails instead.
+/// for in the extensions before the root of the expression, as Spring Data
+/// looks for it:
 ///
-/// The build compiles every expression it can; the names of an extension
-/// are known to it from the extension's `@SpelContributes`, or, without
-/// one, from the declared type of [rootObject]. An expression that uses a
-/// name of an extension is interpreted at each call.
+/// - an extension's [extensionId] first: a bare `time` is the extension
+///   itself, whatever property another extension gives, and `time.now`
+///   reads the extension's own `now`;
+/// - then the extensions in their order reversed: sorted by their order
+///   (`PriorityOrdered`, `Ordered`, `@Order`; the others last, in the
+///   order of their beans), the last one is asked first, so of two
+///   extensions that give a name, the one sorted later answers it. Within
+///   an extension, [properties] hide the members of [rootObject], and
+///   [functions] its methods. A function is answered by the first
+///   extension asked that has one taking the call's arguments.
+///
+/// Two extensions of one id fail every lookup with a [StateError]
+/// (Spring's `Duplicate key`), as their evaluation context cannot be made.
+/// In method security expressions an extension may not give a name of
+/// Spring Security's (`hasRole`, `principal`, ...): the build or the start
+/// fails instead.
+///
+/// The build compiles every expression it can; it reads the names of an
+/// extension from its code (the literal of [extensionId], the literal keys
+/// of [properties] and [functions], the declared type of [rootObject]),
+/// and from its `@SpelContributes` what the code cannot show (keys read
+/// from the configuration). A name of the extensions
+/// the build knows is compiled with a check, at each call, that the lookup
+/// above answers it with that extension; when another one may answer, the
+/// expression is interpreted, which looks the name up as described. An
+/// expression that uses a name of the application's own extensions is
+/// interpreted at each call.
 ///
 /// Spring (Java):
 /// `org.springframework.data.spel.spi.EvaluationContextExtension`.
@@ -70,9 +79,11 @@ abstract class EvaluationContextExtension {
 
   /// The name an expression reaches this extension alone by:
   /// `security.principal` is the `principal` of Spring Security's
-  /// extension, whatever another extension has. It is none of the names
-  /// the extension gives as properties: a bare read of such a name could
-  /// mean either, and is refused (Spring reads the extension).
+  /// extension, whatever another extension has. A bare name that is an
+  /// extension's id is the extension, before any property of that name,
+  /// its own too: an extension `tenant` that gives `tenant` makes a bare
+  /// `tenant` the extension, as in Spring. Two extensions of one id fail
+  /// every lookup.
   ///
   /// Spring (Java): `getExtensionId()`, of `ExtensionIdAware`.
   String get extensionId;
@@ -155,12 +166,14 @@ final class _LazyExtensions extends ListBase<EvaluationContextExtension> {
 }
 
 /// Applies [extensions] to [context], made for one evaluation: a bare name
-/// of the expression, and an extension's id, is looked for in them before
-/// the root object, then each extension
-/// [EvaluationContextExtension.customize]s the context. A bare name two
-/// extensions give fails the evaluation (an `AccessException` naming them
-/// is the cause of the `SpelEvaluationException`): the expression names
-/// the one it means by its id.
+/// of the expression is looked for in them before the root object, as
+/// Spring Data looks for it (an extension's id first, then the extensions
+/// in their order reversed; see [EvaluationContextExtension]), then each
+/// extension [EvaluationContextExtension.customize]s the context. The
+/// extensions are sorted by `PriorityOrdered` and `Ordered`, each keeping
+/// its place among equals: a list of beans comes in the container's order,
+/// which follows `@Order` too. Two extensions of one id fail every lookup
+/// with a [StateError]; an expression that reads no bare name never looks.
 ///
 /// [rootNames] are names of the root object that keep their meaning
 /// whatever the extensions give: they are never looked for in the
@@ -183,9 +196,7 @@ void applyEvaluationContextExtensions(
   if (extensions.isEmpty) {
     return;
   }
-  final members = _ExtensionMembers([
-    for (final extension in extensions) _Extension(extension),
-  ], rootNames);
+  final members = _ExtensionMembers(extensions, rootNames);
   context
     ..propertyAccessors.insert(0, members)
     ..methodResolvers.insert(0, members);
@@ -212,51 +223,39 @@ final class _Extension {
 
 // The bare names of an expression (members of its root, the method's
 // arguments) that the extensions give, and the members of an extension
-// reached by its id. A bare name two extensions give is refused: which
-// one an expression reads must not depend on the order of the beans.
+// reached by its id, looked up as Spring Data looks them up.
 //
 // Spring (Java): `ExtensionAwareEvaluationContextProvider`'s
 // `ExtensionAwarePropertyAccessor`, which is also the method resolver.
-// Spring's answers for a property of any value, the first extension that
-// has a name giving it; this one answers for the root only, so
-// `#book.name` stays the book's, and refuses a name two extensions give.
+// Spring's answers for a property of any value; this one answers for the
+// root only, so `#book.name` stays the book's.
 final class _ExtensionMembers implements PropertyAccessor, MethodResolver {
-  _ExtensionMembers(this.extensions, this.rootNames);
+  _ExtensionMembers(this._extensions, this.rootNames);
 
-  final List<_Extension> extensions;
+  final List<EvaluationContextExtension> _extensions;
 
   final Set<String> rootNames;
+
+  // Made at the first bare name: its ids and order, which fail when two
+  // extensions share an id.
+  ExtensionLookup get _lookup => ExtensionLookup.of(_extensions);
+
+  // The extensions of this evaluation, each asked once for what it gives.
+  final _evaluated = Map<EvaluationContextExtension, _Extension>.identity();
+
+  _Extension _of(EvaluationContextExtension extension) =>
+      _evaluated[extension] ??= _Extension(extension);
 
   // Whether [name] of [target] is a bare name of the expression: one of
   // its root that the extensions are asked for.
   bool _bare(EvaluationContext context, Object target, String name) =>
       identical(target, context.rootObject) && !rootNames.contains(name);
 
-  // What reads the property [name] of [target] in each extension that
-  // gives it: the extension itself when [name] is its id, and its property
-  // too when it also gives one of that name (two meanings, refused).
-  List<(_Extension, Object? Function())> _properties(
-    EvaluationContext context,
-    Object target,
-    String name,
-  ) {
-    if (target is _Extension) {
-      return [
-        if (_propertyOf(context, target, name) case final read?) (target, read),
-      ];
-    }
-    if (!_bare(context, target, name)) {
-      return const [];
-    }
-    return [
-      for (final extension in extensions) ...[
-        if (extension.extension.extensionId == name)
-          (extension, () => extension),
-        if (_propertyOf(context, extension, name) case final read?)
-          (extension, read),
-      ],
-    ];
-  }
+  // The extension whose id is [name], as the value it reads.
+  _Extension? _withId(String name) => switch (_lookup.withId(name)) {
+    final extension? => _of(extension),
+    null => null,
+  };
 
   // What reads the property [name] of [extension]: one of its properties,
   // or a property of its root object; null when it has none.
@@ -280,24 +279,15 @@ final class _ExtensionMembers implements PropertyAccessor, MethodResolver {
     return null;
   }
 
-  // What runs the method [name] of [target] with [arguments] in each
-  // extension that gives it.
-  List<(_Extension, MethodExecutor)> _methods(
-    EvaluationContext context,
-    Object target,
-    String name,
-    List<Object?> arguments,
-  ) {
-    final scope = switch (target) {
-      _Extension() => [target],
-      _ when _bare(context, target, name) => extensions,
-      _ => const <_Extension>[],
-    };
-    return [
-      for (final extension in scope)
-        if (_methodOf(context, extension, name, arguments) case final run?)
-          (extension, run),
-    ];
+  // What reads the property [name] in the first extension asked that has
+  // it; null when none has it.
+  Object? Function()? _firstProperty(EvaluationContext context, String name) {
+    for (final extension in _lookup.askedInOrder) {
+      if (_propertyOf(context, _of(extension), name) case final read?) {
+        return read;
+      }
+    }
+    return null;
   }
 
   // What runs the method [name] of [extension] with [arguments]: one of
@@ -330,19 +320,29 @@ final class _ExtensionMembers implements PropertyAccessor, MethodResolver {
     return null;
   }
 
+  // Spring answers a property of an extension reached by its id when any
+  // extension has a name of it (an id, a property), with what this one
+  // gives, null when it gives none of that name.
   @override
-  bool canRead(EvaluationContext context, Object target, String name) =>
-      _properties(context, target, name).isNotEmpty;
+  bool canRead(EvaluationContext context, Object target, String name) {
+    if (target is _Extension) {
+      return _lookup.isId(name) || _firstProperty(context, name) != null;
+    }
+    if (!_bare(context, target, name)) {
+      return false;
+    }
+    return _lookup.isId(name) || _firstProperty(context, name) != null;
+  }
 
   @override
   Object? read(EvaluationContext context, Object target, String name) {
-    final found = _properties(context, target, name);
-    if (found.length > 1) {
-      throw AccessException(
-        _ambiguity(name, [for (final (extension, _) in found) extension]),
-      );
+    if (target is _Extension) {
+      return _propertyOf(context, target, name)?.call();
     }
-    return found.single.$2();
+    if (_withId(name) case final extension?) {
+      return extension;
+    }
+    return _firstProperty(context, name)?.call();
   }
 
   @override
@@ -363,120 +363,19 @@ final class _ExtensionMembers implements PropertyAccessor, MethodResolver {
     String name,
     List<Object?> arguments,
   ) {
-    final found = _methods(context, target, name, arguments);
-    if (found.length > 1) {
-      final problem = _ambiguity(name, [
-        for (final (extension, _) in found) extension,
-      ], method: true);
-      return (_, _, _) => throw AccessException(problem);
+    if (target is _Extension) {
+      return _methodOf(context, target, name, arguments);
     }
-    return found.firstOrNull?.$2;
-  }
-}
-
-// The problem of the bare name [name] that each of [givers] gives (an
-// extension twice when it is its id and a property it gives).
-String _ambiguity(String name, List<_Extension> givers, {bool method = false}) {
-  final distinct = {...givers}.toList();
-  if (distinct.length == 1) {
-    return "'$name' is the id of the EvaluationContextExtension '$name' and "
-        'a property it gives: a bare $name could mean either. Give the '
-        'extension another id';
-  }
-  final ids = [for (final giver in distinct) giver.extension.extensionId];
-  final shown = [
-    for (final id in ids)
-      if (id == name) "'$id' (its id)" else "'$id'",
-  ];
-  final qualified = [
-    for (final id in ids)
-      if (id != name) '$id.$name${method ? '(...)' : ''}',
-  ];
-  final renamed = ids.contains(name)
-      ? ", or give the extension '$name' another id"
-      : '';
-  return "'$name' is given by more than one EvaluationContextExtension: "
-      '${shown.sublist(0, shown.length - 1).join(', ')} and ${shown.last}. '
-      'Name the one the expression means by its id'
-      '${qualified.isEmpty ? '' : ' (${qualified.join(' or ')})'}$renamed';
-}
-
-/// The problems of the bare names of [expression] that two or more of
-/// [extensions] give: each a name of the expression's root (`principal`,
-/// `hasRole('ADMIN')`, `#root.principal`) that its evaluation would refuse,
-/// as which extension's it is cannot be told, or a name that is both an
-/// extension's id and a property it gives. A name the expression reads
-/// through an extension's id (`security.principal`) is no problem, nor is
-/// one of [rootNames] (as [applyEvaluationContextExtensions] takes them).
-///
-/// Nothing of the expression runs, but the extensions are asked what they
-/// give as an evaluation asks them (their properties, functions and root
-/// objects, read through what their `customize` adds and through
-/// [introspector]): call it where an evaluation could run, once the
-/// application has started. The data starter checks the expressions of
-/// the repositories' queries so at the end of the start. An expression
-/// that is not valid SpEL has no problem here: its parse reports it.
-///
-/// ```dart
-/// ambiguousExtensionNames(
-///   'owner = principal.username',
-///   [tenantExtension, securityExtension],
-/// ); // ["'principal' is given by more than one ... (tenant.principal or
-///    //  security.principal)"]
-/// ```
-List<String> ambiguousExtensionNames(
-  String expression,
-  List<EvaluationContextExtension> extensions, {
-  Introspector? introspector,
-  Set<String> rootNames = const {},
-}) {
-  if (extensions.isEmpty) {
-    return const [];
-  }
-  final SpelExpression parsed;
-  try {
-    parsed = SpelExpressionParser().parseRaw(expression);
-  } on ParseException {
-    return const [];
-  }
-  final names = spelRootNames(parsed.ast);
-  if (names.isEmpty) {
-    return const [];
-  }
-  final described = introspector ?? Introspector.shared;
-  final root = Object();
-  final context = StandardEvaluationContext(root)
-    ..addPropertyAccessor(IntrospectionPropertyAccessor(described))
-    ..addMethodResolver(IntrospectionMethodResolver(described));
-  applyEvaluationContextExtensions(context, extensions, rootNames: rootNames);
-  final resolver = context.propertyAccessors
-      .whereType<_ExtensionMembers>()
-      .first;
-  final problems = <String>{};
-  for (final name in names) {
-    final givers = name.arguments == null
-        ? [
-            for (final (extension, _) in resolver._properties(
-              context,
-              root,
-              name.name,
-            ))
-              extension,
-          ]
-        : [
-            for (final (extension, _) in resolver._methods(
-              context,
-              root,
-              name.name,
-              List<Object?>.filled(name.arguments!, null),
-            ))
-              extension,
-          ];
-    if (givers.length > 1) {
-      problems.add(_ambiguity(name.name, givers, method: name.isMethod));
+    if (!_bare(context, target, name)) {
+      return null;
     }
+    for (final extension in _lookup.askedInOrder) {
+      if (_methodOf(context, _of(extension), name, arguments) case final run?) {
+        return run;
+      }
+    }
+    return null;
   }
-  return [...problems];
 }
 
 /// Checks that [extension] gives every name its `@SpelContributes`
@@ -486,17 +385,13 @@ List<String> ambiguousExtensionNames(
 /// [introspector] describes it, or a property an accessor its `customize`
 /// adds reads); each of the `variables` one of its functions or a variable
 /// its `customize` sets. The members it declares on other classes are not
-/// checked: no instance is at hand. Its id must not be a property it gives
-/// (of its own or of its root object): a bare read of it could mean
-/// either, and is refused.
+/// checked: no instance is at hand.
 ///
 /// The generated bean definition of an extension class that carries the
 /// annotation creates the bean through it, so a declaration that promises
-/// a name the extension does not give, or an id that is one of its
-/// properties, stops the start.
+/// a name the extension does not give stops the start.
 ///
-/// Throws a [StateError] naming every missing name, and the id that is a
-/// property.
+/// Throws a [StateError] naming every missing name.
 ///
 /// ```dart
 /// create: (r) => checkSpelContributions(
@@ -537,27 +432,14 @@ T checkSpelContributions<T extends EvaluationContextExtension>(
       if (!functions.containsKey(name) && context.lookupVariable(name) == null)
         '#$name',
   ];
-  final id = extension.extensionId;
-  final named =
-      'The EvaluationContextExtension "$id" (${extension.runtimeType})';
-  final undeclared =
-      '$named declares with @SpelContributes names it does not give: '
-      '${missing.join(', ')}. Give them (its id, a property, a function, a '
-      'member of its @Introspected root object), or take them out of the '
-      'declaration.';
-  final shadowing =
-      "$named gives a property named as its id, '$id': a bare $id could "
-      'mean either, and the expressions that read it are refused. Give the '
-      'extension another id.';
-  final problems = [
-    if (missing.isNotEmpty) undeclared,
-    if (properties.containsKey(id) ||
-        introspection?.getProperty(id) != null ||
-        accessible(id))
-      shadowing,
-  ];
-  if (problems.isNotEmpty) {
-    throw StateError(problems.join(' '));
+  if (missing.isNotEmpty) {
+    throw StateError(
+      'The EvaluationContextExtension "${extension.extensionId}" '
+      '(${extension.runtimeType}) declares with @SpelContributes names it '
+      'does not give: ${missing.join(', ')}. Give them (its id, a property, '
+      'a function, a member of its @Introspected root object), or take them '
+      'out of the declaration.',
+    );
   }
   return extension;
 }

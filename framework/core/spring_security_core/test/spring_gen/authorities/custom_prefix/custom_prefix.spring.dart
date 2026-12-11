@@ -66,11 +66,11 @@ const _$target8 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel9(_i1.SpelInput input) =>
+Object? _$spelHasRoleMember(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasRole('MEMBER');
-Object? _$spel10(_i1.SpelInput input) =>
+Object? _$spelHasRoleGroupMember(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasRole('GROUP_MEMBER');
-Object? _$spel11(_i1.SpelInput input) =>
+Object? _$spelHasRoleRoleMember(_i1.SpelInput input) =>
     (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ROLE_MEMBER');
 
 /// Beans found by `@ComponentScan` in `test/authorities/custom_prefix`.
@@ -197,7 +197,7 @@ _i1.BeanModule get $customPrefixBeans => _i1.BeanModule(r'customPrefixBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('MEMBER')",
-              _$spel9,
+              _$spelHasRoleMember,
             ),
           ],
         ),
@@ -212,7 +212,7 @@ _i1.BeanModule get $customPrefixBeans => _i1.BeanModule(r'customPrefixBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('GROUP_MEMBER')",
-              _$spel10,
+              _$spelHasRoleGroupMember,
             ),
           ],
         ),
@@ -227,7 +227,7 @@ _i1.BeanModule get $customPrefixBeans => _i1.BeanModule(r'customPrefixBeans', [
               _i7.PreAuthorize,
               r'value',
               "hasRole('ROLE_MEMBER')",
-              _$spel11,
+              _$spelHasRoleRoleMember,
             ),
           ],
         ),

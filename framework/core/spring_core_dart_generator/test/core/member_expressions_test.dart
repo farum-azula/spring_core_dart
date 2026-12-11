@@ -159,6 +159,35 @@ class Books {
       );
     });
 
+    test('identical compiled expressions share one function named after '
+        'the expression; another type is another function', () async {
+      final result = await _build('''
+@Service()
+class Books {
+  @Cacheable('books', key: '#isbn')
+  String find(String isbn) => isbn;
+
+  @CacheEvict('books', key: '#isbn')
+  void evict(String isbn) {}
+
+  @Cacheable('numbers', key: '#isbn')
+  String byNumber(int isbn) => isbn.toString();
+}
+''');
+      expect(result.errors, isEmpty);
+      final output = result.output;
+      expect(
+        RegExp(r'Object\?_\$spelIsbn\(').allMatches(output),
+        hasLength(1),
+      );
+      expect(
+        RegExp(r'Object\?_\$spelIsbn2\(').allMatches(output),
+        hasLength(1),
+      );
+      expect(RegExp(r'_\$spelIsbn\b').allMatches(output), hasLength(3));
+      expect(output, isNot(contains(r'_$spelIsbn3')));
+    });
+
     test('a syntax error is reported once', () async {
       final result = await _build('''
 @Service()
@@ -212,9 +241,11 @@ class Books {
       );
     });
 
-    test('a name two extensions give is a build error naming both; the id '
-        'one declares reaches it alone', () async {
-      final result = await _build('''
+    test(
+      'a name two extensions give builds: the interpreter answers it in '
+      "Spring Data's order, and the id one declares reaches it alone",
+      () async {
+        final result = await _build('''
 @SpelContributes(names: {'tenant', 'tenants'})
 @Component()
 class Tenants extends EvaluationContextExtension {
@@ -244,20 +275,131 @@ class Books {
   String findOfTheTenants(String isbn) => isbn;
 }
 ''');
+        expect(result.errors, isEmpty);
+        expect(result.output, isNot(contains('CompiledExpression(Cacheable')));
+      },
+    );
+
+    test(
+      'the names an extension shows in literal code need no declaration: '
+      'they are interpreted, and a misspelled one is a build error',
+      () async {
+        const extension = '''
+@Component()
+class TimeExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'time';
+
+  @override
+  Map<String, Object?> get properties => {'now': 1};
+
+  @override
+  Map<String, Object> get functions => {'twice': (int value) => value * 2};
+}
+''';
+        final result = await _build('''
+$extension
+@Service()
+class Books {
+  @Cacheable('books', key: "now + '-' + #isbn")
+  String find(String isbn) => isbn;
+
+  @Cacheable('books', key: "time.now + twice(1) + '-' + #isbn")
+  String findOfTheTime(String isbn) => isbn;
+}
+''');
+        expect(result.errors, isEmpty);
+        expect(result.output, isNot(contains('CompiledExpression(Cacheable')));
+        expect(result.output, isNot(contains('checkSpelContributions')));
+        final typo = await _build('''
+$extension
+@Service()
+class Books {
+  @Cacheable('books', key: "noww + '-' + #isbn")
+  String find(String isbn) => isbn;
+}
+''');
+        expect(typo.succeeded, isFalse);
+        expect(
+          typo.errors,
+          allOf(contains("No property 'noww'"), contains("did you mean 'now'")),
+        );
+      },
+    );
+
+    test('keys the code cannot show (read from the configuration) need the '
+        'declaration; without it every unknown name is interpreted', () async {
+      String extension(String annotation) =>
+          '''
+$annotation
+@Component()
+class SettingsExtension extends EvaluationContextExtension {
+  // Read at run time, as from the configuration.
+  static final _settings = <String, Object?>{'region': 'eu'};
+
+  @override
+  String get extensionId => 'settings';
+
+  @override
+  Map<String, Object?> get properties => _settings;
+}
+''';
+      const books = '''
+@Service()
+class Books {
+  @Cacheable('books', key: "regoin + '-' + #isbn")
+  String find(String isbn) => isbn;
+}
+''';
+      final undeclared = await _build('${extension('')}$books');
+      expect(undeclared.errors, isEmpty);
+      final declared = await _build(
+        "${extension("@SpelContributes(names: {'region'})")}$books",
+      );
+      expect(declared.succeeded, isFalse);
+      expect(
+        declared.errors,
+        allOf(
+          contains("No property 'regoin'"),
+          contains("did you mean 'region'"),
+        ),
+      );
+    });
+
+    test('a declaration of a name or a variable literal code does not give '
+        'is a build error, in one report with the others', () async {
+      final result = await _build('''
+@SpelContributes(names: {'now', 'today'}, variables: {'limit'})
+@Component()
+class TimeExtension extends EvaluationContextExtension {
+  @override
+  String get extensionId => 'time';
+
+  @override
+  Map<String, Object?> get properties => {'now': 1};
+}
+
+@Service()
+class Books {
+  @Cacheable('books', key: '#isbn +')
+  String find(String isbn) => isbn;
+}
+''');
       expect(result.succeeded, isFalse);
       expect(
         result.errors,
         allOf(
-          contains("@Cacheable on Books.find: the key expression 'tenant + "),
           contains(
-            "'tenant' is given by more than one EvaluationContextExtension: "
-            "the bean 'tenants' (Tenants) and the bean 'accounts' (Accounts). "
-            'Name the one the expression means by its id (<id>.tenant, the '
-            "bean's id listed in the names of its @SpelContributes)",
+            '@SpelContributes on TimeExtension declares names its code does '
+            'not give: today. Its code gives now, time.',
           ),
+          contains(
+            '@SpelContributes on TimeExtension declares variables its code '
+            'does not set: #limit.',
+          ),
+          contains("@Cacheable on Books.find: the key expression '#isbn +'"),
         ),
       );
-      expect(result.errors, isNot(contains('Books.findOfTheTenants')));
     });
 
     test("Spring Security's names are the interpreter's in a key: a cached "
@@ -341,6 +483,44 @@ class Orders {
           normalize(
             "(input.root as MethodSecurityExpressionRoot).hasRole('ADMIN') && "
             '(input.arguments[0] as int).compareTo(0) > 0',
+          ),
+        ),
+      );
+    });
+
+    test('a property of the principal, an Object to the build, is read '
+        "by its name through the advice's property accessors", () async {
+      final result = await _build('''
+@Service()
+class Boxes {
+  @PreAuthorize('principal.username == #owner')
+  int open(String owner) => 1;
+
+  @PreAuthorize('principal?.username == #owner')
+  int peek(String owner) => 1;
+}
+''');
+      expect(result.errors, isEmpty);
+      expect(
+        result.output,
+        allOf(
+          contains(
+            normalize(
+              'SpelOperations.equals(SpelOperations.futureFree('
+              'SpelOperations.synchronous(input.property('
+              'SpelOperations.synchronous((input.root as '
+              "MethodSecurityExpressionRoot).principal), r'username'))), "
+              '(input.arguments[0] as String))',
+            ),
+          ),
+          contains(
+            normalize(
+              'SpelOperations.equals(SpelOperations.futureFree('
+              'SpelOperations.synchronous(input.property('
+              'SpelOperations.synchronous((input.root as '
+              "MethodSecurityExpressionRoot).principal), r'username', "
+              'nullSafe: true))), (input.arguments[0] as String))',
+            ),
           ),
         ),
       );

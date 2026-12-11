@@ -6,7 +6,6 @@ import 'package:dart_spring_language_server/src/diagnostics/problem.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/repository_scan.dart';
 import 'package:dart_spring_language_server/src/strings/roles/security_expression_role.dart';
-import 'package:dart_spring_language_server/src/strings/roles/spel_contributes_role.dart';
 import 'package:dart_spring_language_server/src/strings/roles/spel_scopes.dart';
 import 'package:dart_spring_language_server/src/strings/spel_paths.dart';
 import 'package:dart_spring_language_server/src/symbols/source_range.dart';
@@ -40,8 +39,7 @@ final class QueryPlaces {
   /// of [method] in the file [path], at offsets of [expression]: invalid
   /// SpEL, an unknown bean or member, a member that gives a `Future`, a
   /// variable that is no parameter, a name of an extension whose package is
-  /// missing, a bare name two extensions give. Adds the variables it reads
-  /// to [used].
+  /// missing. Adds the variables it reads to [used].
   void expressionProblems(
     DartFile file,
     String path,
@@ -89,62 +87,7 @@ final class QueryPlaces {
       );
     }
     _missingExtensionProblems(path, expression, report);
-    _ambiguousNameProblems(path, expression, report);
   }
-
-  // A bare name more than one extension the build knows gives: Spring
-  // Security's, its package reached, and the extension beans of the
-  // workspace whose @SpelContributes declares it (`:#{principal}` beside a
-  // bean that declares `principal`): the build's error.
-  void _ambiguousNameProblems(
-    String path,
-    String expression,
-    void Function(int start, int end, String message, {bool error}) report,
-  ) {
-    final packages = model.metadataFor(path).packageRoots;
-    final reached = [
-      for (final description in queryExtensionDescriptions)
-        if (packages.containsKey(description.package)) description,
-    ];
-    final tokens = Tokenizer(expression).process();
-    for (final i in SecurityExpressionRole.rootNames(expression, tokens)) {
-      final token = tokens[i];
-      final name = expression.substring(token.start, token.end);
-      final method =
-          i + 1 < tokens.length && tokens[i + 1].kind == TokenKind.lparen;
-      final problem = extensionNameAmbiguity(
-        name,
-        ids: [
-          for (final description in reached)
-            if ((!method && description.id == name) ||
-                description.names.contains(name))
-              description.id,
-        ],
-        beans: _extensionBeansGiving(name),
-        method: method,
-      );
-      if (problem != null) {
-        report(token.start, token.end, problem, error: true);
-      }
-    }
-  }
-
-  // The extension beans of the workspace whose @SpelContributes declares
-  // [name], each as the build names it.
-  List<String> _extensionBeansGiving(String name) => [
-    for (final bean in model.beans.beans)
-      if (bean.kind == BeanKind.component && !bean.fromMetadata)
-        for (final info in model.classes.classesNamed(bean.typeName))
-          if (model.classes
-                  .supertypesOf(info.name)
-                  .contains('EvaluationContextExtension') &&
-              info.annotations.any(
-                (annotation) => SpelContributesRole.declaredNames(
-                  annotation,
-                ).contains(name),
-              ))
-            "The bean '${bean.name}' (${bean.typeName})",
-  ];
 
   /// Adds to [problems] the build's error of each cache annotation of
   /// [method] (in [file], at [path]) whose key does not read the user who

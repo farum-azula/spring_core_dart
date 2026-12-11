@@ -7,9 +7,9 @@
 //
 // ```dart
 // // @Cacheable('books', key: '#isbn') Future<Book> find(String isbn)
-// Object? _$spel4(SpelInput input) => (input.arguments[0] as String);
+// Object? _$spelIsbn(SpelInput input) => (input.arguments[0] as String);
 // // MethodSignature.of(r'find', ..., expressions: [
-// //   CompiledExpression(Cacheable, r'key', r'#isbn', _$spel4,
+// //   CompiledExpression(Cacheable, r'key', r'#isbn', _$spelIsbn,
 // //       operations: 2)])
 // ```
 
@@ -18,7 +18,7 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:code_builder/code_builder.dart'
-    show Expression, literalNum, literalString, refer;
+    show Expression, literalNum, literalString, literalTrue, refer;
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart/expression.dart' as spel;
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
@@ -148,8 +148,15 @@ SpelScope memberSpelScope(
     otherExtensions: added.undeclaredNames,
     addedVariables: added.variables,
     addedNames: added.names,
-    addedGivers: added.givers,
     addedMember: added.members.isEmpty ? null : added.addsMember,
+    untypedProperty: (target, name, nullSafe) => input
+        .property('property')
+        .call(
+          [target, literalString(name, raw: true)],
+          {
+            if (nullSafe) 'nullSafe': literalTrue,
+          },
+        ),
   );
 }
 
@@ -229,9 +236,12 @@ bool _writable(DartType type) => switch (type) {
 /// Compiles the expressions of the declared attributes of every proxied
 /// member of [build]'s module, as the scan of the module ends (every bean
 /// is known): a problem is a build error of the member, and each member
-/// learns its expressions ([ProxyMember.expressions]).
+/// learns its expressions ([ProxyMember.expressions]). A `@SpelContributes`
+/// of an extension class of the module that declares a name its code
+/// clearly does not give is a build error too.
 Future<void> compileMemberExpressions(ModuleBuild build) async {
   final module = build.module;
+  _checkDeclaredContributions(build);
   final proxies = [
     for (final bean in module.beans) ?bean.proxy,
     for (final bean in module.beans)
@@ -298,6 +308,24 @@ Future<void> compileMemberExpressions(ModuleBuild build) async {
         );
       }
       member.expressions = checked;
+    }
+  }
+}
+
+// Each `@SpelContributes` of an extension class of the module that
+// declares a name or a variable its code clearly does not give: a build
+// error, once for each class.
+void _checkDeclaredContributions(ModuleBuild build) {
+  final checked = <InterfaceElement>{};
+  for (final bean in build.module.beans) {
+    final element = bean.type.element;
+    if (!isEvaluationContextExtension(bean.type) || !checked.add(element)) {
+      continue;
+    }
+    for (final problem in undeclaredSpelContributions(element)) {
+      build.collectErrors(
+        () => throw InvalidGenerationSource(problem, element: element),
+      );
     }
   }
 }

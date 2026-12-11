@@ -260,12 +260,6 @@ final class StoreQuery {
   /// itself, not a `Future`).
   bool get isStream => _method.shape == QueryShape.stream;
 
-  /// The texts of the query's `:#{...}` expressions, in the order of the
-  /// text.
-  Iterable<String> get expressionSources => [
-    for (final expression in _expressions._expressions) expression.source,
-  ];
-
   /// Runs the query with the method's [arguments]: a `Future` of the
   /// result, or for a `Stream` method the stream (which runs the query
   /// when listened to).
@@ -338,15 +332,22 @@ final class _Expressions {
     }
     SpelInput? input;
     EvaluationContext? interpreted;
+    // Made once: for the properties of a value whose type the build did not
+    // know, and for the interpreter.
+    EvaluationContext interpreter() =>
+        interpreted ??= _context.evaluationContext(
+          arguments,
+          parameters: method.parameters,
+          introspector: _introspector,
+        );
     return [
       for (final expression in _expressions)
         expression.value(
-          () => input ??= _context.input(arguments),
-          () => interpreted ??= _context.evaluationContext(
+          () => input ??= _context.input(
             arguments,
-            parameters: method.parameters,
-            introspector: _introspector,
+            properties: SpelInput.readingThrough(interpreter),
           ),
+          interpreter,
           where: where,
         ),
     ];

@@ -173,6 +173,14 @@ final _guardCalls = <String, List<_GuardCall>>{
     const _GuardCall(['al']),
     const _GuardCall(['bob']),
   ],
+  'principalName': [
+    const _GuardCall(['ada']),
+    const _GuardCall(['bob']),
+  ],
+  'nullablePrincipalName': [
+    const _GuardCall(['ada']),
+    const _GuardCall([null]),
+  ],
   'echo': [
     const _GuardCall(['ada'], result: 'ada'),
     const _GuardCall(['ada'], result: 'bob'),
@@ -381,6 +389,13 @@ void main() {
                     target: target,
                     beans: context,
                     extensions: handler.extensions,
+                    properties: SpelInput.readingThrough(
+                      () => handler.createEvaluationContext(
+                        direct,
+                        signature,
+                        call.arguments,
+                      ),
+                    ),
                   ),
                 ) is bool) {
                   answered.add('${signature.name} $text');

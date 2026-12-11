@@ -375,8 +375,9 @@ extension _RepositoryEmitter on DataEmitter {
   }
 
   // The `expressions` of the method [member], one for each `:#{...}` of
-  // [expressions]: `null` for one the starter interprets, else a function
-  // of the `SpelInput` of the call, `(input) => ...`.
+  // [expressions]: `null` for one the starter interprets, else the
+  // library's function of the `SpelInput` of the call, shared by the places
+  // that compiled the same expression with the same types.
   List<Expression> _queryExpressions(
     ProxyMember member,
     List<QueryExpressionModel> expressions,
@@ -393,12 +394,10 @@ extension _RepositoryEmitter on DataEmitter {
           cast: (value, type) => value.asA(emission.anyType(type, element)),
           extensions: data.queryExtensions,
         )) {
-          SpelCompiled(:final code) => Method(
-            (m) => m
-              ..requiredParameters.add(Parameter((p) => p..name = 'input'))
-              ..lambda = true
-              ..body = code.code,
-          ).closure,
+          SpelCompiled(:final code) => emission.compiledSpelFunction(
+            expression.text,
+            code,
+          ),
           _ => throw StateError(
             'The expression :#{${expression.text}} compiled when the '
             'repository was scanned, not now.',

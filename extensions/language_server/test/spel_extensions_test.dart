@@ -1,9 +1,10 @@
 // The problems of the build's SpEL compiler the editor reports too: a name
 // of Spring Security in a query of a package without spring_security_core,
 // a name an EvaluationContextExtension must not give, one two extensions
-// declare, a query that reads such a name bare, a cached query that reads
-// the current user with a key that does not, a member that gives a Future,
-// and `#result` where the method has not run yet.
+// declare (a warning: the order of the beans decides, as in Spring Data, so
+// a query that reads it bare is no error), a cached query that reads the
+// current user with a key that does not, a member that gives a Future, and
+// `#result` where the method has not run yet.
 import 'package:dart_spring_language_server/src/workspace.dart';
 import 'package:test/test.dart';
 
@@ -115,14 +116,13 @@ class Accounts extends EvaluationContextExtension {
 ''');
       final twice = [
         for (final problem in problems)
-          if (problem.message.contains('too: an expression')) problem,
+          if (problem.message.contains('too: a bare read')) problem,
       ];
       String message(String other) =>
-          "'tenant' is given by $other too: an expression that reads it "
-          'bare is refused, whatever the order of the beans (the build '
-          'fails when it knows both). Read it by the id of the extension it '
-          "means (<id>.tenant), listed among the names of the extension's "
-          '@SpelContributes.';
+          "'tenant' is given by $other too: a bare read takes the extension "
+          'sorted later (by Ordered, then the order of the beans), as Spring '
+          'Data does. Read it by the id of the extension it means '
+          '(<id>.tenant) where the order must not decide.';
       expect(
         [for (final p in twice) p.message],
         unorderedEquals([message('Accounts'), message('Tenants')]),
@@ -141,7 +141,7 @@ class TenantExtension extends EvaluationContextExtension {
 }
 """;
 
-    List<Problem> ambiguous(String sql, {String extensions = tenancy}) {
+    List<Problem> queryProblems(String sql, {String extensions = tenancy}) {
       final (fixture, path) = dataFixture(
         source:
             '''
@@ -158,35 +158,19 @@ abstract interface class NoteRepository
       addTearDown(fixture.dispose);
       return [
         for (final problem in fixture.workspace.problems(path))
-          if (problem.message.contains('more than one EvaluationContext'))
-            problem,
+          // The declaration's own problem: `principal` is Spring
+          // Security's.
+          if (!problem.message.contains('must not shadow')) problem,
       ];
     }
 
-    test("bare, Spring Security's and a bean's, is the build's error; "
-        'through the id of either it is none', () {
-      final problems = ambiguous(
-        'select * from {Book} where title = :#{principal}',
-      );
-      const message =
-          "'principal' is given by more than one EvaluationContextExtension: "
-          "the extension 'security' and the bean 'tenantExtension' "
-          '(TenantExtension). Name the one the expression means by its id '
-          "(security.principal or <id>.principal, the bean's id listed in "
-          'the names of its @SpelContributes)';
-      expect([for (final p in problems) p.message], [message]);
-      expect(problems.single.error, isTrue);
+    test("bare or through an id, Spring Security's and a bean's, is no "
+        'error: the order of the beans decides, as in Spring Data', () {
       expect(
-        ambiguous(
-          'select * from {Book} where title = :#{security.principal} '
+        queryProblems(
+          'select * from {Book} where title = :#{principal} '
+          'or title = :#{security.principal} '
           'or title = :#{tenancy.principal}',
-        ),
-        isEmpty,
-      );
-      expect(
-        ambiguous(
-          'select * from {Book} where title = :#{principal}',
-          extensions: '',
         ),
         isEmpty,
       );

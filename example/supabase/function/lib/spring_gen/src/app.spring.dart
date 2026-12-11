@@ -116,7 +116,7 @@ const _$target3 = _i1.AopTarget(
   annotations: [_i12.RestController()],
   annotationTypes: [r'RestController'],
 );
-Object? _$spel4(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i3.MethodSecurityExpressionRoot).hasRole('ADMIN');
 const _$knownAdvisors5 = {
   r'package:spring_boot_dart',
@@ -225,7 +225,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
                 _i3.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
-                _$spel4,
+                _$spelHasRoleAdmin,
               ),
             ],
           ),

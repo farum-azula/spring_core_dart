@@ -117,8 +117,10 @@ problem of the interface is one build error:
   member of a value that can be null, read without `?.`, is compiled with a
   null check: a `null` there fails the call with the interpreter's error
   (EL1007E), as without the build.
+  A property of a value the build sees as `Object` (`principal.username`)
+  is read by its name through the interpreter's property accessors.
   What the compiler leaves alone (`T(...)`, `new`, selection, `matches`,
-  `instanceof`, Java-style `size()`, a member of `Object`) is interpreted at
+  `instanceof`, Java-style `size()`, a method of `Object`) is interpreted at
   run time, and only the arguments of such a method are described for it
   (`@Introspected()` on their classes always does);
 - the entity placeholders: `{Book}` is the quoted table of the entity `Book`
@@ -169,9 +171,11 @@ limit keys read them too) gives the `:#{...}` expressions of every query (a
 `name(...)` calls, and a `rootObject` whose properties and methods are bare
 names too. A bare name is looked for in the extensions first, then among
 the arguments' list (`#root`); the extension's id reaches it alone
-(`security.principal`). A name two extensions give is refused, whatever the
-order of their beans: which one `:#{principal.username}` reads must not
-depend on it, so the expression names the one it means by its id.
+(`security.principal`), before any property of that name. Of two
+extensions that give a name, the one sorted later answers it, as in Spring
+Data: the extensions are sorted by their order (`Ordered`, `@Order`, then
+the order of their beans) and asked from the last. Where the order must not
+decide, the expression names the one it means by its id.
 
 With Spring Security in the application (`spring_security_core`, which
 `spring_boot_starter_security` brings), its auto-configuration registers
@@ -331,17 +335,18 @@ abstract interface class KeyedNoteRepository
 ```
 
 An extension of yours is a bean (here a class, `@Component`). Its names are
-interpreted at each call. `@SpelContributes` tells the build which names are
-its own: the expressions that use none of them are still compiled, and a
-misspelt name is still a build error. Without it, the build cannot see what
-`properties` gives, and leaves every name it does not know to the
-interpreter. A name it declares and does not give stops the start:
+interpreted at each call. The build reads them from its code: the literal
+of `extensionId` and the literal keys of the maps `properties` and
+`functions` return. The expressions that use none of them are still
+compiled, and a misspelt name is still a build error. Keys the code cannot
+show (read from the configuration) are declared with `@SpelContributes`;
+without it, the build leaves every name it does not know to the
+interpreter (spring_core_dart's README has the example):
 
 ```dart
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 
 /// `:#{today}`: the date of the call, in every query.
-@SpelContributes(names: {'today'})
 @Component()
 class CalendarExtension extends EvaluationContextExtension {
   @override
@@ -393,30 +398,17 @@ RepositoryFactory tasksFactory(RelationalMappingContext mappingContext) =>
 Dart has no reflection: the members of a `rootObject` are read as those of
 an `@Introspected` class, or by what the extension's `customize` adds to the
 evaluation context (a `FunctionPropertyAccessor`, a
-`FunctionMethodResolver`). Two extensions of one id stop the start. A
+`FunctionMethodResolver`). Two extensions of one id stop the start (the
+`RepositoryFactory` checks them; Spring Data fails each evaluation). A
 `@DataTest` keeps the extension beans.
 
-A name two extensions give is a build error when the build knows both
-(Spring Security's, and those whose `@SpelContributes` or root object name
-it), and stops the start in any case, once the application has started,
-for every query expression, compiled or interpreted (a repository made
-later is checked when it is made; with a `RepositoryFactory` of your own and
-no container, before the repository's first query, and the method is
-refused at each call):
-
-```text
-query expressions read a name more than one EvaluationContextExtension
-gives, which their evaluation refuses:
-  - NoteRepository.findOwned: the expression :#{principal.username}:
-    'principal' is given by more than one EvaluationContextExtension:
-    'tenant' and 'security'. Name the one the expression means by its id
-    (tenant.principal or security.principal)
-```
-
-`security.principal.username` reads Spring Security's, `tenant.principal`
-the other one's. For the build, an extension of yours lists its id among
-the names of its `@SpelContributes` (`names: {'principal', 'tenant'}`):
-`tenant.principal` is then left to the interpreter, as its other names.
+An extension of yours that gives `principal` beside Spring Security's
+answers `:#{principal.username}` when it is sorted after it, as in Spring
+Data; `security.principal.username` reads Spring Security's,
+`tenant.principal` the other one's, whatever the order. A compiled
+expression that reads Spring Security's `principal` checks the order at
+each call: when another extension answers first, the interpreter
+evaluates the expression.
 
 ### In the editor
 
@@ -1903,13 +1895,14 @@ written as functions.
   where Spring reads it by reflection. Spring Security's extension takes the
   beans of `@PreAuthorize` (a `RoleHierarchy`...), which Spring Boot's
   `SecurityEvaluationContextExtension` bean ignores.
-- A name more than one `EvaluationContextExtension` gives is refused unless
-  the expression names one by its id (`security.principal`), and so is a
-  bare name that is both an extension's id and a property it gives: a build
-  error when the build knows the extensions, else at the start and at each
-  evaluation. Spring Data reads the extension of that id, else the first
-  extension that has the name, so adding a second extension that gives
-  `principal` silently changes what a query reads.
+- The extensions apply to every `:#{...}` expression of a query. Spring
+  Data gives an expression only the extensions whose names it reads at its
+  top level (`ExpressionDependencies`), so in Spring an expression that
+  reads no bare name has none, and `security.principal` finds no
+  extension whose root object is typed. The lookup itself (the id first,
+  then the extensions sorted and asked from the last) is Spring's. Two
+  extensions of one id stop the start, where Spring Data fails each
+  evaluation.
 - A `@Cacheable` or `@CachePut` on a query that reads the current user,
   with a key that does not, fails the build ("Caching a query that reads
   the user"); Spring caches the rows under the arguments, for every user.

@@ -77,7 +77,7 @@ class _$AvatarsImpl implements _i7.Avatars {
               _i8.SignedUrl,
               r'path',
               r'authentication.name',
-              _$spel0,
+              _$spelAuthenticationName,
             ),
           ],
           call: (target, arguments) => (target as _i7.Avatars).link(),
@@ -189,7 +189,7 @@ class _$SecurityConfigConfiguration extends _i13.SecurityConfig {
   }
 }
 
-Object? _$spel0(_i1.SpelInput input) =>
+Object? _$spelAuthenticationName(_i1.SpelInput input) =>
     (input.root as _i12.MethodSecurityExpressionRoot).authentication!.name;
 const _$knownAdvisors1 = {
   r'package:spring_boot_dart',
@@ -212,7 +212,7 @@ const _$target3 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel4(_i1.SpelInput input) =>
+Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
 Object? _$invoke5(_i2.AccountController bean, List<Object?> arguments) =>
     bean.me((arguments[0] as _i16.Authentication));
@@ -312,7 +312,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
                 _i16.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
-                _$spel4,
+                _$spelHasRoleAdmin,
               ),
             ],
           ),

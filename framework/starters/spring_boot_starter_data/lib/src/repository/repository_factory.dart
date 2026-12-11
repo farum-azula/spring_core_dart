@@ -9,7 +9,6 @@ import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
-import 'package:spring_boot_starter_data/src/repository/query/ambiguous_extension_names.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/store_query_method.dart';
@@ -76,22 +75,9 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_definition.
 /// stops at startup with the reasons. The method names are checked by the
 /// build.
 ///
-/// Once every singleton is made ([afterSingletonsInstantiated]), it checks
-/// the query expressions of the repositories it made against its
-/// [extensions]: an expression that reads a bare name two extensions give
-/// (`:#{principal}`, with an extension of the application that gives a
-/// `principal` beside Spring Security's) stops the start, compiled or
-/// interpreted, as which one it means is not known; it names the one it
-/// means by its id (`security.principal`). A repository made after the
-/// start is checked as it is made. The extensions are asked then, as an
-/// evaluation asks them. A factory made without a container, which never
-/// sees the end of a start, has each repository checked before its first
-/// query: a method whose expressions read such a name is refused at each
-/// call.
-///
 /// Spring (Java): `JdbcRepositoryFactoryBean` and its
 /// `JdbcRepositoryFactory` (`RepositoryFactorySupport`).
-final class RepositoryFactory implements SmartInitializingSingleton {
+final class RepositoryFactory {
   /// A factory whose repositories use [mappingContext] and [converter] and
   /// the [stores] there are (each under its `name`); [auditing] fills the
   /// audit properties when given; [extensions] give the SpEL of the
@@ -245,34 +231,6 @@ final class RepositoryFactory implements SmartInitializingSingleton {
   // The managers handed to the repositories made so far.
   final _used = Set<PlatformTransactionManager>.identity();
 
-  // The checks of the query expressions of the repositories made before
-  // the end of the start, which runs them.
-  final _expressionChecks = <List<String> Function()>[];
-
-  // Whether every singleton is made: a repository made since is checked
-  // as it is made.
-  var _started = false;
-
-  /// Checks the query expressions of the repositories made so far against
-  /// the [extensions], now that every bean they may need is made: an
-  /// expression that reads a bare name two extensions give, or an
-  /// extension's id that is a property it gives, is an
-  /// [InvalidDataAccessApiUsageException] naming every such expression.
-  /// The container calls it once every singleton is made.
-  @override
-  void afterSingletonsInstantiated() {
-    _started = true;
-    final problems = [for (final check in _expressionChecks) ...check()];
-    _expressionChecks.clear();
-    _refuseAmbiguous(problems);
-  }
-
-  static void _refuseAmbiguous(List<String> problems) {
-    if (problems.isNotEmpty) {
-      throw ambiguousExtensionNamesFailure(problems);
-    }
-  }
-
   /// The transaction managers of the repositories made so far: one for each
   /// store they use, the in-memory ones and those of the SQL data sources
   /// (the primary one and the named ones). A `@DataTest` begins a
@@ -304,9 +262,7 @@ final class RepositoryFactory implements SmartInitializingSingleton {
   ///
   /// Throws a [StateError] listing every mistake of the repository: the
   /// entity, the store, the data source, the queries, the functions, the
-  /// requirements the store does not meet. Its query expressions are
-  /// checked against the [extensions] at the end of the start
-  /// ([afterSingletonsInstantiated]), or here once the start is over.
+  /// requirements the store does not meet.
   RepositoryOperations<T, ID> operations<T extends Object, ID extends Object>(
     String typeName, {
     List<Object> annotations = const [],
@@ -343,7 +299,7 @@ final class RepositoryFactory implements SmartInitializingSingleton {
     if (manager != null) {
       _used.add(manager);
     }
-    final operations = RepositoryOperations<T, ID>(
+    return RepositoryOperations<T, ID>(
       typeName: typeName,
       entity: entity,
       converter: converter,
@@ -368,12 +324,6 @@ final class RepositoryFactory implements SmartInitializingSingleton {
       ],
       problems: problems,
     );
-    if (_started) {
-      _refuseAmbiguous(operations.extensionNameProblems());
-    } else {
-      _expressionChecks.add(operations.extensionNameProblems);
-    }
-    return operations;
   }
 
   DataStore? _storeOf(

@@ -420,11 +420,16 @@ class StandardTypeLocator implements TypeLocator {
   /// Creates a locator with the pre-registered types and the import
   /// prefixes `java.lang`, `java.util` and `dart.core`, so `T(Integer)`
   /// and `T(java.lang.Integer)` both work.
-  StandardTypeLocator() {
-    _defaults().forEach(registerType);
-  }
+  StandardTypeLocator();
 
-  final _types = <String, SpelType>{};
+  // The pre-registered types, made once for every locator: a locator copies
+  // them when it is first asked for or given a type, so an evaluation
+  // context that never names a type (`T(...)`) does not pay for them.
+  static final Map<String, SpelType> _defaultTypes = {
+    for (final type in _defaults()) type.name: type,
+  };
+
+  late final Map<String, SpelType> _types = {..._defaultTypes};
   final _imports = <String>['java.lang', 'java.util', 'dart.core'];
 
   /// Adds [type] under its name, replacing a type registered under the

@@ -113,11 +113,11 @@ const _$target17 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spel18(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityBooksWrite(_i1.SpelInput input) =>
     (input.root as _i11.MethodSecurityExpressionRoot).hasAuthority(
       'books:write',
     );
-Object? _$spel19(_i1.SpelInput input) =>
+Object? _$spelHasAuthorityScopeRead(_i1.SpelInput input) =>
     (input.root as _i11.MethodSecurityExpressionRoot).hasAuthority(
       'SCOPE_read',
     );
@@ -400,7 +400,7 @@ _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
                 _i12.PreAuthorize,
                 r'value',
                 "hasAuthority('books:write')",
-                _$spel18,
+                _$spelHasAuthorityBooksWrite,
               ),
             ],
           ),
@@ -440,7 +440,7 @@ _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
                 _i12.PreAuthorize,
                 r'value',
                 "hasAuthority('SCOPE_read')",
-                _$spel19,
+                _$spelHasAuthorityScopeRead,
               ),
             ],
           ),

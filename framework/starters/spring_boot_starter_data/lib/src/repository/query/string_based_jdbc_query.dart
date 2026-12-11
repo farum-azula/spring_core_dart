@@ -132,13 +132,6 @@ final class StringBasedJdbcQuery {
   // Names the columns of a DTO's properties, as the mapping does.
   final NamingStrategy _naming;
 
-  /// The texts of the query's `:#{...}` expressions, the SQL's then the
-  /// count query's, `${property}` placeholders resolved.
-  Iterable<String> get expressionSources => [
-    ..._main.sources.values,
-    ...?_countStatement?.sources.values,
-  ];
-
   Query get _query => _method.query;
   QueryShape get _shape => _method.shape;
   int? get _pageable => _method.pageable;
@@ -608,7 +601,12 @@ final class StringBasedJdbcQuery {
         if (statement.compiled[key] case final compiled?) {
           try {
             values[key] = compiled(
-              input ??= _expressionContext.input(arguments),
+              input ??= _expressionContext.input(
+                arguments,
+                properties: SpelInput.readingThrough(
+                  () => interpreted ??= _context(arguments),
+                ),
+              ),
             );
             continue;
           } on Object {
