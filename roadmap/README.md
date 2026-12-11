@@ -79,6 +79,11 @@ of work), then the mobile and desktop platforms (about two more), then
 the site's docs. Passkeys on Android and iOS need a real domain
 (`assetlinks.json`, `apple-app-site-association`): the owner verifies
 them on devices.
+Then, in the same release, **envelope encryption** (the owner, 11 December
+2026): the core and the data part in
+[spring_security_crypto.md](spring_security_crypto.md); the apps'
+end-to-end part in the release after it. Nothing else goes into that
+release but bugs found on the way.
 
 **First, as soon as possible (the owner, November 2026): the generator,
 one module per starter** ([generator_by_starter.md](generator_by_starter.md)):
