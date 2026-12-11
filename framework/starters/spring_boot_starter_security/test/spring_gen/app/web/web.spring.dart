@@ -65,19 +65,31 @@ const _$target13 = _i1.AopTarget(
   annotations: [_i9.RestController(), _i10.RequestMapping(r'/api')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
-Object? _$invoke14(_i2.Reports bean, List<Object?> arguments) =>
+Object? _$invoke14(_i2.PlayerController bean, List<Object?> arguments) =>
+    bean.player((arguments[0] as _i4.UserDetails));
+Object? _$invoke15(_i2.PlayerController bean, List<Object?> arguments) =>
+    bean.other((arguments[0] as _i2.Player));
+Object? _$invoke16(_i2.PlayerController bean, List<Object?> arguments) =>
+    bean.maybe((arguments[0] as _i4.UserDetails?));
+const _$target17 = _i1.AopTarget(
+  r'PlayerController',
+  types: [r'PlayerController'],
+  annotations: [_i9.RestController()],
+  annotationTypes: [r'RestController'],
+);
+Object? _$invoke18(_i2.Reports bean, List<Object?> arguments) =>
     bean.report((arguments[0] as String));
-const _$target15 = _i1.AopTarget(
+const _$target19 = _i1.AopTarget(
   r'Reports',
   types: [r'Reports'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke16(_i2.FormController bean, List<Object?> arguments) =>
+Object? _$invoke20(_i2.FormController bean, List<Object?> arguments) =>
     bean.form((arguments[0] as _i7.ServerHttpRequest));
-Object? _$invoke17(_i2.FormController bean, List<Object?> arguments) =>
+Object? _$invoke21(_i2.FormController bean, List<Object?> arguments) =>
     bean.submit((arguments[0] as String));
-const _$target18 = _i1.AopTarget(
+const _$target22 = _i1.AopTarget(
   r'FormController',
   types: [r'FormController'],
   annotations: [_i9.RestController()],
@@ -387,6 +399,115 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           _$ApiControllerProxy((target as _i2.ApiController), invoker),
     ),
   ),
+  _i1.BeanDefinition<_i2.PlayerController>(
+    name: r'playerController',
+    source: r'asset:spring_boot_starter_security/test/app/web/controllers.dart#PlayerController',
+    create: (r) => _i2.PlayerController(),
+    annotatedMethods: [
+      const _i1.IntrospectedMethod<_i2.PlayerController>(
+        r'player',
+        parameterTypes: [_i4.UserDetails],
+        parameters: [
+          _i1.IntrospectedParameter(
+            r'user',
+            type: _i1.ClassType<_i4.UserDetails>(),
+            isRequired: true,
+            annotations: [_i11.AuthenticationPrincipal()],
+          ),
+        ],
+        returnTypeInfo: _i1.ClassType<String>(),
+        invoke: _$invoke14,
+        annotations: [
+          _i10.GetMapping(r'/public/player'),
+          _i12.PreAuthorize("hasRole('USER')"),
+        ],
+      ),
+      const _i1.IntrospectedMethod<_i2.PlayerController>(
+        r'other',
+        parameterTypes: [_i2.Player],
+        parameters: [
+          _i1.IntrospectedParameter(
+            r'player',
+            type: _i1.ClassType<_i2.Player>(),
+            isRequired: true,
+            annotations: [_i11.AuthenticationPrincipal()],
+          ),
+        ],
+        returnTypeInfo: _i1.ClassType<String>(),
+        invoke: _$invoke15,
+        annotations: [_i10.GetMapping(r'/public/other')],
+      ),
+      const _i1.IntrospectedMethod<_i2.PlayerController>(
+        r'maybe',
+        parameterTypes: [_i4.UserDetails],
+        parameters: [
+          _i1.IntrospectedParameter(
+            r'user',
+            type: _i1.ClassType<_i4.UserDetails>(nullable: true),
+            isRequired: true,
+            annotations: [_i11.AuthenticationPrincipal()],
+          ),
+        ],
+        returnTypeInfo: _i1.ClassType<String>(),
+        invoke: _$invoke16,
+        annotations: [_i10.GetMapping(r'/public/maybe')],
+      ),
+    ],
+    annotations: const [_i9.RestController()],
+    aopProxy: _i1.AopProxyFactory(
+      signatures: const [
+        _i1.MethodSignature.of(
+          r'player',
+          _$target17,
+          returnType: r'String',
+          parameterTypes: [r'UserDetails'],
+          parameterNames: [r'user'],
+          parameterAnnotations: [
+            [_i11.AuthenticationPrincipal()],
+          ],
+          annotations: [
+            _i10.GetMapping(r'/public/player'),
+            _i12.PreAuthorize("hasRole('USER')"),
+          ],
+          annotationTypes: [r'GetMapping', r'PreAuthorize'],
+          expressions: [
+            _i1.CompiledExpression(
+              _i12.PreAuthorize,
+              r'value',
+              "hasRole('USER')",
+              _$spelHasRoleUser,
+            ),
+          ],
+        ),
+        _i1.MethodSignature.of(
+          r'other',
+          _$target17,
+          returnType: r'String',
+          parameterTypes: [r'Player'],
+          parameterNames: [r'player'],
+          parameterAnnotations: [
+            [_i11.AuthenticationPrincipal()],
+          ],
+          annotations: [_i10.GetMapping(r'/public/other')],
+          annotationTypes: [r'GetMapping'],
+        ),
+        _i1.MethodSignature.of(
+          r'maybe',
+          _$target17,
+          returnType: r'String',
+          parameterTypes: [r'UserDetails'],
+          parameterNames: [r'user'],
+          parameterAnnotations: [
+            [_i11.AuthenticationPrincipal()],
+          ],
+          annotations: [_i10.GetMapping(r'/public/maybe')],
+          annotationTypes: [r'GetMapping'],
+        ),
+      ],
+      create: (target, invoker) =>
+          _$PlayerControllerProxy((target as _i2.PlayerController), invoker),
+    ),
+  ),
   _i1.BeanDefinition<_i2.Reports>(
     name: r'reports',
     source: r'asset:spring_boot_starter_security/test/app/web/controllers.dart#Reports',
@@ -403,7 +524,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke14,
+        invoke: _$invoke18,
         annotations: [_i12.PreAuthorize("hasRole('ADMIN')")],
       ),
     ],
@@ -412,7 +533,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
       signatures: const [
         _i1.MethodSignature.of(
           r'report',
-          _$target15,
+          _$target19,
           returnType: r'String',
           parameterTypes: [r'String'],
           parameterNames: [r'id'],
@@ -448,7 +569,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke16,
+        invoke: _$invoke20,
         annotations: [_i10.GetMapping(r'/form')],
       ),
       const _i1.IntrospectedMethod<_i2.FormController>(
@@ -463,7 +584,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke17,
+        invoke: _$invoke21,
         annotations: [_i10.PostMapping(r'/form')],
       ),
     ],
@@ -472,7 +593,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
       signatures: const [
         _i1.MethodSignature.of(
           r'form',
-          _$target18,
+          _$target22,
           returnType: r'String',
           parameterTypes: [r'ServerHttpRequest'],
           parameterNames: [r'request'],
@@ -481,7 +602,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
         ),
         _i1.MethodSignature.of(
           r'submit',
-          _$target18,
+          _$target22,
           returnType: r'String',
           parameterTypes: [r'String'],
           parameterNames: [r'text'],

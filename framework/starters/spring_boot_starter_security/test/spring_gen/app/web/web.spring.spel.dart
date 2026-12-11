@@ -9,5 +9,8 @@
 
 part of 'web.spring.dart';
 
+Object? _$spelHasRoleUser(_i1.SpelInput input) =>
+    (input.root as _i8.MethodSecurityExpressionRoot).hasRole('USER');
+
 Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
     (input.root as _i8.MethodSecurityExpressionRoot).hasRole('ADMIN');

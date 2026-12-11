@@ -977,6 +977,16 @@ String me(Authentication authentication) => authentication.name;
 String profile(@AuthenticationPrincipal() UserDetails user) => user.username;
 ```
 
+A non-nullable `@AuthenticationPrincipal()` parameter is never `null`,
+where Spring passes `null` and Dart's type cannot take it: with no user,
+an anonymous user or no principal the call is refused with a `401` (or the
+login page for a browser), as a rule of the filter chain does, and with a
+principal of another type with a `403`. This happens before method
+security runs, so `@PreAuthorize("hasRole('PLAYER')")` next to a
+non-nullable parameter answers an anonymous caller with a `401`. A
+nullable parameter (`UserDetails? user`) gets `null` instead, and the
+handler decides.
+
 A `Principal` parameter and `@CurrentSecurityContext() SecurityContext`
 work too. `@PreAuthorize` and the other method security annotations of
 [`spring_security_core`](../../core/spring_security_core/README.md) work on

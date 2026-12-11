@@ -125,6 +125,24 @@ void main() {
   );
 
   test(
+    'a non-nullable @AuthenticationPrincipal: 401 when anonymous, 403 for '
+    'another type, with @PreAuthorize too',
+    () => app((mvc) async {
+      final ada = basic('ada', 'ada-pw');
+      await mvc.get('/public/player').andExpect(status: 401);
+      await mvc
+          .get('/public/player', headers: ada)
+          .andExpect(status: 200, body: 'ada');
+      await mvc.get('/public/other').andExpect(status: 401);
+      await mvc.get('/public/other', headers: ada).andExpect(status: 403);
+      await mvc.get('/public/maybe').andExpect(status: 200, body: 'none');
+      await mvc
+          .get('/public/maybe', headers: ada)
+          .andExpect(status: 200, body: 'ada');
+    }),
+  );
+
+  test(
     'MockMvc post-processors: user(), jwt()',
     () => app((mvc) async {
       await mvc

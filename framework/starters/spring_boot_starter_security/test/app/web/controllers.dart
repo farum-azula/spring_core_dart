@@ -56,6 +56,22 @@ class ApiController {
   }
 }
 
+final class Player {}
+
+@RestController()
+class PlayerController {
+  @GetMapping('/public/player')
+  @PreAuthorize("hasRole('USER')")
+  String player(@AuthenticationPrincipal() UserDetails user) => user.username;
+
+  @GetMapping('/public/other')
+  String other(@AuthenticationPrincipal() Player player) => 'player';
+
+  @GetMapping('/public/maybe')
+  String maybe(@AuthenticationPrincipal() UserDetails? user) =>
+      user?.username ?? 'none';
+}
+
 @Service()
 class Reports {
   @PreAuthorize("hasRole('ADMIN')")

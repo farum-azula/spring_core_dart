@@ -9,9 +9,16 @@
 /// It saves reading `SecurityContextHolder` in every handler. The
 /// parameter is `null` when there is no user, when the user is anonymous,
 /// or when the principal is not of the parameter's type; with
-/// [errorOnInvalidType] a wrong type is an error instead. Make the
-/// parameter nullable unless the access rules require a login for the
-/// path.
+/// [errorOnInvalidType] a wrong type is an error instead.
+///
+/// A non-nullable parameter cannot take `null`, where Spring passes it
+/// anyway, so the resolver refuses the call instead: with no user, an
+/// anonymous user or no principal it throws
+/// `AuthenticationCredentialsNotFoundException` (a `401`, or the login
+/// page for a browser), and with a principal of another type it throws
+/// `AccessDeniedException` (a `403`). It happens before method security
+/// runs, so `@PreAuthorize` next to a non-nullable parameter answers an
+/// anonymous caller with a `401`, as a rule of the filter chain does.
 ///
 /// ```dart
 /// // `/me` requires a login, so the user is never null here.

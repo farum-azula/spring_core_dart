@@ -62,11 +62,22 @@ final class SecurityArgumentResolver implements HandlerMethodArgumentResolver {
           ? null
           : authentication;
     }
+    final nullable = parameter.type.nullable;
     if (authentication == null || trustResolver.isAnonymous(authentication)) {
-      return null;
+      return nullable ? null : throw _noPrincipal(parameter);
     }
     final principal = authentication.principal;
-    if (principal != null && !parameter.type.isInstance(principal)) {
+    if (principal == null) {
+      return nullable ? null : throw _noPrincipal(parameter);
+    }
+    if (!parameter.type.isInstance(principal)) {
+      if (!nullable) {
+        throw AccessDeniedException(
+          'The parameter ${parameter.name} needs a principal of type '
+          '${parameter.type.type}, but the principal is a '
+          '${principal.runtimeType}',
+        );
+      }
       if (principalAnnotation.errorOnInvalidType) {
         throw StateError(
           'The principal ${principal.runtimeType} is not a '
@@ -77,4 +88,11 @@ final class SecurityArgumentResolver implements HandlerMethodArgumentResolver {
     }
     return principal;
   }
+
+  static AuthenticationCredentialsNotFoundException _noPrincipal(
+    MethodParameter parameter,
+  ) => AuthenticationCredentialsNotFoundException(
+    'The parameter ${parameter.name} needs the principal of a logged-in '
+    'user, and there is none',
+  );
 }

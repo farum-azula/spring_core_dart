@@ -109,6 +109,29 @@ void main() {
       expect(_resolve(parameter, _user('ada')), isNull);
     });
 
+    test('a non-nullable parameter: 401 without a user, 403 for a type', () {
+      final strict = _parameter(const ClassType<UserDetails>(), [
+        const AuthenticationPrincipal(),
+      ]);
+      expect(_resolve(strict, _user(_ada)), same(_ada));
+      for (final authentication in [_anonymous, null, _user(null)]) {
+        expect(
+          () => _resolve(strict, authentication),
+          throwsA(isA<AuthenticationCredentialsNotFoundException>()),
+        );
+      }
+      expect(
+        () => _resolve(strict, _user('ada')),
+        throwsA(
+          isA<AccessDeniedException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('UserDetails'), contains('String')),
+          ),
+        ),
+      );
+    });
+
     test('errorOnInvalidType refuses a principal of another type', () {
       final strict = _parameter(const ClassType<UserDetails>(nullable: true), [
         const AuthenticationPrincipal(errorOnInvalidType: true),

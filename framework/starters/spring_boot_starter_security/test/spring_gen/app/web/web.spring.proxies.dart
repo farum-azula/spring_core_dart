@@ -179,6 +179,55 @@ class _$ApiControllerProxy
   ) as _i2.Reports);
 }
 
+/// Wraps `PlayerController`: each call runs the advice that matches it at run
+/// time (each member says what the build found for it).
+class _$PlayerControllerProxy
+    with _i1.AdvisedWrapper
+    implements _i2.PlayerController {
+  _$PlayerControllerProxy(this._target, this.aopInvoker);
+
+  final _i2.PlayerController _target;
+
+  @override
+  final _i1.ProxyInvoker aopInvoker;
+
+  @override
+  Object get aopTarget => _target;
+
+  @override
+  String toString() => _target.toString();
+
+  /// player: no advice of its own found by the build
+  @override
+  String player(_i4.UserDetails user) => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 0,
+    arguments: [user],
+    original: (args) => this._target.player((args[0] as _i4.UserDetails)),
+  ) as String);
+
+  /// other: no advice of its own found by the build
+  @override
+  String other(_i2.Player player) => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 1,
+    arguments: [player],
+    original: (args) => this._target.other((args[0] as _i2.Player)),
+  ) as String);
+
+  /// maybe: no advice of its own found by the build
+  @override
+  String maybe(_i4.UserDetails? user) => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 2,
+    arguments: [user],
+    original: (args) => this._target.maybe((args[0] as _i4.UserDetails?)),
+  ) as String);
+}
+
 /// Wraps `Reports`: each call runs the advice that matches it at run time (each
 /// member says what the build found for it).
 class _$ReportsProxy with _i1.AdvisedWrapper implements _i2.Reports {
