@@ -493,29 +493,32 @@ class ConfigDataEnvironment {
   //   not and for a profile variant too: it is not the file, and no
   //   missing one either.
   //
-  // The answer's body is never read into a message.
+  // The answer's body is never read into a message, and every URL in one
+  // (the location, and the error of the client, which may name it) has
+  // its password and secret query parameters masked.
   static Future<String?> _readUrl(
     UrlResource resource,
     _NeedsContent needed,
     Map<String, String> unreachable,
   ) async {
-    final location = needed.location;
+    final location = SecretNames.maskedUrlsIn(needed.location);
     final int status;
     try {
       status = await FileAccess.urlStatus(resource.url);
     } on Exception catch (error) {
+      final shown = SecretNames.maskedUrlsIn('$error');
       if (!needed.explicitlyOptional) {
         throw _Run._unreachable(
           location,
-          '$error',
+          shown,
           profileSpecific: needed.profileSpecific,
         );
       }
-      unreachable[needed.key] = '$error';
+      unreachable[needed.key] = shown;
       _log.warning(
         'Skipping the optional config data location '
         '${LogFormatUtils.formatValue(location)}: the server gave no answer '
-        '($error)',
+        '($shown)',
       );
       return null;
     }
@@ -537,7 +540,7 @@ class ConfigDataEnvironment {
       throw ConfigDataLoadException(
         location,
         'the server answered HTTP $status, then reading the file failed '
-        '($error)',
+        '(${SecretNames.maskedUrlsIn('$error')})',
       );
     }
     final page = PageInsteadOfFile.reason(
@@ -546,7 +549,7 @@ class ConfigDataEnvironment {
       size: answer.bytes.length,
     );
     if (page != null) {
-      throw ConfigDataLoadException(SecretNames.maskedUrl(location), page);
+      throw ConfigDataLoadException(location, page);
     }
     return needed.encoding.decode(answer.bytes);
   }
@@ -1896,30 +1899,31 @@ final class _Run {
       explicitlyOptional: explicitlyOptional,
       profileSpecific: profileSpecific,
     );
+    // The location in messages, the credentials of a URL masked.
+    final shown = SecretNames.maskedUrlsIn(location);
     if (content == null) {
       if (optional) {
         _log.trace(
           () =>
-              'Skipping missing resource '
-              '${LogFormatUtils.formatValue(location)}',
+              'Skipping missing resource ${LogFormatUtils.formatValue(shown)}',
         );
         return null;
       }
       throw ConfigDataResourceNotFoundException(
-        reportedAs ?? location,
-        resource.description,
+        SecretNames.maskedUrlsIn(reportedAs ?? location),
+        SecretNames.maskedUrlsIn(resource.description),
       );
     }
     _loaded.add(normalized);
     _log.debug(
-      () => 'Loaded config file ${LogFormatUtils.formatValue(location)}',
+      () => 'Loaded config file ${LogFormatUtils.formatValue(shown)}',
     );
     final List<AbstractPropertySource<Object>> sources;
     try {
       sources = loader.load("Config resource '$location'", content);
     } on FormatException catch (error) {
       // Like Boot's "Failed to load property source from location".
-      throw ConfigDataLoadException(location, error.toString());
+      throw ConfigDataLoadException(shown, error.toString());
     } on StackOverflowError {
       // Not from the built-in loaders (YAML nesting is bounded, `\` lines
       // are read in a loop); a loader of another format may overflow.
@@ -2020,7 +2024,7 @@ final class _Run {
               "base file's values in its place"
         : "Only a location written with 'optional:' is skipped then";
     return ConfigDataLoadException(
-      location,
+      SecretNames.maskedUrlsIn(location),
       'the server gave no answer ($error). $rule',
     );
   }

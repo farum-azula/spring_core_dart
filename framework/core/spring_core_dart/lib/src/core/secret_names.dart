@@ -153,6 +153,25 @@ abstract final class SecretNames {
     return url.replace(userInfo: userInfo, query: query).toString();
   }
 
+  /// [text] with every URL in it masked as [maskedUrl] masks one: for the
+  /// text of an error that may name the URL it failed on, such as an
+  /// `HttpException` (`Cannot read URL [https://ada:******@host/a.yml]`,
+  /// `uri = https://host/a.yml?token=******`). A URL ends at a space, a
+  /// quote, a bracket, a parenthesis, `<`, `>` or a comma.
+  ///
+  /// ```dart
+  /// SecretNames.maskedUrlsIn(
+  ///   'Cannot read URL [https://ada:s3cret@host/a.yml]: HTTP 503',
+  /// ); // Cannot read URL [https://ada:******@host/a.yml]: HTTP 503
+  /// ```
+  static String maskedUrlsIn(String text) => text.contains('://')
+      ? text.replaceAllMapped(_urlInText, (match) => maskedUrl(match[0]!))
+      : text;
+
+  static final _urlInText = RegExp(
+    r'''[A-Za-z][A-Za-z0-9+.-]*://[^\s\[\]()<>"',]+''',
+  );
+
   static String _decoded(String name) {
     try {
       return Uri.decodeQueryComponent(name);

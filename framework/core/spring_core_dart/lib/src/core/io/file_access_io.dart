@@ -41,8 +41,9 @@ abstract final class FileAccess {
 
   /// The answer to a GET request to [url]: its status, its `Content-Type`
   /// (`null` when it has none) and its body. A status of 400 or above
-  /// throws an [HttpException] naming the URL and the status, the body
-  /// drained, never read; network errors propagate.
+  /// throws an [HttpException] naming the URL, its password and secret
+  /// query parameters masked ([SecretNames.maskedUrl]), and the status,
+  /// the body drained, never read; network errors propagate.
   static Future<({int status, String? contentType, Uint8List bytes})> getUrl(
     Uri url,
   ) async {
@@ -51,9 +52,10 @@ abstract final class FileAccess {
       final response = await (await client.getUrl(url)).close();
       if (response.statusCode >= 400) {
         await response.drain<void>();
+        final shown = SecretNames.maskedUrl('$url');
         throw HttpException(
-          'Cannot read URL [$url]: HTTP ${response.statusCode}',
-          uri: url,
+          'Cannot read URL [$shown]: HTTP ${response.statusCode}',
+          uri: Uri.parse(shown),
         );
       }
       final builder = BytesBuilder(copy: false);

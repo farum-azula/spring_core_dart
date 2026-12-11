@@ -265,4 +265,211 @@ void main() {
       });
     }
   });
+
+  group('the password and the secret query parameters of a URL are masked '
+      'in every message and log line', () {
+    const password = 's3cret-pass';
+    const token = 't0ken-value';
+    late String secretBase;
+    late SpringLogLevel savedLevel;
+
+    setUp(() {
+      secretBase = base.replaceFirst('http://', 'http://ada:$password@');
+      savedLevel = SpringLog.level;
+      SpringLog.level = SpringLogLevel.trace;
+    });
+    tearDown(() => SpringLog.level = savedLevel);
+
+    String plain(String path) => '$secretBase$path';
+
+    String maskedPlain(String path) =>
+        '${base.replaceFirst('http://', 'http://ada:******@')}$path';
+
+    String url(String path) => '${plain(path)}?token=$token';
+
+    String masked(String path) => '${maskedPlain(path)}?token=******';
+
+    // A config import of [url]: an extension hint, as the query hides the
+    // extension of its path.
+    String imported(String path) => '${url(path)}[.properties]';
+
+    final noSecret = allOf(
+      isNot(contains(password)),
+      isNot(contains(token)),
+    );
+
+    // Every log line, down to trace level, with its error, holds no secret.
+    void expectNoSecretLogged() {
+      for (final record in logged) {
+        expect(record.message, noSecret);
+        expect('${record.error}', noSecret);
+      }
+    }
+
+    Matcher failsMasked(String path, List<String> parts) => throwsA(
+      isA<ConfigDataLoadException>()
+          .having((e) => e.location, 'location', masked(path))
+          .having(
+            (e) => '$e',
+            'message',
+            allOf([noSecret, for (final part in parts) contains(part)]),
+          ),
+    );
+
+    test('an error status', () async {
+      answers['/app.properties'] = const _Answer(503);
+      await expectLater(
+        process(env({'spring.config.import': imported('/app.properties')})),
+        failsMasked('/app.properties', ['HTTP 503']),
+      );
+      expectNoSecretLogged();
+    });
+
+    test('an error status of the read, which names the URL too', () async {
+      answers['/app.properties'] = const _Answer(503, headStatus: 200);
+      await expectLater(
+        process(env({'spring.config.import': imported('/app.properties')})),
+        failsMasked('/app.properties', [
+          'HTTP 503',
+          'Cannot read URL [${masked('/app.properties')}]',
+        ]),
+      );
+      expectNoSecretLogged();
+    });
+
+    test('a required import whose server gives no answer', () async {
+      answers['/app.properties'] = const _Answer.none();
+      await expectLater(
+        process(env({'spring.config.import': imported('/app.properties')})),
+        failsMasked('/app.properties', ['the server gave no answer']),
+      );
+      expectNoSecretLogged();
+    });
+
+    test('the warning of an optional import whose server gives no '
+        'answer', () async {
+      answers['/extra.properties'] = const _Answer.none();
+      final environment = env({
+        'spring.config.import':
+            '$base/app.properties,optional:${imported('/extra.properties')}',
+      });
+      await process(environment);
+      expect(environment.getProperty('from.base'), '1');
+      expect(
+        warnings().map((record) => record.message),
+        contains(
+          allOf(
+            contains(masked('/extra.properties')),
+            contains('the server gave no answer'),
+          ),
+        ),
+      );
+      expectNoSecretLogged();
+    });
+
+    test('a required import that is missing', () async {
+      await expectLater(
+        process(env({'spring.config.import': imported('/missing.properties')})),
+        throwsA(
+          isA<ConfigDataResourceNotFoundException>().having(
+            (e) => '$e',
+            'message',
+            allOf(noSecret, contains(masked('/missing.properties'))),
+          ),
+        ),
+      );
+      expectNoSecretLogged();
+    });
+
+    test('an optional import that is missing, and one that loads', () async {
+      final environment = env({
+        'spring.config.import': [
+          imported('/app.properties'),
+          'optional:${imported('/missing.properties')}',
+        ].join(','),
+      });
+      await process(environment);
+      expect(environment.getProperty('from.base'), '1');
+      expect(
+        logged.map((record) => record.message),
+        containsAll([
+          contains('Skipping missing resource'),
+          contains('Loaded config file'),
+        ]),
+      );
+      expectNoSecretLogged();
+    });
+
+    group('@PropertySource', () {
+      AnnotationConfigApplicationContext context(String location) =>
+          AnnotationConfigApplicationContext([
+            BeanModule(
+              'm',
+              const [],
+              propertySources: [
+                PropertySourceDeclaration([location]),
+              ],
+            ),
+          ], environment: StandardEnvironment(systemEnvironment: {}));
+
+      test('an error status', () async {
+        answers['/page.properties'] = const _Answer(503);
+        await expectLater(
+          context(plain('/page.properties')).refreshAsync(),
+          throwsA(
+            isA<HttpException>().having(
+              (e) => '$e',
+              'message',
+              allOf(
+                noSecret,
+                contains('URL [${maskedPlain('/page.properties')}]: HTTP 503'),
+              ),
+            ),
+          ),
+        );
+      });
+
+      test('a server that gives no answer', () async {
+        answers['/page.properties'] = const _Answer.none();
+        await expectLater(
+          context(plain('/page.properties')).refreshAsync(),
+          throwsA(
+            isA<PropertySourceNotFoundException>().having(
+              (e) => '$e',
+              'message',
+              allOf(noSecret, contains(maskedPlain('/page.properties'))),
+            ),
+          ),
+        );
+      });
+    });
+
+    test('UrlResource.readAsBytes of an error status', () async {
+      answers['/page.properties'] = const _Answer(503);
+      await expectLater(
+        UrlResource(Uri.parse(url('/page.properties'))).readAsBytes(),
+        throwsA(
+          isA<HttpException>()
+              .having(
+                (e) => '$e',
+                'message',
+                allOf(noSecret, contains(masked('/page.properties'))),
+              )
+              .having((e) => '${e.uri}', 'uri', masked('/page.properties')),
+        ),
+      );
+    });
+
+    test('SecretNames.maskedUrlsIn masks every URL of a text', () {
+      expect(
+        SecretNames.maskedUrlsIn(
+          'HttpException: Cannot read URL [${url('/a.yml')}]: HTTP 503, '
+          'uri = ${url('/a.yml')}',
+        ),
+        'HttpException: Cannot read URL [${masked('/a.yml')}]: HTTP 503, '
+        'uri = ${masked('/a.yml')}',
+      );
+      expect(SecretNames.maskedUrlsIn('no URL here'), 'no URL here');
+    });
+  });
 }

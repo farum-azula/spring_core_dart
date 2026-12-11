@@ -10,6 +10,7 @@ import 'package:spring_core_dart/src/core/io/resource_loader.dart';
 import 'package:spring_core_dart/src/core/io/resource_pattern_resolver.dart';
 import 'package:spring_core_dart/src/core/io/resource_property_source.dart';
 import 'package:spring_core_dart/src/core/io/url_resource.dart';
+import 'package:spring_core_dart/src/core/secret_names.dart';
 
 /// Turns a file named in `@PropertySource` into a property source; write
 /// one to let `@PropertySource` read a format other than `.properties`.
@@ -254,7 +255,10 @@ class PropertySourceProcessor {
         if (ignoreResourceNotFound) {
           continue;
         }
-        throw PropertySourceNotFoundException(location, resource.description);
+        throw PropertySourceNotFoundException(
+          SecretNames.maskedUrlsIn(location),
+          SecretNames.maskedUrlsIn(resource.description),
+        );
       }
       _add(
         factory.createPropertySource(
@@ -336,7 +340,8 @@ class PropertySourceProcessor {
     final bytes = _preloaded[resource.description];
     if (bytes == null) {
       throw StateError(
-        '${resource.description} can only be read asynchronously; refresh '
+        '${SecretNames.maskedUrlsIn(resource.description)} can only be read '
+        'asynchronously; refresh '
         'the context with refreshAsync() (or call preload first)',
       );
     }
