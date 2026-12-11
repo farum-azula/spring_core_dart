@@ -813,6 +813,13 @@ final class _Call {
   // error of noRollbackFor that the caller catches). An eviction too many
   // costs a miss; an entry left stale answers until it expires, and the
   // in-memory caches keep their entries without end by default.
+  //
+  // Only an entry whose key the arguments give: an error the caller causes
+  // (invalid input failing method validation, which runs inside this
+  // advice) must not empty a cache, or every request of an anonymous client
+  // would send the load to the database. A key that reads `#result` and an
+  // allEntries eviction evict nothing here; `beforeInvocation: true` clears
+  // whatever the outcome, as in Spring.
   void afterFailure(Object error) {
     for (final operation in _operations) {
       if (operation is CachePutOperation ||
@@ -822,38 +829,23 @@ final class _Call {
     }
   }
 
-  // The entry of [operation]'s key, evicted from its caches; every entry
-  // of them for allEntries and for a key that reads `#result`, which a
-  // failed call does not have. What needs the result is taken at its
-  // widest (a condition reading `#result` passes, `unless` is not read);
+  // The entry of [operation]'s key, evicted from its caches; nothing for
+  // allEntries and for a key that reads `#result`, which a failed call does
+  // not have. A condition reading `#result` passes, `unless` is not read;
   // the rest is decided as after a normal return (a false condition evicts
   // nothing). Nothing here replaces the method's error: an expression or a
   // resolver that fails, and an error the error handler throws again, are
   // logged with the cache's name and the type of the key, never the key.
   void _evictAfterFailure(CacheOperation operation) {
+    if ((operation is CacheEvictOperation && operation.cacheWide) ||
+        (operation.key?.contains(_readsResult) ?? false)) {
+      return;
+    }
     try {
       if (!conditionBeforeInvocation(operation)) {
         return;
       }
       final caches = this.caches(operation);
-      final everyEntry =
-          (operation is CacheEvictOperation && operation.cacheWide) ||
-          (operation.key?.contains(_readsResult) ?? false);
-      if (everyEntry) {
-        for (final cache in caches) {
-          try {
-            _clear(cache);
-          } on Object catch (error, stackTrace) {
-            _log.error(
-              "Cache '${cache.name}' failed to clear after ${operation.name} "
-              'failed',
-              error: error,
-              stackTrace: stackTrace,
-            );
-          }
-        }
-        return;
-      }
       final key = this.key(operation);
       for (final cache in caches) {
         try {

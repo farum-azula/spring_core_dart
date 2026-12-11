@@ -1,6 +1,8 @@
 // A call that throws, or whose Future fails, leaves no entry it may have
-// made stale: what its @CachePut and @CacheEvict would have written after
-// a normal return is evicted before the caller gets the error. The cache
+// made stale: the keys its @CachePut and @CacheEvict would have written
+// after a normal return, those the arguments give, are evicted before the
+// caller gets the error; a key that reads #result and allEntries evict
+// nothing, so a failing request cannot empty a cache. The cache
 // advice is outside the transaction (AdvisorOrder), so the error may come
 // after the method's transaction has committed: an afterCommit callback
 // that threw, a COMMIT whose answer was lost. Spring skips these
@@ -521,21 +523,30 @@ void main() {
       expect(books.title('978-1'), 'New title');
     });
 
-    test('a key that reads #result, which a failed call does not have, '
-        'clears the caches of its operation', () {
+    test('a @CachePut whose key reads #result, which a failed call does '
+        'not have, evicts nothing: the other entries stay', () {
       final books = cached();
       expect(books.register('First'), 'new-1');
       expect(events, ['put isbns new-1']);
-      failNextWrite();
-      expect(() => books.register('Second'), _writeFailed);
-      expect(events, ['put isbns new-1', 'clear isbns']);
+      for (var request = 0; request < 3; request++) {
+        failNextWrite();
+        expect(() => books.register('Second'), _writeFailed);
+      }
+      expect(events, ['put isbns new-1']);
+      expect(logs, isEmpty);
     });
 
-    test('@CacheEvict(allEntries: true) clears its caches', () {
+    test('@CacheEvict(allEntries: true) clears nothing: the other entries '
+        'stay', () {
       final books = cached();
-      failNextWrite();
-      expect(books.reimport, _writeFailed);
-      expect(events, ['clear titles']);
+      for (var request = 0; request < 3; request++) {
+        failNextWrite();
+        expect(books.reimport, _writeFailed);
+      }
+      expect(events, isEmpty);
+      expect(books.title('978-1'), 'Old title');
+      expect(store.reads, 1);
+      expect(logs, isEmpty);
     });
 
     test('a false condition evicts nothing: it is evaluated from the '
@@ -558,19 +569,20 @@ void main() {
       expect(events, ['evict titles 978-1']);
     });
 
-    test('beforeInvocation: true evicts once, before the call', () {
+    test('beforeInvocation: true clears once, before the call, whatever '
+        'its outcome', () {
       final books = cached();
       failNextWrite();
       expect(books.reload, _writeFailed);
       expect(events, ['clear titles']);
     });
 
-    test('@Caching: the @CachePut evicts its key and the @CacheEvict clears; '
-        'the @Cacheable stores nothing', () {
+    test('@Caching: the @CachePut evicts its key; the allEntries @CacheEvict '
+        'clears nothing and the @Cacheable stores nothing', () {
       final books = cached();
       failNextWrite();
       expect(() => books.recover('978-1', 'Blue cover'), _writeFailed);
-      expect(events, ['evict covers 978-1', 'clear lists']);
+      expect(events, ['evict covers 978-1']);
     });
 
     test('a @Cacheable that throws stores and evicts nothing', () {

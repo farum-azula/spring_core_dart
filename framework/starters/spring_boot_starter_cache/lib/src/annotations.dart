@@ -189,7 +189,7 @@ class Cacheable {
 /// result as `#result`. When the method throws (or its `Future` fails),
 /// the entry of [key] is removed instead, since the call may have changed
 /// the data before it failed; a [key] reading `#result`, which a failed
-/// call has none of, then clears the caches, so prefer one made of the
+/// call has none of, then removes nothing, so prefer one made of the
 /// arguments. Spring stores and removes nothing then. Like the other
 /// cache annotations it works for calls from other beans (through the
 /// bean's proxy), not for calls through `this`.
@@ -240,9 +240,8 @@ class CachePut {
   final List<String> cacheNames;
 
   /// SpEL computing the key; it may read the result (`'#result.isbn'`),
-  /// but then a call that throws, having no result, clears the caches
-  /// instead of removing one entry. When `null`, the key is made of the
-  /// arguments.
+  /// but then a call that throws, having no result, removes no entry.
+  /// When `null`, the key is made of the arguments.
   @SpelAttribute(
     root: CacheExpressionRoot,
     rootValues: {'target': SpelValue.target},
@@ -300,10 +299,12 @@ class CachePut {
 /// the call may have changed the data before it failed, possibly after
 /// its transaction committed (Spring removes nothing then). A [key] or
 /// [condition] reading `#result` has no result after a failure: such a
-/// key clears the caches, such a condition counts as passing. With
-/// [beforeInvocation] the entry is removed before the method runs, and
-/// not again after it. Like the other cache annotations it works for
-/// calls from other beans, not through `this`.
+/// key removes nothing, such a condition counts as passing. With
+/// [allEntries] the caches are cleared only after a return, so a request
+/// that fails cannot empty them. With [beforeInvocation] the entries are
+/// removed before the method runs, whatever its outcome, and not again
+/// after it. Like the other cache annotations it works for calls from
+/// other beans, not through `this`.
 ///
 /// ```dart
 /// // A deleted book must not come back from the cache.
@@ -382,13 +383,15 @@ class CacheEvict {
   )
   final String? condition;
 
-  /// When `true`, every entry of the caches is removed instead of one key.
-  /// `false` by default.
+  /// When `true`, every entry of the caches is removed instead of one key:
+  /// after the method returned, not after it threw, unless with
+  /// [beforeInvocation]. `false` by default.
   final bool allEntries;
 
   /// When `true`, the entries are removed before the method runs, and not
   /// again after it. `false` by default: removed after the method
-  /// returned or threw.
+  /// returned or threw (with [allEntries] or a [key] reading `#result`,
+  /// only after it returned).
   final bool beforeInvocation;
 
   /// Name of a `KeyGenerator` bean that computes the key. Not together with

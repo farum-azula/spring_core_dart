@@ -97,7 +97,7 @@ class Books implements BookService {
 |---|---|
 | `@Cacheable('books')` | Returns the cached result when there is one; otherwise runs the method and stores the result. |
 | `@CachePut('books', key: '#isbn')` | Always runs the method and stores the result, to refresh the entry; when the method throws, removes the entry instead ([When the call fails](#when-the-call-fails)). Next to a `@Cacheable` hit, the method runs anyway only when the put's `condition` passes (a condition reading `#result` counts as passing), as in Spring. |
-| `@CacheEvict('books', key: '#isbn')` | Removes the entry after the method returned, or threw ([When the call fails](#when-the-call-fails)). `allEntries: true` clears the whole cache; `beforeInvocation: true` evicts before the call. |
+| `@CacheEvict('books', key: '#isbn')` | Removes the entry after the method returned, or threw ([When the call fails](#when-the-call-fails)). `allEntries: true` clears the whole cache, only after a return; `beforeInvocation: true` evicts before the call, whatever its outcome. |
 | `@Caching(cacheable: [...], put: [...], evict: [...])` | Several operations on one method. Repeating an annotation works too. |
 | `@CacheConfig(cacheNames: ['books'])` | On the class: default cache names, `keyGenerator`, `cacheManager` and `cacheResolver` for its methods. |
 
@@ -444,14 +444,16 @@ the method's transaction has committed: an `afterCommit` callback (a
 `TransactionSynchronization`) threw, or the database committed but its
 answer to `COMMIT` was lost, and the data starter throws a
 `TransactionSystemException`. The data has changed, and the call failed.
-So when the method throws, or its `Future` fails, the cache removes what
-the call would have written, before the caller gets the error:
+So when the method throws, or its `Future` fails, the cache removes the
+entries the call would have written whose keys the arguments give, before
+the caller gets the error:
 
 | Annotation | After the method returned | After it threw |
 |---|---|---|
 | `@Cacheable` | stores the result of a miss | stores nothing |
-| `@CachePut` | stores the result under its key | removes its key |
-| `@CacheEvict` | removes its key (`allEntries: true`: every entry) | the same |
+| `@CachePut` | stores the result under its key | removes its key; nothing with a key reading `#result` |
+| `@CacheEvict` | removes its key | the same; nothing with a key reading `#result` |
+| `@CacheEvict(allEntries: true)` | removes every entry | removes nothing |
 | `@CacheEvict(beforeInvocation: true)` | removed before the call | removed before the call, nothing more |
 
 - Any error counts. Seen from outside the transaction, an error after the
@@ -460,12 +462,20 @@ the call would have written, before the caller gets the error:
   or a remote service it called. An eviction too many costs one miss; an
   entry left stale answers until it expires, and the caches in memory
   keep their entries for good unless a time to live is set.
-- What needs the result is taken at its widest. A failed call has no
-  `#result`: a `condition` that reads it counts as passing, `unless` is
-  not read, and a `key` that reads it clears the caches of the operation.
-  On methods that can fail, prefer keys made of the arguments:
-  `@CachePut('books', key: '#book.isbn')` removes one entry after an
-  error, where `key: '#result.isbn'` clears `books`.
+- A failed call never empties a cache. Any caller can make a call fail
+  (invalid input fails method validation, which runs inside the cache
+  advice), so clearing a cache on an error would let an anonymous client
+  send every read to the database, request after request. A failed call
+  has no `#result`, so a `key` that reads it removes nothing, and an
+  `allEntries` eviction clears only after a return. On methods that can
+  fail, prefer keys made of the arguments:
+  `@CachePut('books', key: '#book.isbn')` removes its entry after an
+  error, where `key: '#result.isbn'` leaves it as it was. To empty a
+  cache whatever the outcome, use
+  `@CacheEvict('books', allEntries: true, beforeInvocation: true)`, as in
+  Spring.
+- A `condition` that reads `#result` counts as passing, and `unless` is
+  not read.
 - What does not need the result is decided as after a normal return: a
   `condition` on the arguments that is `false` removes nothing.
 - The caller always gets the method's error. A removal that fails goes to
@@ -496,7 +506,7 @@ class Titles {
 
   // The new title is stored once the transaction has committed; after an
   // error the entry is removed. The key is an argument: a key reading
-  // #result would clear the whole cache after an error.
+  // #result would leave the entry as it was after an error.
   @CachePut('titles', key: '#isbn')
   @Transactional()
   Future<String> retitle(String isbn, String title) async {

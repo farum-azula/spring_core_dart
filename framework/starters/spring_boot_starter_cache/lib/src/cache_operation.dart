@@ -192,7 +192,8 @@ final class CacheEvictOperation extends CacheOperation {
 
   /// Whether the entries are removed before the method runs, and not
   /// again after it. When `false`, they are removed after the method
-  /// returned or threw.
+  /// returned or threw (with [cacheWide] or a key reading `#result`, only
+  /// after it returned).
   final bool beforeInvocation;
 
   @override
