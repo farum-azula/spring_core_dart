@@ -5,6 +5,7 @@ import 'package:dart_spring_language_server/src/index/package_layout.dart';
 import 'package:dart_spring_language_server/src/index/project_files.dart';
 import 'package:dart_spring_language_server/src/index/source_beans.dart';
 import 'package:dart_spring_language_server/src/metadata.dart';
+import 'package:dart_spring_language_server/src/test_properties.dart';
 
 /// Every bean of the workspace: those its sources declare
 /// ([SourceBeans]) and those of the Spring metadata ([MetadataBeans]), and
@@ -73,18 +74,22 @@ final class BeanIndex {
   /// [qualifier], only the beans whose name, alias or `@Qualifier` it is.
   ///
   /// With [from] (a file), only the beans that package can see: its own and
-  /// those of its dependencies. A workspace holds many packages, and their
+  /// those of its dependencies. The beans declared in a test (a fake, a
+  /// test configuration) are seen from tests only: the build never scans
+  /// them. A workspace holds many packages, and their
   /// tests and examples often declare beans of the same type. When the
   /// package is an application whose metadata lists the auto-configuration
   /// modules its build keeps, a dependency's bean that only modules left
   /// out of the build bring is not one of them.
   List<BeanInfo> beansOfType(String type, {String? qualifier, String? from}) {
     final scope = from == null ? null : _scopeOf(from);
+    final fromTest = from != null && isTestFile(from);
     return [
       for (final bean in beans)
         if (bean.providedTypes.contains(type))
           if (qualifier == null || bean.matches(qualifier))
-            if (scope == null || scope.admits(bean)) bean,
+            if (scope == null || scope.admits(bean))
+              if (fromTest || bean.path.isEmpty || !isTestFile(bean.path)) bean,
     ]..sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
   }
 

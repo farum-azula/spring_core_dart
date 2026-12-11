@@ -23,8 +23,11 @@ final class SourceBeans {
           .firstOrNull;
       if (stereotype == null) {
         // A Spring Data repository (`implements DataRepository<Book, int>`)
-        // is a bean the data starter makes; it carries no annotation.
-        if (data.entityOf(info.declaration, file.path) != null) {
+        // is a bean the data starter makes; it carries no annotation. The
+        // build takes only an abstract, non-generic declaration of it: a
+        // concrete class implementing one (a test fake) is no bean.
+        if (_isRepositoryDeclaration(info) &&
+            data.entityOf(info.declaration, file.path) != null) {
           result.add(_repository(file, info));
         }
         continue;
@@ -34,6 +37,12 @@ final class SourceBeans {
         ..addAll(_beanMethods(file, info));
     }
     return result;
+  }
+
+  static bool _isRepositoryDeclaration(ClassInfo info) {
+    final declaration = info.declaration;
+    return declaration.abstractKeyword != null &&
+        declaration.namePart.typeParameters == null;
   }
 
   BeanInfo _repository(DartFile file, ClassInfo info) => BeanInfo(
