@@ -15,7 +15,9 @@ const _log = SpringLog('spring.telegram.bot.security');
 /// update's zone only: two updates handled at once never see each
 /// other's user.
 ///
-/// A denial (`AccessDeniedException`) no `@MessageExceptionHandler` took
+/// A denial (`AccessDeniedException`, or an `AuthenticationException` such
+/// as the one of a non-nullable `@AuthenticationPrincipal()` parameter
+/// of an anonymous update) no `@MessageExceptionHandler` took
 /// ends the update, logged at info: the user gets no answer but the
 /// alert of a press ([AccessDeniedAnswer]).
 ///
@@ -54,12 +56,18 @@ final class TelegramSecurityInterceptor implements UpdateInterceptor, Ordered {
     try {
       return await SecurityContextHolder.runWithContext(proceed, security);
     } on AccessDeniedException catch (denied) {
-      _log.info(
-        'The update ${context.update.updateId} of ${authentication.name} '
-        'was denied: ${denied.message}',
-      );
-      return true;
+      return _denied(context, authentication, denied.message);
+    } on AuthenticationException catch (missing) {
+      return _denied(context, authentication, missing.message);
     }
+  }
+
+  bool _denied(BotContext context, Authentication authentication, String why) {
+    _log.info(
+      'The update ${context.update.updateId} of ${authentication.name} '
+      'was denied: $why',
+    );
+    return true;
   }
 
   Future<Authentication> _authenticationOf(BotContext context) async {
@@ -94,7 +102,7 @@ final class AccessDeniedAnswer with MessageHandlerInterceptor {
   ) async {
     final context = BotContext.of(message);
     final query = context.callbackQuery;
-    if (error is! AccessDeniedException ||
+    if (error is! AccessDeniedException && error is! AuthenticationException ||
         query == null ||
         context.callbackAnswered) {
       return;

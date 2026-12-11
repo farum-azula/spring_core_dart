@@ -207,6 +207,64 @@ void main() {
     });
   });
 
+  group('a non-nullable @AuthenticationPrincipal()', () {
+    List<IntrospectedMethod<_Bot>> post(Type type) => [
+      _method(
+        'post',
+        const ChannelPostMapping(),
+        parameters: [
+          IntrospectedParameter(
+            'user',
+            type: type == TelegramUser
+                ? const ClassType<TelegramUser>()
+                : const ClassType<String>(),
+            annotations: const [AuthenticationPrincipal()],
+          ),
+        ],
+      ),
+      _method(
+        'me',
+        const CommandMapping('/me'),
+        parameters: [
+          IntrospectedParameter(
+            'user',
+            type: type == TelegramUser
+                ? const ClassType<TelegramUser>()
+                : const ClassType<String>(),
+            annotations: const [AuthenticationPrincipal()],
+          ),
+        ],
+      ),
+    ];
+
+    test('an anonymous update is denied, never a cast error', () async {
+      final telegramBot = handlers(post(TelegramUser));
+      expect(await telegramBot.handleUpdate(channelPost(-1001)), isTrue);
+      expect(bot.calls, isEmpty);
+      expect(
+        logs.messages.any((m) => m.contains('was denied: The parameter user')),
+        isTrue,
+      );
+      await telegramBot.handleUpdate(message('/me', command: true));
+      expect(bot.calls.single, startsWith('me [TelegramUser(7)'));
+    });
+
+    test('a principal of another type is denied', () async {
+      final telegramBot = handlers(post(String));
+      expect(
+        await telegramBot.handleUpdate(message('/me', command: true)),
+        isTrue,
+      );
+      expect(bot.calls, isEmpty);
+      expect(
+        logs.messages.any(
+          (m) => m.contains('needs a principal of type String'),
+        ),
+        isTrue,
+      );
+    });
+  });
+
   group('from:', () {
     test('a sender who does not meet it leaves the update to others', () async {
       final telegramBot = handlers(

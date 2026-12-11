@@ -10,7 +10,11 @@ import 'package:spring_security_core/spring_security_core.dart';
 ///
 /// The principal and the authentication are `null` for an anonymous
 /// update (a channel post) or a principal of another type; with
-/// `errorOnInvalidType: true` the other type fails the handler.
+/// `errorOnInvalidType: true` the other type fails the handler. A
+/// non-nullable parameter cannot take `null`, so there an anonymous
+/// update (or no principal) throws `AuthenticationCredentialsNotFoundException`
+/// and a principal of another type `AccessDeniedException`, which the
+/// security interceptor ends as a denied update.
 ///
 /// Spring (Java): `AuthenticationPrincipalArgumentResolver` and
 /// `CurrentSecurityContextArgumentResolver` of spring-security-messaging.
@@ -43,8 +47,9 @@ final class BotSecurityArgumentResolver implements MessageArgumentResolver {
       return context;
     }
     final authentication = context.authentication;
+    final nullable = parameter.type.nullable;
     if (authentication == null || trustResolver.isAnonymous(authentication)) {
-      return null;
+      return nullable ? null : throw _noPrincipal(parameter);
     }
     final principalAnnotation = parameter.annotations
         .whereType<AuthenticationPrincipal>()
@@ -52,7 +57,17 @@ final class BotSecurityArgumentResolver implements MessageArgumentResolver {
     final value = principalAnnotation == null
         ? authentication
         : authentication.principal;
-    if (value != null && !parameter.type.isInstance(value)) {
+    if (value == null) {
+      return nullable ? null : throw _noPrincipal(parameter);
+    }
+    if (!parameter.type.isInstance(value)) {
+      if (!nullable) {
+        throw AccessDeniedException(
+          'The parameter ${parameter.name} needs a principal of type '
+          '${parameter.type.type}, but the principal is a '
+          '${value.runtimeType}',
+        );
+      }
       if (principalAnnotation?.errorOnInvalidType ?? false) {
         throw StateError(
           'The principal ${value.runtimeType} is not a '
@@ -63,4 +78,11 @@ final class BotSecurityArgumentResolver implements MessageArgumentResolver {
     }
     return value;
   }
+
+  static AuthenticationCredentialsNotFoundException _noPrincipal(
+    IntrospectedParameter parameter,
+  ) => AuthenticationCredentialsNotFoundException(
+    'The parameter ${parameter.name} needs the principal of a logged-in '
+    'user, and there is none',
+  );
 }

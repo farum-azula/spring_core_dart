@@ -170,7 +170,12 @@ sender: `hasRole('ADMIN')`, `isChatAdmin()`), `topic` (a forum topic).
 (converted, checked with `@Valid()`), `@DestinationVariable()`,
 `@Header()`, `@Headers()`, `@LinkedChannel() Chat` (in comments, the
 channel), `@AuthenticationPrincipal()`, `@CurrentSecurityContext()`,
-`Authentication`.
+`Authentication`. A non-nullable `@AuthenticationPrincipal()` or
+`Authentication` parameter of an anonymous update (a channel post) cannot
+take the `null` Spring passes: the update is denied (logged at info, the
+alert of a press), as by a failed `from:`, and with a principal of another
+type too; a nullable parameter gets `null` and the handler decides. In a
+Mini App's controller the same parameter is a `401`.
 
 **Replies:** a `String` (a message to the chat, or a press's answer), a
 `FormattedText` (the same, with its formatting as entities:
