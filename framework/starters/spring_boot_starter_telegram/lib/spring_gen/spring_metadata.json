@@ -5150,7 +5150,7 @@
         {
           "name": "onApplicationEvent",
           "kind": "method",
-          "type": "void",
+          "type": "Future<void>",
           "parameters": [
             "TelegramUpdateEvent event"
           ]

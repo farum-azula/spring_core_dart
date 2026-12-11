@@ -49,6 +49,13 @@ final class RecordingAppender extends BatchLogAppender {
   }
 }
 
+final class RecordingTracker implements BackgroundWorkTracker {
+  final tracked = <Future<void>>[];
+
+  @override
+  void track(Future<void> work) => tracked.add(work);
+}
+
 void main() {
   final logged = <SpringLogRecord>[];
   late SpringLogHandler previous;
@@ -359,6 +366,99 @@ void main() {
         expect(appender.batches, [
           ['a'],
         ]);
+      });
+    });
+  });
+
+  group('background work', () {
+    final runner = const ApplicationContextRunner()
+        .withAutoConfiguration(springBootStarterLoggingAutoConfiguration)
+        .withPropertyValues(['spring.output.ansi.enabled=never']);
+    final system = LoggingSystem.instance;
+
+    test('the records that wait are handed to the tracker, which ends once '
+        'they are written', () async {
+      final tracker = RecordingTracker();
+      final appender = RecordingAppender(
+        interval: const Duration(milliseconds: 20),
+      )..workTracker = tracker;
+      route(appender);
+      log
+        ..info('a')
+        ..info('b');
+      expect(tracker.tracked, hasLength(1), reason: 'one round, not a record');
+      var ended = false;
+      unawaited(tracker.tracked.single.then((_) => ended = true));
+      await pumpEventQueue();
+      expect(ended, isFalse);
+      await Future.wait(tracker.tracked);
+      expect(appender.written, ['a', 'b']);
+      expect(ended, isTrue);
+    });
+
+    test('the round ends when the writing failed too, and a new one starts '
+        'with the next record', () async {
+      final tracker = RecordingTracker();
+      final appender =
+          RecordingAppender(
+              interval: const Duration(milliseconds: 10),
+            )
+            ..workTracker = tracker
+            ..failWith = StateError('down');
+      route(appender);
+      log.info('lost');
+      await Future.wait(tracker.tracked);
+      appender.failWith = null;
+      log.info('kept');
+      expect(tracker.tracked, hasLength(2));
+      await Future.wait(tracker.tracked);
+      expect(appender.written, ['kept']);
+    });
+
+    test('a flush ends the round', () async {
+      final tracker = RecordingTracker();
+      final appender = RecordingAppender(interval: const Duration(hours: 1))
+        ..workTracker = tracker;
+      route(appender);
+      log.info('a');
+      await appender.flush();
+      await tracker.tracked.single;
+      expect(appender.written, ['a']);
+    });
+
+    test('without a tracker the records are written as before', () async {
+      final appender = RecordingAppender(
+        interval: const Duration(milliseconds: 10),
+      );
+      route(appender);
+      log.info('a');
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(appender.written, ['a']);
+    });
+
+    test(
+      'a BatchLogAppender bean gets the tracker bean of the context',
+      () async {
+        final tracker = RecordingTracker();
+        final appender = RecordingAppender(interval: const Duration(hours: 1));
+        await runner
+            .withBean<RecordingAppender>(() => appender)
+            .withBean<BackgroundWorkTracker>(() => tracker)
+            .runAsync((context) async {
+              expect(appender.workTracker, same(tracker));
+              log.info('a');
+              expect(tracker.tracked, hasLength(1));
+              await system.flush();
+            });
+      },
+    );
+
+    test('without a tracker bean the appender keeps its default', () async {
+      final appender = RecordingAppender(interval: const Duration(hours: 1));
+      await runner.withBean<RecordingAppender>(() => appender).runAsync((
+        context,
+      ) async {
+        expect(appender.workTracker, isA<UnawaitedWorkTracker>());
       });
     });
   });

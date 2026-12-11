@@ -3955,7 +3955,10 @@ Future<void> compactNow(SessionService sessions, ChatModel chatModel) async {
 
 A failed compaction is logged and leaves the log unchanged; a compaction
 another writer overtakes is made again, at most
-`DefaultSessionService.maxRebases` (2) times.
+`DefaultSessionService.maxRebases` (2) times. A compaction in the
+background (`asyncCompaction: true`) is handed to the `workTracker` of
+`SessionAdvisors.of` (the context's `BackgroundWorkTracker` bean, so a
+function is kept alive until it ends); by default nobody waits for it.
 
 ### Sessions and thinking
 

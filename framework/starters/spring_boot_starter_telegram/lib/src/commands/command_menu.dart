@@ -173,8 +173,11 @@ final class CommandMenuRegistrar
     ]);
   }
 
+  // The menu of a discussion group is set in the work this returns: the
+  // multicaster hands it to the context's BackgroundWorkTracker, so a
+  // function that answered the update does not lose it.
   @override
-  void onApplicationEvent(TelegramUpdateEvent event) {
+  Future<void> onApplicationEvent(TelegramUpdateEvent event) async {
     if (!_entries.any((entry) => entry.levels.contains(_Level.discussion))) {
       return;
     }
@@ -184,7 +187,7 @@ final class CommandMenuRegistrar
         !_discussionGroups.add(chat.id)) {
       return;
     }
-    unawaited(_registerDiscussion(chat.id));
+    await _registerDiscussion(chat.id);
   }
 
   // The languages the menu is set in: `''` the default one.

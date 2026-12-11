@@ -304,6 +304,12 @@ work just runs. Declaring your own `TaskExecutor` or
 `BackgroundWorkTracker` bean replaces them; without
 `spring.edge.runtime` the scheduling starter's executor is used as ever.
 
+The starters hand their own background work to the same tracker: the
+records a `BatchLogAppender` bean queues, the purge of the SQL rate limit
+store, a background session compaction (`SessionAdvisors.of(workTracker:)`)
+and the discussion menu of the Telegram commands. A token the CSRF filter
+creates is saved before the response is complete, so it needs no tracker.
+
 ```dart
 @Component()
 class Cleanup {

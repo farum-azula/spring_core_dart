@@ -570,7 +570,10 @@ language of `spring.telegram.bot.languages`.
 by id: a renamed channel keeps its routes), knows the channel of a
 discussion group and the administrators of a chat, and follows the
 updates (a group that became a supergroup, the bot added or removed). A
-`TelegramChatResolver` bean resolves names of the application's own.
+`TelegramChatResolver` bean resolves names of the application's own. The
+menu of a discussion group the bot first sees is set in the work of the
+update's listener, which a function keeps alive through the context's
+`BackgroundWorkTracker`.
 
 ## Testing
 

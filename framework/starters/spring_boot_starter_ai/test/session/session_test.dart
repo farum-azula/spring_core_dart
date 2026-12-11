@@ -3,6 +3,7 @@
 // rebase when a write overtakes it), the window strategy with and without
 // a summary, the two advisors around a ChatClient with the tool loop, and
 // the recall tool.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart';
@@ -93,6 +94,33 @@ final class _Audited extends SessionService {
     CompactionTrigger trigger,
     CompactionStrategy strategy,
   ) => inner.compact(sessionId, trigger, strategy);
+}
+
+final class _GatedCompaction extends _Audited {
+  _GatedCompaction(super.inner, {this.fail = false});
+
+  final bool fail;
+  final gate = Completer<void>();
+
+  @override
+  Future<CompactionResult> compact(
+    String sessionId,
+    CompactionTrigger trigger,
+    CompactionStrategy strategy,
+  ) async {
+    await gate.future;
+    if (fail) {
+      throw const FormatException('compaction failed');
+    }
+    return await inner.compact(sessionId, trigger, strategy);
+  }
+}
+
+final class _RecordingTracker implements BackgroundWorkTracker {
+  final tracked = <Future<void>>[];
+
+  @override
+  void track(Future<void> work) => tracked.add(work);
 }
 
 final class _Auditing implements SessionServiceDecorator {
@@ -534,6 +562,89 @@ void main() {
             SessionTurnAdvisor(service, compactionTrigger: TurnCountTrigger(1)),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('background compaction', () {
+    ChatClient chatOn(
+      SessionService service,
+      BackgroundWorkTracker tracker,
+    ) => ChatClient.builder(MockChatModel()..respond('ok'))
+        .defaultAdvisors(
+          SessionAdvisors.of(
+            service,
+            compactionTrigger: TurnCountTrigger(1),
+            compactionStrategy: WindowCompactionStrategy(
+              window: const CompactionWindow.lastTurns(1),
+            ),
+            asyncCompaction: true,
+            workTracker: tracker,
+          ),
+        )
+        .build();
+
+    Future<void> turn(ChatClient chat) => chat
+        .prompt('turn')
+        .advisors([], params: SessionAdvisors.session('s'))
+        .call()
+        .content();
+
+    test(
+      'is handed to the work tracker and ends after the call returned',
+      () async {
+        final service = _GatedCompaction(
+          DefaultSessionService(InMemorySessionRepository()),
+        );
+        final tracker = _RecordingTracker();
+        final chat = chatOn(service, tracker);
+        await turn(chat);
+        await turn(chat);
+        expect(tracker.tracked, hasLength(1), reason: 'one at a time');
+        service.gate.complete();
+        await Future.wait(tracker.tracked);
+        expect(
+          (await service.inner.getActiveMessages('s')).map((m) => m.text),
+          ['turn', 'ok'],
+        );
+      },
+    );
+
+    test('a failing compaction is logged, and the tracked work ends', () async {
+      final service = _GatedCompaction(
+        DefaultSessionService(InMemorySessionRepository()),
+        fail: true,
+      );
+      final tracker = _RecordingTracker();
+      final chat = chatOn(service, tracker);
+      await turn(chat);
+      await turn(chat);
+      service.gate.complete();
+      await Future.wait(tracker.tracked);
+      expect(tracker.tracked, isNotEmpty);
+    });
+
+    test('without a tracker the compaction runs as before', () async {
+      final service = _GatedCompaction(
+        DefaultSessionService(InMemorySessionRepository()),
+      );
+      final advisor = SessionTurnAdvisor(
+        service,
+        compactionTrigger: TurnCountTrigger(1),
+        compactionStrategy: WindowCompactionStrategy(
+          window: const CompactionWindow.lastTurns(1),
+        ),
+        asyncCompaction: true,
+      );
+      expect(advisor.workTracker, isA<UnawaitedWorkTracker>());
+      final chat = ChatClient.builder(MockChatModel()..respond('ok'))
+          .defaultAdvisors([advisor])
+          .build();
+      await turn(chat);
+      await turn(chat);
+      expect(advisor.isCompacting('s'), isTrue);
+      service.gate.complete();
+      await pumpEventQueue();
+      expect(advisor.isCompacting('s'), isFalse);
     });
   });
 

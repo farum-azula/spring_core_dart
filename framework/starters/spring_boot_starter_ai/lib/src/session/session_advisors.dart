@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' show Ordered, SpringLog;
+import 'package:spring_boot_dart/spring_boot_dart.dart'
+    show BackgroundWorkTracker, Ordered, SpringLog, UnawaitedWorkTracker;
 import 'package:spring_boot_starter_ai/src/chat/client/advisor/advisor.dart';
 import 'package:spring_boot_starter_ai/src/chat/client/chat_client_request.dart';
 import 'package:spring_boot_starter_ai/src/chat/messages/media.dart';
@@ -98,6 +99,7 @@ abstract final class SessionAdvisors {
     CompactionTrigger? compactionTrigger,
     CompactionStrategy? compactionStrategy,
     bool asyncCompaction = false,
+    BackgroundWorkTracker workTracker = const UnawaitedWorkTracker(),
     bool sessionIdInToolContext = false,
     int memoryOrder = SessionMemoryAdvisor.defaultOrder,
     EventFilter? eventFilter,
@@ -108,6 +110,7 @@ abstract final class SessionAdvisors {
       compactionTrigger: compactionTrigger,
       compactionStrategy: compactionStrategy,
       asyncCompaction: asyncCompaction,
+      workTracker: workTracker,
       sessionIdInToolContext: sessionIdInToolContext,
     ),
     SessionMemoryAdvisor(
@@ -314,7 +317,10 @@ final class SessionMemoryAdvisor
 /// results of a loop that ended without the model written (`returnDirect`
 /// tools, a limit reached), and the log compacted after, when
 /// [compactionTrigger] says so (in the background with
-/// [asyncCompaction]).
+/// [asyncCompaction]). A background compaction is handed to
+/// [workTracker], so a function that answers its request is not stopped
+/// before the compaction ends; pass the context's `BackgroundWorkTracker`
+/// bean.
 ///
 /// With [sessionIdInToolContext] the session id is in every tool's
 /// context ([SessionMemoryAdvisor.sessionIdContextKey]), for
@@ -330,6 +336,7 @@ final class SessionTurnAdvisor implements CallAdvisor, StreamAdvisor {
     this.compactionTrigger,
     this.compactionStrategy,
     this.asyncCompaction = false,
+    this.workTracker = const UnawaitedWorkTracker(),
     this.sessionIdInToolContext = false,
   }) {
     if ((compactionTrigger == null) != (compactionStrategy == null)) {
@@ -369,6 +376,12 @@ final class SessionTurnAdvisor implements CallAdvisor, StreamAdvisor {
   /// without waiting for it; one at a time for a session), instead of
   /// before the call returns.
   final bool asyncCompaction;
+
+  /// Told about a compaction that runs in the background
+  /// ([asyncCompaction]), so a platform that stops after a request keeps
+  /// its instance until it ends. A failure of the compaction is logged
+  /// and does not reach it.
+  final BackgroundWorkTracker workTracker;
 
   /// Whether tools get the session id in their context.
   final bool sessionIdInToolContext;
@@ -575,7 +588,7 @@ final class SessionTurnAdvisor implements CallAdvisor, StreamAdvisor {
     if (!asyncCompaction) {
       await _compact(sessionId, trigger, strategy);
     } else if (_compacting.add(sessionId)) {
-      unawaited(
+      workTracker.track(
         _compact(
           sessionId,
           trigger,

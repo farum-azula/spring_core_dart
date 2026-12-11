@@ -65,7 +65,10 @@ final loggingAutoConfiguration = <BeanDefinition<Object>>[
     ],
     source: _source,
     conditions: _enabled,
-    create: (_) => LogAppenderBeanPostProcessor(),
+    create: (r) => LogAppenderBeanPostProcessor(
+      null,
+      r.provider<BackgroundWorkTracker>(),
+    ),
   ),
 ];
 

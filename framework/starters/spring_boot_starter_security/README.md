@@ -197,7 +197,9 @@ default the token is kept in a cookie, `XSRF-TOKEN`
 (`CookieCsrfTokenRepository`: `HttpOnly`, `SameSite=Lax`, `Secure` over
 HTTPS; the cookie is not signed, the check compares it with the token the
 request sends). `HttpSessionCsrfTokenRepository` keeps it in the session
-instead (header `X-CSRF-TOKEN`), as Spring does by default. What happens
+instead (header `X-CSRF-TOKEN`), as Spring does by default. A token the
+filter creates is saved before the filter returns, also by a repository
+that saves asynchronously, so a function does not lose it. What happens
 on failure:
 
 - no token stored for the client yet (a first request, a cleared

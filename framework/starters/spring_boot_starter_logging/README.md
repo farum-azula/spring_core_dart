@@ -797,6 +797,11 @@ In code it is added like any appender:
 - A batch whose `writeAll` fails is lost: the first failure is logged
   with its error, later losses are counted and logged once a batch is
   written again.
+- Records that wait are work that outlives the call that logged them. In
+  a function (`spring_boot_starter_edge`) the appender bean is given the
+  context's `BackgroundWorkTracker` (`workTracker`), which keeps the
+  instance until the records that wait are written; elsewhere nothing
+  waits for them, as before.
 - What `writeAll` logs itself (the SQL of the store, the lines of an HTTP
   client) is not queued again, so a failing table or service does not
   feed itself. It runs outside the caller's zone: no transaction or

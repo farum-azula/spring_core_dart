@@ -216,7 +216,10 @@ String _indexName(String table) => '${table.replaceAll('.', '_')}_expires_at';
 /// else it must exist: copy
 /// `package:spring_boot_starter_data/sql/rate_limit/<database>.sql` into
 /// the migrations. Rows of buckets that are full again are deleted at
-/// most every [purgeInterval].
+/// most every [purgeInterval], in the background of the acquisition that
+/// finds it due: that work goes to [workTracker], so a function that
+/// answers its request does not lose it (the auto-configuration passes
+/// the context's `BackgroundWorkTracker` bean).
 ///
 /// ```dart
 /// final store = JdbcRateLimitStore(dataSource, createTable: true);
@@ -235,6 +238,7 @@ final class JdbcRateLimitStore implements VerifiableRateLimitStore {
     this.table = 'rate_limit',
     this.createTable = false,
     this.purgeInterval = const Duration(minutes: 1),
+    this.workTracker = const UnawaitedWorkTracker(),
     List<RateLimitStatements> statements = const [],
   }) : statements = _statementsOf(dataSource, statements) {
     if (!_tableName.hasMatch(table)) {
@@ -293,6 +297,10 @@ final class JdbcRateLimitStore implements VerifiableRateLimitStore {
   /// The least time between two deletions of the rows that are full
   /// again.
   final Duration purgeInterval;
+
+  /// Told about the purge that runs after an acquisition, so a platform
+  /// that stops after a request keeps its instance until it ends.
+  final BackgroundWorkTracker workTracker;
 
   /// The SQL of the database.
   final RateLimitStatements statements;
@@ -408,7 +416,7 @@ final class JdbcRateLimitStore implements VerifiableRateLimitStore {
       return;
     }
     _sincePurge.reset();
-    unawaited(
+    workTracker.track(
       purge().then<void>(
         (_) {},
         onError: (Object error) => _log.debug(

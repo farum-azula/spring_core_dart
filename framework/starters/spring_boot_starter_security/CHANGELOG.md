@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Fix: `CsrfFilter` waits for the save of a token it created, where it started the save and went on: a repository that saves asynchronously (a session or database kept token) could lose it when a function stopped its instance after the response. The save is finished before the filter returns, that is before the response is complete, as Spring saves the token before the response is committed; a failing save fails the request (it was an unhandled error), and the failure of the request itself is not hidden by it. A cookie repository, which writes synchronously, is unchanged.
+
 - Fix: a non-nullable `@AuthenticationPrincipal()` parameter no longer fails with a cast error (a `500`) for an anonymous caller, as the arguments are bound before method security runs: with no user, an anonymous user or no principal the call throws `AuthenticationCredentialsNotFoundException` (a `401` through the filter chain's entry point, so `@PreAuthorize` next to it answers as a rule does), and with a principal of another type `AccessDeniedException` (a `403`); a nullable parameter still gets `null`.
 
 - The default JWK Set fetcher (`defaultJwkFetcher`, and the OpenID Connect metadata of an `issuer-uri`) fails with a `JwtException` naming the size and the place for an answer that is not valid UTF-8 (or not valid in the charset it declares), where it read the keys with the bad bytes replaced.

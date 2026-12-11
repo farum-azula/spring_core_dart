@@ -1521,7 +1521,9 @@ from your migrations: copy `lib/sql/rate_limit/postgresql.sql` or
 (`package:spring_boot_starter_data/sql/rate_limit/...`).
 `spring.data.jdbc.rate-limit.table` renames the table (`name` or
 `schema.name`). Rows of buckets that are full again are deleted about
-once a minute. For a database the starter has no statements for, declare
+once a minute, in the background of an acquisition; in a function that
+work goes to the context's `BackgroundWorkTracker`, so it is not lost
+when the instance stops after the response. For a database the starter has no statements for, declare
 a `RateLimitStatements` bean. Spring has no counterpart; Bucket4j's JDBC
 `ProxyManager` is the nearest.
 

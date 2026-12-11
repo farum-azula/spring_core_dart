@@ -2,6 +2,8 @@
 // what the less specific ones show), only what differs set, a list no
 // longer wanted deleted, message keys in each language, the problems that
 // stop the start, and the menu of a discussion group the bot first sees.
+import 'dart:async';
+
 import 'package:spring_boot_starter_telegram/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_telegram/spring_boot_starter_telegram.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
@@ -10,6 +12,15 @@ import 'package:test/test.dart';
 import 'support/fake_telegram.dart';
 
 final class _Bot {}
+
+final class _Tracker implements BackgroundWorkTracker {
+  _Tracker(this.tracked);
+
+  final List<Future<void>> tracked;
+
+  @override
+  void track(Future<void> work) => tracked.add(work);
+}
 
 IntrospectedMethod<_Bot> _command(CommandMapping mapping) =>
     IntrospectedMethod<_Bot>(
@@ -271,9 +282,11 @@ void main() {
       telegram.chats[-200] = chatInfo(-200, 'supergroup', linkedChatId: -1001);
       telegram.chats[-300] = chatInfo(-300, 'supergroup');
       for (final chat in [-200, -200, -300]) {
-        registrar.onApplicationEvent(
-          TelegramUpdateEvent(
-            message('hi', chatType: 'supergroup', chatId: chat),
+        unawaited(
+          registrar.onApplicationEvent(
+            TelegramUpdateEvent(
+              message('hi', chatType: 'supergroup', chatId: chat),
+            ),
           ),
         );
       }
@@ -284,6 +297,38 @@ void main() {
       expect(telegram.callsOf('getChat'), hasLength(2));
     },
   );
+
+  test("a discussion group's menu is the work the listener returns, which "
+      'the multicaster hands to the work tracker', () async {
+    final registrar = menu(const [
+      CommandMapping(
+        '/source',
+        description: 'The post',
+        chats: [ChatType.discussion],
+      ),
+    ]);
+    telegram.chats[-200] = chatInfo(-200, 'supergroup', linkedChatId: -1001);
+    final tracked = <Future<void>>[];
+    SimpleApplicationEventMulticaster()
+      ..workTracker = _Tracker(tracked)
+      ..addApplicationListener(
+        ApplicationListenerAdapter.forListener<TelegramUpdateEvent>(registrar),
+      )
+      ..multicastEvent(
+        TelegramUpdateEvent(
+          message('hi', chatType: 'supergroup', chatId: -200),
+        ),
+      );
+    expect(tracked, hasLength(1));
+    expect(telegram.menus, isEmpty, reason: 'still being set');
+    await Future.wait(tracked);
+    expect(telegram.menus, {
+      'chat:-200': ['/source The post'],
+    });
+    await registrar.onApplicationEvent(
+      TelegramUpdateEvent(message('hi')),
+    );
+  });
 
   test('the module: the registrar of the handlers, the languages', () async {
     await const ApplicationContextRunner()

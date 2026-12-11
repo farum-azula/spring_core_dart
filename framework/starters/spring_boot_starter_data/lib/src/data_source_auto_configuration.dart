@@ -571,6 +571,9 @@ final dataSourceAutoConfiguration = <BeanDefinition<Object>>[
             jdbc.rateLimit.createTable ??
             (jdbc.schema == SchemaMode.create ||
                 jdbc.schema == SchemaMode.createDrop),
+        workTracker:
+            r.provider<BackgroundWorkTracker>().getIfUnique() ??
+            const UnawaitedWorkTracker(),
         statements:
             r.optionalDependencyList<RateLimitStatements>() ??
             const <RateLimitStatements>[],

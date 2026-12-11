@@ -12,6 +12,13 @@ import '../spring_gen/sqlite/app/sqlite_app.spring.dart';
 import '../sqlite/support.dart';
 import 'support.dart';
 
+final class _RecordingTracker implements BackgroundWorkTracker {
+  final tracked = <Future<void>>[];
+
+  @override
+  void track(Future<void> work) => tracked.add(work);
+}
+
 final class _AppStore implements RateLimitStore {
   @override
   Future<RateLimitDecision> tryAcquire(
@@ -71,6 +78,44 @@ void main() {
       await store.verify().timeout(const Duration(seconds: 1));
       const limit = RateLimit(2, Duration(hours: 1));
       expect((await store.tryAcquire('k', limit)).remaining, 1);
+    });
+
+    group('the purge', () {
+      const limit = RateLimit(5, Duration(hours: 1));
+
+      test('is handed to the work tracker, and ends', () async {
+        final tracker = _RecordingTracker();
+        final store = JdbcRateLimitStore(
+          await source(),
+          createTable: true,
+          purgeInterval: Duration.zero,
+          workTracker: tracker,
+        );
+        await store.tryAcquire('k', limit);
+        expect(tracker.tracked, hasLength(1));
+        await Future.wait(tracker.tracked);
+      });
+
+      test('is not started before the interval has passed', () async {
+        final tracker = _RecordingTracker();
+        final store = JdbcRateLimitStore(
+          await source(),
+          createTable: true,
+          workTracker: tracker,
+        );
+        await store.tryAcquire('k', limit);
+        expect(tracker.tracked, isEmpty);
+      });
+
+      test('without a tracker the store purges as before', () async {
+        final store = JdbcRateLimitStore(
+          await source(),
+          createTable: true,
+          purgeInterval: Duration.zero,
+        );
+        expect(store.workTracker, isA<UnawaitedWorkTracker>());
+        expect((await store.tryAcquire('k', limit)).allowed, isTrue);
+      });
     });
 
     test('refuses a table that is no name', () async {
@@ -177,6 +222,31 @@ void main() {
         expect((await store.tryAcquire('k', limit)).remaining, 1);
         expect((await store.tryAcquire('k', limit)).remaining, 0);
         expect((await store.tryAcquire('k', limit)).allowed, isFalse);
+      });
+    });
+
+    test('the store gets the BackgroundWorkTracker bean of the context, '
+        'the default without one', () async {
+      final tracker = _RecordingTracker();
+      await runner([
+        ...database(),
+        'spring.web.rate-limit.enabled=true',
+      ]).withBean<BackgroundWorkTracker>(() => tracker).runAsync((
+        context,
+      ) async {
+        expect(
+          context.getBean<JdbcRateLimitStore>().workTracker,
+          same(tracker),
+        );
+      });
+      await runner([
+        ...database(),
+        'spring.web.rate-limit.enabled=true',
+      ]).runAsync((context) async {
+        expect(
+          context.getBean<JdbcRateLimitStore>().workTracker,
+          isA<UnawaitedWorkTracker>(),
+        );
       });
     });
 

@@ -1639,7 +1639,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
-      "line": 580,
+      "line": 583,
       "injects": [],
       "members": []
     },
@@ -2329,7 +2329,7 @@
         "springBootStarterDataSqlLoggingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/data_source_auto_configuration.dart",
-      "line": 612,
+      "line": 615,
       "injects": [],
       "members": [
         {
@@ -2447,6 +2447,11 @@
           "kind": "method",
           "type": "Future<void>",
           "parameters": []
+        },
+        {
+          "name": "workTracker",
+          "kind": "field",
+          "type": "BackgroundWorkTracker"
         }
       ]
     },

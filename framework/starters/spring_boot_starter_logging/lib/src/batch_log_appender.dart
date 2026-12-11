@@ -35,6 +35,15 @@ final _writingBatch = Object();
 /// Declare it as a bean, which the starter adds to the logging system and
 /// closes with the context, or add it with `LoggingSystem.addAppender`.
 ///
+/// Records that wait are work that outlives the call that logged them. A
+/// platform that stops its process when a request is answered (an edge
+/// function) is told through [workTracker]: while records wait, one
+/// `Future` that ends when none waits any more is handed to it, in the
+/// zone of the call that queued the first record, so the instance is kept
+/// until the batches are written. The starter sets [workTracker] of an
+/// appender bean to the context's `BackgroundWorkTracker` bean; without
+/// one the records are written as they always were, and nobody waits.
+///
 /// ```dart
 /// // Warnings and errors, 50 at a time, into the `app_log` table.
 /// @Component()
@@ -80,6 +89,12 @@ abstract class BatchLogAppender extends LogAppender {
     }
   }
 
+  /// Told about the records that wait, so a platform that stops after a
+  /// request keeps its instance until they are written. The starter sets
+  /// it for an appender bean to the context's `BackgroundWorkTracker`
+  /// bean; [UnawaitedWorkTracker] (nobody waits) until then.
+  BackgroundWorkTracker workTracker = const UnawaitedWorkTracker();
+
   /// The most records one [writeAll] gets.
   final int batchSize;
 
@@ -106,6 +121,9 @@ abstract class BatchLogAppender extends LogAppender {
   var _closed = false;
   var _flushing = false;
   Completer<void>? _idle;
+  // Ends when no record waits; handed to [workTracker] when the first one
+  // is queued, in the zone of the call that logged it.
+  Completer<void>? _round;
   // While writing fails: the records lost since the failure was logged.
   var _failing = false;
   var _lost = 0;
@@ -165,6 +183,7 @@ abstract class BatchLogAppender extends LogAppender {
     }
     _queue.add(record);
     _queueBytes += size;
+    _trackRound();
     if (_writing > 0) {
       return;
     }
@@ -275,8 +294,19 @@ abstract class BatchLogAppender extends LogAppender {
   // batch appenders do not.
   void _report(void Function() log) => _zone.run(log);
 
+  void _trackRound() {
+    if (_round != null) {
+      return;
+    }
+    final round = Completer<void>();
+    _round = round;
+    workTracker.track(round.future);
+  }
+
   void _becameIdle() {
     _flushing = false;
+    _round?.complete();
+    _round = null;
     final idle = _idle;
     _idle = null;
     idle?.complete();
@@ -308,6 +338,7 @@ abstract class BatchLogAppender extends LogAppender {
       _timer?.cancel();
       _timer = null;
       _writeSoon = false;
+      _becameIdle();
       return null;
     }
     return flush();

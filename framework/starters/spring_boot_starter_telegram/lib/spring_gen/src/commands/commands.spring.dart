@@ -151,7 +151,7 @@ _i2.BeanModule get $telegramCommandsBeans =>
               r'onApplicationEvent',
               _$target0,
               declaringType: r'ApplicationListener',
-              returnType: r'void',
+              returnType: r'Future',
               parameterTypes: [r'TelegramUpdateEvent'],
               parameterNames: [r'event'],
             ),

@@ -486,6 +486,28 @@ final class CsrfFilter implements WebFilter {
     ServerHttpResponse response,
     WebFilterChain chain,
   ) async {
+    final saves = <Future<void>>[];
+    try {
+      await _filter(request, response, chain, saves);
+    } on Object {
+      // The save of a new token is finished even when the request failed;
+      // its own failure must not hide the request's.
+      await Future.wait(saves).then<void>((_) {}, onError: (Object _) {});
+      rethrow;
+    }
+    await Future.wait(saves);
+  }
+
+  // The token is read synchronously (a supplier), so its save cannot be
+  // awaited where it starts: it is collected in [saves], and [doFilter]
+  // waits for it before it returns, that is before the response is
+  // complete (Spring saves the token before the response is committed).
+  Future<void> _filter(
+    ServerHttpRequest request,
+    ServerHttpResponse response,
+    WebFilterChain chain,
+    List<Future<void>> saves,
+  ) async {
     var current = request;
     if (current.attributes[testTokenAttribute] case final bool valid) {
       if (valid) {
@@ -507,10 +529,10 @@ final class CsrfFilter implements WebFilter {
       }
       if (generated == null) {
         final created = generated = tokenRepository.generateToken(current);
-        // The token is read synchronously (a supplier), so the save cannot
-        // be awaited here; the repositories write a cookie or a session.
-        // ignore: discarded_futures
-        tokenRepository.saveToken(created, current, response);
+        final saved = tokenRepository.saveToken(created, current, response);
+        if (saved is Future<void>) {
+          saves.add(saved);
+        }
       }
       return generated!;
     }
