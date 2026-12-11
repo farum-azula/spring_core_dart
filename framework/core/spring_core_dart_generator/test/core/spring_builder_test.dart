@@ -606,6 +606,12 @@ class Listener implements ApplicationListener<Shipped> {
   Future<void> onAsync(Placed placed) async {}
 
   @EventListener()
+  Future<Shipped?> onLater(Product product) async => null;
+
+  @EventListener(classes: [Placed, Shipped])
+  FutureOr<void> onEither(Object event) {}
+
+  @EventListener()
   void onPayload(PayloadApplicationEvent<Placed> event) {}
 
   @EventListener()
@@ -668,7 +674,31 @@ class Listener implements ApplicationListener<Shipped> {
           '=> candidate is Placed) as Object));',
         ),
       );
-      expect(output, hasCode('bean.onAsync(event); return null;'));
+      // A Future is handed back: the context tracks the work after the
+      // first await, and publishes a non-null value it completes with.
+      expect(
+        output,
+        hasCode(
+          "EventListenerMethod.of<Listener, Placed>(r'Listener.onAsync', "
+          '(bean, event) => bean.onAsync(event),)',
+        ),
+      );
+      expect(
+        output,
+        hasCode(
+          "EventListenerMethod.of<Listener, Product>(r'Listener.onLater', "
+          '(bean, event) => bean.onLater(event), '
+          'resultType: const EventResultType<Shipped>(),)',
+        ),
+      );
+      expect(
+        output,
+        hasCode(
+          'return bean.onEither((EventListenerMethod.match(event, (candidate) '
+          '=> candidate is Placed || candidate is Shipped) as Object));',
+        ),
+      );
+      expect(output, isNot(hasCode('bean.onAsync(event); return null;')));
       // Results are published as their declared (element) type, so
       // PayloadApplicationEvent<Placed> listeners see them.
       expect(

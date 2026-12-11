@@ -9,36 +9,22 @@ import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
-final class SomethingIssued {
-  const SomethingIssued(this.fail);
-  final bool fail;
-}
+import 'app/async/app.dart' as async_app;
+import 'app/listener_events.dart';
+import 'app/plain/app.dart' as plain_app;
 
-final class Janitor {
-  final done = <String>[];
-  final gate = Completer<void>();
+// The application's listener as the generator writes it: the handler must
+// hand the listener's Future back, or nothing reaches waitUntil.
+typedef Janitor = ({List<String> done, Completer<void> gate});
 
-  Future<void> cleanup(SomethingIssued event) async {
-    await gate.future;
-    if (event.fail) {
-      throw StateError('cleanup failed');
-    }
-    done.add('cleanup');
+Janitor janitorOf(ApplicationContext context, {required bool async}) {
+  if (async) {
+    final bean = context.getBean<async_app.Janitor>();
+    return (done: bean.done, gate: bean.gate);
   }
+  final bean = context.getBean<plain_app.Janitor>();
+  return (done: bean.done, gate: bean.gate);
 }
-
-BeanDefinition<Janitor> janitor({required bool async}) =>
-    BeanDefinition<Janitor>(
-      name: 'janitor',
-      create: (_) => Janitor(),
-      eventListeners: [
-        EventListenerMethod.of<Janitor, SomethingIssued>(
-          'Janitor.cleanup',
-          (bean, event) => bean.cleanup(event),
-          async: async ? const Async() : null,
-        ),
-      ],
-    );
 
 final class OwnExecutor implements TaskExecutor {
   @override
@@ -51,7 +37,8 @@ AnnotationConfigApplicationContext application({
   List<BeanDefinition<Object>> extra = const [],
 }) => AnnotationConfigApplicationContext(
   [
-    BeanModule('app', [janitor(async: async), ...extra]),
+    if (async) async_app.asyncListenerBeans else plain_app.plainListenerBeans,
+    BeanModule('extra', extra),
     springBootAutoConfiguration,
     springBootStarterEdgeAutoConfiguration,
     springBootStarterSchedulingAutoConfiguration,
@@ -88,7 +75,7 @@ void main() {
         test('the listener ends through waitUntil', () async {
           final context = application(runtime: runtime, async: async);
           addTearDown(context.close);
-          final janitor = context.getBean<Janitor>();
+          final janitor = janitorOf(context, async: async);
           final platform = <Future<void>>[];
           inRequest(platform, runtime, () {
             context.publishEvent(const SomethingIssued(false));
@@ -106,7 +93,7 @@ void main() {
         test('a failing listener is logged, not lost', () async {
           final context = application(runtime: runtime, async: async);
           addTearDown(context.close);
-          final janitor = context.getBean<Janitor>();
+          final janitor = janitorOf(context, async: async);
           final platform = <Future<void>>[];
           await runZonedGuarded(() async {
             inRequest(platform, runtime, () {
@@ -124,7 +111,7 @@ void main() {
         test('outside a request the work just runs', () async {
           final context = application(runtime: runtime, async: async);
           addTearDown(context.close);
-          final janitor = context.getBean<Janitor>();
+          final janitor = janitorOf(context, async: async);
           context.publishEvent(const SomethingIssued(false));
           janitor.gate.complete();
           await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -140,7 +127,7 @@ void main() {
         final context = application(async: async);
         addTearDown(context.close);
         expect(context.containsBean('edgeBackgroundWorkTracker'), isFalse);
-        final janitor = context.getBean<Janitor>();
+        final janitor = janitorOf(context, async: async);
         final platform = <Future<void>>[];
         inRequest(platform, 'test', () {
           context.publishEvent(const SomethingIssued(false));

@@ -1989,10 +1989,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         }),
         _i1.EventListenerMethod.of<_i5.Busy, _i5.LaterTick>(
           r'Busy.assignLater',
-          (bean, event) {
-            bean.assignLater(event);
-            return null;
-          },
+          (bean, event) => bean.assignLater(event),
           async: const _i1.Async(),
         ),
       ],
@@ -2626,13 +2623,10 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) =>
           _$CartSignals(r.dependency<_i4.JdbcTemplate>(name: r'jdbc')),
       eventListeners: [
-        _i1.EventListenerMethod.of<_i5.Cart, _i5.CartEvent>(r'Cart.onEvent', (
-          bean,
-          event,
-        ) {
-          bean.onEvent(event);
-          return null;
-        }),
+        _i1.EventListenerMethod.of<_i5.Cart, _i5.CartEvent>(
+          r'Cart.onEvent',
+          (bean, event) => bean.onEvent(event),
+        ),
       ],
       annotatedMethods: [
         const _i1.IntrospectedMethod<_i5.Cart>(

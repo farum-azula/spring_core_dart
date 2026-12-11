@@ -5238,17 +5238,24 @@ class BeanScanner {
     if (conditionValue != null && condition == null) {
       _fail('@EventListener condition must be a function.', method);
     }
-    final returnsValue =
-        returnType is! VoidType &&
-        !returnType.isDartAsyncFuture &&
-        !returnType.isDartAsyncFutureOr;
+    final returnsFuture =
+        returnType.isDartAsyncFuture || returnType.isDartAsyncFutureOr;
+    final returnsValue = returnType is! VoidType && !returnsFuture;
+    final futureValue = returnsFuture && returnType is InterfaceType
+        ? returnType.typeArguments.single
+        : null;
     return ListenerModel(
       id: annotation.peek('id')?.stringValue ?? '$className.$methodName',
       methodName: methodName,
       eventTypes: classes.isEmpty ? [parameterType!] : classes,
       parameterType: parameterType,
       returnsValue: returnsValue,
-      resultType: returnsValue ? _listenerResultType(returnType) : null,
+      returnsFuture: returnsFuture,
+      resultType: returnsValue
+          ? _listenerResultType(returnType)
+          : futureValue == null || futureValue is VoidType
+          ? null
+          : _listenerResultType(futureValue),
       order: _orderOf(method),
       condition: condition,
       async: asyncAnnotation != null,

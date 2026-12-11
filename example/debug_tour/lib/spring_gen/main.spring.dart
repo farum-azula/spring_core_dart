@@ -282,10 +282,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       eventListeners: [
         _i1.EventListenerMethod.of<_i4.Notes, _i5.ApplicationReadyEvent>(
           r'Notes.onReady',
-          (bean, event) {
-            bean.onReady(event);
-            return null;
-          },
+          (bean, event) => bean.onReady(event),
         ),
       ],
       annotations: const [_i1.Service()],

@@ -3155,6 +3155,9 @@ class ModuleEmitter {
         'resultType': _spring('EventResultType')
             .constInstance([], {}, [_type(resultType, element)]),
     };
+    // A published result, or a Future the context tracks (its value is
+    // published when it arrives): the handler hands either back.
+    final handsBack = listener.returnsValue || listener.returnsFuture;
     // Common case: one event type equal to the parameter type, so the
     // runtime can check the type itself (`EventListenerMethod.of<B, E>`).
     if (listener.eventTypes.length == 1 &&
@@ -3167,8 +3170,8 @@ class ModuleEmitter {
             Parameter((p) => p..name = 'bean'),
             Parameter((p) => p..name = 'event'),
           ])
-          ..lambda = listener.returnsValue
-          ..body = listener.returnsValue
+          ..lambda = handsBack
+          ..body = handsBack
               ? refer('bean')
                     .property(listener.methodName)
                     .call([refer('event')])
@@ -3220,7 +3223,7 @@ class ModuleEmitter {
           Parameter((p) => p..name = 'event'),
         ])
         ..body = Block.of([
-          if (listener.returnsValue)
+          if (handsBack)
             refer('bean')
                 .property(listener.methodName)
                 .call([if (parameter != null) argument])

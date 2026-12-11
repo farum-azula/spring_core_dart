@@ -2191,10 +2191,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       eventListeners: [
         _i1.EventListenerMethod.of<_i41.OrderMailer, _i14.OrderPlaced>(
           r'OrderMailer.onOrderPlaced',
-          (bean, event) {
-            bean.onOrderPlaced(event);
-            return null;
-          },
+          (bean, event) => bean.onOrderPlaced(event),
           async: const _i1.Async(),
         ),
       ],

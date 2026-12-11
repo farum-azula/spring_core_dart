@@ -771,10 +771,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       eventListeners: [
         _i3.EventListenerMethod.of<_i1.Session, _i5.ApplicationReadyEvent>(
           r'Session.restore',
-          (bean, event) {
-            bean.restore(event);
-            return null;
-          },
+          (bean, event) => bean.restore(event),
         ),
       ],
       annotations: const [
@@ -1288,10 +1285,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       eventListeners: [
         _i3.EventListenerMethod.of<_i11.Basket, _i1.LoggedIn>(
           r'Basket.onLogin',
-          (bean, event) {
-            bean.onLogin(event);
-            return null;
-          },
+          (bean, event) => bean.onLogin(event),
         ),
         _i3.EventListenerMethod.of<_i11.Basket, _i1.LoggedOut>(
           r'Basket.onLogout',
@@ -1758,10 +1752,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         ),
         _i3.EventListenerMethod.of<_i16.SupportChat, _i1.LoggedOut>(
           r'SupportChat.onLogout',
-          (bean, event) {
-            bean.onLogout(event);
-            return null;
-          },
+          (bean, event) => bean.onLogout(event),
         ),
       ],
       annotations: const [

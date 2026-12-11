@@ -1043,6 +1043,7 @@ class ListenerModel {
     required this.eventTypes,
     required this.parameterType,
     required this.returnsValue,
+    this.returnsFuture = false,
     this.resultType,
     this.order,
     this.condition,
@@ -1065,6 +1066,12 @@ class ListenerModel {
 
   /// Whether the method's result is published as a new event.
   final bool returnsValue;
+
+  /// Whether the method returns a `Future` (or `FutureOr`): the generated
+  /// handler hands it back, so that the context tracks the work after the
+  /// method's first `await`, sends its failure to the error handler and
+  /// publishes a non-null value it completes with.
+  final bool returnsFuture;
 
   /// The declared type of the published result (the element type of an
   /// `Iterable`), emitted as `resultType: EventResultType<R>()` so results
