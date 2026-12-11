@@ -320,3 +320,82 @@ own (`.github/workflows/supabase.yml`), not in the main one.
 
 - Realtime method names: `watchBy…` / `changesBy…` (proposed) or the
   return type alone.
+
+## Writes through `@PostgrestQuery`, as Spring Data MongoDB does (after 0.12.0)
+
+The owner, 12 December 2026: Mongo's style (`@Query(delete = true)`,
+`@Update`), not JPA's `@Modifying`, since `@PostgrestQuery` is modelled on
+Mongo's `@Query`. Not in 0.12.0.
+
+```dart
+@PostgrestQuery('expires_at=lt.:#{@currentTimeUtc()}', delete: true)
+Future<int> deleteExpired();                       // DELETE
+
+@PostgrestQuery('user_id=eq.:userId&revoked=is.false', count: true)
+Future<int> countActive(String userId);            // HEAD, Prefer: count=exact
+
+@PostgrestQuery('user_id=eq.:userId', exists: true)
+Future<bool> hasAny(String userId);                // HEAD, limit=1
+
+@PostgrestUpdate('{"pinned": false, "updated_at": :#{@currentTimeUtc()}}')
+@PostgrestQuery('owner_id=eq.:ownerId&pinned=is.true')
+Future<int> unpinAll(String ownerId);              // PATCH
+```
+
+- The result follows the method's type: `void` is `return=minimal`, `int`
+  the count, `List<T>` `return=representation`.
+- `maxAffected: n` sends `Prefer: max-affected=n, handling=strict`
+  (PostgREST 12): a change touching more rows is rolled back with an
+  error. Consider a default for `delete` and `@PostgrestUpdate`.
+- `count:` may later take `exact` / `planned` / `estimated`.
+- Build errors, in the one report: a `delete` or `@PostgrestUpdate`
+  without a filter (never a DELETE of the whole table); `delete`, `count`
+  and `exists` together; `select` / `order` in a write; `maxAffected`
+  without a write; a `@PostgrestUpdate` field that is no column (with a
+  suggestion); `@PostgrestUpdate` on an entity with `@Version` (a PATCH
+  body cannot say `version = version + 1`, so optimistic locking would be
+  bypassed: use `@Procedure` or the SQL path); every parameter used; the
+  `:#{...}` compiled as the reads' are.
+- Aggregates: a root with a `@MappedCollection` cannot be written through
+  the REST API (every call is a transaction of its own); `save`, `update`,
+  `delete` and `deleteBy…` throw `InvalidDataAccessApiUsageException` at
+  the first call. With this work: `@PostgrestUpdate` changes only the
+  root's columns (a collection field in the body is a build error), and
+  `delete: true` on an aggregate is a build error, as `deleteBy…` is
+  refused; and the existing refusal becomes a build error too (the build
+  knows the repository's entity and store), in the one report.
+- `@Json` properties in `@PostgrestUpdate`: a parameter or SpEL value for
+  such a column is written exactly as `save` writes it (the same
+  conversion), the whole column replaced (a key inside it needs
+  `jsonb_set` in a `@Procedure`). A test for a JSON path in a
+  `@PostgrestQuery` filter (`settings->>theme=eq.:theme`), which the text
+  passes through without a check today.
+- What else PostgREST takes on writes, to weigh with this work: a limited
+  change (`order` with `limit` on a DELETE or PATCH: "the 100 oldest"),
+  so `order`/`limit` may be allowed together in a write instead of
+  refused; `select` on a write that returns rows, read into a DTO; a bulk
+  insert or upsert in one request (an array body, `Prefer:
+  resolution=merge-duplicates|ignore-duplicates`, `on_conflict`), where
+  `saveAll` sends one request per entity today.
+- Out of reach of the REST API, left to `@Procedure` (or the SQL path):
+  expressions in a change (`count = count + 1`, `version = version + 1`,
+  `jsonb_set`), several statements in one transaction, aggregates, locks,
+  a change filtered through another table.
+- Paging in `@PostgrestQuery`, as Mongo's `@Query` takes a `Pageable`: a
+  `Pageable` parameter adds `order`, `offset` and `limit`, a `Page` result
+  its total (`count=exact` on the same filters), a `Slice` one row more;
+  `limit` / `offset` / `order` in the text beside a `Pageable` is a build
+  error. Today the window is written in the text and the result is a list.
+- To weigh: keyset paging (Spring Data's `Window` / `ScrollPosition`) for
+  derived queries and `@PostgrestQuery`, `created_at=lt.<last>` with the
+  id as a tie-breaker: deep offsets are slow and rows inserted between two
+  calls shift an offset window (duplicates, gaps), which a Flutter feed
+  meets first.
+- A whole parameter object as the body, as Mongo's `@Update("{ '$set' :
+  ?1 }")`: `@PostgrestUpdate(':patch')` writes the fields of the DTO
+  `patch`, each checked at build time to be a column of the entity (with
+  a suggestion) of a matching type, converted as `save` converts it; a
+  `null` field is written as `NULL` unless `@JsonInclude(nonNull)` leaves
+  it out (a partial update with one DTO). Mixing it with single values
+  (`{"updated_at": :#{...}}`) to be designed. (Filters already read a
+  parameter object's fields: `:#{#filter.ownerId}`, compiled.)

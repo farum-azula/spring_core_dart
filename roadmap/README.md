@@ -374,3 +374,11 @@ What comes next, in order:
 | [flutter_spring_scene.md](flutter_spring_scene.md) | `spring_boot_starter_flutter_scene` | the first version built, released with the family's next version (a git dependency until then): Flutter Scene (3D): scene widgets that are plain widgets where scenes do not draw, a frame ceiling and a still frame, the engine's one start with the splash, models from properties, the application's scene, the start in events and words, a debug tab with every scene and model by name; `example/scene`. Later: the generator's part (the hook, the assets, the shader list), the theme section, stereotypes for materials and models, `@OnFrame`; a prototype in Dota Passport with its measurements |
 | [flutter_spring_rust.md](flutter_spring_rust.md) | `flutter_spring_rust` | planned: Rust code as beans |
 | [editor_extensions.md](editor_extensions.md) | Zed extensions, VS Code and JetBrains (planned) | next steps of `dart_spring`, the Flutter extension; VS Code and JetBrains clients of the same language server after 0.6.3 |
+
+## Ideas, not planned
+
+- [isolated_contexts.md](isolated_contexts.md) (the owner, 11 December
+  2026): beans in worker isolates (a context started in each, generated
+  sealed calls between them) and a supervisor that keeps contexts
+  apart (database, storage, payments), restarts them and gives each its
+  quotas.

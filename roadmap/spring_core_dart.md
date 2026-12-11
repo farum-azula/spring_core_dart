@@ -71,3 +71,42 @@ handling in the bean factory and the generator, tests, docs, language
 server) as a breaking change before 1.0. Stays for now. Not affected:
 `@PostConstruct` / `@PreDestroy` and the validation constraints
 (`@NotBlank`, `@Min`, ...), which Spring applications use every day.
+
+## Bug: a stray error in a pool isolate fails another task (the patch after 0.12.0)
+
+Found 11 December 2026. In `IsolateTaskExecutor` (isolate_task_pool_io.dart),
+an error that reaches a worker isolate outside a task (a `Future` the task
+left unawaited and that fails after the task answered, a timer's callback)
+comes through the isolate's `onError` port; the pool takes the worker for
+lost (`_lost`) and fails the task the worker runs at that moment, which can
+be the next, unrelated task, with `IsolateTaskException('the isolate ...
+ended')`. The error of the first task is only logged.
+
+Expected: an error outside a task is logged with the worker's name and does
+not fail the task that runs then (`errorsAreFatal: false` keeps the isolate
+alive), or the worker is retired only once its current task has answered;
+the task that leaked it cannot be told apart once it answered, so the log
+line names the worker and the error. A regression test: task A leaves a
+failing `Future`, task B on the same worker completes normally.
+
+## `@Lookup` on getters (the patch after 0.12.0)
+
+The owner, 12 December 2026. The build refuses `@Lookup` on a getter
+("only methods can be lookup methods"), a rule taken from Spring, where
+Java has no properties. A getter is overridden in the generated subclass
+as easily as a method:
+
+```dart
+@Component()
+abstract class Reports {
+  @Lookup()
+  Clock get clock; // generated: @override Clock get clock => ...getBean<Clock>()
+}
+```
+
+Planned: `@Lookup` allowed on abstract getters and on `abstract final`
+fields; a setter and a field with storage stay build errors with a clear
+message. The docs say that a getter on a prototype bean gives a new
+instance at each read (`reports.clock == reports.clock` is false), as the
+method does; a deliberate departure from Spring (getters are Dart's form).
+Misuse tests, the language server and the docs updated with it.
