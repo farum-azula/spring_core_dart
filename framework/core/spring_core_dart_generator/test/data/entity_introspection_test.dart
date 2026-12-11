@@ -726,9 +726,13 @@ abstract interface class FilterRepository
         expect(output, isNot(_introspection('<Filter>')));
         expect(
           output,
+          _has(r'expressions: [_$spelFilterName]'),
+        );
+        expect(
+          output,
           _has(
-            'expressions: [(input) => '
-            '(input.arguments[0] as Filter).name]',
+            r'Object? _$spelFilterName(SpelInput input) => '
+            '(input.arguments[0] as Filter).name;',
           ),
         );
       },
