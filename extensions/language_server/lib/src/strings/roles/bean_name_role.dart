@@ -9,11 +9,14 @@ import 'package:dart_spring_language_server/src/symbols/target.dart';
 const _beanNameAnnotations = {
   'Qualifier',
   'DependsOn',
+  'Lookup',
+  'Async',
   'ConditionalOnBean',
   'ConditionalOnMissingBean',
 };
 
-/// A bean name: a string of `@Qualifier`, `@DependsOn`,
+/// A bean name: a string of `@Qualifier`, `@DependsOn`, `@Lookup` (the
+/// bean a lookup method gives), `@Async` (the executor),
 /// `@ConditionalOnBean` or `@ConditionalOnMissingBean`. Go to definition
 /// on `'cash'` in `@Qualifier('cash')` leads to the beans named or
 /// qualified `cash`, and each completes with the bean names.

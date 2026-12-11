@@ -45,6 +45,12 @@ class AppConfig {
 @Service()
 class URLService {}
 
+@Component()
+abstract class Stamps {
+  @Lookup('systemClock')
+  Clock freshClock();
+}
+
 @Service()
 class Checkout {
   Checkout(
@@ -149,6 +155,12 @@ void main() {
       ]);
       expect(definitions(at("Qualifier('cash')") + 12), [
         'shop.dart:${line('class CashPayments')}',
+      ]);
+    });
+
+    test("@Lookup('name') goes to the bean of that name", () {
+      expect(definitions(at("Lookup('systemClock')") + 10), [
+        'shop.dart:${line('Clock clock()')}',
       ]);
     });
 
