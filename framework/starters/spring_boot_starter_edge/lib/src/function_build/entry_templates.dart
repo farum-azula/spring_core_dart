@@ -30,8 +30,12 @@ globalThis.scheduleImmediate ??= (callback) => queueMicrotask(callback);
 ///
 /// The host must be one the function is called at: the project's (of
 /// `SUPABASE_URL`), one of `SPRING_EDGE_PUBLIC_HOSTS` (a comma-separated
-/// list in the function's environment: a custom domain) or the machine's
-/// own (`localhost`, `127.0.0.1`, `[::1]`: a local stack's gateway).
+/// list in the function's environment: a custom domain) or, on a local
+/// stack, the machine's own (`localhost`, `127.0.0.1`, `[::1]`: the
+/// gateway of the Supabase CLI). A local stack is one whose
+/// `SUPABASE_URL` is plain `http`, or on the machine's own host or an
+/// internal one (no dot, or under `.local`, `.localhost`, `.internal`);
+/// on a hosted project the machine's own host is a client's claim too.
 /// Another one is a client's claim, which would point the links the
 /// application builds (a password reset, a confirmation) at its site: the
 /// application sees the project's address instead. A host that is no host
@@ -80,10 +84,24 @@ function urlOf(text: string | undefined): URL | undefined {
 }
 
 // The project's address, and the hosts the function is called at: the
-// project's, those of SPRING_EDGE_PUBLIC_HOSTS (a custom domain) and the
-// machine's own. Another host in the X-Forwarded headers is one a client
-// claims: the application sees the project's address instead.
+// project's, those of SPRING_EDGE_PUBLIC_HOSTS (a custom domain) and, on
+// a local stack, the machine's own. Another host in the X-Forwarded
+// headers is one a client claims: the application sees the project's
+// address instead.
 const project = urlOf(env.SUPABASE_URL);
+
+// A host of a machine or a private network: one without a dot (a
+// container's, `kong`) or under a name no public domain has.
+const internalHost = /^(?:[^.]+|.+\\.(?:local|localhost|internal))\$/i;
+
+// The Supabase CLI's stack, whose SUPABASE_URL is plain http or on the
+// machine's own or an internal host; a hosted project's is https on a
+// public one, where the machine's own host is a client's claim.
+const localStack = project !== undefined && (
+  project.protocol === "http:" ||
+  loopback.test(project.host) ||
+  internalHost.test(project.hostname)
+);
 const publicHosts = new Set(
   [project?.host, ...(env.SPRING_EDGE_PUBLIC_HOSTS ?? "").split(",")]
     .map((host) => host?.trim().toLowerCase())
@@ -114,7 +132,8 @@ function publicRequest(request: Request): Request {
     }
   }
   if (!hostPattern.test(host)) throw new TypeError("Invalid Host header");
-  if (!publicHosts.has(host.toLowerCase()) && !loopback.test(host)) {
+  if (!publicHosts.has(host.toLowerCase()) &&
+    !(localStack && loopback.test(host))) {
     if (project === undefined) throw new TypeError("Invalid Host header");
     scheme = project.protocol === "http:" ? "http" : "https";
     host = project.host;

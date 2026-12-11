@@ -169,12 +169,59 @@ void main() {
       );
     });
 
+    test("on a hosted project the machine's own host is a client's claim: "
+        "the project's address", () async {
+      expect(
+        await seen(_hosted, [
+          {'x-forwarded-proto': 'http', 'x-forwarded-host': 'localhost'},
+          {'x-forwarded-host': '127.0.0.1:54321'},
+          {'x-forwarded-host': 'LOCALHOST', 'x-forwarded-port': '8080'},
+          {'x-forwarded-host': '[::1]'},
+          // No X-Forwarded-Host: the Edge Runtime's own address.
+          {},
+        ]),
+        [_project, _project, _project, _project, _project],
+      );
+    });
+
+    test('a local stack is one whose SUPABASE_URL is http, or on the '
+        "machine's own or an internal host", () async {
+      const local = {'x-forwarded-proto': 'http', 'x-forwarded-host': '[::1]'};
+      for (final url in [
+        'http://kong:8000',
+        'http://abcd.example.com',
+        'https://127.0.0.1:54321',
+        'https://localhost:54321',
+        'https://kong:8000',
+        'https://supabase.local',
+        'https://host.docker.internal:54321',
+      ]) {
+        expect(
+          await seen({'SUPABASE_URL': url}, [local]),
+          ['200 http://[::1]/functions/v1/api/hello?x=1'],
+          reason: url,
+        );
+      }
+      for (final url in [
+        'https://abcd.supabase.co',
+        'https://api.example.com',
+        'https://local.example.com',
+      ]) {
+        expect(
+          await seen({'SUPABASE_URL': url}, [local]),
+          ['200 $url/functions/v1/api/hello?x=1'],
+          reason: url,
+        );
+      }
+    });
+
     test('without SUPABASE_URL, a claimed host is answered 400', () async {
       expect(
         await seen(const {}, [
           {'x-forwarded-host': 'evil.example'},
+          {'x-forwarded-host': 'localhost'},
         ]),
-        [startsWith('400 ')],
+        [startsWith('400 '), startsWith('400 ')],
       );
     });
   }, skip: hasNode ? false : 'node is not on the PATH');

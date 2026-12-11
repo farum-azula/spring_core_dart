@@ -133,8 +133,12 @@ repository themselves: give them the build command.
   (`https` without one), the host and port of `X-Forwarded-Host` and
   `X-Forwarded-Port`, and the path with `/functions/v1` in front. The
   host must be one the function is called at: the project's (of
-  `SUPABASE_URL`), the machine's own (`localhost`, `127.0.0.1`, `[::1]`:
-  a local stack's gateway), or one listed in the function's secret
+  `SUPABASE_URL`), on a local stack the machine's own (`localhost`,
+  `127.0.0.1`, `[::1]`: the Supabase CLI's gateway; a local stack is one
+  whose `SUPABASE_URL` is plain `http`, or on the machine's own host or
+  an internal one, without a dot or under `.local`, `.localhost` or
+  `.internal`; on a hosted project these hosts are a client's claim
+  too), or one listed in the function's secret
   `SPRING_EDGE_PUBLIC_HOSTS` (comma-separated hosts, with a port when it
   is not the scheme's: a custom domain, `api.example.com`). Another host
   is a client's claim, which would point the links the application builds
