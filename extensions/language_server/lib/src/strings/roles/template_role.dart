@@ -3,6 +3,7 @@ import 'package:dart_spring_language_server/src/completion.dart';
 import 'package:dart_spring_language_server/src/diagnostics/missing_property_fixes.dart';
 import 'package:dart_spring_language_server/src/diagnostics/problem.dart';
 import 'package:dart_spring_language_server/src/handled.dart';
+import 'package:dart_spring_language_server/src/index/class_fields.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/properties/property_references.dart';
 import 'package:dart_spring_language_server/src/strings/navigation_strings.dart';
@@ -279,12 +280,11 @@ final class TemplateRole extends StringRole {
       type = owner.type;
       if (type == null) {
         final classNode = owner.thisOrAncestorOfType<ClassDeclaration>();
-        for (final member in classNode?.body.members ?? <ClassMember>[]) {
-          if (member is FieldDeclaration &&
-              member.fields.variables.any(
-                (v) => v.name.lexeme == owner.name.lexeme,
-              )) {
-            type = member.fields.type;
+        if (classNode != null) {
+          for (final field in fieldsOfClass(classNode)) {
+            if (field.name.lexeme == owner.name.lexeme) {
+              type = field.type;
+            }
           }
         }
       }

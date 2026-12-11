@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:dart_spring_language_server/src/dart_index.dart';
+import 'package:dart_spring_language_server/src/index/class_fields.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 
 /// What every Dart object has, so a member check never reports it.
@@ -149,7 +150,7 @@ final class _Shape {
     this.typeParameters,
     this.supertypes,
     this.members,
-    this.declaring, {
+    this.fields, {
     required this.open,
   });
 
@@ -157,7 +158,7 @@ final class _Shape {
   final List<String> typeParameters;
   final List<NamedType> supertypes;
   final List<ClassMember> members;
-  final List<FormalParameter> declaring;
+  final List<ClassField> fields;
   final bool open;
 }
 
@@ -377,37 +378,20 @@ final class DartTypes {
     DartFile file,
     Map<String, TypeRef?> scope,
   ) sync* {
-    for (final parameter in shape.declaring) {
-      final name = parameter.name;
-      if (name == null) {
-        continue;
-      }
+    for (final field in shape.fields) {
       yield DartMember(
-        name.lexeme,
+        field.name.lexeme,
         file,
-        name.offset,
-        refOf(parameter.type, file, scope),
-        parameter.type?.toSource() ?? 'dynamic',
+        field.name.offset,
+        refOf(field.type, file, scope),
+        field.type?.toSource() ?? 'dynamic',
         isMethod: false,
-        isStatic: false,
+        isStatic: field.isStatic,
         owner: shape.name,
       );
     }
     for (final member in shape.members) {
       switch (member) {
-        case FieldDeclaration(:final fields, :final isStatic):
-          for (final variable in fields.variables) {
-            yield DartMember(
-              variable.name.lexeme,
-              file,
-              variable.name.offset,
-              refOf(fields.type, file, scope),
-              fields.type?.toSource() ?? 'dynamic',
-              isMethod: false,
-              isStatic: isStatic,
-              owner: shape.name,
-            );
-          }
         case MethodDeclaration() when !member.isOperator:
           final methodScope = {
             ...scope,
@@ -444,20 +428,6 @@ final class DartTypes {
       parameter.name.lexeme,
   ];
 
-  static List<FormalParameter> _declaringParameters(
-    ClassNamePart part, {
-    bool all = false,
-  }) => part is PrimaryConstructorDeclaration
-      ? [
-          for (final parameter in part.formalParameters.parameters)
-            if (all ||
-                (parameter is! SuperFormalParameter &&
-                    parameter is! FieldFormalParameter &&
-                    parameter.constFinalOrVarKeyword != null))
-              parameter,
-        ]
-      : const [];
-
   static _Shape? _shapeOf(CompilationUnitMember node) => switch (node) {
     final ClassDeclaration c => _Shape(
       c.namePart.typeName.lexeme,
@@ -468,7 +438,7 @@ final class DartTypes {
         ...?c.implementsClause?.interfaces,
       ],
       c.body.members,
-      _declaringParameters(c.namePart),
+      [...classFields(c.namePart, c.body.members)],
       open: c.abstractKeyword != null || c.interfaceKeyword != null,
     ),
     final MixinDeclaration m => _Shape(
@@ -479,7 +449,7 @@ final class DartTypes {
         ...?m.implementsClause?.interfaces,
       ],
       m.body.members,
-      const [],
+      [...classFields(null, m.body.members)],
       open: true,
     ),
     final EnumDeclaration e => _Shape(
@@ -487,7 +457,7 @@ final class DartTypes {
       _typeParameterNames(e.namePart.typeParameters),
       [...?e.withClause?.mixinTypes, ...?e.implementsClause?.interfaces],
       e.body.members,
-      _declaringParameters(e.namePart),
+      [...classFields(e.namePart, e.body.members)],
       // `name` and `index` come from the core library.
       open: true,
     ),
@@ -496,7 +466,7 @@ final class DartTypes {
       _typeParameterNames(e.namePart.typeParameters),
       [...?e.implementsClause?.interfaces],
       e.body.members,
-      _declaringParameters(e.namePart, all: true),
+      [...classFields(e.namePart, e.body.members, allParameters: true)],
       open: true,
     ),
     _ => null,

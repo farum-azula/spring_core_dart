@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:dart_spring_language_server/src/dart_index.dart';
+import 'package:dart_spring_language_server/src/index/class_fields.dart';
 import 'package:dart_spring_language_server/src/metadata.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/symbols/source_range.dart';
@@ -295,67 +296,63 @@ final class DataModel {
         return;
       }
       final declaration = current.declaration;
-      for (final member in declaration.body.members) {
-        if (member is! FieldDeclaration ||
-            member.isStatic ||
-            member.fields.isConst) {
+      for (final field in fieldsOfClass(declaration)) {
+        if (field.isStatic || field.isConst) {
           continue;
         }
-        for (final variable in member.fields.variables) {
-          final name = variable.name.lexeme;
-          if (name.startsWith('_') ||
-              properties.any((p) => p.name == name) ||
-              transients.contains(name)) {
-            continue;
-          }
-          final annotationNames = {
-            for (final a in member.metadata) annotationName(a),
-          };
-          if (annotationNames.contains('Transient')) {
-            transients.add(name);
-            continue;
-          }
-          final type = member.fields.type?.toSource() ?? 'dynamic';
-          Annotation? annotation(String n) =>
-              member.metadata.where((a) => annotationName(a) == n).firstOrNull;
-          if (annotationNames.contains('Id')) {
-            id ??= name;
-          }
-          var relationEntity = _referenceOf(type);
-          String? relationId;
-          if (relationEntity != null) {
-            relationId = type
-                .replaceFirst(RegExp('^[^<]*<'), '')
-                .replaceFirst(RegExp(r'>\??$'), '')
-                .split(',')
-                .last
-                .trim();
-          } else if (annotation('Reference') case final reference?) {
-            relationEntity = switch (positionalArgument(reference)) {
-              final SimpleIdentifier target => target.name,
-              _ => null,
-            };
-            relationId = type.replaceAll('?', '');
-          }
-          final columnAnnotation = annotation('Column');
-          final column = columnAnnotation == null
-              ? DataSchema.snakeCase(name)
-              : stringValue(positionalArgument(columnAnnotation));
-          properties.add(
-            PropertyView(
-              name: name,
-              type: type,
-              kind: annotationNames.contains('MappedCollection')
-                  ? 'collection'
-                  : 'column',
-              column: column,
-              relationEntity: relationEntity,
-              relationId: relationId,
-              path: current.path,
-              offset: variable.name.offset,
-            ),
-          );
+        final name = field.name.lexeme;
+        if (name.startsWith('_') ||
+            properties.any((p) => p.name == name) ||
+            transients.contains(name)) {
+          continue;
         }
+        final annotationNames = {
+          for (final a in field.metadata) annotationName(a),
+        };
+        if (annotationNames.contains('Transient')) {
+          transients.add(name);
+          continue;
+        }
+        final type = field.type?.toSource() ?? 'dynamic';
+        Annotation? annotation(String n) =>
+            field.metadata.where((a) => annotationName(a) == n).firstOrNull;
+        if (annotationNames.contains('Id')) {
+          id ??= name;
+        }
+        var relationEntity = _referenceOf(type);
+        String? relationId;
+        if (relationEntity != null) {
+          relationId = type
+              .replaceFirst(RegExp('^[^<]*<'), '')
+              .replaceFirst(RegExp(r'>\??$'), '')
+              .split(',')
+              .last
+              .trim();
+        } else if (annotation('Reference') case final reference?) {
+          relationEntity = switch (positionalArgument(reference)) {
+            final SimpleIdentifier target => target.name,
+            _ => null,
+          };
+          relationId = type.replaceAll('?', '');
+        }
+        final columnAnnotation = annotation('Column');
+        final column = columnAnnotation == null
+            ? DataSchema.snakeCase(name)
+            : stringValue(positionalArgument(columnAnnotation));
+        properties.add(
+          PropertyView(
+            name: name,
+            type: type,
+            kind: annotationNames.contains('MappedCollection')
+                ? 'collection'
+                : 'column',
+            column: column,
+            relationEntity: relationEntity,
+            relationId: relationId,
+            path: current.path,
+            offset: field.name.offset,
+          ),
+        );
       }
       // A superclass or a mixin the workspace does not have may add fields
       // (an `implements` interface adds none).

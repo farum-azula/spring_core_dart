@@ -313,14 +313,17 @@ final class PartTreeReader {
   }
 
   /// The problem of a name that is no property of [entity], with the
-  /// closest property as a hint and the ones there are.
+  /// closest property as a hint and the ones there are (or that it has
+  /// none).
   static QueryProblem unknownProperty(String name, PartTreeEntity entity) {
     final names = [for (final p in entity.columns) p.name];
     final best = closestName(name, names);
     final hint = best == null ? '' : "; did you mean '$best'?";
+    final available = names.isEmpty
+        ? "'${entity.name}' has no properties."
+        : 'Available properties: ${names.join(', ')}.';
     return QueryProblem(
-      "No property '$name' found for type '${entity.name}'$hint "
-      'Available properties: ${names.join(', ')}.',
+      "No property '$name' found for type '${entity.name}'$hint $available",
       property: name,
     );
   }

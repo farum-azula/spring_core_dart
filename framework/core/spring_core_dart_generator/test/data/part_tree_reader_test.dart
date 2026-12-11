@@ -117,6 +117,17 @@ void main() {
     }
   });
 
+  test('an entity without properties says it has none', () {
+    expect(
+      () => const PartTreeReader().parse('findByCode', _Entity('Empty', [])),
+      throwsA(
+        isA<QueryProblem>()
+            .having((p) => p.reason, 'reason', contains('has no properties'))
+            .having((p) => p.reason, 'reason', isNot(contains('Available'))),
+      ),
+    );
+  });
+
   test('a collection and a nested path are refused', () {
     expect(
       () => _parse('findByLines'),

@@ -1,4 +1,5 @@
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:dart_spring_language_server/src/index/class_fields.dart';
 import 'package:dart_spring_language_server/src/templates.dart';
 
 /// A place in a Dart file that reads a property: a `${key}` placeholder
@@ -132,7 +133,8 @@ final class ConfigurationPropertiesGroups {
   /// The fields the groups' classes of [unit] bind: for
   /// `@ConfigurationProperties('shop') class Shop { final int maxBasketSize; }`
   /// the key `shop.max-basket-size`, at the end of the field's name, with
-  /// the field's literal initializer as its default. Every type binds (an
+  /// the field's literal initializer (a declaring parameter's literal
+  /// default) as its default. Every type binds (an
   /// enum, a `DataSize`, a type of a dependency) but a class of the
   /// workspace, which is a nested group whose own fields are listed; a
   /// `Map`, `List`, `Set` or `Iterable` binds the keys below it too.
@@ -144,16 +146,16 @@ final class ConfigurationPropertiesGroups {
         continue;
       }
       for (final prefix in prefixes) {
-        for (final (name, type, variable) in _fields(declaration)) {
+        for (final (name, type, field) in _fields(declaration)) {
           if (type != null && _classes.contains(type)) {
             continue;
           }
           yield PropertyReference(
             _join(prefix, name),
-            variable.name.end,
-            nameStart: variable.name.offset,
-            nameEnd: variable.name.end,
-            fallback: literalValue(variable.initializer),
+            field.name.end,
+            nameStart: field.name.offset,
+            nameEnd: field.name.end,
+            fallback: literalValue(field.initializer),
             derived: true,
             subtree: const {'Map', 'List', 'Set', 'Iterable'}.contains(type),
           );
@@ -165,25 +167,22 @@ final class ConfigurationPropertiesGroups {
   static String _join(String prefix, String name) =>
       prefix.isEmpty ? kebabCase(name) : '$prefix.${kebabCase(name)}';
 
-  /// The instance fields of [declaration]: each one's name (leading `_`
-  /// dropped), the simple name of its type (null without a named type),
-  /// and its declaration.
-  static Iterable<(String, String?, VariableDeclaration)> _fields(
+  /// The instance fields of [declaration], the declaring parameters of a
+  /// primary constructor too: each one's name (leading `_` dropped), the
+  /// simple name of its type (null without a named type), and the field.
+  static Iterable<(String, String?, ClassField)> _fields(
     ClassDeclaration declaration,
   ) sync* {
-    for (final member
-        in declaration.body.members.whereType<FieldDeclaration>()) {
-      if (member.isStatic) {
+    for (final field in fieldsOfClass(declaration)) {
+      if (field.isStatic) {
         continue;
       }
-      final type = member.fields.type;
-      for (final variable in member.fields.variables) {
-        yield (
-          variable.name.lexeme.replaceFirst(RegExp('^_+'), ''),
-          type is NamedType ? type.name.lexeme : null,
-          variable,
-        );
-      }
+      final type = field.type;
+      yield (
+        field.name.lexeme.replaceFirst(RegExp('^_+'), ''),
+        type is NamedType ? type.name.lexeme : null,
+        field,
+      );
     }
   }
 }

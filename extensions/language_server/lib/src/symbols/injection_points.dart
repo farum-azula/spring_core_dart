@@ -1,6 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:dart_spring_language_server/src/dart_index.dart';
+import 'package:dart_spring_language_server/src/index/class_fields.dart';
 import 'package:dart_spring_language_server/src/index/class_index.dart';
 
 /// Types that wrap the bean type at an injection point: for
@@ -63,14 +64,13 @@ final class InjectionPoints {
       return explicit;
     }
     final classNode = parameter.thisOrAncestorOfType<ClassDeclaration>();
-    for (final member in classNode?.body.members ?? <ClassMember>[]) {
-      if (member is FieldDeclaration) {
-        for (final variable in member.fields.variables) {
-          if (variable.name.lexeme == parameter.name.lexeme) {
-            final type = member.fields.type;
-            return type is NamedType ? type : null;
-          }
-        }
+    if (classNode == null) {
+      return null;
+    }
+    for (final field in fieldsOfClass(classNode)) {
+      if (field.name.lexeme == parameter.name.lexeme) {
+        final type = field.type;
+        return type is NamedType ? type : null;
       }
     }
     return null;
