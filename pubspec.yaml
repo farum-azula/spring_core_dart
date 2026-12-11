@@ -36,6 +36,7 @@ workspace:
   - tool/load_bench
   - tool/edge_checks
   - tool/telegram_security_checks
+  - tool/combination_checks
   - tool/spring_inventory
   - extensions/language_server
 

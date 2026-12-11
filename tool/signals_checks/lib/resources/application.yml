@@ -1,6 +1,9 @@
 spring:
   main:
     banner-mode: off
+  # @Retryable.
+  resilience:
+    enabled: true
   flutter:
     signals:
       allow-advice: true

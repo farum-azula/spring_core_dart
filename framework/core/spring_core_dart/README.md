@@ -1229,6 +1229,15 @@ for it. Two ways to run listeners later:
   failure goes to the error handler or the log; its result is published
   when it arrives.
 
+A listener run later by `SimpleAsyncTaskExecutor` runs away from the
+publishing call, as on another thread in Spring: it takes no part in the
+publisher's transaction (with the data starter, it opens one of its own if
+it needs one), whatever that transaction does after. The zone values a
+package registers with `CallBoundZoneValues` stay with the call; the rest
+(the current user, the request's deadline) follow the listener. An
+executor of your own that runs tasks later in the same isolate runs them
+through `CallBoundZoneValues.runDetached`.
+
 ```dart
 @Component()
 class Mailer {

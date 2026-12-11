@@ -1,0 +1,979 @@
+{
+  "version": 1,
+  "package": "combination_checks",
+  "properties": [],
+  "hints": [],
+  "beans": [
+    {
+      "name": "cacheRecorder",
+      "type": "CacheRecorder",
+      "types": [
+        "CacheRecorder",
+        "CachePostProcessor",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 134,
+      "injects": [
+        {
+          "parameter": "journal",
+          "type": "Journal",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "journal",
+          "kind": "field",
+          "type": "Journal"
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "postProcessCache",
+          "kind": "method",
+          "type": "Cache",
+          "parameters": [
+            "Cache cache",
+            "CacheErrorHandler errorHandler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "journal",
+      "type": "Journal",
+      "types": [
+        "Journal"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 17,
+      "injects": [],
+      "members": [
+        {
+          "name": "add",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "String line"
+          ]
+        },
+        {
+          "name": "afterCommitFailure",
+          "kind": "field",
+          "type": "Exception?"
+        },
+        {
+          "name": "begun",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "failures",
+          "kind": "field",
+          "type": "List<Exception>"
+        },
+        {
+          "name": "lines",
+          "kind": "field",
+          "type": "List<String>"
+        },
+        {
+          "name": "of",
+          "kind": "method",
+          "type": "List<String>",
+          "parameters": [
+            "List<String> prefixes"
+          ]
+        },
+        {
+          "name": "reset",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "noteRepository",
+      "type": "NoteRepository",
+      "types": [
+        "NoteRepository",
+        "ListCrudRepository<Note, int>",
+        "CrudRepository<Note, int>",
+        "DataRepository<Note, int>",
+        "ListCrudRepository<dynamic, dynamic>",
+        "CrudRepository<dynamic, dynamic>",
+        "DataRepository<dynamic, dynamic>"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 218,
+      "injects": [],
+      "members": [
+        {
+          "name": "count",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": []
+        },
+        {
+          "name": "delete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Note entity"
+          ]
+        },
+        {
+          "name": "deleteAll",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "deleteAllById",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Iterable<int> ids"
+          ]
+        },
+        {
+          "name": "deleteAllOf",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Iterable<Note> entities"
+          ]
+        },
+        {
+          "name": "deleteById",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "existsById",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "findAll",
+          "kind": "method",
+          "type": "Future<List<Note>>",
+          "parameters": []
+        },
+        {
+          "name": "findAllById",
+          "kind": "method",
+          "type": "Future<List<Note>>",
+          "parameters": [
+            "Iterable<int> ids"
+          ]
+        },
+        {
+          "name": "findById",
+          "kind": "method",
+          "type": "Future<Note?>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "findMine",
+          "kind": "method",
+          "type": "Future<List<Note>>",
+          "parameters": []
+        },
+        {
+          "name": "save",
+          "kind": "method",
+          "type": "Future<Note>",
+          "parameters": [
+            "Note entity"
+          ]
+        },
+        {
+          "name": "saveAll",
+          "kind": "method",
+          "type": "Future<List<Note>>",
+          "parameters": [
+            "Iterable<Note> entities"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "prices",
+      "type": "Prices",
+      "types": [
+        "Prices"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 354,
+      "injects": [
+        {
+          "parameter": "journal",
+          "type": "Journal",
+          "qualifier": null
+        },
+        {
+          "parameter": "transactions",
+          "type": "RecordedTransactionManager",
+          "qualifier": null
+        },
+        {
+          "parameter": "jdbc",
+          "type": "JdbcTemplate",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "drop",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "jdbc",
+          "kind": "field",
+          "type": "JdbcTemplate"
+        },
+        {
+          "name": "journal",
+          "kind": "field",
+          "type": "Journal"
+        },
+        {
+          "name": "price",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "priceNow",
+          "kind": "method",
+          "type": "int",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "reprice",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "repriceKeeping",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "restart",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "transactions",
+          "kind": "field",
+          "type": "RecordedTransactionManager"
+        }
+      ]
+    },
+    {
+      "name": "restocker",
+      "type": "Restocker",
+      "types": [
+        "Restocker"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 501,
+      "injects": [
+        {
+          "parameter": "shelf",
+          "type": "Shelf",
+          "qualifier": null
+        },
+        {
+          "parameter": "journal",
+          "type": "Journal",
+          "qualifier": null
+        },
+        {
+          "parameter": "transactions",
+          "type": "RecordedTransactionManager",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "done",
+          "kind": "field",
+          "type": "Completer<void>"
+        },
+        {
+          "name": "journal",
+          "kind": "field",
+          "type": "Journal"
+        },
+        {
+          "name": "onRestocked",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Restocked event"
+          ]
+        },
+        {
+          "name": "shelf",
+          "kind": "field",
+          "type": "Shelf"
+        },
+        {
+          "name": "transactions",
+          "kind": "field",
+          "type": "RecordedTransactionManager"
+        }
+      ]
+    },
+    {
+      "name": "shelf",
+      "type": "Shelf",
+      "types": [
+        "Shelf"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 407,
+      "injects": [
+        {
+          "parameter": "journal",
+          "type": "Journal",
+          "qualifier": null
+        },
+        {
+          "parameter": "transactions",
+          "type": "RecordedTransactionManager",
+          "qualifier": null
+        },
+        {
+          "parameter": "jdbc",
+          "type": "JdbcTemplate",
+          "qualifier": null
+        },
+        {
+          "parameter": "events",
+          "type": "ApplicationEventPublisher",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "events",
+          "kind": "field",
+          "type": "ApplicationEventPublisher"
+        },
+        {
+          "name": "forget",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "jdbc",
+          "kind": "field",
+          "type": "JdbcTemplate"
+        },
+        {
+          "name": "journal",
+          "kind": "field",
+          "type": "Journal"
+        },
+        {
+          "name": "restock",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "int id",
+            "{bool fail}"
+          ]
+        },
+        {
+          "name": "restockLast",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "retitle",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "int id",
+            "String title"
+          ]
+        },
+        {
+          "name": "retitleKeeping",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "int id",
+            "String title"
+          ]
+        },
+        {
+          "name": "title",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "titleAlone",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "transactions",
+          "kind": "field",
+          "type": "RecordedTransactionManager"
+        }
+      ]
+    },
+    {
+      "name": "shelfSteps",
+      "type": "ShelfSteps",
+      "types": [
+        "ShelfSteps"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 472,
+      "injects": [
+        {
+          "parameter": "shelf",
+          "type": "Shelf",
+          "qualifier": null
+        },
+        {
+          "parameter": "journal",
+          "type": "Journal",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "journal",
+          "kind": "field",
+          "type": "Journal"
+        },
+        {
+          "name": "retitleThenFail",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "int id",
+            "String title",
+            "{bool fail}"
+          ]
+        },
+        {
+          "name": "shelf",
+          "kind": "field",
+          "type": "Shelf"
+        }
+      ]
+    },
+    {
+      "name": "store",
+      "type": "Store",
+      "types": [
+        "Store"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 228,
+      "injects": [
+        {
+          "parameter": "jdbc",
+          "type": "JdbcTemplate",
+          "qualifier": null
+        },
+        {
+          "parameter": "caches",
+          "type": "CacheManager",
+          "qualifier": null
+        },
+        {
+          "parameter": "journal",
+          "type": "Journal",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "caches",
+          "kind": "field",
+          "type": "CacheManager"
+        },
+        {
+          "name": "jdbc",
+          "kind": "field",
+          "type": "JdbcTemplate"
+        },
+        {
+          "name": "journal",
+          "kind": "field",
+          "type": "Journal"
+        },
+        {
+          "name": "reset",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "texts",
+          "kind": "method",
+          "type": "Future<List<String>>",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "transactionManager",
+      "type": "RecordedTransactionManager",
+      "types": [
+        "RecordedTransactionManager",
+        "DataSourceTransactionManager",
+        "AbstractPlatformTransactionManager",
+        "PlatformTransactionManager",
+        "TransactionManagerHooks"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 124,
+      "injects": [
+        {
+          "parameter": "dataSource",
+          "type": "DataSource",
+          "qualifier": null
+        },
+        {
+          "parameter": "journal",
+          "type": "Journal",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "commit",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "TransactionStatus status"
+          ]
+        },
+        {
+          "name": "createSavepoint",
+          "kind": "method",
+          "type": "Future<Object>",
+          "parameters": [
+            "Object transaction"
+          ]
+        },
+        {
+          "name": "current",
+          "kind": "getter",
+          "type": "int?"
+        },
+        {
+          "name": "dataSource",
+          "kind": "field",
+          "type": "DataSource"
+        },
+        {
+          "name": "doBegin",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Object transaction",
+            "TransactionDefinition definition"
+          ]
+        },
+        {
+          "name": "doCleanupAfterCompletion",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Object transaction"
+          ]
+        },
+        {
+          "name": "doCommit",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Object transaction"
+          ]
+        },
+        {
+          "name": "doGetTransaction",
+          "kind": "method",
+          "type": "Object",
+          "parameters": []
+        },
+        {
+          "name": "doRollback",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Object transaction"
+          ]
+        },
+        {
+          "name": "doSetRollbackOnly",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Object transaction"
+          ]
+        },
+        {
+          "name": "getTransaction",
+          "kind": "method",
+          "type": "Future<TransactionStatus>",
+          "parameters": [
+            "[TransactionDefinition? definition]"
+          ]
+        },
+        {
+          "name": "isExistingTransaction",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object transaction"
+          ]
+        },
+        {
+          "name": "isRollbackOnly",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object transaction"
+          ]
+        },
+        {
+          "name": "journal",
+          "kind": "field",
+          "type": "Journal"
+        },
+        {
+          "name": "releaseSavepoint",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Object transaction",
+            "Object savepoint"
+          ]
+        },
+        {
+          "name": "resourceKey",
+          "kind": "getter",
+          "type": "Object"
+        },
+        {
+          "name": "rollback",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "TransactionStatus status"
+          ]
+        },
+        {
+          "name": "rollbackToSavepoint",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "Object transaction",
+            "Object savepoint"
+          ]
+        },
+        {
+          "name": "supportsSavepoints",
+          "kind": "getter",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "transactions",
+      "type": "Transactions",
+      "types": [
+        "Transactions"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 122,
+      "injects": [],
+      "members": [
+        {
+          "name": "transactionManager",
+          "kind": "method",
+          "type": "RecordedTransactionManager",
+          "parameters": [
+            "DataSource dataSource",
+            "Journal journal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vault",
+      "type": "Vault",
+      "types": [
+        "Vault"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:combination_checks/main.dart",
+      "line": 278,
+      "injects": [
+        {
+          "parameter": "journal",
+          "type": "Journal",
+          "qualifier": null
+        },
+        {
+          "parameter": "transactions",
+          "type": "RecordedTransactionManager",
+          "qualifier": null
+        },
+        {
+          "parameter": "jdbc",
+          "type": "JdbcTemplate",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "jdbc",
+          "kind": "field",
+          "type": "JdbcTemplate"
+        },
+        {
+          "name": "journal",
+          "kind": "field",
+          "type": "Journal"
+        },
+        {
+          "name": "keep",
+          "kind": "method",
+          "type": "Future<List<String>>",
+          "parameters": [
+            "List<String> labels"
+          ]
+        },
+        {
+          "name": "myLabels",
+          "kind": "method",
+          "type": "Future<List<String>>",
+          "parameters": []
+        },
+        {
+          "name": "owned",
+          "kind": "method",
+          "type": "Future<Note>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "ownedNow",
+          "kind": "method",
+          "type": "Note",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "secret",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "secretNow",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "int id"
+          ]
+        },
+        {
+          "name": "shared",
+          "kind": "method",
+          "type": "Future<List<Note>>",
+          "parameters": []
+        },
+        {
+          "name": "transactions",
+          "kind": "field",
+          "type": "RecordedTransactionManager"
+        }
+      ]
+    }
+  ],
+  "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootResilienceAutoConfiguration",
+    "springBootStarterCacheAutoConfiguration",
+    "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterCacheTransactionAwareAutoConfiguration",
+    "springBootStarterDataAutoConfiguration",
+    "springBootStarterDataResilienceAutoConfiguration",
+    "springBootStarterDataSqlLoggingAutoConfiguration",
+    "springBootStarterDataStartupChecksAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterSchedulingAutoConfiguration",
+    "springSecurityCoreAutoConfiguration"
+  ],
+  "entities": [
+    {
+      "class": "Note",
+      "table": "notes",
+      "source": "package:combination_checks/main.dart",
+      "line": 206,
+      "id": "id",
+      "properties": [
+        {
+          "name": "id",
+          "type": "int?",
+          "kind": "column",
+          "column": "id",
+          "relation": null,
+          "source": "package:combination_checks/main.dart",
+          "line": 210
+        },
+        {
+          "name": "owner",
+          "type": "String",
+          "kind": "column",
+          "column": "owner",
+          "relation": null,
+          "source": "package:combination_checks/main.dart",
+          "line": 211
+        },
+        {
+          "name": "text",
+          "type": "String",
+          "kind": "column",
+          "column": "text",
+          "relation": null,
+          "source": "package:combination_checks/main.dart",
+          "line": 212
+        }
+      ]
+    }
+  ],
+  "repositories": [
+    {
+      "name": "NoteRepository",
+      "entity": "Note",
+      "id": "int",
+      "source": "package:combination_checks/main.dart",
+      "line": 218,
+      "methods": [
+        {
+          "name": "findMine",
+          "kind": "query",
+          "query": "select * from notes where owner = :#{authentication?.name}",
+          "countQuery": null,
+          "parameters": [],
+          "returns": "Future<List<Note>>",
+          "line": 223
+        }
+      ]
+    }
+  ]
+}

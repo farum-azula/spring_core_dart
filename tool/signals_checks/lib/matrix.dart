@@ -76,6 +76,35 @@ class Shelf {
     throw StateError('declined');
   }
 
+  int attempts = 0;
+
+  /// Its first attempt assigns [v] + 100 and fails after writing it; the
+  /// retry, in a new transaction, assigns [v].
+  @Retryable(delay: Duration.zero)
+  @SignalBuffer()
+  @Transactional()
+  Future<void> retried(int v) async {
+    attempts++;
+    value = attempts == 1 ? v + 100 : v;
+    other = value;
+    await jdbc.update('update shelf set v=?', [value]);
+    if (attempts == 1) {
+      throw TimeoutException('the first attempt');
+    }
+  }
+
+  /// Publishes [LaterTick] in its transaction, waits for the @Async
+  /// listener to run, then rolls back.
+  @Transactional()
+  Future<void> publishesThenFails(
+    ApplicationEventPublisher publisher,
+    int v,
+  ) async {
+    publisher.publishEvent(LaterTick(this, v));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    throw StateError('declined');
+  }
+
   @Transactional()
   Future<List<int>> readsOwn(int v, Future<void> gate) async {
     value = v;

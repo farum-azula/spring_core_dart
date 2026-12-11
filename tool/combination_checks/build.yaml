@@ -1,0 +1,10 @@
+# The generator writes the application (lib/spring_gen/main.spring*.dart)
+# and the bootstrap of the @SpringBootTest classes
+# (test/spring_gen/*.test.spring.dart).
+targets:
+  $default:
+    builders:
+      spring_core_dart_generator:spring_core_dart:
+        generate_for: [lib/main.dart]
+      spring_core_dart_generator:spring_test:
+        generate_for: [test/*_spring_boot_test.dart]

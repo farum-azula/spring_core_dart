@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' show Ordered;
+import 'package:spring_boot_dart/spring_boot_dart.dart'
+    show CallBoundZoneValues, Ordered;
 import 'package:spring_boot_starter_data/src/transaction/transaction_definition.dart';
 import 'package:spring_boot_starter_data/src/transaction/transaction_exceptions.dart';
 
@@ -27,13 +28,18 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_exceptions.
 ///   marker, so work started inside it without being awaited, and still
 ///   running after it, fails ([IllegalTransactionStateException]) instead
 ///   of silently running outside the transaction.
+/// - handing over: a task given to a `TaskExecutor` that runs it later
+///   (an `@Async` listener) does not see the transaction of the call that
+///   handed it over, as a task on another thread in Spring does not
+///   ([CallBoundZoneValues]); it opens a transaction of its own if it needs
+///   one.
 ///
 /// Stores and managers use it; applications rarely need it.
 ///
 /// Spring (Java): `org.springframework.transaction.support.
 /// TransactionSynchronizationManager`.
 abstract final class TransactionSynchronizationManager {
-  static final Object _zoneKey = Object();
+  static final Object _zoneKey = CallBoundZoneValues.register(Object());
 
   static TransactionScope? get _current =>
       Zone.current[_zoneKey] as TransactionScope?;

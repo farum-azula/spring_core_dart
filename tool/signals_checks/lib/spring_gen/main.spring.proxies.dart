@@ -773,13 +773,39 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
     original: (args) => this._target.fails((args[0] as int)),
   );
 
+  /// retried: `@Retryable(delay: Duration.zero)`, `@Transactional()`
+  @override
+  _i3.Future<void> retried(int v) => this.aopInvoker.invokeAsync<void>(
+    proxy: this,
+    target: this._target,
+    methodIndex: 2,
+    arguments: [v],
+    original: (args) => this._target.retried((args[0] as int)),
+  );
+
+  /// publishesThenFails: `@Transactional()`
+  @override
+  _i3.Future<void> publishesThenFails(
+    _i1.ApplicationEventPublisher publisher,
+    int v,
+  ) => this.aopInvoker.invokeAsync<void>(
+    proxy: this,
+    target: this._target,
+    methodIndex: 3,
+    arguments: [publisher, v],
+    original: (args) => this._target.publishesThenFails(
+      (args[0] as _i1.ApplicationEventPublisher),
+      (args[1] as int),
+    ),
+  );
+
   /// readsOwn: `@Transactional()`
   @override
   _i3.Future<List<int>> readsOwn(int v, _i3.Future<void> gate) =>
       this.aopInvoker.invokeAsync<List<int>>(
         proxy: this,
         target: this._target,
-        methodIndex: 2,
+        methodIndex: 4,
         arguments: [v, gate],
         original: (args) => this._target.readsOwn(
           (args[0] as int),
@@ -793,7 +819,7 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
       this.aopInvoker.invokeAsync<void>(
         proxy: this,
         target: this._target,
-        methodIndex: 3,
+        methodIndex: 5,
         arguments: [item, fail],
         original: (args) =>
             this._target.addsItem((args[0] as String), fail: (args[1] as bool)),
@@ -804,7 +830,7 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
   _i3.Future<int> onlyReadsItems() => this.aopInvoker.invokeAsync<int>(
     proxy: this,
     target: this._target,
-    methodIndex: 4,
+    methodIndex: 6,
     arguments: const [],
     original: (args) => this._target.onlyReadsItems(),
   );
@@ -814,7 +840,7 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
   _i3.Future<void> readOnlyWrites(int v) => this.aopInvoker.invokeAsync<void>(
     proxy: this,
     target: this._target,
-    methodIndex: 5,
+    methodIndex: 7,
     arguments: [v],
     original: (args) => this._target.readOnlyWrites((args[0] as int)),
   );
@@ -825,7 +851,7 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
       this.aopInvoker.invokeAsync<void>(
         proxy: this,
         target: this._target,
-        methodIndex: 6,
+        methodIndex: 8,
         arguments: [v],
         original: (args) =>
             this._target.unbufferedInTransaction((args[0] as int)),
@@ -840,7 +866,7 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
   }) => this.aopInvoker.invokeAsync<void>(
     proxy: this,
     target: this._target,
-    methodIndex: 7,
+    methodIndex: 9,
     arguments: [outer, nested, fail],
     original: (args) => this._target.outerWithNested(
       (args[0] as int),
@@ -854,7 +880,7 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
   _i3.Future<void> outerThenFails(int v) => this.aopInvoker.invokeAsync<void>(
     proxy: this,
     target: this._target,
-    methodIndex: 8,
+    methodIndex: 10,
     arguments: [v],
     original: (args) => this._target.outerThenFails((args[0] as int)),
   );
@@ -865,7 +891,7 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
       this.aopInvoker.invokeAsync<void>(
         proxy: this,
         target: this._target,
-        methodIndex: 9,
+        methodIndex: 11,
         arguments: [v],
         original: (args) => this._target.outerWithRequiresNew((args[0] as int)),
       );
@@ -907,6 +933,9 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
   int get doubled => this._target.doubled;
 
   @override
+  int get attempts => this._target.attempts;
+
+  @override
   set value(int value) {
     this._target.value = value;
   }
@@ -934,6 +963,11 @@ class _$ShelfProxy with _i1.AdvisedWrapper implements _i5.Shelf {
   @override
   set doubledRuns(int value) {
     this._target.doubledRuns = value;
+  }
+
+  @override
+  set attempts(int value) {
+    this._target.attempts = value;
   }
 }
 
@@ -2257,6 +2291,15 @@ class _$ShelfLazy implements _i5.Shelf {
   _i3.Future<void> fails(int v) => this._resolve().fails(v);
 
   @override
+  _i3.Future<void> retried(int v) => this._resolve().retried(v);
+
+  @override
+  _i3.Future<void> publishesThenFails(
+    _i1.ApplicationEventPublisher publisher,
+    int v,
+  ) => this._resolve().publishesThenFails(publisher, v);
+
+  @override
   _i3.Future<List<int>> readsOwn(int v, _i3.Future<void> gate) =>
       this._resolve().readsOwn(v, gate);
 
@@ -2319,6 +2362,9 @@ class _$ShelfLazy implements _i5.Shelf {
   int get doubled => this._resolve().doubled;
 
   @override
+  int get attempts => this._resolve().attempts;
+
+  @override
   set value(int value) {
     this._resolve().value = value;
   }
@@ -2346,6 +2392,11 @@ class _$ShelfLazy implements _i5.Shelf {
   @override
   set doubledRuns(int value) {
     this._resolve().doubledRuns = value;
+  }
+
+  @override
+  set attempts(int value) {
+    this._resolve().attempts = value;
   }
 }
 

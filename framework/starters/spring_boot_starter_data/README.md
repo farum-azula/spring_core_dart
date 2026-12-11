@@ -958,7 +958,11 @@ class Checkout {
 
 The transaction lives in a `Zone`: it follows `await`, and work started
 in it without `await` that outlives it fails instead of running outside
-it.
+it. A task handed to a `TaskExecutor` that runs it later (an `@Async`
+listener of an event the transaction published) does not see it, as a
+task on another thread in Spring does not: its repository calls and
+`@Transactional` methods open a transaction of their own, which commits
+or rolls back on its own.
 
 With `@Retryable` on the same method (`spring.resilience.enabled: true`)
 each attempt is a new transaction: the retry runs outside it. A call that

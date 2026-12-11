@@ -12,7 +12,10 @@ import 'package:spring_core_dart/src/core/log.dart';
 /// `@Async` on; the scheduling starter declares one. Dart has no threads
 /// here: an asynchronous executor runs the task in a later event-loop turn
 /// of the same isolate ([SimpleAsyncTaskExecutor]). Implement it to run
-/// tasks elsewhere, for example in another isolate.
+/// tasks elsewhere, for example in another isolate. An executor that runs a
+/// task later in the same isolate runs it through
+/// [CallBoundZoneValues.runDetached], so that the task does not take part
+/// in the transaction of the call that handed it over.
 ///
 /// ```dart
 /// final TaskExecutor executor = SimpleAsyncTaskExecutor();
@@ -115,18 +118,22 @@ final class SimpleAsyncTaskExecutor implements TaskExecutor {
   @override
   void execute(FutureOr<void> Function() task) {
     _active++;
-    Timer.run(() async {
-      try {
-        await task();
-      } on Object catch (error, stackTrace) {
-        _failed(error, stackTrace);
-      } finally {
-        if (--_active == 0) {
-          _idle?.complete();
-          _idle = null;
+    // Away from the call that hands the task over, as Spring's thread per
+    // task is: none of its transaction.
+    CallBoundZoneValues.runDetached(
+      () => Timer.run(() async {
+        try {
+          await task();
+        } on Object catch (error, stackTrace) {
+          _failed(error, stackTrace);
+        } finally {
+          if (--_active == 0) {
+            _idle?.complete();
+            _idle = null;
+          }
         }
-      }
-    });
+      }),
+    );
   }
 
   void _failed(Object error, StackTrace stackTrace) {
@@ -144,3 +151,41 @@ final class SimpleAsyncTaskExecutor implements TaskExecutor {
 }
 
 const _log = SpringLog('spring_core_dart.context.task');
+
+/// The zone values that belong to the call that runs now, which a task run
+/// later in the same isolate does not see: Spring keeps such state in
+/// thread-locals, which a task on another thread does not see.
+///
+/// The data starter registers the key of its current transaction: an
+/// `@Async` listener of an event published inside a transaction runs
+/// outside it, opening a transaction of its own if it needs one, where it
+/// would otherwise take part in the publisher's transaction while that
+/// one runs, and fail once it has ended.
+/// [SimpleAsyncTaskExecutor] runs its tasks through [runDetached]; so does
+/// an executor of your own that runs tasks later in the same isolate.
+///
+/// ```dart
+/// final class LaterExecutor implements TaskExecutor {
+///   @override
+///   void execute(FutureOr<void> Function() task) =>
+///       CallBoundZoneValues.runDetached(() => Timer.run(task));
+/// }
+/// ```
+///
+/// Spring (Java): the thread-locals of `TransactionSynchronizationManager`.
+abstract final class CallBoundZoneValues {
+  static final Set<Object> _keys = {};
+
+  /// Registers [key], a key of zone values that belong to the call that
+  /// runs now, and returns it.
+  static Object register(Object key) {
+    _keys.add(key);
+    return key;
+  }
+
+  /// Runs [body] in a zone where the registered zone values are `null`:
+  /// what it starts there (a `Timer`, a microtask) runs without them.
+  static R runDetached<R>(R Function() body) => _keys.isEmpty
+      ? body()
+      : runZoned(body, zoneValues: {for (final key in _keys) key: null});
+}

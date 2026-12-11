@@ -37,18 +37,18 @@ import 'package:spring_boot_starter_flutter_signals/spring_boot_starter_flutter_
 import 'package:spring_boot_starter_flutter_signals/src/annotations.dart'
     as _i9;
 import 'package:spring_boot_starter_flutter_signals/src/signal_buffer.dart'
-    as _i23;
+    as _i20;
 import 'package:spring_boot_starter_flutter_signals/src/signal_errors.dart'
-    as _i21;
-import 'package:spring_boot_starter_flutter_signals/src/signal_queue.dart'
     as _i22;
+import 'package:spring_boot_starter_flutter_signals/src/signal_queue.dart'
+    as _i23;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
     as _i29;
 import 'package:spring_boot_starter_logging/src/properties/logging_properties.dart'
     as _i7;
 import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart'
     as _i30;
-import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i20;
+import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i21;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 import 'package:spring_security_core/spring_auto_configuration.dart' as _i31;
 import 'package:spring_security_core/src/method/annotations.dart' as _i18;
@@ -1545,6 +1545,28 @@ _i1.BeanModule get $application => _i1.BeanModule(
             annotationTypes: [r'Transactional'],
           ),
           _i1.MethodSignature.of(
+            r'retried',
+            _$target48,
+            returnType: r'Future',
+            parameterTypes: [r'int'],
+            parameterNames: [r'v'],
+            annotations: [
+              _i1.Retryable(delay: Duration.zero),
+              _i20.SignalBuffer(),
+              _i17.Transactional(),
+            ],
+            annotationTypes: [r'Retryable', r'SignalBuffer', r'Transactional'],
+          ),
+          _i1.MethodSignature.of(
+            r'publishesThenFails',
+            _$target48,
+            returnType: r'Future',
+            parameterTypes: [r'ApplicationEventPublisher', r'int'],
+            parameterNames: [r'publisher', r'v'],
+            annotations: [_i17.Transactional()],
+            annotationTypes: [r'Transactional'],
+          ),
+          _i1.MethodSignature.of(
             r'readsOwn',
             _$target48,
             returnType: r'Future',
@@ -2075,7 +2097,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           r'tick',
           isVoid: true,
           invoke: _$invoke72,
-          annotations: [_i20.Scheduled(fixedRate: Duration(milliseconds: 5))],
+          annotations: [_i21.Scheduled(fixedRate: Duration(milliseconds: 5))],
         ),
       ],
       annotations: const [_i1.Service()],
@@ -2085,7 +2107,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             r'tick',
             _$target73,
             returnType: r'void',
-            annotations: [_i20.Scheduled(fixedRate: Duration(milliseconds: 5))],
+            annotations: [_i21.Scheduled(fixedRate: Duration(milliseconds: 5))],
             annotationTypes: [r'Scheduled'],
           ),
         ],
@@ -2388,7 +2410,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'package:signals_checks/matrix.dart#SignalErrors',
       types: const [
         _i5.SignalErrors,
-        _i1.TypedErrorHandler<_i21.SignalExecutionException>,
+        _i1.TypedErrorHandler<_i22.SignalExecutionException>,
         _i1.TypedErrorHandler<Object>,
       ],
       create: (r) => _i5.SignalErrors(),
@@ -2634,7 +2656,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
     _i1.BeanDefinition<void Function() Function(void Function())>(
       name: r'delayedSchedule',
       source: r'package:signals_checks/matrix.dart#Schedules.delayedSchedule',
-      types: const [_i22.SignalFlushSchedule, Function],
+      types: const [_i23.SignalFlushSchedule, Function],
       factoryBeanName: r'schedules',
       factoryMethodName: r'delayedSchedule',
       qualifiers: const {r'delayed'},
@@ -2723,7 +2745,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           isVoid: true,
           invoke: _$invoke101,
           annotations: [
-            _i23.SignalBuffer(),
+            _i20.SignalBuffer(),
             _i18.PreAuthorize("hasRole('ADMIN')"),
           ],
         ),
@@ -2733,7 +2755,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           isFuture: true,
           invoke: _$invoke102,
           annotations: [
-            _i23.SignalBuffer(),
+            _i20.SignalBuffer(),
             _i18.PostFilter(r'filterObject.owner == authentication.name'),
           ],
         ),
@@ -2743,7 +2765,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           isFuture: true,
           invoke: _$invoke103,
           annotations: [
-            _i23.SignalBuffer(),
+            _i20.SignalBuffer(),
             _i18.PostAuthorize(r'returnObject.owner == authentication.name'),
           ],
         ),
@@ -2753,7 +2775,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           isFuture: true,
           invoke: _$invoke104,
           annotations: [
-            _i23.SignalBuffer(),
+            _i20.SignalBuffer(),
             _i18.PreAuthorize(r'isAuthenticated()'),
             _i19.Cacheable(r'cartLoads'),
           ],
@@ -2764,8 +2786,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
           isVoid: true,
           invoke: _$invoke105,
           annotations: [
-            _i23.SignalBuffer(),
-            _i20.Scheduled(fixedRate: Duration(milliseconds: 5)),
+            _i20.SignalBuffer(),
+            _i21.Scheduled(fixedRate: Duration(milliseconds: 5)),
           ],
         ),
       ],
@@ -2778,7 +2800,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int', r'Future'],
             parameterNames: [r'value', r'gate'],
-            annotations: [_i23.SignalBuffer()],
+            annotations: [_i20.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
@@ -2787,7 +2809,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'value'],
-            annotations: [_i23.SignalBuffer()],
+            annotations: [_i20.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
@@ -2796,7 +2818,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'value'],
-            annotations: [_i23.SignalBuffer()],
+            annotations: [_i20.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
@@ -2805,7 +2827,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'value'],
-            annotations: [_i23.SignalBuffer()],
+            annotations: [_i20.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
@@ -2814,7 +2836,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'Future'],
             parameterNames: [r'gate'],
-            annotations: [_i23.SignalBuffer(false)],
+            annotations: [_i20.SignalBuffer(false)],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
@@ -2823,14 +2845,14 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'Future'],
             parameterNames: [r'gate'],
-            annotations: [_i23.SignalBuffer()],
+            annotations: [_i20.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
             r'leavesWork',
             _$target106,
             returnType: r'Future',
-            annotations: [_i23.SignalBuffer()],
+            annotations: [_i20.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
           _i1.MethodSignature.of(
@@ -2839,7 +2861,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int', r'bool'],
             parameterNames: [r'value', r'fail'],
-            annotations: [_i23.SignalBuffer(), _i17.Transactional()],
+            annotations: [_i20.SignalBuffer(), _i17.Transactional()],
             annotationTypes: [r'SignalBuffer', r'Transactional'],
           ),
           _i1.MethodSignature.of(
@@ -2849,7 +2871,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             parameterTypes: [r'int'],
             parameterNames: [r'value'],
             annotations: [
-              _i23.SignalBuffer(),
+              _i20.SignalBuffer(),
               _i18.PreAuthorize("hasRole('ADMIN')"),
             ],
             annotationTypes: [r'SignalBuffer', r'PreAuthorize'],
@@ -2867,7 +2889,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _$target106,
             returnType: r'Future',
             annotations: [
-              _i23.SignalBuffer(),
+              _i20.SignalBuffer(),
               _i18.PostFilter(r'filterObject.owner == authentication.name'),
             ],
             annotationTypes: [r'SignalBuffer', r'PostFilter'],
@@ -2885,7 +2907,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _$target106,
             returnType: r'Future',
             annotations: [
-              _i23.SignalBuffer(),
+              _i20.SignalBuffer(),
               _i18.PostAuthorize(r'returnObject.owner == authentication.name'),
             ],
             annotationTypes: [r'SignalBuffer', r'PostAuthorize'],
@@ -2903,7 +2925,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _$target106,
             returnType: r'Future',
             annotations: [
-              _i23.SignalBuffer(),
+              _i20.SignalBuffer(),
               _i18.PreAuthorize(r'isAuthenticated()'),
               _i19.Cacheable(r'cartLoads'),
             ],
@@ -2929,8 +2951,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _$target106,
             returnType: r'Future',
             annotations: [
-              _i23.SignalBuffer(),
-              _i20.Scheduled(fixedRate: Duration(milliseconds: 5)),
+              _i20.SignalBuffer(),
+              _i21.Scheduled(fixedRate: Duration(milliseconds: 5)),
             ],
             annotationTypes: [r'SignalBuffer', r'Scheduled'],
           ),
@@ -2940,7 +2962,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'CartEvent'],
             parameterNames: [r'event'],
-            annotations: [_i23.SignalBuffer()],
+            annotations: [_i20.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
         ],
@@ -2962,7 +2984,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             returnType: r'Future',
             parameterTypes: [r'int', r'Future'],
             parameterNames: [r'v', r'gate'],
-            annotations: [_i23.SignalBuffer()],
+            annotations: [_i20.SignalBuffer()],
             annotationTypes: [r'SignalBuffer'],
           ),
         ],
@@ -3038,7 +3060,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
   ],
   resources: const {
     r'application.yml': _i1.EmbeddedResource.text(
-      'spring:\n  main:\n    banner-mode: off\n  flutter:\n    signals:\n      allow-advice: true\n      queues:\n        manual:\n          flush: interval\n          interval: 1h\n        small:\n          flush: interval\n          interval: 1h\n          capacity: 1\n        oldest:\n          flush: interval\n          interval: 1h\n          capacity: 1\n          on-overflow: drop-oldest\n        newest:\n          flush: interval\n          interval: 1h\n          capacity: 1\n          on-overflow: drop-newest\n        immediate:\n          flush: immediate\n        frames:\n          flush: frame\n        ticking:\n          flush: interval\n          interval: 5ms\nlogging:\n  level:\n    root: error\n',
+      'spring:\n  main:\n    banner-mode: off\n  # @Retryable.\n  resilience:\n    enabled: true\n  flutter:\n    signals:\n      allow-advice: true\n      queues:\n        manual:\n          flush: interval\n          interval: 1h\n        small:\n          flush: interval\n          interval: 1h\n          capacity: 1\n        oldest:\n          flush: interval\n          interval: 1h\n          capacity: 1\n          on-overflow: drop-oldest\n        newest:\n          flush: interval\n          interval: 1h\n          capacity: 1\n          on-overflow: drop-newest\n        immediate:\n          flush: immediate\n        frames:\n          flush: frame\n        ticking:\n          flush: interval\n          interval: 5ms\nlogging:\n  level:\n    root: error\n',
     ),
   },
   aopProxies: {
@@ -3220,9 +3242,11 @@ _i10.SpringApplication get springApplication => _i10.SpringApplication(
   [$application],
   autoConfigurations: [
     _i28.springBootAutoConfiguration,
+    _i28.springBootResilienceAutoConfiguration,
     _i11.springBootStarterCacheAutoConfiguration,
     _i11.springBootStarterCacheTransactionAwareAutoConfiguration,
     _i12.springBootStarterDataAutoConfiguration,
+    _i12.springBootStarterDataResilienceAutoConfiguration,
     _i13.springBootStarterFlutterAutoConfiguration,
     _i14.springBootStarterFlutterNavigationAutoConfiguration,
     _i15.springBootStarterFlutterSignalsAutoConfiguration,

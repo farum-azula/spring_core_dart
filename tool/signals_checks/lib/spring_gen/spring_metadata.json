@@ -50,7 +50,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 633,
+      "line": 662,
       "injects": [
         {
           "parameter": "jdbc",
@@ -134,7 +134,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 392,
+      "line": 421,
       "injects": [],
       "members": [
         {
@@ -186,7 +186,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 561,
+      "line": 590,
       "injects": [],
       "members": [
         {
@@ -208,7 +208,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 336,
+      "line": 365,
       "injects": [],
       "members": [
         {
@@ -262,7 +262,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 785,
+      "line": 814,
       "injects": [
         {
           "parameter": "jdbc",
@@ -430,7 +430,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 268,
+      "line": 297,
       "injects": [
         {
           "parameter": "jdbc",
@@ -516,7 +516,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 547,
+      "line": 576,
       "injects": [],
       "members": [
         {
@@ -538,7 +538,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 768,
+      "line": 797,
       "injects": [],
       "members": [
         {
@@ -575,7 +575,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 750,
+      "line": 779,
       "injects": [
         {
           "parameter": "log",
@@ -606,7 +606,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 533,
+      "line": 562,
       "injects": [],
       "members": [
         {
@@ -628,7 +628,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 950,
+      "line": 979,
       "injects": [
         {
           "parameter": "guarded",
@@ -727,7 +727,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 578,
+      "line": 607,
       "injects": [],
       "members": [
         {
@@ -776,7 +776,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 606,
+      "line": 635,
       "injects": [],
       "members": [
         {
@@ -804,7 +804,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 540,
+      "line": 569,
       "injects": [],
       "members": [
         {
@@ -826,7 +826,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 696,
+      "line": 725,
       "injects": [
         {
           "parameter": "jdbc",
@@ -888,7 +888,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 181,
+      "line": 210,
       "injects": [],
       "members": [
         {
@@ -996,7 +996,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 228,
+      "line": 257,
       "injects": [
         {
           "parameter": "guarded",
@@ -1054,7 +1054,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 254,
+      "line": 283,
       "injects": [
         {
           "parameter": "guarded",
@@ -1098,7 +1098,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 380,
+      "line": 409,
       "injects": [
         {
           "parameter": "outer",
@@ -1310,7 +1310,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 437,
+      "line": 466,
       "injects": [],
       "members": [
         {
@@ -1412,7 +1412,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 367,
+      "line": 396,
       "injects": [],
       "members": [
         {
@@ -1442,7 +1442,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 968,
+      "line": 997,
       "injects": [
         {
           "parameter": "guarded",
@@ -1709,7 +1709,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 526,
+      "line": 555,
       "injects": [],
       "members": [
         {
@@ -1731,7 +1731,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 554,
+      "line": 583,
       "injects": [],
       "members": [
         {
@@ -1753,7 +1753,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 689,
+      "line": 718,
       "injects": [],
       "members": [
         {
@@ -1808,7 +1808,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 738,
+      "line": 767,
       "injects": [],
       "members": [
         {
@@ -1840,7 +1840,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 747,
+      "line": 776,
       "injects": [],
       "members": [
         {
@@ -1865,7 +1865,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 919,
+      "line": 948,
       "injects": [],
       "members": [
         {
@@ -1901,7 +1901,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 414,
+      "line": 443,
       "injects": [
         {
           "parameter": "self",
@@ -2189,6 +2189,11 @@
           ]
         },
         {
+          "name": "attempts",
+          "kind": "field",
+          "type": "int"
+        },
+        {
           "name": "commits",
           "kind": "method",
           "type": "Future<void>",
@@ -2272,6 +2277,15 @@
           ]
         },
         {
+          "name": "publishesThenFails",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "ApplicationEventPublisher publisher",
+            "int v"
+          ]
+        },
+        {
           "name": "readOnlyWrites",
           "kind": "method",
           "type": "Future<void>",
@@ -2286,6 +2300,14 @@
           "parameters": [
             "int v",
             "Future<void> gate"
+          ]
+        },
+        {
+          "name": "retried",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "int v"
           ]
         },
         {
@@ -2332,7 +2354,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 152,
+      "line": 181,
       "injects": [
         {
           "parameter": "shelf",
@@ -2377,7 +2399,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 171,
+      "line": 200,
       "injects": [
         {
           "parameter": "shelf",
@@ -2418,7 +2440,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 616,
+      "line": 645,
       "injects": [],
       "members": [
         {
@@ -2455,7 +2477,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 569,
+      "line": 598,
       "injects": [],
       "members": [
         {
@@ -2823,7 +2845,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:signals_checks/matrix.dart",
-      "line": 488,
+      "line": 517,
       "injects": [],
       "members": [
         {
@@ -2903,10 +2925,12 @@
   "profiles": [],
   "autoConfigurations": [
     "springBootAutoConfiguration",
+    "springBootResilienceAutoConfiguration",
     "springBootStarterCacheAutoConfiguration",
     "springBootStarterCacheStartupChecksAutoConfiguration",
     "springBootStarterCacheTransactionAwareAutoConfiguration",
     "springBootStarterDataAutoConfiguration",
+    "springBootStarterDataResilienceAutoConfiguration",
     "springBootStarterDataSqlLoggingAutoConfiguration",
     "springBootStarterDataStartupChecksAutoConfiguration",
     "springBootStarterFlutterAutoConfiguration",

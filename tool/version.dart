@@ -87,6 +87,7 @@ const dependents = [
   'tool/edge_checks',
   'tool/signals_checks',
   'tool/telegram_security_checks',
+  'tool/combination_checks',
 ];
 
 const _versionFile = 'framework/core/spring_boot_dart/lib/src/version.dart';

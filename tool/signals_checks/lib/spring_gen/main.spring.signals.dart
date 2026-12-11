@@ -742,6 +742,10 @@ class _$ShelfSignals extends _i5.Shelf implements _i8.SignalBeanHolder {
   List<String> get signalQueues => const [];
 
   @override
+  _i3.Future<void> retried(int v) =>
+      signalBean.buffered(() => super.retried(v));
+
+  @override
   int get value => (_valueSignal.read() as int);
 
   @override

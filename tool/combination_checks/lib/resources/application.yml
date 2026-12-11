@@ -1,0 +1,13 @@
+spring:
+  main:
+    banner-mode: off
+  # The table of the entity, built from it.
+  data:
+    jdbc:
+      schema: create
+  # @Retryable.
+  resilience:
+    enabled: true
+logging:
+  level:
+    root: error

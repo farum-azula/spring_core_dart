@@ -54,6 +54,24 @@ void main() {
       expect(await shelf.stored(), 0);
     });
 
+    test('@Retryable: the failed attempt publishes nothing, the retry '
+        'publishes once after its commit', () async {
+      await shelf.retried(5);
+      await told();
+      expect(shelf.attempts, 2);
+      expect(watcher.seen, ['5/5']);
+      expect(await shelf.stored(), 5);
+    });
+
+    test('an @Async listener of an event it published is not part of it: '
+        'its write is told though the transaction rolls back', () async {
+      final busy = app.getBean<Busy>();
+      await expectLater(shelf.publishesThenFails(app, 7), throwsStateError);
+      await told();
+      expect(busy.later, 7);
+      expect(watcher.seen, isEmpty);
+    });
+
     test('read-your-writes in its zone, the old value outside', () async {
       final gate = Completer<void>();
       final running = shelf.readsOwn(3, gate.future);

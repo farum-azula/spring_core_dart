@@ -302,13 +302,16 @@ const allowedPackages = {
     "the same glue into its tests' application); its runtime never "
     'depends on it. And a dependency of debug_tour (example/debug_tour, '
     'not published): its notes are on SQLite, as an application on SQLite '
-    'lists the driver itself.',
+    'lists the driver itself. And a dependency of combination_checks '
+    '(tool/combination_checks, not published): its transactions and '
+    'cached queries run on SQLite.',
     onlyIn: {
       'spring_boot_starter_data',
       'spring_boot_starter_ai',
       'spring_core_dart_workspace',
       'load_bench',
       'debug_tour',
+      'combination_checks',
     },
   ),
   'very_good_analysis': AllowedPackage(

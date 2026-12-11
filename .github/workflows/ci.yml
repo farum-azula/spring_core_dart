@@ -234,7 +234,7 @@ jobs:
       matrix:
         include:
           - part: server guide and core
-            directories: example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function tool/load_bench tool/edge_checks tool/telegram_security_checks framework/core/spring_core_dart framework/core/spring_boot_dart
+            directories: example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function tool/load_bench tool/edge_checks tool/telegram_security_checks tool/combination_checks framework/core/spring_core_dart framework/core/spring_boot_dart
           - part: starters
             directories: framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/core/spring_search_dart framework/starters/spring_boot_starter_telegram
     steps:
