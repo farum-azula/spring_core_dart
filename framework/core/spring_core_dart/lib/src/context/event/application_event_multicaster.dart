@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:spring_core_dart/src/context/background_work_tracker.dart';
 import 'package:spring_core_dart/src/context/event/application_listener.dart';
 import 'package:spring_core_dart/src/context/task_executor.dart';
 import 'package:spring_core_dart/src/core/order.dart';
@@ -115,6 +118,14 @@ class SimpleApplicationEventMulticaster implements ApplicationEventMulticaster {
   /// methods here.
   void Function(Object error, StackTrace stackTrace)? errorHandler;
 
+  /// Takes the `Future` a listener returns (an `ApplicationListener` whose
+  /// `onApplicationEvent` is `async`), so that what it does after its first
+  /// `await` is not lost to a platform that stops once the publishing call
+  /// ended; the context sets it, when it is `null`, to its
+  /// [BackgroundWorkTracker] bean. Without one the `Future` is left alone,
+  /// as before.
+  BackgroundWorkTracker? workTracker;
+
   final _listeners = <GenericApplicationListener>[];
 
   @override
@@ -165,13 +176,26 @@ class SimpleApplicationEventMulticaster implements ApplicationEventMulticaster {
   void invokeListener(GenericApplicationListener listener, Object event) {
     final handler = errorHandler;
     if (handler == null) {
-      listener.onApplicationEvent(event);
+      _track(listener.onApplicationEvent(event));
       return;
     }
     try {
-      listener.onApplicationEvent(event);
+      _track(listener.onApplicationEvent(event));
     } on Object catch (error, stackTrace) {
       handler(error, stackTrace);
+    }
+  }
+
+  // A listener declared `void` may return a Future (an async method).
+  void _track(void result) {
+    final value = result as Object?;
+    if (value case final Future<Object?> work) {
+      final done = work.then<void>((_) {});
+      if (workTracker case final tracker?) {
+        tracker.track(done);
+      } else {
+        unawaited(done);
+      }
     }
   }
 }

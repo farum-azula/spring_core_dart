@@ -12,8 +12,10 @@ export 'src/cloudflare/cloudflare.dart';
 export 'src/config/edge_properties.dart';
 export 'src/edge_auto_configuration.dart'
     show OnD1RateLimitDatabase, OnSupabaseFunction;
+export 'src/edge_background_work_tracker.dart';
 export 'src/edge_runtime.dart';
 export 'src/edge_scheduled.dart';
+export 'src/edge_task_executor.dart';
 export 'src/edge_warnings.dart';
 export 'src/fetch/fetch_application.dart';
 export 'src/fetch/fetch_exchange.dart';

@@ -13,6 +13,7 @@ import 'package:spring_core_dart/src/beans/post_processors.dart';
 import 'package:spring_core_dart/src/beans/scope.dart';
 import 'package:spring_core_dart/src/context/annotations.dart'
     show Async, Configuration;
+import 'package:spring_core_dart/src/context/background_work_tracker.dart';
 import 'package:spring_core_dart/src/context/bean_module.dart';
 import 'package:spring_core_dart/src/context/bean_registrar.dart';
 import 'package:spring_core_dart/src/context/condition.dart';
@@ -665,6 +666,7 @@ class AnnotationConfigApplicationContext
   MessageSource? _messageSource;
   LifecycleProcessor? _lifecycleProcessor;
   TaskExecutor? _defaultAsyncExecutor;
+  BackgroundWorkTracker? _workTracker;
   void Function()? _stopShutdownHook;
   _State _state = _State.created;
 
@@ -921,6 +923,10 @@ class AnnotationConfigApplicationContext
     _registerBeanPostProcessors();
     _initMessageSource();
     _initEventMulticaster();
+    if (_multicaster case final SimpleApplicationEventMulticaster simple
+        when simple.workTracker == null) {
+      simple.workTracker = _ContextWorkTracker(this);
+    }
     onRefresh();
     _registerListeners();
     _factory.validateBeanGraph();
@@ -1998,6 +2004,23 @@ class AnnotationConfigApplicationContext
     _parent?.publishEvent(event);
   }
 
+  // The BackgroundWorkTracker bean (the only or primary one), else the
+  // work is left alone. Kept once the context is active: the beans are
+  // all there then.
+  BackgroundWorkTracker get _tracker {
+    if (_workTracker case final known?) {
+      return known;
+    }
+    final found = _factory.containsBeanOfType(BackgroundWorkTracker)
+        ? _factory.getBeanProvider<BackgroundWorkTracker>().getIfUnique()
+        : null;
+    final tracker = found ?? const UnawaitedWorkTracker();
+    if (isActive) {
+      _workTracker = tracker;
+    }
+    return tracker;
+  }
+
   // The error of an asynchronous `@EventListener` result: the
   // multicaster's error handler when it has one, else logged (Spring's
   // handleAsyncError).
@@ -2274,7 +2297,7 @@ final class _BeanMethodListener implements GenericApplicationListener, Ordered {
     if (result is Future<Object?>) {
       // Like Spring's CompletionStage handling: the value is published
       // when it arrives, a failure goes to the error handler.
-      unawaited(
+      _context._tracker.track(
         result.then(_publishResult, onError: _context._asyncListenerFailed),
       );
       return;
@@ -2713,3 +2736,15 @@ final class _ConditionContext
 }
 
 const _log = SpringLog('spring_core_dart.context');
+
+// What a SimpleApplicationEventMulticaster of the context passes the
+// Futures its listeners return to: the context's tracker, found when the
+// first one comes.
+final class _ContextWorkTracker implements BackgroundWorkTracker {
+  _ContextWorkTracker(this._context);
+
+  final AnnotationConfigApplicationContext _context;
+
+  @override
+  void track(Future<void> work) => _context._tracker.track(work);
+}

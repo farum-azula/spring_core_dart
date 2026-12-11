@@ -57,19 +57,29 @@ final class EdgeRuntime {
   /// thrown. Outside a request, and on a server, [work] runs as any
   /// `Future` does.
   void waitUntil(Future<void> work) {
-    final guarded = work.catchError((Object error, StackTrace stackTrace) {
+    final guarded = failureLogged(work);
+    if (currentWaitUntil() case final platformWaitUntil?) {
+      platformWaitUntil(guarded);
+    } else {
+      unawaited(guarded);
+    }
+  }
+}
+
+/// [work] whose failure is logged instead of thrown.
+Future<void> failureLogged(Future<void> work) =>
+    work.catchError((Object error, StackTrace stackTrace) {
       _log.error(
         'Work after the response failed',
         error: error,
         stackTrace: stackTrace,
       );
     });
-    final context =
-        RequestContextHolder.currentRequest?.attributes[fetchContextAttribute];
-    if (context case FetchContext(:final waitUntil?)) {
-      waitUntil(guarded);
-    } else {
-      unawaited(guarded);
-    }
-  }
+
+/// The platform's `waitUntil` of the request the calling code is in, `null`
+/// outside a request and where the platform has none.
+void Function(Future<void> work)? currentWaitUntil() {
+  final context =
+      RequestContextHolder.currentRequest?.attributes[fetchContextAttribute];
+  return context is FetchContext ? context.waitUntil : null;
 }

@@ -933,6 +933,25 @@ const Map<String, String> _$dartDefines = {
     'SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY': String.fromEnvironment(
       'SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY',
     ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_ENABLED'))
+    'SPRING_TASK_SCHEDULING_ENABLED': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_ISOLATES'))
+    'SPRING_TASK_SCHEDULING_ISOLATES': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_ISOLATES',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATION'))
+    'SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATION': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATION',
+    ),
+  if (bool.hasEnvironment(
+    'SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATIONPERIOD',
+  ))
+    'SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATIONPERIOD':
+        String.fromEnvironment(
+          'SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATIONPERIOD',
+        ),
   if (bool.hasEnvironment('SPRING_TEST_WEBENVIRONMENT'))
     'SPRING_TEST_WEBENVIRONMENT': String.fromEnvironment(
       'SPRING_TEST_WEBENVIRONMENT',
@@ -2048,6 +2067,25 @@ const Map<String, String> _$dartDefines = {
     'spring.task.execution.isolates.queue-capacity': String.fromEnvironment(
       'spring.task.execution.isolates.queue-capacity',
     ),
+  if (bool.hasEnvironment('spring.task.scheduling.enabled'))
+    'spring.task.scheduling.enabled': String.fromEnvironment(
+      'spring.task.scheduling.enabled',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.isolates'))
+    'spring.task.scheduling.isolates': String.fromEnvironment(
+      'spring.task.scheduling.isolates',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.shutdown.await-termination'))
+    'spring.task.scheduling.shutdown.await-termination': String.fromEnvironment(
+      'spring.task.scheduling.shutdown.await-termination',
+    ),
+  if (bool.hasEnvironment(
+    'spring.task.scheduling.shutdown.await-termination-period',
+  ))
+    'spring.task.scheduling.shutdown.await-termination-period':
+        String.fromEnvironment(
+          'spring.task.scheduling.shutdown.await-termination-period',
+        ),
   if (bool.hasEnvironment('spring.test.web-environment'))
     'spring.test.web-environment': String.fromEnvironment(
       'spring.test.web-environment',

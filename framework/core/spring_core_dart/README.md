@@ -1256,6 +1256,39 @@ As in Spring, a listener's `condition` runs inside the multicaster's error
 handling (on the executor when there is one), so a failing condition
 reaches the `errorHandler`.
 
+#### Work that outlives the publishing call
+
+A listener that is `async` returns at its first `await`; the rest of it
+runs after `publishEvent` returned, and nobody waits for it. That is
+harmless in a server, but a platform that stops the process once its work
+seems done (a function that answered its request) can cut it off. The
+`Future` an `@EventListener` method or an `ApplicationListener` returns
+goes to the `BackgroundWorkTracker` bean (the only or `@Primary` one),
+asked while the work starts, in the code that published the event. Without
+such a bean the work is left alone (`UnawaitedWorkTracker`), as always.
+`SimpleApplicationEventMulticaster.workTracker` does the same for a
+multicaster of your own; the context fills it in when it is `null`. The
+edge starter declares a tracker that hands the work to the platform's
+`waitUntil`.
+
+```dart
+final class Keepalive implements BackgroundWorkTracker {
+  final pending = <Future<void>>[];
+
+  @override
+  void track(Future<void> work) => pending.add(work);
+}
+
+@Component()
+class Cleanup {
+  // Its work after the first await is tracked, not forgotten.
+  @EventListener()
+  Future<void> onIssued(SomethingIssued event) async {
+    await remove(event);
+  }
+}
+```
+
 ### Messages, resources, conversion
 
 #### Messages

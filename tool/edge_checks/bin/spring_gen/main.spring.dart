@@ -744,6 +744,7 @@ _i5.SpringApplication get springApplication => _i5.SpringApplication(
         const _i5.AutoConfigurationModule(
           before: [
             r'springBootStarterWebAutoConfiguration',
+            r'springBootStarterSchedulingAutoConfiguration',
             r'springBootStarterSupabaseDataAutoConfiguration',
             r'springBootStarterSupabaseAutoConfiguration',
             r'springBootStarterSupabaseServerAutoConfiguration',

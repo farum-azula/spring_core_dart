@@ -291,6 +291,60 @@ server, and on Deno Deploy, the work just runs. `EdgeRuntime.platform` is
 `supabase`, `cloudflare`, `aws`, `deno`, `netlify`, `vercel`, or `null`
 on a server.
 
+### Listeners and `@Async` in a function
+
+An event listener that is `async`, with or without `@Async`, goes on after
+`publishEvent` returned, which in a function can be after the response
+went out. In a function the starter keeps the instance until it ends: the
+executor of `@Async` listeners (`applicationTaskExecutor`, an
+`EdgeTaskExecutor`) and the tracker of the `Future` a listener returns
+(`edgeBackgroundWorkTracker`) hand the work to `waitUntil` of the request
+that published the event, and a failure is logged. Outside a request the
+work just runs. Declaring your own `TaskExecutor` or
+`BackgroundWorkTracker` bean replaces them; without
+`spring.edge.runtime` the scheduling starter's executor is used as ever.
+
+```dart
+@Component()
+class Cleanup {
+  // After the response; the instance is kept until it ends.
+  @EventListener()
+  @Async()
+  Future<void> onIssued(SomethingIssued event) async {
+    await remove(event);
+  }
+
+  // The same without @Async: the rest of the method runs after
+  // publishEvent returned, and is kept just as well.
+  @EventListener()
+  Future<void> onRevoked(SomethingRevoked event) async {
+    await remove(event);
+  }
+
+  Future<void> remove(Object event) async {}
+}
+
+@RestController()
+class IssueController {
+  IssueController(this.events);
+  final ApplicationEventPublisher events;
+
+  @PostMapping('/issue')
+  String issue() {
+    events.publishEvent(const SomethingIssued());
+    return 'accepted';
+  }
+}
+
+final class SomethingIssued {
+  const SomethingIssued();
+}
+
+final class SomethingRevoked {
+  const SomethingRevoked();
+}
+```
+
 ### Work by a schedule
 
 A timer does not outlive a request, so `@Scheduled` methods do not run

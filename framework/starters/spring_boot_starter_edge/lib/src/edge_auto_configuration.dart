@@ -3,7 +3,9 @@ import 'package:spring_boot_starter_edge/src/cloudflare/cloudflare_stub.dart'
     if (dart.library.js_interop) 'package:spring_boot_starter_edge/src/cloudflare/cloudflare_js.dart'
     as cloudflare;
 import 'package:spring_boot_starter_edge/src/config/edge_properties.dart';
+import 'package:spring_boot_starter_edge/src/edge_background_work_tracker.dart';
 import 'package:spring_boot_starter_edge/src/edge_runtime.dart';
+import 'package:spring_boot_starter_edge/src/edge_task_executor.dart';
 import 'package:spring_boot_starter_edge/src/edge_warnings.dart';
 import 'package:spring_boot_starter_edge/src/fetch/fetch_web_server.dart';
 import 'package:spring_boot_starter_edge/src/supabase_anon_key_filter.dart';
@@ -31,6 +33,13 @@ const _cloudflare = ConditionalOnProperty(
 ///   `WebServerFactoryCustomizer` beans, unless the application declares
 ///   a `WebServerFactory`; the web starter's `dart:io` factory then backs
 ///   off.
+/// - `applicationTaskExecutor` (alias `taskExecutor`), an
+///   [EdgeTaskExecutor] that hands the work of `@Async` listeners to
+///   `waitUntil`, unless the application declares a [TaskExecutor]; the
+///   scheduling starter's executor then backs off;
+/// - `edgeBackgroundWorkTracker` ([EdgeBackgroundWorkTracker]), which hands
+///   the `Future` of an `async` `@EventListener` method to `waitUntil`,
+///   unless the application declares a `BackgroundWorkTracker`.
 ///
 /// The warning list of a function is a startup check, in a module of its
 /// own ([edgeStartupChecks]).
@@ -83,6 +92,35 @@ final edgeAutoConfiguration = <BeanDefinition<Object>>[
       }
       return factory;
     },
+  ),
+  BeanDefinition<TaskExecutor>(
+    name: 'applicationTaskExecutor',
+    factoryMethodName: 'applicationTaskExecutor',
+    aliases: const [
+      AnnotationConfigApplicationContext.defaultTaskExecutorBeanName,
+    ],
+    types: const [TaskExecutor, EdgeTaskExecutor],
+    source: _source,
+    conditions: const [
+      ConditionGroup('$_source.applicationTaskExecutor', [
+        _function,
+        ConditionalOnMissingBean(TaskExecutor),
+      ]),
+    ],
+    create: (_) => EdgeTaskExecutor(),
+  ),
+  BeanDefinition<BackgroundWorkTracker>(
+    name: 'edgeBackgroundWorkTracker',
+    factoryMethodName: 'edgeBackgroundWorkTracker',
+    types: const [BackgroundWorkTracker, EdgeBackgroundWorkTracker],
+    source: _source,
+    conditions: const [
+      ConditionGroup('$_source.edgeBackgroundWorkTracker', [
+        _function,
+        ConditionalOnMissingBean(BackgroundWorkTracker),
+      ]),
+    ],
+    create: (_) => const EdgeBackgroundWorkTracker(),
   ),
   BeanDefinition<CloudflareBindings>(
     name: 'cloudflareBindings',

@@ -56,6 +56,37 @@
   "hints": [],
   "beans": [
     {
+      "name": "applicationTaskExecutor",
+      "type": "TaskExecutor",
+      "types": [
+        "TaskExecutor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.edge.runtime')",
+        "@ConditionalOnMissingBean(TaskExecutor)"
+      ],
+      "modules": [
+        "springBootStarterEdgeAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
+      "line": 96,
+      "injects": [],
+      "members": [
+        {
+          "name": "execute",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "FutureOr<void> Function() task"
+          ]
+        }
+      ]
+    },
+    {
       "name": "cloudflareBindings",
       "type": "CloudflareBindings",
       "types": [
@@ -73,7 +104,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 87,
+      "line": 125,
       "injects": [],
       "members": [
         {
@@ -104,6 +135,37 @@
           "name": "loaded",
           "kind": "getter",
           "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "edgeBackgroundWorkTracker",
+      "type": "BackgroundWorkTracker",
+      "types": [
+        "BackgroundWorkTracker"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.edge.runtime')",
+        "@ConditionalOnMissingBean(BackgroundWorkTracker)"
+      ],
+      "modules": [
+        "springBootStarterEdgeAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
+      "line": 112,
+      "injects": [],
+      "members": [
+        {
+          "name": "track",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Future<void> work"
+          ]
         }
       ]
     },
@@ -162,7 +224,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 52,
+      "line": 61,
       "injects": [],
       "members": [
         {
@@ -206,7 +268,7 @@
         "springBootStarterEdgeStartupChecksAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 195,
+      "line": 233,
       "injects": [],
       "members": [
         {
@@ -258,7 +320,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 99,
+      "line": 137,
       "injects": [],
       "members": [
         {
@@ -294,7 +356,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 128,
+      "line": 166,
       "injects": [],
       "members": [
         {
@@ -332,7 +394,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 60,
+      "line": 69,
       "injects": [],
       "members": [
         {

@@ -17,7 +17,9 @@ export 'package:spring_boot_starter_web/spring_auto_configuration.dart';
 
 /// The edge starter's auto-configuration module: the bean definitions of
 /// `edgeAutoConfiguration`, before the web starter's, whose `dart:io`
-/// server factory backs off in a function.
+/// server factory backs off in a function, and before the scheduling
+/// starter's, whose executor of `@Async` listeners backs off in a function
+/// for the edge one.
 ///
 /// In a Supabase Edge Function it also gives `spring.supabase.url`,
 /// `spring.supabase.anon-key` and `spring.supabase.service-role-key` the
@@ -27,6 +29,7 @@ export 'package:spring_boot_starter_web/spring_auto_configuration.dart';
 @AutoConfigurationModule(
   before: [
     'springBootStarterWebAutoConfiguration',
+    'springBootStarterSchedulingAutoConfiguration',
     'springBootStarterSupabaseDataAutoConfiguration',
     'springBootStarterSupabaseAutoConfiguration',
     'springBootStarterSupabaseServerAutoConfiguration',

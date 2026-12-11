@@ -247,6 +247,7 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
         const _i1.AutoConfigurationModule(
           before: [
             r'springBootStarterWebAutoConfiguration',
+            r'springBootStarterSchedulingAutoConfiguration',
             r'springBootStarterSupabaseDataAutoConfiguration',
             r'springBootStarterSupabaseAutoConfiguration',
             r'springBootStarterSupabaseServerAutoConfiguration',

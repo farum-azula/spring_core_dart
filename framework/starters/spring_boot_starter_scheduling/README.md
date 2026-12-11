@@ -319,7 +319,10 @@ delay.
 The starter also registers Spring Boot's `applicationTaskExecutor` bean
 (alias `taskExecutor`), a `SimpleAsyncTaskExecutor` of the core: it runs
 each task in a later event-loop turn and logs its errors. Declaring your
-own `TaskExecutor` bean replaces it.
+own `TaskExecutor` bean replaces it. In a function (the edge starter,
+`spring.edge.runtime` set) the edge starter's `EdgeTaskExecutor` takes its
+place, so the work of an `@Async` listener is not cut off after the
+response.
 
 Having an executor switches `@Async` on for `@EventListener` methods, as
 Spring's `@EnableAsync` does: such a listener runs on the executor
