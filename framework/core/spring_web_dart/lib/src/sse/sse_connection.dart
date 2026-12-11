@@ -303,8 +303,13 @@ UnknownContentTypeException _unknownContentType(
   );
 }
 
+// [url] as a message shows it: without its user-info, which may hold a
+// password, and without its query, which may hold a token.
 String _withoutQuery(Uri url) {
-  final text = '$url';
+  var text = '$url';
+  if (url.userInfo.isNotEmpty) {
+    text = text.replaceFirst('//${url.userInfo}@', '//');
+  }
   final question = text.indexOf('?');
   return question < 0 ? text : text.substring(0, question);
 }

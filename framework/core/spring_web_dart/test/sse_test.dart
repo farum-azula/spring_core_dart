@@ -273,6 +273,40 @@ void main() {
       }
     });
 
+    test('a success that is no event stream names the URL without its '
+        'user-info and its query', () async {
+      const secretUrl =
+          'https://ada:s3cret-pass@api.neon.test/events?token=t0ken-value';
+      server
+          .when(HttpMethod.get, '/events')
+          .respond(
+            200,
+            body: '<html></html>',
+            headers: {'Content-Type': 'text/html'},
+          );
+      await expectLater(
+        connectServerSentEvents(
+          (_) => server.stream(_get(secretUrl)),
+          reconnect: SseReconnect.never,
+        ).toList(),
+        throwsA(
+          isA<UnknownContentTypeException>().having(
+            (e) => '$e',
+            'toString',
+            allOf(
+              startsWith(
+                'UnknownContentTypeException: The response of '
+                'GET https://api.neon.test/events (200) is no event stream',
+              ),
+              isNot(contains('ada')),
+              isNot(contains('s3cret-pass')),
+              isNot(contains('t0ken-value')),
+            ),
+          ),
+        ),
+      );
+    });
+
     test('text/event-stream in any case and with parameters', () async {
       for (final contentType in [
         'text/event-stream;charset=UTF-8',

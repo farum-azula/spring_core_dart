@@ -241,6 +241,38 @@ void main() {
       );
     });
 
+    test('the URL of a failure is named without its user-info and its '
+        'query', () async {
+      final secret = RestClient.builder()
+          .baseUrl('https://ada:s3cret-pass@api.neon.books/v1')
+          .transport(server)
+          .build();
+      server
+          .when(HttpMethod.get, '/v1/page')
+          .respond(
+            200,
+            body: '<html></html>',
+            headers: {
+              'Content-Type': 'text/html',
+            },
+          );
+      await expectLater(
+        secret.get().uri('/page?token=t0ken-value').retrieve().body(_json),
+        throwsA(
+          isA<UnknownContentTypeException>().having(
+            (e) => '$e',
+            'toString',
+            allOf(
+              contains('GET https://api.neon.books/v1/page (200)'),
+              isNot(contains('ada')),
+              isNot(contains('s3cret-pass')),
+              isNot(contains('t0ken-value')),
+            ),
+          ),
+        ),
+      );
+    });
+
     group('bytes that are not valid in the charset of the body', () {
       // {"name":"café"} written in ISO-8859-1, sent without a charset.
       final latin = [...'{"name":"caf'.codeUnits, 0xE9, ...'"}'.codeUnits];

@@ -277,8 +277,13 @@ final class DefaultRestClient implements RestClient {
               '(${response.statusCode})';
   }
 
+  // [url] as a message shows it: without its user-info, which may hold a
+  // password, and without its query, which may hold a token.
   static String _withoutQuery(Uri url) {
-    final text = url.toString();
+    var text = url.toString();
+    if (url.userInfo.isNotEmpty) {
+      text = text.replaceFirst('//${url.userInfo}@', '//');
+    }
     final question = text.indexOf('?');
     return question < 0 ? text : text.substring(0, question);
   }
