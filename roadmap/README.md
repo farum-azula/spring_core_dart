@@ -66,6 +66,11 @@ database explorer in the Flutter debug tools, and last Flutter tests
 with annotations (`@WidgetTest`); maybe, not decided, the recording of a
 debug session.
 
+**First after 0.12.0, a quick patch: our own lints** (the owner, 11
+December 2026), before passkeys and crypto:
+[spring_lints.md](spring_lints.md). The whole framework is run through
+them and brought in line.
+
 **The release after 0.12.0 (the owner, 11 December 2026): passkeys
 (WebAuthn).** A login without a password and without an outside
 provider, as Spring Security's `webAuthn()` (6.4+). The server part in
@@ -84,8 +89,6 @@ Then, in the same release, **envelope encryption** (the owner, 11 December
 [spring_security_crypto.md](spring_security_crypto.md); the apps'
 end-to-end part in the release after it. Nothing else goes into that
 release but bugs found on the way.
-Between them, **a quick patch: our own lints** (the owner, 11 December
-2026), before the crypto work starts: [spring_lints.md](spring_lints.md).
 
 **First, as soon as possible (the owner, November 2026): the generator,
 one module per starter** ([generator_by_starter.md](generator_by_starter.md)):

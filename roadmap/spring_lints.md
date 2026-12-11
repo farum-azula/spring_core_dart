@@ -1,6 +1,9 @@
-# spring_lints (planned: a quick patch before the crypto work)
+# spring_lints (planned: the first patch after 0.12.0)
 
-Decided by the owner on 11 December 2026: our own analyzer plugin. It is
+Decided by the owner on 11 December 2026: our own analyzer plugin. It
+comes first after 0.12.0, before passkeys and crypto. All of Spring is
+then run through it, and every package, example and tool is brought in
+line (the quick fixes and `dart fix` do most of the work). It is
 built on `analysis_server_plugin` (Dart team, Dart 3.10+) and enabled in
 an application's `analysis_options.yaml`:
 
