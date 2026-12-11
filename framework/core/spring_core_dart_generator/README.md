@@ -115,6 +115,7 @@ some of it (they are outputs of the main builder in `build.yaml`):
 | `<library>.spring.introspection.dart` | a library with the descriptions (`Introspection`) of the classes the module uses, in a getter `$<module>Introspections` (`$appBeansIntrospections`); the object methods' `copyWith`. A unit test registers them without a context: `Introspector.shared.registerAll($appBeansIntrospections)` |
 | `<library>.spring.properties.dart` | the binding of the `@ConfigurationProperties` classes: the descriptions only their binder uses, in `$<module>PropertiesIntrospections` |
 | `<library>.spring.proxies.dart` | a part of the module's library: the AOP proxy classes and the lazy-resolution proxies |
+| `<library>.spring.spel.dart` | a part of the module's library: the compiled SpEL of its annotations, a top-level function per distinct expression named after it (`_$spelHasRoleAdmin`), shared by every place of the library that compiled the same code; none with `spring.expression.compiler.mode: off` |
 | `<library>.spring.debug.dart` | for a `@SpringBootApplication` only, a part of its library: what only debug builds use (below) |
 | `<library>.spring.env.dart` | for a `@SpringBootApplication` only, a part of its library: `_$dartDefines`, the constant map of the `--dart-define` flags it may read (below) |
 

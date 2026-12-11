@@ -12,23 +12,23 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i14;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
-    as _i8;
+    as _i9;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i2;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i13;
 import 'package:spring_security_core/src/authorization/authorization_manager.dart'
     as _i5;
 import 'package:spring_security_core/src/core/authority.dart' as _i6;
 import 'package:spring_security_core/src/method/annotations.dart' as _i12;
-import 'package:spring_security_core/src/method/expression_handler.dart'
-    as _i11;
-import 'package:spring_web_dart/src/annotations.dart' as _i10;
-import 'package:spring_web_dart/src/controller_annotations.dart' as _i9;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i8;
+import 'package:spring_web_dart/src/annotations.dart' as _i11;
+import 'package:spring_web_dart/src/controller_annotations.dart' as _i10;
 import 'package:spring_web_dart/src/server/server_http_request.dart' as _i3;
 import 'package:spring_web_dart/src/server/web_filter.dart' as _i4;
 
 import '../../../app/authorities/authorities.dart' as _i7;
 
 part 'authorities.spring.proxies.dart';
+part 'authorities.spring.spel.dart';
 
 /// `AuthoritiesSecurityConfig` whose `@Bean` methods return the beans of the
 /// container (full-mode `@Configuration`).
@@ -41,7 +41,7 @@ class _$AuthoritiesSecurityConfigConfiguration
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i2.SecurityFilterChain api(_i8.HttpSecurity http) {
+  _i2.SecurityFilterChain api(_i9.HttpSecurity http) {
     final _$args = <Object?>[http];
     this._$arguments[r'api'] = _$args;
     try {
@@ -55,9 +55,9 @@ class _$AuthoritiesSecurityConfigConfiguration
   _i2.SecurityFilterChain _$api(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'api');
     if (_$args != null) {
-      return super.api((_$args[0] as _i8.HttpSecurity));
+      return super.api((_$args[0] as _i9.HttpSecurity));
     }
-    return super.api(r.dependency<_i8.HttpSecurity>(name: r'http'));
+    return super.api(r.dependency<_i9.HttpSecurity>(name: r'http'));
   }
 
   @override
@@ -97,7 +97,7 @@ Object? _$invoke10(_i7.BookController bean, List<Object?> arguments) =>
 const _$target11 = _i1.AopTarget(
   r'BookController',
   types: [r'BookController'],
-  annotations: [_i9.RestController(), _i10.RequestMapping(r'/books')],
+  annotations: [_i10.RestController(), _i11.RequestMapping(r'/books')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
 Object? _$invoke12(_i7.BookDesk bean, List<Object?> arguments) => bean.write();
@@ -113,14 +113,6 @@ const _$target17 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasAuthorityBooksWrite(_i1.SpelInput input) =>
-    (input.root as _i11.MethodSecurityExpressionRoot).hasAuthority(
-      'books:write',
-    );
-Object? _$spelHasAuthorityScopeRead(_i1.SpelInput input) =>
-    (input.root as _i11.MethodSecurityExpressionRoot).hasAuthority(
-      'SCOPE_read',
-    );
 
 /// Beans found by `@ComponentScan` in `test/app/authorities`.
 _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
@@ -142,7 +134,7 @@ _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
           _i7.AuthoritiesSecurityConfig,
           qualifier: r'authoritiesSecurityConfig',
         ),
-        _i1.Dependency(_i8.HttpSecurity, name: r'http'),
+        _i1.Dependency(_i9.HttpSecurity, name: r'http'),
       ],
       create: (r) => (r.dependency<_i7.AuthoritiesSecurityConfig>(
         qualifier: r'authoritiesSecurityConfig',
@@ -218,121 +210,124 @@ _i1.BeanModule get $authoritiesSecurityBeans => _i1.BeanModule(
           r'write',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke2,
-          annotations: [_i10.GetMapping(r'/write')],
+          annotations: [_i11.GetMapping(r'/write')],
         ),
         const _i1.IntrospectedMethod<_i7.BookController>(
           r'admin',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke3,
-          annotations: [_i10.GetMapping(r'/admin')],
+          annotations: [_i11.GetMapping(r'/admin')],
         ),
         const _i1.IntrospectedMethod<_i7.BookController>(
           r'all',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke4,
-          annotations: [_i10.GetMapping(r'/all')],
+          annotations: [_i11.GetMapping(r'/all')],
         ),
         const _i1.IntrospectedMethod<_i7.BookController>(
           r'scopes',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke5,
-          annotations: [_i10.GetMapping(r'/scopes')],
+          annotations: [_i11.GetMapping(r'/scopes')],
         ),
         const _i1.IntrospectedMethod<_i7.BookController>(
           r'methodWrite',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke6,
-          annotations: [_i10.GetMapping(r'/method/write')],
+          annotations: [_i11.GetMapping(r'/method/write')],
         ),
         const _i1.IntrospectedMethod<_i7.BookController>(
           r'methodSecured',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke7,
-          annotations: [_i10.GetMapping(r'/method/secured')],
+          annotations: [_i11.GetMapping(r'/method/secured')],
         ),
         const _i1.IntrospectedMethod<_i7.BookController>(
           r'methodEditor',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke8,
-          annotations: [_i10.GetMapping(r'/method/editor')],
+          annotations: [_i11.GetMapping(r'/method/editor')],
         ),
         const _i1.IntrospectedMethod<_i7.BookController>(
           r'methodAllRoles',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke9,
-          annotations: [_i10.GetMapping(r'/method/all-roles')],
+          annotations: [_i11.GetMapping(r'/method/all-roles')],
         ),
         const _i1.IntrospectedMethod<_i7.BookController>(
           r'methodScope',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke10,
-          annotations: [_i10.GetMapping(r'/method/scope')],
+          annotations: [_i11.GetMapping(r'/method/scope')],
         ),
       ],
-      annotations: const [_i9.RestController(), _i10.RequestMapping(r'/books')],
+      annotations: const [
+        _i10.RestController(),
+        _i11.RequestMapping(r'/books'),
+      ],
       aopProxy: _i1.AopProxyFactory(
         signatures: const [
           _i1.MethodSignature.of(
             r'write',
             _$target11,
             returnType: r'String',
-            annotations: [_i10.GetMapping(r'/write')],
+            annotations: [_i11.GetMapping(r'/write')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'admin',
             _$target11,
             returnType: r'String',
-            annotations: [_i10.GetMapping(r'/admin')],
+            annotations: [_i11.GetMapping(r'/admin')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'all',
             _$target11,
             returnType: r'String',
-            annotations: [_i10.GetMapping(r'/all')],
+            annotations: [_i11.GetMapping(r'/all')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'scopes',
             _$target11,
             returnType: r'String',
-            annotations: [_i10.GetMapping(r'/scopes')],
+            annotations: [_i11.GetMapping(r'/scopes')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'methodWrite',
             _$target11,
             returnType: r'String',
-            annotations: [_i10.GetMapping(r'/method/write')],
+            annotations: [_i11.GetMapping(r'/method/write')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'methodSecured',
             _$target11,
             returnType: r'String',
-            annotations: [_i10.GetMapping(r'/method/secured')],
+            annotations: [_i11.GetMapping(r'/method/secured')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'methodEditor',
             _$target11,
             returnType: r'String',
-            annotations: [_i10.GetMapping(r'/method/editor')],
+            annotations: [_i11.GetMapping(r'/method/editor')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'methodAllRoles',
             _$target11,
             returnType: r'String',
-            annotations: [_i10.GetMapping(r'/method/all-roles')],
+            annotations: [_i11.GetMapping(r'/method/all-roles')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'methodScope',
             _$target11,
             returnType: r'String',
-            annotations: [_i10.GetMapping(r'/method/scope')],
+            annotations: [_i11.GetMapping(r'/method/scope')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(

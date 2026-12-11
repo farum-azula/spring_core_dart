@@ -13,18 +13,18 @@ part of 'example.spring.dart';
 /// them out of a profile or a release build), which `springApplication` adds
 /// to its own in debug builds.
 List<_i2.BeanModule> get _$debugAutoConfigurations => [
-  _i4.springBootStarterDataSqlLoggingAutoConfiguration,
-  _i4.springBootStarterDataStartupChecksAutoConfiguration,
+  _i5.springBootStarterDataSqlLoggingAutoConfiguration,
+  _i5.springBootStarterDataStartupChecksAutoConfiguration,
 ];
 
 /// The orderings of [_$debugAutoConfigurations] (`AutoConfigurationModule`).
 Map<_i2.BeanModule, _i2.AutoConfigurationModule>
 get _$debugAutoConfigurationMetadata => {
-  _i4.springBootStarterDataSqlLoggingAutoConfiguration:
+  _i5.springBootStarterDataSqlLoggingAutoConfiguration:
       const _i2.AutoConfigurationModule(
         before: [r'springBootStarterDataAutoConfiguration'],
       ),
-  _i4.springBootStarterDataStartupChecksAutoConfiguration:
+  _i5.springBootStarterDataStartupChecksAutoConfiguration:
       const _i2.AutoConfigurationModule(
         after: [r'springBootStarterDataAutoConfiguration'],
       ),
@@ -32,7 +32,7 @@ get _$debugAutoConfigurationMetadata => {
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = '91a830c6';
+const _$fingerprint = 'b75e5a22';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;

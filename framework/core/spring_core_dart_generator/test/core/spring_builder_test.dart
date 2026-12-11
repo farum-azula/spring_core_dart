@@ -17,13 +17,15 @@ void main() {
   test('builder factory', () {
     expect(springCoreDartBuilder(BuilderOptions.empty), isA<SpringBuilder>());
     // A module's library, and beside it its descriptions, the binding of
-    // its @ConfigurationProperties classes, its proxies, an application's
-    // debug part and the part of its --dart-define values.
+    // its @ConfigurationProperties classes, its proxies, its compiled SpEL,
+    // its beans on signals, an application's debug part and the part of its
+    // --dart-define values.
     List<String> module(String root) => [
       '$root/spring_gen/{{}}.spring.dart',
       '$root/spring_gen/{{}}.spring.introspection.dart',
       '$root/spring_gen/{{}}.spring.properties.dart',
       '$root/spring_gen/{{}}.spring.proxies.dart',
+      '$root/spring_gen/{{}}.spring.spel.dart',
       '$root/spring_gen/{{}}.spring.signals.dart',
       '$root/spring_gen/{{}}.spring.debug.dart',
       '$root/spring_gen/{{}}.spring.env.dart',

@@ -371,6 +371,7 @@ class SpringBuilder implements Builder {
       moduleFileId(output, introspectionExtension): formatted.introspection,
       moduleFileId(output, propertiesExtension): formatted.properties,
       moduleFileId(output, proxiesExtension): formatted.proxies,
+      moduleFileId(output, spelExtension): formatted.spel,
       for (final extension in [
         ...packagePartExtensions,
         ...applicationPartExtensions,
@@ -1496,6 +1497,7 @@ class SpringBuilder implements Builder {
       ?sources.introspection,
       ?sources.properties,
       ?sources.proxies,
+      ?sources.spel,
       ?sources.parts[environmentExtension],
       // With the placeholder still in it: the debug auto-configurations.
       ?sources.parts[debugExtension],
@@ -1505,6 +1507,7 @@ class SpringBuilder implements Builder {
       introspection: sources.introspection,
       properties: sources.properties,
       proxies: sources.proxies,
+      spel: sources.spel,
       parts: {
         ...sources.parts,
         if (sources.parts[debugExtension] case final debug?)

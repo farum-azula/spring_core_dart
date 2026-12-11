@@ -14,13 +14,14 @@ import 'package:spring_security_core/src/authorization/authorization_manager.dar
     as _i2;
 import 'package:spring_security_core/src/core/authority.dart' as _i3;
 import 'package:spring_security_core/src/method/annotations.dart' as _i7;
-import 'package:spring_security_core/src/method/expression_handler.dart' as _i6;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i5;
 import 'package:spring_security_core/src/security_core_auto_configuration.dart'
-    as _i5;
+    as _i6;
 
 import '../../../authorities/custom_prefix/custom_prefix.dart' as _i4;
 
 part 'custom_prefix.spring.proxies.dart';
+part 'custom_prefix.spring.spel.dart';
 
 /// `GroupConfig` whose `@Bean` methods return the beans of the container
 /// (full-mode `@Configuration`).
@@ -30,11 +31,11 @@ class _$GroupConfigConfiguration extends _i4.GroupConfig {
   final _i1.BeanFactory _$beanFactory;
 
   @override
-  _i5.GrantedAuthorityDefaults authorityDefaults() =>
+  _i6.GrantedAuthorityDefaults authorityDefaults() =>
       (this._$beanFactory.getBeanByName(r'authorityDefaults')
-          as _i5.GrantedAuthorityDefaults);
+          as _i6.GrantedAuthorityDefaults);
 
-  _i5.GrantedAuthorityDefaults _$authorityDefaults(_i1.DependencyResolver r) =>
+  _i6.GrantedAuthorityDefaults _$authorityDefaults(_i1.DependencyResolver r) =>
       super.authorityDefaults();
 
   @override
@@ -66,12 +67,6 @@ const _$target8 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleMember(_i1.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('MEMBER');
-Object? _$spelHasRoleGroupMember(_i1.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('GROUP_MEMBER');
-Object? _$spelHasRoleRoleMember(_i1.SpelInput input) =>
-    (input.root as _i6.MethodSecurityExpressionRoot).hasRole('ROLE_MEMBER');
 
 /// Beans found by `@ComponentScan` in `test/authorities/custom_prefix`.
 _i1.BeanModule get $customPrefixBeans => _i1.BeanModule(r'customPrefixBeans', [
@@ -81,7 +76,7 @@ _i1.BeanModule get $customPrefixBeans => _i1.BeanModule(r'customPrefixBeans', [
     create: (r) => _$GroupConfigConfiguration(r),
     annotations: const [_i1.Configuration()],
   ),
-  _i1.BeanDefinition<_i5.GrantedAuthorityDefaults>(
+  _i1.BeanDefinition<_i6.GrantedAuthorityDefaults>(
     name: r'authorityDefaults',
     source: r'asset:spring_security_core/test/authorities/custom_prefix/custom_prefix.dart#GroupConfig.authorityDefaults',
     factoryBeanName: r'groupConfig',

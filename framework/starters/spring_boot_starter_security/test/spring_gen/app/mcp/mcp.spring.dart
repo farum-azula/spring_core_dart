@@ -14,11 +14,11 @@ import 'package:spring_boot_starter_ai/src/mcp/annotation/mcp_annotations.dart'
     as _i10;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i13;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
-    as _i8;
+    as _i9;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i2;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i12;
 import 'package:spring_security_core/src/method/annotations.dart' as _i11;
-import 'package:spring_security_core/src/method/expression_handler.dart' as _i9;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i8;
 import 'package:spring_security_core/src/userdetails/user_details.dart' as _i6;
 import 'package:spring_security_core/src/userdetails/user_details_service.dart'
     as _i5;
@@ -28,6 +28,7 @@ import 'package:spring_web_dart/src/server/web_filter.dart' as _i4;
 import '../../../app/mcp/mcp.dart' as _i7;
 
 part 'mcp.spring.proxies.dart';
+part 'mcp.spring.spel.dart';
 
 /// `McpSecurityConfig` whose `@Bean` methods return the beans of the container
 /// (full-mode `@Configuration`).
@@ -39,7 +40,7 @@ class _$McpSecurityConfigConfiguration extends _i7.McpSecurityConfig {
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i2.SecurityFilterChain mcpFilterChain(_i8.HttpSecurity http) {
+  _i2.SecurityFilterChain mcpFilterChain(_i9.HttpSecurity http) {
     final _$args = <Object?>[http];
     this._$arguments[r'mcpFilterChain'] = _$args;
     try {
@@ -53,9 +54,9 @@ class _$McpSecurityConfigConfiguration extends _i7.McpSecurityConfig {
   _i2.SecurityFilterChain _$mcpFilterChain(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'mcpFilterChain');
     if (_$args != null) {
-      return super.mcpFilterChain((_$args[0] as _i8.HttpSecurity));
+      return super.mcpFilterChain((_$args[0] as _i9.HttpSecurity));
     }
-    return super.mcpFilterChain(r.dependency<_i8.HttpSecurity>(name: r'http'));
+    return super.mcpFilterChain(r.dependency<_i9.HttpSecurity>(name: r'http'));
   }
 
   @override
@@ -100,11 +101,6 @@ const _$target9 = _i1.AopTarget(
   annotations: [_i1.Component()],
   annotationTypes: [r'Component'],
 );
-Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i9.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spelOwnerAuthenticationName(_i1.SpelInput input) =>
-    (input.arguments[0] as String) ==
-    (input.root as _i9.MethodSecurityExpressionRoot).authentication!.name;
 
 /// Beans found by `@ComponentScan` in `test/app/mcp`.
 _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
@@ -121,7 +117,7 @@ _i1.BeanModule get $mcpSecurityBeans => _i1.BeanModule(r'mcpSecurityBeans', [
     factoryMethodName: r'mcpFilterChain',
     dependencies: const [
       _i1.Dependency(_i7.McpSecurityConfig, qualifier: r'mcpSecurityConfig'),
-      _i1.Dependency(_i8.HttpSecurity, name: r'http'),
+      _i1.Dependency(_i9.HttpSecurity, name: r'http'),
     ],
     create: (r) => (r.dependency<_i7.McpSecurityConfig>(
       qualifier: r'mcpSecurityConfig',

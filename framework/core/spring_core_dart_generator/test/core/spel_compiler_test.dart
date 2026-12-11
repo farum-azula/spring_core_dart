@@ -242,7 +242,7 @@ const _emitted = <(String, String, String, String)>[
   (
     _full,
     "#nothing ?: 'dflt'",
-    "(switch (nothing) { null || '' => 'dflt', final text? => text })",
+    "(switch (nothing) { null || '' => 'dflt', final text => text })",
     'String',
   ),
   (
@@ -304,7 +304,7 @@ const _emitted = <(String, String, String, String)>[
     _environmentOnly,
     "@environment.getProperty('app.name') ?: 'none'",
     "(switch (environment.getProperty('app.name')) { null || '' => 'none', "
-        'final text? => text })',
+        'final text => text })',
     'String',
   ),
   (_environmentOnly, '@environment', 'environment', 'Object'),

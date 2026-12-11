@@ -12,60 +12,60 @@ part of 'main.spring.dart';
 /// The auto-configurations only debug builds have (their build key leaves
 /// them out of a profile or a release build), which `springApplication` adds
 /// to its own in debug builds.
-List<_i1.BeanModule> get _$debugAutoConfigurations => [
-  _i2.springBootStarterCacheStartupChecksAutoConfiguration,
-  _i3.springBootStarterDataSqlLoggingAutoConfiguration,
-  _i3.springBootStarterDataStartupChecksAutoConfiguration,
-  _i4.springBootStarterFlutterDebugAutoConfiguration,
-  _i4.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
-  _i4.springBootStarterFlutterDebugConsoleAutoConfiguration,
-  _i4.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
-  _i4.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
-  _i4.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
-  _i4.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
-  _i4.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
-  _i4.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
-  _i4.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
-  _i4.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
-  _i4.springBootStarterFlutterDebugIsolatesAutoConfiguration,
-  _i4.springBootStarterFlutterDebugLogsExportAutoConfiguration,
-  _i4.springBootStarterFlutterDebugMotionAutoConfiguration,
-  _i4.springBootStarterFlutterDebugTimelineAutoConfiguration,
-  _i4.springBootStarterFlutterDebugWidgetsGraphAutoConfiguration,
-  _i5.springBootStarterFlutterNavigationDebugGraphAutoConfiguration,
+List<_i3.BeanModule> get _$debugAutoConfigurations => [
+  _i4.springBootStarterCacheStartupChecksAutoConfiguration,
+  _i5.springBootStarterDataSqlLoggingAutoConfiguration,
+  _i5.springBootStarterDataStartupChecksAutoConfiguration,
+  _i6.springBootStarterFlutterDebugAutoConfiguration,
+  _i6.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
+  _i6.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
+  _i6.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
+  _i6.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
+  _i6.springBootStarterFlutterDebugIsolatesAutoConfiguration,
+  _i6.springBootStarterFlutterDebugLogsExportAutoConfiguration,
+  _i6.springBootStarterFlutterDebugMotionAutoConfiguration,
+  _i6.springBootStarterFlutterDebugTimelineAutoConfiguration,
+  _i6.springBootStarterFlutterDebugWidgetsGraphAutoConfiguration,
+  _i7.springBootStarterFlutterNavigationDebugGraphAutoConfiguration,
 ];
 
 /// The orderings of [_$debugAutoConfigurations] (`AutoConfigurationModule`).
-Map<_i1.BeanModule, _i1.AutoConfigurationModule>
+Map<_i3.BeanModule, _i3.AutoConfigurationModule>
 get _$debugAutoConfigurationMetadata => {
-  _i2.springBootStarterCacheStartupChecksAutoConfiguration:
-      const _i1.AutoConfigurationModule(
+  _i4.springBootStarterCacheStartupChecksAutoConfiguration:
+      const _i3.AutoConfigurationModule(
         after: [r'springBootStarterCacheAutoConfiguration'],
       ),
-  _i3.springBootStarterDataSqlLoggingAutoConfiguration:
-      const _i1.AutoConfigurationModule(
+  _i5.springBootStarterDataSqlLoggingAutoConfiguration:
+      const _i3.AutoConfigurationModule(
         before: [r'springBootStarterDataAutoConfiguration'],
       ),
-  _i3.springBootStarterDataStartupChecksAutoConfiguration:
-      const _i1.AutoConfigurationModule(
+  _i5.springBootStarterDataStartupChecksAutoConfiguration:
+      const _i3.AutoConfigurationModule(
         after: [r'springBootStarterDataAutoConfiguration'],
       ),
 };
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = '306d4e74';
+const _$fingerprint = '3ed5ad92';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;
 /// [runners]: whether ApplicationRunner / CommandLineRunner beans run again.
-_i1.ConfigurableApplicationContext reloadApplication(
-  _i1.ConfigurableApplicationContext running, {
+_i3.ConfigurableApplicationContext reloadApplication(
+  _i3.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reload(running, runners: runners);
 
 /// Like [reloadApplication], reading config files asynchronously.
-Future<_i1.ConfigurableApplicationContext> reloadApplicationAsync(
-  _i1.ConfigurableApplicationContext running, {
+Future<_i3.ConfigurableApplicationContext> reloadApplicationAsync(
+  _i3.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reloadAsync(running, runners: runners);

@@ -72,9 +72,9 @@ import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
 import 'package:spring_boot_starter_cache/src/annotations.dart' as _i55;
 import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart'
     as _i20;
+import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
     as _i22;
-import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 import 'package:spring_boot_starter_flutter_material/spring_auto_configuration.dart'
     as _i71;
 import 'package:spring_boot_starter_flutter_material/src/material_theme_design.dart'
@@ -119,6 +119,7 @@ import 'main.spring.properties.dart' as _i69;
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
 part 'main.spring.proxies.dart';
+part 'main.spring.spel.dart';
 part 'messages.spring.keys.dart';
 part 'theme.spring.keys.dart';
 
@@ -534,15 +535,13 @@ const _$target6 = _i3.AopTarget(
   ],
   annotationTypes: [r'Service', r'Log'],
 );
-Object? _$spelHasRoleAdmin(_i3.SpelInput input) =>
-    (input.root as _i5.MethodSecurityExpressionRoot).hasRole('ADMIN');
-const _$target8 = _i3.AopTarget(
+const _$target7 = _i3.AopTarget(
   r'LanguageSelection',
   types: [r'LanguageSelection'],
   annotations: [_i5.ChangeNotifierComponent(), _i5.BuildContextAccess()],
   annotationTypes: [r'ChangeNotifierComponent', r'BuildContextAccess'],
 );
-const _$target9 = _i3.AopTarget(
+const _$target8 = _i3.AopTarget(
   r'Basket',
   types: [r'Basket'],
   annotations: [
@@ -552,15 +551,15 @@ const _$target9 = _i3.AopTarget(
   ],
   annotationTypes: [r'ChangeNotifierComponent', r'BuildContextAccess', r'Log'],
 );
-const _$target10 = _i3.AopTarget(
+const _$target9 = _i3.AopTarget(
   r'Catalog',
   types: [r'Catalog'],
   annotations: [_i5.ChangeNotifierComponent(), _i5.BuildContextAccess()],
   annotationTypes: [r'ChangeNotifierComponent', r'BuildContextAccess'],
 );
-Object? _$invoke11(_i42.CatalogRefresh bean, List<Object?> arguments) =>
+Object? _$invoke10(_i42.CatalogRefresh bean, List<Object?> arguments) =>
     bean.refresh();
-const _$target12 = _i3.AopTarget(
+const _$target11 = _i3.AopTarget(
   r'CatalogService',
   types: [r'CatalogService'],
   annotations: [
@@ -569,16 +568,11 @@ const _$target12 = _i3.AopTarget(
   ],
   annotationTypes: [r'Service', r'Log'],
 );
-Object? _$spelResultNull(_i3.SpelInput input) =>
-    (input.result as _i8.Book?) == null;
-Object? _$spelResultNull2(_i3.SpelInput input) =>
-    (input.result as _i9.Uint8List?) == null;
-Object? _$spelIsbn(_i3.SpelInput input) => (input.arguments[0] as String);
-Object? _$invoke16(_i14.OrderService bean, List<Object?> arguments) =>
+Object? _$invoke12(_i14.OrderService bean, List<Object?> arguments) =>
     bean.placeOrder();
-Object? _$invoke17(_i14.OrderService bean, List<Object?> arguments) =>
+Object? _$invoke13(_i14.OrderService bean, List<Object?> arguments) =>
     bean.orders();
-const _$target18 = _i3.AopTarget(
+const _$target14 = _i3.AopTarget(
   r'OrderService',
   types: [r'OrderService'],
   annotations: [
@@ -587,9 +581,7 @@ const _$target18 = _i3.AopTarget(
   ],
   annotationTypes: [r'Service', r'Log'],
 );
-Object? _$spelIsAuthenticated(_i3.SpelInput input) =>
-    (input.root as _i5.MethodSecurityExpressionRoot).isAuthenticated();
-const _$target20 = _i3.AopTarget(
+const _$target15 = _i3.AopTarget(
   r'LiveStock',
   types: [r'LiveStock', r'ChangeNotifier', r'Listenable'],
   annotations: [
@@ -599,7 +591,7 @@ const _$target20 = _i3.AopTarget(
   ],
   annotationTypes: [r'Component', r'NotifyListeners', r'Log'],
 );
-const _$target21 = _i3.AopTarget(
+const _$target16 = _i3.AopTarget(
   r'SupportChat',
   types: [r'SupportChat', r'ChangeNotifier', r'Listenable'],
   annotations: [
@@ -609,7 +601,7 @@ const _$target21 = _i3.AopTarget(
   ],
   annotationTypes: [r'Component', r'NotifyListeners', r'Log'],
 );
-const _$target22 = _i3.AopTarget(
+const _$target17 = _i3.AopTarget(
   r'CatalogClient',
   types: [r'CatalogClient'],
   annotations: [
@@ -1206,14 +1198,14 @@ _i3.BeanModule get $application => _i3.BeanModule(
         signatures: const [
           _i3.MethodSignature.of(
             r'select',
-            _$target8,
+            _$target7,
             returnType: r'void',
             parameterTypes: [r'String'],
             parameterNames: [r'languageCode'],
           ),
           _i3.MethodSignature.of(
             r'languageCode',
-            _$target8,
+            _$target7,
             kind: _i3.MemberKind.getter,
             returnType: r'String',
           ),
@@ -1318,48 +1310,48 @@ _i3.BeanModule get $application => _i3.BeanModule(
         signatures: const [
           _i3.MethodSignature.of(
             r'add',
-            _$target9,
+            _$target8,
             returnType: r'Future',
             parameterTypes: [r'Book'],
             parameterNames: [r'book'],
           ),
           _i3.MethodSignature.of(
             r'setQuantity',
-            _$target9,
+            _$target8,
             returnType: r'Future',
             parameterTypes: [r'String', r'int', r'Book'],
             parameterNames: [r'isbn', r'quantity', r'book'],
           ),
-          _i3.MethodSignature.of(r'clear', _$target9, returnType: r'void'),
+          _i3.MethodSignature.of(r'clear', _$target8, returnType: r'void'),
           _i3.MethodSignature.of(
             r'onLogin',
-            _$target9,
+            _$target8,
             returnType: r'Future',
             parameterTypes: [r'LoggedIn'],
             parameterNames: [r'event'],
           ),
           _i3.MethodSignature.of(
             r'onLogout',
-            _$target9,
+            _$target8,
             returnType: r'void',
             parameterTypes: [r'LoggedOut'],
             parameterNames: [r'event'],
           ),
           _i3.MethodSignature.of(
             r'items',
-            _$target9,
+            _$target8,
             kind: _i3.MemberKind.getter,
             returnType: r'List',
           ),
           _i3.MethodSignature.of(
             r'count',
-            _$target9,
+            _$target8,
             kind: _i3.MemberKind.getter,
             returnType: r'int',
           ),
           _i3.MethodSignature.of(
             r'total',
-            _$target9,
+            _$target8,
             kind: _i3.MemberKind.getter,
             returnType: r'double',
           ),
@@ -1384,40 +1376,40 @@ _i3.BeanModule get $application => _i3.BeanModule(
         signatures: const [
           _i3.MethodSignature.of(
             r'search',
-            _$target10,
+            _$target9,
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'query'],
           ),
           _i3.MethodSignature.of(
             r'showPage',
-            _$target10,
+            _$target9,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'page'],
           ),
-          _i3.MethodSignature.of(r'reload', _$target10, returnType: r'Future'),
+          _i3.MethodSignature.of(r'reload', _$target9, returnType: r'Future'),
           _i3.MethodSignature.of(
             r'query',
-            _$target10,
+            _$target9,
             kind: _i3.MemberKind.getter,
             returnType: r'String',
           ),
           _i3.MethodSignature.of(
             r'page',
-            _$target10,
+            _$target9,
             kind: _i3.MemberKind.getter,
             returnType: r'int',
           ),
           _i3.MethodSignature.of(
             r'books',
-            _$target10,
+            _$target9,
             kind: _i3.MemberKind.getter,
             returnType: r'PageOfBooks',
           ),
           _i3.MethodSignature.of(
             r'error',
-            _$target10,
+            _$target9,
             kind: _i3.MemberKind.getter,
             returnType: r'Object',
           ),
@@ -1442,7 +1434,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           r'refresh',
           isFuture: true,
           isVoid: true,
-          invoke: _$invoke11,
+          invoke: _$invoke10,
           annotations: [
             _i54.Scheduled(
               fixedDelayString: r'${catalog.refresh-interval:5m}',
@@ -1476,7 +1468,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         signatures: const [
           _i3.MethodSignature.of(
             r'page',
-            _$target12,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'String', r'int'],
             parameterNames: [r'query', r'page'],
@@ -1485,7 +1477,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'find',
-            _$target12,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
@@ -1502,7 +1494,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'cover',
-            _$target12,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
@@ -1521,7 +1513,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'refresh',
-            _$target12,
+            _$target11,
             returnType: r'void',
             annotations: [
               _i55.CacheEvict.of(
@@ -1533,7 +1525,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'coverChanged',
-            _$target12,
+            _$target11,
             returnType: r'void',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
@@ -1570,7 +1562,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           r'placeOrder',
           returnTypeInfo: _i3.ClassType<_i8.ShopOrder>(),
           isFuture: true,
-          invoke: _$invoke16,
+          invoke: _$invoke12,
           annotations: [_i5.PreAuthorize(r'isAuthenticated()')],
         ),
         const _i3.IntrospectedMethod<_i14.OrderService>(
@@ -1579,7 +1571,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
             _i3.ClassType<_i8.ShopOrder>(),
           ),
           isFuture: true,
-          invoke: _$invoke17,
+          invoke: _$invoke13,
           annotations: [_i5.PreAuthorize(r'isAuthenticated()')],
         ),
       ],
@@ -1591,7 +1583,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         signatures: const [
           _i3.MethodSignature.of(
             r'placeOrder',
-            _$target18,
+            _$target14,
             returnType: r'Future',
             annotations: [_i5.PreAuthorize(r'isAuthenticated()')],
             annotationTypes: [r'PreAuthorize'],
@@ -1606,7 +1598,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'orders',
-            _$target18,
+            _$target14,
             returnType: r'Future',
             annotations: [_i5.PreAuthorize(r'isAuthenticated()')],
             annotationTypes: [r'PreAuthorize'],
@@ -1638,29 +1630,29 @@ _i3.BeanModule get $application => _i3.BeanModule(
       ],
       aopProxy: _i3.AopProxyFactory.subclass(
         signatures: const [
-          _i3.MethodSignature.of(r'start', _$target20, returnType: r'void'),
-          _i3.MethodSignature.of(r'stop', _$target20, returnType: r'void'),
+          _i3.MethodSignature.of(r'start', _$target15, returnType: r'void'),
+          _i3.MethodSignature.of(r'stop', _$target15, returnType: r'void'),
           _i3.MethodSignature.of(
             r'live',
-            _$target20,
+            _$target15,
             kind: _i3.MemberKind.getter,
             returnType: r'bool',
           ),
           _i3.MethodSignature.of(
             r'available',
-            _$target20,
+            _$target15,
             kind: _i3.MemberKind.getter,
             returnType: r'Map',
           ),
           _i3.MethodSignature.of(
             r'recent',
-            _$target20,
+            _$target15,
             kind: _i3.MemberKind.getter,
             returnType: r'List',
           ),
           _i3.MethodSignature.of(
             r'addListener',
-            _$target20,
+            _$target15,
             declaringType: r'Listenable',
             declaringTypes: [r'ChangeNotifier', r'Listenable'],
             returnType: r'void',
@@ -1672,7 +1664,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'removeListener',
-            _$target20,
+            _$target15,
             declaringType: r'Listenable',
             declaringTypes: [r'ChangeNotifier', r'Listenable'],
             returnType: r'void',
@@ -1684,7 +1676,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'dispose',
-            _$target20,
+            _$target15,
             declaringType: r'ChangeNotifier',
             returnType: r'void',
             implementingTypes: [r'ChangeNotifier', r'Listenable'],
@@ -1693,7 +1685,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'notifyListeners',
-            _$target20,
+            _$target15,
             declaringType: r'ChangeNotifier',
             returnType: r'void',
             implementingTypes: [r'ChangeNotifier', r'Listenable'],
@@ -1703,7 +1695,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'hasListeners',
-            _$target20,
+            _$target15,
             declaringType: r'ChangeNotifier',
             kind: _i3.MemberKind.getter,
             returnType: r'bool',
@@ -1779,37 +1771,37 @@ _i3.BeanModule get $application => _i3.BeanModule(
       ],
       aopProxy: _i3.AopProxyFactory.subclass(
         signatures: const [
-          _i3.MethodSignature.of(r'join', _$target21, returnType: r'void'),
+          _i3.MethodSignature.of(r'join', _$target16, returnType: r'void'),
           _i3.MethodSignature.of(
             r'send',
-            _$target21,
+            _$target16,
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'text'],
           ),
           _i3.MethodSignature.of(
             r'onLogin',
-            _$target21,
+            _$target16,
             returnType: r'void',
             parameterTypes: [r'LoggedIn'],
             parameterNames: [r'event'],
           ),
           _i3.MethodSignature.of(
             r'onLogout',
-            _$target21,
+            _$target16,
             returnType: r'Future',
             parameterTypes: [r'LoggedOut'],
             parameterNames: [r'event'],
           ),
           _i3.MethodSignature.of(
             r'messages',
-            _$target21,
+            _$target16,
             kind: _i3.MemberKind.getter,
             returnType: r'List',
           ),
           _i3.MethodSignature.of(
             r'addListener',
-            _$target21,
+            _$target16,
             declaringType: r'Listenable',
             declaringTypes: [r'ChangeNotifier', r'Listenable'],
             returnType: r'void',
@@ -1821,7 +1813,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'removeListener',
-            _$target21,
+            _$target16,
             declaringType: r'Listenable',
             declaringTypes: [r'ChangeNotifier', r'Listenable'],
             returnType: r'void',
@@ -1833,7 +1825,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'dispose',
-            _$target21,
+            _$target16,
             declaringType: r'ChangeNotifier',
             returnType: r'void',
             implementingTypes: [r'ChangeNotifier', r'Listenable'],
@@ -1842,7 +1834,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'notifyListeners',
-            _$target21,
+            _$target16,
             declaringType: r'ChangeNotifier',
             returnType: r'void',
             implementingTypes: [r'ChangeNotifier', r'Listenable'],
@@ -1852,7 +1844,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'hasListeners',
-            _$target21,
+            _$target16,
             declaringType: r'ChangeNotifier',
             kind: _i3.MemberKind.getter,
             returnType: r'bool',
@@ -1909,7 +1901,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         signatures: const [
           _i3.MethodSignature.of(
             r'page',
-            _$target22,
+            _$target17,
             returnType: r'Future',
             parameterTypes: [r'String', r'int'],
             parameterNames: [r'query', r'page'],
@@ -1922,7 +1914,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'find',
-            _$target22,
+            _$target17,
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],
@@ -1934,7 +1926,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
           ),
           _i3.MethodSignature.of(
             r'cover',
-            _$target22,
+            _$target17,
             returnType: r'Future',
             parameterTypes: [r'String'],
             parameterNames: [r'isbn'],

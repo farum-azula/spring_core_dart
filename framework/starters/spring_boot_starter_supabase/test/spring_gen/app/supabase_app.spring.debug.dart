@@ -13,23 +13,23 @@ part of 'supabase_app.spring.dart';
 /// them out of a profile or a release build), which `springApplication` adds
 /// to its own in debug builds.
 List<_i1.BeanModule> get _$debugAutoConfigurations => [
-  _i4.springBootStarterCacheStartupChecksAutoConfiguration,
-  _i5.springBootStarterDataSqlLoggingAutoConfiguration,
-  _i5.springBootStarterDataStartupChecksAutoConfiguration,
+  _i5.springBootStarterCacheStartupChecksAutoConfiguration,
+  _i6.springBootStarterDataSqlLoggingAutoConfiguration,
+  _i6.springBootStarterDataStartupChecksAutoConfiguration,
 ];
 
 /// The orderings of [_$debugAutoConfigurations] (`AutoConfigurationModule`).
 Map<_i1.BeanModule, _i1.AutoConfigurationModule>
 get _$debugAutoConfigurationMetadata => {
-  _i4.springBootStarterCacheStartupChecksAutoConfiguration:
+  _i5.springBootStarterCacheStartupChecksAutoConfiguration:
       const _i1.AutoConfigurationModule(
         after: [r'springBootStarterCacheAutoConfiguration'],
       ),
-  _i5.springBootStarterDataSqlLoggingAutoConfiguration:
+  _i6.springBootStarterDataSqlLoggingAutoConfiguration:
       const _i1.AutoConfigurationModule(
         before: [r'springBootStarterDataAutoConfiguration'],
       ),
-  _i5.springBootStarterDataStartupChecksAutoConfiguration:
+  _i6.springBootStarterDataStartupChecksAutoConfiguration:
       const _i1.AutoConfigurationModule(
         after: [r'springBootStarterDataAutoConfiguration'],
       ),
@@ -37,7 +37,7 @@ get _$debugAutoConfigurationMetadata => {
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = '115921df';
+const _$fingerprint = 'c5fb28ea';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;

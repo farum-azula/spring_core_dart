@@ -14,7 +14,7 @@ import 'dart:async' as _i3;
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i17;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i18;
-import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i4;
+import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i5;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i16;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
     as _i19;
@@ -25,8 +25,8 @@ import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
 import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
     as _i22;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
-    as _i6;
-import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i5;
+    as _i7;
+import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i6;
 import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i23;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i15;
 import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
@@ -36,10 +36,10 @@ import 'package:spring_security_core/src/core/authentication.dart' as _i9;
 import 'package:spring_security_core/src/core/principal_annotations.dart'
     as _i14;
 import 'package:spring_security_core/src/method/annotations.dart' as _i11;
-import 'package:spring_security_core/src/method/expression_handler.dart' as _i8;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i4;
 import 'package:spring_security_core/src/userdetails/user_details.dart' as _i10;
 import 'package:spring_security_core/src/userdetails/user_details_service.dart'
-    as _i7;
+    as _i8;
 import 'package:spring_web_dart/src/annotations.dart' as _i12;
 import 'package:spring_web_dart/src/controller_annotations.dart' as _i13;
 
@@ -48,6 +48,7 @@ import '../example.dart' as _i1;
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
 part 'example.spring.proxies.dart';
+part 'example.spring.spel.dart';
 
 /// `SecurityConfig` whose `@Bean` methods return the beans of the container
 /// (full-mode `@Configuration`).
@@ -59,50 +60,50 @@ class _$SecurityConfigConfiguration extends _i1.SecurityConfig {
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i5.SecurityFilterChain api(_i6.HttpSecurity http) {
+  _i6.SecurityFilterChain api(_i7.HttpSecurity http) {
     final _$args = <Object?>[http];
     this._$arguments[r'api'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'api')
-          as _i5.SecurityFilterChain);
+          as _i6.SecurityFilterChain);
     } finally {
       this._$arguments.remove(r'api');
     }
   }
 
-  _i5.SecurityFilterChain _$api(_i2.DependencyResolver r) {
+  _i6.SecurityFilterChain _$api(_i2.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'api');
     if (_$args != null) {
-      return super.api((_$args[0] as _i6.HttpSecurity));
+      return super.api((_$args[0] as _i7.HttpSecurity));
     }
-    return super.api(r.dependency<_i6.HttpSecurity>(name: r'http'));
+    return super.api(r.dependency<_i7.HttpSecurity>(name: r'http'));
   }
 
   @override
-  _i5.SecurityFilterChain pages(_i6.HttpSecurity http) {
+  _i6.SecurityFilterChain pages(_i7.HttpSecurity http) {
     final _$args = <Object?>[http];
     this._$arguments[r'pages'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'pages')
-          as _i5.SecurityFilterChain);
+          as _i6.SecurityFilterChain);
     } finally {
       this._$arguments.remove(r'pages');
     }
   }
 
-  _i5.SecurityFilterChain _$pages(_i2.DependencyResolver r) {
+  _i6.SecurityFilterChain _$pages(_i2.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'pages');
     if (_$args != null) {
-      return super.pages((_$args[0] as _i6.HttpSecurity));
+      return super.pages((_$args[0] as _i7.HttpSecurity));
     }
-    return super.pages(r.dependency<_i6.HttpSecurity>(name: r'http'));
+    return super.pages(r.dependency<_i7.HttpSecurity>(name: r'http'));
   }
 
   @override
-  _i7.UserDetailsService users() =>
-      (this._$beanFactory.getBeanByName(r'users') as _i7.UserDetailsService);
+  _i8.UserDetailsService users() =>
+      (this._$beanFactory.getBeanByName(r'users') as _i8.UserDetailsService);
 
-  _i7.UserDetailsService _$users(_i2.DependencyResolver r) => super.users();
+  _i8.UserDetailsService _$users(_i2.DependencyResolver r) => super.users();
 }
 
 Object? _$invoke0(_i1.BookService bean, List<Object?> arguments) =>
@@ -113,9 +114,7 @@ const _$target1 = _i2.AopTarget(
   annotations: [_i2.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleAdmin(_i2.SpelInput input) =>
-    (input.root as _i8.MethodSecurityExpressionRoot).hasRole('ADMIN');
-const _$knownAdvisors3 = {
+const _$knownAdvisors2 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_ai',
   r'package:spring_boot_starter_data',
@@ -127,13 +126,13 @@ const _$knownAdvisors3 = {
   r'package:spring_boot_starter_websocket',
   r'package:spring_security_core',
 };
-Object? _$invoke4(_i1.BookController bean, List<Object?> arguments) =>
+Object? _$invoke3(_i1.BookController bean, List<Object?> arguments) =>
     bean.all();
-Object? _$invoke5(_i1.BookController bean, List<Object?> arguments) =>
+Object? _$invoke4(_i1.BookController bean, List<Object?> arguments) =>
     bean.remove((arguments[0] as String));
-Object? _$invoke6(_i1.BookController bean, List<Object?> arguments) =>
+Object? _$invoke5(_i1.BookController bean, List<Object?> arguments) =>
     bean.me((arguments[0] as _i9.Authentication));
-Object? _$invoke7(_i1.AccountController bean, List<Object?> arguments) =>
+Object? _$invoke6(_i1.AccountController bean, List<Object?> arguments) =>
     bean.account((arguments[0] as _i10.UserDetails));
 
 /// Beans found by `@ComponentScan` in `example/`.
@@ -181,7 +180,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
           ],
         ),
       ],
-      knownAdvisors: _$knownAdvisors3,
+      knownAdvisors: _$knownAdvisors2,
       advise: (bean, invoker) =>
           bean is _$BookServiceProxy ? (bean..aopInvoker = invoker) : null,
     ),
@@ -196,7 +195,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
       const _i2.IntrospectedMethod<_i1.BookController>(
         r'all',
         returnTypeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
-        invoke: _$invoke4,
+        invoke: _$invoke3,
         annotations: [_i12.GetMapping(r'/books')],
       ),
       const _i2.IntrospectedMethod<_i1.BookController>(
@@ -212,7 +211,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
         ],
         isFuture: true,
         isVoid: true,
-        invoke: _$invoke5,
+        invoke: _$invoke4,
         annotations: [
           _i12.DeleteMapping(r'/books/{id}'),
           _i13.ResponseStatus(204),
@@ -229,12 +228,12 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
           ),
         ],
         returnTypeInfo: _i2.ClassType<String>(),
-        invoke: _$invoke6,
+        invoke: _$invoke5,
         annotations: [_i12.GetMapping(r'/me')],
       ),
     ],
     annotations: const [_i13.RestController(), _i12.RequestMapping(r'/api')],
-    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors3),
+    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
   _i2.BeanDefinition<_i1.AccountController>(
     name: r'accountController',
@@ -253,12 +252,12 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
           ),
         ],
         returnTypeInfo: _i2.ClassType<String>(),
-        invoke: _$invoke7,
+        invoke: _$invoke6,
         annotations: [_i12.GetMapping(r'/account')],
       ),
     ],
     annotations: const [_i13.RestController()],
-    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors3),
+    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
   _i2.BeanDefinition<_i1.SecurityConfig>(
     name: r'securityConfig',
@@ -266,7 +265,7 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
     create: (r) => _$SecurityConfigConfiguration(r),
     annotations: const [_i2.Configuration()],
   ),
-  _i2.BeanDefinition<_i5.SecurityFilterChain>(
+  _i2.BeanDefinition<_i6.SecurityFilterChain>(
     name: r'api',
     source: r'asset:spring_boot_starter_security/example/example.dart#SecurityConfig.api',
     factoryBeanName: r'securityConfig',
@@ -274,15 +273,15 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
     order: 1,
     dependencies: const [
       _i2.Dependency(_i1.SecurityConfig, qualifier: r'securityConfig'),
-      _i2.Dependency(_i6.HttpSecurity, name: r'http'),
+      _i2.Dependency(_i7.HttpSecurity, name: r'http'),
     ],
     create: (r) => (r.dependency<_i1.SecurityConfig>(
       qualifier: r'securityConfig',
     ) as _$SecurityConfigConfiguration)._$api(r),
     annotations: const [_i2.Bean(), _i2.Order(1)],
-    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors3),
+    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
-  _i2.BeanDefinition<_i5.SecurityFilterChain>(
+  _i2.BeanDefinition<_i6.SecurityFilterChain>(
     name: r'pages',
     source: r'asset:spring_boot_starter_security/example/example.dart#SecurityConfig.pages',
     factoryBeanName: r'securityConfig',
@@ -290,26 +289,26 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
     order: 2,
     dependencies: const [
       _i2.Dependency(_i1.SecurityConfig, qualifier: r'securityConfig'),
-      _i2.Dependency(_i6.HttpSecurity, name: r'http'),
+      _i2.Dependency(_i7.HttpSecurity, name: r'http'),
     ],
     create: (r) => (r.dependency<_i1.SecurityConfig>(
       qualifier: r'securityConfig',
     ) as _$SecurityConfigConfiguration)._$pages(r),
     annotations: const [_i2.Bean(), _i2.Order(2)],
-    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors3),
+    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
-  _i2.BeanDefinition<_i7.InMemoryUserDetailsManager>(
+  _i2.BeanDefinition<_i8.InMemoryUserDetailsManager>(
     name: r'users',
     source: r'asset:spring_boot_starter_security/example/example.dart#SecurityConfig.users',
     types: const [
-      _i7.InMemoryUserDetailsManager,
-      _i7.UserDetailsManager,
-      _i7.UserDetailsService,
-      _i7.UserDetailsPasswordService,
+      _i8.InMemoryUserDetailsManager,
+      _i8.UserDetailsManager,
+      _i8.UserDetailsService,
+      _i8.UserDetailsPasswordService,
     ],
     factoryBeanName: r'securityConfig',
     factoryMethodName: r'users',
-    factoryMethodReturnType: _i7.UserDetailsService,
+    factoryMethodReturnType: _i8.UserDetailsService,
     dependencies: const [
       _i2.Dependency(_i1.SecurityConfig, qualifier: r'securityConfig'),
     ],
@@ -317,9 +316,9 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
         ((r.dependency<_i1.SecurityConfig>(
               qualifier: r'securityConfig',
             ) as _$SecurityConfigConfiguration)._$users(r)
-            as _i7.InMemoryUserDetailsManager),
+            as _i8.InMemoryUserDetailsManager),
     annotations: const [_i2.Bean()],
-    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors3),
+    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors2),
   ),
   _i2.BeanDefinition<_i15.HandlerExceptionResolver>(
     name: r'dataAccessExceptionResolver',
@@ -474,7 +473,7 @@ _i2.SpringApplication get springApplication => _i2.SpringApplication(
   autoConfigurations: [
     _i17.springBootAutoConfiguration,
     _i18.springBootStarterAiAutoConfiguration,
-    _i4.springBootStarterDataAutoConfiguration,
+    _i5.springBootStarterDataAutoConfiguration,
     _i19.springBootStarterLoggingAutoConfiguration,
     _i20.springBootStarterOauth2ClientAutoConfiguration,
     _i21.springBootStarterRestclientAutoConfiguration,

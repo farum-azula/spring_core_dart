@@ -27,6 +27,7 @@ import '../../example.dart' as _i2;
 part 'without_transactions.spring.debug.dart';
 part 'without_transactions.spring.env.dart';
 part 'without_transactions.spring.proxies.dart';
+part 'without_transactions.spring.spel.dart';
 
 /// `CacheSetup` whose `@Bean` methods return the beans of the container
 /// (full-mode `@Configuration`).
@@ -78,7 +79,6 @@ const _$target1 = _i1.AopTarget(
   ],
   annotationTypes: [r'Service', r'CacheConfig'],
 );
-Object? _$spelIsbn(_i1.SpelInput input) => (input.arguments[0] as String);
 
 /// Beans found by `@ComponentScan` in `example/`.
 _i1.BeanModule get $application => _i1.BeanModule(

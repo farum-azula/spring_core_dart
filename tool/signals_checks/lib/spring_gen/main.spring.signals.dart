@@ -10,32 +10,32 @@
 part of 'main.spring.dart';
 
 /// `Ledger` on signals: its followed members go straight to their signals.
-class _$LedgerSignals extends _i2.Ledger implements _i8.SignalBeanHolder {
+class _$LedgerSignals extends _i2.Ledger implements _i9.SignalBeanHolder {
   _$LedgerSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Ledger')
-      : _i8.SignalBean('Ledger');
+      ? _i9.ProbedSignalBean('Ledger')
+      : _i9.SignalBean('Ledger');
 
-  late final _i8.ValueMember _balanceSignal = signalBean.field(
+  late final _i9.ValueMember _balanceSignal = signalBean.field(
     'balance',
     () => super.balance,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _otherSignal = signalBean.field(
+  late final _i9.ValueMember _otherSignal = signalBean.field(
     'other',
     () => super.other,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'balance': () => _balanceSignal,
     'other': () => _otherSignal,
   };
@@ -66,18 +66,18 @@ class _$LedgerSignals extends _i2.Ledger implements _i8.SignalBeanHolder {
 /// `LedgerWatcher` on signals: its followed members go straight to their
 /// signals.
 class _$LedgerWatcherSignals extends _i2.LedgerWatcher
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$LedgerWatcherSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('LedgerWatcher')
-      : _i8.SignalBean('LedgerWatcher');
+      ? _i9.ProbedSignalBean('LedgerWatcher')
+      : _i9.SignalBean('LedgerWatcher');
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {};
+  Map<String, _i9.SignalMember Function()> get signalMembers => {};
 
   @override
   List<String> get eagerSignals => const [];
@@ -90,91 +90,91 @@ class _$LedgerWatcherSignals extends _i2.LedgerWatcher
 }
 
 /// `Vault` on signals: its followed members go straight to their signals.
-class _$VaultSignals extends _i2.Vault implements _i8.SignalBeanHolder {
+class _$VaultSignals extends _i2.Vault implements _i9.SignalBeanHolder {
   _$VaultSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Vault')
-      : _i8.SignalBean('Vault');
+      ? _i9.ProbedSignalBean('Vault')
+      : _i9.SignalBean('Vault');
 
-  late final _i8.ValueMember _secretSignal = signalBean.field(
+  late final _i9.ValueMember _secretSignal = signalBean.field(
     'secret',
     () => super.secret,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _docsSignal = signalBean.field(
+  late final _i9.ValueMember _docsSignal = signalBean.field(
     'docs',
     () => super.docs,
     arguments: const [_i1.TypeCapture<_i2.Doc>()],
     type: 'List',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _ownersSignal = signalBean.field(
+  late final _i9.ValueMember _ownersSignal = signalBean.field(
     'owners',
     () => super.owners,
     arguments: const [_i1.TypeCapture<String>(), _i1.TypeCapture<String>()],
     type: 'Map',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _guardedComputed = signalBean.computed(
+  late final _i9.ComputedMember _guardedComputed = signalBean.computed(
     'guarded',
     () => super.guarded,
   );
 
-  late final _i8.AsyncMember _guardedLaterComputed = signalBean.asynchronous(
+  late final _i9.AsyncMember _guardedLaterComputed = signalBean.asynchronous(
     'guardedLater',
     () => super.guardedLater,
   );
 
-  late final _i8.ComputedMember _derivedSameBeanComputed = signalBean.computed(
+  late final _i9.ComputedMember _derivedSameBeanComputed = signalBean.computed(
     'derivedSameBean',
     () => super.derivedSameBean,
   );
 
-  late final _i8.ComputedMember _firstDocComputed = signalBean.computed(
+  late final _i9.ComputedMember _firstDocComputed = signalBean.computed(
     'firstDoc',
     () => super.firstDoc,
   );
 
-  late final _i8.AsyncMember _firstDocLaterComputed = signalBean.asynchronous(
+  late final _i9.AsyncMember _firstDocLaterComputed = signalBean.asynchronous(
     'firstDocLater',
     () => super.firstDocLater,
   );
 
-  late final _i8.ComputedMember _visibleComputed = signalBean.computed(
+  late final _i9.ComputedMember _visibleComputed = signalBean.computed(
     'visible',
     () => super.visible,
   );
 
-  late final _i8.AsyncMember _visibleLaterComputed = signalBean.asynchronous(
+  late final _i9.AsyncMember _visibleLaterComputed = signalBean.asynchronous(
     'visibleLater',
     () => super.visibleLater,
   );
 
-  late final _i8.ComputedMember _visibleMapComputed = signalBean.computed(
+  late final _i9.ComputedMember _visibleMapComputed = signalBean.computed(
     'visibleMap',
     () => super.visibleMap,
   );
 
-  late final _i8.ComputedMember _keptMapComputed = signalBean.computed(
+  late final _i9.ComputedMember _keptMapComputed = signalBean.computed(
     'keptMap',
     () => super.keptMap,
   );
 
-  late final _i8.ComputedMember _perUserComputed = signalBean.computed(
+  late final _i9.ComputedMember _perUserComputed = signalBean.computed(
     'perUser',
     () => super.perUser,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'secret': () => _secretSignal,
     'docs': () => _docsSignal,
     'owners': () => _ownersSignal,
@@ -258,25 +258,25 @@ class _$VaultSignals extends _i2.Vault implements _i8.SignalBeanHolder {
 }
 
 /// `TxVault` on signals: its followed members go straight to their signals.
-class _$TxVaultSignals extends _i2.TxVault implements _i8.SignalBeanHolder {
+class _$TxVaultSignals extends _i2.TxVault implements _i9.SignalBeanHolder {
   _$TxVaultSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('TxVault')
-      : _i8.SignalBean('TxVault');
+      ? _i9.ProbedSignalBean('TxVault')
+      : _i9.SignalBean('TxVault');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -297,40 +297,40 @@ class _$TxVaultSignals extends _i2.TxVault implements _i8.SignalBeanHolder {
 
 /// `VaultReader` on signals: its followed members go straight to their signals.
 class _$VaultReaderSignals extends _i2.VaultReader
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$VaultReaderSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('VaultReader')
-      : _i8.SignalBean('VaultReader');
+      ? _i9.ProbedSignalBean('VaultReader')
+      : _i9.SignalBean('VaultReader');
 
-  late final _i8.ValueMember _tickSignal = signalBean.field(
+  late final _i9.ValueMember _tickSignal = signalBean.field(
     'tick',
     () => super.tick,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _fromGuardedComputed = signalBean.computed(
+  late final _i9.ComputedMember _fromGuardedComputed = signalBean.computed(
     'fromGuarded',
     () => super.fromGuarded,
   );
 
-  late final _i8.ComputedMember _fromVisibleComputed = signalBean.computed(
+  late final _i9.ComputedMember _fromVisibleComputed = signalBean.computed(
     'fromVisible',
     () => super.fromVisible,
   );
 
-  late final _i8.ComputedMember _fromFirstDocComputed = signalBean.computed(
+  late final _i9.ComputedMember _fromFirstDocComputed = signalBean.computed(
     'fromFirstDoc',
     () => super.fromFirstDoc,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'tick': () => _tickSignal,
     'fromGuarded': () => _fromGuardedComputed,
     'fromVisible': () => _fromVisibleComputed,
@@ -364,18 +364,18 @@ class _$VaultReaderSignals extends _i2.VaultReader
 
 /// `VaultEffect` on signals: its followed members go straight to their signals.
 class _$VaultEffectSignals extends _i2.VaultEffect
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$VaultEffectSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('VaultEffect')
-      : _i8.SignalBean('VaultEffect');
+      ? _i9.ProbedSignalBean('VaultEffect')
+      : _i9.SignalBean('VaultEffect');
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {};
+  Map<String, _i9.SignalMember Function()> get signalMembers => {};
 
   @override
   List<String> get eagerSignals => const [];
@@ -390,18 +390,18 @@ class _$VaultEffectSignals extends _i2.VaultEffect
 /// `LateVaultEffect` on signals: its followed members go straight to their
 /// signals.
 class _$LateVaultEffectSignals extends _i2.LateVaultEffect
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$LateVaultEffectSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('LateVaultEffect')
-      : _i8.SignalBean('LateVaultEffect');
+      ? _i9.ProbedSignalBean('LateVaultEffect')
+      : _i9.SignalBean('LateVaultEffect');
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {};
+  Map<String, _i9.SignalMember Function()> get signalMembers => {};
 
   @override
   List<String> get eagerSignals => const [];
@@ -416,18 +416,18 @@ class _$LateVaultEffectSignals extends _i2.LateVaultEffect
 /// `UncaughtVaultEffect` on signals: its followed members go straight to their
 /// signals.
 class _$UncaughtVaultEffectSignals extends _i2.UncaughtVaultEffect
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$UncaughtVaultEffectSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('UncaughtVaultEffect')
-      : _i8.SignalBean('UncaughtVaultEffect');
+      ? _i9.ProbedSignalBean('UncaughtVaultEffect')
+      : _i9.SignalBean('UncaughtVaultEffect');
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {};
+  Map<String, _i9.SignalMember Function()> get signalMembers => {};
 
   @override
   List<String> get eagerSignals => const [];
@@ -440,55 +440,55 @@ class _$UncaughtVaultEffectSignals extends _i2.UncaughtVaultEffect
 }
 
 /// `Priced` on signals: its followed members go straight to their signals.
-class _$PricedSignals extends _i2.Priced implements _i8.SignalBeanHolder {
+class _$PricedSignals extends _i2.Priced implements _i9.SignalBeanHolder {
   _$PricedSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Priced')
-      : _i8.SignalBean('Priced');
+      ? _i9.ProbedSignalBean('Priced')
+      : _i9.SignalBean('Priced');
 
-  late final _i8.ComputedMember _cachedSyncComputed = signalBean.computed(
+  late final _i9.ComputedMember _cachedSyncComputed = signalBean.computed(
     'cachedSync',
     () => super.cachedSync(),
   );
 
-  late final _i8.AsyncMember _cachedAsyncComputed = signalBean.asynchronous(
+  late final _i9.AsyncMember _cachedAsyncComputed = signalBean.asynchronous(
     'cachedAsync',
     () => super.cachedAsync(),
   );
 
-  late final _i8.AsyncMember _plainLoadedComputed = signalBean.asynchronous(
+  late final _i9.AsyncMember _plainLoadedComputed = signalBean.asynchronous(
     'plainLoaded',
     () => super.plainLoaded(),
   );
 
-  late final _i8.AsyncMember _loadedComputed = signalBean.asynchronous(
+  late final _i9.AsyncMember _loadedComputed = signalBean.asynchronous(
     'loaded',
     () => super.loaded(),
   );
 
-  late final _i8.ComputedMember _guardedCachedComputed = signalBean.computed(
+  late final _i9.ComputedMember _guardedCachedComputed = signalBean.computed(
     'guardedCached',
     () => super.guardedCached(),
   );
 
-  late final _i8.ComputedMember _filteredCachedComputed = signalBean.computed(
+  late final _i9.ComputedMember _filteredCachedComputed = signalBean.computed(
     'filteredCached',
     () => super.filteredCached(),
   );
 
-  late final _i8.ValueMember _nSignal = signalBean.field(
+  late final _i9.ValueMember _nSignal = signalBean.field(
     'n',
     () => super.n,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'cachedSync': () => _cachedSyncComputed,
     'cachedAsync': () => _cachedAsyncComputed,
     'plainLoaded': () => _plainLoadedComputed,
@@ -535,30 +535,30 @@ class _$PricedSignals extends _i2.Priced implements _i8.SignalBeanHolder {
 }
 
 /// `Selfish` on signals: its followed members go straight to their signals.
-class _$SelfishSignals extends _i2.Selfish implements _i8.SignalBeanHolder {
+class _$SelfishSignals extends _i2.Selfish implements _i9.SignalBeanHolder {
   _$SelfishSignals(super.p0, super.p1);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Selfish')
-      : _i8.SignalBean('Selfish');
+      ? _i9.ProbedSignalBean('Selfish')
+      : _i9.SignalBean('Selfish');
 
-  late final _i8.ValueMember _vSignal = signalBean.field(
+  late final _i9.ValueMember _vSignal = signalBean.field(
     'v',
     () => super.v,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _adminValueComputed = signalBean.computed(
+  late final _i9.ComputedMember _adminValueComputed = signalBean.computed(
     'adminValue',
     () => super.adminValue,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'v': () => _vSignal,
     'adminValue': () => _adminValueComputed,
   };
@@ -584,18 +584,18 @@ class _$SelfishSignals extends _i2.Selfish implements _i8.SignalBeanHolder {
 /// `SelfishEffect` on signals: its followed members go straight to their
 /// signals.
 class _$SelfishEffectSignals extends _i2.SelfishEffect
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$SelfishEffectSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('SelfishEffect')
-      : _i8.SignalBean('SelfishEffect');
+      ? _i9.ProbedSignalBean('SelfishEffect')
+      : _i9.SignalBean('SelfishEffect');
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {};
+  Map<String, _i9.SignalMember Function()> get signalMembers => {};
 
   @override
   List<String> get eagerSignals => const [];
@@ -609,25 +609,25 @@ class _$SelfishEffectSignals extends _i2.SelfishEffect
 
 /// `EffectState` on signals: its followed members go straight to their signals.
 class _$EffectStateSignals extends _i2.EffectState
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$EffectStateSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('EffectState')
-      : _i8.SignalBean('EffectState');
+      ? _i9.ProbedSignalBean('EffectState')
+      : _i9.SignalBean('EffectState');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -649,18 +649,18 @@ class _$EffectStateSignals extends _i2.EffectState
 /// `GuardedEffect` on signals: its followed members go straight to their
 /// signals.
 class _$GuardedEffectSignals extends _i2.GuardedEffect
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$GuardedEffectSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('GuardedEffect')
-      : _i8.SignalBean('GuardedEffect');
+      ? _i9.ProbedSignalBean('GuardedEffect')
+      : _i9.SignalBean('GuardedEffect');
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {};
+  Map<String, _i9.SignalMember Function()> get signalMembers => {};
 
   @override
   List<String> get eagerSignals => const [];
@@ -673,60 +673,60 @@ class _$GuardedEffectSignals extends _i2.GuardedEffect
 }
 
 /// `Shelf` on signals: its followed members go straight to their signals.
-class _$ShelfSignals extends _i5.Shelf implements _i8.SignalBeanHolder {
+class _$ShelfSignals extends _i5.Shelf implements _i9.SignalBeanHolder {
   _$ShelfSignals(super.p0, super.p1);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Shelf')
-      : _i8.SignalBean('Shelf');
+      ? _i9.ProbedSignalBean('Shelf')
+      : _i9.SignalBean('Shelf');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _otherSignal = signalBean.field(
+  late final _i9.ValueMember _otherSignal = signalBean.field(
     'other',
     () => super.other,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _itemsSignal = signalBean.field(
+  late final _i9.ValueMember _itemsSignal = signalBean.field(
     'items',
     () => super.items,
     arguments: const [_i1.TypeCapture<String>()],
     type: 'List',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _countsSignal = signalBean.field(
+  late final _i9.ValueMember _countsSignal = signalBean.field(
     'counts',
     () => super.counts,
     arguments: const [_i1.TypeCapture<String>(), _i1.TypeCapture<int>()],
     type: 'Map',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _unbufferedSignal = signalBean.field(
+  late final _i9.ValueMember _unbufferedSignal = signalBean.field(
     'unbuffered',
     () => super.unbuffered,
     type: 'int',
-    options: const _i9.Signal(queued: false),
+    options: const _i10.Signal(queued: false),
   );
 
-  late final _i8.ComputedMember _doubledComputed = signalBean.computed(
+  late final _i9.ComputedMember _doubledComputed = signalBean.computed(
     'doubled',
     () => super.doubled,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
     'other': () => _otherSignal,
     'items': () => _itemsSignal,
@@ -792,18 +792,18 @@ class _$ShelfSignals extends _i5.Shelf implements _i8.SignalBeanHolder {
 /// `ShelfWatcher` on signals: its followed members go straight to their
 /// signals.
 class _$ShelfWatcherSignals extends _i5.ShelfWatcher
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$ShelfWatcherSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('ShelfWatcher')
-      : _i8.SignalBean('ShelfWatcher');
+      ? _i9.ProbedSignalBean('ShelfWatcher')
+      : _i9.SignalBean('ShelfWatcher');
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {};
+  Map<String, _i9.SignalMember Function()> get signalMembers => {};
 
   @override
   List<String> get eagerSignals => const [];
@@ -816,53 +816,53 @@ class _$ShelfWatcherSignals extends _i5.ShelfWatcher
 }
 
 /// `Guarded` on signals: its followed members go straight to their signals.
-class _$GuardedSignals extends _i5.Guarded implements _i8.SignalBeanHolder {
+class _$GuardedSignals extends _i5.Guarded implements _i9.SignalBeanHolder {
   _$GuardedSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Guarded')
-      : _i8.SignalBean('Guarded');
+      ? _i9.ProbedSignalBean('Guarded')
+      : _i9.SignalBean('Guarded');
 
-  late final _i8.ValueMember _levelSignal = signalBean.field(
+  late final _i9.ValueMember _levelSignal = signalBean.field(
     'level',
     () => super.level,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _notesSignal = signalBean.field(
+  late final _i9.ValueMember _notesSignal = signalBean.field(
     'notes',
     () => super.notes,
     arguments: const [_i1.TypeCapture<_i5.Note>()],
     type: 'List',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _preComputed = signalBean.computed(
+  late final _i9.ComputedMember _preComputed = signalBean.computed(
     'pre',
     () => super.pre,
   );
 
-  late final _i8.ComputedMember _securedComputed = signalBean.computed(
+  late final _i9.ComputedMember _securedComputed = signalBean.computed(
     'secured',
     () => super.secured,
   );
 
-  late final _i8.ComputedMember _firstComputed = signalBean.computed(
+  late final _i9.ComputedMember _firstComputed = signalBean.computed(
     'first',
     () => super.first,
   );
 
-  late final _i8.ComputedMember _mineComputed = signalBean.computed(
+  late final _i9.ComputedMember _mineComputed = signalBean.computed(
     'mine',
     () => super.mine,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'level': () => _levelSignal,
     'notes': () => _notesSignal,
     'pre': () => _preComputed,
@@ -909,50 +909,50 @@ class _$GuardedSignals extends _i5.Guarded implements _i8.SignalBeanHolder {
 /// `GuardedReader` on signals: its followed members go straight to their
 /// signals.
 class _$GuardedReaderSignals extends _i5.GuardedReader
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$GuardedReaderSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('GuardedReader')
-      : _i8.SignalBean('GuardedReader');
+      ? _i9.ProbedSignalBean('GuardedReader')
+      : _i9.SignalBean('GuardedReader');
 
-  late final _i8.ValueMember _tickSignal = signalBean.field(
+  late final _i9.ValueMember _tickSignal = signalBean.field(
     'tick',
     () => super.tick,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _fromPreComputed = signalBean.computed(
+  late final _i9.ComputedMember _fromPreComputed = signalBean.computed(
     'fromPre',
     () => super.fromPre,
   );
 
-  late final _i8.ComputedMember _fromSecuredComputed = signalBean.computed(
+  late final _i9.ComputedMember _fromSecuredComputed = signalBean.computed(
     'fromSecured',
     () => super.fromSecured,
   );
 
-  late final _i8.ComputedMember _fromMineComputed = signalBean.computed(
+  late final _i9.ComputedMember _fromMineComputed = signalBean.computed(
     'fromMine',
     () => super.fromMine,
   );
 
-  late final _i8.ComputedMember _fromFirstComputed = signalBean.computed(
+  late final _i9.ComputedMember _fromFirstComputed = signalBean.computed(
     'fromFirst',
     () => super.fromFirst,
   );
 
-  late final _i8.ComputedMember _whoAsksComputed = signalBean.computed(
+  late final _i9.ComputedMember _whoAsksComputed = signalBean.computed(
     'whoAsks',
     () => super.whoAsks,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'tick': () => _tickSignal,
     'fromPre': () => _fromPreComputed,
     'fromSecured': () => _fromSecuredComputed,
@@ -994,25 +994,25 @@ class _$GuardedReaderSignals extends _i5.GuardedReader
 /// `GuardedWatch` on signals: its followed members go straight to their
 /// signals.
 class _$GuardedWatchSignals extends _i5.GuardedWatch
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$GuardedWatchSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('GuardedWatch')
-      : _i8.SignalBean('GuardedWatch');
+      ? _i9.ProbedSignalBean('GuardedWatch')
+      : _i9.SignalBean('GuardedWatch');
 
-  late final _i8.ValueMember _doorSignal = signalBean.field(
+  late final _i9.ValueMember _doorSignal = signalBean.field(
     'door',
     () => super.door,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'door': () => _doorSignal,
   };
 
@@ -1032,40 +1032,40 @@ class _$GuardedWatchSignals extends _i5.GuardedWatch
 }
 
 /// `Combo` on signals: its followed members go straight to their signals.
-class _$ComboSignals extends _i5.Combo implements _i8.SignalBeanHolder {
+class _$ComboSignals extends _i5.Combo implements _i9.SignalBeanHolder {
   _$ComboSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Combo')
-      : _i8.SignalBean('Combo');
+      ? _i9.ProbedSignalBean('Combo')
+      : _i9.SignalBean('Combo');
 
-  late final _i8.ComputedMember _guardedComputed = signalBean.computed(
+  late final _i9.ComputedMember _guardedComputed = signalBean.computed(
     'guarded',
     () => super.guarded(),
   );
 
-  late final _i8.ComputedMember _filteredComputed = signalBean.computed(
+  late final _i9.ComputedMember _filteredComputed = signalBean.computed(
     'filtered',
     () => super.filtered(),
   );
 
-  late final _i8.ComputedMember _putComputed = signalBean.computed(
+  late final _i9.ComputedMember _putComputed = signalBean.computed(
     'put',
     () => super.put(),
   );
 
-  late final _i8.ValueMember _baseSignal = signalBean.field(
+  late final _i9.ValueMember _baseSignal = signalBean.field(
     'base',
     () => super.base,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'guarded': () => _guardedComputed,
     'filtered': () => _filteredComputed,
     'put': () => _putComputed,
@@ -1097,39 +1097,39 @@ class _$ComboSignals extends _i5.Combo implements _i8.SignalBeanHolder {
 }
 
 /// `Busy` on signals: its followed members go straight to their signals.
-class _$BusySignals extends _i5.Busy implements _i8.SignalBeanHolder {
+class _$BusySignals extends _i5.Busy implements _i9.SignalBeanHolder {
   _$BusySignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Busy')
-      : _i8.SignalBean('Busy');
+      ? _i9.ProbedSignalBean('Busy')
+      : _i9.SignalBean('Busy');
 
-  late final _i8.ValueMember _heardSignal = signalBean.field(
+  late final _i9.ValueMember _heardSignal = signalBean.field(
     'heard',
     () => super.heard,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _ticksSignal = signalBean.field(
+  late final _i9.ValueMember _ticksSignal = signalBean.field(
     'ticks',
     () => super.ticks,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _laterSignal = signalBean.field(
+  late final _i9.ValueMember _laterSignal = signalBean.field(
     'later',
     () => super.later,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'heard': () => _heardSignal,
     'ticks': () => _ticksSignal,
     'later': () => _laterSignal,
@@ -1167,30 +1167,30 @@ class _$BusySignals extends _i5.Busy implements _i8.SignalBeanHolder {
 }
 
 /// `Aspected` on signals: its followed members go straight to their signals.
-class _$AspectedSignals extends _i5.Aspected implements _i8.SignalBeanHolder {
+class _$AspectedSignals extends _i5.Aspected implements _i9.SignalBeanHolder {
   _$AspectedSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Aspected')
-      : _i8.SignalBean('Aspected');
+      ? _i9.ProbedSignalBean('Aspected')
+      : _i9.SignalBean('Aspected');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _observedComputed = signalBean.computed(
+  late final _i9.ComputedMember _observedComputed = signalBean.computed(
     'observed',
     () => super.observed,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
     'observed': () => _observedComputed,
   };
@@ -1215,28 +1215,28 @@ class _$AspectedSignals extends _i5.Aspected implements _i8.SignalBeanHolder {
 
 /// `SelfCalling` on signals: its followed members go straight to their signals.
 class _$SelfCallingSignals extends _i5.SelfCalling
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$SelfCallingSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('SelfCalling')
-      : _i8.SignalBean('SelfCalling');
+      ? _i9.ProbedSignalBean('SelfCalling')
+      : _i9.SignalBean('SelfCalling');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _followedThroughThisComputed = signalBean
+  late final _i9.ComputedMember _followedThroughThisComputed = signalBean
       .computed('followedThroughThis', () => super.followedThroughThis);
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
     'followedThroughThis': () => _followedThroughThisComputed,
   };
@@ -1260,137 +1260,137 @@ class _$SelfCallingSignals extends _i5.SelfCalling
 }
 
 /// `Options` on signals: its followed members go straight to their signals.
-class _$OptionsSignals extends _i5.Options implements _i8.SignalBeanHolder {
+class _$OptionsSignals extends _i5.Options implements _i9.SignalBeanHolder {
   _$OptionsSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Options')
-      : _i8.SignalBean('Options');
+      ? _i9.ProbedSignalBean('Options')
+      : _i9.SignalBean('Options');
 
-  late final _i8.ValueMember _secretNoteSignal = signalBean.field(
+  late final _i9.ValueMember _secretNoteSignal = signalBean.field(
     'secretNote',
     () => super.secretNote,
     type: 'String',
-    options: const _i9.Signal(hidden: true),
+    options: const _i10.Signal(hidden: true),
   );
 
-  late final _i8.ValueMember _paritySignal = signalBean.field(
+  late final _i9.ValueMember _paritySignal = signalBean.field(
     'parity',
     () => super.parity,
     type: 'int',
-    options: const _i9.Signal(equals: _i5.sameParity),
+    options: const _i10.Signal(equals: _i5.sameParity),
   );
 
-  late final _i8.ValueMember _tagSignal = signalBean.field(
+  late final _i9.ValueMember _tagSignal = signalBean.field(
     'tag',
     () => super.tag,
     type: 'Tag',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _heldSignal = signalBean.field(
+  late final _i9.ValueMember _heldSignal = signalBean.field(
     'held',
     () => super.held,
     type: 'int',
-    options: const _i9.Signal(queue: r'manual'),
+    options: const _i10.Signal(queue: r'manual'),
   );
 
-  late final _i8.ValueMember _smallASignal = signalBean.field(
+  late final _i9.ValueMember _smallASignal = signalBean.field(
     'smallA',
     () => super.smallA,
     type: 'int',
-    options: const _i9.Signal(queue: r'small'),
+    options: const _i10.Signal(queue: r'small'),
   );
 
-  late final _i8.ValueMember _smallBSignal = signalBean.field(
+  late final _i9.ValueMember _smallBSignal = signalBean.field(
     'smallB',
     () => super.smallB,
     type: 'int',
-    options: const _i9.Signal(queue: r'small'),
+    options: const _i10.Signal(queue: r'small'),
   );
 
-  late final _i8.ValueMember _oldestASignal = signalBean.field(
+  late final _i9.ValueMember _oldestASignal = signalBean.field(
     'oldestA',
     () => super.oldestA,
     type: 'int',
-    options: const _i9.Signal(queue: r'oldest'),
+    options: const _i10.Signal(queue: r'oldest'),
   );
 
-  late final _i8.ValueMember _oldestBSignal = signalBean.field(
+  late final _i9.ValueMember _oldestBSignal = signalBean.field(
     'oldestB',
     () => super.oldestB,
     type: 'int',
-    options: const _i9.Signal(queue: r'oldest'),
+    options: const _i10.Signal(queue: r'oldest'),
   );
 
-  late final _i8.ValueMember _newestASignal = signalBean.field(
+  late final _i9.ValueMember _newestASignal = signalBean.field(
     'newestA',
     () => super.newestA,
     type: 'int',
-    options: const _i9.Signal(queue: r'newest'),
+    options: const _i10.Signal(queue: r'newest'),
   );
 
-  late final _i8.ValueMember _newestBSignal = signalBean.field(
+  late final _i9.ValueMember _newestBSignal = signalBean.field(
     'newestB',
     () => super.newestB,
     type: 'int',
-    options: const _i9.Signal(queue: r'newest'),
+    options: const _i10.Signal(queue: r'newest'),
   );
 
-  late final _i8.ValueMember _instantSignal = signalBean.field(
+  late final _i9.ValueMember _instantSignal = signalBean.field(
     'instant',
     () => super.instant,
     type: 'int',
-    options: const _i9.Signal(queue: r'immediate'),
+    options: const _i10.Signal(queue: r'immediate'),
   );
 
-  late final _i8.ValueMember _framedSignal = signalBean.field(
+  late final _i9.ValueMember _framedSignal = signalBean.field(
     'framed',
     () => super.framed,
     type: 'int',
-    options: const _i9.Signal(queue: r'frames'),
+    options: const _i10.Signal(queue: r'frames'),
   );
 
-  late final _i8.ValueMember _tickedSignal = signalBean.field(
+  late final _i9.ValueMember _tickedSignal = signalBean.field(
     'ticked',
     () => super.ticked,
     type: 'int',
-    options: const _i9.Signal(queue: r'ticking'),
+    options: const _i10.Signal(queue: r'ticking'),
   );
 
-  late final _i8.ValueMember _readySignal = signalBean.field(
+  late final _i9.ValueMember _readySignal = signalBean.field(
     'ready',
     () => super.ready,
     type: 'int',
-    options: const _i9.Signal(eager: true),
+    options: const _i10.Signal(eager: true),
   );
 
-  late final _i8.ValueMember _plainListSignal = signalBean.field(
+  late final _i9.ValueMember _plainListSignal = signalBean.field(
     'plainList',
     () => super.plainList,
     arguments: const [_i1.TypeCapture<int>()],
     type: 'List',
-    options: const _i9.Signal(followCollection: false),
+    options: const _i10.Signal(followCollection: false),
   );
 
-  late final _i8.ValueMember _followedListSignal = signalBean.field(
+  late final _i9.ValueMember _followedListSignal = signalBean.field(
     'followedList',
     () => super.followedList,
     arguments: const [_i1.TypeCapture<int>()],
     type: 'List',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _heldTwiceComputed = signalBean.computed(
+  late final _i9.ComputedMember _heldTwiceComputed = signalBean.computed(
     'heldTwice',
     () => super.heldTwice,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'secretNote': () => _secretNoteSignal,
     'parity': () => _paritySignal,
     'tag': () => _tagSignal,
@@ -1557,58 +1557,58 @@ class _$OptionsSignals extends _i5.Options implements _i8.SignalBeanHolder {
 }
 
 /// `Watched` on signals: its followed members go straight to their signals.
-class _$WatchedSignals extends _i5.Watched implements _i8.SignalBeanHolder {
+class _$WatchedSignals extends _i5.Watched implements _i9.SignalBeanHolder {
   _$WatchedSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Watched')
-      : _i8.SignalBean('Watched');
+      ? _i9.ProbedSignalBean('Watched')
+      : _i9.SignalBean('Watched');
 
-  late final _i8.ValueMember _aSignal = signalBean.field(
+  late final _i9.ValueMember _aSignal = signalBean.field(
     'a',
     () => super.a,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _bSignal = signalBean.field(
+  late final _i9.ValueMember _bSignal = signalBean.field(
     'b',
     () => super.b,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _cSignal = signalBean.field(
+  late final _i9.ValueMember _cSignal = signalBean.field(
     'c',
     () => super.c,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _slowSignal = signalBean.field(
+  late final _i9.ValueMember _slowSignal = signalBean.field(
     'slow',
     () => super.slow,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _badSignal = signalBean.field(
+  late final _i9.ValueMember _badSignal = signalBean.field(
     'bad',
     () => super.bad,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _sumComputed = signalBean.computed(
+  late final _i9.ComputedMember _sumComputed = signalBean.computed(
     'sum',
     () => super.sum,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'a': () => _aSignal,
     'b': () => _bSignal,
     'c': () => _cSignal,
@@ -1669,25 +1669,25 @@ class _$WatchedSignals extends _i5.Watched implements _i8.SignalBeanHolder {
 
 /// `ProtoState` on signals: its followed members go straight to their signals.
 class _$ProtoStateSignals extends _i5.ProtoState
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$ProtoStateSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('ProtoState')
-      : _i8.SignalBean('ProtoState');
+      ? _i9.ProbedSignalBean('ProtoState')
+      : _i9.SignalBean('ProtoState');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(queue: r'manual'),
+    options: const _i10.Signal(queue: r'manual'),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -1709,25 +1709,25 @@ class _$ProtoStateSignals extends _i5.ProtoState
 /// `DiscardState` on signals: its followed members go straight to their
 /// signals.
 class _$DiscardStateSignals extends _i5.DiscardState
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$DiscardStateSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('DiscardState')
-      : _i8.SignalBean('DiscardState');
+      ? _i9.ProbedSignalBean('DiscardState')
+      : _i9.SignalBean('DiscardState');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(queue: r'manual'),
+    options: const _i10.Signal(queue: r'manual'),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -1748,28 +1748,28 @@ class _$DiscardStateSignals extends _i5.DiscardState
 
 /// `FlushState` on signals: its followed members go straight to their signals.
 class _$FlushStateSignals extends _i5.FlushState
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$FlushStateSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('FlushState')
-      : _i8.SignalBean('FlushState');
+      ? _i9.ProbedSignalBean('FlushState')
+      : _i9.SignalBean('FlushState');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(
+    options: const _i10.Signal(
       queue: r'manual',
-      onScopeEnd: _i9.OnScopeEnd.flush,
+      onScopeEnd: _i10.OnScopeEnd.flush,
     ),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -1790,28 +1790,28 @@ class _$FlushStateSignals extends _i5.FlushState
 
 /// `DeferState` on signals: its followed members go straight to their signals.
 class _$DeferStateSignals extends _i5.DeferState
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$DeferStateSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('DeferState')
-      : _i8.SignalBean('DeferState');
+      ? _i9.ProbedSignalBean('DeferState')
+      : _i9.SignalBean('DeferState');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(
+    options: const _i10.Signal(
       queue: r'manual',
-      onScopeEnd: _i9.OnScopeEnd.defer,
+      onScopeEnd: _i10.OnScopeEnd.defer,
     ),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -1832,25 +1832,25 @@ class _$DeferStateSignals extends _i5.DeferState
 
 /// `RouteScoped` on signals: its followed members go straight to their signals.
 class _$RouteScopedSignals extends _i5.RouteScoped
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$RouteScopedSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('RouteScoped')
-      : _i8.SignalBean('RouteScoped');
+      ? _i9.ProbedSignalBean('RouteScoped')
+      : _i9.SignalBean('RouteScoped');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(queue: r'manual'),
+    options: const _i10.Signal(queue: r'manual'),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -1872,28 +1872,28 @@ class _$RouteScopedSignals extends _i5.RouteScoped
 /// `BranchScoped` on signals: its followed members go straight to their
 /// signals.
 class _$BranchScopedSignals extends _i5.BranchScoped
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$BranchScopedSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('BranchScoped')
-      : _i8.SignalBean('BranchScoped');
+      ? _i9.ProbedSignalBean('BranchScoped')
+      : _i9.SignalBean('BranchScoped');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(
+    options: const _i10.Signal(
       queue: r'manual',
-      onScopeEnd: _i9.OnScopeEnd.flush,
+      onScopeEnd: _i10.OnScopeEnd.flush,
     ),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -1913,37 +1913,37 @@ class _$BranchScopedSignals extends _i5.BranchScoped
 }
 
 /// `Failing` on signals: its followed members go straight to their signals.
-class _$FailingSignals extends _i5.Failing implements _i8.SignalBeanHolder {
+class _$FailingSignals extends _i5.Failing implements _i9.SignalBeanHolder {
   _$FailingSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Failing')
-      : _i8.SignalBean('Failing');
+      ? _i9.ProbedSignalBean('Failing')
+      : _i9.SignalBean('Failing');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _otherSignal = signalBean.field(
+  late final _i9.ValueMember _otherSignal = signalBean.field(
     'other',
     () => super.other,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ComputedMember _computedFailsComputed = signalBean.computed(
+  late final _i9.ComputedMember _computedFailsComputed = signalBean.computed(
     'computedFails',
     () => super.computedFails,
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
     'other': () => _otherSignal,
     'computedFails': () => _computedFailsComputed,
@@ -1983,25 +1983,25 @@ class _$FailingSignals extends _i5.Failing implements _i8.SignalBeanHolder {
 
 /// `FailsFirst` on signals: its followed members go straight to their signals.
 class _$FailsFirstSignals extends _i5.FailsFirst
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$FailsFirstSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('FailsFirst')
-      : _i8.SignalBean('FailsFirst');
+      ? _i9.ProbedSignalBean('FailsFirst')
+      : _i9.SignalBean('FailsFirst');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -2025,25 +2025,25 @@ class _$FailsFirstSignals extends _i5.FailsFirst
 
 /// `AdvisedRuns` on signals: its followed members go straight to their signals.
 class _$AdvisedRunsSignals extends _i5.AdvisedRuns
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$AdvisedRunsSignals(super.p0, super.p1);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('AdvisedRuns')
-      : _i8.SignalBean('AdvisedRuns');
+      ? _i9.ProbedSignalBean('AdvisedRuns')
+      : _i9.SignalBean('AdvisedRuns');
 
-  late final _i8.ValueMember _watchedByAdviceSignal = signalBean.field(
+  late final _i9.ValueMember _watchedByAdviceSignal = signalBean.field(
     'watchedByAdvice',
     () => super.watchedByAdvice,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'watchedByAdvice': () => _watchedByAdviceSignal,
   };
 
@@ -2081,25 +2081,25 @@ class _$AdvisedRunsSignals extends _i5.AdvisedRuns
 }
 
 /// `RunSource` on signals: its followed members go straight to their signals.
-class _$RunSourceSignals extends _i5.RunSource implements _i8.SignalBeanHolder {
+class _$RunSourceSignals extends _i5.RunSource implements _i9.SignalBeanHolder {
   _$RunSourceSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('RunSource')
-      : _i8.SignalBean('RunSource');
+      ? _i9.ProbedSignalBean('RunSource')
+      : _i9.SignalBean('RunSource');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
   };
 
@@ -2119,36 +2119,36 @@ class _$RunSourceSignals extends _i5.RunSource implements _i8.SignalBeanHolder {
 }
 
 /// `FullStack` on signals: its followed members go straight to their signals.
-class _$FullStackSignals extends _i5.FullStack implements _i8.SignalBeanHolder {
+class _$FullStackSignals extends _i5.FullStack implements _i9.SignalBeanHolder {
   _$FullStackSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('FullStack')
-      : _i8.SignalBean('FullStack');
+      ? _i9.ProbedSignalBean('FullStack')
+      : _i9.SignalBean('FullStack');
 
-  late final _i8.AsyncMember _valueComputed = signalBean.asynchronous(
+  late final _i9.AsyncMember _valueComputed = signalBean.asynchronous(
     'value',
     () => super.value(),
   );
 
-  late final _i8.ComputedMember _cachingOnComputedComputed = signalBean
+  late final _i9.ComputedMember _cachingOnComputedComputed = signalBean
       .computed('cachingOnComputed', () => super.cachingOnComputed());
 
-  late final _i8.AsyncMember _failsInTransactionComputed = signalBean
+  late final _i9.AsyncMember _failsInTransactionComputed = signalBean
       .asynchronous('failsInTransaction', () => super.failsInTransaction());
 
-  late final _i8.ValueMember _baseSignal = signalBean.field(
+  late final _i9.ValueMember _baseSignal = signalBean.field(
     'base',
     () => super.base,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueComputed,
     'cachingOnComputed': () => _cachingOnComputedComputed,
     'failsInTransaction': () => _failsInTransactionComputed,
@@ -2181,32 +2181,32 @@ class _$FullStackSignals extends _i5.FullStack implements _i8.SignalBeanHolder {
 }
 
 /// `Delayed` on signals: its followed members go straight to their signals.
-class _$DelayedSignals extends _i5.Delayed implements _i8.SignalBeanHolder {
+class _$DelayedSignals extends _i5.Delayed implements _i9.SignalBeanHolder {
   _$DelayedSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Delayed')
-      : _i8.SignalBean('Delayed');
+      ? _i9.ProbedSignalBean('Delayed')
+      : _i9.SignalBean('Delayed');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(queue: r'delayed'),
+    options: const _i10.Signal(queue: r'delayed'),
   );
 
-  late final _i8.ValueMember _otherSignal = signalBean.field(
+  late final _i9.ValueMember _otherSignal = signalBean.field(
     'other',
     () => super.other,
     type: 'int',
-    options: const _i9.Signal(queue: r'delayed'),
+    options: const _i10.Signal(queue: r'delayed'),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
     'other': () => _otherSignal,
   };
@@ -2235,54 +2235,54 @@ class _$DelayedSignals extends _i5.Delayed implements _i8.SignalBeanHolder {
 }
 
 /// `Cart` on signals: its followed members go straight to their signals.
-class _$CartSignals extends _i5.Cart implements _i8.SignalBeanHolder {
+class _$CartSignals extends _i5.Cart implements _i9.SignalBeanHolder {
   _$CartSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('Cart')
-      : _i8.SignalBean('Cart');
+      ? _i9.ProbedSignalBean('Cart')
+      : _i9.SignalBean('Cart');
 
-  late final _i8.ValueMember _countSignal = signalBean.field(
+  late final _i9.ValueMember _countSignal = signalBean.field(
     'count',
     () => super.count,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _otherSignal = signalBean.field(
+  late final _i9.ValueMember _otherSignal = signalBean.field(
     'other',
     () => super.other,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _loadingSignal = signalBean.field(
+  late final _i9.ValueMember _loadingSignal = signalBean.field(
     'loading',
     () => super.loading,
     type: 'bool',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _linesSignal = signalBean.field(
+  late final _i9.ValueMember _linesSignal = signalBean.field(
     'lines',
     () => super.lines,
     arguments: const [_i1.TypeCapture<String>()],
     type: 'List',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _ticksSignal = signalBean.field(
+  late final _i9.ValueMember _ticksSignal = signalBean.field(
     'ticks',
     () => super.ticks,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'count': () => _countSignal,
     'other': () => _otherSignal,
     'loading': () => _loadingSignal,
@@ -2389,32 +2389,32 @@ class _$CartSignals extends _i5.Cart implements _i8.SignalBeanHolder {
 
 /// `ScopedCart` on signals: its followed members go straight to their signals.
 class _$ScopedCartSignals extends _i5.ScopedCart
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$ScopedCartSignals();
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('ScopedCart')
-      : _i8.SignalBean('ScopedCart');
+      ? _i9.ProbedSignalBean('ScopedCart')
+      : _i9.SignalBean('ScopedCart');
 
-  late final _i8.ValueMember _valueSignal = signalBean.field(
+  late final _i9.ValueMember _valueSignal = signalBean.field(
     'value',
     () => super.value,
     type: 'int',
-    options: const _i9.Signal(),
+    options: const _i10.Signal(),
   );
 
-  late final _i8.ValueMember _flushedSignal = signalBean.field(
+  late final _i9.ValueMember _flushedSignal = signalBean.field(
     'flushed',
     () => super.flushed,
     type: 'int',
-    options: const _i9.Signal(onScopeEnd: _i9.OnScopeEnd.flush),
+    options: const _i10.Signal(onScopeEnd: _i10.OnScopeEnd.flush),
   );
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {
+  Map<String, _i9.SignalMember Function()> get signalMembers => {
     'value': () => _valueSignal,
     'flushed': () => _flushedSignal,
   };
@@ -2448,18 +2448,18 @@ class _$ScopedCartSignals extends _i5.ScopedCart
 
 /// `EarlyReader` on signals: its followed members go straight to their signals.
 class _$EarlyReaderSignals extends _i5.EarlyReader
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$EarlyReaderSignals(super.p0);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('EarlyReader')
-      : _i8.SignalBean('EarlyReader');
+      ? _i9.ProbedSignalBean('EarlyReader')
+      : _i9.SignalBean('EarlyReader');
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {};
+  Map<String, _i9.SignalMember Function()> get signalMembers => {};
 
   @override
   List<String> get eagerSignals => const [];
@@ -2474,18 +2474,18 @@ class _$EarlyReaderSignals extends _i5.EarlyReader
 /// `OwnedReaders` on signals: its followed members go straight to their
 /// signals.
 class _$OwnedReadersSignals extends _i5.OwnedReaders
-    implements _i8.SignalBeanHolder {
+    implements _i9.SignalBeanHolder {
   _$OwnedReadersSignals(super.p0, super.p1);
 
   @override
-  final _i8.SignalBean signalBean =
+  final _i9.SignalBean signalBean =
       (!const bool.fromEnvironment('dart.vm.product') &&
           !const bool.fromEnvironment('dart.vm.profile'))
-      ? _i8.ProbedSignalBean('OwnedReaders')
-      : _i8.SignalBean('OwnedReaders');
+      ? _i9.ProbedSignalBean('OwnedReaders')
+      : _i9.SignalBean('OwnedReaders');
 
   @override
-  Map<String, _i8.SignalMember Function()> get signalMembers => {};
+  Map<String, _i9.SignalMember Function()> get signalMembers => {};
 
   @override
   List<String> get eagerSignals => const [];

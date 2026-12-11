@@ -17,17 +17,17 @@ import 'package:spring_security_core/src/core/authentication.dart' as _i3;
 import 'package:spring_security_core/src/core/principal_annotations.dart'
     as _i11;
 import 'package:spring_security_core/src/method/annotations.dart' as _i12;
-import 'package:spring_security_core/src/method/expression_handler.dart'
-    as _i10;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i8;
 import 'package:spring_security_core/src/userdetails/user_details.dart' as _i4;
-import 'package:spring_web_dart/src/annotations.dart' as _i9;
-import 'package:spring_web_dart/src/controller_annotations.dart' as _i8;
+import 'package:spring_web_dart/src/annotations.dart' as _i10;
+import 'package:spring_web_dart/src/controller_annotations.dart' as _i9;
 import 'package:spring_web_dart/src/server/server_http_request.dart' as _i7;
 import 'package:spring_web_dart/src/server/server_http_response.dart' as _i6;
 
 import '../../../app/web/controllers.dart' as _i2;
 
 part 'web.spring.proxies.dart';
+part 'web.spring.spel.dart';
 
 Object? _$invoke0(_i2.PublicController bean, List<Object?> arguments) =>
     bean.hello();
@@ -36,7 +36,7 @@ Object? _$invoke1(_i2.PublicController bean, List<Object?> arguments) =>
 const _$target2 = _i1.AopTarget(
   r'PublicController',
   types: [r'PublicController'],
-  annotations: [_i8.RestController()],
+  annotations: [_i9.RestController()],
   annotationTypes: [r'RestController'],
 );
 Object? _$invoke3(_i2.ApiController bean, List<Object?> arguments) =>
@@ -62,7 +62,7 @@ Object? _$invoke12(_i2.ApiController bean, List<Object?> arguments) =>
 const _$target13 = _i1.AopTarget(
   r'ApiController',
   types: [r'ApiController'],
-  annotations: [_i8.RestController(), _i9.RequestMapping(r'/api')],
+  annotations: [_i9.RestController(), _i10.RequestMapping(r'/api')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
 Object? _$invoke14(_i2.Reports bean, List<Object?> arguments) =>
@@ -73,16 +73,14 @@ const _$target15 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i10.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$invoke17(_i2.FormController bean, List<Object?> arguments) =>
+Object? _$invoke16(_i2.FormController bean, List<Object?> arguments) =>
     bean.form((arguments[0] as _i7.ServerHttpRequest));
-Object? _$invoke18(_i2.FormController bean, List<Object?> arguments) =>
+Object? _$invoke17(_i2.FormController bean, List<Object?> arguments) =>
     bean.submit((arguments[0] as String));
-const _$target19 = _i1.AopTarget(
+const _$target18 = _i1.AopTarget(
   r'FormController',
   types: [r'FormController'],
-  annotations: [_i8.RestController()],
+  annotations: [_i9.RestController()],
   annotationTypes: [r'RestController'],
 );
 
@@ -97,30 +95,30 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
         r'hello',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke0,
-        annotations: [_i9.GetMapping(r'/public/hello')],
+        annotations: [_i10.GetMapping(r'/public/hello')],
       ),
       const _i1.IntrospectedMethod<_i2.PublicController>(
         r'home',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke1,
-        annotations: [_i9.GetMapping(r'/')],
+        annotations: [_i10.GetMapping(r'/')],
       ),
     ],
-    annotations: const [_i8.RestController()],
+    annotations: const [_i9.RestController()],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
         _i1.MethodSignature.of(
           r'hello',
           _$target2,
           returnType: r'String',
-          annotations: [_i9.GetMapping(r'/public/hello')],
+          annotations: [_i10.GetMapping(r'/public/hello')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'home',
           _$target2,
           returnType: r'String',
-          annotations: [_i9.GetMapping(r'/')],
+          annotations: [_i10.GetMapping(r'/')],
           annotationTypes: [r'GetMapping'],
         ),
       ],
@@ -150,7 +148,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           _i1.DynamicType(),
         ),
         invoke: _$invoke3,
-        annotations: [_i9.GetMapping(r'/me')],
+        annotations: [_i10.GetMapping(r'/me')],
       ),
       const _i1.IntrospectedMethod<_i2.ApiController>(
         r'principal',
@@ -164,7 +162,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke4,
-        annotations: [_i9.GetMapping(r'/principal')],
+        annotations: [_i10.GetMapping(r'/principal')],
       ),
       const _i1.IntrospectedMethod<_i2.ApiController>(
         r'user',
@@ -179,7 +177,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke5,
-        annotations: [_i9.GetMapping(r'/user')],
+        annotations: [_i10.GetMapping(r'/user')],
       ),
       const _i1.IntrospectedMethod<_i2.ApiController>(
         r'context',
@@ -194,13 +192,13 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke6,
-        annotations: [_i9.GetMapping(r'/context')],
+        annotations: [_i10.GetMapping(r'/context')],
       ),
       const _i1.IntrospectedMethod<_i2.ApiController>(
         r'admin',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke7,
-        annotations: [_i9.GetMapping(r'/admin')],
+        annotations: [_i10.GetMapping(r'/admin')],
       ),
       const _i1.IntrospectedMethod<_i2.ApiController>(
         r'data',
@@ -210,12 +208,12 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
             r'body',
             type: _i1.ClassType<String>(),
             isRequired: true,
-            annotations: [_i9.RequestBody()],
+            annotations: [_i10.RequestBody()],
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke8,
-        annotations: [_i9.PostMapping(r'/data')],
+        annotations: [_i10.PostMapping(r'/data')],
       ),
       const _i1.IntrospectedMethod<_i2.ApiController>(
         r'userById',
@@ -225,12 +223,12 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
             r'id',
             type: _i1.ClassType<String>(),
             isRequired: true,
-            annotations: [_i9.PathVariable()],
+            annotations: [_i10.PathVariable()],
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke9,
-        annotations: [_i9.GetMapping(r'/users/{id}')],
+        annotations: [_i10.GetMapping(r'/users/{id}')],
       ),
       const _i1.IntrospectedMethod<_i2.ApiController>(
         r'report',
@@ -240,20 +238,20 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
             r'id',
             type: _i1.ClassType<String>(),
             isRequired: true,
-            annotations: [_i9.PathVariable()],
+            annotations: [_i10.PathVariable()],
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke10,
-        annotations: [_i9.GetMapping(r'/reports/{id}')],
+        annotations: [_i10.GetMapping(r'/reports/{id}')],
       ),
       const _i1.IntrospectedMethod<_i2.ApiController>(
         r'cors',
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke11,
         annotations: [
-          _i9.GetMapping(r'/cors'),
-          _i8.CrossOrigin(origins: [r'https://app.example']),
+          _i10.GetMapping(r'/cors'),
+          _i9.CrossOrigin(origins: [r'https://app.example']),
         ],
       ),
       const _i1.IntrospectedMethod<_i2.ApiController>(
@@ -268,10 +266,10 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
         ],
         returnTypeInfo: _i1.ClassType<String>(),
         invoke: _$invoke12,
-        annotations: [_i9.GetMapping(r'/cached')],
+        annotations: [_i10.GetMapping(r'/cached')],
       ),
     ],
-    annotations: const [_i8.RestController(), _i9.RequestMapping(r'/api')],
+    annotations: const [_i9.RestController(), _i10.RequestMapping(r'/api')],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
         _i1.MethodSignature.of(
@@ -280,7 +278,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           returnType: r'Map',
           parameterTypes: [r'Authentication'],
           parameterNames: [r'authentication'],
-          annotations: [_i9.GetMapping(r'/me')],
+          annotations: [_i10.GetMapping(r'/me')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -289,7 +287,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           returnType: r'String',
           parameterTypes: [r'Principal'],
           parameterNames: [r'principal'],
-          annotations: [_i9.GetMapping(r'/principal')],
+          annotations: [_i10.GetMapping(r'/principal')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -301,7 +299,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           parameterAnnotations: [
             [_i11.AuthenticationPrincipal()],
           ],
-          annotations: [_i9.GetMapping(r'/user')],
+          annotations: [_i10.GetMapping(r'/user')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -313,14 +311,14 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           parameterAnnotations: [
             [_i11.CurrentSecurityContext()],
           ],
-          annotations: [_i9.GetMapping(r'/context')],
+          annotations: [_i10.GetMapping(r'/context')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'admin',
           _$target13,
           returnType: r'String',
-          annotations: [_i9.GetMapping(r'/admin')],
+          annotations: [_i10.GetMapping(r'/admin')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -330,9 +328,9 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'body'],
           parameterAnnotations: [
-            [_i9.RequestBody()],
+            [_i10.RequestBody()],
           ],
-          annotations: [_i9.PostMapping(r'/data')],
+          annotations: [_i10.PostMapping(r'/data')],
           annotationTypes: [r'PostMapping'],
         ),
         _i1.MethodSignature.of(
@@ -342,9 +340,9 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'id'],
           parameterAnnotations: [
-            [_i9.PathVariable()],
+            [_i10.PathVariable()],
           ],
-          annotations: [_i9.GetMapping(r'/users/{id}')],
+          annotations: [_i10.GetMapping(r'/users/{id}')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -354,9 +352,9 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           parameterTypes: [r'String'],
           parameterNames: [r'id'],
           parameterAnnotations: [
-            [_i9.PathVariable()],
+            [_i10.PathVariable()],
           ],
-          annotations: [_i9.GetMapping(r'/reports/{id}')],
+          annotations: [_i10.GetMapping(r'/reports/{id}')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -364,8 +362,8 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           _$target13,
           returnType: r'String',
           annotations: [
-            _i9.GetMapping(r'/cors'),
-            _i8.CrossOrigin(origins: [r'https://app.example']),
+            _i10.GetMapping(r'/cors'),
+            _i9.CrossOrigin(origins: [r'https://app.example']),
           ],
           annotationTypes: [r'GetMapping', r'CrossOrigin'],
         ),
@@ -375,7 +373,7 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           returnType: r'String',
           parameterTypes: [r'ServerHttpResponse'],
           parameterNames: [r'response'],
-          annotations: [_i9.GetMapping(r'/cached')],
+          annotations: [_i10.GetMapping(r'/cached')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
@@ -450,8 +448,8 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke17,
-        annotations: [_i9.GetMapping(r'/form')],
+        invoke: _$invoke16,
+        annotations: [_i10.GetMapping(r'/form')],
       ),
       const _i1.IntrospectedMethod<_i2.FormController>(
         r'submit',
@@ -461,36 +459,36 @@ _i1.BeanModule get $securityWebBeans => _i1.BeanModule(r'securityWebBeans', [
             r'text',
             type: _i1.ClassType<String>(),
             isRequired: true,
-            annotations: [_i9.RequestParam()],
+            annotations: [_i10.RequestParam()],
           ),
         ],
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke18,
-        annotations: [_i9.PostMapping(r'/form')],
+        invoke: _$invoke17,
+        annotations: [_i10.PostMapping(r'/form')],
       ),
     ],
-    annotations: const [_i8.RestController()],
+    annotations: const [_i9.RestController()],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
         _i1.MethodSignature.of(
           r'form',
-          _$target19,
+          _$target18,
           returnType: r'String',
           parameterTypes: [r'ServerHttpRequest'],
           parameterNames: [r'request'],
-          annotations: [_i9.GetMapping(r'/form')],
+          annotations: [_i10.GetMapping(r'/form')],
           annotationTypes: [r'GetMapping'],
         ),
         _i1.MethodSignature.of(
           r'submit',
-          _$target19,
+          _$target18,
           returnType: r'String',
           parameterTypes: [r'String'],
           parameterNames: [r'text'],
           parameterAnnotations: [
-            [_i9.RequestParam()],
+            [_i10.RequestParam()],
           ],
-          annotations: [_i9.PostMapping(r'/form')],
+          annotations: [_i10.PostMapping(r'/form')],
           annotationTypes: [r'PostMapping'],
         ),
       ],

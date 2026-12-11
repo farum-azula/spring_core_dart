@@ -13,7 +13,7 @@ import 'dart:async' as _i9;
 import 'dart:typed_data' as _i10;
 
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i17;
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i3;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i5;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
     as _i18;
 import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart'
@@ -21,7 +21,7 @@ import 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart'
 import 'package:spring_boot_starter_cache/src/annotations.dart' as _i13;
 import 'package:spring_boot_starter_edge/spring_auto_configuration.dart'
     as _i19;
-import 'package:spring_boot_starter_edge/spring_boot_starter_edge.dart' as _i6;
+import 'package:spring_boot_starter_edge/spring_boot_starter_edge.dart' as _i3;
 import 'package:spring_boot_starter_edge/src/cloudflare/cloudflare.dart'
     as _i15;
 import 'package:spring_boot_starter_edge/src/edge_runtime.dart' as _i8;
@@ -39,10 +39,10 @@ import 'package:spring_boot_starter_scheduling/src/scheduled.dart' as _i12;
 import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
     as _i24;
 import 'package:spring_boot_starter_security/spring_boot_starter_security.dart'
-    as _i7;
+    as _i4;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
-    as _i5;
-import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i4;
+    as _i7;
+import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i6;
 import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i25;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i2;
 import 'package:spring_security_core/spring_auto_configuration.dart' as _i26;
@@ -52,6 +52,7 @@ import '../controllers.dart' as _i1;
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
 part 'main.spring.proxies.dart';
+part 'main.spring.spel.dart';
 
 /// `SecurityConfig` whose `@Bean` methods return the beans of the container
 /// (full-mode `@Configuration`).
@@ -63,48 +64,48 @@ class _$SecurityConfigConfiguration extends _i1.SecurityConfig {
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i4.SecurityFilterChain apiChain(_i5.HttpSecurity http) {
+  _i6.SecurityFilterChain apiChain(_i7.HttpSecurity http) {
     final _$args = <Object?>[http];
     this._$arguments[r'apiChain'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'apiChain')
-          as _i4.SecurityFilterChain);
+          as _i6.SecurityFilterChain);
     } finally {
       this._$arguments.remove(r'apiChain');
     }
   }
 
-  _i4.SecurityFilterChain _$apiChain(_i2.DependencyResolver r) {
+  _i6.SecurityFilterChain _$apiChain(_i2.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'apiChain');
     if (_$args != null) {
-      return super.apiChain((_$args[0] as _i5.HttpSecurity));
+      return super.apiChain((_$args[0] as _i7.HttpSecurity));
     }
-    return super.apiChain(r.dependency<_i5.HttpSecurity>(name: r'http'));
+    return super.apiChain(r.dependency<_i7.HttpSecurity>(name: r'http'));
   }
 }
 
 Object? _$invoke0(_i1.PublicController bean, List<Object?> arguments) =>
-    bean.hello((arguments[0] as _i6.ServerHttpRequest));
+    bean.hello((arguments[0] as _i3.ServerHttpRequest));
 Object? _$invokeNamed1(
   _i1.PublicController bean,
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => bean.hello(
-  (positional[0] as _i6.ServerHttpRequest),
+  (positional[0] as _i3.ServerHttpRequest),
   name: named.argumentOr(#name, r'world'),
 );
 Object? _$invoke2(_i1.PublicController bean, List<Object?> arguments) => bean
     .echo((arguments[0] as Map<String, Object?>), (arguments[1] as String?));
 Object? _$invoke3(_i1.PublicController bean, List<Object?> arguments) =>
-    bean.size((arguments[0] as _i6.ServerHttpRequest));
+    bean.size((arguments[0] as _i3.ServerHttpRequest));
 Object? _$invoke4(_i1.PublicController bean, List<Object?> arguments) =>
-    bean.upload((arguments[0] as _i6.MultipartFile), (arguments[1] as String));
+    bean.upload((arguments[0] as _i3.MultipartFile), (arguments[1] as String));
 Object? _$invoke5(_i1.PublicController bean, List<Object?> arguments) =>
     bean.events();
 Object? _$invoke6(_i1.PublicController bean, List<Object?> arguments) =>
     bean.download();
 Object? _$invoke7(_i1.PublicController bean, List<Object?> arguments) =>
-    bean.cookies((arguments[0] as _i6.ServerHttpResponse));
+    bean.cookies((arguments[0] as _i3.ServerHttpResponse));
 Object? _$invoke8(_i1.PublicController bean, List<Object?> arguments) =>
     bean.nothing();
 Object? _$invoke9(_i1.PublicController bean, List<Object?> arguments) =>
@@ -112,7 +113,7 @@ Object? _$invoke9(_i1.PublicController bean, List<Object?> arguments) =>
 Object? _$invoke10(_i1.PublicController bean, List<Object?> arguments) =>
     bean.badHeader();
 Object? _$invoke11(_i1.PublicController bean, List<Object?> arguments) =>
-    bean.badHeaders((arguments[0] as _i6.ServerHttpResponse));
+    bean.badHeaders((arguments[0] as _i3.ServerHttpResponse));
 Object? _$invoke12(_i1.PublicController bean, List<Object?> arguments) =>
     bean.endless();
 Object? _$invoke13(_i1.PublicController bean, List<Object?> arguments) =>
@@ -123,11 +124,9 @@ Object? _$invoke15(_i1.PublicController bean, List<Object?> arguments) =>
     bean.laterCount();
 Object? _$invoke16(_i1.PublicController bean, List<Object?> arguments) =>
     bean.limited();
-Object? _$spelHeadersXClient(_i2.SpelInput input) =>
-    (input.root as _i6.RateLimitKeyRoot).headers['x-client'];
-Object? _$invoke18(_i1.PublicController bean, List<Object?> arguments) =>
+Object? _$invoke17(_i1.PublicController bean, List<Object?> arguments) =>
     bean.file((arguments[0] as String));
-const _$knownAdvisors19 = {
+const _$knownAdvisors18 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_edge',
@@ -139,45 +138,43 @@ const _$knownAdvisors19 = {
   r'package:spring_boot_starter_web',
   r'package:spring_security_core',
 };
+Object? _$invoke19(_i1.AccountController bean, List<Object?> arguments) =>
+    bean.me((arguments[0] as _i4.Authentication));
 Object? _$invoke20(_i1.AccountController bean, List<Object?> arguments) =>
-    bean.me((arguments[0] as _i7.Authentication));
-Object? _$invoke21(_i1.AccountController bean, List<Object?> arguments) =>
     bean.admin();
-Object? _$invoke22(_i1.Rates bean, List<Object?> arguments) {
+Object? _$invoke21(_i1.Rates bean, List<Object?> arguments) {
   bean.refresh();
   return null;
 }
 
-const _$target23 = _i2.AopTarget(
+const _$target22 = _i2.AopTarget(
   r'Rates',
   types: [r'Rates'],
   annotations: [_i2.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke24(_i1.RatesController bean, List<Object?> arguments) =>
+Object? _$invoke23(_i1.RatesController bean, List<Object?> arguments) =>
     bean.rate((arguments[0] as String));
-Object? _$invoke25(_i1.BindingsController bean, List<Object?> arguments) =>
+Object? _$invoke24(_i1.BindingsController bean, List<Object?> arguments) =>
     bean.warned();
-Object? _$invoke26(_i1.BindingsController bean, List<Object?> arguments) =>
+Object? _$invoke25(_i1.BindingsController bean, List<Object?> arguments) =>
     bean.scheduled();
-Object? _$invoke27(_i1.BindingsController bean, List<Object?> arguments) =>
+Object? _$invoke26(_i1.BindingsController bean, List<Object?> arguments) =>
     bean.put((arguments[0] as String), (arguments[1] as String));
-Object? _$invoke28(_i1.BindingsController bean, List<Object?> arguments) =>
+Object? _$invoke27(_i1.BindingsController bean, List<Object?> arguments) =>
     bean.get((arguments[0] as String));
-Object? _$invoke29(_i1.BindingsController bean, List<Object?> arguments) =>
+Object? _$invoke28(_i1.BindingsController bean, List<Object?> arguments) =>
     bean.note((arguments[0] as String));
-Object? _$invoke30(_i1.BindingsController bean, List<Object?> arguments) =>
+Object? _$invoke29(_i1.BindingsController bean, List<Object?> arguments) =>
     bean.buckets();
-Object? _$invoke31(_i1.AdminReports bean, List<Object?> arguments) =>
+Object? _$invoke30(_i1.AdminReports bean, List<Object?> arguments) =>
     bean.all();
-const _$target32 = _i2.AopTarget(
+const _$target31 = _i2.AopTarget(
   r'AdminReports',
   types: [r'AdminReports'],
   annotations: [_i2.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleAdmin(_i2.SpelInput input) =>
-    (input.root as _i7.MethodSecurityExpressionRoot).hasRole('ADMIN');
 
 /// Beans found by `@ComponentScan` in `lib/ and bin/`.
 _i2.BeanModule get $application => _i2.BeanModule(
@@ -197,18 +194,18 @@ _i2.BeanModule get $application => _i2.BeanModule(
       annotatedMethods: [
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'hello',
-          parameterTypes: [_i6.ServerHttpRequest],
+          parameterTypes: [_i3.ServerHttpRequest],
           parameters: [
             _i2.IntrospectedParameter(
               r'request',
-              type: _i2.ClassType<_i6.ServerHttpRequest>(),
+              type: _i2.ClassType<_i3.ServerHttpRequest>(),
               isRequired: true,
             ),
             _i2.IntrospectedParameter(
               r'name',
               type: _i2.ClassType<String>(),
               symbol: #name,
-              annotations: [_i6.RequestParam()],
+              annotations: [_i3.RequestParam()],
             ),
           ],
           returnTypeInfo: _i2.MapType<String, dynamic>(
@@ -217,7 +214,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
           ),
           invoke: _$invoke0,
           invokeNamed: _$invokeNamed1,
-          annotations: [_i6.GetMapping(r'/hello')],
+          annotations: [_i3.GetMapping(r'/hello')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'echo',
@@ -230,13 +227,13 @@ _i2.BeanModule get $application => _i2.BeanModule(
                 _i2.DynamicType(),
               ),
               isRequired: true,
-              annotations: [_i6.RequestBody()],
+              annotations: [_i3.RequestBody()],
             ),
             _i2.IntrospectedParameter(
               r'trace',
               type: _i2.ClassType<String>(nullable: true),
               isRequired: true,
-              annotations: [_i6.RequestHeader(r'x-trace')],
+              annotations: [_i3.RequestHeader(r'x-trace')],
             ),
           ],
           returnTypeInfo: _i2.MapType<String, dynamic>(
@@ -244,15 +241,15 @@ _i2.BeanModule get $application => _i2.BeanModule(
             _i2.DynamicType(),
           ),
           invoke: _$invoke2,
-          annotations: [_i6.PostMapping(r'/echo')],
+          annotations: [_i3.PostMapping(r'/echo')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'size',
-          parameterTypes: [_i6.ServerHttpRequest],
+          parameterTypes: [_i3.ServerHttpRequest],
           parameters: [
             _i2.IntrospectedParameter(
               r'request',
-              type: _i2.ClassType<_i6.ServerHttpRequest>(),
+              type: _i2.ClassType<_i3.ServerHttpRequest>(),
               isRequired: true,
             ),
           ],
@@ -262,23 +259,23 @@ _i2.BeanModule get $application => _i2.BeanModule(
           ),
           isFuture: true,
           invoke: _$invoke3,
-          annotations: [_i6.PostMapping(r'/size')],
+          annotations: [_i3.PostMapping(r'/size')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'upload',
-          parameterTypes: [_i6.MultipartFile, String],
+          parameterTypes: [_i3.MultipartFile, String],
           parameters: [
             _i2.IntrospectedParameter(
               r'file',
-              type: _i2.ClassType<_i6.MultipartFile>(),
+              type: _i2.ClassType<_i3.MultipartFile>(),
               isRequired: true,
-              annotations: [_i6.RequestPart(r'file')],
+              annotations: [_i3.RequestPart(r'file')],
             ),
             _i2.IntrospectedParameter(
               r'title',
               type: _i2.ClassType<String>(),
               isRequired: true,
-              annotations: [_i6.RequestParam()],
+              annotations: [_i3.RequestParam()],
             ),
           ],
           returnTypeInfo: _i2.MapType<String, dynamic>(
@@ -287,7 +284,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
           ),
           isFuture: true,
           invoke: _$invoke4,
-          annotations: [_i6.PostMapping(r'/upload')],
+          annotations: [_i3.PostMapping(r'/upload')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'events',
@@ -298,67 +295,67 @@ _i2.BeanModule get $application => _i2.BeanModule(
             ),
           ]),
           invoke: _$invoke5,
-          annotations: [_i6.GetMapping(r'/events')],
+          annotations: [_i3.GetMapping(r'/events')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'download',
           returnTypeInfo: _i2.ClassType<_i10.Uint8List>(),
           invoke: _$invoke6,
-          annotations: [_i6.GetMapping(r'/download')],
+          annotations: [_i3.GetMapping(r'/download')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'cookies',
-          parameterTypes: [_i6.ServerHttpResponse],
+          parameterTypes: [_i3.ServerHttpResponse],
           parameters: [
             _i2.IntrospectedParameter(
               r'response',
-              type: _i2.ClassType<_i6.ServerHttpResponse>(),
+              type: _i2.ClassType<_i3.ServerHttpResponse>(),
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i2.GenericType<_i6.ResponseEntity<String>>([
+          returnTypeInfo: _i2.GenericType<_i3.ResponseEntity<String>>([
             _i2.ClassType<String>(),
           ]),
           invoke: _$invoke7,
-          annotations: [_i6.GetMapping(r'/cookies')],
+          annotations: [_i3.GetMapping(r'/cookies')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'nothing',
-          returnTypeInfo: _i2.GenericType<_i6.ResponseEntity<void>>([
+          returnTypeInfo: _i2.GenericType<_i3.ResponseEntity<void>>([
             _i2.DynamicType.forVoid(),
           ]),
           invoke: _$invoke8,
-          annotations: [_i6.GetMapping(r'/nothing')],
+          annotations: [_i3.GetMapping(r'/nothing')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'boom',
           returnTypeInfo: _i2.ClassType<String>(),
           invoke: _$invoke9,
-          annotations: [_i6.GetMapping(r'/boom')],
+          annotations: [_i3.GetMapping(r'/boom')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'badHeader',
-          returnTypeInfo: _i2.GenericType<_i6.ResponseEntity<String>>([
+          returnTypeInfo: _i2.GenericType<_i3.ResponseEntity<String>>([
             _i2.ClassType<String>(),
           ]),
           invoke: _$invoke10,
-          annotations: [_i6.GetMapping(r'/bad-header')],
+          annotations: [_i3.GetMapping(r'/bad-header')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'badHeaders',
-          parameterTypes: [_i6.ServerHttpResponse],
+          parameterTypes: [_i3.ServerHttpResponse],
           parameters: [
             _i2.IntrospectedParameter(
               r'response',
-              type: _i2.ClassType<_i6.ServerHttpResponse>(),
+              type: _i2.ClassType<_i3.ServerHttpResponse>(),
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i2.GenericType<_i6.ResponseEntity<String>>([
+          returnTypeInfo: _i2.GenericType<_i3.ResponseEntity<String>>([
             _i2.ClassType<String>(),
           ]),
           invoke: _$invoke11,
-          annotations: [_i6.GetMapping(r'/bad-headers')],
+          annotations: [_i3.GetMapping(r'/bad-headers')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'endless',
@@ -366,32 +363,32 @@ _i2.BeanModule get $application => _i2.BeanModule(
             _i2.ListType<int>(_i2.ClassType<int>()),
           ]),
           invoke: _$invoke12,
-          annotations: [_i6.GetMapping(r'/endless')],
+          annotations: [_i3.GetMapping(r'/endless')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'producedCount',
           returnTypeInfo: _i2.ClassType<int>(),
           invoke: _$invoke13,
-          annotations: [_i6.GetMapping(r'/produced')],
+          annotations: [_i3.GetMapping(r'/produced')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'later',
           returnTypeInfo: _i2.ClassType<String>(),
           invoke: _$invoke14,
-          annotations: [_i6.PostMapping(r'/later')],
+          annotations: [_i3.PostMapping(r'/later')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'laterCount',
           returnTypeInfo: _i2.ClassType<int>(),
           invoke: _$invoke15,
-          annotations: [_i6.GetMapping(r'/later')],
+          annotations: [_i3.GetMapping(r'/later')],
         ),
         const _i2.IntrospectedMethod<_i1.PublicController>(
           r'limited',
           returnTypeInfo: _i2.ClassType<String>(),
           invoke: _$invoke16,
           annotations: [
-            _i6.GetMapping(r'/limited'),
+            _i3.GetMapping(r'/limited'),
             _i11.RateLimiter(r'2/1m', key: "#{headers['x-client']}"),
           ],
           expressions: [
@@ -411,17 +408,17 @@ _i2.BeanModule get $application => _i2.BeanModule(
               r'name',
               type: _i2.ClassType<String>(),
               isRequired: true,
-              annotations: [_i6.PathVariable()],
+              annotations: [_i3.PathVariable()],
             ),
           ],
           returnTypeInfo: _i2.ClassType<String>(),
-          invoke: _$invoke18,
-          annotations: [_i6.GetMapping(r'/files/{name}')],
+          invoke: _$invoke17,
+          annotations: [_i3.GetMapping(r'/files/{name}')],
         ),
       ],
-      annotations: const [_i6.RestController()],
+      annotations: const [_i3.RestController()],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors19,
+        knownAdvisors: _$knownAdvisors18,
       ),
     ),
     _i2.BeanDefinition<_i1.AccountController>(
@@ -434,11 +431,11 @@ _i2.BeanModule get $application => _i2.BeanModule(
       annotatedMethods: [
         const _i2.IntrospectedMethod<_i1.AccountController>(
           r'me',
-          parameterTypes: [_i7.Authentication],
+          parameterTypes: [_i4.Authentication],
           parameters: [
             _i2.IntrospectedParameter(
               r'authentication',
-              type: _i2.ClassType<_i7.Authentication>(),
+              type: _i2.ClassType<_i4.Authentication>(),
               isRequired: true,
             ),
           ],
@@ -446,19 +443,19 @@ _i2.BeanModule get $application => _i2.BeanModule(
             _i2.ClassType<String>(),
             _i2.DynamicType(),
           ),
-          invoke: _$invoke20,
-          annotations: [_i6.GetMapping(r'/me')],
+          invoke: _$invoke19,
+          annotations: [_i3.GetMapping(r'/me')],
         ),
         const _i2.IntrospectedMethod<_i1.AccountController>(
           r'admin',
           returnTypeInfo: _i2.ClassType<String>(),
-          invoke: _$invoke21,
-          annotations: [_i6.GetMapping(r'/admin')],
+          invoke: _$invoke20,
+          annotations: [_i3.GetMapping(r'/admin')],
         ),
       ],
-      annotations: const [_i6.RestController(), _i6.RequestMapping(r'/api')],
+      annotations: const [_i3.RestController(), _i3.RequestMapping(r'/api')],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors19,
+        knownAdvisors: _$knownAdvisors18,
       ),
     ),
     _i2.BeanDefinition<_i1.Rates>(
@@ -469,7 +466,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
         const _i2.IntrospectedMethod<_i1.Rates>(
           r'refresh',
           isVoid: true,
-          invoke: _$invoke22,
+          invoke: _$invoke21,
           annotations: [
             _i12.Scheduled(fixedRateString: r'1h', initialDelayString: r'1h'),
           ],
@@ -480,7 +477,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
         signatures: const [
           _i2.MethodSignature.of(
             r'rate',
-            _$target23,
+            _$target22,
             returnType: r'int',
             parameterTypes: [r'String'],
             parameterNames: [r'currency'],
@@ -488,7 +485,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
             annotationTypes: [r'Cacheable'],
           ),
         ],
-        knownAdvisors: _$knownAdvisors19,
+        knownAdvisors: _$knownAdvisors18,
         advise: (bean, invoker) =>
             bean is _$RatesProxy ? (bean..aopInvoker = invoker) : null,
       ),
@@ -508,17 +505,17 @@ _i2.BeanModule get $application => _i2.BeanModule(
               r'currency',
               type: _i2.ClassType<String>(),
               isRequired: true,
-              annotations: [_i6.PathVariable()],
+              annotations: [_i3.PathVariable()],
             ),
           ],
           returnTypeInfo: _i2.ClassType<int>(),
-          invoke: _$invoke24,
-          annotations: [_i6.GetMapping(r'/rates/{currency}')],
+          invoke: _$invoke23,
+          annotations: [_i3.GetMapping(r'/rates/{currency}')],
         ),
       ],
-      annotations: const [_i6.RestController()],
+      annotations: const [_i3.RestController()],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors19,
+        knownAdvisors: _$knownAdvisors18,
       ),
     ),
     _i2.BeanDefinition<_i1.ScheduleLog>(
@@ -528,7 +525,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
       create: (r) => _i1.ScheduleLog(),
       annotations: const [_i2.Component()],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors19,
+        knownAdvisors: _$knownAdvisors18,
       ),
     ),
     _i2.BeanDefinition<_i1.BindingsController>(
@@ -552,14 +549,14 @@ _i2.BeanModule get $application => _i2.BeanModule(
         const _i2.IntrospectedMethod<_i1.BindingsController>(
           r'warned',
           returnTypeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
-          invoke: _$invoke25,
-          annotations: [_i6.GetMapping(r'/warnings')],
+          invoke: _$invoke24,
+          annotations: [_i3.GetMapping(r'/warnings')],
         ),
         const _i2.IntrospectedMethod<_i1.BindingsController>(
           r'scheduled',
           returnTypeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
-          invoke: _$invoke26,
-          annotations: [_i6.GetMapping(r'/scheduled')],
+          invoke: _$invoke25,
+          annotations: [_i3.GetMapping(r'/scheduled')],
         ),
         const _i2.IntrospectedMethod<_i1.BindingsController>(
           r'put',
@@ -569,19 +566,19 @@ _i2.BeanModule get $application => _i2.BeanModule(
               r'key',
               type: _i2.ClassType<String>(),
               isRequired: true,
-              annotations: [_i6.PathVariable()],
+              annotations: [_i3.PathVariable()],
             ),
             _i2.IntrospectedParameter(
               r'value',
               type: _i2.ClassType<String>(),
               isRequired: true,
-              annotations: [_i6.RequestBody()],
+              annotations: [_i3.RequestBody()],
             ),
           ],
           returnTypeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
           isFuture: true,
-          invoke: _$invoke27,
-          annotations: [_i6.PutMapping(r'/kv/{key}')],
+          invoke: _$invoke26,
+          annotations: [_i3.PutMapping(r'/kv/{key}')],
         ),
         const _i2.IntrospectedMethod<_i1.BindingsController>(
           r'get',
@@ -591,7 +588,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
               r'key',
               type: _i2.ClassType<String>(),
               isRequired: true,
-              annotations: [_i6.PathVariable()],
+              annotations: [_i3.PathVariable()],
             ),
           ],
           returnTypeInfo: _i2.MapType<String, dynamic>(
@@ -599,8 +596,8 @@ _i2.BeanModule get $application => _i2.BeanModule(
             _i2.DynamicType(),
           ),
           isFuture: true,
-          invoke: _$invoke28,
-          annotations: [_i6.GetMapping(r'/kv/{key}')],
+          invoke: _$invoke27,
+          annotations: [_i3.GetMapping(r'/kv/{key}')],
         ),
         const _i2.IntrospectedMethod<_i1.BindingsController>(
           r'note',
@@ -610,7 +607,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
               r'text',
               type: _i2.ClassType<String>(),
               isRequired: true,
-              annotations: [_i6.RequestBody()],
+              annotations: [_i3.RequestBody()],
             ),
           ],
           returnTypeInfo: _i2.MapType<String, dynamic>(
@@ -618,8 +615,8 @@ _i2.BeanModule get $application => _i2.BeanModule(
             _i2.DynamicType(),
           ),
           isFuture: true,
-          invoke: _$invoke29,
-          annotations: [_i6.PostMapping(r'/d1/notes')],
+          invoke: _$invoke28,
+          annotations: [_i3.PostMapping(r'/d1/notes')],
         ),
         const _i2.IntrospectedMethod<_i1.BindingsController>(
           r'buckets',
@@ -630,13 +627,13 @@ _i2.BeanModule get $application => _i2.BeanModule(
             ),
           ),
           isFuture: true,
-          invoke: _$invoke30,
-          annotations: [_i6.GetMapping(r'/d1/buckets')],
+          invoke: _$invoke29,
+          annotations: [_i3.GetMapping(r'/d1/buckets')],
         ),
       ],
-      annotations: const [_i6.RestController()],
+      annotations: const [_i3.RestController()],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors19,
+        knownAdvisors: _$knownAdvisors18,
       ),
     ),
     _i2.BeanDefinition<_i1.AdminReports>(
@@ -647,8 +644,8 @@ _i2.BeanModule get $application => _i2.BeanModule(
         const _i2.IntrospectedMethod<_i1.AdminReports>(
           r'all',
           returnTypeInfo: _i2.ClassType<String>(),
-          invoke: _$invoke31,
-          annotations: [_i7.PreAuthorize("hasRole('ADMIN')")],
+          invoke: _$invoke30,
+          annotations: [_i4.PreAuthorize("hasRole('ADMIN')")],
         ),
       ],
       annotations: const [_i2.Service()],
@@ -656,13 +653,13 @@ _i2.BeanModule get $application => _i2.BeanModule(
         signatures: const [
           _i2.MethodSignature.of(
             r'all',
-            _$target32,
+            _$target31,
             returnType: r'String',
-            annotations: [_i7.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i4.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
             expressions: [
               _i2.CompiledExpression(
-                _i7.PreAuthorize,
+                _i4.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
                 _$spelHasRoleAdmin,
@@ -680,21 +677,21 @@ _i2.BeanModule get $application => _i2.BeanModule(
       create: (r) => _$SecurityConfigConfiguration(r),
       annotations: const [_i2.Configuration()],
     ),
-    _i2.BeanDefinition<_i4.SecurityFilterChain>(
+    _i2.BeanDefinition<_i6.SecurityFilterChain>(
       name: r'apiChain',
       source: r'asset:edge_checks/bin/controllers.dart#SecurityConfig.apiChain',
       factoryBeanName: r'securityConfig',
       factoryMethodName: r'apiChain',
       dependencies: const [
         _i2.Dependency(_i1.SecurityConfig, qualifier: r'securityConfig'),
-        _i2.Dependency(_i5.HttpSecurity, name: r'http'),
+        _i2.Dependency(_i7.HttpSecurity, name: r'http'),
       ],
       create: (r) => (r.dependency<_i1.SecurityConfig>(
         qualifier: r'securityConfig',
       ) as _$SecurityConfigConfiguration)._$apiChain(r),
       annotations: const [_i2.Bean()],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors19,
+        knownAdvisors: _$knownAdvisors18,
       ),
     ),
   ],
@@ -707,7 +704,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
-_i3.SpringApplication get springApplication => _i3.SpringApplication(
+_i5.SpringApplication get springApplication => _i5.SpringApplication(
   [$application],
   autoConfigurations: [
     _i17.springBootAutoConfiguration,
@@ -736,15 +733,15 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
   ],
   autoConfigurationMetadata: {
     _i18.springBootStarterCacheStartupChecksAutoConfiguration:
-        const _i3.AutoConfigurationModule(
+        const _i5.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),
     _i18.springBootStarterCacheTransactionAwareAutoConfiguration:
-        const _i3.AutoConfigurationModule(
+        const _i5.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),
     _i19.springBootStarterEdgeAutoConfiguration:
-        const _i3.AutoConfigurationModule(
+        const _i5.AutoConfigurationModule(
           before: [
             r'springBootStarterWebAutoConfiguration',
             r'springBootStarterSupabaseDataAutoConfiguration',
@@ -753,25 +750,25 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
           ],
         ),
     _i22.springBootStarterRestclientAutoConfiguration:
-        const _i3.AutoConfigurationModule(
+        const _i5.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
       _i24.springBootStarterSecurityAutoConfiguration:
-          const _i3.AutoConfigurationModule(
+          const _i5.AutoConfigurationModule(
             after: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
       _i24.springBootStarterSecurityOAuth2ClientAutoConfiguration:
-          const _i3.AutoConfigurationModule(
+          const _i5.AutoConfigurationModule(
             before: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
       _i25.springBootStarterWebRateLimitAutoConfiguration:
-          const _i3.AutoConfigurationModule(
+          const _i5.AutoConfigurationModule(
             after: [
               r'springBootStarterDataAutoConfiguration',
               r'springBootStarterSupabaseAutoConfiguration',
@@ -789,11 +786,11 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
 /// Starts the application: config files, environment, context, runners
 /// (asynchronous runners go on one after another after it returns;
 /// [runApplicationAsync] waits for them).
-_i3.ConfigurableApplicationContext runApplication(List<String> args) =>
+_i5.ConfigurableApplicationContext runApplication(List<String> args) =>
     springApplication.run(args, hotReload: () => springApplication);
 
 /// Like [runApplication], reading config files asynchronously (Flutter assets)
 /// and completing once every runner has finished.
-Future<_i3.ConfigurableApplicationContext> runApplicationAsync(
+Future<_i5.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);

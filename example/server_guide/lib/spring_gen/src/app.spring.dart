@@ -99,6 +99,7 @@ import 'app.spring.introspection.dart' as _i74;
 import 'app.spring.properties.dart' as _i75;
 
 part 'app.spring.proxies.dart';
+part 'app.spring.spel.dart';
 
 /// `SupplierOffers`: each method a call through the `RestClient` of the HTTP
 /// service group "supplier".
@@ -634,94 +635,75 @@ const _$target20 = _i1.AopTarget(
   annotations: [_i1.Service(), _i1.Log()],
   annotationTypes: [r'Service', r'Log'],
 );
-Object? _$spelQueryPage(_i1.SpelInput input) => _i1.SpelOperations.concat(
-  _i1.SpelOperations.concat((input.arguments[0] as String), '|'),
-  (input.arguments[1] as int),
-);
-Object? _$spelIsbn(_i1.SpelInput input) => (input.arguments[0] as String);
-Object? _$spelResultNull(_i1.SpelInput input) =>
-    (input.result as _i7.Book?) == null;
-Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i17.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spelResultIsbn(_i1.SpelInput input) =>
-    (input.result as _i7.Book).isbn;
-Object? _$invoke26(_i13.BasketController bean, List<Object?> arguments) =>
+Object? _$invoke21(_i13.BasketController bean, List<Object?> arguments) =>
     bean.basket((arguments[0] as _i8.ServerHttpRequest));
-Object? _$invoke27(_i13.BasketController bean, List<Object?> arguments) =>
+Object? _$invoke22(_i13.BasketController bean, List<Object?> arguments) =>
     bean.setQuantity(
       (arguments[0] as String),
       (arguments[1] as _i14.QuantityRequest),
       (arguments[2] as _i8.ServerHttpRequest),
     );
-const _$target28 = _i1.AopTarget(
+const _$target23 = _i1.AopTarget(
   r'BasketController',
   types: [r'BasketController'],
   annotations: [_i8.RestController(), _i8.RequestMapping(r'/api/basket')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
-Object? _$invoke29(_i16.OrderController bean, List<Object?> arguments) =>
+Object? _$invoke24(_i16.OrderController bean, List<Object?> arguments) =>
     bean.place(
       (arguments[0] as _i17.Authentication),
       (arguments[1] as _i17.ServerHttpRequest),
     );
-Object? _$invoke30(_i16.OrderController bean, List<Object?> arguments) =>
+Object? _$invoke25(_i16.OrderController bean, List<Object?> arguments) =>
     bean.all();
-Object? _$invoke31(_i16.OrderController bean, List<Object?> arguments) =>
+Object? _$invoke26(_i16.OrderController bean, List<Object?> arguments) =>
     bean.find((arguments[0] as int));
-const _$target32 = _i1.AopTarget(
+const _$target27 = _i1.AopTarget(
   r'OrderController',
   types: [r'OrderController'],
   annotations: [_i17.RestController(), _i17.RequestMapping(r'/api/orders')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
-Object? _$invoke33(_i18.OrderService bean, List<Object?> arguments) =>
+Object? _$invoke28(_i18.OrderService bean, List<Object?> arguments) =>
     bean.place((arguments[0] as String), (arguments[1] as Map<String, int>));
-Object? _$invoke34(_i18.OrderService bean, List<Object?> arguments) =>
+Object? _$invoke29(_i18.OrderService bean, List<Object?> arguments) =>
     bean.find((arguments[0] as int));
-Object? _$invoke35(_i18.OrderService bean, List<Object?> arguments) =>
+Object? _$invoke30(_i18.OrderService bean, List<Object?> arguments) =>
     bean.all();
-const _$target36 = _i1.AopTarget(
+const _$target31 = _i1.AopTarget(
   r'OrderService',
   types: [r'OrderService'],
   annotations: [_i1.Service(), _i1.Log()],
   annotationTypes: [r'Service', r'Log'],
 );
-Object? _$spelHasRoleUser(_i1.SpelInput input) =>
-    (input.root as _i17.MethodSecurityExpressionRoot).hasRole('USER');
-Object? _$spelFilterObjectCustomerAuthenticationNameOr(_i1.SpelInput input) =>
-    (input.element as _i14.CustomerOrder).customer ==
-        (input.root as _i17.MethodSecurityExpressionRoot)
-            .authentication!
-            .name ||
-    (input.root as _i17.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$invoke39(_i21.MeController bean, List<Object?> arguments) =>
+Object? _$invoke32(_i21.MeController bean, List<Object?> arguments) =>
     bean.me((arguments[0] as _i17.Authentication));
-const _$target40 = _i1.AopTarget(
+const _$target33 = _i1.AopTarget(
   r'MeController',
   types: [r'MeController'],
   annotations: [_i17.RestController(), _i17.RequestMapping(r'/api/me')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
-const _$target41 = _i1.AopTarget(r'CoverStore', types: [r'CoverStore']);
-const _$target42 = _i1.AopTarget(r'ReceiptBuilder', types: [r'ReceiptBuilder']);
-Object? _$invoke43(_i42.RestockJob bean, List<Object?> arguments) =>
+const _$target34 = _i1.AopTarget(r'CoverStore', types: [r'CoverStore']);
+const _$target35 = _i1.AopTarget(r'ReceiptBuilder', types: [r'ReceiptBuilder']);
+Object? _$invoke36(_i42.RestockJob bean, List<Object?> arguments) =>
     bean.restockLowStock();
-Object? _$invoke44(_i42.StockReport bean, List<Object?> arguments) {
+Object? _$invoke37(_i42.StockReport bean, List<Object?> arguments) {
   bean.dailyReport();
   return null;
 }
 
-Object? _$invoke45(_i22.StockController bean, List<Object?> arguments) =>
+Object? _$invoke38(_i22.StockController bean, List<Object?> arguments) =>
     bean.events((arguments[0] as String?));
-const _$target46 = _i1.AopTarget(
+const _$target39 = _i1.AopTarget(
   r'StockController',
   types: [r'StockController'],
   annotations: [_i8.RestController(), _i8.RequestMapping(r'/api/stock')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
-Object? _$invoke47(_i43.SupplierStub bean, List<Object?> arguments) =>
+Object? _$invoke40(_i43.SupplierStub bean, List<Object?> arguments) =>
     bean.offer((arguments[0] as String), (arguments[1] as String));
-Object? _$invokeNamed48(
+Object? _$invokeNamed41(
   _i43.SupplierStub bean,
   List<Object?> positional,
   Map<Symbol, Object?> named,
@@ -730,9 +712,9 @@ Object? _$invokeNamed48(
   (positional[1] as String),
   copies: named.argumentOr(#copies, 1),
 );
-Object? _$invoke49(_i43.SupplierStub bean, List<Object?> arguments) => bean
+Object? _$invoke42(_i43.SupplierStub bean, List<Object?> arguments) => bean
     .deliver((arguments[0] as _i26.DeliveryRequest), (arguments[1] as String));
-Object? _$invoke50(_i44.SupportEndpoint bean, List<Object?> arguments) {
+Object? _$invoke43(_i44.SupportEndpoint bean, List<Object?> arguments) {
   bean.open(
     (arguments[0] as _i45.ServerWebSocketSession),
     (arguments[1] as _i1.Principal?),
@@ -740,13 +722,13 @@ Object? _$invoke50(_i44.SupportEndpoint bean, List<Object?> arguments) {
   return null;
 }
 
-Object? _$invoke51(_i44.SupportEndpoint bean, List<Object?> arguments) =>
+Object? _$invoke44(_i44.SupportEndpoint bean, List<Object?> arguments) =>
     bean.message(
       (arguments[0] as _i45.ServerWebSocketSession),
       (arguments[1] as _i1.Principal?),
       (arguments[2] as _i46.ChatMessage),
     );
-Object? _$invoke52(_i44.SupportEndpoint bean, List<Object?> arguments) {
+Object? _$invoke45(_i44.SupportEndpoint bean, List<Object?> arguments) {
   bean.close(
     (arguments[0] as _i45.ServerWebSocketSession),
     (arguments[1] as _i47.CloseStatus),
@@ -754,7 +736,7 @@ Object? _$invoke52(_i44.SupportEndpoint bean, List<Object?> arguments) {
   return null;
 }
 
-Object? _$invoke53(_i44.SupportEndpoint bean, List<Object?> arguments) {
+Object? _$invoke46(_i44.SupportEndpoint bean, List<Object?> arguments) {
   bean.error(
     (arguments[0] as _i45.ServerWebSocketSession),
     (arguments[1] as Object),
@@ -762,30 +744,26 @@ Object? _$invoke53(_i44.SupportEndpoint bean, List<Object?> arguments) {
   return null;
 }
 
-Object? _$invoke54(_i48.ApiErrors bean, List<Object?> arguments) =>
+Object? _$invoke47(_i48.ApiErrors bean, List<Object?> arguments) =>
     bean.bookNotFound((arguments[0] as _i7.BookNotFoundException));
-Object? _$invoke55(_i48.ApiErrors bean, List<Object?> arguments) =>
+Object? _$invoke48(_i48.ApiErrors bean, List<Object?> arguments) =>
     bean.emptyBasket((arguments[0] as _i14.EmptyBasketException));
-Object? _$invoke56(_i48.ApiErrors bean, List<Object?> arguments) =>
+Object? _$invoke49(_i48.ApiErrors bean, List<Object?> arguments) =>
     bean.conflict((arguments[0] as StateError));
-Object? _$invoke57(_i48.ApiErrors bean, List<Object?> arguments) =>
+Object? _$invoke50(_i48.ApiErrors bean, List<Object?> arguments) =>
     bean.supplierFailed((arguments[0] as _i8.RestClientException));
-Object? _$invoke58(_i48.ApiErrors bean, List<Object?> arguments) =>
+Object? _$invoke51(_i48.ApiErrors bean, List<Object?> arguments) =>
     bean.invalid(
       (arguments[0] as _i49.MethodArgumentNotValidException),
       (arguments[1] as _i8.ServerHttpRequest),
     );
-const _$target59 = _i1.AopTarget(
+const _$target52 = _i1.AopTarget(
   r'SupplierOffers',
   types: [r'SupplierOffers'],
   annotations: [_i27.HttpExchange(r'/offers')],
   annotationTypes: [r'HttpExchange'],
 );
-Object? _$spelIsbnCopies(_i1.SpelInput input) => _i1.SpelOperations.concat(
-  _i1.SpelOperations.concat((input.arguments[0] as String), '*'),
-  (input.arguments[1] as int),
-);
-const _$target61 = _i1.AopTarget(
+const _$target53 = _i1.AopTarget(
   r'SupplierDeliveries',
   types: [r'SupplierDeliveries'],
   annotations: [_i27.HttpExchange(r'/deliveries')],
@@ -1874,7 +1852,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i14.Basket>(),
-          invoke: _$invoke26,
+          invoke: _$invoke21,
           annotations: [_i8.GetMapping()],
         ),
         const _i1.IntrospectedMethod<_i13.BasketController>(
@@ -1900,7 +1878,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i14.Basket>(),
-          invoke: _$invoke27,
+          invoke: _$invoke22,
           annotations: [_i8.PutMapping(r'/items/{isbn}')],
         ),
       ],
@@ -1912,7 +1890,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'basket',
-            _$target28,
+            _$target23,
             returnType: r'Basket',
             parameterTypes: [r'ServerHttpRequest'],
             parameterNames: [r'request'],
@@ -1921,7 +1899,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'setQuantity',
-            _$target28,
+            _$target23,
             returnType: r'Basket',
             parameterTypes: [
               r'String',
@@ -1939,7 +1917,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'baskets',
-            _$target28,
+            _$target23,
             kind: _i1.MemberKind.getter,
             returnType: r'BasketService',
           ),
@@ -2092,7 +2070,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
               _i1.GenericType<_i17.ResponseEntity<_i14.CustomerOrder>>([
                 _i1.ClassType<_i14.CustomerOrder>(),
               ]),
-          invoke: _$invoke29,
+          invoke: _$invoke24,
           annotations: [_i17.PostMapping()],
         ),
         const _i1.IntrospectedMethod<_i16.OrderController>(
@@ -2100,7 +2078,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           returnTypeInfo: _i1.ListType<_i14.CustomerOrder>(
             _i1.ClassType<_i14.CustomerOrder>(),
           ),
-          invoke: _$invoke30,
+          invoke: _$invoke25,
           annotations: [_i17.GetMapping()],
         ),
         const _i1.IntrospectedMethod<_i16.OrderController>(
@@ -2115,7 +2093,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i14.CustomerOrder>(),
-          invoke: _$invoke31,
+          invoke: _$invoke26,
           annotations: [_i17.GetMapping(r'/{id}')],
         ),
       ],
@@ -2127,7 +2105,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'place',
-            _$target32,
+            _$target27,
             returnType: r'ResponseEntity',
             parameterTypes: [r'Authentication', r'ServerHttpRequest'],
             parameterNames: [r'authentication', r'request'],
@@ -2136,14 +2114,14 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'all',
-            _$target32,
+            _$target27,
             returnType: r'List',
             annotations: [_i17.GetMapping()],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'find',
-            _$target32,
+            _$target27,
             returnType: r'CustomerOrder',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -2155,13 +2133,13 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'orders',
-            _$target32,
+            _$target27,
             kind: _i1.MemberKind.getter,
             returnType: r'OrderService',
           ),
           _i1.MethodSignature.of(
             r'baskets',
-            _$target32,
+            _$target27,
             kind: _i1.MemberKind.getter,
             returnType: r'BasketService',
           ),
@@ -2315,7 +2293,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i14.CustomerOrder>(),
-          invoke: _$invoke33,
+          invoke: _$invoke28,
           annotations: [_i17.PreAuthorize("hasRole('USER')")],
         ),
         const _i1.IntrospectedMethod<_i18.OrderService>(
@@ -2329,7 +2307,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i14.CustomerOrder>(),
-          invoke: _$invoke34,
+          invoke: _$invoke29,
           annotations: [
             _i17.PostAuthorize("hasPermission(returnObject, 'read')"),
           ],
@@ -2339,7 +2317,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           returnTypeInfo: _i1.ListType<_i14.CustomerOrder>(
             _i1.ClassType<_i14.CustomerOrder>(),
           ),
-          invoke: _$invoke35,
+          invoke: _$invoke30,
           annotations: [
             _i17.PostFilter(
               "filterObject.customer == authentication.name or hasRole('ADMIN')",
@@ -2352,7 +2330,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'place',
-            _$target36,
+            _$target31,
             returnType: r'CustomerOrder',
             parameterTypes: [r'String', r'Map'],
             parameterNames: [r'customer', r'basket'],
@@ -2369,7 +2347,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'find',
-            _$target36,
+            _$target31,
             returnType: r'CustomerOrder',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -2380,7 +2358,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'all',
-            _$target36,
+            _$target31,
             returnType: r'List',
             annotations: [
               _i17.PostFilter(
@@ -2399,32 +2377,32 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'ship',
-            _$target36,
+            _$target31,
             returnType: r'void',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
           ),
           _i1.MethodSignature.of(
             r'shippingDelay',
-            _$target36,
+            _$target31,
             kind: _i1.MemberKind.getter,
             returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
             r'checkout',
-            _$target36,
+            _$target31,
             kind: _i1.MemberKind.getter,
             returnType: r'Checkout',
           ),
           _i1.MethodSignature.of(
             r'checkout',
-            _$target36,
+            _$target31,
             kind: _i1.MemberKind.setter,
             returnType: r'Checkout',
           ),
           _i1.MethodSignature.of(
             r'clock',
-            _$target36,
+            _$target31,
             kind: _i1.MemberKind.setter,
             returnType: r'Clock',
           ),
@@ -2485,7 +2463,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i21.Me>(),
-          invoke: _$invoke39,
+          invoke: _$invoke32,
           annotations: [_i17.GetMapping()],
         ),
       ],
@@ -2497,7 +2475,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'me',
-            _$target40,
+            _$target33,
             returnType: r'Me',
             parameterTypes: [r'Authentication'],
             parameterNames: [r'authentication'],
@@ -2951,19 +2929,19 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'open',
-            _$target41,
+            _$target34,
             declaringTypes: [],
             returnType: r'void',
           ),
           _i1.MethodSignature.of(
             r'close',
-            _$target41,
+            _$target34,
             declaringTypes: [],
             returnType: r'void',
           ),
           _i1.MethodSignature.of(
             r'coverOf',
-            _$target41,
+            _$target34,
             declaringTypes: [],
             returnType: r'Resource',
             parameterTypes: [r'String'],
@@ -2971,7 +2949,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'store',
-            _$target41,
+            _$target34,
             declaringTypes: [],
             returnType: r'Future',
             parameterTypes: [r'String', r'MultipartFile'],
@@ -2979,14 +2957,14 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'directory',
-            _$target41,
+            _$target34,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'isOpen',
-            _$target41,
+            _$target34,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
@@ -3013,7 +2991,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'add',
-            _$target42,
+            _$target35,
             declaringTypes: [],
             returnType: r'void',
             parameterTypes: [r'String'],
@@ -3021,20 +2999,20 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'build',
-            _$target42,
+            _$target35,
             declaringTypes: [],
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'shopName',
-            _$target42,
+            _$target35,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'createdAt',
-            _$target42,
+            _$target35,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'DateTime',
@@ -3199,7 +3177,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           r'restockLowStock',
           isFuture: true,
           isVoid: true,
-          invoke: _$invoke43,
+          invoke: _$invoke36,
           annotations: [
             _i67.Scheduled(
               fixedDelayString: r'${neon.stock.restock-interval:30s}',
@@ -3228,7 +3206,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i42.StockReport>(
           r'dailyReport',
           isVoid: true,
-          invoke: _$invoke44,
+          invoke: _$invoke37,
           annotations: [
             _i67.Scheduled(cron: r'${neon.stock.report-cron:0 0 6 * * *}'),
           ],
@@ -3260,7 +3238,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           returnTypeInfo: _i1.GenericType<_i8.EventStream<_i23.StockChanged>>([
             _i1.ClassType<_i23.StockChanged>(),
           ]),
-          invoke: _$invoke45,
+          invoke: _$invoke38,
           annotations: [_i8.GetMapping(r'/events')],
         ),
       ],
@@ -3272,7 +3250,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'events',
-            _$target46,
+            _$target39,
             returnType: r'EventStream',
             parameterTypes: [r'String'],
             parameterNames: [r'lastEventId'],
@@ -3284,7 +3262,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'feed',
-            _$target46,
+            _$target39,
             kind: _i1.MemberKind.getter,
             returnType: r'StockFeed',
           ),
@@ -3422,8 +3400,8 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i26.Offer>(),
-          invoke: _$invoke47,
-          invokeNamed: _$invokeNamed48,
+          invoke: _$invoke40,
+          invokeNamed: _$invokeNamed41,
           annotations: [_i8.GetMapping(r'/offers/{isbn}')],
         ),
         const _i1.IntrospectedMethod<_i43.SupplierStub>(
@@ -3446,7 +3424,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           returnTypeInfo: _i1.GenericType<_i8.ResponseEntity<_i26.Delivery>>([
             _i1.ClassType<_i26.Delivery>(),
           ]),
-          invoke: _$invoke49,
+          invoke: _$invoke42,
           annotations: [_i8.PostMapping(r'/deliveries')],
         ),
       ],
@@ -3528,7 +3506,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke50,
+          invoke: _$invoke43,
           annotations: [_i69.OnOpen()],
         ),
         const _i1.IntrospectedMethod<_i44.SupportEndpoint>(
@@ -3556,7 +3534,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i46.ChatMessage>(nullable: true),
-          invoke: _$invoke51,
+          invoke: _$invoke44,
           annotations: [_i70.OnMessage()],
         ),
         const _i1.IntrospectedMethod<_i44.SupportEndpoint>(
@@ -3575,7 +3553,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke52,
+          invoke: _$invoke45,
           annotations: [_i69.OnClose()],
         ),
         const _i1.IntrospectedMethod<_i44.SupportEndpoint>(
@@ -3594,7 +3572,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke53,
+          invoke: _$invoke46,
           annotations: [_i69.OnError()],
         ),
       ],
@@ -3646,7 +3624,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i8.ProblemDetail>(),
-          invoke: _$invoke54,
+          invoke: _$invoke47,
           annotations: [_i8.ExceptionHandler(), _i8.ResponseStatus(404)],
         ),
         const _i1.IntrospectedMethod<_i48.ApiErrors>(
@@ -3660,7 +3638,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i8.ProblemDetail>(),
-          invoke: _$invoke55,
+          invoke: _$invoke48,
           annotations: [_i8.ExceptionHandler(), _i8.ResponseStatus(409)],
         ),
         const _i1.IntrospectedMethod<_i48.ApiErrors>(
@@ -3677,7 +3655,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
               _i1.GenericType<_i8.ResponseEntity<_i8.ProblemDetail>>([
                 _i1.ClassType<_i8.ProblemDetail>(),
               ]),
-          invoke: _$invoke56,
+          invoke: _$invoke49,
           annotations: [_i8.ExceptionHandler()],
         ),
         const _i1.IntrospectedMethod<_i48.ApiErrors>(
@@ -3691,7 +3669,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i8.ProblemDetail>(),
-          invoke: _$invoke57,
+          invoke: _$invoke50,
           annotations: [_i8.ExceptionHandler(), _i8.ResponseStatus(502)],
         ),
         const _i1.IntrospectedMethod<_i48.ApiErrors>(
@@ -3713,7 +3691,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i8.ProblemDetail>(),
-          invoke: _$invoke58,
+          invoke: _$invoke51,
           annotations: [_i8.ExceptionHandler()],
         ),
       ],
@@ -3770,7 +3748,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'offer',
-            _$target59,
+            _$target52,
             returnType: r'Future',
             parameterTypes: [r'String', r'int'],
             parameterNames: [r'isbn', r'copies'],
@@ -3809,7 +3787,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'order',
-            _$target61,
+            _$target53,
             returnType: r'Future',
             parameterTypes: [r'DeliveryRequest'],
             parameterNames: [r'request'],

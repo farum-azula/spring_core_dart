@@ -12,43 +12,43 @@ part of 'main.spring.dart';
 /// The auto-configurations only debug builds have (their build key leaves
 /// them out of a profile or a release build), which `springApplication` adds
 /// to its own in debug builds.
-List<_i6.BeanModule> get _$debugAutoConfigurations => [
-  _i7.springBootStarterCacheStartupChecksAutoConfiguration,
-  _i8.springBootStarterDataSqlLoggingAutoConfiguration,
-  _i8.springBootStarterDataStartupChecksAutoConfiguration,
+List<_i7.BeanModule> get _$debugAutoConfigurations => [
+  _i8.springBootStarterCacheStartupChecksAutoConfiguration,
+  _i9.springBootStarterDataSqlLoggingAutoConfiguration,
+  _i9.springBootStarterDataStartupChecksAutoConfiguration,
 ];
 
 /// The orderings of [_$debugAutoConfigurations] (`AutoConfigurationModule`).
-Map<_i6.BeanModule, _i6.AutoConfigurationModule>
+Map<_i7.BeanModule, _i7.AutoConfigurationModule>
 get _$debugAutoConfigurationMetadata => {
-  _i7.springBootStarterCacheStartupChecksAutoConfiguration:
-      const _i6.AutoConfigurationModule(
+  _i8.springBootStarterCacheStartupChecksAutoConfiguration:
+      const _i7.AutoConfigurationModule(
         after: [r'springBootStarterCacheAutoConfiguration'],
       ),
-  _i8.springBootStarterDataSqlLoggingAutoConfiguration:
-      const _i6.AutoConfigurationModule(
+  _i9.springBootStarterDataSqlLoggingAutoConfiguration:
+      const _i7.AutoConfigurationModule(
         before: [r'springBootStarterDataAutoConfiguration'],
       ),
-  _i8.springBootStarterDataStartupChecksAutoConfiguration:
-      const _i6.AutoConfigurationModule(
+  _i9.springBootStarterDataStartupChecksAutoConfiguration:
+      const _i7.AutoConfigurationModule(
         after: [r'springBootStarterDataAutoConfiguration'],
       ),
 };
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = '8b854734';
+const _$fingerprint = 'b869e349';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;
 /// [runners]: whether ApplicationRunner / CommandLineRunner beans run again.
-_i6.ConfigurableApplicationContext reloadApplication(
-  _i6.ConfigurableApplicationContext running, {
+_i7.ConfigurableApplicationContext reloadApplication(
+  _i7.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reload(running, runners: runners);
 
 /// Like [reloadApplication], reading config files asynchronously.
-Future<_i6.ConfigurableApplicationContext> reloadApplicationAsync(
-  _i6.ConfigurableApplicationContext running, {
+Future<_i7.ConfigurableApplicationContext> reloadApplicationAsync(
+  _i7.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reloadAsync(running, runners: runners);

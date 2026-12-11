@@ -11,18 +11,18 @@ part of 'main.spring.dart';
 
 /// The hash of the generated code, which a hot reload compares to restart
 /// the application only when its beans changed (`SpringApplication.reload`).
-const _$fingerprint = 'b08315d5';
+const _$fingerprint = 'eb3e839b';
 
 /// For hot reload: [running] if the generated code is unchanged, else a
 /// restarted application with the new beans and the same arguments;
 /// [runners]: whether ApplicationRunner / CommandLineRunner beans run again.
-_i3.ConfigurableApplicationContext reloadApplication(
-  _i3.ConfigurableApplicationContext running, {
+_i5.ConfigurableApplicationContext reloadApplication(
+  _i5.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reload(running, runners: runners);
 
 /// Like [reloadApplication], reading config files asynchronously.
-Future<_i3.ConfigurableApplicationContext> reloadApplicationAsync(
-  _i3.ConfigurableApplicationContext running, {
+Future<_i5.ConfigurableApplicationContext> reloadApplicationAsync(
+  _i5.ConfigurableApplicationContext running, {
   bool runners = true,
 }) => springApplication.reloadAsync(running, runners: runners);

@@ -13,20 +13,20 @@ import 'dart:async' as _i3;
 import 'dart:io' as _i25;
 
 import 'package:postgres/postgres.dart' as _i24;
-import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i11;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i13;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i10;
-import 'package:spring_boot_starter_security/spring_boot_starter_security.dart'
-    as _i16;
-import 'package:spring_boot_starter_security/src/config/http_security.dart'
-    as _i15;
-import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i14;
-import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart'
     as _i12;
+import 'package:spring_boot_starter_security/spring_boot_starter_security.dart'
+    as _i8;
+import 'package:spring_boot_starter_security/src/config/http_security.dart'
+    as _i16;
+import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i15;
+import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart'
+    as _i7;
 import 'package:spring_boot_starter_supabase/src/functions/edge_functions.dart'
     as _i21;
 import 'package:spring_boot_starter_supabase/src/storage/storage_bucket.dart'
-    as _i8;
+    as _i10;
 import 'package:spring_boot_starter_supabase/src/storage/storage_exception.dart'
     as _i20;
 import 'package:spring_boot_starter_supabase/src/supabase_credentials.dart'
@@ -35,52 +35,53 @@ import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i22;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 import 'package:supabase_example_server/src/account/account_controller.dart'
     as _i2;
-import 'package:supabase_example_server/src/project/avatars.dart' as _i7;
-import 'package:supabase_example_server/src/project/functions.dart' as _i9;
+import 'package:supabase_example_server/src/project/avatars.dart' as _i9;
+import 'package:supabase_example_server/src/project/functions.dart' as _i11;
 import 'package:supabase_example_server/src/project/project_controller.dart'
     as _i17;
 import 'package:supabase_example_server/src/todos/todo.dart' as _i4;
 import 'package:supabase_example_server/src/todos/todo_controller.dart' as _i18;
 import 'package:supabase_example_server/src/todos/todo_lists.dart' as _i6;
 import 'package:supabase_example_server/src/web/api_errors.dart' as _i19;
-import 'package:supabase_example_server/src/web/security_config.dart' as _i13;
+import 'package:supabase_example_server/src/web/security_config.dart' as _i14;
 
 import 'app.spring.introspection.dart' as _i23;
 
 part 'app.spring.proxies.dart';
+part 'app.spring.spel.dart';
 
 /// Implements `Avatars` through an `InvocationHandler`.
-class _$AvatarsImpl implements _i7.Avatars {
+class _$AvatarsImpl implements _i9.Avatars {
   _$AvatarsImpl(this._handler, this._metadata);
 
   final _i1.InvocationHandler _handler;
 
-  final _i1.InterfaceMetadata<_i7.Avatars> _metadata;
+  final _i1.InterfaceMetadata<_i9.Avatars> _metadata;
 
   static _$AvatarsImpl $create(_i1.DependencyResolver r) {
-    final metadata = _i1.InterfaceMetadata<_i7.Avatars>(
+    final metadata = _i1.InterfaceMetadata<_i9.Avatars>(
       typeName: r'Avatars',
-      annotations: const [_i8.StorageBucket(r'avatars')],
+      annotations: const [_i10.StorageBucket(r'avatars')],
       methods: [
         _i1.ProxyMethod(
           r'link',
           returnType: const _i1.ClassType<Uri>(),
           isFuture: true,
           annotations: const [
-            _i8.SignedUrl(
+            _i10.SignedUrl(
               r'#{authentication.name}/avatar.png',
               expiresIn: Duration(minutes: 5),
             ),
           ],
           expressions: const [
             _i1.CompiledExpression(
-              _i8.SignedUrl,
+              _i10.SignedUrl,
               r'path',
               r'authentication.name',
               _$spelAuthenticationName,
             ),
           ],
-          call: (target, arguments) => (target as _i7.Avatars).link(),
+          call: (target, arguments) => (target as _i9.Avatars).link(),
         ),
       ],
     );
@@ -98,16 +99,16 @@ class _$AvatarsImpl implements _i7.Avatars {
 
 /// `Functions`: each method a call through the `RestClient` of the HTTP
 /// service group "supabase-functions".
-class _$FunctionsHttpService implements _i9.Functions {
+class _$FunctionsHttpService implements _i11.Functions {
   _$FunctionsHttpService(this._rest);
 
-  final _i10.RestClient _rest;
+  final _i12.RestClient _rest;
 
   @override
   _i3.Future<Map<String, Object?>> stats(String from) => _rest
       .get()
       .uri(
-        (_i10.UriBuilder uri) =>
+        (_i12.UriBuilder uri) =>
             uri.path(r'api/stats').queryParam(r'from', from).build(),
       )
       .retrieve()
@@ -120,32 +121,32 @@ class _$FunctionsHttpService implements _i9.Functions {
 }
 
 /// Implements `Todos`: `SimpleRepository` has the CRUD methods.
-class _$TodosImpl extends _i11.SimpleRepository<_i4.Todo, int>
+class _$TodosImpl extends _i13.SimpleRepository<_i4.Todo, int>
     implements _i4.Todos {
   _$TodosImpl(super.operations);
 
-  static const _findByListIdOrderById = _i11.PartTree(
+  static const _findByListIdOrderById = _i13.PartTree(
     r'findByListIdOrderById',
     [
-      _i11.OrPart([_i11.Part(r'listId')]),
+      _i13.OrPart([_i13.Part(r'listId')]),
     ],
-    sort: _i11.Sort([_i11.SortOrder.asc(r'id')]),
+    sort: _i13.Sort([_i13.SortOrder.asc(r'id')]),
   );
 
-  static const _closeAll = _i11.ProcedureMethod(
+  static const _closeAll = _i13.ProcedureMethod(
     r'closeAll',
-    _i12.Procedure(r'close_all'),
+    _i7.Procedure(r'close_all'),
     parameters: [r'listId'],
-    shape: _i11.QueryShape.single,
+    shape: _i13.QueryShape.single,
     element: _i1.ClassType<int>(),
   );
 
   static _$TodosImpl $create(_i1.DependencyResolver r) => _$TodosImpl(
-    r.dependency<_i11.RepositoryFactory>().operations<_i4.Todo, int>(
+    r.dependency<_i13.RepositoryFactory>().operations<_i4.Todo, int>(
       r'Todos',
       functions: [_closeAll],
       requirements: const [
-        _i11.StoreRequirement(r'closeAll', _i11.DataStoreCapability.functions),
+        _i13.StoreRequirement(r'closeAll', _i13.DataStoreCapability.functions),
       ],
     ),
   );
@@ -161,7 +162,7 @@ class _$TodosImpl extends _i11.SimpleRepository<_i4.Todo, int>
 
 /// `SecurityConfig` whose `@Bean` methods return the beans of the container
 /// (full-mode `@Configuration`).
-class _$SecurityConfigConfiguration extends _i13.SecurityConfig {
+class _$SecurityConfigConfiguration extends _i14.SecurityConfig {
   _$SecurityConfigConfiguration(this._$beanFactory);
 
   final _i1.BeanFactory _$beanFactory;
@@ -169,29 +170,27 @@ class _$SecurityConfigConfiguration extends _i13.SecurityConfig {
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i14.SecurityFilterChain apiChain(_i15.HttpSecurity http) {
+  _i15.SecurityFilterChain apiChain(_i16.HttpSecurity http) {
     final _$args = <Object?>[http];
     this._$arguments[r'apiChain'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'apiChain')
-          as _i14.SecurityFilterChain);
+          as _i15.SecurityFilterChain);
     } finally {
       this._$arguments.remove(r'apiChain');
     }
   }
 
-  _i14.SecurityFilterChain _$apiChain(_i1.DependencyResolver r) {
+  _i15.SecurityFilterChain _$apiChain(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'apiChain');
     if (_$args != null) {
-      return super.apiChain((_$args[0] as _i15.HttpSecurity));
+      return super.apiChain((_$args[0] as _i16.HttpSecurity));
     }
-    return super.apiChain(r.dependency<_i15.HttpSecurity>(name: r'http'));
+    return super.apiChain(r.dependency<_i16.HttpSecurity>(name: r'http'));
   }
 }
 
-Object? _$spelAuthenticationName(_i1.SpelInput input) =>
-    (input.root as _i12.MethodSecurityExpressionRoot).authentication!.name;
-const _$knownAdvisors1 = {
+const _$knownAdvisors0 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
@@ -204,78 +203,76 @@ const _$knownAdvisors1 = {
   r'package:spring_boot_starter_websocket',
   r'package:spring_security_core',
 };
-Object? _$invoke2(_i2.AdminReports bean, List<Object?> arguments) =>
+Object? _$invoke1(_i2.AdminReports bean, List<Object?> arguments) =>
     bean.report();
-const _$target3 = _i1.AopTarget(
+const _$target2 = _i1.AopTarget(
   r'AdminReports',
   types: [r'AdminReports'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i16.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$invoke5(_i2.AccountController bean, List<Object?> arguments) =>
-    bean.me((arguments[0] as _i16.Authentication));
-Object? _$invoke6(_i2.AccountController bean, List<Object?> arguments) =>
+Object? _$invoke3(_i2.AccountController bean, List<Object?> arguments) =>
+    bean.me((arguments[0] as _i8.Authentication));
+Object? _$invoke4(_i2.AccountController bean, List<Object?> arguments) =>
     bean.report();
-Object? _$invoke7(_i17.ProjectController bean, List<Object?> arguments) =>
+Object? _$invoke5(_i17.ProjectController bean, List<Object?> arguments) =>
     bean.stats();
-Object? _$invokeNamed8(
+Object? _$invokeNamed6(
   _i17.ProjectController bean,
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => bean.stats(from: named.argumentOr(#from, r'server'));
-Object? _$invoke9(_i17.ProjectController bean, List<Object?> arguments) =>
+Object? _$invoke7(_i17.ProjectController bean, List<Object?> arguments) =>
     bean.avatar();
-Object? _$invoke10(_i18.TodoController bean, List<Object?> arguments) =>
+Object? _$invoke8(_i18.TodoController bean, List<Object?> arguments) =>
     bean.list((arguments[0] as String));
-Object? _$invoke11(_i18.TodoController bean, List<Object?> arguments) =>
+Object? _$invoke9(_i18.TodoController bean, List<Object?> arguments) =>
     bean.add((arguments[0] as _i18.NewTodo));
-Object? _$invoke12(_i18.TodoController bean, List<Object?> arguments) =>
+Object? _$invoke10(_i18.TodoController bean, List<Object?> arguments) =>
     bean.addPair((arguments[0] as _i18.NewPair));
-Object? _$invoke13(_i18.TodoController bean, List<Object?> arguments) =>
+Object? _$invoke11(_i18.TodoController bean, List<Object?> arguments) =>
     bean.setDone((arguments[0] as int));
-Object? _$invokeNamed14(
+Object? _$invokeNamed12(
   _i18.TodoController bean,
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => bean.setDone((positional[0] as int), done: named.argumentOr(#done, true));
-Object? _$invoke15(_i18.TodoController bean, List<Object?> arguments) =>
+Object? _$invoke13(_i18.TodoController bean, List<Object?> arguments) =>
     bean.close((arguments[0] as String));
-Object? _$invoke16(_i18.TodoController bean, List<Object?> arguments) =>
+Object? _$invoke14(_i18.TodoController bean, List<Object?> arguments) =>
     bean.delete((arguments[0] as int));
-const _$target17 = _i1.AopTarget(
+const _$target15 = _i1.AopTarget(
   r'TodoLists',
   types: [r'TodoLists'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$invoke18(_i19.ApiErrors bean, List<Object?> arguments) =>
+Object? _$invoke16(_i19.ApiErrors bean, List<Object?> arguments) =>
     bean.invalid((arguments[0] as ArgumentError));
+Object? _$invoke17(_i19.ApiErrors bean, List<Object?> arguments) =>
+    bean.denied((arguments[0] as _i7.PermissionDeniedDataAccessException));
+Object? _$invoke18(_i19.ApiErrors bean, List<Object?> arguments) =>
+    bean.changed((arguments[0] as _i7.OptimisticLockingFailureException));
 Object? _$invoke19(_i19.ApiErrors bean, List<Object?> arguments) =>
-    bean.denied((arguments[0] as _i12.PermissionDeniedDataAccessException));
-Object? _$invoke20(_i19.ApiErrors bean, List<Object?> arguments) =>
-    bean.changed((arguments[0] as _i12.OptimisticLockingFailureException));
-Object? _$invoke21(_i19.ApiErrors bean, List<Object?> arguments) =>
     bean.noObject((arguments[0] as _i20.StorageObjectNotFoundException));
-Object? _$invoke22(_i19.ApiErrors bean, List<Object?> arguments) =>
-    bean.functionFailed((arguments[0] as _i12.RestClientException));
+Object? _$invoke20(_i19.ApiErrors bean, List<Object?> arguments) =>
+    bean.functionFailed((arguments[0] as _i7.RestClientException));
 
 /// Beans found by `@ComponentScan` in `lib/src`.
 _i1.BeanModule get $appBeans => _i1.BeanModule(
   r'appBeans',
   [
-    _i1.BeanDefinition<_i9.Functions>(
+    _i1.BeanDefinition<_i11.Functions>(
       name: r'functions',
       source: r'package:supabase_example_server/src/project/functions.dart#Functions',
       create: (r) => _$FunctionsHttpService(
-        r.dependency<_i10.HttpServiceGroups>().restClient(
+        r.dependency<_i12.HttpServiceGroups>().restClient(
           r'supabase-functions',
         ),
       ),
       annotations: const [_i21.EdgeFunctions()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.AdminReports>(
@@ -294,8 +291,8 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           r'report',
           returnTypeInfo: _i1.ClassType<_i2.Report>(),
           isFuture: true,
-          invoke: _$invoke2,
-          annotations: [_i16.PreAuthorize("hasRole('ADMIN')")],
+          invoke: _$invoke1,
+          annotations: [_i8.PreAuthorize("hasRole('ADMIN')")],
         ),
       ],
       annotations: const [_i1.Service()],
@@ -303,13 +300,13 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'report',
-            _$target3,
+            _$target2,
             returnType: r'Future',
-            annotations: [_i16.PreAuthorize("hasRole('ADMIN')")],
+            annotations: [_i8.PreAuthorize("hasRole('ADMIN')")],
             annotationTypes: [r'PreAuthorize'],
             expressions: [
               _i1.CompiledExpression(
-                _i16.PreAuthorize,
+                _i8.PreAuthorize,
                 r'value',
                 "hasRole('ADMIN')",
                 _$spelHasRoleAdmin,
@@ -317,7 +314,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             ],
           ),
         ],
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
         create: (target, invoker) =>
             _$AdminReportsProxy((target as _i2.AdminReports), invoker),
       ),
@@ -332,52 +329,52 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       annotatedMethods: [
         const _i1.IntrospectedMethod<_i2.AccountController>(
           r'me',
-          parameterTypes: [_i16.Authentication],
+          parameterTypes: [_i8.Authentication],
           parameters: [
             _i1.IntrospectedParameter(
               r'authentication',
-              type: _i1.ClassType<_i16.Authentication>(),
+              type: _i1.ClassType<_i8.Authentication>(),
               isRequired: true,
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i2.Me>(),
-          invoke: _$invoke5,
-          annotations: [_i16.GetMapping(r'/me')],
+          invoke: _$invoke3,
+          annotations: [_i8.GetMapping(r'/me')],
         ),
         const _i1.IntrospectedMethod<_i2.AccountController>(
           r'report',
           returnTypeInfo: _i1.ClassType<_i2.Report>(),
           isFuture: true,
-          invoke: _$invoke6,
-          annotations: [_i16.GetMapping(r'/admin/report')],
+          invoke: _$invoke4,
+          annotations: [_i8.GetMapping(r'/admin/report')],
         ),
       ],
-      annotations: const [_i16.RestController(), _i16.RequestMapping(r'/api')],
+      annotations: const [_i8.RestController(), _i8.RequestMapping(r'/api')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i1.BeanDefinition<_i7.Avatars>(
+    _i1.BeanDefinition<_i9.Avatars>(
       name: r'avatars',
       source:
           r'package:supabase_example_server/src/project/avatars.dart#Avatars',
       primary: true,
       create: (r) => _$AvatarsImpl.$create(r),
-      annotations: const [_i8.StorageBucket(r'avatars')],
+      annotations: const [_i10.StorageBucket(r'avatars')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i17.ProjectController>(
       name: r'projectController',
       source: r'package:supabase_example_server/src/project/project_controller.dart#ProjectController',
       dependencies: const [
-        _i1.Dependency(_i9.Functions, name: r'functions'),
-        _i1.Dependency(_i7.Avatars, name: r'avatars'),
+        _i1.Dependency(_i11.Functions, name: r'functions'),
+        _i1.Dependency(_i9.Avatars, name: r'avatars'),
       ],
       create: (r) => _i17.ProjectController(
-        r.dependency<_i9.Functions>(name: r'functions'),
-        r.dependency<_i7.Avatars>(name: r'avatars'),
+        r.dependency<_i11.Functions>(name: r'functions'),
+        r.dependency<_i9.Avatars>(name: r'avatars'),
       ),
       annotatedMethods: [
         const _i1.IntrospectedMethod<_i17.ProjectController>(
@@ -395,21 +392,21 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             _i1.DynamicType(),
           ),
           isFuture: true,
-          invoke: _$invoke7,
-          invokeNamed: _$invokeNamed8,
+          invoke: _$invoke5,
+          invokeNamed: _$invokeNamed6,
           annotations: [_i22.GetMapping(r'/stats')],
         ),
         const _i1.IntrospectedMethod<_i17.ProjectController>(
           r'avatar',
           returnTypeInfo: _i1.ClassType<_i17.AvatarLink>(),
           isFuture: true,
-          invoke: _$invoke9,
+          invoke: _$invoke7,
           annotations: [_i22.GetMapping(r'/avatar')],
         ),
       ],
       annotations: const [_i22.RestController(), _i22.RequestMapping(r'/api')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i4.Todos>(
@@ -417,16 +414,16 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       source: r'package:supabase_example_server/src/todos/todo.dart#Todos',
       types: const [
         _i4.Todos,
-        _i12.ListCrudRepository<_i4.Todo, int>,
-        _i12.CrudRepository<_i4.Todo, int>,
-        _i12.DataRepository<_i4.Todo, int>,
-        _i12.ListCrudRepository<dynamic, dynamic>,
-        _i12.CrudRepository<dynamic, dynamic>,
-        _i12.DataRepository<dynamic, dynamic>,
+        _i7.ListCrudRepository<_i4.Todo, int>,
+        _i7.CrudRepository<_i4.Todo, int>,
+        _i7.DataRepository<_i4.Todo, int>,
+        _i7.ListCrudRepository<dynamic, dynamic>,
+        _i7.CrudRepository<dynamic, dynamic>,
+        _i7.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$TodosImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i18.TodoController>(
@@ -454,7 +451,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ListType<_i4.Todo>(_i1.ClassType<_i4.Todo>()),
           isFuture: true,
-          invoke: _$invoke10,
+          invoke: _$invoke8,
           annotations: [_i22.GetMapping()],
         ),
         const _i1.IntrospectedMethod<_i18.TodoController>(
@@ -470,7 +467,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<_i4.Todo>(),
           isFuture: true,
-          invoke: _$invoke11,
+          invoke: _$invoke9,
           annotations: [_i22.PostMapping(), _i22.ResponseStatus(201)],
         ),
         const _i1.IntrospectedMethod<_i18.TodoController>(
@@ -486,7 +483,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ListType<_i4.Todo>(_i1.ClassType<_i4.Todo>()),
           isFuture: true,
-          invoke: _$invoke12,
+          invoke: _$invoke10,
           annotations: [_i22.PostMapping(r'/pair'), _i22.ResponseStatus(201)],
         ),
         const _i1.IntrospectedMethod<_i18.TodoController>(
@@ -508,8 +505,8 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<_i4.Todo>(),
           isFuture: true,
-          invoke: _$invoke13,
-          invokeNamed: _$invokeNamed14,
+          invoke: _$invoke11,
+          invokeNamed: _$invokeNamed12,
           annotations: [_i22.PutMapping(r'/{id}/done')],
         ),
         const _i1.IntrospectedMethod<_i18.TodoController>(
@@ -525,7 +522,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<_i18.Closed>(),
           isFuture: true,
-          invoke: _$invoke15,
+          invoke: _$invoke13,
           annotations: [_i22.PostMapping(r'/close')],
         ),
         const _i1.IntrospectedMethod<_i18.TodoController>(
@@ -541,7 +538,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
           ],
           isFuture: true,
           isVoid: true,
-          invoke: _$invoke16,
+          invoke: _$invoke14,
           annotations: [_i22.DeleteMapping(r'/{id}'), _i22.ResponseStatus(204)],
         ),
       ],
@@ -550,7 +547,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         _i22.RequestMapping(r'/api/todos'),
       ],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i6.TodoLists>(
@@ -563,15 +560,15 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'addPair',
-            _$target17,
+            _$target15,
             returnType: r'Future',
             parameterTypes: [r'String', r'String', r'String'],
             parameterNames: [r'listId', r'first', r'second'],
-            annotations: [_i12.Transactional()],
+            annotations: [_i7.Transactional()],
             annotationTypes: [r'Transactional'],
           ),
         ],
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
         create: (target, invoker) =>
             _$TodoListsProxy((target as _i6.TodoLists), invoker),
       ),
@@ -592,37 +589,37 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.ProblemDetail>(),
-          invoke: _$invoke18,
-          annotations: [_i12.ExceptionHandler()],
+          returnTypeInfo: _i1.ClassType<_i7.ProblemDetail>(),
+          invoke: _$invoke16,
+          annotations: [_i7.ExceptionHandler()],
         ),
         const _i1.IntrospectedMethod<_i19.ApiErrors>(
           r'denied',
-          parameterTypes: [_i12.PermissionDeniedDataAccessException],
+          parameterTypes: [_i7.PermissionDeniedDataAccessException],
           parameters: [
             _i1.IntrospectedParameter(
               r'error',
-              type: _i1.ClassType<_i12.PermissionDeniedDataAccessException>(),
+              type: _i1.ClassType<_i7.PermissionDeniedDataAccessException>(),
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.ProblemDetail>(),
-          invoke: _$invoke19,
-          annotations: [_i12.ExceptionHandler()],
+          returnTypeInfo: _i1.ClassType<_i7.ProblemDetail>(),
+          invoke: _$invoke17,
+          annotations: [_i7.ExceptionHandler()],
         ),
         const _i1.IntrospectedMethod<_i19.ApiErrors>(
           r'changed',
-          parameterTypes: [_i12.OptimisticLockingFailureException],
+          parameterTypes: [_i7.OptimisticLockingFailureException],
           parameters: [
             _i1.IntrospectedParameter(
               r'error',
-              type: _i1.ClassType<_i12.OptimisticLockingFailureException>(),
+              type: _i1.ClassType<_i7.OptimisticLockingFailureException>(),
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.ProblemDetail>(),
-          invoke: _$invoke20,
-          annotations: [_i12.ExceptionHandler()],
+          returnTypeInfo: _i1.ClassType<_i7.ProblemDetail>(),
+          invoke: _$invoke18,
+          annotations: [_i7.ExceptionHandler()],
         ),
         const _i1.IntrospectedMethod<_i19.ApiErrors>(
           r'noObject',
@@ -634,90 +631,90 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.ProblemDetail>(),
-          invoke: _$invoke21,
-          annotations: [_i12.ExceptionHandler()],
+          returnTypeInfo: _i1.ClassType<_i7.ProblemDetail>(),
+          invoke: _$invoke19,
+          annotations: [_i7.ExceptionHandler()],
         ),
         const _i1.IntrospectedMethod<_i19.ApiErrors>(
           r'functionFailed',
-          parameterTypes: [_i12.RestClientException],
+          parameterTypes: [_i7.RestClientException],
           parameters: [
             _i1.IntrospectedParameter(
               r'error',
-              type: _i1.ClassType<_i12.RestClientException>(),
+              type: _i1.ClassType<_i7.RestClientException>(),
               isRequired: true,
             ),
           ],
-          returnTypeInfo: _i1.ClassType<_i12.ProblemDetail>(),
-          invoke: _$invoke22,
-          annotations: [_i12.ExceptionHandler()],
+          returnTypeInfo: _i1.ClassType<_i7.ProblemDetail>(),
+          invoke: _$invoke20,
+          annotations: [_i7.ExceptionHandler()],
         ),
       ],
-      annotations: const [_i12.RestControllerAdvice(), _i1.Log()],
+      annotations: const [_i7.RestControllerAdvice(), _i1.Log()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i1.BeanDefinition<_i13.SecurityConfig>(
+    _i1.BeanDefinition<_i14.SecurityConfig>(
       name: r'securityConfig',
       source: r'package:supabase_example_server/src/web/security_config.dart#SecurityConfig',
       create: (r) => _$SecurityConfigConfiguration(r),
       annotations: const [_i1.Configuration()],
     ),
-    _i1.BeanDefinition<_i14.SecurityFilterChain>(
+    _i1.BeanDefinition<_i15.SecurityFilterChain>(
       name: r'apiChain',
       source: r'package:supabase_example_server/src/web/security_config.dart#SecurityConfig.apiChain',
       factoryBeanName: r'securityConfig',
       factoryMethodName: r'apiChain',
       dependencies: const [
-        _i1.Dependency(_i13.SecurityConfig, qualifier: r'securityConfig'),
-        _i1.Dependency(_i15.HttpSecurity, name: r'http'),
+        _i1.Dependency(_i14.SecurityConfig, qualifier: r'securityConfig'),
+        _i1.Dependency(_i16.HttpSecurity, name: r'http'),
       ],
-      create: (r) => (r.dependency<_i13.SecurityConfig>(
+      create: (r) => (r.dependency<_i14.SecurityConfig>(
         qualifier: r'securityConfig',
       ) as _$SecurityConfigConfiguration)._$apiChain(r),
       annotations: const [_i1.Bean()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i1.BeanDefinition<_i10.HttpServiceGroup>(
+    _i1.BeanDefinition<_i12.HttpServiceGroup>(
       name: r'httpServiceGroup.supabase-functions#appBeans',
       source: r'package:spring_boot_starter_restclient#HttpServiceGroup.supabase-functions',
-      types: const [_i10.HttpServiceGroup],
-      create: (r) => const _i10.HttpServiceGroup(
+      types: const [_i12.HttpServiceGroup],
+      create: (r) => const _i12.HttpServiceGroup(
         r'supabase-functions',
-        types: [_i9.Functions],
+        types: [_i11.Functions],
       ),
     ),
-    _i1.BeanDefinition<_i11.EntityIntrospections>(
+    _i1.BeanDefinition<_i13.EntityIntrospections>(
       name: r'entityIntrospections#appBeans',
       source: r'package:spring_boot_starter_data#EntityIntrospections',
-      types: const [_i11.EntityIntrospections],
-      create: (r) => _i11.EntityIntrospections([
-        _i11.EntityIntrospection<_i4.Todo>(
+      types: const [_i13.EntityIntrospections],
+      create: (r) => _i13.EntityIntrospections([
+        _i13.EntityIntrospection<_i4.Todo>(
           r'Todo',
           const [
-            _i11.EntityProperty(
+            _i13.EntityProperty(
               r'id',
               _i1.ClassType<int>(nullable: true),
-              annotations: [_i12.Id()],
+              annotations: [_i7.Id()],
               parameter: true,
               writable: true,
             ),
-            _i11.EntityProperty(
+            _i13.EntityProperty(
               r'title',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
-            _i11.EntityProperty(
+            _i13.EntityProperty(
               r'listId',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
-            _i11.EntityProperty(
+            _i13.EntityProperty(
               r'done',
               _i1.ClassType<bool>(),
               parameter: true,
@@ -725,21 +722,21 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
               hasDefaultValue: true,
               defaultValue: false,
             ),
-            _i11.EntityProperty(
+            _i13.EntityProperty(
               r'createdAt',
               _i1.ClassType<DateTime>(nullable: true),
               parameter: true,
               writable: true,
             ),
-            _i11.EntityProperty(
+            _i13.EntityProperty(
               r'version',
               _i1.ClassType<int>(nullable: true),
-              annotations: [_i12.Version()],
+              annotations: [_i7.Version()],
               parameter: true,
               writable: true,
             ),
           ],
-          annotations: const [_i12.Table(r'todos')],
+          annotations: const [_i7.Table(r'todos')],
           get: (e, i) => switch (i) {
             0 => e.id,
             1 => e.title,
@@ -768,11 +765,11 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         ),
       ]),
     ),
-    _i1.BeanDefinition<_i11.JdbcDriver>(
+    _i1.BeanDefinition<_i13.JdbcDriver>(
       name: r'postgresJdbcDriver',
       source: r'package:spring_boot_starter_data#postgres',
-      types: const [_i11.JdbcDriver],
-      conditions: [_i11.ConditionalOnMissingBean.named(r'postgresJdbcDriver')],
+      types: const [_i13.JdbcDriver],
+      conditions: [_i13.ConditionalOnMissingBean.named(r'postgresJdbcDriver')],
       create: (r) => _$postgresJdbcDriver(),
     ),
     _i1.BeanDefinition<_i22.HandlerExceptionResolver>(
@@ -780,7 +777,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
       types: const [_i22.HandlerExceptionResolver],
       conditions: [
-        _i11.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
+        _i13.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
       ],
       create: (r) => _$dataAccessExceptionResolver(),
     ),
@@ -789,7 +786,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
       types: const [_i22.WebMvcConfigurer],
       conditions: [
-        _i11.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
+        _i13.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
     ),
@@ -802,11 +799,11 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
   introspections: [..._i23.$appBeansIntrospections],
 );
 
-final class _$PostgresBinding implements _i11.PostgresBinding {
+final class _$PostgresBinding implements _i13.PostgresBinding {
   const _$PostgresBinding();
 
   @override
-  Future<_i11.PostgresSession> open(_i11.PostgresEndpoint endpoint) =>
+  Future<_i13.PostgresSession> open(_i13.PostgresEndpoint endpoint) =>
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
@@ -820,9 +817,9 @@ final class _$PostgresBinding implements _i11.PostgresBinding {
             ),
             settings: _i24.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i11.PostgresSslMode.disable => _i24.SslMode.disable,
-                _i11.PostgresSslMode.require => _i24.SslMode.require,
-                _i11.PostgresSslMode.verifyFull => _i24.SslMode.verifyFull,
+                _i13.PostgresSslMode.disable => _i24.SslMode.disable,
+                _i13.PostgresSslMode.require => _i24.SslMode.require,
+                _i13.PostgresSslMode.verifyFull => _i24.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
@@ -836,7 +833,7 @@ final class _$PostgresBinding implements _i11.PostgresBinding {
       });
 }
 
-final class _$PostgresSession implements _i11.PostgresSession {
+final class _$PostgresSession implements _i13.PostgresSession {
   _$PostgresSession(this._connection);
 
   final _i24.Connection _connection;
@@ -845,7 +842,7 @@ final class _$PostgresSession implements _i11.PostgresSession {
   bool get isOpen => _connection.isOpen;
 
   @override
-  Future<_i11.PostgresResult> execute(
+  Future<_i13.PostgresResult> execute(
     String sql, {
     List<Object?> parameters = const [],
     bool simple = false,
@@ -860,13 +857,13 @@ final class _$PostgresSession implements _i11.PostgresSession {
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
-    return _i11.PostgresResult(columns, [
+    return _i13.PostgresResult(columns, [
       for (final row in result) _$postgresValues(row),
     ], result.affectedRows);
   });
 
   @override
-  Stream<_i11.PostgresRow> stream(
+  Stream<_i13.PostgresRow> stream(
     String sql, {
     List<Object?> parameters = const [],
     Duration? timeout,
@@ -878,7 +875,7 @@ final class _$PostgresSession implements _i11.PostgresSession {
         for (final value in parameters) _$postgresParameter(value),
       ])) {
         columns ??= _$postgresColumns(row.schema);
-        yield _i11.PostgresRow(columns, _$postgresValues(row));
+        yield _i13.PostgresRow(columns, _$postgresValues(row));
       }
     } on Object catch (error, stackTrace) {
       Error.throwWithStackTrace(_$postgresError(error), stackTrace);
@@ -919,7 +916,7 @@ List<Object?> _$postgresValues(_i24.ResultRow row) => [
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
   if (error is _i24.ServerException) {
-    return _i11.SqlError(
+    return _i13.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
@@ -931,7 +928,7 @@ Object _$postgresError(Object error) {
   if (error is _i24.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
-    return _i11.SqlError(
+    return _i13.SqlError(
       inference
           ? 'A parameter value has a type the driver cannot send'
           : error.message,
@@ -939,10 +936,10 @@ Object _$postgresError(Object error) {
     );
   }
   if (error is _i25.SocketException || error is _i25.TlsException) {
-    return _i11.SqlError('$error', connectionLost: true);
+    return _i13.SqlError('$error', connectionLost: true);
   }
   if (error is _i3.TimeoutException) {
-    return _i11.SqlError(
+    return _i13.SqlError(
       error.message ?? 'The connection timed out',
       connectionLost: true,
     );
@@ -958,8 +955,8 @@ Future<T> _$postgresGuard<T>(Future<T> Function() action) async {
   }
 }
 
-_i11.JdbcDriver _$postgresJdbcDriver() =>
-    _i11.PostgresJdbcDriver(const _$PostgresBinding());
+_i13.JdbcDriver _$postgresJdbcDriver() =>
+    _i13.PostgresJdbcDriver(const _$PostgresBinding());
 
 final class _$DataAccessExceptionResolver
     implements _i22.HandlerExceptionResolver {
@@ -971,37 +968,37 @@ final class _$DataAccessExceptionResolver
     Object error, {
     _i22.HandlerMethod? handler,
   }) => switch (error) {
-    _i11.OptimisticLockingFailureException() => _i22.ResponseStatusException(
+    _i13.OptimisticLockingFailureException() => _i22.ResponseStatusException(
       _i22.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i11.DuplicateKeyException() => _i22.ResponseStatusException(
+    _i13.DuplicateKeyException() => _i22.ResponseStatusException(
       _i22.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i11.PermissionDeniedDataAccessException() => _i22.ResponseStatusException(
+    _i13.PermissionDeniedDataAccessException() => _i22.ResponseStatusException(
       _i22.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i11.EmptyResultDataAccessException() => _i22.ResponseStatusException(
+    _i13.EmptyResultDataAccessException() => _i22.ResponseStatusException(
       _i22.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i11.PropertyReferenceException() => _i22.ResponseStatusException(
+    _i13.PropertyReferenceException() => _i22.ResponseStatusException(
       _i22.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i11.InvalidPagingRequestException() => _i22.ResponseStatusException(
+    _i13.InvalidPagingRequestException() => _i22.ResponseStatusException(
       _i22.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i11.InvalidDataArgumentException() => _i22.ResponseStatusException(
+    _i13.InvalidDataArgumentException() => _i22.ResponseStatusException(
       _i22.HttpStatus.badRequest,
       'Invalid request value',
       error,
@@ -1017,17 +1014,17 @@ final class _$PagingArgumentResolver
     implements _i22.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
-  final _i11.WebPaging _paging;
+  final _i13.WebPaging _paging;
 
   @override
   bool supportsParameter(_i22.MethodParameter parameter) {
     final type = parameter.type.type;
-    if (type == _i11.Pageable) {
+    if (type == _i13.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
       // would read the same query parameters.
       final unqualified = parameter.handler.parameters.where(
         (other) =>
-            other.type.type == _i11.Pageable && !other.has<_i11.Qualifier>(),
+            other.type.type == _i13.Pageable && !other.has<_i13.Qualifier>(),
       );
       if (unqualified.length > 1) {
         throw StateError(
@@ -1038,7 +1035,7 @@ final class _$PagingArgumentResolver
       }
       return true;
     }
-    return type == _i11.Sort;
+    return type == _i13.Sort;
   }
 
   @override
@@ -1047,15 +1044,15 @@ final class _$PagingArgumentResolver
     _i22.ServerHttpRequest request,
     _i22.ServerHttpResponse response,
   ) {
-    final qualifier = parameter.annotation<_i11.Qualifier>()?.value;
+    final qualifier = parameter.annotation<_i13.Qualifier>()?.value;
     final defaults = parameter.annotations
-        .whereType<_i11.SortDefault>()
+        .whereType<_i13.SortDefault>()
         .toList();
-    final allowed = parameter.annotation<_i11.AllowedSortProperties>();
-    return parameter.type.type == _i11.Pageable
+    final allowed = parameter.annotation<_i13.AllowedSortProperties>();
+    return parameter.type.type == _i13.Pageable
         ? _paging.pageable(
             request.queryParameters,
-            pageableDefault: parameter.annotation<_i11.PageableDefault>(),
+            pageableDefault: parameter.annotation<_i13.PageableDefault>(),
             sortDefaults: defaults,
             allowed: allowed,
             qualifier: qualifier,
@@ -1083,6 +1080,6 @@ final class _$PagingWebMvcConfigurer with _i22.WebMvcConfigurer {
 _i22.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
-        _i11.WebPaging(_i11.WebPagingProperties.of(environment)),
+        _i13.WebPaging(_i13.WebPagingProperties.of(environment)),
       ),
     );

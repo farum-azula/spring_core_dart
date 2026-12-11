@@ -12,10 +12,10 @@
 import 'dart:async' as _i3;
 
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i12;
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i4;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i5;
 import 'package:spring_boot_dart/src/runners.dart' as _i9;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
-    as _i5;
+    as _i6;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
     as _i13;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i2;
@@ -23,9 +23,9 @@ import 'package:spring_security_core/spring_auto_configuration.dart' as _i14;
 import 'package:spring_security_core/src/authentication/authentication_manager.dart'
     as _i10;
 import 'package:spring_security_core/src/method/annotations.dart' as _i8;
-import 'package:spring_security_core/src/method/expression_handler.dart' as _i7;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i4;
 import 'package:spring_security_core/src/userdetails/user_details_service.dart'
-    as _i6;
+    as _i7;
 
 import '../example.dart' as _i1;
 import 'example.spring.introspection.dart' as _i11;
@@ -33,6 +33,7 @@ import 'example.spring.introspection.dart' as _i11;
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
 part 'example.spring.proxies.dart';
+part 'example.spring.spel.dart';
 
 /// `UserSetup` whose `@Bean` methods return the beans of the container
 /// (full-mode `@Configuration`).
@@ -42,10 +43,10 @@ class _$UserSetupConfiguration extends _i1.UserSetup {
   final _i2.BeanFactory _$beanFactory;
 
   @override
-  _i6.UserDetailsService users() =>
-      (this._$beanFactory.getBeanByName(r'users') as _i6.UserDetailsService);
+  _i7.UserDetailsService users() =>
+      (this._$beanFactory.getBeanByName(r'users') as _i7.UserDetailsService);
 
-  _i6.UserDetailsService _$users(_i2.DependencyResolver r) => super.users();
+  _i7.UserDetailsService _$users(_i2.DependencyResolver r) => super.users();
 }
 
 Object? _$invoke0(_i1.OrderService bean, List<Object?> arguments) =>
@@ -59,18 +60,7 @@ const _$target3 = _i2.AopTarget(
   annotations: [_i2.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleAdminOrOrderOwner(_i2.SpelInput input) =>
-    (input.root as _i7.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
-    (input.arguments[0] as _i1.Order).owner ==
-        (input.root as _i7.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spelReturnObjectOwnerAuthenticationName(_i2.SpelInput input) =>
-    (input.result as _i1.Order).owner ==
-    (input.root as _i7.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spelHasRoleAdminOrFilterObjectOwner(_i2.SpelInput input) =>
-    (input.root as _i7.MethodSecurityExpressionRoot).hasRole('ADMIN') ||
-    (input.element as _i1.Order).owner ==
-        (input.root as _i7.MethodSecurityExpressionRoot).authentication!.name;
-const _$knownAdvisors7 = {
+const _$knownAdvisors4 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_logging',
@@ -207,19 +197,19 @@ _i2.BeanModule get $application => _i2.BeanModule(
       create: (r) => _$UserSetupConfiguration(r),
       annotations: const [_i2.Configuration()],
     ),
-    _i2.BeanDefinition<_i6.InMemoryUserDetailsManager>(
+    _i2.BeanDefinition<_i7.InMemoryUserDetailsManager>(
       name: r'users',
       source:
           r'asset:spring_security_core/example/example.dart#UserSetup.users',
       types: const [
-        _i6.InMemoryUserDetailsManager,
-        _i6.UserDetailsManager,
-        _i6.UserDetailsService,
-        _i6.UserDetailsPasswordService,
+        _i7.InMemoryUserDetailsManager,
+        _i7.UserDetailsManager,
+        _i7.UserDetailsService,
+        _i7.UserDetailsPasswordService,
       ],
       factoryBeanName: r'userSetup',
       factoryMethodName: r'users',
-      factoryMethodReturnType: _i6.UserDetailsService,
+      factoryMethodReturnType: _i7.UserDetailsService,
       dependencies: const [
         _i2.Dependency(_i1.UserSetup, qualifier: r'userSetup'),
       ],
@@ -227,10 +217,10 @@ _i2.BeanModule get $application => _i2.BeanModule(
           ((r.dependency<_i1.UserSetup>(
                 qualifier: r'userSetup',
               ) as _$UserSetupConfiguration)._$users(r)
-              as _i6.InMemoryUserDetailsManager),
+              as _i7.InMemoryUserDetailsManager),
       annotations: const [_i2.Bean()],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors7,
+        knownAdvisors: _$knownAdvisors4,
       ),
     ),
     _i2.BeanDefinition<_i1.SecurityTour>(
@@ -250,7 +240,7 @@ _i2.BeanModule get $application => _i2.BeanModule(
         _i2.Log(topic: r'example'),
       ],
       aopProxy: const _i2.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors7,
+        knownAdvisors: _$knownAdvisors4,
       ),
     ),
   ],
@@ -259,12 +249,12 @@ _i2.BeanModule get $application => _i2.BeanModule(
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
-_i4.SpringApplication get springApplication => _i4.SpringApplication(
+_i5.SpringApplication get springApplication => _i5.SpringApplication(
   [$application],
   autoConfigurations: [
     _i12.springBootAutoConfiguration,
-    _i5.springBootStarterCacheAutoConfiguration,
-    _i5.springBootStarterCacheTransactionAwareAutoConfiguration,
+    _i6.springBootStarterCacheAutoConfiguration,
+    _i6.springBootStarterCacheTransactionAwareAutoConfiguration,
     _i13.springBootStarterLoggingAutoConfiguration,
     _i14.springSecurityCoreAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
@@ -272,8 +262,8 @@ _i4.SpringApplication get springApplication => _i4.SpringApplication(
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i5.springBootStarterCacheTransactionAwareAutoConfiguration:
-        const _i4.AutoConfigurationModule(
+    _i6.springBootStarterCacheTransactionAwareAutoConfiguration:
+        const _i5.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),
     ...!const bool.fromEnvironment('dart.vm.product') &&
@@ -292,11 +282,11 @@ _i4.SpringApplication get springApplication => _i4.SpringApplication(
 /// Starts the application: config files, environment, context, runners
 /// (asynchronous runners go on one after another after it returns;
 /// [runApplicationAsync] waits for them).
-_i4.ConfigurableApplicationContext runApplication(List<String> args) =>
+_i5.ConfigurableApplicationContext runApplication(List<String> args) =>
     springApplication.run(args, hotReload: () => springApplication);
 
 /// Like [runApplication], reading config files asynchronously (Flutter assets)
 /// and completing once every runner has finished.
-Future<_i4.ConfigurableApplicationContext> runApplicationAsync(
+Future<_i5.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);

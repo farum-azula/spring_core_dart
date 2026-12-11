@@ -54,6 +54,13 @@ const propertiesExtension = '.spring.properties.dart';
 /// proxies.
 const proxiesExtension = '.spring.proxies.dart';
 
+/// The ending of a module's compiled SpEL
+/// (`lib/spring_gen/src/app.spring.spel.dart`): a part of its
+/// `.spring.dart` with a top-level function per distinct compiled
+/// expression (`_$spelHasRoleAdmin`), which the library and its other
+/// parts refer to.
+const spelExtension = '.spring.spel.dart';
+
 /// The ending of the beans on signals of a module
 /// (`lib/spring_gen/src/app.spring.signals.dart`): a part of its
 /// `.spring.dart` with the generated subclass each such bean is made as.
@@ -93,6 +100,7 @@ const List<String> moduleFileExtensions = [
   introspectionExtension,
   propertiesExtension,
   proxiesExtension,
+  spelExtension,
   ...packagePartExtensions,
   ...applicationPartExtensions,
 ];

@@ -13,17 +13,17 @@ import 'dart:async' as _i4;
 
 import 'package:combination_checks/main.dart' as _i2;
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i23;
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i6;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i7;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
-    as _i7;
+    as _i8;
 import 'package:spring_boot_starter_cache/src/annotations.dart' as _i17;
 import 'package:spring_boot_starter_cache/src/cache.dart' as _i18;
 import 'package:spring_boot_starter_cache/src/cache_post_processor.dart'
     as _i16;
-import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i8;
-import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i9;
-import 'package:spring_boot_starter_data/src/annotations.dart' as _i10;
-import 'package:spring_boot_starter_data/src/jdbc/data_source.dart' as _i11;
+import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i9;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i10;
+import 'package:spring_boot_starter_data/src/annotations.dart' as _i11;
+import 'package:spring_boot_starter_data/src/jdbc/data_source.dart' as _i12;
 import 'package:spring_boot_starter_data/src/jdbc/data_source_transaction_manager.dart'
     as _i13;
 import 'package:spring_boot_starter_data/src/jdbc/jdbc_template.dart' as _i5;
@@ -41,8 +41,7 @@ import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart'
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 import 'package:spring_security_core/spring_auto_configuration.dart' as _i26;
 import 'package:spring_security_core/src/method/annotations.dart' as _i19;
-import 'package:spring_security_core/src/method/expression_handler.dart'
-    as _i12;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i6;
 import 'package:sqlite3/sqlite3.dart' as _i22;
 
 import 'main.spring.introspection.dart' as _i21;
@@ -50,15 +49,16 @@ import 'main.spring.introspection.dart' as _i21;
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
 part 'main.spring.proxies.dart';
+part 'main.spring.spel.dart';
 
 /// Implements `NoteRepository`: `SimpleRepository` has the CRUD methods.
-class _$NoteRepositoryImpl extends _i9.SimpleRepository<_i2.Note, int>
+class _$NoteRepositoryImpl extends _i10.SimpleRepository<_i2.Note, int>
     implements _i2.NoteRepository {
   _$NoteRepositoryImpl(super.operations);
 
-  static final _findMine = _i9.QueryMethod(
+  static final _findMine = _i10.QueryMethod(
     r'findMine',
-    const _i10.Query(
+    const _i11.Query(
       r'select * from notes where owner = :#{authentication?.name}',
     ),
     element: const _i1.ClassType<_i2.Note>(),
@@ -68,11 +68,14 @@ class _$NoteRepositoryImpl extends _i9.SimpleRepository<_i2.Note, int>
 
   static _$NoteRepositoryImpl $create(_i1.DependencyResolver r) =>
       _$NoteRepositoryImpl(
-        r.dependency<_i9.RepositoryFactory>().operations<_i2.Note, int>(
+        r.dependency<_i10.RepositoryFactory>().operations<_i2.Note, int>(
           r'NoteRepository',
           queries: [_findMine],
           requirements: const [
-            _i9.StoreRequirement(r'findMine', _i9.DataStoreCapability.queries),
+            _i10.StoreRequirement(
+              r'findMine',
+              _i10.DataStoreCapability.queries,
+            ),
           ],
         ),
       );
@@ -93,7 +96,7 @@ class _$TransactionsConfiguration extends _i2.Transactions {
 
   @override
   _i2.RecordedTransactionManager transactionManager(
-    _i11.DataSource dataSource,
+    _i12.DataSource dataSource,
     _i2.Journal journal,
   ) {
     final _$args = <Object?>[dataSource, journal];
@@ -112,23 +115,18 @@ class _$TransactionsConfiguration extends _i2.Transactions {
     final _$args = this._$arguments.remove(r'transactionManager');
     if (_$args != null) {
       return super.transactionManager(
-        (_$args[0] as _i11.DataSource),
+        (_$args[0] as _i12.DataSource),
         (_$args[1] as _i2.Journal),
       );
     }
     return super.transactionManager(
-      r.dependency<_i11.DataSource>(name: r'dataSource'),
+      r.dependency<_i12.DataSource>(name: r'dataSource'),
       r.dependency<_i2.Journal>(name: r'journal'),
     );
   }
 }
 
-Object? _$spelAuthenticationName(_i1.SpelInput input) =>
-    (input.extensionFor(r'authentication', r'security').rootObject
-            as _i12.MethodSecurityExpressionRoot)
-        .authentication
-        ?.name;
-const _$knownAdvisors1 = {
+const _$knownAdvisors0 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
@@ -136,7 +134,7 @@ const _$knownAdvisors1 = {
   r'package:spring_boot_starter_scheduling',
   r'package:spring_security_core',
 };
-const _$target2 = _i1.AopTarget(
+const _$target1 = _i1.AopTarget(
   r'NoteRepository',
   types: [
     r'NoteRepository',
@@ -145,52 +143,37 @@ const _$target2 = _i1.AopTarget(
     r'DataRepository',
   ],
 );
-Object? _$invoke3(_i2.Vault bean, List<Object?> arguments) =>
+Object? _$invoke2(_i2.Vault bean, List<Object?> arguments) =>
     bean.secret((arguments[0] as int));
-Object? _$invoke4(_i2.Vault bean, List<Object?> arguments) =>
+Object? _$invoke3(_i2.Vault bean, List<Object?> arguments) =>
     bean.secretNow((arguments[0] as int));
-Object? _$invoke5(_i2.Vault bean, List<Object?> arguments) =>
+Object? _$invoke4(_i2.Vault bean, List<Object?> arguments) =>
     bean.owned((arguments[0] as int));
-Object? _$invoke6(_i2.Vault bean, List<Object?> arguments) =>
+Object? _$invoke5(_i2.Vault bean, List<Object?> arguments) =>
     bean.ownedNow((arguments[0] as int));
-Object? _$invoke7(_i2.Vault bean, List<Object?> arguments) => bean.shared();
-Object? _$invoke8(_i2.Vault bean, List<Object?> arguments) =>
+Object? _$invoke6(_i2.Vault bean, List<Object?> arguments) => bean.shared();
+Object? _$invoke7(_i2.Vault bean, List<Object?> arguments) =>
     bean.keep((arguments[0] as List<String>));
-Object? _$invoke9(_i2.Vault bean, List<Object?> arguments) => bean.myLabels();
-const _$target10 = _i1.AopTarget(
+Object? _$invoke8(_i2.Vault bean, List<Object?> arguments) => bean.myLabels();
+const _$target9 = _i1.AopTarget(
   r'Vault',
   types: [r'Vault'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i12.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spelReturnObjectOwnerAuthenticationName(_i1.SpelInput input) =>
-    (input.result as _i2.Note).owner ==
-    (input.root as _i12.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spelFilterObjectOwnerAuthenticationName(_i1.SpelInput input) =>
-    (input.element as _i2.Note).owner ==
-    (input.root as _i12.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spelFilterObjectStartsWithAuthenticationName(_i1.SpelInput input) =>
-    (input.element as String).startsWith(
-      (input.root as _i12.MethodSecurityExpressionRoot).authentication!.name,
-    );
-Object? _$spelIsAuthenticated(_i1.SpelInput input) =>
-    (input.root as _i12.MethodSecurityExpressionRoot).isAuthenticated();
-const _$target16 = _i1.AopTarget(
+const _$target10 = _i1.AopTarget(
   r'Prices',
   types: [r'Prices'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelId(_i1.SpelInput input) => (input.arguments[0] as int);
-const _$target18 = _i1.AopTarget(
+const _$target11 = _i1.AopTarget(
   r'Shelf',
   types: [r'Shelf'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-const _$target19 = _i1.AopTarget(
+const _$target12 = _i1.AopTarget(
   r'ShelfSteps',
   types: [r'ShelfSteps'],
   annotations: [_i1.Service()],
@@ -207,7 +190,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _i2.Journal(),
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.Transactions>(
@@ -230,7 +213,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       factoryMethodName: r'transactionManager',
       dependencies: const [
         _i1.Dependency(_i2.Transactions, qualifier: r'transactions'),
-        _i1.Dependency(_i11.DataSource, name: r'dataSource'),
+        _i1.Dependency(_i12.DataSource, name: r'dataSource'),
         _i1.Dependency(_i2.Journal, name: r'journal'),
       ],
       create: (r) => (r.dependency<_i2.Transactions>(
@@ -238,7 +221,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ) as _$TransactionsConfiguration)._$transactionManager(r),
       annotations: const [_i1.Bean()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.CacheRecorder>(
@@ -250,7 +233,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           _i2.CacheRecorder(r.dependency<_i2.Journal>(name: r'journal')),
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.NoteRepository>(
@@ -270,18 +253,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'findMine',
-            _$target2,
+            _$target1,
             returnType: r'Future',
             annotations: [
               _i17.Cacheable(r'mine', key: r'authentication?.name'),
-              _i10.Query(
+              _i11.Query(
                 r'select * from notes where owner = :#{authentication?.name}',
               ),
             ],
             annotationTypes: [r'Cacheable', r'Query'],
           ),
         ],
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
         create: (target, invoker) =>
             _$NoteRepositoryProxy((target as _i2.NoteRepository), invoker),
       ),
@@ -301,7 +284,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ),
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.Vault>(
@@ -330,7 +313,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<String>(),
           isFuture: true,
-          invoke: _$invoke3,
+          invoke: _$invoke2,
           annotations: [
             _i19.PreAuthorize("hasRole('ADMIN')"),
             _i1.Retryable(delay: Duration.zero),
@@ -349,7 +332,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke4,
+          invoke: _$invoke3,
           annotations: [
             _i19.PreAuthorize("hasRole('ADMIN')"),
             _i1.Retryable(delay: Duration.zero),
@@ -368,7 +351,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ClassType<_i2.Note>(),
           isFuture: true,
-          invoke: _$invoke5,
+          invoke: _$invoke4,
           annotations: [
             _i19.PostAuthorize(r'returnObject.owner == authentication.name'),
             _i17.Cacheable(r'owned'),
@@ -386,7 +369,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i2.Note>(),
-          invoke: _$invoke6,
+          invoke: _$invoke5,
           annotations: [
             _i19.PostAuthorize(r'returnObject.owner == authentication.name'),
             _i17.Cacheable(r'ownedNow'),
@@ -396,7 +379,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           r'shared',
           returnTypeInfo: _i1.ListType<_i2.Note>(_i1.ClassType<_i2.Note>()),
           isFuture: true,
-          invoke: _$invoke7,
+          invoke: _$invoke6,
           annotations: [
             _i19.PostFilter(r'filterObject.owner == authentication.name'),
             _i17.Cacheable(r'shared'),
@@ -415,7 +398,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ],
           returnTypeInfo: _i1.ListType<String>(_i1.ClassType<String>()),
           isFuture: true,
-          invoke: _$invoke8,
+          invoke: _$invoke7,
           annotations: [
             _i19.PreFilter(r'filterObject.startsWith(authentication.name)'),
             _i1.Retryable(delay: Duration.zero),
@@ -426,7 +409,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           r'myLabels',
           returnTypeInfo: _i1.ListType<String>(_i1.ClassType<String>()),
           isFuture: true,
-          invoke: _$invoke9,
+          invoke: _$invoke8,
           annotations: [
             _i19.PreAuthorize(r'isAuthenticated()'),
             _i17.Cacheable(r'labels', key: r'authentication?.name'),
@@ -439,7 +422,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'secret',
-            _$target10,
+            _$target9,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -466,7 +449,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'secretNow',
-            _$target10,
+            _$target9,
             returnType: r'String',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -487,7 +470,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'owned',
-            _$target10,
+            _$target9,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -508,7 +491,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'ownedNow',
-            _$target10,
+            _$target9,
             returnType: r'Note',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -528,7 +511,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'shared',
-            _$target10,
+            _$target9,
             returnType: r'Future',
             annotations: [
               _i19.PostFilter(r'filterObject.owner == authentication.name'),
@@ -547,7 +530,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'keep',
-            _$target10,
+            _$target9,
             returnType: r'Future',
             parameterTypes: [r'List'],
             parameterNames: [r'labels'],
@@ -568,7 +551,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'myLabels',
-            _$target10,
+            _$target9,
             returnType: r'Future',
             annotations: [
               _i19.PreAuthorize(r'isAuthenticated()'),
@@ -586,7 +569,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             ],
           ),
         ],
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
         create: (target, invoker) =>
             _$VaultProxy((target as _i2.Vault), invoker),
       ),
@@ -609,7 +592,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'price',
-            _$target16,
+            _$target10,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -622,7 +605,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'reprice',
-            _$target16,
+            _$target10,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -638,7 +621,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'drop',
-            _$target16,
+            _$target10,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -654,7 +637,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'repriceKeeping',
-            _$target16,
+            _$target10,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -670,7 +653,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'priceNow',
-            _$target16,
+            _$target10,
             returnType: r'int',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -681,7 +664,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             annotationTypes: [r'Retryable', r'Cacheable'],
           ),
         ],
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
         advise: (bean, invoker) =>
             bean is _$PricesProxy ? (bean..aopInvoker = invoker) : null,
       ),
@@ -706,7 +689,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'title',
-            _$target18,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -715,7 +698,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'titleAlone',
-            _$target18,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -727,7 +710,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'retitle',
-            _$target18,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'int', r'String'],
             parameterNames: [r'id', r'title'],
@@ -742,7 +725,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'forget',
-            _$target18,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -757,7 +740,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'retitleKeeping',
-            _$target18,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'int', r'String'],
             parameterNames: [r'id', r'title'],
@@ -775,7 +758,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'restock',
-            _$target18,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'int', r'bool'],
             parameterNames: [r'id', r'fail'],
@@ -784,7 +767,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'restockLast',
-            _$target18,
+            _$target11,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'id'],
@@ -792,7 +775,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             annotationTypes: [r'Transactional'],
           ),
         ],
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
         create: (target, invoker) =>
             _$ShelfProxy((target as _i2.Shelf), invoker),
       ),
@@ -813,7 +796,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'retitleThenFail',
-            _$target19,
+            _$target12,
             returnType: r'Future',
             parameterTypes: [r'int', r'String', r'bool'],
             parameterNames: [r'id', r'title', r'fail'],
@@ -823,7 +806,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             annotationTypes: [r'Transactional'],
           ),
         ],
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
         create: (target, invoker) =>
             _$ShelfStepsProxy((target as _i2.ShelfSteps), invoker),
       ),
@@ -853,38 +836,38 @@ _i1.BeanModule get $application => _i1.BeanModule(
       ],
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i1.BeanDefinition<_i9.EntityIntrospections>(
+    _i1.BeanDefinition<_i10.EntityIntrospections>(
       name: r'entityIntrospections#application',
       source: r'package:spring_boot_starter_data#EntityIntrospections',
-      types: const [_i9.EntityIntrospections],
-      create: (r) => _i9.EntityIntrospections([
-        _i9.EntityIntrospection<_i2.Note>(
+      types: const [_i10.EntityIntrospections],
+      create: (r) => _i10.EntityIntrospections([
+        _i10.EntityIntrospection<_i2.Note>(
           r'Note',
           const [
-            _i9.EntityProperty(
+            _i10.EntityProperty(
               r'id',
               _i1.ClassType<int>(nullable: true),
-              annotations: [_i10.Id()],
+              annotations: [_i11.Id()],
               parameter: true,
               writable: true,
             ),
-            _i9.EntityProperty(
+            _i10.EntityProperty(
               r'owner',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
-            _i9.EntityProperty(
+            _i10.EntityProperty(
               r'text',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
           ],
-          annotations: const [_i10.Table(r'notes')],
+          annotations: const [_i11.Table(r'notes')],
           get: (e, i) => switch (i) {
             0 => e.id,
             1 => e.owner,
@@ -904,11 +887,11 @@ _i1.BeanModule get $application => _i1.BeanModule(
         ),
       ]),
     ),
-    _i1.BeanDefinition<_i9.JdbcDriver>(
+    _i1.BeanDefinition<_i10.JdbcDriver>(
       name: r'sqlite3JdbcDriver',
       source: r'package:spring_boot_starter_data#sqlite3',
-      types: const [_i9.JdbcDriver],
-      conditions: [_i9.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
+      types: const [_i10.JdbcDriver],
+      conditions: [_i10.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
       create: (r) => _$sqlite3JdbcDriver(),
     ),
   ],
@@ -925,13 +908,13 @@ _i1.BeanModule get $application => _i1.BeanModule(
   typeDepths: {_i2.Declined: 2, _i2.Refused: 3},
 );
 
-final class _$Sqlite3Binding implements _i9.SqliteBinding {
+final class _$Sqlite3Binding implements _i10.SqliteBinding {
   const _$Sqlite3Binding();
 
   @override
-  _i9.SqliteDatabase open(
+  _i10.SqliteDatabase open(
     String filename, {
-    _i9.SqliteOpenMode mode = _i9.SqliteOpenMode.readWriteCreate,
+    _i10.SqliteOpenMode mode = _i10.SqliteOpenMode.readWriteCreate,
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
@@ -944,7 +927,7 @@ final class _$Sqlite3Binding implements _i9.SqliteBinding {
   );
 }
 
-final class _$Sqlite3Database implements _i9.SqliteDatabase {
+final class _$Sqlite3Database implements _i10.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
   final _i22.Database _database;
@@ -963,7 +946,7 @@ final class _$Sqlite3Database implements _i9.SqliteDatabase {
   });
 
   @override
-  _i9.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
+  _i10.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
       _$sqlite3Guard(() {
         final statement = _database.prepare(sql);
         try {
@@ -1001,7 +984,7 @@ final class _$Sqlite3Database implements _i9.SqliteDatabase {
   void close() => _$sqlite3Guard(_database.close);
 }
 
-final class _$Sqlite3Cursor implements _i9.SqliteCursor {
+final class _$Sqlite3Cursor implements _i10.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
   final _i22.PreparedStatement _statement;
@@ -1030,7 +1013,7 @@ T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
   } on _i22.SqliteException catch (e) {
-    throw _i9.SqlError(
+    throw _i10.SqlError(
       e.message,
       vendorCode: e.resultCode,
       extendedCode: e.extendedResultCode,
@@ -1038,20 +1021,20 @@ T _$sqlite3Guard<T>(T Function() action) {
   }
 }
 
-_i9.JdbcDriver _$sqlite3JdbcDriver() =>
-    _i9.SqliteJdbcDriver(const _$Sqlite3Binding());
+_i10.JdbcDriver _$sqlite3JdbcDriver() =>
+    _i10.SqliteJdbcDriver(const _$Sqlite3Binding());
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
-_i6.SpringApplication get springApplication => _i6.SpringApplication(
+_i7.SpringApplication get springApplication => _i7.SpringApplication(
   [$application],
   autoConfigurations: [
     _i23.springBootAutoConfiguration,
     _i23.springBootResilienceAutoConfiguration,
-    _i7.springBootStarterCacheAutoConfiguration,
-    _i7.springBootStarterCacheTransactionAwareAutoConfiguration,
-    _i8.springBootStarterDataAutoConfiguration,
-    _i8.springBootStarterDataResilienceAutoConfiguration,
+    _i8.springBootStarterCacheAutoConfiguration,
+    _i8.springBootStarterCacheTransactionAwareAutoConfiguration,
+    _i9.springBootStarterDataAutoConfiguration,
+    _i9.springBootStarterDataResilienceAutoConfiguration,
     _i24.springBootStarterLoggingAutoConfiguration,
     _i25.springBootStarterSchedulingAutoConfiguration,
     _i26.springSecurityCoreAutoConfiguration,
@@ -1060,8 +1043,8 @@ _i6.SpringApplication get springApplication => _i6.SpringApplication(
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i7.springBootStarterCacheTransactionAwareAutoConfiguration:
-        const _i6.AutoConfigurationModule(
+    _i8.springBootStarterCacheTransactionAwareAutoConfiguration:
+        const _i7.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),
     ...!const bool.fromEnvironment('dart.vm.product') &&
@@ -1080,11 +1063,11 @@ _i6.SpringApplication get springApplication => _i6.SpringApplication(
 /// Starts the application: config files, environment, context, runners
 /// (asynchronous runners go on one after another after it returns;
 /// [runApplicationAsync] waits for them).
-_i6.ConfigurableApplicationContext runApplication(List<String> args) =>
+_i7.ConfigurableApplicationContext runApplication(List<String> args) =>
     springApplication.run(args, hotReload: () => springApplication);
 
 /// Like [runApplication], reading config files asynchronously (Flutter assets)
 /// and completing once every runner has finished.
-Future<_i6.ConfigurableApplicationContext> runApplicationAsync(
+Future<_i7.ConfigurableApplicationContext> runApplicationAsync(
   List<String> args,
 ) => springApplication.runAsync(args, hotReload: () => springApplication);

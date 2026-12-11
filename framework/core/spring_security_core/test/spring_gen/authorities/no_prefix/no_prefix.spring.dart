@@ -11,13 +11,14 @@
 
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 import 'package:spring_security_core/src/method/annotations.dart' as _i5;
-import 'package:spring_security_core/src/method/expression_handler.dart' as _i4;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i3;
 import 'package:spring_security_core/src/security_core_auto_configuration.dart'
-    as _i3;
+    as _i4;
 
 import '../../../authorities/no_prefix/no_prefix.dart' as _i2;
 
 part 'no_prefix.spring.proxies.dart';
+part 'no_prefix.spring.spel.dart';
 
 /// `NoPrefixConfig` whose `@Bean` methods return the beans of the container
 /// (full-mode `@Configuration`).
@@ -27,11 +28,11 @@ class _$NoPrefixConfigConfiguration extends _i2.NoPrefixConfig {
   final _i1.BeanFactory _$beanFactory;
 
   @override
-  _i3.GrantedAuthorityDefaults authorityDefaults() =>
+  _i4.GrantedAuthorityDefaults authorityDefaults() =>
       (this._$beanFactory.getBeanByName(r'authorityDefaults')
-          as _i3.GrantedAuthorityDefaults);
+          as _i4.GrantedAuthorityDefaults);
 
-  _i3.GrantedAuthorityDefaults _$authorityDefaults(_i1.DependencyResolver r) =>
+  _i4.GrantedAuthorityDefaults _$authorityDefaults(_i1.DependencyResolver r) =>
       super.authorityDefaults();
 }
 
@@ -52,10 +53,6 @@ const _$target7 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spelHasRoleRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ROLE_ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/authorities/no_prefix`.
 _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
@@ -65,7 +62,7 @@ _i1.BeanModule get $noPrefixBeans => _i1.BeanModule(r'noPrefixBeans', [
     create: (r) => _$NoPrefixConfigConfiguration(r),
     annotations: const [_i1.Configuration()],
   ),
-  _i1.BeanDefinition<_i3.GrantedAuthorityDefaults>(
+  _i1.BeanDefinition<_i4.GrantedAuthorityDefaults>(
     name: r'authorityDefaults',
     source: r'asset:spring_security_core/test/authorities/no_prefix/no_prefix.dart#NoPrefixConfig.authorityDefaults',
     factoryBeanName: r'noPrefixConfig',

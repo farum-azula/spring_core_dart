@@ -18,14 +18,15 @@ import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i10;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i11;
 import 'package:spring_security_core/src/core/authentication.dart' as _i3;
 import 'package:spring_security_core/src/method/annotations.dart' as _i9;
-import 'package:spring_security_core/src/method/expression_handler.dart' as _i8;
-import 'package:spring_web_dart/src/annotations.dart' as _i7;
-import 'package:spring_web_dart/src/controller_annotations.dart' as _i6;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i6;
+import 'package:spring_web_dart/src/annotations.dart' as _i8;
+import 'package:spring_web_dart/src/controller_annotations.dart' as _i7;
 
 import '../../../app/supabase_app.dart' as _i5;
 import '../../../server_app/web/controllers.dart' as _i2;
 
 part 'web.spring.proxies.dart';
+part 'web.spring.spel.dart';
 
 Object? _$invoke0(_i2.AccountController bean, List<Object?> arguments) =>
     bean.me((arguments[0] as _i3.Authentication));
@@ -36,7 +37,7 @@ Object? _$invoke2(_i2.AccountController bean, List<Object?> arguments) =>
 const _$target3 = _i1.AopTarget(
   r'AccountController',
   types: [r'AccountController'],
-  annotations: [_i6.RestController(), _i7.RequestMapping(r'/api')],
+  annotations: [_i7.RestController(), _i8.RequestMapping(r'/api')],
   annotationTypes: [r'RestController', r'RequestMapping'],
 );
 Object? _$invoke4(_i2.AdminReports bean, List<Object?> arguments) => bean.all();
@@ -46,8 +47,6 @@ const _$target5 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i8.MethodSecurityExpressionRoot).hasRole('ADMIN');
 
 /// Beans found by `@ComponentScan` in `test/server_app/web`.
 _i1.BeanModule get $supabaseServerBeans => _i1.BeanModule(
@@ -80,23 +79,23 @@ _i1.BeanModule get $supabaseServerBeans => _i1.BeanModule(
             _i1.DynamicType(),
           ),
           invoke: _$invoke0,
-          annotations: [_i7.GetMapping(r'/me')],
+          annotations: [_i8.GetMapping(r'/me')],
         ),
         const _i1.IntrospectedMethod<_i2.AccountController>(
           r'admin',
           returnTypeInfo: _i1.ClassType<String>(),
           invoke: _$invoke1,
-          annotations: [_i7.GetMapping(r'/admin')],
+          annotations: [_i8.GetMapping(r'/admin')],
         ),
         const _i1.IntrospectedMethod<_i2.AccountController>(
           r'titles',
           returnTypeInfo: _i1.ListType<String>(_i1.ClassType<String>()),
           isFuture: true,
           invoke: _$invoke2,
-          annotations: [_i7.GetMapping(r'/todos')],
+          annotations: [_i8.GetMapping(r'/todos')],
         ),
       ],
-      annotations: const [_i6.RestController(), _i7.RequestMapping(r'/api')],
+      annotations: const [_i7.RestController(), _i8.RequestMapping(r'/api')],
       aopProxy: _i1.AopProxyFactory(
         signatures: const [
           _i1.MethodSignature.of(
@@ -105,21 +104,21 @@ _i1.BeanModule get $supabaseServerBeans => _i1.BeanModule(
             returnType: r'Map',
             parameterTypes: [r'Authentication'],
             parameterNames: [r'authentication'],
-            annotations: [_i7.GetMapping(r'/me')],
+            annotations: [_i8.GetMapping(r'/me')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'admin',
             _$target3,
             returnType: r'String',
-            annotations: [_i7.GetMapping(r'/admin')],
+            annotations: [_i8.GetMapping(r'/admin')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(
             r'titles',
             _$target3,
             returnType: r'Future',
-            annotations: [_i7.GetMapping(r'/todos')],
+            annotations: [_i8.GetMapping(r'/todos')],
             annotationTypes: [r'GetMapping'],
           ),
           _i1.MethodSignature.of(

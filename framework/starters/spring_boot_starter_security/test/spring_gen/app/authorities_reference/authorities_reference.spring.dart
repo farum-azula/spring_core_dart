@@ -14,7 +14,7 @@ import 'dart:async' as _i10;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i19;
 import 'package:spring_boot_starter_security/src/config/http_security.dart'
-    as _i13;
+    as _i14;
 import 'package:spring_boot_starter_security/src/jwt/jwt.dart' as _i11;
 import 'package:spring_boot_starter_security/src/jwt/jwt_decoder.dart' as _i9;
 import 'package:spring_boot_starter_security/src/web/filter_chain.dart' as _i2;
@@ -24,18 +24,19 @@ import 'package:spring_security_core/src/authorization/authorization_manager.dar
 import 'package:spring_security_core/src/core/authority.dart' as _i8;
 import 'package:spring_security_core/src/method/annotations.dart' as _i16;
 import 'package:spring_security_core/src/method/expression_handler.dart'
-    as _i15;
+    as _i13;
 import 'package:spring_security_core/src/userdetails/user_details.dart' as _i6;
 import 'package:spring_security_core/src/userdetails/user_details_service.dart'
     as _i5;
 import 'package:spring_web_dart/src/annotations.dart' as _i17;
-import 'package:spring_web_dart/src/controller_annotations.dart' as _i14;
+import 'package:spring_web_dart/src/controller_annotations.dart' as _i15;
 import 'package:spring_web_dart/src/server/server_http_request.dart' as _i3;
 import 'package:spring_web_dart/src/server/web_filter.dart' as _i4;
 
 import '../../../app/authorities_reference/authorities_reference.dart' as _i12;
 
 part 'authorities_reference.spring.proxies.dart';
+part 'authorities_reference.spring.spel.dart';
 
 /// `AuthoritiesReferenceConfig` whose `@Bean` methods return the beans of the
 /// container (full-mode `@Configuration`).
@@ -48,7 +49,7 @@ class _$AuthoritiesReferenceConfigConfiguration
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i2.SecurityFilterChain authoritiesFilterChain(_i13.HttpSecurity http) {
+  _i2.SecurityFilterChain authoritiesFilterChain(_i14.HttpSecurity http) {
     final _$args = <Object?>[http];
     this._$arguments[r'authoritiesFilterChain'] = _$args;
     try {
@@ -62,10 +63,10 @@ class _$AuthoritiesReferenceConfigConfiguration
   _i2.SecurityFilterChain _$authoritiesFilterChain(_i1.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'authoritiesFilterChain');
     if (_$args != null) {
-      return super.authoritiesFilterChain((_$args[0] as _i13.HttpSecurity));
+      return super.authoritiesFilterChain((_$args[0] as _i14.HttpSecurity));
     }
     return super.authoritiesFilterChain(
-      r.dependency<_i13.HttpSecurity>(name: r'http'),
+      r.dependency<_i14.HttpSecurity>(name: r'http'),
     );
   }
 
@@ -143,7 +144,7 @@ Object? _$invoke16(_i12.AuthoritiesController bean, List<Object?> arguments) =>
 const _$target17 = _i1.AopTarget(
   r'AuthoritiesController',
   types: [r'AuthoritiesController'],
-  annotations: [_i14.RestController()],
+  annotations: [_i15.RestController()],
   annotationTypes: [r'RestController'],
 );
 Object? _$invoke18(_i12.RefBooks bean, List<Object?> arguments) => bean.write();
@@ -171,34 +172,13 @@ const _$target31 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasAuthorityBooksWrite(_i1.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
-      'books:write',
-    );
-Object? _$spelHasAuthorityBooksRead(_i1.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
-      'books:read',
-    );
-Object? _$spelHasRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spelHasRoleRoleAdmin(_i1.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).hasRole('ROLE_ADMIN');
-Object? _$spelHasAuthorityFactorPassword(_i1.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
-      'FACTOR_PASSWORD',
-    );
-Object? _$spelHasAuthorityScopeRead(_i1.SpelInput input) =>
-    (input.root as _i15.MethodSecurityExpressionRoot).hasAuthority(
-      'SCOPE_read',
-    );
-Object? _$spelNull(_i1.SpelInput input) => null;
-Object? _$invoke39(_i12.RefDesk bean, List<Object?> arguments) => bean.purge();
-Object? _$invoke40(_i12.RefDesk bean, List<Object?> arguments) => bean.status();
-Object? _$invoke41(_i12.RefDesk bean, List<Object?> arguments) => bean.burn();
-Object? _$invoke42(_i12.RefDesk bean, List<Object?> arguments) =>
+Object? _$invoke32(_i12.RefDesk bean, List<Object?> arguments) => bean.purge();
+Object? _$invoke33(_i12.RefDesk bean, List<Object?> arguments) => bean.status();
+Object? _$invoke34(_i12.RefDesk bean, List<Object?> arguments) => bean.burn();
+Object? _$invoke35(_i12.RefDesk bean, List<Object?> arguments) =>
     bean.prefixed();
-Object? _$invoke43(_i12.RefDesk bean, List<Object?> arguments) => bean.nobody();
-const _$target44 = _i1.AopTarget(
+Object? _$invoke36(_i12.RefDesk bean, List<Object?> arguments) => bean.nobody();
+const _$target37 = _i1.AopTarget(
   r'RefDesk',
   types: [r'RefDesk'],
   annotations: [
@@ -207,18 +187,18 @@ const _$target44 = _i1.AopTarget(
   ],
   annotationTypes: [r'Service', r'RolesAllowed'],
 );
-Object? _$invoke45(_i12.RefVault bean, List<Object?> arguments) => bean.peek();
-Object? _$invoke46(_i12.RefVault bean, List<Object?> arguments) => bean.take();
-const _$target47 = _i1.AopTarget(
+Object? _$invoke38(_i12.RefVault bean, List<Object?> arguments) => bean.peek();
+Object? _$invoke39(_i12.RefVault bean, List<Object?> arguments) => bean.take();
+const _$target40 = _i1.AopTarget(
   r'RefVault',
   types: [r'RefVault'],
   annotations: [_i1.Service(), _i16.DenyAll()],
   annotationTypes: [r'Service', r'DenyAll'],
 );
-Object? _$invoke48(_i12.RefMixed bean, List<Object?> arguments) =>
+Object? _$invoke41(_i12.RefMixed bean, List<Object?> arguments) =>
     bean.audited();
-Object? _$invoke49(_i12.RefMixed bean, List<Object?> arguments) => bean.open();
-const _$target50 = _i1.AopTarget(
+Object? _$invoke42(_i12.RefMixed bean, List<Object?> arguments) => bean.open();
+const _$target43 = _i1.AopTarget(
   r'RefMixed',
   types: [r'RefMixed'],
   annotations: [_i1.Service(), _i16.PreAuthorize("hasRole('ADMIN')")],
@@ -244,7 +224,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         _i12.AuthoritiesReferenceConfig,
         qualifier: r'authoritiesReferenceConfig',
       ),
-      _i1.Dependency(_i13.HttpSecurity, name: r'http'),
+      _i1.Dependency(_i14.HttpSecurity, name: r'http'),
     ],
     create: (r) => (r.dependency<_i12.AuthoritiesReferenceConfig>(
       qualifier: r'authoritiesReferenceConfig',
@@ -563,7 +543,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         annotations: [_i17.GetMapping(r'/m/mixed/{name}')],
       ),
     ],
-    annotations: const [_i14.RestController()],
+    annotations: const [_i15.RestController()],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
         _i1.MethodSignature.of(
@@ -971,7 +951,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'purge',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke39,
+        invoke: _$invoke32,
         annotations: [
           _i16.RolesAllowed([r'ADMIN']),
         ],
@@ -979,19 +959,19 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'status',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke40,
+        invoke: _$invoke33,
         annotations: [_i16.PermitAll()],
       ),
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'burn',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke41,
+        invoke: _$invoke34,
         annotations: [_i16.DenyAll()],
       ),
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'prefixed',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke42,
+        invoke: _$invoke35,
         annotations: [
           _i16.RolesAllowed([r'ROLE_EDITOR']),
         ],
@@ -999,7 +979,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       const _i1.IntrospectedMethod<_i12.RefDesk>(
         r'nobody',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke43,
+        invoke: _$invoke36,
         annotations: [_i16.RolesAllowed(<String>[])],
       ),
     ],
@@ -1009,10 +989,10 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
     ],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
-        _i1.MethodSignature.of(r'edit', _$target44, returnType: r'String'),
+        _i1.MethodSignature.of(r'edit', _$target37, returnType: r'String'),
         _i1.MethodSignature.of(
           r'purge',
-          _$target44,
+          _$target37,
           returnType: r'String',
           annotations: [
             _i16.RolesAllowed([r'ADMIN']),
@@ -1021,21 +1001,21 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         ),
         _i1.MethodSignature.of(
           r'status',
-          _$target44,
+          _$target37,
           returnType: r'String',
           annotations: [_i16.PermitAll()],
           annotationTypes: [r'PermitAll'],
         ),
         _i1.MethodSignature.of(
           r'burn',
-          _$target44,
+          _$target37,
           returnType: r'String',
           annotations: [_i16.DenyAll()],
           annotationTypes: [r'DenyAll'],
         ),
         _i1.MethodSignature.of(
           r'prefixed',
-          _$target44,
+          _$target37,
           returnType: r'String',
           annotations: [
             _i16.RolesAllowed([r'ROLE_EDITOR']),
@@ -1044,7 +1024,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         ),
         _i1.MethodSignature.of(
           r'nobody',
-          _$target44,
+          _$target37,
           returnType: r'String',
           annotations: [_i16.RolesAllowed(<String>[])],
           annotationTypes: [r'RolesAllowed'],
@@ -1062,13 +1042,13 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       const _i1.IntrospectedMethod<_i12.RefVault>(
         r'peek',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke45,
+        invoke: _$invoke38,
         annotations: [_i16.PermitAll()],
       ),
       const _i1.IntrospectedMethod<_i12.RefVault>(
         r'take',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke46,
+        invoke: _$invoke39,
         annotations: [
           _i16.RolesAllowed([r'ADMIN']),
         ],
@@ -1077,17 +1057,17 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
     annotations: const [_i1.Service(), _i16.DenyAll()],
     aopProxy: _i1.AopProxyFactory(
       signatures: const [
-        _i1.MethodSignature.of(r'open', _$target47, returnType: r'String'),
+        _i1.MethodSignature.of(r'open', _$target40, returnType: r'String'),
         _i1.MethodSignature.of(
           r'peek',
-          _$target47,
+          _$target40,
           returnType: r'String',
           annotations: [_i16.PermitAll()],
           annotationTypes: [r'PermitAll'],
         ),
         _i1.MethodSignature.of(
           r'take',
-          _$target47,
+          _$target40,
           returnType: r'String',
           annotations: [
             _i16.RolesAllowed([r'ADMIN']),
@@ -1107,7 +1087,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       const _i1.IntrospectedMethod<_i12.RefMixed>(
         r'audited',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke48,
+        invoke: _$invoke41,
         annotations: [
           _i16.Secured([r'ROLE_AUDITOR']),
         ],
@@ -1115,7 +1095,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       const _i1.IntrospectedMethod<_i12.RefMixed>(
         r'open',
         returnTypeInfo: _i1.ClassType<String>(),
-        invoke: _$invoke49,
+        invoke: _$invoke42,
         annotations: [_i16.PermitAll()],
       ),
     ],
@@ -1124,7 +1104,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
       signatures: const [
         _i1.MethodSignature.of(
           r'audited',
-          _$target50,
+          _$target43,
           returnType: r'String',
           annotations: [
             _i16.Secured([r'ROLE_AUDITOR']),
@@ -1141,7 +1121,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         ),
         _i1.MethodSignature.of(
           r'open',
-          _$target50,
+          _$target43,
           returnType: r'String',
           annotations: [_i16.PermitAll()],
           annotationTypes: [r'PermitAll'],
@@ -1156,7 +1136,7 @@ get $authoritiesReferenceBeans => _i1.BeanModule(r'authoritiesReferenceBeans', [
         ),
         _i1.MethodSignature.of(
           r'plain',
-          _$target50,
+          _$target43,
           returnType: r'String',
           expressions: [
             _i1.CompiledExpression(

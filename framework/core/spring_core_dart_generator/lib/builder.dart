@@ -10,9 +10,10 @@
 ///   found in its directory, plus the `@Configurable` configurers; beside it,
 ///   each when the module has some, `*.spring.introspection.dart` (the
 ///   descriptions of the classes it uses), `*.spring.properties.dart` (the
-///   binding of its `@ConfigurationProperties` classes) and
+///   binding of its `@ConfigurationProperties` classes),
 ///   `*.spring.proxies.dart` (its AOP proxy classes, a part of the module's
-///   library).
+///   library) and `*.spring.spel.dart` (a function per distinct compiled
+///   SpEL expression, a part of the module's library).
 /// - A `main` annotated with `@SpringBootApplication()` (from
 ///   `spring_boot_dart`) gets the same for the whole package, plus
 ///   `springApplication` and `runApplication(args)`, and

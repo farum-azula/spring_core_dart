@@ -52,6 +52,9 @@ Expression _str(String value) => literalString(value, raw: true);
 /// - `<library>.spring.proxies.dart`, a part of the library: an AOP proxy per
 ///   proxied bean (and per bean of a library package an aspect may match)
 ///   and the lazy-resolution proxies;
+/// - `<library>.spring.spel.dart`, a part of the library: a top-level
+///   function per distinct compiled SpEL expression (`_$spelHasRoleAdmin`),
+///   which the library and its other parts refer to;
 /// - `<library>.spring.introspection.dart`, a library: the descriptions of the
 ///   classes the module uses (`IntrospectionEmitter`), in a getter
 ///   `$<name>Introspections`;
@@ -248,7 +251,7 @@ class ModuleEmitter {
 
   // The function of the compiled SpEL [expression] whose value is [code]:
   // one for each distinct code in the library, named after the expression
-  // (`_$spelHasRoleAdmin`).
+  // (`_$spelHasRoleAdmin`), in the part `<library>.spring.spel.dart`.
   Expression _compiledSpelFunction(String expression, Expression code) =>
       _writer.sharedTopLevelFunction(
         spelFunctionName(expression),
@@ -358,7 +361,7 @@ class ModuleEmitter {
     _usesTypeOf = false;
     _knownAdvisors = null;
     _writer.annotationTypes.clear();
-    _writer.topLevelDeclarations.clear();
+    _writer.clearDeclarations();
     analyzeAop(
       module,
       prune: pruneProxies,
@@ -463,6 +466,8 @@ class ModuleEmitter {
       for (final part in [...packageParts.values, ...coreParts]) ...part.parts,
     ];
     final proxiesFile = moduleFileId(output, proxiesExtension);
+    final spelFile = moduleFileId(output, spelExtension);
+    final spelFunctions = _writer.sharedTopLevelFunctions;
     final partImports = [
       for (final part in [...packageParts.values, ...coreParts])
         ...part.imports,
@@ -593,6 +598,8 @@ class ModuleEmitter {
           for (final url in parts) Directive.part(url),
           if (proxies.isNotEmpty)
             Directive.part(p.url.basename(proxiesFile.path)),
+          if (spelFunctions.isNotEmpty)
+            Directive.part(p.url.basename(spelFile.path)),
           for (final MapEntry(key: extension, value: declarations)
               in allPartDeclarations.entries)
             if (declarations.isNotEmpty)
@@ -645,6 +652,7 @@ class ModuleEmitter {
     // library declares: the parts first, so their imports are known.
     final emitter = _writer.emitter();
     final proxiesSource = _partSource(proxies, emitter);
+    final spelSource = _partSource(spelFunctions, emitter);
     final partSources = {
       for (final MapEntry(key: extension, value: declarations)
           in allPartDeclarations.entries)
@@ -659,6 +667,7 @@ class ModuleEmitter {
       introspection: descriptions.introspectionSource(),
       properties: descriptions.propertiesSource(),
       proxies: proxiesSource,
+      spel: spelSource,
       parts: partSources,
     );
   }
@@ -3390,6 +3399,7 @@ final class ModuleSources {
     this.introspection,
     this.properties,
     this.proxies,
+    this.spel,
     this.parts = const {},
   });
 
@@ -3410,6 +3420,11 @@ final class ModuleSources {
   /// AOP proxy classes and lazy-resolution proxies.
   final String? proxies;
 
+  /// `<library>.spring.spel.dart`: a part of the module's library with a
+  /// top-level function per distinct compiled SpEL expression
+  /// (`_$spelHasRoleAdmin`).
+  final String? spel;
+
   /// The parts of an application's library the builder fills, by their
   /// ending ([applicationPartExtensions]): `<library>.spring.debug.dart`
   /// with what only debug builds use (the fingerprint of the
@@ -3424,6 +3439,7 @@ final class ModuleSources {
     introspection: _formatted(introspection, format),
     properties: _formatted(properties, format),
     proxies: _formatted(proxies, format),
+    spel: _formatted(spel, format),
     parts: {
       for (final MapEntry(key: extension, value: source) in parts.entries)
         extension: format.format(source),

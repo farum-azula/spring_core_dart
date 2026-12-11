@@ -17,6 +17,7 @@ import 'package:spring_security_core/src/method/expression_handler.dart' as _i3;
 import '../../benchmark/expressions.dart' as _i2;
 
 part 'app.spring.proxies.dart';
+part 'app.spring.spel.dart';
 
 const _$target0 = _i1.AopTarget(
   r'Catalog',
@@ -24,41 +25,19 @@ const _$target0 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelIsbn(_i1.SpelInput input) => (input.arguments[0] as String);
-Object? _$spelFreshFalse(_i1.SpelInput input) =>
-    (input.arguments[1] as bool) == false;
-Object? _$invoke3(_i2.Vault bean, List<Object?> arguments) =>
+Object? _$invoke1(_i2.Vault bean, List<Object?> arguments) =>
     bean.open((arguments[0] as int));
-Object? _$invoke4(_i2.Vault bean, List<Object?> arguments) =>
+Object? _$invoke2(_i2.Vault bean, List<Object?> arguments) =>
     bean.openOwn((arguments[0] as String));
-Object? _$invoke5(_i2.Vault bean, List<Object?> arguments) =>
+Object? _$invoke3(_i2.Vault bean, List<Object?> arguments) =>
     bean.openByUsername((arguments[0] as String));
-const _$target6 = _i1.AopTarget(
+const _$target4 = _i1.AopTarget(
   r'Vault',
   types: [r'Vault'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleUser(_i1.SpelInput input) =>
-    (input.root as _i3.MethodSecurityExpressionRoot).hasRole('USER');
-Object? _$spelOwnerAuthenticationName(_i1.SpelInput input) =>
-    (input.arguments[0] as String) ==
-    (input.root as _i3.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spelPrincipalUsernameOwner(_i1.SpelInput input) =>
-    _i1.SpelOperations.equals(
-      _i1.SpelOperations.futureFree(
-        _i1.SpelOperations.synchronous(
-          input.property(
-            _i1.SpelOperations.synchronous(
-              (input.root as _i3.MethodSecurityExpressionRoot).principal,
-            ),
-            r'username',
-          ),
-        ),
-      ),
-      (input.arguments[0] as String),
-    );
-const _$target10 = _i1.AopTarget(
+const _$target5 = _i1.AopTarget(
   r'Dock',
   types: [r'Dock'],
   annotations: [_i1.Component()],
@@ -120,7 +99,7 @@ _i1.BeanModule get $benchmarkBeans => _i1.BeanModule(r'benchmarkBeans', [
           ),
         ],
         returnTypeInfo: _i1.ClassType<int>(),
-        invoke: _$invoke3,
+        invoke: _$invoke1,
         annotations: [_i5.PreAuthorize("hasRole('USER')")],
       ),
       const _i1.IntrospectedMethod<_i2.Vault>(
@@ -134,7 +113,7 @@ _i1.BeanModule get $benchmarkBeans => _i1.BeanModule(r'benchmarkBeans', [
           ),
         ],
         returnTypeInfo: _i1.ClassType<int>(),
-        invoke: _$invoke4,
+        invoke: _$invoke2,
         annotations: [_i5.PreAuthorize(r'#owner == authentication.name')],
       ),
       const _i1.IntrospectedMethod<_i2.Vault>(
@@ -148,7 +127,7 @@ _i1.BeanModule get $benchmarkBeans => _i1.BeanModule(r'benchmarkBeans', [
           ),
         ],
         returnTypeInfo: _i1.ClassType<int>(),
-        invoke: _$invoke5,
+        invoke: _$invoke3,
         annotations: [_i5.PreAuthorize(r'principal.username == #owner')],
       ),
     ],
@@ -157,7 +136,7 @@ _i1.BeanModule get $benchmarkBeans => _i1.BeanModule(r'benchmarkBeans', [
       signatures: const [
         _i1.MethodSignature.of(
           r'open',
-          _$target6,
+          _$target4,
           returnType: r'int',
           parameterTypes: [r'int'],
           parameterNames: [r'box'],
@@ -174,7 +153,7 @@ _i1.BeanModule get $benchmarkBeans => _i1.BeanModule(r'benchmarkBeans', [
         ),
         _i1.MethodSignature.of(
           r'openOwn',
-          _$target6,
+          _$target4,
           returnType: r'int',
           parameterTypes: [r'String'],
           parameterNames: [r'owner'],
@@ -191,7 +170,7 @@ _i1.BeanModule get $benchmarkBeans => _i1.BeanModule(r'benchmarkBeans', [
         ),
         _i1.MethodSignature.of(
           r'openByUsername',
-          _$target6,
+          _$target4,
           returnType: r'int',
           parameterTypes: [r'String'],
           parameterNames: [r'owner'],
@@ -228,20 +207,20 @@ _i1.BeanModule get $benchmarkBeans => _i1.BeanModule(r'benchmarkBeans', [
       signatures: const [
         _i1.MethodSignature.of(
           r'onHeavy',
-          _$target10,
+          _$target5,
           returnType: r'void',
           parameterTypes: [r'Delivered'],
           parameterNames: [r'event'],
         ),
         _i1.MethodSignature.of(
           r'heavy',
-          _$target10,
+          _$target5,
           kind: _i1.MemberKind.getter,
           returnType: r'int',
         ),
         _i1.MethodSignature.of(
           r'heavy',
-          _$target10,
+          _$target5,
           kind: _i1.MemberKind.setter,
           returnType: r'int',
         ),

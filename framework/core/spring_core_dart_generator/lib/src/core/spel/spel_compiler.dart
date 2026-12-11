@@ -1546,15 +1546,17 @@ final class _Compiler {
             )
           : value;
     }
+    // The case before the last one matches null, so the last one sees a
+    // value that is not: `final text?` would be an unnecessary null check.
     final empty = nullable ? "null || ''" : "''";
-    final keep = nullable ? 'final text? => text' : 'final text => text';
+    const keep = 'final text => text';
     final code = CodeExpression(
       Block.of([
         const Code('(switch ('),
         value.code.code,
         Code(') { $empty => '),
         fallback.code.code,
-        Code(', $keep })'),
+        const Code(', $keep })'),
       ]),
     );
     return _Value(code, result);

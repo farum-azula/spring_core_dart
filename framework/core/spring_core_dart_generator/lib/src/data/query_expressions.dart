@@ -13,11 +13,13 @@
 // // Future<List<Book>> sameTitle(Book book);
 // expressions: [_$spelBookTitle],
 // ...
+// // <library>.spring.spel.dart:
 // Object? _$spelBookTitle(SpelInput input) =>
 //     (input.arguments[0] as Book).title;
 // ```
 //
-// Identical expressions of one generated file share that top-level function.
+// Identical expressions of one generated library share that top-level
+// function, in the part `<library>.spring.spel.dart`.
 //
 // The scanner compiles each expression to learn whether it compiles (and to
 // report its problems), with plain reads of the arguments; the emitter

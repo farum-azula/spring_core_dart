@@ -20,6 +20,7 @@ import '../../differential/expressions.dart' as _i2;
 import 'app.spring.introspection.dart' as _i7;
 
 part 'app.spring.proxies.dart';
+part 'app.spring.spel.dart';
 
 const _$target0 = _i1.AopTarget(
   r'Keys',
@@ -27,268 +28,95 @@ const _$target0 = _i1.AopTarget(
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelId(_i1.SpelInput input) => (input.arguments[0] as int);
-Object? _$spelIdId(_i1.SpelInput input) =>
-    (input.arguments[0] as int) * 2 +
-    1 -
-    _i1.SpelOperations.divideInts((input.arguments[0] as int), 2);
-Object? _$spelTotalId(_i1.SpelInput input) =>
-    (input.arguments[1] as double) / 2 +
-    _i1.SpelOperations.modulusInts((input.arguments[0] as int), 3);
-Object? _$spelId2(_i1.SpelInput input) =>
-    (input.arguments[0] as int) * 1000000000;
-Object? _$spelTotalId2(_i1.SpelInput input) =>
-    (input.arguments[1] as double) * (input.arguments[0] as int);
-Object? _$spelTotalId3(_i1.SpelInput input) =>
-    (input.arguments[1] as double).compareTo((input.arguments[0] as int)) > 0;
-Object? _$spelUserNameId(_i1.SpelInput input) => _i1.SpelOperations.concat(
-  _i1.SpelOperations.concat(
-    _i1.SpelOperations.concat('user-', (input.arguments[0] as String)),
-    '-',
-  ),
-  (input.arguments[1] as int),
-);
-Object? _$spelMethodNameCachesP0(_i1.SpelInput input) =>
-    _i1.SpelOperations.concat(
-      _i1.SpelOperations.concat(
-        _i1.SpelOperations.concat(
-          _i1.SpelOperations.concat(
-            (input.root as _i3.CacheExpressionRoot).methodName,
-            ':',
-          ),
-          _i1.SpelOperations.listElement(
-            (input.root as _i3.CacheExpressionRoot).caches,
-            0,
-          ),
-        ),
-        ':',
-      ),
-      (input.arguments[0] as int),
-    );
-Object? _$spelRootMethodNameRootArgs(_i1.SpelInput input) =>
-    _i1.SpelOperations.concat(
-      (input.root as _i3.CacheExpressionRoot).methodName,
-      _i1.SpelOperations.listElement(
-        (input.root as _i3.CacheExpressionRoot).args,
-        0,
-      ),
-    );
-Object? _$spelTargetPrefixId(_i1.SpelInput input) => _i1.SpelOperations.concat(
-  (input.target as _i2.Keys).prefix,
-  (input.arguments[0] as int),
-);
-Object? _$spelItemNameItemPrice(_i1.SpelInput input) =>
-    _i1.SpelOperations.concat(
-      (input.arguments[0] as _i2.Item).name,
-      (input.arguments[0] as _i2.Item).price,
-      rightReal: true,
-    );
-Object? _$spelItemNameNone(_i1.SpelInput input) =>
-    (switch ((input.arguments[0] as _i2.Item?)?.name) {
-      null || '' => 'none',
-      final text? => text,
-    });
-Object? _$spelNameAnonymous(_i1.SpelInput input) =>
-    (switch ((input.arguments[0] as String?)) {
-      null || '' => 'anonymous',
-      final text? => text,
-    });
-Object? _$spelIdBigIdNegativeSmall(_i1.SpelInput input) =>
-    (input.arguments[0] as int).compareTo(10) > 0
-    ? 'big'
-    : ((input.arguments[0] as int).compareTo(0) < 0 ? 'negative' : 'small');
-Object? _$spelTags(_i1.SpelInput input) =>
-    _i1.SpelOperations.listElement((input.arguments[0] as List<String>), 1);
-Object? _$spelScoresA(_i1.SpelInput input) =>
-    (input.arguments[0] as Map<String, int>)['a'];
-Object? _$spelNameSubstring(_i1.SpelInput input) =>
-    (input.arguments[0] as String).substring(1, 3);
-Object? _$spelId3(_i1.SpelInput input) => -(input.arguments[0] as int);
-Object? _$spelFlagAndIdGeOr(_i1.SpelInput input) =>
-    (input.arguments[0] as bool) &&
-        (input.arguments[1] as int).compareTo(2) >= 0 ||
-    (input.arguments[1] as int) == 0;
-Object? _$spelNameM(_i1.SpelInput input) =>
-    (input.arguments[0] as String).compareTo('m') > 0;
-Object? _$spelId4(_i1.SpelInput input) => (input.arguments[0] as int) == 1.0;
-Object? _$spelA0P1(_i1.SpelInput input) =>
-    (input.arguments[0] as int) + (input.arguments[1] as int);
-Object? _$spelId5(_i1.SpelInput input) =>
-    _i1.SpelOperations.divideInts((input.arguments[0] as int), 0);
-Object? _$spelIdAndId(_i1.SpelInput input) =>
-    (input.arguments[0] as int) != 3 &&
-    (input.arguments[0] as int).compareTo(100) < 0;
-Object? _$spelName(_i1.SpelInput input) => (input.arguments[0] as String);
-Object? _$spelResultNull(_i1.SpelInput input) =>
-    (input.result as String?) == null;
-Object? _$spelPutId(_i1.SpelInput input) =>
-    _i1.SpelOperations.concat('put-', (input.arguments[0] as int));
-Object? _$spelId6(_i1.SpelInput input) =>
-    (input.arguments[0] as int).compareTo(0) > 0;
-Object? _$spelResultSkip(_i1.SpelInput input) =>
-    (input.result as String) == 'skip';
-Object? _$spelId7(_i1.SpelInput input) =>
-    _i1.SpelOperations.modulusInts((input.arguments[0] as int), 2) == 0;
-Object? _$invoke31(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke1(_i2.Guards bean, List<Object?> arguments) {
   bean.role();
   return null;
 }
 
-Object? _$invoke32(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke2(_i2.Guards bean, List<Object?> arguments) {
   bean.roleOrAuthority();
   return null;
 }
 
-Object? _$invoke33(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke3(_i2.Guards bean, List<Object?> arguments) {
   bean.authenticated();
   return null;
 }
 
-Object? _$invoke34(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke4(_i2.Guards bean, List<Object?> arguments) {
   bean.fully();
   return null;
 }
 
-Object? _$invoke35(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke5(_i2.Guards bean, List<Object?> arguments) {
   bean.owner((arguments[0] as String));
   return null;
 }
 
-Object? _$invoke36(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke6(_i2.Guards bean, List<Object?> arguments) {
   bean.ownerOrAdmin((arguments[0] as String?));
   return null;
 }
 
-Object? _$invoke37(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke7(_i2.Guards bean, List<Object?> arguments) {
   bean.amount((arguments[0] as int));
   return null;
 }
 
-Object? _$invoke38(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke8(_i2.Guards bean, List<Object?> arguments) {
   bean.ratio((arguments[0] as double), (arguments[1] as bool));
   return null;
 }
 
-Object? _$invoke39(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke9(_i2.Guards bean, List<Object?> arguments) {
   bean.item((arguments[0] as _i2.Item));
   return null;
 }
 
-Object? _$invoke40(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke10(_i2.Guards bean, List<Object?> arguments) {
   bean.nullableItem((arguments[0] as _i2.Item?));
   return null;
 }
 
-Object? _$invoke41(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke11(_i2.Guards bean, List<Object?> arguments) {
   bean.matching();
   return null;
 }
 
-Object? _$invoke42(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke12(_i2.Guards bean, List<Object?> arguments) {
   bean.name((arguments[0] as String));
   return null;
 }
 
-Object? _$invoke43(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke13(_i2.Guards bean, List<Object?> arguments) {
   bean.principalName((arguments[0] as String));
   return null;
 }
 
-Object? _$invoke44(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke14(_i2.Guards bean, List<Object?> arguments) {
   bean.nullablePrincipalName((arguments[0] as String?));
   return null;
 }
 
-Object? _$invoke45(_i2.Guards bean, List<Object?> arguments) =>
+Object? _$invoke15(_i2.Guards bean, List<Object?> arguments) =>
     bean.echo((arguments[0] as String));
-Object? _$invoke46(_i2.Guards bean, List<Object?> arguments) =>
+Object? _$invoke16(_i2.Guards bean, List<Object?> arguments) =>
     bean.find((arguments[0] as String));
-Object? _$invoke47(_i2.Guards bean, List<Object?> arguments) =>
+Object? _$invoke17(_i2.Guards bean, List<Object?> arguments) =>
     bean.maybe((arguments[0] as String?));
-Object? _$invoke48(_i2.Guards bean, List<Object?> arguments) => bean.items();
-Object? _$invoke49(_i2.Guards bean, List<Object?> arguments) {
+Object? _$invoke18(_i2.Guards bean, List<Object?> arguments) => bean.items();
+Object? _$invoke19(_i2.Guards bean, List<Object?> arguments) {
   bean.keep((arguments[0] as List<_i2.Item>));
   return null;
 }
 
-const _$target50 = _i1.AopTarget(
+const _$target20 = _i1.AopTarget(
   r'Guards',
   types: [r'Guards'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelHasRoleUser(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('USER');
-Object? _$spelHasRoleRoleAdminOrHasAuthority(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ROLE_ADMIN') ||
-    (input.root as _i4.MethodSecurityExpressionRoot).hasAuthority('SCOPE_read');
-Object? _$spelIsAuthenticatedAndIsAnonymous(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).isAuthenticated() &&
-    !(input.root as _i4.MethodSecurityExpressionRoot).isAnonymous();
-Object? _$spelIsFullyAuthenticatedOrIsRememberMe(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).isFullyAuthenticated() ||
-    (input.root as _i4.MethodSecurityExpressionRoot).isRememberMe();
-Object? _$spelOwnerAuthenticationName(_i1.SpelInput input) =>
-    (input.arguments[0] as String) ==
-    (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spelOwnerAuthenticationNameOrHasRole(_i1.SpelInput input) =>
-    (input.arguments[0] as String?) ==
-        (input.root as _i4.MethodSecurityExpressionRoot).authentication?.name ||
-    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('ADMIN');
-Object? _$spelHasRoleUserAndAmountAnd(_i1.SpelInput input) =>
-    (input.root as _i4.MethodSecurityExpressionRoot).hasRole('USER') &&
-    (input.arguments[0] as int).compareTo(100) < 0 &&
-    _i1.SpelOperations.modulusInts((input.arguments[0] as int), 2) == 0;
-Object? _$spelRatioFlag(_i1.SpelInput input) =>
-    (input.arguments[0] as double).compareTo(0.5) > 0 ==
-    (input.arguments[1] as bool);
-Object? _$spelItemOwnerAuthenticationNameAnd(_i1.SpelInput input) =>
-    (input.arguments[0] as _i2.Item).owner ==
-        (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name &&
-    (input.arguments[0] as _i2.Item).price.compareTo(10.5) <= 0;
-Object? _$spelItemOwnerAuthenticationName(_i1.SpelInput input) =>
-    (input.arguments[0] as _i2.Item?)?.owner ==
-    (input.root as _i4.MethodSecurityExpressionRoot).authentication?.name;
-Object? _$spelPrincipalUsernameOwner(_i1.SpelInput input) =>
-    _i1.SpelOperations.equals(
-      _i1.SpelOperations.futureFree(
-        _i1.SpelOperations.synchronous(
-          input.property(
-            _i1.SpelOperations.synchronous(
-              (input.root as _i4.MethodSecurityExpressionRoot).principal,
-            ),
-            r'username',
-          ),
-        ),
-      ),
-      (input.arguments[0] as String),
-    );
-Object? _$spelPrincipalUsernameOwner2(_i1.SpelInput input) =>
-    _i1.SpelOperations.equals(
-      _i1.SpelOperations.futureFree(
-        _i1.SpelOperations.synchronous(
-          input.property(
-            _i1.SpelOperations.synchronous(
-              (input.root as _i4.MethodSecurityExpressionRoot).principal,
-            ),
-            r'username',
-            nullSafe: true,
-          ),
-        ),
-      ),
-      (input.arguments[0] as String?),
-    );
-Object? _$spelReturnObjectOwner(_i1.SpelInput input) =>
-    (input.result as String) == (input.arguments[0] as String);
-Object? _$spelReturnObjectOwnerAuthenticationName(_i1.SpelInput input) =>
-    (input.result as _i2.Item).owner ==
-    (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spelFilterObjectOwnerAuthenticationName(_i1.SpelInput input) =>
-    (input.element as _i2.Item).owner ==
-    (input.root as _i4.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spelFilterObjectPrice(_i1.SpelInput input) =>
-    (input.element as _i2.Item).price.compareTo(1.0) > 0;
-const _$target67 = _i1.AopTarget(
+const _$target21 = _i1.AopTarget(
   r'UserKeys',
   types: [r'UserKeys'],
   annotations: [_i1.Service()],
@@ -892,13 +720,13 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.Guards>(
           r'role',
           isVoid: true,
-          invoke: _$invoke31,
+          invoke: _$invoke1,
           annotations: [_i6.PreAuthorize("hasRole('USER')")],
         ),
         const _i1.IntrospectedMethod<_i2.Guards>(
           r'roleOrAuthority',
           isVoid: true,
-          invoke: _$invoke32,
+          invoke: _$invoke2,
           annotations: [
             _i6.PreAuthorize(
               "hasRole('ROLE_ADMIN') or hasAuthority('SCOPE_read')",
@@ -908,7 +736,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.Guards>(
           r'authenticated',
           isVoid: true,
-          invoke: _$invoke33,
+          invoke: _$invoke3,
           annotations: [
             _i6.PreAuthorize(r'isAuthenticated() and !isAnonymous()'),
           ],
@@ -916,7 +744,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.Guards>(
           r'fully',
           isVoid: true,
-          invoke: _$invoke34,
+          invoke: _$invoke4,
           annotations: [
             _i6.PreAuthorize(r'isFullyAuthenticated() or isRememberMe()'),
           ],
@@ -932,7 +760,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke35,
+          invoke: _$invoke5,
           annotations: [_i6.PreAuthorize(r'#owner == authentication.name')],
         ),
         const _i1.IntrospectedMethod<_i2.Guards>(
@@ -946,7 +774,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke36,
+          invoke: _$invoke6,
           annotations: [
             _i6.PreAuthorize(
               "#owner == authentication?.name or hasRole('ADMIN')",
@@ -964,7 +792,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke37,
+          invoke: _$invoke7,
           annotations: [
             _i6.PreAuthorize(
               "hasRole('USER') and #amount < 100 and #amount % 2 == 0",
@@ -987,7 +815,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke38,
+          invoke: _$invoke8,
           annotations: [_i6.PreAuthorize(r'(#ratio > 0.5) == #flag')],
         ),
         const _i1.IntrospectedMethod<_i2.Guards>(
@@ -1001,7 +829,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke39,
+          invoke: _$invoke9,
           annotations: [
             _i6.PreAuthorize(
               r'#item.owner == authentication.name and #item.price <= 10.5',
@@ -1019,7 +847,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke40,
+          invoke: _$invoke10,
           annotations: [
             _i6.PreAuthorize(r'#item?.owner == authentication?.name'),
           ],
@@ -1027,7 +855,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.Guards>(
           r'matching',
           isVoid: true,
-          invoke: _$invoke41,
+          invoke: _$invoke11,
           annotations: [
             _i6.PreAuthorize("authentication.name matches '[a-c]+'"),
           ],
@@ -1043,7 +871,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke42,
+          invoke: _$invoke12,
           annotations: [
             _i6.PreAuthorize("#name.startsWith('a') and #name.length() > 2"),
           ],
@@ -1059,7 +887,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke43,
+          invoke: _$invoke13,
           annotations: [_i6.PreAuthorize(r'principal.username == #owner')],
         ),
         const _i1.IntrospectedMethod<_i2.Guards>(
@@ -1073,7 +901,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke44,
+          invoke: _$invoke14,
           annotations: [_i6.PreAuthorize(r'principal?.username == #owner')],
         ),
         const _i1.IntrospectedMethod<_i2.Guards>(
@@ -1087,7 +915,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(),
-          invoke: _$invoke45,
+          invoke: _$invoke15,
           annotations: [_i6.PostAuthorize(r'returnObject == #owner')],
         ),
         const _i1.IntrospectedMethod<_i2.Guards>(
@@ -1101,7 +929,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<_i2.Item>(),
-          invoke: _$invoke46,
+          invoke: _$invoke16,
           annotations: [
             _i6.PostAuthorize(r'returnObject.owner == authentication.name'),
           ],
@@ -1117,7 +945,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           returnTypeInfo: _i1.ClassType<String>(nullable: true),
-          invoke: _$invoke47,
+          invoke: _$invoke17,
           annotations: [
             _i6.PostAuthorize(
               r'returnObject != null and returnObject.length() > 2',
@@ -1127,7 +955,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
         const _i1.IntrospectedMethod<_i2.Guards>(
           r'items',
           returnTypeInfo: _i1.ListType<_i2.Item>(_i1.ClassType<_i2.Item>()),
-          invoke: _$invoke48,
+          invoke: _$invoke18,
           annotations: [
             _i6.PostFilter(r'filterObject.owner == authentication.name'),
           ],
@@ -1143,7 +971,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
             ),
           ],
           isVoid: true,
-          invoke: _$invoke49,
+          invoke: _$invoke19,
           annotations: [_i6.PreFilter(r'filterObject.price > 1.0')],
         ),
       ],
@@ -1152,7 +980,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'role',
-            _$target50,
+            _$target20,
             returnType: r'void',
             annotations: [_i6.PreAuthorize("hasRole('USER')")],
             annotationTypes: [r'PreAuthorize'],
@@ -1167,7 +995,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'roleOrAuthority',
-            _$target50,
+            _$target20,
             returnType: r'void',
             annotations: [
               _i6.PreAuthorize(
@@ -1186,7 +1014,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'authenticated',
-            _$target50,
+            _$target20,
             returnType: r'void',
             annotations: [
               _i6.PreAuthorize(r'isAuthenticated() and !isAnonymous()'),
@@ -1203,7 +1031,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'fully',
-            _$target50,
+            _$target20,
             returnType: r'void',
             annotations: [
               _i6.PreAuthorize(r'isFullyAuthenticated() or isRememberMe()'),
@@ -1220,7 +1048,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'owner',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'String'],
             parameterNames: [r'owner'],
@@ -1237,7 +1065,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'ownerOrAdmin',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'String'],
             parameterNames: [r'owner'],
@@ -1258,7 +1086,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'amount',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'int'],
             parameterNames: [r'amount'],
@@ -1279,7 +1107,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'ratio',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'double', r'bool'],
             parameterNames: [r'ratio', r'flag'],
@@ -1296,7 +1124,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'item',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'Item'],
             parameterNames: [r'item'],
@@ -1317,7 +1145,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'nullableItem',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'Item'],
             parameterNames: [r'item'],
@@ -1336,7 +1164,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'matching',
-            _$target50,
+            _$target20,
             returnType: r'void',
             annotations: [
               _i6.PreAuthorize("authentication.name matches '[a-c]+'"),
@@ -1345,7 +1173,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'name',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'String'],
             parameterNames: [r'name'],
@@ -1356,7 +1184,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'principalName',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'String'],
             parameterNames: [r'owner'],
@@ -1373,7 +1201,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'nullablePrincipalName',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'String'],
             parameterNames: [r'owner'],
@@ -1390,7 +1218,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'echo',
-            _$target50,
+            _$target20,
             returnType: r'String',
             parameterTypes: [r'String'],
             parameterNames: [r'owner'],
@@ -1407,7 +1235,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'find',
-            _$target50,
+            _$target20,
             returnType: r'Item',
             parameterTypes: [r'String'],
             parameterNames: [r'owner'],
@@ -1426,7 +1254,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'maybe',
-            _$target50,
+            _$target20,
             returnType: r'String',
             parameterTypes: [r'String'],
             parameterNames: [r'value'],
@@ -1439,7 +1267,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'items',
-            _$target50,
+            _$target20,
             returnType: r'List',
             annotations: [
               _i6.PostFilter(r'filterObject.owner == authentication.name'),
@@ -1456,7 +1284,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'keep',
-            _$target50,
+            _$target20,
             returnType: r'void',
             parameterTypes: [r'List'],
             parameterNames: [r'items'],
@@ -1485,7 +1313,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'mine',
-            _$target67,
+            _$target21,
             returnType: r'String',
             annotations: [
               _i5.Cacheable(r'notes', key: r'authentication?.name'),
@@ -1494,7 +1322,7 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'visible',
-            _$target67,
+            _$target21,
             returnType: r'String',
             annotations: [
               _i5.Cacheable(
@@ -1506,13 +1334,13 @@ _i1.BeanModule get $differentialBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'loads',
-            _$target67,
+            _$target21,
             kind: _i1.MemberKind.getter,
             returnType: r'int',
           ),
           _i1.MethodSignature.of(
             r'loads',
-            _$target67,
+            _$target21,
             kind: _i1.MemberKind.setter,
             returnType: r'int',
           ),

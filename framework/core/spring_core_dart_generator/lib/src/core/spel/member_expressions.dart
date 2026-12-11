@@ -3,10 +3,12 @@
 // member, on what it overrides, or on its class. The scan compiles each
 // expression with the member's types, reports what is wrong as a build
 // error, and keeps what compiled; the emitter compiles it again with the
-// types written out, into a function the member's `MethodSignature` lists:
+// types written out, into a function the member's `MethodSignature` lists,
+// declared in the part `<library>.spring.spel.dart`:
 //
 // ```dart
 // // @Cacheable('books', key: '#isbn') Future<Book> find(String isbn)
+// // <library>.spring.spel.dart:
 // Object? _$spelIsbn(SpelInput input) => (input.arguments[0] as String);
 // // MethodSignature.of(r'find', ..., expressions: [
 // //   CompiledExpression(Cacheable, r'key', r'#isbn', _$spelIsbn,

@@ -11,21 +11,21 @@
 
 import 'dart:async' as _i3;
 import 'dart:io' as _i26;
-import 'dart:typed_data' as _i7;
+import 'dart:typed_data' as _i8;
 
 import 'package:postgres/postgres.dart' as _i25;
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i27;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
-    as _i4;
+    as _i5;
 import 'package:spring_boot_starter_cache/src/annotations.dart' as _i21;
-import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i5;
-import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i13;
-import 'package:spring_boot_starter_data/src/annotations.dart' as _i14;
-import 'package:spring_boot_starter_data/src/repository/page.dart' as _i16;
+import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i6;
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i14;
+import 'package:spring_boot_starter_data/src/annotations.dart' as _i15;
+import 'package:spring_boot_starter_data/src/repository/page.dart' as _i17;
 import 'package:spring_boot_starter_data/src/repository/repository.dart'
     as _i20;
-import 'package:spring_boot_starter_data/src/store/row_change.dart' as _i17;
+import 'package:spring_boot_starter_data/src/store/row_change.dart' as _i18;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
     as _i28;
 import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
@@ -33,29 +33,28 @@ import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
     as _i30;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    as _i11;
+    as _i12;
 import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
     as _i31;
 import 'package:spring_boot_starter_supabase/src/config/config.dart' as _i23;
 import 'package:spring_boot_starter_supabase/src/data/postgrest_query.dart'
-    as _i15;
+    as _i16;
 import 'package:spring_boot_starter_supabase/src/functions/edge_functions.dart'
     as _i19;
 import 'package:spring_boot_starter_supabase/src/realtime/realtime_channel.dart'
-    as _i9;
-import 'package:spring_boot_starter_supabase/src/realtime/realtime_model.dart'
     as _i10;
+import 'package:spring_boot_starter_supabase/src/realtime/realtime_model.dart'
+    as _i11;
 import 'package:spring_boot_starter_supabase/src/storage/storage_bucket.dart'
-    as _i6;
+    as _i7;
 import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i32;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i22;
 import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
     as _i33;
 import 'package:spring_security_core/spring_auto_configuration.dart' as _i34;
-import 'package:spring_security_core/src/method/expression_handler.dart'
-    as _i18;
-import 'package:spring_web_dart/src/annotations.dart' as _i8;
-import 'package:spring_web_dart/src/sse/event_stream.dart' as _i12;
+import 'package:spring_security_core/src/method/expression_handler.dart' as _i4;
+import 'package:spring_web_dart/src/annotations.dart' as _i9;
+import 'package:spring_web_dart/src/sse/event_stream.dart' as _i13;
 
 import '../../app/supabase_app.dart' as _i2;
 import 'supabase_app.spring.introspection.dart' as _i24;
@@ -63,6 +62,7 @@ import 'supabase_app.spring.introspection.dart' as _i24;
 part 'supabase_app.spring.debug.dart';
 part 'supabase_app.spring.env.dart';
 part 'supabase_app.spring.proxies.dart';
+part 'supabase_app.spring.spel.dart';
 
 /// Implements `Avatars` through an `InvocationHandler`.
 class _$AvatarsImpl implements _i2.Avatars {
@@ -75,14 +75,14 @@ class _$AvatarsImpl implements _i2.Avatars {
   static _$AvatarsImpl $create(_i1.DependencyResolver r) {
     final metadata = _i1.InterfaceMetadata<_i2.Avatars>(
       typeName: r'Avatars',
-      annotations: const [_i6.StorageBucket(r'${app.buckets.avatars:avatars}')],
+      annotations: const [_i7.StorageBucket(r'${app.buckets.avatars:avatars}')],
       methods: [
         _i1.ProxyMethod(
           r'put',
           parameters: [
             _i1.IntrospectedParameter(
               r'bytes',
-              type: const _i1.ClassType<_i7.Uint8List>(),
+              type: const _i1.ClassType<_i8.Uint8List>(),
               isRequired: true,
             ),
           ],
@@ -90,18 +90,18 @@ class _$AvatarsImpl implements _i2.Avatars {
           isFuture: true,
           isVoid: true,
           annotations: const [
-            _i6.Upload(r'#{authentication.name}/avatar.png', upsert: true),
+            _i7.Upload(r'#{authentication.name}/avatar.png', upsert: true),
           ],
           expressions: const [
             _i1.CompiledExpression(
-              _i6.Upload,
+              _i7.Upload,
               r'path',
               r'authentication.name',
               _$spelAuthenticationName,
             ),
           ],
           call: (target, arguments) =>
-              (target as _i2.Avatars).put((arguments[0] as _i7.Uint8List)),
+              (target as _i2.Avatars).put((arguments[0] as _i8.Uint8List)),
         ),
         _i1.ProxyMethod(
           r'putText',
@@ -120,14 +120,14 @@ class _$AvatarsImpl implements _i2.Avatars {
               r'text',
               type: const _i1.ClassType<String>(),
               isRequired: true,
-              annotations: const [_i8.RequestBody()],
+              annotations: const [_i9.RequestBody()],
             ),
           ],
           returnType: const _i1.DynamicType(),
           isFuture: true,
           isVoid: true,
           annotations: const [
-            _i6.Upload(r'{userId}/{name}', contentType: r'text/plain'),
+            _i7.Upload(r'{userId}/{name}', contentType: r'text/plain'),
           ],
           call: (target, arguments) => (target as _i2.Avatars).putText(
             (arguments[0] as String),
@@ -154,7 +154,7 @@ class _$AvatarsImpl implements _i2.Avatars {
           returnType: const _i1.DynamicType(),
           isFuture: true,
           isVoid: true,
-          annotations: const [_i6.Upload(r'{userId}/stream.bin')],
+          annotations: const [_i7.Upload(r'{userId}/stream.bin')],
           call: (target, arguments) => (target as _i2.Avatars).putStream(
             (arguments[0] as String),
             (arguments[1] as _i3.Stream<List<int>>),
@@ -177,10 +177,10 @@ class _$AvatarsImpl implements _i2.Avatars {
           returnType: const _i1.GenericType<_i3.Stream<List<int>>>([
             _i1.ListType<int>(_i1.ClassType<int>()),
           ]),
-          annotations: const [_i6.Download(r'{userId}/#{#kind.name}.png')],
+          annotations: const [_i7.Download(r'{userId}/#{#kind.name}.png')],
           expressions: const [
             _i1.CompiledExpression(
-              _i6.Download,
+              _i7.Download,
               r'path',
               r'#kind.name',
               _$spelKindName,
@@ -200,9 +200,9 @@ class _$AvatarsImpl implements _i2.Avatars {
               isRequired: true,
             ),
           ],
-          returnType: const _i1.ClassType<_i7.Uint8List>(),
+          returnType: const _i1.ClassType<_i8.Uint8List>(),
           isFuture: true,
-          annotations: const [_i6.Download(r'{userId}/avatar.png')],
+          annotations: const [_i7.Download(r'{userId}/avatar.png')],
           call: (target, arguments) =>
               (target as _i2.Avatars).bytes((arguments[0] as String)),
         ),
@@ -215,9 +215,9 @@ class _$AvatarsImpl implements _i2.Avatars {
               isRequired: true,
             ),
           ],
-          returnType: const _i1.ClassType<_i7.Uint8List>(nullable: true),
+          returnType: const _i1.ClassType<_i8.Uint8List>(nullable: true),
           isFuture: true,
-          annotations: const [_i6.Download(r'{userId}/avatar.png')],
+          annotations: const [_i7.Download(r'{userId}/avatar.png')],
           call: (target, arguments) =>
               (target as _i2.Avatars).bytesOrNull((arguments[0] as String)),
         ),
@@ -233,7 +233,7 @@ class _$AvatarsImpl implements _i2.Avatars {
           returnType: const _i1.ClassType<Uri>(),
           isFuture: true,
           annotations: const [
-            _i6.SignedUrl(
+            _i7.SignedUrl(
               r'{userId}/avatar.png',
               expiresIn: Duration(minutes: 5),
             ),
@@ -252,7 +252,7 @@ class _$AvatarsImpl implements _i2.Avatars {
           ],
           returnType: const _i1.ClassType<String>(),
           isFuture: true,
-          annotations: const [_i6.SignedUrl(r'{userId}/avatar.png')],
+          annotations: const [_i7.SignedUrl(r'{userId}/avatar.png')],
           call: (target, arguments) =>
               (target as _i2.Avatars).linkText((arguments[0] as String)),
         ),
@@ -266,7 +266,7 @@ class _$AvatarsImpl implements _i2.Avatars {
             ),
           ],
           returnType: const _i1.ClassType<Uri>(),
-          annotations: const [_i6.PublicUrl(r'{userId}/avatar.png')],
+          annotations: const [_i7.PublicUrl(r'{userId}/avatar.png')],
           call: (target, arguments) =>
               (target as _i2.Avatars).publicLink((arguments[0] as String)),
         ),
@@ -281,7 +281,7 @@ class _$AvatarsImpl implements _i2.Avatars {
           ],
           returnType: const _i1.ClassType<String>(),
           annotations: const [
-            _i6.PublicUrl(r'{userId}/avatar.png', download: true),
+            _i7.PublicUrl(r'{userId}/avatar.png', download: true),
           ],
           call: (target, arguments) =>
               (target as _i2.Avatars).publicDownload((arguments[0] as String)),
@@ -297,7 +297,7 @@ class _$AvatarsImpl implements _i2.Avatars {
           ],
           returnType: const _i1.ClassType<_i2.Settings>(nullable: true),
           isFuture: true,
-          annotations: const [_i6.StorageObject(r'{userId}/settings.json')],
+          annotations: const [_i7.StorageObject(r'{userId}/settings.json')],
           call: (target, arguments) =>
               (target as _i2.Avatars).settings((arguments[0] as String)),
         ),
@@ -312,7 +312,7 @@ class _$AvatarsImpl implements _i2.Avatars {
           ],
           returnType: const _i1.ClassType<_i2.Settings>(),
           isFuture: true,
-          annotations: const [_i6.StorageObject(r'{userId}/settings.json')],
+          annotations: const [_i7.StorageObject(r'{userId}/settings.json')],
           call: (target, arguments) => (target as _i2.Avatars).requiredSettings(
             (arguments[0] as String),
           ),
@@ -334,7 +334,7 @@ class _$AvatarsImpl implements _i2.Avatars {
           returnType: const _i1.DynamicType(),
           isFuture: true,
           isVoid: true,
-          annotations: const [_i6.StorageObject(r'{userId}/settings.json')],
+          annotations: const [_i7.StorageObject(r'{userId}/settings.json')],
           call: (target, arguments) => (target as _i2.Avatars).saveSettings(
             (arguments[0] as String),
             (arguments[1] as _i2.Settings),
@@ -352,7 +352,7 @@ class _$AvatarsImpl implements _i2.Avatars {
           returnType: const _i1.DynamicType(),
           isFuture: true,
           isVoid: true,
-          annotations: const [_i6.DeleteObject(r'{userId}/avatar.png')],
+          annotations: const [_i7.DeleteObject(r'{userId}/avatar.png')],
           call: (target, arguments) =>
               (target as _i2.Avatars).remove((arguments[0] as String)),
         ),
@@ -365,7 +365,7 @@ class _$AvatarsImpl implements _i2.Avatars {
   }
 
   @override
-  _i3.Future<void> put(_i7.Uint8List bytes) => _i1.retypeFuture<void>(
+  _i3.Future<void> put(_i8.Uint8List bytes) => _i1.retypeFuture<void>(
     this._handler.invoke(this._metadata.methods[0], [bytes]),
   );
 
@@ -387,14 +387,14 @@ class _$AvatarsImpl implements _i2.Avatars {
           as _i3.Stream<List<int>>);
 
   @override
-  _i3.Future<_i7.Uint8List> bytes(String userId) =>
-      _i1.retypeFuture<_i7.Uint8List>(
+  _i3.Future<_i8.Uint8List> bytes(String userId) =>
+      _i1.retypeFuture<_i8.Uint8List>(
         this._handler.invoke(this._metadata.methods[4], [userId]),
       );
 
   @override
-  _i3.Future<_i7.Uint8List?> bytesOrNull(String userId) =>
-      _i1.retypeFuture<_i7.Uint8List?>(
+  _i3.Future<_i8.Uint8List?> bytesOrNull(String userId) =>
+      _i1.retypeFuture<_i8.Uint8List?>(
         this._handler.invoke(this._metadata.methods[5], [userId]),
       );
 
@@ -451,7 +451,7 @@ class _$RoomImpl implements _i2.Room {
   static _$RoomImpl $create(_i1.DependencyResolver r) {
     final metadata = _i1.InterfaceMetadata<_i2.Room>(
       typeName: r'Room',
-      annotations: const [_i9.RealtimeChannel(r'room:{id}')],
+      annotations: const [_i10.RealtimeChannel(r'room:{id}')],
       methods: [
         _i1.ProxyMethod(
           r'cursors',
@@ -465,7 +465,7 @@ class _$RoomImpl implements _i2.Room {
           returnType: const _i1.GenericType<_i3.Stream<_i2.Cursor>>([
             _i1.ClassType<_i2.Cursor>(),
           ]),
-          annotations: const [_i9.Broadcast(r'cursor')],
+          annotations: const [_i10.Broadcast(r'cursor')],
           call: (target, arguments) =>
               (target as _i2.Room).cursors((arguments[0] as String)),
         ),
@@ -486,7 +486,7 @@ class _$RoomImpl implements _i2.Room {
           returnType: const _i1.DynamicType(),
           isFuture: true,
           isVoid: true,
-          annotations: const [_i9.Broadcast(r'cursor')],
+          annotations: const [_i10.Broadcast(r'cursor')],
           call: (target, arguments) => (target as _i2.Room).moveCursor(
             (arguments[0] as String),
             (arguments[1] as _i2.Cursor),
@@ -504,7 +504,7 @@ class _$RoomImpl implements _i2.Room {
           returnType: const _i1.GenericType<_i3.Stream<List<_i2.Member>>>([
             _i1.ListType<_i2.Member>(_i1.ClassType<_i2.Member>()),
           ]),
-          annotations: const [_i9.Presence()],
+          annotations: const [_i10.Presence()],
           call: (target, arguments) =>
               (target as _i2.Room).members((arguments[0] as String)),
         ),
@@ -525,7 +525,7 @@ class _$RoomImpl implements _i2.Room {
           returnType: const _i1.DynamicType(),
           isFuture: true,
           isVoid: true,
-          annotations: const [_i9.Presence()],
+          annotations: const [_i10.Presence()],
           call: (target, arguments) => (target as _i2.Room).join(
             (arguments[0] as String),
             (arguments[1] as _i2.Member),
@@ -540,11 +540,14 @@ class _$RoomImpl implements _i2.Room {
               isRequired: true,
             ),
           ],
-          returnType: const _i1.GenericType<_i3.Stream<_i10.RealtimeRowChange>>(
-            [_i1.ClassType<_i10.RealtimeRowChange>()],
+          returnType: const _i1.GenericType<_i3.Stream<_i11.RealtimeRowChange>>(
+            [_i1.ClassType<_i11.RealtimeRowChange>()],
           ),
           annotations: const [
-            _i9.PostgresChanges(table: r'messages', filter: r'room_id=eq.{id}'),
+            _i10.PostgresChanges(
+              table: r'messages',
+              filter: r'room_id=eq.{id}',
+            ),
           ],
           call: (target, arguments) =>
               (target as _i2.Room).messages((arguments[0] as String)),
@@ -576,9 +579,9 @@ class _$RoomImpl implements _i2.Room {
   );
 
   @override
-  _i3.Stream<_i10.RealtimeRowChange> messages(String id) =>
+  _i3.Stream<_i11.RealtimeRowChange> messages(String id) =>
       (this._handler.invoke(this._metadata.methods[4], [id])
-          as _i3.Stream<_i10.RealtimeRowChange>);
+          as _i3.Stream<_i11.RealtimeRowChange>);
 }
 
 /// `Functions`: each method a call through the `RestClient` of the HTTP
@@ -586,7 +589,7 @@ class _$RoomImpl implements _i2.Room {
 class _$FunctionsHttpService implements _i2.Functions {
   _$FunctionsHttpService(this._rest);
 
-  final _i11.RestClient _rest;
+  final _i12.RestClient _rest;
 
   @override
   _i3.Future<_i2.InviteResult> sendInvite(_i2.Invite invite) => _rest
@@ -600,7 +603,7 @@ class _$FunctionsHttpService implements _i2.Functions {
   _i3.Future<Map<String, Object?>> stats(String from) => _rest
       .get()
       .uri(
-        (_i11.UriBuilder uri) =>
+        (_i12.UriBuilder uri) =>
             uri.path(r'stats').queryParam(r'from', from).build(),
       )
       .retrieve()
@@ -619,7 +622,7 @@ class _$FunctionsHttpService implements _i2.Functions {
       .body<String>();
 
   @override
-  _i12.EventStream<Map<String, Object?>> progress() => _rest
+  _i13.EventStream<Map<String, Object?>> progress() => _rest
       .get()
       .uri(r'progress')
       .retrieve()
@@ -631,8 +634,8 @@ class _$FunctionsHttpService implements _i2.Functions {
       );
 
   @override
-  _i3.Future<_i7.Uint8List> export() =>
-      _rest.get().uri(r'export').retrieve().body<_i7.Uint8List>();
+  _i3.Future<_i8.Uint8List> export() =>
+      _rest.get().uri(r'export').retrieve().body<_i8.Uint8List>();
 
   @override
   _i3.Stream<List<int>> exportStream() =>
@@ -640,18 +643,18 @@ class _$FunctionsHttpService implements _i2.Functions {
 }
 
 /// Implements `Parcels`: `SimpleRepository` has the CRUD methods.
-class _$ParcelsImpl extends _i13.SimpleRepository<_i2.Parcel, int>
+class _$ParcelsImpl extends _i14.SimpleRepository<_i2.Parcel, int>
     implements _i2.Parcels {
   _$ParcelsImpl(super.operations);
 
-  static const _findByLabel = _i13.PartTree(r'findByLabel', [
-    _i13.OrPart([_i13.Part(r'label')]),
+  static const _findByLabel = _i14.PartTree(r'findByLabel', [
+    _i14.OrPart([_i14.Part(r'label')]),
   ]);
 
   static _$ParcelsImpl $create(_i1.DependencyResolver r) => _$ParcelsImpl(
-    r.dependency<_i13.RepositoryFactory>().operations<_i2.Parcel, int>(
+    r.dependency<_i14.RepositoryFactory>().operations<_i2.Parcel, int>(
       r'Parcels',
-      annotations: const [_i14.UseStore(r'supabase')],
+      annotations: const [_i15.UseStore(r'supabase')],
     ),
   );
 
@@ -661,80 +664,80 @@ class _$ParcelsImpl extends _i13.SimpleRepository<_i2.Parcel, int>
 }
 
 /// Implements `Todos`: `SimpleRepository` has the CRUD methods.
-class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
+class _$TodosImpl extends _i14.SimpleRepository<_i2.Todo, int>
     implements _i2.Todos {
   _$TodosImpl(super.operations);
 
-  static const _findByDoneOrderByCreatedAtDesc = _i13.PartTree(
+  static const _findByDoneOrderByCreatedAtDesc = _i14.PartTree(
     r'findByDoneOrderByCreatedAtDesc',
     [
-      _i13.OrPart([_i13.Part(r'done')]),
+      _i14.OrPart([_i14.Part(r'done')]),
     ],
-    sort: _i13.Sort([_i13.SortOrder.desc(r'createdAt')]),
+    sort: _i14.Sort([_i14.SortOrder.desc(r'createdAt')]),
   );
 
-  static const _findByTitleStartingWithIgnoreCase = _i13.PartTree(
+  static const _findByTitleStartingWithIgnoreCase = _i14.PartTree(
     r'findByTitleStartingWithIgnoreCase',
     [
-      _i13.OrPart([_i13.Part(r'title', _i13.PartType.startingWith, true)]),
+      _i14.OrPart([_i14.Part(r'title', _i14.PartType.startingWith, true)]),
     ],
   );
 
-  static const _findByListIdAndDoneOrPriority = _i13.PartTree(
+  static const _findByListIdAndDoneOrPriority = _i14.PartTree(
     r'findByListIdAndDoneOrPriority',
     [
-      _i13.OrPart([_i13.Part(r'listId'), _i13.Part(r'done')]),
-      _i13.OrPart([_i13.Part(r'priority')]),
+      _i14.OrPart([_i14.Part(r'listId'), _i14.Part(r'done')]),
+      _i14.OrPart([_i14.Part(r'priority')]),
     ],
   );
 
-  static const _findByListId = _i13.PartTree(r'findByListId', [
-    _i13.OrPart([_i13.Part(r'listId')]),
+  static const _findByListId = _i14.PartTree(r'findByListId', [
+    _i14.OrPart([_i14.Part(r'listId')]),
   ]);
 
-  static const _findByIdIn = _i13.PartTree(r'findByIdIn', [
-    _i13.OrPart([_i13.Part(r'id', _i13.PartType.in_)]),
+  static const _findByIdIn = _i14.PartTree(r'findByIdIn', [
+    _i14.OrPart([_i14.Part(r'id', _i14.PartType.in_)]),
   ]);
 
-  static const _findByCreatedAtBetween = _i13.PartTree(
+  static const _findByCreatedAtBetween = _i14.PartTree(
     r'findByCreatedAtBetween',
     [
-      _i13.OrPart([_i13.Part(r'createdAt', _i13.PartType.between)]),
+      _i14.OrPart([_i14.Part(r'createdAt', _i14.PartType.between)]),
     ],
   );
 
-  static const _findFirstByListIdOrderByIdDesc = _i13.PartTree(
+  static const _findFirstByListIdOrderByIdDesc = _i14.PartTree(
     r'findFirstByListIdOrderByIdDesc',
     [
-      _i13.OrPart([_i13.Part(r'listId')]),
+      _i14.OrPart([_i14.Part(r'listId')]),
     ],
-    subject: _i13.Subject(_i13.SubjectKind.find, maxResults: 1),
-    sort: _i13.Sort([_i13.SortOrder.desc(r'id')]),
+    subject: _i14.Subject(_i14.SubjectKind.find, maxResults: 1),
+    sort: _i14.Sort([_i14.SortOrder.desc(r'id')]),
   );
 
-  static const _countByDone = _i13.PartTree(r'countByDone', [
-    _i13.OrPart([_i13.Part(r'done')]),
-  ], subject: _i13.Subject(_i13.SubjectKind.count));
+  static const _countByDone = _i14.PartTree(r'countByDone', [
+    _i14.OrPart([_i14.Part(r'done')]),
+  ], subject: _i14.Subject(_i14.SubjectKind.count));
 
-  static const _existsByTitle = _i13.PartTree(r'existsByTitle', [
-    _i13.OrPart([_i13.Part(r'title')]),
-  ], subject: _i13.Subject(_i13.SubjectKind.exists));
+  static const _existsByTitle = _i14.PartTree(r'existsByTitle', [
+    _i14.OrPart([_i14.Part(r'title')]),
+  ], subject: _i14.Subject(_i14.SubjectKind.exists));
 
-  static const _deleteByDone = _i13.PartTree(r'deleteByDone', [
-    _i13.OrPart([_i13.Part(r'done')]),
-  ], subject: _i13.Subject(_i13.SubjectKind.delete));
+  static const _deleteByDone = _i14.PartTree(r'deleteByDone', [
+    _i14.OrPart([_i14.Part(r'done')]),
+  ], subject: _i14.Subject(_i14.SubjectKind.delete));
 
-  static const _closeAll = _i13.ProcedureMethod(
+  static const _closeAll = _i14.ProcedureMethod(
     r'closeAll',
-    _i14.Procedure(r'close_all'),
+    _i15.Procedure(r'close_all'),
     parameters: [r'listId'],
-    shape: _i13.QueryShape.single,
+    shape: _i14.QueryShape.single,
     element: _i1.ClassType<int>(),
   );
 
-  static final _mine = _i13.StoreQueryMethod(
+  static final _mine = _i14.StoreQueryMethod(
     r'mine',
-    const _i15.PostgrestQuery(
+    const _i16.PostgrestQuery(
       r'list_id=eq.:#{authentication?.name}&order=id.asc',
     ),
     store: r'supabase',
@@ -744,9 +747,9 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
     extensionIds: const {r'security'},
   );
 
-  static final _listFor = _i13.StoreQueryMethod(
+  static final _listFor = _i14.StoreQueryMethod(
     r'listFor',
-    const _i15.PostgrestQuery(
+    const _i16.PostgrestQuery(
       "list_id=eq.:#{hasRole('EDITOR') ? #listId : principal}&order=id.asc",
     ),
     store: r'supabase',
@@ -757,29 +760,29 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
     extensionIds: const {r'security'},
   );
 
-  static const _watchByListId = _i13.PartTree(r'watchByListId', [
-    _i13.OrPart([_i13.Part(r'listId')]),
+  static const _watchByListId = _i14.PartTree(r'watchByListId', [
+    _i14.OrPart([_i14.Part(r'listId')]),
   ]);
 
-  static const _changesByListId = _i13.PartTree(r'changesByListId', [
-    _i13.OrPart([_i13.Part(r'listId')]),
+  static const _changesByListId = _i14.PartTree(r'changesByListId', [
+    _i14.OrPart([_i14.Part(r'listId')]),
   ]);
 
   static _$TodosImpl $create(_i1.DependencyResolver r) => _$TodosImpl(
-    r.dependency<_i13.RepositoryFactory>().operations<_i2.Todo, int>(
+    r.dependency<_i14.RepositoryFactory>().operations<_i2.Todo, int>(
       r'Todos',
-      annotations: const [_i14.UseStore(r'supabase')],
+      annotations: const [_i15.UseStore(r'supabase')],
       functions: [_closeAll],
       storeQueries: [_mine, _listFor],
       requirements: const [
-        _i13.StoreRequirement(r'closeAll', _i13.DataStoreCapability.functions),
-        _i13.StoreRequirement(
+        _i14.StoreRequirement(r'closeAll', _i14.DataStoreCapability.functions),
+        _i14.StoreRequirement(
           r'watchByListId',
-          _i13.DataStoreCapability.changes,
+          _i14.DataStoreCapability.changes,
         ),
-        _i13.StoreRequirement(
+        _i14.StoreRequirement(
           r'changesByListId',
-          _i13.DataStoreCapability.changes,
+          _i14.DataStoreCapability.changes,
         ),
       ],
     ),
@@ -805,9 +808,9 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
   ]);
 
   @override
-  _i3.Future<_i16.Page<_i2.Todo>> findByListId(
+  _i3.Future<_i17.Page<_i2.Todo>> findByListId(
     String listId,
-    _i16.Pageable pageable,
+    _i17.Pageable pageable,
   ) => this.operations.page(_findByListId, [listId], pageable);
 
   @override
@@ -853,53 +856,53 @@ class _$TodosImpl extends _i13.SimpleRepository<_i2.Todo, int>
       this.operations.watch(_watchByListId, [listId]);
 
   @override
-  _i3.Stream<_i17.RowChange<_i2.Todo>> changesByListId(String listId) =>
+  _i3.Stream<_i18.RowChange<_i2.Todo>> changesByListId(String listId) =>
       this.operations.changes(_changesByListId, [listId]);
 }
 
 /// Implements `Notes`: `SimpleRepository` has the CRUD methods.
-class _$NotesImpl extends _i13.SimpleRepository<_i2.Note, String>
+class _$NotesImpl extends _i14.SimpleRepository<_i2.Note, String>
     implements _i2.Notes {
   _$NotesImpl(super.operations);
 
   static _$NotesImpl $create(_i1.DependencyResolver r) => _$NotesImpl(
-    r.dependency<_i13.RepositoryFactory>().operations<_i2.Note, String>(
+    r.dependency<_i14.RepositoryFactory>().operations<_i2.Note, String>(
       r'Notes',
-      annotations: const [_i14.UseStore(r'supabase')],
+      annotations: const [_i15.UseStore(r'supabase')],
     ),
   );
 }
 
 /// Implements `Sections`: `SimpleRepository` has the CRUD methods.
-class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
+class _$SectionsImpl extends _i14.SimpleRepository<_i2.Section, int>
     implements _i2.Sections {
   _$SectionsImpl(super.operations);
 
-  static const _findByNameStartingWithOrderByName = _i13.PartTree(
+  static const _findByNameStartingWithOrderByName = _i14.PartTree(
     r'findByNameStartingWithOrderByName',
     [
-      _i13.OrPart([_i13.Part(r'name', _i13.PartType.startingWith)]),
+      _i14.OrPart([_i14.Part(r'name', _i14.PartType.startingWith)]),
     ],
-    sort: _i13.Sort([_i13.SortOrder.asc(r'name')]),
+    sort: _i14.Sort([_i14.SortOrder.asc(r'name')]),
   );
 
-  static const _findAllByOrderByName = _i13.PartTree(
+  static const _findAllByOrderByName = _i14.PartTree(
     r'findAllByOrderByName',
     [],
-    sort: _i13.Sort([_i13.SortOrder.asc(r'name')]),
+    sort: _i14.Sort([_i14.SortOrder.asc(r'name')]),
   );
 
-  static const _findFirstByName = _i13.PartTree(r'findFirstByName', [
-    _i13.OrPart([_i13.Part(r'name')]),
-  ], subject: _i13.Subject(_i13.SubjectKind.find, maxResults: 1));
+  static const _findFirstByName = _i14.PartTree(r'findFirstByName', [
+    _i14.OrPart([_i14.Part(r'name')]),
+  ], subject: _i14.Subject(_i14.SubjectKind.find, maxResults: 1));
 
-  static const _findByNameNot = _i13.PartTree(r'findByNameNot', [
-    _i13.OrPart([_i13.Part(r'name', _i13.PartType.negatingSimpleProperty)]),
+  static const _findByNameNot = _i14.PartTree(r'findByNameNot', [
+    _i14.OrPart([_i14.Part(r'name', _i14.PartType.negatingSimpleProperty)]),
   ]);
 
-  static const _named = _i13.StoreQueryMethod(
+  static const _named = _i14.StoreQueryMethod(
     r'named',
-    _i15.PostgrestQuery(
+    _i16.PostgrestQuery(
       r'select=*,instruments:instruments!section_id(*)&name=in.:names&order=name.asc',
     ),
     store: r'supabase',
@@ -908,9 +911,9 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
     element: _i1.ClassType<_i2.Section>(),
   );
 
-  static const _withFamily = _i13.StoreQueryMethod(
+  static const _withFamily = _i14.StoreQueryMethod(
     r'withFamily',
-    _i15.PostgrestQuery(
+    _i16.PostgrestQuery(
       r'select=name,instruments:instruments!section_id(name)&instruments.family=eq.:family&instruments.order=position.asc&order=name.asc',
     ),
     store: r'supabase',
@@ -919,38 +922,38 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
     element: _i1.ClassType<_i2.SectionCard>(),
   );
 
-  static const _nameOf = _i13.StoreQueryMethod(
+  static const _nameOf = _i14.StoreQueryMethod(
     r'nameOf',
-    _i15.PostgrestQuery(r'select=name&id=eq.:id'),
+    _i16.PostgrestQuery(r'select=name&id=eq.:id'),
     store: r'supabase',
     annotationName: r'PostgrestQuery',
     parameters: [r'id'],
-    shape: _i13.QueryShape.single,
+    shape: _i14.QueryShape.single,
     element: _i1.ClassType<String>(nullable: true),
   );
 
-  static const _after = _i13.StoreQueryMethod(
+  static const _after = _i14.StoreQueryMethod(
     r'after',
-    _i15.PostgrestQuery(r'id=gt.:after&order=id.asc'),
+    _i16.PostgrestQuery(r'id=gt.:after&order=id.asc'),
     store: r'supabase',
     annotationName: r'PostgrestQuery',
     parameters: [r'after'],
     element: _i1.ClassType<_i2.Section>(),
   );
 
-  static const _streamNamed = _i13.StoreQueryMethod(
+  static const _streamNamed = _i14.StoreQueryMethod(
     r'streamNamed',
-    _i15.PostgrestQuery(r'name=eq.:name'),
+    _i16.PostgrestQuery(r'name=eq.:name'),
     store: r'supabase',
     annotationName: r'PostgrestQuery',
     parameters: [r'name'],
-    shape: _i13.QueryShape.stream,
+    shape: _i14.QueryShape.stream,
     element: _i1.ClassType<_i2.Section>(),
   );
 
-  static final _trimmed = _i13.StoreQueryMethod(
+  static final _trimmed = _i14.StoreQueryMethod(
     r'trimmed',
-    const _i15.PostgrestQuery(
+    const _i16.PostgrestQuery(
       r'select=*,instruments:instruments!section_id(*)&name=eq.:#{#name.trim()}&id=gt.:#{#after - 1}',
     ),
     store: r'supabase',
@@ -960,16 +963,16 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
     expressions: [_$spelNameTrim, _$spelAfter],
   );
 
-  static const _addInstrument = _i13.ProcedureMethod(
+  static const _addInstrument = _i14.ProcedureMethod(
     r'addInstrument',
-    _i14.Procedure(r'add_instrument'),
+    _i15.Procedure(r'add_instrument'),
     parameters: [r'sectionId', r'name', r'family'],
   );
 
   static _$SectionsImpl $create(_i1.DependencyResolver r) => _$SectionsImpl(
-    r.dependency<_i13.RepositoryFactory>().operations<_i2.Section, int>(
+    r.dependency<_i14.RepositoryFactory>().operations<_i2.Section, int>(
       r'Sections',
-      annotations: const [_i14.UseStore(r'supabase')],
+      annotations: const [_i15.UseStore(r'supabase')],
       functions: [_addInstrument],
       storeQueries: [
         _named,
@@ -980,9 +983,9 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
         _trimmed,
       ],
       requirements: const [
-        _i13.StoreRequirement(
+        _i14.StoreRequirement(
           r'addInstrument',
-          _i13.DataStoreCapability.functions,
+          _i14.DataStoreCapability.functions,
         ),
       ],
     ),
@@ -1008,9 +1011,9 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
       ], projection: const _i1.ClassType<_i2.SectionCard>());
 
   @override
-  _i3.Future<_i16.Page<_i2.SectionCard>> findByNameNot(
+  _i3.Future<_i17.Page<_i2.SectionCard>> findByNameNot(
     String name,
-    _i16.Pageable pageable,
+    _i17.Pageable pageable,
   ) => this.operations.pageAs<_i2.SectionCard>(
     _findByNameNot,
     [name],
@@ -1051,29 +1054,7 @@ class _$SectionsImpl extends _i13.SimpleRepository<_i2.Section, int>
       ]);
 }
 
-Object? _$spelAuthenticationName(_i1.SpelInput input) =>
-    (input.root as _i18.MethodSecurityExpressionRoot).authentication!.name;
-Object? _$spelKindName(_i1.SpelInput input) =>
-    (input.arguments[1] as _i2.AvatarKind).name;
-Object? _$spelAuthenticationName2(_i1.SpelInput input) =>
-    (input.extensionFor(r'authentication', r'security').rootObject
-            as _i18.MethodSecurityExpressionRoot)
-        .authentication
-        ?.name;
-Object? _$spelHasRoleEditorListIdPrincipal(_i1.SpelInput input) =>
-    (input.extensionFor(r'hasRole', r'security', arguments: 1).rootObject
-            as _i18.MethodSecurityExpressionRoot)
-        .hasRole('EDITOR')
-    ? (input.arguments[0] as String)
-    : _i1.SpelOperations.synchronous(
-        (input.extensionFor(r'principal', r'security').rootObject
-                as _i18.MethodSecurityExpressionRoot)
-            .principal,
-      );
-Object? _$spelNameTrim(_i1.SpelInput input) =>
-    (input.arguments[0] as String).trim();
-Object? _$spelAfter(_i1.SpelInput input) => (input.arguments[1] as int) - 1;
-const _$knownAdvisors6 = {
+const _$knownAdvisors0 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
@@ -1086,14 +1067,12 @@ const _$knownAdvisors6 = {
   r'package:spring_boot_starter_websocket',
   r'package:spring_security_core',
 };
-const _$target7 = _i1.AopTarget(
+const _$target1 = _i1.AopTarget(
   r'Reports',
   types: [r'Reports'],
   annotations: [_i1.Service()],
   annotationTypes: [r'Service'],
 );
-Object? _$spelExplicitYear(_i1.SpelInput input) =>
-    _i1.SpelOperations.concat('explicit:', (input.arguments[0] as int));
 
 /// Beans found by `@ComponentScan` in `lib/ and test/app/`.
 _i1.BeanModule get $application => _i1.BeanModule(
@@ -1103,13 +1082,13 @@ _i1.BeanModule get $application => _i1.BeanModule(
       name: r'functions',
       source: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart#Functions',
       create: (r) => _$FunctionsHttpService(
-        r.dependency<_i11.HttpServiceGroups>().restClient(
+        r.dependency<_i12.HttpServiceGroups>().restClient(
           r'supabase-functions',
         ),
       ),
       annotations: const [_i19.EdgeFunctions()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors6,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.Parcels>(
@@ -1125,9 +1104,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
         _i20.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$ParcelsImpl.$create(r),
-      annotations: const [_i14.UseStore(r'supabase')],
+      annotations: const [_i15.UseStore(r'supabase')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors6,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.Todos>(
@@ -1143,9 +1122,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
         _i20.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$TodosImpl.$create(r),
-      annotations: const [_i14.UseStore(r'supabase')],
+      annotations: const [_i15.UseStore(r'supabase')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors6,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.Notes>(
@@ -1161,9 +1140,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
         _i20.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$NotesImpl.$create(r),
-      annotations: const [_i14.UseStore(r'supabase')],
+      annotations: const [_i15.UseStore(r'supabase')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors6,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.Sections>(
@@ -1175,9 +1154,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
         _i20.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SectionsImpl.$create(r),
-      annotations: const [_i14.UseStore(r'supabase')],
+      annotations: const [_i15.UseStore(r'supabase')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors6,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.Avatars>(
@@ -1185,9 +1164,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart#Avatars',
       primary: true,
       create: (r) => _$AvatarsImpl.$create(r),
-      annotations: const [_i6.StorageBucket(r'${app.buckets.avatars:avatars}')],
+      annotations: const [_i7.StorageBucket(r'${app.buckets.avatars:avatars}')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors6,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.Room>(
@@ -1196,9 +1175,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
           r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart#Room',
       primary: true,
       create: (r) => _$RoomImpl.$create(r),
-      annotations: const [_i9.RealtimeChannel(r'room:{id}')],
+      annotations: const [_i10.RealtimeChannel(r'room:{id}')],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors6,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i2.Reports>(
@@ -1212,7 +1191,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'byYear',
-            _$target7,
+            _$target1,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
@@ -1221,7 +1200,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'byYearWithKey',
-            _$target7,
+            _$target1,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
@@ -1240,7 +1219,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'shared',
-            _$target7,
+            _$target1,
             returnType: r'Future',
             parameterTypes: [r'int'],
             parameterNames: [r'year'],
@@ -1248,48 +1227,48 @@ _i1.BeanModule get $application => _i1.BeanModule(
             annotationTypes: [r'Cacheable'],
           ),
         ],
-        knownAdvisors: _$knownAdvisors6,
+        knownAdvisors: _$knownAdvisors0,
         create: (target, invoker) =>
             _$ReportsProxy((target as _i2.Reports), invoker),
       ),
     ),
-    _i1.BeanDefinition<_i11.HttpServiceGroup>(
+    _i1.BeanDefinition<_i12.HttpServiceGroup>(
       name: r'httpServiceGroup.supabase-functions#application',
       source: r'package:spring_boot_starter_restclient#HttpServiceGroup.supabase-functions',
-      types: const [_i11.HttpServiceGroup],
-      create: (r) => const _i11.HttpServiceGroup(
+      types: const [_i12.HttpServiceGroup],
+      create: (r) => const _i12.HttpServiceGroup(
         r'supabase-functions',
         types: [_i2.Functions],
       ),
     ),
-    _i1.BeanDefinition<_i13.EntityIntrospections>(
+    _i1.BeanDefinition<_i14.EntityIntrospections>(
       name: r'entityIntrospections#application',
       source: r'package:spring_boot_starter_data#EntityIntrospections',
-      types: const [_i13.EntityIntrospections],
-      create: (r) => _i13.EntityIntrospections([
-        _i13.EntityIntrospection<_i2.Todo>(
+      types: const [_i14.EntityIntrospections],
+      create: (r) => _i14.EntityIntrospections([
+        _i14.EntityIntrospection<_i2.Todo>(
           r'Todo',
           const [
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'id',
               _i1.ClassType<int>(nullable: true),
-              annotations: [_i14.Id()],
+              annotations: [_i15.Id()],
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'title',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'listId',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'done',
               _i1.ClassType<bool>(),
               parameter: true,
@@ -1297,7 +1276,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               hasDefaultValue: true,
               defaultValue: false,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'priority',
               _i1.EnumType<_i2.Priority>(_i2.Priority.values),
               parameter: true,
@@ -1305,21 +1284,21 @@ _i1.BeanModule get $application => _i1.BeanModule(
               hasDefaultValue: true,
               defaultValue: _i2.Priority.low,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'createdAt',
               _i1.ClassType<DateTime>(nullable: true),
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'version',
               _i1.ClassType<int>(nullable: true),
-              annotations: [_i14.Version()],
+              annotations: [_i15.Version()],
               parameter: true,
               writable: true,
             ),
           ],
-          annotations: const [_i14.Table(r'todos')],
+          annotations: const [_i15.Table(r'todos')],
           get: (e, i) => switch (i) {
             0 => e.id,
             1 => e.title,
@@ -1349,24 +1328,24 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _ => null,
           },
         ),
-        _i13.EntityIntrospection<_i2.Note>(
+        _i14.EntityIntrospection<_i2.Note>(
           r'Note',
           const [
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'id',
               _i1.ClassType<String>(nullable: true),
-              annotations: [_i14.Id()],
+              annotations: [_i15.Id()],
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'text',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
           ],
-          annotations: const [_i14.Table(r'notes')],
+          annotations: const [_i15.Table(r'notes')],
           get: (e, i) => switch (i) {
             0 => e.id,
             _ => e.text,
@@ -1378,40 +1357,40 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _ => null,
           },
         ),
-        _i13.EntityIntrospection<_i2.Parcel>(
+        _i14.EntityIntrospection<_i2.Parcel>(
           r'Parcel',
           const [
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'id',
               _i1.ClassType<int>(nullable: true),
-              annotations: [_i14.Id()],
+              annotations: [_i15.Id()],
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'label',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'packaging',
               _i1.ClassType<_i2.Packaging>(),
-              annotations: [_i14.Json()],
+              annotations: [_i15.Json()],
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'stops',
               _i1.ListType<_i2.Stop>(_i1.ClassType<_i2.Stop>()),
-              annotations: [_i14.Json()],
+              annotations: [_i15.Json()],
               parameter: true,
               writable: true,
               hasDefaultValue: true,
               defaultValue: <_i2.Stop>[],
             ),
           ],
-          annotations: const [_i14.Table(r'parcels')],
+          annotations: const [_i15.Table(r'parcels')],
           get: (e, i) => switch (i) {
             0 => e.id,
             1 => e.label,
@@ -1432,27 +1411,27 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _ => null,
           },
         ),
-        _i13.EntityIntrospection<_i2.Section>(
+        _i14.EntityIntrospection<_i2.Section>(
           r'Section',
           const [
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'id',
               _i1.ClassType<int>(nullable: true),
-              annotations: [_i14.Id()],
+              annotations: [_i15.Id()],
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'name',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'instruments',
               _i1.ListType<_i2.Instrument>(_i1.ClassType<_i2.Instrument>()),
               annotations: [
-                _i14.MappedCollection(
+                _i15.MappedCollection(
                   idColumn: r'section_id',
                   keyColumn: r'position',
                 ),
@@ -1463,7 +1442,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               defaultValue: <_i2.Instrument>[],
             ),
           ],
-          annotations: const [_i14.Table(r'sections')],
+          annotations: const [_i15.Table(r'sections')],
           get: (e, i) => switch (i) {
             0 => e.id,
             1 => e.name,
@@ -1481,23 +1460,23 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _ => null,
           },
         ),
-        _i13.EntityIntrospection<_i2.Instrument>(
+        _i14.EntityIntrospection<_i2.Instrument>(
           r'Instrument',
           const [
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'name',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'family',
               _i1.ClassType<String>(),
               parameter: true,
               writable: true,
             ),
           ],
-          annotations: const [_i14.Table(r'instruments')],
+          annotations: const [_i15.Table(r'instruments')],
           get: (e, i) => switch (i) {
             0 => e.name,
             _ => e.family,
@@ -1510,15 +1489,15 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _ => null,
           },
         ),
-        _i13.EntityIntrospection<_i2.SectionCard>(
+        _i14.EntityIntrospection<_i2.SectionCard>(
           r'SectionCard',
           const [
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'name',
               _i1.ClassType<String>(),
               parameter: true,
             ),
-            _i13.EntityProperty(
+            _i14.EntityProperty(
               r'instruments',
               _i1.ListType<_i2.InstrumentName>(
                 _i1.ClassType<_i2.InstrumentName>(),
@@ -1535,11 +1514,11 @@ _i1.BeanModule get $application => _i1.BeanModule(
         ),
       ]),
     ),
-    _i1.BeanDefinition<_i13.JdbcDriver>(
+    _i1.BeanDefinition<_i14.JdbcDriver>(
       name: r'postgresJdbcDriver',
       source: r'package:spring_boot_starter_data#postgres',
-      types: const [_i13.JdbcDriver],
-      conditions: [_i13.ConditionalOnMissingBean.named(r'postgresJdbcDriver')],
+      types: const [_i14.JdbcDriver],
+      conditions: [_i14.ConditionalOnMissingBean.named(r'postgresJdbcDriver')],
       create: (r) => _$postgresJdbcDriver(),
     ),
     _i1.BeanDefinition<_i22.HandlerExceptionResolver>(
@@ -1547,7 +1526,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
       types: const [_i22.HandlerExceptionResolver],
       conditions: [
-        _i13.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
+        _i14.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
       ],
       create: (r) => _$dataAccessExceptionResolver(),
     ),
@@ -1556,7 +1535,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
       types: const [_i22.WebMvcConfigurer],
       conditions: [
-        _i13.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
+        _i14.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
     ),
@@ -1565,11 +1544,11 @@ _i1.BeanModule get $application => _i1.BeanModule(
   introspections: [..._i24.$applicationIntrospections],
 );
 
-final class _$PostgresBinding implements _i13.PostgresBinding {
+final class _$PostgresBinding implements _i14.PostgresBinding {
   const _$PostgresBinding();
 
   @override
-  Future<_i13.PostgresSession> open(_i13.PostgresEndpoint endpoint) =>
+  Future<_i14.PostgresSession> open(_i14.PostgresEndpoint endpoint) =>
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
@@ -1583,9 +1562,9 @@ final class _$PostgresBinding implements _i13.PostgresBinding {
             ),
             settings: _i25.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i13.PostgresSslMode.disable => _i25.SslMode.disable,
-                _i13.PostgresSslMode.require => _i25.SslMode.require,
-                _i13.PostgresSslMode.verifyFull => _i25.SslMode.verifyFull,
+                _i14.PostgresSslMode.disable => _i25.SslMode.disable,
+                _i14.PostgresSslMode.require => _i25.SslMode.require,
+                _i14.PostgresSslMode.verifyFull => _i25.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
@@ -1599,7 +1578,7 @@ final class _$PostgresBinding implements _i13.PostgresBinding {
       });
 }
 
-final class _$PostgresSession implements _i13.PostgresSession {
+final class _$PostgresSession implements _i14.PostgresSession {
   _$PostgresSession(this._connection);
 
   final _i25.Connection _connection;
@@ -1608,7 +1587,7 @@ final class _$PostgresSession implements _i13.PostgresSession {
   bool get isOpen => _connection.isOpen;
 
   @override
-  Future<_i13.PostgresResult> execute(
+  Future<_i14.PostgresResult> execute(
     String sql, {
     List<Object?> parameters = const [],
     bool simple = false,
@@ -1623,13 +1602,13 @@ final class _$PostgresSession implements _i13.PostgresSession {
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
-    return _i13.PostgresResult(columns, [
+    return _i14.PostgresResult(columns, [
       for (final row in result) _$postgresValues(row),
     ], result.affectedRows);
   });
 
   @override
-  Stream<_i13.PostgresRow> stream(
+  Stream<_i14.PostgresRow> stream(
     String sql, {
     List<Object?> parameters = const [],
     Duration? timeout,
@@ -1641,7 +1620,7 @@ final class _$PostgresSession implements _i13.PostgresSession {
         for (final value in parameters) _$postgresParameter(value),
       ])) {
         columns ??= _$postgresColumns(row.schema);
-        yield _i13.PostgresRow(columns, _$postgresValues(row));
+        yield _i14.PostgresRow(columns, _$postgresValues(row));
       }
     } on Object catch (error, stackTrace) {
       Error.throwWithStackTrace(_$postgresError(error), stackTrace);
@@ -1682,7 +1661,7 @@ List<Object?> _$postgresValues(_i25.ResultRow row) => [
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
   if (error is _i25.ServerException) {
-    return _i13.SqlError(
+    return _i14.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
@@ -1694,7 +1673,7 @@ Object _$postgresError(Object error) {
   if (error is _i25.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
-    return _i13.SqlError(
+    return _i14.SqlError(
       inference
           ? 'A parameter value has a type the driver cannot send'
           : error.message,
@@ -1702,10 +1681,10 @@ Object _$postgresError(Object error) {
     );
   }
   if (error is _i26.SocketException || error is _i26.TlsException) {
-    return _i13.SqlError('$error', connectionLost: true);
+    return _i14.SqlError('$error', connectionLost: true);
   }
   if (error is _i3.TimeoutException) {
-    return _i13.SqlError(
+    return _i14.SqlError(
       error.message ?? 'The connection timed out',
       connectionLost: true,
     );
@@ -1721,8 +1700,8 @@ Future<T> _$postgresGuard<T>(Future<T> Function() action) async {
   }
 }
 
-_i13.JdbcDriver _$postgresJdbcDriver() =>
-    _i13.PostgresJdbcDriver(const _$PostgresBinding());
+_i14.JdbcDriver _$postgresJdbcDriver() =>
+    _i14.PostgresJdbcDriver(const _$PostgresBinding());
 
 final class _$DataAccessExceptionResolver
     implements _i22.HandlerExceptionResolver {
@@ -1734,37 +1713,37 @@ final class _$DataAccessExceptionResolver
     Object error, {
     _i22.HandlerMethod? handler,
   }) => switch (error) {
-    _i13.OptimisticLockingFailureException() => _i22.ResponseStatusException(
+    _i14.OptimisticLockingFailureException() => _i22.ResponseStatusException(
       _i22.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i13.DuplicateKeyException() => _i22.ResponseStatusException(
+    _i14.DuplicateKeyException() => _i22.ResponseStatusException(
       _i22.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i13.PermissionDeniedDataAccessException() => _i22.ResponseStatusException(
+    _i14.PermissionDeniedDataAccessException() => _i22.ResponseStatusException(
       _i22.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i13.EmptyResultDataAccessException() => _i22.ResponseStatusException(
+    _i14.EmptyResultDataAccessException() => _i22.ResponseStatusException(
       _i22.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i13.PropertyReferenceException() => _i22.ResponseStatusException(
+    _i14.PropertyReferenceException() => _i22.ResponseStatusException(
       _i22.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i13.InvalidPagingRequestException() => _i22.ResponseStatusException(
+    _i14.InvalidPagingRequestException() => _i22.ResponseStatusException(
       _i22.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i13.InvalidDataArgumentException() => _i22.ResponseStatusException(
+    _i14.InvalidDataArgumentException() => _i22.ResponseStatusException(
       _i22.HttpStatus.badRequest,
       'Invalid request value',
       error,
@@ -1780,17 +1759,17 @@ final class _$PagingArgumentResolver
     implements _i22.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
-  final _i13.WebPaging _paging;
+  final _i14.WebPaging _paging;
 
   @override
   bool supportsParameter(_i22.MethodParameter parameter) {
     final type = parameter.type.type;
-    if (type == _i13.Pageable) {
+    if (type == _i14.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
       // would read the same query parameters.
       final unqualified = parameter.handler.parameters.where(
         (other) =>
-            other.type.type == _i13.Pageable && !other.has<_i13.Qualifier>(),
+            other.type.type == _i14.Pageable && !other.has<_i14.Qualifier>(),
       );
       if (unqualified.length > 1) {
         throw StateError(
@@ -1801,7 +1780,7 @@ final class _$PagingArgumentResolver
       }
       return true;
     }
-    return type == _i13.Sort;
+    return type == _i14.Sort;
   }
 
   @override
@@ -1810,15 +1789,15 @@ final class _$PagingArgumentResolver
     _i22.ServerHttpRequest request,
     _i22.ServerHttpResponse response,
   ) {
-    final qualifier = parameter.annotation<_i13.Qualifier>()?.value;
+    final qualifier = parameter.annotation<_i14.Qualifier>()?.value;
     final defaults = parameter.annotations
-        .whereType<_i13.SortDefault>()
+        .whereType<_i14.SortDefault>()
         .toList();
-    final allowed = parameter.annotation<_i13.AllowedSortProperties>();
-    return parameter.type.type == _i13.Pageable
+    final allowed = parameter.annotation<_i14.AllowedSortProperties>();
+    return parameter.type.type == _i14.Pageable
         ? _paging.pageable(
             request.queryParameters,
-            pageableDefault: parameter.annotation<_i13.PageableDefault>(),
+            pageableDefault: parameter.annotation<_i14.PageableDefault>(),
             sortDefaults: defaults,
             allowed: allowed,
             qualifier: qualifier,
@@ -1846,7 +1825,7 @@ final class _$PagingWebMvcConfigurer with _i22.WebMvcConfigurer {
 _i22.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
-        _i13.WebPaging(_i13.WebPagingProperties.of(environment)),
+        _i14.WebPaging(_i14.WebPagingProperties.of(environment)),
       ),
     );
 
@@ -1856,9 +1835,9 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
     _i27.springBootAutoConfiguration,
-    _i4.springBootStarterCacheAutoConfiguration,
-    _i4.springBootStarterCacheTransactionAwareAutoConfiguration,
-    _i5.springBootStarterDataAutoConfiguration,
+    _i5.springBootStarterCacheAutoConfiguration,
+    _i5.springBootStarterCacheTransactionAwareAutoConfiguration,
+    _i6.springBootStarterDataAutoConfiguration,
     _i28.springBootStarterLoggingAutoConfiguration,
     _i29.springBootStarterOauth2ClientAutoConfiguration,
     _i30.springBootStarterRestclientAutoConfiguration,
@@ -1884,7 +1863,7 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i4.springBootStarterCacheTransactionAwareAutoConfiguration:
+    _i5.springBootStarterCacheTransactionAwareAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),

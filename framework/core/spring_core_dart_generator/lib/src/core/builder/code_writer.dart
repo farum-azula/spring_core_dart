@@ -160,12 +160,26 @@ final class CodeWriter {
     return refer(name);
   }
 
+  /// The functions of [sharedTopLevelFunction], in the order they are
+  /// written: the module's emitter declares them in a part of the library
+  /// of their own (the compiled SpEL, `<library>.spring.spel.dart`).
+  final sharedTopLevelFunctions = <Spec>[];
+
+  /// Forgets the declarations of a former library: [topLevelDeclarations],
+  /// [sharedTopLevelFunctions] and the functions they share.
+  void clearDeclarations() {
+    topLevelDeclarations.clear();
+    sharedTopLevelFunctions.clear();
+    _sharedFunctions.clear();
+    _sharedNames.clear();
+  }
+
   /// A top-level function of the library named after [name] (`_$<name>`,
   /// with a number when another function has that name) with [parameters],
   /// returning [returns], whose body is the expression [body]: one for each
   /// distinct function, so that two places of the library that need the
   /// same code (the same compiled expression with the same types) share it.
-  /// Returns a reference to it.
+  /// It joins [sharedTopLevelFunctions]. Returns a reference to it.
   Expression sharedTopLevelFunction(
     String name,
     Reference returns,
@@ -199,7 +213,7 @@ final class CodeWriter {
     for (var n = 2; !_sharedNames.add(unique); n++) {
       unique = '_\$$name$n';
     }
-    topLevelDeclarations.add(method(unique));
+    sharedTopLevelFunctions.add(method(unique));
     return _sharedFunctions[key] = refer(unique);
   }
 

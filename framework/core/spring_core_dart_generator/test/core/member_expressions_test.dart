@@ -6,6 +6,8 @@
 // of the application's `EvaluationContextExtension` beans are left to the
 // interpreter, and one that would shadow a name of the root is a build
 // error.
+import 'package:build/build.dart';
+import 'package:build_test/build_test.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_scanner.dart';
 import 'package:test/test.dart';
 
@@ -186,6 +188,47 @@ class Books {
       );
       expect(RegExp(r'_\$spelIsbn\b').allMatches(output), hasLength(3));
       expect(output, isNot(contains(r'_$spelIsbn3')));
+    });
+
+    test('the functions are in the part <library>.spring.spel.dart, which '
+        'a module without compiled expressions does not get', () async {
+      const service = '''
+@Service()
+class Books {
+  @Cacheable('books', key: '#isbn')
+  String find(String isbn) => isbn;
+}
+''';
+      final library = AssetId('pkg', 'lib/spring_gen/src/beans.spring.dart');
+      final spel = AssetId('pkg', 'lib/spring_gen/src/beans.spring.spel.dart');
+      Future<TestBuilderResult> build(String? configuration) => buildPackage({
+        'lib/src/beans.dart': scanRoot,
+        'lib/src/service.dart': '$starterImports$service',
+        'lib/resources/application.yml': ?configuration,
+      }, proxyMode: ProxyMode.all);
+
+      final compiled = await build(null);
+      expect(compiled.errors, isEmpty);
+      final module = normalize(
+        compiled.readerWriter.testing.readString(library),
+      );
+      expect(module, contains(normalize("part 'beans.spring.spel.dart';")));
+      expect(module, isNot(contains(r'Object?_$spelIsbn(')));
+      final functions = compiled.readerWriter.testing.readString(spel);
+      expect(functions, contains("part of 'beans.spring.dart';"));
+      expect(
+        functions,
+        matches(RegExp(r'Object\? _\$spelIsbn\((\w+\.)?SpelInput input\)')),
+      );
+
+      final off = await build('spring.expression.compiler.mode: off\n');
+      expect(off.errors, isEmpty);
+      expect(off.outputs, contains(library));
+      expect(off.outputs, isNot(contains(spel)));
+      expect(
+        off.readerWriter.testing.readString(library),
+        isNot(contains('spring.spel.dart')),
+      );
     });
 
     test('a syntax error is reported once', () async {
