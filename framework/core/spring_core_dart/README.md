@@ -1582,7 +1582,7 @@ in the member's `MethodSignature` (`expressions`,
 bean's annotated method itself (a controller's handler, a bot's handler)
 finds them in the method's `IntrospectedMethod`, with the same lookup: the
 expressions of its annotations and of its class's, except those a proxy
-evaluates. `@SpelAttribute(keepRootNames: true)` says that the root's
+evaluates (a member the build writes no proxy for keeps them). `@SpelAttribute(keepRootNames: true)` says that the root's
 names win over an extension's, as at run time with `rootNames`. Every programmatic API
 that takes an expression's text also takes its compiled form, a
 `CompiledExpressionFunction` (a function of a `SpelInput`: the arguments,
@@ -1598,6 +1598,210 @@ final find = CacheableOperation(
   compiledKey: (input) => input.arguments[0],
 );
 ```
+
+#### Annotations of your own
+
+An application declares annotations whose fields hold SpEL the way the
+starters do: `@SpelAttribute` on each such field, and nothing else on the
+annotation. The build then compiles the expressions of every bean method
+an aspect can advise with the method's types, and a misspelled argument or
+member is a build error with a suggestion, in the one report:
+
+```text
+@KeepWhere on Subscriptions.all: the result expression 'filterObject.activ'
+is invalid at position 13: No property 'activ' on type 'Subscription'; did
+you mean 'active'? Available properties: active, id.
+```
+
+What an expression sees is what the field declares: the arguments (`#amount`,
+`#p0`, `#a0`) unless `arguments: false`, the `variables` set from the call
+(`{'result': SpelValue.result}` makes `#result` the method's result, typed as
+its return type), and a `root` class whose members are the bare names, some
+of them typed by the call with `rootValues` (`{'filterObject':
+SpelValue.argumentElement}` makes `filterObject` an element of a collection
+argument, the one `elementsOf` names when there are several). Without a
+`root`, a bare name is a build error.
+
+The aspect looks the compiled form up in the call's signature and calls it
+with a `SpelInput`; when there is none (an expression the build leaves to
+the interpreter, `spring.expression.compiler.mode: off`) or when it throws,
+it interprets the text, so the interpreter's value or error is the answer.
+One helper serves every annotation of the application:
+
+```dart
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+
+/// Evaluates an expression of an annotation on an advised call: by the
+/// function the build compiled when there is one, and by the interpreter
+/// when there is none or when the function throws.
+@Component()
+class MethodExpressions {
+  MethodExpressions(this.introspector);
+
+  /// Lets the interpreter read the properties of `@Introspected` classes.
+  final Introspector introspector;
+
+  final _parser = SpelExpressionParser();
+  final _parsed = <String, Expression>{};
+
+  /// The value of [text], the [attribute] of an [annotation] of the
+  /// method [call] runs. The compiled function reads the [root], the
+  /// [result] and the [element] from its `SpelInput`; the interpreter reads
+  /// them as names of the [root] and as [variables].
+  Object? evaluate(
+    JoinPoint call,
+    Type annotation,
+    String attribute,
+    String text, {
+    Object? root,
+    Object? result,
+    Object? element,
+    Map<String, Object?> variables = const {},
+  }) {
+    final signature = call.signature;
+    final compiled = signature.compiledExpression(annotation, attribute, text);
+    if (compiled != null) {
+      try {
+        return compiled.evaluate(
+          SpelInput(call.args, root: root, result: result, element: element),
+        );
+      } on Object {
+        // The interpreter answers below: its value or its error.
+      }
+    }
+    final context = StandardEvaluationContext(root)
+      ..addPropertyAccessor(IntrospectionPropertyAccessor(introspector))
+      ..addMethodResolver(IntrospectionMethodResolver(introspector));
+    for (final (index, argument) in call.args.indexed) {
+      context
+        ..setVariable('p$index', argument)
+        ..setVariable('a$index', argument);
+      if (index < signature.parameterNames.length) {
+        context.setVariable(signature.parameterNames[index], argument);
+      }
+    }
+    variables.forEach(context.setVariable);
+    return (_parsed[text] ??= _parser.parseExpression(text)).getValue(context);
+  }
+}
+```
+
+An audit that records only the large payments that went through:
+
+```dart
+import 'package:audited/method_expressions.dart';
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+
+import 'spring_gen/main.spring.dart';
+
+/// Records the call when [condition] holds before it, unless [unless]
+/// holds after it (`#result` is what the method returned).
+class Audited {
+  const Audited({this.condition, this.unless});
+
+  @SpelAttribute()
+  final String? condition;
+
+  @SpelAttribute(variables: {'result': SpelValue.result})
+  final String? unless;
+}
+
+@Component()
+class AuditLog {
+  final List<String> entries = [];
+}
+
+@Aspect()
+@Component()
+class AuditAspect {
+  AuditAspect(this.expressions, this.log);
+
+  final MethodExpressions expressions;
+  final AuditLog log;
+
+  @Around('@annotation(audited)')
+  Object? audit(ProceedingJoinPoint call, Audited audited) {
+    bool holds(String attribute, String text, {Object? result}) =>
+        expressions.evaluate(
+          call,
+          Audited,
+          attribute,
+          text,
+          result: result,
+          variables: {'result': result},
+        ) ==
+        true;
+
+    final condition = audited.condition;
+    if (condition != null && !holds('condition', condition)) {
+      return call.proceed();
+    }
+    final result = call.proceed();
+    final unless = audited.unless;
+    if (unless != null && holds('unless', unless, result: result)) {
+      return result;
+    }
+    log.entries.add('${call.signature.name}(${call.args.join(', ')})');
+    return result;
+  }
+}
+
+@Introspected()
+class Receipt {
+  const Receipt(this.account, this.amount, {this.declined = false});
+
+  final String account;
+  final int amount;
+  final bool declined;
+}
+
+@Service()
+class Payments {
+  @Audited(condition: '#amount > 1000', unless: '#result.declined')
+  Receipt pay(String account, int amount) =>
+      Receipt(account, amount, declined: account == 'frozen');
+}
+
+@SpringBootApplication()
+Future<void> main(List<String> args) async {
+  await springApplication.runAsync(args);
+}
+```
+
+`pay('acc', 500)`, `pay('acc', 5000)` and `pay('frozen', 5000)` leave one
+entry, `pay(acc, 5000)`; the build wrote `(input.arguments[1] as int)
+.compareTo(1000) > 0` for the condition and `(input.result as Receipt)
+.declined` for `unless`. `@Introspected` on the classes an expression reads
+is for the interpreter: the compiled code needs none. A property of a
+parameter typed `Object` (`#payment.amount`) compiles to a read through
+`SpelInput.properties`; a helper that gives none, as this one, leaves such
+an expression to the interpreter at each call.
+
+Code that calls the methods itself instead of a proxy (a
+`BeanPostProcessor`, a dispatcher) needs `@BeanMethodAnnotation()` on the
+annotation class as well: the generator then lists the methods in
+`BeanDefinition.annotatedMethods`, and their `IntrospectedMethod` holds the
+compiled form of the expressions no proxy evaluates, those of a bean that no
+pointcut matches included:
+
+```dart
+final post = beanFactory
+    .getBeanDefinition('ledger')
+    .annotatedMethods
+    .singleWhere((method) => method.name == 'post');
+final audited = post.annotation<Audited>()!;
+final compiled = post.compiledExpression(
+  Audited,
+  'condition',
+  audited.condition!,
+);
+final holds = compiled!.evaluate(const SpelInput(['acc', 5000])) == true;
+final result = post.invoke(ledger, ['acc', 5000]);
+```
+
+The workspace's `tool/spel_attribute_checks` runs these annotations (a
+collection filter on the argument and on the result, the audit, a call
+refused when its key was seen, the post-processor) in tests.
 
 #### Names of your own: `EvaluationContextExtension`
 
@@ -2536,9 +2740,13 @@ Nothing is skipped:
   pointcut is not an `AnnotationPointcut` by the static type the build
   sees (`DefaultPointcutAdvisor(const CacheAnnotationPointcut(), ...)`
   keeps pruning on);
-- for a bean whose class or members carry an annotation from outside
-  `spring_core_dart`, or `@Validated` (annotation-driven advisors such as
-  `@Cacheable` match by annotation);
+- for a bean whose class or members carry an annotation an
+  annotation-driven advisor may match (`@Cacheable`, `@Transactional`: the
+  advisor or its pointcut lists them in `annotationTypes`), or
+  `@Validated`; when an advisor lists none, every annotation from outside
+  `spring_core_dart` and the SDK keeps the proxy. An annotation of the
+  application that only an aspect's pointcut names is decided by that
+  pointcut, like any other;
 - for beans with a `@DeclareParents` introduction, and for subclass
   proxies.
 

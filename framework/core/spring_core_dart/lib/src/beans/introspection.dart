@@ -376,7 +376,9 @@ final class IntrospectedMethod<T extends Object> {
   /// `BeanDefinition.annotatedMethods`; empty when it compiled none, and in
   /// other descriptions. What reads an annotation of the method finds its
   /// compiled form with [compiledExpression], and interprets the text when
-  /// there is none.
+  /// there is none. An expression the bean's proxy evaluates is in the
+  /// proxied member's `MethodSignature.expressions` instead; when the build
+  /// writes no proxy for the member (no pointcut matches it), it is here.
   final List<CompiledExpression> expressions;
   final Object? Function(T object, List<Object?> arguments) _invoke;
   final Object? Function(

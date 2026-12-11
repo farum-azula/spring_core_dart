@@ -8,6 +8,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart/aop.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
+import 'package:spring_core_dart_generator/src/core/spel/annotated_method_expressions.dart';
 
 /// Checks the AOP declarations of the scanned [module] and adjusts its
 /// proxies before the module is emitted.
@@ -69,12 +70,26 @@ import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 /// ([ModuleModel.foreignProxies], decided like the module's own beans;
 /// all of them when it does not prune).
 ///
+/// The SpEL of a member whose proxy is not written, or leaves it out,
+/// goes to the bean's annotated method of the same name
+/// ([giveUnproxiedExpressions]).
+///
 /// ```dart
 /// // In the @SpringBootApplication output: prune, knowing the advice of
 /// // the nested modules and the auto-configurations.
 /// analyzeAop(module, prune: true, foreign: foreignAdvice);
 /// ```
 void analyzeAop(
+  ModuleModel module, {
+  required bool prune,
+  ForeignAdvice? foreign,
+  bool defer = false,
+}) {
+  _analyzeAop(module, prune: prune, foreign: foreign, defer: defer);
+  giveUnproxiedExpressions(module);
+}
+
+void _analyzeAop(
   ModuleModel module, {
   required bool prune,
   ForeignAdvice? foreign,

@@ -88,6 +88,7 @@ const dependents = [
   'tool/signals_checks',
   'tool/telegram_security_checks',
   'tool/combination_checks',
+  'tool/spel_attribute_checks',
 ];
 
 const _versionFile = 'framework/core/spring_boot_dart/lib/src/version.dart';

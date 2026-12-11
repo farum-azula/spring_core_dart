@@ -131,7 +131,8 @@ final class SpelAttributeIn {
 /// already has is the proxy's (method security, the cache): it is neither
 /// checked again nor written into the method, which holds only what a
 /// starter reads from the method it calls. Each method learns its
-/// expressions ([AnnotatedMethodModel.expressions]).
+/// expressions ([AnnotatedMethodModel.expressions]); those of a proxy the
+/// build then prunes come back to it ([giveUnproxiedExpressions]).
 Future<void> compileAnnotatedMethodExpressions(
   ModuleBuild build,
   List<PackageGeneration> parts,
@@ -184,6 +185,48 @@ Future<void> compileAnnotatedMethodExpressions(
             owner: owner,
             element: _methodElement(bean.type, method.name),
           ),
+      ];
+    }
+  }
+}
+
+/// Gives each annotated method of the beans of [module] the expressions
+/// of its proxied member that no proxy evaluates after all, once the build
+/// has pruned the proxies (`analyzeAop`): the bean's proxy class is not
+/// written (no pointcut of the application matches the bean, or the bean
+/// cannot be proxied), or it leaves the member out (no pointcut matches
+/// the member). [compileAnnotatedMethodExpressions] left them to the
+/// proxy; without this, nothing would list them, and the code that calls
+/// the method itself (a bean post-processor reading an `@Audited` of the
+/// application's own) would interpret them.
+void giveUnproxiedExpressions(ModuleModel module) {
+  for (final bean in module.beans) {
+    final proxy = bean.proxy;
+    if (proxy == null || bean.annotatedMethods.isEmpty || proxy.deferred) {
+      continue;
+    }
+    final written = !proxy.pruned && proxy.unavailableReason == null;
+    final unproxied = {
+      for (final member in proxy.members)
+        if (member.expressions.isNotEmpty &&
+            (!written || !(proxy.advisedMembers?.contains(member) ?? true)))
+          member.name: member.expressions,
+    };
+    if (unproxied.isEmpty) {
+      continue;
+    }
+    for (final method in bean.annotatedMethods) {
+      final given = unproxied[method.name];
+      if (given == null) {
+        continue;
+      }
+      final own = {
+        for (final expression in method.expressions) _key(expression.use),
+      };
+      method.expressions = [
+        ...method.expressions,
+        for (final expression in given)
+          if (own.add(_key(expression.use))) expression,
       ];
     }
   }

@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "package": "spel_attribute_checks",
+  "properties": [],
+  "hints": [],
+  "beans": [
+    {
+      "name": "auditAspect",
+      "type": "AuditAspect",
+      "types": [
+        "AuditAspect"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:spel_attribute_checks/aspects.dart",
+      "line": 61,
+      "injects": [
+        {
+          "parameter": "expressions",
+          "type": "MethodExpressions",
+          "qualifier": null
+        },
+        {
+          "parameter": "log",
+          "type": "AuditLog",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "audit",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "ProceedingJoinPoint call",
+            "Audited audited"
+          ]
+        },
+        {
+          "name": "expressions",
+          "kind": "field",
+          "type": "MethodExpressions"
+        },
+        {
+          "name": "log",
+          "kind": "field",
+          "type": "AuditLog"
+        }
+      ]
+    },
+    {
+      "name": "auditLog",
+      "type": "AuditLog",
+      "types": [
+        "AuditLog"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:spel_attribute_checks/aspects.dart",
+      "line": 52,
+      "injects": [],
+      "members": [
+        {
+          "name": "entries",
+          "kind": "field",
+          "type": "List<String>"
+        }
+      ]
+    },
+    {
+      "name": "auditedCommands",
+      "type": "AuditedCommands",
+      "types": [
+        "AuditedCommands",
+        "BeanPostProcessor",
+        "BeanFactoryAware",
+        "Aware"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:spel_attribute_checks/audited_commands.dart",
+      "line": 11,
+      "injects": [
+        {
+          "parameter": "expressions",
+          "type": "MethodExpressions",
+          "qualifier": null
+        },
+        {
+          "parameter": "log",
+          "type": "AuditLog",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "expressions",
+          "kind": "field",
+          "type": "MethodExpressions"
+        },
+        {
+          "name": "log",
+          "kind": "field",
+          "type": "AuditLog"
+        },
+        {
+          "name": "names",
+          "kind": "getter",
+          "type": "Iterable<String>"
+        },
+        {
+          "name": "postProcessAfterInitialization",
+          "kind": "method",
+          "type": "Object",
+          "parameters": [
+            "Object bean",
+            "String beanName"
+          ]
+        },
+        {
+          "name": "postProcessBeforeInitialization",
+          "kind": "method",
+          "type": "Object",
+          "parameters": [
+            "Object bean",
+            "String beanName"
+          ]
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "String name",
+            "List<Object?> arguments"
+          ]
+        },
+        {
+          "name": "setBeanFactory",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "BeanFactory beanFactory"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "idempotentAspect",
+      "type": "IdempotentAspect",
+      "types": [
+        "IdempotentAspect"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:spel_attribute_checks/aspects.dart",
+      "line": 108,
+      "injects": [
+        {
+          "parameter": "expressions",
+          "type": "MethodExpressions",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "expressions",
+          "kind": "field",
+          "type": "MethodExpressions"
+        },
+        {
+          "name": "once",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "ProceedingJoinPoint call",
+            "Idempotent idempotent"
+          ]
+        },
+        {
+          "name": "reset",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "keepWhereAspect",
+      "type": "KeepWhereAspect",
+      "types": [
+        "KeepWhereAspect"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:spel_attribute_checks/aspects.dart",
+      "line": 13,
+      "injects": [
+        {
+          "parameter": "expressions",
+          "type": "MethodExpressions",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "expressions",
+          "kind": "field",
+          "type": "MethodExpressions"
+        },
+        {
+          "name": "keep",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "ProceedingJoinPoint call",
+            "KeepWhere keep"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ledger",
+      "type": "Ledger",
+      "types": [
+        "Ledger"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:spel_attribute_checks/shop.dart",
+      "line": 79,
+      "injects": [],
+      "members": [
+        {
+          "name": "entries",
+          "kind": "field",
+          "type": "List<String>"
+        },
+        {
+          "name": "post",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "String account",
+            "int amount"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "methodExpressions",
+      "type": "MethodExpressions",
+      "types": [
+        "MethodExpressions"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:spel_attribute_checks/method_expressions.dart",
+      "line": 7,
+      "injects": [
+        {
+          "parameter": "introspector",
+          "type": "Introspector",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "answers",
+          "kind": "field",
+          "type": "List<String>"
+        },
+        {
+          "name": "evaluate",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "String text",
+            "CompiledExpression? compiled",
+            "{List<Object?> arguments}",
+            "{List<String> parameterNames}",
+            "{Object? root}",
+            "{Object? result}",
+            "{Object? element}",
+            "{Map<String, Object?> variables}"
+          ]
+        },
+        {
+          "name": "introspector",
+          "kind": "field",
+          "type": "Introspector"
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "type": "Orders",
+      "types": [
+        "Orders"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:spel_attribute_checks/shop.dart",
+      "line": 40,
+      "injects": [],
+      "members": [
+        {
+          "name": "all",
+          "kind": "method",
+          "type": "List<ShopOrder>",
+          "parameters": []
+        },
+        {
+          "name": "merge",
+          "kind": "method",
+          "type": "List<String>",
+          "parameters": [
+            "List<ShopOrder> orders",
+            "List<ShopOrder> extra"
+          ]
+        },
+        {
+          "name": "place",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "ShopOrder order"
+          ]
+        },
+        {
+          "name": "ship",
+          "kind": "method",
+          "type": "List<String>",
+          "parameters": [
+            "List<ShopOrder> orders"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "payments",
+      "type": "Payments",
+      "types": [
+        "Payments"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "package:spel_attribute_checks/shop.dart",
+      "line": 63,
+      "injects": [],
+      "members": [
+        {
+          "name": "import",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Object payment"
+          ]
+        },
+        {
+          "name": "pay",
+          "kind": "method",
+          "type": "Receipt",
+          "parameters": [
+            "String account",
+            "int amount"
+          ]
+        }
+      ]
+    }
+  ],
+  "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration"
+  ]
+}

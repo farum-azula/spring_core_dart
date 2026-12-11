@@ -8,14 +8,26 @@ import 'package:spring_core_dart/src/expression/spel_parser_configuration.dart';
 /// Declares that a field of an annotation holds SpEL, and what its
 /// expressions see, so that the build compiles them to Dart.
 ///
-/// A package puts it on the fields of its own annotations; nothing else is
-/// needed. For every bean member that carries the annotation, the build
-/// compiles the expression with the member's types: `#isbn` becomes the
-/// argument as a `String`, a misspelled name or member is a build error
-/// with a suggestion, and the generated code calls the compiled function
-/// instead of interpreting the text at each call ([CompiledExpression]).
-/// What it cannot compile (`T(...)`, selections, a value of type `Object`)
-/// stays with the interpreter, which the advice still holds.
+/// A package or an application puts it on the fields of its own
+/// annotations; nothing else is needed on the annotation for the members an
+/// aspect or an advisor proxies. For every bean member that carries the
+/// annotation, the build compiles the expression with the member's types:
+/// `#isbn` becomes the argument as a `String`, a misspelled name or member
+/// is a build error with a suggestion, and the generated code calls the
+/// compiled function instead of interpreting the text at each call
+/// ([CompiledExpression]). What it cannot compile (`T(...)`, selections, a
+/// method of a value of type `Object`) stays with the interpreter, which
+/// the advice still holds; so does `spring.expression.compiler.mode: off`,
+/// which writes no compiled form at all.
+///
+/// A bare name is a member of the [root] object: with no [root], an
+/// expression reads only the arguments and the [variables]. Code that
+/// calls the methods itself instead of a proxy (a `BeanPostProcessor`)
+/// finds them in `BeanDefinition.annotatedMethods` when the annotation
+/// class also carries `@BeanMethodAnnotation()`, and the compiled form of
+/// the expressions no proxy evaluates with
+/// `IntrospectedMethod.compiledExpression`: those of a bean the build
+/// writes no proxy class for, because no pointcut matches it.
 ///
 /// ```dart
 /// // An annotation of a package whose advice evaluates `condition` before
