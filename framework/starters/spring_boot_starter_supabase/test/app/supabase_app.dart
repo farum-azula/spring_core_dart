@@ -404,6 +404,82 @@ abstract interface class ArchivedReadings
   Future<List<ArchivedReading>> rearchive(List<ArchivedReading> readings);
 }
 
+/// A post of a feed, read window after window: the instant it was written
+/// and its score are never null.
+@Table('posts')
+class Post {
+  Post({
+    required this.author,
+    required this.title,
+    required this.createdAt,
+    this.score = 0,
+    this.id,
+  });
+
+  @Id()
+  int? id;
+
+  String author;
+  String title;
+  DateTime createdAt;
+  int score;
+
+  @override
+  String toString() => 'Post($id, $title)';
+}
+
+/// What a feed shows of a post: no sort key of its own.
+class PostHeadline {
+  const PostHeadline({required this.title});
+
+  final String title;
+}
+
+/// The windows of a feed: derived finds and `@PostgrestQuery` texts that
+/// take a `ScrollPosition` and return a `Window`.
+@UseStore('supabase')
+abstract interface class Posts implements ListCrudRepository<Post, int> {
+  Future<Window<Post>> findFirst3ByAuthorOrderByCreatedAtDesc(
+    String author,
+    ScrollPosition position,
+  );
+
+  Future<Window<Post>> findFirst3ByAuthorOrderByScoreAscCreatedAtDesc(
+    String author,
+    ScrollPosition position,
+  );
+
+  Future<Window<Post>> findFirst2ByAuthorOrderByScore(
+    String author,
+    ScrollPosition position,
+  );
+
+  Future<Window<Post>> findFirst2ByAuthorOrderByTitle(
+    String author,
+    ScrollPosition position,
+  );
+
+  Future<Window<PostHeadline>> findFirst2ByAuthorOrderByCreatedAt(
+    String author,
+    ScrollPosition position,
+  );
+
+  @PostgrestQuery('author=eq.:author&order=created_at.desc&limit=:size')
+  Future<Window<Post>> feed(String author, int size, ScrollPosition position);
+
+  @PostgrestQuery(
+    'select=title&author=eq.:author&or=(score.gt.0,title.like.*x*)'
+    '&order=score.asc,created_at.desc&limit=3',
+  )
+  Future<Window<PostHeadline>> headlines(
+    String author,
+    ScrollPosition position,
+  );
+
+  @PostgrestQuery('author=eq.:author&order=title.asc,id.asc')
+  Future<List<Post>> byTitle(String author);
+}
+
 /// Switches the audit properties on (`Reading.recordedAt`).
 @Configuration()
 @EnableDataAuditing()

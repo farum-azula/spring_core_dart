@@ -15,3 +15,4 @@ targets:
         generate_for:
           - test/postgrest_writes_class_test.dart
           - test/postgrest_insert_class_test.dart
+          - test/postgrest_scroll_class_test.dart
