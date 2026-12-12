@@ -53,10 +53,10 @@ class _$ReportsProxy
   _i2.Ticket get ticketField => this._target.ticketField;
 
   @override
-  _i2.Clock get clock => this._target.clock;
+  _i2.DeskClock get clock => this._target.clock;
 
   @override
-  _i2.Clock? get optionalClock => this._target.optionalClock;
+  _i2.DeskClock? get optionalClock => this._target.optionalClock;
 
   @override
   _i2.Panel get panel => this._target.panel;
@@ -74,7 +74,7 @@ class _$ReportsProxy
   _i2.Missing get nobodyByName => this._target.nobodyByName;
 
   @override
-  _i2.Clock get inheritedClock => this._target.inheritedClock;
+  _i2.DeskClock get inheritedClock => this._target.inheritedClock;
 
   @override
   _i2.Ticket get inheritedTicket => this._target.inheritedTicket;

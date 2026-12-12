@@ -4,11 +4,10 @@
 // within the scope; the same on beans with an AOP proxy (a wrapper and a
 // subclass proxy). The generator writes
 // spring_gen/lookup/app/lookup_app.spring.dart.
-import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
 import 'package:test/test.dart';
 
 import 'lookup/app/lookup_app.dart';
-import 'spring_gen/lookup/app/lookup_app.spring.dart';
 
 void main() {
   late ConfigurableApplicationContext context;
@@ -16,7 +15,7 @@ void main() {
   late SimpleMapScope screen;
 
   setUpAll(() async {
-    context = await springApplication.runAsync(const []);
+    context = AnnotationConfigApplicationContext([lookupBeans])..refresh();
     screen = SimpleMapScope();
     context.beanFactory.registerScope('screen', screen);
     reports = context.getBean<Reports>();
@@ -45,14 +44,15 @@ void main() {
 
     test('a getter of a generic superclass, typed by the type argument', () {
       final runner = context.getBean<TicketRunner>();
-      final Ticket first = runner.next;
+      final first = runner.next;
+      expect(first, isA<Ticket>());
       expect(first, isNot(same(runner.next)));
     });
   });
 
   group('singleton', () {
     test('a getter by type and by name, and a field, give the bean', () {
-      final clock = context.getBean<Clock>();
+      final clock = context.getBean<DeskClock>();
       expect(reports.clock, same(clock));
       expect(reports.clock, same(reports.clock));
       expect(reports.optionalClock, same(clock));
@@ -82,7 +82,7 @@ void main() {
       expect(reports.count(), 1);
       expect(calls.calls, before + 1);
       expect(reports.ticket, isNot(same(reports.ticket)));
-      expect(reports.clock, same(context.getBean<Clock>()));
+      expect(reports.clock, same(context.getBean<DeskClock>()));
     });
 
     test('behind a subclass proxy the getters look up and the advice '
@@ -94,8 +94,8 @@ void main() {
       expect(counter.next(), 2);
       expect(calls.calls, before + 2);
       expect(counter.ticket, isNot(same(counter.ticket)));
-      expect(counter.lookedUpClock, same(context.getBean<Clock>()));
-      expect(counter.clock, same(context.getBean<Clock>()));
+      expect(counter.lookedUpClock, same(context.getBean<DeskClock>()));
+      expect(counter.clock, same(context.getBean<DeskClock>()));
     });
   });
 

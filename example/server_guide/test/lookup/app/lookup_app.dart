@@ -1,17 +1,20 @@
-// An application whose singletons read beans through @Lookup getters and
-// abstract final fields; the generator writes
+// The beans of a context whose singletons read beans through @Lookup
+// getters and abstract final fields; the generator writes
 // test/spring_gen/lookup/app/lookup_app.spring.dart, from
 // `dart run build_runner build`.
-import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart';
 
 import '../../spring_gen/lookup/app/lookup_app.spring.dart';
+
+@ComponentScan()
+final BeanModule lookupBeans = $lookupBeans;
 
 @Component()
 @Scope(ScopeType.prototype)
 class Ticket {}
 
 @Component()
-class Clock {}
+class DeskClock {}
 
 /// A bean of the custom scope 'screen', registered by the test.
 @Component()
@@ -22,8 +25,8 @@ class Panel {}
 class Missing {}
 
 abstract class Desk {
-  @Lookup('clock')
-  abstract final Clock inheritedClock;
+  @Lookup('deskClock')
+  abstract final DeskClock inheritedClock;
 
   @Lookup()
   Ticket get inheritedTicket;
@@ -42,11 +45,11 @@ abstract class Reports extends Desk with TicketSource {
   @Lookup()
   abstract final Ticket ticketField;
 
-  @Lookup('clock')
-  Clock get clock;
+  @Lookup('deskClock')
+  DeskClock get clock;
 
   @Lookup()
-  Clock? get optionalClock;
+  DeskClock? get optionalClock;
 
   @Lookup()
   Ticket ticketMethod();
@@ -88,7 +91,7 @@ abstract class TicketRunner extends Source<Ticket> {}
 abstract class Counter {
   Counter(this.clock);
 
-  final Clock clock;
+  final DeskClock clock;
   int _n = 0;
 
   int next() => ++_n;
@@ -97,7 +100,7 @@ abstract class Counter {
   Ticket get ticket;
 
   @Lookup()
-  abstract final Clock lookedUpClock;
+  abstract final DeskClock lookedUpClock;
 }
 
 @Aspect()
@@ -105,7 +108,7 @@ abstract class Counter {
 class CallCounter {
   int calls = 0;
 
-  @Around('execution(* *.count(..))')
+  @Around('execution(* Reports.count(..))')
   Object? countReports(ProceedingJoinPoint join) {
     calls++;
     return join.proceed();
@@ -116,10 +119,4 @@ class CallCounter {
     calls++;
     return join.proceed();
   }
-}
-
-@SpringBootApplication()
-Future<void> main(List<String> args) async {
-  final context = await springApplication.runAsync(args);
-  context.close();
 }
