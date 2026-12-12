@@ -17,7 +17,10 @@ void main() {
       '@EdgeFunction in a component': (
         "@Component() class C { @EdgeFunction('hello') Future<String> h() "
             "async => ''; }",
-        ['@EdgeFunction on C.h: C is no @EdgeFunctions interface'],
+        [
+          '@EdgeFunction on C.h: C is no @EdgeFunctions interface',
+          'Move the method into an abstract interface with @EdgeFunctions().',
+        ],
       ),
       '@EdgeFunctions imported into another group': (
         "$_functions@Configuration() @ImportHttpServices(group: 'other', "
@@ -31,7 +34,10 @@ void main() {
       '@PostgrestQuery in a component': (
         "@Component() class C { @PostgrestQuery('id=eq.:id', delete: true) "
             'Future<void> d(int id) async {} }',
-        ['@PostgrestQuery on C.d: C is no repository (an interface'],
+        [
+          '@PostgrestQuery on C.d: C is no repository (an interface',
+          "into a repository interface on the store (@UseStore('supabase')).",
+        ],
       ),
       '@PostgrestUpdate in an interface that is no repository': (
         "abstract interface class Q { @PostgrestUpdate('{\"done\": true}') "

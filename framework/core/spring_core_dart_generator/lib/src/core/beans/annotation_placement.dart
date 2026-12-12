@@ -450,6 +450,7 @@ base class MethodPlacement extends CheckedPlacement {
     this.methodOwner = PlacementOwner.bean,
     this.ownerNoun,
     this.ownerFix,
+    this.moveInto,
     this.accessors = false,
   });
 
@@ -465,6 +466,11 @@ base class MethodPlacement extends CheckedPlacement {
 
   /// What to add to the class to make it the owner (`@RestController()`).
   final String? ownerFix;
+
+  /// Where the method goes instead when no annotation makes the class the
+  /// owner (`an abstract interface with @EdgeFunctions()`): the fix then
+  /// moves the method, it adds nothing to the class.
+  final String? moveInto;
 
   /// Whether a getter or setter may carry it.
   final bool accessors;
@@ -502,8 +508,12 @@ base class MethodPlacement extends CheckedPlacement {
   String ownerProblem(AnnotationSite site) => ownerNoun == null
       ? super.ownerProblem(site)
       : '${site.name} on ${site.subject}: ${site.ownerName} is no '
-            '$ownerNoun, and only there $does, so it would do nothing. Add '
-            '${ownerFix ?? ownerNoun} to ${site.ownerName}.';
+            '$ownerNoun, and only there $does, so it would do nothing. '
+            '${_fix(site)}';
+
+  String _fix(AnnotationSite site) => moveInto == null
+      ? 'Add ${ownerFix ?? ownerNoun} to ${site.ownerName}.'
+      : 'Move the method into $moveInto.';
 }
 
 /// A parameter annotation read only on the parameters of a method that

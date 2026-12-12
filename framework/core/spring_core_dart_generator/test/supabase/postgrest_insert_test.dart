@@ -399,13 +399,22 @@ abstract interface class Stations implements DataRepository<Station, int> {
       );
     });
 
-    test('@PostgrestQuery beside it', () async {
-      await refused(
-        "@PostgrestQuery('id=eq.x') @PostgrestInsert() "
-            'Future<void> add(List<Reading> readings);',
-        'Readings.add: @PostgrestQuery and @PostgrestInsert on one method: '
-            'it runs one query; keep one',
+    test('@PostgrestQuery beside it, one problem of the report', () async {
+      final errors = await _errors('''
+@UseStore('supabase')
+abstract interface class Readings implements DataRepository<Reading, String> {
+  @PostgrestQuery('id=eq.x') @PostgrestInsert()
+  Future<void> add(List<Reading> readings);
+}
+''');
+      expect(
+        errors,
+        contains(
+          'Readings.add: @PostgrestQuery and @PostgrestInsert on one method: '
+          'it runs one query; keep one',
+        ),
       );
+      expect(errors, isNot(contains('leaves out the parameter')));
     });
 
     test('@Query or @Procedure beside it', () async {

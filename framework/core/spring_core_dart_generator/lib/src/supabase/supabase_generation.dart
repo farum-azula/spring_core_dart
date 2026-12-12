@@ -82,7 +82,7 @@ final class SupabaseGeneration extends PackageGeneration {
         TypeChecker.fromUrl('$_storage#StorageBucket'),
       ]),
       ownerNoun: '@StorageBucket interface',
-      ownerFix: "an abstract interface with @StorageBucket('...')",
+      moveInto: "an abstract interface with @StorageBucket('...')",
     ),
     MethodPlacement(
       [
@@ -95,7 +95,7 @@ final class SupabaseGeneration extends PackageGeneration {
         TypeChecker.fromUrl('$_realtime#RealtimeChannel'),
       ]),
       ownerNoun: '@RealtimeChannel interface',
-      ownerFix: "an abstract interface with @RealtimeChannel('...')",
+      moveInto: "an abstract interface with @RealtimeChannel('...')",
     ),
     MethodPlacement(
       [_postgrestQuery, _postgrestUpdate, _postgrestInsert],
@@ -104,7 +104,7 @@ final class SupabaseGeneration extends PackageGeneration {
       ownerNoun:
           'repository (an interface extending CrudRepository or '
           'DataRepository)',
-      ownerFix: "a repository interface on the store, @UseStore('supabase')",
+      moveInto: "a repository interface on the store (@UseStore('supabase'))",
     ),
     MethodPlacement(
       [TypeChecker.fromUrl('$_functions#EdgeFunction')],
@@ -113,7 +113,7 @@ final class SupabaseGeneration extends PackageGeneration {
         TypeChecker.fromUrl('$_functions#EdgeFunctions'),
       ]),
       ownerNoun: '@EdgeFunctions interface',
-      ownerFix: 'an abstract interface with @EdgeFunctions()',
+      moveInto: 'an abstract interface with @EdgeFunctions()',
     ),
   ];
   // The language of `@PostgrestQuery` for the data part's check of the
@@ -141,7 +141,13 @@ final class SupabaseGeneration extends PackageGeneration {
       final text = annotation == null
           ? null
           : ConstantReader(annotation).peek('value');
-      if (text == null || !text.isString) {
+      // Beside @PostgrestInsert the pair is the method's one problem.
+      if (text == null ||
+          !text.isString ||
+          _postgrestInsert.hasAnnotationOfExact(
+            method,
+            throwOnUnresolved: false,
+          )) {
         continue;
       }
       final updateAnnotation = _postgrestUpdate.firstAnnotationOfExact(

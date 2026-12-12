@@ -2,6 +2,8 @@
 
 - Supabase: the build checks `@PostgrestInsert`, every problem in one report, each with its fix: a column of `onConflict` the entity lacks (with the closest name, or the column of a property named), a column named twice, a merge without `onConflict`, into an entity with `@Version`, `@CreatedDate` or `@CreatedBy`, or on other columns while the id is always set, an aggregate root (`@MappedCollection`), a parameter that is neither the entity nor a `List`, `Iterable` or `Set` of it, more than one parameter, a result the parameter cannot give, the annotation beside `@PostgrestQuery`/`@PostgrestUpdate`, on a repository of another store or outside a repository.
 - Store queries: a `@QueryAnnotation(store, inserts: true)` method is written with `StoreQueryMethod.inserts` (its one parameter), and `StoreQueryMethodSource.inserts` tells a store's `StoreQuerySyntax` so. A stored property knows its creation audit (`StoredProperty.creationAudit`).
+- An annotation of a method on a class that cannot own it says where the method goes when no annotation makes the class its owner (`MethodPlacement.moveInto`): "Move the method into a repository interface on the store (@UseStore('supabase'))." for `@PostgrestQuery`, `@PostgrestUpdate` and `@PostgrestInsert`, and likewise for `@Upload`, `@RealtimeChannel` methods, `@EdgeFunction` and `@WebSocketClient` methods, where it said to add that interface to the class.
+- `@PostgrestQuery` beside `@PostgrestInsert` is that one problem of the report; the parameter the query text leaves out is no longer reported too.
 
 ## 0.12.0
 

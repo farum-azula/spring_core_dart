@@ -109,7 +109,7 @@ final class WebSocketGeneration extends PackageGeneration {
       does: 'the generated client sends or receives through it',
       methodOwner: AnnotatedOwner([_client, _phoenixChannel]),
       ownerNoun: '@WebSocketClient or @PhoenixChannel interface',
-      ownerFix: 'an interface with @WebSocketClient(...)',
+      moveInto: 'an interface with @WebSocketClient(...)',
     ),
     _JoinPayloadPlacement(),
   ];
