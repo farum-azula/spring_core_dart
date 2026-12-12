@@ -69,6 +69,7 @@ The runtime is split into libraries. Import one of them, or
 | `validation.dart` | constraints, `BeanValidator`, `DataBinder` | `org.springframework.validation`, Bean Validation |
 | `aop.dart` | aspects, advice, pointcut expressions, advisors | `spring-aop` |
 | `json.dart` | `ObjectMapper` and the JSON annotations | Jackson |
+| `mapping.dart` | `@Mapper`, `@PropertyMapping` and the other mapping annotations, `ValueConverter` | MapStruct |
 | `jakarta.dart` | `Provider<T>` and `@Resource`, kept apart because their names clash with other libraries (not exported by `spring_core_dart.dart`) | JSR-330, JSR-250 |
 
 ## Installation
@@ -2379,6 +2380,55 @@ methods are the application's behaviour at run time in every build.
 ones. Measured on an Apple M5 (ns per call, AOT, hand-written in
 parentheses): `==` 14 (8), `hashCode` 17 (11), a lookup in a set of 1,000
 33 (19), `toString()` 199 (195).
+
+### Object mappers (`@Mapper`)
+
+A `@Mapper` abstract class declares methods from one type to another; the
+build writes its implementation, a bean, in plain Dart: no reflection and
+no interpreter while it maps. Properties of the same name map by
+themselves, converted when their types differ (numbers, text, enums by
+name, dates, `Duration`, lists, sets and maps); `@PropertyMapping` maps
+the rest, with a source path, a constant, a default, a format or a SpEL
+expression. In Spring (Java) this is MapStruct with
+`componentModel = "spring"`.
+
+```dart
+@Mapper()
+abstract class NoteMapper {
+  @PropertyMapping(
+    target: 'summary',
+    source: 'body',
+    defaultExpression: "#note.title + ' (no body)'",
+  )
+  NoteView toView(Note note);
+}
+
+@Service()
+class Notes {
+  Notes(this.mapper, this.conversions);
+
+  final NoteMapper mapper;
+  final ConversionService conversions;
+
+  NoteView view(Note note) => mapper.toView(note);
+
+  // Each method is also a converter of the context.
+  NoteView converted(Note note) => conversions.convert<NoteView>(note);
+}
+```
+
+The build fails, all problems in one report, for a property that does not
+exist (naming the closest one), a value with no conversion, two methods
+that fit, and a target property nothing fills under
+`unmappedTargetPolicy: ReportingPolicy.error` (a warning by default).
+Updates (`@MappingTarget`), records, enums (`@ValueMapping`), conditions,
+lifecycle methods, contexts, `uses:`, `@MapperConfig` and inherited
+configurations are on the site:
+[farum-azula.org/components/spring-core-dart/mapping](https://farum-azula.org/components/spring-core-dart/mapping).
+The server guide's `benchmark/mapping_benchmark.dart` compares a
+generated mapper with the same mapping by hand: on an Apple M5 (AOT) a
+post of seven properties takes 31 ns (46 by hand), through the
+`ConversionService` 70 ns.
 
 ### AOP
 

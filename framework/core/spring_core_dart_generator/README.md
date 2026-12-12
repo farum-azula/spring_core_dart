@@ -192,6 +192,21 @@ abstract class, a class without `with IntrospectedObject`, `include` with
 `exclude`, an unknown field name, a constructor `copyWith` cannot use).
 No build key: the methods are the application's behaviour at run time.
 
+**Object mappers.** A `@Mapper` abstract class or interface
+(`spring_core_dart`) gets a `final class _$<Name>Impl` in the module's
+`.spring.dart`, a bean like any other: each abstract method is written as
+plain Dart (constructor arguments, setters, a `switch` per enum, a
+collection literal per list, set or map), its `@PropertyMapping`
+expressions compiled by the build's SpEL compiler, the beans they name
+and the mappers of `uses:` injected through the constructor, their
+`${...}` placeholders resolved once. Each method of one source becomes a
+`ValueConverter` bean that the context's `ConversionService` uses
+(`converters: false` leaves them out). Every misuse is in the one report:
+a source or target property that does not exist (with the closest name),
+a value with no conversion, two methods that fit, an unmapped target
+property under `unmappedTargetPolicy: ReportingPolicy.error`. No build
+key: the mappers are the application's behaviour at run time.
+
 Into the `.spring.dart` file it writes:
 
 - one `BeanDefinition` per bean: its types, scope, laziness,
@@ -1237,9 +1252,11 @@ package (a starter, or a library such as `spring_web_dart`) adds to a
 module's generation is its part, a `PackageGeneration` in
 `lib/src/<part>/` (`data/`, `flutter/`, `navigation/`, `signals/`,
 `web/`, `websocket/`, `telegram/`, `scheduling/`, `security/`, `cache/`,
-`actuator/`, `restclient/`;
+`actuator/`, `restclient/`, `mapping/`;
 `search/` and `test/` hold their builders' code). What `spring_core_dart`
-brings itself (the JSON Schemas of `spring.json.schemas`) is the core's.
+brings itself (the JSON Schemas of `spring.json.schemas`) is the core's;
+its object mappers (`@Mapper`) are the `mapping/` part, which runs for
+every application.
 
 ```
 lib/
@@ -1274,13 +1291,15 @@ test/<part>/                generated output and every rejected declaration
   they report): the data starter's metadata, Flutter, navigation, the
   change notifier (Flutter), signals, web, WebSocket, Telegram,
   scheduling, security, cache, the actuator's, Supabase, the RestClient
-  starter's and the data starter's module part.
+  starter's, the AI starters', the object mappers (`spring_core_dart`'s
+  `@Mapper`) and the data starter's module part.
   The core's own part file (the JSON Schemas' classes) comes after the
   parts'.
-- **What a part does:** the Flutter, navigation, RestClient and data
-  parts write code of their own (widget bindings, the `ScreenRoutes`
-  bean, the HTTP service clients and their groups, repositories and
-  entity introspections, the drivers' glue); the web,
+- **What a part does:** the Flutter, navigation, RestClient, mapping and
+  data parts write code of their own (widget bindings, the `ScreenRoutes`
+  bean, the HTTP service clients and their groups, the mappers' classes
+  and their converters, repositories and entity introspections, the
+  drivers' glue); the web,
   WebSocket, Telegram, scheduling, security, cache and signals parts write
   nothing
   and say what their annotations do with the values of a bean's methods
