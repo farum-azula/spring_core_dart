@@ -642,8 +642,9 @@ final class PostgrestDataStore
   /// `#{#entityName}`:
   ///
   /// - a read gives its rows, in the order and the window of the text or
-  ///   of the `Pageable` ([window]); an answer cut at [maxRows] is read on,
-  ///   up to the window's `limit`;
+  ///   of the `Pageable` ([window]), the argument of a `Limit` parameter
+  ///   as its `limit=`; an answer cut at [maxRows] is read on, up to the
+  ///   window's `limit`;
   /// - a count gives one row, `{count: n}`, and a test of existence
   ///   `{exists: bool}`;
   /// - a write (`DELETE`, or `PATCH` with the `@PostgrestUpdate`) gives
@@ -695,7 +696,9 @@ final class PostgrestDataStore
   /// The order and the size of the windows of the `@PostgrestQuery`
   /// [method] that returns a `Window`: the `order=` of its text (in the
   /// properties of [entity]) and its `limit=`, which may be a parameter
-  /// (`limit=:size`). The repository adds the id to the order; the
+  /// (`limit=:size`) or the method's `Limit`. A method that takes a
+  /// `Pageable` gets its order and size from the page instead, without
+  /// asking. The repository adds the id to the order; the
   /// window's own order, `limit`, `offset` and the keyset `or=(...)` then
   /// replace the text's ([runStoreQuery]), and a `select=` that names its
   /// columns gets those of the keys.
@@ -1773,7 +1776,10 @@ final class _StoreQuery extends _StoreMethod {
   ) {
     final parameters = [
       for (final name in method.parameters)
-        if (name != method.pageable && name != method.scrollPosition) name,
+        if (name != method.pageable &&
+            name != method.scrollPosition &&
+            name != method.limit)
+          name,
     ];
     final update = this.update;
     return [
@@ -1930,17 +1936,41 @@ final class _StoreQueryCall {
       ? expressions.sublist(0, filterExpressions)
       : expressions;
 
-  // The query parameters of the text with the arguments in their places.
+  // The query parameters of the text with the arguments in their places,
+  // and the `limit` of the method's Limit.
   List<MapEntry<String, String>> filters(
     PostgrestDataStore store,
     _StoreQuery query,
-  ) => query.text.bind(
-    arguments,
-    store._query,
-    where: where,
-    entityName: entity.tableName,
-    expressions: _filterValues,
-  );
+  ) => [
+    ...query.text.bind(
+      arguments,
+      store._query,
+      where: where,
+      entityName: entity.tableName,
+      expressions: _filterValues,
+    ),
+    ?_limit,
+  ];
+
+  // `limit=<max>` of the argument of the method's Limit parameter; none
+  // for a method without one, a null argument or `Limit.unlimited()`.
+  MapEntry<String, String>? get _limit {
+    final limit = switch (method.limit) {
+      final name? => arguments[name],
+      null => null,
+    };
+    if (limit is! Limit || limit.isUnlimited) {
+      return null;
+    }
+    final max = limit.max;
+    if (max < 0) {
+      throw InvalidDataAccessApiUsageException(
+        '$where: a Limit of $max rows: a limit is zero or more '
+        '(Limit.unlimited() reads every row)',
+      );
+    }
+    return MapEntry('limit', '$max');
+  }
 
   // The places of the text whose value is an empty collection.
   List<String> emptyCollections(_StoreQuery query) =>
@@ -2001,7 +2031,16 @@ final class _Read extends _Operation {
   @override
   void check(_Check check, void Function(String) problem) {
     check.noMaxAffected(problem);
-    if (check.method.scrollPosition case final position?) {
+    if (check.method.limit case final limit?
+        when check.query.text.keys.contains('limit')) {
+      problem(
+        "${check.at} has limit beside the Limit parameter '$limit', which "
+        'says how many rows to read: remove limit from the text, or the '
+        'Limit',
+      );
+    }
+    if (check.method.scrollPosition case final position?
+        when check.method.pageable == null) {
       final keys = check.query.text.keys;
       if (keys.contains('offset')) {
         problem(
@@ -2072,6 +2111,12 @@ void _checkOneAnswer(
     problem(
       "${check.at}: $flag takes no Pageable ('$pageable'): it reads every "
       'row the filters match',
+    );
+  }
+  if (check.method.limit case final limit?) {
+    problem(
+      "${check.at}: $flag takes no Limit ('$limit'): it reads every row "
+      'the filters match',
     );
   }
 }
@@ -2237,6 +2282,12 @@ sealed class _Write extends _Operation {
       problem(
         "$at: a write takes no Pageable ('$pageable'): it changes every row "
         'its filters match (maxAffected bounds how many)',
+      );
+    }
+    if (check.method.limit case final limit?) {
+      problem(
+        "$at: a write takes no Limit ('$limit'): it changes every row its "
+        'filters match (maxAffected bounds how many)',
       );
     }
     if (!check.returnsNothing && !check.returnsOne(int) && !check.returnsRows) {
