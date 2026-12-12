@@ -908,6 +908,8 @@ With the starter, the catalog is a bean named `a2uiCatalog`, made of:
 
 - every `A2uiComponent` bean;
 - every `A2uiActionHandler` bean (see [Actions](#actions-and-action-handlers));
+- every `A2uiFunction` bean and `@A2uiFunctionMapping` method (see
+  [Functions](#functions));
 - the `ObjectMapper` bean, which reads the components' data;
 - the `BeanValidator` bean, which checks it (or a validator of the
   mapper's introspection when there is none);
@@ -939,8 +941,10 @@ the [Quick start](#quick-start).
 An `A2uiCatalog` bean of the application replaces the starter's
 `a2uiCatalog`. Declare one for the constructor's options that have no
 property: `openUrl:` and `locale:`. Your bean then passes the
-components, the handlers, the validator and the id itself, and the
-`spring.ai.a2ui.*` properties no longer apply.
+components, the handlers, the functions, the validator and the id
+itself, and the `spring.ai.a2ui.*` properties no longer apply. The
+`@A2uiFunctionMapping` methods are not added to it: its functions are
+the `A2uiFunction` beans it passes.
 
 Here the basic catalog's `openUrl` function opens the model's links with
 the [url_launcher](https://pub.dev/packages/url_launcher) package (add it
@@ -958,12 +962,14 @@ class LibraryCatalogConfiguration {
   A2uiCatalog libraryCatalog(
     List<A2uiComponent<Object>> components,
     List<A2uiActionHandler<Object>>? handlers,
+    List<A2uiFunction<Object, Object?>>? functions,
     ObjectMapper mapper,
     BeanValidator? validator,
   ) => A2uiCatalog(
     components,
     mapper,
     handlers: handlers ?? const [],
+    functions: functions ?? const [],
     validator: validator,
     id: 'library:a2ui/v1',
     locale: 'en-GB',
@@ -980,6 +986,7 @@ class LibraryCatalogConfiguration {
 | `mapper` (positional) | required | The `ObjectMapper` that reads the components' data; it must know their classes (an introspector with them) |
 | `id` | `app:a2ui/v1` | The catalog's id |
 | `handlers` | none | The `A2uiActionHandler` of each action context class |
+| `functions` | none | The app's functions (see [Functions](#functions)) |
 | `validator` | a `BeanValidator` of the mapper's introspector | What checks the components' data, the written bindings and the actions' contexts |
 | `openUrl` | none: the basic catalog's `openUrl` fails | Opens a link of the basic catalog's `openUrl` function. Only for a model you trust |
 | `locale` | `en-US` | The basic catalog's locale |
@@ -989,9 +996,10 @@ class LibraryCatalogConfiguration {
 
 | Member | What |
 |---|---|
-| `id`, `components`, `mapper`, `validator` | As given |
+| `id`, `components`, `functions`, `mapper`, `validator` | As given |
 | `nameOf(component)` | The name the model writes for a component of the catalog |
 | `schemaOf(component)` | The JSON schema of one component, in A2UI's types |
+| `argumentsSchemaOf(function)` | The JSON schema of one function's arguments |
 | `implementation` | The app's catalog as A2UI's `CatalogImplementation` |
 | `basic` | A2UI's basic catalog, its media components guarded |
 | `catalogs` | Both, the basic one first: what a renderer takes |
@@ -1744,7 +1752,9 @@ class Shelves {
 ```
 
 The two forms make the same catalog; an application uses one of them per
-function (two functions of one name fail at start).
+function (two functions of one name fail at start). The methods are
+added only to the starter's catalog, never to an `A2uiCatalog` bean of
+the app's own: there, pass `A2uiFunction` beans to `functions:`.
 
 What the model writes: a call in a component's property, its arguments
 literals or bindings into the data model. The renderer draws the
@@ -1825,15 +1835,25 @@ run:
 
 - a call from the model gets `INVALID_FUNCTION_CALL`
   (`Invalid arguments of copiesOnShelf: title must not be blank`);
-- a call from a surface is an `EXECUTION_ERROR` on the surface, which a
-  conversation sends to the model to correct.
+- a call from a surface is an `EXPRESSION_ERROR` on the surface
+  (`Invalid arguments of lateFee: days must be less than or equal to
+  365`). The property gets no value, so a required field also reports
+  `VALIDATION_FAILED` (`format must not be null`) and the component is
+  not drawn. A conversation sends both to the model to correct.
+
+Arguments that do not match the schema (a missing or wrongly typed one)
+are refused by A2UI before the starter reads them, with A2UI's message:
+`Invalid function arguments for 'copiesOnShelf': Required property
+"title" is missing at path #root`. A conversation refuses such a call
+of the model in its reply already, as an error turn.
 
 ### Who may call it
 
 A function is the renderer's alone by default, as in A2UI: the model's
-`callRendererFunction` of it is refused with `INVALID_FUNCTION_CALL`
-(`allowedCallers is rendererOnly`), also when it is nested in the
-arguments of a function the model may call. `rendererOrAgent` lets both
+`callRendererFunction` of it is refused (`allowedCallers is
+rendererOnly`), also when it is nested in the arguments of a function
+the model may call: in a conversation as an error turn, for an agent
+elsewhere with `INVALID_FUNCTION_CALL`. `rendererOrAgent` lets both
 call it; `agentOnly` the model alone (a surface's call of it is
 refused). The prompts follow: both formats list every function with its
 arguments and description, and the Express rule for standalone calls
@@ -1845,12 +1865,14 @@ A failure of the function, thrown or of its `Future`, is reported to
 `FlutterError.reportError` with its stack trace. The caller gets a
 message alone, never a stack trace:
 
-- an `A2uiError`'s or an `Exception`'s own text, without its type
-  (`No book is titled Emma`);
+- an `A2uiError`'s or an `Exception`'s own text, without its type, its
+  first line only (`No book is titled Unknown` for `Unknown`, a title
+  `copies` does not have);
 - for anything else (an `Error`, a bug), none of its text:
   `The function copiesOnShelf failed.`
 
-The code is `EXECUTION_ERROR`.
+The code is `EXECUTION_ERROR` for the model's call; on a surface the
+message is an `EXPRESSION_ERROR`.
 
 ### What fails
 
@@ -1867,8 +1889,8 @@ no `@Introspected` class (or an abstract one, or nullable); a method
 returning a `Stream`; a name that is no A2UI identifier, a function of
 the basic catalog, or the name of another function of the module.
 
-An application without any function has none of this in its catalog:
-its catalog document and its prompts are as before.
+An application without any function has none of this: its catalog
+document and its prompts declare no function of the app.
 
 More: [Functions](https://farum-azula.org/components/spring-boot-starter-flutter-ai/functions).
 
@@ -3112,7 +3134,7 @@ forms in [Testing](#testing).
 
 | Parameter | Gets |
 |---|---|
-| `outbound` | Every message for the agent (a `RendererToAgentMessage`): each action no handler handled, as an `ActionMessage`; each error a surface meets, once, as an `ErrorMessage`; the renderer's function calls |
+| `outbound` | Every message for the agent (a `RendererToAgentMessage`): each action no handler handled, as an `ActionMessage`; each error a surface meets, once, as an `ErrorMessage`; the renderer's function calls, and its answers to the agent's `callRendererFunction` |
 | `unhandled` | The actions no handler handled |
 | `handlerFailed` | An action whose handler failed, with the error |
 
