@@ -59,7 +59,11 @@ enum Duplicates {
 ///
 /// **Results.** For a list: `Future<void>`, `Future<List<T>>` (the rows
 /// written) or `Future<int>` (how many). For one entity: `Future<void>`,
-/// `Future<T?>` (null when it was not written) or `Future<bool>`.
+/// `Future<T?>` (null when it was not written) or `Future<bool>`. Every
+/// form asks for the rows written (`Prefer: return=representation`), the
+/// steps after the write need them, `Future<void>` too: an answer with no
+/// body (a proxy that drops it) fails with a
+/// `DataRetrievalFailureException`.
 ///
 /// **[onConflict]** names the columns of the key the rows are told apart
 /// by, as the keys of a `@PostgrestUpdate` do: a unique constraint or the

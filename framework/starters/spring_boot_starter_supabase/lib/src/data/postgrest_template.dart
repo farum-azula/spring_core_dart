@@ -33,7 +33,8 @@ import 'package:spring_boot_starter_supabase/src/data/postgrest_insert.dart';
 /// `spring.supabase.url` is set. A mistake of the arguments (a column the
 /// entity does not have, a merge into an entity with `@Version`) fails the
 /// returned `Future` with a `StateError` naming it, before any request;
-/// the build checks the same on an annotated method.
+/// the build checks the same on an annotated method, and only the build
+/// names the closest column to a misspelt one.
 ///
 /// Spring (Java): none; `MongoTemplate.insert(Collection, Class)` and
 /// `upsert` of Spring Data MongoDB are the closest.

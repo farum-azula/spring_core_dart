@@ -968,7 +968,7 @@ id is always set, an aggregate root, a wrong parameter or result, and the
 annotation beside `@PostgrestQuery`/`@PostgrestUpdate` or off a
 repository of the store. A merge into a row the caller's policies do not
 let it update fails with a `PermissionDeniedDataAccessException` saying
-so. More: [PostgREST writes](https://farum-azula.org/components/spring-boot-starter-supabase/postgrest-writes).
+so. More: [PostgREST inserts](https://farum-azula.org/components/spring-boot-starter-supabase/postgrest-inserts).
 
 ### Database functions and changes of rows
 
