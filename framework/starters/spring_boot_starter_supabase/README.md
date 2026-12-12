@@ -975,8 +975,8 @@ so. More: [PostgREST inserts](https://farum-azula.org/components/spring-boot-sta
 A derived find or a `@PostgrestQuery` that takes a `ScrollPosition`
 returns a `Window` (the data starter's scrolling). A keyset window asks for
 the rows after the keys of the last one as filters
-(`or=(created_at.lt."…",and(created_at.eq."…",id.gt.41))`, every value
-quoted), `order=` with the id last and `limit=` one more than the window;
+(`or=(created_at.lt."…",and(created_at.eq."…",id.gt.41))`, text and
+dates quoted, numbers and booleans as they are), `order=` with the id last and `limit=` one more than the window;
 an offset window asks for `offset=` and `limit=`. A `@PostgrestQuery`
 gives the order and the size in its text (`limit` may be a parameter); a
 `select=` that names its columns gets those of the keys. A window by a
