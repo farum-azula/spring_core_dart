@@ -115,6 +115,49 @@ void main() {
       context.close();
     });
 
+    test('lets a bean inject the conversionService it makes, which the '
+        'bean graph checks first', () {
+      final context = _context([
+        _converter(),
+        BeanDefinition<Holder>(
+          name: 'holder',
+          dependencies: const [Dependency(ConversionService)],
+          create: (r) => Holder(
+            r.dependency<ConversionService>().convert(const Reading(9)),
+          ),
+        ),
+      ])..refresh();
+      expect(context.getBean<Holder>().view.text, '9.0 C');
+      expect(
+        context.getBean<ConversionService>(),
+        same(context.getBeanByName('conversionService')),
+      );
+      context.close();
+    });
+
+    test('lets a bean inject the conversionService bean of the application, '
+        'with the ValueConverter beans in it', () {
+      final service = DefaultConversionService();
+      final context = _context([
+        BeanDefinition<DefaultConversionService>(
+          name: 'conversionService',
+          types: const [DefaultConversionService, ConversionService],
+          create: (_) => service,
+        ),
+        _converter(),
+        BeanDefinition<Holder>(
+          name: 'holder',
+          dependencies: const [Dependency(ConversionService)],
+          create: (r) => Holder(
+            r.dependency<ConversionService>().convert(const Reading(4)),
+          ),
+        ),
+      ])..refresh();
+      expect(context.getBean<Holder>().view.text, '4.0 C');
+      expect(context.getBean<ConversionService>(), same(service));
+      context.close();
+    });
+
     test('does nothing without ValueConverter beans', () {
       final context = _context([])..refresh();
       expect(context.containsBean('conversionService'), isFalse);

@@ -931,6 +931,7 @@ class AnnotationConfigApplicationContext
     }
     onRefresh();
     _registerListeners();
+    _registerConverterService();
     _factory.validateBeanGraph();
     _finishBeanFactoryInitialization();
     // A starter's bean whose proxy class no module brought fails now if
@@ -1768,28 +1769,48 @@ class AnnotationConfigApplicationContext
     _factory.freezeConfiguration();
   }
 
-  // The `ValueConverter` beans (a mapper's methods, the application's own)
-  // join the conversion service `@Value` converts with, as Spring Boot's
-  // `ApplicationConversionService.addBeans` adds the `Converter` beans: the
-  // `conversionService` bean, the environment's service when it is one of
-  // the application's, or else a new `DefaultConversionService`, which
-  // becomes the `conversionService` bean (the shared default instance is
-  // never changed). Nothing happens without such a bean.
+  // With `ValueConverter` beans (a mapper's methods, the application's own)
+  // and no `conversionService` bean, the service they join becomes that
+  // bean before the bean graph is checked, so a bean injecting
+  // `ConversionService` gets it: the environment's service when it is one
+  // of the application's, else a new `DefaultConversionService` (the
+  // shared default instance is never changed). Nothing happens without
+  // such a bean, or with the application's own `conversionService`.
+  void _registerConverterService() {
+    if (_factory.containsBean(conversionServiceBeanName) ||
+        _factory.getBeanNamesForType(ValueConverter).isEmpty) {
+      return;
+    }
+    final service = switch (_factory.conversionService) {
+      final ConversionService own
+          when own is ConverterRegistry &&
+              !identical(own, DefaultConversionService.sharedInstance) =>
+        own,
+      _ => DefaultConversionService(),
+    };
+    _factory
+      ..conversionService = service
+      ..registerSingleton(
+        conversionServiceBeanName,
+        service,
+        types: [ConversionService, ConverterRegistry],
+      );
+  }
+
+  // The `ValueConverter` beans join the conversion service `@Value`
+  // converts with, the `conversionService` bean (the application's, or the
+  // one _registerConverterService registered), as Spring Boot's
+  // `ApplicationConversionService.addBeans` adds the `Converter` beans.
   void _addValueConverters() {
     final names = _factory.getBeanNamesForType(ValueConverter);
     if (names.isEmpty) {
       return;
     }
-    final hasBean = _factory.containsBean(conversionServiceBeanName);
     final ConverterRegistry registry;
     switch (_factory.conversionService) {
       case final ConverterRegistry own
           when !identical(own, DefaultConversionService.sharedInstance):
         registry = own;
-      case _ when !hasBean:
-        final created = DefaultConversionService();
-        _factory.conversionService = created;
-        registry = created;
       case final other:
         throw StateError(
           'The ValueConverter beans ${names.join(', ')} cannot be added to '
@@ -1798,13 +1819,6 @@ class AnnotationConfigApplicationContext
           'GenericConversionService), or leave it out: the context then '
           'makes one.',
         );
-    }
-    if (!hasBean) {
-      _factory.registerSingleton(
-        conversionServiceBeanName,
-        _factory.conversionService,
-        types: [ConversionService, ConverterRegistry],
-      );
     }
     for (final name in names) {
       (_factory.getBeanByName(name) as ValueConverter<Object?, Object?>).addTo(
