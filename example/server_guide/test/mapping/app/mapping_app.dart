@@ -229,11 +229,27 @@ abstract class NoteMapper {
   @PropertyMapping(target: 'priority', expression: '#draft.body?.length ?: 0')
   ReadingForm toForm(NoteDraft draft);
 
+  @BeanMapping(ignoreByDefault: true)
+  @PropertyMapping(target: 'title')
+  NoteDraft titleOnly(Note note);
+
+  @BeanMapping(ignoreByDefault: true, qualifiedByName: ['blank'])
+  @PropertyMapping(target: 'label', source: 'title', defaultValue: 'untitled')
+  ReadingForm blankForm(NoteDraft draft);
+
   @AfterMapping()
   void counted(@MappingTarget() Note note) => note.edits++;
 
   @TargetFactory()
   ReadingForm newForm() => ReadingForm()..note = 'made by the factory';
+
+  @TargetFactory()
+  @NamedMapping('blank')
+  ReadingForm newBlankForm() => ReadingForm()..note = 'blank';
+
+  @AfterMapping()
+  @NamedMapping('blank')
+  void stamped(@MappingTarget() ReadingForm form) => form.priority = -1;
 }
 
 /// The tiers by their least points, a bean the customer mapper's

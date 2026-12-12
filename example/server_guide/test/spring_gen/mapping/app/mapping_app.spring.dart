@@ -207,6 +207,23 @@ final class _$NoteMapperImpl extends _i1.NoteMapper {
     readingForm.priority = draft.body?.length ?? 0;
     return readingForm;
   }
+
+  @override
+  _i1.NoteDraft titleOnly(_i1.Note note) {
+    return _i1.NoteDraft(title: note.title);
+  }
+
+  @override
+  _i1.ReadingForm blankForm(_i1.NoteDraft draft) {
+    final readingForm = newBlankForm();
+    if (draft.title case final value?) {
+      readingForm.label = value;
+    } else {
+      readingForm.label = r'untitled';
+    }
+    stamped(readingForm);
+    return readingForm;
+  }
 }
 
 /// `MappingConfiguration` whose `@Bean` methods return the beans of the

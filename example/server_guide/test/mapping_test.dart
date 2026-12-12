@@ -252,5 +252,28 @@ void main() {
       expect(notes.toForm(NoteDraft(title: 'Errands')).label, 'Errands');
       expect(notes.toForm(NoteDraft()).priority, 0);
     });
+
+    test('ignoreByDefault maps only the targets of its mappings', () {
+      final draft = app.getBean<NoteMapper>().titleOnly(
+        Note('Groceries', body: 'milk'),
+      );
+      expect((draft.title, draft.body), ('Groceries', null));
+    });
+
+    test('a qualifiedByName of the method chooses the named factory and '
+        'lifecycle methods, the others only the unnamed ones', () {
+      final notes = app.getBean<NoteMapper>();
+      final blank = notes.blankForm(NoteDraft(title: 'Errands', body: 'x'));
+      expect(
+        (blank.note, blank.label, blank.priority),
+        (
+          'blank',
+          'Errands',
+          -1,
+        ),
+      );
+      final form = notes.toForm(NoteDraft(title: 'Errands'));
+      expect((form.note, form.priority), ('made by the factory', 0));
+    });
   });
 }
