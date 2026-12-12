@@ -399,3 +399,12 @@ Future<int> unpinAll(String ownerId);              // PATCH
   it out (a partial update with one DTO). Mixing it with single values
   (`{"updated_at": :#{...}}`) to be designed. (Filters already read a
   parameter object's fields: `:#{#filter.ownerId}`, compiled.)
+- Done in 0.12.1 (12 December 2026): `delete` / `count` / `exists`,
+  `maxAffected`, `@PostgrestUpdate` (values, SpEL, a whole `:patch`
+  object), `Pageable` / `Page` / `Slice` in reads, the build checks.
+  Not done: a limited change (`order` + `limit` in a write) — the local
+  stack showed that PostgREST 16.5 (Supabase's) ignores them on DELETE and
+  PATCH (a "limit 1" delete removed every matching row), so a window in a
+  write is a build error pointing to `maxAffected`; mixing `:patch` with
+  single values; bulk `saveAll` (it means reworking the shared save
+  pipeline: callbacks, events, ids, `@Version`).
