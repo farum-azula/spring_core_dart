@@ -6,7 +6,7 @@ This directory is a Supabase CLI project: what the tests
 | File | What |
 |---|---|
 | `supabase/config.toml` | Auth (sign-up without confirmation, the redirect list, refresh tokens refused at once after use, mail templates), the functions, no Studio |
-| `supabase/migrations/*.sql` | `todos`, `notes`, `messages` with row-level security and written-out grants, `close_all`, the publication `supabase_realtime`, the bucket `avatars` with its policies |
+| `supabase/migrations/*.sql` | `todos`, `notes`, `messages`, `tickets` with row-level security and written-out grants, `close_all`, the publication `supabase_realtime`, the bucket `avatars` with its policies |
 | `supabase/functions/` | `send-invite`, `stats`, `reports` (the `Functions` interface of the test application), `events` (server-sent events), `download` (a file) |
 | `supabase/templates/mail.html` | A mail a test can read: the code, the token hash and the link |
 

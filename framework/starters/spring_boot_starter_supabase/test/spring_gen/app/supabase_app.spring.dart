@@ -873,6 +873,339 @@ class _$NotesImpl extends _i14.SimpleRepository<_i2.Note, String>
   );
 }
 
+/// Implements `Tickets`: `SimpleRepository` has the CRUD methods.
+class _$TicketsImpl extends _i14.SimpleRepository<_i2.Ticket, int>
+    implements _i2.Tickets {
+  _$TicketsImpl(super.operations);
+
+  static const _assign = _i14.StoreQueryMethod(
+    r'assign',
+    _i16.PostgrestQuery(r'id=eq.:id'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'id', r'owner'],
+    parts: [_i16.PostgrestUpdate(r'{"owner": :owner}')],
+  );
+
+  static const _reschedule = _i14.StoreQueryMethod(
+    r'reschedule',
+    _i16.PostgrestQuery(r'owner=eq.:owner', maxAffected: 20),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'priority', r'dueAt'],
+    shape: _i14.QueryShape.single,
+    element: _i1.ClassType<int>(),
+    parts: [_i16.PostgrestUpdate(r'{"priority": :priority, "due_at": :dueAt}')],
+  );
+
+  static const _repack = _i14.StoreQueryMethod(
+    r'repack',
+    _i16.PostgrestQuery(r'id=eq.:id'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'id', r'packaging'],
+    element: _i1.ClassType<_i2.Ticket>(),
+    parts: [_i16.PostgrestUpdate(r'{"packaging": :packaging}')],
+  );
+
+  static final _retitle = _i14.StoreQueryMethod(
+    r'retitle',
+    const _i16.PostgrestQuery(r'id=eq.:id&select=title'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: const [r'id', r'title'],
+    element: const _i1.ClassType<_i2.TicketTitle>(),
+    expressions: [_$spelTitleTrim],
+    parts: const [
+      _i16.PostgrestUpdate(r'{"title": :#{#title.trim()}, "owner": null}'),
+    ],
+  );
+
+  static const _change = _i14.StoreQueryMethod(
+    r'change',
+    _i16.PostgrestQuery(r'owner=eq.:owner'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'change'],
+    parts: [_i16.PostgrestUpdate(r':change')],
+  );
+
+  static const _edit = _i14.StoreQueryMethod(
+    r'edit',
+    _i16.PostgrestQuery(r'id=eq.:id'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'id', r'edit'],
+    element: _i1.ClassType<_i2.Ticket>(),
+    parts: [_i16.PostgrestUpdate(r':edit')],
+  );
+
+  static const _dropOf = _i14.StoreQueryMethod(
+    r'dropOf',
+    _i16.PostgrestQuery(r'owner=eq.:owner', delete: true),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner'],
+  );
+
+  static const _dropOne = _i14.StoreQueryMethod(
+    r'dropOne',
+    _i16.PostgrestQuery(r'owner=eq.:owner', delete: true, maxAffected: 1),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner'],
+    element: _i1.ClassType<_i2.Ticket>(),
+  );
+
+  static const _countOf = _i14.StoreQueryMethod(
+    r'countOf',
+    _i16.PostgrestQuery(r'owner=eq.:owner', count: true),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner'],
+    shape: _i14.QueryShape.single,
+    element: _i1.ClassType<int>(),
+  );
+
+  static const _hasAny = _i14.StoreQueryMethod(
+    r'hasAny',
+    _i16.PostgrestQuery(r'owner=eq.:owner', exists: true),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner'],
+    shape: _i14.QueryShape.single,
+    element: _i1.ClassType<bool>(),
+  );
+
+  static const _pageOf = _i14.StoreQueryMethod(
+    r'pageOf',
+    _i16.PostgrestQuery(r'owner=eq.:owner'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'page'],
+    shape: _i14.QueryShape.page,
+    element: _i1.ClassType<_i2.Ticket>(),
+    pageable: r'page',
+  );
+
+  static const _titlesOf = _i14.StoreQueryMethod(
+    r'titlesOf',
+    _i16.PostgrestQuery(r'select=title&owner=eq.:owner'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'page'],
+    shape: _i14.QueryShape.slice,
+    element: _i1.ClassType<_i2.TicketTitle>(),
+    pageable: r'page',
+  );
+
+  static const _dropTitled = _i14.StoreQueryMethod(
+    r'dropTitled',
+    _i16.PostgrestQuery(r'owner=eq.:owner&title=eq.:title', delete: true),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'title'],
+    shape: _i14.QueryShape.single,
+    element: _i1.ClassType<int>(),
+  );
+
+  static final _dropTrimmed = _i14.StoreQueryMethod(
+    r'dropTrimmed',
+    const _i16.PostgrestQuery(
+      r'owner=eq.:owner&title=eq.:#{#title.trim()}',
+      delete: true,
+    ),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: const [r'owner', r'title'],
+    shape: _i14.QueryShape.single,
+    element: const _i1.ClassType<int>(),
+    expressions: [_$spelTitleTrim],
+  );
+
+  static const _dropAllTitled = _i14.StoreQueryMethod(
+    r'dropAllTitled',
+    _i16.PostgrestQuery(r'owner=eq.:owner&title=in.(:titles)', delete: true),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'titles'],
+    shape: _i14.QueryShape.single,
+    element: _i1.ClassType<int>(),
+  );
+
+  static const _dropEither = _i14.StoreQueryMethod(
+    r'dropEither',
+    _i16.PostgrestQuery(
+      r'owner=eq.:owner&or=(title.eq.:title,title.eq.:other)',
+      delete: true,
+    ),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'title', r'other'],
+    shape: _i14.QueryShape.single,
+    element: _i1.ClassType<int>(),
+  );
+
+  static const _dropStartingWith = _i14.StoreQueryMethod(
+    r'dropStartingWith',
+    _i16.PostgrestQuery(r'owner=eq.:owner&title=like.:prefix*', delete: true),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'prefix'],
+    shape: _i14.QueryShape.single,
+    element: _i1.ClassType<int>(),
+  );
+
+  static const _rename = _i14.StoreQueryMethod(
+    r'rename',
+    _i16.PostgrestQuery(r'owner=eq.:owner&title=eq.:old'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'old', r'title'],
+    element: _i1.ClassType<_i2.Ticket>(),
+    parts: [_i16.PostgrestUpdate(r'{"title": :title}')],
+  );
+
+  static const _titled = _i14.StoreQueryMethod(
+    r'titled',
+    _i16.PostgrestQuery(r'owner=eq.:owner&title=in.(:titles)'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner', r'titles'],
+    element: _i1.ClassType<_i2.Ticket>(),
+  );
+
+  static const _ownedBy = _i14.StoreQueryMethod(
+    r'ownedBy',
+    _i16.PostgrestQuery(r'owner=eq.:owner&order=id.asc'),
+    store: r'supabase',
+    annotationName: r'PostgrestQuery',
+    parameters: [r'owner'],
+    element: _i1.ClassType<_i2.Ticket>(),
+  );
+
+  static _$TicketsImpl $create(_i1.DependencyResolver r) => _$TicketsImpl(
+    r.dependency<_i14.RepositoryFactory>().operations<_i2.Ticket, int>(
+      r'Tickets',
+      annotations: const [_i15.UseStore(r'supabase')],
+      storeQueries: [
+        _assign,
+        _reschedule,
+        _repack,
+        _retitle,
+        _change,
+        _edit,
+        _dropOf,
+        _dropOne,
+        _countOf,
+        _hasAny,
+        _pageOf,
+        _titlesOf,
+        _dropTitled,
+        _dropTrimmed,
+        _dropAllTitled,
+        _dropEither,
+        _dropStartingWith,
+        _rename,
+        _titled,
+        _ownedBy,
+      ],
+    ),
+  );
+
+  @override
+  _i3.Future<void> assign(int id, String? owner) =>
+      this.operations.storeQuery<void>(_assign, [id, owner]);
+
+  @override
+  _i3.Future<int> reschedule(
+    String owner,
+    _i2.Priority priority,
+    DateTime dueAt,
+  ) => this.operations.storeQuery<int>(_reschedule, [owner, priority, dueAt]);
+
+  @override
+  _i3.Future<List<_i2.Ticket>> repack(int id, _i2.Packaging packaging) =>
+      this.operations.storeQuery<List<_i2.Ticket>>(_repack, [id, packaging]);
+
+  @override
+  _i3.Future<List<_i2.TicketTitle>> retitle(int id, String title) =>
+      this.operations.storeQuery<List<_i2.TicketTitle>>(_retitle, [id, title]);
+
+  @override
+  _i3.Future<void> change(String owner, _i2.TicketChange change) =>
+      this.operations.storeQuery<void>(_change, [owner, change]);
+
+  @override
+  _i3.Future<List<_i2.Ticket>> edit(int id, _i2.TicketEdit edit) =>
+      this.operations.storeQuery<List<_i2.Ticket>>(_edit, [id, edit]);
+
+  @override
+  _i3.Future<void> dropOf(String owner) =>
+      this.operations.storeQuery<void>(_dropOf, [owner]);
+
+  @override
+  _i3.Future<List<_i2.Ticket>> dropOne(String owner) =>
+      this.operations.storeQuery<List<_i2.Ticket>>(_dropOne, [owner]);
+
+  @override
+  _i3.Future<int> countOf(String owner) =>
+      this.operations.storeQuery<int>(_countOf, [owner]);
+
+  @override
+  _i3.Future<bool> hasAny(String owner) =>
+      this.operations.storeQuery<bool>(_hasAny, [owner]);
+
+  @override
+  _i3.Future<_i17.Page<_i2.Ticket>> pageOf(String owner, _i17.Pageable page) =>
+      this.operations.storeQuery<_i17.Page<_i2.Ticket>>(_pageOf, [owner, page]);
+
+  @override
+  _i3.Future<_i17.Slice<_i2.TicketTitle>> titlesOf(
+    String owner,
+    _i17.Pageable page,
+  ) => this.operations.storeQuery<_i17.Slice<_i2.TicketTitle>>(_titlesOf, [
+    owner,
+    page,
+  ]);
+
+  @override
+  _i3.Future<int> dropTitled(String owner, String title) =>
+      this.operations.storeQuery<int>(_dropTitled, [owner, title]);
+
+  @override
+  _i3.Future<int> dropTrimmed(String owner, String title) =>
+      this.operations.storeQuery<int>(_dropTrimmed, [owner, title]);
+
+  @override
+  _i3.Future<int> dropAllTitled(String owner, List<String> titles) =>
+      this.operations.storeQuery<int>(_dropAllTitled, [owner, titles]);
+
+  @override
+  _i3.Future<int> dropEither(String owner, String title, String other) =>
+      this.operations.storeQuery<int>(_dropEither, [owner, title, other]);
+
+  @override
+  _i3.Future<int> dropStartingWith(String owner, String prefix) =>
+      this.operations.storeQuery<int>(_dropStartingWith, [owner, prefix]);
+
+  @override
+  _i3.Future<List<_i2.Ticket>> rename(String owner, String old, String title) =>
+      this.operations.storeQuery<List<_i2.Ticket>>(_rename, [
+        owner,
+        old,
+        title,
+      ]);
+
+  @override
+  _i3.Future<List<_i2.Ticket>> titled(String owner, List<String> titles) =>
+      this.operations.storeQuery<List<_i2.Ticket>>(_titled, [owner, titles]);
+
+  @override
+  _i3.Future<List<_i2.Ticket>> ownedBy(String owner) =>
+      this.operations.storeQuery<List<_i2.Ticket>>(_ownedBy, [owner]);
+}
+
 /// Implements `Sections`: `SimpleRepository` has the CRUD methods.
 class _$SectionsImpl extends _i14.SimpleRepository<_i2.Section, int>
     implements _i2.Sections {
@@ -1145,6 +1478,24 @@ _i1.BeanModule get $application => _i1.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
+    _i1.BeanDefinition<_i2.Tickets>(
+      name: r'tickets',
+      source: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart#Tickets',
+      types: const [
+        _i2.Tickets,
+        _i20.ListCrudRepository<_i2.Ticket, int>,
+        _i20.CrudRepository<_i2.Ticket, int>,
+        _i20.DataRepository<_i2.Ticket, int>,
+        _i20.ListCrudRepository<dynamic, dynamic>,
+        _i20.CrudRepository<dynamic, dynamic>,
+        _i20.DataRepository<dynamic, dynamic>,
+      ],
+      create: (r) => _$TicketsImpl.$create(r),
+      annotations: const [_i15.UseStore(r'supabase')],
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors0,
+      ),
+    ),
     _i1.BeanDefinition<_i2.Sections>(
       name: r'sections',
       source: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart#Sections',
@@ -1410,6 +1761,89 @@ _i1.BeanModule get $application => _i1.BeanModule(
             3 => e.stops = v as List<_i2.Stop>,
             _ => null,
           },
+        ),
+        _i14.EntityIntrospection<_i2.Ticket>(
+          r'Ticket',
+          const [
+            _i14.EntityProperty(
+              r'id',
+              _i1.ClassType<int>(nullable: true),
+              annotations: [_i15.Id()],
+              parameter: true,
+              writable: true,
+            ),
+            _i14.EntityProperty(
+              r'title',
+              _i1.ClassType<String>(),
+              parameter: true,
+              writable: true,
+            ),
+            _i14.EntityProperty(
+              r'owner',
+              _i1.ClassType<String>(nullable: true),
+              parameter: true,
+              writable: true,
+            ),
+            _i14.EntityProperty(
+              r'priority',
+              _i1.EnumType<_i2.Priority>(_i2.Priority.values),
+              parameter: true,
+              writable: true,
+              hasDefaultValue: true,
+              defaultValue: _i2.Priority.low,
+            ),
+            _i14.EntityProperty(
+              r'dueAt',
+              _i1.ClassType<DateTime>(nullable: true),
+              parameter: true,
+              writable: true,
+            ),
+            _i14.EntityProperty(
+              r'packaging',
+              _i1.ClassType<_i2.Packaging>(nullable: true),
+              annotations: [_i15.Json()],
+              parameter: true,
+              writable: true,
+            ),
+          ],
+          annotations: const [_i15.Table(r'tickets')],
+          get: (e, i) => switch (i) {
+            0 => e.id,
+            1 => e.title,
+            2 => e.owner,
+            3 => e.priority,
+            4 => e.dueAt,
+            _ => e.packaging,
+          },
+          create: (v) => _i2.Ticket(
+            title: v[1] as String,
+            owner: v[2] as String?,
+            priority: v[3] as _i2.Priority,
+            dueAt: v[4] as DateTime?,
+            packaging: v[5] as _i2.Packaging?,
+            id: v[0] as int?,
+          ),
+          write: (e, i, v) => switch (i) {
+            0 => e.id = v as int?,
+            1 => e.title = v as String,
+            2 => e.owner = v as String?,
+            3 => e.priority = v as _i2.Priority,
+            4 => e.dueAt = v as DateTime?,
+            5 => e.packaging = v as _i2.Packaging?,
+            _ => null,
+          },
+        ),
+        _i14.EntityIntrospection<_i2.TicketTitle>(
+          r'TicketTitle',
+          const [
+            _i14.EntityProperty(
+              r'title',
+              _i1.ClassType<String>(),
+              parameter: true,
+            ),
+          ],
+          get: (e, i) => e.title,
+          create: (v) => _i2.TicketTitle(v[0] as String),
         ),
         _i14.EntityIntrospection<_i2.Section>(
           r'Section',

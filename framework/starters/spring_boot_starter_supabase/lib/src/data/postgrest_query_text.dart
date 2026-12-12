@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
@@ -54,6 +55,30 @@ final class PostgrestQueryText {
   /// [bind].
   final List<String> expressions;
 
+  /// The names of the query parameters, in the order of the text: `select`,
+  /// `order`, the columns of the filters (`title`, `settings->>theme`), the
+  /// logical groups (`or`), those of an embedded resource
+  /// (`lines.order`).
+  List<String> get keys => [
+    for (final parameter in _parameters)
+      [
+        for (final segment in parameter.key)
+          if (segment is _EntityName) '#{#entityName}' else segment,
+      ].join(),
+  ];
+
+  /// The keys of the query parameters that filter the rows of the table
+  /// itself: a column (`title`, `settings->>theme`) or a logical group
+  /// (`or`, `and`, `not.or`), not `select`, `order`, `limit`, `offset`
+  /// nor a filter of an embedded resource (`lines.family`). A write needs
+  /// one.
+  List<String> get filters => [
+    for (final key in keys)
+      if (!_once.contains(key) &&
+          (!key.contains('.') || key == 'not.or' || key == 'not.and'))
+        key,
+  ];
+
   /// The names of the method's parameters the `:name` places use, in
   /// order.
   Set<String> get names => {
@@ -89,9 +114,14 @@ final class PostgrestQueryText {
   /// What is wrong with the text for a method with [parameters], a
   /// sentence each after [where] (`NoteRepository.byTag: @PostgrestQuery`):
   /// its own mistakes, a `:name` that names no parameter, a parameter it
-  /// leaves out.
-  List<String> problemsFor(String where, List<String> parameters) {
-    final used = usedOf(parameters);
+  /// leaves out that is not among [usedElsewhere] (those the
+  /// `@PostgrestUpdate` of the method uses).
+  List<String> problemsFor(
+    String where,
+    List<String> parameters, {
+    Set<String> usedElsewhere = const {},
+  }) {
+    final used = {...usedOf(parameters), ...usedElsewhere};
     final known = parameters.isEmpty
         ? 'it has none'
         : 'its parameters: ${parameters.join(', ')}';
@@ -108,6 +138,20 @@ final class PostgrestQueryText {
   static String _leftOut(String where, String parameter) =>
       "$where leaves out the parameter '$parameter': write :$parameter "
       'where its value goes, or remove the parameter';
+
+  /// The places (`:ids`, `:#{#ids}`) whose value, among the [arguments]
+  /// and the [expressions] (as for [bind]), is an empty collection: a
+  /// list such as `in.()`, which matches no row.
+  List<String> emptyCollections(
+    Map<String, Object?> arguments,
+    List<Object?> expressions,
+  ) => [
+    for (final parameter in _parameters)
+      for (final segment in parameter.value)
+        if (segment is _Placeholder &&
+            segment.isEmptyCollection(arguments, expressions))
+          segment.shown,
+  ];
 
   /// The query parameters with the [arguments] (by the names of the
   /// method's parameters) in place of their `:name`, the values of the
@@ -220,6 +264,19 @@ final class _Placeholder {
   final bool afterIs;
 
   String get shown => name != null ? ':$name' : ':#{$expression}';
+
+  // Whether the value of this place is a collection without items.
+  bool isEmptyCollection(
+    Map<String, Object?> arguments,
+    List<Object?> expressions,
+  ) {
+    final value = name != null
+        ? arguments[name]
+        : index < expressions.length
+        ? expressions[index]
+        : null;
+    return value is Iterable<Object?> && value is! TypedData && value.isEmpty;
+  }
 
   String bound(
     Map<String, Object?> arguments,
@@ -832,3 +889,370 @@ final _indexed = RegExp(r'[A-Za-z0-9_)\]]');
 
 bool _isLetter(int unit) =>
     (unit >= 0x41 && unit <= 0x5a) || (unit >= 0x61 && unit <= 0x7a);
+
+/// The text of a `@PostgrestUpdate`, read once: a JSON object of columns
+/// and their values, each JSON or the place of an argument (`:name`, a
+/// SpEL expression `:#{...}`), or one parameter (`:patch`), the object
+/// whose properties are the change.
+///
+/// It reads the text as the build checks it, with the same sentences.
+///
+/// ```dart
+/// final change = PostgrestUpdateText.parse('{"done": true, "at": :at}');
+/// change.columns; // [done, at]
+/// change.bind({'at': now}, convert: (column, value) => value);
+/// // {done: true, at: now}
+/// ```
+final class PostgrestUpdateText {
+  PostgrestUpdateText._(
+    this._values,
+    this._problems,
+    this.object,
+    this.expressions,
+  );
+
+  /// Reads [text]; what is wrong with it is told by [problemsFor].
+  factory PostgrestUpdateText.parse(String text) {
+    final reader = _UpdateReader(text)..read();
+    return PostgrestUpdateText._(
+      reader.values,
+      reader.problems,
+      reader.object,
+      List.unmodifiable(reader.expressions),
+    );
+  }
+
+  // The value of each column, in the order of the text.
+  final Map<String, _UpdateValue> _values;
+  final List<String> _problems;
+
+  /// The parameter whose object is the whole change (`:patch`); null for
+  /// a JSON object of columns.
+  final String? object;
+
+  /// The SpEL of the `:#{...}` places, in the order of the text: the
+  /// repository evaluates them after those of the `@PostgrestQuery`.
+  final List<String> expressions;
+
+  /// The columns the JSON object sets, in its order; empty for a whole
+  /// object.
+  List<String> get columns => _values.keys.toList(growable: false);
+
+  /// The names of the method's parameters the text uses by `:name`.
+  Set<String> get names => {
+    ?object,
+    for (final value in _values.values)
+      if (value case _UpdateParameter(:final name)) name,
+  };
+
+  /// The ones of [parameters] (the method's, in order) the text uses: by
+  /// `:name`, and in its expressions by `#name`, `#p0` or `#a0`; all of
+  /// them when an expression reads the arguments as a whole.
+  Set<String> usedOf(List<String> parameters) {
+    final used = {...names};
+    for (final expression in expressions) {
+      final (:variables, :all) = _spelReads(expression);
+      if (all) {
+        return {...used, ...parameters};
+      }
+      for (final variable in variables) {
+        final index = _argumentVariable.firstMatch(variable);
+        if (index == null) {
+          used.add(variable);
+        } else if (int.parse(index[1]!) case final i
+            when i < parameters.length) {
+          used.add(parameters[i]);
+        }
+      }
+    }
+    return used;
+  }
+
+  /// What is wrong with the text for a method with [parameters], a
+  /// sentence each after [where] (`Notes.unpin: @PostgrestUpdate`): its
+  /// own mistakes and a `:name` that names no parameter. A parameter it
+  /// leaves out is the `@PostgrestQuery`'s to tell
+  /// ([PostgrestQueryText.problemsFor]).
+  List<String> problemsFor(String where, List<String> parameters) {
+    final known = parameters.isEmpty
+        ? 'it has none'
+        : 'its parameters: ${parameters.join(', ')}';
+    return [
+      for (final problem in _problems) '$where $problem',
+      for (final name in names)
+        if (!parameters.contains(name))
+          '$where names :$name, which is no parameter of the method ($known)',
+    ];
+  }
+
+  /// The JSON object of the change: each column with its value, a JSON
+  /// value of the text as it is, an argument (by the names of the
+  /// method's [arguments]) or the value of an expression (in the order of
+  /// [expressions]) as [convert] writes it for its column.
+  Map<String, Object?> bind(
+    Map<String, Object?> arguments, {
+    required Object? Function(String column, Object? value) convert,
+    List<Object?> expressions = const [],
+  }) => {
+    for (final MapEntry(key: column, :value) in _values.entries)
+      column: switch (value) {
+        _UpdateLiteral(:final json) => json,
+        _UpdateParameter(:final name) => convert(column, arguments[name]),
+        _UpdateExpression(:final index) => convert(
+          column,
+          index < expressions.length ? expressions[index] : null,
+        ),
+      },
+  };
+}
+
+// The value of a column in a `@PostgrestUpdate`.
+sealed class _UpdateValue {
+  const _UpdateValue();
+}
+
+// A JSON value written in the text, decoded.
+final class _UpdateLiteral extends _UpdateValue {
+  const _UpdateLiteral(this.json);
+
+  final Object? json;
+}
+
+// The argument of a parameter: `:name`.
+final class _UpdateParameter extends _UpdateValue {
+  const _UpdateParameter(this.name);
+
+  final String name;
+}
+
+// The value of the [index]-th expression of the text: `:#{...}`.
+final class _UpdateExpression extends _UpdateValue {
+  const _UpdateExpression(this.index);
+
+  final int index;
+}
+
+// Reads the text of a `@PostgrestUpdate` into its columns and values, or
+// its one parameter, and its mistakes.
+final class _UpdateReader {
+  _UpdateReader(this.text);
+
+  final String text;
+  final values = <String, _UpdateValue>{};
+  final problems = <String>[];
+  final expressions = <String>[];
+  String? object;
+  var _at = 0;
+
+  void read() {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) {
+      problems.add(
+        'has no text: write the columns and their values, '
+        '{"done": true}, or one parameter, :patch',
+      );
+      return;
+    }
+    if (trimmed.startsWith(':#{')) {
+      problems.add(
+        'is one expression: a whole object is one parameter (:patch), and '
+        'an expression is the value of a column, {"column": :#{...}}',
+      );
+      return;
+    }
+    if (trimmed.startsWith(':')) {
+      final name = _identifier.matchAsPrefix(trimmed, 1)?[0];
+      if (name == null || name.length != trimmed.length - 1) {
+        problems.add(
+          'is no JSON object and no parameter: write {"column": value}, or '
+          ':patch for a whole object (a whole object and single values do '
+          'not mix)',
+        );
+        return;
+      }
+      object = name;
+      return;
+    }
+    _at = text.indexOf(trimmed[0]);
+    if (text[_at] != '{') {
+      problems.add(
+        'is no JSON object and no parameter: write {"column": value}, or '
+        ':patch for a whole object',
+      );
+      return;
+    }
+    _at++;
+    _object();
+  }
+
+  void _object() {
+    _space();
+    if (_peek('}')) {
+      _at++;
+      _end();
+      problems.add('sets no column: write {"column": value}');
+      return;
+    }
+    while (true) {
+      _space();
+      if (!_peek('"')) {
+        problems.add(
+          'has a key that is no JSON string at "${_excerpt(_at)}": write '
+          '"column"',
+        );
+        return;
+      }
+      final keyEnd = _stringEnd(_at);
+      if (keyEnd < 0) {
+        problems.add('leaves a quote open: ${_excerpt(_at)}');
+        return;
+      }
+      final column = _decoded(text.substring(_at, keyEnd)) as String?;
+      _at = keyEnd;
+      _space();
+      if (!_peek(':')) {
+        problems.add(
+          'has no ":" after the key "$column": write "$column": value',
+        );
+        return;
+      }
+      _at++;
+      _space();
+      final value = _value(column ?? '');
+      if (value == null) {
+        return;
+      }
+      if (column != null) {
+        if (values.containsKey(column)) {
+          problems.add('sets the column $column twice');
+        }
+        values[column] = value;
+      }
+      _space();
+      if (_peek(',')) {
+        _at++;
+        continue;
+      }
+      if (_peek('}')) {
+        _at++;
+        _end();
+        return;
+      }
+      problems.add(
+        'cannot be read at "${_excerpt(_at)}": a "," or the closing "}" '
+        'goes after a value',
+      );
+      return;
+    }
+  }
+
+  // The value of [column] at the cursor, the cursor after it; null after
+  // a problem.
+  _UpdateValue? _value(String column) {
+    if (text.startsWith(':#{', _at)) {
+      final close = _closingBrace(text, _at + 3);
+      if (close < 0) {
+        problems.add('has an expression that is not closed: ${_excerpt(_at)}');
+        return null;
+      }
+      expressions.add(text.substring(_at + 3, close).trim());
+      _at = close + 1;
+      return _UpdateExpression(expressions.length - 1);
+    }
+    if (_peek(':')) {
+      final name = _identifier.matchAsPrefix(text, _at + 1)?[0];
+      if (name == null) {
+        problems.add(
+          'has the value of $column at "${_excerpt(_at)}", which is no JSON, '
+          'no :name and no :#{...}',
+        );
+        return null;
+      }
+      _at += 1 + name.length;
+      return _UpdateParameter(name);
+    }
+    final end = _jsonEnd(_at);
+    final literal = text.substring(_at, end).trim();
+    final json = _decoded(literal);
+    if (literal.isEmpty || (json == null && literal != 'null')) {
+      problems.add(
+        'has the value ${literal.isEmpty ? '(none)' : literal} of $column, '
+        'which is no JSON: write a JSON value, :name or :#{...} (the place '
+        'of an argument is the whole value of a column)',
+      );
+      return null;
+    }
+    _at = end;
+    return _UpdateLiteral(json);
+  }
+
+  void _end() {
+    _space();
+    if (_at < text.length) {
+      problems.add('has text after its closing "}": ${_excerpt(_at)}');
+    }
+  }
+
+  // The end of the JSON value at [from]: the first `,` or `}` outside its
+  // strings and brackets.
+  int _jsonEnd(int from) {
+    var depth = 0;
+    var i = from;
+    while (i < text.length) {
+      final c = text[i];
+      if (c == '"') {
+        final end = _stringEnd(i);
+        if (end < 0) {
+          return text.length;
+        }
+        i = end;
+        continue;
+      }
+      if (c == '{' || c == '[') {
+        depth++;
+      } else if (c == '}' || c == ']') {
+        if (depth == 0) {
+          return i;
+        }
+        depth--;
+      } else if (c == ',' && depth == 0) {
+        return i;
+      }
+      i++;
+    }
+    return i;
+  }
+
+  // The end (exclusive) of the JSON string that starts at [from]; -1 when
+  // it is not closed.
+  int _stringEnd(int from) {
+    for (var i = from + 1; i < text.length; i++) {
+      final c = text[i];
+      if (c == r'\') {
+        i++;
+      } else if (c == '"') {
+        return i + 1;
+      }
+    }
+    return -1;
+  }
+
+  static Object? _decoded(String json) {
+    try {
+      return jsonDecode(json);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  bool _peek(String c) => _at < text.length && text[_at] == c;
+
+  void _space() {
+    while (_at < text.length && ' \t\r\n'.contains(text[_at])) {
+      _at++;
+    }
+  }
+
+  String _excerpt(int from) =>
+      text.substring(from, from + 30 > text.length ? text.length : from + 30);
+}

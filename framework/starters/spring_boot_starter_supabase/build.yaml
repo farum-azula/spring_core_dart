@@ -12,4 +12,5 @@ targets:
         generate_for:
           - lib/src/config/**
       spring_core_dart_generator:spring_test:
-        enabled: false
+        generate_for:
+          - test/postgrest_writes_class_test.dart

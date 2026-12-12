@@ -175,6 +175,134 @@ abstract interface class Todos implements ListCrudRepository<Todo, int> {
 @UseStore('supabase')
 abstract interface class Notes implements ListCrudRepository<Note, String> {}
 
+/// A ticket with an owner, a priority, a due date and its packaging kept
+/// as JSON: deleted, counted and changed by `@PostgrestQuery` and
+/// `@PostgrestUpdate`.
+@Table('tickets')
+class Ticket {
+  Ticket({
+    required this.title,
+    this.owner,
+    this.priority = Priority.low,
+    this.dueAt,
+    this.packaging,
+    this.id,
+  });
+
+  @Id()
+  int? id;
+
+  String title;
+  String? owner;
+  Priority priority;
+  DateTime? dueAt;
+
+  @Json()
+  Packaging? packaging;
+}
+
+/// A change of tickets: a null is written as NULL.
+class TicketChange {
+  TicketChange({this.owner, this.priority});
+
+  final String? owner;
+  final Priority? priority;
+}
+
+/// A change of a ticket that leaves out what is null.
+@JsonInclude(JsonInclusion.nonNull)
+class TicketEdit {
+  TicketEdit({this.title, this.owner, this.packaging});
+
+  final String? title;
+  final String? owner;
+  final Packaging? packaging;
+}
+
+/// A projection of [Ticket].
+class TicketTitle {
+  TicketTitle(this.title);
+
+  final String title;
+}
+
+/// Writes, counts and pages of the store's own query.
+@UseStore('supabase')
+abstract interface class Tickets implements ListCrudRepository<Ticket, int> {
+  @PostgrestUpdate('{"owner": :owner}')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> assign(int id, String? owner);
+
+  @PostgrestUpdate('{"priority": :priority, "due_at": :dueAt}')
+  @PostgrestQuery('owner=eq.:owner', maxAffected: 20)
+  Future<int> reschedule(String owner, Priority priority, DateTime dueAt);
+
+  @PostgrestUpdate('{"packaging": :packaging}')
+  @PostgrestQuery('id=eq.:id')
+  Future<List<Ticket>> repack(int id, Packaging packaging);
+
+  @PostgrestUpdate('{"title": :#{#title.trim()}, "owner": null}')
+  @PostgrestQuery('id=eq.:id&select=title')
+  Future<List<TicketTitle>> retitle(int id, String title);
+
+  @PostgrestUpdate(':change')
+  @PostgrestQuery('owner=eq.:owner')
+  Future<void> change(String owner, TicketChange change);
+
+  @PostgrestUpdate(':edit')
+  @PostgrestQuery('id=eq.:id')
+  Future<List<Ticket>> edit(int id, TicketEdit edit);
+
+  @PostgrestQuery('owner=eq.:owner', delete: true)
+  Future<void> dropOf(String owner);
+
+  @PostgrestQuery('owner=eq.:owner', delete: true, maxAffected: 1)
+  Future<List<Ticket>> dropOne(String owner);
+
+  @PostgrestQuery('owner=eq.:owner', count: true)
+  Future<int> countOf(String owner);
+
+  @PostgrestQuery('owner=eq.:owner', exists: true)
+  Future<bool> hasAny(String owner);
+
+  @PostgrestQuery('owner=eq.:owner')
+  Future<Page<Ticket>> pageOf(String owner, Pageable page);
+
+  @PostgrestQuery('select=title&owner=eq.:owner')
+  Future<Slice<TicketTitle>> titlesOf(String owner, Pageable page);
+
+  // The places a caller's value goes, for the tests of injection: after an
+  // operator, through an expression, in a list, in a group, in a LIKE
+  // pattern, in the body of a change.
+  @PostgrestQuery('owner=eq.:owner&title=eq.:title', delete: true)
+  Future<int> dropTitled(String owner, String title);
+
+  @PostgrestQuery('owner=eq.:owner&title=eq.:#{#title.trim()}', delete: true)
+  Future<int> dropTrimmed(String owner, String title);
+
+  @PostgrestQuery('owner=eq.:owner&title=in.(:titles)', delete: true)
+  Future<int> dropAllTitled(String owner, List<String> titles);
+
+  @PostgrestQuery(
+    'owner=eq.:owner&or=(title.eq.:title,title.eq.:other)',
+    delete: true,
+  )
+  Future<int> dropEither(String owner, String title, String other);
+
+  @PostgrestQuery('owner=eq.:owner&title=like.:prefix*', delete: true)
+  Future<int> dropStartingWith(String owner, String prefix);
+
+  @PostgrestUpdate('{"title": :title}')
+  @PostgrestQuery('owner=eq.:owner&title=eq.:old')
+  Future<List<Ticket>> rename(String owner, String old, String title);
+
+  @PostgrestQuery('owner=eq.:owner&title=in.(:titles)')
+  Future<List<Ticket>> titled(String owner, List<String> titles);
+
+  @PostgrestQuery('owner=eq.:owner&order=id.asc')
+  Future<List<Ticket>> ownedBy(String owner);
+}
+
 /// An aggregate: its instruments are rows of `instruments` that name it
 /// in `section_id`, in the order of `position`.
 @Table('sections')

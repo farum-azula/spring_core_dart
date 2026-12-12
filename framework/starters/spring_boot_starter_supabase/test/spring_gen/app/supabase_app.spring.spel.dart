@@ -32,6 +32,9 @@ Object? _$spelHasRoleEditorListIdPrincipal(_i1.SpelInput input) =>
             .principal,
       );
 
+Object? _$spelTitleTrim(_i1.SpelInput input) =>
+    (input.arguments[1] as String).trim();
+
 Object? _$spelNameTrim(_i1.SpelInput input) =>
     (input.arguments[0] as String).trim();
 

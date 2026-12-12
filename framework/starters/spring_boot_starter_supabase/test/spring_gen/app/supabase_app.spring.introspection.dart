@@ -89,6 +89,11 @@ _i2.RealtimeRowChange _$create31(
   columns: named.argumentOr(#columns, const <String, String>{}),
   errors: named.argumentOr(#errors, const <String>[]),
 );
+Object? _$get32(_i1.TicketChange object) => object.owner;
+Object? _$get33(_i1.TicketChange object) => object.priority;
+Object? _$get34(_i1.TicketEdit object) => object.title;
+Object? _$get35(_i1.TicketEdit object) => object.owner;
+Object? _$get36(_i1.TicketEdit object) => object.packaging;
 
 /// The descriptions of the classes the module `application` uses: its
 /// `@Introspected` classes, and those its beans read, write or call by
@@ -501,5 +506,53 @@ List<_i3.Introspection<Object>> get $applicationIntrospections => [
       ],
       create: _$create31,
     ),
+  ),
+  const _i3.Introspection<_i1.TicketChange>(
+    className: r'TicketChange',
+    properties: [
+      _i3.IntrospectedProperty<_i1.TicketChange>(
+        r'owner',
+        nullable: true,
+        typeInfo: _i3.ClassType<String>(nullable: true),
+        get: _$get32,
+      ),
+      _i3.IntrospectedProperty<_i1.TicketChange>(
+        r'priority',
+        nullable: true,
+        typeInfo: _i3.EnumType<_i1.Priority>(
+          _i1.Priority.values,
+          nullable: true,
+        ),
+        get: _$get33,
+      ),
+    ],
+    library: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart',
+    parts: {_i3.IntrospectionPart.read},
+  ),
+  const _i3.Introspection<_i1.TicketEdit>(
+    className: r'TicketEdit',
+    properties: [
+      _i3.IntrospectedProperty<_i1.TicketEdit>(
+        r'title',
+        nullable: true,
+        typeInfo: _i3.ClassType<String>(nullable: true),
+        get: _$get34,
+      ),
+      _i3.IntrospectedProperty<_i1.TicketEdit>(
+        r'owner',
+        nullable: true,
+        typeInfo: _i3.ClassType<String>(nullable: true),
+        get: _$get35,
+      ),
+      _i3.IntrospectedProperty<_i1.TicketEdit>(
+        r'packaging',
+        nullable: true,
+        typeInfo: _i3.ClassType<_i1.Packaging>(nullable: true),
+        get: _$get36,
+      ),
+    ],
+    annotations: [_i3.JsonInclude(_i3.JsonInclusion.nonNull)],
+    library: r'asset:spring_boot_starter_supabase/test/app/supabase_app.dart',
+    parts: {_i3.IntrospectionPart.read},
   ),
 ];

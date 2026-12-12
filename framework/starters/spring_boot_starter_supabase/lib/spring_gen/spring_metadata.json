@@ -1320,6 +1320,17 @@
           ]
         },
         {
+          "name": "countStoreQuery",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "StoreQueryMethod method",
+            "PersistentEntity<Object> entity",
+            "Map<String, Object?> arguments",
+            "{List<Object?> expressions}"
+          ]
+        },
+        {
           "name": "deleteById",
           "kind": "method",
           "type": "Future<bool>",
@@ -1462,7 +1473,8 @@
             "StoreQueryMethod method",
             "PersistentEntity<Object> entity",
             "Map<String, Object?> arguments",
-            "{List<Object?> expressions}"
+            "{List<Object?> expressions}",
+            "{StoreQueryWindow? window}"
           ]
         },
         {

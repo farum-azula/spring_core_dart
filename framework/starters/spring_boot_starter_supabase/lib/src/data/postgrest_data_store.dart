@@ -63,7 +63,11 @@ typedef PostgrestChanges = Stream<PostgrestRowChange> Function({
 /// - **`@PostgrestQuery`** ([runStoreQuery]) reads with the API's own
 ///   query string, `:name` for the method's arguments: the columns, the
 ///   rows of other tables embedded through their foreign keys, filters a
-///   derived query has no word for.
+///   derived query has no word for; with a `Pageable` parameter in its
+///   window, a `Page` counted on the same filters ([countStoreQuery]).
+///   It also counts, tells whether a row matches, and deletes or (with
+///   `@PostgrestUpdate`) changes the rows its filters match in one request,
+///   never every row of a table.
 ///
 /// **Changes of rows** ([changes], behind `watchBy…` and `changesBy…`)
 /// come from Realtime, as one subscription to the whole table, without a
@@ -145,8 +149,8 @@ final class PostgrestDataStore
   final _collections =
       Map<PersistentEntity<Object>, List<_Collection>>.identity();
 
-  // The text of each `@PostgrestQuery` method, read once.
-  final _texts = Map<StoreQueryMethod, PostgrestQueryText>.identity();
+  // Each `@PostgrestQuery` method, read once.
+  final _storeQueries = Map<StoreQueryMethod, _StoreQuery>.identity();
 
   @override
   final String name;
@@ -464,27 +468,38 @@ final class PostgrestDataStore
   Future<int> count<T extends Object>(
     PersistentEntity<T> entity, {
     Criteria? criteria,
-  }) async {
+  }) {
+    return _counted(entity, [
+      ..._query.filters(entity, criteria),
+      _select(entity),
+    ]);
+  }
+
+  // The number of rows of [entity] the parameters [query] match.
+  Future<int> _counted(
+    PersistentEntity<Object> entity,
+    List<MapEntry<String, String>> query,
+  ) async {
     // A GET of no row, not a HEAD: the count is in the same header, and
     // a connection is not closed under the next call, as some servers
     // and proxies do after answering a HEAD.
     final response = await _send(
       HttpMethod.get,
       entity,
-      query: [
-        ..._query.filters(entity, criteria),
-        _select(entity),
-        const MapEntry('limit', '0'),
-      ],
+      query: [...query, const MapEntry('limit', '0')],
       prefer: 'count=exact',
     );
-    // `0-24/3573`, or `*/0` for no row.
+    return _totalOf(response, entity.tableName);
+  }
+
+  // The total of Content-Range in [response], asked with `count=exact`:
+  // `0-24/3573`, `*/0` for no row, `*/2` for the rows a write changed.
+  static int _totalOf(HttpResponse response, String table) {
     final range = response.headers[HttpHeaders.contentRangeHeader] ?? '';
     final total = int.tryParse(range.substring(range.indexOf('/') + 1));
     if (total == null) {
       throw DataAccessResourceFailureException(
-        'The count of ${entity.tableName} did not come back '
-        '(Content-Range: "$range")',
+        'The count of $table did not come back (Content-Range: "$range")',
       );
     }
     return total;
@@ -576,39 +591,113 @@ final class PostgrestDataStore
   bool runsStoreQuery(StoreQueryMethod method) =>
       method.annotation is PostgrestQuery;
 
-  /// The mistakes of the text of the `@PostgrestQuery` [method]: its own
-  /// (a bracket not closed, a parameter without a value, a `:name` in
-  /// `select` or where no value goes, a `#{...}` other than
-  /// `#{#entityName}`), a `:name` that names no parameter, a parameter it
-  /// leaves out.
+  /// The mistakes of the `@PostgrestQuery` [method] and of its
+  /// `@PostgrestUpdate`, as the build finds them (it is the backstop of a
+  /// method the build did not check): those of the texts (a bracket not
+  /// closed, a parameter without a value, a `:name` in `select` or where
+  /// no value goes, a `#{...}` other than `#{#entityName}`, a `:name` that
+  /// names no parameter, a parameter neither text uses), and those of
+  /// what the method does: a write without a filter, `count`, `exists`
+  /// and `delete` together, a result its kind cannot give, a window
+  /// beside a `Pageable`, a change of a column the entity lacks, of an
+  /// entity with `@Version` or of an aggregate.
   @override
   List<String> storeQueryProblems(
     String where,
     StoreQueryMethod method,
     PersistentEntity<Object> entity,
-  ) => _textOf(
-    method,
-  ).problemsFor('$where: @${method.annotationName}', method.parameters);
+  ) {
+    final query = _storeQueryOf(method);
+    final parameters = [
+      for (final name in method.parameters)
+        if (name != method.pageable) name,
+    ];
+    final update = query.update;
+    return [
+      ...query.text.problemsFor(
+        '$where: @${method.annotationName}',
+        parameters,
+        usedElsewhere: update?.usedOf(parameters) ?? const {},
+      ),
+      ...?update?.problemsFor('$where: @PostgrestUpdate', parameters),
+      ...query.problems(where, method, entity),
+    ];
+  }
 
-  /// The SpEL of the `:#{...}` places of the text of the `@PostgrestQuery`
-  /// [method], in its order.
+  /// The SpEL of the `:#{...}` places of the `@PostgrestQuery` [method],
+  /// in its order, then those of its `@PostgrestUpdate`.
   @override
   List<String> storeQueryExpressions(StoreQueryMethod method) =>
-      _textOf(method).expressions;
+      _storeQueryOf(method).expressions;
 
-  /// The rows the text of the `@PostgrestQuery` [method] reads from the
-  /// table of [entity], with the [arguments] in place of their `:name`,
-  /// the values of the [expressions] in place of their `:#{...}` and the
-  /// table in place of `#{#entityName}`; an answer cut at [maxRows] is
-  /// read on, up to the text's `limit`.
+  /// Runs the `@PostgrestQuery` [method] on the table of [entity], with
+  /// the [arguments] in place of their `:name`, the values of the
+  /// [expressions] in place of their `:#{...}` and the table in place of
+  /// `#{#entityName}`:
+  ///
+  /// - a read gives its rows, in the order and the window of the text or
+  ///   of the `Pageable` ([window]); an answer cut at [maxRows] is read on,
+  ///   up to the window's `limit`;
+  /// - a count gives one row, `{count: n}`, and a test of existence
+  ///   `{exists: bool}`;
+  /// - a write (`DELETE`, or `PATCH` with the `@PostgrestUpdate`) gives
+  ///   nothing for a method that returns nothing, `{count: n}` for one
+  ///   that returns the number of rows changed, else the rows.
   @override
   Future<List<Map<String, Object?>>> runStoreQuery(
     StoreQueryMethod method,
     PersistentEntity<Object> entity,
     Map<String, Object?> arguments, {
     List<Object?> expressions = const [],
+    StoreQueryWindow? window,
   }) {
-    final where = '${method.name} (@${method.annotationName})';
+    final query = _storeQueryOf(method);
+    final call = _StoreQueryCall(
+      method,
+      entity,
+      where: '${method.name} (@${method.annotationName})',
+      arguments: arguments,
+      expressions: expressions,
+      filterExpressions: query.text.expressions.length,
+    );
+    return query.operation.run(this, query, call, window);
+  }
+
+  /// The rows the filters of the `@PostgrestQuery` [method] match, without
+  /// its window: the total of a `Page`, counted as [count] counts
+  /// (`Prefer: count=exact` on a read of no row), the text's `select`
+  /// kept, as an embedded resource with `!inner` filters the rows.
+  @override
+  Future<int> countStoreQuery(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  }) {
+    final query = _storeQueryOf(method);
+    final call = _StoreQueryCall(
+      method,
+      entity,
+      where: '${method.name} (@${method.annotationName})',
+      arguments: arguments,
+      expressions: expressions,
+      filterExpressions: query.text.expressions.length,
+    );
+    return _counted(entity, _withoutWindow(call.filters(this, query)));
+  }
+
+  _StoreQuery _storeQueryOf(StoreQueryMethod method) =>
+      _storeQueries.putIfAbsent(method, () => _StoreQuery.of(method));
+
+  // The query parameters of a read of [entity] with [filters] (those of a
+  // text) and the window of [window]: the window of the text, or the
+  // Pageable's order and window.
+  Future<List<Map<String, Object?>>> _readStoreQuery(
+    PersistentEntity<Object> entity,
+    List<MapEntry<String, String>> filters,
+    StoreQueryWindow? window, {
+    required String where,
+  }) {
     final query = <MapEntry<String, String>>[];
     String? order;
     int? offset;
@@ -618,13 +707,7 @@ final class PostgrestDataStore
         (throw InvalidDataAccessApiUsageException(
           '$where: $key is "$value", not a number of rows',
         ));
-    for (final parameter in _textOf(method).bind(
-      arguments,
-      _query,
-      where: where,
-      entityName: entity.tableName,
-      expressions: expressions,
-    )) {
+    for (final parameter in filters) {
       switch (parameter.key) {
         case 'order':
           order = parameter.value;
@@ -636,6 +719,11 @@ final class PostgrestDataStore
           query.add(parameter);
       }
     }
+    if (window != null) {
+      order = _orderOf(entity, window.sort, window.offset, window.limit);
+      offset = window.offset;
+      limit = window.limit;
+    }
     return _readOn(
       entity,
       query,
@@ -645,10 +733,123 @@ final class PostgrestDataStore
     );
   }
 
-  PostgrestQueryText _textOf(StoreQueryMethod method) => _texts.putIfAbsent(
-    method,
-    () => PostgrestQueryText.parse((method.annotation as PostgrestQuery).value),
+  // [query] without its order and window: what a count reads.
+  static List<MapEntry<String, String>> _withoutWindow(
+    List<MapEntry<String, String>> query,
+  ) => [
+    for (final parameter in query)
+      if (!const {'order', 'offset', 'limit'}.contains(parameter.key))
+        parameter,
+  ];
+
+  // A JSON value of the change of [column] of [entity], [value] written as
+  // `save` writes the property of the column.
+  Object? _changedValue(
+    PersistentEntity<Object> entity,
+    String column,
+    Object? value,
+  ) {
+    final property = entity.columns
+        .where((p) => p.columnName == column)
+        .firstOrNull;
+    if (property == null) {
+      return _json(converter.toColumnValue(value));
+    }
+    return _propertyValue(entity, property, value);
+  }
+
+  Object? _propertyValue(
+    PersistentEntity<Object> entity,
+    PersistentProperty property,
+    Object? value,
+  ) => _json(
+    property.isJson
+        ? converter.toJsonTree(
+            value,
+            property.type,
+            where: '${entity.type}.${property.name}',
+          )
+        : converter.toColumnValue(value),
   );
+
+  // The change [patch] (the argument of a `@PostgrestUpdate(':patch')`)
+  // of the rows of [entity]: each readable property of its class as the
+  // column of the entity's property of the same name, a null left out
+  // when `@JsonInclude` on the property or the class says so.
+  Map<String, Object?> _patchOf(
+    PersistentEntity<Object> entity,
+    Object? patch, {
+    required String where,
+  }) {
+    if (patch == null) {
+      throw InvalidDataAccessApiUsageException(
+        '$where: the change is null: pass the object whose properties are '
+        'the new values',
+      );
+    }
+    final introspection =
+        converter.introspector.forType(patch.runtimeType) ??
+        (throw InvalidDataAccessApiUsageException(
+          '$where: ${patch.runtimeType} is not described, so its properties '
+          'cannot be read: the build describes the class of a parameter it '
+          'sees in @PostgrestUpdate; pass an instance of that class, or '
+          'mark the class @Introspected()',
+        ));
+    final classInclusion = _inclusionOf(introspection.annotations);
+    final change = <String, Object?>{};
+    for (final property in introspection.properties) {
+      if (!property.isReadable) {
+        continue;
+      }
+      final target = entity.properties
+          .where((p) => p.name == property.name && !p.isMappedCollection)
+          .firstOrNull;
+      if (target == null) {
+        throw InvalidDataAccessApiUsageException(
+          '$where: ${patch.runtimeType}.${property.name} is no column of '
+          '${entity.type}: the properties of a change are properties of the '
+          'entity, by name',
+        );
+      }
+      final value = property.getValue(patch);
+      final inclusion =
+          _inclusionOf(property.annotations) ??
+          classInclusion ??
+          JsonInclusion.always;
+      if (!_includes(inclusion, value)) {
+        continue;
+      }
+      change[target.columnName] = _propertyValue(entity, target, value);
+    }
+    if (change.isEmpty) {
+      throw InvalidDataAccessApiUsageException(
+        '$where: the change sets no column (every property of '
+        '${patch.runtimeType} is left out): there is nothing to change',
+      );
+    }
+    return change;
+  }
+
+  static JsonInclusion? _inclusionOf(Iterable<Object> annotations) =>
+      annotations.whereType<JsonInclude>().firstOrNull?.value;
+
+  // Whether [inclusion] writes [value], as the ObjectMapper decides.
+  static bool _includes(JsonInclusion inclusion, Object? value) =>
+      switch (inclusion) {
+        JsonInclusion.always => true,
+        JsonInclusion.nonNull || JsonInclusion.nonAbsent => value != null,
+        JsonInclusion.nonEmpty => !_isEmpty(value),
+        JsonInclusion.nonDefault =>
+          !_isEmpty(value) && value != 0 && value != false,
+      };
+
+  static bool _isEmpty(Object? value) => switch (value) {
+    null => true,
+    final String text => text.isEmpty,
+    final Iterable<Object?> items => items.isEmpty,
+    final Map<Object?, Object?> map => map.isEmpty,
+    _ => false,
+  };
 
   // -------------------------------------------------------------- changes
 
@@ -1223,6 +1424,8 @@ final class PostgrestDataStore
       // The token: expired, not accepted, no role.
       ('PGRST301' || 'PGRST302' || 'PGRST303', _) ||
       (_, 401 || 403) => PermissionDeniedDataAccessException(message),
+      // A write that would change more rows than its max-affected.
+      ('PGRST124', _) => IncorrectUpdateSemanticsDataAccessException(message),
       // A table, a column or a function the API does not know.
       ('PGRST200' || 'PGRST202' || 'PGRST204' || 'PGRST205', _) ||
       (_, 404) => InvalidDataAccessResourceUsageException(message),
@@ -1318,4 +1521,592 @@ final class _JsonValues implements ColumnValueReader {
 
   @override
   Object? fromDatabase(Object? value, TypeInfo<Object?> type) => value;
+}
+
+// A `@PostgrestQuery` method read once: its text, its `@PostgrestUpdate`
+// and what it does with the rows of the text ([operation]).
+final class _StoreQuery {
+  _StoreQuery._(
+    this.annotation,
+    this.text,
+    this.update,
+    this.operation,
+    this._kinds,
+    this._updates,
+  );
+
+  factory _StoreQuery.of(StoreQueryMethod method) {
+    final annotation = method.annotation as PostgrestQuery;
+    final updates = [
+      for (final part in method.parts)
+        if (part is PostgrestUpdate) part,
+    ];
+    // Each is a kind of its own; more than one is a problem.
+    final kinds = <_Operation>[
+      if (annotation.count) const _Count(),
+      if (annotation.exists) const _Exists(),
+      if (annotation.delete) const _Delete(),
+      if (updates.isNotEmpty) const _Update(),
+    ];
+    return _StoreQuery._(
+      annotation,
+      PostgrestQueryText.parse(annotation.value),
+      updates.isEmpty ? null : PostgrestUpdateText.parse(updates.first.value),
+      kinds.firstOrNull ?? const _Read(),
+      kinds,
+      updates.length,
+    );
+  }
+
+  final PostgrestQuery annotation;
+  final PostgrestQueryText text;
+  final PostgrestUpdateText? update;
+  final _Operation operation;
+  final List<_Operation> _kinds;
+  final int _updates;
+
+  // The SpEL of the filters, then those of the change.
+  List<String> get expressions => [
+    ...text.expressions,
+    ...?update?.expressions,
+  ];
+
+  // What the method does wrong, beyond the mistakes of its texts.
+  List<String> problems(
+    String where,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+  ) {
+    final problems = <String>[];
+    void problem(String reason) => problems.add('$where: $reason');
+    if (_kinds.length > 1) {
+      problem(
+        '${_kinds.map((k) => k.name).join(' and ')} on one method: a '
+        '@PostgrestQuery reads, counts (count: true), tells whether a row '
+        'matches (exists: true), deletes (delete: true) or changes '
+        '(@PostgrestUpdate), one of them; keep one',
+      );
+    }
+    if (_updates > 1) {
+      problem(
+        '$_updates @PostgrestUpdate on one method: it makes one change; '
+        'keep one',
+      );
+    }
+    operation.check(_Check(where, method, entity, this), problems.add);
+    return problems;
+  }
+}
+
+// What the checks of an operation look at.
+final class _Check {
+  _Check(this.where, this.method, this.entity, this.query);
+
+  // The method, `Todos.unpin`.
+  final String where;
+  final StoreQueryMethod method;
+  final PersistentEntity<Object> entity;
+  final _StoreQuery query;
+
+  // The method and its annotation: `Todos.unpin: @PostgrestQuery`.
+  String get at => '$where: @${method.annotationName}';
+
+  // The text's order and window, in the order of the text.
+  List<String> get windowKeys => [
+    for (final key in query.text.keys)
+      if (const {'order', 'limit', 'offset'}.contains(key)) key,
+  ];
+
+  bool get returnsNothing => method.element == null;
+
+  bool returnsOne(Type type) =>
+      method.shape == QueryShape.single && method.element?.type == type;
+
+  bool get returnsRows => method.shape == QueryShape.list;
+
+  // Whether the rows are read into something else than the entity: a DTO
+  // or a simple type.
+  bool get readsDto =>
+      returnsRows &&
+      method.element != null &&
+      method.element!.type != entity.type;
+
+  // Adds to [problem] a `maxAffected` of a method that writes nothing.
+  void noMaxAffected(void Function(String) problem) {
+    if (query.annotation.maxAffected != null) {
+      problem(
+        '$at: maxAffected bounds a write (delete: true, or a '
+        '@PostgrestUpdate), and this method ${query.operation.verb}: '
+        'remove it',
+      );
+    }
+  }
+}
+
+// The call of a `@PostgrestQuery` method: the arguments of its places,
+// the values of its expressions.
+final class _StoreQueryCall {
+  _StoreQueryCall(
+    this.method,
+    this.entity, {
+    required this.where,
+    required this.arguments,
+    required this.expressions,
+    required this.filterExpressions,
+  });
+
+  final StoreQueryMethod method;
+  final PersistentEntity<Object> entity;
+
+  // The method in messages: `unpin (@PostgrestQuery)`.
+  final String where;
+  final Map<String, Object?> arguments;
+  final List<Object?> expressions;
+
+  // How many of [expressions] are the text's; the others the change's.
+  final int filterExpressions;
+
+  // The values of the text's expressions; the others are the change's.
+  List<Object?> get _filterValues => expressions.length > filterExpressions
+      ? expressions.sublist(0, filterExpressions)
+      : expressions;
+
+  // The query parameters of the text with the arguments in their places.
+  List<MapEntry<String, String>> filters(
+    PostgrestDataStore store,
+    _StoreQuery query,
+  ) => query.text.bind(
+    arguments,
+    store._query,
+    where: where,
+    entityName: entity.tableName,
+    expressions: _filterValues,
+  );
+
+  // The places of the text whose value is an empty collection.
+  List<String> emptyCollections(_StoreQuery query) =>
+      query.text.emptyCollections(arguments, _filterValues);
+
+  // The JSON object of the change [update]: its columns, or the object of
+  // its one parameter.
+  Map<String, Object?> change(
+    PostgrestDataStore store,
+    PostgrestUpdateText update,
+  ) {
+    if (update.object case final name?) {
+      return store._patchOf(entity, arguments[name], where: where);
+    }
+    return update.bind(
+      arguments,
+      convert: (column, value) => store._changedValue(entity, column, value),
+      expressions: expressions.length > filterExpressions
+          ? expressions.sublist(filterExpressions)
+          : const [],
+    );
+  }
+}
+
+// What a `@PostgrestQuery` does with the rows of its text: reads them,
+// counts them, tells whether one exists, deletes or changes them.
+sealed class _Operation {
+  const _Operation();
+
+  // Its name in messages: `count`, `delete`.
+  String get name;
+
+  // What the method does, after "this method": `reads`, `counts`.
+  String get verb;
+
+  // Adds to [problem] what [check]'s method does wrong for this kind.
+  void check(_Check check, void Function(String) problem);
+
+  Future<List<Map<String, Object?>>> run(
+    PostgrestDataStore store,
+    _StoreQuery query,
+    _StoreQueryCall call,
+    StoreQueryWindow? window,
+  );
+}
+
+// A read: the rows, in the order and the window of the text or of the
+// Pageable.
+final class _Read extends _Operation {
+  const _Read();
+
+  @override
+  String get name => 'a read';
+
+  @override
+  String get verb => 'reads';
+
+  @override
+  void check(_Check check, void Function(String) problem) {
+    check.noMaxAffected(problem);
+    final pageable = check.method.pageable;
+    if (pageable == null) {
+      return;
+    }
+    for (final key in check.windowKeys) {
+      problem(
+        "${check.at} has $key beside the Pageable parameter '$pageable', "
+        'which gives the order and the window: remove $key from the text, '
+        'or the Pageable',
+      );
+    }
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> run(
+    PostgrestDataStore store,
+    _StoreQuery query,
+    _StoreQueryCall call,
+    StoreQueryWindow? window,
+  ) => store._readStoreQuery(
+    call.entity,
+    call.filters(store, query),
+    window,
+    where: call.where,
+  );
+}
+
+// Checks shared by a count and a test of existence: one result of
+// [result], no window, no Pageable, no bound.
+void _checkOneAnswer(
+  _Check check,
+  void Function(String) problem, {
+  required String flag,
+  required Type result,
+  required String gives,
+}) {
+  check.noMaxAffected(problem);
+  if (!check.returnsOne(result)) {
+    problem(
+      '${check.at}: $flag gives $gives: the method returns '
+      'Future<$result>',
+    );
+  }
+  if (check.windowKeys.isNotEmpty) {
+    problem(
+      '${check.at}: $flag reads every row the filters match: no order, '
+      'limit or offset (it has ${check.windowKeys.join(', ')})',
+    );
+  }
+  if (check.method.pageable case final pageable?) {
+    problem(
+      "${check.at}: $flag takes no Pageable ('$pageable'): it reads every "
+      'row the filters match',
+    );
+  }
+}
+
+// The query parameters of [filters] that read [entity] without needing
+// rows: the text's select, else the id.
+List<MapEntry<String, String>> _selecting(
+  PostgrestDataStore store,
+  PersistentEntity<Object> entity,
+  List<MapEntry<String, String>> filters,
+) => [
+  ...filters,
+  if (!filters.any((parameter) => parameter.key == 'select'))
+    store._select(entity),
+];
+
+// `count: true`: the number of rows the filters match.
+final class _Count extends _Operation {
+  const _Count();
+
+  @override
+  String get name => 'count';
+
+  @override
+  String get verb => 'counts';
+
+  @override
+  void check(_Check check, void Function(String) problem) => _checkOneAnswer(
+    check,
+    problem,
+    flag: 'count: true',
+    result: int,
+    gives: 'the number of rows the filters match',
+  );
+
+  @override
+  Future<List<Map<String, Object?>>> run(
+    PostgrestDataStore store,
+    _StoreQuery query,
+    _StoreQueryCall call,
+    StoreQueryWindow? window,
+  ) async => [
+    {
+      'count': await store._counted(
+        call.entity,
+        _selecting(store, call.entity, call.filters(store, query)),
+      ),
+    },
+  ];
+}
+
+// `exists: true`: whether a row matches the filters.
+final class _Exists extends _Operation {
+  const _Exists();
+
+  @override
+  String get name => 'exists';
+
+  @override
+  String get verb => 'tells whether a row matches';
+
+  @override
+  void check(_Check check, void Function(String) problem) => _checkOneAnswer(
+    check,
+    problem,
+    flag: 'exists: true',
+    result: bool,
+    gives: 'whether a row matches the filters',
+  );
+
+  @override
+  Future<List<Map<String, Object?>>> run(
+    PostgrestDataStore store,
+    _StoreQuery query,
+    _StoreQueryCall call,
+    StoreQueryWindow? window,
+  ) async {
+    final rows = await store._rows(
+      HttpMethod.get,
+      call.entity,
+      query: [
+        ..._selecting(store, call.entity, call.filters(store, query)),
+        const MapEntry('limit', '1'),
+      ],
+    );
+    return [
+      {'exists': rows.isNotEmpty},
+    ];
+  }
+}
+
+// What a write returns, by the method's type, and the preference that
+// asks the REST API for it.
+enum _WriteResult {
+  // `Future<void>`: nothing.
+  nothing('return=minimal'),
+
+  // `Future<int>`: the number of rows changed, in Content-Range.
+  count('return=minimal, count=exact'),
+
+  // `Future<List<T>>`: the rows.
+  rows('return=representation');
+
+  _WriteResult(this.prefer);
+
+  final String prefer;
+
+  static _WriteResult of(StoreQueryMethod method) => method.element == null
+      ? nothing
+      : method.shape == QueryShape.single
+      ? count
+      : rows;
+}
+
+// A write: a DELETE or a PATCH of the rows the filters match.
+sealed class _Write extends _Operation {
+  const _Write();
+
+  HttpMethod get httpMethod;
+
+  // What it does to a row, after "it would": `delete`, `change`.
+  String get act;
+
+  // The body of the request; null for none.
+  Object? body(
+    PostgrestDataStore store,
+    _StoreQuery query,
+    _StoreQueryCall call,
+  );
+
+  @override
+  void check(_Check check, void Function(String) problem) {
+    final at = check.at;
+    final keys = check.query.text.keys;
+    final maxAffected = check.query.annotation.maxAffected;
+    if (check.query.text.filters.isEmpty) {
+      problem(
+        '$at: $name needs a filter, and the text has none: it would $act '
+        'every row of the table. Write the filter of the rows to $act '
+        '(id=eq.:id)',
+      );
+    }
+    // PostgREST (16.5, as Supabase runs it) leaves order and limit out of
+    // a write, so a "limited" write would change every row the filters
+    // match.
+    if (check.windowKeys.isNotEmpty) {
+      problem(
+        '$at: a write takes no order, limit or offset (it has '
+        '${check.windowKeys.join(', ')}): the REST API leaves them out of a '
+        'DELETE or a PATCH and would $act every row the filters match. '
+        'Narrow the filters, or bound the write with maxAffected: n, which '
+        'fails and changes nothing when more rows match',
+      );
+    }
+    if (keys.contains('select') && !check.readsDto) {
+      problem(
+        '$at: select in a write reads the rows it returns into a class of '
+        'yours: return Future<List<T>> of that class, or remove select (the '
+        'entity comes back whole)',
+      );
+    }
+    if (check.method.pageable case final pageable?) {
+      problem(
+        "$at: a write takes no Pageable ('$pageable'): it changes every row "
+        'its filters match (maxAffected bounds how many)',
+      );
+    }
+    if (!check.returnsNothing && !check.returnsOne(int) && !check.returnsRows) {
+      problem(
+        '$at: a write returns Future<void> (nothing), Future<int> (the '
+        'number of rows changed) or Future<List<T>> (the rows)',
+      );
+    }
+    if (maxAffected != null && maxAffected < 1) {
+      problem('$at: maxAffected is $maxAffected: a bound is one row or more');
+    }
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> run(
+    PostgrestDataStore store,
+    _StoreQuery query,
+    _StoreQueryCall call,
+    StoreQueryWindow? window,
+  ) async {
+    // A filter of no row in a write is a caller's mistake, refused before
+    // a request rather than sent (`in.()`).
+    final empty = call.emptyCollections(query);
+    if (empty.isNotEmpty) {
+      throw InvalidDataAccessApiUsageException(
+        '${call.where}: the value of ${empty.join(', ')} is empty, so the '
+        'filter would match no row: a write of no row is refused rather than '
+        'sent; check the collection before the call',
+      );
+    }
+    final result = _WriteResult.of(call.method);
+    final maxAffected = query.annotation.maxAffected;
+    final response = await store._send(
+      httpMethod,
+      call.entity,
+      query: call.filters(store, query),
+      json: body(store, query, call),
+      prefer: [
+        result.prefer,
+        if (maxAffected != null) 'handling=strict, max-affected=$maxAffected',
+      ].join(', '),
+    );
+    final table = call.entity.tableName;
+    return switch (result) {
+      _WriteResult.nothing => const [],
+      _WriteResult.count => [
+        {'count': PostgrestDataStore._totalOf(response, table)},
+      ],
+      _WriteResult.rows => PostgrestDataStore._rowsOf(response, table),
+    };
+  }
+}
+
+// `delete: true`: a DELETE of the rows the filters match.
+final class _Delete extends _Write {
+  const _Delete();
+
+  @override
+  String get name => 'delete';
+
+  @override
+  String get verb => 'deletes';
+
+  @override
+  String get act => 'delete';
+
+  @override
+  HttpMethod get httpMethod => HttpMethod.delete;
+
+  @override
+  Object? body(
+    PostgrestDataStore store,
+    _StoreQuery query,
+    _StoreQueryCall call,
+  ) => null;
+
+  @override
+  void check(_Check check, void Function(String) problem) {
+    super.check(check, problem);
+    if (check.entity.properties.any((p) => p.isMappedCollection)) {
+      problem(
+        '${check.at}: ${check.entity.type} has a @MappedCollection: '
+        'a root and its children are deleted together, in a transaction, '
+        "and every call of the database's REST API is a transaction of its "
+        'own. Delete the aggregate in one database function called with '
+        '@Procedure, or use the SQL path (spring.supabase.db.url)',
+      );
+    }
+  }
+}
+
+// `@PostgrestUpdate`: a PATCH of the rows the filters match.
+final class _Update extends _Write {
+  const _Update();
+
+  @override
+  String get name => '@PostgrestUpdate';
+
+  @override
+  String get verb => 'changes';
+
+  @override
+  String get act => 'change';
+
+  @override
+  HttpMethod get httpMethod => HttpMethod.patch;
+
+  @override
+  Object? body(
+    PostgrestDataStore store,
+    _StoreQuery query,
+    _StoreQueryCall call,
+  ) => call.change(store, query.update!);
+
+  @override
+  void check(_Check check, void Function(String) problem) {
+    super.check(check, problem);
+    final entity = check.entity;
+    final name = '${entity.type}';
+    final columns = [for (final p in entity.columns) p.columnName];
+    if (entity.versionProperty case final version?) {
+      problem(
+        '${check.where}: @PostgrestUpdate changes $name, which has @Version '
+        '(${version.name}): the change cannot say version = version + 1, so '
+        'the optimistic lock would be bypassed. Change it with save, or in '
+        'a database function called with @Procedure',
+      );
+    }
+    for (final column in check.query.update?.columns ?? const <String>[]) {
+      if (columns.contains(column)) {
+        continue;
+      }
+      if (entity.properties.any(
+        (p) => p.isMappedCollection && p.name == column,
+      )) {
+        problem(
+          '${check.where}: @PostgrestUpdate sets $column, a '
+          '@MappedCollection of $name: a change through the REST API '
+          "changes only the root's columns; change the children in a "
+          'database function called with @Procedure',
+        );
+        continue;
+      }
+      problem(
+        '${check.where}: @PostgrestUpdate sets the column $column, which '
+        '$name has no property for (its columns: ${columns.join(', ')})',
+      );
+    }
+  }
 }

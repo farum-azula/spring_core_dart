@@ -260,6 +260,7 @@ final class StackApp {
   PostgrestDataStore get store => bean();
   Todos get todos => bean();
   Notes get notes => bean();
+  Tickets get tickets => bean();
   Avatars get avatars => bean();
   Functions get functions => bean();
   Room get room => bean();

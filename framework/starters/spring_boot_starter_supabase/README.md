@@ -556,17 +556,20 @@ abstract interface class SectionQueries
   embedded `instruments.select`) is refused: a parameter may not choose
   what is read.
 - **Every parameter is used** (by `:name` or in an expression), every
-  `:name` is a parameter, and no parameter is a `Pageable` or a `Sort`:
-  the order and the window are in the text (`order`, `limit`, `offset`).
+  `:name` is a parameter, and no parameter is a `Sort`: the order and the
+  window are in the text (`order`, `limit`, `offset`), or one `Pageable`
+  parameter of a read gives them (see
+  [Writes, counts and pages](#writes-counts-and-pages)).
 - **Results** are those of a `@Query`: the entity (with its children,
   embedded or read by the store), a class of yours (embedded rows become
   its lists of your classes), one column as a simple value; a `List`, a
-  `Set`, a `Stream` or one value, never a `Page` or a `Slice`.
+  `Set`, a `Stream` or one value, and a `Page` or a `Slice` with a
+  `Pageable`.
 - **An answer cut** at the API's maximum rows
   (`spring.supabase.db.max-rows`) is read on in windows, up to the text's
   `limit`, as for a derived find.
-- **Reads only**, as the REST API's `GET`: write in a database function
-  (`@Procedure`).
+- **Writes** are `delete: true` and `@PostgrestUpdate`, below; what one
+  request cannot do goes into a database function (`@Procedure`).
 
 **The current user** in a query, as in the data starter's `@Query`:
 
@@ -646,7 +649,8 @@ parameter, a parameter left out, an argument where no value goes or in
 `select` or `order`, a `#{...}` other than `#{#entityName}`, an
 expression that does not compile, a key given twice, brackets or quotes
 left open; and the method itself: `@Query`, `@Procedure`, `@Modifying` or
-`@Lock` beside it, a `Page`, a repository on another store:
+`@Lock` beside it, a `Page` without a `Pageable`, a repository on another
+store, and what [a write](#writes-counts-and-pages) must not do:
 
 ```text
 Sections.named: @PostgrestQuery names :nams, which is no parameter of the method (its parameters: names)
@@ -678,6 +682,256 @@ error, as a `DataAccessException` (see [Errors](#errors)). The build
 reads the migrations when it builds the module: after a change of a
 migration alone, the check runs again with the next change of the
 module's Dart files (or after `dart run build_runner clean`).
+
+### Writes, counts and pages
+
+As Spring Data MongoDB's `@Query(delete = true)`, `count = true`,
+`exists = true` and `@Update`, a `@PostgrestQuery` can delete, count or
+test the rows its filters match, and a `@PostgrestUpdate` beside it
+changes them, each in one request with the same query string:
+
+```dart
+import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';
+
+enum Priority { low, high }
+
+/// How a ticket is packed: kept in a `jsonb` column.
+class Packaging {
+  Packaging({required this.box, this.fragile = false});
+
+  String box;
+  bool fragile;
+}
+
+@Table('tickets')
+class Ticket {
+  Ticket({
+    required this.title,
+    this.owner,
+    this.priority = Priority.low,
+    this.dueAt,
+    this.packaging,
+    this.id,
+  });
+
+  @Id()
+  int? id;
+
+  String title;
+  String? owner;
+  Priority priority;
+  DateTime? dueAt;
+
+  @Json()
+  Packaging? packaging;
+}
+
+/// A change of tickets: every property is written, a null as NULL.
+class TicketChange {
+  TicketChange({this.owner, this.priority});
+
+  final String? owner;
+  final Priority? priority;
+}
+
+/// A change that leaves out what is null.
+@JsonInclude(JsonInclusion.nonNull)
+class TicketEdit {
+  TicketEdit({this.title, this.owner});
+
+  final String? title;
+  final String? owner;
+}
+
+/// One column of the rows a change returns.
+class TicketTitle {
+  TicketTitle(this.title);
+
+  final String title;
+}
+
+@UseStore('supabase')
+abstract interface class Tickets implements ListCrudRepository<Ticket, int> {
+  // DELETE ?owner=eq.<owner>, Prefer: return=minimal.
+  @PostgrestQuery('owner=eq.:owner', delete: true)
+  Future<void> dropOf(String owner);
+
+  // The number of rows deleted (Prefer: count=exact).
+  @PostgrestQuery('owner=eq.:owner&title=eq.:title', delete: true)
+  Future<int> dropTitled(String owner, String title);
+
+  // The rows deleted (Prefer: return=representation); more than one
+  // fails, and nothing is deleted.
+  @PostgrestQuery('owner=eq.:owner', delete: true, maxAffected: 1)
+  Future<List<Ticket>> dropOne(String owner);
+
+  @PostgrestQuery('owner=eq.:owner', count: true)
+  Future<int> countOf(String owner);
+
+  @PostgrestQuery('owner=eq.:owner', exists: true)
+  Future<bool> hasAny(String owner);
+
+  // PATCH ?id=eq.<id> {"owner": <owner>}: a null argument is NULL.
+  @PostgrestUpdate('{"owner": :owner}')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> assign(int id, String? owner);
+
+  // An enum and a date written as save writes them; the rows changed.
+  @PostgrestUpdate('{"priority": :priority, "due_at": :dueAt}')
+  @PostgrestQuery('owner=eq.:owner', maxAffected: 20)
+  Future<int> reschedule(String owner, Priority priority, DateTime dueAt);
+
+  // A @Json column as JSON; the rows as they are after the change.
+  @PostgrestUpdate('{"packaging": :packaging}')
+  @PostgrestQuery('id=eq.:id')
+  Future<List<Ticket>> repack(int id, Packaging packaging);
+
+  // An expression and a JSON value of the text; select reads the rows
+  // changed into a class of yours.
+  @PostgrestUpdate('{"title": :#{#title.trim()}, "owner": null}')
+  @PostgrestQuery('id=eq.:id&select=title')
+  Future<List<TicketTitle>> retitle(int id, String title);
+
+  // A whole object: its properties are the columns.
+  @PostgrestUpdate(':change')
+  @PostgrestQuery('owner=eq.:owner')
+  Future<void> change(String owner, TicketChange change);
+
+  @PostgrestUpdate(':edit')
+  @PostgrestQuery('id=eq.:id')
+  Future<List<Ticket>> edit(int id, TicketEdit edit);
+
+  // The window and the order of the Pageable; the total by count=exact.
+  @PostgrestQuery('owner=eq.:owner')
+  Future<Page<Ticket>> pageOf(String owner, Pageable page);
+
+  // One row more than the window tells whether another follows.
+  @PostgrestQuery('select=title&owner=eq.:owner')
+  Future<Slice<TicketTitle>> titlesOf(String owner, Pageable page);
+}
+
+@Service()
+class Desk {
+  Desk(this.tickets);
+
+  final Tickets tickets;
+
+  Future<void> handOver(String from, String to) async {
+    if (await tickets.hasAny(from)) {
+      await tickets.change(from, TicketChange(owner: to));
+    }
+  }
+
+  Future<Page<Ticket>> firstPage(String owner) => tickets.pageOf(
+    owner,
+    PageRequest.of(0, 20, Sort.by(['dueAt']).descending()),
+  );
+}
+```
+
+- **The result follows the method's type.** A write returns
+  `Future<void>` (`Prefer: return=minimal`), `Future<int>` (the number of
+  rows, from `Content-Range` of `count=exact`) or `Future<List<T>>` (the
+  rows, `return=representation`): the entity, or a class of yours with
+  `select`, the one case where a write has a `select`. `count: true`
+  returns `Future<int>` (a read of no row with `count=exact`),
+  `exists: true` returns `Future<bool>` (a read of at most one id).
+- **A write needs a filter**: one without a filter would change every row
+  of the table, and fails the build. A write takes no `order`, `limit` or
+  `offset`: the REST API leaves them out of a `DELETE` or a `PATCH`
+  (PostgREST 16.5, as Supabase runs it), so "the 100 oldest" would be
+  every row the filters match; the build refuses them.
+- **`maxAffected: n`** sends `Prefer: handling=strict, max-affected=n`:
+  when more rows match, the API rolls the write back and the call throws
+  an `IncorrectUpdateSemanticsDataAccessException`. Only on a write.
+- **The change** is a JSON object of columns and values: a JSON value as
+  it is, `:name`, or `:#{...}`. A value is written as `save` writes its
+  property (an enum by its name, a date in ISO 8601, a `@Json` property as
+  JSON), and always as a JSON value of the body, never as text of the
+  request. Or the change is one parameter, `:change`, an object whose
+  properties are columns of the entity, by name: a null is written as
+  NULL unless `@JsonInclude(JsonInclusion.nonNull)` (on the class or the
+  property) leaves it out; an object that leaves every column out is
+  refused. An object together with single values (`{"owner": :owner,
+  ...:change}`) is not supported: write them in the object.
+- **A `Pageable`** in a read gives the order (the id when it has none,
+  the columns of its properties otherwise), the offset and the limit; a
+  `Page` gets its total from a count of the same filters, a `Slice` reads
+  one row more. `order`, `limit` or `offset` in the text beside it fails
+  the build. `Pageable.unpaged()` reads every row, without a count.
+- **An empty list in a write** (`title=in.(:titles)` with no title) is
+  refused before any request (`InvalidDataAccessApiUsageException`): the
+  filter would match no row. In a read it reads no row.
+- **What a caller passes is data.** An argument or the value of an
+  expression is the operand of its operator, quoted inside a list or a
+  group, escaped in a pattern, a JSON value in a change: a title
+  `x)&id=not.is.null` deletes the row of that title, and no other. Only
+  the annotations' text is SpEL, compiled by the build; a value holding
+  `#{...}` or `${...}` is text.
+- **Row-level security** applies: a write of another user's rows changes
+  none of them (`Future<int>` returns 0).
+
+The build checks each write, all problems in one report: a write without
+a filter, `count`, `exists`, `delete` and `@PostgrestUpdate` together,
+`maxAffected` on a read or below 1, a result its kind cannot give, a
+window in a write or beside a `Pageable`, a `select` with an entity
+result, a column the entity lacks (with the close one), a parameter or a
+property of the change of another type than its column, a change of an
+entity with `@Version` (the change cannot raise the version), of a
+`@MappedCollection`, a delete of an aggregate, and a `@PostgrestUpdate`
+without a `@PostgrestQuery`:
+
+```text
+Tickets.dropAll: @PostgrestQuery: delete needs a filter, and the text has none: it would delete every row of the table. Write the filter of the rows to delete (id=eq.:id)
+Tickets.rename: @PostgrestUpdate sets the column titel, which Ticket has no property for; did you mean 'title'? (its columns: id, title, owner, priority, due_at, packaging)
+Drafts.retitle: @PostgrestUpdate changes Draft, which has @Version (version): the change cannot say version = version + 1, so the optimistic lock would be bypassed. Change it with save, or in a database function called with @Procedure
+```
+
+The store checks the same when the repository is created, for a
+`StoreQueryMethod` written by hand. Under the annotations, the change is
+a part of the method (`parts`) and the `Pageable` is named:
+
+```dart
+import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';
+
+const _assign = StoreQueryMethod(
+  'assign',
+  PostgrestQuery('id=eq.:id'),
+  store: 'supabase',
+  annotationName: 'PostgrestQuery',
+  parameters: ['id', 'owner'],
+  parts: [PostgrestUpdate('{"owner": :owner}')],
+);
+
+const _pageOf = StoreQueryMethod(
+  'pageOf',
+  PostgrestQuery('owner=eq.:owner'),
+  store: 'supabase',
+  annotationName: 'PostgrestQuery',
+  parameters: ['owner', 'page'],
+  shape: QueryShape.page,
+  element: ClassType<Ticket>(),
+  pageable: 'page',
+);
+
+@Component()
+class TicketWriter {
+  TicketWriter(RepositoryFactory factory)
+    : _operations = factory.operations<Ticket, int>(
+        'TicketWriter',
+        annotations: const [UseStore('supabase')],
+        storeQueries: const [_assign, _pageOf],
+      );
+
+  final RepositoryOperations<Ticket, int> _operations;
+
+  Future<void> assign(int id, String? owner) =>
+      _operations.storeQuery<void>(_assign, [id, owner]);
+
+  Future<Page<Ticket>> pageOf(String owner, Pageable page) =>
+      _operations.storeQuery<Page<Ticket>>(_pageOf, [owner, page]);
+}
+```
 
 ### Database functions and changes of rows
 

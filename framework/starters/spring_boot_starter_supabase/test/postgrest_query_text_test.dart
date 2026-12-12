@@ -262,4 +262,78 @@ void main() {
       {'id': 'in.(1,2)', 'tags': 'ov.("a","b")', 'or': '(title.eq."a,b")'},
     );
   });
+
+  group('a @PostgrestUpdate text', () {
+    test('binds its columns: a JSON value as it is, an argument and an '
+        'expression as the column converts them', () {
+      final change = PostgrestUpdateText.parse(
+        '{"done": true, "settings": {"theme": "dark"}, "title": :title, '
+        '"updated_at": :#{#now}}',
+      );
+      expect(
+        change.problemsFor('Notes.m: @PostgrestUpdate', ['title', 'now']),
+        isEmpty,
+      );
+      expect(change.columns, ['done', 'settings', 'title', 'updated_at']);
+      expect(change.names, {'title'});
+      expect(change.expressions, ['#now']);
+      expect(
+        change.bind(
+          {'title': 'Plan'},
+          convert: (column, value) => '$column:$value',
+          expressions: ['noon'],
+        ),
+        {
+          'done': true,
+          'settings': {'theme': 'dark'},
+          'title': 'title:Plan',
+          'updated_at': 'updated_at:noon',
+        },
+      );
+    });
+
+    test('one parameter is the whole object', () {
+      final change = PostgrestUpdateText.parse(':patch');
+      expect(change.object, 'patch');
+      expect(change.columns, isEmpty);
+      expect(change.names, {'patch'});
+    });
+
+    test('the parameters its expressions read are used', () {
+      final change = PostgrestUpdateText.parse('{"title": :#{#p1.trim()}}');
+      expect(change.usedOf(['id', 'title']), {'title'});
+    });
+
+    test('its mistakes, in the words of the build', () {
+      List<String> problems(String text, [List<String> names = const []]) =>
+          PostgrestUpdateText.parse(
+            text,
+          ).problemsFor('Notes.m: @PostgrestUpdate', names);
+      expect(
+        problems('').single,
+        startsWith('Notes.m: @PostgrestUpdate has no text'),
+      );
+      expect(
+        problems(':#{#patch}').single,
+        startsWith('Notes.m: @PostgrestUpdate is one expression'),
+      );
+      expect(
+        problems('done=true').single,
+        contains('is no JSON object and no parameter'),
+      );
+      expect(
+        problems('{}').single,
+        'Notes.m: @PostgrestUpdate sets no column: write {"column": value}',
+      );
+      expect(
+        problems('{"done": true, "done": false}').single,
+        'Notes.m: @PostgrestUpdate sets the column done twice',
+      );
+      expect(
+        problems('{"title": :titel}', ['title']).single,
+        'Notes.m: @PostgrestUpdate names :titel, which is no parameter of '
+        'the method (its parameters: title)',
+      );
+    });
+  });
 }
