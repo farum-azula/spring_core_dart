@@ -17,6 +17,11 @@ const crudMethods = {
   'saveAll',
 };
 
+/// The annotations that say what a repository method does, whatever its
+/// name, without a query text: an implementation of the interface's own
+/// method, a database function, a store's own insert.
+const methodAnnotations = {'override', 'Procedure', 'PostgrestInsert'};
+
 /// Whether [annotation] is a store's own query (`@PostgrestQuery`): the
 /// build knows one by the `@QueryAnnotation` on its class; the editor,
 /// which reads syntax only, by its name, which ends with `Query` and is not
@@ -255,13 +260,13 @@ List<RepositoryClass> repositoriesIn(DartFile file) {
           ),
         );
       }
-      // A query annotation or `@Procedure` says what the method does,
-      // whatever its name.
+      // A query annotation or one of [methodAnnotations] says what the
+      // method does, whatever its name.
       if (annotation == null &&
           storeQuery == null &&
           !crudMethods.contains(member.name.lexeme) &&
           !member.metadata.any(
-            (a) => const {'override', 'Procedure'}.contains(annotationName(a)),
+            (a) => methodAnnotations.contains(annotationName(a)),
           )) {
         derived.add((member, parameters));
       }

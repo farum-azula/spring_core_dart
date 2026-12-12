@@ -131,6 +131,19 @@ void main() {
       );
     });
 
+    test("a store's own write (@PostgrestInsert) says what the method does, "
+        'whatever its name', () {
+      expect(
+        check('''
+  @PostgrestInsert()
+  Future<List<Book>> insertNew(List<Book> books);
+  @PostgrestInsert(onConflict: ['id'], duplicates: Duplicates.merge)
+  Future<void> record(List<Book> books);
+'''),
+        isEmpty,
+      );
+    });
+
     test('the entity comes through a base repository', () {
       expect(
         check(
