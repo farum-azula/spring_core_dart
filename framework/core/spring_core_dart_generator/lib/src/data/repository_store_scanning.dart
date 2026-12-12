@@ -141,6 +141,10 @@ extension _RepositoryStoreScanning on DataScanner {
           '@Procedure cannot return a $shape: a function is not windowed; '
           'return a List, or give the function a limit and an offset as '
           'arguments',
+      noScroll:
+          '@Procedure cannot return a Window: a function is not scrolled; '
+          'return a List, or give the function the keys to continue after '
+          'as arguments',
     );
     if (problems.length > before) {
       return null;
@@ -320,6 +324,10 @@ extension _RepositoryStoreScanning on DataScanner {
         );
       }
     }
+    final positions = [
+      for (final parameter in member.parameters)
+        if (PartTreeParser.isScrollPosition(parameter.type)) parameter,
+    ];
     final (shape, element) = _rowsResult(
       valueType,
       problem,
@@ -330,7 +338,13 @@ extension _RepositoryStoreScanning on DataScanner {
           : (shape) =>
                 '@$name returns a $shape without a Pageable parameter: add '
                 'one, or return a List and give the text its window',
+      noScroll: positions.isNotEmpty
+          ? null
+          : '@$name returns a Window without a ScrollPosition parameter: '
+                'add one (ScrollPosition.keyset() reads the first window), '
+                'or return a List and give the text its window',
     );
+    _checkStoreScroll(name, positions, pageables, shape, valueType, problem);
     // An annotation that inserts takes the aggregates as its one
     // parameter; what they may be is the store's to check.
     final inserted = storeQuery.inserts ? member.parameters : null;
@@ -354,8 +368,57 @@ extension _RepositoryStoreScanning on DataScanner {
       parts: [for (final part in parts) part.annotation],
       partNames: [for (final part in parts) part.name],
       pageable: pageables.firstOrNull,
+      scrollPosition: positions.firstOrNull?.name,
       inserts: inserted?.single.name,
     );
+  }
+
+  // Adds to [problem] what is wrong with the ScrollPosition parameters
+  // ([positions]) of a method of the store's annotation [name]: more than
+  // one, one beside a Pageable, one that is nullable, one for a result
+  // that is no Window.
+  void _checkStoreScroll(
+    String name,
+    List<ProxyParameter> positions,
+    List<String> pageables,
+    ResultShape shape,
+    DartType valueType,
+    void Function(String reason) problem,
+  ) {
+    if (positions.length > 1) {
+      problem(
+        '${positions.length} ScrollPosition parameters '
+        '(${positions.map((p) => p.name).join(', ')}): one says where the '
+        'Window starts; keep one',
+      );
+    }
+    final position = positions.firstOrNull;
+    if (position == null) {
+      return;
+    }
+    if (pageables.isNotEmpty) {
+      problem(
+        "the ScrollPosition '${position.name}' and the Pageable "
+        "'${pageables.first}' both say where the rows start: keep the "
+        'ScrollPosition and return a Window, or keep the Pageable and '
+        'return a Page or a Slice',
+      );
+    }
+    if (position.type.nullabilitySuffix == NullabilitySuffix.question) {
+      problem(
+        "the ScrollPosition parameter '${position.name}' must not be "
+        'nullable: ScrollPosition.keyset() (or ScrollPosition.offset()) '
+        'reads the first window',
+      );
+    }
+    if (shape != ResultShape.window) {
+      problem(
+        "the ScrollPosition parameter '${position.name}' says where a "
+        'Window starts, and @$name returns '
+        '${valueType is VoidType ? 'nothing' : valueType.getDisplayString()}'
+        ': return a Window (a Future of it), or remove the parameter',
+      );
+    }
   }
 
   // The text of [model] when it runs a store's own query whose language
@@ -389,6 +452,8 @@ extension _RepositoryStoreScanning on DataScanner {
           ? 'Pageable'
           : PartTreeParser.isSort(parameter.type)
           ? 'Sort'
+          : PartTreeParser.isScrollPosition(parameter.type)
+          ? 'ScrollPosition'
           : null;
       if (special != null) {
         problem(
@@ -409,6 +474,7 @@ extension _RepositoryStoreScanning on DataScanner {
     required bool isFuture,
     required InterfaceElement entity,
     required String Function(String shape)? noWindow,
+    required String? noScroll,
   }) {
     if (valueType is VoidType) {
       return (ResultShape.single, null);
@@ -425,6 +491,9 @@ extension _RepositoryStoreScanning on DataScanner {
     if ((shape == ResultShape.page || shape == ResultShape.slice) &&
         noWindow != null) {
       problem(noWindow(shape.name));
+    }
+    if (shape == ResultShape.window && noScroll != null) {
+      problem(noScroll);
     }
     if (_unreadable(element, entity) case final reason?) {
       // Such rows have no mapper of their own.
@@ -511,6 +580,15 @@ extension _RepositoryStoreScanning on DataScanner {
         'Distinct or OrderBy in its name, and no Sort or Pageable '
         'parameter (a watch method has them)',
       );
+    }
+    for (final parameter in parameters) {
+      if (PartTreeParser.isScrollPosition(parameter.type)) {
+        problem(
+          "the parameter '${parameter.name}' is a ScrollPosition: a $prefix "
+          'method follows every row of its query; scroll with a find that '
+          'returns a Window',
+        );
+      }
     }
     if (problems.length > before) {
       return null;

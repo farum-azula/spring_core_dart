@@ -1423,12 +1423,12 @@ abstract interface class AuthorRepository
       (
         'Future<List<Book>> getByTitle();',
         'BookRepository.getByTitle: the name needs 1 parameter(s) besides '
-            'Sort and Pageable, but the method declares 0',
+            'Sort, Pageable and ScrollPosition, but the method declares 0',
       ),
       (
         'Future<List<Book>> readByTitle(String a, String b);',
         'BookRepository.readByTitle: the name needs 1 parameter(s) besides '
-            'Sort and Pageable, but the method declares 2',
+            'Sort, Pageable and ScrollPosition, but the method declares 2',
       ),
       (
         'Future<List<Book>> findByYearBetween(int a);',
@@ -1496,7 +1496,8 @@ abstract interface class AuthorRepository
       (
         'Future<List<Book>> findByTitleAndOrigin(String t, Pageable p);',
         'BookRepository.findByTitleAndOrigin: the name needs 2 parameter(s) '
-            'besides Sort and Pageable, but the method declares 1',
+            'besides Sort, Pageable and ScrollPosition, but the method '
+            'declares 1',
       ),
       (
         'Future<List<Book>> findByAndroid(String t, Sort s, Pageable p);',
@@ -1542,8 +1543,8 @@ abstract interface class AuthorRepository
         'Future<String> findByPublished(DateTime p);',
         'BookRepository.findByPublished: a find method must return Book or a '
             'class of yours that takes some of its properties (a DTO '
-            'projection), or a List, Set, Iterable, Stream, Page or Slice of '
-            'one, not String',
+            'projection), or a List, Set, Iterable, Stream, Page, Slice or '
+            'Window of one, not String',
       ),
       (
         'Future<Page<Author>> findByBetween(int p, Pageable a);',
@@ -1735,7 +1736,7 @@ abstract interface class AuthorRepository
       (
         'Stream<RowChange<Book>> changesByYear(int a, int b);',
         'BookRepository.changesByYear: the name needs 1 parameter(s) besides '
-            'Sort and Pageable, but the method declares 2',
+            'Sort, Pageable and ScrollPosition, but the method declares 2',
       ),
       // What the generated class cannot implement.
       (
@@ -3469,6 +3470,327 @@ abstract interface class Shelf implements DataRepository<Book, int> {
         ),
       );
       expect(message, isNot(contains('Shelf')));
+    });
+  });
+
+  group('windows: a ScrollPosition and a Window', () {
+    const supabase =
+        "import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';\n"
+        "import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';\n";
+
+    test('a derived find is a call of window, the position its third '
+        'argument; a projection is windowAs, its keys read by the '
+        'starter', () async {
+      final output = _normalize(
+        await _generate(
+          _bookRepository('''
+  Future<Window<Book>> findFirst10ByYearGreaterThanOrderByYearDesc(
+    int year,
+    ScrollPosition position,
+  );
+  Future<Window<Book>> findByOrigin(
+    String origin,
+    Sort sort,
+    KeysetScrollPosition position,
+  );
+  Future<Window<BookCard>> findTop5ByInStockOrderByYear(
+    bool inStock,
+    ScrollPosition position,
+  );
+  Future<Window<Book>> findFirst3ByOrderByPublished(
+    OffsetScrollPosition position,
+  );
+'''),
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'this.operations.window('
+          '_findFirst10ByYearGreaterThanOrderByYearDesc, [year], position)',
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'this.operations.window(_findByOrigin, [origin], position, '
+          'sort: sort)',
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'this.operations.windowAs<BookCard>(_findTop5ByInStockOrderByYear, '
+          '[inStock], position, projection: const ClassType<BookCard>())',
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'this.operations.window(_findFirst3ByOrderByPublished, const [], '
+          'position)',
+        ),
+      );
+    });
+
+    test('a @PostgrestQuery that returns a Window passes its position by '
+        'name, and the text leaves it out', () async {
+      final output = _normalize(
+        await _generate(header: supabase, '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @PostgrestQuery('origin=eq.:origin&order=year.desc&limit=:size')
+  Future<Window<Book>> feed(String origin, int size, ScrollPosition position);
+}
+'''),
+      );
+      expect(
+        output,
+        _has(
+          "parameters: [r'origin', r'size', r'position'], "
+          'shape: QueryShape.window, element: ClassType<Book>(), '
+          "scrollPosition: r'position'",
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'this.operations.storeQuery<Window<Book>>(_feed, '
+          '[origin, size, position]);',
+        ),
+      );
+    });
+
+    // Every misuse of a derived find, a @Query and a @Procedure, a line
+    // each in the one report of `BookRepository`.
+    final problems = <(String, String)>[
+      (
+        'Future<Window<Book>> findFirst10ByOrderByYear();',
+        'BookRepository.findFirst10ByOrderByYear: a method returning a '
+            'Window needs a ScrollPosition parameter, where the window '
+            'starts (ScrollPosition.keyset() reads the first one); to page '
+            'by number return a Page or a Slice with a Pageable',
+      ),
+      (
+        'Future<List<Book>> findByYearOrderById(int y, ScrollPosition p);',
+        "BookRepository.findByYearOrderById: the ScrollPosition parameter 'p' "
+            'says where a Window starts, and the method returns List<Book>: '
+            'return Window<Book> (a Future of it), or '
+            'remove the parameter',
+      ),
+      (
+        'Future<Window<Book>> findFirst10ByYear(int y, ScrollPosition p);',
+        'BookRepository.findFirst10ByYear: a Window needs an order: a keyset '
+            'position continues after the sort keys of the last row, and an '
+            'offset one needs the same order every time; add OrderBy to the '
+            'name (OrderByCreatedAtDesc, or OrderById for the order of the '
+            'ids) or a Sort parameter',
+      ),
+      (
+        'Future<Window<Book>> findFirst10ByYearOrderByPublishedDesc(\n'
+            '    int y, ScrollPosition p);',
+        'BookRepository.findFirst10ByYearOrderByPublishedDesc: keyset '
+            'scrolling needs sort keys that are never null, and '
+            "'published' is DateTime?: a null has no place to continue "
+            'after. Order by a property that cannot be null, or take an '
+            "OffsetScrollPosition ('p')",
+      ),
+      (
+        'Future<Window<Book>> findByIsbnOrderById(\n'
+            '    String i, ScrollPosition p, Pageable page);',
+        "BookRepository.findByIsbnOrderById: the ScrollPosition 'p' and the "
+            "Pageable 'page' both say where the rows start: keep the "
+            'ScrollPosition and return a Window, or keep the Pageable and '
+            'return a Page or a Slice',
+      ),
+      (
+        'Future<Window<Book>> findByTitleOrderById(\n'
+            '    String t, ScrollPosition? p);',
+        "BookRepository.findByTitleOrderById: the ScrollPosition parameter 'p' "
+            'must not be nullable: ScrollPosition.keyset() (or '
+            'ScrollPosition.offset()) reads the first window',
+      ),
+      (
+        'Future<Window<Book>> findByAddressOrderById(\n'
+            '    String a, ScrollPosition p, ScrollPosition q);',
+        'BookRepository.findByAddressOrderById: it has more than one '
+            'ScrollPosition parameter: one says where the Window starts; '
+            'keep one',
+      ),
+      (
+        'Future<int> countByYear(int y, ScrollPosition p);',
+        "BookRepository.countByYear: a ScrollPosition ('p') says where the "
+            'Window of a find method starts, and count reads every row its '
+            'conditions match: remove it',
+      ),
+      (
+        'Future<bool> existsByYear(int y, ScrollPosition p);',
+        "BookRepository.existsByYear: a ScrollPosition ('p') says where the "
+            'Window of a find method starts, and exists reads every row its '
+            'conditions match: remove it',
+      ),
+      (
+        'Future<void> deleteByYear(int y, ScrollPosition p);',
+        "BookRepository.deleteByYear: a ScrollPosition ('p') says where the "
+            'Window of a find method starts, and delete reads every row its '
+            'conditions match: remove it',
+      ),
+      (
+        "@Query('select * from books where year > :y')\n"
+            '  Future<Window<Book>> after(int y, ScrollPosition p);',
+        'BookRepository.after: ',
+      ),
+      (
+        "@Query('select * from books where year > :y')\n"
+            '  Future<List<Book>> since(int y, ScrollPosition p);',
+        "BookRepository.since: the parameter 'p' is a ScrollPosition: a "
+            '@Query is not scrolled; scroll with a derived query that '
+            'returns a Window '
+            '(findFirst20ByOrderByCreatedAtDesc(ScrollPosition position)), or '
+            'page the @Query with a Pageable',
+      ),
+    ];
+
+    late String message;
+
+    setUpAll(() async {
+      message = await _errors(
+        _bookRepository(
+          [for (final (source, _) in problems) source].join('\n'),
+        ),
+      );
+    });
+
+    test('several misuses are one report, a line each', () {
+      expect(message, contains('Invalid repository BookRepository:\n  - '));
+      expect('Invalid repository'.allMatches(message), hasLength(1));
+    });
+
+    for (final (source, line) in problems) {
+      test(source, () {
+        expect(message, contains('\n  - $line'));
+      });
+    }
+
+    test('a @Query cannot return a Window', () {
+      expect(
+        message,
+        contains(
+          'a @Query cannot return a Window: scroll with a derived query '
+          '(findFirst20ByOrderByCreatedAtDesc(ScrollPosition position)), or '
+          'return a Slice with a Pageable',
+        ),
+      );
+    });
+
+    test('an OffsetScrollPosition may order by a nullable property, a Sort '
+        'parameter gives the order', () async {
+      final output = await _generate(
+        _bookRepository('''
+  Future<Window<Book>> findFirst3ByOrderByNotes(OffsetScrollPosition p);
+  Future<Window<Book>> findByYear(int y, Sort sort, ScrollPosition p);
+'''),
+      );
+      expect(output, contains('findFirst3ByOrderByNotes'));
+    });
+
+    test('a store query: a Window without a position, a position beside a '
+        'Pageable or for a List, nullable, an offset in the text, no order, '
+        'a nullable order column, a count, all in one report', () async {
+      final message = await _errors(header: supabase, '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @PostgrestQuery('order=year.desc&limit=10')
+  Future<Window<Book>> unplaced();
+
+  @PostgrestQuery('order=year.desc&limit=10')
+  Future<Window<Book>> paged(ScrollPosition p, Pageable page);
+
+  @PostgrestQuery('order=year.desc&limit=10')
+  Future<List<Book>> listed(ScrollPosition p);
+
+  @PostgrestQuery('order=year.desc&limit=10')
+  Future<Window<Book>> nullable(ScrollPosition? p);
+
+  @PostgrestQuery('order=year.desc&limit=10&offset=20')
+  Future<Window<Book>> offset(ScrollPosition p);
+
+  @PostgrestQuery('year=gt.2000&limit=10')
+  Future<Window<Book>> unordered(ScrollPosition p);
+
+  @PostgrestQuery('order=published.desc&limit=10')
+  Future<Window<Book>> publishedFirst(ScrollPosition p);
+
+  @PostgrestQuery('order=published.desc&limit=10')
+  Future<Window<Book>> publishedByOffset(OffsetScrollPosition p);
+
+  @PostgrestQuery('year=gt.2000', count: true)
+  Future<int> counted(ScrollPosition p);
+}
+''');
+      expect('Invalid repository'.allMatches(message), hasLength(1));
+      void has(String line) =>
+          expect(message, contains('\n  - $line'), reason: line);
+      has(
+        'Catalog.unplaced: @PostgrestQuery returns a Window without a '
+        'ScrollPosition parameter: add one (ScrollPosition.keyset() reads '
+        'the first window), or return a List and give the text its window',
+      );
+      has(
+        "Catalog.paged: the ScrollPosition 'p' and the Pageable 'page' both "
+        'say where the rows start',
+      );
+      has(
+        "Catalog.listed: the ScrollPosition parameter 'p' says where a Window "
+        'starts, and @PostgrestQuery returns List<Book>: return a Window '
+        '(a Future of it), or remove the parameter',
+      );
+      has(
+        "Catalog.nullable: the ScrollPosition parameter 'p' must not be "
+        'nullable',
+      );
+      has(
+        'Catalog.offset: @PostgrestQuery has offset beside the ScrollPosition '
+        "parameter 'p', which says where the window starts: remove "
+        'offset from the text',
+      );
+      has(
+        'Catalog.unordered: @PostgrestQuery returns a Window and has no '
+        'order: a keyset position continues after the sort keys of the '
+        'last row, and an offset one needs the same order every time. '
+        'Add order= to the text (order=created_at.desc, or order=id for '
+        'the order of the ids)',
+      );
+      has(
+        'Catalog.publishedFirst: @PostgrestQuery: keyset scrolling needs '
+        "sort keys that are never null, and published ('published') is "
+        'DateTime?: a null has no place to continue after. Order by a '
+        'column that cannot be null, or take an OffsetScrollPosition '
+        "('p')",
+      );
+      has(
+        "Catalog.counted: the ScrollPosition parameter 'p' says where a "
+        'Window starts, and @PostgrestQuery returns int',
+      );
+      expect(message, isNot(contains('publishedByOffset')));
+    });
+
+    test('a @Procedure cannot return a Window', () async {
+      final message = await _errors(header: supabase, '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @Procedure('recent_books')
+  Future<Window<Book>> recent(ScrollPosition p);
+}
+''');
+      expect(
+        message,
+        contains(
+          'Catalog.recent: @Procedure cannot return a Window: a function is '
+          'not scrolled; return a List, or give the function the keys to '
+          'continue after as arguments',
+        ),
+      );
     });
   });
 }

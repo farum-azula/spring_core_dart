@@ -363,6 +363,8 @@ extension _RepositoryEmitter on DataEmitter {
                   ]),
                 if (method.pageable case final pageable?)
                   'pageable': emission.string(pageable),
+                if (method.scrollPosition case final position?)
+                  'scrollPosition': emission.string(position),
                 if (method.inserts case final inserts?)
                   'inserts': emission.string(inserts),
               },
@@ -447,7 +449,7 @@ extension _RepositoryEmitter on DataEmitter {
   }
 
   // `this.operations.list(_x, [args], sort: s)`; a page or slice takes its
-  // `Pageable` as the third argument.
+  // `Pageable` as the third argument, a window its `ScrollPosition`.
   Expression _derivedCall(
     DerivedMethodModel method,
     Expression operations,
@@ -456,6 +458,7 @@ extension _RepositoryEmitter on DataEmitter {
     final paged =
         method.operation == DerivedOperation.page ||
         method.operation == DerivedOperation.slice;
+    final position = method.scrollPosition;
     final projection = method.projection;
     // A DTO projection: `listAs<Card>(…, projection: const ClassType<Card>())`.
     return operations
@@ -469,6 +472,7 @@ extension _RepositoryEmitter on DataEmitter {
             refer(_staticName(method)),
             _argumentList(method.arguments),
             if (paged) refer(method.pageable!),
+            if (position != null) refer(position),
           ],
           {
             if (projection != null)

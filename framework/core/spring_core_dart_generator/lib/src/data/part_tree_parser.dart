@@ -1,4 +1,5 @@
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree.dart';
@@ -17,6 +18,13 @@ const _pageRequest = TypeChecker.fromUrl(
 );
 const _page = TypeChecker.fromUrl('$_repositoryUrl/page.dart#Page');
 const _slice = TypeChecker.fromUrl('$_repositoryUrl/page.dart#Slice');
+const _window = TypeChecker.fromUrl('$_repositoryUrl/scroll.dart#Window');
+const _scrollPosition = TypeChecker.fromUrl(
+  '$_repositoryUrl/scroll.dart#ScrollPosition',
+);
+const _offsetScrollPosition = TypeChecker.fromUrl(
+  '$_repositoryUrl/scroll.dart#OffsetScrollPosition',
+);
 
 /// A property the data layer stores for an entity: a field of the class
 /// that is not `@Transient`.
@@ -187,6 +195,22 @@ final class PartTreeParser {
   /// Whether a parameter of [type] is a `Sort`, which orders the result.
   static bool isSort(DartType type) => _sort.isExactlyType(type);
 
+  /// Whether a parameter of [type] is a `ScrollPosition` (or one of its
+  /// kinds), where the `Window` a find returns starts.
+  static bool isScrollPosition(DartType type) =>
+      _scrollPosition.isAssignableFromType(type);
+
+  /// Whether a parameter of [type] is an `OffsetScrollPosition`: a
+  /// position by index, which needs no sort keys that are never null.
+  static bool isOffsetScrollPosition(DartType type) =>
+      _offsetScrollPosition.isExactlyType(type);
+
+  /// Whether a parameter of [type] is one of the parameters a query
+  /// method takes besides the arguments of its conditions: a `Pageable`,
+  /// a `Sort` or a `ScrollPosition`.
+  static bool isSpecial(DartType type) =>
+      isPageable(type) || isSort(type) || isScrollPosition(type);
+
   /// The shape a result of [type] has: the type inside the `Future` of a
   /// find method, or the `Stream` itself.
   static ResultShape shapeOf(DartType type) =>
@@ -228,7 +252,11 @@ final class PartTreeParser {
   ///   `Slice` of it, which need a `Pageable` parameter. `Stream` is not
   ///   wrapped in a `Future`. In place of the entity, a class of the
   ///   application ([isProjection]): a DTO projection, whose properties
-  ///   the caller checks against the entity's.
+  ///   the caller checks against the entity's;
+  /// * a `Window` of the entity (or of a projection) exactly when the
+  ///   method takes a `ScrollPosition`, never beside a `Pageable`, in an
+  ///   order (the name's `OrderBy` or a `Sort` parameter) whose keys are
+  ///   never null unless the parameter is an `OffsetScrollPosition`.
   void validate(
     PartTreeModel tree,
     QueryEntity entity,
@@ -240,6 +268,7 @@ final class PartTreeParser {
     final kind = tree.subject.kind;
     QueryParameter? pageable;
     QueryParameter? sort;
+    QueryParameter? position;
     final queryParameters = <QueryParameter>[];
     for (final parameter in parameters) {
       if (isPageable(parameter.type)) {
@@ -252,6 +281,14 @@ final class PartTreeParser {
           throw QueryProblem('it has more than one Sort parameter');
         }
         sort = parameter;
+      } else if (isScrollPosition(parameter.type)) {
+        if (position != null) {
+          throw QueryProblem(
+            'it has more than one ScrollPosition parameter: one says where '
+            'the Window starts; keep one',
+          );
+        }
+        position = parameter;
       } else {
         queryParameters.add(parameter);
       }
@@ -262,17 +299,33 @@ final class PartTreeParser {
         'instead',
       );
     }
+    if (position != null && pageable != null) {
+      throw QueryProblem(
+        "the ScrollPosition '${position.name}' and the Pageable "
+        "'${pageable.name}' both say where the rows start: keep the "
+        'ScrollPosition and return a Window, or keep the Pageable and '
+        'return a Page or a Slice',
+      );
+    }
     if ((pageable ?? sort) != null && kind != SubjectKind.find) {
       throw QueryProblem(
         'a Sort or Pageable parameter is only allowed on a find method, '
         'not on ${kind.name}',
       );
     }
+    if (position != null && kind != SubjectKind.find) {
+      throw QueryProblem(
+        "a ScrollPosition ('${position.name}') says where the Window of a "
+        'find method starts, and ${kind.name} reads every row its '
+        'conditions match: remove it',
+      );
+    }
 
     if (queryParameters.length != tree.parameterCount) {
       throw QueryProblem(
-        'the name needs ${tree.parameterCount} parameter(s) besides Sort '
-        'and Pageable, but the method declares ${queryParameters.length}',
+        'the name needs ${tree.parameterCount} parameter(s) besides Sort, '
+        'Pageable and ScrollPosition, but the method declares '
+        '${queryParameters.length}',
       );
     }
     var index = 0;
@@ -297,6 +350,71 @@ final class PartTreeParser {
         isFuture: isFuture,
         hasPageable: pageable != null,
       );
+      if (kind == SubjectKind.find) {
+        _validateScroll(tree, entity, returnType, position, sort);
+      }
+    }
+  }
+
+  // A find returns a Window exactly when it takes a ScrollPosition, in an
+  // order the build knows of (the name's OrderBy, or a Sort parameter),
+  // whose keys are never null when the position may be a keyset one.
+  void _validateScroll(
+    PartTreeModel tree,
+    QueryEntity entity,
+    DartType returnType,
+    QueryParameter? position,
+    QueryParameter? sort,
+  ) {
+    final window = wrapped(returnType)?.$1 == ResultShape.window;
+    if (window && position == null) {
+      throw QueryProblem(
+        'a method returning a Window needs a ScrollPosition parameter, '
+        'where the window starts (ScrollPosition.keyset() reads the first '
+        'one); to page by number return a Page or a Slice with a Pageable',
+      );
+    }
+    if (position == null) {
+      return;
+    }
+    if (!window) {
+      throw QueryProblem(
+        "the ScrollPosition parameter '${position.name}' says where a "
+        'Window starts, and the method returns ${_show(returnType)}: return '
+        'Window<${entity.name}> (a Future of it), or remove the parameter',
+      );
+    }
+    if (position.type.nullabilitySuffix == NullabilitySuffix.question) {
+      throw QueryProblem(
+        "the ScrollPosition parameter '${position.name}' must not be "
+        'nullable: ScrollPosition.keyset() (or ScrollPosition.offset()) '
+        'reads the first window',
+      );
+    }
+    if (tree.sort.isEmpty && sort == null) {
+      throw QueryProblem(
+        'a Window needs an order: a keyset position continues after the '
+        'sort keys of the last row, and an offset one needs the same order '
+        'every time; add OrderBy to the name (OrderByCreatedAtDesc, or '
+        'OrderById for the order of the ids) or a Sort parameter',
+      );
+    }
+    if (isOffsetScrollPosition(position.type)) {
+      return;
+    }
+    for (final order in tree.sort) {
+      final property = entity.property(order.property);
+      if (property != null &&
+          !property.isId &&
+          property.type.nullabilitySuffix == NullabilitySuffix.question) {
+        throw QueryProblem(
+          'keyset scrolling needs sort keys that are never null, and '
+          "'${property.name}' is ${_show(property.type)}: a null has no "
+          'place to continue after. Order by a property that cannot be '
+          "null, or take an OffsetScrollPosition ('${position.name}')",
+          property: property.name,
+        );
+      }
     }
   }
 
@@ -414,7 +532,7 @@ final class PartTreeParser {
           throw QueryProblem(
             'a find method must return $entityName or a class of yours '
             'that takes some of its properties (a DTO projection), or a '
-            'List, Set, Iterable, Stream, Page or Slice of one, not '
+            'List, Set, Iterable, Stream, Page, Slice or Window of one, not '
             '${_show(returnType)}',
           );
         }
@@ -433,7 +551,8 @@ final class PartTreeParser {
               ResultShape.stream ||
               ResultShape.page ||
               ResultShape.slice ||
-              ResultShape.single:
+              ResultShape.single ||
+              ResultShape.window:
         }
     }
   }
@@ -469,6 +588,9 @@ final class PartTreeParser {
     }
     if (_slice.isAssignableFromType(type)) {
       return (ResultShape.slice, element);
+    }
+    if (_window.isAssignableFromType(type)) {
+      return (ResultShape.window, element);
     }
     if (_isSubtype(type, (t) => t.isDartAsyncStream)) {
       return (ResultShape.stream, element);

@@ -39,6 +39,11 @@ const _slice = TypeChecker.fromUrl(
   'package:spring_boot_starter_data/src/repository/page.dart#Slice',
 );
 
+// `Window<T>`: what a scrolled find returns.
+const _window = TypeChecker.fromUrl(
+  'package:spring_boot_starter_data/src/repository/scroll.dart#Window',
+);
+
 extension _EntityScanning on DataScanner {
   /// The `@Query` methods of [repository] and of its supertypes, each with
   /// its annotation; a method overridden further down is read once.
@@ -73,10 +78,11 @@ extension _EntityScanning on DataScanner {
 
   /// The classes a `@Query` method of [repository] turns rows into (a DTO
   /// projection): the class its return type holds, as in
-  /// `Future<List<BookCard>>`, `Stream<BookCard>`, `Future<Page<BookCard>>`
-  /// or `Future<BookCard?>`. Not an entity, not an `AggregateReference`, not
-  /// a class of the SDK (a column: `Future<int>`, `Future<String>`), and
-  /// not one a `rowMapper` or `resultSetExtractor` builds.
+  /// `Future<List<BookCard>>`, `Stream<BookCard>`, `Future<Page<BookCard>>`,
+  /// `Future<Window<BookCard>>` or `Future<BookCard?>`. Not an entity, not
+  /// an `AggregateReference`, not a class of the SDK (a column:
+  /// `Future<int>`, `Future<String>`), and not one a `rowMapper` or
+  /// `resultSetExtractor` builds.
   Iterable<ClassElement> projectionsOf(ClassElement repository) sync* {
     for (final (method, query) in _queryMethods(repository)) {
       if (_mapsItself(ConstantReader(query))) {
@@ -109,7 +115,8 @@ extension _EntityScanning on DataScanner {
             type.isDartCoreList ||
             type.isDartCoreSet ||
             type.isDartCoreIterable ||
-            _slice.isAssignableFromType(type))) {
+            _slice.isAssignableFromType(type) ||
+            _window.isAssignableFromType(type))) {
       type = type.typeArguments.single;
     }
     return switch (type) {

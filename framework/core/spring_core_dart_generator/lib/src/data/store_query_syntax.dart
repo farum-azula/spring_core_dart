@@ -78,8 +78,13 @@ final class StoreQueryMethodSource {
     required this.pageable,
     required this.entity,
     required this.customNaming,
+    this.scrollPosition,
     this.inserts,
   });
+
+  /// The parameter that is a `ScrollPosition`, where the `Window` the
+  /// method returns starts; null for none.
+  final String? scrollPosition;
 
   /// The parameter whose aggregates the method inserts (its annotation is
   /// marked `@QueryAnnotation(inserts: true)`); null for a query of rows.

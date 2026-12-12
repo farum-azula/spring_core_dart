@@ -23,6 +23,10 @@ enum ResultShape {
 
   /// The entity itself: one result.
   single,
+
+  /// `Window`: the results after a `ScrollPosition`, and whether more
+  /// follow.
+  window,
 }
 
 /// What a query method does with the rows its predicate matches.

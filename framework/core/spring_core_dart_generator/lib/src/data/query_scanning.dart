@@ -119,6 +119,13 @@ extension _QueryScanning on DataScanner {
           problem('more than one Sort parameter');
         }
         sort = index;
+      } else if (PartTreeParser.isScrollPosition(parameter.type)) {
+        problem(
+          "the parameter '${parameter.name}' is a ScrollPosition: a @Query "
+          'is not scrolled; scroll with a derived query that returns a '
+          'Window (findFirst20ByOrderByCreatedAtDesc(ScrollPosition '
+          'position)), or page the @Query with a Pageable',
+        );
       } else {
         names.add(parameter.name);
       }
@@ -167,6 +174,13 @@ extension _QueryScanning on DataScanner {
           pageable == null) {
         problem(
           'a ${shape.name} needs a Pageable parameter (the window to read)',
+        );
+      }
+      if (shape == ResultShape.window) {
+        problem(
+          'a @Query cannot return a Window: scroll with a derived query '
+          '(findFirst20ByOrderByCreatedAtDesc(ScrollPosition position)), or '
+          'return a Slice with a Pageable',
         );
       }
       if (hasExtractor) {
@@ -434,6 +448,7 @@ extension _QueryScanning on DataScanner {
             (name: parameter.name, type: parameter.type),
         ],
         pageable: model.pageable,
+        scrollPosition: model.scrollPosition,
         inserts: model.inserts,
         entity: _queryEntity(entityElement),
         customNaming: module.beans.any(

@@ -189,6 +189,9 @@ final class _Read extends _Kind {
   @override
   void check(_MethodCheck check, void Function(String) problem) {
     check.noMaxAffected('reads', problem);
+    if (check.method.scrollPosition case final position?) {
+      _checkScroll(check, position, problem);
+    }
     final pageable = check.method.pageable;
     if (pageable == null) {
       return;
@@ -198,6 +201,62 @@ final class _Read extends _Kind {
         "${check.at} has $key beside the Pageable parameter '$pageable', "
         'which gives the order and the window: remove $key from the text, '
         'or the Pageable',
+      );
+    }
+  }
+
+  // A window: the text's order is the scroll's, its limit the size of a
+  // window; where it starts is the position's.
+  void _checkScroll(
+    _MethodCheck check,
+    String position,
+    void Function(String) problem,
+  ) {
+    final keys = check.source.keys;
+    if (keys.contains('offset')) {
+      problem(
+        '${check.at} has offset beside the ScrollPosition parameter '
+        "'$position', which says where the window starts: remove offset "
+        'from the text',
+      );
+    }
+    if (!keys.contains('order')) {
+      problem(
+        '${check.at} returns a Window and has no order: a keyset position '
+        'continues after the sort keys of the last row, and an offset one '
+        'needs the same order every time. Add order= to the text '
+        '(order=created_at.desc, or order=id for the order of the ids)',
+      );
+      return;
+    }
+    final type = check.method.parameters
+        .where((parameter) => parameter.name == position)
+        .firstOrNull
+        ?.type;
+    if (type == null || PartTreeParser.isOffsetScrollPosition(type)) {
+      return;
+    }
+    final method = check.method;
+    for (final column in check.source.columns) {
+      if (column.use != PostgrestColumnUse.ordered || column.path.isNotEmpty) {
+        continue;
+      }
+      final property = method.entity.properties
+          .where(
+            (p) => !p.isMappedCollection && method.columnOf(p) == column.name,
+          )
+          .firstOrNull;
+      if (property == null ||
+          property.isId ||
+          property.type.nullabilitySuffix != NullabilitySuffix.question) {
+        continue;
+      }
+      problem(
+        '${check.at}: keyset scrolling needs sort keys that are never null, '
+        "and ${column.name} ('${property.name}') is "
+        '${property.type.getDisplayString()}: a null has no place to '
+        'continue after. Order by a column that cannot be null, or take an '
+        "OffsetScrollPosition ('$position')",
       );
     }
   }

@@ -613,6 +613,9 @@ extension _RepositoryScanning on DataScanner {
     final sort = parameters
         .where((p) => PartTreeParser.isSort(p.type))
         .firstOrNull;
+    final position = parameters
+        .where((p) => PartTreeParser.isScrollPosition(p.type))
+        .firstOrNull;
     final operation = switch (kind) {
       SubjectKind.count => DerivedOperation.countBy,
       SubjectKind.exists => DerivedOperation.existsBy,
@@ -626,6 +629,7 @@ extension _RepositoryScanning on DataScanner {
         ResultShape.page => DerivedOperation.page,
         ResultShape.slice => DerivedOperation.slice,
         ResultShape.stream => DerivedOperation.stream,
+        ResultShape.window => DerivedOperation.window,
         ResultShape.single =>
           valueType.nullabilitySuffix == NullabilitySuffix.question
               ? DerivedOperation.one
@@ -668,12 +672,11 @@ extension _RepositoryScanning on DataScanner {
       operation: operation,
       arguments: [
         for (final parameter in parameters)
-          if (!PartTreeParser.isPageable(parameter.type) &&
-              !PartTreeParser.isSort(parameter.type))
-            parameter.name,
+          if (!PartTreeParser.isSpecial(parameter.type)) parameter.name,
       ],
       sort: sort?.name,
       pageable: pageable?.name,
+      scrollPosition: position?.name,
       lock: lock,
       projection: projection,
     );

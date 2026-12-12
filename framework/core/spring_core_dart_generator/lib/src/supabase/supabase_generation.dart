@@ -164,9 +164,7 @@ final class SupabaseGeneration extends PackageGeneration {
       // own words: no argument of the texts, so not one they leave out.
       final parameters = [
         for (final parameter in method.formalParameters)
-          if (!PartTreeParser.isPageable(parameter.type) &&
-              !PartTreeParser.isSort(parameter.type))
-            ?parameter.name,
+          if (!PartTreeParser.isSpecial(parameter.type)) ?parameter.name,
       ];
       final where = '${element.displayName}.${method.displayName}';
       final problems = [
