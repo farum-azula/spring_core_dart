@@ -377,4 +377,301 @@ void scrollScenarios(PostsRun run) {
       );
     });
   });
+
+  // ------------------------------------------- a Window by a Pageable
+
+  test('a Window by a Pageable: at the offset of the page, of its size, in '
+      'its order, as Spring Data reads it; the pages walked to the end are '
+      'the table in its order', () {
+    return run((posts) async {
+      final saved = await posts.saveAll(seedPosts());
+      final ann = [
+        for (final post in saved)
+          if (post.author == 'ann') post,
+      ];
+      final ordered = orderedTitles(ann, _newestFirst);
+      const sort = Sort([SortOrder.desc('createdAt'), SortOrder.asc('id')]);
+      final page = PageRequest.of(1, 2, sort);
+      final window = await posts.findByAuthor('ann', page);
+      expect([for (final post in window) post.title], ordered.sublist(2, 4));
+      expect(window.hasNext, isTrue);
+      expect(window.positionAt(0), ScrollPosition.offset(2));
+      expect(window.positionAt(1), ScrollPosition.offset(3));
+      // The last position is where the next page starts.
+      expect(window.positionAt(1), page.next().toScrollPosition());
+      final titles = <String>[];
+      Pageable next = PageRequest.of(0, 2, sort);
+      while (true) {
+        final each = await posts.findByAuthor('ann', next);
+        titles.addAll([for (final post in each) post.title]);
+        if (!each.hasNext) {
+          break;
+        }
+        next = next.next();
+      }
+      expect(titles, ordered);
+      final past = await posts.findByAuthor('ann', PageRequest.of(5, 2, sort));
+      expect(past.isEmpty, isTrue);
+      expect(past.hasNext, isFalse);
+    });
+  });
+
+  test('a Window by a Pageable as a projection', () {
+    return run((posts) async {
+      final saved = await posts.saveAll(seedPosts());
+      final low = [
+        for (final post in saved)
+          if (post.score < 2) post,
+      ];
+      final ordered = orderedTitles(low, _newestFirst);
+      const sort = Sort([SortOrder.desc('createdAt'), SortOrder.asc('id')]);
+      final window = await posts.findByScoreLessThan(
+        2,
+        PageRequest.of(1, 3, sort),
+      );
+      expect([for (final card in window) card.title], ordered.sublist(3, 6));
+      expect(window.positionAt(2), ScrollPosition.offset(5));
+      expect(window.hasNext, isTrue);
+    });
+  });
+
+  test('First/Top beside a Pageable: the windows of the pages reach no '
+      'further than the name allows', () {
+    return run((posts) async {
+      final saved = await posts.saveAll(seedPosts());
+      final ordered = orderedTitles(saved, _newestFirst);
+      final sizes = <int>[];
+      final titles = <String>[];
+      Pageable page = PageRequest.of(0, 2);
+      while (true) {
+        final window = await posts.findTop5ByOrderByCreatedAtDesc(page);
+        sizes.add(window.size);
+        titles.addAll([for (final post in window) post.title]);
+        if (!window.hasNext) {
+          break;
+        }
+        page = page.next();
+      }
+      expect(sizes, [2, 2, 1]);
+      expect(titles, ordered.take(5));
+      final past = await posts.findTop5ByOrderByCreatedAtDesc(
+        PageRequest.of(3, 2),
+      );
+      expect(past.isEmpty, isTrue);
+      expect(past.hasNext, isFalse);
+    });
+  });
+
+  test('a ScrollPosition beside a Pageable: the position says where, the '
+      'page how many and in what order', () {
+    return run((posts) async {
+      final saved = await posts.saveAll(seedPosts());
+      final byId = [for (final post in saved) post.title];
+      final keyset = <String>[];
+      ScrollPosition position = ScrollPosition.keyset();
+      while (true) {
+        final window = await posts.findByTitleStartingWithOrderById(
+          'post',
+          position,
+          PageRequest.of(7, 4),
+        );
+        expect(window.size, lessThanOrEqualTo(4));
+        keyset.addAll([for (final post in window) post.title]);
+        if (!window.hasNext) {
+          break;
+        }
+        position = window.positionAt(window.size - 1);
+      }
+      expect(keyset, byId);
+      final fromThree = await posts.findByTitleStartingWithOrderById(
+        'post',
+        ScrollPosition.offset(2),
+        PageRequest.of(0, 3),
+      );
+      expect([for (final post in fromThree) post.title], byId.sublist(3, 6));
+      final rest = await posts.findByTitleStartingWithOrderById(
+        'post',
+        ScrollPosition.offset(7),
+        const Pageable.unpaged(),
+      );
+      expect([for (final post in rest) post.title], byId.sublist(8));
+      expect(rest.hasNext, isFalse);
+    });
+  });
+
+  test('an unpaged Pageable has no offset to read a Window at', () {
+    return run((posts) async {
+      await posts.saveAll(seedPosts());
+      await expectLater(
+        posts.findByAuthor('ann', const Pageable.unpaged()),
+        throwsA(
+          isA<InvalidDataAccessApiUsageException>().having(
+            (error) => error.message,
+            'message',
+            contains('an unpaged Pageable has no offset to read a Window at'),
+          ),
+        ),
+      );
+    });
+  });
+
+  // --------------------------------------------------------------- Limit
+
+  test('a Limit: the first rows of a list, in the order of the name or of '
+      'a Sort; unlimited, or null, reads them all', () {
+    return run((posts) async {
+      final saved = await posts.saveAll(seedPosts());
+      final ann = [
+        for (final post in saved)
+          if (post.author == 'ann') post,
+      ];
+      final newest = orderedTitles(ann, _newestFirst);
+      List<String> titles(List<Post> found) => [
+        for (final post in found) post.title,
+      ];
+      expect(
+        titles(
+          await posts.findByAuthorOrderByCreatedAtDesc(
+            'ann',
+            const Limit.of(2),
+          ),
+        ),
+        newest.take(2),
+      );
+      expect(
+        titles(
+          await posts.findByAuthorOrderByCreatedAtDesc(
+            'ann',
+            const Limit.unlimited(),
+          ),
+        ),
+        newest,
+      );
+      expect(
+        titles(await posts.findByAuthorOrderByCreatedAtDesc('ann', null)),
+        newest,
+      );
+      expect(
+        await posts.findByAuthorOrderByCreatedAtDesc('ann', const Limit.of(0)),
+        isEmpty,
+      );
+      final scored = [
+        for (final post in saved)
+          if (post.score >= 1) post,
+      ];
+      expect(
+        titles(
+          await posts.findByScoreGreaterThanEqual(
+            1,
+            const Sort([SortOrder.desc('createdAt'), SortOrder.asc('id')]),
+            const Limit.of(3),
+          ),
+        ),
+        orderedTitles(scored, _newestFirst).take(3),
+      );
+    });
+  });
+
+  test('a negative Limit is refused', () {
+    return run((posts) async {
+      await expectLater(
+        posts.findByAuthorOrderByCreatedAtDesc('ann', const Limit.of(-1)),
+        throwsA(
+          isA<InvalidDataAccessApiUsageException>().having(
+            (error) => error.message,
+            'message',
+            contains('a Limit of -1 results: a limit is zero or more'),
+          ),
+        ),
+      );
+    });
+  });
+
+  test('a Limit is the size of a Window: scrolled to the end, the table in '
+      'its order; unlimited is one window of every row', () {
+    return run((posts) async {
+      final saved = await posts.saveAll(seedPosts());
+      final ordered = orderedTitles(saved, _newestFirst);
+      final sizes = <int>[];
+      final titles = <String>[];
+      ScrollPosition position = ScrollPosition.keyset();
+      while (true) {
+        final window = await posts.findByOrderByCreatedAtDesc(
+          position,
+          const Limit.of(4),
+        );
+        sizes.add(window.size);
+        titles.addAll([for (final post in window) post.title]);
+        if (!window.hasNext) {
+          break;
+        }
+        position = window.positionAt(window.size - 1);
+      }
+      expect(sizes, [4, 4, 3]);
+      expect(titles, ordered);
+      final byOffset = await posts.findByOrderByCreatedAtDesc(
+        ScrollPosition.offset(3),
+        const Limit.of(2),
+      );
+      expect([for (final post in byOffset) post.title], ordered.sublist(4, 6));
+      final all = await posts.findByOrderByCreatedAtDesc(
+        ScrollPosition.keyset(),
+        const Limit.unlimited(),
+      );
+      expect([for (final post in all) post.title], ordered);
+      expect(all.hasNext, isFalse);
+      final none = await posts.findByOrderByCreatedAtDesc(
+        ScrollPosition.keyset(),
+        const Limit.of(0),
+      );
+      expect(none.isEmpty, isTrue);
+      expect(none.hasNext, isFalse);
+    });
+  });
+
+  test('a Limit on a Slice (its first slice), a single result and a '
+      'stream', () {
+    return run((posts) async {
+      final saved = await posts.saveAll(seedPosts());
+      final slice = await posts.findByScoreOrderByTitle(0, const Limit.of(2));
+      expect(
+        [for (final post in slice.content) post.title],
+        [
+          'post 0',
+          'post 3',
+        ],
+      );
+      expect(slice.hasNext, isTrue);
+      expect((slice.number, slice.size), (0, 2));
+      final whole = await posts.findByScoreOrderByTitle(
+        0,
+        const Limit.unlimited(),
+      );
+      expect(whole.content, hasLength(4));
+      expect(whole.hasNext, isFalse);
+      final ann = [
+        for (final post in saved)
+          if (post.author == 'ann') post,
+      ];
+      final newest = await posts.findOneByAuthorOrderByCreatedAtDesc(
+        'ann',
+        const Limit.of(1),
+      );
+      expect(newest?.title, orderedTitles(ann, _newestFirst).first);
+      final bob = [
+        for (final post in saved)
+          if (post.author == 'bob') post,
+      ];
+      expect(
+        await posts
+            .findByAuthorOrderByCreatedAt('bob', const Limit.of(2))
+            .map((card) => card.title)
+            .toList(),
+        orderedTitles(
+          bob,
+          (a, b) => a.createdAt.compareTo(b.createdAt),
+        ).take(2),
+      );
+    });
+  });
 }

@@ -577,6 +577,58 @@ void main() {
       expect(scrolling.windows.last!.keyset, isNull);
     });
 
+    test("a Window by a Pageable: the page's offset, size and sort; an "
+        'unpaged one is refused; a Limit reaches the store as an '
+        'argument', () async {
+      const paged = StoreQueryMethod(
+        'paged',
+        DocQuery('genre = :genre'),
+        store: 'docs',
+        annotationName: 'DocQuery',
+        parameters: ['genre', 'page'],
+        shape: QueryShape.window,
+        element: ClassType<Book>(),
+        pageable: 'page',
+      );
+      const capped = StoreQueryMethod(
+        'capped',
+        DocQuery('genre = :genre'),
+        store: 'docs',
+        annotationName: 'DocQuery',
+        parameters: ['genre', 'cap'],
+        element: ClassType<Book>(),
+        limit: 'cap',
+      );
+      final scrolling = _ScrollingDocStore(
+        store.inner,
+        StoreQueryScroll(sort: Sort.by(['year']), size: 9),
+      )..onRun = ((_) => rows(['c', 'd']));
+      final books = create(scrolling, queries: const [paged, capped]);
+      final window = await books.storeQuery<Window<Book>>(paged, [
+        Genre.science,
+        PageRequest.of(1, 2, Sort.by(['title'])),
+      ]);
+      expect([for (final book in window) book.title], ['c', 'd']);
+      expect(window.hasNext, isFalse);
+      expect(window.positionAt(0), ScrollPosition.offset(2));
+      final read = scrolling.windows.single!;
+      expect(read.offset, 2);
+      expect(read.limit, 3);
+      expect(read.sort.orders.map((o) => o.property), ['title']);
+      await expectLater(
+        books.storeQuery<Window<Book>>(paged, [
+          Genre.science,
+          const Pageable.unpaged(),
+        ]),
+        throwsA(isA<InvalidDataAccessApiUsageException>()),
+      );
+      await books.storeQuery<List<Book>>(capped, [
+        Genre.science,
+        const Limit.of(5),
+      ]);
+      expect(scrolling.runs.last.$2['cap'], const Limit.of(5));
+    });
+
     test('a null position is refused', () async {
       final scrolling = _ScrollingDocStore(
         store.inner,
@@ -589,8 +641,9 @@ void main() {
       );
     });
 
-    test('a store that cannot scroll, a Window without a position, a '
-        'position for a List or beside a Pageable: one report', () {
+    test('a store that cannot scroll, a Window without a position or a '
+        'Pageable, a position for a List, a Limit beside a Pageable or '
+        'that is no parameter: one report', () {
       expect(
         () => create(
           store,
@@ -614,13 +667,24 @@ void main() {
               scrollPosition: 'position',
               pageable: 'page',
             ),
+            StoreQueryMethod(
+              'capped',
+              DocQuery('all'),
+              store: 'docs',
+              annotationName: 'DocQuery',
+              parameters: ['page'],
+              element: ClassType<Book>(),
+              pageable: 'page',
+              limit: 'cap',
+            ),
           ],
         ),
         invalid([
           'Books.feed: the docs store cannot scroll the rows of its queries',
-          'Books.unplaced: @DocQuery returns a Window without a Scroll',
+          'a Window without a ScrollPosition or a Pageable parameter',
           "Books.listed: the ScrollPosition parameter 'position' scrolls",
-          "Books.listed: the ScrollPosition 'position' and the Pageable",
+          "Books.capped: the Limit parameter 'cap' is no parameter",
+          "Books.capped: the Limit 'cap' and the Pageable 'page' both cut",
         ]),
       );
     });

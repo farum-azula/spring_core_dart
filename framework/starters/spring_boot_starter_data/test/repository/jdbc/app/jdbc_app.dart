@@ -953,6 +953,40 @@ abstract interface class PostQueries implements ListCrudRepository<Post, int> {
   Future<Window<Post>> findFirst2ByOrderBySummary(
     OffsetScrollPosition position,
   );
+
+  Future<Window<Post>> findByAuthor(String author, Pageable page);
+
+  Future<Window<PostTitle>> findByScoreLessThan(int score, Pageable page);
+
+  Future<Window<Post>> findTop5ByOrderByCreatedAtDesc(Pageable page);
+
+  Future<Window<Post>> findByTitleStartingWithOrderById(
+    String prefix,
+    ScrollPosition position,
+    Pageable page,
+  );
+
+  Future<Window<Post>> findByOrderByCreatedAtDesc(
+    ScrollPosition position,
+    Limit limit,
+  );
+
+  Future<List<Post>> findByAuthorOrderByCreatedAtDesc(
+    String author,
+    Limit? limit,
+  );
+
+  Future<List<Post>> findByScoreGreaterThanEqual(
+    int score,
+    Sort sort,
+    Limit limit,
+  );
+
+  Future<Slice<Post>> findByScoreOrderByTitle(int score, Limit limit);
+
+  Future<Post?> findOneByAuthorOrderByCreatedAtDesc(String author, Limit limit);
+
+  Stream<PostTitle> findByAuthorOrderByCreatedAt(String author, Limit limit);
 }
 
 @UseStore('memory')
