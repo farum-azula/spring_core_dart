@@ -933,6 +933,43 @@ class TicketWriter {
 }
 ```
 
+### Inserts that skip or merge: `@PostgrestInsert`
+
+One request for many rows, `POST` with `on_conflict=` and
+`Prefer: resolution=ignore-duplicates` (the rows already there stay, only
+the new ones come back) or `merge-duplicates` (they take the new values).
+Each row goes through the steps of an insert (callbacks, auditing, ids,
+converters); only the rows written get the `AfterSave` callbacks and
+events. An empty list is no request.
+
+```dart
+@UseStore('supabase')
+abstract interface class Readings
+    implements ListCrudRepository<Reading, String> {
+  @PostgrestInsert()
+  Future<List<Reading>> insertNew(List<Reading> readings);
+
+  @PostgrestInsert(onConflict: ['id'], duplicates: Duplicates.merge)
+  Future<int> record(List<Reading> readings);
+}
+
+// Without a repository: the postgrestTemplate bean.
+Future<List<Reading>> importPage(
+  PostgrestTemplate postgrest,
+  List<Reading> page,
+) => postgrest.insertAll(page, onConflict: ['sensor', 'taken_at']);
+```
+
+`onConflict` names columns (empty is the primary key, `ignore` only). The
+build refuses, each with its fix: an unknown column (with the closest
+name), a merge without `onConflict`, a merge into an entity with
+`@Version`, `@CreatedDate` or `@CreatedBy`, or on other columns while the
+id is always set, an aggregate root, a wrong parameter or result, and the
+annotation beside `@PostgrestQuery`/`@PostgrestUpdate` or off a
+repository of the store. A merge into a row the caller's policies do not
+let it update fails with a `PermissionDeniedDataAccessException` saying
+so. More: [PostgREST writes](https://farum-azula.org/components/spring-boot-starter-supabase/postgrest-writes).
+
 ### Database functions and changes of rows
 
 `@Procedure('name')` of the data starter declares a database function on a

@@ -4,6 +4,7 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 import 'package:spring_boot_starter_supabase/src/cache/supabase_cache.dart';
 import 'package:spring_boot_starter_supabase/src/config/supabase_properties.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_data_store.dart';
+import 'package:spring_boot_starter_supabase/src/data/postgrest_template.dart';
 import 'package:spring_boot_starter_supabase/src/data/supabase_rls.dart';
 import 'package:spring_boot_starter_supabase/src/expression/call_template.dart';
 import 'package:spring_boot_starter_supabase/src/functions/edge_functions.dart';
@@ -120,6 +121,18 @@ final supabaseAutoConfiguration = <BeanDefinition<Object>>[
           r.optionalDependency<NamingStrategy>() ?? const NamingStrategy(),
       changes: _changes(r.optionalDependency<SupabaseRealtime>()),
     ),
+  ),
+  BeanDefinition<PostgrestTemplate>(
+    name: 'postgrestTemplate',
+    factoryMethodName: 'postgrestTemplate',
+    source: _source,
+    conditions: const [
+      ConditionGroup('$_source.postgrestTemplate', [
+        ConditionalOnProperty('spring.supabase.url'),
+        ConditionalOnMissingBean(PostgrestTemplate),
+      ]),
+    ],
+    create: (r) => PostgrestTemplate(r.dependency<RepositoryFactory>()),
   ),
   BeanDefinition<SupabaseRateLimitStore>(
     name: 'supabaseRateLimitStore',

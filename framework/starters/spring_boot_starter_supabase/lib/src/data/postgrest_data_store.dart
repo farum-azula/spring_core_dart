@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_criteria.dart';
+import 'package:spring_boot_starter_supabase/src/data/postgrest_insert.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_query.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_query_text.dart';
 import 'package:spring_boot_starter_supabase/src/http/json_answer.dart';
@@ -68,6 +69,11 @@ typedef PostgrestChanges = Stream<PostgrestRowChange> Function({
 ///   It also counts, tells whether a row matches, and deletes or (with
 ///   `@PostgrestUpdate`) changes the rows its filters match in one request,
 ///   never every row of a table.
+/// - **`@PostgrestInsert`** ([runStoreQuery]) inserts many rows in one
+///   request (one statement: all or none), skipping the rows whose key is
+///   already there or merging them into those rows
+///   (`on_conflict=`, `Prefer: resolution=...`); the answer is the rows
+///   written.
 ///
 /// **Changes of rows** ([changes], behind `watchBy…` and `changesBy…`)
 /// come from Realtime, as one subscription to the whole table, without a
@@ -149,8 +155,8 @@ final class PostgrestDataStore
   final _collections =
       Map<PersistentEntity<Object>, List<_Collection>>.identity();
 
-  // Each `@PostgrestQuery` method, read once.
-  final _storeQueries = Map<StoreQueryMethod, _StoreQuery>.identity();
+  // Each `@PostgrestQuery` and `@PostgrestInsert` method, read once.
+  final _storeMethods = Map<StoreQueryMethod, _StoreMethod>.identity();
 
   @override
   final String name;
@@ -172,19 +178,10 @@ final class PostgrestDataStore
     T instance,
   ) async {
     _noAggregateWrite(entity);
-    final row = converter.write(entity, instance);
-    final id = entity.idProperty;
-    if (id != null && row[id.columnName] == null) {
-      // The database generates it (an identity column, a default).
-      row.remove(id.columnName);
-    }
-    if (entity.versionProperty case final version?) {
-      row[version.columnName] = _firstVersion(version);
-    }
     final rows = await _rows(
       HttpMethod.post,
       entity,
-      json: _json(row),
+      json: _json(_insertedRow(entity, instance)),
       representation: true,
     );
     if (rows.isEmpty) {
@@ -195,6 +192,24 @@ final class PostgrestDataStore
       );
     }
     return converter.read<T>(entity, rows.first);
+  }
+
+  // The row of [instance] as an insert writes it: an id left null is the
+  // database's to give (an identity column, a default), a version starts
+  // at its first value.
+  Map<String, Object?> _insertedRow(
+    PersistentEntity<Object> entity,
+    Object instance,
+  ) {
+    final row = converter.write(entity, instance);
+    final id = entity.idProperty;
+    if (id != null && row[id.columnName] == null) {
+      row.remove(id.columnName);
+    }
+    if (entity.versionProperty case final version?) {
+      row[version.columnName] = _firstVersion(version);
+    }
+    return row;
   }
 
   @override
@@ -586,10 +601,10 @@ final class PostgrestDataStore
 
   // --------------------------------------------------------- store queries
 
-  /// Whether [method] is a `@PostgrestQuery`.
+  /// Whether [method] is a `@PostgrestQuery` or a `@PostgrestInsert`.
   @override
   bool runsStoreQuery(StoreQueryMethod method) =>
-      method.annotation is PostgrestQuery;
+      _StoreMethod.runs(method.annotation);
 
   /// The mistakes of the `@PostgrestQuery` [method] and of its
   /// `@PostgrestUpdate`, as the build finds them (it is the backstop of a
@@ -601,34 +616,25 @@ final class PostgrestDataStore
   /// and `delete` together, a result its kind cannot give, a window
   /// beside a `Pageable`, a change of a column the entity lacks, of an
   /// entity with `@Version` or of an aggregate.
+  ///
+  /// For a `@PostgrestInsert`: an `onConflict` column the entity lacks or
+  /// names twice, a merge without `onConflict`, a merge into an entity
+  /// with `@Version`, `@CreatedDate` or `@CreatedBy`, or whose id is
+  /// always set while the merge is on other columns, an insert of an
+  /// aggregate, a `@PostgrestUpdate` beside it.
   @override
   List<String> storeQueryProblems(
     String where,
     StoreQueryMethod method,
     PersistentEntity<Object> entity,
-  ) {
-    final query = _storeQueryOf(method);
-    final parameters = [
-      for (final name in method.parameters)
-        if (name != method.pageable) name,
-    ];
-    final update = query.update;
-    return [
-      ...query.text.problemsFor(
-        '$where: @${method.annotationName}',
-        parameters,
-        usedElsewhere: update?.usedOf(parameters) ?? const {},
-      ),
-      ...?update?.problemsFor('$where: @PostgrestUpdate', parameters),
-      ...query.problems(where, method, entity),
-    ];
-  }
+  ) => _storeMethodOf(method).problemsOf(where, method, entity);
 
   /// The SpEL of the `:#{...}` places of the `@PostgrestQuery` [method],
-  /// in its order, then those of its `@PostgrestUpdate`.
+  /// in its order, then those of its `@PostgrestUpdate`; none for a
+  /// `@PostgrestInsert`.
   @override
   List<String> storeQueryExpressions(StoreQueryMethod method) =>
-      _storeQueryOf(method).expressions;
+      _storeMethodOf(method).expressions;
 
   /// Runs the `@PostgrestQuery` [method] on the table of [entity], with
   /// the [arguments] in place of their `:name`, the values of the
@@ -643,6 +649,15 @@ final class PostgrestDataStore
   /// - a write (`DELETE`, or `PATCH` with the `@PostgrestUpdate`) gives
   ///   nothing for a method that returns nothing, `{count: n}` for one
   ///   that returns the number of rows changed, else the rows.
+  ///
+  /// A `@PostgrestInsert` inserts the entities of the argument it names
+  /// (`StoreQueryMethod.inserts`; the repository put them through the
+  /// steps of an insert) in one `POST` of a JSON array: `on_conflict=` its
+  /// columns, `columns=` those of the rows, and
+  /// `Prefer: return=representation, resolution=ignore-duplicates` (or
+  /// `merge-duplicates`) `, missing=default`, so a row without an id gets
+  /// the column's default. It gives the rows written: the new ones, and
+  /// for a merge the merged ones too.
   @override
   Future<List<Map<String, Object?>>> runStoreQuery(
     StoreQueryMethod method,
@@ -650,18 +665,14 @@ final class PostgrestDataStore
     Map<String, Object?> arguments, {
     List<Object?> expressions = const [],
     StoreQueryWindow? window,
-  }) {
-    final query = _storeQueryOf(method);
-    final call = _StoreQueryCall(
-      method,
-      entity,
-      where: '${method.name} (@${method.annotationName})',
-      arguments: arguments,
-      expressions: expressions,
-      filterExpressions: query.text.expressions.length,
-    );
-    return query.operation.run(this, query, call, window);
-  }
+  }) => _storeMethodOf(method).run(
+    this,
+    method,
+    entity,
+    arguments,
+    expressions: expressions,
+    window: window,
+  );
 
   /// The rows the filters of the `@PostgrestQuery` [method] match, without
   /// its window: the total of a `Page`, counted as [count] counts
@@ -673,21 +684,16 @@ final class PostgrestDataStore
     PersistentEntity<Object> entity,
     Map<String, Object?> arguments, {
     List<Object?> expressions = const [],
-  }) {
-    final query = _storeQueryOf(method);
-    final call = _StoreQueryCall(
-      method,
-      entity,
-      where: '${method.name} (@${method.annotationName})',
-      arguments: arguments,
-      expressions: expressions,
-      filterExpressions: query.text.expressions.length,
-    );
-    return _counted(entity, _withoutWindow(call.filters(this, query)));
-  }
+  }) => _storeMethodOf(method).count(
+    this,
+    method,
+    entity,
+    arguments,
+    expressions: expressions,
+  );
 
-  _StoreQuery _storeQueryOf(StoreQueryMethod method) =>
-      _storeQueries.putIfAbsent(method, () => _StoreQuery.of(method));
+  _StoreMethod _storeMethodOf(StoreQueryMethod method) =>
+      _storeMethods.putIfAbsent(method, () => _StoreMethod.of(method));
 
   // The query parameters of a read of [entity] with [filters] (those of a
   // text) and the window of [window]: the window of the text, or the
@@ -1523,9 +1529,53 @@ final class _JsonValues implements ColumnValueReader {
   Object? fromDatabase(Object? value, TypeInfo<Object?> type) => value;
 }
 
+// A method of the store's own annotations, read once: what the store
+// does for it.
+sealed class _StoreMethod {
+  const _StoreMethod();
+
+  // Whether [annotation] is one of the store's.
+  static bool runs(Object annotation) =>
+      annotation is PostgrestQuery || annotation is PostgrestInsert;
+
+  // The method [method], by its annotation.
+  static _StoreMethod of(StoreQueryMethod method) =>
+      switch (method.annotation) {
+        final PostgrestInsert insert => _StoreInsert(insert),
+        _ => _StoreQuery.of(method),
+      };
+
+  // The SpEL of its `:#{...}` places, in order.
+  List<String> get expressions;
+
+  // What [method] (named [where]) does wrong on [entity].
+  List<String> problemsOf(
+    String where,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+  );
+
+  Future<List<Map<String, Object?>>> run(
+    PostgrestDataStore store,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    required List<Object?> expressions,
+    required StoreQueryWindow? window,
+  });
+
+  Future<int> count(
+    PostgrestDataStore store,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    required List<Object?> expressions,
+  });
+}
+
 // A `@PostgrestQuery` method read once: its text, its `@PostgrestUpdate`
-// and what it does with the rows of the text ([operation]).
-final class _StoreQuery {
+// and what it does with the rows of its text ([operation]).
+final class _StoreQuery extends _StoreMethod {
   _StoreQuery._(
     this.annotation,
     this.text,
@@ -1566,10 +1616,76 @@ final class _StoreQuery {
   final int _updates;
 
   // The SpEL of the filters, then those of the change.
+  @override
   List<String> get expressions => [
     ...text.expressions,
     ...?update?.expressions,
   ];
+
+  @override
+  List<String> problemsOf(
+    String where,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+  ) {
+    final parameters = [
+      for (final name in method.parameters)
+        if (name != method.pageable) name,
+    ];
+    final update = this.update;
+    return [
+      ...text.problemsFor(
+        '$where: @${method.annotationName}',
+        parameters,
+        usedElsewhere: update?.usedOf(parameters) ?? const {},
+      ),
+      ...?update?.problemsFor('$where: @PostgrestUpdate', parameters),
+      ...problems(where, method, entity),
+    ];
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> run(
+    PostgrestDataStore store,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    required List<Object?> expressions,
+    required StoreQueryWindow? window,
+  }) => operation.run(
+    store,
+    this,
+    _callOf(method, entity, arguments, expressions),
+    window,
+  );
+
+  @override
+  Future<int> count(
+    PostgrestDataStore store,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    required List<Object?> expressions,
+  }) => store._counted(
+    entity,
+    PostgrestDataStore._withoutWindow(
+      _callOf(method, entity, arguments, expressions).filters(store, this),
+    ),
+  );
+
+  _StoreQueryCall _callOf(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments,
+    List<Object?> expressions,
+  ) => _StoreQueryCall(
+    method,
+    entity,
+    where: '${method.name} (@${method.annotationName})',
+    arguments: arguments,
+    expressions: expressions,
+    filterExpressions: text.expressions.length,
+  );
 
   // What the method does wrong, beyond the mistakes of its texts.
   List<String> problems(
@@ -2110,3 +2226,266 @@ final class _Update extends _Write {
     }
   }
 }
+
+// A `@PostgrestInsert` method: one `POST` of the rows of its entities,
+// skipping or merging those whose key is already there.
+final class _StoreInsert extends _StoreMethod {
+  const _StoreInsert(this.annotation);
+
+  final PostgrestInsert annotation;
+
+  bool get _merges => annotation.duplicates == Duplicates.merge;
+
+  @override
+  List<String> get expressions => const [];
+
+  @override
+  List<String> problemsOf(
+    String where,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+  ) => _insertProblems(
+    '$where: @PostgrestInsert',
+    annotation,
+    entity,
+    parts: [for (final part in method.parts) '${part.runtimeType}'],
+  );
+
+  @override
+  Future<List<Map<String, Object?>>> run(
+    PostgrestDataStore store,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    required List<Object?> expressions,
+    required StoreQueryWindow? window,
+  }) async {
+    final where = '${method.name} (@PostgrestInsert)';
+    final problems = _insertProblems(where, annotation, entity);
+    if (problems.isNotEmpty) {
+      throw InvalidDataAccessApiUsageException(problems.join('; '));
+    }
+    final given = arguments[method.inserts];
+    final instances = given is Iterable<Object?> ? given.toList() : [given];
+    if (instances.isEmpty) {
+      return const [];
+    }
+    final rows = [
+      for (final instance in instances)
+        store._insertedRow(
+          entity,
+          instance ??
+              (throw InvalidDataAccessApiUsageException(
+                '$where: a null among the rows to insert',
+              )),
+        ),
+    ];
+    if (_merges) {
+      _checkMerge(where, entity, rows);
+    }
+    // The columns of the rows, in the entity's order: a row without one of
+    // them (an id the database gives) gets the column's default.
+    final columns = [
+      for (final property in entity.columns)
+        if (rows.any((row) => row.containsKey(property.columnName)))
+          property.columnName,
+    ];
+    final onConflict = annotation.onConflict;
+    try {
+      final response = await store._send(
+        HttpMethod.post,
+        entity,
+        query: [
+          if (onConflict.isNotEmpty)
+            MapEntry('on_conflict', onConflict.join(',')),
+          MapEntry('columns', columns.join(',')),
+        ],
+        json: PostgrestDataStore._json(rows),
+        prefer:
+            'return=representation, '
+            'resolution=${_merges ? 'merge' : 'ignore'}-duplicates, '
+            'missing=default',
+      );
+      return PostgrestDataStore._rowsOf(response, entity.tableName);
+    } on PermissionDeniedDataAccessException catch (error) {
+      if (!_merges) {
+        rethrow;
+      }
+      throw PermissionDeniedDataAccessException(
+        '${error.message} (@PostgrestInsert merges: a row already there is '
+        'updated, so the caller needs the grant of update on '
+        '${entity.tableName} and a policy of update that lets it change '
+        'that row; to leave the rows already there as they are, use '
+        'Duplicates.ignore)',
+        cause: error,
+      );
+    }
+  }
+
+  // A merge sends every column of its rows into the rows already there:
+  // never an id on another key, never one key twice.
+  void _checkMerge(
+    String where,
+    PersistentEntity<Object> entity,
+    List<Map<String, Object?>> rows,
+  ) {
+    final onConflict = annotation.onConflict;
+    final id = entity.idProperty?.columnName;
+    if (id != null && !onConflict.contains(id)) {
+      for (final (index, row) in rows.indexed) {
+        if (row.containsKey(id)) {
+          throw InvalidDataAccessApiUsageException(
+            '$where: the row at $index has an id ($id), and a merge on '
+            '${onConflict.join(', ')} sets every column it sends: the row '
+            'already there would take that id. Leave the id null for the '
+            "database to give, or merge on the id (onConflict: ['$id'])",
+          );
+        }
+      }
+    }
+    final first = <String, int>{};
+    for (final (index, row) in rows.indexed) {
+      final key = jsonEncode([
+        for (final column in onConflict) PostgrestDataStore._json(row[column]),
+      ]);
+      if (first[key] case final earlier?) {
+        throw InvalidDataAccessApiUsageException(
+          '$where: the rows at $earlier and $index have the same '
+          '${onConflict.join(', ')}: a merge cannot change one row twice '
+          'in one request; send one of them',
+        );
+      }
+      first[key] = index;
+    }
+  }
+
+  @override
+  Future<int> count(
+    PostgrestDataStore store,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    required List<Object?> expressions,
+  }) => throw InvalidDataAccessApiUsageException(
+    '${method.name} (@PostgrestInsert) inserts: it has no rows to count',
+  );
+}
+
+// What the `@PostgrestInsert` [annotation] gets wrong on [entity], each a
+// sentence after [at] (`Readings.insertNew: @PostgrestInsert`): an
+// `onConflict` column the entity does not have (with the property's
+// column when it names a property) or names twice, a merge without
+// `onConflict`, a merge into an entity with `@Version`, `@CreatedDate`
+// or `@CreatedBy`, or whose id is always set while the merge is on other
+// columns, an insert of an aggregate root, and the annotations [parts]
+// beside it (`@PostgrestUpdate`). The build says the same.
+List<String> _insertProblems(
+  String at,
+  PostgrestInsert annotation,
+  PersistentEntity<Object> entity, {
+  List<String> parts = const [],
+}) {
+  final problems = <String>[];
+  void problem(String reason) => problems.add('$at $reason');
+  final name = '${entity.type}';
+  final onConflict = annotation.onConflict;
+  final columns = [for (final p in entity.columns) p.columnName];
+  for (final part in parts) {
+    problem(
+      'inserts rows, and @$part changes the rows of a @PostgrestQuery: '
+      'remove @$part',
+    );
+  }
+  if (entity.properties.any((p) => p.isMappedCollection)) {
+    problem(
+      'inserts $name, which has a @MappedCollection: a root and its '
+      'children are written together, in a transaction, and every call of '
+      "the database's REST API is a transaction of its own. Write the "
+      'aggregate in one database function called with @Procedure, or use '
+      'the SQL path (spring.supabase.db.url)',
+    );
+  }
+  final seen = <String>{};
+  for (final column in onConflict) {
+    if (!seen.add(column)) {
+      problem('names the column $column twice in onConflict');
+      continue;
+    }
+    if (columns.contains(column)) {
+      continue;
+    }
+    final property = entity.columns.where((p) => p.name == column).firstOrNull;
+    problem(
+      property != null
+          ? 'names $column in onConflict, the property of the column '
+                '${property.columnName}: onConflict names columns, as the '
+                'REST API does (its columns: ${columns.join(', ')})'
+          : 'names the column $column in onConflict, which $name has no '
+                'property for (its columns: ${columns.join(', ')})',
+    );
+  }
+  if (annotation.duplicates == Duplicates.merge) {
+    problems.addAll(_mergeProblems(at, annotation, entity));
+  }
+  return problems;
+}
+
+// What a merge of [annotation] into [entity] gets wrong.
+List<String> _mergeProblems(
+  String at,
+  PostgrestInsert annotation,
+  PersistentEntity<Object> entity,
+) {
+  final name = '${entity.type}';
+  final onConflict = annotation.onConflict;
+  final created = [
+    for (final property in entity.columns)
+      if (_creation[property.audit] case final annotation?)
+        '@$annotation (${property.name})',
+  ];
+  final id = entity.idProperty;
+  final problems = <String>[];
+  void problem(String reason) => problems.add('$at $reason');
+  if (onConflict.isEmpty) {
+    problem(
+      'merges without onConflict: name the columns a row already there is '
+      "found by (onConflict: ['id']), those of a unique constraint or of the "
+      'primary key',
+    );
+  }
+  if (entity.versionProperty case final version?) {
+    problem(
+      'merges into $name, which has @Version (${version.name}): the merge '
+      'cannot say version = version + 1, so the optimistic lock would be '
+      'bypassed. Skip the rows already there (Duplicates.ignore), or change '
+      'them with save',
+    );
+  }
+  if (created.isNotEmpty) {
+    problem(
+      'merges into $name, which has ${created.join(' and ')}: a merge sets '
+      'every column it sends, so a row already there would lose when and by '
+      'whom it was created. Skip the rows already there (Duplicates.ignore), '
+      'or change them with save or @PostgrestUpdate',
+    );
+  }
+  if (id != null &&
+      onConflict.isNotEmpty &&
+      !onConflict.contains(id.columnName) &&
+      !id.type.nullable) {
+    problem(
+      'merges on ${onConflict.join(', ')}, and the id of $name (${id.name}) '
+      'is always set: a merge sets every column it sends, so the row '
+      "already there would take the new row's id. Merge on the id "
+      "(onConflict: ['${id.columnName}']), or make the id nullable for the "
+      'database to give it',
+    );
+  }
+  return problems;
+}
+
+// The annotations of the audit kinds a merge would overwrite.
+const Map<AuditKind, String> _creation = {
+  AuditKind.createdDate: 'CreatedDate',
+  AuditKind.createdBy: 'CreatedBy',
+};

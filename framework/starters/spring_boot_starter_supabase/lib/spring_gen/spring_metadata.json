@@ -276,7 +276,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 174,
+      "line": 187,
       "injects": [],
       "members": [
         {
@@ -329,7 +329,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 215,
+      "line": 228,
       "injects": [],
       "members": [
         {
@@ -354,6 +354,54 @@
           "name": "retryTemplate",
           "kind": "field",
           "type": "RetryTemplate?"
+        }
+      ]
+    },
+    {
+      "name": "postgrestTemplate",
+      "type": "PostgrestTemplate",
+      "types": [
+        "PostgrestTemplate"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.supabase.url')",
+        "@ConditionalOnMissingBean(PostgrestTemplate)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
+      "line": 125,
+      "injects": [],
+      "members": [
+        {
+          "name": "factory",
+          "kind": "field",
+          "type": "RepositoryFactory"
+        },
+        {
+          "name": "insert",
+          "kind": "method",
+          "type": "Future<T?>",
+          "parameters": [
+            "T instance",
+            "{List<String> onConflict}",
+            "{Duplicates duplicates}"
+          ]
+        },
+        {
+          "name": "insertAll",
+          "kind": "method",
+          "type": "Future<List<T>>",
+          "parameters": [
+            "Iterable<T> instances",
+            "{List<String> onConflict}",
+            "{Duplicates duplicates}"
+          ]
         }
       ]
     },
@@ -430,7 +478,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 202,
+      "line": 215,
       "injects": [],
       "members": [
         {
@@ -488,7 +536,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 190,
+      "line": 203,
       "injects": [],
       "members": [
         {
@@ -730,7 +778,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 97,
+      "line": 98,
       "injects": [],
       "members": [
         {
@@ -1124,7 +1172,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 239,
+      "line": 252,
       "injects": [],
       "members": [
         {
@@ -1170,7 +1218,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 249,
+      "line": 262,
       "injects": [],
       "members": [
         {
@@ -1226,7 +1274,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 65,
+      "line": 66,
       "injects": [],
       "members": [
         {
@@ -1279,7 +1327,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 103,
+      "line": 104,
       "injects": [],
       "members": [
         {
@@ -1542,7 +1590,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 80,
+      "line": 81,
       "injects": [],
       "members": [
         {
@@ -1635,7 +1683,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 233,
+      "line": 246,
       "injects": [],
       "members": [
         {
@@ -1754,7 +1802,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 124,
+      "line": 137,
       "injects": [],
       "members": [
         {
@@ -1907,7 +1955,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 159,
+      "line": 172,
       "injects": [],
       "members": [
         {
@@ -1963,7 +2011,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 55,
+      "line": 56,
       "injects": [],
       "members": [
         {
