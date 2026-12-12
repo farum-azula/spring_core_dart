@@ -15,6 +15,9 @@ import 'package:spring_core_dart/src/json/date_format.dart';
 /// // Generated for `int quantity` from `String quantity`:
 /// quantity: MappingConversions.parseInt(form.quantity),
 /// ```
+///
+/// Spring (Java): the conversions MapStruct writes inline into a mapper
+/// (`Integer.parseInt`, `Enum.valueOf`), which has no class of its own.
 abstract final class MappingConversions {
   /// The `int` of [text] as the conversion service reads it: trimmed, with
   /// a sign, decimal or hexadecimal (`0x1F`, `#1F`).
@@ -80,6 +83,9 @@ abstract final class MappingConversions {
 /// format.format(DateTime.utc(2026, 12, 1)); // 01.12.2026
 /// format.parse('01.12.2026'); // 2026-12-01 00:00:00.000Z
 /// ```
+///
+/// Spring (Java): the `java.time.format.DateTimeFormatter` a MapStruct
+/// mapping's `dateFormat` compiles into.
 final class MappingDateFormat {
   /// Compiles [pattern]; throws an [ArgumentError] for a letter it does
   /// not support.
@@ -109,6 +115,9 @@ final class MappingDateFormat {
 /// format.format(1234.5); // 1,234.50
 /// format.parse('1,234.50'); // 1234.5
 /// ```
+///
+/// Spring (Java): the `java.text.DecimalFormat` a MapStruct mapping's
+/// `numberFormat` compiles into.
 final class MappingNumberFormat {
   /// Compiles [pattern]; throws a [FormatException] for an invalid one.
   MappingNumberFormat(String pattern) : _pattern = DecimalPattern(pattern);
