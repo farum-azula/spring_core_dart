@@ -71,6 +71,19 @@ December 2026), before passkeys and crypto:
 [spring_lints.md](spring_lints.md). The whole framework is run through
 them and brought in line.
 
+**Next release, to decide: the size of the packages' markdown on pub.dev**
+(the owner, 12 December 2026). pub.dev refuses a README or a CHANGELOG
+over 256 KB (262144 bytes). 0.12.0's `spring_boot_starter_ai` was refused
+(README 269 KB) and was published by hand after two of its sections moved
+to the site; it is at 254 KB now. Close to the limit too: the generator's
+CHANGELOG (161 KB), the core's README (158 KB).
+The READMEs (decided): no long guides in the package; per main feature a
+micro example and a link to its page on the site, where the details
+live. The CHANGELOGs, still to decide: they move to the site and the
+package's CHANGELOG links to it (keeping the latest releases), or another
+way. A check in CI fails a package whose README or CHANGELOG nears the
+limit, before a release can.
+
 **The release after 0.12.0 (the owner, 11 December 2026): passkeys
 (WebAuthn).** A login without a password and without an outside
 provider, as Spring Security's `webAuthn()` (6.4+). The server part in
