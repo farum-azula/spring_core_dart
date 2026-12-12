@@ -5,6 +5,7 @@ import 'package:spring_boot_starter_data/src/exceptions.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
 import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
+import 'package:spring_boot_starter_data/src/repository/page.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_result_mapper.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
@@ -31,6 +32,19 @@ import 'package:spring_boot_starter_data/src/store/store_query_data_store.dart';
 ///   annotationName: r'PostgrestQuery',
 ///   parameters: [r'tag'],
 ///   element: ClassType<Note>(),
+/// );
+///
+/// // For: @PostgrestQuery('tag=eq.:tag')
+/// //      Future<Page<Note>> byTagPaged(String tag, Pageable page);
+/// static const _byTagPaged = StoreQueryMethod(
+///   r'byTagPaged',
+///   PostgrestQuery(r'tag=eq.:tag'),
+///   store: r'supabase',
+///   annotationName: r'PostgrestQuery',
+///   parameters: [r'tag', r'page'],
+///   shape: QueryShape.page,
+///   element: ClassType<Note>(),
+///   pageable: r'page',
 /// );
 ///
 /// // For: @PostgrestQuery('select=*&tag=eq.:#{#tag.name}')
@@ -62,7 +76,10 @@ final class StoreQueryMethod {
   /// `QueryExpressionContext.input`, or written by hand); when one throws,
   /// the interpreter evaluates the text, and its value or its error is
   /// the answer. [extensionIds] are the ids of the
-  /// `EvaluationContextExtension`s they read.
+  /// `EvaluationContextExtension`s they read. [parts] are the store's
+  /// annotations that complete [annotation] on the method
+  /// (`@QueryAnnotationPart`), [pageable] the name of the parameter that
+  /// is a `Pageable`.
   const StoreQueryMethod(
     this.name,
     this.annotation, {
@@ -73,6 +90,8 @@ final class StoreQueryMethod {
     this.element,
     this.expressions = const [],
     this.extensionIds = const {},
+    this.parts = const [],
+    this.pageable,
   });
 
   /// The name of the method.
@@ -108,6 +127,18 @@ final class StoreQueryMethod {
   /// of them.
   final Set<String> extensionIds;
 
+  /// The store's annotations that complete [annotation] on the method, in
+  /// the order the method carries them: the Supabase starter's
+  /// `@PostgrestUpdate`, the change of the rows of its `@PostgrestQuery`.
+  final List<Object> parts;
+
+  /// The name of the parameter that is a `Pageable` (one of [parameters]),
+  /// null for none: its order and window are added to the query
+  /// (`StoreQueryWindow`), a `Page` counts the rows of the query without
+  /// them (`StoreQueryDataStore.countStoreQuery`), a `Slice` reads one row
+  /// more. It is no argument of the text.
+  final String? pageable;
+
   @override
   String toString() => 'StoreQueryMethod($name)';
 }
@@ -120,9 +151,13 @@ final class StoreQueryMethod {
 /// What depends on the run time is checked when the repository is created
 /// ([compile]) and reported with its other problems: the repository's
 /// store runs the annotation, the store finds nothing wrong with the
-/// method, the result can be built from rows, the shape is one a list of
-/// rows has (not a `Page` or a `Slice`), the expressions the build did not
-/// compile parse.
+/// method, the result can be built from rows, a `Page` or a `Slice` has a
+/// `Pageable` parameter, the expressions the build did not compile parse.
+///
+/// A `Pageable` parameter ([StoreQueryMethod.pageable]) gives the store
+/// the order and the window of its rows ([StoreQueryWindow]); a `Page`
+/// asks the store for the count of the rows without them as well, a
+/// `Slice` for one row more than its size, as the derived finds do.
 ///
 /// The `:#{...}` expressions of the text are evaluated here, at each call,
 /// as those of a `@Query` are: the method's arguments are `#p0`, `#a0` and
@@ -178,10 +213,19 @@ final class StoreQuery {
       return null;
     }
     final before = problems.length;
-    if (method.shape == QueryShape.page || method.shape == QueryShape.slice) {
+    if ((method.shape == QueryShape.page || method.shape == QueryShape.slice) &&
+        method.pageable == null) {
       problems.add(
-        '$where: @${method.annotationName} cannot return a '
-        '${method.shape.name}: return a List, and give the query its window',
+        '$where: @${method.annotationName} returns a ${method.shape.name} '
+        'without a Pageable parameter: add one, or return a List and give '
+        'the query its window',
+      );
+    }
+    if (method.pageable case final pageable?
+        when !method.parameters.contains(pageable)) {
+      problems.add(
+        "$where: the Pageable parameter '$pageable' is no parameter of the "
+        'method',
       );
     }
     final result = QueryResultMapper.of(
@@ -272,7 +316,9 @@ final class StoreQuery {
 
   Stream<Object?> _stream(List<Object?> arguments) async* {
     try {
-      yield* Stream<Object?>.fromIterable(await _rows(arguments));
+      yield* Stream<Object?>.fromIterable(
+        await _rows(arguments, _windowOf(_pageableOf(arguments))),
+      );
     } on DataAccessException {
       rethrow;
     } on Exception catch (error, stackTrace) {
@@ -285,10 +331,86 @@ final class StoreQuery {
       await _query(arguments);
       return null;
     }
-    return _result.shaped(_method.shape, await _rows(arguments));
+    final pageable = _pageableOf(arguments);
+    return switch (_method.shape) {
+      QueryShape.page when pageable != null => _page(arguments, pageable),
+      QueryShape.slice when pageable != null => _slice(arguments, pageable),
+      _ => _result.shaped(
+        _method.shape,
+        await _rows(arguments, _windowOf(pageable)),
+      ),
+    };
   }
 
-  Future<List<Map<String, Object?>>> _query(List<Object?> arguments) {
+  // The page of [pageable]: its rows, and the count of every row the query
+  // matches when it is paged.
+  Future<Object?> _page(List<Object?> arguments, Pageable pageable) async {
+    final content = await _rows(arguments, _windowOf(pageable));
+    final total = pageable.isPaged
+        ? await _store.countStoreQuery(
+            _method,
+            _entity,
+            _argumentsByName(arguments),
+            expressions: _expressions.values(arguments, _method, where: _where),
+          )
+        : content.length;
+    return _result.shaper.page(content, pageable, total);
+  }
+
+  // The window of [pageable], read with one row more to know whether
+  // another window follows.
+  Future<Object?> _slice(List<Object?> arguments, Pageable pageable) async {
+    if (pageable.isUnpaged) {
+      final rows = await _rows(arguments, _windowOf(pageable));
+      return _result.shaper.slice(rows, pageable, false);
+    }
+    final size = pageable.pageSize;
+    final rows = await _rows(
+      arguments,
+      StoreQueryWindow(
+        sort: pageable.sort,
+        offset: pageable.offset,
+        limit: size + 1,
+      ),
+    );
+    final hasNext = rows.length > size;
+    return _result.shaper.slice(
+      hasNext ? rows.sublist(0, size) : rows,
+      pageable,
+      hasNext,
+    );
+  }
+
+  // The argument of the Pageable parameter; null for a method without one.
+  // A null argument reads unpaged, as `Pageable.unpaged()`.
+  Pageable? _pageableOf(List<Object?> arguments) {
+    final name = _method.pageable;
+    if (name == null) {
+      return null;
+    }
+    final index = _method.parameters.indexOf(name);
+    final argument = index >= 0 && index < arguments.length
+        ? arguments[index]
+        : null;
+    return argument is Pageable ? argument : const Pageable.unpaged();
+  }
+
+  // The order and the window of [pageable]; none for a method without one.
+  static StoreQueryWindow? _windowOf(Pageable? pageable) {
+    if (pageable == null) {
+      return null;
+    }
+    if (pageable.isUnpaged) {
+      return StoreQueryWindow(sort: pageable.sort);
+    }
+    return StoreQueryWindow(
+      sort: pageable.sort,
+      offset: pageable.offset,
+      limit: pageable.pageSize,
+    );
+  }
+
+  Map<String, Object?> _argumentsByName(List<Object?> arguments) {
     final names = _method.parameters;
     if (arguments.length != names.length) {
       throw InvalidDataAccessApiUsageException(
@@ -296,17 +418,26 @@ final class StoreQuery {
         'parameter(s)',
       );
     }
-    return _store.runStoreQuery(
-      _method,
-      _entity,
-      {for (final (index, name) in names.indexed) name: arguments[index]},
-      expressions: _expressions.values(arguments, _method, where: _where),
-    );
+    return {for (final (index, name) in names.indexed) name: arguments[index]};
   }
 
+  Future<List<Map<String, Object?>>> _query(
+    List<Object?> arguments, [
+    StoreQueryWindow? window,
+  ]) => _store.runStoreQuery(
+    _method,
+    _entity,
+    _argumentsByName(arguments),
+    expressions: _expressions.values(arguments, _method, where: _where),
+    window: window,
+  );
+
   // What each row of the query's result becomes.
-  Future<List<Object?>> _rows(List<Object?> arguments) async =>
-      await _result.readRows(await _query(arguments), _entity, _store);
+  Future<List<Object?>> _rows(
+    List<Object?> arguments, [
+    StoreQueryWindow? window,
+  ]) async =>
+      await _result.readRows(await _query(arguments, window), _entity, _store);
 
   @override
   String toString() => 'StoreQuery($_where)';

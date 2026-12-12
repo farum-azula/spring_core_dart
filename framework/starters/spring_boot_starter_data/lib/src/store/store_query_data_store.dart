@@ -1,5 +1,6 @@
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/repository/query/store_query_method.dart';
+import 'package:spring_boot_starter_data/src/repository/sort.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 
 /// A [DataStore] with a query language of its own: it runs the repository
@@ -51,10 +52,59 @@ abstract interface class StoreQueryDataStore implements DataStore {
   /// the names of the method's parameters and [expressions], the values
   /// of its `:#{...}` places in the order of [storeQueryExpressions]; each
   /// row by column, as the store has it.
+  ///
+  /// [window] is the order and the window of the method's `Pageable`
+  /// parameter (`StoreQueryMethod.pageable`), null for a method without
+  /// one: the store adds them to its text.
   Future<List<Map<String, Object?>>> runStoreQuery(
     StoreQueryMethod method,
     PersistentEntity<Object> entity,
     Map<String, Object?> arguments, {
     List<Object?> expressions = const [],
+    StoreQueryWindow? window,
   });
+
+  /// How many rows the query of [method] on [entity] matches, without a
+  /// window: the total of a `Page`. [arguments] and [expressions] are
+  /// those of [runStoreQuery].
+  Future<int> countStoreQuery(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  });
+}
+
+/// The order and the window a `Pageable` parameter gives a store query:
+/// the rows of [sort] from the [offset]-th on, at most [limit] of them
+/// (none for an unpaged `Pageable`). A `Slice` asks for one row more than
+/// its size, to know whether another follows.
+///
+/// ```dart
+/// // PageRequest.of(2, 20, Sort.by(['title'])) for a Page:
+/// StoreQueryWindow(sort: Sort.by(['title']), offset: 40, limit: 20);
+/// ```
+///
+/// Spring (Java): the `Pageable` a store module's `RepositoryQuery` applies
+/// to its query (`Query.with(Pageable)` of Spring Data MongoDB).
+final class StoreQueryWindow {
+  /// The rows of [sort] from [offset] on, at most [limit].
+  const StoreQueryWindow({
+    this.sort = Sort.unsorted,
+    this.offset = 0,
+    this.limit,
+  });
+
+  /// The order, in the entity's properties.
+  final Sort sort;
+
+  /// How many rows to skip.
+  final int offset;
+
+  /// The most rows; null for no limit.
+  final int? limit;
+
+  @override
+  String toString() =>
+      'StoreQueryWindow(sort: $sort, offset: $offset, limit: $limit)';
 }

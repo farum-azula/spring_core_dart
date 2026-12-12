@@ -607,7 +607,8 @@ class Procedure {
 ///
 /// The build finds such methods by this mark, without knowing the store,
 /// and writes a `StoreQueryMethod` for each: the annotation, the
-/// parameters, the shape of the result. A method of a repository on
+/// parameters, the shape of the result, the annotations that complete it
+/// ([QueryAnnotationPart]). A method of a repository on
 /// another store is refused by the build when it knows the repository's
 /// store, else when the application starts, naming the store its query
 /// runs on. What a store's text may say, and the build's checks of it, are
@@ -619,6 +620,36 @@ class QueryAnnotation {
   const QueryAnnotation(this.store);
 
   /// The name of the store that runs the query (`DataStore.name`).
+  final String store;
+}
+
+/// Marks an annotation that completes the query annotation of the store
+/// [store] on the same method: the method carries both, the query
+/// annotation gives the rows, this one what is done with them.
+///
+/// ```dart
+/// // The Supabase starter's change of the rows of a @PostgrestQuery:
+/// @QueryAnnotationPart('supabase')
+/// class PostgrestUpdate {
+///   const PostgrestUpdate(this.value);
+///
+///   final String value;
+/// }
+/// ```
+///
+/// The build hands such annotations to the store with the query
+/// (`StoreQueryMethod.parts`). One without the store's query annotation
+/// on its method, or one of another store, fails the build; what it may
+/// say is the store's to check.
+///
+/// Spring (Java): none; Spring Data MongoDB's `@Update` goes with its
+/// `@Query` the same way.
+class QueryAnnotationPart {
+  /// Marks a part of the query annotation of the store [store].
+  const QueryAnnotationPart(this.store);
+
+  /// The name of the store whose query annotation it completes
+  /// (`DataStore.name`).
   final String store;
 }
 

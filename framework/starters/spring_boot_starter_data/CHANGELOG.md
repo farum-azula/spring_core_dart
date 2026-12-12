@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `@QueryAnnotationPart(store)`: an annotation that completes a store's own query on the same method (the Supabase starter's `@PostgrestUpdate`); the build hands it to the store as `StoreQueryMethod.parts`.
+- A store query may take one `Pageable` (`StoreQueryMethod.pageable`): `runStoreQuery` gets its `StoreQueryWindow` (sort, offset, limit), a `Page` its total from the new `StoreQueryDataStore.countStoreQuery`, and a `Slice` reads one row more. A `Page` or a `Slice` without a `Pageable` is refused when the repository is created.
 - Fix: the purge of the rate limit table that `JdbcRateLimitStore` starts after an acquisition is handed to a `BackgroundWorkTracker` (`JdbcRateLimitStore(workTracker:)`, the context's bean in the auto-configuration) instead of being left running, so a function that answers its request does not lose it. Without a tracker nothing changes.
 
 - Fix: the message of the rule that keeps a `@Retryable` call inside a transaction it did not open from being retried (the debug build's log, once per method; the exception stays the method's own) said that its failure had marked the transaction rollback-only, which a `noRollbackFor` error does not do, and gave no reason for the rule; it now says that a failed attempt may have marked the transaction rollback-only, so a new attempt in it could not succeed, that the failure goes to the caller as it is, and to put `@Retryable` outside the transaction or give the retried method `Propagation.requiresNew`.

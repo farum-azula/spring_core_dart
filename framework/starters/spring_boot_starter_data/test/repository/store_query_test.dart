@@ -36,6 +36,13 @@ class DocStore extends PlainStore implements StoreQueryDataStore {
   /// The values of the expressions of each run.
   final values = <List<Object?>>[];
 
+  /// The window of each run.
+  final windows = <StoreQueryWindow?>[];
+
+  /// The arguments of each count, and what it answers.
+  final counts = <Map<String, Object?>>[];
+  int total = 0;
+
   @override
   bool runsStoreQuery(StoreQueryMethod method) => method.annotation is DocQuery;
 
@@ -56,10 +63,23 @@ class DocStore extends PlainStore implements StoreQueryDataStore {
     PersistentEntity<Object> entity,
     Map<String, Object?> arguments, {
     List<Object?> expressions = const [],
+    StoreQueryWindow? window,
   }) async {
     runs.add(((method.annotation as DocQuery).text, arguments));
     values.add(expressions);
+    windows.add(window);
     return onRun?.call(arguments) ?? const [];
+  }
+
+  @override
+  Future<int> countStoreQuery(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  }) async {
+    counts.add(arguments);
+    return total;
   }
 }
 
@@ -329,9 +349,188 @@ void main() {
         ),
         invalid([
           'Books.total: names :nope',
-          'Books.paged: @DocQuery cannot return a page',
+          'Books.paged: @DocQuery returns a page without a Pageable parameter',
+        ]),
+      );
+    });
+
+    test('a Pageable that names no parameter', () {
+      expect(
+        () => create(
+          store,
+          queries: const [
+            StoreQueryMethod(
+              'misnamed',
+              DocQuery('all'),
+              store: 'docs',
+              annotationName: 'DocQuery',
+              parameters: ['page'],
+              shape: QueryShape.page,
+              element: ClassType<Book>(),
+              pageable: 'pageable',
+            ),
+          ],
+        ),
+        invalid([
+          "Books.misnamed: the Pageable parameter 'pageable' is no parameter",
         ]),
       );
     });
   });
+
+  group('a Pageable parameter', () {
+    const paged = StoreQueryMethod(
+      'paged',
+      DocQuery('genre = :genre'),
+      store: 'docs',
+      annotationName: 'DocQuery',
+      parameters: ['genre', 'page'],
+      shape: QueryShape.page,
+      element: ClassType<Book>(),
+      pageable: 'page',
+    );
+    const sliced = StoreQueryMethod(
+      'sliced',
+      DocQuery('genre = :genre'),
+      store: 'docs',
+      annotationName: 'DocQuery',
+      parameters: ['genre', 'page'],
+      shape: QueryShape.slice,
+      element: ClassType<Book>(),
+      pageable: 'page',
+    );
+    const listed = StoreQueryMethod(
+      'listed',
+      DocQuery('genre = :genre'),
+      store: 'docs',
+      annotationName: 'DocQuery',
+      parameters: ['genre', 'page'],
+      element: ClassType<Book>(),
+      pageable: 'page',
+    );
+    List<Map<String, Object?>> rows(int count) => [
+      for (var i = 0; i < count; i++) {..._bookRow, 'id': i + 1},
+    ];
+
+    test('a Page: the window of the Pageable, and the count of the query '
+        'without it', () async {
+      store
+        ..onRun = ((_) => rows(2))
+        ..total = 7;
+      final books = create(store, queries: const [paged]);
+      final page = await books.storeQuery<Page<Book>>(paged, [
+        Genre.science,
+        PageRequest.of(1, 2, Sort.by(['title'])),
+      ]);
+      expect(page, isA<Page<Book>>());
+      expect(page.totalElements, 7);
+      expect([for (final book in page.content) book.id], [1, 2]);
+      final window = store.windows.single!;
+      expect(window.offset, 2);
+      expect(window.limit, 2);
+      expect(window.sort, Sort.by(['title']));
+      expect(store.counts.single['genre'], Genre.science);
+    });
+
+    test('an unpaged Page counts what it read', () async {
+      store.onRun = (_) => rows(3);
+      final books = create(store, queries: const [paged]);
+      final page = await books.storeQuery<Page<Book>>(paged, [
+        Genre.science,
+        const Pageable.unpaged(),
+      ]);
+      expect(page.totalElements, 3);
+      expect(store.counts, isEmpty);
+      expect(store.windows.single!.limit, isNull);
+    });
+
+    test('a Slice reads one row more to know whether another '
+        'follows', () async {
+      store.onRun = (_) => rows(3);
+      final books = create(store, queries: const [sliced]);
+      final slice = await books.storeQuery<Slice<Book>>(sliced, [
+        Genre.science,
+        PageRequest.of(0, 2),
+      ]);
+      expect(slice.hasNext, isTrue);
+      expect(slice.content, hasLength(2));
+      expect(store.windows.single!.limit, 3);
+      store.onRun = (_) => rows(1);
+      final last = await books.storeQuery<Slice<Book>>(sliced, [
+        Genre.science,
+        PageRequest.of(1, 2),
+      ]);
+      expect(last.hasNext, isFalse);
+      expect(store.windows.last!.offset, 2);
+      expect(store.counts, isEmpty);
+    });
+
+    test('a List gets the window; a null Pageable reads unpaged', () async {
+      store.onRun = (_) => rows(1);
+      final books = create(store, queries: const [listed]);
+      await books.storeQuery<List<Book>>(listed, [
+        Genre.science,
+        PageRequest.of(3, 5),
+      ]);
+      expect(store.windows.single!.offset, 15);
+      await books.storeQuery<List<Book>>(listed, [Genre.science, null]);
+      expect(store.windows.last!.limit, isNull);
+    });
+
+    test('a method without one gives the store no window', () async {
+      final books = create(store);
+      await books.storeQuery<List<Book>>(_byGenre, [Genre.science, 1960]);
+      expect(store.windows.single, isNull);
+    });
+  });
+
+  test('the parts of the query reach the store with it', () async {
+    const updated = StoreQueryMethod(
+      'updated',
+      DocQuery('genre = :genre'),
+      store: 'docs',
+      annotationName: 'DocQuery',
+      parameters: ['genre'],
+      shape: QueryShape.single,
+      element: ClassType<int>(),
+      parts: [DocQuery('set available = 0')],
+    );
+    StoreQueryMethod? seen;
+    store.onRun = (_) => [
+      {'count': 2},
+    ];
+    final books = create(
+      _RecordingStore(store, (method) => seen = method),
+      queries: const [updated],
+    );
+    expect(await books.storeQuery<int>(updated, [Genre.science]), 2);
+    expect((seen!.parts.single as DocQuery).text, 'set available = 0');
+  });
+}
+
+// [DocStore] that tells [onMethod] each method it runs.
+class _RecordingStore extends DocStore {
+  _RecordingStore(DocStore store, this.onMethod) : super(store.inner) {
+    onRun = store.onRun;
+  }
+
+  final void Function(StoreQueryMethod method) onMethod;
+
+  @override
+  Future<List<Map<String, Object?>>> runStoreQuery(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+    StoreQueryWindow? window,
+  }) {
+    onMethod(method);
+    return super.runStoreQuery(
+      method,
+      entity,
+      arguments,
+      expressions: expressions,
+      window: window,
+    );
+  }
 }
