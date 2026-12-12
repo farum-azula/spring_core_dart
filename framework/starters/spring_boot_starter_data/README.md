@@ -561,6 +561,8 @@ abstract interface class Posts implements ListCrudRepository<Post, int> {
     String author,
     ScrollPosition position,
   );
+  Future<Window<Post>> findByAuthor(String author, Pageable page);
+  Future<List<Post>> findByAuthorOrderByCreatedAtDesc(String a, Limit limit);
 }
 
 Future<void> printFeed(Posts posts) async {
@@ -574,13 +576,17 @@ Future<void> printFeed(Posts posts) async {
 }
 ```
 
-The build refuses a `Window` without a `ScrollPosition` (or with a
-`Pageable`), a keyset scroll without an order or ordered by a nullable
-property (an `OffsetScrollPosition` may), and a `ScrollPosition` on a count,
-an exists or a delete. A position is a value: `toJson` and
-`ScrollPosition.fromJson` keep it as a cursor. Flutter's widgets library
-has a `ScrollPosition` too: import it with `hide ScrollPosition` where both
-are used.
+A `Pageable` reads the window of its page (`toScrollPosition()`, the size
+and the sort of the page), as in Spring Data. A `Limit` (`Limit.of(10)`,
+`Limit.unlimited()`) cuts the results of a derived find or of a store
+query, and is the size of a window. The build refuses a `Window` without a
+`ScrollPosition` or a `Pageable`, a keyset scroll without an order or
+ordered by a nullable property (an `OffsetScrollPosition` may), a `Limit`
+beside a `Pageable` or `First`/`Top`, a `Limit` in a `@Query`, and a
+`ScrollPosition` or a `Limit` on a count, an exists or a delete. A position
+is a value: `toJson` and `ScrollPosition.fromJson` keep it as a cursor.
+Flutter's widgets library has a `ScrollPosition` and a `Page` too: import
+it with `hide ScrollPosition, Page` where both are used.
 
 More: [farum-azula.org/components/spring-boot-starter-data/scrolling](https://farum-azula.org/components/spring-boot-starter-data/scrolling)
 

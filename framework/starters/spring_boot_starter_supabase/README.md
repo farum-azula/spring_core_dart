@@ -979,7 +979,9 @@ the rows after the keys of the last one as filters
 quoted), `order=` with the id last and `limit=` one more than the window;
 an offset window asks for `offset=` and `limit=`. A `@PostgrestQuery`
 gives the order and the size in its text (`limit` may be a parameter); a
-`select=` that names its columns gets those of the keys.
+`select=` that names its columns gets those of the keys. A window by a
+`Pageable` asks for the page's `order=`, `offset=` and `limit=`; a `Limit`
+parameter is `limit=`.
 
 ```dart
 @UseStore('supabase')
@@ -991,6 +993,7 @@ abstract interface class Posts implements ListCrudRepository<Post, int> {
 
   @PostgrestQuery('author=eq.:author&order=created_at.desc&limit=:size')
   Future<Window<Post>> feed(String author, int size, ScrollPosition position);
+  Future<Window<Post>> findByAuthor(String author, Pageable page);
 }
 
 Stream<Post> everyPost(Posts posts) => WindowIterator.of<Post>(
@@ -999,8 +1002,9 @@ Stream<Post> everyPost(Posts posts) => WindowIterator.of<Post>(
 ```
 
 The build refuses, beside the data starter's checks, an `offset` in the
-text of a scrolled `@PostgrestQuery`, a text without `order=`, and an order
-by a nullable column for a keyset scroll. More:
+text of a scrolled `@PostgrestQuery`, a text without `order=`, an order
+by a nullable column for a keyset scroll, and a `limit` in a text beside a
+`Limit` parameter. More:
 [farum-azula.org/components/spring-boot-starter-supabase/scrolling](https://farum-azula.org/components/spring-boot-starter-supabase/scrolling)
 
 ### Database functions and changes of rows
