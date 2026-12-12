@@ -134,12 +134,22 @@ final class ParameterInfo {
   /// The position among the method's parameters.
   final int index;
 
-  /// Whether the starter binds it as the paging or the sorting of the
-  /// query instead of a value: such a parameter is never used by name.
+  /// Whether the starter binds it as the paging, the sorting or the
+  /// scroll position of the query instead of a value: such a parameter is
+  /// never used by name.
   bool get isSpecial {
     final base = type.replaceAll('?', '').replaceAll(RegExp('<.*'), '').trim();
-    return base == 'Pageable' || base == 'PageRequest' || base == 'Sort';
+    return _special.contains(base);
   }
+
+  static const _special = {
+    'Pageable',
+    'PageRequest',
+    'Sort',
+    'ScrollPosition',
+    'KeysetScrollPosition',
+    'OffsetScrollPosition',
+  };
 }
 
 /// A repository method whose annotation holds a query: `@Query` or a

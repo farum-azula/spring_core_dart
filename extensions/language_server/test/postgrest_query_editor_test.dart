@@ -227,6 +227,25 @@ void main() {
       expect(_underlined(_repository(methods), found[1]), 'title');
     });
 
+    test('a ScrollPosition is no argument of the text, nor left out', () {
+      const methods =
+          "@PostgrestQuery('title=eq.:title&order=year.desc&limit=:size')\n"
+          '  Future<Window<Book>> feed(\n'
+          '    String title,\n'
+          '    int size,\n'
+          '    ScrollPosition position,\n'
+          '  );\n'
+          "  @PostgrestQuery('order=year&year=gt.:position')\n"
+          '  Future<Window<Book>> named(KeysetScrollPosition position);';
+      final found = problems(methods);
+      expect(found, hasLength(1));
+      expect(
+        found.single.message,
+        'CaseQueries.named: @PostgrestQuery names :position, which is no '
+        'parameter of the method (it has none)',
+      );
+    });
+
     test('SpEL in :#{...}: an unknown variable', () {
       final texts = [
         for (final p in problems(

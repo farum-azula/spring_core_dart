@@ -257,8 +257,8 @@ final class QueryPlaces {
     return spel == null ? null : (typed.length - spel.$1, spel.$2);
   }
 
-  /// The parameters of [method] a `:name` may name: all but a `Pageable`
-  /// or a `Sort`.
+  /// The parameters of [method] a `:name` may name: all but a `Pageable`,
+  /// a `Sort` or a `ScrollPosition`.
   List<Completion> parameterCompletions(QueryMethod method) => [
     for (final p in method.parameters)
       if (!p.isSpecial)

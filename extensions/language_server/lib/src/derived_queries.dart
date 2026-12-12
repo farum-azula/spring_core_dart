@@ -149,8 +149,8 @@ final class DerivedQueryEditor {
         report(
           start,
           start + name.length,
-          'The name needs ${tree.parameterCount} parameter(s) besides Sort '
-          'and Pageable, but the method declares $values',
+          'The name needs ${tree.parameterCount} parameter(s) besides Sort, '
+          'Pageable and ScrollPosition, but the method declares $values',
         );
       }
     }

@@ -278,8 +278,9 @@ final class PostgrestQueryEditor {
           ),
         );
 
-    // A Pageable or a Sort is no argument of the text (the build refuses
-    // it in its own words), so not one the text leaves out.
+    // A Pageable, a Sort or a ScrollPosition is no argument of the text
+    // (the build refuses it in its own words), so not one the text leaves
+    // out.
     final parameters = [
       for (final parameter in method.parameters)
         if (!parameter.isSpecial) parameter,

@@ -92,6 +92,33 @@ void main() {
       expect(texts.single, contains('declares 1'));
     });
 
+    test('a Window and its ScrollPosition, which is no value', () {
+      expect(
+        check('''
+  Future<Window<Book>> findFirst10ByYearGreaterThanOrderByYearDesc(
+    int year,
+    ScrollPosition position,
+  );
+  Future<Window<Book>> findTop5ByInStockOrderByTitle(
+    bool inStock,
+    OffsetScrollPosition position,
+  );
+'''),
+        isEmpty,
+      );
+      final texts = check('''
+  Future<Window<Book>> findFirst3ByTitleAndYearOrderById(
+    String title,
+    KeysetScrollPosition position,
+  );
+''');
+      expect(
+        texts.single,
+        contains('besides Sort, Pageable and ScrollPosition'),
+      );
+      expect(texts.single, contains('declares 1'));
+    });
+
     test('a method that is no derived query is a warning', () {
       final (fixture, path) = dataFixture(
         source: _repository('Future<void> doSomething();'),
