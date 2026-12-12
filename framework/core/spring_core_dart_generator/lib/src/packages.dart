@@ -9,6 +9,7 @@ import 'package:spring_core_dart_generator/src/flutter/debug_console_generation.
 import 'package:spring_core_dart_generator/src/flutter/debug_widget_fields_generation.dart';
 import 'package:spring_core_dart_generator/src/flutter/flutter_generation.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
+import 'package:spring_core_dart_generator/src/mapping/mapping_generation.dart';
 import 'package:spring_core_dart_generator/src/navigation/navigation_generation.dart';
 import 'package:spring_core_dart_generator/src/restclient/http_service_generation.dart';
 import 'package:spring_core_dart_generator/src/scheduling/scheduling_generation.dart';
@@ -70,6 +71,7 @@ const List<PackageGeneration> packageGenerations = [
   HttpServiceGeneration(),
   AiGeneration(),
   A2uiGeneration(),
+  MappingGeneration(),
   DataGeneration(),
 ];
 

@@ -3389,6 +3389,13 @@ final class ModuleEmission {
   /// signature (a [ProxyMember]'s), with its type and default value.
   Parameter parameter(ProxyParameter parameter, Element element) =>
       _emitter._proxyParameter(parameter, element);
+
+  /// The calls on the bean resolver `r` that supply [arguments], seen from
+  /// [element]: the positional ones in order, the named ones by name.
+  (List<Expression>, Map<String, Expression>) arguments(
+    List<Argument> arguments,
+    Element element,
+  ) => _emitter._arguments(arguments, element);
 }
 
 /// The sources of a module's generated files: its library, and the files

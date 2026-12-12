@@ -109,6 +109,13 @@ base class ModuleScan {
     List<ConditionModel> conditions = const [],
   }) => _scanner._addGeneratedBean(element, creation, conditions);
 
+  /// What the container passes to [constructor]'s parameters, as to a
+  /// bean's constructor (`@Qualifier`, `@Value`, a nullable parameter, a
+  /// Dart default value): the arguments of a generated subclass that
+  /// forwards them to it (the object mappers' implementations).
+  List<Argument> constructorArguments(ConstructorElement constructor) =>
+      _scanner._arguments(constructor.formalParameters, creation: true);
+
   /// The conditions under which [element] is a bean of the module: its
   /// own and those of the class importing it with `@Import`, in the one
   /// group evaluated for the class, its `@Bean` methods and its imports
