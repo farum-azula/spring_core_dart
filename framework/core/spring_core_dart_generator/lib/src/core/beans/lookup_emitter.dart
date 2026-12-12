@@ -83,8 +83,9 @@ extension _LookupEmitter on ModuleEmitter {
     );
   }
 
-  // `createCommand()` returns `getBean<Command>()` (`findBean` for a
-  // nullable type), or the named bean.
+  // `createCommand()` (or the getter `command`) returns
+  // `getBean<Command>()` (`findBean` for a nullable type), or the named
+  // bean.
   Method _lookupOverride(LookupMethod method, Element element) {
     final returnType = method.returnType;
     final nullable = returnType.nullabilitySuffix == NullabilitySuffix.question;
@@ -109,6 +110,7 @@ extension _LookupEmitter on ModuleEmitter {
       (m) => m
         ..annotations.add(refer('override'))
         ..returns = _anyType(returnType, element)
+        ..type = method.isGetter ? MethodType.getter : null
         ..name = method.name
         ..lambda = true
         ..body = body.code,

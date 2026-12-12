@@ -677,6 +677,7 @@ class LookupMethod {
     required this.name,
     required this.beanName,
     required this.returnType,
+    this.isGetter = false,
   });
 
   /// The method name.
@@ -689,6 +690,10 @@ class LookupMethod {
   /// The declared return type. When it is nullable, the method returns
   /// `null` if no bean matches instead of throwing.
   final DartType returnType;
+
+  /// Whether it is a getter (an abstract getter or an `abstract final`
+  /// field), overridden as a getter.
+  final bool isGetter;
 }
 
 /// One `@Bean` method that the subclass of a [ConfigurationClassModel]

@@ -622,24 +622,37 @@ class Autowired {
   final bool required;
 }
 
-/// Marks a method that returns a bean of the container on every call.
+/// Marks a method, an abstract getter or an `abstract final` field that
+/// returns a bean of the container on every call or read.
 ///
 /// A singleton receives its dependencies once. When it needs a fresh
 /// prototype bean each time (a command, a unit of work), it declares a
-/// `@Lookup` method: every call returns the bean named [value], else the
-/// bean of the method's return type.
+/// `@Lookup` member: every call or read returns the bean named [value],
+/// else the bean of the member's type.
 ///
-/// The bean is created as a generated subclass that overrides the method.
-/// The method may be abstract (then the class may be abstract too: an
-/// abstract `@Component` class with `@Lookup` methods is a bean, unlike
-/// other abstract classes) or concrete (its body never runs). A nullable
-/// return type gives `null` when no bean of the type exists.
+/// The bean is created as a generated subclass that overrides the member
+/// (a getter or a field as a getter: `Clock get clock => ...`). The member
+/// may be abstract (then the class may be abstract too: an abstract
+/// `@Component` class with `@Lookup` members is a bean, unlike other
+/// abstract classes) or concrete (its body never runs). A nullable type
+/// gives `null` when no bean of the type exists.
 ///
-/// Dart limits, checked at build time: the method must be public, take no
-/// parameters (Spring passes them as constructor arguments to `getBean`)
-/// and not be generic; the class must be extendable from the generated
-/// library (not `final`, `sealed` or `interface`), have a public generative
-/// constructor and not be a full-mode `@Configuration` class.
+/// **Getters** are a departure from Spring, where Java has no properties.
+/// A getter and an `abstract final` field are looked up at each read, as a
+/// method is at each call: on a prototype bean `reports.command ==
+/// reports.command` is `false`, on a singleton it is `true`. A `@Lookup`
+/// on a setter, on a field with storage (including a `late` one: a
+/// `late final` field promises one assignment, so an assignment would be
+/// silently ignored while reads go to the lookup; use
+/// `@Autowired() late final` to inject once), on a field that is not
+/// `final` (it would have a setter) or on a static or private member is a
+/// build error.
+///
+/// Dart limits, checked at build time: the member must be public, a method
+/// takes no parameters (Spring passes them as constructor arguments to
+/// `getBean`) and is not generic; the class must be extendable from the
+/// generated library (not `final`, `sealed` or `interface`), have a public
+/// generative constructor and not be a full-mode `@Configuration` class.
 ///
 /// ```dart
 /// @Component()
@@ -653,6 +666,12 @@ class Autowired {
 ///
 ///   @Lookup('auditLog')
 ///   AuditLog auditLog(); // the bean named `auditLog`
+///
+///   @Lookup()
+///   Clock get clock; // a getter: looked up at each read
+///
+///   @Lookup()
+///   abstract final Clock clockField; // a field, overridden as a getter
 ///
 ///   void process() => createCommand().run();
 /// }
@@ -670,11 +689,11 @@ class Autowired {
 /// }
 /// ```
 class Lookup {
-  /// Marks the lookup method; [value] names the bean to return.
+  /// Marks the lookup member; [value] names the bean to return.
   const Lookup([this.value]);
 
   /// The name (or alias) of the bean to return; `null` looks it up by the
-  /// method's return type.
+  /// member's type.
   final String? value;
 }
 

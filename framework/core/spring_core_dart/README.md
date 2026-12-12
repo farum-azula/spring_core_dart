@@ -484,8 +484,32 @@ abstract class CommandManager {
 }
 ```
 
+`@Lookup()` also marks an abstract getter and an `abstract final` field.
+Both are overridden as a getter in the generated subclass and look the
+bean up at each read, as a method does at each call, so on a prototype
+`reports.command == reports.command` is `false` (a departure from Spring,
+where Java has no properties):
+
+```dart
+@Component()
+abstract class Reports {
+  @Lookup()
+  Command get command;                  // by type
+
+  @Lookup('auditLog')
+  abstract final AuditLog auditLog;     // by name, a field
+}
+```
+
+A `@Lookup` on a setter, on a field with storage (a `late` one too: a
+`late final` field promises one assignment, so an assignment would be
+silently ignored while reads go to the lookup; inject once with
+`@Autowired() late final`), on a field that is not `final` (it would have
+a setter: write `abstract final`) or on a static or private member is a
+build error.
+
 The bean is created as a generated subclass that overrides the lookup
-methods, so they can be abstract. That is why an abstract `@Component`
+members, so they can be abstract. That is why an abstract `@Component`
 class with `@Lookup` methods is a bean, while the scan skips other
 abstract classes. A concrete method works too; its body never runs.
 

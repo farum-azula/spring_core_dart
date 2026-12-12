@@ -241,6 +241,108 @@ abstract base class Runner extends Base<Command> {
     expect(await _compileErrors({'lib/src/service.dart': beans}), isEmpty);
   });
 
+  test('an abstract getter and an abstract final field are overridden as '
+      'getters: by type, by name, nullable, inherited, from a mixin', () async {
+    const beans = '''
+@Component()
+@Scope(ScopeType.prototype)
+class Command {}
+
+@Component()
+class AuditLog {}
+
+abstract class Base {
+  @Lookup('auditLog')
+  abstract final AuditLog inheritedLog;
+}
+
+mixin Source {
+  @Lookup()
+  abstract final Command mixedCommand;
+}
+
+@Component()
+abstract class Manager extends Base with Source {
+  @Lookup()
+  Command get command;
+
+  @Lookup()
+  abstract final Command commandField;
+
+  @Lookup('auditLog')
+  AuditLog get auditLog;
+
+  @Lookup()
+  AuditLog? get optionalLog;
+
+  @Lookup()
+  Command get concrete => throw StateError('never read');
+}
+''';
+    final output = await _generate(beans, proxyMode: ProxyMode.none);
+    expect(
+      output,
+      _has(r'''
+        @override
+        Command get command => this._$beanFactory.getBean<Command>();
+        @override
+        Command get commandField => this._$beanFactory.getBean<Command>();
+        @override
+        AuditLog get auditLog =>
+            (this._$beanFactory.getBeanByName(r'auditLog') as AuditLog);
+        @override
+        AuditLog? get optionalLog => this._$beanFactory.findBean<AuditLog>();
+        @override
+        Command get concrete => this._$beanFactory.getBean<Command>();
+      '''),
+    );
+    expect(
+      output,
+      _has(r'''
+        AuditLog get inheritedLog =>
+            (this._$beanFactory.getBeanByName(r'auditLog') as AuditLog);
+      '''),
+    );
+    expect(
+      output,
+      _has(
+        r'Command get mixedCommand => this._$beanFactory.getBean<Command>();',
+      ),
+    );
+    expect(await _compileErrors({'lib/src/service.dart': beans}), isEmpty);
+  });
+
+  test('a getter declared by a generic superclass is overridden with the '
+      'type argument', () async {
+    const beans = '''
+@Component()
+@Scope(ScopeType.prototype)
+class Command {}
+
+abstract class Base<T extends Object> {
+  @Lookup()
+  T get next;
+
+  @Lookup()
+  abstract final T? maybe;
+}
+
+@Component()
+abstract class Runner extends Base<Command> {}
+''';
+    final output = await _generate(beans, proxyMode: ProxyMode.none);
+    expect(
+      output,
+      _has(r'''
+        @override
+        Command get next => this._$beanFactory.getBean<Command>();
+        @override
+        Command? get maybe => this._$beanFactory.findBean<Command>();
+      '''),
+    );
+    expect(await _compileErrors({'lib/src/service.dart': beans}), isEmpty);
+  });
+
   group('lookup on an advised bean', () {
     test('a wrapper proxy forwards to the lookup subclass', () async {
       final output = await _generate(_beans);
@@ -290,6 +392,70 @@ class Steps {
       );
       expect(output, _has(r'create: (r) => _$CounterProxy(r,'));
       expect(output, _has('AopProxyFactory.subclass('));
+      expect(await _compileErrors({'lib/src/service.dart': beans}), isEmpty);
+    });
+    test('getters and fields behind a wrapper proxy and a subclass proxy '
+        'compile', () async {
+      const beans = '''
+@Component()
+@Scope(ScopeType.prototype)
+class Command {}
+
+@Component()
+class AuditLog {}
+
+@Aspect()
+@Component()
+class Counting {
+  @Around('execution(* *.run(..))')
+  Object? around(ProceedingJoinPoint join) => join.proceed();
+}
+
+@Component()
+abstract class Wrapped {
+  @Lookup()
+  Command get command;
+
+  @Lookup('auditLog')
+  abstract final AuditLog log;
+
+  int run() => 1;
+}
+
+@Component()
+abstract class Subclassed {
+  Subclassed(this.step);
+
+  final int step;
+  int _n = 0;
+
+  @Lookup()
+  Command get command;
+
+  @Lookup('auditLog')
+  abstract final AuditLog log;
+
+  int run() => _n += step;
+}
+
+@Configuration(proxyBeanMethods: false)
+class Steps {
+  @Bean()
+  int step() => 2;
+}
+''';
+      final output = await _generate(beans);
+      expect(
+        output,
+        _has(
+          r'class _$WrappedProxy with AdvisedWrapper implements Wrapped',
+        ),
+      );
+      expect(
+        output,
+        _has(r'class _$SubclassedProxy extends _$SubclassedLookup'),
+      );
+      expect(output, _has(r'Command get command => this._$beanFactory'));
       expect(await _compileErrors({'lib/src/service.dart': beans}), isEmpty);
     });
   });
@@ -353,17 +519,122 @@ abstract class Manager {
 ''', '@Lookup method Manager.create must not be generic');
     });
 
-    test(
-      'a getter or field',
-      () => expectError('''
+    test('a setter, a field with storage, a late, non-final, static or '
+        'private member: every error in one report', () async {
+      final errors = await _errors('''
 @Component() class Command {}
 @Component()
 abstract class Manager {
   @Lookup()
   Command get command;
+  @Lookup()
+  set command(Command value);
+  @Lookup()
+  final Command stored = Command();
+  @Lookup()
+  abstract Command writable;
+  @Lookup()
+  late final Command deferred;
+  @Lookup()
+  late final Command deferredWithInitializer = Command();
+  @Lookup()
+  static Command get shared => Command();
+  @Lookup()
+  Command get _hidden;
+  void run() => _hidden;
 }
-''', '@Lookup on Manager.command: only methods can be lookup methods'),
+''');
+      expect(
+        errors,
+        contains('@Lookup on the setter Manager.command: a lookup member'),
+      );
+      expect(errors, contains('@Lookup field Manager.stored has storage'));
+      expect(errors, contains('@Lookup field Manager.writable must be final'));
+      expect(errors, contains('abstract final'));
+      expect(errors, contains('@Lookup field Manager.deferred is a late'));
+      expect(
+        errors,
+        contains('@Lookup field Manager.deferredWithInitializer is a late'),
+      );
+      expect(errors, contains('@Autowired() late final Command deferred;'));
+      expect(
+        errors,
+        contains('@Lookup getter Manager.shared must not be static'),
+      );
+      expect(
+        errors,
+        contains('@Lookup getter Manager._hidden must be public'),
+      );
+    });
+
+    test(
+      'a getter that looks up by type needs a bean class',
+      () => expectError('''
+@Component()
+abstract class Manager {
+  @Lookup()
+  Object get thing;
+}
+''', '@Lookup getter Manager.thing returns Object: a lookup by type'),
     );
+
+    test('a getter in a full-mode @Configuration class', () async {
+      expect(
+        await _errors('''
+class Command {}
+@Configuration()
+class Config {
+  @Bean()
+  Command command() => Command();
+  @Lookup()
+  Command get lookedUp => command();
+  @Lookup()
+  abstract final Command lookedUpField;
+}
+'''),
+        contains('is a full-mode @Configuration class'),
+      );
+    });
+
+    test('a getter in a @Configuration class without bean method proxies '
+        'is overridden', () async {
+      const beans = '''
+@Component()
+@Scope(ScopeType.prototype)
+class Command {}
+
+@Configuration(proxyBeanMethods: false)
+abstract class Config {
+  @Lookup()
+  Command get command;
+
+  @Bean()
+  String label() => 'config';
+}
+''';
+      final output = await _generate(beans, proxyMode: ProxyMode.none);
+      expect(
+        output,
+        _has(r'Command get command => this._$beanFactory.getBean<Command>();'),
+      );
+      expect(await _compileErrors({'lib/src/service.dart': beans}), isEmpty);
+    });
+
+    test('a getter with a body is a lookup member like a concrete method, '
+        'and the other abstract members still fail', () async {
+      expect(
+        await _errors('''
+@Component() class Command {}
+@Component()
+abstract class Manager {
+  @Lookup()
+  Command get command => Command();
+  int get other;
+}
+'''),
+        contains('abstract member get other'),
+      );
+    });
 
     test('a lookup by type without a class return type', () async {
       await expectError('''
