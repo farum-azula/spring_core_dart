@@ -766,6 +766,65 @@ class Uses {
     );
   });
 
+  test('a type name imported from spring_core_dart and the application '
+      'names both imports and the one to hide it in', () async {
+    final result = await _build({
+      'lib/src/beans.dart': _scan,
+      'lib/src/order.dart': 'class Order {}',
+      'lib/src/service.dart':
+          '''
+$_header
+import 'order.dart';
+
+@Service()
+class Uses {
+  Uses(this.order);
+  final Order order;
+}
+
+@Service()
+class Proxied {
+  List<Order> all() => [];
+}
+''',
+    });
+    expect(result.succeeded, isFalse);
+    final message = result.errors.join('\n');
+    const ambiguous =
+        'the type Order, which package:pkg/src/service.dart imports from '
+        'package:spring_core_dart/spring_core_dart.dart and '
+        'package:pkg/src/order.dart, so Dart cannot tell which one it is. '
+        'Hide it in the import that does not mean it: import '
+        "'package:spring_core_dart/spring_core_dart.dart' hide Order; (or "
+        'import that library with a prefix).';
+    expect(
+      message,
+      contains('Constructor parameter order of Uses has $ambiguous'),
+    );
+    expect(message, contains('Method Proxied.all returns $ambiguous'));
+  });
+
+  test('a type name imported from spring_core_dart and hidden there is the '
+      "application's", () async {
+    final result = await _build({
+      'lib/src/beans.dart': _scan,
+      'lib/src/order.dart': 'class Order {}',
+      'lib/src/service.dart': '''
+import 'package:spring_core_dart/spring_core_dart.dart' hide Order;
+import 'order.dart';
+
+@Service()
+class Uses {
+  Uses(this.order);
+  final Order order;
+
+  List<Order> all() => [order];
+}
+''',
+    });
+    expect(result.errors, isEmpty);
+  });
+
   test('a defaulted @Bean parameter left out of an inter-bean call is '
       'resolved like the container resolves it', () async {
     const source = '''

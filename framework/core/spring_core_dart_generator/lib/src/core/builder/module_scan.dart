@@ -86,12 +86,36 @@ base class ModuleScan {
   /// [declaringType] naming it in messages: the signature with its
   /// parameter names and defaults, and the annotations advice matches. A
   /// proxy's member is read the same way. `null` when its types or default
-  /// values cannot be written in the generated library.
+  /// values cannot be written in the generated library. Throws an
+  /// [InvalidGenerationSource] for a type name the library imports from
+  /// several libraries (see [requireDefinedSignature]).
   ProxyMember? proxyMember(
     MethodElement method,
     List<InterfaceType> hierarchy,
     String declaringType,
   ) => _scanner._proxyMethod(method, hierarchy, declaringType);
+
+  /// Throws an [InvalidGenerationSource] when the result or a parameter of
+  /// [method] has a type the analyzer could not resolve: one not defined
+  /// in its library (a missing import, a typo: the error names the import
+  /// to add when a scanned library or the runtime declares it), or a name
+  /// it imports from several libraries (an application's `Order` and the
+  /// `@Order` of spring_core_dart: the error names the import to hide it
+  /// in).
+  void requireDefinedSignature(MethodElement method) {
+    _scanner._requireDefinedType(
+      method.returnType,
+      method,
+      '${_scanner._describe(method)} returns',
+    );
+    for (final parameter in method.formalParameters) {
+      _scanner._requireDefinedType(
+        parameter.type,
+        parameter,
+        '${_scanner._describe(parameter)} has',
+      );
+    }
+  }
 
   /// Adds to the module the bean of [element], an interface or abstract
   /// class whose implementation the part generates, made by [creation]: a

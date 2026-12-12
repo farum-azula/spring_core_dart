@@ -3650,6 +3650,18 @@ class BeanScanner {
     List<InterfaceType> hierarchy,
     String declaringType,
   ) {
+    _requireUnambiguousType(
+      implementation.returnType,
+      implementation,
+      '${_describe(implementation)} returns',
+    );
+    for (final parameter in implementation.formalParameters) {
+      _requireUnambiguousType(
+        parameter.type,
+        parameter,
+        '${_describe(parameter)} has',
+      );
+    }
     if (!_isEmittable(implementation.returnType)) {
       return null;
     }
@@ -5723,16 +5735,15 @@ class BeanScanner {
 
   // A type the analyzer could not resolve (`InvalidType`, usually a
   // missing import) fails with its name as written and, when a scanned
-  // library or the runtime declares it, the import to add.
+  // library or the runtime declares it, the import to add; a name two
+  // imports bring (an application's `Order` and the `@Order` of
+  // spring_core_dart) fails with the import to hide it from.
   void _requireDefinedType(DartType type, Element element, String use) {
     if (!_mentionsInvalidType(type)) {
       return;
     }
-    // A setter's type is written in its parameter.
-    final name = _writtenTypeName(switch (element) {
-      SetterElement(formalParameters: [final parameter]) => parameter,
-      _ => element,
-    });
+    _requireUnambiguousType(type, element, use);
+    final name = _writtenTypeName(_typeDeclaration(element));
     final source = knownTypes[name];
     final where = element.library?.uri;
     _fail(
@@ -5743,6 +5754,58 @@ class BeanScanner {
       element,
     );
   }
+
+  // A type whose name the library imports from several libraries, which
+  // the analyzer leaves unresolved: fails naming them and the import to
+  // hide the name in (another package's, the framework's, before the
+  // application's own).
+  void _requireUnambiguousType(DartType type, Element element, String use) {
+    if (!_mentionsInvalidType(type)) {
+      return;
+    }
+    final declaration = _typeDeclaration(element);
+    final name = _writtenTypeName(declaration);
+    final unit = declaration.firstFragment.libraryFragment;
+    if (name == null || unit == null) {
+      return;
+    }
+    final imports = [
+      for (final import in unit.libraryImports)
+        if (import.prefix == null && import.namespace.get2(name) != null)
+          import,
+    ];
+    final libraries = {
+      for (final import in imports) ?import.importedLibrary?.uri,
+    };
+    if (libraries.length < 2) {
+      return;
+    }
+    final own = element.library?.uri;
+    String package(Uri? uri) =>
+        uri != null && uri.isScheme('package') ? uri.pathSegments.first : '';
+    final hidden = imports.firstWhere(
+      (import) => package(import.importedLibrary?.uri) != package(own),
+      orElse: () => imports.first,
+    );
+    final written = switch (hidden.uri) {
+      DirectiveUriWithRelativeUriString(:final relativeUriString) =>
+        relativeUriString,
+      _ => '${hidden.importedLibrary?.uri}',
+    };
+    _fail(
+      '${_capitalize(use)} the type $name, which $own imports from '
+      '${libraries.join(' and ')}, so Dart cannot tell which one it is. '
+      "Hide it in the import that does not mean it: import '$written' "
+      'hide $name; (or import that library with a prefix).',
+      element,
+    );
+  }
+
+  // Where the type of [element] is written: a setter's in its parameter.
+  static Element _typeDeclaration(Element element) => switch (element) {
+    SetterElement(formalParameters: [final parameter]) => parameter,
+    _ => element,
+  };
 
   static bool _mentionsInvalidType(DartType type) => switch (type) {
     InvalidType() => true,
@@ -5816,7 +5879,10 @@ class BeanScanner {
             .where(
               (name) =>
                   !typeParameters.contains(name) &&
-                  unit.scope.lookup(name).getter == null,
+                  switch (unit.scope.lookup(name).getter) {
+                    null || MultiplyDefinedElement() => true,
+                    _ => false,
+                  },
             )
             .firstOrNull ??
         names.firstOrNull;

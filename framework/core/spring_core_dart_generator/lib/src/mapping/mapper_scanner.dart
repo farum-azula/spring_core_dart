@@ -296,6 +296,7 @@ final class MapperScanner {
         'Declare a method for each type, without type parameters.',
       );
     }
+    scan.requireDefinedSignature(method);
     final result = method.returnType;
     if (result is InterfaceType &&
         (result.isDartAsyncFuture || result.isDartAsyncFutureOr)) {
