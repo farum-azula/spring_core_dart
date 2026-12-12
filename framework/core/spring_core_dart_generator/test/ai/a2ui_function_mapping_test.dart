@@ -237,6 +237,22 @@ class Counters {
     });
   }
 
+  for (final (place, method) in [
+    ('static', 'static String lateFee(LateFee fee) => "";'),
+    ('private', 'String _lateFee(LateFee fee) => "";'),
+  ]) {
+    test('a $place method is one problem of the report, not two', () async {
+      final errors = await _errors(
+        '@Component() class Fees { @A2uiFunctionMapping() $method }',
+      );
+      expect(
+        'must be a public instance method'.allMatches(errors),
+        hasLength(1),
+        reason: errors,
+      );
+    });
+  }
+
   test('every misuse of a module is in one report', () async {
     final errors = await _errors('''
 @Component()

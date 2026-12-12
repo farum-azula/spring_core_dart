@@ -2820,6 +2820,10 @@ class BeanScanner {
   // Every annotation of [library] that a placement covers, in its place:
   // what is wrong there fails the build; what the class around it must be
   // is checked once the module is scanned ([_checkPlacementOwners]).
+  // The declarations whose annotation a placement already refused: a later
+  // check of the same place adds no second problem of it to the report.
+  final _misplaced = <Element>{};
+
   void _checkPlacements(LibraryElement library) {
     for (final site in AnnotationPlacements.sitesOf(library)) {
       final type = site.annotationType;
@@ -2831,6 +2835,7 @@ class BeanScanner {
         continue;
       }
       if (placement.problem(site) case final problem?) {
+        _misplaced.add(site.element.baseElement);
         collectErrors(() => _fail(problem, site.location));
         continue;
       }
@@ -5536,6 +5541,9 @@ class BeanScanner {
         final what =
             '@${markedTypes.first.element.name} method ${element.name}.$name';
         if (method.isStatic || method.isPrivate) {
+          if (_misplaced.contains(method.baseElement)) {
+            continue;
+          }
           _fail('$what must be a public instance method.', method);
         }
         if (method.typeParameters.isNotEmpty) {
