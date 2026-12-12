@@ -46,6 +46,13 @@ final class _RawPageable implements Pageable {
 
   @override
   Pageable withPage(int pageNumber) => this;
+
+  @override
+  Limit toLimit() => Limit.of(pageSize);
+
+  @override
+  OffsetScrollPosition toScrollPosition() =>
+      offset > 0 ? ScrollPosition.offset(offset - 1) : ScrollPosition.offset();
 }
 
 void main() {

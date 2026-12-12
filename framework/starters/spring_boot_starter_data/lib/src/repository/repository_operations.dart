@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/annotations.dart';
@@ -12,6 +13,7 @@ import 'package:spring_boot_starter_data/src/mapping/mapping_context.dart';
 import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/mapping/relational_events.dart';
 import 'package:spring_boot_starter_data/src/query/part_tree.dart';
+import 'package:spring_boot_starter_data/src/repository/limit.dart';
 import 'package:spring_boot_starter_data/src/repository/page.dart';
 import 'package:spring_boot_starter_data/src/repository/query/dto_projection.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
@@ -69,12 +71,16 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_template.da
 /// - [page]: the requested window and a count (limited by `Top`/`First`);
 /// - [slice]: the window, read with one more row to know whether there is
 ///   a next one;
-/// - [window]: the rows after a `ScrollPosition`, read with one more row
-///   too; a keyset position adds the id as the last key of the order.
+/// - [window]: the rows after a `ScrollPosition` (or from the offset of a
+///   `Pageable`), read with one more row too; a keyset position adds the
+///   id as the last key of the order.
 ///
 /// `First`/`Top` and a `Pageable` combine as in Spring Data: the page's
 /// window is cut at the limit of the name (`findTop3By(Pageable)` with a
-/// page size of 2 gives pages of 2 and 1).
+/// page size of 2 gives pages of 2 and 1). A `Limit` cuts the result as
+/// `First`/`Top` does, chosen by the caller: the first rows of a list,
+/// the size of a window, a slice at offset 0 (the build refuses one
+/// beside `First`/`Top` or a `Pageable`, as Spring Data does).
 ///
 /// **Transactions.** The write methods ([save], [saveAll], `delete*`,
 /// [deleteBy]) run in a `required` transaction of the repository's store,
@@ -513,17 +519,32 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
 
   /// The matches of [tree] as a list, ordered by the tree's sort and then
   /// by [sort] (or the sort of [pageable]), cut to the window of
-  /// [pageable]; read with [lock] when given.
+  /// [pageable] or to the first rows of [limit]; read with [lock] when
+  /// given. A negative [limit] is an `InvalidDataAccessApiUsageException`.
   Future<List<T>> list(
     PartTree tree,
     List<Object?> arguments, {
     Sort? sort,
     Pageable? pageable,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort, pageable: pageable);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+    );
     return _guarded(
-      () => _rows(tree, arguments, sort: sort, pageable: pageable, lock: lock),
+      () => _rows(
+        tree,
+        arguments,
+        sort: sort,
+        pageable: pageable,
+        limit: limit,
+        lock: lock,
+      ),
     );
   }
 
@@ -533,15 +554,23 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     List<Object?> arguments, {
     Sort? sort,
     Pageable? pageable,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort, pageable: pageable);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+    );
     return _guarded(
       () async => (await _rows(
         tree,
         arguments,
         sort: sort,
         pageable: pageable,
+        limit: limit,
         lock: lock,
       )).toSet(),
     );
@@ -549,16 +578,24 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
 
   /// The only match of [tree], or `null` when there is none; more than one
   /// is an `IncorrectResultSizeDataAccessException`, unless the name has
-  /// `First` or `Top` (then the first).
+  /// `First` or `Top` (then the first). A [limit] cuts the rows read
+  /// first: `Limit.of(1)` reads the first match.
   Future<T?> one(
     PartTree tree,
     List<Object?> arguments, {
     Sort? sort,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort);
+    _calledTree(tree, arguments, sort: sort, limit: limit);
     return _guarded(() async {
-      final rows = await _rows(tree, arguments, sort: sort, lock: lock);
+      final rows = await _rows(
+        tree,
+        arguments,
+        sort: sort,
+        limit: limit,
+        lock: lock,
+      );
       return rows.isEmpty ? null : _only<T>(tree, rows);
     });
   }
@@ -570,11 +607,18 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     PartTree tree,
     List<Object?> arguments, {
     Sort? sort,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort);
+    _calledTree(tree, arguments, sort: sort, limit: limit);
     return _guarded(() async {
-      final rows = await _rows(tree, arguments, sort: sort, lock: lock);
+      final rows = await _rows(
+        tree,
+        arguments,
+        sort: sort,
+        limit: limit,
+        lock: lock,
+      );
       if (rows.isEmpty) {
         throw EmptyResultDataAccessException(
           1,
@@ -594,13 +638,26 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     List<Object?> arguments, {
     Sort? sort,
     Pageable? pageable,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort, pageable: pageable);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+    );
     return _emit(
       () => _guarded(
-        () =>
-            _rows(tree, arguments, sort: sort, pageable: pageable, lock: lock),
+        () => _rows(
+          tree,
+          arguments,
+          sort: sort,
+          pageable: pageable,
+          limit: limit,
+          lock: lock,
+        ),
       ),
     );
   }
@@ -644,18 +701,30 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
   }
 
   /// The window of [pageable] of the matches of [tree], read with one more
-  /// row to know whether a next window follows.
+  /// row to know whether a next window follows. Without a [pageable], the
+  /// first window of [limit] matches in the order of [sort] (every match
+  /// for none, or [Limit.unlimited]), as Spring Data makes a page of a
+  /// `Limit`.
   Future<Slice<T>> slice(
     PartTree tree,
-    List<Object?> arguments,
-    Pageable pageable, {
+    List<Object?> arguments, {
+    Pageable? pageable,
+    Sort? sort,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, pageable: pageable);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+    );
+    final paging = pageable ?? _pageableOf(tree, limit, sort);
     return _guarded(() async {
       final criteria = Criteria(tree.predicate, arguments);
       final max = tree.subject.maxResults;
-      final window = _Window.of(pageable, max);
+      final window = _Window.of(paging, max);
       final size = window.size;
       final limit = window.limit;
       final canHaveMore =
@@ -667,14 +736,14 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         tree,
         criteria,
         window,
-        _sortOf(tree, null, pageable),
+        _sortOf(tree, null, paging),
         lock,
         extraRows: canHaveMore ? 1 : 0,
       );
       final hasNext = canHaveMore && rows.length > limit;
       return SliceImpl<T>(
         hasNext ? rows.sublist(0, limit) : rows,
-        pageable,
+        paging,
         hasNext,
       );
     });
@@ -695,9 +764,16 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     required TypeInfo<R> projection,
     Sort? sort,
     Pageable? pageable,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort, pageable: pageable);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+    );
     return _guarded(
       () async => [
         for (final row in await _rowsAs(
@@ -706,6 +782,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
           arguments,
           sort: sort,
           pageable: pageable,
+          limit: limit,
           lock: lock,
         ))
           row as R,
@@ -720,9 +797,16 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     required TypeInfo<R> projection,
     Sort? sort,
     Pageable? pageable,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort, pageable: pageable);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+    );
     return _guarded(
       () async => {
         for (final row in await _rowsAs(
@@ -731,6 +815,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
           arguments,
           sort: sort,
           pageable: pageable,
+          limit: limit,
           lock: lock,
         ))
           row as R,
@@ -745,15 +830,17 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     List<Object?> arguments, {
     required TypeInfo<R> projection,
     Sort? sort,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort);
+    _calledTree(tree, arguments, sort: sort, limit: limit);
     return _guarded(() async {
       final rows = await _rowsAs(
         projection,
         tree,
         arguments,
         sort: sort,
+        limit: limit,
         lock: lock,
       );
       return rows.isEmpty ? null : _only(tree, rows) as R;
@@ -766,15 +853,17 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     List<Object?> arguments, {
     required TypeInfo<R> projection,
     Sort? sort,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort);
+    _calledTree(tree, arguments, sort: sort, limit: limit);
     return _guarded(() async {
       final rows = await _rowsAs(
         projection,
         tree,
         arguments,
         sort: sort,
+        limit: limit,
         lock: lock,
       );
       if (rows.isEmpty) {
@@ -798,9 +887,16 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     required TypeInfo<R> projection,
     Sort? sort,
     Pageable? pageable,
+    Limit? limit,
     Lock? lock,
   }) async* {
-    _calledTree(tree, arguments, sort: sort, pageable: pageable);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+    );
     final rows = await _guarded(
       () => _rowsAs(
         projection,
@@ -808,6 +904,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         arguments,
         sort: sort,
         pageable: pageable,
+        limit: limit,
         lock: lock,
       ),
     );
@@ -859,20 +956,29 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     });
   }
 
-  /// The window of [pageable] of the matches of [tree] as [projection] (as
-  /// [slice]).
+  /// The window of [pageable] (or of [limit]) of the matches of [tree] as
+  /// [projection] (as [slice]).
   Future<Slice<R>> sliceAs<R>(
     PartTree tree,
-    List<Object?> arguments,
-    Pageable pageable, {
+    List<Object?> arguments, {
     required TypeInfo<R> projection,
+    Pageable? pageable,
+    Sort? sort,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, pageable: pageable);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+    );
+    final paging = pageable ?? _pageableOf(tree, limit, sort);
     return _guarded(() async {
       final criteria = Criteria(tree.predicate, arguments);
       final max = tree.subject.maxResults;
-      final window = _Window.of(pageable, max);
+      final window = _Window.of(paging, max);
       final size = window.size;
       final limit = window.limit;
       final canHaveMore =
@@ -885,14 +991,14 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         tree,
         criteria,
         window,
-        _sortOf(tree, null, pageable),
+        _sortOf(tree, null, paging),
         lock,
         extraRows: canHaveMore ? 1 : 0,
       );
       final hasNext = canHaveMore && rows.length > limit;
       return SliceImpl<R>(
         [for (final row in hasNext ? rows.sublist(0, limit) : rows) row as R],
-        pageable,
+        paging,
         hasNext,
       );
     });
@@ -900,27 +1006,52 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
 
   // -------------------------------------------------------------- scrolling
   //
-  // A derived find that takes a ScrollPosition and returns a Window: the
-  // rows after the position, as many as the name's First/Top, read with
-  // one more to know whether another window follows (see ScrollQuery).
+  // A derived find that returns a Window: the rows after a ScrollPosition
+  // (or from the offset of a Pageable), as many as a Limit, the Pageable's
+  // size or the name's First/Top, read with one more to know whether
+  // another window follows (see ScrollQuery).
 
   /// The window at [position] of the matches of [tree], in the order of
-  /// the tree's name and then [sort], as many as its `First`/`Top` (every
-  /// match after the position without one); read with [lock] when given.
+  /// the tree's name and then [sort] (or the sort of [pageable]); read
+  /// with [lock] when given.
+  ///
+  /// Where it starts, its size and its order come as Spring Data's
+  /// `ParametersParameterAccessor` gives them:
+  ///
+  /// - the position is [position]; without one, the offset of a paged
+  ///   [pageable] (`Pageable.toScrollPosition`: page 2 of 10 starts after
+  ///   the item at index 19). Neither, or an unpaged `Pageable` without a
+  ///   position, is an `InvalidDataAccessApiUsageException`;
+  /// - the size is [limit] (every match for [Limit.unlimited]), else the
+  ///   page size of [pageable], else the name's `First`/`Top`, else every
+  ///   match after the position. With a `Pageable` and `First`/`Top`, the
+  ///   name's limit is the most rows the windows of the pages reach, as it
+  ///   is for a `Slice`; beside a [position], the smaller of the two is
+  ///   the size;
+  /// - the order is the name's `OrderBy`, then [sort] or the `Pageable`'s.
   ///
   /// A keyset position reads after the keys of the order with the id last
   /// (backward: before them); the keys must never be null. An offset
   /// position reads from the item after its offset.
   Future<Window<T>> window(
     PartTree tree,
-    List<Object?> arguments,
-    ScrollPosition position, {
+    List<Object?> arguments, {
+    ScrollPosition? position,
+    Pageable? pageable,
     Sort? sort,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort, position: position);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+      position: position,
+    );
     return _guarded(() async {
-      final scroll = _scrollOf(tree, position, sort);
+      final scroll = _scrollOf(tree, position, pageable, sort, limit);
       final rows = await _select(
         tree,
         scroll.criteria(Criteria(tree.predicate, arguments)),
@@ -940,26 +1071,36 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     });
   }
 
-  /// The window at [position] of the matches of [tree] as [projection]
-  /// (as [window] reads it). A store that is a `ProjectingDataStore`
-  /// reads the keys of the order with the projection's columns, whether
-  /// the class takes them or not: the positions need them.
+  /// The window of the matches of [tree] as [projection] (as [window]
+  /// reads it). A store that is a `ProjectingDataStore` reads the keys of
+  /// the order with the projection's columns, whether the class takes
+  /// them or not: the positions need them.
   Future<Window<R>> windowAs<R>(
     PartTree tree,
-    List<Object?> arguments,
-    ScrollPosition position, {
+    List<Object?> arguments, {
     required TypeInfo<R> projection,
+    ScrollPosition? position,
+    Pageable? pageable,
     Sort? sort,
+    Limit? limit,
     Lock? lock,
   }) {
-    _calledTree(tree, arguments, sort: sort, position: position);
+    _calledTree(
+      tree,
+      arguments,
+      sort: sort,
+      pageable: pageable,
+      limit: limit,
+      position: position,
+    );
     return _guarded(() async {
-      final scroll = _scrollOf(tree, position, sort);
+      final scroll = _scrollOf(tree, position, pageable, sort, limit);
       final dto = _projection(projection, tree);
       final criteria = scroll.criteria(Criteria(tree.predicate, arguments));
       final List<Object?> items;
       final Map<String, Object?> Function(int index) keysOf;
-      if (store case final ProjectingDataStore projecting when lock == null) {
+      if (store case final ProjectingDataStore projecting
+          when lock == null && scroll.limit != 0) {
         final shape = dto.shape;
         final rows = await projecting.findProjected<T>(
           entity,
@@ -1002,16 +1143,79 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     });
   }
 
-  // How the window at [position] of the method of [tree] is read.
-  ScrollQuery _scrollOf(PartTree tree, ScrollPosition position, Sort? sort) =>
-      ScrollQuery.of(
-        where: '$typeName.${tree.methodName}',
-        entity: entity,
-        position: position,
-        sort: _sortOf(tree, sort, null),
-        size: tree.subject.maxResults,
-        converter: converter,
+  // How the window of the method of [tree] is read: at [position], or at
+  // the offset of a paged [pageable]; of the size of [limit], the
+  // pageable or the name (see [window]).
+  ScrollQuery _scrollOf(
+    PartTree tree,
+    ScrollPosition? position,
+    Pageable? pageable,
+    Sort? sort,
+    Limit? limit,
+  ) {
+    final where = '$typeName.${tree.methodName}';
+    final top = tree.subject.maxResults;
+    final paged = pageable != null && pageable.isPaged;
+    final start =
+        position ??
+        (paged
+            ? pageable.toScrollPosition()
+            : throw InvalidDataAccessApiUsageException(
+                pageable == null
+                    ? '$where: a Window is read at a ScrollPosition or at '
+                          'the offset of a Pageable, and the call gives '
+                          'neither'
+                    : '$where: an unpaged Pageable has no offset to read a '
+                          'Window at: pass a PageRequest (PageRequest.of(0, '
+                          '20) reads the first window), or take a '
+                          'ScrollPosition',
+              ));
+    final int? size;
+    if (limit != null) {
+      size = _maxOf(where, limit);
+    } else if (paged) {
+      size = position == null || top == null
+          ? pageable.pageSize
+          : math.min(pageable.pageSize, top);
+    } else {
+      size = top;
+    }
+    return ScrollQuery.of(
+      where: where,
+      entity: entity,
+      position: start,
+      sort: _sortOf(tree, sort, pageable),
+      size: size,
+      end: position == null && paged ? top : null,
+      converter: converter,
+    );
+  }
+
+  // The most rows [limit] reads (null for every row); a negative one is
+  // refused, as no store reads fewer than none.
+  static int? _maxOf(String where, Limit? limit) {
+    if (limit == null || limit.isUnlimited) {
+      return null;
+    }
+    final max = limit.max;
+    if (max < 0) {
+      throw InvalidDataAccessApiUsageException(
+        '$where: a Limit of $max results: a limit is zero or more '
+        '(Limit.unlimited() reads every result)',
       );
+    }
+    return max;
+  }
+
+  // The page Spring Data makes of a Limit for a method without a
+  // Pageable: the first [limit] rows in the order of [sort], or every row
+  // for none.
+  Pageable _pageableOf(PartTree tree, Limit? limit, Sort? sort) {
+    final max = _maxOf('$typeName.${tree.methodName}', limit);
+    return max == null
+        ? Pageable.unpaged(sort ?? Sort.unsorted)
+        : PageRequest.of(0, max, sort ?? Sort.unsorted);
+  }
 
   /// How many aggregates match [tree].
   Future<int> countBy(PartTree tree, List<Object?> arguments) {
@@ -1554,14 +1758,31 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     List<Object?> arguments, {
     Sort? sort,
     Pageable? pageable,
+    Limit? limit,
     Lock? lock,
   }) => _select(
     tree,
     Criteria(tree.predicate, arguments),
-    _Window.of(pageable, tree.subject.maxResults),
+    _windowOf(tree, pageable, limit),
     _sortOf(tree, sort, pageable),
     lock,
   );
+
+  // The window a derived find reads: the one of [pageable] cut at the
+  // name's First/Top, or the first rows [limit] allows (Spring Data makes
+  // a page at offset 0 of a Limit).
+  _Window _windowOf(PartTree tree, Pageable? pageable, Limit? limit) {
+    final top = tree.subject.maxResults;
+    if (limit == null) {
+      return _Window.of(pageable, top);
+    }
+    final max = _maxOf('$typeName.${tree.methodName}', limit);
+    return _Window(
+      0,
+      max == null || top == null ? max ?? top : math.min(max, top),
+      null,
+    );
+  }
 
   // The rows of a derived find as [projection] (as [_rows] reads them).
   Future<List<Object?>> _rowsAs(
@@ -1570,12 +1791,13 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     List<Object?> arguments, {
     Sort? sort,
     Pageable? pageable,
+    Limit? limit,
     Lock? lock,
   }) => _selectAs(
     _projection(projection, tree),
     tree,
     Criteria(tree.predicate, arguments),
-    _Window.of(pageable, tree.subject.maxResults),
+    _windowOf(tree, pageable, limit),
     _sortOf(tree, sort, pageable),
     lock,
   );
@@ -2061,6 +2283,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     List<Object?> arguments, {
     Sort? sort,
     Pageable? pageable,
+    Limit? limit,
     ScrollPosition? position,
   }) {
     _refuseJson(
@@ -2076,9 +2299,10 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
             for (var i = 0; i < part.type.argumentCount; i++) part.property,
           if (sort != null) 'sort',
           if (pageable != null) 'pageable',
+          if (limit != null) 'limit',
           if (position != null) 'position',
         ],
-        [...arguments, ?sort, ?pageable, ?position],
+        [...arguments, ?sort, ?pageable, ?limit, ?position],
       );
     } else {
       _called(tree.methodName, const [], const []);

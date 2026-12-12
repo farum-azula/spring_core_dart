@@ -1,4 +1,6 @@
 import 'package:spring_boot_starter_data/src/exceptions.dart';
+import 'package:spring_boot_starter_data/src/repository/limit.dart';
+import 'package:spring_boot_starter_data/src/repository/scroll.dart';
 import 'package:spring_boot_starter_data/src/repository/sort.dart';
 
 /// A request for one page of results: which page, how large, in what order.
@@ -47,6 +49,18 @@ abstract interface class Pageable {
 
   /// Whether a previous page exists (the page number is above zero).
   bool get hasPrevious;
+
+  /// The size of the page as a [Limit]: `Limit.of(pageSize)`, or
+  /// [Limit.unlimited] for an unpaged request.
+  Limit toLimit();
+
+  /// Where the page starts, as a position of offset scrolling: the start
+  /// for the first page, else the position after the last item of the
+  /// page before (`PageRequest.of(1, 10)` gives `ScrollPosition.offset(9)`,
+  /// scrolling being exclusive). A method that returns a `Window` and
+  /// takes a `Pageable` reads its window there. Throws a [StateError] for
+  /// an unpaged request, which has no offset.
+  OffsetScrollPosition toScrollPosition();
 }
 
 /// The usual [Pageable]: a page number, a size and a [Sort].
@@ -122,6 +136,13 @@ final class PageRequest implements Pageable {
       PageRequest.of(pageNumber, pageSize, sort);
 
   @override
+  Limit toLimit() => Limit.of(pageSize);
+
+  @override
+  OffsetScrollPosition toScrollPosition() =>
+      offset > 0 ? ScrollPosition.offset(offset - 1) : ScrollPosition.offset();
+
+  @override
   bool operator ==(Object other) =>
       other is PageRequest &&
       other.pageNumber == pageNumber &&
@@ -175,6 +196,14 @@ final class _Unpaged implements Pageable {
   Pageable withPage(int pageNumber) => pageNumber == 0
       ? this
       : throw UnsupportedError('unpaged request has no page');
+
+  @override
+  Limit toLimit() => const Limit.unlimited();
+
+  @override
+  OffsetScrollPosition toScrollPosition() => throw StateError(
+    'Cannot create an OffsetScrollPosition from an unpaged request',
+  );
 
   @override
   bool operator ==(Object other) => other is _Unpaged && other.sort == sort;

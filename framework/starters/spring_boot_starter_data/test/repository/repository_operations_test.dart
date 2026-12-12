@@ -639,7 +639,7 @@ void main() {
           final first = await operations.slice(
             byYearAfter,
             [1900],
-            PageRequest.of(0, 2, byYear),
+            pageable: PageRequest.of(0, 2, byYear),
           );
           expect(first, isA<Slice<Book>>());
           expect(titles(first.content), ['Dune', 'Dune Messiah']);
@@ -648,7 +648,7 @@ void main() {
           final last = await operations.slice(
             byYearAfter,
             [1900],
-            PageRequest.of(2, 2, byYear),
+            pageable: PageRequest.of(2, 2, byYear),
           );
           expect(titles(last.content), ['Cryptonomicon']);
           expect(last.hasNext, isFalse);
@@ -656,7 +656,7 @@ void main() {
           final whole = await operations.slice(
             byYearAfter,
             [1900],
-            PageRequest.of(0, 5, byYear),
+            pageable: PageRequest.of(0, 5, byYear),
           );
           expect(whole.content, hasLength(5));
           expect(whole.hasNext, isFalse);
@@ -664,7 +664,7 @@ void main() {
           final unpaged = await operations.slice(
             byYearAfter,
             [1900],
-            const Pageable.unpaged(),
+            pageable: const Pageable.unpaged(),
           );
           expect(unpaged.content, hasLength(5));
           expect(unpaged.hasNext, isFalse);
@@ -674,14 +674,14 @@ void main() {
           final slice = await operations.slice(
             oldestThree,
             [],
-            PageRequest.of(1, 3),
+            pageable: PageRequest.of(1, 3),
           );
           expect(slice.content, isEmpty);
           expect(slice.hasNext, isFalse);
           final two = await operations.slice(
             oldestThree,
             [],
-            PageRequest.of(1, 2),
+            pageable: PageRequest.of(1, 2),
           );
           expect(titles(two.content), ['Neuromancer']);
           expect(two.hasNext, isFalse);

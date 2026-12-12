@@ -55,7 +55,10 @@ abstract interface class StoreQueryDataStore implements DataStore {
   ///
   /// [window] is the order and the window of the method's `Pageable`
   /// parameter (`StoreQueryMethod.pageable`), null for a method without
-  /// one: the store adds them to its text.
+  /// one: the store adds them to its text. The argument of a `Limit`
+  /// parameter (`StoreQueryMethod.limit`) is the most rows the text reads:
+  /// the store adds it as a limit of the text's own, unless it is null or
+  /// unlimited.
   Future<List<Map<String, Object?>>> runStoreQuery(
     StoreQueryMethod method,
     PersistentEntity<Object> entity,
@@ -76,12 +79,14 @@ abstract interface class StoreQueryDataStore implements DataStore {
 }
 
 /// A [StoreQueryDataStore] whose queries can be scrolled: a method that
-/// takes a `ScrollPosition` and returns a `Window`
-/// (`StoreQueryMethod.scrollPosition`).
+/// returns a `Window` and takes a `ScrollPosition`
+/// (`StoreQueryMethod.scrollPosition`), a `Pageable`, or both.
 ///
 /// The text of such a method gives the order of its rows and the size of
 /// its windows (the `order=` and `limit=` of the Supabase starter's
-/// `@PostgrestQuery`). The repository asks for them
+/// `@PostgrestQuery`, or its `Limit` parameter). With a `Pageable`, the
+/// page gives them instead, and its offset is where the window starts
+/// when the method takes no `ScrollPosition`. The repository asks for them
 /// ([storeQueryScroll]), adds the id as the last key of a keyset scroll
 /// (reversing the order for a backward one), and gives [runStoreQuery] a
 /// [StoreQueryWindow] that replaces the text's order and limit: the

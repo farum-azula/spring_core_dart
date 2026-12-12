@@ -82,7 +82,8 @@ final class StoreQueryMethod {
   /// `EvaluationContextExtension`s they read. [parts] are the store's
   /// annotations that complete [annotation] on the method
   /// (`@QueryAnnotationPart`), [pageable] the name of the parameter that
-  /// is a `Pageable`, [scrollPosition] the one that is a `ScrollPosition`.
+  /// is a `Pageable`, [scrollPosition] the one that is a `ScrollPosition`,
+  /// [limit] the one that is a `Limit`.
   const StoreQueryMethod(
     this.name,
     this.annotation, {
@@ -96,6 +97,7 @@ final class StoreQueryMethod {
     this.parts = const [],
     this.pageable,
     this.scrollPosition,
+    this.limit,
     this.inserts,
   });
 
@@ -147,9 +149,23 @@ final class StoreQueryMethod {
   /// The name of the parameter that is a `ScrollPosition` (one of
   /// [parameters]) of a method that returns a `Window` ([QueryShape.window]),
   /// null for none: the window is read at it, in the order and of the size
-  /// of the text (`ScrollingStoreQueryDataStore`). It is no argument of the
-  /// text.
+  /// of the text (`ScrollingStoreQueryDataStore`), or of the [pageable]
+  /// beside it. It is no argument of the text.
+  ///
+  /// A method that returns a `Window` and takes a [pageable] but no
+  /// `ScrollPosition` reads its window at the page's offset
+  /// (`Pageable.toScrollPosition`), of the page's size and in its order,
+  /// as Spring Data does.
   final String? scrollPosition;
+
+  /// The name of the parameter that is a `Limit` (one of [parameters]),
+  /// null for none: the most rows the query reads, which the store adds to
+  /// its text as it would a limit of its own (the `limit=` of the
+  /// Supabase starter's `@PostgrestQuery`; a `null` or
+  /// `Limit.unlimited()` adds none), and so the size of the windows of a
+  /// `Window`. It is no argument of the text, and never stands beside a
+  /// [pageable], which has a size of its own.
+  final String? limit;
 
   /// The name of the parameter whose aggregates the method inserts (one
   /// of [parameters]: one aggregate, or an `Iterable` of them); null for a
@@ -185,7 +201,10 @@ final class StoreQueryMethod {
 /// A `Pageable` parameter ([StoreQueryMethod.pageable]) gives the store
 /// the order and the window of its rows ([StoreQueryWindow]); a `Page`
 /// asks the store for the count of the rows without them as well, a
-/// `Slice` for one row more than its size, as the derived finds do.
+/// `Slice` for one row more than its size, as the derived finds do. A
+/// `Window` is read at a `ScrollPosition` parameter, or at the offset of
+/// the `Pageable` (of its size, in its order); a `Limit` parameter is the
+/// store's to add to its text ([StoreQueryMethod.limit]).
 ///
 /// The `:#{...}` expressions of the text are evaluated here, at each call,
 /// as those of a `@Query` are: the method's arguments are `#p0`, `#a0` and
@@ -359,9 +378,10 @@ final class StoreQuery {
     );
   }
 
-  // Adds to [problems] what is wrong with the scroll of [method]: a Window
-  // without a ScrollPosition or the other way round, a ScrollPosition
-  // beside a Pageable, a store that cannot scroll its queries.
+  // Adds to [problems] what is wrong with the scroll and the limit of
+  // [method]: a Window with neither a ScrollPosition nor a Pageable, a
+  // ScrollPosition for another result, a Limit beside a Pageable, a store
+  // that cannot scroll its queries.
   static void _scrollProblems(
     String where,
     StoreQueryMethod method,
@@ -369,12 +389,36 @@ final class StoreQuery {
     List<String> problems,
   ) {
     final position = method.scrollPosition;
+    final pageable = method.pageable;
     final window = method.shape == QueryShape.window;
-    if (window && position == null) {
+    if (window && position == null && pageable == null) {
       problems.add(
         '$where: @${method.annotationName} returns a Window without a '
-        'ScrollPosition parameter: add one (ScrollPosition.keyset() reads '
-        'the first window), or return a List',
+        'ScrollPosition or a Pageable parameter: add one '
+        '(ScrollPosition.keyset() reads the first window, a Pageable the '
+        'window of a page), or return a List',
+      );
+    }
+    if (method.limit case final limit?) {
+      if (!method.parameters.contains(limit)) {
+        problems.add(
+          "$where: the Limit parameter '$limit' is no parameter of the "
+          'method',
+        );
+      }
+      if (pageable != null) {
+        problems.add(
+          "$where: the Limit '$limit' and the Pageable '$pageable' both "
+          'cut the rows, and a Pageable already has a size: remove the '
+          'Limit, or the Pageable',
+        );
+      }
+    }
+    if (window && store is! ScrollingStoreQueryDataStore) {
+      problems.add(
+        '$where: the ${store.name} store cannot scroll the rows of its '
+        'queries: return a List (with a window of the text), or use a '
+        'derived query (findFirst20ByOrderByCreatedAtDesc)',
       );
     }
     if (position == null) {
@@ -392,20 +436,6 @@ final class StoreQuery {
       problems.add(
         "$where: the ScrollPosition parameter '$position' is no parameter "
         'of the method',
-      );
-    }
-    if (method.pageable case final pageable?) {
-      problems.add(
-        "$where: the ScrollPosition '$position' and the Pageable "
-        "'$pageable' both say where the rows start: keep the "
-        'ScrollPosition for a Window, or the Pageable for a Page or a Slice',
-      );
-    }
-    if (window && store is! ScrollingStoreQueryDataStore) {
-      problems.add(
-        '$where: the ${store.name} store cannot scroll the rows of its '
-        'queries: return a List (with a window of the text), or use a '
-        'derived query (findFirst20ByOrderByCreatedAtDesc)',
       );
     }
   }
@@ -490,27 +520,41 @@ final class StoreQuery {
     };
   }
 
-  // The window at the method's ScrollPosition: the store gives the order
-  // and the size of its text, and reads the rows after the position with
-  // one more (see ScrollQuery).
+  // The window at the method's ScrollPosition (or at the offset of its
+  // Pageable): the store gives the order and the size of its text, or the
+  // Pageable gives them, and reads the rows after the position with one
+  // more (see ScrollQuery).
   Future<Object?> _window(List<Object?> arguments) async {
     final store = _store as ScrollingStoreQueryDataStore;
     final byName = _argumentsByName(arguments);
-    final position = switch (byName[_method.scrollPosition]) {
+    final pageable = _pageableOf(arguments);
+    final name = _method.scrollPosition;
+    final position = switch (byName[name]) {
       final ScrollPosition position => position,
+      _ when name == null && pageable != null && pageable.isPaged =>
+        pageable.toScrollPosition(),
       _ => throw InvalidDataAccessApiUsageException(
-        "$_where: the ScrollPosition '${_method.scrollPosition}' is null: "
-        'pass ScrollPosition.keyset() (or ScrollPosition.offset()) for the '
-        'first window',
+        name == null
+            ? '$_where: an unpaged Pageable has no offset to read a Window '
+                  'at: pass a PageRequest (PageRequest.of(0, 20) reads the '
+                  'first window), or take a ScrollPosition'
+            : "$_where: the ScrollPosition '$name' is null: pass "
+                  'ScrollPosition.keyset() (or ScrollPosition.offset()) for '
+                  'the first window',
       ),
     };
     final expressions = _expressions.values(arguments, _method, where: _where);
-    final scroll = store.storeQueryScroll(
-      _method,
-      _entity,
-      byName,
-      expressions: expressions,
-    );
+    final scroll = pageable == null
+        ? store.storeQueryScroll(
+            _method,
+            _entity,
+            byName,
+            expressions: expressions,
+          )
+        : StoreQueryScroll(
+            sort: pageable.sort,
+            size: pageable.isPaged ? pageable.pageSize : null,
+          );
     final query = ScrollQuery.of(
       where: _where,
       entity: _entity,

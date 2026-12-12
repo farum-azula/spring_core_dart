@@ -88,6 +88,7 @@ export 'src/properties/data_properties.dart';
 export 'src/query/part_tree.dart';
 export 'src/ratelimit/jdbc_rate_limit_store.dart';
 export 'src/repository/jdbc_aggregate_template.dart';
+export 'src/repository/limit.dart';
 export 'src/repository/page.dart';
 export 'src/repository/query/dto_projection.dart';
 export 'src/repository/query/procedure_method.dart';

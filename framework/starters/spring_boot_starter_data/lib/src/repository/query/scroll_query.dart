@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:spring_boot_dart/spring_boot_dart.dart' show LogFormatUtils;
 import 'package:spring_boot_starter_data/src/exceptions.dart';
 import 'package:spring_boot_starter_data/src/mapping/entity_converter.dart';
@@ -26,12 +28,15 @@ final class ScrollQuery {
     required this.size,
     this.keyset,
     this.offset = 0,
+    this.end,
     this.keyProperties = const [],
   });
 
   /// The window at [position] of a query ordered by [sort], of [size]
-  /// items (null for all the rest) on [entity]; [where] names the method
-  /// in messages.
+  /// items (null for all the rest; none for zero) on [entity]; [where]
+  /// names the method in messages. [end], for an offset position, is the
+  /// index no window reaches: the `First`/`Top` of a name whose windows
+  /// a `Pageable` places, which is the most rows of all of them.
   ///
   /// A keyset position needs sort keys that are never null (the id
   /// aside, which every stored row has) and, unless it is the start, a
@@ -45,6 +50,7 @@ final class ScrollQuery {
     required Sort sort,
     required int? size,
     required EntityConverter converter,
+    int? end,
   }) => switch (position) {
     final KeysetScrollPosition keyset => _keysetOf(
       where,
@@ -59,6 +65,7 @@ final class ScrollQuery {
       sort: sort,
       size: size,
       offset: offset.isInitial ? 0 : offset.offset + 1,
+      end: end,
     ),
   };
 
@@ -189,9 +196,23 @@ final class ScrollQuery {
   /// a position of the window holds the value of each.
   final List<PersistentProperty> keyProperties;
 
+  /// The index no window of an offset scroll reaches (the `First`/`Top`
+  /// of a name whose windows a `Pageable` places); null for none.
+  final int? end;
+
   /// How many rows to read: one more than [size], to know whether another
-  /// window follows; null for all.
-  int? get limit => size == null ? null : size! + 1;
+  /// window follows (none for a size of zero), never past [end]; null for
+  /// all.
+  int? get limit {
+    final size = this.size;
+    final more = size == null || size == 0 ? size : size + 1;
+    final end = this.end;
+    if (end == null) {
+      return more;
+    }
+    final left = math.max(end - offset, 0);
+    return more == null ? left : math.min(more, left);
+  }
 
   /// The rows [criteria] matches that come after the keys.
   Criteria criteria(Criteria criteria) =>
