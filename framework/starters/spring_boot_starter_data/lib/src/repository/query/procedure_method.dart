@@ -142,7 +142,9 @@ final class FunctionQuery {
         'but is no FunctionDataStore',
       );
     }
-    if (method.shape == QueryShape.page || method.shape == QueryShape.slice) {
+    if (method.shape == QueryShape.page ||
+        method.shape == QueryShape.slice ||
+        method.shape == QueryShape.window) {
       problems.add(
         '$where: @Procedure cannot return a ${method.shape.name}: a function '
         'is not windowed; return a List, or give the function a limit and '

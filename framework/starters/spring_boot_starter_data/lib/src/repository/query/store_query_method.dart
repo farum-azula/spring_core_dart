@@ -9,6 +9,8 @@ import 'package:spring_boot_starter_data/src/repository/page.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_result_mapper.dart';
 import 'package:spring_boot_starter_data/src/repository/query/result_shaper.dart';
+import 'package:spring_boot_starter_data/src/repository/query/scroll_query.dart';
+import 'package:spring_boot_starter_data/src/repository/scroll.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 import 'package:spring_boot_starter_data/src/store/function_data_store.dart';
 import 'package:spring_boot_starter_data/src/store/store_query_data_store.dart';
@@ -80,7 +82,7 @@ final class StoreQueryMethod {
   /// `EvaluationContextExtension`s they read. [parts] are the store's
   /// annotations that complete [annotation] on the method
   /// (`@QueryAnnotationPart`), [pageable] the name of the parameter that
-  /// is a `Pageable`.
+  /// is a `Pageable`, [scrollPosition] the one that is a `ScrollPosition`.
   const StoreQueryMethod(
     this.name,
     this.annotation, {
@@ -93,6 +95,7 @@ final class StoreQueryMethod {
     this.extensionIds = const {},
     this.parts = const [],
     this.pageable,
+    this.scrollPosition,
     this.inserts,
   });
 
@@ -140,6 +143,13 @@ final class StoreQueryMethod {
   /// them (`StoreQueryDataStore.countStoreQuery`), a `Slice` reads one row
   /// more. It is no argument of the text.
   final String? pageable;
+
+  /// The name of the parameter that is a `ScrollPosition` (one of
+  /// [parameters]) of a method that returns a `Window` ([QueryShape.window]),
+  /// null for none: the window is read at it, in the order and of the size
+  /// of the text (`ScrollingStoreQueryDataStore`). It is no argument of the
+  /// text.
+  final String? scrollPosition;
 
   /// The name of the parameter whose aggregates the method inserts (one
   /// of [parameters]: one aggregate, or an `Iterable` of them); null for a
@@ -198,7 +208,8 @@ final class StoreQuery {
     this._method,
     this._result,
     this._translateError,
-    this._expressions, [
+    this._expressions,
+    this._converter, [
     this._aggregates,
     this._insertResult,
   ]);
@@ -255,6 +266,7 @@ final class StoreQuery {
         'method',
       );
     }
+    _scrollProblems(where, method, store, problems);
     final reader = switch (store) {
       final RowReadingDataStore reading => reading.valueReader,
       _ => null,
@@ -269,6 +281,15 @@ final class StoreQuery {
       reader: reader,
       mappingContext: mappingContext,
     );
+    if (method.shape == QueryShape.window &&
+        result.kind == QueryResultKind.scalar) {
+      problems.add(
+        '$where: a Window of ${method.element} reads one column, and the '
+        'positions of a window need the columns of its keys too: return a '
+        'Window of ${entity.introspection.className}, or of a class of '
+        'yours that takes the columns',
+      );
+    }
     final insertResult = method.inserts == null
         ? null
         : _InsertResult.of(where, method, entity, problems);
@@ -332,9 +353,61 @@ final class StoreQuery {
         ),
         introspector ?? converter.introspector,
       ),
+      converter,
       aggregates,
       insertResult,
     );
+  }
+
+  // Adds to [problems] what is wrong with the scroll of [method]: a Window
+  // without a ScrollPosition or the other way round, a ScrollPosition
+  // beside a Pageable, a store that cannot scroll its queries.
+  static void _scrollProblems(
+    String where,
+    StoreQueryMethod method,
+    DataStore store,
+    List<String> problems,
+  ) {
+    final position = method.scrollPosition;
+    final window = method.shape == QueryShape.window;
+    if (window && position == null) {
+      problems.add(
+        '$where: @${method.annotationName} returns a Window without a '
+        'ScrollPosition parameter: add one (ScrollPosition.keyset() reads '
+        'the first window), or return a List',
+      );
+    }
+    if (position == null) {
+      return;
+    }
+    if (!window) {
+      problems.add(
+        "$where: the ScrollPosition parameter '$position' scrolls a "
+        'Window, and the method returns '
+        '${method.element == null ? 'nothing' : 'a ${method.shape.name}'}: '
+        'return a Window, or remove the parameter',
+      );
+    }
+    if (!method.parameters.contains(position)) {
+      problems.add(
+        "$where: the ScrollPosition parameter '$position' is no parameter "
+        'of the method',
+      );
+    }
+    if (method.pageable case final pageable?) {
+      problems.add(
+        "$where: the ScrollPosition '$position' and the Pageable "
+        "'$pageable' both say where the rows start: keep the "
+        'ScrollPosition for a Window, or the Pageable for a Page or a Slice',
+      );
+    }
+    if (window && store is! ScrollingStoreQueryDataStore) {
+      problems.add(
+        '$where: the ${store.name} store cannot scroll the rows of its '
+        'queries: return a List (with a window of the text), or use a '
+        'derived query (findFirst20ByOrderByCreatedAtDesc)',
+      );
+    }
   }
 
   final String _where;
@@ -344,6 +417,7 @@ final class StoreQuery {
   final QueryResultMapper _result;
   final DataAccessException Function(Object error) _translateError;
   final _Expressions _expressions;
+  final EntityConverter _converter;
   final QueryResultMapper? _aggregates;
   final _InsertResult? _insertResult;
 
@@ -408,11 +482,70 @@ final class StoreQuery {
     return switch (_method.shape) {
       QueryShape.page when pageable != null => _page(arguments, pageable),
       QueryShape.slice when pageable != null => _slice(arguments, pageable),
+      QueryShape.window => _window(arguments),
       _ => _result.shaped(
         _method.shape,
         await _rows(arguments, _windowOf(pageable)),
       ),
     };
+  }
+
+  // The window at the method's ScrollPosition: the store gives the order
+  // and the size of its text, and reads the rows after the position with
+  // one more (see ScrollQuery).
+  Future<Object?> _window(List<Object?> arguments) async {
+    final store = _store as ScrollingStoreQueryDataStore;
+    final byName = _argumentsByName(arguments);
+    final position = switch (byName[_method.scrollPosition]) {
+      final ScrollPosition position => position,
+      _ => throw InvalidDataAccessApiUsageException(
+        "$_where: the ScrollPosition '${_method.scrollPosition}' is null: "
+        'pass ScrollPosition.keyset() (or ScrollPosition.offset()) for the '
+        'first window',
+      ),
+    };
+    final expressions = _expressions.values(arguments, _method, where: _where);
+    final scroll = store.storeQueryScroll(
+      _method,
+      _entity,
+      byName,
+      expressions: expressions,
+    );
+    final query = ScrollQuery.of(
+      where: _where,
+      entity: _entity,
+      position: position,
+      sort: scroll.sort,
+      size: scroll.size,
+      converter: _converter,
+    );
+    final rows = await store.runStoreQuery(
+      _method,
+      _entity,
+      byName,
+      expressions: expressions,
+      window: StoreQueryWindow(
+        sort: query.sort,
+        offset: query.offset,
+        limit: query.limit,
+        keyset: query.keyset,
+        keys: query.keyProperties,
+      ),
+    );
+    final items = await _result.readRows(rows, _entity, _store);
+    final window = query.window(
+      items,
+      (index) => query.keysOfRow(
+        rows[index],
+        (property) => property.columnName,
+        _converter,
+      ),
+    );
+    return _result.shaper.window(
+      window.content,
+      window.positionAt,
+      window.hasNext,
+    );
   }
 
   // The page of [pageable]: its rows, and the count of every row the query

@@ -182,6 +182,13 @@ final class StringBasedJdbcQuery {
     final before = problems.length;
     final intro = introspector ?? store.converter.introspector;
     final query = method.query;
+    if (method.shape == QueryShape.window) {
+      problems.add(
+        '$where: @Query cannot return a Window: scroll with a derived query '
+        '(findFirst20ByOrderByCreatedAtDesc(ScrollPosition position)), or '
+        'page the @Query with a Pageable (a Slice)',
+      );
+    }
 
     // ---- the result
     final result = QueryResultMapper.of(
@@ -337,6 +344,8 @@ final class StringBasedJdbcQuery {
         return await _slice(arguments, window!);
       case QueryShape.stream:
         throw StateError('a stream is not run as a future');
+      case QueryShape.window:
+        throw StateError('a @Query is not scrolled');
       case QueryShape.list || QueryShape.set || QueryShape.single:
         break;
     }

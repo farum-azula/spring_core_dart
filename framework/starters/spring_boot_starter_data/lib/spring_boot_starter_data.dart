@@ -101,6 +101,7 @@ export 'src/repository/repository.dart';
 export 'src/repository/repository_factory.dart';
 export 'src/repository/repository_operations.dart';
 export 'src/repository/repository_validator.dart';
+export 'src/repository/scroll.dart';
 export 'src/repository/simple_repository.dart';
 export 'src/repository/sort.dart';
 export 'src/schema/database_initializer.dart';

@@ -33,10 +33,10 @@ import 'package:spring_boot_starter_data/src/store/data_store_capabilities.dart'
 final class Criteria {
   /// A condition made of [predicate] with [arguments] bound to its parts.
   Criteria(this.predicate, List<Object?> arguments)
-    : arguments = List.unmodifiable(arguments) {
-    final needed = predicate
-        .expand((or) => or.parts)
-        .fold<int>(0, (sum, part) => sum + part.type.argumentCount);
+    : arguments = List.unmodifiable(arguments),
+      keyset = null,
+      _filter = null {
+    final needed = _argumentCount(predicate);
     if (needed != arguments.length) {
       throw ArgumentError.value(
         arguments,
@@ -46,17 +46,145 @@ final class Criteria {
     }
   }
 
+  /// The rows [criteria] matches (every row without it) that come after
+  /// [keyset]: the condition of a window of keyset scrolling.
+  ///
+  /// [predicate] and [arguments] hold both, the keyset written as
+  /// alternatives (`a > ? or (a = ? and b > ?)`) joined to each
+  /// alternative of [criteria], so a store that reads only them finds the
+  /// right rows. A store that writes a keyset its own way (a SQL store as
+  /// one comparison of row values, `(a, b) > (?, ?)`) reads [filter] and
+  /// [keyset] instead.
+  factory Criteria.after(Criteria? criteria, KeysetCondition keyset) {
+    final filter = criteria ?? Criteria(const [], const []);
+    final after = keyset.alternatives;
+    if (filter.predicate.isEmpty) {
+      return Criteria._after(after.predicate, after.arguments, keyset, filter);
+    }
+    final predicate = <OrPart>[];
+    final arguments = <Object?>[];
+    var next = 0;
+    for (final or in filter.predicate) {
+      final count = _argumentCount([or]);
+      final own = filter.arguments.sublist(next, next + count);
+      next += count;
+      var nextKey = 0;
+      for (final alternative in after.predicate) {
+        final keyCount = _argumentCount([alternative]);
+        predicate.add(OrPart([...or.parts, ...alternative.parts]));
+        arguments
+          ..addAll(own)
+          ..addAll(after.arguments.sublist(nextKey, nextKey + keyCount));
+        nextKey += keyCount;
+      }
+    }
+    return Criteria._after(predicate, arguments, keyset, filter);
+  }
+
+  Criteria._after(
+    this.predicate,
+    List<Object?> arguments,
+    this.keyset,
+    this._filter,
+  ) : arguments = List.unmodifiable(arguments);
+
   /// The alternatives: an entity matches when one of them matches.
   final List<OrPart> predicate;
 
   /// The bound values, in the order of the parts.
   final List<Object?> arguments;
 
+  /// The keyset the rows come after ([Criteria.after]); null for a
+  /// condition without one. [predicate] holds it too.
+  final KeysetCondition? keyset;
+
+  final Criteria? _filter;
+
+  /// The condition without its [keyset]: this one when it has none.
+  Criteria get filter => _filter ?? this;
+
   /// Whether the condition has no part: it matches every entity.
   bool get isEmpty => predicate.every((or) => or.parts.isEmpty);
 
+  static int _argumentCount(List<OrPart> predicate) => predicate
+      .expand((or) => or.parts)
+      .fold<int>(0, (sum, part) => sum + part.type.argumentCount);
+
   @override
   String toString() => predicate.isEmpty ? 'all' : predicate.join(' or ');
+}
+
+/// The rows that come after [values] in the order of [orders]: the
+/// condition that starts a window of keyset scrolling.
+///
+/// [orders] are the order the rows are read in, the id last (so no two
+/// rows are equal), and [values] the values of their properties in the
+/// last row of the previous window, one for each order and never null. A
+/// row comes after them when, at the first property where it differs, it
+/// is greater for an ascending order and smaller for a descending one; an
+/// order that ignores case compares the lower-cased text.
+///
+/// ```dart
+/// // createdAt descending, then id ascending, after (t, 7):
+/// // created_at < t or (created_at = t and id > 7)
+/// KeysetCondition(
+///   const [SortOrder.desc('createdAt'), SortOrder.asc('id')],
+///   [t, 7],
+/// );
+/// ```
+///
+/// Spring (Java): the keyset predicate of Spring Data JPA's
+/// `KeysetScrollSpecification`.
+final class KeysetCondition {
+  /// The rows after [values] in the order of [orders].
+  KeysetCondition(List<SortOrder> orders, List<Object?> values)
+    : orders = List.unmodifiable(orders),
+      values = List.unmodifiable(values) {
+    if (orders.isEmpty || orders.length != values.length) {
+      throw ArgumentError.value(
+        values,
+        'values',
+        'one value for each of the ${orders.length} order(s) is needed',
+      );
+    }
+  }
+
+  /// The orders, the id last.
+  final List<SortOrder> orders;
+
+  /// The values of the orders' properties, in their order.
+  final List<Object?> values;
+
+  /// Whether every order has the same direction: the keyset is then one
+  /// comparison of row values, `(a, b) > (?, ?)`.
+  bool get isUniform =>
+      orders.every((order) => order.direction == orders.first.direction);
+
+  /// The keyset as alternatives of conjunctions, in the parts of a derived
+  /// query: for each order, the earlier ones equal and this one after.
+  ({List<OrPart> predicate, List<Object?> arguments}) get alternatives {
+    final predicate = <OrPart>[];
+    final arguments = <Object?>[];
+    for (var index = 0; index < orders.length; index++) {
+      final order = orders[index];
+      predicate.add(
+        OrPart([
+          for (final equal in orders.take(index))
+            Part(equal.property, PartType.simpleProperty, equal.ignoreCase),
+          Part(
+            order.property,
+            order.isAscending ? PartType.greaterThan : PartType.lessThan,
+            order.ignoreCase,
+          ),
+        ]),
+      );
+      arguments.addAll(values.take(index + 1));
+    }
+    return (predicate: predicate, arguments: arguments);
+  }
+
+  @override
+  String toString() => 'after (${values.join(', ')}) in ${orders.join(', ')}';
 }
 
 /// What a repository stores aggregates in.

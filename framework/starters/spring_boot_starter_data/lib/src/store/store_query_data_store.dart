@@ -75,10 +75,73 @@ abstract interface class StoreQueryDataStore implements DataStore {
   });
 }
 
+/// A [StoreQueryDataStore] whose queries can be scrolled: a method that
+/// takes a `ScrollPosition` and returns a `Window`
+/// (`StoreQueryMethod.scrollPosition`).
+///
+/// The text of such a method gives the order of its rows and the size of
+/// its windows (the `order=` and `limit=` of the Supabase starter's
+/// `@PostgrestQuery`). The repository asks for them
+/// ([storeQueryScroll]), adds the id as the last key of a keyset scroll
+/// (reversing the order for a backward one), and gives [runStoreQuery] a
+/// [StoreQueryWindow] that replaces the text's order and limit: the
+/// order, the keys the rows come after ([StoreQueryWindow.keyset]), the
+/// first row of an offset scroll and one row more than the size. The rows
+/// it answers hold the columns of the keys ([StoreQueryWindow.keys]),
+/// which the positions of the window are made of. A repository whose
+/// store is not one refuses a `Window` method when it is created.
+///
+/// Spring (Java): the scroll support of a store module's
+/// `RepositoryQuery` (`ScrollDelegate`).
+abstract interface class ScrollingStoreQueryDataStore
+    implements StoreQueryDataStore {
+  /// The order of the rows of [method]'s text on [entity], in the entity's
+  /// properties, and the size of its windows (null for every row), for a
+  /// call with [arguments] and [expressions] (those of [runStoreQuery]):
+  /// the size may be a parameter of the text.
+  StoreQueryScroll storeQueryScroll(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  });
+}
+
+/// The order and the size of the windows of a scrolled store query, as its
+/// text gives them ([ScrollingStoreQueryDataStore.storeQueryScroll]).
+///
+/// ```dart
+/// // @PostgrestQuery('author=eq.:author&order=created_at.desc&limit=20')
+/// StoreQueryScroll(
+///   sort: Sort([SortOrder.desc('createdAt')]),
+///   size: 20,
+/// );
+/// ```
+///
+/// Spring (Java): the `Sort` and the `Limit` of a store module's query.
+final class StoreQueryScroll {
+  /// Windows of [size] rows (null for every row) in the order of [sort].
+  const StoreQueryScroll({this.sort = Sort.unsorted, this.size});
+
+  /// The order, in the entity's properties.
+  final Sort sort;
+
+  /// The number of rows of a window; null for every row.
+  final int? size;
+
+  @override
+  String toString() => 'StoreQueryScroll(sort: $sort, size: $size)';
+}
+
 /// The order and the window a `Pageable` parameter gives a store query:
 /// the rows of [sort] from the [offset]-th on, at most [limit] of them
 /// (none for an unpaged `Pageable`). A `Slice` asks for one row more than
 /// its size, to know whether another follows.
+///
+/// A scrolled query (a `ScrollPosition` parameter, a `Window` result) gets
+/// one too, with the rows after [keyset] for a keyset scroll and the
+/// columns of the [keys] to read with the text's own (see
+/// [ScrollingStoreQueryDataStore]).
 ///
 /// ```dart
 /// // PageRequest.of(2, 20, Sort.by(['title'])) for a Page:
@@ -88,11 +151,14 @@ abstract interface class StoreQueryDataStore implements DataStore {
 /// Spring (Java): the `Pageable` a store module's `RepositoryQuery` applies
 /// to its query (`Query.with(Pageable)` of Spring Data MongoDB).
 final class StoreQueryWindow {
-  /// The rows of [sort] from [offset] on, at most [limit].
+  /// The rows of [sort] from [offset] on, at most [limit]; after [keyset]
+  /// when given, with the columns of [keys].
   const StoreQueryWindow({
     this.sort = Sort.unsorted,
     this.offset = 0,
     this.limit,
+    this.keyset,
+    this.keys = const [],
   });
 
   /// The order, in the entity's properties.
@@ -104,7 +170,16 @@ final class StoreQueryWindow {
   /// The most rows; null for no limit.
   final int? limit;
 
+  /// The keys the rows come after (a keyset scroll past its start): the
+  /// store adds the condition to the text's filters. Null for none.
+  final KeysetCondition? keyset;
+
+  /// The properties whose columns every row must hold, beside those the
+  /// text reads: the keys of a keyset scroll, which its positions keep.
+  final List<PersistentProperty> keys;
+
   @override
   String toString() =>
-      'StoreQueryWindow(sort: $sort, offset: $offset, limit: $limit)';
+      'StoreQueryWindow(sort: $sort, offset: $offset, limit: $limit'
+      '${keyset == null ? '' : ', $keyset'})';
 }

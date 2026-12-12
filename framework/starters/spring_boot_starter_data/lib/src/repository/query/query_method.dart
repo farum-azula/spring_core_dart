@@ -23,6 +23,10 @@ enum QueryShape {
 
   /// One row (or the one value an extractor returns).
   single,
+
+  /// A `Window`: the rows after a `ScrollPosition`, and whether more
+  /// follow (a store's own query; not `@Query` nor `@Procedure`).
+  window,
 }
 
 /// What a `@Modifying` method returns.

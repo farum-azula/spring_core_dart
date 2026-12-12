@@ -547,6 +547,43 @@ Spring Data has these as class-based projections (DTOs) of query methods.
 Interface-based projections and a find that takes the class as a parameter
 (dynamic projections) are not here.
 
+## Scrolling: `Window` and `ScrollPosition`
+
+A derived find that takes a `ScrollPosition` returns a `Window`: the rows
+after the position, and the position of each to go on from. A keyset
+position continues after the sort keys of the last row (the id is added as
+the last key), so rows written in between neither repeat nor skip one; an
+offset position continues after an index.
+
+```dart
+abstract interface class Posts implements ListCrudRepository<Post, int> {
+  Future<Window<Post>> findFirst20ByAuthorOrderByCreatedAtDesc(
+    String author,
+    ScrollPosition position,
+  );
+}
+
+Future<void> printFeed(Posts posts) async {
+  final feed = WindowIterator.of<Post>(
+    (position) =>
+        posts.findFirst20ByAuthorOrderByCreatedAtDesc('ada', position),
+  ).startingAt(ScrollPosition.keyset());
+  await for (final post in feed) {
+    print(post.title);
+  }
+}
+```
+
+The build refuses a `Window` without a `ScrollPosition` (or with a
+`Pageable`), a keyset scroll without an order or ordered by a nullable
+property (an `OffsetScrollPosition` may), and a `ScrollPosition` on a count,
+an exists or a delete. A position is a value: `toJson` and
+`ScrollPosition.fromJson` keep it as a cursor. Flutter's widgets library
+has a `ScrollPosition` too: import it with `hide ScrollPosition` where both
+are used.
+
+More: [farum-azula.org/components/spring-boot-starter-data/scrolling](https://farum-azula.org/components/spring-boot-starter-data/scrolling)
+
 ## References, foreign keys and unique keys
 
 Aggregates reference each other by id, in one of two ways:

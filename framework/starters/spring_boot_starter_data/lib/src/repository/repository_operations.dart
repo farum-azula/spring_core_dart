@@ -16,8 +16,10 @@ import 'package:spring_boot_starter_data/src/repository/page.dart';
 import 'package:spring_boot_starter_data/src/repository/query/dto_projection.dart';
 import 'package:spring_boot_starter_data/src/repository/query/procedure_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
+import 'package:spring_boot_starter_data/src/repository/query/scroll_query.dart';
 import 'package:spring_boot_starter_data/src/repository/query/store_query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/string_based_jdbc_query.dart';
+import 'package:spring_boot_starter_data/src/repository/scroll.dart';
 import 'package:spring_boot_starter_data/src/repository/sort.dart';
 import 'package:spring_boot_starter_data/src/store/criteria_matcher.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
@@ -55,10 +57,10 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_template.da
 /// others, after auditing it when an [AuditingHandler] is given, and
 /// returns what the store returns: the instance with its id and version
 /// (a copy when they are `final`). The derived queries ([list], [set],
-/// [one], [single], [stream], [page], [slice], [countBy], [existsBy],
-/// [deleteBy], [deleteByReturning]) turn the tree into a `Criteria` for
-/// the store, with the name's `OrderBy` first and then the `Sort` or the
-/// `Pageable`'s sort:
+/// [one], [single], [stream], [page], [slice], [window], [countBy],
+/// [existsBy], [deleteBy], [deleteByReturning]) turn the tree into a
+/// `Criteria` for the store, with the name's `OrderBy` first and then the
+/// `Sort` or the `Pageable`'s sort:
 ///
 /// - [one] and [single]: the only result; no result is `null` for [one] and
 ///   an `EmptyResultDataAccessException` for [single]; more than one is an
@@ -66,7 +68,9 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_template.da
 ///   or `Top`);
 /// - [page]: the requested window and a count (limited by `Top`/`First`);
 /// - [slice]: the window, read with one more row to know whether there is
-///   a next one.
+///   a next one;
+/// - [window]: the rows after a `ScrollPosition`, read with one more row
+///   too; a keyset position adds the id as the last key of the order.
 ///
 /// `First`/`Top` and a `Pageable` combine as in Spring Data: the page's
 /// window is cut at the limit of the name (`findTop3By(Pageable)` with a
@@ -893,6 +897,121 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
       );
     });
   }
+
+  // -------------------------------------------------------------- scrolling
+  //
+  // A derived find that takes a ScrollPosition and returns a Window: the
+  // rows after the position, as many as the name's First/Top, read with
+  // one more to know whether another window follows (see ScrollQuery).
+
+  /// The window at [position] of the matches of [tree], in the order of
+  /// the tree's name and then [sort], as many as its `First`/`Top` (every
+  /// match after the position without one); read with [lock] when given.
+  ///
+  /// A keyset position reads after the keys of the order with the id last
+  /// (backward: before them); the keys must never be null. An offset
+  /// position reads from the item after its offset.
+  Future<Window<T>> window(
+    PartTree tree,
+    List<Object?> arguments,
+    ScrollPosition position, {
+    Sort? sort,
+    Lock? lock,
+  }) {
+    _calledTree(tree, arguments, sort: sort, position: position);
+    return _guarded(() async {
+      final scroll = _scrollOf(tree, position, sort);
+      final rows = await _select(
+        tree,
+        scroll.criteria(Criteria(tree.predicate, arguments)),
+        _Window(scroll.offset, scroll.limit, scroll.size),
+        scroll.sort,
+        lock,
+      );
+      final window = scroll.window(
+        rows,
+        (index) => scroll.keysOfAggregate(rows[index]),
+      );
+      return Window<T>.from(
+        window.content,
+        window.positionAt,
+        hasNext: window.hasNext,
+      );
+    });
+  }
+
+  /// The window at [position] of the matches of [tree] as [projection]
+  /// (as [window] reads it). A store that is a `ProjectingDataStore`
+  /// reads the keys of the order with the projection's columns, whether
+  /// the class takes them or not: the positions need them.
+  Future<Window<R>> windowAs<R>(
+    PartTree tree,
+    List<Object?> arguments,
+    ScrollPosition position, {
+    required TypeInfo<R> projection,
+    Sort? sort,
+    Lock? lock,
+  }) {
+    _calledTree(tree, arguments, sort: sort, position: position);
+    return _guarded(() async {
+      final scroll = _scrollOf(tree, position, sort);
+      final dto = _projection(projection, tree);
+      final criteria = scroll.criteria(Criteria(tree.predicate, arguments));
+      final List<Object?> items;
+      final Map<String, Object?> Function(int index) keysOf;
+      if (store case final ProjectingDataStore projecting when lock == null) {
+        final shape = dto.shape;
+        final rows = await projecting.findProjected<T>(
+          entity,
+          EntityProjection([
+            ...shape.properties,
+            for (final key in scroll.keyProperties)
+              if (!shape.properties.contains(key)) key,
+          ], children: shape.children),
+          criteria: criteria,
+          sort: scroll.sort,
+          offset: scroll.offset,
+          limit: scroll.limit,
+          distinct: tree.subject.distinct,
+        );
+        items = dto.fromRows(rows, converter);
+        keysOf = (index) => scroll.keysOfRow(
+          rows[index],
+          (property) => property.name,
+          converter,
+        );
+      } else {
+        final aggregates = await _select(
+          tree,
+          criteria,
+          _Window(scroll.offset, scroll.limit, scroll.size),
+          scroll.sort,
+          lock,
+        );
+        items = [
+          for (final aggregate in aggregates) dto.fromEntity(aggregate),
+        ];
+        keysOf = (index) => scroll.keysOfAggregate(aggregates[index]);
+      }
+      final window = scroll.window(items, keysOf);
+      return Window<R>.from(
+        [for (final item in window.content) item as R],
+        window.positionAt,
+        hasNext: window.hasNext,
+      );
+    });
+  }
+
+  // How the window at [position] of the method of [tree] is read.
+  ScrollQuery _scrollOf(PartTree tree, ScrollPosition position, Sort? sort) =>
+      ScrollQuery.of(
+        where: '$typeName.${tree.methodName}',
+        entity: entity,
+        position: position,
+        sort: _sortOf(tree, sort, null),
+        size: tree.subject.maxResults,
+        converter: converter,
+      );
 
   /// How many aggregates match [tree].
   Future<int> countBy(PartTree tree, List<Object?> arguments) {
@@ -1942,6 +2061,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
     List<Object?> arguments, {
     Sort? sort,
     Pageable? pageable,
+    ScrollPosition? position,
   }) {
     _refuseJson(
       tree.methodName,
@@ -1956,8 +2076,9 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
             for (var i = 0; i < part.type.argumentCount; i++) part.property,
           if (sort != null) 'sort',
           if (pageable != null) 'pageable',
+          if (position != null) 'position',
         ],
-        [...arguments, ?sort, ?pageable],
+        [...arguments, ?sort, ?pageable, ?position],
       );
     } else {
       _called(tree.methodName, const [], const []);

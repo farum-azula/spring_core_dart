@@ -1,4 +1,5 @@
 import 'package:spring_boot_starter_data/src/repository/page.dart';
+import 'package:spring_boot_starter_data/src/repository/scroll.dart';
 
 /// Creates the collections of a `@Query` method's result with the real type
 /// argument: a `Future<List<BookCard>>` method must get a `List<BookCard>`,
@@ -27,6 +28,14 @@ abstract interface class ResultShaper {
   /// A `Slice<E>` with [content] of the window [pageable]; [hasNext] says
   /// whether there are more elements after it.
   Object slice(List<Object?> content, Pageable pageable, bool hasNext);
+
+  /// A `Window<E>` with [content], the position of the item at an index
+  /// given by [positionAt]; [hasNext] says whether more elements follow.
+  Object window(
+    List<Object?> content,
+    ScrollPosition Function(int index) positionAt,
+    bool hasNext,
+  );
 }
 
 /// The [ResultShaper] of element type [E].
@@ -58,4 +67,15 @@ final class TypedResultShaper<E> implements ResultShaper {
         pageable,
         hasNext,
       );
+
+  @override
+  Object window(
+    List<Object?> content,
+    ScrollPosition Function(int index) positionAt,
+    bool hasNext,
+  ) => Window<E>.from(
+    <E>[for (final item in content) item as E],
+    positionAt,
+    hasNext: hasNext,
+  );
 }

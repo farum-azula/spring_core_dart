@@ -431,8 +431,11 @@ final class SqlGenerator {
         'NULLS ${nullsFirst ? 'FIRST' : 'LAST'}',
       );
     }
+    // An order that has the id already (a keyset scroll's) needs no other.
     if (entity.idProperty case final id?
-        when tieBreak && (alwaysTieBreak || sort.isSorted)) {
+        when tieBreak &&
+            (alwaysTieBreak || sort.isSorted) &&
+            !sort.orders.any((order) => order.property == id.name)) {
       terms.add('${_q(id.columnName)} ASC');
     }
     return terms.isEmpty ? '' : ' order by ${terms.join(', ')}';
@@ -447,6 +450,13 @@ final class SqlGenerator {
   ) {
     if (criteria == null || criteria.isEmpty) {
       return '';
+    }
+    if (criteria.keyset case final keyset?) {
+      final filter = _where(entity, criteria.filter, parameters);
+      final after = _after(entity, keyset, parameters);
+      return filter.isEmpty
+          ? ' where $after'
+          : ' where (${filter.substring(' where '.length)}) and $after';
     }
     var next = 0;
     final alternatives = <String>[];
@@ -464,6 +474,64 @@ final class SqlGenerator {
       );
     }
     return ' where ${alternatives.join(' or ')}';
+  }
+
+  // The rows after [keyset]: one comparison of row values when every
+  // order has the same direction (`(a, b) > (?, ?)`, which an index on
+  // the keys serves), else the alternatives `(a > ? or (a = ? and b < ?))`.
+  String _after(
+    PersistentEntity<Object> entity,
+    KeysetCondition keyset,
+    _Binder parameters,
+  ) {
+    final keys =
+        <({String column, String marker, String name, Object value})>[];
+    for (final (index, order) in keyset.orders.indexed) {
+      final property = _column(entity, order.property);
+      final fold = order.ignoreCase && _isText(property);
+      final column = _q(property.columnName);
+      final value =
+          converter.toColumnValue(keyset.values[index]) ??
+          (throw InvalidDataAccessApiUsageException(
+            'The keyset key ${property.name} is null: keyset keys are never '
+            'null',
+          ));
+      rejectNul(value, property.name);
+      keys.add((
+        column: fold ? dialect.lower(column) : column,
+        marker: fold ? dialect.lower('?') : '?',
+        name: property.columnName,
+        value: value,
+      ));
+    }
+    String operator(SortOrder order) => order.isAscending ? '>' : '<';
+    if (keyset.isUniform) {
+      for (final key in keys) {
+        parameters.add(key.name, key.value);
+      }
+      final compared = operator(keyset.orders.first);
+      return keys.length == 1
+          ? '${keys.single.column} $compared ${keys.single.marker}'
+          : '(${keys.map((key) => key.column).join(', ')}) $compared '
+                '(${keys.map((key) => key.marker).join(', ')})';
+    }
+    final alternatives = <String>[];
+    for (var index = 0; index < keys.length; index++) {
+      final terms = <String>[];
+      for (final equal in keys.take(index)) {
+        parameters.add(equal.name, equal.value);
+        terms.add('${equal.column} = ${equal.marker}');
+      }
+      final key = keys[index];
+      parameters.add(key.name, key.value);
+      terms.add(
+        '${key.column} ${operator(keyset.orders[index])} ${key.marker}',
+      );
+      alternatives.add(
+        terms.length == 1 ? terms.single : '(${terms.join(' and ')})',
+      );
+    }
+    return '(${alternatives.join(' or ')})';
   }
 
   PersistentProperty _column(PersistentEntity<Object> entity, String name) {
