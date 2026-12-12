@@ -29,6 +29,10 @@ const _postgrestUpdate = TypeChecker.fromUrl(
   'package:spring_boot_starter_supabase/src/data/postgrest_query.dart'
   '#PostgrestUpdate',
 );
+const _postgrestInsert = TypeChecker.fromUrl(
+  'package:spring_boot_starter_supabase/src/data/postgrest_insert.dart'
+  '#PostgrestInsert',
+);
 
 bool _isRepository(ClassElement element, ModuleModel module) =>
     DataScanner.isRepository(element);
@@ -94,7 +98,7 @@ final class SupabaseGeneration extends PackageGeneration {
       ownerFix: "an abstract interface with @RealtimeChannel('...')",
     ),
     MethodPlacement(
-      [_postgrestQuery, _postgrestUpdate],
+      [_postgrestQuery, _postgrestUpdate, _postgrestInsert],
       does: 'the build writes the query',
       methodOwner: PredicateOwner(_isRepository, abstractToo: true),
       ownerNoun:

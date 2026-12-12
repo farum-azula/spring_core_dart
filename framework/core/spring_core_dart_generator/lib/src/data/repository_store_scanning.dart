@@ -43,6 +43,17 @@ const _rowChange = TypeChecker.fromUrl(
   'package:spring_boot_starter_data/src/store/row_change.dart#RowChange',
 );
 
+// An annotation whose class carries a mark of a store (`@QueryAnnotation`,
+// `@QueryAnnotationPart`): the store, the name of its class, and whether
+// it inserts the aggregates of its method (`@QueryAnnotation(inserts:
+// true)`).
+typedef _MarkedAnnotation = ({
+  DartObject annotation,
+  String store,
+  String name,
+  bool inserts,
+});
+
 extension _RepositoryStoreScanning on DataScanner {
   /// The `@Procedure` methods of [repository] and of its supertypes, each with
   /// its annotation; a method overridden further down is read once.
@@ -146,7 +157,7 @@ extension _RepositoryStoreScanning on DataScanner {
   /// declarations it overrides) that has any whose class carries
   /// `@QueryAnnotation`: a store's own query (`@PostgrestQuery`), each
   /// with the store that runs it and the name of its class.
-  List<({DartObject annotation, String store, String name})> _storeQueriesOf(
+  List<_MarkedAnnotation> _storeQueriesOf(
     List<MethodElement> declarations,
   ) => _markedAnnotationsOf(declarations, _queryAnnotation);
 
@@ -154,14 +165,16 @@ extension _RepositoryStoreScanning on DataScanner {
   /// class carries `@QueryAnnotationPart`: what completes a store's own
   /// query (`@PostgrestUpdate`), each with its store and the name of its
   /// class.
-  List<({DartObject annotation, String store, String name})> _storeQueryPartsOf(
+  List<_MarkedAnnotation> _storeQueryPartsOf(
     List<MethodElement> declarations,
   ) => _markedAnnotationsOf(declarations, _queryAnnotationPart);
 
   // The annotations of the first of [declarations] that has any whose
   // class carries [mark] (with a `store`).
-  List<({DartObject annotation, String store, String name})>
-  _markedAnnotationsOf(List<MethodElement> declarations, TypeChecker mark) {
+  List<_MarkedAnnotation> _markedAnnotationsOf(
+    List<MethodElement> declarations,
+    TypeChecker mark,
+  ) {
     for (final declaration in declarations) {
       final found = [
         for (final annotation in declaration.metadata.annotations)
@@ -175,6 +188,9 @@ extension _RepositoryStoreScanning on DataScanner {
                       ConstantReader(markValue).peek('store')?.stringValue ??
                       '',
                   name: marked.displayName,
+                  inserts:
+                      ConstantReader(markValue).peek('inserts')?.boolValue ??
+                      false,
                 ),
       ];
       if (found.isNotEmpty) {
@@ -221,8 +237,8 @@ extension _RepositoryStoreScanning on DataScanner {
   StoreQueryMethodModel? _storeQueryMethod(
     String where,
     ProxyMember member, {
-    required List<({DartObject annotation, String store, String name})> found,
-    required List<({DartObject annotation, String store, String name})> parts,
+    required List<_MarkedAnnotation> found,
+    required List<_MarkedAnnotation> parts,
     required DartObject? procedure,
     required DartObject? query,
     required DartObject? lock,
@@ -315,6 +331,16 @@ extension _RepositoryStoreScanning on DataScanner {
                 '@$name returns a $shape without a Pageable parameter: add '
                 'one, or return a List and give the text its window',
     );
+    // An annotation that inserts takes the aggregates as its one
+    // parameter; what they may be is the store's to check.
+    final inserted = storeQuery.inserts ? member.parameters : null;
+    if (inserted != null && inserted.length != 1) {
+      final one = IndefiniteArticle.before(entity.displayName);
+      problem(
+        '@$name inserts the aggregates of its one parameter, and the method '
+        'has ${inserted.length}: take one, $one or a List of them',
+      );
+    }
     if (problems.length > before) {
       return null;
     }
@@ -328,6 +354,7 @@ extension _RepositoryStoreScanning on DataScanner {
       parts: [for (final part in parts) part.annotation],
       partNames: [for (final part in parts) part.name],
       pageable: pageables.firstOrNull,
+      inserts: inserted?.single.name,
     );
   }
 

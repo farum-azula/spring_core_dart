@@ -1,3 +1,8 @@
+## Unreleased
+
+- Supabase: the build checks `@PostgrestInsert`, every problem in one report, each with its fix: a column of `onConflict` the entity lacks (with the closest name, or the column of a property named), a column named twice, a merge without `onConflict`, into an entity with `@Version`, `@CreatedDate` or `@CreatedBy`, or on other columns while the id is always set, an aggregate root (`@MappedCollection`), a parameter that is neither the entity nor a `List`, `Iterable` or `Set` of it, more than one parameter, a result the parameter cannot give, the annotation beside `@PostgrestQuery`/`@PostgrestUpdate`, on a repository of another store or outside a repository.
+- Store queries: a `@QueryAnnotation(store, inserts: true)` method is written with `StoreQueryMethod.inserts` (its one parameter), and `StoreQueryMethodSource.inserts` tells a store's `StoreQuerySyntax` so. A stored property knows its creation audit (`StoredProperty.creationAudit`).
+
 ## 0.12.0
 
 - **Added:** `@Lookup` on abstract getters and on `abstract final` fields (a field is overridden as a getter: `@override Clock get clock => ...getBean<Clock>()`), also when declared in a superclass or a mixin. The build refuses, together with the other errors, a `@Lookup` on a setter (`@Lookup on the setter ...`), on a field with storage, on a `late` field (it names `@Autowired() late final` to inject once and `abstract final` to look up at each read), on a field that is not `final` (it would have a setter: declare it `abstract final`) and on a static or private getter or field; it said "only methods can be lookup methods" for every getter and field before. The errors of all lookup members of a class are reported together.

@@ -434,6 +434,7 @@ extension _QueryScanning on DataScanner {
             (name: parameter.name, type: parameter.type),
         ],
         pageable: model.pageable,
+        inserts: model.inserts,
         entity: _queryEntity(entityElement),
         customNaming: module.beans.any(
           (bean) => _namingStrategy.isAssignableFromType(bean.type),

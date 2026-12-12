@@ -1,4 +1,5 @@
 import 'package:analyzer/dart/constant/value.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:spring_core_dart_generator/src/core/builder/closest_name.dart';
 import 'package:spring_core_dart_generator/src/data/data_schema.dart';
@@ -19,6 +20,10 @@ import 'package:spring_core_dart_generator/src/supabase/postgrest_update_syntax.
 /// the entity lacks, of an entity with `@Version`, a delete of an
 /// aggregate. The starter checks the same when the repository is created.
 ///
+/// `@PostgrestInsert` has no text: its checks ([PostgrestInsertCheck]) are
+/// of what it inserts, the key of its rows and what it does with a row
+/// already there.
+///
 /// ```dart
 /// const syntax = PostgrestStoreQuerySyntax();
 /// syntax.expressions('title=eq.:#{#title.trim()}'); // [#title.trim()]
@@ -27,9 +32,15 @@ final class PostgrestStoreQuerySyntax extends StoreQuerySyntax {
   /// The syntax; it keeps no state.
   const PostgrestStoreQuerySyntax();
 
+  // The annotations of the store without a text, by the name of their
+  // class: their methods are checked as a whole.
+  static const _withoutText = {'PostgrestInsert': PostgrestInsertCheck()};
+
   @override
   String? textOf(DartObject annotation) =>
-      annotation.getField('value')?.toStringValue();
+      _withoutText.containsKey(annotation.type?.element?.name)
+      ? ''
+      : annotation.getField('value')?.toStringValue();
 
   @override
   List<String> expressions(String text) =>
@@ -63,6 +74,9 @@ final class PostgrestStoreQuerySyntax extends StoreQuerySyntax {
 
   @override
   List<String> methodProblems(StoreQueryMethodSource method) {
+    if (_withoutText[method.annotationName] case final check?) {
+      return check.problems(method);
+    }
     final check = _MethodCheck(method, _updateOf(method));
     final problems = <String>[];
     void problem(String reason) => problems.add('${method.where}: $reason');
@@ -539,4 +553,218 @@ final class _Update extends _Write {
 
   static String _shown(DartType type) =>
       type.getDisplayString().replaceAll('?', '');
+}
+
+/// The build's checks of a `@PostgrestInsert` method, the starter's
+/// sentences: its one parameter is the entity or a `List` (an `Iterable`)
+/// of them, its result one the insert gives (for a list `Future<void>`,
+/// `Future<List<T>>` or `Future<int>`; for one entity `Future<void>`,
+/// `Future<T?>` or `Future<bool>`), each `onConflict` a column of the
+/// entity, named once; a merge names its key, and goes into no entity
+/// with `@Version`, `@CreatedDate` or `@CreatedBy`, nor on other columns
+/// than an id that is always set; no aggregate root, no
+/// `@PostgrestUpdate` beside it.
+///
+/// ```dart
+/// @PostgrestInsert(onConflict: ['taken'], duplicates: Duplicates.merge)
+/// Future<List<Reading>> record(List<Reading> readings);
+/// // Readings.record: @PostgrestInsert names the column taken in
+/// // onConflict, which Reading has no property for; did you mean
+/// // 'taken_at'? (its columns: id, sensor, value, taken_at)
+/// ```
+final class PostgrestInsertCheck {
+  /// The check; it keeps no state.
+  const PostgrestInsertCheck();
+
+  /// The problems of [method], each a sentence after
+  /// `Repository.method: @PostgrestInsert`.
+  List<String> problems(StoreQueryMethodSource method) {
+    final at = '${method.where}: @PostgrestInsert';
+    final problems = <String>[];
+    void problem(String reason) => problems.add('$at $reason');
+    final entity = method.entity;
+    final name = entity.name;
+    final annotation = method.annotation;
+    final onConflict = [
+      for (final value
+          in annotation.getField('onConflict')?.toListValue() ??
+              const <DartObject>[])
+        ?value.toStringValue(),
+    ];
+    final duplicates = annotation.getField('duplicates');
+    final merges =
+        (duplicates?.variable?.name ??
+            duplicates?.getField('_name')?.toStringValue()) ==
+        'merge';
+    for (final part in method.parts) {
+      problem(
+        'inserts rows, and @${part.name} changes the rows of a '
+        '@PostgrestQuery: remove @${part.name}',
+      );
+    }
+    _checkParameterAndResult(method, problem);
+    if (entity.properties.any((p) => p.isMappedCollection)) {
+      problem(
+        'inserts $name, which has a @MappedCollection: a root and its '
+        'children are written together, in a transaction, and every call of '
+        "the database's REST API is a transaction of its own. Write the "
+        'aggregate in one database function called with @Procedure, or use '
+        'the SQL path (spring.supabase.db.url)',
+      );
+    }
+    final byColumn = <String, StoredProperty>{};
+    var everyColumnKnown = true;
+    for (final property in entity.columns) {
+      if (method.columnOf(property) case final column?) {
+        byColumn[column] = property;
+      } else {
+        everyColumnKnown = false;
+      }
+    }
+    final columns = byColumn.keys.join(', ');
+    final seen = <String>{};
+    for (final column in onConflict) {
+      if (!seen.add(column)) {
+        problem('names the column $column twice in onConflict');
+        continue;
+      }
+      if (byColumn.containsKey(column) || !everyColumnKnown) {
+        continue;
+      }
+      if (entity.property(column) case final property?
+          when !property.isMappedCollection) {
+        problem(
+          'names $column in onConflict, the property of the column '
+          '${method.columnOf(property)}: onConflict names columns, as the '
+          'REST API does (its columns: $columns)',
+        );
+        continue;
+      }
+      final near = closestName(column, byColumn.keys);
+      problem(
+        'names the column $column in onConflict, which $name has no '
+        'property for${near == null ? '' : "; did you mean '$near'?"} (its '
+        'columns: $columns)',
+      );
+    }
+    if (merges) {
+      _checkMerge(method, onConflict, problem);
+    }
+    return problems;
+  }
+
+  // The one parameter: the entity or an Iterable of them; and a result
+  // the insert gives for it.
+  static void _checkParameterAndResult(
+    StoreQueryMethodSource method,
+    void Function(String) problem,
+  ) {
+    final entity = method.entity;
+    final name = entity.name;
+    final parameter = method.parameters.singleOrNull;
+    if (parameter == null) {
+      return;
+    }
+    final type = parameter.type;
+    final one =
+        type.nullabilitySuffix == NullabilitySuffix.none &&
+        entity.isEntity(type);
+    final many =
+        type is InterfaceType &&
+        type.nullabilitySuffix == NullabilitySuffix.none &&
+        (type.isDartCoreList ||
+            type.isDartCoreIterable ||
+            type.isDartCoreSet) &&
+        type.typeArguments.length == 1 &&
+        type.typeArguments.single.nullabilitySuffix == NullabilitySuffix.none &&
+        entity.isEntity(type.typeArguments.single);
+    if (!one && !many) {
+      problem(
+        "inserts its parameter '${parameter.name}' "
+        '(${type.getDisplayString()}), which is neither $name nor a List of '
+        '$name: take the rows to insert',
+      );
+      return;
+    }
+    final element = method.element;
+    final returnsNothing = element == null;
+    final single = method.shape == ResultShape.single;
+    final gives = many
+        ? returnsNothing ||
+              (method.shape == ResultShape.list &&
+                  entity.isEntity(element) &&
+                  element.nullabilitySuffix == NullabilitySuffix.none) ||
+              (single && element.isDartCoreInt)
+        : returnsNothing ||
+              (single &&
+                  entity.isEntity(element) &&
+                  element.nullabilitySuffix == NullabilitySuffix.question) ||
+              (single && element.isDartCoreBool);
+    if (gives) {
+      return;
+    }
+    problem(
+      many
+          ? 'inserts a list of $name, and returns Future<void> (nothing), '
+                'Future<List<$name>> (the rows written) or Future<int> (how '
+                'many were written)'
+          : 'inserts one $name, and returns Future<void> (nothing), '
+                'Future<$name?> (the row written, null when it was not) or '
+                'Future<bool> (whether it was written)',
+    );
+  }
+
+  // What a merge on [onConflict] gets wrong.
+  static void _checkMerge(
+    StoreQueryMethodSource method,
+    List<String> onConflict,
+    void Function(String) problem,
+  ) {
+    final entity = method.entity;
+    final name = entity.name;
+    if (onConflict.isEmpty) {
+      problem(
+        'merges without onConflict: name the columns a row already there is '
+        "found by (onConflict: ['id']), those of a unique constraint or of the "
+        'primary key',
+      );
+    }
+    if (entity.properties.where((p) => p.isVersion).firstOrNull
+        case final version?) {
+      problem(
+        'merges into $name, which has @Version (${version.name}): the merge '
+        'cannot say version = version + 1, so the optimistic lock would be '
+        'bypassed. Skip the rows already there (Duplicates.ignore), or change '
+        'them with save',
+      );
+    }
+    final created = [
+      for (final property in entity.columns)
+        if (property.creationAudit case final audit?)
+          '@$audit (${property.name})',
+    ];
+    if (created.isNotEmpty) {
+      problem(
+        'merges into $name, which has ${created.join(' and ')}: a merge sets '
+        'every column it sends, so a row already there would lose when and by '
+        'whom it was created. Skip the rows already there (Duplicates.ignore), '
+        'or change them with save or @PostgrestUpdate',
+      );
+    }
+    final id = entity.properties.where((p) => p.isId).firstOrNull;
+    final idColumn = id == null ? null : method.columnOf(id);
+    if (id != null &&
+        idColumn != null &&
+        onConflict.isNotEmpty &&
+        !onConflict.contains(idColumn) &&
+        id.type.nullabilitySuffix == NullabilitySuffix.none) {
+      problem(
+        'merges on ${onConflict.join(', ')}, and the id of $name (${id.name}) '
+        'is always set: a merge sets every column it sends, so the row '
+        "already there would take the new row's id. Merge on the id "
+        "(onConflict: ['$idColumn']), or make the id nullable for the "
+        'database to give it',
+      );
+    }
+  }
 }

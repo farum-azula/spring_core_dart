@@ -29,6 +29,7 @@ final class StoredProperty implements PartTreeProperty {
     this.isJson = false,
     this.isId = false,
     this.isVersion = false,
+    this.creationAudit,
     this.column,
     this.referencedId,
   });
@@ -53,6 +54,10 @@ final class StoredProperty implements PartTreeProperty {
 
   /// Whether it is the `@Version`, which an optimistic lock compares.
   final bool isVersion;
+
+  /// The audit annotation that sets it once, at the insert
+  /// (`CreatedDate`, `CreatedBy`); null for none.
+  final String? creationAudit;
 
   /// The column `@Column` gives; null for the name the naming strategy
   /// gives it.

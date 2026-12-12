@@ -584,10 +584,16 @@ class StoreQueryMethodModel extends RepositoryMethodModel {
     this.parts = const [],
     this.partNames = const [],
     this.pageable,
+    this.inserts,
   });
 
   /// The store's annotation, as the method carries it.
   final DartObject annotation;
+
+  /// The name of the parameter whose aggregates the method inserts, for an
+  /// annotation marked `@QueryAnnotation(inserts: true)`; null for a query
+  /// of rows.
+  final String? inserts;
 
   /// The store's annotations that complete [annotation] on the method
   /// (their classes carry `@QueryAnnotationPart`): `@PostgrestUpdate`.

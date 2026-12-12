@@ -78,7 +78,12 @@ final class StoreQueryMethodSource {
     required this.pageable,
     required this.entity,
     required this.customNaming,
+    this.inserts,
   });
+
+  /// The parameter whose aggregates the method inserts (its annotation is
+  /// marked `@QueryAnnotation(inserts: true)`); null for a query of rows.
+  final String? inserts;
 
   /// `Repository.method`.
   final String where;

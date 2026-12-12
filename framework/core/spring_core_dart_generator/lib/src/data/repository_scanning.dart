@@ -32,6 +32,11 @@ const _mappedCollection = TypeChecker.fromUrl(
   '$_dataAnnotations#MappedCollection',
 );
 const _versionAnnotation = TypeChecker.fromUrl('$_dataAnnotations#Version');
+// The audit annotations an insert sets once, which a merge would overwrite.
+const _creationAudits = [
+  ('CreatedDate', TypeChecker.fromUrl('$_dataAnnotations#CreatedDate')),
+  ('CreatedBy', TypeChecker.fromUrl('$_dataAnnotations#CreatedBy')),
+];
 
 // The CRUD methods that write: a root with children is written with them.
 const _crudWrites = {
@@ -889,6 +894,10 @@ extension _RepositoryScanning on DataScanner {
           isJson: marked(_dataJson, field),
           isId: marked(_idAnnotation, field),
           isVersion: marked(_versionAnnotation, field),
+          creationAudit: [
+            for (final (name, checker) in _creationAudits)
+              if (marked(checker, field)) name,
+          ].firstOrNull,
           column: _columnOf(field),
           referencedId: referencedId,
         ),

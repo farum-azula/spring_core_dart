@@ -363,6 +363,8 @@ extension _RepositoryEmitter on DataEmitter {
                   ]),
                 if (method.pageable case final pageable?)
                   'pageable': emission.string(pageable),
+                if (method.inserts case final inserts?)
+                  'inserts': emission.string(inserts),
               },
             )
             .code,
