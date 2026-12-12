@@ -1,8 +1,9 @@
 // A tour of spring_core_dart in a Spring Boot application: beans are
 // annotated classes, dependencies come through constructors, settings
-// through @Value, and events through @EventListener. The generator writes
-// the bean definitions (main.spring.dart) and the loggers of @Log
-// (log.spring.dart), from `dart run build_runner build`.
+// through @Value, events through @EventListener, and a @Mapper's class is
+// written by the build. The generator writes the bean definitions and the
+// mappers (main.spring.dart) and the loggers of @Log (log.spring.dart), from
+// `dart run build_runner build`.
 //
 //   dart run example/main.dart
 //   dart run example/main.dart '--greeting.punctuation=?'
@@ -57,12 +58,40 @@ class WelcomeMail {
       log.info('event: ${event.name} registered');
 }
 
+/// A note, and the view of it a client reads.
+class Note {
+  const Note(this.title, {this.body});
+
+  final String title;
+  final String? body;
+}
+
+class NoteView {
+  const NoteView(this.title, this.summary);
+
+  final String title;
+  final String summary;
+}
+
+/// The build writes the class of a `@Mapper` (a bean); each method is also
+/// a converter of the context's `ConversionService`.
+@Mapper()
+abstract class NoteMapper {
+  @PropertyMapping(
+    target: 'summary',
+    source: 'body',
+    defaultExpression: "#note.title + ' (no body)'",
+  )
+  NoteView toView(Note note);
+}
+
 @Component()
 @Log(topic: 'tour')
 class Tour implements CommandLineRunner {
-  Tour(this.registration, @Value('#{2 * 21}') this.answer);
+  Tour(this.registration, this.notes, @Value('#{2 * 21}') this.answer);
 
   final Registration registration;
+  final NoteMapper notes;
 
   /// A SpEL expression, evaluated once.
   final int answer;
@@ -71,7 +100,8 @@ class Tour implements CommandLineRunner {
   void run(List<String> args) {
     log
       ..info(registration.register('Ada'))
-      ..info('answer: $answer');
+      ..info('answer: $answer')
+      ..info('note: ${notes.toView(const Note('Groceries')).summary}');
   }
 }
 

@@ -12,47 +12,60 @@
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i5;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_dart/src/runners.dart' as _i4;
-import 'package:spring_core_dart/spring_core_dart.dart' as _i2;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
 
-import '../main.dart' as _i3;
+import '../main.dart' as _i2;
 
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
 
+/// The implementation of [NoteMapper] the build writes from its mappings.
+final class _$NoteMapperImpl extends _i2.NoteMapper {
+  _$NoteMapperImpl();
+
+  @override
+  _i2.NoteView toView(_i2.Note note) {
+    return _i2.NoteView(note.title, switch (note.body) {
+      final value? => value,
+      _ => _i3.SpelOperations.concat(note.title, ' (no body)'),
+    });
+  }
+}
+
 const _$knownAdvisors0 = {r'package:spring_boot_dart'};
 
 /// Beans found by `@ComponentScan` in `example/`.
-_i2.BeanModule get $application => _i2.BeanModule(r'application', [
-  _i2.BeanDefinition<_i3.EnglishGreeter>(
+_i3.BeanModule get $application => _i3.BeanModule(r'application', [
+  _i3.BeanDefinition<_i2.EnglishGreeter>(
     name: r'englishGreeter',
     source: r'asset:spring_core_dart/example/main.dart#EnglishGreeter',
-    types: const [_i3.EnglishGreeter, _i3.Greeter],
-    dependencies: const [_i2.Dependency.value(r'${greeting.punctuation:!}')],
+    types: const [_i2.EnglishGreeter, _i2.Greeter],
+    dependencies: const [_i3.Dependency.value(r'${greeting.punctuation:!}')],
     create: (r) =>
-        _i3.EnglishGreeter(r.value<String>(r'${greeting.punctuation:!}')),
-    annotations: const [_i2.Component()],
-    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors0),
+        _i2.EnglishGreeter(r.value<String>(r'${greeting.punctuation:!}')),
+    annotations: const [_i3.Component()],
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors0),
   ),
-  _i2.BeanDefinition<_i3.Registration>(
+  _i3.BeanDefinition<_i2.Registration>(
     name: r'registration',
     source: r'asset:spring_core_dart/example/main.dart#Registration',
     dependencies: const [
-      _i2.Dependency(_i3.Greeter, name: r'greeter'),
-      _i2.Dependency(_i2.ApplicationEventPublisher, name: r'events'),
+      _i3.Dependency(_i2.Greeter, name: r'greeter'),
+      _i3.Dependency(_i3.ApplicationEventPublisher, name: r'events'),
     ],
-    create: (r) => _i3.Registration(
-      r.dependency<_i3.Greeter>(name: r'greeter'),
-      r.dependency<_i2.ApplicationEventPublisher>(name: r'events'),
+    create: (r) => _i2.Registration(
+      r.dependency<_i2.Greeter>(name: r'greeter'),
+      r.dependency<_i3.ApplicationEventPublisher>(name: r'events'),
     ),
-    annotations: const [_i2.Service()],
-    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors0),
+    annotations: const [_i3.Service()],
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors0),
   ),
-  _i2.BeanDefinition<_i3.WelcomeMail>(
+  _i3.BeanDefinition<_i2.WelcomeMail>(
     name: r'welcomeMail',
     source: r'asset:spring_core_dart/example/main.dart#WelcomeMail',
-    create: (r) => _i3.WelcomeMail(),
+    create: (r) => _i2.WelcomeMail(),
     eventListeners: [
-      _i2.EventListenerMethod.of<_i3.WelcomeMail, _i3.UserRegistered>(
+      _i3.EventListenerMethod.of<_i2.WelcomeMail, _i2.UserRegistered>(
         r'WelcomeMail.onRegistered',
         (bean, event) {
           bean.onRegistered(event);
@@ -61,28 +74,45 @@ _i2.BeanModule get $application => _i2.BeanModule(r'application', [
       ),
     ],
     annotations: const [
-      _i2.Component(),
-      _i2.Log(topic: r'tour'),
+      _i3.Component(),
+      _i3.Log(topic: r'tour'),
     ],
-    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors0),
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors0),
   ),
-  _i2.BeanDefinition<_i3.Tour>(
+  _i3.BeanDefinition<_i2.NoteMapper>(
+    name: r'noteMapper',
+    source: r'asset:spring_core_dart/example/main.dart#NoteMapper',
+    create: (r) => _$NoteMapperImpl(),
+    annotations: const [_i3.Mapper()],
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors0),
+  ),
+  _i3.BeanDefinition<_i2.Tour>(
     name: r'tour',
     source: r'asset:spring_core_dart/example/main.dart#Tour',
-    types: const [_i3.Tour, _i4.CommandLineRunner],
+    types: const [_i2.Tour, _i4.CommandLineRunner],
     dependencies: const [
-      _i2.Dependency(_i3.Registration, name: r'registration'),
-      _i2.Dependency.value(r'#{2 * 21}'),
+      _i3.Dependency(_i2.Registration, name: r'registration'),
+      _i3.Dependency(_i2.NoteMapper, name: r'notes'),
+      _i3.Dependency.value(r'#{2 * 21}'),
     ],
-    create: (r) => _i3.Tour(
-      r.dependency<_i3.Registration>(name: r'registration'),
+    create: (r) => _i2.Tour(
+      r.dependency<_i2.Registration>(name: r'registration'),
+      r.dependency<_i2.NoteMapper>(name: r'notes'),
       r.value<int>(r'#{2 * 21}'),
     ),
     annotations: const [
-      _i2.Component(),
-      _i2.Log(topic: r'tour'),
+      _i3.Component(),
+      _i3.Log(topic: r'tour'),
     ],
-    aopProxy: const _i2.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors0),
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors0),
+  ),
+  _i3.BeanDefinition<_i3.ValueConverter<_i2.Note, _i2.NoteView>>(
+    name: r'noteMapper#toView',
+    source: r'asset:spring_core_dart/example/main.dart#NoteMapper.toView',
+    types: [_i3.ValueConverter<_i2.Note, _i2.NoteView>, _i3.ValueConverter],
+    create: (r) => _i3.ValueConverter<_i2.Note, _i2.NoteView>.of(
+      r.dependency<_i2.NoteMapper>(qualifier: r'noteMapper').toView,
+    ),
   ),
 ]);
 
