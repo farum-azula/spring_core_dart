@@ -108,7 +108,7 @@ final class PostgrestDataStore
         FunctionDataStore,
         ChangeStreamDataStore,
         RowReadingDataStore,
-        StoreQueryDataStore,
+        ScrollingStoreQueryDataStore,
         ProjectingDataStore {
   /// A store over [http]; [schema] is the schema asked for (the API's
   /// default when `null`), `changes` where the changes of rows come from
@@ -692,6 +692,33 @@ final class PostgrestDataStore
     expressions: expressions,
   );
 
+  /// The order and the size of the windows of the `@PostgrestQuery`
+  /// [method] that returns a `Window`: the `order=` of its text (in the
+  /// properties of [entity]) and its `limit=`, which may be a parameter
+  /// (`limit=:size`). The repository adds the id to the order; the
+  /// window's own order, `limit`, `offset` and the keyset `or=(...)` then
+  /// replace the text's ([runStoreQuery]), and a `select=` that names its
+  /// columns gets those of the keys.
+  @override
+  StoreQueryScroll storeQueryScroll(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  }) => switch (_storeMethodOf(method)) {
+    final _StoreQuery query => _scrollOf(
+      query
+          ._callOf(method, entity, arguments, expressions)
+          .filters(this, query),
+      entity,
+      where: '${method.name} (@${method.annotationName})',
+    ),
+    _ => throw InvalidDataAccessApiUsageException(
+      '${method.name} (@${method.annotationName}) is not scrolled: only a '
+      '@PostgrestQuery returns a Window',
+    ),
+  };
+
   _StoreMethod _storeMethodOf(StoreQueryMethod method) =>
       _storeMethods.putIfAbsent(method, () => _StoreMethod.of(method));
 
@@ -729,14 +756,130 @@ final class PostgrestDataStore
       order = _orderOf(entity, window.sort, window.offset, window.limit);
       offset = window.offset;
       limit = window.limit;
+      if (window.keyset case final keyset?) {
+        query.add(_query.after(entity, keyset));
+      }
     }
     return _readOn(
       entity,
-      query,
+      _selectingKeys(query, window?.keys ?? const []),
       order: order,
       first: offset ?? 0,
       limit: limit,
     );
+  }
+
+  // [query] with the columns of [keys] in its `select`, under their own
+  // names, when it names its columns and leaves one out: the positions of
+  // a window are made of them.
+  static List<MapEntry<String, String>> _selectingKeys(
+    List<MapEntry<String, String>> query,
+    List<PersistentProperty> keys,
+  ) {
+    final index = query.indexWhere((parameter) => parameter.key == 'select');
+    if (keys.isEmpty || index < 0) {
+      return query;
+    }
+    final select = query[index].value;
+    final items = _topLevelItems(select);
+    if (items.contains('*')) {
+      return query;
+    }
+    final missing = [
+      for (final key in keys)
+        if (!items.contains(key.columnName)) key.columnName,
+    ];
+    if (missing.isEmpty) {
+      return query;
+    }
+    return [
+      ...query.take(index),
+      MapEntry('select', [select, ...missing].join(',')),
+      ...query.skip(index + 1),
+    ];
+  }
+
+  // The items of a `select`, split at the commas outside parentheses and
+  // quotes, trimmed: `title`, `createdAt:created_at`, `lines(*)`.
+  static Set<String> _topLevelItems(String select) {
+    final items = <String>{};
+    var depth = 0;
+    var quoted = false;
+    var start = 0;
+    for (var index = 0; index < select.length; index++) {
+      final char = select[index];
+      if (char == '"') {
+        quoted = !quoted;
+      } else if (!quoted && char == '(') {
+        depth++;
+      } else if (!quoted && char == ')') {
+        depth--;
+      } else if (!quoted && depth == 0 && char == ',') {
+        items.add(select.substring(start, index).trim());
+        start = index + 1;
+      }
+    }
+    items.add(select.substring(start).trim());
+    return items;
+  }
+
+  // The order and the size of the windows of the scrolled [method]: the
+  // `order` and the `limit` of its text, bound to [arguments].
+  StoreQueryScroll _scrollOf(
+    List<MapEntry<String, String>> filters,
+    PersistentEntity<Object> entity, {
+    required String where,
+  }) {
+    var sort = Sort.unsorted;
+    int? size;
+    for (final parameter in filters) {
+      switch (parameter.key) {
+        case 'order':
+          sort = _sortOf(parameter.value, entity, where: where);
+        case 'limit':
+          size =
+              int.tryParse(parameter.value) ??
+              (throw InvalidDataAccessApiUsageException(
+                '$where: limit is "${parameter.value}", not a number of rows',
+              ));
+      }
+    }
+    return StoreQueryScroll(sort: sort, size: size);
+  }
+
+  // The `order` of a text (`created_at.desc.nullslast,id`) in the
+  // properties of [entity].
+  static Sort _sortOf(
+    String order,
+    PersistentEntity<Object> entity, {
+    required String where,
+  }) {
+    final orders = <SortOrder>[];
+    for (final item in order.split(',')) {
+      final [column, ...words] = item.trim().split('.');
+      final property = entity.columns
+          .where((p) => p.columnName == column)
+          .firstOrNull;
+      if (property == null) {
+        throw InvalidDataAccessApiUsageException(
+          '$where: a Window is ordered by $column, which is no column of '
+          '${entity.type}: its position is made of the properties the rows '
+          'are ordered by',
+        );
+      }
+      orders.add(
+        SortOrder(
+          property.name,
+          direction: words.contains('desc') ? Direction.desc : Direction.asc,
+          nullHandling: words.contains('nullsfirst')
+              ? NullHandling.nullsFirst
+              : words.contains('nullslast')
+              ? NullHandling.nullsLast
+              : NullHandling.native,
+        ),
+      );
+    }
+    return Sort.byOrders(orders);
   }
 
   // [query] without its order and window: what a count reads.
@@ -1630,7 +1773,7 @@ final class _StoreQuery extends _StoreMethod {
   ) {
     final parameters = [
       for (final name in method.parameters)
-        if (name != method.pageable) name,
+        if (name != method.pageable && name != method.scrollPosition) name,
     ];
     final update = this.update;
     return [
@@ -1858,6 +2001,24 @@ final class _Read extends _Operation {
   @override
   void check(_Check check, void Function(String) problem) {
     check.noMaxAffected(problem);
+    if (check.method.scrollPosition case final position?) {
+      final keys = check.query.text.keys;
+      if (keys.contains('offset')) {
+        problem(
+          '${check.at} has offset beside the ScrollPosition parameter '
+          "'$position', which says where the window starts: remove offset "
+          'from the text',
+        );
+      }
+      if (!keys.contains('order')) {
+        problem(
+          '${check.at} returns a Window and has no order: a keyset position '
+          'continues after the sort keys of the last row, and an offset one '
+          'needs the same order every time. Add order= to the text '
+          '(order=created_at.desc, or order=id for the order of the ids)',
+        );
+      }
+    }
     final pageable = check.method.pageable;
     if (pageable == null) {
       return;

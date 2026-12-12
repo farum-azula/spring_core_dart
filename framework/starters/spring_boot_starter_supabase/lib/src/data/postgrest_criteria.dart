@@ -36,6 +36,74 @@ final class PostgrestCriteria {
     if (criteria == null || criteria.isEmpty) {
       return const [];
     }
+    if (criteria.keyset case final keyset?) {
+      return [..._filters(entity, criteria.filter), after(entity, keyset)];
+    }
+    return _filters(entity, criteria);
+  }
+
+  /// The parameter that selects the rows after the keys of [keyset], in
+  /// its orders: `created_at=lt.<key>` for one key, else one `or=(…)` with
+  /// an alternative per key, the earlier ones equal and this one after
+  /// (`or=(created_at.lt.<a>,and(created_at.eq.<a>,id.lt.<b>))`). The API
+  /// has no comparison of row values, and a second `or` beside one of the
+  /// text's is another condition every row must meet.
+  ///
+  /// Throws an [InvalidDataAccessApiUsageException] for a key that is
+  /// null or ignores case.
+  MapEntry<String, String> after(
+    PersistentEntity<Object> entity,
+    KeysetCondition keyset,
+  ) {
+    final columns = <String>[];
+    final values = <Object?>[];
+    for (final (index, order) in keyset.orders.indexed) {
+      final value = keyset.values[index];
+      if (value == null || order.ignoreCase) {
+        throw InvalidDataAccessApiUsageException(
+          'A window cannot continue after ${order.property} '
+          '${value == null ? 'null' : 'ignoring case'} through the '
+          "database's REST API: order by columns that are never null, with "
+          'case',
+        );
+      }
+      columns.add(_column(entity, order.property));
+      values.add(_convert(value));
+    }
+    _Condition next(int index) => _Condition(
+      columns[index],
+      keyset.orders[index].isAscending ? 'gt' : 'lt',
+      values[index],
+    );
+    if (columns.length == 1) {
+      final condition = next(0);
+      return MapEntry(condition.column, condition.plain);
+    }
+    String alternative(int index) {
+      if (index == 0) {
+        return next(0).nested;
+      }
+      final conditions = [
+        for (var equal = 0; equal < index; equal++)
+          _Condition(columns[equal], 'eq', values[equal]).nested,
+        next(index).nested,
+      ];
+      return 'and(${conditions.join(',')})';
+    }
+
+    final alternatives = [
+      for (var index = 0; index < columns.length; index++) alternative(index),
+    ];
+    return MapEntry('or', '(${alternatives.join(',')})');
+  }
+
+  List<MapEntry<String, String>> _filters(
+    PersistentEntity<Object> entity,
+    Criteria criteria,
+  ) {
+    if (criteria.isEmpty) {
+      return const [];
+    }
     var argument = 0;
     final groups = <List<_Condition>>[];
     for (final or in criteria.predicate) {

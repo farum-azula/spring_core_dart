@@ -970,6 +970,39 @@ repository of the store. A merge into a row the caller's policies do not
 let it update fails with a `PermissionDeniedDataAccessException` saying
 so. More: [PostgREST inserts](https://farum-azula.org/components/spring-boot-starter-supabase/postgrest-inserts).
 
+### Scrolling: `Window` and `ScrollPosition`
+
+A derived find or a `@PostgrestQuery` that takes a `ScrollPosition`
+returns a `Window` (the data starter's scrolling). A keyset window asks for
+the rows after the keys of the last one as filters
+(`or=(created_at.lt."…",and(created_at.eq."…",id.gt.41))`, every value
+quoted), `order=` with the id last and `limit=` one more than the window;
+an offset window asks for `offset=` and `limit=`. A `@PostgrestQuery`
+gives the order and the size in its text (`limit` may be a parameter); a
+`select=` that names its columns gets those of the keys.
+
+```dart
+@UseStore('supabase')
+abstract interface class Posts implements ListCrudRepository<Post, int> {
+  Future<Window<Post>> findFirst20ByAuthorOrderByCreatedAtDesc(
+    String author,
+    ScrollPosition position,
+  );
+
+  @PostgrestQuery('author=eq.:author&order=created_at.desc&limit=:size')
+  Future<Window<Post>> feed(String author, int size, ScrollPosition position);
+}
+
+Stream<Post> everyPost(Posts posts) => WindowIterator.of<Post>(
+  (position) => posts.feed('ada', 50, position),
+).startingAt(ScrollPosition.keyset());
+```
+
+The build refuses, beside the data starter's checks, an `offset` in the
+text of a scrolled `@PostgrestQuery`, a text without `order=`, and an order
+by a nullable column for a keyset scroll. More:
+[farum-azula.org/components/spring-boot-starter-supabase/scrolling](https://farum-azula.org/components/spring-boot-starter-supabase/scrolling)
+
 ### Database functions and changes of rows
 
 `@Procedure('name')` of the data starter declares a database function on a

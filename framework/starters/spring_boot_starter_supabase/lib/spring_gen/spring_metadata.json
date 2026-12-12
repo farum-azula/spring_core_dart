@@ -1312,6 +1312,7 @@
         "DataStore",
         "ChangeStreamDataStore",
         "RowReadingDataStore",
+        "ScrollingStoreQueryDataStore",
         "StoreQueryDataStore",
         "ProjectingDataStore"
       ],
@@ -1554,6 +1555,17 @@
             "String where",
             "StoreQueryMethod method",
             "PersistentEntity<Object> entity"
+          ]
+        },
+        {
+          "name": "storeQueryScroll",
+          "kind": "method",
+          "type": "StoreQueryScroll",
+          "parameters": [
+            "StoreQueryMethod method",
+            "PersistentEntity<Object> entity",
+            "Map<String, Object?> arguments",
+            "{List<Object?> expressions}"
           ]
         },
         {
