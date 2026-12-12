@@ -151,7 +151,7 @@ void main() {
         expect(window.positionAt(1), ScrollPosition.offset(7));
         expect(asked(), {
           'author': ['eq.ann'],
-          'order': ['created_at.desc'],
+          'order': ['created_at.desc,id.asc'],
           'offset': ['6'],
           'limit': ['4'],
         });
@@ -397,7 +397,7 @@ void main() {
         expect(window.positionAt(1), ScrollPosition.offset(5));
         expect(asked(), {
           'author': ['eq.ann'],
-          'order': ['created_at.desc'],
+          'order': ['created_at.desc,id.asc'],
           'offset': ['4'],
           'limit': ['3'],
         });

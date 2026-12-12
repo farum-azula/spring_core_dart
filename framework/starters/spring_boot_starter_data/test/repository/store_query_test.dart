@@ -614,7 +614,7 @@ void main() {
       final read = scrolling.windows.single!;
       expect(read.offset, 2);
       expect(read.limit, 3);
-      expect(read.sort.orders.map((o) => o.property), ['title']);
+      expect(read.sort.orders.map((o) => o.property), ['title', 'id']);
       await expectLater(
         books.storeQuery<Window<Book>>(paged, [
           Genre.science,

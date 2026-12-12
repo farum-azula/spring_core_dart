@@ -296,7 +296,12 @@ void main() {
           ada,
         ).findByAuthorOrderByCreatedAtDesc(author, const Limit.of(2)),
       );
-      expect([for (final post in latest) post.id], ordered.sublist(0, 2));
+      // The two newest share their minute, and a list is not a window: no id
+      // is added to its order, so the two come in the database's order.
+      expect(
+        [for (final post in latest) post.id],
+        unorderedEquals(ordered.sublist(0, 2)),
+      );
       final all = await ada.run(
         () => postsOf(
           ada,
@@ -315,7 +320,9 @@ void main() {
       final text = await ada.run(
         () => postsOf(ada).latest(author, const Limit.of(3)),
       );
-      expect([for (final post in text) post.id], ordered.sublist(0, 3));
+      final ids = [for (final post in text) post.id];
+      expect(ids.sublist(0, 2), unorderedEquals(ordered.sublist(0, 2)));
+      expect(ids[2], ordered[2]);
     });
 
     test("row-level security: another user's feed is empty", () async {

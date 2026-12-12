@@ -62,12 +62,22 @@ final class ScrollQuery {
     ),
     final OffsetScrollPosition offset => ScrollQuery._(
       position: offset,
-      sort: sort,
+      sort: _idLast(entity, sort),
       size: size,
       offset: offset.isInitial ? 0 : offset.offset + 1,
       end: end,
     ),
   };
+
+  // [sort] with the id last when it lacks it, ascending: rows that tie on
+  // every key keep one order from window to window, so no offset window
+  // repeats or skips one of them.
+  static Sort _idLast(PersistentEntity<Object> entity, Sort sort) =>
+      switch (entity.idProperty) {
+        final id? when !sort.orders.any((o) => o.property == id.name) =>
+          Sort.byOrders([...sort.orders, SortOrder.asc(id.name)]),
+        _ => sort,
+      };
 
   static ScrollQuery _keysetOf(
     String where,
@@ -178,8 +188,8 @@ final class ScrollQuery {
   /// The position the window is read at.
   final ScrollPosition position;
 
-  /// The order the rows are read in: the query's, the id last for a keyset
-  /// scroll, reversed for a backward one.
+  /// The order the rows are read in: the query's with the id last (added
+  /// when it lacks it, ascending), reversed for a backward keyset scroll.
   final Sort sort;
 
   /// The size of the window; null for every row after the position.
