@@ -6,6 +6,7 @@ import 'package:spring_boot_starter_flutter/src/debug/console/debug_console_pane
 import 'package:spring_boot_starter_flutter/src/debug/console/debug_console_view.dart';
 import 'package:spring_boot_starter_flutter/src/debug/debug_style.dart';
 import 'package:spring_boot_starter_flutter/src/debug/network/debug_network_journal.dart';
+import 'package:spring_boot_starter_flutter/src/debug/network/network_detail.dart';
 import 'package:spring_boot_starter_flutter/src/debug/network/network_entry.dart';
 import 'package:spring_boot_starter_flutter/src/debug/network/network_format.dart';
 
@@ -16,8 +17,10 @@ import 'package:spring_boot_starter_flutter/src/debug/network/network_format.dar
 /// bad, a time of a second or more in the warning colour; a WebSocket on
 /// one line with its uptime and last heartbeat round trip. Scrolled up it
 /// stops following and keeps the lines read; scrolled back to the bottom
-/// it follows again. A tap on a line shows it in one line under them,
-/// with a hint to the panel's Network tab when the build has it.
+/// it follows again. A tap on a line opens it in full in the pane, as
+/// the panel's Network tab does ([NetworkDetail]: timings, phases,
+/// headers masked, bodies, frames); Back returns to the lines where they
+/// were.
 ///
 /// Built only while shown, it listens to [journal] only then, and draws
 /// at most once a frame (once a second more while something is in
@@ -25,38 +28,27 @@ import 'package:spring_boot_starter_flutter/src/debug/network/network_format.dar
 /// `spring.flutter.debug.console.panes` naming `network` (or `*`) and
 /// `spring.flutter.debug.network.enabled: true`.
 final class NetworkConsolePane extends DebugConsolePane {
-  /// The pane of [journal]; [hasNetworkTab] when the panel has the
-  /// Network tab.
-  const NetworkConsolePane(this.journal, {this.hasNetworkTab = false});
+  /// The pane of [journal].
+  const NetworkConsolePane(this.journal);
 
   /// The traffic recorded.
   final DebugNetworkJournal journal;
-
-  /// Whether the debug panel has the Network tab, for the hint.
-  final bool hasNetworkTab;
 
   @override
   String get title => 'Network';
 
   @override
   Widget build(BuildContext context, DebugConsole console) =>
-      NetworkConsoleView(journal: journal, hasNetworkTab: hasNetworkTab);
+      NetworkConsoleView(journal: journal);
 }
 
 /// The lines of the `network` pane ([NetworkConsolePane]).
 class NetworkConsoleView extends StatefulWidget {
   /// The lines of [journal].
-  const NetworkConsoleView({
-    required this.journal,
-    this.hasNetworkTab = false,
-    super.key,
-  });
+  const NetworkConsoleView({required this.journal, super.key});
 
   /// The traffic recorded.
   final DebugNetworkJournal journal;
-
-  /// Whether the debug panel has the Network tab.
-  final bool hasNetworkTab;
 
   /// A line's height.
   static const double lineExtent = DebugConsoleView.lineHeight + 2;
@@ -67,8 +59,11 @@ class NetworkConsoleView extends StatefulWidget {
   /// The key of the line of the entry [id].
   static Key lineKey(int id) => ValueKey('debug-console-network-$id');
 
-  /// The key of the line under the list: a line tapped, or the pause.
+  /// The key of the line under the list while it is paused.
   static const Key statusKey = ValueKey('debug-console-network-status');
+
+  /// The key of the entry opened in full.
+  static const Key detailKey = ValueKey('debug-console-network-detail');
 
   @override
   State<NetworkConsoleView> createState() => _NetworkConsoleViewState();
@@ -133,13 +128,10 @@ class _NetworkConsoleViewState extends State<NetworkConsoleView> {
       _ticking(_following && entries.any((entry) => !entry.isDone));
       final selected = _selected == null
           ? null
-          : entries.where((entry) => entry.id == _selected).firstOrNull;
-      final status = selected != null
-          ? _detail(selected, now)
-          : _following
-          ? null
-          : 'paused: scroll to the bottom to follow';
-      return Column(
+          : widget.journal.entries
+                .where((entry) => entry.id == _selected)
+                .firstOrNull;
+      final lines = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
@@ -159,18 +151,13 @@ class _NetworkConsoleViewState extends State<NetworkConsoleView> {
                       entries[i],
                       now: now,
                       text: text,
-                      selected: entries[i].id == _selected,
-                      onTap: () => setState(
-                        () => _selected = _selected == entries[i].id
-                            ? null
-                            : entries[i].id,
-                      ),
+                      onTap: () => setState(() => _selected = entries[i].id),
                     ),
                   ),
           ),
-          if (status != null)
+          if (!_following)
             Text(
-              status,
+              'paused: scroll to the bottom to follow',
               key: NetworkConsoleView.statusKey,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -178,41 +165,25 @@ class _NetworkConsoleViewState extends State<NetworkConsoleView> {
             ),
         ],
       );
+      // The lines stay built under the entry opened: Back finds them
+      // scrolled where they were.
+      return IndexedStack(
+        index: selected == null ? 0 : 1,
+        sizing: StackFit.expand,
+        children: [
+          lines,
+          if (selected != null)
+            NetworkDetail(
+              key: NetworkConsoleView.detailKey,
+              entry: selected,
+              now: now,
+              bodies: widget.journal.bodies,
+              onBack: () => setState(() => _selected = null),
+            ),
+        ],
+      );
     },
   );
-
-  // A line tapped, in one line.
-  String _detail(NetworkEntry entry, DateTime now) {
-    final parts = switch (entry) {
-      final HttpCall exchange => [
-        '${exchange.method} ${exchange.url}',
-        exchange.status,
-        if (exchange.firstByte case final firstByte?)
-          'first byte ${NetworkFormat.duration(firstByte)}',
-        'total ${NetworkFormat.duration(exchange.totalTime)}',
-        'sent ${NetworkFormat.bytes(exchange.requestSize)}',
-        'received ${NetworkFormat.bytes(exchange.responseSize)}',
-        ?exchange.error,
-      ],
-      final WebSocketConnection connection => [
-        'WS ${connection.url}',
-        connection.status,
-        'connect ${NetworkFormat.duration(connection.connectTime)}',
-        if (connection.uptime(now) case final uptime?)
-          'up ${NetworkFormat.uptime(uptime)}',
-        if (connection.lastLatency case final latency?)
-          'heartbeat ${NetworkFormat.duration(latency)}',
-        if (connection.reconnects > 0) 'reconnect ${connection.reconnects}',
-        '${connection.framesIn} in, ${connection.framesOut} out',
-        ?connection.closeReason,
-        ?connection.error,
-      ],
-    };
-    return [
-      ...parts,
-      if (widget.hasNetworkTab) 'more in the panel\'s Network tab',
-    ].join(' · ');
-  }
 }
 
 class _Line extends StatelessWidget {
@@ -220,14 +191,12 @@ class _Line extends StatelessWidget {
     this.entry, {
     required this.now,
     required this.text,
-    required this.selected,
     required this.onTap,
   }) : super(key: NetworkConsoleView.lineKey(entry.id));
 
   final NetworkEntry entry;
   final DateTime now;
   final TextStyle text;
-  final bool selected;
   final VoidCallback onTap;
 
   @override
@@ -265,38 +234,35 @@ class _Line extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: ColoredBox(
-        color: selected ? style.line : const Color(0x00000000),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 52,
-              child: Text(
-                entry.method,
-                maxLines: 1,
-                style: text.copyWith(
-                  color: NetworkFormat.method(entry.method, style),
-                  fontWeight: FontWeight.w600,
-                ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 52,
+            child: Text(
+              entry.method,
+              maxLines: 1,
+              style: text.copyWith(
+                color: NetworkFormat.method(entry.method, style),
+                fontWeight: FontWeight.w600,
               ),
             ),
-            Expanded(
-              child: Text(
-                NetworkFormat.path(entry),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.copyWith(color: style.foreground),
-              ),
+          ),
+          Expanded(
+            child: Text(
+              NetworkFormat.path(entry),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.copyWith(color: style.foreground),
             ),
-            cell(
-              entry.status,
-              36,
-              NetworkFormat.status(entry.statusClass, style),
-            ),
-            cell(time, 64, slow ? style.warning : style.muted),
-            cell(last, 72, style.muted),
-          ],
-        ),
+          ),
+          cell(
+            entry.status,
+            36,
+            NetworkFormat.status(entry.statusClass, style),
+          ),
+          cell(time, 64, slow ? style.warning : style.muted),
+          cell(last, 72, style.muted),
+        ],
       ),
     );
   }

@@ -1,3 +1,7 @@
+## Unreleased
+
+- The debug console's `network` pane opens a request tapped in full, as the panel's Network tab does: timings and phases, headers (masked), bodies, a WebSocket's frames; Back returns to the lines where they were. The one-line summary and its hint to the panel's Network tab are gone, and `NetworkConsolePane`/`NetworkConsoleView` lose `hasNetworkTab` (Breaking).
+
 ## 0.12.0
 
 - Fix: a theme from a URL (`spring.flutter.theme.source`, `themes.<name>.source`) refuses an answer whose `Content-Type` is an HTML page (`text/html`, `application/xhtml+xml`), the core's `PageInsteadOfFile` rule: a Wi-Fi sign-in portal, a proxy's block page or a static host's index page given for a misspelt path is logged as a warning naming the URL, the status, the type and the size (never the page), and the theme in use stays. Such a page was read as YAML, so a page whose text parsed was shown as the theme, and one that did not gave a parse error that did not say what had answered.

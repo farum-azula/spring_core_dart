@@ -98,7 +98,6 @@ String _build(String module) {
 Future<void> _pumpView(
   WidgetTester tester,
   DebugNetworkJournal journal, {
-  bool hasNetworkTab = false,
   double height = 6 * NetworkConsoleView.lineExtent,
 }) async {
   tester.view
@@ -113,10 +112,7 @@ Future<void> _pumpView(
         child: SizedBox(
           width: 600,
           height: height,
-          child: NetworkConsoleView(
-            journal: journal,
-            hasNetworkTab: hasNetworkTab,
-          ),
+          child: NetworkConsoleView(journal: journal),
         ),
       ),
     ),
@@ -237,7 +233,6 @@ void main() {
       expect(console.namedSegments.keys, ['fps', 'net']);
       final pane = console.namedPanes['network']! as NetworkConsolePane;
       expect(pane.journal, same(journal));
-      expect(pane.hasNetworkTab, isFalse, reason: 'no panel');
       expect(
         (console.namedSegments['net']! as NetworkConsoleSegment).journal,
         same(journal),
@@ -266,15 +261,15 @@ void main() {
       expect(header, contains('net 0 in flight · 0 failed · 0 errors'));
     });
 
-    testWidgets('with the panel too: one recorder and journal, and the pane '
-        'hints to the Network tab', (tester) async {
+    testWidgets('with the panel too: one recorder and journal', (
+      tester,
+    ) async {
       final context = await start(tester, panel: true);
       expect(context.getBeansOfType<DebugNetworkRecorder>(), hasLength(1));
       expect(context.getBeansOfType<DebugNetworkJournal>(), hasLength(1));
       final pane =
           context.getBean<DebugConsole>().namedPanes['network']!
               as NetworkConsolePane;
-      expect(pane.hasNetworkTab, isTrue);
       expect(
         pane.journal,
         same(context.getBean<DebugNetworkSection>().journal),
@@ -450,28 +445,56 @@ void main() {
       );
     });
 
-    testWidgets('a tap shows the line in one line, with the hint to the '
-        'Network tab; a second tap hides it', (tester) async {
+    testWidgets('a tap opens the request in full, as the Network tab '
+        'does; Back returns to the lines where they were', (tester) async {
       final journal = _journal();
-      _exchange(journal, '/api/user');
+      for (var i = 0; i < 30; i++) {
+        _exchange(journal, '/r$i');
+      }
       _exchange(journal, '/down', status: null, failed: true);
-      await _pumpView(tester, journal, hasNetworkTab: true);
+      await _pumpView(tester, journal, height: 400);
+      await tester.drag(find.byType(ListView), const Offset(0, 60));
+      await tester.pump();
+      final offset = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position
+          .pixels;
 
-      await tester.tap(find.text('/down'));
+      await tester.tap(find.text('/r25'));
       await tester.pump();
-      final status = tester.widget<Text>(
-        find.byKey(NetworkConsoleView.statusKey),
-      );
-      expect(status.maxLines, 1);
+      final detail = find.byKey(NetworkConsoleView.detailKey);
+      expect(detail, findsOneWidget);
       expect(
-        status.data,
-        'GET https://api.neon.books/down · ERR · total 120 ms · sent 0 B · '
-        'received 1.2 KB · connection failed: refused · more in the '
-        "panel's Network tab",
+        find.descendant(
+          of: detail,
+          matching: find.textContaining('https://api.neon.books/r25'),
+        ),
+        findsWidgets,
       );
+      expect(find.textContaining("panel's Network tab"), findsNothing);
+
+      await tester.tap(find.text('Back'));
+      await tester.pump();
+      expect(find.byKey(NetworkConsoleView.detailKey), findsNothing);
+      expect(
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels,
+        offset,
+      );
+
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('/down'));
       await tester.pump();
-      expect(find.byKey(NetworkConsoleView.statusKey), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(NetworkConsoleView.detailKey),
+          matching: find.textContaining('connection failed: refused'),
+        ),
+        findsWidgets,
+      );
     });
 
     testWidgets('follows the newest; scrolled up it keeps the lines read and '

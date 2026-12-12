@@ -1559,10 +1559,7 @@ springBootStarterFlutterDebugConsoleNetworkPaneAutoConfiguration = BeanModule(
       ],
       order: 30,
       annotations: const [ConsolePane('network', order: 30)],
-      create: (r) => NetworkConsolePane(
-        r.dependency<DebugNetworkJournal>(),
-        hasNetworkTab: r.optionalDependency<DebugNetworkSection>() != null,
-      ),
+      create: (r) => NetworkConsolePane(r.dependency<DebugNetworkJournal>()),
     ),
   ],
 );
