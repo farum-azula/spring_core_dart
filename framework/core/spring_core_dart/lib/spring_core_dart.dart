@@ -55,6 +55,7 @@ export 'package:spring_core_dart/context.dart';
 export 'package:spring_core_dart/core.dart';
 export 'package:spring_core_dart/expression.dart';
 export 'package:spring_core_dart/json.dart';
+export 'package:spring_core_dart/mapping.dart';
 export 'package:spring_core_dart/observation.dart';
 export 'package:spring_core_dart/resilience.dart';
 export 'package:spring_core_dart/validation.dart';

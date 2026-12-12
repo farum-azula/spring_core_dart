@@ -29,6 +29,8 @@ import 'package:spring_core_dart/src/context/message/message_source.dart';
 import 'package:spring_core_dart/src/context/shutdown_hook.dart';
 import 'package:spring_core_dart/src/context/task_executor.dart';
 import 'package:spring_core_dart/src/core/convert/conversion_service.dart';
+import 'package:spring_core_dart/src/core/convert/default_conversion_service.dart';
+import 'package:spring_core_dart/src/core/convert/value_converter.dart';
 import 'package:spring_core_dart/src/core/env/config/config_data_environment.dart'
     show ConfigDataEnvironment;
 import 'package:spring_core_dart/src/core/env/config/property_source_factory.dart';
@@ -1762,7 +1764,53 @@ class AnnotationConfigApplicationContext
         conversionServiceBeanName,
       ) as ConversionService;
     }
+    _addValueConverters();
     _factory.freezeConfiguration();
+  }
+
+  // The `ValueConverter` beans (a mapper's methods, the application's own)
+  // join the conversion service `@Value` converts with, as Spring Boot's
+  // `ApplicationConversionService.addBeans` adds the `Converter` beans: the
+  // `conversionService` bean, the environment's service when it is one of
+  // the application's, or else a new `DefaultConversionService`, which
+  // becomes the `conversionService` bean (the shared default instance is
+  // never changed). Nothing happens without such a bean.
+  void _addValueConverters() {
+    final names = _factory.getBeanNamesForType(ValueConverter);
+    if (names.isEmpty) {
+      return;
+    }
+    final hasBean = _factory.containsBean(conversionServiceBeanName);
+    final ConverterRegistry registry;
+    switch (_factory.conversionService) {
+      case final ConverterRegistry own
+          when !identical(own, DefaultConversionService.sharedInstance):
+        registry = own;
+      case _ when !hasBean:
+        final created = DefaultConversionService();
+        _factory.conversionService = created;
+        registry = created;
+      case final other:
+        throw StateError(
+          'The ValueConverter beans ${names.join(', ')} cannot be added to '
+          'the conversionService bean, a ${other.runtimeType}, which is no '
+          'ConverterRegistry. Make it a DefaultConversionService (or another '
+          'GenericConversionService), or leave it out: the context then '
+          'makes one.',
+        );
+    }
+    if (!hasBean) {
+      _factory.registerSingleton(
+        conversionServiceBeanName,
+        _factory.conversionService,
+        types: [ConversionService, ConverterRegistry],
+      );
+    }
+    for (final name in names) {
+      (_factory.getBeanByName(name) as ValueConverter<Object?, Object?>).addTo(
+        registry,
+      );
+    }
   }
 
   void _finishRefresh() {

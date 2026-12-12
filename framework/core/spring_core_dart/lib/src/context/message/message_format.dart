@@ -835,3 +835,63 @@ final class _DatePart {
     return '$sign$hours${colon ? ':' : ''}${_pad(minutes % 60, 2)}';
   }
 }
+
+/// A compiled `DecimalFormat` pattern (`#,##0.00`, `0.#%`, `'#'0`) that
+/// formats numbers as `{0,number,<pattern>}` formats them (half-even
+/// rounding, US symbols) and parses the text it writes back. The mappers'
+/// `MappingNumberFormat` formats with it, and the build checks a mapping's
+/// `numberFormat` with it.
+///
+/// ```dart
+/// final money = DecimalPattern('#,##0.00');
+/// money.format(1234.5); // '1,234.50'
+/// money.parse('1,234.50'); // 1234.5
+/// ```
+///
+/// Spring (Java): `java.text.DecimalFormat`.
+final class DecimalPattern {
+  /// Compiles [pattern]; throws a [FormatException] for one `DecimalFormat`
+  /// would refuse.
+  DecimalPattern(this.pattern)
+    : _format = _NumberPattern.parse(pattern, pattern);
+
+  /// The pattern as written.
+  final String pattern;
+
+  final _NumberPattern _format;
+
+  static final _digits = RegExp(r'^(\d+(\.\d*)?|\.\d+)$');
+
+  /// [value] in the pattern.
+  String format(num value) =>
+      MessageFormat._decimal(value, _format, MessageFormat._us);
+
+  /// The number [text] holds in the pattern: its prefix and suffix (or the
+  /// negative ones) around digits, grouping separators and one decimal
+  /// point, divided by the pattern's multiplier (`%`). An `int` when the
+  /// text has no fraction and the pattern no multiplier. Throws a
+  /// [FormatException] for anything else.
+  num parse(String text) {
+    final trimmed = text.trim();
+    final format = _format;
+    String? body(String prefix, String suffix) =>
+        trimmed.length >= prefix.length + suffix.length &&
+            trimmed.startsWith(prefix) &&
+            trimmed.endsWith(suffix)
+        ? trimmed.substring(prefix.length, trimmed.length - suffix.length)
+        : null;
+    final negative = body(format.negativePrefix, format.negativeSuffix);
+    final digits = (negative ?? body(format.prefix, format.suffix))?.replaceAll(
+      ',',
+      '',
+    );
+    if (digits == null || !_digits.hasMatch(digits)) {
+      throw FormatException("Not a number in the pattern '$pattern'", text);
+    }
+    final magnitude = num.parse(digits);
+    final value = format.multiplier == 1
+        ? magnitude
+        : magnitude / format.multiplier;
+    return negative != null ? -value : value;
+  }
+}
