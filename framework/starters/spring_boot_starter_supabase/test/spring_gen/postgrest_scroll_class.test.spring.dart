@@ -48,5 +48,13 @@ void runSpringTests() {
       'a position kept as json continues where it was',
       () => $instance.aPositionKeptAsJsonContinuesWhereItWas(),
     );
+    _sbt.test(
+      'a pageable window reads at the offset of its page',
+      () => $instance.aPageableWindowReadsAtTheOffsetOfItsPage(),
+    );
+    _sbt.test(
+      'a limit is the size of a window',
+      () => $instance.aLimitIsTheSizeOfAWindow(),
+    );
   });
 }

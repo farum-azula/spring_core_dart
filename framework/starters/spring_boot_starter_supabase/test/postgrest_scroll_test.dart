@@ -1,8 +1,8 @@
 // Windows over the REST API: what a derived find and a @PostgrestQuery that
-// take a ScrollPosition ask of PostgREST (the order with the id last, one
-// row more than the window, the keys as filters, the offset), on a fake
-// transport. The stack runs the same against a real database
-// (stack_scroll_test.dart).
+// take a ScrollPosition or a Pageable ask of PostgREST (the order with the
+// id last, one row more than the window, the keys as filters, the offset),
+// and the limit= of a Limit, on a fake transport. The stack runs the same
+// against a real database (stack_scroll_test.dart).
 @Tags(['supabase'])
 library;
 
@@ -294,6 +294,135 @@ void main() {
             'id.gt.9))';
         expect(asked()['or'], ['(score.gt.0,title.like.*x*)', keys]);
         expect(asked()['limit'], ['4']);
+      });
+    });
+  });
+
+  group('a Window by a Pageable and a Limit', () {
+    test('a derived Window by a Pageable: the offset of the page, its size '
+        'and one row more, its order', () async {
+      answer([_row(3, minute: 3), _row(2, minute: 2), _row(1, minute: 1)]);
+      await withPosts((posts, _) async {
+        final window = await posts.findByAuthor(
+          'ann',
+          PageRequest.of(
+            1,
+            2,
+            const Sort([SortOrder.desc('createdAt'), SortOrder.asc('id')]),
+          ),
+        );
+        expect([for (final post in window) post.id], [3, 2]);
+        expect(window.hasNext, isTrue);
+        expect(window.positionAt(0), ScrollPosition.offset(2));
+        expect(window.positionAt(1), ScrollPosition.offset(3));
+        expect(asked(), {
+          'author': ['eq.ann'],
+          'order': ['created_at.desc,id.asc'],
+          'offset': ['2'],
+          'limit': ['3'],
+        });
+      });
+    });
+
+    test('a derived Limit: limit=, none when unlimited', () async {
+      answer([_row(2, minute: 2), _row(1, minute: 1)]);
+      await withPosts((posts, _) async {
+        final found = await posts.findByAuthorOrderByCreatedAtDesc(
+          'ann',
+          const Limit.of(2),
+        );
+        expect([for (final post in found) post.id], [2, 1]);
+        expect(asked(), {
+          'author': ['eq.ann'],
+          'order': ['created_at.desc'],
+          'limit': ['2'],
+        });
+        await posts.findByAuthorOrderByCreatedAtDesc(
+          'ann',
+          const Limit.unlimited(),
+        );
+        expect(asked(), {
+          'author': ['eq.ann'],
+          'order': ['created_at.desc'],
+        });
+      });
+    });
+
+    test('a derived Window of the size of a Limit', () async {
+      answer([_row(1), _row(2), _row(3)]);
+      await withPosts((posts, _) async {
+        final window = await posts.findByAuthorOrderById(
+          'ann',
+          ScrollPosition.keyset(),
+          const Limit.of(2),
+        );
+        expect([for (final post in window) post.id], [1, 2]);
+        expect(window.hasNext, isTrue);
+        expect(asked(), {
+          'author': ['eq.ann'],
+          'order': ['id.asc'],
+          'limit': ['3'],
+        });
+      });
+    });
+
+    test("a @PostgrestQuery's Limit is its limit=, the text's order "
+        'kept', () async {
+      answer([_row(1)]);
+      await withPosts((posts, _) async {
+        await posts.latest('ann', const Limit.of(5));
+        expect(asked(), {
+          'author': ['eq.ann'],
+          'order': ['created_at.desc'],
+          'limit': ['5'],
+        });
+        await posts.latest('ann', const Limit.unlimited());
+        expect(asked(), {
+          'author': ['eq.ann'],
+          'order': ['created_at.desc'],
+        });
+      });
+    });
+
+    test('a @PostgrestQuery Window by a Pageable: the order, offset and '
+        'size of the page', () async {
+      answer([_row(4, minute: 4), _row(3, minute: 3)]);
+      await withPosts((posts, _) async {
+        final window = await posts.paged(
+          'ann',
+          PageRequest.of(2, 2, const Sort([SortOrder.desc('createdAt')])),
+        );
+        expect([for (final post in window) post.id], [4, 3]);
+        expect(window.hasNext, isFalse);
+        expect(window.positionAt(1), ScrollPosition.offset(5));
+        expect(asked(), {
+          'author': ['eq.ann'],
+          'order': ['created_at.desc'],
+          'offset': ['4'],
+          'limit': ['3'],
+        });
+        await expectLater(
+          posts.paged('ann', const Pageable.unpaged()),
+          throwsA(isA<InvalidDataAccessApiUsageException>()),
+        );
+      });
+    });
+
+    test("a @PostgrestQuery Window of the size of its Limit, in the text's "
+        'order with the id last', () async {
+      answer([_row(3, minute: 3), _row(2, minute: 2)]);
+      await withPosts((posts, _) async {
+        final window = await posts.sized(
+          'ann',
+          ScrollPosition.keyset(),
+          const Limit.of(2),
+        );
+        expect(window.hasNext, isFalse);
+        expect(asked(), {
+          'author': ['eq.ann'],
+          'order': ['created_at.desc,id.asc'],
+          'limit': ['3'],
+        });
       });
     });
   });

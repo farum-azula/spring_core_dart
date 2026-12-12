@@ -6,7 +6,8 @@ library;
 // order, posts written at the head between windows bring no duplicate and
 // no gap, mixed directions and ties of a key, backward, by offset, the
 // keys of a projection and of a @PostgrestQuery that selects its columns,
-// and keys that hold the syntax of the REST API are only data.
+// a Window by a Pageable and a Limit, and keys that hold the syntax of the
+// REST API are only data.
 import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';
 import 'package:test/test.dart';
 
@@ -256,6 +257,65 @@ void main() {
         ),
         idsOrdered(saved, newestFirst),
       );
+    });
+
+    test('a Window by a Pageable, page after page to the end, is the table '
+        'in its order', () async {
+      final (author, saved) = await seed(ada, 8);
+      final seen = <int>[];
+      await ada.run(() async {
+        Pageable page = PageRequest.of(
+          0,
+          3,
+          const Sort([SortOrder.desc('createdAt'), SortOrder.asc('id')]),
+        );
+        while (true) {
+          final window = await postsOf(ada).findByAuthor(author, page);
+          seen.addAll([for (final post in window) post.id!]);
+          if (!window.hasNext) {
+            break;
+          }
+          page = page.next();
+        }
+      });
+      expect(seen, idsOrdered(saved, newestFirst));
+      final paged = await ada.run(
+        () => postsOf(ada).paged(
+          author,
+          PageRequest.of(1, 3, const Sort([SortOrder.desc('createdAt')])),
+        ),
+      );
+      expect([for (final post in paged) post.id], hasLength(3));
+    });
+
+    test('a Limit: the newest rows of a list, the size of a window', () async {
+      final (author, saved) = await seed(ada, 6);
+      final ordered = idsOrdered(saved, newestFirst);
+      final latest = await ada.run(
+        () => postsOf(
+          ada,
+        ).findByAuthorOrderByCreatedAtDesc(author, const Limit.of(2)),
+      );
+      expect([for (final post in latest) post.id], ordered.sublist(0, 2));
+      final all = await ada.run(
+        () => postsOf(
+          ada,
+        ).findByAuthorOrderByCreatedAtDesc(author, const Limit.unlimited()),
+      );
+      expect(all, hasLength(6));
+      expect(
+        await scrolled(
+          ada,
+          (p) =>
+              postsOf(ada).findByAuthorOrderById(author, p, const Limit.of(4)),
+          (Post post) => post.id!,
+        ),
+        idsOrdered(saved, (a, b) => 0),
+      );
+      final text = await ada.run(
+        () => postsOf(ada).latest(author, const Limit.of(3)),
+      );
+      expect([for (final post in text) post.id], ordered.sublist(0, 3));
     });
 
     test("row-level security: another user's feed is empty", () async {

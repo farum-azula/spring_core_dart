@@ -436,7 +436,8 @@ class PostHeadline {
 }
 
 /// The windows of a feed: derived finds and `@PostgrestQuery` texts that
-/// take a `ScrollPosition` and return a `Window`.
+/// take a `ScrollPosition` or a `Pageable` and return a `Window`, and
+/// reads cut by a `Limit`.
 @UseStore('supabase')
 abstract interface class Posts implements ListCrudRepository<Post, int> {
   Future<Window<Post>> findFirst3ByAuthorOrderByCreatedAtDesc(
@@ -478,6 +479,32 @@ abstract interface class Posts implements ListCrudRepository<Post, int> {
 
   @PostgrestQuery('author=eq.:author&order=title.asc,id.asc')
   Future<List<Post>> byTitle(String author);
+
+  Future<Window<Post>> findByAuthor(String author, Pageable page);
+
+  Future<List<Post>> findByAuthorOrderByCreatedAtDesc(
+    String author,
+    Limit limit,
+  );
+
+  Future<Window<Post>> findByAuthorOrderById(
+    String author,
+    ScrollPosition position,
+    Limit limit,
+  );
+
+  @PostgrestQuery('author=eq.:author&order=created_at.desc')
+  Future<List<Post>> latest(String author, Limit limit);
+
+  @PostgrestQuery('author=eq.:author')
+  Future<Window<Post>> paged(String author, Pageable page);
+
+  @PostgrestQuery('author=eq.:author&order=created_at.desc')
+  Future<Window<Post>> sized(
+    String author,
+    ScrollPosition position,
+    Limit limit,
+  );
 }
 
 /// Switches the audit properties on (`Reading.recordedAt`).

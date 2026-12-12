@@ -90,6 +90,38 @@ class PostgrestScrollTest {
       'and(created_at.eq."2026-03-01T09:02:00.000Z",id.gt.2))',
     );
   }
+
+  @Test()
+  Future<void> aPageableWindowReadsAtTheOffsetOfItsPage() async {
+    transport
+        .when(HttpMethod.get, '/rest/v1/posts')
+        .respond(200, json: [_row(4, 0), _row(5, 0)]);
+    final window = await posts.paged(
+      'ann',
+      PageRequest.of(1, 3, const Sort([SortOrder.asc('id')])),
+    );
+    expect([for (final post in window) post.id], [4, 5]);
+    expect(window.hasNext, isFalse);
+    expect(window.positionAt(0), ScrollPosition.offset(3));
+    final asked = transport.lastRequest.url.queryParameters;
+    expect(asked['offset'], '3');
+    expect(asked['limit'], '4');
+  }
+
+  @Test()
+  Future<void> aLimitIsTheSizeOfAWindow() async {
+    transport
+        .when(HttpMethod.get, '/rest/v1/posts')
+        .respond(200, json: [_row(1, 0), _row(2, 0)]);
+    final window = await posts.findByAuthorOrderById(
+      'ann',
+      ScrollPosition.keyset(),
+      const Limit.of(1),
+    );
+    expect([for (final post in window) post.id], [1]);
+    expect(window.hasNext, isTrue);
+    expect(transport.lastRequest.url.queryParameters['limit'], '2');
+  }
 }
 
 void main() => runSpringTests();

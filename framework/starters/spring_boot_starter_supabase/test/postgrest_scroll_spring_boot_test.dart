@@ -103,4 +103,38 @@ void main() {
     expect(asked['offset'], '2');
     expect(asked['limit'], '3');
   });
+
+  test('WindowIterator reads the windows of the pages of a Pageable, and a '
+      'Limit is the limit of a list', () async {
+    transport
+        .when(HttpMethod.get, '/rest/v1/posts')
+        .respond(200, json: [_row(1), _row(2), _row(3)]);
+    final posts = app.getBean<Posts>();
+    final first = await posts.findByAuthor(
+      'ann',
+      PageRequest.of(0, 2, const Sort([SortOrder.asc('id')])),
+    );
+    expect([for (final post in first) post.id], [1, 2]);
+    expect(first.positionAt(1), ScrollPosition.offset(1));
+    expect(transport.lastRequest.url.queryParameters['limit'], '3');
+    expect(
+      transport.lastRequest.url.queryParameters.containsKey('offset'),
+      isFalse,
+    );
+    transport
+        .when(HttpMethod.get, '/rest/v1/posts')
+        .respond(200, json: [_row(3)]);
+    final second = await posts.findByAuthor(
+      'ann',
+      PageRequest.of(1, 2, const Sort([SortOrder.asc('id')])),
+    );
+    expect([for (final post in second) post.id], [3]);
+    expect(second.hasNext, isFalse);
+    expect(transport.lastRequest.url.queryParameters['offset'], '2');
+    transport
+        .when(HttpMethod.get, '/rest/v1/posts')
+        .respond(200, json: [_row(2), _row(1)]);
+    await posts.latest('ann', const Limit.of(2));
+    expect(transport.lastRequest.url.queryParameters['limit'], '2');
+  });
 }
