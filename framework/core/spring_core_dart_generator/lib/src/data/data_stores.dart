@@ -9,7 +9,7 @@ import 'package:spring_core_dart/spring_core_dart.dart'
         PropertiesPropertySourceLoader,
         PropertySourceLoader,
         YamlPropertySourceLoader;
-import 'package:spring_core_dart_generator/src/data/indefinite_article.dart';
+import 'package:spring_core_dart_generator/src/core/builder/indefinite_article.dart';
 
 // What the build knows of the stores of spring_boot_starter_data, and the
 // check that a repository (or a `@Transactional` bean) uses only what its

@@ -287,7 +287,11 @@ class BeanMapping {
     this.qualifiedByName = const [],
   });
 
-  /// Maps only the properties of the method's [PropertyMapping]s.
+  /// Maps only the targets of the method's [PropertyMapping]s (inherited
+  /// ones too); every other property is left as an ignored one is: out of
+  /// the constructor call (or `null` for a nullable parameter), its setter
+  /// not called, and nothing reported as unmapped. A required parameter of
+  /// the constructor needs a [PropertyMapping] of its own.
   final bool ignoreByDefault;
 
   /// Source properties never reported as unmapped.
@@ -308,8 +312,16 @@ class BeanMapping {
   /// In place of the mapper's.
   final NullValueCheckStrategy? nullValueCheckStrategy;
 
-  /// The names (`@NamedMapping`) of the `@TargetFactory()` method that
-  /// makes the target.
+  /// The names (`@NamedMapping`) that choose the `@TargetFactory()` method
+  /// making the target and the `@BeforeMapping()` and `@AfterMapping()`
+  /// methods called around the mapping: with names, only those carrying
+  /// all of them (on the method or its class); without, only those
+  /// carrying none. A name no such method carries fails the build.
+  ///
+  /// On a method mapping a `List`, `Set` or `Map`, the names choose the
+  /// method that maps each element (in MapStruct,
+  /// `@IterableMapping(qualifiedByName)` and `@MapMapping`); on a method
+  /// returning a value that another method converts, that method.
   final List<String> qualifiedByName;
 }
 
@@ -402,7 +414,9 @@ abstract final class MappingConstants {
 }
 
 /// Names a method of a mapper (or the mapper itself) so that a
-/// [PropertyMapping.qualifiedByName] can choose it. A named method is used
+/// [PropertyMapping.qualifiedByName] can choose it (a
+/// [BeanMapping.qualifiedByName], for a `@TargetFactory()`,
+/// `@BeforeMapping()` or `@AfterMapping()` method). A named method is used
 /// only where it is chosen so.
 ///
 /// ```dart
@@ -459,7 +473,9 @@ class MappingContext {
 /// `@MappingContext()` parameter) called at the start of every mapper
 /// method whose parameters can fill its own: sources by type, the
 /// `@MappingTarget()` (an update's, or the new target once it is made) and
-/// the context parameters. It returns `void`.
+/// the context parameters. It returns `void`. One with a [NamedMapping] is
+/// called only by the methods whose [BeanMapping.qualifiedByName] names
+/// it, and those call only the named ones.
 ///
 /// ```dart
 /// @BeforeMapping()
@@ -489,7 +505,9 @@ class AfterMapping {
 /// A method of a mapper (or of a mapper it uses) that makes the targets of
 /// its result type, instead of a constructor: every property is then set
 /// on what it returns. It takes no parameters, or sources and context
-/// parameters of the mapper method.
+/// parameters of the mapper method. One with a [NamedMapping] makes the
+/// targets only of the methods whose [BeanMapping.qualifiedByName] names
+/// it, and those use only the named ones.
 ///
 /// ```dart
 /// @TargetFactory()

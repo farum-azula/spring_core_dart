@@ -483,6 +483,21 @@ abstract class ValueMapper {
 
   @PropertyMapping(target: 'total', source: 'total', numberFormat: '0.0.0')
   PostView badPattern(Post post);
+
+  @PropertyMapping(target: 'total', source: 'total', numberFormat: "#,##0.00'")
+  PostView unclosedNumberQuote(Post post);
+
+  @PropertyMapping(target: 'comment', source: 'publishedAt', dateFormat: "yyyy-'MM")
+  PostView unclosedDateQuote(Post post);
+
+  @PropertyMapping(target: 'comment', source: 'publishedAt', dateFormat: 'qqq')
+  PostView unknownDateLetter(Post post);
+
+  @PropertyMapping(target: 'publishedAt', constant: '2026', dateFormat: "yyyy'")
+  PostView constantWithBadDateFormat(Post post);
+
+  @PropertyMapping(target: 'id', constant: '5', numberFormat: "0'")
+  PostView constantWithBadNumberFormat(Post post);
 }
 ''',
     {
@@ -514,7 +529,7 @@ abstract class ValueMapper {
           "<value>'.",
       'a constant the type cannot hold':
           "ValueMapper.badConstant, target property 'id': constant 'abc' "
-          'cannot be a int: Invalid radix-10 number.',
+          'cannot be an int: Invalid radix-10 number.',
       'an unknown enum constant, with the closest name':
           "ValueMapper.badEnumConstant, target property 'status': constant "
           "'payed' cannot be a StatusView: StatusView has no such value; did "
@@ -522,8 +537,99 @@ abstract class ValueMapper {
       'a pattern the formats refuse':
           "ValueMapper.badPattern, target property 'total': the numberFormat "
           "'0.0.0' is no pattern: ",
+      'a numberFormat with an unclosed quote':
+          "ValueMapper.unclosedNumberQuote, target property 'total': the "
+          "numberFormat '#,##0.00'' is no pattern: Unterminated quote in "
+          "'#,##0.00''.",
+      'a dateFormat with an unclosed quote':
+          "ValueMapper.unclosedDateQuote, target property 'comment': the "
+          "dateFormat 'yyyy-'MM' is no pattern: unclosed quote.",
+      'a dateFormat with a letter the format does not know':
+          "ValueMapper.unknownDateLetter, target property 'comment': the "
+          "dateFormat 'qqq' is no pattern: unsupported pattern letter 'q'.",
+      'a constant with a dateFormat that is no pattern':
+          'ValueMapper.constantWithBadDateFormat, target property '
+          "'publishedAt': the dateFormat 'yyyy'' is no pattern: unclosed "
+          'quote.',
+      'a constant with a numberFormat that is no pattern':
+          "ValueMapper.constantWithBadNumberFormat, target property 'id': the "
+          "numberFormat '0'' is no pattern: Unterminated quote in '0''.",
     },
   );
+
+  problems(
+    'the options of a method',
+    '''
+@Mapper()
+abstract class OptionMapper {
+  @BeanMapping(ignoreByDefault: true)
+  @PropertyMapping(target: 'id', source: 'id')
+  Strict unlistedRequired(Post post);
+
+  @BeanMapping(qualifiedByName: ['blnk'])
+  Tally unknownBeanQualifier(Bill bill);
+
+  @TargetFactory()
+  @NamedMapping('blank')
+  Tally blankTally() => Tally();
+}
+''',
+    {
+      'ignoreByDefault and a required constructor parameter':
+          "OptionMapper.unlistedRequired, target property 'extra': Strict "
+          'requires extra (a String) in its constructor, and '
+          '@BeanMapping(ignoreByDefault: true) maps only the targets of the '
+          "method's @PropertyMappings. Add @PropertyMapping(target: 'extra', "
+          '...), or make the parameter optional or nullable.',
+      'a qualifiedByName of the method no factory or lifecycle method '
+              'carries':
+          'OptionMapper.unknownBeanQualifier: @BeanMapping(qualifiedByName: '
+          "'blnk'): no @TargetFactory(), @BeforeMapping() or @AfterMapping() "
+          'method of the mapper or of the classes it uses carries '
+          "@NamedMapping('blnk'); did you mean 'blank'? Named: blank.",
+    },
+  );
+
+  group('a type name the library imports twice', () {
+    test('fails with the import to hide it in', () async {
+      final build = await buildMappers(
+        '''
+import 'orders.dart';
+
+@Mapper()
+abstract class OrderMapper {
+  OrderView toView(Order order);
+}
+''',
+        extra: {
+          'lib/src/orders.dart': '''
+class Order {
+  Order(this.id);
+  final int id;
+}
+
+class OrderView {
+  OrderView(this.id);
+  final int id;
+}
+''',
+        },
+      );
+      expect(build.succeeded, isFalse);
+      expect(
+        build.errors,
+        contains(
+          'Parameter order of method OrderMapper.toView has the type Order, '
+          'which package:pkg/src/service.dart imports from '
+          'package:spring_core_dart/spring_core_dart.dart and '
+          'package:pkg/src/orders.dart, so Dart cannot tell which one it is. '
+          'Hide it in the import that does not mean it: import '
+          "'package:spring_core_dart/spring_core_dart.dart' hide Order; (or "
+          'import that library with a prefix).',
+        ),
+      );
+    });
+  });
 
   problems(
     'enums',

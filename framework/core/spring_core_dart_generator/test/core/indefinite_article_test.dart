@@ -1,4 +1,4 @@
-import 'package:spring_core_dart_generator/src/data/indefinite_article.dart';
+import 'package:spring_core_dart_generator/src/core/builder/indefinite_article.dart';
 import 'package:test/test.dart';
 
 void main() {

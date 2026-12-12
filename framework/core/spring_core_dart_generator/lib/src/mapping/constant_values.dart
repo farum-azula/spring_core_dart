@@ -8,7 +8,6 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:code_builder/code_builder.dart';
 // The build checks the texts with the runtime's own parsers.
-import 'package:spring_core_dart/context.dart' show DecimalPattern;
 import 'package:spring_core_dart/mapping.dart';
 import 'package:spring_core_dart_generator/src/core/builder/closest_name.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapped_types.dart';
@@ -31,24 +30,16 @@ ValueCode constantValue(
 }) {
   final type = scope.nonNull(target);
   Never refuse(String reason) => throw MappingProblem(
-    "$attribute '$text' cannot be a ${show(type)}: $reason.",
+    "$attribute '$text' cannot be ${showOne(type)}: $reason.",
   );
-  T parsed<T>(T Function() parse) {
-    try {
-      return parse();
-    } on FormatException catch (error) {
-      refuse(error.message);
-    } on ArgumentError catch (error) {
-      refuse('${error.message}');
-    }
-  }
+  T parsed<T>(T Function() parse) => parsedAtBuild(parse, refuse);
 
   if (type.isDartCoreString || type.isDartCoreObject || type is DynamicType) {
     return (code) => code.emission.string(text);
   }
   if (type.isDartCoreInt || type.isDartCoreDouble || type.isDartCoreNum) {
     final value = numberFormat != null
-        ? parsed(() => DecimalPattern(numberFormat).parse(text))
+        ? parsed(() => scope.numberFormat(numberFormat).parse(text))
         : type.isDartCoreInt
         ? parsed(() => MappingConversions.parseInt(text))
         : parsed(() => num.parse(text.trim()));
@@ -100,7 +91,7 @@ ValueCode constantValue(
         return _parsedOnce(scope, type, 'Uri', text.trim());
       case 'DateTime':
         final value = dateFormat != null
-            ? parsed(() => MappingDateFormat(dateFormat).parse(text))
+            ? parsed(() => scope.dateFormat(dateFormat).parse(text))
             : parsed(() => DateTime.parse(text.trim()));
         return _parsedOnce(scope, type, 'DateTime', value.toIso8601String());
     }

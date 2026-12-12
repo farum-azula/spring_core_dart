@@ -12,6 +12,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart/expression.dart' as spel;
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
+import 'package:spring_core_dart_generator/src/core/builder/indefinite_article.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/metadata_locations.dart'
     show lineOf, sourceOf;
@@ -20,7 +21,6 @@ import 'package:spring_core_dart_generator/src/data/cached_caller_queries.dart';
 import 'package:spring_core_dart_generator/src/data/data_model.dart';
 import 'package:spring_core_dart_generator/src/data/data_schema.dart';
 import 'package:spring_core_dart_generator/src/data/data_stores.dart';
-import 'package:spring_core_dart_generator/src/data/indefinite_article.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree_parser.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree_reader.dart';

@@ -84,14 +84,7 @@ final class MapperScope {
         final formatClass = kind == 'date'
             ? 'MappingDateFormat'
             : 'MappingNumberFormat';
-        try {
-          kind == 'date' ? MappingDateFormat(pattern) : DecimalPattern(pattern);
-        } on FormatException catch (error) {
-          throw MappingProblem(
-            "the ${kind == 'date' ? 'dateFormat' : 'numberFormat'} "
-            "'$pattern' is no pattern: ${error.message}.",
-          );
-        }
+        kind == 'date' ? dateFormat(pattern) : numberFormat(pattern);
         final field = staticField(
           '${kind}Format',
           (code) => code.spring(formatClass),
@@ -101,6 +94,23 @@ final class MapperScope {
         );
         return field;
       });
+
+  /// The `dateFormat` [pattern] compiled as the generated mapper compiles
+  /// it. Throws a [MappingProblem] for a pattern it refuses.
+  MappingDateFormat dateFormat(String pattern) => parsedAtBuild(
+    () => MappingDateFormat(pattern),
+    (reason) => _noPattern('dateFormat', pattern, reason),
+  );
+
+  /// The `numberFormat` [pattern] compiled as the generated mapper compiles
+  /// it. Throws a [MappingProblem] for a pattern it refuses.
+  DecimalPattern numberFormat(String pattern) => parsedAtBuild(
+    () => DecimalPattern(pattern),
+    (reason) => _noPattern('numberFormat', pattern, reason),
+  );
+
+  static Never _noPattern(String attribute, String pattern, String reason) =>
+      throw MappingProblem("the $attribute '$pattern' is no pattern: $reason.");
 
   /// A static final field of the generated class named after [base],
   /// holding [value].
@@ -171,6 +181,24 @@ final class MapperScope {
 
   /// The type [type] without `?`.
   DartType nonNull(DartType type) => typeSystem.promoteToNonNull(type);
+}
+
+/// What [parse] returns, run while the build runs with a parser of the
+/// runtime (a pattern, a constant); [refuse] gets the reason of whatever
+/// the parser throws, so a text the runtime refuses fails the build in its
+/// report instead of stopping it with a stack trace.
+T parsedAtBuild<T>(T Function() parse, Never Function(String reason) refuse) {
+  try {
+    return parse();
+  } on MappingProblem {
+    rethrow;
+  } on FormatException catch (error) {
+    refuse(error.message);
+  } on ArgumentError catch (error) {
+    refuse('${error.message}');
+  } on Object catch (error) {
+    refuse('$error');
+  }
 }
 
 String _decapitalize(String name) =>

@@ -41,8 +41,8 @@ BodyCode planMethod(
     }
   }
   throw MappingProblem(
-    '${scope.display}: the build does not know how to make a '
-    '${show(scope.returnType)} of '
+    '${scope.display}: the build does not know how to make '
+    '${showOne(scope.returnType)} of '
     '${scope.sources.map((s) => show(s.type)).join(', ')}. Return a class '
     'or record with a constructor, or map it with a method of its own.',
   );

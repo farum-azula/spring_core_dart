@@ -48,8 +48,8 @@ final class BeanPlanner implements MethodPlanner {
     if (target != null) {
       if (targetType is! InterfaceType || isValueType(targetType)) {
         throw MappingProblem(
-          '${scope.display}: the @MappingTarget ${target.name} is a '
-          '${show(target.type)}, which has no properties to set. Update a '
+          '${scope.display}: the @MappingTarget ${target.name} is '
+          '${showOne(target.type)}, which has no properties to set. Update a '
           'class with setters (or a List, Set or Map).',
         );
       }
@@ -58,7 +58,7 @@ final class BeanPlanner implements MethodPlanner {
           !mapper.typeSystem.isSubtypeOf(targetType, result)) {
         throw MappingProblem(
           '${scope.display}: an update returns its @MappingTarget '
-          '${target.name}, a ${show(targetType)}, or nothing (void); it '
+          '${target.name}, ${showOne(targetType)}, or nothing (void); it '
           'returns ${show(result)}.',
         );
       }
@@ -109,6 +109,16 @@ final class _ValuePlan {
 
 Expression _nullValue(MappingCode code) => literalNull;
 
+// Why a property gets no value.
+enum _Absence {
+  // No source property has its name.
+  unmapped,
+  // Its mapping says `ignore: true`.
+  ignored,
+  // `ignoreByDefault`, and no mapping of the method names it.
+  notListed,
+}
+
 final class _BeanMapping {
   _BeanMapping(this.scope, this.targetType);
 
@@ -133,6 +143,7 @@ final class _BeanMapping {
 
   BodyCode plan() {
     scope.checkNullResult(hasDefault: true);
+    _checkQualifiers();
     final (shape, factory) = _shape();
     _checkMappings(shape);
     final parameters = shape.parameters;
@@ -209,6 +220,9 @@ final class _BeanMapping {
       if (!targetFactoryChecker.hasAnnotationOf(helper.method.baseElement)) {
         continue;
       }
+      if (!_qualifies(helper)) {
+        continue;
+      }
       final result = mapper.nonNull(helper.method.returnType);
       if (!mapper.typeSystem.isSubtypeOf(result, targetType) ||
           isNullable(helper.method.returnType)) {
@@ -227,8 +241,8 @@ final class _BeanMapping {
         return exact.single;
       }
       throw MappingProblem(
-        '$display: several @TargetFactory() methods make a '
-        '${show(targetType)}: '
+        '$display: several @TargetFactory() methods make '
+        '${showOne(targetType)}: '
         '${candidates.map((c) => c.$1.display).join(', ')}. Keep one.',
       );
     }
@@ -269,12 +283,9 @@ final class _BeanMapping {
   // it).
   List<(MappingMethod, List<String>, bool)> _lifecycle(TypeChecker checker) {
     final result = <(MappingMethod, List<String>, bool)>[];
-    final wanted = scope.beanMapping.qualifiedByName;
     for (final helper in scope.helpers) {
-      if (!checker.hasAnnotationOf(helper.method.baseElement)) {
-        continue;
-      }
-      if (helper.names.isNotEmpty && !helper.names.every(wanted.contains)) {
+      if (!checker.hasAnnotationOf(helper.method.baseElement) ||
+          !_qualifies(helper)) {
         continue;
       }
       final arguments = _arguments(helper, target: _targetMarker);
@@ -286,6 +297,52 @@ final class _BeanMapping {
   }
 
   static const _targetMarker = '<target>';
+
+  // The names of `@BeanMapping(qualifiedByName:)`.
+  List<String> get _qualifiers => scope.beanMapping.qualifiedByName;
+
+  // Whether the `@TargetFactory()`, `@BeforeMapping()` or `@AfterMapping()`
+  // method [helper] applies: without `@BeanMapping(qualifiedByName:)` one
+  // without `@NamedMapping` names (on it or its class), with it one that
+  // carries every name, as MapStruct selects by qualifiers.
+  bool _qualifies(MappingMethod helper) => _qualifiers.isEmpty
+      ? helper.names.isEmpty
+      : _qualifiers.every(helper.names.contains);
+
+  // `@BeanMapping(qualifiedByName:)` naming what no factory or lifecycle
+  // method carries fails, as a typo would otherwise choose nothing.
+  void _checkQualifiers() {
+    if (_qualifiers.isEmpty) {
+      return;
+    }
+    final named = [
+      for (final helper in scope.helpers)
+        if (const [
+          targetFactoryChecker,
+          beforeMappingChecker,
+          afterMappingChecker,
+        ].any((c) => c.hasAnnotationOf(helper.method.baseElement)))
+          helper,
+    ];
+    if (named.any(_qualifies)) {
+      return;
+    }
+    final known = {for (final helper in named) ...helper.names};
+    final unknown = _qualifiers.firstWhere(
+      (name) => !known.contains(name),
+      orElse: () => _qualifiers.first,
+    );
+    final closest = closestName(unknown, known);
+    throw MappingProblem(
+      '$display: @BeanMapping(qualifiedByName: '
+      "${_qualifiers.map((n) => "'$n'").join(', ')}): no @TargetFactory(), "
+      '@BeforeMapping() or @AfterMapping() method of the mapper or of the '
+      'classes it uses carries '
+      "${_qualifiers.map((n) => "@NamedMapping('$n')").join(' and ')}"
+      '${closest == null ? '' : "; did you mean '$closest'?"}'
+      '${known.isEmpty ? '.' : ' Named: ${known.join(', ')}.'}',
+    );
+  }
 
   void _checkMappings(TargetShape shape) {
     final properties = isUpdate
@@ -383,7 +440,11 @@ final class _BeanMapping {
     final where = "$display, target property '$name'";
     try {
       if (mapping != null && mapping.ignore) {
-        return _absent(name, type, parameter, where, reported: false);
+        return _absent(name, type, parameter, _Absence.ignored);
+      }
+      // `ignoreByDefault`: only the properties of its mappings get a value.
+      if (mapping == null && scope.beanMapping.ignoreByDefault) {
+        return _absent(name, type, parameter, _Absence.notListed);
       }
       if (mapping?.constant case final constant?) {
         return _ValuePlan.always(
@@ -420,10 +481,8 @@ final class _BeanMapping {
             "@PropertyMapping(target: '$name', source: '...').",
           );
         }
-        if (!scope.beanMapping.ignoreByDefault) {
-          unmapped.add(name);
-        }
-        return _absent(name, type, parameter, where, reported: true);
+        unmapped.add(name);
+        return _absent(name, type, parameter, _Absence.unmapped);
       }
       return _sourced(read, name, type, mapping, parameter, where);
     } on MappingProblem catch (problem) {
@@ -440,25 +499,31 @@ final class _BeanMapping {
     String name,
     DartType type,
     TargetParameter? parameter,
-    String where, {
-    required bool reported,
-  }) {
+    _Absence absence,
+  ) {
     if (parameter == null || parameter.isOptional) {
       return null;
     }
     if (isNullable(type)) {
       return _ValuePlan.always(_nullValue);
     }
-    throw MappingProblem(
-      reported
-          ? '${show(targetType)} requires $name (a ${show(type)}) in its '
-                'constructor, and no source property has that name. Map '
-                "it: @PropertyMapping(target: '$name', source: '...'), or "
-                'with a constant, defaultValue or expression.'
-          : '${show(targetType)} requires $name (a ${show(type)}) in its '
-                'constructor, so it cannot be ignored. Map it, or make the '
-                'parameter optional or nullable.',
-    );
+    final required =
+        '${show(targetType)} requires $name '
+        '(${showOne(type)}) in its constructor';
+    throw MappingProblem(switch (absence) {
+      _Absence.unmapped =>
+        '$required, and no source property has that name. Map it: '
+            "@PropertyMapping(target: '$name', source: '...'), or with a "
+            'constant, defaultValue or expression.',
+      _Absence.ignored =>
+        '$required, so it cannot be ignored. Map it, or make the parameter '
+            'optional or nullable.',
+      _Absence.notListed =>
+        '$required, and @BeanMapping(ignoreByDefault: true) maps only the '
+            "targets of the method's @PropertyMappings. Add "
+            "@PropertyMapping(target: '$name', ...), or make the parameter "
+            'optional or nullable.',
+    });
   }
 
   ValueCode _constant(
@@ -502,7 +567,7 @@ final class _BeanMapping {
     if (isNullable(compiled.type) && !isNullable(type)) {
       throw MappingProblem(
         "$attribute '$text' gives ${show(compiled.type)}, which may be null, "
-        'and the target is a ${show(type)}. Give a value for null in the '
+        'and the target is ${showOne(type)}. Give a value for null in the '
         "expression: '... ?: <value>'.",
       );
     }
@@ -512,8 +577,8 @@ final class _BeanMapping {
     if (convert == null) {
       throw MappingProblem(
         "$attribute '$text' gives ${show(compiled.type)}, and the target is "
-        'a ${show(type)}, with no conversion between them. Make the '
-        'expression give a ${show(type)}.',
+        '${showOne(type)}, with no conversion between them. Make the '
+        'expression give ${showOne(type)}.',
       );
     }
     return (code) => convert(code, compiled.code);
@@ -616,7 +681,7 @@ final class _BeanMapping {
     };
     throw MappingProblem(
       'the source ${read.text} $when, and the constructor of '
-      '${show(targetType)} needs a ${show(type)} for $name. Give it a '
+      '${show(targetType)} needs ${showOne(type)} for $name. Give it a '
       'defaultValue or defaultExpression, make the parameter nullable, or '
       'map a source that is never null.',
     );
@@ -740,14 +805,14 @@ final class _BeanMapping {
         throw MappingProblem(
           'conditionQualifiedByName ${wanted.map((n) => "'$n'").join(', ')}: '
           'no @MappingCondition() method with those @NamedMapping names '
-          'takes a ${show(valueType)}.',
+          'takes ${showOne(valueType)}.',
         );
       }
       return null;
     }
     if (candidates.length > 1) {
       throw MappingProblem(
-        'several @MappingCondition() methods take a ${show(valueType)}: '
+        'several @MappingCondition() methods take ${showOne(valueType)}: '
         '${candidates.map((c) => c.$1.display).join(', ')}. Name them with '
         '@NamedMapping and choose with conditionQualifiedByName.',
       );
@@ -820,7 +885,7 @@ final class _BeanMapping {
       if (properties.isEmpty) {
         final through = [start.name, ...names].join('.');
         throw MappingProblem(
-          "source '$path': $through is a ${show(type)}, which has no "
+          "source '$path': $through is ${showOne(type)}, which has no "
           'property $segment.',
         );
       }

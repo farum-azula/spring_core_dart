@@ -253,6 +253,79 @@ Status fromText(String text) {
       );
     });
 
+    test('@BeanMapping(ignoreByDefault: true) maps only the targets of its '
+        'mappings', () async {
+      final code = await generateMappers('''
+@Mapper()
+abstract class PostMapper {
+  @BeanMapping(ignoreByDefault: true)
+  @PropertyMapping(target: 'id', source: 'id')
+  @PropertyMapping(target: 'title')
+  PostView toView(Post post);
+}
+''');
+      expect(
+        code,
+        hasCode('''
+@override
+PostView toView(Post post) {
+  return PostView(post.id, post.title);
+}
+'''),
+      );
+    });
+
+    test('@BeanMapping(qualifiedByName:) chooses the named factory and '
+        'lifecycle methods; without it, only the unnamed ones apply', () async {
+      final code = await generateMappers('''
+@Mapper()
+abstract class TallyMapper {
+  @BeanMapping(qualifiedByName: ['blank'])
+  Tally blank(Bill bill);
+
+  Tally plain(Bill bill);
+
+  @TargetFactory()
+  Tally made() => Tally();
+
+  @TargetFactory()
+  @NamedMapping('blank')
+  Tally madeBlank() => Tally();
+
+  @AfterMapping()
+  void always(@MappingTarget() Tally tally) {}
+
+  @AfterMapping()
+  @NamedMapping('blank')
+  void onlyBlank(@MappingTarget() Tally tally) {}
+}
+''');
+      expect(
+        code,
+        hasCode('''
+@override
+Tally blank(Bill bill) {
+  final tally = madeBlank();
+  tally.money = bill.money;
+  onlyBlank(tally);
+  return tally;
+}
+'''),
+      );
+      expect(
+        code,
+        hasCode('''
+@override
+Tally plain(Bill bill) {
+  final tally = made();
+  tally.money = bill.money;
+  always(tally);
+  return tally;
+}
+'''),
+      );
+    });
+
     test(
       'a mapper under a condition makes its converters under it too',
       () async {
@@ -341,6 +414,126 @@ abstract class PostMapper {
 }
 ''');
       expect(errors, isEmpty);
+    });
+
+    test('over classes named as what spring_core_dart exports, declared '
+        'beside the mapper', () async {
+      final errors = await compileErrors({
+        'lib/src/order_mapper.dart': '''
+class Order {
+  Order(this.id, this.component);
+  final int id;
+  final Component component;
+}
+
+class Component {
+  Component(this.name);
+  final String name;
+}
+
+class Named {
+  Named(this.id, this.component);
+  final int id;
+  final Condition component;
+}
+
+class Condition {
+  Condition(this.name);
+  final String name;
+}
+
+@Mapper()
+abstract class OrderMapper {
+  Named toNamed(Order order);
+  Order toOrder(Named named);
+  List<Named> toNamedList(List<Order> orders);
+  Condition toCondition(Component component);
+  Component toComponent(Condition condition);
+}
+''',
+      });
+      expect(errors, isEmpty);
+    });
+  });
+
+  test('a mapper over an Order and a Component of another library, whose '
+      'import hides those of spring_core_dart, maps them', () async {
+    final result = await runGeneratedApp({
+      'lib/resources/application.yml':
+          'spring:\n  main:\n    banner-mode: off\n',
+      'lib/orders.dart': '''
+class Order {
+  Order(this.id, this.component);
+  final int id;
+  final Component component;
+}
+
+class Component {
+  Component(this.name);
+  final String name;
+}
+
+class OrderView {
+  OrderView(this.id, this.component);
+  final int id;
+  final ComponentView component;
+}
+
+class ComponentView {
+  ComponentView(this.name);
+  final String name;
+}
+''',
+      'lib/order_mapper.dart': '''
+import 'package:spring_boot_dart/spring_boot_dart.dart' hide Order, Component;
+
+import 'orders.dart';
+
+@Mapper()
+abstract class OrderMapper {
+  OrderView toView(Order order);
+  List<OrderView> toViews(List<Order> orders);
+  ComponentView toComponentView(Component component);
+}
+
+@Service()
+class Orders {
+  Orders(this.mapper, this.conversions);
+  final OrderMapper mapper;
+  final ConversionService conversions;
+}
+''',
+      'bin/main.dart': r'''
+import 'dart:convert';
+
+import 'package:pkg/order_mapper.dart';
+import 'package:pkg/orders.dart';
+import 'package:spring_boot_dart/spring_boot_dart.dart' hide Order, Component;
+
+import 'spring_gen/main.spring.dart';
+
+@SpringBootApplication()
+void main(List<String> args) {
+  final context = runApplication(args);
+  final orders = context.getBean<Orders>();
+  final order = Order(7, Component('gear'));
+  final view = orders.mapper.toView(order);
+  final converted = orders.conversions.convert<OrderView>(order);
+  print('RESULT ${jsonEncode({
+    'id': view.id,
+    'component': view.component.name,
+    'converted': converted.component.name,
+    'list': orders.mapper.toViews([order]).length,
+  })}');
+  context.close();
+}
+''',
+    });
+    expect(result, {
+      'id': 7,
+      'component': 'gear',
+      'converted': 'gear',
+      'list': 1,
     });
   });
 

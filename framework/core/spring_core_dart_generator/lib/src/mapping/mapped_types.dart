@@ -6,6 +6,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_system.dart';
+import 'package:spring_core_dart_generator/src/core/builder/indefinite_article.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapping_annotations.dart';
 
 /// A problem of a mapping the build reports, with what to change.
@@ -32,6 +33,9 @@ bool isNullable(DartType type) =>
 
 /// The type as messages write it (`List<Order>?`).
 String show(DartType type) => type.getDisplayString();
+
+/// The type as messages write it, after its article (`an int`, `a String`).
+String showOne(DartType type) => IndefiniteArticle.before(show(type));
 
 /// Whether [type] is a class of the Dart SDK's `dart:core` holding a single
 /// value (a number, text, a date): a path does not go through it, and a
