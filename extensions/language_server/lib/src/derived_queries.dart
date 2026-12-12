@@ -150,7 +150,8 @@ final class DerivedQueryEditor {
           start,
           start + name.length,
           'The name needs ${tree.parameterCount} parameter(s) besides Sort, '
-          'Pageable and ScrollPosition, but the method declares $values',
+          'Pageable, Limit and ScrollPosition, but the method declares '
+          '$values',
         );
       }
     }

@@ -258,7 +258,7 @@ final class QueryPlaces {
   }
 
   /// The parameters of [method] a `:name` may name: all but a `Pageable`,
-  /// a `Sort` or a `ScrollPosition`.
+  /// a `Sort`, a `Limit` or a `ScrollPosition`.
   List<Completion> parameterCompletions(QueryMethod method) => [
     for (final p in method.parameters)
       if (!p.isSpecial)

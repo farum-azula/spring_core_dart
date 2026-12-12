@@ -114,7 +114,33 @@ void main() {
 ''');
       expect(
         texts.single,
-        contains('besides Sort, Pageable and ScrollPosition'),
+        contains('besides Sort, Pageable, Limit and ScrollPosition'),
+      );
+      expect(texts.single, contains('declares 1'));
+    });
+
+    test('a Limit, and a Window by a Pageable, which are no values', () {
+      expect(
+        check('''
+  Future<List<Book>> findByYearGreaterThanOrderByYearDesc(
+    int year,
+    Limit limit,
+  );
+  Future<Window<Book>> findByInStock(bool inStock, Pageable page);
+  Future<Window<Book>> findByTitleOrderById(
+    String title,
+    ScrollPosition position,
+    Limit? limit,
+  );
+'''),
+        isEmpty,
+      );
+      final texts = check('''
+  Future<List<Book>> findByTitleAndYear(String title, Limit limit);
+''');
+      expect(
+        texts.single,
+        contains('besides Sort, Pageable, Limit and ScrollPosition'),
       );
       expect(texts.single, contains('declares 1'));
     });

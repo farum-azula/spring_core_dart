@@ -134,9 +134,9 @@ final class ParameterInfo {
   /// The position among the method's parameters.
   final int index;
 
-  /// Whether the starter binds it as the paging, the sorting or the
-  /// scroll position of the query instead of a value: such a parameter is
-  /// never used by name.
+  /// Whether the starter binds it as the paging, the sorting, the limit
+  /// or the scroll position of the query instead of a value: such a
+  /// parameter is never used by name.
   bool get isSpecial {
     final base = type.replaceAll('?', '').replaceAll(RegExp('<.*'), '').trim();
     return _special.contains(base);
@@ -146,6 +146,7 @@ final class ParameterInfo {
     'Pageable',
     'PageRequest',
     'Sort',
+    'Limit',
     'ScrollPosition',
     'KeysetScrollPosition',
     'OffsetScrollPosition',

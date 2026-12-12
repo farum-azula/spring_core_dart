@@ -227,6 +227,21 @@ void main() {
       expect(_underlined(_repository(methods), found[1]), 'title');
     });
 
+    test('a Limit is no argument of the text, nor left out', () {
+      const methods =
+          "@PostgrestQuery('title=eq.:title&order=year.desc')\n"
+          '  Future<List<Book>> latest(String title, Limit limit);\n'
+          "  @PostgrestQuery('order=year&year=gt.:limit')\n"
+          '  Future<List<Book>> capped(Limit limit);';
+      final found = problems(methods);
+      expect(found, hasLength(1));
+      expect(
+        found.single.message,
+        'CaseQueries.capped: @PostgrestQuery names :limit, which is no '
+        'parameter of the method (it has none)',
+      );
+    });
+
     test('a ScrollPosition is no argument of the text, nor left out', () {
       const methods =
           "@PostgrestQuery('title=eq.:title&order=year.desc&limit=:size')\n"
