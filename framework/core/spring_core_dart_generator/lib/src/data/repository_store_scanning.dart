@@ -31,6 +31,9 @@ const _procedure = TypeChecker.fromUrl('$_dataAnnotations#Procedure');
 const _queryAnnotation = TypeChecker.fromUrl(
   '$_dataAnnotations#QueryAnnotation',
 );
+const _queryAnnotationPart = TypeChecker.fromUrl(
+  '$_dataAnnotations#QueryAnnotationPart',
+);
 
 // The prefixes of a derived find (`findByTitle`, `streamAllBy`).
 const _findPrefixes = {'find', 'read', 'get', 'query', 'search', 'stream'};
@@ -145,20 +148,32 @@ extension _RepositoryStoreScanning on DataScanner {
   /// with the store that runs it and the name of its class.
   List<({DartObject annotation, String store, String name})> _storeQueriesOf(
     List<MethodElement> declarations,
-  ) {
+  ) => _markedAnnotationsOf(declarations, _queryAnnotation);
+
+  /// The annotations of the first of [declarations] that has any whose
+  /// class carries `@QueryAnnotationPart`: what completes a store's own
+  /// query (`@PostgrestUpdate`), each with its store and the name of its
+  /// class.
+  List<({DartObject annotation, String store, String name})> _storeQueryPartsOf(
+    List<MethodElement> declarations,
+  ) => _markedAnnotationsOf(declarations, _queryAnnotationPart);
+
+  // The annotations of the first of [declarations] that has any whose
+  // class carries [mark] (with a `store`).
+  List<({DartObject annotation, String store, String name})>
+  _markedAnnotationsOf(List<MethodElement> declarations, TypeChecker mark) {
     for (final declaration in declarations) {
       final found = [
         for (final annotation in declaration.metadata.annotations)
           if (annotation.computeConstantValue() case final value?)
             if (value.type?.element case final InterfaceElement marked?)
-              if (_queryAnnotation.firstAnnotationOfExact(
-                    marked,
-                    throwOnUnresolved: false,
-                  )
-                  case final mark?)
+              if (mark.firstAnnotationOfExact(marked, throwOnUnresolved: false)
+                  case final markValue?)
                 (
                   annotation: value,
-                  store: ConstantReader(mark).peek('store')?.stringValue ?? '',
+                  store:
+                      ConstantReader(markValue).peek('store')?.stringValue ??
+                      '',
                   name: marked.displayName,
                 ),
       ];
@@ -196,15 +211,18 @@ extension _RepositoryStoreScanning on DataScanner {
   }
 
   /// What the starter is told of the method [member] with the store's
-  /// query [found] (more than one is a problem), or `null` when it has a
+  /// query [found] (more than one is a problem) and the annotations that
+  /// complete it ([parts], of the same store), or `null` when it has a
   /// problem (added to [problems]). Checked as a `@Procedure` method is:
-  /// the result is what a `@Query` may return, without a `Page` or a
-  /// `Slice`, and no parameter is a `Pageable` or a `Sort`, since the
-  /// text has its window. The text itself is the store's to check.
+  /// the result is what a `@Query` may return; one parameter may be a
+  /// `Pageable`, which a `Page` or a `Slice` needs, and none a `Sort`.
+  /// The text itself, and what the store does with a `Pageable`, are the
+  /// store's to check.
   StoreQueryMethodModel? _storeQueryMethod(
     String where,
     ProxyMember member, {
     required List<({DartObject annotation, String store, String name})> found,
+    required List<({DartObject annotation, String store, String name})> parts,
     required DartObject? procedure,
     required DartObject? query,
     required DartObject? lock,
@@ -245,8 +263,8 @@ extension _RepositoryStoreScanning on DataScanner {
     }
     if (modifying != null) {
       problem(
-        '@Modifying is for a @Query: @$name reads; write through save, a '
-        'derived deleteBy, or a database function (@Procedure)',
+        '@Modifying is for a @Query: @$name says in its own attributes '
+        'what it does; remove @Modifying',
       );
     }
     if (lock != null) {
@@ -255,24 +273,47 @@ extension _RepositoryStoreScanning on DataScanner {
         'no lock',
       );
     }
+    for (final part in parts) {
+      if (part.store != storeQuery.store) {
+        problem(
+          '@${part.name} completes the query of the ${part.store} store, '
+          'and @$name is one of the ${storeQuery.store} store: they do not '
+          'go together',
+        );
+      }
+    }
     if (!isFuture && !isStream) {
       problems.add(_notAsynchronous(where, valueType));
     }
-    _noWindowParameters(
-      member,
-      problem,
-      (special) =>
-          'every parameter of a @$name method is an argument of its text; '
-          'write the order and the window in the text',
-    );
+    final pageables = [
+      for (final parameter in member.parameters)
+        if (PartTreeParser.isPageable(parameter.type)) parameter.name,
+    ];
+    if (pageables.length > 1) {
+      problem(
+        '${pageables.length} Pageable parameters (${pageables.join(', ')}): '
+        'one gives the order and the window; keep one',
+      );
+    }
+    for (final parameter in member.parameters) {
+      if (PartTreeParser.isSort(parameter.type)) {
+        problem(
+          "the parameter '${parameter.name}' is a Sort: every parameter of a "
+          '@$name method is an argument of its text, or the one Pageable; '
+          'write the order in the text, or take a Pageable',
+        );
+      }
+    }
     final (shape, element) = _rowsResult(
       valueType,
       problem,
       isFuture: isFuture,
       entity: entity,
-      noWindow: (shape) =>
-          '@$name cannot return a $shape: return a List, and give the text '
-          'its window',
+      noWindow: pageables.isNotEmpty
+          ? null
+          : (shape) =>
+                '@$name returns a $shape without a Pageable parameter: add '
+                'one, or return a List and give the text its window',
     );
     if (problems.length > before) {
       return null;
@@ -284,6 +325,9 @@ extension _RepositoryStoreScanning on DataScanner {
       annotationName: name,
       shape: shape,
       element: element,
+      parts: [for (final part in parts) part.annotation],
+      partNames: [for (final part in parts) part.name],
+      pageable: pageables.firstOrNull,
     );
   }
 
@@ -329,14 +373,15 @@ extension _RepositoryStoreScanning on DataScanner {
 
   // The shape of the result [valueType] of a method whose rows have no
   // mapper of their own, and what one row becomes (`null` for nothing,
-  // `Future<void>`); a stream in a future, a page or a slice ([noWindow])
-  // and a type rows cannot become are problems.
+  // `Future<void>`); a stream in a future, a page or a slice ([noWindow],
+  // null when the method has the window for one) and a type rows cannot
+  // become are problems.
   (ResultShape, DartType?) _rowsResult(
     DartType valueType,
     void Function(String reason) problem, {
     required bool isFuture,
     required InterfaceElement entity,
-    required String Function(String shape) noWindow,
+    required String Function(String shape)? noWindow,
   }) {
     if (valueType is VoidType) {
       return (ResultShape.single, null);
@@ -350,7 +395,8 @@ extension _RepositoryStoreScanning on DataScanner {
         '${element.getDisplayString()}>, not a Future of it',
       );
     }
-    if (shape == ResultShape.page || shape == ResultShape.slice) {
+    if ((shape == ResultShape.page || shape == ResultShape.slice) &&
+        noWindow != null) {
       problem(noWindow(shape.name));
     }
     if (_unreadable(element, entity) case final reason?) {

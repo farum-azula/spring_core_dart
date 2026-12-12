@@ -31,6 +31,7 @@ const _lock = TypeChecker.fromUrl('$_dataAnnotations#Lock');
 const _mappedCollection = TypeChecker.fromUrl(
   '$_dataAnnotations#MappedCollection',
 );
+const _versionAnnotation = TypeChecker.fromUrl('$_dataAnnotations#Version');
 
 // The CRUD methods that write: a root with children is written with them.
 const _crudWrites = {
@@ -431,12 +432,25 @@ extension _RepositoryScanning on DataScanner {
     final modifying = annotationOf(_modifying);
     final procedure = annotationOf(_procedure);
     final storeQueries = _storeQueriesOf(declarations);
-    for (final storeQuery in storeQueries) {
+    final storeQueryParts = _storeQueryPartsOf(declarations);
+    for (final storeQuery in [...storeQueries, ...storeQueryParts]) {
       if (_unwritable(where, storeQuery.annotation, problems)) {
         unwritable = true;
       }
     }
     if (unwritable) {
+      return null;
+    }
+    // A part (`@PostgrestUpdate`) completes the store's query on its
+    // method: alone it has no rows to work on.
+    if (storeQueries.isEmpty && storeQueryParts.isNotEmpty) {
+      for (final part in storeQueryParts) {
+        problems.add(
+          '$where: @${part.name} goes with the query annotation of the '
+          '${part.store} store on the same method, which gives the rows it '
+          'works on: add that annotation, with the filter of the rows',
+        );
+      }
       return null;
     }
     final methodName = member.name;
@@ -452,6 +466,7 @@ extension _RepositoryScanning on DataScanner {
         where,
         member,
         found: storeQueries,
+        parts: storeQueryParts,
         procedure: procedure,
         query: query,
         lock: lock,
@@ -824,6 +839,20 @@ extension _RepositoryScanning on DataScanner {
   // The properties a derived query can use: the fields the data layer
   // stores, the way the starter maps them (see `EntityModel`): not
   // `@Transient`, and settable or a constructor parameter.
+  // The column `@Column` gives [field] (on it or its getter); null for
+  // the naming strategy's.
+  String? _columnOf(FieldElement field) {
+    final annotation =
+        _column.firstAnnotationOf(field) ??
+        (field.getter == null
+            ? null
+            : _column.firstAnnotationOf(field.getter!));
+    final value = annotation == null
+        ? null
+        : ConstantReader(annotation).peek('value');
+    return value != null && value.isString ? value.stringValue : null;
+  }
+
   QueryEntity _queryEntity(ClassElement entity) {
     final parameters = {
       for (final parameter
@@ -859,6 +888,8 @@ extension _RepositoryScanning on DataScanner {
           isMappedCollection: marked(_mappedCollection, field),
           isJson: marked(_dataJson, field),
           isId: marked(_idAnnotation, field),
+          isVersion: marked(_versionAnnotation, field),
+          column: _columnOf(field),
           referencedId: referencedId,
         ),
       );

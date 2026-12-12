@@ -356,6 +356,13 @@ extension _RepositoryEmitter on DataEmitter {
                 if (info != null) 'element': info.$1,
                 if (compiled) 'expressions': literalList(expressions),
                 'extensionIds': ?_extensionIds(method.expressions),
+                if (method.parts.isNotEmpty)
+                  'parts': literalConstList([
+                    for (final part in method.parts)
+                      emission.constant(part, element),
+                  ]),
+                if (method.pageable case final pageable?)
+                  'pageable': emission.string(pageable),
               },
             )
             .code,

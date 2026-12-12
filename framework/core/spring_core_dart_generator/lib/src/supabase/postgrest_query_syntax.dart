@@ -272,6 +272,7 @@ final class PostgrestQuerySource {
     this.resources,
     this.problems,
     this._keyNames,
+    this.keys,
   );
 
   /// Reads [text]; what is wrong with it is in [problems].
@@ -300,6 +301,24 @@ final class PostgrestQuerySource {
   // The `:name`s written in the names of query parameters (a mistake of
   // its own): not ones the text leaves out.
   final Set<String> _keyNames;
+
+  /// The names of the query parameters, in the order of the text: `select`,
+  /// `order`, the columns of the filters (`title`, `settings->>theme`), the
+  /// logical groups (`or`), those of an embedded resource
+  /// (`lines.order`).
+  final List<String> keys;
+
+  /// The keys of the query parameters that filter the rows of the table
+  /// itself: a column (`title`, `settings->>theme`) or a logical group
+  /// (`or`, `and`, `not.or`), not `select`, `order`, `limit`, `offset`
+  /// nor a filter of an embedded resource (`lines.family`). A write needs
+  /// one.
+  List<String> get filters => [
+    for (final key in keys)
+      if (!_once.contains(key) &&
+          (!key.contains('.') || key == 'not.or' || key == 'not.and'))
+        key,
+  ];
 
   /// The SpEL of the `:#{...}` places, in the order of the text: what the
   /// build compiles and the starter evaluates at each call.
@@ -339,9 +358,14 @@ final class PostgrestQuerySource {
   /// What is wrong with the text for a method with [parameters], a
   /// sentence each after [where] (`NoteRepository.byTag: @PostgrestQuery`):
   /// its own mistakes, a `:name` that names no parameter, a parameter it
-  /// leaves out.
-  List<String> problemsFor(String where, List<String> parameters) {
-    final used = usedOf(parameters);
+  /// leaves out that is not among [usedElsewhere] (those the
+  /// `@PostgrestUpdate` of the method uses).
+  List<String> problemsFor(
+    String where,
+    List<String> parameters, {
+    Set<String> usedElsewhere = const {},
+  }) {
+    final used = {...usedOf(parameters), ...usedElsewhere};
     final known = parameters.isEmpty
         ? 'it has none'
         : 'its parameters: ${parameters.join(', ')}';
@@ -683,6 +707,7 @@ final class _Reader {
   final _resources = <PostgrestResource>[];
   final _problems = <PostgrestProblem>[];
   final _keyNames = <String>{};
+  final _keys = <String>[];
 
   // The places and templates by where they start: where each ends. The
   // reading of the structure steps over them.
@@ -699,6 +724,7 @@ final class _Reader {
       List.unmodifiable(_resources),
       List.unmodifiable(_problems),
       _keyNames,
+      List.unmodifiable(_keys),
     );
   }
 
@@ -808,6 +834,7 @@ final class _Reader {
     }
     final key = pair.substring(0, equals);
     final keyEnd = from + equals;
+    _keys.add(key);
     if (_once.contains(key) && !given.add(key)) {
       _problem('gives $key twice', from, keyEnd);
     }

@@ -397,7 +397,10 @@ extension _QueryScanning on DataScanner {
     Map<String, InterfaceType> beans,
   ) {
     final model = query.model;
-    final sources = query.syntax.expressions(query.text);
+    final sources = [
+      ...query.syntax.expressions(query.text),
+      for (final part in model.parts) ...query.syntax.partExpressions(part),
+    ];
     final expressions = [
       for (final expression in sources)
         _compileExpression(
@@ -413,6 +416,45 @@ extension _QueryScanning on DataScanner {
       ..beans = beans;
     _needSpelIntrospection(check, model.member, expressions, beans);
     _checkCachedCallerQuery(check, query.where, model.member, sources);
+    final entityElement = query.entity;
+    if (entityElement is ClassElement) {
+      final method = StoreQueryMethodSource(
+        where: query.where,
+        text: query.text,
+        annotation: model.annotation,
+        annotationName: model.annotationName,
+        parts: [
+          for (final (index, part) in model.parts.indexed)
+            (annotation: part, name: model.partNames[index]),
+        ],
+        shape: model.shape,
+        element: model.element,
+        parameters: [
+          for (final parameter in model.member.parameters)
+            (name: parameter.name, type: parameter.type),
+        ],
+        pageable: model.pageable,
+        entity: _queryEntity(entityElement),
+        customNaming: module.beans.any(
+          (bean) => _namingStrategy.isAssignableFromType(bean.type),
+        ),
+      );
+      check.problems.addAll(query.syntax.methodProblems(method));
+      // The classes whose objects the starter reads property by property.
+      for (final name in query.syntax.objectParameters(method)) {
+        for (final parameter in method.parameters) {
+          if (parameter.name == name) {
+            scan.collectErrors(
+              () => scan.introspection.need(
+                parameter.type,
+                check.element,
+                IntrospectionNeed.read,
+              ),
+            );
+          }
+        }
+      }
+    }
     final entity = schema
         .entities(query.entity.name!)
         .where((e) => e.library == query.entity.library.uri.toString())

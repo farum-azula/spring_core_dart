@@ -2783,7 +2783,10 @@ abstract interface class Catalog implements DataRepository<Book, int> {
   Future<List<Book>> both(String title);
 
   @PostgrestQuery('title=eq.:title')
-  Future<Page<Book>> paged(String title, Pageable pageable);
+  Future<Page<Book>> paged(String title);
+
+  @PostgrestQuery('title=eq.:title')
+  Future<List<Book>> sorted(String title, Sort sort);
 
   @PostgrestQuery('title=eq.:title')
   @Modifying()
@@ -2828,24 +2831,23 @@ abstract interface class Notes implements DataRepository<Book, int> {
       expect(
         message,
         contains(
-          "Catalog.paged: the parameter 'pageable' is a Pageable: every "
-          'parameter of a @PostgrestQuery method is an argument of its '
-          'text; write the order and the window in the text',
+          "Catalog.sorted: the parameter 'sort' is a Sort: every parameter "
+          'of a @PostgrestQuery method is an argument of its text, or the '
+          'one Pageable; write the order in the text, or take a Pageable',
         ),
       );
       expect(
         message,
         contains(
-          'Catalog.paged: @PostgrestQuery cannot return a page: return a '
-          'List, and give the text its window',
+          'Catalog.paged: @PostgrestQuery returns a page without a Pageable '
+          'parameter: add one, or return a List and give the text its window',
         ),
       );
       expect(
         message,
         contains(
           'Catalog.changing: @Modifying is for a @Query: @PostgrestQuery '
-          'reads; write through save, a derived deleteBy, or a database '
-          'function (@Procedure)',
+          'says in its own attributes what it does; remove @Modifying',
         ),
       );
       expect(
@@ -3021,6 +3023,423 @@ abstract interface class Catalog implements DataRepository<Book, int> {
       );
       expect(message, isNot(contains('Catalog.fine')));
       expect(message, isNot(contains('rating')));
+    });
+
+    const notes = '''
+@Table('notes')
+class Note {
+  @Id()
+  int? id;
+
+  String title = '';
+  bool done = false;
+  int priority = 0;
+}
+
+class NotePatch {
+  const NotePatch({this.title, this.done});
+
+  final String? title;
+  final bool? done;
+}
+
+class NoteTitle {
+  const NoteTitle({required this.title});
+
+  final String title;
+}
+
+@Table('drafts')
+class Draft {
+  @Id()
+  int? id;
+
+  @Version()
+  int version = 0;
+
+  String title = '';
+}
+
+class WrongPatch {
+  const WrongPatch({this.titel, this.priority});
+
+  final String? titel;
+  final String? priority;
+}
+''';
+
+    test('a write, a count, a change and a page are constant '
+        'StoreQueryMethods: the change is a part, the Pageable is '
+        'named', () async {
+      final output = _normalize(
+        await _generate(header: header, '''
+$notes
+@UseStore('supabase')
+abstract interface class Notes implements DataRepository<Note, int> {
+  @PostgrestQuery('done=is.true', delete: true, maxAffected: 10)
+  Future<int> purge();
+
+  @PostgrestUpdate('{"done": true, "priority": :priority}')
+  @PostgrestQuery('id=eq.:id&select=title')
+  Future<List<NoteTitle>> close(int id, int priority);
+
+  @PostgrestUpdate(':patch')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> change(int id, NotePatch patch);
+
+  @PostgrestQuery('done=is.false')
+  Future<Page<Note>> open(Pageable page);
+
+  @PostgrestQuery('title=eq.:title', count: true)
+  Future<int> titled(String title);
+
+}
+'''),
+      );
+      expect(
+        output,
+        _has(
+          "PostgrestQuery(r'done=is.true', delete: true, maxAffected: 10)",
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'parts: [PostgrestUpdate(r\'{"done": true, "priority": '
+          ":priority}')]",
+        ),
+      );
+      expect(output, _has("parts: [PostgrestUpdate(r':patch')]"));
+      expect(output, _has("pageable: r'page'"));
+      expect(output, _has('shape: QueryShape.page'));
+      expect(output, _has("PostgrestQuery(r'title=eq.:title', count: true)"));
+      expect(
+        output,
+        _has(
+          'Future<void> change(int id, NotePatch patch) => '
+          'this.operations.storeQuery<void>(_change, [id, patch]);',
+        ),
+      );
+      expect(
+        output,
+        _has(
+          'Future<Page<Note>> open(Pageable page) => '
+          'this.operations.storeQuery<Page<Note>>(_open, [page]);',
+        ),
+      );
+    });
+
+    test('the build checks every write, count, test of existence, change '
+        'and page, all in one report', () async {
+      final message = await _errors(header: header, '''
+$notes
+@UseStore('supabase')
+abstract interface class Notes implements DataRepository<Note, int> {
+  @PostgrestQuery('order=id.asc', delete: true)
+  Future<void> everything();
+
+  @PostgrestQuery('id=eq.:id', delete: true, count: true)
+  Future<int> both(int id);
+
+  @PostgrestQuery('id=eq.:id', maxAffected: 1)
+  Future<List<Note>> boundedRead(int id);
+
+  @PostgrestQuery('id=eq.:id', delete: true, maxAffected: 0)
+  Future<void> noRow(int id);
+
+  @PostgrestQuery('title=eq.:title', count: true)
+  Future<bool> counted(String title);
+
+  @PostgrestQuery('title=eq.:title', exists: true)
+  Future<int> existing(String title);
+
+  @PostgrestQuery('title=eq.:title&limit=5', count: true)
+  Future<int> countedWindow(String title);
+
+  @PostgrestQuery('done=is.true&order=id.asc&limit=100', delete: true)
+  Future<void> limited();
+
+  @PostgrestUpdate('{"done": false}')
+  @PostgrestQuery('done=is.true&limit=10&offset=10')
+  Future<void> windowedChange();
+
+  @PostgrestQuery('done=is.true&select=title', delete: true)
+  Future<List<Note>> selectedEntity();
+
+  @PostgrestQuery('done=is.true', delete: true)
+  Future<Note?> oneDeleted();
+
+  @PostgrestQuery('done=is.false&order=id.asc')
+  Future<Page<Note>> pagedOrder(Pageable page);
+
+  @PostgrestQuery('done=is.true', delete: true)
+  Future<void> pagedDelete(Pageable page);
+
+  @PostgrestUpdate('{"titel": :title}')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> misnamedColumn(int id, String title);
+
+  @PostgrestUpdate('{"priority": :priority}')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> wrongType(int id, String priority);
+
+  @PostgrestUpdate(':patch')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> wrongPatch(int id, WrongPatch patch);
+
+  @PostgrestUpdate(':patch')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> mapPatch(int id, Map<String, Object?> patch);
+
+  @PostgrestUpdate('{"title": :titel}')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> unknownName(int id, String title);
+
+  @PostgrestUpdate('{"title": :#{#title.nope}}')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> badExpression(int id, String title);
+
+  @PostgrestUpdate('{"done": true}')
+  @PostgrestQuery('done=is.false', delete: true)
+  Future<void> deleteAndChange();
+
+  @PostgrestUpdate('{"done": true}')
+  Future<void> noQuery();
+
+  @PostgrestUpdate('{"done": true}')
+  @PostgrestQuery('id=eq.:id')
+  Stream<Note> streamed(int id);
+}
+
+@UseStore('supabase')
+abstract interface class Drafts implements DataRepository<Draft, int> {
+  @PostgrestUpdate('{"title": :title}')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> retitle(int id, String title);
+}
+
+@UseStore('supabase')
+abstract interface class Shelf implements DataRepository<Book, int> {
+  @PostgrestQuery('id=eq.:id', delete: true)
+  Future<void> drop(int id);
+
+  @PostgrestUpdate('{"chapters": []}')
+  @PostgrestQuery('id=eq.:id')
+  Future<void> clear(int id);
+}
+
+@UseStore('memory')
+abstract interface class Memo implements DataRepository<Note, int> {
+  @PostgrestQuery('id=eq.:id', delete: true)
+  Future<void> drop(int id);
+}
+''');
+      expect(
+        message,
+        contains(
+          'Notes.everything: @PostgrestQuery: delete needs a filter, and the '
+          'text has none: it would delete every row of the table. Write '
+          'the filter of the rows to delete (id=eq.:id)',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.both: count and delete on one method: a @PostgrestQuery '
+          'reads, counts (count: true), tells whether a row matches '
+          '(exists: true), deletes (delete: true) or changes '
+          '(@PostgrestUpdate), one of them; keep one',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.boundedRead: @PostgrestQuery: maxAffected bounds a write '
+          '(delete: true, or a @PostgrestUpdate), and this method reads: '
+          'remove it',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.noRow: @PostgrestQuery: maxAffected is 0: a bound is one row '
+          'or more',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.counted: @PostgrestQuery: count: true gives the number of '
+          'rows the filters match: the method returns Future<int>',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.existing: @PostgrestQuery: exists: true gives whether a row '
+          'matches the filters: the method returns Future<bool>',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.countedWindow: @PostgrestQuery: count: true reads every row '
+          'the filters match: no order, limit or offset (it has limit)',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.limited: @PostgrestQuery: a write takes no order, limit or '
+          'offset (it has order, limit): the REST API leaves them out of a '
+          'DELETE or a PATCH and would delete every row the filters match. '
+          'Narrow the filters, or bound the write with maxAffected: n, '
+          'which fails and changes nothing when more rows match',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.windowedChange: @PostgrestQuery: a write takes no order, '
+          'limit or offset (it has limit, offset): the REST API leaves them '
+          'out of a DELETE or a PATCH and would change every row',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.selectedEntity: @PostgrestQuery: select in a write reads the '
+          'rows it returns into a class of yours',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.oneDeleted: @PostgrestQuery: a write returns Future<void> '
+          '(nothing), Future<int> (the number of rows changed) or '
+          'Future<List<T>> (the rows)',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.pagedOrder: @PostgrestQuery has order beside the Pageable '
+          "parameter 'page', which gives the order and the window: remove "
+          'order from the text, or the Pageable',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.pagedDelete: @PostgrestQuery: a write takes no Pageable '
+          "('page')",
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.misnamedColumn: @PostgrestUpdate sets the column titel, which '
+          "Note has no property for; did you mean 'title'? (its columns: "
+          'id, title, done, priority)',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          "Notes.wrongType: @PostgrestUpdate writes the parameter 'priority' "
+          '(String) to priority, the column of Note.priority (int): pass a '
+          'value of that type',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.wrongPatch: @PostgrestUpdate writes WrongPatch.titel, which '
+          "is no column of Note; did you mean 'title'?",
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.wrongPatch: @PostgrestUpdate writes WrongPatch.priority '
+          "(String?) to Note.priority (int): give it the entity's type",
+        ),
+      );
+      expect(
+        message,
+        contains(
+          "Notes.mapPatch: @PostgrestUpdate writes the parameter 'patch' as a "
+          'whole object, and Map<String, Object?> is no class of yours',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.unknownName: @PostgrestUpdate names :titel, which is no '
+          'parameter of the method (its parameters: id, title)',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          "Notes.unknownName: @PostgrestQuery leaves out the parameter 'title'",
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.badExpression: the expression :#{#title.nope} is invalid',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.deleteAndChange: delete and @PostgrestUpdate on one method',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.noQuery: @PostgrestUpdate goes with the query annotation of '
+          'the supabase store on the same method',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Notes.streamed: @PostgrestQuery: a write returns Future<void>',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Drafts.retitle: @PostgrestUpdate changes Draft, which has @Version '
+          '(version): the change cannot say version = version + 1',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Shelf.drop: @PostgrestQuery: Book has a @MappedCollection: a root '
+          'and its children are deleted together',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Shelf.clear: @PostgrestUpdate sets chapters, a @MappedCollection of '
+          "Book: a change through the REST API changes only the root's "
+          'columns',
+        ),
+      );
+      expect(
+        message,
+        contains(
+          'Memo.drop: @PostgrestQuery is a query of the supabase store, and '
+          'Memo is on the memory store',
+        ),
+      );
+      expect(message, isNot(contains('Notes.badExpression: @PostgrestQuery')));
     });
 
     test('an aggregate on a store without transactions: the CRUD writes it '

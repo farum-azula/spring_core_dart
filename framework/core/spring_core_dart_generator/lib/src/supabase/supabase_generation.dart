@@ -3,12 +3,15 @@
 // interfaces are imported into, and the texts of `@PostgrestQuery`.
 import 'package:analyzer/dart/element/element.dart';
 import 'package:source_gen/source_gen.dart';
+import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/data/data_model.dart';
+import 'package:spring_core_dart_generator/src/data/data_scanner.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree_parser.dart';
 import 'package:spring_core_dart_generator/src/restclient/http_service_model.dart';
 import 'package:spring_core_dart_generator/src/supabase/postgrest_query_syntax.dart';
 import 'package:spring_core_dart_generator/src/supabase/postgrest_store_query_syntax.dart';
+import 'package:spring_core_dart_generator/src/supabase/postgrest_update_syntax.dart';
 import 'package:spring_core_dart_generator/src/supabase/supabase_migrations.dart';
 
 // Matched by URL (the generator does not depend on the starter).
@@ -22,6 +25,13 @@ const _postgrestQuery = TypeChecker.fromUrl(
   'package:spring_boot_starter_supabase/src/data/postgrest_query.dart'
   '#PostgrestQuery',
 );
+const _postgrestUpdate = TypeChecker.fromUrl(
+  'package:spring_boot_starter_supabase/src/data/postgrest_query.dart'
+  '#PostgrestUpdate',
+);
+
+bool _isRepository(ClassElement element, ModuleModel module) =>
+    DataScanner.isRepository(element);
 
 /// The part of `spring_boot_starter_supabase` in the module build: the
 /// operations of a `@StorageBucket`, a `@RealtimeChannel` and an
@@ -84,6 +94,15 @@ final class SupabaseGeneration extends PackageGeneration {
       ownerFix: "an abstract interface with @RealtimeChannel('...')",
     ),
     MethodPlacement(
+      [_postgrestQuery, _postgrestUpdate],
+      does: 'the build writes the query',
+      methodOwner: PredicateOwner(_isRepository, abstractToo: true),
+      ownerNoun:
+          'repository (an interface extending CrudRepository or '
+          'DataRepository)',
+      ownerFix: "a repository interface on the store, @UseStore('supabase')",
+    ),
+    MethodPlacement(
       [TypeChecker.fromUrl('$_functions#EdgeFunction')],
       does: 'the starter calls the function through it',
       methodOwner: AnnotatedOwner([
@@ -121,17 +140,33 @@ final class SupabaseGeneration extends PackageGeneration {
       if (text == null || !text.isString) {
         continue;
       }
-      // A Pageable or a Sort is refused by the data part, in its own
-      // words: no argument of the text, so not one it leaves out.
-      final problems = PostgrestQuerySource.parse(text.stringValue).problemsFor(
-        '${element.displayName}.${method.displayName}: @PostgrestQuery',
-        [
-          for (final parameter in method.formalParameters)
-            if (!PartTreeParser.isPageable(parameter.type) &&
-                !PartTreeParser.isSort(parameter.type))
-              ?parameter.name,
-        ],
+      final updateAnnotation = _postgrestUpdate.firstAnnotationOfExact(
+        method,
+        throwOnUnresolved: false,
       );
+      final updateText = updateAnnotation == null
+          ? null
+          : ConstantReader(updateAnnotation).peek('value');
+      final update = updateText != null && updateText.isString
+          ? PostgrestUpdateSource.parse(updateText.stringValue)
+          : null;
+      // A Pageable is the window, a Sort refused by the data part, in its
+      // own words: no argument of the texts, so not one they leave out.
+      final parameters = [
+        for (final parameter in method.formalParameters)
+          if (!PartTreeParser.isPageable(parameter.type) &&
+              !PartTreeParser.isSort(parameter.type))
+            ?parameter.name,
+      ];
+      final where = '${element.displayName}.${method.displayName}';
+      final problems = [
+        ...PostgrestQuerySource.parse(text.stringValue).problemsFor(
+          '$where: @PostgrestQuery',
+          parameters,
+          usedElsewhere: update?.usedOf(parameters) ?? const {},
+        ),
+        ...?update?.problemsFor('$where: @PostgrestUpdate', parameters),
+      ];
       if (problems.isNotEmpty) {
         scan.collectErrors(
           () => throw InvalidGenerationSource(

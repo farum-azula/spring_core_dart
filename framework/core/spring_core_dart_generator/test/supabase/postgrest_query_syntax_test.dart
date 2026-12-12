@@ -4,6 +4,7 @@
 // not have.
 import 'package:spring_core_dart_generator/src/data/data_schema.dart';
 import 'package:spring_core_dart_generator/src/supabase/postgrest_query_syntax.dart';
+import 'package:spring_core_dart_generator/src/supabase/postgrest_update_syntax.dart';
 import 'package:test/test.dart';
 
 List<String> _tokens(String text) => [
@@ -280,6 +281,132 @@ void main() {
       expect(_schemaProblems('select=titel', entitiesOnly), [
         _missing('titel', 'books', 'title'),
       ]);
+    });
+  });
+
+  group('the keys and the filters', () {
+    test('the keys are those of the text, in order; the filters are the '
+        'keys that are no order, window or embedded parameter', () {
+      final source = PostgrestQuerySource.parse(
+        'select=title,chapters(number)&done=is.true&chapters.order=number'
+        '&not.or=(a.eq.1,b.eq.2)&order=id.asc&limit=10&offset=5',
+      );
+      expect(source.keys, [
+        'select',
+        'done',
+        'chapters.order',
+        'not.or',
+        'order',
+        'limit',
+        'offset',
+      ]);
+      expect(source.filters, ['done', 'not.or']);
+      expect(
+        PostgrestQuerySource.parse('order=id.asc&limit=1').filters,
+        isEmpty,
+      );
+    });
+
+    test('a parameter used by another text is not left out', () {
+      final source = PostgrestQuerySource.parse('id=eq.:id');
+      expect(
+        source.problemsFor('N.m: @PostgrestQuery', ['id', 'done']).single,
+        "N.m: @PostgrestQuery leaves out the parameter 'done': write :done "
+        'where its value goes, or remove the parameter',
+      );
+      expect(
+        source.problemsFor(
+          'N.m: @PostgrestQuery',
+          ['id', 'done'],
+          usedElsewhere: {'done'},
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('a @PostgrestUpdate text', () {
+    test('a JSON object: its columns, their parameters, its expressions', () {
+      final change = PostgrestUpdateSource.parse(
+        '{"done": true, "title": :title, "updated_at": :#{#now}, '
+        '"settings": {"theme": "dark"}}',
+      );
+      expect(change.problems, isEmpty);
+      expect(change.object, isNull);
+      expect(
+        [for (final c in change.columns) c.name],
+        [
+          'done',
+          'title',
+          'updated_at',
+          'settings',
+        ],
+      );
+      expect(
+        [for (final c in change.columns) c.parameter],
+        [
+          null,
+          'title',
+          null,
+          null,
+        ],
+      );
+      expect(change.expressions, ['#now']);
+      expect(change.names, {'title'});
+      expect(change.usedOf(['id', 'title', 'now']), {'title', 'now'});
+      expect(change.usedOf(['id', 'title']).contains('id'), isFalse);
+    });
+
+    test('one parameter is the whole change', () {
+      final change = PostgrestUpdateSource.parse(':patch');
+      expect(change.problems, isEmpty);
+      expect(change.object, 'patch');
+      expect(change.columns, isEmpty);
+      expect(change.names, {'patch'});
+    });
+
+    test('#p0 and #a0 name a parameter by its place', () {
+      final change = PostgrestUpdateSource.parse('{"title": :#{#p1.trim()}}');
+      expect(change.usedOf(['id', 'title']), {'title'});
+    });
+
+    test('its mistakes, a sentence each', () {
+      List<String> problems(String text) =>
+          PostgrestUpdateSource.parse(text).problems;
+      expect(problems('').single, startsWith('has no text'));
+      expect(problems(':#{#patch}').single, startsWith('is one expression'));
+      expect(
+        problems('done=true').single,
+        startsWith('is no JSON object and no parameter'),
+      );
+      expect(problems('{}').single, 'sets no column: write {"column": value}');
+      expect(
+        problems('{done: true}').single,
+        startsWith('has a key that is no JSON string'),
+      );
+      expect(
+        problems('{"done": true, "done": false}').single,
+        'sets the column done twice',
+      );
+      expect(problems('{"done": yes}').single, contains('of done'));
+      expect(
+        problems('{"at": :#{#now').single,
+        startsWith('has an expression that is not closed'),
+      );
+      expect(
+        problems('{"done": true} x').single,
+        startsWith('has text after its closing "}"'),
+      );
+    });
+
+    test('a :name that names no parameter', () {
+      expect(
+        PostgrestUpdateSource.parse(
+          '{"title": :titel}',
+        ).problemsFor('N.m: @PostgrestUpdate', ['id', 'title']).single,
+        'N.m: @PostgrestUpdate names :titel, which is no parameter of the '
+        'method (its parameters: id, title)',
+      );
     });
   });
 }

@@ -40,5 +40,7 @@ export 'package:spring_core_dart_generator/src/supabase/postgrest_query_syntax.d
         entityNameTemplate,
         postgrestOperators,
         postgrestSchemaProblems;
+export 'package:spring_core_dart_generator/src/supabase/postgrest_update_syntax.dart'
+    show PostgrestUpdateColumn, PostgrestUpdateSource;
 export 'package:spring_core_dart_generator/src/supabase/supabase_migrations.dart'
     show SupabaseMigrations;

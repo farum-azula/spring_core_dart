@@ -27,6 +27,7 @@ import 'package:spring_core_dart_generator/src/data/part_tree_reader.dart';
 import 'package:spring_core_dart_generator/src/data/query_expressions.dart';
 import 'package:spring_core_dart_generator/src/data/query_text_checker.dart';
 import 'package:spring_core_dart_generator/src/data/schema_sources.dart';
+import 'package:spring_core_dart_generator/src/data/store_query_syntax.dart';
 
 part 'data_metadata.dart';
 part 'entity_scanning.dart';

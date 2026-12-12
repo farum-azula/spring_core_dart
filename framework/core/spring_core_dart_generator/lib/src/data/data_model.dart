@@ -581,10 +581,23 @@ class StoreQueryMethodModel extends RepositoryMethodModel {
     required this.annotationName,
     required this.shape,
     this.element,
+    this.parts = const [],
+    this.partNames = const [],
+    this.pageable,
   });
 
   /// The store's annotation, as the method carries it.
   final DartObject annotation;
+
+  /// The store's annotations that complete [annotation] on the method
+  /// (their classes carry `@QueryAnnotationPart`): `@PostgrestUpdate`.
+  final List<DartObject> parts;
+
+  /// The names of the classes of [parts], in their order, for messages.
+  final List<String> partNames;
+
+  /// The name of the parameter that is a `Pageable`; null for none.
+  final String? pageable;
 
   /// The name of the store that runs it (`@QueryAnnotation`'s).
   final String store;

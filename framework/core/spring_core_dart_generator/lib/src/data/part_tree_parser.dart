@@ -28,6 +28,8 @@ final class StoredProperty implements PartTreeProperty {
     this.isMappedCollection = false,
     this.isJson = false,
     this.isId = false,
+    this.isVersion = false,
+    this.column,
     this.referencedId,
   });
 
@@ -48,6 +50,13 @@ final class StoredProperty implements PartTreeProperty {
   /// Whether it is the `@Id`: an aggregate the store read has one, so a
   /// projection may take it as not nullable.
   final bool isId;
+
+  /// Whether it is the `@Version`, which an optimistic lock compares.
+  final bool isVersion;
+
+  /// The column `@Column` gives; null for the name the naming strategy
+  /// gives it.
+  final String? column;
 
   @override
   bool get isString => type.isDartCoreString;
