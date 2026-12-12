@@ -82,6 +82,8 @@ const dependents = [
   'example/supabase/server',
   'example/supabase/function',
   'example/supabase/app',
+  'example/telegram_notes_app',
+  'example/themes/neon_ui',
   'extensions/language_server',
   'tool/load_bench',
   'tool/edge_checks',
@@ -90,6 +92,15 @@ const dependents = [
   'tool/combination_checks',
   'tool/spel_attribute_checks',
 ];
+
+/// Packages of this repository that depend on the family but are not
+/// versioned with it: frozen, no longer maintained. Every other pubspec
+/// that depends on the family is one of [family] or [dependents]
+/// ([check]).
+const frozen = {
+  // Phased out for the RestClient starter; stays at its last release.
+  'framework/starters/spring_boot_starter_feign',
+};
 
 const _versionFile = 'framework/core/spring_boot_dart/lib/src/version.dart';
 
@@ -234,6 +245,25 @@ List<String> check() {
       }
     }
   }
+  final versioned = {
+    for (final package in [...family, ...dependents]) packageDir(package),
+  };
+  for (final pubspec in _repositoryPubspecs()) {
+    final directory = pubspec.parent.path.replaceFirst(RegExp(r'^\./'), '');
+    if (versioned.contains(directory) || frozen.contains(directory)) {
+      continue;
+    }
+    final text = pubspec.readAsStringSync();
+    final uses = family.where(
+      (sibling) => RegExp('^  $sibling:', multiLine: true).hasMatch(text),
+    );
+    if (uses.isNotEmpty) {
+      problems.add(
+        '$directory depends on ${uses.first} but is not versioned with the '
+        'family: add it to dependents (tool/version.dart), or to frozen',
+      );
+    }
+  }
   final constant = RegExp("const springBootVersion = '(.*)';")
       .firstMatch(File(_versionFile).readAsStringSync())
       ?.group(1);
@@ -368,4 +398,18 @@ void _edit(String path, String Function(String text) change) {
       file.writeAsStringSync(changed);
     }
   }
+}
+
+/// The pubspec.yaml files git tracks in this repository.
+Iterable<File> _repositoryPubspecs() {
+  final listed = Process.runSync('git', [
+    'ls-files',
+    '--',
+    'pubspec.yaml',
+    '**/pubspec.yaml',
+  ]);
+  return [
+    for (final path in '${listed.stdout}'.split('\n'))
+      if (path.trim().isNotEmpty) File(path.trim()),
+  ];
 }
