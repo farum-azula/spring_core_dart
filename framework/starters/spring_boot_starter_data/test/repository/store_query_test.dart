@@ -83,6 +83,23 @@ class DocStore extends PlainStore implements StoreQueryDataStore {
   }
 }
 
+/// A [DocStore] whose queries scroll: every text has the order and the
+/// size of [scroll].
+class _ScrollingDocStore extends DocStore
+    implements ScrollingStoreQueryDataStore {
+  _ScrollingDocStore(super.inner, this.scroll);
+
+  final StoreQueryScroll scroll;
+
+  @override
+  StoreQueryScroll storeQueryScroll(
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    Map<String, Object?> arguments, {
+    List<Object?> expressions = const [],
+  }) => scroll;
+}
+
 const _bookRow = <String, Object?>{
   'id': 7,
   'title': 'Dune',
@@ -481,6 +498,131 @@ void main() {
       final books = create(store);
       await books.storeQuery<List<Book>>(_byGenre, [Genre.science, 1960]);
       expect(store.windows.single, isNull);
+    });
+  });
+
+  group('a ScrollPosition parameter', () {
+    const feed = StoreQueryMethod(
+      'feed',
+      DocQuery('genre = :genre order by title limit 2'),
+      store: 'docs',
+      annotationName: 'DocQuery',
+      parameters: ['genre', 'position'],
+      shape: QueryShape.window,
+      element: ClassType<Book>(),
+      scrollPosition: 'position',
+    );
+    List<Map<String, Object?>> rows(List<String> titles) => [
+      for (final (i, title) in titles.indexed)
+        {..._bookRow, 'id': i + 1, 'title': title},
+    ];
+
+    test('the store gives the order and the size of its text; the window '
+        'reads one row more, with the id as the last key', () async {
+      final scrolling = _ScrollingDocStore(
+        store.inner,
+        StoreQueryScroll(sort: Sort.by(['title']), size: 2),
+      )..onRun = ((_) => rows(['a', 'b', 'c']));
+      final books = create(scrolling, queries: const [feed]);
+      final first = await books.storeQuery<Window<Book>>(feed, [
+        Genre.science,
+        ScrollPosition.keyset(),
+      ]);
+      expect([for (final book in first) book.title], ['a', 'b']);
+      expect(first.hasNext, isTrue);
+      expect(
+        first.positionAt(1),
+        ScrollPosition.forward(const {'title': 'b', 'id': 2}),
+      );
+      final window = scrolling.windows.single!;
+      expect(window.limit, 3);
+      expect(window.offset, 0);
+      expect(window.keyset, isNull);
+      expect(window.sort.orders.map((o) => o.property), ['title', 'id']);
+      expect([for (final key in window.keys) key.name], ['title', 'id']);
+      expect(scrolling.runs.single.$2['genre'], Genre.science);
+
+      scrolling.onRun = (_) => rows(['c']);
+      final next = await books.storeQuery<Window<Book>>(feed, [
+        Genre.science,
+        first.positionAt(1),
+      ]);
+      expect(next.hasNext, isFalse);
+      expect(scrolling.windows.last!.keyset!.values, ['b', 2]);
+    });
+
+    test('backward: the order reversed, the rows given back in the '
+        "query's order; offset: from the item after", () async {
+      final scrolling = _ScrollingDocStore(
+        store.inner,
+        StoreQueryScroll(sort: Sort.by(['title']), size: 2),
+      )..onRun = ((_) => rows(['d', 'c']));
+      final books = create(scrolling, queries: const [feed]);
+      final back = await books.storeQuery<Window<Book>>(feed, [
+        Genre.science,
+        ScrollPosition.backward(const {'title': 'e', 'id': 9}),
+      ]);
+      expect([for (final book in back) book.title], ['c', 'd']);
+      final read = scrolling.windows.single!;
+      expect(read.sort.orders.map((o) => o.direction), [
+        Direction.desc,
+        Direction.desc,
+      ]);
+      expect(read.keyset!.values, ['e', 9]);
+      await books.storeQuery<Window<Book>>(feed, [
+        Genre.science,
+        ScrollPosition.offset(4),
+      ]);
+      expect(scrolling.windows.last!.offset, 5);
+      expect(scrolling.windows.last!.keyset, isNull);
+    });
+
+    test('a null position is refused', () async {
+      final scrolling = _ScrollingDocStore(
+        store.inner,
+        StoreQueryScroll(sort: Sort.by(['title'])),
+      );
+      final books = create(scrolling, queries: const [feed]);
+      await expectLater(
+        books.storeQuery<Window<Book>>(feed, [Genre.science, null]),
+        throwsA(isA<InvalidDataAccessApiUsageException>()),
+      );
+    });
+
+    test('a store that cannot scroll, a Window without a position, a '
+        'position for a List or beside a Pageable: one report', () {
+      expect(
+        () => create(
+          store,
+          queries: const [
+            feed,
+            StoreQueryMethod(
+              'unplaced',
+              DocQuery('all'),
+              store: 'docs',
+              annotationName: 'DocQuery',
+              shape: QueryShape.window,
+              element: ClassType<Book>(),
+            ),
+            StoreQueryMethod(
+              'listed',
+              DocQuery('all'),
+              store: 'docs',
+              annotationName: 'DocQuery',
+              parameters: ['position', 'page'],
+              element: ClassType<Book>(),
+              scrollPosition: 'position',
+              pageable: 'page',
+            ),
+          ],
+        ),
+        invalid([
+          'Books.feed: the docs store cannot scroll the rows of its queries',
+          'Books.unplaced: @DocQuery returns a Window without a Scroll',
+          "Books.listed: the ScrollPosition parameter 'position' scrolls",
+          "Books.listed: the ScrollPosition 'position' and the Pageable",
+        ]),
+      );
     });
   });
 

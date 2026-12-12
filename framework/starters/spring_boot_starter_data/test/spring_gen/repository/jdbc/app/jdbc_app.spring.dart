@@ -10,26 +10,28 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'dart:async' as _i5;
-import 'dart:io' as _i14;
+import 'dart:io' as _i15;
 
-import 'package:postgres/postgres.dart' as _i13;
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i15;
+import 'package:postgres/postgres.dart' as _i14;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i16;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
     as _i3;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i4;
 import 'package:spring_boot_starter_data/src/annotations.dart' as _i7;
 import 'package:spring_boot_starter_data/src/properties/properties_beans.dart'
-    as _i10;
+    as _i11;
 import 'package:spring_boot_starter_data/src/repository/page.dart' as _i8;
-import 'package:spring_boot_starter_data/src/repository/repository.dart' as _i9;
+import 'package:spring_boot_starter_data/src/repository/repository.dart'
+    as _i10;
+import 'package:spring_boot_starter_data/src/repository/scroll.dart' as _i9;
 import 'package:spring_boot_starter_data/src/repository/sort.dart' as _i6;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i16;
-import 'package:sqlite3/sqlite3.dart' as _i12;
+    as _i17;
+import 'package:sqlite3/sqlite3.dart' as _i13;
 
 import '../../../../repository/jdbc/app/jdbc_app.dart' as _i2;
-import 'jdbc_app.spring.introspection.dart' as _i11;
+import 'jdbc_app.spring.introspection.dart' as _i12;
 
 part 'jdbc_app.spring.debug.dart';
 part 'jdbc_app.spring.env.dart';
@@ -3260,6 +3262,460 @@ class _$SqlNotesImpl extends _i4.SimpleRepository<_i2.Note, int>
   );
 }
 
+/// Implements `PostQueries`: `SimpleRepository` has the CRUD methods.
+class _$PostQueriesImpl extends _i4.SimpleRepository<_i2.Post, int>
+    implements _i2.PostQueries {
+  _$PostQueriesImpl(super.operations);
+
+  static const _findFirst3ByAuthorOrderByCreatedAtDesc = _i4.PartTree(
+    r'findFirst3ByAuthorOrderByCreatedAtDesc',
+    [
+      _i4.OrPart([_i4.Part(r'author')]),
+    ],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 3),
+    sort: _i4.Sort([_i4.SortOrder.desc(r'createdAt')]),
+  );
+
+  static const _findFirst3ByOrderByCreatedAtDesc = _i4.PartTree(
+    r'findFirst3ByOrderByCreatedAtDesc',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 3),
+    sort: _i4.Sort([_i4.SortOrder.desc(r'createdAt')]),
+  );
+
+  static const _findFirst3ByOrderByScoreAscCreatedAtDesc = _i4.PartTree(
+    r'findFirst3ByOrderByScoreAscCreatedAtDesc',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 3),
+    sort: _i4.Sort([
+      _i4.SortOrder.asc(r'score'),
+      _i4.SortOrder.desc(r'createdAt'),
+    ]),
+  );
+
+  static const _findFirst2ByOrderByScore = _i4.PartTree(
+    r'findFirst2ByOrderByScore',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'score')]),
+  );
+
+  static const _findFirst2ByOrderByAuthor = _i4.PartTree(
+    r'findFirst2ByOrderByAuthor',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'author')]),
+  );
+
+  static const _findFirst2ByAuthorOrderByCreatedAt = _i4.PartTree(
+    r'findFirst2ByAuthorOrderByCreatedAt',
+    [
+      _i4.OrPart([_i4.Part(r'author')]),
+    ],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'createdAt')]),
+  );
+
+  static const _findFirst2ByScoreGreaterThanEqual = _i4.PartTree(
+    r'findFirst2ByScoreGreaterThanEqual',
+    [
+      _i4.OrPart([_i4.Part(r'score', _i4.PartType.greaterThanEqual)]),
+    ],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+  );
+
+  static const _findByAuthorOrderById = _i4.PartTree(r'findByAuthorOrderById', [
+    _i4.OrPart([_i4.Part(r'author')]),
+  ], sort: _i4.Sort([_i4.SortOrder.asc(r'id')]));
+
+  static const _findFirst2ByOrderBySummary = _i4.PartTree(
+    r'findFirst2ByOrderBySummary',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'summary')]),
+  );
+
+  static _$PostQueriesImpl $create(_i1.DependencyResolver r) =>
+      _$PostQueriesImpl(
+        r.dependency<_i4.RepositoryFactory>().operations<_i2.Post, int>(
+          r'PostQueries',
+        ),
+      );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst3ByAuthorOrderByCreatedAtDesc(
+    String author,
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findFirst3ByAuthorOrderByCreatedAtDesc, [
+    author,
+  ], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst3ByOrderByCreatedAtDesc(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(
+    _findFirst3ByOrderByCreatedAtDesc,
+    const [],
+    position,
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst3ByOrderByScoreAscCreatedAtDesc(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(
+    _findFirst3ByOrderByScoreAscCreatedAtDesc,
+    const [],
+    position,
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByOrderByScore(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findFirst2ByOrderByScore, const [], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByOrderByAuthor(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findFirst2ByOrderByAuthor, const [], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.PostTitle>> findFirst2ByAuthorOrderByCreatedAt(
+    String author,
+    _i9.ScrollPosition position,
+  ) => this.operations.windowAs<_i2.PostTitle>(
+    _findFirst2ByAuthorOrderByCreatedAt,
+    [author],
+    position,
+    projection: const _i1.ClassType<_i2.PostTitle>(),
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByScoreGreaterThanEqual(
+    int score,
+    _i6.Sort sort,
+    _i9.ScrollPosition position,
+  ) => this.operations.window(
+    _findFirst2ByScoreGreaterThanEqual,
+    [score],
+    position,
+    sort: sort,
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findByAuthorOrderById(
+    String author,
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findByAuthorOrderById, [author], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByOrderBySummary(
+    _i9.OffsetScrollPosition position,
+  ) => this.operations.window(_findFirst2ByOrderBySummary, const [], position);
+}
+
+/// Implements `MemoryPosts`: `SimpleRepository` has the CRUD methods.
+class _$MemoryPostsImpl extends _i4.SimpleRepository<_i2.Post, int>
+    implements _i2.MemoryPosts {
+  _$MemoryPostsImpl(super.operations);
+
+  static const _findFirst3ByAuthorOrderByCreatedAtDesc = _i4.PartTree(
+    r'findFirst3ByAuthorOrderByCreatedAtDesc',
+    [
+      _i4.OrPart([_i4.Part(r'author')]),
+    ],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 3),
+    sort: _i4.Sort([_i4.SortOrder.desc(r'createdAt')]),
+  );
+
+  static const _findFirst3ByOrderByCreatedAtDesc = _i4.PartTree(
+    r'findFirst3ByOrderByCreatedAtDesc',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 3),
+    sort: _i4.Sort([_i4.SortOrder.desc(r'createdAt')]),
+  );
+
+  static const _findFirst3ByOrderByScoreAscCreatedAtDesc = _i4.PartTree(
+    r'findFirst3ByOrderByScoreAscCreatedAtDesc',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 3),
+    sort: _i4.Sort([
+      _i4.SortOrder.asc(r'score'),
+      _i4.SortOrder.desc(r'createdAt'),
+    ]),
+  );
+
+  static const _findFirst2ByOrderByScore = _i4.PartTree(
+    r'findFirst2ByOrderByScore',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'score')]),
+  );
+
+  static const _findFirst2ByOrderByAuthor = _i4.PartTree(
+    r'findFirst2ByOrderByAuthor',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'author')]),
+  );
+
+  static const _findFirst2ByAuthorOrderByCreatedAt = _i4.PartTree(
+    r'findFirst2ByAuthorOrderByCreatedAt',
+    [
+      _i4.OrPart([_i4.Part(r'author')]),
+    ],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'createdAt')]),
+  );
+
+  static const _findFirst2ByScoreGreaterThanEqual = _i4.PartTree(
+    r'findFirst2ByScoreGreaterThanEqual',
+    [
+      _i4.OrPart([_i4.Part(r'score', _i4.PartType.greaterThanEqual)]),
+    ],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+  );
+
+  static const _findByAuthorOrderById = _i4.PartTree(r'findByAuthorOrderById', [
+    _i4.OrPart([_i4.Part(r'author')]),
+  ], sort: _i4.Sort([_i4.SortOrder.asc(r'id')]));
+
+  static const _findFirst2ByOrderBySummary = _i4.PartTree(
+    r'findFirst2ByOrderBySummary',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'summary')]),
+  );
+
+  static _$MemoryPostsImpl $create(_i1.DependencyResolver r) =>
+      _$MemoryPostsImpl(
+        r.dependency<_i4.RepositoryFactory>().operations<_i2.Post, int>(
+          r'MemoryPosts',
+          annotations: const [_i7.UseStore(r'memory')],
+        ),
+      );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst3ByAuthorOrderByCreatedAtDesc(
+    String author,
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findFirst3ByAuthorOrderByCreatedAtDesc, [
+    author,
+  ], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst3ByOrderByCreatedAtDesc(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(
+    _findFirst3ByOrderByCreatedAtDesc,
+    const [],
+    position,
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst3ByOrderByScoreAscCreatedAtDesc(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(
+    _findFirst3ByOrderByScoreAscCreatedAtDesc,
+    const [],
+    position,
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByOrderByScore(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findFirst2ByOrderByScore, const [], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByOrderByAuthor(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findFirst2ByOrderByAuthor, const [], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.PostTitle>> findFirst2ByAuthorOrderByCreatedAt(
+    String author,
+    _i9.ScrollPosition position,
+  ) => this.operations.windowAs<_i2.PostTitle>(
+    _findFirst2ByAuthorOrderByCreatedAt,
+    [author],
+    position,
+    projection: const _i1.ClassType<_i2.PostTitle>(),
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByScoreGreaterThanEqual(
+    int score,
+    _i6.Sort sort,
+    _i9.ScrollPosition position,
+  ) => this.operations.window(
+    _findFirst2ByScoreGreaterThanEqual,
+    [score],
+    position,
+    sort: sort,
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findByAuthorOrderById(
+    String author,
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findByAuthorOrderById, [author], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByOrderBySummary(
+    _i9.OffsetScrollPosition position,
+  ) => this.operations.window(_findFirst2ByOrderBySummary, const [], position);
+}
+
+/// Implements `SqlPosts`: `SimpleRepository` has the CRUD methods.
+class _$SqlPostsImpl extends _i4.SimpleRepository<_i2.Post, int>
+    implements _i2.SqlPosts {
+  _$SqlPostsImpl(super.operations);
+
+  static const _findFirst3ByAuthorOrderByCreatedAtDesc = _i4.PartTree(
+    r'findFirst3ByAuthorOrderByCreatedAtDesc',
+    [
+      _i4.OrPart([_i4.Part(r'author')]),
+    ],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 3),
+    sort: _i4.Sort([_i4.SortOrder.desc(r'createdAt')]),
+  );
+
+  static const _findFirst3ByOrderByCreatedAtDesc = _i4.PartTree(
+    r'findFirst3ByOrderByCreatedAtDesc',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 3),
+    sort: _i4.Sort([_i4.SortOrder.desc(r'createdAt')]),
+  );
+
+  static const _findFirst3ByOrderByScoreAscCreatedAtDesc = _i4.PartTree(
+    r'findFirst3ByOrderByScoreAscCreatedAtDesc',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 3),
+    sort: _i4.Sort([
+      _i4.SortOrder.asc(r'score'),
+      _i4.SortOrder.desc(r'createdAt'),
+    ]),
+  );
+
+  static const _findFirst2ByOrderByScore = _i4.PartTree(
+    r'findFirst2ByOrderByScore',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'score')]),
+  );
+
+  static const _findFirst2ByOrderByAuthor = _i4.PartTree(
+    r'findFirst2ByOrderByAuthor',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'author')]),
+  );
+
+  static const _findFirst2ByAuthorOrderByCreatedAt = _i4.PartTree(
+    r'findFirst2ByAuthorOrderByCreatedAt',
+    [
+      _i4.OrPart([_i4.Part(r'author')]),
+    ],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'createdAt')]),
+  );
+
+  static const _findFirst2ByScoreGreaterThanEqual = _i4.PartTree(
+    r'findFirst2ByScoreGreaterThanEqual',
+    [
+      _i4.OrPart([_i4.Part(r'score', _i4.PartType.greaterThanEqual)]),
+    ],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+  );
+
+  static const _findByAuthorOrderById = _i4.PartTree(r'findByAuthorOrderById', [
+    _i4.OrPart([_i4.Part(r'author')]),
+  ], sort: _i4.Sort([_i4.SortOrder.asc(r'id')]));
+
+  static const _findFirst2ByOrderBySummary = _i4.PartTree(
+    r'findFirst2ByOrderBySummary',
+    [],
+    subject: _i4.Subject(_i4.SubjectKind.find, maxResults: 2),
+    sort: _i4.Sort([_i4.SortOrder.asc(r'summary')]),
+  );
+
+  static _$SqlPostsImpl $create(_i1.DependencyResolver r) => _$SqlPostsImpl(
+    r.dependency<_i4.RepositoryFactory>().operations<_i2.Post, int>(
+      r'SqlPosts',
+      annotations: const [_i7.UseStore(r'jdbc')],
+    ),
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst3ByAuthorOrderByCreatedAtDesc(
+    String author,
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findFirst3ByAuthorOrderByCreatedAtDesc, [
+    author,
+  ], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst3ByOrderByCreatedAtDesc(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(
+    _findFirst3ByOrderByCreatedAtDesc,
+    const [],
+    position,
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst3ByOrderByScoreAscCreatedAtDesc(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(
+    _findFirst3ByOrderByScoreAscCreatedAtDesc,
+    const [],
+    position,
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByOrderByScore(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findFirst2ByOrderByScore, const [], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByOrderByAuthor(
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findFirst2ByOrderByAuthor, const [], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.PostTitle>> findFirst2ByAuthorOrderByCreatedAt(
+    String author,
+    _i9.ScrollPosition position,
+  ) => this.operations.windowAs<_i2.PostTitle>(
+    _findFirst2ByAuthorOrderByCreatedAt,
+    [author],
+    position,
+    projection: const _i1.ClassType<_i2.PostTitle>(),
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByScoreGreaterThanEqual(
+    int score,
+    _i6.Sort sort,
+    _i9.ScrollPosition position,
+  ) => this.operations.window(
+    _findFirst2ByScoreGreaterThanEqual,
+    [score],
+    position,
+    sort: sort,
+  );
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findByAuthorOrderById(
+    String author,
+    _i9.ScrollPosition position,
+  ) => this.operations.window(_findByAuthorOrderById, [author], position);
+
+  @override
+  _i5.Future<_i9.Window<_i2.Post>> findFirst2ByOrderBySummary(
+    _i9.OffsetScrollPosition position,
+  ) => this.operations.window(_findFirst2ByOrderBySummary, const [], position);
+}
+
 /// Implements `SqlCrates`: `SimpleRepository` has the CRUD methods.
 class _$SqlCratesImpl extends _i4.SimpleRepository<_i2.Crate, int>
     implements _i2.SqlCrates {
@@ -4075,16 +4531,16 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#BookQueries',
       types: const [
         _i2.BookQueries,
-        _i9.ListCrudRepository<_i2.Book, int>,
-        _i9.CrudRepository<_i2.Book, int>,
-        _i9.DataRepository<_i2.Book, int>,
-        _i9.ListPagingAndSortingRepository<_i2.Book, int>,
-        _i9.PagingAndSortingRepository<_i2.Book, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
-        _i9.ListPagingAndSortingRepository<dynamic, dynamic>,
-        _i9.PagingAndSortingRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Book, int>,
+        _i10.CrudRepository<_i2.Book, int>,
+        _i10.DataRepository<_i2.Book, int>,
+        _i10.ListPagingAndSortingRepository<_i2.Book, int>,
+        _i10.PagingAndSortingRepository<_i2.Book, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
+        _i10.ListPagingAndSortingRepository<dynamic, dynamic>,
+        _i10.PagingAndSortingRepository<dynamic, dynamic>,
       ],
       create: (r) => _$BookQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
@@ -4097,16 +4553,16 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.MemoryBooks,
         _i2.BookQueries,
-        _i9.ListCrudRepository<_i2.Book, int>,
-        _i9.CrudRepository<_i2.Book, int>,
-        _i9.DataRepository<_i2.Book, int>,
-        _i9.ListPagingAndSortingRepository<_i2.Book, int>,
-        _i9.PagingAndSortingRepository<_i2.Book, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
-        _i9.ListPagingAndSortingRepository<dynamic, dynamic>,
-        _i9.PagingAndSortingRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Book, int>,
+        _i10.CrudRepository<_i2.Book, int>,
+        _i10.DataRepository<_i2.Book, int>,
+        _i10.ListPagingAndSortingRepository<_i2.Book, int>,
+        _i10.PagingAndSortingRepository<_i2.Book, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
+        _i10.ListPagingAndSortingRepository<dynamic, dynamic>,
+        _i10.PagingAndSortingRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryBooksImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4120,16 +4576,16 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.SqlBooks,
         _i2.BookQueries,
-        _i9.ListCrudRepository<_i2.Book, int>,
-        _i9.CrudRepository<_i2.Book, int>,
-        _i9.DataRepository<_i2.Book, int>,
-        _i9.ListPagingAndSortingRepository<_i2.Book, int>,
-        _i9.PagingAndSortingRepository<_i2.Book, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
-        _i9.ListPagingAndSortingRepository<dynamic, dynamic>,
-        _i9.PagingAndSortingRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Book, int>,
+        _i10.CrudRepository<_i2.Book, int>,
+        _i10.DataRepository<_i2.Book, int>,
+        _i10.ListPagingAndSortingRepository<_i2.Book, int>,
+        _i10.PagingAndSortingRepository<_i2.Book, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
+        _i10.ListPagingAndSortingRepository<dynamic, dynamic>,
+        _i10.PagingAndSortingRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlBooksImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4142,12 +4598,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#OrderQueries',
       types: const [
         _i2.OrderQueries,
-        _i9.ListCrudRepository<_i2.PurchaseOrder, int>,
-        _i9.CrudRepository<_i2.PurchaseOrder, int>,
-        _i9.DataRepository<_i2.PurchaseOrder, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.PurchaseOrder, int>,
+        _i10.CrudRepository<_i2.PurchaseOrder, int>,
+        _i10.DataRepository<_i2.PurchaseOrder, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$OrderQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
@@ -4160,12 +4616,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.MemoryOrders,
         _i2.OrderQueries,
-        _i9.ListCrudRepository<_i2.PurchaseOrder, int>,
-        _i9.CrudRepository<_i2.PurchaseOrder, int>,
-        _i9.DataRepository<_i2.PurchaseOrder, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.PurchaseOrder, int>,
+        _i10.CrudRepository<_i2.PurchaseOrder, int>,
+        _i10.DataRepository<_i2.PurchaseOrder, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryOrdersImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4179,12 +4635,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.SqlOrders,
         _i2.OrderQueries,
-        _i9.ListCrudRepository<_i2.PurchaseOrder, int>,
-        _i9.CrudRepository<_i2.PurchaseOrder, int>,
-        _i9.DataRepository<_i2.PurchaseOrder, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.PurchaseOrder, int>,
+        _i10.CrudRepository<_i2.PurchaseOrder, int>,
+        _i10.DataRepository<_i2.PurchaseOrder, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlOrdersImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4197,12 +4653,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryShelves',
       types: const [
         _i2.MemoryShelves,
-        _i9.ListCrudRepository<_i2.Shelf, int>,
-        _i9.CrudRepository<_i2.Shelf, int>,
-        _i9.DataRepository<_i2.Shelf, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Shelf, int>,
+        _i10.CrudRepository<_i2.Shelf, int>,
+        _i10.DataRepository<_i2.Shelf, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryShelvesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4215,12 +4671,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlShelves',
       types: const [
         _i2.SqlShelves,
-        _i9.ListCrudRepository<_i2.Shelf, int>,
-        _i9.CrudRepository<_i2.Shelf, int>,
-        _i9.DataRepository<_i2.Shelf, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Shelf, int>,
+        _i10.CrudRepository<_i2.Shelf, int>,
+        _i10.DataRepository<_i2.Shelf, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlShelvesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4233,10 +4689,10 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryAccounts',
       types: const [
         _i2.MemoryAccounts,
-        _i9.CrudRepository<_i2.Account, String>,
-        _i9.DataRepository<_i2.Account, String>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.CrudRepository<_i2.Account, String>,
+        _i10.DataRepository<_i2.Account, String>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryAccountsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4249,10 +4705,10 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlAccounts',
       types: const [
         _i2.SqlAccounts,
-        _i9.CrudRepository<_i2.Account, String>,
-        _i9.DataRepository<_i2.Account, String>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.CrudRepository<_i2.Account, String>,
+        _i10.DataRepository<_i2.Account, String>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlAccountsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4265,12 +4721,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryTickets',
       types: const [
         _i2.MemoryTickets,
-        _i9.ListCrudRepository<_i2.Ticket, int>,
-        _i9.CrudRepository<_i2.Ticket, int>,
-        _i9.DataRepository<_i2.Ticket, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Ticket, int>,
+        _i10.CrudRepository<_i2.Ticket, int>,
+        _i10.DataRepository<_i2.Ticket, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryTicketsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4283,12 +4739,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlTickets',
       types: const [
         _i2.SqlTickets,
-        _i9.ListCrudRepository<_i2.Ticket, int>,
-        _i9.CrudRepository<_i2.Ticket, int>,
-        _i9.DataRepository<_i2.Ticket, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Ticket, int>,
+        _i10.CrudRepository<_i2.Ticket, int>,
+        _i10.DataRepository<_i2.Ticket, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlTicketsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4301,12 +4757,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryNotes',
       types: const [
         _i2.MemoryNotes,
-        _i9.ListCrudRepository<_i2.Note, int>,
-        _i9.CrudRepository<_i2.Note, int>,
-        _i9.DataRepository<_i2.Note, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Note, int>,
+        _i10.CrudRepository<_i2.Note, int>,
+        _i10.DataRepository<_i2.Note, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryNotesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4319,14 +4775,69 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlNotes',
       types: const [
         _i2.SqlNotes,
-        _i9.ListCrudRepository<_i2.Note, int>,
-        _i9.CrudRepository<_i2.Note, int>,
-        _i9.DataRepository<_i2.Note, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Note, int>,
+        _i10.CrudRepository<_i2.Note, int>,
+        _i10.DataRepository<_i2.Note, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlNotesImpl.$create(r),
+      annotations: const [_i7.UseStore(r'jdbc')],
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors0,
+      ),
+    ),
+    _i1.BeanDefinition<_i2.PostQueries>(
+      name: r'postQueries',
+      source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#PostQueries',
+      types: const [
+        _i2.PostQueries,
+        _i10.ListCrudRepository<_i2.Post, int>,
+        _i10.CrudRepository<_i2.Post, int>,
+        _i10.DataRepository<_i2.Post, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
+      ],
+      create: (r) => _$PostQueriesImpl.$create(r),
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors0,
+      ),
+    ),
+    _i1.BeanDefinition<_i2.MemoryPosts>(
+      name: r'memoryPosts',
+      source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryPosts',
+      types: const [
+        _i2.MemoryPosts,
+        _i2.PostQueries,
+        _i10.ListCrudRepository<_i2.Post, int>,
+        _i10.CrudRepository<_i2.Post, int>,
+        _i10.DataRepository<_i2.Post, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
+      ],
+      create: (r) => _$MemoryPostsImpl.$create(r),
+      annotations: const [_i7.UseStore(r'memory')],
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors0,
+      ),
+    ),
+    _i1.BeanDefinition<_i2.SqlPosts>(
+      name: r'sqlPosts',
+      source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlPosts',
+      types: const [
+        _i2.SqlPosts,
+        _i2.PostQueries,
+        _i10.ListCrudRepository<_i2.Post, int>,
+        _i10.CrudRepository<_i2.Post, int>,
+        _i10.DataRepository<_i2.Post, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
+      ],
+      create: (r) => _$SqlPostsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
       aopProxy: const _i1.AopProxyFactory.pruned(
         knownAdvisors: _$knownAdvisors0,
@@ -4337,12 +4848,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlCrates',
       types: const [
         _i2.SqlCrates,
-        _i9.ListCrudRepository<_i2.Crate, int>,
-        _i9.CrudRepository<_i2.Crate, int>,
-        _i9.DataRepository<_i2.Crate, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Crate, int>,
+        _i10.CrudRepository<_i2.Crate, int>,
+        _i10.DataRepository<_i2.Crate, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlCratesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4355,12 +4866,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlAuthors',
       types: const [
         _i2.SqlAuthors,
-        _i9.ListCrudRepository<_i2.Author, int>,
-        _i9.CrudRepository<_i2.Author, int>,
-        _i9.DataRepository<_i2.Author, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Author, int>,
+        _i10.CrudRepository<_i2.Author, int>,
+        _i10.DataRepository<_i2.Author, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlAuthorsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4373,12 +4884,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryAuthors',
       types: const [
         _i2.MemoryAuthors,
-        _i9.ListCrudRepository<_i2.Author, int>,
-        _i9.CrudRepository<_i2.Author, int>,
-        _i9.DataRepository<_i2.Author, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Author, int>,
+        _i10.CrudRepository<_i2.Author, int>,
+        _i10.DataRepository<_i2.Author, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryAuthorsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4391,12 +4902,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlStocks',
       types: const [
         _i2.SqlStocks,
-        _i9.ListCrudRepository<_i2.Stock, int>,
-        _i9.CrudRepository<_i2.Stock, int>,
-        _i9.DataRepository<_i2.Stock, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Stock, int>,
+        _i10.CrudRepository<_i2.Stock, int>,
+        _i10.DataRepository<_i2.Stock, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlStocksImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4409,12 +4920,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#FanQueries',
       types: const [
         _i2.FanQueries,
-        _i9.ListCrudRepository<_i2.Fan, int>,
-        _i9.CrudRepository<_i2.Fan, int>,
-        _i9.DataRepository<_i2.Fan, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Fan, int>,
+        _i10.CrudRepository<_i2.Fan, int>,
+        _i10.DataRepository<_i2.Fan, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$FanQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
@@ -4427,12 +4938,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.MemoryFans,
         _i2.FanQueries,
-        _i9.ListCrudRepository<_i2.Fan, int>,
-        _i9.CrudRepository<_i2.Fan, int>,
-        _i9.DataRepository<_i2.Fan, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Fan, int>,
+        _i10.CrudRepository<_i2.Fan, int>,
+        _i10.DataRepository<_i2.Fan, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryFansImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4446,12 +4957,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.SqlFans,
         _i2.FanQueries,
-        _i9.ListCrudRepository<_i2.Fan, int>,
-        _i9.CrudRepository<_i2.Fan, int>,
-        _i9.DataRepository<_i2.Fan, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Fan, int>,
+        _i10.CrudRepository<_i2.Fan, int>,
+        _i10.DataRepository<_i2.Fan, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlFansImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4464,12 +4975,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#CitizenQueries',
       types: const [
         _i2.CitizenQueries,
-        _i9.ListCrudRepository<_i2.Citizen, int>,
-        _i9.CrudRepository<_i2.Citizen, int>,
-        _i9.DataRepository<_i2.Citizen, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Citizen, int>,
+        _i10.CrudRepository<_i2.Citizen, int>,
+        _i10.DataRepository<_i2.Citizen, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$CitizenQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
@@ -4482,12 +4993,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.MemoryCitizens,
         _i2.CitizenQueries,
-        _i9.ListCrudRepository<_i2.Citizen, int>,
-        _i9.CrudRepository<_i2.Citizen, int>,
-        _i9.DataRepository<_i2.Citizen, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Citizen, int>,
+        _i10.CrudRepository<_i2.Citizen, int>,
+        _i10.DataRepository<_i2.Citizen, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryCitizensImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4501,12 +5012,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.SqlCitizens,
         _i2.CitizenQueries,
-        _i9.ListCrudRepository<_i2.Citizen, int>,
-        _i9.CrudRepository<_i2.Citizen, int>,
-        _i9.DataRepository<_i2.Citizen, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Citizen, int>,
+        _i10.CrudRepository<_i2.Citizen, int>,
+        _i10.DataRepository<_i2.Citizen, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlCitizensImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4519,12 +5030,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#CategoryQueries',
       types: const [
         _i2.CategoryQueries,
-        _i9.ListCrudRepository<_i2.Category, int>,
-        _i9.CrudRepository<_i2.Category, int>,
-        _i9.DataRepository<_i2.Category, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Category, int>,
+        _i10.CrudRepository<_i2.Category, int>,
+        _i10.DataRepository<_i2.Category, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$CategoryQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
@@ -4537,12 +5048,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.MemoryCategories,
         _i2.CategoryQueries,
-        _i9.ListCrudRepository<_i2.Category, int>,
-        _i9.CrudRepository<_i2.Category, int>,
-        _i9.DataRepository<_i2.Category, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Category, int>,
+        _i10.CrudRepository<_i2.Category, int>,
+        _i10.DataRepository<_i2.Category, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryCategoriesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4556,12 +5067,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.SqlCategories,
         _i2.CategoryQueries,
-        _i9.ListCrudRepository<_i2.Category, int>,
-        _i9.CrudRepository<_i2.Category, int>,
-        _i9.DataRepository<_i2.Category, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Category, int>,
+        _i10.CrudRepository<_i2.Category, int>,
+        _i10.DataRepository<_i2.Category, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlCategoriesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4574,12 +5085,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#EmployeeQueries',
       types: const [
         _i2.EmployeeQueries,
-        _i9.ListCrudRepository<_i2.Employee, int>,
-        _i9.CrudRepository<_i2.Employee, int>,
-        _i9.DataRepository<_i2.Employee, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Employee, int>,
+        _i10.CrudRepository<_i2.Employee, int>,
+        _i10.DataRepository<_i2.Employee, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$EmployeeQueriesImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
@@ -4592,12 +5103,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.MemoryEmployees,
         _i2.EmployeeQueries,
-        _i9.ListCrudRepository<_i2.Employee, int>,
-        _i9.CrudRepository<_i2.Employee, int>,
-        _i9.DataRepository<_i2.Employee, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Employee, int>,
+        _i10.CrudRepository<_i2.Employee, int>,
+        _i10.DataRepository<_i2.Employee, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryEmployeesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4611,12 +5122,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       types: const [
         _i2.SqlEmployees,
         _i2.EmployeeQueries,
-        _i9.ListCrudRepository<_i2.Employee, int>,
-        _i9.CrudRepository<_i2.Employee, int>,
-        _i9.DataRepository<_i2.Employee, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Employee, int>,
+        _i10.CrudRepository<_i2.Employee, int>,
+        _i10.DataRepository<_i2.Employee, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlEmployeesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4629,12 +5140,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryClubs',
       types: const [
         _i2.MemoryClubs,
-        _i9.ListCrudRepository<_i2.Club, int>,
-        _i9.CrudRepository<_i2.Club, int>,
-        _i9.DataRepository<_i2.Club, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Club, int>,
+        _i10.CrudRepository<_i2.Club, int>,
+        _i10.DataRepository<_i2.Club, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryClubsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4647,12 +5158,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlClubs',
       types: const [
         _i2.SqlClubs,
-        _i9.ListCrudRepository<_i2.Club, int>,
-        _i9.CrudRepository<_i2.Club, int>,
-        _i9.DataRepository<_i2.Club, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Club, int>,
+        _i10.CrudRepository<_i2.Club, int>,
+        _i10.DataRepository<_i2.Club, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlClubsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4665,12 +5176,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemorySponsors',
       types: const [
         _i2.MemorySponsors,
-        _i9.ListCrudRepository<_i2.Sponsor, int>,
-        _i9.CrudRepository<_i2.Sponsor, int>,
-        _i9.DataRepository<_i2.Sponsor, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Sponsor, int>,
+        _i10.CrudRepository<_i2.Sponsor, int>,
+        _i10.DataRepository<_i2.Sponsor, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemorySponsorsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4683,12 +5194,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlSponsors',
       types: const [
         _i2.SqlSponsors,
-        _i9.ListCrudRepository<_i2.Sponsor, int>,
-        _i9.CrudRepository<_i2.Sponsor, int>,
-        _i9.DataRepository<_i2.Sponsor, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Sponsor, int>,
+        _i10.CrudRepository<_i2.Sponsor, int>,
+        _i10.DataRepository<_i2.Sponsor, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlSponsorsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4701,12 +5212,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryPlayers',
       types: const [
         _i2.MemoryPlayers,
-        _i9.ListCrudRepository<_i2.Player, int>,
-        _i9.CrudRepository<_i2.Player, int>,
-        _i9.DataRepository<_i2.Player, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Player, int>,
+        _i10.CrudRepository<_i2.Player, int>,
+        _i10.DataRepository<_i2.Player, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryPlayersImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4719,12 +5230,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlPlayers',
       types: const [
         _i2.SqlPlayers,
-        _i9.ListCrudRepository<_i2.Player, int>,
-        _i9.CrudRepository<_i2.Player, int>,
-        _i9.DataRepository<_i2.Player, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Player, int>,
+        _i10.CrudRepository<_i2.Player, int>,
+        _i10.DataRepository<_i2.Player, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlPlayersImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4737,12 +5248,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryGoals',
       types: const [
         _i2.MemoryGoals,
-        _i9.ListCrudRepository<_i2.Goal, int>,
-        _i9.CrudRepository<_i2.Goal, int>,
-        _i9.DataRepository<_i2.Goal, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Goal, int>,
+        _i10.CrudRepository<_i2.Goal, int>,
+        _i10.DataRepository<_i2.Goal, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryGoalsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4755,12 +5266,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlGoals',
       types: const [
         _i2.SqlGoals,
-        _i9.ListCrudRepository<_i2.Goal, int>,
-        _i9.CrudRepository<_i2.Goal, int>,
-        _i9.DataRepository<_i2.Goal, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Goal, int>,
+        _i10.CrudRepository<_i2.Goal, int>,
+        _i10.DataRepository<_i2.Goal, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlGoalsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4773,12 +5284,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryCoaches',
       types: const [
         _i2.MemoryCoaches,
-        _i9.ListCrudRepository<_i2.Coach, int>,
-        _i9.CrudRepository<_i2.Coach, int>,
-        _i9.DataRepository<_i2.Coach, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Coach, int>,
+        _i10.CrudRepository<_i2.Coach, int>,
+        _i10.DataRepository<_i2.Coach, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryCoachesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4791,12 +5302,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlCoaches',
       types: const [
         _i2.SqlCoaches,
-        _i9.ListCrudRepository<_i2.Coach, int>,
-        _i9.CrudRepository<_i2.Coach, int>,
-        _i9.DataRepository<_i2.Coach, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Coach, int>,
+        _i10.CrudRepository<_i2.Coach, int>,
+        _i10.DataRepository<_i2.Coach, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlCoachesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4809,12 +5320,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemorySquads',
       types: const [
         _i2.MemorySquads,
-        _i9.ListCrudRepository<_i2.Squad, int>,
-        _i9.CrudRepository<_i2.Squad, int>,
-        _i9.DataRepository<_i2.Squad, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Squad, int>,
+        _i10.CrudRepository<_i2.Squad, int>,
+        _i10.DataRepository<_i2.Squad, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemorySquadsImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4827,12 +5338,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlSquads',
       types: const [
         _i2.SqlSquads,
-        _i9.ListCrudRepository<_i2.Squad, int>,
-        _i9.CrudRepository<_i2.Squad, int>,
-        _i9.DataRepository<_i2.Squad, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Squad, int>,
+        _i10.CrudRepository<_i2.Squad, int>,
+        _i10.DataRepository<_i2.Squad, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlSquadsImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4845,12 +5356,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryFolders',
       types: const [
         _i2.MemoryFolders,
-        _i9.ListCrudRepository<_i2.Folder, int>,
-        _i9.CrudRepository<_i2.Folder, int>,
-        _i9.DataRepository<_i2.Folder, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Folder, int>,
+        _i10.CrudRepository<_i2.Folder, int>,
+        _i10.DataRepository<_i2.Folder, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryFoldersImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4863,12 +5374,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlFolders',
       types: const [
         _i2.SqlFolders,
-        _i9.ListCrudRepository<_i2.Folder, int>,
-        _i9.CrudRepository<_i2.Folder, int>,
-        _i9.DataRepository<_i2.Folder, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Folder, int>,
+        _i10.CrudRepository<_i2.Folder, int>,
+        _i10.DataRepository<_i2.Folder, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlFoldersImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4881,12 +5392,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlMembers',
       types: const [
         _i2.SqlMembers,
-        _i9.ListCrudRepository<_i2.Member, int>,
-        _i9.CrudRepository<_i2.Member, int>,
-        _i9.DataRepository<_i2.Member, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Member, int>,
+        _i10.CrudRepository<_i2.Member, int>,
+        _i10.DataRepository<_i2.Member, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlMembersImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4899,12 +5410,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryGauges',
       types: const [
         _i2.MemoryGauges,
-        _i9.ListCrudRepository<_i2.Gauge, int>,
-        _i9.CrudRepository<_i2.Gauge, int>,
-        _i9.DataRepository<_i2.Gauge, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Gauge, int>,
+        _i10.CrudRepository<_i2.Gauge, int>,
+        _i10.DataRepository<_i2.Gauge, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryGaugesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4917,12 +5428,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlGauges',
       types: const [
         _i2.SqlGauges,
-        _i9.ListCrudRepository<_i2.Gauge, int>,
-        _i9.CrudRepository<_i2.Gauge, int>,
-        _i9.DataRepository<_i2.Gauge, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.Gauge, int>,
+        _i10.CrudRepository<_i2.Gauge, int>,
+        _i10.DataRepository<_i2.Gauge, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlGaugesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -4935,12 +5446,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#MemoryProfiles',
       types: const [
         _i2.MemoryProfiles,
-        _i9.ListCrudRepository<_i2.UserProfile, int>,
-        _i9.CrudRepository<_i2.UserProfile, int>,
-        _i9.DataRepository<_i2.UserProfile, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.UserProfile, int>,
+        _i10.CrudRepository<_i2.UserProfile, int>,
+        _i10.DataRepository<_i2.UserProfile, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$MemoryProfilesImpl.$create(r),
       annotations: const [_i7.UseStore(r'memory')],
@@ -4953,12 +5464,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_data/test/repository/jdbc/app/jdbc_app.dart#SqlProfiles',
       types: const [
         _i2.SqlProfiles,
-        _i9.ListCrudRepository<_i2.UserProfile, int>,
-        _i9.CrudRepository<_i2.UserProfile, int>,
-        _i9.DataRepository<_i2.UserProfile, int>,
-        _i9.ListCrudRepository<dynamic, dynamic>,
-        _i9.CrudRepository<dynamic, dynamic>,
-        _i9.DataRepository<dynamic, dynamic>,
+        _i10.ListCrudRepository<_i2.UserProfile, int>,
+        _i10.CrudRepository<_i2.UserProfile, int>,
+        _i10.DataRepository<_i2.UserProfile, int>,
+        _i10.ListCrudRepository<dynamic, dynamic>,
+        _i10.CrudRepository<dynamic, dynamic>,
+        _i10.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$SqlProfilesImpl.$create(r),
       annotations: const [_i7.UseStore(r'jdbc')],
@@ -5562,6 +6073,76 @@ _i1.BeanModule get $application => _i1.BeanModule(
           write: (e, i, v) => switch (i) {
             0 => e.id = v as int?,
             1 => e.text = v as String,
+            _ => null,
+          },
+        ),
+        _i4.EntityIntrospection<_i2.Post>(
+          r'Post',
+          const [
+            _i4.EntityProperty(
+              r'id',
+              _i1.ClassType<int>(nullable: true),
+              annotations: [_i7.Id()],
+              parameter: true,
+              writable: true,
+            ),
+            _i4.EntityProperty(
+              r'author',
+              _i1.ClassType<String>(),
+              parameter: true,
+              writable: true,
+            ),
+            _i4.EntityProperty(
+              r'title',
+              _i1.ClassType<String>(),
+              parameter: true,
+              writable: true,
+            ),
+            _i4.EntityProperty(
+              r'createdAt',
+              _i1.ClassType<DateTime>(),
+              parameter: true,
+              writable: true,
+            ),
+            _i4.EntityProperty(
+              r'score',
+              _i1.ClassType<int>(),
+              parameter: true,
+              writable: true,
+              hasDefaultValue: true,
+              defaultValue: 0,
+            ),
+            _i4.EntityProperty(
+              r'summary',
+              _i1.ClassType<String>(nullable: true),
+              parameter: true,
+              writable: true,
+            ),
+          ],
+          annotations: const [_i7.Table(r'posts')],
+          get: (e, i) => switch (i) {
+            0 => e.id,
+            1 => e.author,
+            2 => e.title,
+            3 => e.createdAt,
+            4 => e.score,
+            _ => e.summary,
+          },
+          create: (v) => _i2.Post(
+            author: v[1] as String,
+            title: v[2] as String,
+            createdAt: v[3] as DateTime,
+            score: v[4] as int,
+            summary: v[5] as String?,
+            id: v[0] as int?,
+          ),
+          write: (e, i, v) => switch (i) {
+            0 => e.id = v as int?,
+            1 => e.author = v as String,
+            2 => e.title = v as String,
+            3 => e.createdAt = v as DateTime,
+            4 => e.score = v as int,
+            5 => e.summary = v as String?,
             _ => null,
           },
         ),
@@ -6286,6 +6867,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
           },
           create: (v) => _i2.OrderCustomer(v[0] as int, v[1] as String),
         ),
+        _i4.EntityIntrospection<_i2.PostTitle>(
+          r'PostTitle',
+          const [
+            _i4.EntityProperty(
+              r'title',
+              _i1.ClassType<String>(),
+              parameter: true,
+            ),
+          ],
+          get: (e, i) => e.title,
+          create: (v) => _i2.PostTitle(title: v[0] as String),
+        ),
         _i4.EntityIntrospection<_i2.UserProfile>(
           r'UserProfile',
           const [
@@ -6397,8 +6990,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$postgresJdbcDriver(),
     ),
   ],
-  imports: [_i10.dataConfigBeans],
-  introspections: [..._i11.$applicationIntrospections],
+  imports: [_i11.dataConfigBeans],
+  introspections: [..._i12.$applicationIntrospections],
   typeTests: {
     _i2.Club: (value) => value is _i2.Club,
     _i2.Player: (value) => value is _i2.Player,
@@ -6425,9 +7018,9 @@ final class _$Sqlite3Binding implements _i4.SqliteBinding {
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
-      _i12.sqlite3.open(
+      _i13.sqlite3.open(
         filename,
-        mode: _i12.OpenMode.values.byName(mode.name),
+        mode: _i13.OpenMode.values.byName(mode.name),
         uri: uri,
       ),
     ),
@@ -6437,7 +7030,7 @@ final class _$Sqlite3Binding implements _i4.SqliteBinding {
 final class _$Sqlite3Database implements _i4.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
-  final _i12.Database _database;
+  final _i13.Database _database;
 
   @override
   void execute(String sql, [List<Object?> parameters = const []]) =>
@@ -6473,7 +7066,7 @@ final class _$Sqlite3Database implements _i4.SqliteDatabase {
     () => _database.createFunction(
       functionName: name,
       function: function,
-      argumentCount: _i12.AllowedArgumentCount(argumentCount),
+      argumentCount: _i13.AllowedArgumentCount(argumentCount),
       deterministic: true,
     ),
   );
@@ -6494,8 +7087,8 @@ final class _$Sqlite3Database implements _i4.SqliteDatabase {
 final class _$Sqlite3Cursor implements _i4.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
-  final _i12.PreparedStatement _statement;
-  final _i12.IteratingCursor _cursor;
+  final _i13.PreparedStatement _statement;
+  final _i13.IteratingCursor _cursor;
 
   @override
   List<String> get columns => _cursor.columnNames;
@@ -6519,7 +7112,7 @@ final class _$Sqlite3Cursor implements _i4.SqliteCursor {
 T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
-  } on _i12.SqliteException catch (e) {
+  } on _i13.SqliteException catch (e) {
     throw _i4.SqlError(
       e.message,
       vendorCode: e.resultCode,
@@ -6539,23 +7132,23 @@ final class _$PostgresBinding implements _i4.PostgresBinding {
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
-          await _i13.Connection.open(
-            _i13.Endpoint(
+          await _i14.Connection.open(
+            _i14.Endpoint(
               host: endpoint.host,
               port: endpoint.port,
               database: endpoint.database,
               username: endpoint.username,
               password: endpoint.password,
             ),
-            settings: _i13.ConnectionSettings(
+            settings: _i14.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i4.PostgresSslMode.disable => _i13.SslMode.disable,
-                _i4.PostgresSslMode.require => _i13.SslMode.require,
-                _i4.PostgresSslMode.verifyFull => _i13.SslMode.verifyFull,
+                _i4.PostgresSslMode.disable => _i14.SslMode.disable,
+                _i4.PostgresSslMode.require => _i14.SslMode.require,
+                _i4.PostgresSslMode.verifyFull => _i14.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
-                  : (_i14.SecurityContext(withTrustedRoots: false)
+                  : (_i15.SecurityContext(withTrustedRoots: false)
                       ..setTrustedCertificates(roots)),
               connectTimeout: endpoint.connectTimeout,
               applicationName: endpoint.applicationName,
@@ -6568,7 +7161,7 @@ final class _$PostgresBinding implements _i4.PostgresBinding {
 final class _$PostgresSession implements _i4.PostgresSession {
   _$PostgresSession(this._connection);
 
-  final _i13.Connection _connection;
+  final _i14.Connection _connection;
 
   @override
   bool get isOpen => _connection.isOpen;
@@ -6585,7 +7178,7 @@ final class _$PostgresSession implements _i4.PostgresSession {
       parameters: parameters.isEmpty
           ? null
           : [for (final value in parameters) _$postgresParameter(value)],
-      queryMode: simple ? _i13.QueryMode.simple : null,
+      queryMode: simple ? _i14.QueryMode.simple : null,
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
@@ -6627,18 +7220,18 @@ final class _$PostgresSession implements _i4.PostgresSession {
 // The package writes a double that is not finite (`Infinity`, `NaN`) as a
 // quoted text the server refuses, unless it knows the type.
 Object? _$postgresParameter(Object? value) => value is double && !value.isFinite
-    ? _i13.TypedValue(_i13.Type.double, value)
+    ? _i14.TypedValue(_i14.Type.double, value)
     : value;
 
-List<String> _$postgresColumns(_i13.ResultSchema schema) => [
+List<String> _$postgresColumns(_i14.ResultSchema schema) => [
   for (final column in schema.columns) column.columnName ?? '',
 ];
 
 // A value of a type the package does not decode (an enum, `citext`...) as
 // its text or bytes.
-List<Object?> _$postgresValues(_i13.ResultRow row) => [
+List<Object?> _$postgresValues(_i14.ResultRow row) => [
   for (final value in row)
-    value is _i13.UndecodedBytes
+    value is _i14.UndecodedBytes
         ? (value.isBinary ? value.bytes : value.asString)
         : value,
 ];
@@ -6647,17 +7240,17 @@ List<Object?> _$postgresValues(_i13.ResultRow row) => [
 // driver understands: the message, the SQL state, the constraint's name;
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
-  if (error is _i13.ServerException) {
+  if (error is _i14.ServerException) {
     return _i4.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
       connectionLost:
-          error.severity == _i13.Severity.fatal ||
-          error.severity == _i13.Severity.panic,
+          error.severity == _i14.Severity.fatal ||
+          error.severity == _i14.Severity.panic,
     );
   }
-  if (error is _i13.PgException) {
+  if (error is _i14.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
     return _i4.SqlError(
@@ -6667,7 +7260,7 @@ Object _$postgresError(Object error) {
       connectionLost: !inference,
     );
   }
-  if (error is _i14.SocketException || error is _i14.TlsException) {
+  if (error is _i15.SocketException || error is _i15.TlsException) {
     return _i4.SqlError('$error', connectionLost: true);
   }
   if (error is _i5.TimeoutException) {
@@ -6695,10 +7288,10 @@ _i4.JdbcDriver _$postgresJdbcDriver() =>
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i15.springBootAutoConfiguration,
+    _i16.springBootAutoConfiguration,
     _i3.springBootStarterCacheAutoConfiguration,
     _i3.springBootStarterCacheTransactionAwareAutoConfiguration,
-    _i16.springBootStarterLoggingAutoConfiguration,
+    _i17.springBootStarterLoggingAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,

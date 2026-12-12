@@ -122,6 +122,15 @@ create table gauges (
   name text not null,
   version integer
 )''',
+  '''
+create table posts (
+  id integer primary key,
+  author text not null,
+  title text not null,
+  created_at text not null,
+  score integer not null,
+  summary text
+)''',
 ];
 
 /// The same tables for PostgreSQL: identity ids, `bigint`, `double
@@ -137,6 +146,7 @@ final List<String> postgresSchema = [
         .replaceAll(' real', ' double precision')
         .replaceAll('in_stock bigint', 'in_stock boolean')
         .replaceAll('released text', 'released timestamptz')
+        .replaceAll('created_at text', 'created_at timestamptz')
         .replaceAll('stamp text', 'stamp timestamptz'),
 ];
 
@@ -212,6 +222,8 @@ final class Jdbc {
   MemoryProfiles get memoryProfiles => context.getBean<MemoryProfiles>();
   SqlProfiles get sqlProfiles => context.getBean<SqlProfiles>();
   MemoryGauges get memoryGauges => context.getBean<MemoryGauges>();
+  MemoryPosts get memoryPosts => context.getBean<MemoryPosts>();
+  SqlPosts get sqlPosts => context.getBean<SqlPosts>();
 }
 
 final class _Holder {

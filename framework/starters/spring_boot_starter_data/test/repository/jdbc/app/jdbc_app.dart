@@ -221,6 +221,39 @@ class Note {
   String text;
 }
 
+/// A post of a feed, scrolled by window: the instant it was written and its
+/// score are never null, its summary may be.
+@Table('posts')
+class Post {
+  Post({
+    required this.author,
+    required this.title,
+    required this.createdAt,
+    this.score = 0,
+    this.summary,
+    this.id,
+  });
+
+  @Id()
+  int? id;
+
+  String author;
+  String title;
+  DateTime createdAt;
+  int score;
+  String? summary;
+
+  @override
+  String toString() => 'Post($id, $title)';
+}
+
+/// What a feed shows of a post: no sort key of its own.
+class PostTitle {
+  const PostTitle({required this.title});
+
+  final String title;
+}
+
 /// Columns that hold secrets: the logs write their values masked.
 @Table('members')
 class Member {
@@ -881,6 +914,52 @@ abstract interface class MemoryNotes implements ListCrudRepository<Note, int> {}
 
 @UseStore('jdbc')
 abstract interface class SqlNotes implements ListCrudRepository<Note, int> {}
+
+/// The windows of a feed both stores scroll.
+abstract interface class PostQueries implements ListCrudRepository<Post, int> {
+  Future<Window<Post>> findFirst3ByAuthorOrderByCreatedAtDesc(
+    String author,
+    ScrollPosition position,
+  );
+
+  Future<Window<Post>> findFirst3ByOrderByCreatedAtDesc(
+    ScrollPosition position,
+  );
+
+  Future<Window<Post>> findFirst3ByOrderByScoreAscCreatedAtDesc(
+    ScrollPosition position,
+  );
+
+  Future<Window<Post>> findFirst2ByOrderByScore(ScrollPosition position);
+
+  Future<Window<Post>> findFirst2ByOrderByAuthor(ScrollPosition position);
+
+  Future<Window<PostTitle>> findFirst2ByAuthorOrderByCreatedAt(
+    String author,
+    ScrollPosition position,
+  );
+
+  Future<Window<Post>> findFirst2ByScoreGreaterThanEqual(
+    int score,
+    Sort sort,
+    ScrollPosition position,
+  );
+
+  Future<Window<Post>> findByAuthorOrderById(
+    String author,
+    ScrollPosition position,
+  );
+
+  Future<Window<Post>> findFirst2ByOrderBySummary(
+    OffsetScrollPosition position,
+  );
+}
+
+@UseStore('memory')
+abstract interface class MemoryPosts implements PostQueries {}
+
+@UseStore('jdbc')
+abstract interface class SqlPosts implements PostQueries {}
 
 @UseStore('jdbc')
 abstract interface class SqlCrates implements ListCrudRepository<Crate, int> {}
