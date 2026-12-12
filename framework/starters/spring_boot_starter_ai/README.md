@@ -61,11 +61,11 @@ Add the starter, and the generator as a development dependency:
 ```yaml
 # pubspec.yaml
 dependencies:
-  spring_boot_starter_ai: ^0.11.2
+  spring_boot_starter_ai: ^0.12.0
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.11.2
+  spring_core_dart_generator: ^0.12.0
 ```
 
 For tests, add `spring_boot_starter_test` and `test` to

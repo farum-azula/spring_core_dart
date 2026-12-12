@@ -16,30 +16,30 @@ dependencies:
   # The app: SpringApplicationWidget, Spring widgets, themes and the debug
   # tools (the panel, the console, the frame meter). The starters below
   # bring it too; listed for the debug tools this app exists to tour.
-  spring_boot_starter_flutter: ^0.11.2
+  spring_boot_starter_flutter: ^0.12.0
   # The MaterialApp and its theme (spring.flutter.app.type: material).
-  spring_boot_starter_flutter_material: ^0.11.2
+  spring_boot_starter_flutter_material: ^0.12.0
   # The screens with their own addresses (@ScreenRoute) and the route
   # beans of the Graph tab.
-  spring_boot_starter_flutter_navigation: ^0.11.2
+  spring_boot_starter_flutter_navigation: ^0.12.0
   # Followed state in beans (@Signal, @Computed) and the Signals tab.
-  spring_boot_starter_flutter_signals: ^0.11.2
+  spring_boot_starter_flutter_signals: ^0.12.0
   # The notes: an entity, a repository and a migration on SQLite.
-  spring_boot_starter_data: ^0.11.2
+  spring_boot_starter_data: ^0.12.0
   # The SQLite driver: the generator writes its JdbcDriver bean.
   sqlite3: ^3.8.0
   # A chat model of the app's own (LocalChatModel) and the ChatClient.
-  spring_boot_starter_ai: ^0.11.2
+  spring_boot_starter_ai: ^0.12.0
   # A component the model may answer with (A2uiComponent) and the
   # conversation that shows it.
-  spring_boot_starter_flutter_ai: ^0.11.2
+  spring_boot_starter_flutter_ai: ^0.12.0
   # The log buffer the panel's Logs tab and the console's logs pane read.
-  spring_boot_starter_logging: ^0.11.2
+  spring_boot_starter_logging: ^0.12.0
 
 dev_dependencies:
   build_runner: ^2.17.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
-  spring_boot_starter_test: ^0.11.2
-  spring_core_dart_generator: ^0.11.2
+  spring_boot_starter_test: ^0.12.0
+  spring_core_dart_generator: ^0.12.0

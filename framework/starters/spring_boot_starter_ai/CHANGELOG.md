@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - Fix: a background compaction (`asyncCompaction: true`) of `SessionTurnAdvisor` is handed to a `BackgroundWorkTracker` (`SessionAdvisors.of(workTracker:)`, `SessionTurnAdvisor(workTracker:)`; pass the context's bean) instead of being left running, so a function that answers its request does not lose it. Without one nothing changes.
 

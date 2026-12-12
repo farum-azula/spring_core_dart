@@ -22,10 +22,10 @@ dependencies:
   # widgets, @NotifyListeners). On pub.dev from its first release, the one
   # after 0.10.1; inside this repository it comes from its folder
   # (pubspec_overrides.yaml).
-  spring_boot_starter_flutter_ai: ^0.11.2
+  spring_boot_starter_flutter_ai: ^0.12.0
   # The MaterialApp and its theme from spring.flutter.* in
   # lib/resources/application.yml.
-  spring_boot_starter_flutter_material: ^0.11.2
+  spring_boot_starter_flutter_material: ^0.12.0
 
 dev_dependencies:
   build_runner: ^2.17.0
@@ -34,9 +34,9 @@ dev_dependencies:
     sdk: flutter
   # MockChatModel (package:spring_boot_starter_ai/testing.dart): the
   # tests' model, scripted, with no network.
-  spring_boot_starter_ai: ^0.11.2
-  spring_boot_starter_test: ^0.11.2
-  spring_core_dart_generator: ^0.11.2
+  spring_boot_starter_ai: ^0.12.0
+  spring_boot_starter_test: ^0.12.0
+  spring_core_dart_generator: ^0.12.0
 
 flutter:
   # The font of Material's icons (Icons.*); the unused glyphs are cut out

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - Docs: "An API that wraps its answers": `@JsonRootName` on the class and a group whose `RestClientHttpServiceGroupConfigurer` gives its builder a mapper with `unwrapRootValue`, so the HTTP service's calls return the object itself; the same with a `RestClient` of your own.
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).

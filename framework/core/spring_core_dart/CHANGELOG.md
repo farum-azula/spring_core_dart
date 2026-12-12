@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - **Added:** `@Lookup()` on abstract getters and on `abstract final` fields, overridden as a getter in the generated subclass with the same lookup a method gets (by type, or by bean name); a prototype read through a getter is a new instance at each read (`reports.command == reports.command` is `false`), a deliberate departure from Spring, where Java has no properties. The `Lookup` documentation says so, and the README of the lookup methods shows both forms.
 - **Added:** `BackgroundWorkTracker` (`track(Future<void> work)`) and its default `UnawaitedWorkTracker`: the `Future` that an `async` `@EventListener` method or `ApplicationListener` returns goes to the context's `BackgroundWorkTracker` bean (the only or primary one) while the work starts, so a platform that stops the process once its work seems done can be told (the edge starter's `waitUntil`). `SimpleApplicationEventMulticaster.workTracker` is the same hook for the `Future` a listener returns; the context sets it when it is `null`. Without a tracker bean nothing changes: the `Future` is left alone, and the error handler still sees synchronous errors only.

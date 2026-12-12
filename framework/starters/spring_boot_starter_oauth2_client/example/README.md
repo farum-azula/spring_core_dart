@@ -17,11 +17,11 @@ holds.
 
 ```yaml
 dependencies:
-  spring_boot_starter_oauth2_client: ^0.11.2   # brings the RestClient starter
+  spring_boot_starter_oauth2_client: ^0.12.0   # brings the RestClient starter
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.11.2
+  spring_core_dart_generator: ^0.12.0
 ```
 
 From the package directory:

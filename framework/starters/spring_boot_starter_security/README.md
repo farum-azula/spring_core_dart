@@ -17,12 +17,12 @@ are on as soon as the dependency is listed.
 
 ```yaml
 dependencies:
-  spring_boot_starter_security: ^0.11.2
+  spring_boot_starter_security: ^0.12.0
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.11.2
-  spring_boot_starter_test: ^0.11.2     # MockMvc, springBootTest
+  spring_core_dart_generator: ^0.12.0
+  spring_boot_starter_test: ^0.12.0     # MockMvc, springBootTest
 ```
 
 It brings the web starter,

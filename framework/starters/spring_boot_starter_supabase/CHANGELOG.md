@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - `@PostgrestQuery` writes, counts and tests, as Spring Data MongoDB's `@Query(delete = true, count = true, exists = true)`: `delete: true` sends a `DELETE` with the same filters, `count: true` returns `Future<int>` (a read of no row with `Prefer: count=exact`), `exists: true` returns `Future<bool>`. A write's result follows the method's type: `Future<void>` (`return=minimal`), `Future<int>` (the rows changed, from `Content-Range`), `Future<List<T>>` (`return=representation`, the entity or, with `select`, a class of yours).
 - `@PostgrestUpdate`, beside a `@PostgrestQuery`, as Spring Data MongoDB's `@Update`: a `PATCH` of the rows the filters match, with a JSON object of columns and values (a JSON value, `:name`, `:#{...}`) or one parameter whose object's properties are the columns (`:change`). Values are written as `save` writes them (an enum by name, a date in ISO 8601, a `@Json` property as JSON); a null is NULL unless `@JsonInclude(JsonInclusion.nonNull)` leaves it out; an object that leaves every column out is refused. An object together with single values is not supported.

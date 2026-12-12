@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - **Added:** `ScreenRoutesBuilder.screen(expressions:)` and `ScreenRouteDefinition.expressions`/`compiledExpression`: the compiled SpEL of a screen's annotations, which the build writes for `@PreAuthorize` on a screen (spring_core_dart_generator); `RouteAuthorizationRequirement.compiled` carries a guard's compiled form.
 - **Breaking:** the debug console's segments and panes of this starter follow `spring.flutter.debug.console.enabled` as the Flutter starter's: not set, in debug builds only (with the console); before, not set left them out of every build.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - Docs: the README says that under `@Retryable` the removal a failed `@CachePut` or `@CacheEvict` makes is made once per failed attempt, and that a `@Retryable` call inside a transaction it did not open is not retried.
 - The `key`, `condition` and `unless` of the cache annotations: a property of a value whose type the build did not know (`principal.username`) is compiled to a read by name through the property accessors of the interpreter's context, which the `CacheInterceptor` makes once per call and keeps for the interpreter when the compiled function throws (spring_core_dart's `SpelInput.properties`).

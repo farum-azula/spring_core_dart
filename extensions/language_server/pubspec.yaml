@@ -1,7 +1,7 @@
 name: dart_spring_language_server
 description: >-
   Language server behind the dart_spring editor extensions: navigation from injection points to beans (also those of dependencies) and from @Value placeholders to properties, completion, hovers and checks for config keys, the theme and SpEL beans from the Spring metadata, SpEL and pointcut highlighting and checks; creates Spring Boot projects.
-version: 0.11.2
+version: 0.12.0
 publish_to: none
 
 environment:
@@ -14,11 +14,11 @@ executables:
 
 dependencies:
   analyzer: ">=14.0.0 <15.0.0"
-  spring_boot_dart: ^0.11.2
-  spring_core_dart: ^0.11.2
+  spring_boot_dart: ^0.12.0
+  spring_core_dart: ^0.12.0
   # Only lib/query_syntax.dart: the SQL lexer, the derived query grammar,
   # the @PostgrestQuery parser and the schema of the migrations.
-  spring_core_dart_generator: ^0.11.2
+  spring_core_dart_generator: ^0.12.0
   yaml: ^3.1.0
 
 dev_dependencies:

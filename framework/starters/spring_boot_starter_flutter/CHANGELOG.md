@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - Fix: a theme from a URL (`spring.flutter.theme.source`, `themes.<name>.source`) refuses an answer whose `Content-Type` is an HTML page (`text/html`, `application/xhtml+xml`), the core's `PageInsteadOfFile` rule: a Wi-Fi sign-in portal, a proxy's block page or a static host's index page given for a misspelt path is logged as a warning naming the URL, the status, the type and the size (never the page), and the theme in use stays. Such a page was read as YAML, so a page whose text parsed was shown as the theme, and one that did not gave a parse error that did not say what had answered.
 - The debug panel's network journal reads a kept body as text for people itself (`HttpResponse.decodeBody(..., allowMalformed: true)`), now that spring_web_dart's `decodeBody` refuses bytes that are not valid in the charset: a body cut at `spring.flutter.debug.network.body-limit` in the middle of a character is still shown, with a replacement character.

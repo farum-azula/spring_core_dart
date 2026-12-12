@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - Docs: the package's page on pub.dev links to its own folder of the repository (`repository`, under `framework/` since the move) and to its own page of the documentation site (`documentation`).
 

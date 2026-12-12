@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - Fix: setting the menu of a discussion group the bot first sees (`CommandMenuRegistrar.onApplicationEvent`) returns its work as a `Future`, which the event multicaster hands to the context's `BackgroundWorkTracker`, instead of leaving it running, so a function that answered the update does not lose it.
 

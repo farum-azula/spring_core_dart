@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - Fix: the messages of the `RestClient` and of `connectServerSentEvents` (an `UnknownContentTypeException`, a status error, a failed body, a deadline) name the URL without its user-info, as they did without its query: `https://ada:s3cret@api.example.com/events` was shown with the password.
 - **Breaking:** `retrieve().eventStream()` and `connectServerSentEvents` answered with a success whose `Content-Type` is not `text/event-stream` fail with an `UnknownContentTypeException` that no `retryIf` sees, so the stream is never opened again, as `EventSource` fails the connection; they read the body (a page that answered in the server's place, a proxy's or a captive portal's, or JSON from a server that ignored the request for a stream) as an event stream: no events, then a reconnect for a `GET`, or an empty stream that completed for a `POST`, a model's answer that never came read as an empty answer. `connectServerSentEvents(ifNotEventStream:)` makes another error in its place (the Feign starter's `DecodeException`).

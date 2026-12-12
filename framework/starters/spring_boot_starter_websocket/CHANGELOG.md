@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - A binary message read as JSON into an `@OnMessage` parameter is decoded strictly, as a `String` parameter already was: bytes that are not UTF-8 are a `FormatException` for `@OnError` (`cannot read the message as ...`), where the object got replacement characters.
 

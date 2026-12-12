@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - `@QueryAnnotationPart(store)`: an annotation that completes a store's own query on the same method (the Supabase starter's `@PostgrestUpdate`); the build hands it to the store as `StoreQueryMethod.parts`.
 - A store query may take one `Pageable` (`StoreQueryMethod.pageable`): `runStoreQuery` gets its `StoreQueryWindow` (sort, offset, limit), a `Page` its total from the new `StoreQueryDataStore.countStoreQuery`, and a `Slice` reads one row more. A `Page` or a `Slice` without a `Pageable` is refused when the repository is created.

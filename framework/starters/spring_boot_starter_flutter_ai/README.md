@@ -52,11 +52,11 @@ validated, never a map of JSON.
 ```yaml
 # pubspec.yaml
 dependencies:
-  spring_boot_starter_flutter_ai: ^0.11.2
+  spring_boot_starter_flutter_ai: ^0.12.0
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.11.2
+  spring_core_dart_generator: ^0.12.0
 ```
 
 The package needs Flutter 3.50 or later (Dart 3.14). It is the only
@@ -3278,8 +3278,8 @@ own catalog, components and handlers run as in the app.
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  spring_boot_starter_ai: ^0.11.2      # MockChatModel: package:spring_boot_starter_ai/testing.dart
-  spring_boot_starter_test: ^0.11.2
+  spring_boot_starter_ai: ^0.12.0      # MockChatModel: package:spring_boot_starter_ai/testing.dart
+  spring_boot_starter_test: ^0.12.0
 ```
 
 ### A widget test of the app

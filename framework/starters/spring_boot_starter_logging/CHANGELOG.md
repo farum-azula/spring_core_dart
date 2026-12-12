@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0
 
 - Fix: the records a `BatchLogAppender` queues are not lost when a function stops its instance after the response. `BatchLogAppender.workTracker` takes one `Future` for the records that wait, handed over when the first one is queued (in the zone of the call that logged it, so a request's `waitUntil` is found) and ended when none waits; the starter sets it for an appender bean to the context's `BackgroundWorkTracker` bean (`LogAppenderBeanPostProcessor`). Without a tracker, on a server or outside a request, nothing changes.
 
