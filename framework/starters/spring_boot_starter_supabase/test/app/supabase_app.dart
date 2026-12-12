@@ -301,6 +301,132 @@ abstract interface class Tickets implements ListCrudRepository<Ticket, int> {
 
   @PostgrestQuery('owner=eq.:owner&order=id.asc')
   Future<List<Ticket>> ownedBy(String owner);
+
+  @PostgrestInsert()
+  Future<List<Ticket>> openAll(List<Ticket> tickets);
+}
+
+enum Unit { celsius, kelvin }
+
+/// How a sensor was calibrated: a class kept in a `jsonb` column.
+class Calibration {
+  Calibration({required this.by, this.offset = 0});
+
+  String by;
+  double offset;
+}
+
+/// A reading of a sensor: its id comes from the source, and one sensor
+/// reads once at a time (`unique (sensor, taken_at)`). Inserted by
+/// `@PostgrestInsert`, which skips or merges the rows already there.
+@Table('readings')
+class Reading {
+  Reading({
+    required this.id,
+    required this.sensor,
+    required this.value,
+    required this.takenAt,
+    this.unit = Unit.celsius,
+    this.calibration,
+  });
+
+  @Id()
+  String id;
+
+  String sensor;
+  double value;
+  Unit unit;
+  DateTime takenAt;
+
+  @Json()
+  Calibration? calibration;
+
+  @LastModifiedDate()
+  DateTime? recordedAt;
+}
+
+/// Inserts of readings that skip (the default) or merge the rows already
+/// there, with every result a list and one reading may have.
+@UseStore('supabase')
+abstract interface class Readings
+    implements ListCrudRepository<Reading, String> {
+  @PostgrestInsert()
+  Future<List<Reading>> insertNew(List<Reading> readings);
+
+  @PostgrestInsert(onConflict: ['sensor', 'taken_at'])
+  Future<int> insertTaken(Iterable<Reading> readings);
+
+  @PostgrestInsert(onConflict: ['id'], duplicates: Duplicates.merge)
+  Future<List<Reading>> record(List<Reading> readings);
+
+  @PostgrestInsert(onConflict: ['id'], duplicates: Duplicates.merge)
+  Future<void> recordAll(List<Reading> readings);
+
+  @PostgrestInsert()
+  Future<Reading?> insertOne(Reading reading);
+
+  @PostgrestInsert()
+  Future<bool> insertIfNew(Reading reading);
+
+  @PostgrestInsert(onConflict: ['id'], duplicates: Duplicates.merge)
+  Future<void> recordOne(Reading reading);
+
+  @PostgrestQuery('sensor=eq.:sensor&order=taken_at.asc')
+  Future<List<Reading>> ofSensor(String sensor);
+}
+
+/// A reading kept for good: nobody may change it (the table has no policy
+/// of update), so a merge into it is refused.
+@Table('archived_readings')
+class ArchivedReading {
+  ArchivedReading({
+    required this.id,
+    required this.sensor,
+    required this.value,
+    required this.takenAt,
+  });
+
+  @Id()
+  String id;
+
+  String sensor;
+  double value;
+  DateTime takenAt;
+}
+
+@UseStore('supabase')
+abstract interface class ArchivedReadings
+    implements ListCrudRepository<ArchivedReading, String> {
+  @PostgrestInsert()
+  Future<List<ArchivedReading>> archive(List<ArchivedReading> readings);
+
+  @PostgrestInsert(onConflict: ['id'], duplicates: Duplicates.merge)
+  Future<List<ArchivedReading>> rearchive(List<ArchivedReading> readings);
+}
+
+/// Switches the audit properties on (`Reading.recordedAt`).
+@Configuration()
+@EnableDataAuditing()
+class ReadingsAuditing {}
+
+/// Trims the sensor before a reading is converted to a row.
+@Component()
+class SensorTrimmer implements BeforeConvertCallback<Reading> {
+  @override
+  Reading onBeforeConvert(Reading aggregate) =>
+      aggregate..sensor = aggregate.sensor.trim();
+}
+
+/// The ids of the readings written, in the order of their writes.
+@Component()
+class ReadingsWritten implements AfterSaveCallback<Reading> {
+  final ids = <String>[];
+
+  @override
+  Reading onAfterSave(Reading aggregate) {
+    ids.add(aggregate.id);
+    return aggregate;
+  }
 }
 
 /// An aggregate: its instruments are rows of `instruments` that name it
