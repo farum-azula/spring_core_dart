@@ -614,13 +614,32 @@ class Procedure {
 /// runs on. What a store's text may say, and the build's checks of it, are
 /// the store's.
 ///
+/// With [inserts], the annotation inserts the aggregates its method takes
+/// instead of reading rows (the Supabase starter's `@PostgrestInsert`):
+///
+/// ```dart
+/// @QueryAnnotation('supabase', inserts: true)
+/// class PostgrestInsert {
+///   const PostgrestInsert({this.onConflict = const []});
+///
+///   final List<String> onConflict;
+/// }
+/// ```
+///
 /// Spring (Java): `org.springframework.data.annotation.QueryAnnotation`.
 class QueryAnnotation {
   /// Marks the query annotation of the store [store].
-  const QueryAnnotation(this.store);
+  const QueryAnnotation(this.store, {this.inserts = false});
 
   /// The name of the store that runs the query (`DataStore.name`).
   final String store;
+
+  /// Whether the annotation inserts the aggregates of its method's one
+  /// parameter (one aggregate, or a `List` or an `Iterable` of them): the
+  /// build names that parameter in `StoreQueryMethod.inserts`, and the
+  /// repository runs the steps of an insert on each aggregate around the
+  /// store's one write of them all.
+  final bool inserts;
 }
 
 /// Marks an annotation that completes the query annotation of the store

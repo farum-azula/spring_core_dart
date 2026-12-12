@@ -222,6 +222,7 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         beanFactory: beanFactory,
         environment: environment,
         extensions: extensions,
+        aggregate: ClassType<T>(),
       );
       if (compiled != null) {
         _storeQueries[method] = compiled;
@@ -1094,8 +1095,25 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
   /// Future<List<Note>> byTag(String tag) =>
   ///     this.operations.storeQuery<List<Note>>(_byTag, [tag]);
   /// ```
+  ///
+  /// A method that inserts ([StoreQueryMethod.inserts]) is a write: in a
+  /// `required` transaction of the store, with the steps of [insert] on
+  /// each aggregate it takes, before the store's one write of them all,
+  /// and the `AfterSave` event and callbacks for each aggregate the store
+  /// wrote. One that is given no aggregate sends nothing.
+  ///
+  /// ```dart
+  /// @override
+  /// Future<List<Reading>> insertNew(List<Reading> readings) =>
+  ///     this.operations.storeQuery<List<Reading>>(_insertNew, [readings]);
+  /// ```
   Future<R> storeQuery<R>(StoreQueryMethod method, List<Object?> arguments) {
     final compiled = _storeQuery(method, arguments);
+    if (compiled.inserts) {
+      return _write(
+        () async => await _storeInsert(compiled, method, arguments) as R,
+      );
+    }
     if (compiled.isStream) {
       throw StateError(
         '$typeName.${method.name} returns a Stream: call storeQueryStream',
@@ -1128,6 +1146,66 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
       );
     }
     return _convertedStream(compiled.call(arguments)! as Stream<E>);
+  }
+
+  // The aggregates of the parameter [method] inserts, each through the
+  // steps of an insert, written by the store in one request; the result
+  // the method returns of those written.
+  Future<Object?> _storeInsert(
+    StoreQuery compiled,
+    StoreQueryMethod method,
+    List<Object?> arguments,
+  ) async {
+    final index = method.parameters.indexOf(method.inserts!);
+    final argument = arguments[index];
+    final given = _aggregatesIn(argument, '$typeName.${method.name}', method);
+    if (given.isEmpty) {
+      return compiled.inserted(const []);
+    }
+    final prepared = [
+      for (final aggregate in given) await _beforeWrite(aggregate, isNew: true),
+    ];
+    final written = await compiled.insert([
+      for (final (position, value) in arguments.indexed)
+        if (position != index)
+          value
+        else if (argument is T)
+          prepared.single
+        else
+          prepared,
+    ]);
+    return compiled.inserted([
+      for (final aggregate in written) await _afterWrite(aggregate! as T),
+    ]);
+  }
+
+  // The aggregates of [argument], the parameter [method] inserts: one, or
+  // an Iterable of them.
+  List<T> _aggregatesIn(
+    Object? argument,
+    String where,
+    StoreQueryMethod method,
+  ) {
+    final className = entity.introspection.className;
+    String described(Object? value) =>
+        value == null ? 'null' : IndefiniteArticle.before(value.runtimeType);
+    return switch (argument) {
+      final T aggregate => [aggregate],
+      final Iterable<Object?> aggregates => [
+        for (final aggregate in aggregates)
+          if (aggregate is T)
+            aggregate
+          else
+            throw InvalidDataAccessApiUsageException(
+              '$where: ${method.inserts} holds ${described(aggregate)}, not '
+              '${IndefiniteArticle.before(className)}',
+            ),
+      ],
+      _ => throw InvalidDataAccessApiUsageException(
+        '$where: ${method.inserts} is ${described(argument)}, not '
+        '${IndefiniteArticle.before(className)} or an Iterable of them',
+      ),
+    };
   }
 
   StoreQuery _storeQuery(StoreQueryMethod method, List<Object?> arguments) {
@@ -1583,6 +1661,17 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
   // The steps of a save (Spring Data JDBC's JdbcAggregateTemplate): whether
   // the aggregate is new was decided before any callback runs.
   Future<T> _store(T instance, {required bool isNew}) async {
+    final aggregate = await _beforeWrite(instance, isNew: isNew);
+    final saved = await (isNew
+        ? store.insert<T>(entity, aggregate)
+        : store.update<T>(entity, aggregate));
+    return await _afterWrite(saved);
+  }
+
+  // The steps of a save before the write: the BeforeConvert event and
+  // callbacks with the auditing among them, the BeforeSave event, the id of
+  // a @Sequence for a new aggregate, the BeforeSave callbacks.
+  Future<T> _beforeWrite(T instance, {required bool isNew}) async {
     var aggregate = instance;
     _publish(() => BeforeConvertEvent<T>(aggregate));
     var audited = auditing == null;
@@ -1607,9 +1696,13 @@ final class RepositoryOperations<T extends Object, ID extends Object> {
         aggregate = await _call(() => callback.onBeforeSave(aggregate));
       }
     }
-    var saved = await (isNew
-        ? store.insert<T>(entity, aggregate)
-        : store.update<T>(entity, aggregate));
+    return aggregate;
+  }
+
+  // The steps of a save after the write: the AfterSave event and
+  // callbacks of what the store wrote.
+  Future<T> _afterWrite(T written) async {
+    var saved = written;
     _publish(() => AfterSaveEvent<T>(saved));
     for (final (_, callback, only) in _afterSave) {
       if (_takes(only, saved)) {

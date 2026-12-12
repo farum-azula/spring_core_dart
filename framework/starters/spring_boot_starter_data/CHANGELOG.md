@@ -1,3 +1,7 @@
+## Unreleased
+
+- `@QueryAnnotation(store, inserts: true)`: a store's own query that inserts the aggregates of its one parameter (the Supabase starter's `@PostgrestInsert`). `RepositoryOperations.storeQuery` runs the steps of an insert for each aggregate before the store's write (the `BeforeConvert` event and callbacks with the auditing, the `BeforeSave` event, a `@Sequence` id, the `BeforeSave` callbacks) and those after it (`AfterSave`) for each aggregate the store returns as written; an empty list is no write. Results: nothing, the aggregates written, one or null, a count, or whether any was. `StoreQueryMethod.inserts` names the parameter. `saveAll` and `insertAll` are as they were.
+
 ## 0.12.0
 
 - `@QueryAnnotationPart(store)`: an annotation that completes a store's own query on the same method (the Supabase starter's `@PostgrestUpdate`); the build hands it to the store as `StoreQueryMethod.parts`.

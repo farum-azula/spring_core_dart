@@ -8,6 +8,7 @@ import 'package:spring_boot_starter_data/src/mapping/persistent_entity.dart';
 import 'package:spring_boot_starter_data/src/repository/page.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_method.dart';
 import 'package:spring_boot_starter_data/src/repository/query/query_result_mapper.dart';
+import 'package:spring_boot_starter_data/src/repository/query/result_shaper.dart';
 import 'package:spring_boot_starter_data/src/store/data_store.dart';
 import 'package:spring_boot_starter_data/src/store/function_data_store.dart';
 import 'package:spring_boot_starter_data/src/store/store_query_data_store.dart';
@@ -92,6 +93,7 @@ final class StoreQueryMethod {
     this.extensionIds = const {},
     this.parts = const [],
     this.pageable,
+    this.inserts,
   });
 
   /// The name of the method.
@@ -139,6 +141,22 @@ final class StoreQueryMethod {
   /// more. It is no argument of the text.
   final String? pageable;
 
+  /// The name of the parameter whose aggregates the method inserts (one
+  /// of [parameters]: one aggregate, or an `Iterable` of them); null for a
+  /// method that runs a query of rows.
+  ///
+  /// The repository runs the steps of an insert on each aggregate before
+  /// the store gets them (the `BeforeConvert` event and callbacks, the
+  /// auditing, the `BeforeSave` event, the id of a `@Sequence`, the
+  /// `BeforeSave` callbacks), the store writes them all in one request
+  /// and answers the rows it wrote, which may be fewer (a row already
+  /// there is skipped), and each of those becomes an aggregate with the
+  /// `AfterSave` event and callbacks. No aggregate is no request. The
+  /// method returns nothing, the aggregates written (`List<T>`, or `T?`
+  /// for one: null when it was not written), how many were written
+  /// (`int`) or whether any was (`bool`).
+  final String? inserts;
+
   @override
   String toString() => 'StoreQueryMethod($name)';
 }
@@ -165,6 +183,11 @@ final class StoreQueryMethod {
 /// `@name` is a bean; the store gets their values in the order of its
 /// places.
 ///
+/// A method that inserts ([StoreQueryMethod.inserts]) gives the store its
+/// aggregates, after the repository's steps of an insert, and reads the
+/// rows the store answers as the aggregates written ([insert]); what it
+/// returns of them is [inserted].
+///
 /// Spring (Java): a store module's `RepositoryQuery`
 /// (`StringBasedMongoQuery` for the `@Query` of Spring Data MongoDB).
 final class StoreQuery {
@@ -175,8 +198,10 @@ final class StoreQuery {
     this._method,
     this._result,
     this._translateError,
-    this._expressions,
-  );
+    this._expressions, [
+    this._aggregates,
+    this._insertResult,
+  ]);
 
   static final _parser = SpelExpressionParser();
 
@@ -187,7 +212,8 @@ final class StoreQuery {
   /// `DataAccessException`; [introspector] and [mappingContext] describe
   /// the classes the rows become; [beanFactory], [environment] and
   /// [extensions] are what the text's expressions read (`@clock`,
-  /// `@environment`, Spring Security's `principal`).
+  /// `@environment`, Spring Security's `principal`). [aggregate] is the
+  /// type of [entity], which the rows of a method that inserts become.
   static StoreQuery? compile({
     required String typeName,
     required StoreQueryMethod method,
@@ -201,6 +227,7 @@ final class StoreQuery {
     BeanFactory? beanFactory,
     Environment? environment,
     List<EvaluationContextExtension> extensions = const [],
+    TypeInfo<Object?>? aggregate,
   }) {
     final where = '$typeName.${method.name}';
     if (store is! StoreQueryDataStore || !store.runsStoreQuery(method)) {
@@ -228,6 +255,10 @@ final class StoreQuery {
         'method',
       );
     }
+    final reader = switch (store) {
+      final RowReadingDataStore reading => reading.valueReader,
+      _ => null,
+    };
     final result = QueryResultMapper.of(
       where: where,
       element: method.element,
@@ -235,12 +266,24 @@ final class StoreQuery {
       converter: converter,
       introspector: introspector ?? converter.introspector,
       problems: problems,
-      reader: switch (store) {
-        final RowReadingDataStore reading => reading.valueReader,
-        _ => null,
-      },
+      reader: reader,
       mappingContext: mappingContext,
     );
+    final insertResult = method.inserts == null
+        ? null
+        : _InsertResult.of(where, method, entity, problems);
+    final aggregates = insertResult == null
+        ? null
+        : QueryResultMapper.of(
+            where: where,
+            element: aggregate ?? method.element,
+            entity: entity,
+            converter: converter,
+            introspector: introspector ?? converter.introspector,
+            problems: problems,
+            reader: reader,
+            mappingContext: mappingContext,
+          );
     problems.addAll(store.storeQueryProblems(where, method, entity));
     if (problems.length > before) {
       return null;
@@ -289,6 +332,8 @@ final class StoreQuery {
         ),
         introspector ?? converter.introspector,
       ),
+      aggregates,
+      insertResult,
     );
   }
 
@@ -299,6 +344,34 @@ final class StoreQuery {
   final QueryResultMapper _result;
   final DataAccessException Function(Object error) _translateError;
   final _Expressions _expressions;
+  final QueryResultMapper? _aggregates;
+  final _InsertResult? _insertResult;
+
+  /// Whether the method inserts the aggregates of a parameter
+  /// ([StoreQueryMethod.inserts]): it is run with [insert].
+  bool get inserts => _insertResult != null;
+
+  /// Gives the store the aggregates of the method's [arguments] to insert
+  /// (the repository put them through the steps of an insert), and reads
+  /// the rows it answers, those it wrote, as aggregates of the entity.
+  Future<List<Object?>> insert(List<Object?> arguments) async {
+    final aggregates =
+        _aggregates ??
+        (throw StateError('$_where inserts nothing: call it as a query'));
+    return await aggregates.readRows(
+      await _query(arguments),
+      _entity,
+      _store,
+    );
+  }
+
+  /// What the method returns of the aggregates [written]: nothing, them,
+  /// the one of them (null for none), how many, or whether any.
+  Object? inserted(List<Object?> written) =>
+      (_insertResult ?? (throw StateError('$_where inserts nothing'))).resultOf(
+        written,
+        _result.shaper,
+      );
 
   /// Whether the method returns a `Stream` (its [call] returns the stream
   /// itself, not a `Future`).
@@ -441,6 +514,82 @@ final class StoreQuery {
 
   @override
   String toString() => 'StoreQuery($_where)';
+}
+
+// What a method that inserts returns of the aggregates it wrote, by its
+// type.
+enum _InsertResult {
+  // `Future<void>`.
+  nothing,
+
+  // `Future<List<T>>`: those written.
+  aggregates,
+
+  // `Future<T?>`: the one written, null when it was not.
+  one,
+
+  // `Future<int>`: how many were written.
+  count,
+
+  // `Future<bool>`: whether any was written.
+  any;
+
+  // The result of [method] on [entity]; null, with the problem added to
+  // [problems], for a type that is none of them or a method that cannot
+  // insert.
+  static _InsertResult? of(
+    String where,
+    StoreQueryMethod method,
+    PersistentEntity<Object> entity,
+    List<String> problems,
+  ) {
+    final before = problems.length;
+    final annotation = '@${method.annotationName}';
+    final inserts = method.inserts!;
+    if (!method.parameters.contains(inserts)) {
+      problems.add(
+        "$where: $annotation inserts the parameter '$inserts', which is no "
+        'parameter of the method (its parameters: '
+        '${method.parameters.join(', ')})',
+      );
+    }
+    if (method.pageable case final pageable?) {
+      problems.add(
+        "$where: $annotation inserts and takes no Pageable ('$pageable')",
+      );
+    }
+    final element = method.element;
+    final result = switch ((method.shape, element)) {
+      (_, null) => nothing,
+      (QueryShape.list, final type?) when type.type == entity.type =>
+        aggregates,
+      (QueryShape.single, final type?)
+          when type.type == entity.type && type.nullable =>
+        one,
+      (QueryShape.single, final type?) when type.type == int => count,
+      (QueryShape.single, final type?) when type.type == bool => any,
+      _ => null,
+    };
+    if (result == null) {
+      final name = entity.introspection.className;
+      problems.add(
+        '$where: $annotation inserts, and returns Future<void> (nothing), '
+        'Future<List<$name>> (the rows written), Future<$name?> (the row '
+        'written, null when it was not), Future<int> (how many were '
+        'written) or Future<bool> (whether any was)',
+      );
+    }
+    return problems.length > before ? null : result;
+  }
+
+  Object? resultOf(List<Object?> written, ResultShaper shaper) =>
+      switch (this) {
+        nothing => null,
+        aggregates => shaper.list(written),
+        one => written.firstOrNull,
+        count => written.length,
+        any => written.isNotEmpty,
+      };
 }
 
 // The `:#{...}` expressions of a store query, evaluated at each call.
