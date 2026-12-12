@@ -365,6 +365,8 @@ extension _RepositoryEmitter on DataEmitter {
                   'pageable': emission.string(pageable),
                 if (method.scrollPosition case final position?)
                   'scrollPosition': emission.string(position),
+                if (method.limit case final limit?)
+                  'limit': emission.string(limit),
                 if (method.inserts case final inserts?)
                   'inserts': emission.string(inserts),
               },
@@ -448,17 +450,15 @@ extension _RepositoryEmitter on DataEmitter {
         );
   }
 
-  // `this.operations.list(_x, [args], sort: s)`; a page or slice takes its
-  // `Pageable` as the third argument, a window its `ScrollPosition`.
+  // `this.operations.list(_x, [args], sort: s)`; a page takes its
+  // `Pageable` as the third argument, the others by name, with the
+  // `Limit` and a window's `ScrollPosition`.
   Expression _derivedCall(
     DerivedMethodModel method,
     Expression operations,
     Element element,
   ) {
-    final paged =
-        method.operation == DerivedOperation.page ||
-        method.operation == DerivedOperation.slice;
-    final position = method.scrollPosition;
+    final paged = method.operation == DerivedOperation.page;
     final projection = method.projection;
     // A DTO projection: `listAs<Card>(…, projection: const ClassType<Card>())`.
     return operations
@@ -472,15 +472,17 @@ extension _RepositoryEmitter on DataEmitter {
             refer(_staticName(method)),
             _argumentList(method.arguments),
             if (paged) refer(method.pageable!),
-            if (position != null) refer(position),
           ],
           {
             if (projection != null)
               'projection': emission.typeInfo(projection, element).$1,
-            if (method.sort case final sort?) 'sort': refer(sort),
+            if (method.scrollPosition case final position?)
+              'position': refer(position),
             if (!paged)
               if (method.pageable case final pageable?)
                 'pageable': refer(pageable),
+            if (method.sort case final sort?) 'sort': refer(sort),
+            if (method.limit case final limit?) 'limit': refer(limit),
             if (method.lock case final lock?)
               'lock': emission.constant(lock, element),
           },

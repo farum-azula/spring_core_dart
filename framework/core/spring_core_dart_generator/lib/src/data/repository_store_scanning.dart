@@ -328,6 +328,23 @@ extension _RepositoryStoreScanning on DataScanner {
       for (final parameter in member.parameters)
         if (PartTreeParser.isScrollPosition(parameter.type)) parameter,
     ];
+    final limits = [
+      for (final parameter in member.parameters)
+        if (PartTreeParser.isLimit(parameter.type)) parameter.name,
+    ];
+    if (limits.length > 1) {
+      problem(
+        '${limits.length} Limit parameters (${limits.join(', ')}): one says '
+        'how many rows to read; keep one',
+      );
+    }
+    if (limits.isNotEmpty && pageables.isNotEmpty) {
+      problem(
+        "the Limit '${limits.first}' and the Pageable '${pageables.first}' "
+        'both cut the rows, and a Pageable already defines a limit, its page '
+        'size: keep one',
+      );
+    }
     final (shape, element) = _rowsResult(
       valueType,
       problem,
@@ -338,13 +355,14 @@ extension _RepositoryStoreScanning on DataScanner {
           : (shape) =>
                 '@$name returns a $shape without a Pageable parameter: add '
                 'one, or return a List and give the text its window',
-      noScroll: positions.isNotEmpty
+      noScroll: positions.isNotEmpty || pageables.isNotEmpty
           ? null
           : '@$name returns a Window without a ScrollPosition parameter: '
-                'add one (ScrollPosition.keyset() reads the first window), '
-                'or return a List and give the text its window',
+                'add one (ScrollPosition.keyset() reads the first window) or '
+                'a Pageable (the window of a page), or return a List and give '
+                'the text its window',
     );
-    _checkStoreScroll(name, positions, pageables, shape, valueType, problem);
+    _checkStoreScroll(name, positions, shape, valueType, problem);
     // An annotation that inserts takes the aggregates as its one
     // parameter; what they may be is the store's to check.
     final inserted = storeQuery.inserts ? member.parameters : null;
@@ -369,18 +387,17 @@ extension _RepositoryStoreScanning on DataScanner {
       partNames: [for (final part in parts) part.name],
       pageable: pageables.firstOrNull,
       scrollPosition: positions.firstOrNull?.name,
+      limit: limits.firstOrNull,
       inserts: inserted?.single.name,
     );
   }
 
   // Adds to [problem] what is wrong with the ScrollPosition parameters
   // ([positions]) of a method of the store's annotation [name]: more than
-  // one, one beside a Pageable, one that is nullable, one for a result
-  // that is no Window.
+  // one, one that is nullable, one for a result that is no Window.
   void _checkStoreScroll(
     String name,
     List<ProxyParameter> positions,
-    List<String> pageables,
     ResultShape shape,
     DartType valueType,
     void Function(String reason) problem,
@@ -395,14 +412,6 @@ extension _RepositoryStoreScanning on DataScanner {
     final position = positions.firstOrNull;
     if (position == null) {
       return;
-    }
-    if (pageables.isNotEmpty) {
-      problem(
-        "the ScrollPosition '${position.name}' and the Pageable "
-        "'${pageables.first}' both say where the rows start: keep the "
-        'ScrollPosition and return a Window, or keep the Pageable and '
-        'return a Page or a Slice',
-      );
     }
     if (position.type.nullabilitySuffix == NullabilitySuffix.question) {
       problem(
@@ -440,8 +449,9 @@ extension _RepositoryStoreScanning on DataScanner {
     return StoreQueryText(where, text, entity, model, syntax);
   }
 
-  // Adds a problem for each parameter of [member] that is a `Pageable` or
-  // a `Sort`, for a method whose parameters are all arguments ([why]).
+  // Adds a problem for each parameter of [member] that is a `Pageable`, a
+  // `Sort`, a `Limit` or a `ScrollPosition`, for a method whose parameters
+  // are all arguments ([why]).
   void _noWindowParameters(
     ProxyMember member,
     void Function(String reason) problem,
@@ -452,6 +462,8 @@ extension _RepositoryStoreScanning on DataScanner {
           ? 'Pageable'
           : PartTreeParser.isSort(parameter.type)
           ? 'Sort'
+          : PartTreeParser.isLimit(parameter.type)
+          ? 'Limit'
           : PartTreeParser.isScrollPosition(parameter.type)
           ? 'ScrollPosition'
           : null;
@@ -587,6 +599,16 @@ extension _RepositoryStoreScanning on DataScanner {
           "the parameter '${parameter.name}' is a ScrollPosition: a $prefix "
           'method follows every row of its query; scroll with a find that '
           'returns a Window',
+        );
+      }
+      if (PartTreeParser.isLimit(parameter.type)) {
+        problem(
+          watching
+              ? "the parameter '${parameter.name}' is a Limit: a watch method "
+                    'cuts its result with First/Top in its name or a '
+                    'Pageable (PageRequest.of(0, n))'
+              : "the parameter '${parameter.name}' is a Limit: a changes "
+                    'method reports changes, not a result; remove it',
         );
       }
     }

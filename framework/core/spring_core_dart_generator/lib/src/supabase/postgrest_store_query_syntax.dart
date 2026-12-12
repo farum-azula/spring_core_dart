@@ -16,7 +16,8 @@ import 'package:spring_core_dart_generator/src/supabase/postgrest_update_syntax.
 /// names that the migrations lack, and what the method does wrong
 /// ([methodProblems]): the kinds of `count`, `exists`, `delete` and
 /// `@PostgrestUpdate` together, a write without a filter, a result its
-/// kind cannot give, a window beside a `Pageable`, a change of a column
+/// kind cannot give, a window beside a `Pageable`, a `limit` beside a
+/// `Limit` parameter, a window of rows to scroll, a change of a column
 /// the entity lacks, of an entity with `@Version`, a delete of an
 /// aggregate. The starter checks the same when the repository is created.
 ///
@@ -189,10 +190,19 @@ final class _Read extends _Kind {
   @override
   void check(_MethodCheck check, void Function(String) problem) {
     check.noMaxAffected('reads', problem);
-    if (check.method.scrollPosition case final position?) {
+    final pageable = check.method.pageable;
+    if (check.method.limit case final limit?
+        when check.source.keys.contains('limit')) {
+      problem(
+        "${check.at} has limit beside the Limit parameter '$limit', which "
+        'says how many rows to read: remove limit from the text, or the '
+        'Limit',
+      );
+    }
+    if (check.method.scrollPosition case final position?
+        when pageable == null) {
       _checkScroll(check, position, problem);
     }
-    final pageable = check.method.pageable;
     if (pageable == null) {
       return;
     }
@@ -205,8 +215,9 @@ final class _Read extends _Kind {
     }
   }
 
-  // A window: the text's order is the scroll's, its limit the size of a
-  // window; where it starts is the position's.
+  // A window: the text's order is the scroll's, its limit (or the Limit
+  // parameter) the size of a window; where it starts is the position's.
+  // Beside a Pageable, the page gives the order and the size instead.
   void _checkScroll(
     _MethodCheck check,
     String position,
@@ -297,6 +308,12 @@ sealed class _OneAnswer extends _Kind {
         'row the filters match',
       );
     }
+    if (check.method.limit case final limit?) {
+      problem(
+        "${check.at}: $flag takes no Limit ('$limit'): it reads every row "
+        'the filters match',
+      );
+    }
   }
 }
 
@@ -383,6 +400,12 @@ sealed class _Write extends _Kind {
       problem(
         "$at: a write takes no Pageable ('$pageable'): it changes every row "
         'its filters match (maxAffected bounds how many)',
+      );
+    }
+    if (check.method.limit case final limit?) {
+      problem(
+        "$at: a write takes no Limit ('$limit'): it changes every row its "
+        'filters match (maxAffected bounds how many)',
       );
     }
     if (!check.returnsNothing &&

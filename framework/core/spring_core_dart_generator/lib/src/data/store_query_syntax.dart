@@ -79,12 +79,17 @@ final class StoreQueryMethodSource {
     required this.entity,
     required this.customNaming,
     this.scrollPosition,
+    this.limit,
     this.inserts,
   });
 
   /// The parameter that is a `ScrollPosition`, where the `Window` the
   /// method returns starts; null for none.
   final String? scrollPosition;
+
+  /// The parameter that is a `Limit`, the most rows the text reads; null
+  /// for none.
+  final String? limit;
 
   /// The parameter whose aggregates the method inserts (its annotation is
   /// marked `@QueryAnnotation(inserts: true)`); null for a query of rows.

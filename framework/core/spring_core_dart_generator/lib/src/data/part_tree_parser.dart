@@ -25,6 +25,7 @@ const _scrollPosition = TypeChecker.fromUrl(
 const _offsetScrollPosition = TypeChecker.fromUrl(
   '$_repositoryUrl/scroll.dart#OffsetScrollPosition',
 );
+const _limit = TypeChecker.fromUrl('$_repositoryUrl/limit.dart#Limit');
 
 /// A property the data layer stores for an entity: a field of the class
 /// that is not `@Transient`.
@@ -205,11 +206,18 @@ final class PartTreeParser {
   static bool isOffsetScrollPosition(DartType type) =>
       _offsetScrollPosition.isExactlyType(type);
 
+  /// Whether a parameter of [type] is a `Limit`, the most results a
+  /// query reads.
+  static bool isLimit(DartType type) => _limit.isExactlyType(type);
+
   /// Whether a parameter of [type] is one of the parameters a query
   /// method takes besides the arguments of its conditions: a `Pageable`,
-  /// a `Sort` or a `ScrollPosition`.
+  /// a `Sort`, a `Limit` or a `ScrollPosition`.
   static bool isSpecial(DartType type) =>
-      isPageable(type) || isSort(type) || isScrollPosition(type);
+      isPageable(type) ||
+      isSort(type) ||
+      isLimit(type) ||
+      isScrollPosition(type);
 
   /// The shape a result of [type] has: the type inside the `Future` of a
   /// find method, or the `Stream` itself.
@@ -225,10 +233,13 @@ final class PartTreeParser {
   ///
   /// Parameters:
   ///
-  /// * `Sort` and `Pageable` parameters, anywhere, are special: at most one
-  ///   of them, only for a find method (not count, exists, delete), and not
-  ///   both (put the sort in the `Pageable`). A `Pageable` is allowed with
-  ///   `First`/`Top`.
+  /// * `Sort`, `Pageable`, `Limit` and `ScrollPosition` parameters,
+  ///   anywhere, are special, as Spring Data's `Parameters` has them: at
+  ///   most one of each, only for a find method (not count, exists,
+  ///   delete); never a `Pageable` beside a `Sort` (put the sort in the
+  ///   `Pageable`) or a `Limit` (a `Pageable` has its size). A `Pageable`
+  ///   is allowed with `First`/`Top`, a `Limit` is not (Spring Data's
+  ///   reference: they may not be mixed).
   /// * The other parameters, in declaration order, are consumed by the
   ///   parts in order, `argumentCount` each; their number must match
   ///   exactly. Named parameters are taken in declaration order too.
@@ -249,12 +260,15 @@ final class PartTreeParser {
   /// * find: `Entity` (nullable: at most one result, null for none;
   ///   non-nullable: exactly one, the store throws when there is none),
   ///   `List`, `Set`, `Iterable` or `Stream` of the entity, or `Page` /
-  ///   `Slice` of it, which need a `Pageable` parameter. `Stream` is not
+  ///   `Slice` of it: a `Page` needs a `Pageable` parameter, a `Slice` a
+  ///   `Pageable` or a `Limit` (its first slice). `Stream` is not
   ///   wrapped in a `Future`. In place of the entity, a class of the
   ///   application ([isProjection]): a DTO projection, whose properties
   ///   the caller checks against the entity's;
-  /// * a `Window` of the entity (or of a projection) exactly when the
-  ///   method takes a `ScrollPosition`, never beside a `Pageable`, in an
+  /// * a `Window` of the entity (or of a projection) when the method
+  ///   takes a `ScrollPosition` or a `Pageable` (the window at the page's
+  ///   offset, as Spring Data reads it), and only then for a
+  ///   `ScrollPosition`; with a `ScrollPosition` and no `Pageable`, in an
   ///   order (the name's `OrderBy` or a `Sort` parameter) whose keys are
   ///   never null unless the parameter is an `OffsetScrollPosition`.
   void validate(
@@ -269,6 +283,7 @@ final class PartTreeParser {
     QueryParameter? pageable;
     QueryParameter? sort;
     QueryParameter? position;
+    QueryParameter? limit;
     final queryParameters = <QueryParameter>[];
     for (final parameter in parameters) {
       if (isPageable(parameter.type)) {
@@ -289,6 +304,14 @@ final class PartTreeParser {
           );
         }
         position = parameter;
+      } else if (isLimit(parameter.type)) {
+        if (limit != null) {
+          throw QueryProblem(
+            'it has more than one Limit parameter: one says how many '
+            'results to read; keep one',
+          );
+        }
+        limit = parameter;
       } else {
         queryParameters.add(parameter);
       }
@@ -299,18 +322,30 @@ final class PartTreeParser {
         'instead',
       );
     }
-    if (position != null && pageable != null) {
+    if (limit != null && pageable != null) {
       throw QueryProblem(
-        "the ScrollPosition '${position.name}' and the Pageable "
-        "'${pageable.name}' both say where the rows start: keep the "
-        'ScrollPosition and return a Window, or keep the Pageable and '
-        'return a Page or a Slice',
+        "it has a Pageable ('${pageable.name}') and a Limit "
+        "('${limit.name}'), and a Pageable already defines a limit, its "
+        'page size: keep one',
+      );
+    }
+    if (limit != null && tree.subject.maxResults != null) {
+      throw QueryProblem(
+        'the name limits the results with First/Top, and the method takes '
+        "a Limit ('${limit.name}'): they may not be mixed; drop First/Top "
+        'from the name, or the Limit',
       );
     }
     if ((pageable ?? sort) != null && kind != SubjectKind.find) {
       throw QueryProblem(
         'a Sort or Pageable parameter is only allowed on a find method, '
         'not on ${kind.name}',
+      );
+    }
+    if (limit != null && kind != SubjectKind.find) {
+      throw QueryProblem(
+        "a Limit ('${limit.name}') cuts the results of a find method, and "
+        '${kind.name} reads every row its conditions match: remove it',
       );
     }
     if (position != null && kind != SubjectKind.find) {
@@ -324,7 +359,7 @@ final class PartTreeParser {
     if (queryParameters.length != tree.parameterCount) {
       throw QueryProblem(
         'the name needs ${tree.parameterCount} parameter(s) besides Sort, '
-        'Pageable and ScrollPosition, but the method declares '
+        'Pageable, Limit and ScrollPosition, but the method declares '
         '${queryParameters.length}',
       );
     }
@@ -349,29 +384,34 @@ final class PartTreeParser {
         returnType,
         isFuture: isFuture,
         hasPageable: pageable != null,
+        hasLimit: limit != null,
       );
       if (kind == SubjectKind.find) {
-        _validateScroll(tree, entity, returnType, position, sort);
+        _validateScroll(tree, entity, returnType, position, sort, pageable);
       }
     }
   }
 
-  // A find returns a Window exactly when it takes a ScrollPosition, in an
-  // order the build knows of (the name's OrderBy, or a Sort parameter),
-  // whose keys are never null when the position may be a keyset one.
+  // A find returns a Window when it takes a ScrollPosition or a Pageable
+  // (whose offset is where the window starts), and takes a ScrollPosition
+  // only then; scrolled from a ScrollPosition, in an order the build knows
+  // of (the name's OrderBy, a Sort parameter, or the Pageable's at run
+  // time), whose keys are never null when the position may be a keyset
+  // one.
   void _validateScroll(
     PartTreeModel tree,
     QueryEntity entity,
     DartType returnType,
     QueryParameter? position,
     QueryParameter? sort,
+    QueryParameter? pageable,
   ) {
     final window = wrapped(returnType)?.$1 == ResultShape.window;
-    if (window && position == null) {
+    if (window && position == null && pageable == null) {
       throw QueryProblem(
         'a method returning a Window needs a ScrollPosition parameter, '
         'where the window starts (ScrollPosition.keyset() reads the first '
-        'one); to page by number return a Page or a Slice with a Pageable',
+        'one), or a Pageable, whose page it reads',
       );
     }
     if (position == null) {
@@ -391,7 +431,7 @@ final class PartTreeParser {
         'reads the first window',
       );
     }
-    if (tree.sort.isEmpty && sort == null) {
+    if (tree.sort.isEmpty && sort == null && pageable == null) {
       throw QueryProblem(
         'a Window needs an order: a keyset position continues after the '
         'sort keys of the last row, and an offset one needs the same order '
@@ -499,6 +539,7 @@ final class PartTreeParser {
     DartType returnType, {
     required bool isFuture,
     required bool hasPageable,
+    required bool hasLimit,
   }) {
     final entityName = entity.name;
     switch (tree.subject.kind) {
@@ -542,9 +583,15 @@ final class PartTreeParser {
               'a Stream is already asynchronous: return '
               'Stream<${_show(element.$2)}>, not a Future of it',
             );
-          case ResultShape.page || ResultShape.slice when !hasPageable:
+          case ResultShape.page when !hasPageable:
             throw QueryProblem(
-              'a method returning Page or Slice needs a Pageable parameter',
+              'a method returning Page needs a Pageable parameter, the page '
+              'to read and count',
+            );
+          case ResultShape.slice when !hasPageable && !hasLimit:
+            throw QueryProblem(
+              'a method returning Slice needs a Pageable parameter, or a '
+              'Limit for its first slice',
             );
           case ResultShape.list ||
               ResultShape.set ||

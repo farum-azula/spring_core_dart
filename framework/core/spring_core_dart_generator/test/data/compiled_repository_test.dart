@@ -703,7 +703,7 @@ Future<List<Book>> findByTitleAndYear(String title, int year) =>
           'Future<Page<Book>> findByYearAfter(int year, Pageable page)',
         ),
         (
-          'slice(_findByInStockIsTrue, const [], page)',
+          'slice(_findByInStockIsTrue, const [], pageable: page)',
           'Future<Slice<Book>> findByInStockIsTrue(Pageable page)',
         ),
         (
@@ -1423,12 +1423,14 @@ abstract interface class AuthorRepository
       (
         'Future<List<Book>> getByTitle();',
         'BookRepository.getByTitle: the name needs 1 parameter(s) besides '
-            'Sort, Pageable and ScrollPosition, but the method declares 0',
+            'Sort, Pageable, Limit and ScrollPosition, but the method '
+            'declares 0',
       ),
       (
         'Future<List<Book>> readByTitle(String a, String b);',
         'BookRepository.readByTitle: the name needs 1 parameter(s) besides '
-            'Sort, Pageable and ScrollPosition, but the method declares 2',
+            'Sort, Pageable, Limit and ScrollPosition, but the method '
+            'declares 2',
       ),
       (
         'Future<List<Book>> findByYearBetween(int a);',
@@ -1496,8 +1498,8 @@ abstract interface class AuthorRepository
       (
         'Future<List<Book>> findByTitleAndOrigin(String t, Pageable p);',
         'BookRepository.findByTitleAndOrigin: the name needs 2 parameter(s) '
-            'besides Sort, Pageable and ScrollPosition, but the method '
-            'declares 1',
+            'besides Sort, Pageable, Limit and ScrollPosition, but the '
+            'method declares 1',
       ),
       (
         'Future<List<Book>> findByAndroid(String t, Sort s, Pageable p);',
@@ -1552,13 +1554,13 @@ abstract interface class AuthorRepository
       ),
       (
         'Future<Page<Book>> findByOrigin(String o);',
-        'BookRepository.findByOrigin: a method returning Page or Slice needs '
-            'a Pageable parameter',
+        'BookRepository.findByOrigin: a method returning Page needs a '
+            'Pageable parameter, the page to read and count',
       ),
       (
         'Future<Slice<Book>> findByAndroidLike(String o);',
-        'BookRepository.findByAndroidLike: a method returning Page or Slice '
-            'needs a Pageable parameter',
+        'BookRepository.findByAndroidLike: a method returning Slice needs a '
+            'Pageable parameter, or a Limit for its first slice',
       ),
       (
         'Future<Stream<Book>> findByIsbnLike(String o);',
@@ -1736,7 +1738,8 @@ abstract interface class AuthorRepository
       (
         'Stream<RowChange<Book>> changesByYear(int a, int b);',
         'BookRepository.changesByYear: the name needs 1 parameter(s) besides '
-            'Sort, Pageable and ScrollPosition, but the method declares 2',
+            'Sort, Pageable, Limit and ScrollPosition, but the method '
+            'declares 2',
       ),
       // What the generated class cannot implement.
       (
@@ -3478,8 +3481,8 @@ abstract interface class Shelf implements DataRepository<Book, int> {
         "import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';\n"
         "import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';\n";
 
-    test('a derived find is a call of window, the position its third '
-        'argument; a projection is windowAs, its keys read by the '
+    test('a derived find is a call of window, the position given by '
+        'name; a projection is windowAs, its keys read by the '
         'starter', () async {
       final output = _normalize(
         await _generate(
@@ -3507,28 +3510,30 @@ abstract interface class Shelf implements DataRepository<Book, int> {
         output,
         _has(
           'this.operations.window('
-          '_findFirst10ByYearGreaterThanOrderByYearDesc, [year], position)',
+          '_findFirst10ByYearGreaterThanOrderByYearDesc, [year], '
+          'position: position)',
         ),
       );
       expect(
         output,
         _has(
-          'this.operations.window(_findByOrigin, [origin], position, '
-          'sort: sort)',
+          'this.operations.window(_findByOrigin, [origin], '
+          'position: position, sort: sort)',
         ),
       );
       expect(
         output,
         _has(
           'this.operations.windowAs<BookCard>(_findTop5ByInStockOrderByYear, '
-          '[inStock], position, projection: const ClassType<BookCard>())',
+          '[inStock], projection: const ClassType<BookCard>(), '
+          'position: position)',
         ),
       );
       expect(
         output,
         _has(
           'this.operations.window(_findFirst3ByOrderByPublished, const [], '
-          'position)',
+          'position: position)',
         ),
       );
     });
@@ -3568,8 +3573,8 @@ abstract interface class Catalog implements DataRepository<Book, int> {
         'Future<Window<Book>> findFirst10ByOrderByYear();',
         'BookRepository.findFirst10ByOrderByYear: a method returning a '
             'Window needs a ScrollPosition parameter, where the window '
-            'starts (ScrollPosition.keyset() reads the first one); to page '
-            'by number return a Page or a Slice with a Pageable',
+            'starts (ScrollPosition.keyset() reads the first one), or a '
+            'Pageable, whose page it reads',
       ),
       (
         'Future<List<Book>> findByYearOrderById(int y, ScrollPosition p);',
@@ -3594,14 +3599,6 @@ abstract interface class Catalog implements DataRepository<Book, int> {
             "'published' is DateTime?: a null has no place to continue "
             'after. Order by a property that cannot be null, or take an '
             "OffsetScrollPosition ('p')",
-      ),
-      (
-        'Future<Window<Book>> findByIsbnOrderById(\n'
-            '    String i, ScrollPosition p, Pageable page);',
-        "BookRepository.findByIsbnOrderById: the ScrollPosition 'p' and the "
-            "Pageable 'page' both say where the rows start: keep the "
-            'ScrollPosition and return a Window, or keep the Pageable and '
-            'return a Page or a Slice',
       ),
       (
         'Future<Window<Book>> findByTitleOrderById(\n'
@@ -3694,9 +3691,10 @@ abstract interface class Catalog implements DataRepository<Book, int> {
       expect(output, contains('findFirst3ByOrderByNotes'));
     });
 
-    test('a store query: a Window without a position, a position beside a '
-        'Pageable or for a List, nullable, an offset in the text, no order, '
-        'a nullable order column, a count, all in one report', () async {
+    test('a store query: a Window without a position, a Pageable window '
+        'with an order in the text, a position for a List, nullable, an '
+        'offset in the text, no order, a nullable order column, a count, all '
+        'in one report', () async {
       final message = await _errors(header: supabase, '''
 @UseStore('supabase')
 abstract interface class Catalog implements DataRepository<Book, int> {
@@ -3734,12 +3732,15 @@ abstract interface class Catalog implements DataRepository<Book, int> {
       has(
         'Catalog.unplaced: @PostgrestQuery returns a Window without a '
         'ScrollPosition parameter: add one (ScrollPosition.keyset() reads '
-        'the first window), or return a List and give the text its window',
+        'the first window) or a Pageable (the window of a page), or return '
+        'a List and give the text its window',
       );
       has(
-        "Catalog.paged: the ScrollPosition 'p' and the Pageable 'page' both "
-        'say where the rows start',
+        'Catalog.paged: @PostgrestQuery has order beside the Pageable '
+        "parameter 'page', which gives the order and the window: remove "
+        'order from the text, or the Pageable',
       );
+      expect(message, isNot(contains('both say where the rows start')));
       has(
         "Catalog.listed: the ScrollPosition parameter 'p' says where a Window "
         'starts, and @PostgrestQuery returns List<Book>: return a Window '
@@ -3791,6 +3792,278 @@ abstract interface class Catalog implements DataRepository<Book, int> {
           'continue after as arguments',
         ),
       );
+    });
+  });
+
+  group('a Limit, and a Window by a Pageable, as Spring Data has them', () {
+    const supabase =
+        "import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';\n"
+        "import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart';\n";
+
+    test('a Limit is the limit of the call, beside a Sort; a Window by a '
+        'Pageable is read at its page, beside a ScrollPosition at the '
+        'position', () async {
+      final output = _normalize(
+        await _generate(
+          _bookRepository('''
+  Future<List<Book>> findByYear(int year, Limit limit);
+  Future<List<Book>> findByOrigin(String origin, Sort sort, Limit limit);
+  Future<Slice<Book>> findByAndroid(String android, Limit limit);
+  Future<Book?> findOneByIsbn(String isbn, Limit limit);
+  Stream<BookCard> streamByYear(int year, Limit? limit);
+  Future<Window<Book>> findByInStock(bool inStock, Pageable page);
+  Future<Window<BookCard>> findByTitle(String title, Pageable page);
+  Future<Window<Book>> findTop5ByOrderByYear(Pageable page);
+  Future<Window<Book>> findByAddressOrderById(
+    String address,
+    ScrollPosition position,
+    Pageable page,
+  );
+  Future<Window<Book>> findByYearOrderByYearDesc(
+    int year,
+    ScrollPosition position,
+    Limit? limit,
+  );
+'''),
+        ),
+      );
+      void emits(String call) => expect(output, _has(call), reason: call);
+      emits('this.operations.list(_findByYear, [year], limit: limit)');
+      emits(
+        'this.operations.list(_findByOrigin, [origin], sort: sort, '
+        'limit: limit)',
+      );
+      emits('this.operations.slice(_findByAndroid, [android], limit: limit)');
+      emits('this.operations.one(_findOneByIsbn, [isbn], limit: limit)');
+      emits(
+        'this.operations.streamAs<BookCard>(_streamByYear, [year], '
+        'projection: const ClassType<BookCard>(), limit: limit)',
+      );
+      emits(
+        'this.operations.window(_findByInStock, [inStock], pageable: page)',
+      );
+      emits(
+        'this.operations.windowAs<BookCard>(_findByTitle, [title], '
+        'projection: const ClassType<BookCard>(), pageable: page)',
+      );
+      emits(
+        'this.operations.window(_findTop5ByOrderByYear, const [], '
+        'pageable: page)',
+      );
+      emits(
+        'this.operations.window(_findByAddressOrderById, [address], '
+        'position: position, pageable: page)',
+      );
+      emits(
+        'this.operations.window(_findByYearOrderByYearDesc, [year], '
+        'position: position, limit: limit)',
+      );
+    });
+
+    test('a @PostgrestQuery passes its Limit and its Pageable by name, and '
+        'the text leaves them out', () async {
+      final output = _normalize(
+        await _generate(header: supabase, '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @PostgrestQuery('origin=eq.:origin&order=year.desc')
+  Future<List<Book>> latest(String origin, Limit limit);
+
+  @PostgrestQuery('origin=eq.:origin')
+  Future<Window<Book>> paged(String origin, Pageable page);
+
+  @PostgrestQuery('order=year.desc')
+  Future<Window<Book>> sized(ScrollPosition position, Limit limit);
+}
+'''),
+      );
+      expect(
+        output,
+        _has(
+          "parameters: [r'origin', r'limit'], element: ClassType<Book>(), "
+          "limit: r'limit'",
+        ),
+      );
+      expect(
+        output,
+        _has(
+          "parameters: [r'origin', r'page'], shape: QueryShape.window, "
+          "element: ClassType<Book>(), pageable: r'page'",
+        ),
+      );
+      expect(
+        output,
+        _has(
+          "parameters: [r'position', r'limit'], shape: QueryShape.window, "
+          "element: ClassType<Book>(), scrollPosition: r'position', "
+          "limit: r'limit'",
+        ),
+      );
+    });
+
+    // Every misuse of a Limit and of a Window by a Pageable in a derived
+    // find, a @Query, a @Procedure and a watch method, a line each in the
+    // one report of `BookRepository`.
+    final problems = <(String, String)>[
+      (
+        'Future<List<Book>> findByYear(int y, Limit l, Limit m);',
+        'BookRepository.findByYear: it has more than one Limit parameter: '
+            'one says how many results to read; keep one',
+      ),
+      (
+        'Future<List<Book>> findByTitle(String t, Pageable p, Limit l);',
+        "BookRepository.findByTitle: it has a Pageable ('p') and a Limit "
+            "('l'), and a Pageable already defines a limit, its page size: "
+            'keep one',
+      ),
+      (
+        'Future<List<Book>> findTop3ByOrigin(String o, Limit l);',
+        'BookRepository.findTop3ByOrigin: the name limits the results with '
+            "First/Top, and the method takes a Limit ('l'): they may not be "
+            'mixed; drop First/Top from the name, or the Limit',
+      ),
+      (
+        'Future<int> countByIsbn(String i, Limit l);',
+        "BookRepository.countByIsbn: a Limit ('l') cuts the results of a "
+            'find method, and count reads every row its conditions match: '
+            'remove it',
+      ),
+      (
+        'Future<bool> existsByIsbn(String i, Limit l);',
+        "BookRepository.existsByIsbn: a Limit ('l') cuts the results of a "
+            'find method, and exists reads every row its conditions match: '
+            'remove it',
+      ),
+      (
+        'Future<void> deleteByIsbn(String i, Limit l);',
+        "BookRepository.deleteByIsbn: a Limit ('l') cuts the results of a "
+            'find method, and delete reads every row its conditions match: '
+            'remove it',
+      ),
+      (
+        'Future<Page<Book>> findByAndroid(String a, Limit l);',
+        'BookRepository.findByAndroid: a method returning Page needs a '
+            'Pageable parameter, the page to read and count',
+      ),
+      (
+        'Future<Slice<Book>> findByAddress(String a, Sort s);',
+        'BookRepository.findByAddress: a method returning Slice needs a '
+            'Pageable parameter, or a Limit for its first slice',
+      ),
+      (
+        'Future<Window<Book>> findByNotes(String n);',
+        'BookRepository.findByNotes: a method returning a Window needs a '
+            'ScrollPosition parameter, where the window starts '
+            '(ScrollPosition.keyset() reads the first one), or a Pageable, '
+            'whose page it reads',
+      ),
+      (
+        'Future<Window<Book>> findByURL(String u, Pageable? p);',
+        "BookRepository.findByURL: the Pageable parameter 'p' says where the "
+            'Window starts and must not be nullable: PageRequest.of(0, 20) '
+            'reads the first window',
+      ),
+      (
+        "@Query('select * from books where year > :y')\n"
+            '  Future<List<Book>> recent(int y, Limit l);',
+        "BookRepository.recent: the parameter 'l' is a Limit, and a @Query "
+            'is not limited by one (as in Spring Data JDBC): write limit '
+            ':max in the SQL with an int parameter, or use a derived query '
+            '(findByAuthorOrderByCreatedAtDesc(String author, Limit limit))',
+      ),
+      (
+        "@Procedure('recent_books')\n"
+            '  Future<List<Book>> recentBooks(Limit l);',
+        "BookRepository.recentBooks: the parameter 'l' is a Limit: every "
+            'parameter of a @Procedure method is an argument of the '
+            'function; give the function a limit, an offset or an order as '
+            'arguments of its own',
+      ),
+      (
+        'Stream<List<Book>> watchByYear(int y, Limit l);',
+        "BookRepository.watchByYear: the parameter 'l' is a Limit: a watch "
+            'method cuts its result with First/Top in its name or a Pageable '
+            '(PageRequest.of(0, n))',
+      ),
+      (
+        'Stream<RowChange<Book>> changesByIsbn(String i, Limit l);',
+        "BookRepository.changesByIsbn: the parameter 'l' is a Limit: a "
+            'changes method reports changes, not a result; remove it',
+      ),
+    ];
+
+    late String message;
+
+    setUpAll(() async {
+      message = await _errors(
+        _bookRepository(
+          [for (final (source, _) in problems) source].join('\n'),
+        ),
+      );
+    });
+
+    test('several misuses are one report, a line each', () {
+      expect(message, contains('Invalid repository BookRepository:\n  - '));
+      expect('Invalid repository'.allMatches(message), hasLength(1));
+    });
+
+    for (final (source, line) in problems) {
+      test(source, () {
+        expect(message, contains('\n  - $line'));
+      });
+    }
+
+    test('a store query: a limit beside the Limit, a Limit beside a '
+        'Pageable, two of them, on a count and on a write, all in one '
+        'report', () async {
+      final message = await _errors(header: supabase, '''
+@UseStore('supabase')
+abstract interface class Catalog implements DataRepository<Book, int> {
+  @PostgrestQuery('order=year.desc&limit=10')
+  Future<List<Book>> both(Limit l);
+
+  @PostgrestQuery('year=gt.2000')
+  Future<List<Book>> paged(Limit l, Pageable p);
+
+  @PostgrestQuery('year=gt.2000')
+  Future<List<Book>> twice(Limit a, Limit b);
+
+  @PostgrestQuery('year=gt.2000', count: true)
+  Future<int> counted(Limit l);
+
+  @PostgrestQuery('id=eq.:id', delete: true)
+  Future<void> removed(int id, Limit l);
+
+  @PostgrestQuery('year=gt.2000')
+  Future<List<Book>> fine(Limit l);
+}
+''');
+      expect('Invalid repository'.allMatches(message), hasLength(1));
+      void has(String line) =>
+          expect(message, contains('\n  - $line'), reason: line);
+      has(
+        'Catalog.both: @PostgrestQuery has limit beside the Limit parameter '
+        "'l', which says how many rows to read: remove limit from the text, "
+        'or the Limit',
+      );
+      has(
+        "Catalog.paged: the Limit 'l' and the Pageable 'p' both cut the "
+        'rows, and a Pageable already defines a limit, its page size: keep '
+        'one',
+      );
+      has(
+        'Catalog.twice: 2 Limit parameters (a, b): one says how many rows '
+        'to read; keep one',
+      );
+      has(
+        "Catalog.counted: @PostgrestQuery: count: true takes no Limit ('l'): "
+        'it reads every row the filters match',
+      );
+      has(
+        "Catalog.removed: @PostgrestQuery: a write takes no Limit ('l'): it "
+        'changes every row its filters match (maxAffected bounds how many)',
+      );
+      expect(message, isNot(contains('Catalog.fine')));
     });
   });
 }

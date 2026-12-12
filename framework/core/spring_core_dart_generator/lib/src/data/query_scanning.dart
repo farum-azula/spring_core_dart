@@ -126,6 +126,13 @@ extension _QueryScanning on DataScanner {
           'Window (findFirst20ByOrderByCreatedAtDesc(ScrollPosition '
           'position)), or page the @Query with a Pageable',
         );
+      } else if (PartTreeParser.isLimit(parameter.type)) {
+        problem(
+          "the parameter '${parameter.name}' is a Limit, and a @Query is not "
+          'limited by one (as in Spring Data JDBC): write limit :max in the '
+          'SQL with an int parameter, or use a derived query '
+          '(findByAuthorOrderByCreatedAtDesc(String author, Limit limit))',
+        );
       } else {
         names.add(parameter.name);
       }
@@ -449,6 +456,7 @@ extension _QueryScanning on DataScanner {
         ],
         pageable: model.pageable,
         scrollPosition: model.scrollPosition,
+        limit: model.limit,
         inserts: model.inserts,
         entity: _queryEntity(entityElement),
         customNaming: module.beans.any(

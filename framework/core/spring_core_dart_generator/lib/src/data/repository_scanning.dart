@@ -616,6 +616,9 @@ extension _RepositoryScanning on DataScanner {
     final position = parameters
         .where((p) => PartTreeParser.isScrollPosition(p.type))
         .firstOrNull;
+    final limit = parameters
+        .where((p) => PartTreeParser.isLimit(p.type))
+        .firstOrNull;
     final operation = switch (kind) {
       SubjectKind.count => DerivedOperation.countBy,
       SubjectKind.exists => DerivedOperation.existsBy,
@@ -652,6 +655,16 @@ extension _RepositoryScanning on DataScanner {
         );
         return null;
       }
+      if (shape == ResultShape.window &&
+          position == null &&
+          pageable.type.nullabilitySuffix == NullabilitySuffix.question) {
+        problems.add(
+          "$where: the Pageable parameter '${pageable.name}' says where the "
+          'Window starts and must not be nullable: PageRequest.of(0, 20) '
+          'reads the first window',
+        );
+        return null;
+      }
     }
     // A class of the application in place of the entity: a DTO projection.
     InterfaceType? projection;
@@ -677,6 +690,7 @@ extension _RepositoryScanning on DataScanner {
       sort: sort?.name,
       pageable: pageable?.name,
       scrollPosition: position?.name,
+      limit: limit?.name,
       lock: lock,
       projection: projection,
     );

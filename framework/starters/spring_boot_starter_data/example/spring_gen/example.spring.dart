@@ -405,7 +405,7 @@ class _$BookRepositoryImpl extends _i6.SimpleRepository<_i2.Book, int>
 
   @override
   _i3.Future<_i9.Slice<_i2.Book>> findByInStockIsTrue(_i9.Pageable pageable) =>
-      this.operations.slice(_findByInStockIsTrue, const [], pageable);
+      this.operations.slice(_findByInStockIsTrue, const [], pageable: pageable);
 
   @override
   _i3.Future<List<_i2.Book>> findByInStockEquals(

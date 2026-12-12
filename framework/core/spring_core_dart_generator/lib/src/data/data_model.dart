@@ -585,6 +585,7 @@ class StoreQueryMethodModel extends RepositoryMethodModel {
     this.partNames = const [],
     this.pageable,
     this.scrollPosition,
+    this.limit,
     this.inserts,
   });
 
@@ -609,6 +610,10 @@ class StoreQueryMethodModel extends RepositoryMethodModel {
   /// The name of the parameter that is a `ScrollPosition`, where the
   /// `Window` the method returns starts; null for none.
   final String? scrollPosition;
+
+  /// The name of the parameter that is a `Limit`, the most rows the text
+  /// reads; null for none.
+  final String? limit;
 
   /// The name of the store that runs it (`@QueryAnnotation`'s).
   final String store;
@@ -661,7 +666,8 @@ enum DerivedOperation {
   /// A window of the results.
   slice,
 
-  /// The window of the results after a `ScrollPosition` (`window`).
+  /// The window of the results after a `ScrollPosition`, or at the
+  /// offset of a `Pageable` (`window`).
   window,
 
   /// The number of results (`countBy`).
@@ -706,6 +712,7 @@ class DerivedMethodModel extends RepositoryMethodModel {
     this.sort,
     this.pageable,
     this.scrollPosition,
+    this.limit,
     this.lock,
     this.projection,
   });
@@ -726,8 +733,11 @@ class DerivedMethodModel extends RepositoryMethodModel {
   final String? pageable;
 
   /// The name of the `ScrollPosition` parameter of a find that returns a
-  /// `Window`, if any: the third argument of `window` (`windowAs`).
+  /// `Window`, if any: the `position` of `window` (`windowAs`).
   final String? scrollPosition;
+
+  /// The name of the `Limit` parameter, if any: the `limit` of the call.
+  final String? limit;
 
   /// The `@Lock` annotation, if any.
   final DartObject? lock;
