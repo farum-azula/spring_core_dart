@@ -119,9 +119,10 @@ import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 /// match. [maxAffected] bounds a write instead: when more rows match, the
 /// request fails and nothing is changed.
 ///
-/// What the REST API cannot do in one request stays out of reach: a write
-/// of an aggregate (an entity with a `@MappedCollection`, whose root and
-/// children change together, in a transaction), an expression in a change
+/// What the REST API cannot do in one request stays out of reach: a delete
+/// of an aggregate root, or a change of its `@MappedCollection` (the root
+/// and its children change together, in a transaction; a change of the
+/// root's own columns is one request and builds), an expression in a change
 /// (`count = count + 1`), several statements in one transaction. Those go
 /// into a database function called with `@Procedure`, or the SQL path
 /// (`spring.supabase.db.url`).
@@ -215,8 +216,10 @@ class PostgrestQuery {
 /// it does not have fails the build, with the closest one. It refuses the
 /// change of an entity with `@Version` (the body cannot say
 /// `version = version + 1`, so the optimistic lock would be bypassed: use
-/// `save`, or a database function with `@Procedure`) and of an aggregate
-/// root (an entity with a `@MappedCollection`). What comes back follows
+/// `save`, or a database function with `@Procedure`) and of the
+/// `@MappedCollection` property of an aggregate root (its children are rows
+/// of another table); the root's own columns change as any others. What
+/// comes back follows
 /// the method's type, as for any write of a [PostgrestQuery].
 ///
 /// Spring (Java): `org.springframework.data.mongodb.repository.Update`.
