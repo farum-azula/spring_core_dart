@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - **Added:** `ScreenRoutesBuilder.screen(expressions:)` and `ScreenRouteDefinition.expressions`/`compiledExpression`: the compiled SpEL of a screen's annotations, which the build writes for `@PreAuthorize` on a screen (spring_core_dart_generator); `RouteAuthorizationRequirement.compiled` carries a guard's compiled form.

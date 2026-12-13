@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - **Added:** the build compiles the `#{...}` key of a `@RateLimiter` on a controller's handler or class, as it compiles the SpEL of proxied methods: each expression (each `#{...}` part of a template key such as `"#{path}:#{headers['X-Tenant']}"`) goes into the handler's `IntrospectedMethod.expressions`, and `RateLimiterInterceptor` gives the rule its `compiledKey` (`RequestRateLimiter.compiledKey(key, find)`, `ExpressionRateLimitKeyResolver.compiledKey`). The run time interprets the key when the compiled form throws, gives a `Future`, or (in a template) a part gives a value that is no `String`, `int` or `bool`; the interpreter's answer is final, so a compiled and an interpreted key count alike. A misspelled name (`#{adress}`) is a build error with a suggestion, every key's in the one report; the handler's arguments are no variables of the key. What is read on `request` stays interpreted (the interpreter reads its `method` as text and its `headers` as a map), as do the names of the application's `EvaluationContextExtension` beans; the request's names win over an extension's (`principal` is the request's), as at run time, and are no build error. The generator reads the scope from `rateLimitKeyExpressions`, a `SpelAttribute` of this package; `spring.expression.compiler.mode: off` (spring_core_dart_generator) leaves every key interpreted.

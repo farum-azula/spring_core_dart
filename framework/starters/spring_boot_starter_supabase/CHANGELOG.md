@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.1
 
 - `Limit` and a `Window` by a `Pageable` over the REST API (the data starter's rules): a derived find's `Limit` is `limit=`, and the size of a window (`limit=` one row more); a `@PostgrestQuery`'s `Limit` parameter is appended to its filters as `limit=` (nothing for `Limit.unlimited()` or null; a negative one is refused before any request), and the scroll of a window takes it as its size. A window by a `Pageable` asks for the page's `order=` (after a derived find's `OrderBy`), `offset=` and `limit=` one row more; a `@PostgrestQuery` window by a `Pageable` takes the page's order, so its text needs no `order=`. The build, and the store when the repository is created, refuse a `limit` in the text beside a `Limit` parameter, and a `Limit` on a `count` or `exists` method or a write.
 - Tests: the requests of a `Limit` and of a window by a `Pageable` with the fake transport, `springBootTest(...)` and a `@SpringBootTest` class; against the local stack, a window by a `Pageable` read page after page to the end is the table in its order, and a `Limit` cuts a list, a `@PostgrestQuery` and the windows of a keyset scroll.

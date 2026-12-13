@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.1
 
 - An offset window is read in its query's order with the id last (added when the order lacks it, ascending), as a keyset one: rows that tie on every key keep one order from window to window, so no offset window repeats or skips one of them, on every store (the REST store sent the query's order alone).
 - `Limit` (Spring Data's `Limit`): `Limit.of(max)`, `Limit.unlimited()`, `isLimited`, `isUnlimited` and `max` (an unlimited one throws a `StateError` when read). A derived find takes one `Limit` parameter: a list, a set, a stream, a slice (its first slice, the size of the limit), a single result and their projections read at most that many results, in the query's order and that of a `Sort` parameter; `Limit.unlimited()` or a null argument reads them all, `Limit.of(0)` none, and a negative limit is an `InvalidDataAccessApiUsageException`. A store's own query gets the argument named by `StoreQueryMethod.limit` and adds it to its own text (the Supabase store as `limit=`).

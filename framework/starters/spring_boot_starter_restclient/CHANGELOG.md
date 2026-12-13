@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - Docs: "An API that wraps its answers": `@JsonRootName` on the class and a group whose `RestClientHttpServiceGroupConfigurer` gives its builder a mapper with `unwrapRootValue`, so the HTTP service's calls return the object itself; the same with a `RestClient` of your own.

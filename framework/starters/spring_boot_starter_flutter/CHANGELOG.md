@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.1
 
 - The debug console's `network` pane opens a request tapped in full, as the panel's Network tab does: timings and phases, headers (masked), bodies, a WebSocket's frames; Back returns to the lines where they were. The one-line summary and its hint to the panel's Network tab are gone, and `NetworkConsolePane`/`NetworkConsoleView` lose `hasNetworkTab` (Breaking).
 

@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - Docs: the README says why `@Retryable` with `@Transactional` on a bean with `@Signal` fields still needs `@SignalBuffer` (the build fails without it, whether or not `@Transactional` is there).

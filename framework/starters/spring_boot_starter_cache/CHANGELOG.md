@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - Docs: the README says that under `@Retryable` the removal a failed `@CachePut` or `@CacheEvict` makes is made once per failed attempt, and that a `@Retryable` call inside a transaction it did not open is not retried.

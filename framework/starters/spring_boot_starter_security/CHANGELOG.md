@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - Fix: `CsrfFilter` waits for the save of a token it created, where it started the save and went on: a repository that saves asynchronously (a session or database kept token) could lose it when a function stopped its instance after the response. The save is finished before the filter returns, that is before the response is complete, as Spring saves the token before the response is committed; a failing save fails the request (it was an unhandled error), and the failure of the request itself is not hidden by it. A cookie repository, which writes synchronously, is unchanged.

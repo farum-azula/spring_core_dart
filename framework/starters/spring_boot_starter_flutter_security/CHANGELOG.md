@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - **Added:** a screen's `@PreAuthorize` runs the compiled form the build writes for it, and `RouteSecurity.preAuthorize(expression, compiled:)` takes one in Dart configuration; when it throws or gives no `bool` (a `Future`), the text is interpreted, and the interpreter's answer is final, so a compiled and an interpreted guard decide alike.

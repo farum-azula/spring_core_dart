@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - `@PreAuthorize`, `@PostAuthorize`, `@PreFilter` and `@PostFilter`: a property of a value whose type the build did not know (`principal.username`) is compiled to a read by name through the property accessors of the interpreter's context, which `MethodSecurityExpressionHandler.evaluateCall` makes once per call and keeps for the interpreter when the compiled function throws (spring_core_dart's `SpelInput.properties`): a call through `@PreAuthorize('principal.username == #owner')` takes 3.6 µs compiled, 4.3 interpreted, where it took 115 interpreted before spring_core_dart's evaluation contexts stopped making their types again (AOT, `benchmark/spel_benchmark.dart` on a throttled core).

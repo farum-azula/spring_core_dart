@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - Fix: the messages of the `RestClient` and of `connectServerSentEvents` (an `UnknownContentTypeException`, a status error, a failed body, a deadline) name the URL without its user-info, as they did without its query: `https://ada:s3cret@api.example.com/events` was shown with the password.

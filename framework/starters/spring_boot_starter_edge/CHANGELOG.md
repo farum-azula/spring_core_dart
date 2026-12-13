@@ -1,3 +1,7 @@
+## 0.12.1
+
+- No changes of its own; released with the family version 0.12.1.
+
 ## 0.12.0
 
 - Docs: the README lists what the starters hand to the `BackgroundWorkTracker` in a function: the records of a `BatchLogAppender` bean, the purge of the SQL rate limit store, a background session compaction and the Telegram discussion menu; the CSRF token is saved before the response is complete.
