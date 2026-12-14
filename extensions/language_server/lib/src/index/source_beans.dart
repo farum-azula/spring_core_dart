@@ -1,6 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:dart_spring_language_server/src/dart_index.dart';
 import 'package:dart_spring_language_server/src/data_model.dart';
+import 'package:dart_spring_language_server/src/index/property_conditions.dart';
 
 /// The beans a Dart file declares in its source: the classes with a
 /// stereotype annotation and their `@Bean` methods, and the Spring Data
@@ -55,6 +56,7 @@ final class SourceBeans {
     primary: info.annotationNames.contains('Primary'),
     profiles: profilesOf(info.annotations),
     backsOff: backsOff(info.annotations),
+    propertyConditions: PropertyCondition.of(info.annotations),
   );
 
   BeanInfo _component(DartFile file, ClassInfo info, Annotation stereotype) {
@@ -73,6 +75,7 @@ final class SourceBeans {
       profiles: profilesOf(info.annotations),
       contextGetter: _contextGetter(info.annotations, name),
       backsOff: backsOff(info.annotations),
+      propertyConditions: PropertyCondition.of(info.annotations),
     );
   }
 
@@ -102,6 +105,7 @@ final class SourceBeans {
         primary: member.metadata.any((a) => annotationName(a) == 'Primary'),
         profiles: profilesOf(member.metadata),
         backsOff: backsOff(member.metadata),
+        propertyConditions: PropertyCondition.of(member.metadata),
         owner: info.name,
         contextGetter: _contextGetter(member.metadata, name),
       );

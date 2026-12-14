@@ -2,6 +2,7 @@ import 'package:dart_spring_language_server/src/dart_index.dart';
 import 'package:dart_spring_language_server/src/index/class_index.dart';
 import 'package:dart_spring_language_server/src/index/package_layout.dart';
 import 'package:dart_spring_language_server/src/index/project_files.dart';
+import 'package:dart_spring_language_server/src/index/property_conditions.dart';
 import 'package:dart_spring_language_server/src/metadata.dart';
 
 /// Joins the beans of the Spring metadata (dependencies'
@@ -111,6 +112,7 @@ final class MetadataBeans {
             c.startsWith('@ConditionalOnMissingBean') ||
             c.startsWith('@Fallback'),
       ),
+      propertyConditions: PropertyCondition.ofTexts(bean.conditions),
     )..extraTypes = bean.types;
   }
 

@@ -2,6 +2,7 @@ import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/source/line_info.dart';
+import 'package:dart_spring_language_server/src/index/property_conditions.dart';
 import 'package:dart_spring_language_server/src/metadata.dart';
 
 /// The annotations that make a class a bean, by name.
@@ -186,6 +187,7 @@ final class BeanInfo {
     this.scope = 'singleton',
     this.origin,
     this.backsOff = false,
+    this.propertyConditions = const [],
   });
 
   /// The bean name: the one given in the annotation, else the class name in
@@ -270,6 +272,12 @@ final class BeanInfo {
   /// `@ConditionalOnMissingBean`. Such a bean does not make an injection
   /// point ambiguous.
   final bool backsOff;
+
+  /// What its `@ConditionalOnProperty` annotations ask of the
+  /// properties: beans that ask one property for values no setting gives
+  /// both are never in one context, and do not make an injection point
+  /// ambiguous.
+  final List<PropertyCondition> propertyConditions;
 
   /// For a bean from the metadata: where it is declared as a `package:` URI.
   final String? origin;

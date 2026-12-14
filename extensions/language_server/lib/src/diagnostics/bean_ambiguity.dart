@@ -1,12 +1,15 @@
 import 'package:dart_spring_language_server/src/dart_index.dart';
+import 'package:dart_spring_language_server/src/index/property_conditions.dart';
 
 final _profileName = RegExp(r'[A-Za-z0-9_][\w\-.]*');
 
 /// The candidates of an injection point that compete: those that back off
 /// when another bean of the type exists do not (unless all of them do),
 /// nor do beans of one name (the later one replaces the earlier), nor
-/// beans whose profiles can never be active together. Empty when the
-/// injection point is not ambiguous.
+/// beans whose profiles can never be active together, nor beans whose
+/// `@ConditionalOnProperty` annotations ask one property for values no
+/// setting gives both (`havingValue: 'memory'` and `'supabase'`). Empty
+/// when the injection point is not ambiguous.
 List<BeanInfo> competingBeans(List<BeanInfo> candidates) {
   final firm = [
     for (final bean in candidates)
@@ -41,16 +44,29 @@ List<BeanInfo> competingBeans(List<BeanInfo> candidates) {
       for (var i = 0; i < names.length; i++)
         if (mask & (1 << i) != 0) names[i],
     };
-    final together = [
+    final together = _sharingProperties([
       for (final bean in pool)
         if (profilesActive(bean.profiles, active)) bean,
-    ];
+    ]);
     if ({for (final bean in together) bean.name}.length > 1) {
       return together;
     }
   }
   return const [];
 }
+
+// The beans of [beans] that can be in one context with another bean of
+// another name: those whose property conditions some setting satisfies
+// together with another's.
+List<BeanInfo> _sharingProperties(List<BeanInfo> beans) => [
+  for (final bean in beans)
+    if (beans.any(
+      (other) =>
+          other.name != bean.name &&
+          !propertiesExclude(bean.propertyConditions, other.propertyConditions),
+    ))
+      bean,
+];
 
 /// Whether a bean limited by the profile expressions [expressions] (any one
 /// of them) is active when exactly the profiles [active] are: `dev`,
