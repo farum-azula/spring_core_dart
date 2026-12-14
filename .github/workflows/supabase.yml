@@ -24,10 +24,17 @@ name: Supabase
 # It runs when the package, one it depends on or the example's server
 # changed (the same tool/affected.dart the main pipeline uses), and by
 # hand; every night only `hosted` runs.
+# A change of the editor extensions alone runs extensions.yml instead.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'extensions/**'
+      - '.github/workflows/extensions.yml'
   pull_request:
+    paths-ignore:
+      - 'extensions/**'
+      - '.github/workflows/extensions.yml'
   workflow_dispatch:
   schedule:
     # Every night at 04:17 UTC, on the default branch: `hosted` only.

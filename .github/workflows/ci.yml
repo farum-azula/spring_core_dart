@@ -7,10 +7,17 @@ name: CI
 # code, the starters' applications, the unit tests in four parts, the
 # integration tests (real sockets and processes), the data starter on a
 # PostgreSQL service, node/examples, Flutter.
+# A change of the editor extensions alone runs extensions.yml instead.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'extensions/**'
+      - '.github/workflows/extensions.yml'
   pull_request:
+    paths-ignore:
+      - 'extensions/**'
+      - '.github/workflows/extensions.yml'
   # By hand, for a commit whose push started no run.
   workflow_dispatch:
 

@@ -1,0 +1,162 @@
+name: Extensions
+
+# The editor extensions in a pipeline of their own: the language server
+# (extensions/language_server) and the Zed extension (extensions/zed). A
+# change of them alone starts this workflow and no other: ci.yml and
+# supabase.yml ignore extensions/**. ci.yml still runs these checks on a
+# change of the framework, whose metadata and annotations the extensions
+# read.
+#
+# The rule on main requires the checks `quality` and `vulnerabilities`; a
+# pull request that changes only the extensions gets them from the jobs of
+# the same names here, which check the extensions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'extensions/**'
+      - '.github/workflows/extensions.yml'
+  pull_request:
+    paths:
+      - 'extensions/**'
+      - '.github/workflows/extensions.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: extensions-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The jobs only read the repository: the GITHUB_TOKEN gets nothing else.
+permissions:
+  contents: read
+
+jobs:
+  # Formatting and the analyzer of the language server (a required status
+  # check: keep the job's name).
+  quality:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
+      # pubspec.lock is not committed: the cache is keyed on the pubspecs.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Format
+        run: |
+          git ls-files 'extensions/*.dart' \
+            | xargs dart format --output=none --set-exit-if-changed
+
+      - name: Analyze
+        run: dart analyze --fatal-infos extensions/language_server
+
+  # Known vulnerabilities of the resolved dependencies (a required status
+  # check: keep the job's name), as in ci.yml.
+  vulnerabilities:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: osv-scanner
+        run: |
+          go install github.com/google/osv-scanner/v2/cmd/osv-scanner@latest
+          "$(go env GOPATH)/bin/osv-scanner" scan --lockfile=pubspec.lock
+
+  # The language server's tests, its native executable, and the Zed
+  # extension: its snippets, its build for wasm32-wasip2 and its tests.
+  language-server:
+    name: Language server and Zed extension
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Tests of the language server
+        run: dart test extensions/language_server
+
+      - name: Language server compiles to a native executable
+        run: dart compile exe extensions/language_server/bin/dart_spring_lsp.dart -o /tmp/dart_spring_lsp
+
+      - name: Zed extension dart_spring builds, its tests and snippets pass
+        working-directory: extensions/zed/dart_spring
+        run: |
+          python3 tests/check_snippets.py
+          rustup target add wasm32-wasip2
+          cargo build --release --target wasm32-wasip2
+          cargo test
+
+  # The language server against the Flutter apps with their real metadata,
+  # which the Dart job skips (no Flutter SDK, no `flutter pub get`); here
+  # they are resolved, and a missing resolution fails.
+  flutter-apps:
+    name: Language server against the Flutter apps
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Flutter SDK (stable)
+        run: |
+          git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: |
+          flutter --version
+          dart pub get
+          (cd example/flutter_guide && flutter pub get)
+          (cd example/themes/neon_ui && flutter pub get)
+          (cd example/themes/neon && flutter pub get)
+          (cd example/themes/material && flutter pub get)
+          (cd example/themes/cupertino && flutter pub get)
+
+      - name: Language server against the Flutter apps
+        env:
+          REAL_APPS_REQUIRED: 'true'
+        run: dart test extensions/language_server/test/real_apps_test.dart

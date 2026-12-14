@@ -74,12 +74,26 @@ jobs:
         id: commit
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      # CI and Coverage skip a commit that changes only the editor
+      # extensions (extensions.yml tests those): their results are those of
+      # the newest commit that changed anything else.
+      - name: Commit the tests ran on
+        id: tested
+        env:
+          HEAD_SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          sha=$(git log -1 --format=%H "$HEAD_SHA" -- . ':(exclude)extensions' ':(exclude).github/workflows/extensions.yml')
+          if [ "$sha" != "$HEAD_SHA" ]; then
+            echo "Since $sha main changed only the editor extensions."
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
       # A red main is not released (re-run CI when it was a flake). Still
       # running or no run: the tests below decide.
       - name: CI did not fail on the commit
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ steps.commit.outputs.sha }}
+          SHA: ${{ steps.tested.outputs.sha }}
         run: |
           conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=1" \
             --jq '.workflow_runs[0] | if . == null then "none" else (.conclusion // .status) end')
@@ -99,7 +113,7 @@ jobs:
       - name: Coverage passed on the commit
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ steps.commit.outputs.sha }}
+          SHA: ${{ steps.tested.outputs.sha }}
         run: |
           runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/coverage.yml/runs?head_sha=$SHA&per_page=20" \
             --jq '[.workflow_runs[] | "\(.status)/\(.conclusion)"] | join(" ")')
