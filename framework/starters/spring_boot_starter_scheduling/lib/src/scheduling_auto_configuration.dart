@@ -1,6 +1,7 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart';
 import 'package:spring_boot_starter_scheduling/src/scheduled_annotation_bean_post_processor.dart';
+import 'package:spring_boot_starter_scheduling/src/scheduled_task_decorator.dart';
 import 'package:spring_boot_starter_scheduling/src/task_scheduler.dart';
 
 const _source =
@@ -20,7 +21,10 @@ const _enabled = ConditionalOnProperty(
 ///   below and uses the only or primary `ErrorHandler` bean.
 /// - `scheduledAnnotationBeanPostProcessor`, the
 ///   [ScheduledAnnotationBeanPostProcessor] that finds `@Scheduled`
-///   methods and runs them.
+///   methods and runs them, wrapped by the [ScheduledTaskDecorator] beans.
+///   With `spring.task.scheduling.lock.enabled=true` and the locks' module
+///   not in the build (the switch set only in a profile), it stops the
+///   start: the runs would go on without their locks.
 /// - `applicationTaskExecutor` (alias `taskExecutor`), a
 ///   [SimpleAsyncTaskExecutor], unless the application declares a
 ///   [TaskExecutor]; having one turns `@Async` event listeners on, as
@@ -96,12 +100,44 @@ final schedulingAutoConfiguration = <BeanDefinition<Object>>[
     // The scheduler and the properties on first use, not when the
     // post-processor is made: they would be made before the other
     // post-processors, which would skip them.
-    create: (r) => ScheduledAnnotationBeanPostProcessor.lazy(
-      // Like Spring: the only TaskScheduler, the primary one, or the one
-      // named `taskScheduler` (others are picked with @Scheduled(scheduler:)).
-      r.lazyDependency<TaskScheduler>(name: 'taskScheduler'),
-      r.dependency<Environment>(),
-      isolates: () => r.dependency<SchedulingProperties>().isolates,
-    ),
+    create: (r) {
+      final environment = r.dependency<Environment>();
+      _checkLocksInBuild(environment, r);
+      final decorators = r.provider<ScheduledTaskDecorator>();
+      return ScheduledAnnotationBeanPostProcessor.lazy(
+        // Like Spring: the only TaskScheduler, the primary one, or the one
+        // named `taskScheduler` (others are picked with
+        // @Scheduled(scheduler:)).
+        r.lazyDependency<TaskScheduler>(name: 'taskScheduler'),
+        environment,
+        isolates: () => r.dependency<SchedulingProperties>().isolates,
+        decorators: decorators.orderedList,
+      );
+    },
   ),
 ];
+
+/// The name of the bean that puts the locks around the `@Scheduled` runs,
+/// which the locks' module registers.
+const scheduledTaskLockDecoratorName = 'scheduledTaskLockDecorator';
+
+// `spring.task.scheduling.lock.enabled=true` at run time without the locks'
+// module, which only a build with the switch set has: the runs would go
+// on without a lock on every server.
+void _checkLocksInBuild(Environment environment, BeanFactory beans) {
+  final enabled = environment.getProperty(
+    'spring.task.scheduling.lock.enabled',
+  );
+  if (enabled?.trim().toLowerCase() != 'true' ||
+      beans.containsBean(scheduledTaskLockDecoratorName)) {
+    return;
+  }
+  throw StateError(
+    'spring.task.scheduling.lock.enabled is true, but the locks of '
+    '@Scheduled are not in this build, so every server would run every '
+    'task: the generator puts them in only when the switch is set in '
+    'application.yml or application.properties without a profile. Set '
+    'spring.task.scheduling.lock.enabled: true there and run build_runner '
+    'again (a profile may still set it to false)',
+  );
+}

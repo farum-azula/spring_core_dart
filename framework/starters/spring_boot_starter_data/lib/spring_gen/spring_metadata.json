@@ -9,8 +9,28 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 76,
+      "line": 77,
       "class": "DataJdbcProperties"
+    },
+    {
+      "name": "spring.data.jdbc.lock-registry.initialize-schema",
+      "type": "SqlInitMode",
+      "description": "When the application creates the table: `embedded` (an in-memory database only), `always`, `never` (it comes from a migration: the SQL is in the package, `sql/lock/postgresql.sql`, `sql/lock/sqlite.sql`). Either way the start fails when the table cannot be read.",
+      "default": "embedded",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
+      "line": 131,
+      "class": "DataJdbcLockRegistryProperties"
+    },
+    {
+      "name": "spring.data.jdbc.lock-registry.table",
+      "type": "String",
+      "description": "The table of the locks: a name, or `schema.name`.",
+      "default": "spring_lock",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
+      "line": 125,
+      "class": "DataJdbcLockRegistryProperties"
     },
     {
       "name": "spring.data.jdbc.rate-limit.create-table",
@@ -19,7 +39,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 107,
+      "line": 111,
       "class": "DataJdbcRateLimitProperties"
     },
     {
@@ -29,7 +49,7 @@
       "default": "rate_limit",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 101,
+      "line": 105,
       "class": "DataJdbcRateLimitProperties"
     },
     {
@@ -39,7 +59,7 @@
       "default": "validate",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 65,
+      "line": 66,
       "class": "DataJdbcProperties"
     },
     {
@@ -49,7 +69,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 81,
+      "line": 82,
       "class": "DataJdbcProperties"
     },
     {
@@ -59,7 +79,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 72,
+      "line": 73,
       "class": "DataJdbcProperties"
     },
     {
@@ -69,7 +89,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 84,
+      "line": 85,
       "class": "DataJdbcProperties"
     },
     {
@@ -79,7 +99,7 @@
       "default": "10s",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 117,
+      "line": 141,
       "class": "DataMemoryProperties"
     },
     {
@@ -99,7 +119,7 @@
       "default": 20,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 149,
+      "line": 173,
       "class": "DataPageableProperties"
     },
     {
@@ -109,7 +129,7 @@
       "default": 2000,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 152,
+      "line": 176,
       "class": "DataPageableProperties"
     },
     {
@@ -119,7 +139,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 155,
+      "line": 179,
       "class": "DataPageableProperties"
     },
     {
@@ -129,7 +149,7 @@
       "default": "page",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 158,
+      "line": 182,
       "class": "DataPageableProperties"
     },
     {
@@ -139,7 +159,7 @@
       "default": "",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 164,
+      "line": 188,
       "class": "DataPageableProperties"
     },
     {
@@ -149,7 +169,7 @@
       "default": "_",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 167,
+      "line": 191,
       "class": "DataPageableProperties"
     },
     {
@@ -159,7 +179,7 @@
       "default": "size",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 161,
+      "line": 185,
       "class": "DataPageableProperties"
     },
     {
@@ -169,7 +189,7 @@
       "default": "sort",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 176,
+      "line": 200,
       "class": "DataSortProperties"
     },
     {
@@ -179,7 +199,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 247,
+      "line": 271,
       "class": "DataSourceConfigProperties"
     },
     {
@@ -189,7 +209,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 243,
+      "line": 267,
       "class": "DataSourceConfigProperties"
     },
     {
@@ -199,7 +219,7 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 417,
+      "line": 441,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -209,7 +229,7 @@
       "default": "10m",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 421,
+      "line": 445,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -219,7 +239,7 @@
       "default": "30m",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 425,
+      "line": 449,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -229,7 +249,7 @@
       "default": 10,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 409,
+      "line": 433,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -239,7 +259,7 @@
       "default": 0,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 413,
+      "line": 437,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -249,7 +269,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 429,
+      "line": 453,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -259,7 +279,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 388,
+      "line": 412,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -269,7 +289,7 @@
       "default": "15s",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 385,
+      "line": 409,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -279,7 +299,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 392,
+      "line": 416,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -289,7 +309,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 380,
+      "line": 404,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -299,7 +319,7 @@
       "default": "prefer",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 376,
+      "line": 400,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -309,7 +329,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 350,
+      "line": 374,
       "class": "SqliteConfigProperties"
     },
     {
@@ -319,7 +339,7 @@
       "default": 5000,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 353,
+      "line": 377,
       "class": "SqliteConfigProperties"
     },
     {
@@ -329,7 +349,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 358,
+      "line": 382,
       "class": "SqliteConfigProperties"
     },
     {
@@ -339,7 +359,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 237,
+      "line": 261,
       "class": "DataSourceConfigProperties"
     },
     {
@@ -349,7 +369,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 240,
+      "line": 264,
       "class": "DataSourceConfigProperties"
     },
     {
@@ -359,7 +379,7 @@
       "default": "validate",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 334,
+      "line": 358,
       "class": "NamedDataJdbcProperties"
     },
     {
@@ -369,7 +389,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 298,
+      "line": 322,
       "class": "NamedDataSourceProperties"
     },
     {
@@ -379,7 +399,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 294,
+      "line": 318,
       "class": "NamedDataSourceProperties"
     },
     {
@@ -389,7 +409,7 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 417,
+      "line": 441,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -399,7 +419,7 @@
       "default": "10m",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 421,
+      "line": 445,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -409,7 +429,7 @@
       "default": "30m",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 425,
+      "line": 449,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -419,7 +439,7 @@
       "default": 10,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 409,
+      "line": 433,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -429,7 +449,7 @@
       "default": 0,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 413,
+      "line": 437,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -439,7 +459,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 429,
+      "line": 453,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -449,7 +469,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 388,
+      "line": 412,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -459,7 +479,7 @@
       "default": "15s",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 385,
+      "line": 409,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -469,7 +489,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 392,
+      "line": 416,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -479,7 +499,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 380,
+      "line": 404,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -489,7 +509,7 @@
       "default": "prefer",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 376,
+      "line": 400,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -753,7 +773,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 350,
+      "line": 374,
       "class": "SqliteConfigProperties"
     },
     {
@@ -763,7 +783,7 @@
       "default": 5000,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 353,
+      "line": 377,
       "class": "SqliteConfigProperties"
     },
     {
@@ -773,7 +793,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 358,
+      "line": 382,
       "class": "SqliteConfigProperties"
     },
     {
@@ -783,7 +803,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 288,
+      "line": 312,
       "class": "NamedDataSourceProperties"
     },
     {
@@ -793,7 +813,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 291,
+      "line": 315,
       "class": "NamedDataSourceProperties"
     },
     {
@@ -803,7 +823,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 196,
+      "line": 220,
       "class": "JdbcTemplateProperties"
     },
     {
@@ -1062,6 +1082,23 @@
     }
   ],
   "hints": [
+    {
+      "name": "spring.data.jdbc.lock-registry.initialize-schema",
+      "values": [
+        {
+          "value": "embedded",
+          "description": "Only on an embedded database: an in-memory one (`sqlite::memory:`). The default, as in Boot."
+        },
+        {
+          "value": "always",
+          "description": "On every database."
+        },
+        {
+          "value": "never",
+          "description": "Never."
+        }
+      ]
+    },
     {
       "name": "spring.data.jdbc.schema",
       "values": [
@@ -1452,7 +1489,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 223,
+      "line": 247,
       "injects": [],
       "members": [
         {
@@ -2313,6 +2350,123 @@
       ]
     },
     {
+      "name": "jdbcLockRegistry",
+      "type": "JdbcLockRegistry",
+      "types": [
+        "JdbcLockRegistry",
+        "LockRegistry"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnLockRegistry('jdbc')"
+      ],
+      "modules": [
+        "springBootStarterDataLockRegistryAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_data/src/lock/lock_registry_auto_configuration.dart",
+      "line": 47,
+      "injects": [],
+      "members": [
+        {
+          "name": "dataSource",
+          "kind": "field",
+          "type": "DataSource"
+        },
+        {
+          "name": "idleBetweenTries",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "obtain",
+          "kind": "method",
+          "type": "DistributedLock",
+          "parameters": [
+            "String key"
+          ]
+        },
+        {
+          "name": "schemaInitializer",
+          "kind": "field",
+          "type": "JdbcLockRegistrySchemaInitializer?"
+        },
+        {
+          "name": "statements",
+          "kind": "field",
+          "type": "LockRegistryStatements"
+        },
+        {
+          "name": "table",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "toString",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "jdbcLockRegistrySchemaInitializer",
+      "type": "JdbcLockRegistrySchemaInitializer",
+      "types": [
+        "JdbcLockRegistrySchemaInitializer",
+        "InitializingBean"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnLockRegistry('jdbc')",
+        "@ConditionalOnMissingBean(JdbcLockRegistrySchemaInitializer)"
+      ],
+      "modules": [
+        "springBootStarterDataLockRegistryAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_data/src/lock/lock_registry_auto_configuration.dart",
+      "line": 25,
+      "injects": [],
+      "members": [
+        {
+          "name": "afterPropertiesSet",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "dataSource",
+          "kind": "field",
+          "type": "DataSource"
+        },
+        {
+          "name": "isEnabled",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "mode",
+          "kind": "field",
+          "type": "SqlInitMode"
+        },
+        {
+          "name": "ready",
+          "kind": "getter",
+          "type": "Future<void>"
+        },
+        {
+          "name": "table",
+          "kind": "field",
+          "type": "String"
+        }
+      ]
+    },
+    {
       "name": "jdbcLogSettings",
       "type": "JdbcLogSettings",
       "types": [
@@ -2369,7 +2523,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 181,
+      "line": 205,
       "injects": [],
       "members": [
         {
@@ -2761,7 +2915,7 @@
         "springBootStarterDataResilienceAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/spring_auto_configuration.dart",
-      "line": 107,
+      "line": 108,
       "injects": [],
       "members": [
         {
@@ -2789,7 +2943,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 263,
+      "line": 287,
       "injects": [],
       "members": [
         {
@@ -3205,7 +3359,7 @@
         "springBootStarterDataAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 201,
+      "line": 225,
       "injects": [],
       "members": [
         {

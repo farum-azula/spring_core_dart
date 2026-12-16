@@ -76,6 +76,8 @@ export 'src/jdbc/sql_logging.dart';
 export 'src/jdbc/sqlite/sqlite_binding.dart';
 export 'src/jdbc/sqlite/sqlite_dialect.dart';
 export 'src/jdbc/sqlite/sqlite_jdbc_driver.dart';
+export 'src/lock/jdbc_lock_registry.dart';
+export 'src/lock/jdbc_lock_registry_schema_initializer.dart';
 export 'src/mapping/auditing.dart';
 export 'src/mapping/entity_callbacks.dart';
 export 'src/mapping/entity_converter.dart';

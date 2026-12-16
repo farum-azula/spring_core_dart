@@ -1570,6 +1570,95 @@ when the instance stops after the response. For a database the starter has no st
 a `RateLimitStatements` bean. Spring has no counterpart; Bucket4j's JDBC
 `ProxyManager` is the nearest.
 
+### Locks across servers: `JdbcLockRegistry`
+
+`JdbcLockRegistry` is a `LockRegistry` (the core's, Spring Integration's
+`LockRegistry`) whose locks are rows of a table: every server on the
+database shares them. It is the registry of
+`spring.task.scheduling.lock.registry: jdbc`, which runs each slot of a
+`@Scheduled` task on one server (the scheduling starter's
+[locks](../spring_boot_starter_scheduling/README.md#one-run-on-all-servers-locks)):
+
+```yaml
+# lib/resources/application.yml (no profile: the build reads it)
+spring:
+  datasource:
+    url: postgresql://db.internal:5432/app
+  task:
+    scheduling:
+      lock:
+        enabled: true
+        registry: jdbc
+```
+
+With the properties, the starter registers the registry on the primary
+`DataSource`; `registry: jdbc` without one fails the start naming
+`spring.datasource.url`. Without them, or for locks of your own work,
+declare it:
+
+```dart
+@Configuration()
+class Locks {
+  @Bean()
+  LockRegistry lockRegistry(DataSource dataSource) =>
+      JdbcLockRegistry(dataSource);
+}
+
+// Anywhere: one server at a time rebuilds the report.
+final lock = registry.obtain('report');
+if (await lock.tryLock(lease: const Duration(minutes: 5))) {
+  try {
+    await buildReport();
+  } finally {
+    await lock.unlock();
+  }
+}
+```
+
+Each step is one statement on a connection of its own, atomic in the
+database and on its clock, so the servers' clocks do not matter:
+
+```sql
+-- PostgreSQL; SQLite runs the same on its own clock.
+insert into spring_lock as l (lock_key, holder, expires_at)
+values (:key, :holder, clock_timestamp() + :lease)
+on conflict (lock_key) do update
+  set holder = excluded.holder, expires_at = excluded.expires_at
+  where l.holder = excluded.holder or l.expires_at <= clock_timestamp()
+```
+
+The lock is taken when a row changed; `renew` and `unlock` update or
+delete the row only where the holder is still the caller's, and throw a
+`LockLostException` when another holder took it after the lease ran out.
+A holder is random (16 bytes from a secure generator), new for each
+`obtain`.
+
+The table:
+
+```sql
+create table if not exists spring_lock (
+  lock_key text primary key,
+  holder text not null,
+  expires_at timestamp with time zone not null  -- SQLite: real, seconds since 1970
+);
+```
+
+| Property | Default | Meaning |
+|---|---|---|
+| `spring.data.jdbc.lock-registry.table` | `spring_lock` | the table (`name` or `schema.name`) |
+| `spring.data.jdbc.lock-registry.initialize-schema` | `embedded` | `embedded`: the registry creates the table on an in-memory database only; `always`: on any; `never`: not at all |
+
+The table is checked at the start: when it cannot be read the start
+fails, saying which migration to copy and which property to set. In
+production, create it with a migration: copy
+`lib/sql/lock/postgresql.sql` or `lib/sql/lock/sqlite.sql` of this
+package (`package:spring_boot_starter_data/sql/lock/...`); the
+application then needs only to read and write its rows. For a database
+the starter has no statements for, declare a `LockRegistryStatements`
+bean (`supports`, `createTable`, `acquire`, `renew`, `release`). Spring
+Integration's counterpart is its `JdbcLockRegistry` over a
+`DefaultLockRepository` (table `INT_LOCK`).
+
 ### Sessions per user: `JdbcSessionHook`
 
 A `JdbcSessionHook` bean prepares the database session of a connection

@@ -55,6 +55,12 @@ _i1.BeanModule get $schedulingProperties => _i1.BeanModule(
             returnType: r'SchedulingIsolates',
           ),
           _i1.MethodSignature.of(
+            r'lock',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'SchedulingLock',
+          ),
+          _i1.MethodSignature.of(
             r'enabled',
             _$target0,
             kind: _i1.MemberKind.setter,
@@ -71,6 +77,12 @@ _i1.BeanModule get $schedulingProperties => _i1.BeanModule(
             _$target0,
             kind: _i1.MemberKind.setter,
             returnType: r'SchedulingIsolates',
+          ),
+          _i1.MethodSignature.of(
+            r'lock',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'SchedulingLock',
           ),
         ],
       ),

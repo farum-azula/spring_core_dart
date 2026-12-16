@@ -23,6 +23,19 @@ _i1.SchedulingShutdown _$create4(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SchedulingShutdown();
+Object? _$get5(_i1.SchedulingLock object) => object.enabled;
+void _$set6(_i1.SchedulingLock object, Object? value) =>
+    object.enabled = (value as bool);
+Object? _$get7(_i1.SchedulingLock object) => object.registry;
+void _$set8(_i1.SchedulingLock object, Object? value) =>
+    object.registry = (value as String?);
+Object? _$get9(_i1.SchedulingLock object) => object.maxHold;
+void _$set10(_i1.SchedulingLock object, Object? value) =>
+    object.maxHold = (value as Duration);
+_i1.SchedulingLock _$create11(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.SchedulingLock();
 
 /// The descriptions of the classes the module `schedulingProperties` uses: its
 /// `@Introspected` classes, and those its beans read, write or call by
@@ -53,6 +66,41 @@ List<_i2.Introspection<Object>> get $schedulingPropertiesIntrospections => [
     constructor: _i2.IntrospectedConstructor<_i1.SchedulingShutdown>(
       parameters: [],
       create: _$create4,
+    ),
+  ),
+  const _i2.Introspection<_i1.SchedulingLock>(
+    className: r'SchedulingLock',
+    properties: [
+      _i2.IntrospectedProperty<_i1.SchedulingLock>(
+        r'enabled',
+        typeInfo: _i2.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: false,
+        get: _$get5,
+        set: _$set6,
+      ),
+      _i2.IntrospectedProperty<_i1.SchedulingLock>(
+        r'registry',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
+        get: _$get7,
+        set: _$set8,
+        annotations: [
+          _i2.PropertyValues([r'jdbc', r'supabase', r'memory']),
+        ],
+      ),
+      _i2.IntrospectedProperty<_i1.SchedulingLock>(
+        r'maxHold',
+        typeInfo: _i2.ClassType<Duration>(),
+        get: _$get9,
+        set: _$set10,
+      ),
+    ],
+    library: r'package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart',
+    instantiate: _i1.SchedulingLock.new,
+    constructor: _i2.IntrospectedConstructor<_i1.SchedulingLock>(
+      parameters: [],
+      create: _$create11,
     ),
   ),
 ];

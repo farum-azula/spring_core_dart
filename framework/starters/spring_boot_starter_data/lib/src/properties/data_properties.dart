@@ -57,6 +57,7 @@ final class DataJdbcProperties {
     this.showParameters = false,
     this.slowQueryThreshold,
     this.rateLimit = const DataJdbcRateLimitProperties(),
+    this.lockRegistry = const DataJdbcLockRegistryProperties(),
   });
 
   /// What the starter does with the schema: `none`, `validate` (tables and
@@ -85,6 +86,9 @@ final class DataJdbcProperties {
 
   /// The rate limiter's SQL store.
   final DataJdbcRateLimitProperties rateLimit;
+
+  /// The table of the JDBC lock registry.
+  final DataJdbcLockRegistryProperties lockRegistry;
 }
 
 /// The `spring.data.jdbc.rate-limit.*` properties: the table of the rate
@@ -105,6 +109,26 @@ final class DataJdbcRateLimitProperties {
   /// else the table comes from a migration (the SQL is in the package:
   /// `sql/rate_limit/postgresql.sql`, `sql/rate_limit/sqlite.sql`).
   final bool? createTable;
+}
+
+/// The `spring.data.jdbc.lock-registry.*` properties: the table of the
+/// `JdbcLockRegistry` that the locks of `@Scheduled` take with
+/// `spring.task.scheduling.lock.registry: jdbc`.
+final class DataJdbcLockRegistryProperties {
+  /// Settings with these values.
+  const DataJdbcLockRegistryProperties({
+    this.table = 'spring_lock',
+    this.initializeSchema = SqlInitMode.embedded,
+  });
+
+  /// The table of the locks: a name, or `schema.name`.
+  final String table;
+
+  /// When the application creates the table: `embedded` (an in-memory
+  /// database only), `always`, `never` (it comes from a migration: the SQL
+  /// is in the package, `sql/lock/postgresql.sql`, `sql/lock/sqlite.sql`).
+  /// Either way the start fails when the table cannot be read.
+  final SqlInitMode initializeSchema;
 }
 
 /// The `spring.data.memory.*` properties.

@@ -314,6 +314,130 @@ Tasks started with a `TaskScheduler` keep their schedule in the
 background: cancel them when their screen goes away, or give them a fixed
 delay.
 
+## One run on all servers: locks
+
+Every server of an application runs every `@Scheduled` method: with three
+servers behind a load balancer the daily digest goes out three times.
+With the locks on, each run first takes a lock named after its task in a
+store the servers share; the server that gets it runs the slot, the
+others skip it.
+
+```yaml
+# lib/resources/application.yml (no profile: the build reads it)
+spring:
+  task:
+    scheduling:
+      lock:
+        enabled: true
+        registry: jdbc   # a table of the primary DataSource (spring_boot_starter_data)
+```
+
+```dart
+@Component()
+class ReportJobs {
+  // On one of the servers each night; the lock is reportJobs.nightly.
+  @Scheduled(cron: '0 0 3 * * *')
+  Future<void> nightly() => sendDigest();
+}
+```
+
+Run `dart run build_runner build` after switching them on: the locks are
+in the build only when `spring.task.scheduling.lock.enabled: true` is set
+in `application.yml` or `application.properties` without a profile, and
+each registry only when `registry` names it there (a profile may still
+switch the locks off). Set on in a profile alone, the start fails saying
+so.
+
+- The lock of a task is `<bean name>.<method>` (`reportJobs.nightly`); a
+  method with several `@Scheduled` has `#1`, `#2`... after it.
+- A run whose lock another server holds is skipped and logged at debug
+  level to the `spring.scheduling.lock` logger.
+- The lease lasts until the task's next run is due, at least a second
+  and at most `max-hold`. While a run goes on, the lease is renewed at
+  half its length, so a long run is never overlapped.
+- The lock is not given up when the run ends: it covers the slot until
+  the next run, so a server whose timer fires a little later does not run
+  the same slot again. A server that stops or dies frees its tasks when
+  their leases run out, at most `max-hold` later.
+- When the store fails, the run fails with its error (the `ErrorHandler`,
+  or a log line) and the task keeps its schedule: a run never goes on
+  without its lock.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `spring.task.scheduling.lock.enabled` | `false` | `true`: each `@Scheduled` run takes the lock of its task first. A build switch: read without a profile |
+| `spring.task.scheduling.lock.registry` | — | where the locks are: `jdbc`, `supabase` or `memory`; a build switch too. Not needed when the application declares a `LockRegistry` bean |
+| `spring.task.scheduling.lock.max-hold` | `10m` | the longest lease: how long a server that died can keep a task from running elsewhere |
+
+| `registry` | The locks | Provided by |
+|---|---|---|
+| `jdbc` | rows of the table `spring_lock` of the primary `DataSource`, on the database's clock | `spring_boot_starter_data` (`JdbcLockRegistry`; its README has the table) |
+| `supabase` | reserved for a registry of the Supabase starter; none is shipped yet, so the start fails naming the property | a starter that registers it |
+| `memory` | this process only (`DefaultLockRegistry`): a task never overlaps itself, but every other server runs it too; the start logs a line saying so | this starter |
+
+A `LockRegistry` bean of the application is used as it is, whatever
+`registry` says. The start fails, naming the property to set, when the
+locks are on and no registry is named or none provides the one named,
+when `registry: jdbc` finds no `spring.datasource.url`, and when
+`max-hold` is not positive.
+
+Spring Boot has no locks for `@Scheduled`; the registry is Spring
+Integration's `LockRegistry`, in the core of the framework.
+
+### Locks in code: `LockRegistry`
+
+The same locks guard any work that one server at a time should do. Inject
+the `LockRegistry` bean (the one the property names, or your own):
+
+```dart
+@Service()
+class Reports {
+  Reports(this.locks);
+  final LockRegistry locks;
+
+  Future<void> rebuild() async {
+    final lock = locks.obtain('report');
+    // Another server rebuilds it: nothing to do here.
+    if (!await lock.tryLock(lease: const Duration(minutes: 5))) {
+      return;
+    }
+    try {
+      await buildReport();
+    } finally {
+      await lock.unlock();
+    }
+  }
+}
+```
+
+| `DistributedLock` | Does |
+|---|---|
+| `tryLock(lease:, wait:)` | takes the lock for `lease`, trying again until `wait` has passed (none by default); `true` when this holder has it. Taken again by its holder, it gets the new lease |
+| `renew(lease)` | a new lease for the holder, for work longer than the first one |
+| `unlock()` | gives it up |
+
+Each `obtain` returns a new holder. When a lease runs out and another
+holder takes the lock, `renew` and `unlock` of the first one throw a
+`LockLostException`: its work may have overlapped the other's.
+`DefaultLockRegistry()` keeps the locks in memory, for one process and for
+tests. Without the properties, declare the registry as a bean (here on a
+`spring_lock` table a migration created; the data starter's README has
+it):
+
+```dart
+@Configuration()
+class Locks {
+  @Bean()
+  LockRegistry lockRegistry(DataSource dataSource) =>
+      JdbcLockRegistry(dataSource);
+}
+```
+
+The locks of `@Scheduled` are a `ScheduledTaskDecorator`, the extension
+point that wraps every `@Scheduled` run (`decorate(run, task)`); a bean of
+your own implementing it times the runs, sets up a context for them, or
+locks them some other way.
+
 ## `TaskExecutor` and `@Async` listeners
 
 The starter also registers Spring Boot's `applicationTaskExecutor` bean
@@ -485,5 +609,8 @@ code.
   `@EnableAsync` (the `TaskExecutor` bean switches it on). There is no
   thread pool configuration (`spring.task.scheduling.pool.*`,
   `spring.task.execution.*`): Dart has no threads.
+- `spring.task.scheduling.lock.*` runs each `@Scheduled` slot on one
+  server ([above](#one-run-on-all-servers-locks)); Spring Boot has
+  nothing of the kind built in.
 - Not yet: `SchedulingConfigurer` / `ScheduledTaskRegistrar`, scheduling
   of prototype beans.

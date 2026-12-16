@@ -2,6 +2,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart';
 import 'package:spring_boot_starter_scheduling/src/cron_expression.dart';
 import 'package:spring_boot_starter_scheduling/src/scheduled.dart';
+import 'package:spring_boot_starter_scheduling/src/scheduled_task_decorator.dart';
 import 'package:spring_boot_starter_scheduling/src/task_scheduler.dart';
 import 'package:spring_boot_starter_scheduling/src/trigger.dart';
 
@@ -20,7 +21,9 @@ const _log = SpringLog('spring.scheduling');
 /// bean of another scope is ignored with a warning.
 ///
 /// The method is called on the bean as other beans see it, so AOP advice
-/// (`@Around`, `@Cacheable`, ...) applies.
+/// (`@Around`, `@Cacheable`, ...) applies. What every run of every method
+/// needs around it (the locks of `spring.task.scheduling.lock.*`) comes
+/// from the [ScheduledTaskDecorator] beans.
 ///
 /// ```dart
 /// // An admin command lists the scheduled tasks and their next runs.
@@ -40,14 +43,16 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
     with SmartLifecycle
     implements BeanFactoryAware, DisposableBean, TimerDrivenWork {
   /// A processor that runs the methods on [scheduler], unless they name
-  /// another one, and resolves `${...}` in the attributes with
-  /// [environment].
+  /// another one, wrapped by [decorators], and resolves `${...}` in the
+  /// attributes with [environment].
   ScheduledAnnotationBeanPostProcessor(
     TaskScheduler scheduler,
     this.environment, {
     SchedulingIsolates isolates = SchedulingIsolates.primary,
+    List<ScheduledTaskDecorator> decorators = const [],
   }) : _scheduler = (() => scheduler),
-       _isolates = (() => isolates);
+       _isolates = (() => isolates),
+       _decorators = (() => decorators);
 
   /// The same, with the scheduler and the isolates looked up on first use:
   /// a post-processor that takes beans when it is made makes them before
@@ -57,13 +62,16 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
     TaskScheduler Function() scheduler,
     this.environment, {
     required SchedulingIsolates Function() isolates,
+    List<ScheduledTaskDecorator> Function()? decorators,
   }) : _scheduler = scheduler,
        // A named parameter cannot be private, so no `this._isolates`.
        // ignore: prefer_initializing_formals
-       _isolates = isolates;
+       _isolates = isolates,
+       _decorators = decorators ?? (() => const []);
 
   final TaskScheduler Function() _scheduler;
   final SchedulingIsolates Function() _isolates;
+  final List<ScheduledTaskDecorator> Function() _decorators;
 
   /// Which isolates of a server's pool run the methods
   /// (`spring.task.scheduling.isolates`): in another isolate than the
@@ -73,6 +81,13 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
   /// The default scheduler of `@Scheduled` methods, used when they give
   /// no `scheduler:`.
   late final TaskScheduler scheduler = _scheduler();
+
+  /// What wraps every run, the first outermost: the
+  /// [ScheduledTaskDecorator] beans, in their order, found when the first
+  /// task starts.
+  late final List<ScheduledTaskDecorator> decorators = List.unmodifiable(
+    _decorators(),
+  );
 
   /// Resolves the `${...}` placeholders of the attributes.
   final PropertyResolver environment;
@@ -147,12 +162,18 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
           'Invalid @Scheduled method $name: it must not take parameters',
         );
       }
-      for (final annotation in method.annotations.whereType<Scheduled>()) {
+      final annotations = method.annotations.whereType<Scheduled>().toList();
+      for (final (index, annotation) in annotations.indexed) {
         final trigger = _trigger(annotation, name);
         if (trigger != null) {
           found.add(
             _ScheduledMethod(
               name,
+              // The same on every server: the bean name, the method and,
+              // for several @Scheduled, the place of this one.
+              annotations.length == 1
+                  ? '$beanName.${method.name}'
+                  : '$beanName.${method.name}#${index + 1}',
               beanName,
               method,
               trigger,
@@ -314,24 +335,35 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
       final name? => _beanFactory!.getBean<TaskScheduler>(qualifier: name),
       null => this.scheduler,
     };
-    _tasks.add(
-      scheduler.schedule(
-        () {
-          // Looked up at the first run: the bean as other beans see it
-          // (its AOP proxy), which exists only once creation is finished.
-          target ??= _beanFactory!.getBeanByName(scheduled.beanName);
-          final bean = target!;
-          final method = scheduled.method;
-          final result = method.invoke(
-            method.appliesTo(bean) ? bean : AopUtils.getTarget(bean),
-            const [],
-          );
-          // A returned Future is awaited; other results are ignored.
-          return result is Future ? result : null;
-        },
-        scheduled.trigger,
+    ScheduledFunction run = () {
+      // Looked up at the first run: the bean as other beans see it (its
+      // AOP proxy), which exists only once creation is finished.
+      target ??= _beanFactory!.getBeanByName(scheduled.beanName);
+      final bean = target!;
+      final method = scheduled.method;
+      final result = method.invoke(
+        method.appliesTo(bean) ? bean : AopUtils.getTarget(bean),
+        const [],
+      );
+      // A returned Future is awaited; other results are ignored.
+      return result is Future ? result : null;
+    };
+    if (decorators.isNotEmpty) {
+      final definition = ScheduledTaskDefinition(
+        id: scheduled.id,
         name: scheduled.name,
-      ),
+        beanName: scheduled.beanName,
+        methodName: scheduled.method.name,
+        trigger: scheduled.trigger,
+        scheduler: scheduler,
+      );
+      // The last decorator innermost, so the first wraps them all.
+      for (final decorator in decorators.reversed) {
+        run = decorator.decorate(run, definition);
+      }
+    }
+    _tasks.add(
+      scheduler.schedule(run, scheduled.trigger, name: scheduled.name),
     );
   }
 
@@ -381,6 +413,7 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
 final class _ScheduledMethod {
   _ScheduledMethod(
     this.name,
+    this.id,
     this.beanName,
     this.method,
     this.trigger,
@@ -388,6 +421,8 @@ final class _ScheduledMethod {
   );
 
   final String name;
+  // ScheduledTaskDefinition.id.
+  final String id;
   final String beanName;
   final IntrospectedMethod<Object> method;
   final Trigger trigger;

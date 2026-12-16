@@ -41,7 +41,8 @@ Object? _$get7(_i1.DataJdbcProperties object) => object.formatSql;
 Object? _$get8(_i1.DataJdbcProperties object) => object.showParameters;
 Object? _$get9(_i1.DataJdbcProperties object) => object.slowQueryThreshold;
 Object? _$get10(_i1.DataJdbcProperties object) => object.rateLimit;
-_i1.DataJdbcProperties _$create11(
+Object? _$get11(_i1.DataJdbcProperties object) => object.lockRegistry;
+_i1.DataJdbcProperties _$create12(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DataJdbcProperties(
@@ -54,41 +55,58 @@ _i1.DataJdbcProperties _$create11(
     #rateLimit,
     const _i1.DataJdbcRateLimitProperties(),
   ),
+  lockRegistry: named.argumentOr(
+    #lockRegistry,
+    const _i1.DataJdbcLockRegistryProperties(),
+  ),
 );
-Object? _$get12(_i1.DataJdbcRateLimitProperties object) => object.table;
-Object? _$get13(_i1.DataJdbcRateLimitProperties object) => object.createTable;
-_i1.DataJdbcRateLimitProperties _$create14(
+Object? _$get13(_i1.DataJdbcRateLimitProperties object) => object.table;
+Object? _$get14(_i1.DataJdbcRateLimitProperties object) => object.createTable;
+_i1.DataJdbcRateLimitProperties _$create15(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DataJdbcRateLimitProperties(
   table: named.argumentOr(#table, r'rate_limit'),
   createTable: named.argumentOr(#createTable, null),
 );
-Object? _$get15(_i1.DataMemoryProperties object) => object.lockTimeout;
-_i1.DataMemoryProperties _$create16(
+Object? _$get16(_i1.DataJdbcLockRegistryProperties object) => object.table;
+Object? _$get17(_i1.DataJdbcLockRegistryProperties object) =>
+    object.initializeSchema;
+_i1.DataJdbcLockRegistryProperties _$create18(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.DataJdbcLockRegistryProperties(
+  table: named.argumentOr(#table, r'spring_lock'),
+  initializeSchema: named.argumentOr(
+    #initializeSchema,
+    _i3.SqlInitMode.embedded,
+  ),
+);
+Object? _$get19(_i1.DataMemoryProperties object) => object.lockTimeout;
+_i1.DataMemoryProperties _$create20(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DataMemoryProperties(
   lockTimeout: named.argumentOr(#lockTimeout, const Duration(seconds: 10)),
 );
-Object? _$get17(_i1.DataWebProperties object) => object.pageable;
-Object? _$get18(_i1.DataWebProperties object) => object.sort;
-_i1.DataWebProperties _$create19(
+Object? _$get21(_i1.DataWebProperties object) => object.pageable;
+Object? _$get22(_i1.DataWebProperties object) => object.sort;
+_i1.DataWebProperties _$create23(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DataWebProperties(
   pageable: named.argumentOr(#pageable, const _i1.DataPageableProperties()),
   sort: named.argumentOr(#sort, const _i1.DataSortProperties()),
 );
-Object? _$get20(_i1.DataPageableProperties object) => object.defaultPageSize;
-Object? _$get21(_i1.DataPageableProperties object) => object.maxPageSize;
-Object? _$get22(_i1.DataPageableProperties object) =>
+Object? _$get24(_i1.DataPageableProperties object) => object.defaultPageSize;
+Object? _$get25(_i1.DataPageableProperties object) => object.maxPageSize;
+Object? _$get26(_i1.DataPageableProperties object) =>
     object.oneIndexedParameters;
-Object? _$get23(_i1.DataPageableProperties object) => object.pageParameter;
-Object? _$get24(_i1.DataPageableProperties object) => object.sizeParameter;
-Object? _$get25(_i1.DataPageableProperties object) => object.prefix;
-Object? _$get26(_i1.DataPageableProperties object) => object.qualifierDelimiter;
-_i1.DataPageableProperties _$create27(
+Object? _$get27(_i1.DataPageableProperties object) => object.pageParameter;
+Object? _$get28(_i1.DataPageableProperties object) => object.sizeParameter;
+Object? _$get29(_i1.DataPageableProperties object) => object.prefix;
+Object? _$get30(_i1.DataPageableProperties object) => object.qualifierDelimiter;
+_i1.DataPageableProperties _$create31(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DataPageableProperties(
@@ -100,44 +118,44 @@ _i1.DataPageableProperties _$create27(
   prefix: named.argumentOr(#prefix, r''),
   qualifierDelimiter: named.argumentOr(#qualifierDelimiter, r'_'),
 );
-Object? _$get28(_i1.DataSortProperties object) => object.sortParameter;
-_i1.DataSortProperties _$create29(
+Object? _$get32(_i1.DataSortProperties object) => object.sortParameter;
+_i1.DataSortProperties _$create33(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DataSortProperties(
   sortParameter: named.argumentOr(#sortParameter, r'sort'),
 );
-Object? _$get30(_i1.JdbcProperties object) => object.template;
-_i1.JdbcProperties _$create31(
+Object? _$get34(_i1.JdbcProperties object) => object.template;
+_i1.JdbcProperties _$create35(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JdbcProperties(
   template: named.argumentOr(#template, const _i1.JdbcTemplateProperties()),
 );
-Object? _$get32(_i1.JdbcTemplateProperties object) => object.queryTimeout;
-_i1.JdbcTemplateProperties _$create33(
+Object? _$get36(_i1.JdbcTemplateProperties object) => object.queryTimeout;
+_i1.JdbcTemplateProperties _$create37(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.JdbcTemplateProperties(
   queryTimeout: named.argumentOr(#queryTimeout, null),
 );
-Object? _$get34(_i1.SqlProperties object) => object.init;
-Object? _$get35(_i1.SqlProperties object) => object.migration;
-_i1.SqlProperties _$create36(
+Object? _$get38(_i1.SqlProperties object) => object.init;
+Object? _$get39(_i1.SqlProperties object) => object.migration;
+_i1.SqlProperties _$create40(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SqlProperties(
   init: named.argumentOr(#init, const _i3.SqlInitSettings()),
   migration: named.argumentOr(#migration, const _i4.MigrationSettings()),
 );
-Object? _$get37(_i3.SqlInitSettings object) => object.mode;
-Object? _$get38(_i3.SqlInitSettings object) => object.schemaLocations;
-Object? _$get39(_i3.SqlInitSettings object) => object.dataLocations;
-Object? _$get40(_i3.SqlInitSettings object) => object.platform;
-Object? _$get41(_i3.SqlInitSettings object) => object.continueOnError;
-Object? _$get42(_i3.SqlInitSettings object) => object.separator;
-Object? _$get43(_i3.SqlInitSettings object) => object.encoding;
-_i3.SqlInitSettings _$create44(
+Object? _$get41(_i3.SqlInitSettings object) => object.mode;
+Object? _$get42(_i3.SqlInitSettings object) => object.schemaLocations;
+Object? _$get43(_i3.SqlInitSettings object) => object.dataLocations;
+Object? _$get44(_i3.SqlInitSettings object) => object.platform;
+Object? _$get45(_i3.SqlInitSettings object) => object.continueOnError;
+Object? _$get46(_i3.SqlInitSettings object) => object.separator;
+Object? _$get47(_i3.SqlInitSettings object) => object.encoding;
+_i3.SqlInitSettings _$create48(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i3.SqlInitSettings(
@@ -149,25 +167,25 @@ _i3.SqlInitSettings _$create44(
   separator: named.argumentOr(#separator, r';'),
   encoding: named.argumentOr(#encoding, r'utf-8'),
 );
-Object? _$get45(_i4.MigrationSettings object) => object.enabled;
-Object? _$get46(_i4.MigrationSettings object) => object.locations;
-Object? _$get47(_i4.MigrationSettings object) => object.table;
-Object? _$get48(_i4.MigrationSettings object) => object.validateOnMigrate;
-Object? _$get49(_i4.MigrationSettings object) => object.outOfOrder;
-Object? _$get50(_i4.MigrationSettings object) => object.ignoreMigrationPatterns;
-Object? _$get51(_i4.MigrationSettings object) => object.baselineOnMigrate;
-Object? _$get52(_i4.MigrationSettings object) => object.baselineVersion;
-Object? _$get53(_i4.MigrationSettings object) => object.baselineDescription;
-Object? _$get54(_i4.MigrationSettings object) => object.target;
-Object? _$get55(_i4.MigrationSettings object) => object.placeholders;
-Object? _$get56(_i4.MigrationSettings object) => object.placeholderReplacement;
-Object? _$get57(_i4.MigrationSettings object) => object.placeholderPrefix;
-Object? _$get58(_i4.MigrationSettings object) => object.placeholderSuffix;
-Object? _$get59(_i4.MigrationSettings object) => object.group;
-Object? _$get60(_i4.MigrationSettings object) => object.connectRetries;
-Object? _$get61(_i4.MigrationSettings object) => object.connectRetriesInterval;
-Object? _$get62(_i4.MigrationSettings object) => object.lockTimeout;
-_i4.MigrationSettings _$create63(
+Object? _$get49(_i4.MigrationSettings object) => object.enabled;
+Object? _$get50(_i4.MigrationSettings object) => object.locations;
+Object? _$get51(_i4.MigrationSettings object) => object.table;
+Object? _$get52(_i4.MigrationSettings object) => object.validateOnMigrate;
+Object? _$get53(_i4.MigrationSettings object) => object.outOfOrder;
+Object? _$get54(_i4.MigrationSettings object) => object.ignoreMigrationPatterns;
+Object? _$get55(_i4.MigrationSettings object) => object.baselineOnMigrate;
+Object? _$get56(_i4.MigrationSettings object) => object.baselineVersion;
+Object? _$get57(_i4.MigrationSettings object) => object.baselineDescription;
+Object? _$get58(_i4.MigrationSettings object) => object.target;
+Object? _$get59(_i4.MigrationSettings object) => object.placeholders;
+Object? _$get60(_i4.MigrationSettings object) => object.placeholderReplacement;
+Object? _$get61(_i4.MigrationSettings object) => object.placeholderPrefix;
+Object? _$get62(_i4.MigrationSettings object) => object.placeholderSuffix;
+Object? _$get63(_i4.MigrationSettings object) => object.group;
+Object? _$get64(_i4.MigrationSettings object) => object.connectRetries;
+Object? _$get65(_i4.MigrationSettings object) => object.connectRetriesInterval;
+Object? _$get66(_i4.MigrationSettings object) => object.lockTimeout;
+_i4.MigrationSettings _$create67(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i4.MigrationSettings(
@@ -198,14 +216,14 @@ _i4.MigrationSettings _$create63(
   ),
   lockTimeout: named.argumentOr(#lockTimeout, const Duration(minutes: 1)),
 );
-Object? _$get64(_i1.DataSourceConfigProperties object) => object.url;
-Object? _$get65(_i1.DataSourceConfigProperties object) => object.username;
-Object? _$get66(_i1.DataSourceConfigProperties object) => object.password;
-Object? _$get67(_i1.DataSourceConfigProperties object) => object.driver;
-Object? _$get68(_i1.DataSourceConfigProperties object) => object.pool;
-Object? _$get69(_i1.DataSourceConfigProperties object) => object.sqlite;
-Object? _$get70(_i1.DataSourceConfigProperties object) => object.postgresql;
-_i1.DataSourceConfigProperties _$create71(
+Object? _$get68(_i1.DataSourceConfigProperties object) => object.url;
+Object? _$get69(_i1.DataSourceConfigProperties object) => object.username;
+Object? _$get70(_i1.DataSourceConfigProperties object) => object.password;
+Object? _$get71(_i1.DataSourceConfigProperties object) => object.driver;
+Object? _$get72(_i1.DataSourceConfigProperties object) => object.pool;
+Object? _$get73(_i1.DataSourceConfigProperties object) => object.sqlite;
+Object? _$get74(_i1.DataSourceConfigProperties object) => object.postgresql;
+_i1.DataSourceConfigProperties _$create75(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DataSourceConfigProperties(
@@ -220,14 +238,14 @@ _i1.DataSourceConfigProperties _$create71(
     const _i1.PostgresqlConfigProperties(),
   ),
 );
-Object? _$get72(_i1.DataSourcePoolProperties object) => object.maxSize;
-Object? _$get73(_i1.DataSourcePoolProperties object) => object.minIdle;
-Object? _$get74(_i1.DataSourcePoolProperties object) =>
+Object? _$get76(_i1.DataSourcePoolProperties object) => object.maxSize;
+Object? _$get77(_i1.DataSourcePoolProperties object) => object.minIdle;
+Object? _$get78(_i1.DataSourcePoolProperties object) =>
     object.connectionTimeout;
-Object? _$get75(_i1.DataSourcePoolProperties object) => object.idleTimeout;
-Object? _$get76(_i1.DataSourcePoolProperties object) => object.maxLifetime;
-Object? _$get77(_i1.DataSourcePoolProperties object) => object.validation;
-_i1.DataSourcePoolProperties _$create78(
+Object? _$get79(_i1.DataSourcePoolProperties object) => object.idleTimeout;
+Object? _$get80(_i1.DataSourcePoolProperties object) => object.maxLifetime;
+Object? _$get81(_i1.DataSourcePoolProperties object) => object.validation;
+_i1.DataSourcePoolProperties _$create82(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DataSourcePoolProperties(
@@ -241,10 +259,10 @@ _i1.DataSourcePoolProperties _$create78(
   maxLifetime: named.argumentOr(#maxLifetime, const Duration(minutes: 30)),
   validation: named.argumentOr(#validation, true),
 );
-Object? _$get79(_i1.SqliteConfigProperties object) => object.baseDirectory;
-Object? _$get80(_i1.SqliteConfigProperties object) => object.busyTimeout;
-Object? _$get81(_i1.SqliteConfigProperties object) => object.isolate;
-_i1.SqliteConfigProperties _$create82(
+Object? _$get83(_i1.SqliteConfigProperties object) => object.baseDirectory;
+Object? _$get84(_i1.SqliteConfigProperties object) => object.busyTimeout;
+Object? _$get85(_i1.SqliteConfigProperties object) => object.isolate;
+_i1.SqliteConfigProperties _$create86(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SqliteConfigProperties(
@@ -252,13 +270,13 @@ _i1.SqliteConfigProperties _$create82(
   busyTimeout: named.argumentOr(#busyTimeout, 5000),
   isolate: named.argumentOr(#isolate, false),
 );
-Object? _$get83(_i1.PostgresqlConfigProperties object) => object.sslmode;
-Object? _$get84(_i1.PostgresqlConfigProperties object) => object.sslRootCert;
-Object? _$get85(_i1.PostgresqlConfigProperties object) => object.connectTimeout;
-Object? _$get86(_i1.PostgresqlConfigProperties object) =>
+Object? _$get87(_i1.PostgresqlConfigProperties object) => object.sslmode;
+Object? _$get88(_i1.PostgresqlConfigProperties object) => object.sslRootCert;
+Object? _$get89(_i1.PostgresqlConfigProperties object) => object.connectTimeout;
+Object? _$get90(_i1.PostgresqlConfigProperties object) =>
     object.applicationName;
-Object? _$get87(_i1.PostgresqlConfigProperties object) => object.searchPath;
-_i1.PostgresqlConfigProperties _$create88(
+Object? _$get91(_i1.PostgresqlConfigProperties object) => object.searchPath;
+_i1.PostgresqlConfigProperties _$create92(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.PostgresqlConfigProperties(
@@ -271,23 +289,23 @@ _i1.PostgresqlConfigProperties _$create88(
   applicationName: named.argumentOr(#applicationName, null),
   searchPath: named.argumentOr(#searchPath, null),
 );
-Object? _$get89(_i1.NamedDataSourcesProperties object) => object.datasources;
-_i1.NamedDataSourcesProperties _$create90(
+Object? _$get93(_i1.NamedDataSourcesProperties object) => object.datasources;
+_i1.NamedDataSourcesProperties _$create94(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.NamedDataSourcesProperties(
   datasources: named.argumentOr(#datasources, null),
 );
-Object? _$get91(_i1.NamedDataSourceProperties object) => object.url;
-Object? _$get92(_i1.NamedDataSourceProperties object) => object.username;
-Object? _$get93(_i1.NamedDataSourceProperties object) => object.password;
-Object? _$get94(_i1.NamedDataSourceProperties object) => object.driver;
-Object? _$get95(_i1.NamedDataSourceProperties object) => object.pool;
-Object? _$get96(_i1.NamedDataSourceProperties object) => object.sqlite;
-Object? _$get97(_i1.NamedDataSourceProperties object) => object.postgresql;
-Object? _$get98(_i1.NamedDataSourceProperties object) => object.sql;
-Object? _$get99(_i1.NamedDataSourceProperties object) => object.data;
-_i1.NamedDataSourceProperties _$create100(
+Object? _$get95(_i1.NamedDataSourceProperties object) => object.url;
+Object? _$get96(_i1.NamedDataSourceProperties object) => object.username;
+Object? _$get97(_i1.NamedDataSourceProperties object) => object.password;
+Object? _$get98(_i1.NamedDataSourceProperties object) => object.driver;
+Object? _$get99(_i1.NamedDataSourceProperties object) => object.pool;
+Object? _$get100(_i1.NamedDataSourceProperties object) => object.sqlite;
+Object? _$get101(_i1.NamedDataSourceProperties object) => object.postgresql;
+Object? _$get102(_i1.NamedDataSourceProperties object) => object.sql;
+Object? _$get103(_i1.NamedDataSourceProperties object) => object.data;
+_i1.NamedDataSourceProperties _$create104(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.NamedDataSourceProperties(
@@ -304,15 +322,15 @@ _i1.NamedDataSourceProperties _$create100(
   sql: named.argumentOr(#sql, const _i1.SqlProperties()),
   data: named.argumentOr(#data, const _i1.NamedDataProperties()),
 );
-Object? _$get101(_i1.NamedDataProperties object) => object.jdbc;
-_i1.NamedDataProperties _$create102(
+Object? _$get105(_i1.NamedDataProperties object) => object.jdbc;
+_i1.NamedDataProperties _$create106(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.NamedDataProperties(
   jdbc: named.argumentOr(#jdbc, const _i1.NamedDataJdbcProperties()),
 );
-Object? _$get103(_i1.NamedDataJdbcProperties object) => object.schema;
-_i1.NamedDataJdbcProperties _$create104(
+Object? _$get107(_i1.NamedDataJdbcProperties object) => object.schema;
+_i1.NamedDataJdbcProperties _$create108(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.NamedDataJdbcProperties(
@@ -422,6 +440,11 @@ get $dataConfigBeansPropertiesIntrospections => [
         typeInfo: _i6.ClassType<_i1.DataJdbcRateLimitProperties>(),
         get: _$get10,
       ),
+      _i6.IntrospectedProperty<_i1.DataJdbcProperties>(
+        r'lockRegistry',
+        typeInfo: _i6.ClassType<_i1.DataJdbcLockRegistryProperties>(),
+        get: _$get11,
+      ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
@@ -469,8 +492,15 @@ get $dataConfigBeansPropertiesIntrospections => [
           hasDefaultValue: true,
           defaultValue: _i1.DataJdbcRateLimitProperties(),
         ),
+        _i6.IntrospectedParameter(
+          r'lockRegistry',
+          type: _i6.ClassType<_i1.DataJdbcLockRegistryProperties>(),
+          symbol: #lockRegistry,
+          hasDefaultValue: true,
+          defaultValue: _i1.DataJdbcLockRegistryProperties(),
+        ),
       ],
-      create: _$create11,
+      create: _$create12,
     ),
   ),
   const _i6.Introspection<_i1.DataJdbcRateLimitProperties>(
@@ -479,13 +509,13 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.DataJdbcRateLimitProperties>(
         r'table',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get12,
+        get: _$get13,
       ),
       _i6.IntrospectedProperty<_i1.DataJdbcRateLimitProperties>(
         r'createTable',
         nullable: true,
         typeInfo: _i6.ClassType<bool>(nullable: true),
-        get: _$get13,
+        get: _$get14,
       ),
     ],
     library:
@@ -507,8 +537,47 @@ get $dataConfigBeansPropertiesIntrospections => [
           symbol: #createTable,
         ),
       ],
-      create: _$create14,
+      create: _$create15,
     ),
+  ),
+  const _i6.Introspection<_i1.DataJdbcLockRegistryProperties>(
+    className: r'DataJdbcLockRegistryProperties',
+    properties: [
+      _i6.IntrospectedProperty<_i1.DataJdbcLockRegistryProperties>(
+        r'table',
+        typeInfo: _i6.ClassType<String>(),
+        get: _$get16,
+      ),
+      _i6.IntrospectedProperty<_i1.DataJdbcLockRegistryProperties>(
+        r'initializeSchema',
+        typeInfo: _i6.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
+        get: _$get17,
+      ),
+    ],
+    library:
+        r'package:spring_boot_starter_data/src/properties/data_properties.dart',
+    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    instantiate: _i1.DataJdbcLockRegistryProperties.new,
+    constructor:
+        _i6.IntrospectedConstructor<_i1.DataJdbcLockRegistryProperties>(
+          parameters: [
+            _i6.IntrospectedParameter(
+              r'table',
+              type: _i6.ClassType<String>(),
+              symbol: #table,
+              hasDefaultValue: true,
+              defaultValue: r'spring_lock',
+            ),
+            _i6.IntrospectedParameter(
+              r'initializeSchema',
+              type: _i6.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
+              symbol: #initializeSchema,
+              hasDefaultValue: true,
+              defaultValue: _i3.SqlInitMode.embedded,
+            ),
+          ],
+          create: _$create18,
+        ),
   ),
   const _i6.Introspection<_i1.DataMemoryProperties>(
     className: r'DataMemoryProperties',
@@ -516,7 +585,7 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.DataMemoryProperties>(
         r'lockTimeout',
         typeInfo: _i6.ClassType<Duration>(),
-        get: _$get15,
+        get: _$get19,
       ),
     ],
     library:
@@ -533,7 +602,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: Duration(seconds: 10),
         ),
       ],
-      create: _$create16,
+      create: _$create20,
     ),
   ),
   const _i6.Introspection<_i1.DataWebProperties>(
@@ -542,12 +611,12 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.DataWebProperties>(
         r'pageable',
         typeInfo: _i6.ClassType<_i1.DataPageableProperties>(),
-        get: _$get17,
+        get: _$get21,
       ),
       _i6.IntrospectedProperty<_i1.DataWebProperties>(
         r'sort',
         typeInfo: _i6.ClassType<_i1.DataSortProperties>(),
-        get: _$get18,
+        get: _$get22,
       ),
     ],
     library:
@@ -571,7 +640,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: _i1.DataSortProperties(),
         ),
       ],
-      create: _$create19,
+      create: _$create23,
     ),
   ),
   const _i6.Introspection<_i1.DataPageableProperties>(
@@ -580,37 +649,37 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.DataPageableProperties>(
         r'defaultPageSize',
         typeInfo: _i6.ClassType<int>(),
-        get: _$get20,
+        get: _$get24,
       ),
       _i6.IntrospectedProperty<_i1.DataPageableProperties>(
         r'maxPageSize',
         typeInfo: _i6.ClassType<int>(),
-        get: _$get21,
+        get: _$get25,
       ),
       _i6.IntrospectedProperty<_i1.DataPageableProperties>(
         r'oneIndexedParameters',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get22,
+        get: _$get26,
       ),
       _i6.IntrospectedProperty<_i1.DataPageableProperties>(
         r'pageParameter',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get23,
+        get: _$get27,
       ),
       _i6.IntrospectedProperty<_i1.DataPageableProperties>(
         r'sizeParameter',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get24,
+        get: _$get28,
       ),
       _i6.IntrospectedProperty<_i1.DataPageableProperties>(
         r'prefix',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get25,
+        get: _$get29,
       ),
       _i6.IntrospectedProperty<_i1.DataPageableProperties>(
         r'qualifierDelimiter',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get26,
+        get: _$get30,
       ),
     ],
     library:
@@ -669,7 +738,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: r'_',
         ),
       ],
-      create: _$create27,
+      create: _$create31,
     ),
   ),
   const _i6.Introspection<_i1.DataSortProperties>(
@@ -678,7 +747,7 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.DataSortProperties>(
         r'sortParameter',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get28,
+        get: _$get32,
       ),
     ],
     library:
@@ -695,7 +764,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: r'sort',
         ),
       ],
-      create: _$create29,
+      create: _$create33,
     ),
   ),
   const _i6.Introspection<_i1.JdbcProperties>(
@@ -704,7 +773,7 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.JdbcProperties>(
         r'template',
         typeInfo: _i6.ClassType<_i1.JdbcTemplateProperties>(),
-        get: _$get30,
+        get: _$get34,
       ),
     ],
     annotations: [
@@ -724,7 +793,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: _i1.JdbcTemplateProperties(),
         ),
       ],
-      create: _$create31,
+      create: _$create35,
     ),
   ),
   const _i6.Introspection<_i1.JdbcTemplateProperties>(
@@ -734,7 +803,7 @@ get $dataConfigBeansPropertiesIntrospections => [
         r'queryTimeout',
         nullable: true,
         typeInfo: _i6.ClassType<Duration>(nullable: true),
-        get: _$get32,
+        get: _$get36,
       ),
     ],
     library:
@@ -749,7 +818,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           symbol: #queryTimeout,
         ),
       ],
-      create: _$create33,
+      create: _$create37,
     ),
   ),
   const _i6.Introspection<_i1.SqlProperties>(
@@ -758,12 +827,12 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.SqlProperties>(
         r'init',
         typeInfo: _i6.ClassType<_i3.SqlInitSettings>(),
-        get: _$get34,
+        get: _$get38,
       ),
       _i6.IntrospectedProperty<_i1.SqlProperties>(
         r'migration',
         typeInfo: _i6.ClassType<_i4.MigrationSettings>(),
-        get: _$get35,
+        get: _$get39,
       ),
     ],
     annotations: [
@@ -790,7 +859,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: _i4.MigrationSettings(),
         ),
       ],
-      create: _$create36,
+      create: _$create40,
     ),
   ),
   const _i6.Introspection<_i3.SqlInitSettings>(
@@ -799,37 +868,37 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i3.SqlInitSettings>(
         r'mode',
         typeInfo: _i6.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
-        get: _$get37,
+        get: _$get41,
       ),
       _i6.IntrospectedProperty<_i3.SqlInitSettings>(
         r'schemaLocations',
         typeInfo: _i6.ListType<String>(_i6.ClassType<String>()),
-        get: _$get38,
+        get: _$get42,
       ),
       _i6.IntrospectedProperty<_i3.SqlInitSettings>(
         r'dataLocations',
         typeInfo: _i6.ListType<String>(_i6.ClassType<String>()),
-        get: _$get39,
+        get: _$get43,
       ),
       _i6.IntrospectedProperty<_i3.SqlInitSettings>(
         r'platform',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get40,
+        get: _$get44,
       ),
       _i6.IntrospectedProperty<_i3.SqlInitSettings>(
         r'continueOnError',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get41,
+        get: _$get45,
       ),
       _i6.IntrospectedProperty<_i3.SqlInitSettings>(
         r'separator',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get42,
+        get: _$get46,
       ),
       _i6.IntrospectedProperty<_i3.SqlInitSettings>(
         r'encoding',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get43,
+        get: _$get47,
       ),
     ],
     library: r'package:spring_boot_starter_data/src/schema/script_database_initializer.dart',
@@ -887,7 +956,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: r'utf-8',
         ),
       ],
-      create: _$create44,
+      create: _$create48,
     ),
   ),
   const _i6.Introspection<_i4.MigrationSettings>(
@@ -896,52 +965,52 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'enabled',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get45,
+        get: _$get49,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'locations',
         typeInfo: _i6.ListType<String>(_i6.ClassType<String>()),
-        get: _$get46,
+        get: _$get50,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'table',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get47,
+        get: _$get51,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'validateOnMigrate',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get48,
+        get: _$get52,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'outOfOrder',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get49,
+        get: _$get53,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'ignoreMigrationPatterns',
         typeInfo: _i6.ListType<String>(_i6.ClassType<String>()),
-        get: _$get50,
+        get: _$get54,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'baselineOnMigrate',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get51,
+        get: _$get55,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'baselineVersion',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get52,
+        get: _$get56,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'baselineDescription',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get53,
+        get: _$get57,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'target',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get54,
+        get: _$get58,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'placeholders',
@@ -949,42 +1018,42 @@ get $dataConfigBeansPropertiesIntrospections => [
           _i6.ClassType<String>(),
           _i6.ClassType<String>(),
         ),
-        get: _$get55,
+        get: _$get59,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'placeholderReplacement',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get56,
+        get: _$get60,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'placeholderPrefix',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get57,
+        get: _$get61,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'placeholderSuffix',
         typeInfo: _i6.ClassType<String>(),
-        get: _$get58,
+        get: _$get62,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'group',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get59,
+        get: _$get63,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'connectRetries',
         typeInfo: _i6.ClassType<int>(),
-        get: _$get60,
+        get: _$get64,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'connectRetriesInterval',
         typeInfo: _i6.ClassType<Duration>(),
-        get: _$get61,
+        get: _$get65,
       ),
       _i6.IntrospectedProperty<_i4.MigrationSettings>(
         r'lockTimeout',
         typeInfo: _i6.ClassType<Duration>(),
-        get: _$get62,
+        get: _$get66,
       ),
     ],
     library: r'package:spring_boot_starter_data/src/schema/migrations/migration_settings.dart',
@@ -1124,7 +1193,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           annotations: [_i7.DurationUnit(_i6.ChronoUnit.seconds)],
         ),
       ],
-      create: _$create63,
+      create: _$create67,
     ),
   ),
   const _i6.Introspection<_i1.DataSourceConfigProperties>(
@@ -1134,40 +1203,40 @@ get $dataConfigBeansPropertiesIntrospections => [
         r'url',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get64,
+        get: _$get68,
       ),
       _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'username',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get65,
+        get: _$get69,
       ),
       _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'password',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get66,
+        get: _$get70,
       ),
       _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'driver',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get67,
+        get: _$get71,
       ),
       _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'pool',
         typeInfo: _i6.ClassType<_i1.DataSourcePoolProperties>(),
-        get: _$get68,
+        get: _$get72,
       ),
       _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'sqlite',
         typeInfo: _i6.ClassType<_i1.SqliteConfigProperties>(),
-        get: _$get69,
+        get: _$get73,
       ),
       _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'postgresql',
         typeInfo: _i6.ClassType<_i1.PostgresqlConfigProperties>(),
-        get: _$get70,
+        get: _$get74,
       ),
     ],
     annotations: [
@@ -1224,7 +1293,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: _i1.PostgresqlConfigProperties(),
         ),
       ],
-      create: _$create71,
+      create: _$create75,
     ),
   ),
   const _i6.Introspection<_i1.DataSourcePoolProperties>(
@@ -1233,32 +1302,32 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'maxSize',
         typeInfo: _i6.ClassType<int>(),
-        get: _$get72,
+        get: _$get76,
       ),
       _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'minIdle',
         typeInfo: _i6.ClassType<int>(),
-        get: _$get73,
+        get: _$get77,
       ),
       _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'connectionTimeout',
         typeInfo: _i6.ClassType<Duration>(),
-        get: _$get74,
+        get: _$get78,
       ),
       _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'idleTimeout',
         typeInfo: _i6.ClassType<Duration>(),
-        get: _$get75,
+        get: _$get79,
       ),
       _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'maxLifetime',
         typeInfo: _i6.ClassType<Duration>(),
-        get: _$get76,
+        get: _$get80,
       ),
       _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'validation',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get77,
+        get: _$get81,
       ),
     ],
     library:
@@ -1310,7 +1379,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: true,
         ),
       ],
-      create: _$create78,
+      create: _$create82,
     ),
   ),
   const _i6.Introspection<_i1.SqliteConfigProperties>(
@@ -1320,17 +1389,17 @@ get $dataConfigBeansPropertiesIntrospections => [
         r'baseDirectory',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get79,
+        get: _$get83,
       ),
       _i6.IntrospectedProperty<_i1.SqliteConfigProperties>(
         r'busyTimeout',
         typeInfo: _i6.ClassType<int>(),
-        get: _$get80,
+        get: _$get84,
       ),
       _i6.IntrospectedProperty<_i1.SqliteConfigProperties>(
         r'isolate',
         typeInfo: _i6.ClassType<bool>(),
-        get: _$get81,
+        get: _$get85,
       ),
     ],
     library:
@@ -1359,7 +1428,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: false,
         ),
       ],
-      create: _$create82,
+      create: _$create86,
     ),
   ),
   const _i6.Introspection<_i1.PostgresqlConfigProperties>(
@@ -1370,30 +1439,30 @@ get $dataConfigBeansPropertiesIntrospections => [
         typeInfo: _i6.EnumType<_i5.PostgresSslSetting>(
           _i5.PostgresSslSetting.values,
         ),
-        get: _$get83,
+        get: _$get87,
       ),
       _i6.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
         r'sslRootCert',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get84,
+        get: _$get88,
       ),
       _i6.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
         r'connectTimeout',
         typeInfo: _i6.ClassType<Duration>(),
-        get: _$get85,
+        get: _$get89,
       ),
       _i6.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
         r'applicationName',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get86,
+        get: _$get90,
       ),
       _i6.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
         r'searchPath',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get87,
+        get: _$get91,
       ),
     ],
     library:
@@ -1434,7 +1503,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           symbol: #searchPath,
         ),
       ],
-      create: _$create88,
+      create: _$create92,
     ),
   ),
   const _i6.Introspection<_i1.NamedDataSourcesProperties>(
@@ -1448,7 +1517,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           _i6.ClassType<_i1.NamedDataSourceProperties>(),
           nullable: true,
         ),
-        get: _$get89,
+        get: _$get93,
       ),
     ],
     annotations: [
@@ -1470,7 +1539,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           symbol: #datasources,
         ),
       ],
-      create: _$create90,
+      create: _$create94,
     ),
   ),
   const _i6.Introspection<_i1.NamedDataSourceProperties>(
@@ -1480,50 +1549,50 @@ get $dataConfigBeansPropertiesIntrospections => [
         r'url',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get91,
+        get: _$get95,
       ),
       _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
         r'username',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get92,
+        get: _$get96,
       ),
       _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
         r'password',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get93,
+        get: _$get97,
       ),
       _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
         r'driver',
         nullable: true,
         typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get94,
+        get: _$get98,
       ),
       _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
         r'pool',
         typeInfo: _i6.ClassType<_i1.DataSourcePoolProperties>(),
-        get: _$get95,
+        get: _$get99,
       ),
       _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
         r'sqlite',
         typeInfo: _i6.ClassType<_i1.SqliteConfigProperties>(),
-        get: _$get96,
+        get: _$get100,
       ),
       _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
         r'postgresql',
         typeInfo: _i6.ClassType<_i1.PostgresqlConfigProperties>(),
-        get: _$get97,
+        get: _$get101,
       ),
       _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
         r'sql',
         typeInfo: _i6.ClassType<_i1.SqlProperties>(),
-        get: _$get98,
+        get: _$get102,
       ),
       _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
         r'data',
         typeInfo: _i6.ClassType<_i1.NamedDataProperties>(),
-        get: _$get99,
+        get: _$get103,
       ),
     ],
     library:
@@ -1588,7 +1657,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: _i1.NamedDataProperties(),
         ),
       ],
-      create: _$create100,
+      create: _$create104,
     ),
   ),
   const _i6.Introspection<_i1.NamedDataProperties>(
@@ -1597,7 +1666,7 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.NamedDataProperties>(
         r'jdbc',
         typeInfo: _i6.ClassType<_i1.NamedDataJdbcProperties>(),
-        get: _$get101,
+        get: _$get105,
       ),
     ],
     library:
@@ -1614,7 +1683,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: _i1.NamedDataJdbcProperties(),
         ),
       ],
-      create: _$create102,
+      create: _$create106,
     ),
   ),
   const _i6.Introspection<_i1.NamedDataJdbcProperties>(
@@ -1623,7 +1692,7 @@ get $dataConfigBeansPropertiesIntrospections => [
       _i6.IntrospectedProperty<_i1.NamedDataJdbcProperties>(
         r'schema',
         typeInfo: _i6.EnumType<_i2.SchemaMode>(_i2.SchemaMode.values),
-        get: _$get103,
+        get: _$get107,
       ),
     ],
     library:
@@ -1640,7 +1709,7 @@ get $dataConfigBeansPropertiesIntrospections => [
           defaultValue: _i2.SchemaMode.validate,
         ),
       ],
-      create: _$create104,
+      create: _$create108,
     ),
   ),
 ];

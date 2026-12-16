@@ -1767,6 +1767,9 @@ void refresh() { ... }
 | `spring.task.scheduling.enabled` | bool | `true` | `false`: no `@Scheduled` method runs, which keeps tests predictable. The task executor stays |
 | `spring.task.scheduling.shutdown.await-termination` | bool | `false` | Closing the context with `closeAsync()` waits for the runs going on |
 | `spring.task.scheduling.shutdown.await-termination-period` | duration | no limit | The longest such wait |
+| `spring.task.scheduling.lock.enabled` | bool | `false` | `true`: each `@Scheduled` run first takes the lock of its task (`<bean name>.<method>`) in a `LockRegistry` the servers share, and is skipped when another server holds it, so each slot runs on one server. A build switch, read without a profile (run build_runner after changing it) |
+| `spring.task.scheduling.lock.registry` | `jdbc` / `supabase` / `memory` | not set | Where the locks are: `jdbc` (a table of the primary `DataSource`; data starter), `supabase` (reserved; no starter provides it yet), `memory` (this process only). A build switch too. A `LockRegistry` bean of the application wins; none named and no bean fails the start |
+| `spring.task.scheduling.lock.max-hold` | duration | `10m` | The longest lease: a lease lasts until the task's next run, at most this long, and is renewed while a run goes on. How long a server that died can keep a task from running elsewhere |
 
 The `@Scheduled` attributes accept placeholders; a missing key without a
 default fails the start. A cron of `-` switches the task off, so
@@ -3679,8 +3682,8 @@ spring:
 | `spring.flutter.debug.console.width` | 0.2 to 1 | `1` | How much of a wide screen's width it takes (inside the safe area and the dock's margins), never under 360; a screen narrower than 600, a phone's, all of it |
 | `spring.flutter.debug.console.segments` | list of names | `[fps, scene-fps, frames-lost, filter]` | The segments the build has: `fps`, `scene-fps`, `frames-lost`, `filter`, `signals`, `isolates`, `memory`, `timeline`, `net`, an application's own (`@ConsoleSegment`); `*` stands for every one. Read by the build (without a profile): a segment it does not name, without `*`, is not in the build, neither its module nor its code. Their order is the header's when `header` is not set |
 | `spring.flutter.debug.console.header` | list of names | all of `segments` | The segments the header shows at the start, in order; `*` stands for the others of `segments`. A name that `segments` does not have fails the start. The debug panel's Console tab shows and hides them (a tap) and moves them (a drag, a long press on touch) while the app runs |
-| `spring.flutter.debug.console.panes` | list of names | `[logs]` | The panes the build has: `logs` (the records, their selection and the `export` command), `commands` (the commands and their input line, with the application's `@ConsoleCommand` classes), `network` (with `debug.network.enabled`), `graph` ([the application graph](#the-application-graph), with a layer in the build), a starter's (`signals`: the application graph preset to the signals layer, from `spring_boot_starter_flutter_signals`), an application's own (`@ConsolePane`); `*` stands for every one. Read by the build (without a profile): a pane it does not name, without `*`, is not in the build, neither its module nor its code. Listed, `logs` is in only when named (or `*`); with it out, its view, selection and `export` command are no code in the app, and records still go to the log buffer (the panel's Logs tab and the `filter` segment are not affected). Empty: the header alone |
-| `spring.flutter.debug.console.shown-panes` | list of names | `[logs]` when the build has it | The panes shown at the start, under the header by their order; `*` stands for all of `panes`; empty: the header alone. Not set: `logs` when the build has it, else none. A name that `panes` does not have fails the start. The debug panel's Console tab shows and hides them while the app runs |
+| `spring.flutter.debug.console.panes` | list of names | `[logs]` | The panes the build has, in their order on screen, top to bottom (`[commands, logs]`: the records at the bottom); those `*` lets in without naming them come after the listed ones, wherever it stands, by their `@ConsolePane` order. The panes: `logs` (the records, their selection and the `export` command), `commands` (the commands and their input line, with the application's `@ConsoleCommand` classes), `network` (with `debug.network.enabled`), `graph` ([the application graph](#the-application-graph), with a layer in the build), a starter's (`signals`: the application graph preset to the signals layer, from `spring_boot_starter_flutter_signals`), an application's own (`@ConsolePane`); `*` stands for every one. Read by the build (without a profile): a pane it does not name, without `*`, is not in the build, neither its module nor its code. Listed, `logs` is in only when named (or `*`); with it out, its view, selection and `export` command are no code in the app, and records still go to the log buffer (the panel's Logs tab and the `filter` segment are not affected). Empty: the header alone |
+| `spring.flutter.debug.console.shown-panes` | list of names | `[logs]` when the build has it | The panes shown at the start, under the header in the order of `panes` (this list's order does not count); `*` stands for all of `panes`; empty: the header alone. Not set: `logs` when the build has it, else none. A name that `panes` does not have fails the start. The debug panel's Console tab shows and hides them while the app runs |
 | `spring.flutter.debug.console.history` | 0 to 1000 | `50` | How many lines typed into the `commands` pane up and down go back through |
 | `spring.flutter.debug.console.filter.level` | `trace`, `debug`, `info`, `warning`, `error` | `trace` | The lowest level it shows at the start; the debug panel's Logs tab starts with it too |
 | `spring.flutter.debug.console.filter.text` | text | empty | What a record's message or logger must contain, at the start |
@@ -3770,12 +3773,32 @@ configuration of the builds that should have it. From top to bottom:
 - **the header**, one line of compact segments, those of `header` at the
   start: numbers in the theme's primary color, states green, amber or red
   (`fps 60  3D 120  lost 0  logs all`);
-- **the shown panes**, by their order, from the second on under a
-  divider: the built-in `logs` (order 0, the records of the log buffer
-  only, by the Logs tab's filter, `max-lines` high at the start; shown by
-  default) and `commands` (order 10), a starter's (`signals` 20, `graph`
-  25, `network` 30), the application's own;
+- **the shown panes**, in the order of `panes`, from the second on under
+  a divider: the built-in `logs` (the records of the log buffer only, by
+  the Logs tab's filter, `max-lines` high at the start; shown by default)
+  and `commands`, a starter's (`signals`, `graph`, `network`), the
+  application's own;
 - **the handle** on the lower edge.
+
+**The order of the panes** is that of `panes`, top to bottom, for the
+built-in panes, a starter's and the application's alike: the records on
+top or at the bottom is their place in the list. A pane `panes` does not
+name but lets in with `*` comes after the listed ones, wherever `*`
+stands, by its `@ConsolePane` order (`logs` 0, `commands` 10, `signals`
+20, `graph` 25, `network` 30; of one order, the application's first).
+`shown-panes` only says which show; its order does not count. The list
+from code orders the same way: `SpringApplicationWidget(args:
+['--spring.flutter.debug.console.panes=commands,logs'])` over the files,
+`setDefaultProperties` under them, `springBootTest(properties: ...)` in
+a test; the build reads the files for what is in it, so a list from code
+orders and picks among those panes. A `DebugConsole` made in code stacks
+the panes of its `panes` map in the map's order.
+
+```yaml
+spring.flutter.debug.console:
+  panes: [commands, uploads, logs]   # top to bottom: the records at the bottom
+  shown-panes: ['*']
+```
 
 With no pane shown the console is a strip, the header alone, its
 background kept and no handle (nothing to stretch); a pane shown later
@@ -3864,7 +3887,7 @@ spring:
         enabled: true
         segments: [fps, scene-fps, frames-lost, filter, signals]  # built
         header: [fps, signals]          # shown at the start
-        panes: [logs, commands]         # built; not set: [logs]
+        panes: [logs, commands]         # built, top to bottom; not set: [logs]
         shown-panes: [logs]             # shown at the start; [] the header alone
         history: 50
         interaction: interact           # or pass-through; the toggle in the header
@@ -3886,11 +3909,11 @@ spring:
 
 | Pane | Shows | In the build by default |
 |---|---|---|
-| `logs` (order 0) | The records of the log buffer, newest at the bottom, colored as the console colors them, wrapped, by the Logs tab's filter; scrolls back through the buffer (`paused` in the header), follows the newest at the bottom; its selection and `Select` in the header while it shows | yes (`panes` not set) |
-| `commands` (order 10) | What the commands printed, with a scroll of its own: the line typed (dim), what a command printed, an error (red), `help` in two aligned columns (the command and its arguments orange by default, then what it does); at its bottom the input line: while it has the focus it takes every key typed (nothing reaches the app), Enter runs the line, up and down go through the last `history` lines, Escape gives the focus back | no |
-| `network` (order 30) | The network recorder's requests, one line each, newest at the bottom (`GET  /api/user  200  120 ms  1.2 KB`): the method in the debug theme's `method-read` or `method-write`, the status `good`, `warning` or `bad`, a time of a second or more in `warning`; a WebSocket on one line with its uptime and last heartbeat round trip. Scrolled up it stops following and keeps the lines read (`paused` under them), back at the bottom it follows again. A tap opens the request in full in the pane, as the panel's Network tab does: the whole address, status, timings and phases, sizes, the error, the request's and the response's headers (masked) and bodies; a WebSocket's handshake, uptime, heartbeat round trips, reconnects, close, channels and frames. Back returns to the lines where they were | no; in the build only with `debug.network.enabled: true` too |
-| `graph` (order 25) | [The application graph](#the-application-graph) of every layer the build has, compact, on the console's own background (none while passing the pointer through): one toolbar row of short labels (full names in tooltips), the legend behind `Legend`, a card beside each node tapped; kept while the app runs, apart from the Graph tab | no; in the build only with a layer (`debug.graph.layers`) |
-| `signals` (order 20) | The application graph preset to the signals layer (from `spring_boot_starter_flutter_signals`), compact | no |
+| `logs` (order 0 under `*`) | The records of the log buffer, newest at the bottom, colored as the console colors them, wrapped, by the Logs tab's filter; scrolls back through the buffer (`paused` in the header), follows the newest at the bottom; its selection and `Select` in the header while it shows | yes (`panes` not set) |
+| `commands` (order 10 under `*`) | What the commands printed, with a scroll of its own: the line typed (dim), what a command printed, an error (red), `help` in two aligned columns (the command and its arguments orange by default, then what it does); at its bottom the input line: while it has the focus it takes every key typed (nothing reaches the app), Enter runs the line, up and down go through the last `history` lines, Escape gives the focus back | no |
+| `network` (order 30 under `*`) | The network recorder's requests, one line each, newest at the bottom (`GET  /api/user  200  120 ms  1.2 KB`): the method in the debug theme's `method-read` or `method-write`, the status `good`, `warning` or `bad`, a time of a second or more in `warning`; a WebSocket on one line with its uptime and last heartbeat round trip. Scrolled up it stops following and keeps the lines read (`paused` under them), back at the bottom it follows again. A tap opens the request in full in the pane, as the panel's Network tab does: the whole address, status, timings and phases, sizes, the error, the request's and the response's headers (masked) and bodies; a WebSocket's handshake, uptime, heartbeat round trips, reconnects, close, channels and frames. Back returns to the lines where they were | no; in the build only with `debug.network.enabled: true` too |
+| `graph` (order 25 under `*`) | [The application graph](#the-application-graph) of every layer the build has, compact, on the console's own background (none while passing the pointer through): one toolbar row of short labels (full names in tooltips), the legend behind `Legend`, a card beside each node tapped; kept while the app runs, apart from the Graph tab | no; in the build only with a layer (`debug.graph.layers`) |
+| `signals` (order 20 under `*`) | The application graph preset to the signals layer (from `spring_boot_starter_flutter_signals`), compact | no |
 
 | Command | Does |
 |---|---|
@@ -3950,8 +3973,10 @@ getter that disagrees with the annotation.
 | `Widget build(BuildContext, DebugConsole)` | (required) | The pane, given its height and the console's width |
 | `Widget? buildHeader(BuildContext, DebugConsole)` | `null` | What it adds at the right of the console's header while it shows (the `logs` pane's `paused` and `Select`) |
 
-`@ConsolePane('name', order: n)` places it among the shown panes, top to
-bottom (`logs` is 0, `commands` 10, `signals` 20, `graph` 25, `network` 30). The
+A pane stands where `panes` names it; `@ConsolePane('name', order: n)`
+places it among the panes `panes` lets in with `*` without naming them,
+which come after the listed ones (`logs` is 0, `commands` 10, `signals`
+20, `graph` 25, `network` 30). The
 console's background is behind every part of it, the header and each
 shown pane with its divider and the lower edge's handle, each painting
 its own, of the console's `opacity` unless the pane gives its
@@ -3965,7 +3990,7 @@ colors and fonts from the debug theme (`DebugStyle.of(context)`: `code`,
 `foreground`, `muted`, `number`, `good`, `warning`, `bad`, `accent`).
 
 ```dart
-// In the build with panes: [logs, commands, uploads] (or '*').
+// In the build with panes: [logs, commands, uploads] (or '*'), top to bottom.
 @ConsolePane('uploads', order: 20)
 class UploadsPane extends DebugConsolePane {
   UploadsPane(this.uploads);
@@ -5384,10 +5409,30 @@ spring.flutter.theme:
   stops its animations under `prefers-reduced-motion`, and is removed when
   the Flutter splash has painted and calls `window.springLoaderHandOff`, or
   after 60 seconds (3 seconds after the first Flutter frame). The script is
-  the same in every app; the generated content-security policy of spa mode
-  allows it by its hash. If you set your own policy
-  (`content-security-policy`), add `WebPageLoader.scriptHash` (the
-  `'sha256-...'` of the block's script) to its `script-src`.
+  the same in every app of the same `loader.zoom` and `wasm-allow-list`;
+  the policies the build writes (spa mode's, `content-security-policy`
+  in `web/_headers` and the dev server's) allow it by its hash. A policy
+  of your own written elsewhere needs the `'sha256-...'` of the block's
+  script in its `script-src` (`WebPageLoader.scriptHash` for the
+  defaults).
+- While the loader is in the page it cancels the browser's zoom
+  gestures: a pinch (a wheel event with Ctrl from a trackpad, Safari's
+  `gesturestart` and `gesturechange`, a touch move of two fingers), ⌘ or
+  Ctrl with the wheel, ⌘ or Ctrl with `+`, `=`, `-` and `_`. A zoom made
+  over the loader would stay on the site after Flutter starts, and Flutter
+  takes those gestures, so the same gesture could not undo it. ⌘0 or
+  Ctrl+0, the reset, still works, and when the loader is gone (the
+  hand-off, the timeout, or other code taking it out) nothing is
+  cancelled and the listeners are removed: the page is zoomable as
+  Flutter keeps it (no `user-scalable=no`). `allowed` turns the lock off.
+
+```yaml
+spring.flutter.web.loader.zoom: allowed   # not set: locked
+```
+
+| Key | Values | Default | What it does |
+|---|---|---|---|
+| `spring.flutter.web.loader.zoom` | `locked` / `allowed` | `locked` | `locked`: the page loader's script cancels the browser's zoom gestures while the loader is in the page, and nothing after. `allowed`: the script without the lock (the one of 0.12.1, byte for byte), and a zoom made over the loader stays. Read by the generator from the files as the app reads them in a browser (`application-web.*` too); another value fails the build, naming the key |
 
 ### WebAssembly in Safari and Firefox
 
@@ -6096,7 +6141,8 @@ first is, and the build writes into the last. The block of 0.11 (between
 replaced by the next build.
 
 The policy allows the scripts the build writes into `web/index.html`
-(the page loader of the theme's splash, the script of
+(the page loader of the theme's splash, with or without the zoom lock
+of `spring.flutter.web.loader.zoom`, the script of
 `spring.flutter.web.page.wasm-allow-list`, the blocks of
 `swipe-to-close: false` and `max-pixel-ratio`, a page part's script such
 as Telegram's): the hash of exactly the text of each
@@ -6882,6 +6928,8 @@ spring.data.jdbc.slow-query-threshold=500ms
 | `spring.data.jdbc.slow-query-threshold` | none | a slower statement is logged at warn, in every build |
 | `spring.data.jdbc.rate-limit.table` | `rate_limit` | the table of the rate limiter's SQL store (`spring.web.rate-limit.store: jdbc`, the default with a primary data source): a name, or `schema.name` |
 | `spring.data.jdbc.rate-limit.create-table` | only when `spring.data.jdbc.schema` is `create` or `create-drop` | whether the store creates that table when it is not there; else it comes from a migration (the SQL is in the package: `sql/rate_limit/postgresql.sql`, `sql/rate_limit/sqlite.sql`) |
+| `spring.data.jdbc.lock-registry.table` | `spring_lock` | the table of the `JdbcLockRegistry` (`spring.task.scheduling.lock.registry: jdbc`): a name, or `schema.name` |
+| `spring.data.jdbc.lock-registry.initialize-schema` | `embedded` | whether the registry creates that table: `embedded` (an in-memory database only), `always`, `never`; else it comes from a migration (the SQL is in the package: `sql/lock/postgresql.sql`, `sql/lock/sqlite.sql`). A table that cannot be read fails the start |
 | `spring.data.memory.lock-timeout` | `10s` | the in-memory store's wait for a row lock |
 | `spring.data.store` | `jdbc` with a primary data source, else `memory` | the store of the repositories without `@UseStore` and `@UseDataSource`: `memory`, `jdbc`, or the name of another package's store (`supabase`); a name no store has fails the repositories when they are created, with the stores there are |
 

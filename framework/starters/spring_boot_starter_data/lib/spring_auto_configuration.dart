@@ -18,6 +18,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/data_auto_configuration.dart';
 import 'package:spring_boot_starter_data/src/data_source_auto_configuration.dart';
 import 'package:spring_boot_starter_data/src/data_startup_checks.dart';
+import 'package:spring_boot_starter_data/src/lock/lock_registry_auto_configuration.dart';
 import 'package:spring_boot_starter_data/src/properties/properties_beans.dart';
 import 'package:spring_boot_starter_data/src/transaction/joined_transaction_retry_veto.dart';
 
@@ -113,3 +114,33 @@ final BeanModule springBootStarterDataResilienceAutoConfiguration = BeanModule(
     ),
   ],
 );
+
+/// The registry of `spring.task.scheduling.lock.registry: jdbc`: the
+/// `jdbcLockRegistry` ([lockRegistryAutoConfiguration]), the locks of
+/// `@Scheduled` in a table of the primary data source, which every server
+/// on the database shares.
+///
+/// In the build only when `spring.task.scheduling.lock.registry` names
+/// `jdbc` and `spring.task.scheduling.lock.enabled` is `true` (in the
+/// configuration without a profile); without them the build has none of
+/// its code. Registered after the main module, whose data source it
+/// takes.
+@AutoConfigurationModule(
+  after: ['springBootStarterDataAutoConfiguration'],
+  build: AutoConfigurationBuild.named(
+    'spring.task.scheduling.lock.registry',
+    'jdbc',
+    whenMissing: BuildInclusion.never,
+    parents: [
+      AutoConfigurationBuild(
+        'spring.task.scheduling.lock.enabled',
+        whenMissing: BuildInclusion.never,
+      ),
+    ],
+  ),
+)
+final BeanModule springBootStarterDataLockRegistryAutoConfiguration =
+    BeanModule(
+      'springBootStarterDataLockRegistryAutoConfiguration',
+      lockRegistryAutoConfiguration,
+    );

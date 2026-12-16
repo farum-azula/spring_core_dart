@@ -539,6 +539,14 @@ const Map<String, String> _$dartDefines = {
     'SPRING_DATA_JDBC_FORMATSQL': String.fromEnvironment(
       'SPRING_DATA_JDBC_FORMATSQL',
     ),
+  if (bool.hasEnvironment('SPRING_DATA_JDBC_LOCKREGISTRY_INITIALIZESCHEMA'))
+    'SPRING_DATA_JDBC_LOCKREGISTRY_INITIALIZESCHEMA': String.fromEnvironment(
+      'SPRING_DATA_JDBC_LOCKREGISTRY_INITIALIZESCHEMA',
+    ),
+  if (bool.hasEnvironment('SPRING_DATA_JDBC_LOCKREGISTRY_TABLE'))
+    'SPRING_DATA_JDBC_LOCKREGISTRY_TABLE': String.fromEnvironment(
+      'SPRING_DATA_JDBC_LOCKREGISTRY_TABLE',
+    ),
   if (bool.hasEnvironment('SPRING_DATA_JDBC_RATELIMIT_CREATETABLE'))
     'SPRING_DATA_JDBC_RATELIMIT_CREATETABLE': String.fromEnvironment(
       'SPRING_DATA_JDBC_RATELIMIT_CREATETABLE',
@@ -1937,6 +1945,14 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.data.jdbc.format-sql'))
     'spring.data.jdbc.format-sql': String.fromEnvironment(
       'spring.data.jdbc.format-sql',
+    ),
+  if (bool.hasEnvironment('spring.data.jdbc.lock-registry.initialize-schema'))
+    'spring.data.jdbc.lock-registry.initialize-schema': String.fromEnvironment(
+      'spring.data.jdbc.lock-registry.initialize-schema',
+    ),
+  if (bool.hasEnvironment('spring.data.jdbc.lock-registry.table'))
+    'spring.data.jdbc.lock-registry.table': String.fromEnvironment(
+      'spring.data.jdbc.lock-registry.table',
     ),
   if (bool.hasEnvironment('spring.data.jdbc.rate-limit.create-table'))
     'spring.data.jdbc.rate-limit.create-table': String.fromEnvironment(

@@ -395,6 +395,14 @@ const Map<String, String> _$dartDefines = {
     'SPRING_DATA_JDBC_FORMATSQL': String.fromEnvironment(
       'SPRING_DATA_JDBC_FORMATSQL',
     ),
+  if (bool.hasEnvironment('SPRING_DATA_JDBC_LOCKREGISTRY_INITIALIZESCHEMA'))
+    'SPRING_DATA_JDBC_LOCKREGISTRY_INITIALIZESCHEMA': String.fromEnvironment(
+      'SPRING_DATA_JDBC_LOCKREGISTRY_INITIALIZESCHEMA',
+    ),
+  if (bool.hasEnvironment('SPRING_DATA_JDBC_LOCKREGISTRY_TABLE'))
+    'SPRING_DATA_JDBC_LOCKREGISTRY_TABLE': String.fromEnvironment(
+      'SPRING_DATA_JDBC_LOCKREGISTRY_TABLE',
+    ),
   if (bool.hasEnvironment('SPRING_DATA_JDBC_RATELIMIT_CREATETABLE'))
     'SPRING_DATA_JDBC_RATELIMIT_CREATETABLE': String.fromEnvironment(
       'SPRING_DATA_JDBC_RATELIMIT_CREATETABLE',
@@ -1000,6 +1008,10 @@ const Map<String, String> _$dartDefines = {
     'SPRING_FLUTTER_WEB_DEVSERVER_PORT': String.fromEnvironment(
       'SPRING_FLUTTER_WEB_DEVSERVER_PORT',
     ),
+  if (bool.hasEnvironment('SPRING_FLUTTER_WEB_LOADER_ZOOM'))
+    'SPRING_FLUTTER_WEB_LOADER_ZOOM': String.fromEnvironment(
+      'SPRING_FLUTTER_WEB_LOADER_ZOOM',
+    ),
   if (bool.hasEnvironment('SPRING_FLUTTER_WEB_PAGE_MAXPIXELRATIO'))
     'SPRING_FLUTTER_WEB_PAGE_MAXPIXELRATIO': String.fromEnvironment(
       'SPRING_FLUTTER_WEB_PAGE_MAXPIXELRATIO',
@@ -1468,6 +1480,18 @@ const Map<String, String> _$dartDefines = {
     'SPRING_TASK_SCHEDULING_ISOLATES': String.fromEnvironment(
       'SPRING_TASK_SCHEDULING_ISOLATES',
     ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_ENABLED'))
+    'SPRING_TASK_SCHEDULING_LOCK_ENABLED': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_MAXHOLD'))
+    'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_REGISTRY'))
+    'SPRING_TASK_SCHEDULING_LOCK_REGISTRY': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_REGISTRY',
+    ),
   if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATION'))
     'SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATION': String.fromEnvironment(
       'SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATION',
@@ -1903,6 +1927,14 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.data.jdbc.format-sql'))
     'spring.data.jdbc.format-sql': String.fromEnvironment(
       'spring.data.jdbc.format-sql',
+    ),
+  if (bool.hasEnvironment('spring.data.jdbc.lock-registry.initialize-schema'))
+    'spring.data.jdbc.lock-registry.initialize-schema': String.fromEnvironment(
+      'spring.data.jdbc.lock-registry.initialize-schema',
+    ),
+  if (bool.hasEnvironment('spring.data.jdbc.lock-registry.table'))
+    'spring.data.jdbc.lock-registry.table': String.fromEnvironment(
+      'spring.data.jdbc.lock-registry.table',
     ),
   if (bool.hasEnvironment('spring.data.jdbc.rate-limit.create-table'))
     'spring.data.jdbc.rate-limit.create-table': String.fromEnvironment(
@@ -2587,6 +2619,10 @@ const Map<String, String> _$dartDefines = {
     'spring.flutter.web.dev-server.port': String.fromEnvironment(
       'spring.flutter.web.dev-server.port',
     ),
+  if (bool.hasEnvironment('spring.flutter.web.loader.zoom'))
+    'spring.flutter.web.loader.zoom': String.fromEnvironment(
+      'spring.flutter.web.loader.zoom',
+    ),
   if (bool.hasEnvironment('spring.flutter.web.page.max-pixel-ratio'))
     'spring.flutter.web.page.max-pixel-ratio': String.fromEnvironment(
       'spring.flutter.web.page.max-pixel-ratio',
@@ -3063,6 +3099,18 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.task.scheduling.isolates'))
     'spring.task.scheduling.isolates': String.fromEnvironment(
       'spring.task.scheduling.isolates',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.enabled'))
+    'spring.task.scheduling.lock.enabled': String.fromEnvironment(
+      'spring.task.scheduling.lock.enabled',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.max-hold'))
+    'spring.task.scheduling.lock.max-hold': String.fromEnvironment(
+      'spring.task.scheduling.lock.max-hold',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.registry'))
+    'spring.task.scheduling.lock.registry': String.fromEnvironment(
+      'spring.task.scheduling.lock.registry',
     ),
   if (bool.hasEnvironment('spring.task.scheduling.shutdown.await-termination'))
     'spring.task.scheduling.shutdown.await-termination': String.fromEnvironment(

@@ -979,6 +979,18 @@ const Map<String, String> _$dartDefines = {
     'SPRING_TASK_SCHEDULING_ISOLATES': String.fromEnvironment(
       'SPRING_TASK_SCHEDULING_ISOLATES',
     ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_ENABLED'))
+    'SPRING_TASK_SCHEDULING_LOCK_ENABLED': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_MAXHOLD'))
+    'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_REGISTRY'))
+    'SPRING_TASK_SCHEDULING_LOCK_REGISTRY': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_REGISTRY',
+    ),
   if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATION'))
     'SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATION': String.fromEnvironment(
       'SPRING_TASK_SCHEDULING_SHUTDOWN_AWAITTERMINATION',
@@ -2150,6 +2162,18 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.task.scheduling.isolates'))
     'spring.task.scheduling.isolates': String.fromEnvironment(
       'spring.task.scheduling.isolates',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.enabled'))
+    'spring.task.scheduling.lock.enabled': String.fromEnvironment(
+      'spring.task.scheduling.lock.enabled',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.max-hold'))
+    'spring.task.scheduling.lock.max-hold': String.fromEnvironment(
+      'spring.task.scheduling.lock.max-hold',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.registry'))
+    'spring.task.scheduling.lock.registry': String.fromEnvironment(
+      'spring.task.scheduling.lock.registry',
     ),
   if (bool.hasEnvironment('spring.task.scheduling.shutdown.await-termination'))
     'spring.task.scheduling.shutdown.await-termination': String.fromEnvironment(

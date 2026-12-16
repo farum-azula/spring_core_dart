@@ -31,6 +31,9 @@
 ///   again when it fails; `RequestDeadline`, the time limit that follows a
 ///   request through the code it calls; `NestedException`, the cause of an
 ///   exception that wraps another.
+/// - `LockRegistry` and `DistributedLock`: locks by key with a lease,
+///   shared by every process on the registry's store, so work runs on one
+///   server at a time; `DefaultLockRegistry`, the locks of this process.
 ///
 /// ```dart
 /// // A tool that reads the application's configuration without a
@@ -104,6 +107,8 @@ export 'package:spring_core_dart/src/core/isolate/isolate_load.dart';
 export 'package:spring_core_dart/src/core/isolate/isolate_reports.dart';
 export 'package:spring_core_dart/src/core/isolate/isolate_task_executor.dart';
 export 'package:spring_core_dart/src/core/isolate/primary_isolate.dart';
+export 'package:spring_core_dart/src/core/lock/default_lock_registry.dart';
+export 'package:spring_core_dart/src/core/lock/lock_registry.dart';
 export 'package:spring_core_dart/src/core/log.dart';
 export 'package:spring_core_dart/src/core/log_console.dart' hide ansiToCss;
 export 'package:spring_core_dart/src/core/log_format.dart';

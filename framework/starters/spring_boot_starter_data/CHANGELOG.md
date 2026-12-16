@@ -1,3 +1,10 @@
+## Unreleased
+
+- `JdbcLockRegistry` (Spring Integration's `JdbcLockRegistry`): a `LockRegistry` whose locks are rows of a table (`spring_lock` by default) of a `DataSource`, shared by every server on the database. Taking a lock is one `insert ... on conflict do update ... where` that writes the row when there is none, when it is the holder's or when its lease ran out, atomic and on the database's clock, on PostgreSQL and SQLite; `renew` and `unlock` change the row only where the holder is still the caller's and throw a `LockLostException` otherwise. A holder is 16 random bytes from a secure generator. `LockRegistryStatements` beans give the SQL of another database.
+- `JdbcLockRegistrySchemaInitializer` creates the table as `spring.data.jdbc.lock-registry.initialize-schema` says (`embedded`: an in-memory database only, the default; `always`; `never`) and checks it at the start: a table that cannot be read fails the start, naming the migration to copy (`lib/sql/lock/postgresql.sql`, `lib/sql/lock/sqlite.sql`, shipped with the package) and the properties to set. `spring.data.jdbc.lock-registry.table` renames it (`name` or `schema.name`; anything else is refused).
+- The registry of `spring.task.scheduling.lock.registry: jdbc` (the scheduling starter's locks of `@Scheduled`): with the locks on and the property naming it, the starter registers `jdbcLockRegistry` and its schema initializer on the primary `DataSource`, in the build only then; without a `DataSource` the start fails naming `spring.datasource.url`. An application's own `LockRegistry` bean replaces it.
+- Docs: the README's section "Locks across servers: `JdbcLockRegistry`" shows the properties, the statements, the table and the registry in code.
+
 ## 0.12.1
 
 - An offset window is read in its query's order with the id last (added when the order lacks it, ascending), as a keyset one: rows that tie on every key keep one order from window to window, so no offset window repeats or skips one of them, on every store (the REST store sent the query's order alone).
