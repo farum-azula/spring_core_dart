@@ -8,6 +8,7 @@
 library;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_telegram/src/a2ui/telegram_message_catalog.dart';
 import 'package:spring_boot_starter_telegram/src/chats/chats.dart';
 import 'package:spring_boot_starter_telegram/src/client/client.dart';
 import 'package:spring_boot_starter_telegram/src/commands/commands.dart';
@@ -280,4 +281,27 @@ final BeanModule springBootStarterTelegramMiniAppClientAutoConfiguration =
       'springBootStarterTelegramMiniAppClientAutoConfiguration',
       const [],
       imports: [telegramMiniAppPropertiesBeans, telegramMiniAppClientBeans],
+    );
+
+/// The A2UI catalog of a Telegram message (`TelegramMessageCatalog`) as
+/// the resource `resources:a2ui/telegram_message_catalog.json`, for an
+/// agent of the AI starter to read at start. No beans: in the build only
+/// when `spring.ai.a2ui.catalogs` names the resource, so an application
+/// that does not use it ships none of it.
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild.named(
+    'spring.ai.a2ui.catalogs',
+    TelegramMessageCatalog.location,
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule springBootStarterTelegramA2uiCatalogAutoConfiguration =
+    BeanModule(
+      'springBootStarterTelegramA2uiCatalogAutoConfiguration',
+      const [],
+      resources: const {
+        TelegramMessageCatalog.path: EmbeddedResource.text(
+          TelegramMessageCatalog.document,
+        ),
+      },
     );

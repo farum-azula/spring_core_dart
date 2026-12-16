@@ -1,4 +1,4 @@
-// The generator for spring_boot_starter_flutter_ai's @A2uiFunctionMapping:
+// The generator for spring_boot_starter_ai's @A2uiFunctionMapping:
 // a public method of a bean taking one @Introspected class is listed in its
 // bean's annotatedMethods, from which the starter makes the function; every
 // misuse fails the build, all of them in one report. The starter is
@@ -14,7 +14,7 @@ import 'package:test/test.dart';
 
 import '../support/module_files.dart';
 
-const _starter = 'spring_boot_starter_flutter_ai';
+const _starter = 'spring_boot_starter_ai';
 
 const _scan = r'''
 import 'package:spring_core_dart/spring_core_dart.dart';
@@ -25,7 +25,7 @@ final BeanModule pkgBeans = $pkgBeans;
 ''';
 
 const _stubs = {
-  '$_starter|lib/src/a2ui_function.dart': '''
+  '$_starter|lib/src/a2ui/a2ui_function.dart': '''
 import 'package:spring_core_dart/spring_core_dart.dart';
 
 enum AllowedCallers { rendererOnly, agentOnly, rendererOrAgent }
@@ -42,7 +42,7 @@ class A2uiFunctionMapping {
   final AllowedCallers allowedCallers;
 }
 ''',
-  '$_starter|lib/$_starter.dart': "export 'src/a2ui_function.dart';",
+  '$_starter|lib/$_starter.dart': "export 'src/a2ui/a2ui_function.dart';",
 };
 
 const _header =
@@ -95,6 +95,12 @@ Future<TestBuilderResult> _build(String beans) async {
     flattenOutput: true,
   );
   await readerWriter.testing.loadIsolateSources();
+  // The isolate's sources include the real AI starter (its generated files
+  // among them): the stubs stand for it.
+  readerWriter.testing.assets
+      .where((asset) => asset.package == _starter)
+      .toList()
+      .forEach(readerWriter.testing.delete);
   return await testBuilder(
     SpringBuilder(generations: packageGenerations),
     {

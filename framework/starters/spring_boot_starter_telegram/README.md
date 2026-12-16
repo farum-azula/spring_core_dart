@@ -465,6 +465,41 @@ picks (`TelegramRetryAfterException`, waited out and repeated;
 Messages are spaced out (30 a second, `client.messages-per-second`). The
 token shows in the RestClient's debug log only.
 
+## A2UI message catalog
+
+An agent can have its model write Telegram messages as A2UI surfaces
+(see the AI starter's
+[A2UI](../spring_boot_starter_ai/README.md#a2ui)). The starter ships the
+catalog of such a message, `TelegramMessageCatalog`, with the id
+`telegram:a2ui/message/v1`. Its components:
+- `Message`, the root;
+- `Text`, its formatting as Telegram's entities;
+- `Photo` and `Document`, each with a caption;
+- `InlineKeyboard` of `KeyboardRow`s of `ActionButton`s (an A2UI action,
+  answered as a callback query) and `UrlButton`s (https only);
+- `Poll`, of 1 to 12 options.
+
+The catalog's limits are the Bot API's.
+
+Declarative: name the catalog's resource in the AI starter's
+`spring.ai.a2ui.catalogs`. That also puts the resource in the build;
+without it, nothing of the catalog ships.
+
+```yaml
+spring:
+  ai:
+    a2ui:
+      enabled: true
+      catalogs:
+        - resources:a2ui/telegram_message_catalog.json
+```
+
+Programmatic: `TelegramMessageCatalog.document` is the document's JSON,
+for A2UI's `Catalog.fromJson(jsonDecode(TelegramMessageCatalog.document))`.
+
+The starter has no renderer and does not depend on the AI starter: the
+bot sends what a surface holds with `TelegramClient`.
+
 ## Security
 
 Each update runs with a `TelegramAuthentication` of its sender

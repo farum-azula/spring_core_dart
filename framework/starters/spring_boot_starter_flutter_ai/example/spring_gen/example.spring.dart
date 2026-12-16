@@ -9,26 +9,28 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i10;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i11;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i11;
-import 'package:spring_boot_starter_ai/src/chat/client/chat_client.dart' as _i6;
+import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i12;
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_component_schema.dart'
+    as _i6;
+import 'package:spring_boot_starter_ai/src/chat/client/chat_client.dart' as _i7;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i2;
 import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart'
     as _i3;
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
-    as _i8;
+    as _i9;
 import 'package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart'
-    as _i12;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart' as _i7;
+    as _i13;
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart' as _i8;
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart' as _i5;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i13;
-import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
     as _i14;
+import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
+    as _i15;
 
 import '../example.dart' as _i4;
-import 'example.spring.introspection.dart' as _i9;
+import 'example.spring.introspection.dart' as _i10;
 
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
@@ -49,8 +51,7 @@ class _$WeatherComponentsConfiguration extends _i4.WeatherComponents {
       super.weatherCard();
 }
 
-const _$target0 = _i1.AopTarget(r'A2uiComponent', types: [r'A2uiComponent']);
-const _$knownAdvisors1 = {
+const _$knownAdvisors0 = {
   r'package:spring_boot_dart',
   r'package:spring_boot_starter_ai',
   r'package:spring_boot_starter_data',
@@ -78,7 +79,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_flutter_ai/example/example.dart#WeatherComponents.weatherCard',
       types: const [
         _i5.A2uiComponent<_i4.WeatherCard>,
+        _i6.A2uiComponentSchema<_i4.WeatherCard>,
         _i5.A2uiComponent<Object>,
+        _i6.A2uiComponentSchema<Object>,
       ],
       factoryBeanName: r'weatherComponents',
       factoryMethodName: r'weatherCard',
@@ -89,67 +92,21 @@ _i1.BeanModule get $application => _i1.BeanModule(
         qualifier: r'weatherComponents',
       ) as _$WeatherComponentsConfiguration)._$weatherCard(r),
       annotations: const [_i1.Bean()],
-      aopProxy: _i1.AopProxyFactory.unavailable(
-        signatures: const [
-          _i1.MethodSignature.of(
-            r'accepts',
-            _$target0,
-            declaringTypes: [],
-            returnType: r'bool',
-            parameterTypes: [r'Object'],
-            parameterNames: [r'data'],
-          ),
-          _i1.MethodSignature.of(
-            r'build',
-            _$target0,
-            declaringTypes: [],
-            returnType: r'Widget',
-            parameterTypes: [r'Object', r'A2uiComponentContext'],
-            parameterNames: [r'data', r'ui'],
-          ),
-          _i1.MethodSignature.of(
-            r'builder',
-            _$target0,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Function',
-          ),
-          _i1.MethodSignature.of(
-            r'name',
-            _$target0,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'description',
-            _$target0,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'dataType',
-            _$target0,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Type',
-          ),
-        ],
-        reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i4.Assistant>(
       name: r'assistant',
       source: r'asset:spring_boot_starter_flutter_ai/example/example.dart#Assistant',
       dependencies: const [
-        _i1.Dependency(_i6.ChatClientBuilder, name: r'builder'),
-        _i1.Dependency(_i7.A2uiCatalog, name: r'catalog'),
+        _i1.Dependency(_i7.ChatClientBuilder, name: r'builder'),
+        _i1.Dependency(_i8.A2uiCatalog, name: r'catalog'),
         _i1.Dependency.value(r'${spring.ai.ollama.chat.num-ctx}'),
       ],
       create: (r) => _i4.Assistant(
-        r.dependency<_i6.ChatClientBuilder>(name: r'builder'),
-        r.dependency<_i7.A2uiCatalog>(name: r'catalog'),
+        r.dependency<_i7.ChatClientBuilder>(name: r'builder'),
+        r.dependency<_i8.A2uiCatalog>(name: r'catalog'),
         r.value<int>(r'${spring.ai.ollama.chat.num-ctx}'),
       ),
       preDestroy: (bean) {
@@ -157,19 +114,19 @@ _i1.BeanModule get $application => _i1.BeanModule(
       },
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors1,
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i1.BeanDefinition<_i8.SpringWidgetBindings>(
+    _i1.BeanDefinition<_i9.SpringWidgetBindings>(
       name: r'flutterSpringWidgetBindings#application',
       source: r'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart#SpringWidgetBindings',
       autowireCandidate: false,
-      create: (r) => _i8.SpringWidgetBindings([
-        _i8.SpringWidgetBinding(
+      create: (r) => _i9.SpringWidgetBindings([
+        _i9.SpringWidgetBinding(
           widget: r'asset:spring_boot_starter_flutter_ai/example/example.dart#WeatherPage',
           beans: _$typeOf<(_i4.Assistant,)>(),
           types: const [_i4.Assistant],
-          resolve: (f) => (_i8.SpringWidgetBinding.bean<_i4.Assistant>(f),),
+          resolve: (f) => (_i9.SpringWidgetBinding.bean<_i4.Assistant>(f),),
           values: (r) {
             final v = (r as (_i4.Assistant,));
             return [v.$1];
@@ -183,7 +140,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       "# A local Ollama (`ollama serve`) with its model (`ollama pull qwen3:1.7b`).\nspring:\n  application:\n    # Names the catalog the model is told of: weather:a2ui/v1.\n    name: weather\n  ai:\n    model:\n      chat: ollama             # the provider in the build: no other one's code\n    ollama:\n      base-url: http://localhost:11434\n      chat:\n        model: qwen3:1.7b\n        think: false           # a small model answers faster without thinking first\n        num-ctx: 8192          # room for the catalog's prompt\n",
     ),
   },
-  introspections: [..._i9.$applicationIntrospections],
+  introspections: [..._i10.$applicationIntrospections],
 );
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
@@ -191,28 +148,32 @@ _i1.BeanModule get $application => _i1.BeanModule(
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i10.springBootAutoConfiguration,
-    _i11.springBootStarterAiAutoConfiguration,
-    _i11.springBootStarterAiOllamaAutoConfiguration,
+    _i11.springBootAutoConfiguration,
+    _i12.springBootStarterAiAutoConfiguration,
+    _i12.springBootStarterAiOllamaAutoConfiguration,
     _i2.springBootStarterDataAutoConfiguration,
     _i3.springBootStarterFlutterAutoConfiguration,
-    _i12.springBootStarterFlutterAiAutoConfiguration,
-    _i13.springBootStarterLoggingAutoConfiguration,
-    _i14.springBootStarterRestclientAutoConfiguration,
+    _i13.springBootStarterFlutterAiAutoConfiguration,
+    _i14.springBootStarterLoggingAutoConfiguration,
+    _i15.springBootStarterRestclientAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i11.springBootStarterAiAutoConfiguration:
+    _i12.springBootStarterAiAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterRestclientAutoConfiguration'],
         ),
-    _i11.springBootStarterAiOllamaAutoConfiguration:
+    _i12.springBootStarterAiOllamaAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterRestclientAutoConfiguration'],
         ),
-    _i14.springBootStarterRestclientAutoConfiguration:
+    _i13.springBootStarterFlutterAiAutoConfiguration:
+        const _i1.AutoConfigurationModule(
+          before: [r'springBootStarterAiA2uiAutoConfiguration'],
+        ),
+    _i15.springBootStarterRestclientAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),

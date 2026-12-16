@@ -9,7 +9,9 @@
       "type": "A2uiComponent<BookCard>",
       "types": [
         "A2uiComponent<BookCard>",
-        "A2uiComponent<Object>"
+        "A2uiComponentSchema<BookCard>",
+        "A2uiComponent<Object>",
+        "A2uiComponentSchema<Object>"
       ],
       "scope": "singleton",
       "primary": false,
@@ -64,7 +66,9 @@
       "type": "A2uiComponent<BookEdition>",
       "types": [
         "A2uiComponent<BookEdition>",
-        "A2uiComponent<Object>"
+        "A2uiComponentSchema<BookEdition>",
+        "A2uiComponent<Object>",
+        "A2uiComponentSchema<Object>"
       ],
       "scope": "singleton",
       "primary": false,
@@ -524,7 +528,9 @@
       "type": "A2uiComponent<InfoList>",
       "types": [
         "A2uiComponent<InfoList>",
-        "A2uiComponent<Object>"
+        "A2uiComponentSchema<InfoList>",
+        "A2uiComponent<Object>",
+        "A2uiComponentSchema<Object>"
       ],
       "scope": "singleton",
       "primary": false,
@@ -579,7 +585,9 @@
       "type": "A2uiComponent<Rating>",
       "types": [
         "A2uiComponent<Rating>",
-        "A2uiComponent<Object>"
+        "A2uiComponentSchema<Rating>",
+        "A2uiComponent<Object>",
+        "A2uiComponentSchema<Object>"
       ],
       "scope": "singleton",
       "primary": false,
@@ -930,7 +938,9 @@
       "type": "A2uiComponent<WeatherCard>",
       "types": [
         "A2uiComponent<WeatherCard>",
-        "A2uiComponent<Object>"
+        "A2uiComponentSchema<WeatherCard>",
+        "A2uiComponent<Object>",
+        "A2uiComponentSchema<Object>"
       ],
       "scope": "singleton",
       "primary": false,

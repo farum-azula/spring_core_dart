@@ -135,7 +135,9 @@
       "type": "A2uiComponent<NoteCard>",
       "types": [
         "A2uiComponent<NoteCard>",
-        "A2uiComponent<Object>"
+        "A2uiComponentSchema<NoteCard>",
+        "A2uiComponent<Object>",
+        "A2uiComponentSchema<Object>"
       ],
       "scope": "singleton",
       "primary": false,

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:a2ui_core/a2ui_core.dart'
     show A2uiReturnType, AllowedCallers, ValidationResult;
-import 'package:flutter/foundation.dart' show internal;
 import 'package:spring_boot_dart/spring_boot_dart.dart'
     show BeanMethodAnnotation, ListType, MapType, SetType, TypeInfo;
 
@@ -33,7 +32,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart'
 /// `@Introspected` class goes out as its JSON; a `String`, a number, a
 /// `bool`, a list, a map and a `ValidationResult` (the result of a check)
 /// as they are. A failure of [function], thrown or of its future, is
-/// reported to `FlutterError.reportError` with its stack trace, and the
+/// reported with its stack trace to the catalog's `reportFailure` (the
+/// log, or `FlutterError.reportError` in a Flutter app), and the
 /// caller gets only a message: an `A2uiError`'s or an `Exception`'s own
 /// text (without its type), and for anything else (an `Error`, a bug)
 /// `The function <name> failed.`. A stack trace never goes to the model.
@@ -91,9 +91,8 @@ final class A2uiFunction<A extends Object, R extends Object?> {
        _returnsVoid = false;
 
   /// The function of a bean's `@A2uiFunctionMapping` method: its arguments
-  /// are an [argsType], its value a [resultType] ([returnsVoid] for none).
-  /// The starter makes it.
-  @internal
+  /// are an `argsType`, its value a `resultType` (`returnsVoid` for none).
+  /// The starter makes it; an application does not.
   const A2uiFunction.method(
     this.name,
     this.function, {
@@ -138,8 +137,8 @@ final class A2uiFunction<A extends Object, R extends Object?> {
 
   /// The type of the function's value: [returnType], else the type of its
   /// value's class; [introspected] tells whether a class is an
-  /// `@Introspected` one (an `object`). The catalog calls it.
-  @internal
+  /// `@Introspected` one (an `object`). The catalog calls it; an
+  /// application does not.
   A2uiReturnType returnTypeOf(bool Function(Type type) introspected) {
     if (returnType case final type?) {
       return type;

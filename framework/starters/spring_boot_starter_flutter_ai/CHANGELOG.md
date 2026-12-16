@@ -1,3 +1,13 @@
+## Unreleased
+
+- A2UI without widgets moves to spring_boot_starter_ai, which this starter exports as before. The catalog's checks, the `spring.ai.a2ui.*` properties, `A2uiAction`, `A2uiBinding`, `A2uiActionHandler`, `A2uiFunction` and `@A2uiFunctionMapping` are the AI starter's; this starter keeps what draws: the widgets of the components, `A2uiConversation`, `A2uiConversationView` and the Flutter basic catalog. `spring.ai.a2ui.enabled` is on unless `false`, which leaves A2UI's beans and code out of the build.
+- **Added:** `A2uiConversation.remote(reply, catalog, {conversationId, maxErrorTurns})`: the same conversation and view with the model on a server, behind the AI starter's `A2uiAgent`. `reply` is the AI starter's `A2uiAgentClient.reply` (the HTTP service group `a2ui`, `spring.ai.a2ui.remote-agent.enabled: true`) or any function that answers a turn with the agent's events. Each turn sends the user's text or the renderer's messages, the data model of the surfaces created with `sendDataModel` and the renderer's capabilities with its `supportedCatalogIds`. The agent checks the model's surfaces, so the conversation does not send it their constraint violations again; it sends the errors the user caused, the other renderer errors, the actions no handler took and the function calls.
+- **Added:** `A2uiComponent<T>` is an `A2uiComponentSchema<T>` with a widget builder; `A2uiComponent.of(schema, builder)` draws a schema shared with a server. `A2uiCatalog` takes `schemas:` (components without a widget) and gives `schema`, its `A2uiCatalogSchema`; the starter's catalog takes every `A2uiComponentSchema` bean that is no `A2uiComponent`, and the bean `a2uiCatalogSchema` is the catalog's `schema`. A component without a widget is drawn as an empty box, and the first time it is drawn a warning naming it is logged.
+- **Breaking:** `A2uiConversation.defaultInstructions` no longer asks for `sendDataModel`: the conversation appends `A2uiAgent.dataModelInstructions` after the catalog's prompt, whatever the instructions say, so instructions of an application's own teach the data model too.
+- **Breaking:** `A2uiCatalog.validate` also reports a media URL of an origin not in `spring.ai.a2ui.media.allowed-origins`, which the conversation then sends the model to correct; the renderer still drew nothing for it.
+- **Breaking:** `A2uiConversation.chat` throws a `StateError` on a remote conversation, which has no `ChatClient`.
+- The starter no longer lists `json_schema_builder` among its own dependencies; the A2UI packages still bring it.
+
 ## 0.12.1
 
 - No changes of its own; released with the family version 0.12.1.

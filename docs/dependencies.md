@@ -100,7 +100,8 @@ packages are allowed there. The exceptions:
   none of it ([section 2](#2-exceptions));
 - the Flutter team's A2UI packages (`a2ui_core`, `a2ui_flutter`,
   `a2ui_agent`, `json_schema_builder`, from labs.flutter.dev), for
-  `spring_boot_starter_flutter_ai` alone, with ⚠️ the **third-party**
+  `spring_boot_starter_ai` (A2UI without widgets: all but `a2ui_flutter`)
+  and `spring_boot_starter_flutter_ai` alone, with ⚠️ the **third-party**
   packages they bring, each listed and reviewed (`brings`:
   [A2UI's third-party packages](#a2uis-third-party-packages)).
 
@@ -189,10 +190,10 @@ are checked this way ([below](#a2uis-third-party-packages)).
 | `pointycastle` | ⚠️ `bouncycastle.org` (Legion of the Bouncy Castle) | **Third-party, temporary.** The JWT signatures and the password hashes of the security packages, and the SHA-256 of PKCE and the ES256 DPoP proofs in the OAuth2 client, until a Dart team package covers them: [below](#pointycastle-third-party-to-be-removed). | `spring_security_core`, `spring_boot_starter_oauth2_client`, `spring_boot_starter_security`; the Flutter guide as a dev dependency (its integration test verifies the DPoP proofs of the platform keys) |
 | `flutter_scene` | ⚠️ `bdero.dev` (Brandon DeRosier) | **Third-party, allowed for one starter.** The 3D engine on Flutter GPU: WebGL2 in a browser, Impeller elsewhere. `spring_boot_starter_flutter_scene` is built on it; nothing else of the family depends on it, and an app without that starter does not get it. It brings packages of its own, allowed through it only: `scene` and `flutter_gpu_shaders` (`bdero.dev`), `image` and `archive` (`taosengine.com`), `posix` (`onepub.dev`), `flat_buffers` (no publisher on pub.dev), and the Dart team's `data_assets`, `web`, `yaml_edit`; `flutter_gpu` is the Flutter SDK's. | `spring_boot_starter_flutter_scene`; the scene showcase (`example/scene`, not published) |
 | `signals_core` | ⚠️ `rodydavis.com` (Rody Davis) | **Third-party, allowed for one starter.** Reactive state: a Dart port of Preact signals. `spring_boot_starter_flutter_signals` is built on its signals, computed values and effects; nothing else of the family depends on it. It brings `preact_signals` (the same publisher), allowed through it only. | `spring_boot_starter_flutter_signals` |
-| `a2ui_core` | `labs.flutter.dev` (the Flutter team's labs) | **For `spring_boot_starter_flutter_ai` alone.** A2UI's messages and surfaces. ⚠️ Through it **third-party** `preact_signals` (`rodydavis.com`), allowed with the starter's release (`brings`); the rest below it is checked. | `spring_boot_starter_flutter_ai` |
+| `a2ui_core` | `labs.flutter.dev` (the Flutter team's labs) | **For the AI starters alone.** A2UI's messages and surfaces: the catalog and the agent of `spring_boot_starter_ai` (behind `spring.ai.a2ui.enabled`), the rendering of `spring_boot_starter_flutter_ai`. ⚠️ Through it **third-party** `preact_signals` (`rodydavis.com`), allowed with the starter's release (`brings`); the rest below it is checked. | `spring_boot_starter_ai`, `spring_boot_starter_flutter_ai`; `spring_boot_starter_telegram` (dev), whose tests read its A2UI catalog |
 | `a2ui_flutter` | `labs.flutter.dev` | For `spring_boot_starter_flutter_ai` alone: A2UI's rendering and basic catalog. It brings only packages of the Flutter and Dart teams (`video_player`, `path_parsing`), checked below it (an empty `brings`). | `spring_boot_starter_flutter_ai` |
-| `a2ui_agent` | `labs.flutter.dev` | For `spring_boot_starter_flutter_ai` alone: the model's prompt and the parsing of its reply. ⚠️ Through it **third-party** `antlr4` (`lingyu.li`), the parser of the Express format (`brings`); the rest below it is checked. | `spring_boot_starter_flutter_ai` |
-| `json_schema_builder` | `labs.flutter.dev` | For `spring_boot_starter_flutter_ai` alone: A2UI's component schemas. ⚠️ Through it **third-party** `decimal`, `rational` and `email_validator`, without a verified publisher, which run in the app when A2UI validates a model's reply (`brings`; [below](#a2uis-third-party-packages)); the rest below it is checked. | `spring_boot_starter_flutter_ai` |
+| `a2ui_agent` | `labs.flutter.dev` | For the AI starters alone: the model's prompt and the parsing of its reply. ⚠️ Through it **third-party** `antlr4` (`lingyu.li`), the parser of the Express format (`brings`); the rest below it is checked. | `spring_boot_starter_ai`, `spring_boot_starter_flutter_ai` |
+| `json_schema_builder` | `labs.flutter.dev` | For the AI starters alone: A2UI's component schemas. ⚠️ Through it **third-party** `decimal`, `rational` and `email_validator`, without a verified publisher, which run in the app or the server when A2UI validates a model's reply (`brings`; [below](#a2uis-third-party-packages)); the rest below it is checked. | `spring_boot_starter_ai`, `spring_boot_starter_flutter_ai`; `spring_boot_starter_telegram` (dev, through `a2ui_core`) |
 | `flutter_bloc` | ⚠️ `bloclibrary.dev` (Felix Angelov) | **Third-party, in one example only.** Bloc and Cubit. The Bloc showcase (`example/bloc`, not published) shows them as beans of an app, with no starter for them; no package of the family depends on it, and it brings `bloc`, `provider` and `nested`, allowed through it only. | the Bloc showcase (`example/bloc`) only |
 | `node_preamble` | none | `package:test` (Dart team) pulls it for browser tests. It has no publisher on pub.dev. | any package (through `test`) |
 
@@ -203,7 +204,8 @@ gets with the security packages and the OAuth2 client (which depends on
 `spring_security_core` anyway). The other third-party packages come only
 with their own starter: `signals_core` (the signals starter),
 `flutter_scene` (the scene starter) and the packages A2UI brings
-(`spring_boot_starter_flutter_ai`, [below](#a2uis-third-party-packages)).
+(`spring_boot_starter_ai` and `spring_boot_starter_flutter_ai`,
+[below](#a2uis-third-party-packages)).
 `pointycastle` stays until it can be replaced, and the code is arranged so
 that replacing it is easy.
 
@@ -277,11 +279,15 @@ remove it and the eight third-party packages it brings.
 
 The Flutter team's A2UI packages (`a2ui_core`, `a2ui_flutter`,
 `a2ui_agent`, `json_schema_builder`, all `labs.flutter.dev`) are allowed
-for `spring_boot_starter_flutter_ai` alone, and what they bring is
+for `spring_boot_starter_ai` (all but `a2ui_flutter`) and
+`spring_boot_starter_flutter_ai` alone, and what they bring is
 checked: each lists the reviewed third-party packages below it in
 `brings`, and every other package below them must be published by the
 Dart and Flutter teams. Reviewed on 2026-11-30 against the resolution of
-`framework/starters/spring_boot_starter_flutter_ai/pubspec.lock` and pub.dev's publishers:
+`framework/starters/spring_boot_starter_flutter_ai/pubspec.lock` and pub.dev's publishers,
+and again on 2026-12-16 against the pub workspace's `pubspec.lock` (the
+AI starter's), which resolves `rational` 2.3.0, still without a
+verified publisher:
 
 | Package | Version | Publisher | Through | What runs in the app |
 |---|---|---|---|---|
@@ -303,7 +309,9 @@ and whoever holds an uploader account can publish a new version. They
 are not test or build tools: A2UI's validator (`a2ui_core`) checks every
 reply of the model against the catalog's schemas with
 `json_schema_builder`, so their code runs in an app with
-`spring_boot_starter_flutter_ai`, on text a model wrote. What keeps the
+`spring_boot_starter_flutter_ai`, or in a server with
+`spring_boot_starter_ai` and `spring.ai.a2ui.enabled: true` (without
+it none of A2UI's code is in the build), on text a model wrote. What keeps the
 risk small: an application's lock file pins their versions, CI looks
 them up in the OSV database (`tool/check_vulnerabilities.dart --flutter`,
 which reads `framework/starters/spring_boot_starter_flutter_ai/pubspec.lock`), they are
@@ -327,13 +335,13 @@ in its `pubspec.yaml`.
 | `spring_boot_dart` | Spring Boot: `@SpringBootApplication`, auto-configuration | yes | `spring_core_dart` | `build_runner`, `spring_core_dart_generator`, `test` |
 | `spring_web_dart` | Spring Web: `@GetMapping`, `ResponseEntity`, server-sent events, HTTP and WebSocket client transports | yes | `spring_core_dart` | `test` |
 | `spring_search_dart` | Full-text search: `SearchService`, documents from `SearchDocumentSource` beans and Markdown resources, analyzers per language, BM25 with prefixes and typos, highlights | yes | `spring_boot_dart` | `build_runner`, `spring_core_dart_generator`, `spring_boot_starter_test`, `test` |
-| `spring_boot_starter_telegram` | Telegram bots: the Bot API as Dart classes and its client (an HTTP service of the RestClient starter), bot controllers (commands, buttons, texts, updates by type, channel posts, inline queries, payments, albums), long polling and the webhook, the bot's security (each update's authentication, `from:`, `isChatAdmin()`), the chat directory, the command menu, the bot's profile and settings, its observations, its actuator health and its rate limits | not yet: a git dependency | `spring_boot_actuator`, `spring_boot_dart`, `spring_boot_starter_logging`, `spring_boot_starter_restclient`, `spring_security_core`, `spring_web_dart` | `build_runner`, `dart_style`, `html`, `spring_boot_starter_test`, `spring_core_dart_generator`, `test` |
+| `spring_boot_starter_telegram` | Telegram bots: the Bot API as Dart classes and its client (an HTTP service of the RestClient starter), bot controllers (commands, buttons, texts, updates by type, channel posts, inline queries, payments, albums), long polling and the webhook, the bot's security (each update's authentication, `from:`, `isChatAdmin()`), the chat directory, the command menu, the bot's profile and settings, its observations, its actuator health and its rate limits, the A2UI catalog of a Telegram message | not yet: a git dependency | `spring_boot_actuator`, `spring_boot_dart`, `spring_boot_starter_logging`, `spring_boot_starter_restclient`, `spring_security_core`, `spring_web_dart` | `a2ui_core` (its A2UI catalog's tests), `build_runner`, `dart_style`, `html`, `spring_boot_starter_test`, `spring_core_dart_generator`, `test` |
 | `spring_boot_starter_logging` | Logging: console, files, `logging.*` properties (the base starter) | yes | `spring_boot_dart` | `build_runner`, `spring_core_dart_generator`, `spring_boot_starter_test`, `test` |
 | `spring_boot_starter_scheduling` | `@Scheduled`, `TaskScheduler` | yes | `spring_boot_dart`, `spring_boot_starter_logging`, `clock` | same as logging, plus `fake_async` |
 | `spring_boot_starter_cache` | `@Cacheable`, `@CachePut`, `@CacheEvict`, `CacheManager` | yes | `spring_boot_dart`, `spring_boot_starter_logging` | same as logging |
 | `spring_boot_starter_data` | Spring Data: entities, repositories, derived queries, transactions, locks, SQL databases (the driver is the application's), migrations | yes | `spring_boot_actuator` (the `db` health indicator), `spring_boot_dart`, `spring_boot_starter_logging` | same as logging, plus `spring_boot_starter_cache`, `postgres`, `sqlite3` |
 | `spring_boot_starter_restclient` | `RestClient` from `spring.http.*`: the `RestClientBuilder` bean, HTTP service clients (`@HttpExchange`, `@ImportHttpServices`) in groups, the `httpTransport` bean with its allowed addresses | yes (from 0.10.1) | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_web_dart` | same as logging |
-| `spring_boot_starter_ai` | Spring AI 2.1: `ChatClient`, tools, every provider's models (HTTP service clients), embeddings, RAG, sessions, the MCP server and client | yes (from its first release, the one after 0.10.1) | `spring_boot_dart`, `spring_boot_starter_data` (the JDBC sessions), `spring_boot_starter_logging`, `spring_boot_starter_restclient` | same as logging, plus `sqlite3` |
+| `spring_boot_starter_ai` | Spring AI 2.1: `ChatClient`, tools, every provider's models (HTTP service clients), embeddings, RAG, sessions, the MCP server and client, A2UI without widgets (the catalog, the agent of a server and its client) | yes (from its first release, the one after 0.10.1) | `a2ui_agent`, `a2ui_core`, `json_schema_builder` (⚠️ [exceptions](#2-exceptions), with third-party packages through them), `spring_boot_dart`, `spring_boot_starter_data` (the JDBC sessions), `spring_boot_starter_logging`, `spring_boot_starter_restclient` | same as logging, plus `spring_boot_starter_web` (the A2UI agent's controller) and `sqlite3` |
 | `spring_boot_starter_websocket` | `@WebSocketClient` clients, the Phoenix Channels client (`@PhoenixChannel`); `@WebSocketEndpoint` server endpoints (served by the web starter) | yes | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_web_dart` | same as logging |
 | `spring_boot_actuator` | Spring Boot Actuator's endpoints and their model: `@Endpoint` beans, health with indicators and groups, info contributors, mappings; no HTTP (the data and security starters depend on it for the `db` health indicator, `EndpointRequest` and the roles of `when-authorized`) | yes | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_web_dart` | `build_runner`, `spring_core_dart_generator`, `spring_boot_starter_test`, `test` |
 | `spring_boot_starter_web` | Spring MVC: `@RestController`, the `dart:io` server, `ProblemDetail`, SSE, filters, CORS | yes | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_web_dart` | `build_runner`, `spring_core_dart_generator`, `spring_boot_starter_test`, `spring_boot_starter_websocket`, `test` |
@@ -348,7 +356,7 @@ in its `pubspec.yaml`.
 | `spring_boot_starter_flutter_navigation` | Navigation of Flutter apps: `@ScreenRoute` screens, shells with a stack per branch, `RouteTemplate` and `context.route`, the browser's addresses, route and branch scopes, `RouteContentView` | yes | `flutter`, `flutter_web_plugins` (SDK), `spring_boot_dart`, `spring_boot_starter_flutter`, `spring_web_dart` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
 | `spring_boot_starter_flutter_scene` | 3D scenes of Flutter apps on `flutter_scene`: `SpringSceneView` and `SceneBackdrop` (plain widgets where scenes do not draw), the engine's one start with the splash, the models of `spring.flutter.scene.models.*`, the application's scene, the scenes' tab of the debug panel | yes (from its first release, the one after 0.8.0) | `flutter` (SDK), `flutter_scene` (⚠️ third-party, [an exception](#2-exceptions)), `hooks` and `path` (for `build_hooks.dart`), `vector_math`, `clock` (a scene's time without its pauses), `spring_boot_dart`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
 | `spring_boot_starter_flutter_signals` | Reactive state in the beans of Flutter apps: `@Signal` fields, `@Computed` values (also from a `Future` or a `Stream`), `@Effect` methods, widgets built again for the fields they read, the Signals tab of the debug panel | yes (from its first release, the one after 0.8.0) | `flutter` (SDK), `signals_core` (⚠️ third-party, [an exception](#2-exceptions)), `spring_boot_dart`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
-| `spring_boot_starter_flutter_ai` | Generative UI on A2UI: components as beans over introspected data, their catalog | yes (from its first release, the one after 0.10.1) | `a2ui_agent`, `a2ui_core`, `a2ui_flutter`, `json_schema_builder` (⚠️ [exceptions](#2-exceptions), with third-party packages through them), `flutter` (SDK), `spring_boot_dart`, `spring_boot_starter_ai`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
+| `spring_boot_starter_flutter_ai` | Generative UI on A2UI: components as beans over introspected data, drawn by their widgets; the conversation and its view | yes (from its first release, the one after 0.10.1) | `a2ui_agent`, `a2ui_core`, `a2ui_flutter` (⚠️ [exceptions](#2-exceptions), with third-party packages through them), `flutter` (SDK), `spring_boot_dart`, `spring_boot_starter_ai`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
 | `spring_boot_starter_supabase` | Supabase: its database through Spring Data (the REST API, or SQL), its Auth through Spring Security, Realtime as streams, Storage as a template and as declared buckets, Edge Functions as declared interfaces; its own client, no third-party package | not yet (after its tests against the whole of Supabase; a git dependency until then) | `spring_boot_dart`, `spring_boot_starter_ai` (optional: an application gets the AI starter's modules only when it depends on it itself), `spring_boot_starter_cache`, `spring_boot_starter_data`, `spring_boot_starter_logging`, `spring_boot_starter_restclient`, `spring_boot_starter_scheduling`, `spring_boot_starter_websocket`, `spring_security_core`, `spring_web_dart` | same as logging |
 | `spring_boot_starter_edge` | The application as a function behind the fetch API: Supabase Edge Functions, Cloudflare Workers, AWS Lambda, Deno Deploy, Netlify, Vercel; the build to JavaScript or WebAssembly and the platforms' entry files | not yet (its first release is to be decided) | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_boot_starter_web`, `spring_web_dart` | `build_runner`, `spring_boot_starter_security`, `spring_boot_starter_test`, `spring_core_dart_generator`, `test` |
 | `spring_boot_starter_test` | Tests (`springBootTest`, `@SpringBootTest`) | yes | `spring_boot_dart`, `spring_web_dart`, `matcher`, `test_api` | `test` |
@@ -795,9 +803,12 @@ pub workspace and the Flutter packages). Columns:
 | Package | Publisher | Needed for | Depends on | Pulled in by |
 |---|---|---|---|---|
 | `_fe_analyzer_shared` | `tools.dart.dev` | codegen, tests, language server | `meta` | `analyzer` |
+| `a2ui_agent` | `labs.flutter.dev` — an exception (A2UI) | app (the AI starters) | `a2ui_core`, `antlr4`, `meta` | `spring_boot_starter_ai`, `spring_boot_starter_flutter_ai` |
+| `a2ui_core` | `labs.flutter.dev` — an exception (A2UI) | app (the AI starters), tests | `collection`, `intl`, `json_schema_builder`, `logging`, `meta`, `preact_signals` | `a2ui_agent`, `spring_boot_starter_ai`, `spring_boot_starter_flutter_ai`, `spring_boot_starter_telegram` (dev) |
 | `analyzer` | `tools.dart.dev` | codegen, tests, language server | `_fe_analyzer_shared`, `collection`, `convert`, `crypto`, `glob`, `meta`, `package_config`, `path`, `pub_semver`, `source_span`, `watcher`, `yaml` | `build`, `build_runner`, `dart_spring_language_server`, `dart_style`, `source_gen`, `spring_core_dart_generator`, `test`, `test_core` |
 | `ansi_styles` | ⚠️ `invertase.io` — only through `melos` | melos only | — | `melos` |
-| `args` | `dart.dev` | app, codegen, tests, melos | — | `build_runner`, `cli_config`, `coverage`, `dart_style`, `jni`, `markdown`, `melos`, `test_core`, `xml` |
+| `antlr4` | ⚠️ `lingyu.li` — only through `a2ui_agent` | app (the AI starters) | `collection`, `logging` | `a2ui_agent` |
+| `args` | `dart.dev` | app, codegen, tests, melos | — | `build_runner`, `cli_config`, `coverage`, `dart_style`, `jni`, `json_schema_builder`, `markdown`, `melos`, `test_core`, `xml` |
 | `async` | `dart.dev` | codegen, tests, language server, melos | `collection`, `meta` | `build_runner`, `frontend_server_client`, `glob`, `http`, `http_multi_server`, `matcher`, `melos`, `pool`, `postgres`, `shelf`, `source_gen`, `stream_channel`, `test`, `test_api`, `test_core`, `watcher`, `web_socket_channel` |
 | `boolean_selector` | `tools.dart.dev` | codegen, tests | `source_span`, `string_scanner` | `test`, `test_api`, `test_core` |
 | `buffer` | ⚠️ `agilord.com` — only through `postgres` | tests (data starter) | — | `postgres` |
@@ -808,7 +819,7 @@ pub workspace and the Flutter packages). Columns:
 | `build_test` | `tools.dart.dev` | tests | `build`, `build_config`, `build_runner`, `built_collection`, `crypto`, `glob`, `html`, `logging`, `matcher`, `package_config`, `path`, `stream_transform`, `test`, `test_core`, `watcher` | `spring_core_dart_generator` (dev) |
 | `built_collection` | `dart.dev` | codegen, tests | — | `build_daemon`, `build_runner`, `build_test`, `built_value`, `code_builder` |
 | `built_value` | `dart.dev` | codegen, tests | `built_collection`, `collection`, `fixnum`, `meta` | `build_daemon`, `build_runner`, `code_builder` |
-| `characters` | `dart.dev` | app, tests | — | `flutter` |
+| `characters` | `dart.dev` | app, tests | — | `flutter`, `json_schema_builder` |
 | `charcode` | ⚠️ `infimum.dk` — only through `melos` and `postgres` | melos, tests (data starter) | — | `postgres`, `prompts` |
 | `checked_yaml` | `google.dev` | codegen, tests, melos | `json_annotation`, `source_span`, `yaml` | `build_config`, `pubspec_parse` |
 | `cli_config` | `tools.dart.dev` | tests | `args`, `yaml` | `coverage` |
@@ -817,7 +828,7 @@ pub workspace and the Flutter packages). Columns:
 | `clock` | `tools.dart.dev` | app, tests | — | `fake_async`, `flutter_test`, `intl`, `leak_tracker`, `spring_boot_starter_scheduling` |
 | `code_assets` | `dart.dev` | app (Flutter build hooks), tests (data starter) | `collection`, `hooks`, `logging` | `native_toolchain_c`, `objective_c`, `sqlite3` |
 | `code_builder` | `tools.dart.dev` | codegen | `built_collection`, `built_value`, `collection`, `matcher`, `meta` | `spring_core_dart_generator` |
-| `collection` | `dart.dev` | app, codegen, tests, language server, melos | — | `analyzer`, `async`, `build_runner`, `built_value`, `code_assets`, `code_builder`, `cupertino_ui`, `dart_style`, `fake_async`, `flutter`, `flutter_test`, `glob`, `graphs`, `hooks`, `http_parser`, `jni`, `leak_tracker`, `material_color_utilities`, `material_ui`, `melos`, `objective_c`, `petitparser`, `pointycastle`, `postgres`, `pub_semver`, `pubspec_parse`, `record_use`, `shelf`, `source_span`, `sqlite3`, `test`, `test_api`, `test_core`, `typed_data`, `xml`, `yaml`, `yaml_edit` |
+| `collection` | `dart.dev` | app, codegen, tests, language server, melos | — | `a2ui_core`, `analyzer`, `antlr4`, `async`, `build_runner`, `built_value`, `code_assets`, `code_builder`, `cupertino_ui`, `dart_style`, `fake_async`, `flutter`, `flutter_test`, `glob`, `graphs`, `hooks`, `http_parser`, `jni`, `json_schema_builder`, `leak_tracker`, `material_color_utilities`, `material_ui`, `melos`, `objective_c`, `petitparser`, `pointycastle`, `postgres`, `pub_semver`, `pubspec_parse`, `record_use`, `shelf`, `source_span`, `sqlite3`, `test`, `test_api`, `test_core`, `typed_data`, `xml`, `yaml`, `yaml_edit` |
 | `conventional_commit` | ⚠️ `invertase.io` — only through `melos` | melos only | — | `melos` |
 | `convert` | `dart.dev` | app (security), codegen, tests, language server | `typed_data` | `analyzer`, `build_runner`, `pointycastle`, `shelf_static` |
 | `coverage` | `tools.dart.dev` | tests | `args`, `cli_config`, `cli_util`, `glob`, `logging`, `meta`, `package_config`, `path`, `source_maps`, `stack_trace`, `vm_service`, `yaml` | `spring_core_dart` (dev), `spring_core_dart_generator` (dev), `test`, `test_core` |
@@ -825,6 +836,8 @@ pub workspace and the Flutter packages). Columns:
 | `csslib` | `tools.dart.dev` | tests | `source_span` | `html` |
 | `cupertino_ui` | `flutter.dev` | app (Flutter), tests | `collection`, `flutter`, `flutter_localizations`, `intl` | `material_ui`, `spring_boot_starter_flutter` (dev), `spring_boot_starter_flutter_cupertino` |
 | `dart_style` | `tools.dart.dev` | codegen, tests | `analyzer`, `args`, `collection`, `package_config`, `path`, `pub_semver`, `source_span`, `yaml` | `build_runner`, `source_gen`, `spring_core_dart_generator` |
+| `decimal` | ⚠️ none — only through `json_schema_builder` | app (the AI starters) | `intl`, `rational` | `json_schema_builder` |
+| `email_validator` | ⚠️ none — only through `json_schema_builder` | app (the AI starters) | — | `json_schema_builder` |
 | `fake_async` | `dart.dev` | tests | `clock`, `collection` | `flutter_test`, `spring_boot_starter_scheduling` (dev) |
 | `ffi` | `dart.dev` | app (Flutter), tests, melos | — | `cli_util`, `jni`, `objective_c`, `path_provider_foundation`, `path_provider_linux`, `path_provider_windows`, `sqlite3` |
 | `file` | `tools.dart.dev` | codegen, tests, language server, melos | `meta`, `path` | `glob`, `melos`, `native_toolchain_c`, `process` |
@@ -839,27 +852,28 @@ pub workspace and the Flutter packages). Columns:
 | `graphs` | `tools.dart.dev` | codegen, tests, melos | `collection` | `build_runner`, `melos` |
 | `hooks` | `dart.dev` | app (Flutter build hooks), tests (data starter: SQLite's build hook) | `collection`, `crypto`, `logging`, `pub_semver`, `record_use`, `yaml` | `code_assets`, `native_toolchain_c`, `objective_c`, `sqlite3` |
 | `html` | `tools.dart.dev` | tests | `csslib`, `source_span` | `build_test` |
-| `http` | `dart.dev` | melos only | `async`, `http_parser`, `meta`, `web` | `melos`, `pub_updater` |
+| `http` | `dart.dev` | app (the AI starters), melos | `async`, `http_parser`, `meta`, `web` | `json_schema_builder`, `melos`, `pub_updater` |
 | `http_multi_server` | `tools.dart.dev` | codegen, tests | `async` | `build_daemon`, `build_runner`, `test` |
 | `http_parser` | `dart.dev` | codegen, tests, melos | `collection`, `source_span`, `string_scanner`, `typed_data` | `http`, `shelf`, `shelf_static` |
-| `intl` | `dart.dev` | app | `clock`, `meta`, `path` | `cupertino_ui`, `flutter_localizations`, `material_ui` |
+| `intl` | `dart.dev` | app | `clock`, `meta`, `path` | `a2ui_core`, `cupertino_ui`, `decimal`, `flutter_localizations`, `material_ui` |
 | `io` | `tools.dart.dev` | codegen, tests, melos | `meta`, `path`, `string_scanner` | `build_runner`, `prompts`, `test`, `test_core` |
 | `jni` | `dart.dev` | app (Flutter, Android) | `args`, `collection`, `ffi`, `jni_util`, `meta`, `package_config`, `path`, `plugin_platform_interface` | `jni_flutter`, `path_provider_android` |
 | `jni_flutter` | `dart.dev` | app (Flutter, Android) | `flutter`, `jni` | `path_provider_android` |
 | `jni_util` | `dart.dev` | app (Flutter, Android) | `path` | `jni` |
 | `json_annotation` | `google.dev` | codegen, tests, melos | `meta` | `build_config`, `build_runner`, `checked_yaml`, `pub_updater`, `pubspec_parse` |
+| `json_schema_builder` | `labs.flutter.dev` — an exception (A2UI) | app (the AI starters) | `args`, `characters`, `collection`, `decimal`, `email_validator`, `http`, `logging` | `a2ui_core`, `spring_boot_starter_ai` |
 | `leak_tracker` | `tools.dart.dev` | tests | `clock`, `collection`, `meta`, `path`, `vm_service` | `leak_tracker_flutter_testing`, `leak_tracker_testing` |
 | `leak_tracker_flutter_testing` | `flutter.dev` | tests | `flutter`, `leak_tracker`, `leak_tracker_testing`, `matcher`, `meta` | `flutter_test` |
 | `leak_tracker_testing` | `tools.dart.dev` | tests | `leak_tracker`, `matcher`, `meta` | `leak_tracker_flutter_testing` |
 | `lints` | `dart.dev` | lints | — | `flutter_lints`, `spring_boot_starter_flutter` (dev), `spring_boot_starter_flutter_cupertino` (dev), `spring_boot_starter_flutter_material` (dev), `spring_boot_starter_flutter_security` (dev), `spring_core_dart_workspace` (dev) |
 | `listen` | `flutter.dev` | app, tests | `meta` | `flutter` |
-| `logging` | `dart.dev` | codegen, tests | — | `build`, `build_daemon`, `build_runner`, `build_test`, `code_assets`, `coverage`, `hooks`, `native_toolchain_c`, `objective_c`, `webkit_inspection_protocol` |
+| `logging` | `dart.dev` | app (the AI starters), codegen, tests | — | `a2ui_core`, `antlr4`, `build`, `build_daemon`, `build_runner`, `build_test`, `code_assets`, `coverage`, `hooks`, `json_schema_builder`, `native_toolchain_c`, `objective_c`, `webkit_inspection_protocol` |
 | `markdown` | `tools.dart.dev` | app, codegen | `args`, `meta` | `spring_boot_starter_flutter`, `spring_core_dart_generator` |
 | `matcher` | `dart.dev` | codegen, tests | `async`, `meta`, `stack_trace`, `term_glyph`, `test_api` | `build_test`, `code_builder`, `flutter_test`, `leak_tracker_flutter_testing`, `leak_tracker_testing`, `spring_boot_starter_test`, `test` |
 | `material_color_utilities` | ⚠️ `material.io` — exception: `package:flutter` depends on it | app, tests | `collection` | `flutter`, `material_ui`, `spring_boot_starter_flutter_cupertino` |
 | `material_ui` | `flutter.dev` | app (Flutter), tests | `collection`, `cupertino_ui`, `flutter`, `flutter_localizations`, `intl`, `material_color_utilities`, `vector_math` | `spring_boot_starter_flutter` (dev), `spring_boot_starter_flutter_cupertino` (dev), `spring_boot_starter_flutter_material` |
 | `melos` | ⚠️ `invertase.io` — exception: workspace tool | melos only | `ansi_styles`, `args`, `async`, `cli_launcher`, `cli_util`, `collection`, `conventional_commit`, `crypto`, `file`, `glob`, `graphs`, `http`, `meta`, `mustache_template`, `path`, `platform`, `pool`, `prompts`, `pub_semver`, `pub_updater`, `pubspec_parse`, `string_scanner`, `xml`, `yaml`, `yaml_edit` | `spring_core_dart_workspace` (dev) |
-| `meta` | `dart.dev` | app, codegen, tests, language server, melos | — | `_fe_analyzer_shared`, `analyzer`, `async`, `build_runner`, `built_value`, `cli_util`, `code_builder`, `coverage`, `file`, `flutter`, `flutter_test`, `http`, `intl`, `io`, `jni`, `json_annotation`, `leak_tracker`, `leak_tracker_flutter_testing`, `leak_tracker_testing`, `listen`, `matcher`, `melos`, `native_toolchain_c`, `objective_c`, `package_config`, `petitparser`, `platform`, `plugin_platform_interface`, `postgres`, `record_use`, `sqlite3`, `test_api`, `test_core`, `xdg_directories`, `xml`, `yaml_edit` |
+| `meta` | `dart.dev` | app, codegen, tests, language server, melos | — | `_fe_analyzer_shared`, `a2ui_agent`, `a2ui_core`, `analyzer`, `async`, `build_runner`, `built_value`, `cli_util`, `code_builder`, `coverage`, `file`, `flutter`, `flutter_test`, `http`, `intl`, `io`, `jni`, `json_annotation`, `leak_tracker`, `leak_tracker_flutter_testing`, `leak_tracker_testing`, `listen`, `matcher`, `melos`, `native_toolchain_c`, `objective_c`, `package_config`, `petitparser`, `platform`, `plugin_platform_interface`, `postgres`, `preact_signals`, `record_use`, `sqlite3`, `test_api`, `test_core`, `xdg_directories`, `xml`, `yaml_edit` |
 | `mime` | `tools.dart.dev` | codegen, tests | — | `build_runner`, `shelf_static` |
 | `mustache_template` | `flutter.dev` | melos only | — | `melos` |
 | `native_toolchain_c` | `labs.dart.dev` | tests (data starter: builds SQLite) | `code_assets`, `file`, `glob`, `hooks`, `logging`, `meta`, `process`, `pub_semver` | `sqlite3` |
@@ -879,11 +893,13 @@ pub workspace and the Flutter packages). Columns:
 | `pointycastle` | ⚠️ `bouncycastle.org` — third-party, [to be removed](#pointycastle-third-party-to-be-removed) | app (security, OAuth2 client) | `collection`, `convert` | `spring_boot_starter_oauth2_client`, `spring_boot_starter_security`, `spring_security_core` |
 | `pool` | `tools.dart.dev` | codegen, tests, melos | `async`, `stack_trace` | `build_daemon`, `build_runner`, `melos`, `postgres`, `test`, `test_core` |
 | `postgres` | ⚠️ `agilord.com` — [exception](#2-exceptions): the data starter's tests, the load bench | tests (data starter), the load bench | `async`, `buffer`, `charcode`, `collection`, `crypto`, `meta`, `pool`, `stack_trace`, `stream_channel` | `spring_boot_starter_data` (dev), `load_bench` |
+| `preact_signals` | ⚠️ `rodydavis.com` — only through `a2ui_core` (and `signals_core`) | app (the AI starters, the signals starter) | `meta` | `a2ui_core`, `signals_core` |
 | `process` | `tools.dart.dev` | melos only | `file`, `path`, `platform` | `native_toolchain_c`, `pub_updater` |
 | `prompts` | ⚠️ none — only through `melos` | melos only | `charcode`, `io` | `melos` |
 | `pub_semver` | `tools.dart.dev` | codegen, tests, language server, melos | `collection` | `analyzer`, `build_daemon`, `build_runner`, `dart_style`, `hooks`, `melos`, `native_toolchain_c`, `objective_c`, `pub_updater`, `pubspec_parse`, `record_use`, `source_gen`, `spring_core_dart_generator` |
 | `pub_updater` | ⚠️ `verygood.ventures` — only through `melos` | melos only | `http`, `json_annotation`, `process`, `pub_semver` | `melos` |
 | `pubspec_parse` | `tools.dart.dev` | codegen, tests, melos | `checked_yaml`, `collection`, `json_annotation`, `pub_semver`, `yaml` | `build_config`, `melos` |
+| `rational` | ⚠️ none — only through `decimal` | app (the AI starters) | — | `decimal` |
 | `record_use` | `dart.dev` | app (Flutter build hooks), tests (data starter) | `collection`, `meta`, `pub_semver` | `hooks` |
 | `shelf` | `tools.dart.dev` | codegen, tests | `async`, `collection`, `http_parser`, `path`, `stack_trace`, `stream_channel` | `build_daemon`, `build_runner`, `shelf_packages_handler`, `shelf_static`, `shelf_web_socket`, `test` |
 | `shelf_packages_handler` | `tools.dart.dev` | tests | `path`, `shelf`, `shelf_static` | `test` |

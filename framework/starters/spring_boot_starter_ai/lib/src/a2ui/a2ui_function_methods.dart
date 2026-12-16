@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart'
     show AopUtils, ConfigurableListableBeanFactory, IntrospectedMethod;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_function.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_function.dart';
 
 /// The `A2uiFunction` of each `@A2uiFunctionMapping` method of the beans
 /// of [beans], in the order of their definitions: the generator lists

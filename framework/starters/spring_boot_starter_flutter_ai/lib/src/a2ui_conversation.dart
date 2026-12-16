@@ -5,8 +5,13 @@ import 'package:a2ui_agent/a2ui_agent.dart' as agent;
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
 import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:spring_boot_dart/spring_boot_dart.dart' show RandomIdGenerator;
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
     show
+        A2uiAgent,
+        A2uiAgentEvent,
+        A2uiAgentEventKind,
+        A2uiClientMessage,
         AssistantMessage,
         ChatClient,
         Media,
@@ -192,8 +197,17 @@ typedef _Met = ({
 /// basic catalog's media components ([A2uiCatalog.mediaComponents]) are
 /// left out unless the catalog allows a media origin.
 ///
-/// More: the README's "The conversation", "Sessions and history" and
-/// "Small models".
+/// A conversation whose model runs on a server ([A2uiConversation.remote])
+/// sends each turn to the server's `A2uiAgent` instead (through the AI
+/// starter's `A2uiAgentClient`, or any function that returns the agent's
+/// events): the user's text, or the actions no handler of the app
+/// handled and the errors the user caused, with the surfaces' data model
+/// and the catalogs the app draws. The agent prompts the model, checks
+/// its reply and has it correct its surfaces; the conversation draws what
+/// comes back with the same [catalog] and view.
+///
+/// More: the README's "The conversation", "Sessions and history",
+/// "Small models" and "An agent on a server".
 final class A2uiConversation extends ChangeNotifier {
   /// The conversation of [chat] in [catalog]'s components.
   ///
@@ -212,7 +226,7 @@ final class A2uiConversation extends ChangeNotifier {
   ///   history; the history is kept in memory without both.
   /// - [maxErrorTurns]: the most error turns in a row, 2 by default.
   A2uiConversation(
-    this.chat,
+    ChatClient chat,
     this.catalog, {
     this.instructions = defaultInstructions,
     agent.InferenceFormatFactory? format,
@@ -221,22 +235,83 @@ final class A2uiConversation extends ChangeNotifier {
     this.sessions,
     this.sessionId,
     this.maxErrorTurns = 2,
-  }) : _agent =
-           agent.A2uiGenerator(
-             catalogs: _catalogs(catalog, components),
-             inferenceFormatFactory:
-                 format ??
-                 (switch (capabilities?.contextWindow) {
-                   final window? when window < smallWindow =>
-                     const agent.ExpressFormatFactory(),
-                   _ => defaultFormat,
-                 }),
-           ).createProcessor(
-             A2uiRendererCapabilities.forCatalogIds([
-               catalog.basic.id,
-               catalog.implementation.id,
-             ], version: A2uiProtocolVersion.v1_0),
-           ) {
+  }) : _chat = chat,
+       _reply = null,
+       conversationId = null,
+       _agent = agent.A2uiGenerator(
+         catalogs: A2uiAgent.catalogsOf(
+           catalog.schema,
+           components: components,
+         ),
+         inferenceFormatFactory:
+             format ??
+             (switch (capabilities?.contextWindow) {
+               final window? when window < smallWindow =>
+                 const agent.ExpressFormatFactory(),
+               _ => defaultFormat,
+             }),
+       ).createProcessor(_capabilitiesOf(catalog)) {
+    _start();
+  }
+
+  /// The conversation of an agent on a server in [catalog]'s components:
+  /// each turn goes to [reply] (the server's `A2uiAgent.reply`, through
+  /// the AI starter's `A2uiAgentClient` or any client of the app's own),
+  /// whose events are shown and drawn as they come. The agent prompts
+  /// the model, keeps the history and has the model correct its
+  /// surfaces; [chat], [sessions] and the prompt's options are its own.
+  ///
+  /// - [conversationId]: the id the server keeps the history by; a new
+  ///   random one by default.
+  /// - [maxErrorTurns]: the most turns in a row that send the agent the
+  ///   errors the surfaces met here (an A2UI expression that failed), 2
+  ///   by default; an error the user caused always goes.
+  ///
+  /// Each message carries the catalogs the app draws (A2UI's renderer
+  /// capabilities: [A2uiCatalog.basic] and [catalog]'s own) and the data
+  /// model of the surfaces created with `sendDataModel`. [send] takes no
+  /// media: the agent's message has none.
+  ///
+  /// ```dart
+  /// // Declarative: the AI starter's client of the agent, in the HTTP
+  /// // service group a2ui (spring.ai.a2ui.remote-agent.enabled: true,
+  /// // spring.http.serviceclient.a2ui.base-url: https://example.org/assistant).
+  /// @Component()
+  /// class Librarian {
+  ///   Librarian(A2uiAgentClient client, A2uiCatalog catalog)
+  ///     : conversation = A2uiConversation.remote(client.reply, catalog);
+  ///
+  ///   final A2uiConversation conversation;
+  ///
+  ///   @PreDestroy()
+  ///   void close() => conversation.dispose();
+  /// }
+  ///
+  /// // Programmatic: the agent in the same process (a test, or a desktop
+  /// // app that runs its server inside).
+  /// A2uiConversation localAgent(A2uiAgent agent, A2uiCatalog catalog) =>
+  ///     A2uiConversation.remote(agent.reply, catalog);
+  /// ```
+  A2uiConversation.remote(
+    Stream<A2uiAgentEvent> Function(
+      String conversationId,
+      A2uiClientMessage message,
+    )
+    reply,
+    this.catalog, {
+    String? conversationId,
+    this.maxErrorTurns = 2,
+  }) : _chat = null,
+       _reply = reply,
+       conversationId = conversationId ?? RandomIdGenerator().generateId(),
+       _agent = null,
+       instructions = '',
+       sessions = null,
+       sessionId = null {
+    _start();
+  }
+
+  void _start() {
     processor = catalog.processor(
       outbound: _outbound,
       unhandled: (action) =>
@@ -250,15 +325,15 @@ final class A2uiConversation extends ChangeNotifier {
     processor.model.onSurfaceDeleted.subscribe(_removeSurface);
   }
 
-  /// The default [instructions]: answer in a sentence or two, and show
-  /// forms, choices, lists and cards as surfaces of the app's catalog; a
-  /// new `surfaceId` for each new surface, and `"sendDataModel": true` on
-  /// a surface with inputs (`surface("id", sendDataModel=true)` in
-  /// Express, whose own prompt does not teach it); a user turn of JSON
+  /// The default [instructions], those of an agent on a server
+  /// (`A2uiAgent.defaultInstructions`): answer in a sentence or two, and
+  /// show forms, choices, lists and cards as surfaces of the app's
+  /// catalog; a new `surfaceId` for each new surface; a user turn of JSON
   /// whose `a2ui` holds the renderer's messages is an action or an error;
-  /// an action is answered
-  /// by updating its surface or with a new one, and an error by
-  /// correcting its surface under the same `surfaceId`.
+  /// an action is answered by updating its surface or with a new one, and
+  /// an error by correcting its surface under the same `surfaceId`.
+  /// `sendDataModel` is taught after the catalog's prompt whatever the
+  /// instructions say (`A2uiAgent.dataModelInstructions`).
   ///
   /// Instructions of your own add to these:
   ///
@@ -269,34 +344,26 @@ final class A2uiConversation extends ChangeNotifier {
   /// You are the assistant of a small town library.
   /// ''';
   /// ```
-  static const defaultInstructions = '''
-You are the assistant of an app that renders A2UI. Answer in a sentence or
-two, and show forms, choices, lists and cards as A2UI surfaces of the app's
-catalog.
-- Give each new surface a new surfaceId, and set sendDataModel to true on a
-  surface with inputs: "sendDataModel": true in A2UI's JSON,
-  surface("id", sendDataModel=true) in the compact format.
-- When the user acts on a surface, the next user turn is JSON whose "a2ui"
-  holds the renderer's messages: an action with its name and context, or an
-  error the renderer met. Answer an action by updating its surface or with a
-  new one.
-- Answer an error by correcting the surface it names, under the same
-  surfaceId: send updateComponents for that surfaceId with the corrected
-  components, or send the whole surface again, which replaces it. Do not
-  give the corrected surface a new surfaceId.
-''';
+  static const defaultInstructions = A2uiAgent.defaultInstructions;
 
   /// The format of a conversation whose window is not small: A2UI's JSON,
   /// written in the reply (`DirectJsonFormatFactory`), its `text` and
   /// `label` values drawn as they stream.
   static const agent.InferenceFormatFactory defaultFormat =
-      agent.DirectJsonFormatFactory(progressiveKeys: {'text', 'label'});
+      A2uiAgent.defaultFormat;
 
   static final String _version = A2uiProtocolVersion.v1_0.jsonValue;
 
   /// The context window, in tokens, under which a conversation's format is
   /// Express, unless the constructor's `format` says otherwise.
-  static const smallWindow = 32000;
+  static const smallWindow = A2uiAgent.smallWindow;
+
+  // The catalogs the app draws, as A2UI's renderer capabilities.
+  static A2uiRendererCapabilities _capabilitiesOf(A2uiCatalog catalog) =>
+      A2uiRendererCapabilities.forCatalogIds([
+        catalog.basic.id,
+        catalog.implementation.id,
+      ], version: A2uiProtocolVersion.v1_0);
 
   /// Where the history is kept, with [sessionId]: a Spring AI
   /// [SessionService]. `null` for memory.
@@ -309,8 +376,27 @@ catalog.
   /// The client each turn's request goes to. Its advisors, options and
   /// retries apply; the system text is the conversation's own
   /// ([instructions], then the catalog's prompt), which replaces the
-  /// client's `defaultSystem`.
-  final ChatClient chat;
+  /// client's `defaultSystem`. A remote conversation has none: its agent's
+  /// is on the server, and this throws a [StateError].
+  ChatClient get chat =>
+      _chat ??
+      (throw StateError(
+        'A remote A2uiConversation has no ChatClient: the A2uiAgent on the '
+        'server has it.',
+      ));
+
+  final ChatClient? _chat;
+
+  // The agent's events of a turn, for a remote conversation.
+  final Stream<A2uiAgentEvent> Function(
+    String conversationId,
+    A2uiClientMessage message,
+  )?
+  _reply;
+
+  /// The id the server keeps a remote conversation's history by; `null`
+  /// for a conversation with its own [chat].
+  final String? conversationId;
 
   /// The catalog of the model's surfaces: its components (those the
   /// constructor's `components` names, when it does) are what the model
@@ -319,7 +405,8 @@ catalog.
   final A2uiCatalog catalog;
 
   /// How the model is told to answer: the system text before the
-  /// catalog's prompt.
+  /// catalog's prompt. Empty for a remote conversation: the agent on the
+  /// server has its own.
   final String instructions;
 
   /// The most error turns in a row: turns that send the model the errors
@@ -335,9 +422,11 @@ catalog.
   /// model it gives (`getRendererDataModel()`) with the next turn.
   late final MessageProcessor<ComponentImplementation> processor;
 
-  final agent.A2uiRequestProcessor _agent;
-  late final agent.RendererState _state = _agent.createState();
-  late final String _system = '$instructions\n${_agent.promptSnippet}';
+  final agent.A2uiRequestProcessor? _agent;
+  late final agent.RendererState? _state = _agent?.createState();
+  late final String _system =
+      '$instructions\n${_agent!.promptSnippet}\n\n'
+      '${A2uiAgent.dataModelInstructions}';
 
   /// What the conversation shows, in order: the texts, the surfaces, the
   /// diagnostics and the failures. The conversation adds to it (and
@@ -357,7 +446,7 @@ catalog.
   // The turn running (cancel() lets it go), its request's subscription
   // and the end of its reply.
   Object? _running;
-  StreamSubscription<String>? _subscription;
+  StreamSubscription<Object?>? _subscription;
   Completer<_Ending>? _ending;
   // While a reply streams: what the renderer met (the catalog's checks
   // among it), and the blocks the state refused, held until its end, each
@@ -384,14 +473,26 @@ catalog.
   ///
   /// The future completes when the turn has ended, never with an error (a
   /// failure is an entry); an error turn the reply causes is queued after
-  /// it. After [dispose], it does nothing.
+  /// it. After [dispose], it does nothing. A remote conversation sends no
+  /// [media]: it throws an [ArgumentError] for some.
   Future<void> send(String text, {List<Media> media = const []}) {
     if (_disposed) {
       return Future.value();
     }
+    if (_reply != null && media.isNotEmpty) {
+      throw ArgumentError.value(
+        media,
+        'media',
+        'is not sent by a remote A2uiConversation: its message to the '
+            'A2uiAgent holds text alone',
+      );
+    }
     entries.add(A2uiEntry(A2uiEntryKind.user, text));
     _errorTurns = 0;
     return _enqueue(() {
+      if (_reply case final reply?) {
+        return _remoteTurn(reply, _clientMessage(text: text));
+      }
       final dataModel = _dataModel();
       return _turn(
         UserMessage(
@@ -467,8 +568,8 @@ catalog.
     _touched.clear();
     _created.clear();
     _replying = true;
-    agent.ContinuingResponseStream? stream = _agent.openContinuingStream(
-      state: _state,
+    agent.ContinuingResponseStream? stream = _agent!.openContinuingStream(
+      state: _state!,
     );
     final reply = StringBuffer();
     final ending = _ending = Completer<_Ending>();
@@ -736,13 +837,15 @@ catalog.
     if (correcting.isEmpty) {
       return;
     }
-    for (final part in _agent.parser.unwrap(reply)) {
+    final parser = _agent!.parser;
+    final state = _state!;
+    for (final part in parser.unwrap(reply)) {
       if (part is! agent.RawA2uiPart) {
         continue;
       }
       final List<AgentToRendererMessage> messages;
       try {
-        messages = _agent.parser.compile(part.a2uiRaw);
+        messages = parser.compile(part.a2uiRaw);
       } on Object {
         continue;
       }
@@ -763,7 +866,7 @@ catalog.
         ...messages.skip(index),
       ];
       try {
-        _state.transaction(() => _state.checkTopology(_state.apply(again)));
+        state.transaction(() => state.checkTopology(state.apply(again)));
       } on Object catch (error) {
         _failure(error, surfaceId);
         continue;
@@ -796,12 +899,25 @@ catalog.
 
   void _send(List<RendererToAgentMessage> messages) {
     _errorTurns = 0;
+    if (_reply case final reply?) {
+      _announce(messages);
+      final message = _clientMessage(messages: messages);
+      unawaited(_enqueue(() => _remoteTurn(reply, message)));
+      return;
+    }
     final (sent, kept) = _clientTurn(messages);
     unawaited(_enqueue(() => _turn(UserMessage(sent), UserMessage(kept))));
   }
 
   // The turn of [messages]: as sent (with the surfaces' data), as kept.
   (String, String) _clientTurn(List<RendererToAgentMessage> messages) {
+    _announce(messages);
+    final a2ui = {'a2ui': RendererToAgentMessagePayload(messages).toJson()};
+    return (jsonEncode({...a2ui, ..._dataModel()}), jsonEncode(a2ui));
+  }
+
+  // The entry that says what [messages] tell the model.
+  void _announce(List<RendererToAgentMessage> messages) {
     _entry(
       A2uiEntryKind.sent,
       [
@@ -817,8 +933,121 @@ catalog.
           },
       ].join(', '),
     );
-    final a2ui = {'a2ui': RendererToAgentMessagePayload(messages).toJson()};
-    return (jsonEncode({...a2ui, ..._dataModel()}), jsonEncode(a2ui));
+  }
+
+  // The message of a remote conversation's turn: [text] or [messages],
+  // with the surfaces' data model and the catalogs the app draws.
+  A2uiClientMessage _clientMessage({
+    String? text,
+    List<RendererToAgentMessage> messages = const [],
+  }) => A2uiClientMessage(
+    text: text,
+    messages: [
+      if (messages.isNotEmpty)
+        for (final Object? message
+            in RendererToAgentMessagePayload(messages).toJson()['messages']!
+                as List<Object?>)
+          (message! as Map<Object?, Object?>).cast<String, Object?>(),
+    ],
+    dataModel: processor.getRendererDataModel(),
+    capabilities: _capabilitiesOf(catalog).toJson(),
+  );
+
+  // A turn of a remote conversation: [message] to the agent, its events
+  // shown and drawn as they come. The agent checks what the model wrote
+  // and has it correct its surfaces: what the renderer meets meanwhile is
+  // not reported, but what the user does.
+  Future<void> _remoteTurn(
+    Stream<A2uiAgentEvent> Function(
+      String conversationId,
+      A2uiClientMessage message,
+    )
+    reply,
+    A2uiClientMessage message,
+  ) async {
+    if (_disposed) {
+      return;
+    }
+    _modelText = null;
+    _touched.clear();
+    _created.clear();
+    _replying = true;
+    final ending = _ending = Completer<_Ending>();
+    void failed(Object error) {
+      if (!ending.isCompleted) {
+        _entry(A2uiEntryKind.failure, 'The request failed: $error');
+        ending.complete(_Ending.failed);
+      }
+    }
+
+    try {
+      _subscription = reply(conversationId!, message).listen(
+        (event) {
+          if (!_disposed && !ending.isCompleted) {
+            _event(event);
+            _notify();
+          }
+        },
+        onError: failed,
+        onDone: () {
+          if (!ending.isCompleted) {
+            ending.complete(_Ending.complete);
+          }
+        },
+        cancelOnError: true,
+      );
+    } on Object catch (error) {
+      failed(error);
+    }
+    final end = await ending.future;
+    _subscription = null;
+    _ending = null;
+    final held = List.of(_held);
+    _held.clear();
+    _refused.clear();
+    _replying = false;
+    if (_disposed) {
+      return;
+    }
+    for (final surfaceId in _touched) {
+      if (processor.model.getSurface(surfaceId) case final surface?) {
+        _unfinished[surface] = end == _Ending.complete ? null : true;
+      }
+    }
+    for (final met in held) {
+      if (catalog.isUsersDoing(met.error) && _stands(met)) {
+        _show(met.error);
+      }
+    }
+  }
+
+  // An event of the agent: its model's text and messages, what it sent
+  // the model, the errors it met, a failure.
+  void _event(A2uiAgentEvent event) {
+    final text = event.text ?? '';
+    switch (event.kind) {
+      case A2uiAgentEventKind.text:
+        (_modelText ??= _entry(A2uiEntryKind.model)).text += text;
+      case A2uiAgentEventKind.message:
+        final AgentToRendererMessage message;
+        try {
+          message = AgentToRendererMessage.fromJson(event.message ?? const {});
+        } on Object catch (error) {
+          _entry(
+            A2uiEntryKind.failure,
+            'The agent sent no A2UI message: $error',
+          );
+          return;
+        }
+        _process(message);
+      case A2uiAgentEventKind.sent:
+        _modelText = null;
+        _entry(A2uiEntryKind.sent, text);
+      case A2uiAgentEventKind.error:
+        _entry(A2uiEntryKind.error, text);
+      case A2uiAgentEventKind.failure:
+        _entry(A2uiEntryKind.failure, text);
+    }
   }
 
   Map<String, Object?> _dataModel() => {
@@ -860,6 +1089,10 @@ catalog.
     // user does on it.
     if (processor.model.getSurface(error.surfaceId ?? '') case final surface?
         when (_unfinished[surface] ?? false) && !catalog.isUsersDoing(error)) {
+      return;
+    }
+    // A remote conversation's agent checked the components' data itself.
+    if (_reply != null && catalog.isViolation(error)) {
       return;
     }
     _show(error);
@@ -905,6 +1138,11 @@ catalog.
       return;
     }
     _errorTurns++;
+    if (_reply case final reply?) {
+      _announce(errors);
+      await _remoteTurn(reply, _clientMessage(messages: errors));
+      return;
+    }
     final (sent, kept) = _clientTurn(errors);
     await _turn(UserMessage(sent), UserMessage(kept), correcting: correcting);
   }
@@ -935,133 +1173,7 @@ catalog.
     _disposed = true;
     _stop();
     processor.dispose();
-    _state.dispose();
+    _state?.dispose();
     super.dispose();
   }
-
-  // The catalogs the model is told of, and its replies are checked
-  // against: the application's, pruned to [components]; the basic one
-  // pruned to [components] and without its media unless the catalog
-  // allows an origin, left out with none of its components kept (its
-  // functions and guidance would mislead a model that may use none of
-  // its components).
-  static List<agent.CatalogConfig> _catalogs(
-    A2uiCatalog catalog,
-    Set<String>? components,
-  ) {
-    final media = catalog.allowedMediaOrigins.isNotEmpty;
-    final basic = {
-      for (final name in catalog.basic.components.keys)
-        if ((components?.contains(name) ?? true) &&
-            (media || !A2uiCatalog.mediaComponents.contains(name)))
-          name,
-    };
-    return [
-      if (basic.isNotEmpty)
-        agent.CatalogConfig(
-          catalog.basic,
-          transformers: [
-            if (basic.length < catalog.basic.components.length)
-              _CatalogPruning(basic),
-          ],
-        ),
-      agent.CatalogConfig(
-        catalog.implementation,
-        transformers: [?_pruning(components)],
-      ),
-    ];
-  }
-
-  // Prunes a catalog to [components], and its instructions to what the
-  // components kept use; `null` (no transformer) without [components].
-  static agent.CatalogTransformer? _pruning(Set<String>? components) =>
-      components == null ? null : _CatalogPruning(components);
-}
-
-/// A catalog pruned to [components] (A2UI's `ComponentPruningTransformer`),
-/// its instructions to the blocks that name none of the components left
-/// out: a paragraph, a list item, an example (its fenced code whole); a
-/// heading stays when a block under it does. A2UI's basic catalog says
-/// "use Row and Column" and shows forms of `TextField`s: a model that may
-/// use neither is not told so.
-final class _CatalogPruning extends agent.CatalogTransformer {
-  const _CatalogPruning(this.components);
-
-  final Set<String> components;
-
-  @override
-  Catalog<C, F> transform<C extends ComponentApi, F extends FunctionApi>(
-    Catalog<C, F> catalog,
-  ) {
-    final pruned = agent.ComponentPruningTransformer(
-      components,
-    ).transform(catalog);
-    final instructions = catalog.instructions;
-    final dropped = {
-      for (final name in catalog.components.keys)
-        if (!pruned.components.containsKey(name)) name,
-    };
-    if (instructions == null || dropped.isEmpty) {
-      return pruned;
-    }
-    return Catalog<C, F>(
-      id: pruned.id,
-      components: pruned.components.values.toList(),
-      functions: pruned.functions.values.toList(),
-      themeSchema: pruned.themeSchema,
-      schemaId: pruned.schemaId,
-      title: pruned.title,
-      description: pruned.description,
-      protocolVersion: pruned.protocolVersion,
-      instructions: _instructions(instructions, dropped),
-      schemaDialect: pruned.schemaDialect,
-      definitions: pruned.definitions,
-    );
-  }
-
-  static String? _instructions(String instructions, Set<String> dropped) {
-    final names = RegExp('\\b(${dropped.map(RegExp.escape).join('|')})\\b');
-    final blocks = <String>[];
-    final block = <String>[];
-    var fenced = false;
-    for (final line in instructions.split('\n')) {
-      if (line.trimLeft().startsWith('```')) {
-        fenced = !fenced;
-      }
-      if (!fenced && line.trim().isEmpty) {
-        if (block.isNotEmpty) {
-          blocks.add(block.join('\n'));
-          block.clear();
-        }
-        continue;
-      }
-      block.add(line);
-    }
-    if (block.isNotEmpty) {
-      blocks.add(block.join('\n'));
-    }
-    final kept = <String>[];
-    final headings = <String>[];
-    for (final text in blocks) {
-      if (_level(text) case final level?) {
-        headings
-          ..removeWhere((heading) => _level(heading)! >= level)
-          ..add(text);
-      } else if (!names.hasMatch(text)) {
-        kept
-          ..addAll(headings)
-          ..add(text);
-        headings.clear();
-      }
-    }
-    return kept.isEmpty ? null : kept.join('\n\n');
-  }
-
-  // The level of a markdown heading (a line of its own), or `null`.
-  static int? _level(String block) => switch (RegExp(
-    r'^(#+)\s',
-  ).firstMatch(block)) {
-    final match? when !block.contains('\n') => match[1]!.length,
-    _ => null,
-  };
 }

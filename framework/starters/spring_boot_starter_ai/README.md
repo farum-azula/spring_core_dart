@@ -47,6 +47,7 @@ section below starts with what the feature is for.
   [RAG](#rag), [ETL](#etl), [Tokenizer](#tokenizer)
 - Conversations: [Sessions](#sessions)
 - MCP: [MCP server](#mcp-server), [MCP client](#mcp-client)
+- Interfaces the model writes: [A2UI](#a2ui)
 - More models: [Decisions](#decisions), [Evaluators](#evaluators),
   [Images, audio and moderation](#images-audio-and-moderation)
 - Running it: [Observations, logging and retries](#observations-logging-and-retries),
@@ -5055,6 +5056,310 @@ request's tools.
 | `spring.ai.mcp.client.modern.unreachable-cool-down` | `30s` | How long a server that did not answer is left out |
 
 More: [MCP client](https://farum-azula.org/components/spring-boot-starter-ai/mcp-client).
+
+## A2UI
+
+**Why.** A model can answer with an interface as well as with text: a
+card with a city's weather, a form for a note, a list of books the user
+taps. [A2UI](https://a2ui.org) is the protocol for this:
+- the model writes **surfaces** made of the components of a
+  **catalog**;
+- a renderer draws them;
+- the renderer sends the user's actions back.
+
+This starter holds the parts of A2UI that need no widget:
+- the catalog and its checks;
+- the **agent**, which prompts the model and checks its replies;
+- the client of such an agent.
+
+Drawing belongs to a renderer. In a Flutter app that is
+[spring_boot_starter_flutter_ai](../spring_boot_starter_flutter_ai/README.md),
+where A2UI is on without any setting, both in one app and against an
+agent here. Any other A2UI renderer works too.
+
+### The catalog
+
+Each component is an `A2uiComponentSchema<T>` bean over an
+`@Introspected` class:
+- the class's fields are what the model fills in;
+- their constraints are checked against each reply.
+
+Turn A2UI on with `spring.ai.a2ui.enabled: true`. This is the build
+switch: without it, none of A2UI's code is in the application. With it,
+the starter makes the `a2uiCatalogSchema` bean. The bean collects:
+- the component beans;
+- the `A2uiActionHandler` beans;
+- the `A2uiFunction` beans and `@A2uiFunctionMapping` methods.
+
+```yaml
+# lib/resources/application.yml
+spring:
+  application:
+    name: weather
+  ai:
+    a2ui:
+      enabled: true          # the build switch
+```
+
+```dart
+@Introspected()
+@JsonClassDescription("A card with one city's weather")
+class WeatherCard {
+  const WeatherCard({required this.city, required this.temperature});
+
+  @JsonPropertyDescription('The name of the city')
+  @NotBlank()
+  final String city;
+
+  @JsonPropertyDescription('The temperature in degrees Celsius')
+  @Min(-90)
+  @Max(60)
+  final int temperature;
+}
+
+// Declarative: the component is a bean, and the starter's catalog
+// collects it.
+@Configuration()
+class WeatherComponents {
+  @Bean()
+  A2uiComponentSchema<WeatherCard> weatherCard() =>
+      const A2uiComponentSchema();
+}
+
+// Programmatic: a catalog of its own. The mapper must know the class.
+A2uiCatalogSchema weatherCatalog(ObjectMapper mapper) => A2uiCatalogSchema(
+  const [A2uiComponentSchema<WeatherCard>()],
+  mapper,
+  id: 'weather:a2ui/v1',
+);
+```
+
+The catalog's id is `<spring.application.name>:a2ui/v1`
+(`weather:a2ui/v1`) unless `catalog-id` or `catalog-url` sets another.
+`catalog.document()` returns A2UI's catalog document of the components,
+for agents and renderers elsewhere. Publish it at `catalog-url`.
+
+### An agent on a server
+
+`A2uiAgent.reply(conversationId, message)` handles one turn:
+1. It takes the client's turn, an `A2uiClientMessage`.
+2. It asks the model.
+3. It streams back `A2uiAgentEvent`s:
+   - the text as it comes;
+   - each A2UI message once A2UI's state has accepted it.
+
+At the end of the reply, every surface is checked against the catalog:
+- each component's constraints;
+- media URLs against `media.allowed-origins`.
+
+What fails goes back to the model in a turn of its own, at most twice
+in a row. The corrections are streamed in the same reply.
+
+The starter imposes no endpoint, path or security; the application
+writes the controller:
+
+```dart
+// Declarative: the starter's a2uiAgent bean behind a controller.
+@RestController()
+@RequestMapping('/assistant')
+class AssistantController {
+  AssistantController(this._agent);
+
+  final A2uiAgent _agent;
+
+  @PostMapping('/{conversationId}')
+  EventStream<A2uiAgentEvent> reply(
+    @PathVariable() String conversationId,
+    @RequestBody() A2uiClientMessage message,
+  ) => _agent.reply(conversationId, message);
+}
+
+// Programmatic: an agent of a catalog made in code, its history in a
+// session.
+A2uiAgent weatherAgent(
+  ChatModel model,
+  A2uiCatalogSchema catalog,
+  SessionService sessions,
+) => A2uiAgent(ChatClient.create(model), catalog, sessions: sessions);
+```
+
+Choosing the conversation's id is the controller's job. Derive it from
+the authenticated user, and never take a client's id alone: otherwise
+one client continues another client's conversation.
+
+The history of each conversation lives in the `SessionService` bean (see
+[Sessions](#sessions)), which a stateless server such as an Edge
+Function needs. Without the bean it is kept in memory, for the 1000
+conversations used last.
+
+Each turn rebuilds the conversation's surfaces from its history, so a
+later turn may update a surface made in an earlier one. The data model
+of a surface created with `sendDataModel` goes with the latest message
+only.
+
+### Any client
+
+A client posts JSON to the controller and reads the reply as
+server-sent events:
+
+```json
+{
+  "text": "The weather in Oslo?",
+  "capabilities": {
+    "1.0": {
+      "supportedCatalogIds": [
+        "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "weather:a2ui/v1"
+      ]
+    }
+  }
+}
+```
+
+The request may carry:
+- the user's `text`;
+- the renderer's `messages`, each an A2UI v1.0 message (an action no
+  handler of the client took, the errors its surfaces met, a function
+  call);
+- the `dataModel` of the surfaces created with `sendDataModel`;
+- the renderer's `capabilities`.
+
+The client sends `supportedCatalogIds` with each turn. Each event's data
+is one of these:
+- `{"kind": "text", "text": ...}`;
+- `{"kind": "message", "message": {...}}`, an A2UI message for the
+  renderer;
+- `sent` or `error`, diagnostics of a correction turn;
+- `failure`, a turn refused or failed.
+
+A Dart application reaches the agent through `A2uiAgentClient`, an
+`@HttpExchange` interface of the HTTP service group `a2ui`. Its base
+URL is that group's: there is no URL property of A2UI's.
+
+```yaml
+spring:
+  ai:
+    a2ui:
+      enabled: true
+      remote-agent:
+        enabled: true        # the client's build switch
+  http:
+    serviceclient:
+      a2ui:
+        base-url: https://weather.example.org/assistant
+```
+
+```dart
+@Service()
+class Forecasts {
+  Forecasts(this._client);
+
+  // Declarative: the A2uiAgentClient bean of the group a2ui.
+  final A2uiAgentClient _client;
+
+  Stream<A2uiAgentEvent> ask(String conversationId, String text) =>
+      _client.reply(conversationId, A2uiClientMessage(text: text));
+}
+
+// Programmatic: the agent in the same process, no HTTP in between.
+Stream<A2uiAgentEvent> askHere(A2uiAgent agent, String text) =>
+    agent.reply('local', A2uiClientMessage(text: text));
+```
+
+The group's other settings apply to the client: headers, timeouts, and a
+`RestClientHttpServiceGroupConfigurer` that adds the user's token. A
+Flutter app hands `client.reply` to `A2uiConversation.remote` (see
+[An agent elsewhere](../spring_boot_starter_flutter_ai/README.md#an-agent-elsewhere)).
+
+### Other parties' catalogs
+
+A catalog's text goes into the model's system prompt. So a catalog that
+comes from a client or a URL is untrusted input: it can inject a
+prompt, and it costs tokens on every turn. For that reason:
+
+- **`spring.ai.a2ui.catalogs`** lists the catalog documents the agent
+  knows beside the application's own. Each is read once, at start, and
+  kept.
+  - A `resources:` location is read with no network.
+  - An `https://` URL is read only from an origin listed in
+    `remote-catalogs.allowed-origins`, and only up to
+    `remote-catalogs.max-size`.
+- **Inline catalogs** sent by a client are refused unless
+  `client-catalogs.enabled` is on. When on, each is limited to
+  `client-catalogs.max-size`.
+- **A client that names a catalog the agent lacks** is refused, with
+  the ids it has.
+
+```yaml
+spring:
+  ai:
+    a2ui:
+      enabled: true
+      catalogs:
+        - resources:a2ui/telegram_message_catalog.json  # spring_boot_starter_telegram's
+        - https://catalogs.example.org/notes.json
+      remote-catalogs:
+        allowed-origins:
+          - https://catalogs.example.org
+```
+
+The same documents in code:
+
+```dart
+Future<A2uiAgent> notesAgent(ChatClient chat, A2uiCatalogSchema catalog) async {
+  final documents = A2uiCatalogDocuments(['resources:a2ui/notes.json']);
+  await documents.afterPropertiesSet();
+  return A2uiAgent(chat, catalog, catalogs: documents.catalogs);
+}
+```
+
+spring_boot_starter_telegram ships a catalog of Telegram messages with
+the id `telegram:a2ui/message/v1`:
+- text with entities;
+- a photo;
+- a document;
+- inline keyboard buttons as actions;
+- URL buttons;
+- a poll.
+
+Naming its location `resources:a2ui/telegram_message_catalog.json` in
+`spring.ai.a2ui.catalogs` puts it in the build. The bot draws the
+messages itself; the catalog has no renderer.
+
+### What fails
+
+| Message (start) | Cause |
+|---|---|
+| `The A2UI catalog <location> of spring.ai.a2ui.catalogs is of the origin <origin>, which spring.ai.a2ui.remote-catalogs.allowed-origins does not allow: ...` | A URL of an origin not allowed |
+| `The A2UI catalog <location> of spring.ai.a2ui.catalogs is over spring.ai.a2ui.remote-catalogs.max-size (<n> bytes)` | A document that is too large |
+| `The A2UI catalog <location> of spring.ai.a2ui.catalogs is not in the application's resources (lib/resources/)` | A missing resource |
+| `... is no resources: location and no https:// URL`, `... could not be read: HTTP <status>`, `... is no A2UI catalog document: ...`, `Two A2UI catalogs of spring.ai.a2ui.catalogs have the id <id>: list each once` | Another location, a failed read, a document that is not a catalog, an id twice |
+| A `StateError` naming the component's class | A component whose class is not `@Introspected`, or a name or field that is not an A2UI identifier (see the Flutter AI starter's [What fails at start](../spring_boot_starter_flutter_ai/README.md#what-fails-at-start)) |
+
+| Event `failure` (a turn) | Cause |
+|---|---|
+| `The client sent 1 inline catalog, which this agent does not take ...` | An inline catalog without `client-catalogs.enabled` |
+| `The inline catalog <id> of the client is <n> bytes, over spring.ai.a2ui.client-catalogs.max-size ...` | A catalog that is too large |
+| `The client draws the catalog <id>, which this agent does not have ...` | An unknown catalog id |
+| `A message of the client is no A2UI message: ...`, `The client message has no text and no messages.` | A message that is not an A2UI message, or an empty turn |
+| `The client's capabilities declare nothing for A2UI v1.0, ...` | Capabilities of another version only |
+
+### Properties
+
+| Key | Default | Meaning |
+|---|---|---|
+| `spring.ai.a2ui.enabled` | `false` here; `true` with the Flutter AI starter | A2UI's catalog, agent and code are in the build (build switch) |
+| `spring.ai.a2ui.catalog-id` | `catalog-url`, else `<spring.application.name>:a2ui/v1` | The id of the application's catalog |
+| `spring.ai.a2ui.catalog-url` | none | Where the application publishes its catalog's document; nothing is fetched from it |
+| `spring.ai.a2ui.catalogs` | empty | Other parties' catalog documents (`resources:` or `https://`), read once at start |
+| `spring.ai.a2ui.media.allowed-origins` | empty: no media | The https origins whose URLs `Image`, `Video` and `AudioPlayer` may load |
+| `spring.ai.a2ui.remote-catalogs.allowed-origins` | empty | The https origins `catalogs` may be read from |
+| `spring.ai.a2ui.remote-catalogs.max-size` | `256KB` | The largest catalog document read from a URL |
+| `spring.ai.a2ui.client-catalogs.enabled` | `false` | Whether the agent takes a client's inline catalogs |
+| `spring.ai.a2ui.client-catalogs.max-size` | `32KB` | The largest inline catalog |
+| `spring.ai.a2ui.remote-agent.enabled` | `false` | `A2uiAgentClient` is in the build and the context (build switch) |
+
+More: [A2UI](https://farum-azula.org/components/spring-boot-starter-ai/a2ui).
 
 ## Decisions
 

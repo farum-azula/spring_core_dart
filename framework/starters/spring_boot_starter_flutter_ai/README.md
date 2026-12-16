@@ -105,6 +105,19 @@ returns: `InferenceFormatFactory`, `ExpressFormatFactory` and
 `a2ui_flutter`. Anything else of A2UI is imported from its own package,
 which the app then lists itself.
 
+The parts of A2UI that need no widget come from the AI starter:
+- the schema of a component (`A2uiComponentSchema`) and of the catalog
+  (`A2uiCatalogSchema`), with their checks;
+- `A2uiAction`, `A2uiBinding`, `A2uiActionHandler`, `A2uiFunction` and
+  `@A2uiFunctionMapping`;
+- the agent of a server (`A2uiAgent`) and its client (`A2uiAgentClient`);
+- the `spring.ai.a2ui.*` properties.
+
+This starter adds what draws: the widgets of the components, the
+conversation and its view. A server with no Flutter uses the same
+components (see the AI starter's
+[A2UI](../spring_boot_starter_ai/README.md#a2ui)).
+
 ### The names left out: Image and TextInput
 
 The AI starter has a class `Image` (an image an image model made) and a
@@ -698,6 +711,7 @@ them with `ui.children(card.editions)`; each one is drawn by the
 | Member | Meaning |
 |---|---|
 | `A2uiComponent<T>(builder, {name, description})` | The component of the data class `T`, drawn by `builder` |
+| `A2uiComponent.of(schema, builder)` | The component of a schema shared with a server (an `A2uiComponentSchema<T>`), drawn by `builder` |
 | `builder` | `Widget Function(T data, A2uiComponentContext ui)` |
 | `name` | The name the model writes; `null` for `T`'s class name (see [Names](#names)) |
 | `description` | What the component is, for the model; `null` for `T`'s `@JsonClassDescription` |
@@ -705,6 +719,50 @@ them with `ui.children(card.editions)`; each one is drawn by the
 
 `T` must be an `@Introspected` class with a constructor: the catalog
 makes the object with that constructor.
+
+An `A2uiComponent<T>` is the AI starter's `A2uiComponentSchema<T>` (what
+the model is told and what its replies are checked against) plus a
+widget builder. A package shared by an app and its server can declare
+the schemas, and the app adds the widgets. Here the book card of
+[the example](#example-a-book-card-and-its-editions) takes its schema
+from such a package (this bean in place of `bookCard`):
+
+```dart
+// lib/library/shared_book_card.dart
+import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+import 'book_card.dart';
+
+// Shared with the server: the schema alone.
+const bookCardSchema = A2uiComponentSchema<BookCard>(
+  description: 'A book with its title and author',
+);
+
+@Configuration()
+class SharedBookCard {
+  // Declarative: the schema drawn by a widget, a bean.
+  @Bean()
+  A2uiComponent<BookCard> sharedBookCard() => A2uiComponent.of(
+    bookCardSchema,
+    (book, ui) => ListTile(title: Text(book.title), subtitle: Text(book.author)),
+  );
+}
+
+// Programmatic: the same component in a catalog built in code.
+A2uiCatalog sharedBookCatalog(ObjectMapper mapper) => A2uiCatalog([
+  A2uiComponent<BookCard>.of(
+    bookCardSchema,
+    (book, ui) => ListTile(title: Text(book.title), subtitle: Text(book.author)),
+  ),
+], mapper);
+```
+
+A schema bean with no `A2uiComponent` (an `A2uiComponentSchema<T>` bean
+alone) is still in the catalog: the model may use it, and its data is
+checked. A surface draws it as an empty box, and the first time it is
+drawn a warning is logged that names the component and asks for an
+`A2uiComponent<T>`.
 
 ### The builder's context
 
@@ -907,6 +965,8 @@ The model may combine both: a `Column` of your `BookCard`s, a
 With the starter, the catalog is a bean named `a2uiCatalog`, made of:
 
 - every `A2uiComponent` bean;
+- every `A2uiComponentSchema` bean that is no `A2uiComponent`, drawn as
+  an empty box (see [A2uiComponent](#a2uicomponent));
 - every `A2uiActionHandler` bean (see [Actions](#actions-and-action-handlers));
 - every `A2uiFunction` bean and `@A2uiFunctionMapping` method (see
   [Functions](#functions));
@@ -930,8 +990,18 @@ spring:
 
 | Property | Default | Meaning |
 |---|---|---|
-| `spring.ai.a2ui.catalog-id` | `<spring.application.name>:a2ui/v1` (`app:a2ui/v1` without a name) | The id of the app's catalog. The model names it in each surface it writes |
+| `spring.ai.a2ui.enabled` | `true` | A2UI is in the build; `false` leaves the catalog, the conversation's beans and their code out |
+| `spring.ai.a2ui.catalog-id` | `catalog-url`, else `<spring.application.name>:a2ui/v1` (`app:a2ui/v1` without a name) | The id of the app's catalog. The model names it in each surface it writes |
+| `spring.ai.a2ui.catalog-url` | none | Where the catalog's document is published; the default id. Nothing is fetched from it |
 | `spring.ai.a2ui.media.allowed-origins` | empty: no media | The https origins whose URLs `Image`, `Video` and `AudioPlayer` may load (see [Media](#media)) |
+
+These are the AI starter's properties; its
+[A2UI](../spring_boot_starter_ai/README.md#a2ui) section lists the rest
+(other parties' catalogs, a client's inline catalogs, the remote agent).
+
+Beside `a2uiCatalog`, the bean `a2uiCatalogSchema` is the catalog's
+`schema`, the AI starter's `A2uiCatalogSchema`: the same components
+without widgets, which an `A2uiAgent` takes.
 
 Inject the catalog where a conversation is made, as `Assistant` does in
 the [Quick start](#quick-start).
@@ -985,6 +1055,7 @@ class LibraryCatalogConfiguration {
 | `components` (positional) | required | The app's components |
 | `mapper` (positional) | required | The `ObjectMapper` that reads the components' data; it must know their classes (an introspector with them) |
 | `id` | `app:a2ui/v1` | The catalog's id |
+| `schemas` | none | Components without a widget (`A2uiComponentSchema`), drawn as an empty box |
 | `handlers` | none | The `A2uiActionHandler` of each action context class |
 | `functions` | none | The app's functions (see [Functions](#functions)) |
 | `validator` | a `BeanValidator` of the mapper's introspector | What checks the components' data, the written bindings and the actions' contexts |
@@ -997,6 +1068,7 @@ class LibraryCatalogConfiguration {
 | Member | What |
 |---|---|
 | `id`, `components`, `functions`, `mapper`, `validator` | As given |
+| `schema` | The catalog without widgets, the AI starter's `A2uiCatalogSchema`: the checks, the document, the schemas |
 | `nameOf(component)` | The name the model writes for a component of the catalog |
 | `schemaOf(component)` | The JSON schema of one component, in A2UI's types |
 | `argumentsSchemaOf(function)` | The JSON schema of one function's arguments |
@@ -2068,7 +2140,8 @@ A2uiConversation libraryConversation(ChatModel model, A2uiCatalog catalog) =>
 ```
 
 The conversation writes each request's system text itself: its
-instructions, then the catalog's prompt. That text replaces the client's
+instructions, the catalog's prompt, then how the data model works (see
+[Instructions](#instructions)). That text replaces the client's
 `defaultSystem`, so put what the model must know into `instructions:`.
 To add to the system text from outside the conversation, give the
 client an advisor, as example/ai_chat's `SettingsAdvisor` does.
@@ -2085,6 +2158,10 @@ client an advisor, as example/ai_chat's `SettingsAdvisor` does.
 | `components` | every component | The names of the components the model may use (see [Pruning](#pruning-the-components-the-model-may-use)) |
 | `sessions`, `sessionId` | none: the history in memory | The Spring AI session that keeps the history (see [Sessions and history](#sessions-and-history)) |
 | `maxErrorTurns` | `2` | The most error turns in a row sent back to the model |
+
+`A2uiConversation.remote(reply, catalog, {conversationId, maxErrorTurns})`
+is the same conversation with the model on a server: see
+[A conversation with an agent on a server](#a-conversation-with-an-agent-on-a-server).
 
 | Member | What |
 |---|---|
@@ -2105,7 +2182,8 @@ run one at a time, and `busy` is `true` while one runs or waits.
 
 The request's system text is the instructions, then the catalog's prompt
 (A2UI's, from `a2ui_agent`): the components, their schemas, and the
-format with its rules. The history follows, then the user's message. The
+format with its rules; then `A2uiAgent.dataModelInstructions`. The
+history follows, then the user's message. The
 data model of the surfaces that send it goes with that latest message
 only.
 
@@ -2132,12 +2210,20 @@ Future<void> askAboutCover(A2uiConversation conversation, Uint8List photo) =>
 
 `A2uiConversation.defaultInstructions` tells the model to answer in a
 sentence or two and to show forms, choices, lists and cards as surfaces
-of the app's catalog. It asks for a new `surfaceId` for each new surface
-and `sendDataModel` true on a surface with inputs (`"sendDataModel": true`
-in JSON, `surface("id", sendDataModel=true)` in Express, whose own prompt
-does not teach it). It explains that a user turn of JSON whose `a2ui`
-holds the renderer's messages is an action or an error, and that an
-error is corrected under the same `surfaceId`.
+of the app's catalog. It asks for a new `surfaceId` for each new surface.
+It explains that a user turn of JSON whose `a2ui` holds the renderer's
+messages is an action or an error, and that an error is corrected under
+the same `surfaceId`.
+
+The data model is taught after the catalog's prompt, whatever the
+instructions say, since neither format's prompt teaches it
+(`A2uiAgent.dataModelInstructions`):
+- `sendDataModel` true on a surface with inputs (`"sendDataModel": true`
+  in JSON, `surface("id", sendDataModel=true)` in Express);
+- each input bound to a path of the surface's data model;
+- where the user's values come back: the turn's
+  `metadata.a2uiRendererDataModel`, as A2UI's specification has the
+  renderer send them.
 
 Give your own with `instructions:`, and add to the defaults rather than
 replace them. [Small models](#small-models) shows instructions with an
@@ -3113,9 +3199,83 @@ More: [Media](https://farum-azula.org/components/spring-boot-starter-flutter-ai/
 than by the app: a server can hold the provider's key, tools and data
 the app must not have. The surfaces still have to be drawn with the
 app's components and checked against their classes, and the agent still
-has to hear about actions and errors. Two things connect them: the
-catalog's **document**, which the agent reads, and the catalog's
+has to hear about actions and errors.
+
+With an agent of the AI starter (`A2uiAgent`, see its
+[A2UI](../spring_boot_starter_ai/README.md#a2ui)), the app keeps its
+conversation and its view: `A2uiConversation.remote` talks to the agent
+instead of a model. With any other agent, two things connect the app to
+it: the catalog's **document**, which the agent reads, and the catalog's
 **processor**, whose `outbound` the app sends to the agent.
+
+### A conversation with an agent on a server
+
+The server has the `a2uiAgent` bean behind a controller of its own (the
+AI starter's [An agent on a server](../spring_boot_starter_ai/README.md#an-agent-on-a-server)),
+and the same components, as `A2uiComponentSchema` beans without widgets
+or as the app's. The app turns on the AI starter's client of the agent,
+`A2uiAgentClient`, an HTTP service of the group `a2ui`:
+
+```yaml
+# lib/resources/application.yml
+spring:
+  application:
+    name: library            # the same catalog id as the server's
+  ai:
+    a2ui:
+      remote-agent:
+        enabled: true        # the client's build switch
+  http:
+    serviceclient:
+      a2ui:
+        base-url: https://library.example.org/assistant
+```
+
+```dart
+// lib/library/remote_assistant.dart
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+// Declarative: the conversation of the A2uiAgentClient and A2uiCatalog
+// beans, shown in an A2uiConversationView as before.
+@Component()
+class RemoteAssistant {
+  RemoteAssistant(A2uiAgentClient client, A2uiCatalog catalog)
+    : conversation = A2uiConversation.remote(client.reply, catalog);
+
+  final A2uiConversation conversation;
+
+  @PreDestroy()
+  void close() => conversation.dispose();
+}
+
+// Programmatic: any function that answers a turn with the agent's events,
+// here an agent in the same process.
+A2uiConversation localConversation(A2uiAgent agent, A2uiCatalog catalog) =>
+    A2uiConversation.remote(agent.reply, catalog, conversationId: 'local');
+```
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `reply` (positional) | required | The agent's reply to one turn: `client.reply` or `agent.reply` |
+| `catalog` (positional) | required | The components the app draws |
+| `conversationId` | a random id | The conversation's id on the server; the server's controller should check it against the user |
+| `maxErrorTurns` | `2` | The most turns in a row that send the agent the errors the user caused |
+
+Each turn posts the user's text, or the renderer's messages, with the
+data model of the surfaces created with `sendDataModel` and the
+renderer's capabilities: the ids of the catalogs it draws
+(`supportedCatalogIds`), so the server refuses a catalog it does not
+know. The model's text, its surfaces and the diagnostics arrive as the
+agent's events and become the same entries as in a local conversation.
+
+The server validates the model's surfaces and corrects them with the
+model, so the app does not send it again the constraint violations of
+the model's surfaces. It sends the errors the user caused (a value
+written that breaks a constraint), the other errors its renderer meets,
+the actions no handler took and the function calls. An
+action with a handler is still handled in the app. `chat`, `sessions`
+and `instructions` are the server's: `chat` throws a `StateError` on a
+remote conversation, and media cannot be sent with a turn.
 
 ### The catalog's document
 

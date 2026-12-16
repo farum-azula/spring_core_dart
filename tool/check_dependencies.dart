@@ -100,17 +100,19 @@ const flutterPackages = [
 const repositoryOnlyExceptions = {
   'a2ui_core':
       "The Flutter team's A2UI (labs.flutter.dev): the messages and the "
-      "surfaces' state of spring_boot_starter_flutter_ai "
-      '(repositoryOnlyExceptionsOnlyIn: that starter alone).',
+      "surfaces' state of spring_boot_starter_ai's A2UI (its catalog and "
+      'agent, behind spring.ai.a2ui.enabled) and of '
+      'spring_boot_starter_flutter_ai (repositoryOnlyExceptionsOnlyIn: '
+      'those starters alone).',
   'a2ui_flutter':
       "The Flutter team's A2UI rendering and basic catalog "
       '(labs.flutter.dev), for spring_boot_starter_flutter_ai alone.',
   'a2ui_agent':
       "The Flutter team's A2UI prompt and reply parsing (labs.flutter.dev), "
-      'for spring_boot_starter_flutter_ai alone.',
+      'for spring_boot_starter_ai and spring_boot_starter_flutter_ai alone.',
   'json_schema_builder':
       "The schemas of A2UI's components (labs.flutter.dev, A2UI's own), for "
-      'spring_boot_starter_flutter_ai alone.',
+      'spring_boot_starter_ai and spring_boot_starter_flutter_ai alone.',
   'yaml':
       "application.yml config files out of the box, like Spring Boot's "
       "SnakeYAML; the Dart team's YAML parser (spring_core_dart).",
@@ -192,10 +194,13 @@ const repositoryOnlyExceptionsOnlyIn = {
   'path': {'spring_boot_starter_flutter_scene'},
   'vector_math': {'spring_boot_starter_flutter_scene'},
   'signals_core': {'spring_boot_starter_flutter_signals'},
-  'a2ui_core': {'spring_boot_starter_flutter_ai'},
+  'a2ui_core': {'spring_boot_starter_ai', 'spring_boot_starter_flutter_ai'},
   'a2ui_flutter': {'spring_boot_starter_flutter_ai'},
-  'a2ui_agent': {'spring_boot_starter_flutter_ai'},
-  'json_schema_builder': {'spring_boot_starter_flutter_ai'},
+  'a2ui_agent': {'spring_boot_starter_ai', 'spring_boot_starter_flutter_ai'},
+  'json_schema_builder': {
+    'spring_boot_starter_ai',
+    'spring_boot_starter_flutter_ai',
+  },
 };
 
 /// A package allowed although it is not published by the Dart team.
@@ -230,7 +235,8 @@ final class AllowedPackage {
 /// ),
 /// ```
 const allowedPackages = {
-  // The Flutter team's A2UI, allowed for spring_boot_starter_flutter_ai
+  // The Flutter team's A2UI, allowed for spring_boot_starter_ai (A2UI
+  // without widgets) and spring_boot_starter_flutter_ai (its rendering)
   // alone. Their dependencies are checked (brings): the THIRD-PARTY ones
   // were reviewed (docs/dependencies.md) and are listed, antlr4
   // (lingyu.li, through a2ui_agent), decimal, email_validator and rational
@@ -238,10 +244,17 @@ const allowedPackages = {
   // (rodydavis.com, through a2ui_core); any other must be published by
   // the Dart and Flutter teams.
   'a2ui_core': AllowedPackage(
-    "The Flutter team's A2UI (labs.flutter.dev) for "
-    'spring_boot_starter_flutter_ai; through it THIRD-PARTY preact_signals '
-    '(rodydavis.com) and json_schema_builder.',
-    onlyIn: {'spring_boot_starter_flutter_ai'},
+    "The Flutter team's A2UI (labs.flutter.dev) for spring_boot_starter_ai "
+    'and spring_boot_starter_flutter_ai; through it THIRD-PARTY '
+    'preact_signals (rodydavis.com) and json_schema_builder. Also a dev '
+    'dependency of spring_boot_starter_telegram, whose tests read its A2UI '
+    'catalog of a Telegram message with it; its runtime never depends on '
+    'it.',
+    onlyIn: {
+      'spring_boot_starter_ai',
+      'spring_boot_starter_flutter_ai',
+      'spring_boot_starter_telegram',
+    },
     brings: {'preact_signals'},
   ),
   'a2ui_flutter': AllowedPackage(
@@ -253,18 +266,23 @@ const allowedPackages = {
   ),
   'a2ui_agent': AllowedPackage(
     "The Flutter team's A2UI prompt and parsing (labs.flutter.dev) for "
-    'spring_boot_starter_flutter_ai; through it THIRD-PARTY '
-    'antlr4 (lingyu.li), the parser of the Express format.',
-    onlyIn: {'spring_boot_starter_flutter_ai'},
+    'spring_boot_starter_ai and spring_boot_starter_flutter_ai; through it '
+    'THIRD-PARTY antlr4 (lingyu.li), the parser of the Express format.',
+    onlyIn: {'spring_boot_starter_ai', 'spring_boot_starter_flutter_ai'},
     brings: {'antlr4'},
   ),
   'json_schema_builder': AllowedPackage(
-    "A2UI's schemas (labs.flutter.dev) for "
+    "A2UI's schemas (labs.flutter.dev) for spring_boot_starter_ai and "
     'spring_boot_starter_flutter_ai; through it THIRD-PARTY decimal, '
     'rational and email_validator, without a verified publisher, which '
-    'its validation runs in the app (number, email and format checks of a '
-    "model's reply).",
-    onlyIn: {'spring_boot_starter_flutter_ai'},
+    'its validation runs in the app or the server (number, email and '
+    "format checks of a model's reply). Through a2ui_core, a dev "
+    'dependency of spring_boot_starter_telegram too.',
+    onlyIn: {
+      'spring_boot_starter_ai',
+      'spring_boot_starter_flutter_ai',
+      'spring_boot_starter_telegram',
+    },
     brings: {'decimal', 'rational', 'email_validator'},
   ),
   'postgres': AllowedPackage(

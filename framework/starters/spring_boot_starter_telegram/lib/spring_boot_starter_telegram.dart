@@ -25,6 +25,7 @@ import 'package:spring_boot_starter_telegram/src/updates/webhook/webhook_update_
 export 'package:spring_security_core/spring_security_core.dart' hide User;
 
 export 'spring_gen/telegram_bot_api/telegram_bot_api.dart';
+export 'src/a2ui/telegram_message_catalog.dart';
 export 'src/api/formatting.dart';
 export 'src/api/telegram_api_exception.dart';
 export 'src/bot/bot_annotations.dart';

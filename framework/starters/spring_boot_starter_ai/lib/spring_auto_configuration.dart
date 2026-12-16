@@ -16,8 +16,21 @@
 library;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_actions.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_agent.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_catalog_documents.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_catalog_schema.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_component_schema.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_function.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_function_methods.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart';
+import 'package:spring_boot_starter_ai/src/a2ui_protocol/a2ui_protocol.dart';
+import 'package:spring_boot_starter_ai/src/a2ui_remote/a2ui_remote.dart';
 import 'package:spring_boot_starter_ai/src/anthropic/anthropic.dart';
 import 'package:spring_boot_starter_ai/src/autoconfigure/autoconfigure.dart';
+import 'package:spring_boot_starter_ai/src/chat/client/chat_client.dart'
+    show ChatClientBuilder;
 import 'package:spring_boot_starter_ai/src/chat_client_completion_logging/chat_client_completion_logging.dart';
 import 'package:spring_boot_starter_ai/src/chat_client_prompt_logging/chat_client_prompt_logging.dart';
 import 'package:spring_boot_starter_ai/src/chat_completion_logging/chat_completion_logging.dart';
@@ -50,6 +63,8 @@ import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding.dar
 import 'package:spring_boot_starter_ai/src/openai_image/openai_image.dart';
 import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation.dart';
 import 'package:spring_boot_starter_ai/src/openai_responses/openai_responses.dart';
+import 'package:spring_boot_starter_ai/src/session/session_service.dart'
+    show SessionService;
 import 'package:spring_boot_starter_ai/src/session_autoconfigure/session_autoconfigure.dart';
 import 'package:spring_boot_starter_ai/src/session_jdbc/session_jdbc.dart';
 import 'package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding.dart';
@@ -62,7 +77,15 @@ import 'package:spring_boot_starter_ai/src/toolsearch_autoconfigure/toolsearch_a
 import 'package:spring_boot_starter_ai/src/toolsearch_decision/toolsearch_decision.dart';
 import 'package:spring_boot_starter_ai/src/toolsearch_lucene/toolsearch_lucene.dart';
 import 'package:spring_boot_starter_ai/src/vectorstore_response_logging/vectorstore_response_logging.dart';
+import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
+    show AllowedAddressesContributor, HttpTransport;
 
+// What the Flutter AI starter's A2UI module shares with this starter's:
+// the beans of the spring.ai.a2ui.* properties, and the functions of the
+// beans' @A2uiFunctionMapping methods.
+export 'package:spring_boot_starter_ai/src/a2ui/a2ui.dart' show a2uiBeans;
+export 'package:spring_boot_starter_ai/src/a2ui/a2ui_function_methods.dart'
+    show a2uiFunctionMethods;
 // The auto-configurations this starter builds on (the RestClient
 // starter's, and through it logging and spring_boot_dart's), so a test of
 // an application that lists only this starter can name them.
@@ -919,3 +942,109 @@ final BeanModule springBootStarterAiMcpClientAutoConfiguration = BeanModule(
   const [],
   imports: [mcpClientAutoconfigureBeans],
 );
+
+/// A2UI's module: `a2uiCatalogSchema`, the catalog of the application's
+/// `A2uiComponentSchema`, `A2uiActionHandler` and `A2uiFunction` beans and
+/// its beans' `@A2uiFunctionMapping` methods (unless the application has
+/// an `A2uiCatalogSchema` bean), `a2uiCatalogDocuments`, the catalogs of
+/// `spring.ai.a2ui.catalogs` read at start, and `a2uiAgent`, the agent a
+/// controller of the application streams the replies of (made at its
+/// first use, unless the application has an `A2uiAgent` bean). In the
+/// build only when `spring.ai.a2ui.enabled` is `true`; the Flutter AI
+/// starter's apps have their catalog without it.
+@AutoConfigurationModule(
+  after: ['springBootStarterAiAutoConfiguration'],
+  build: AutoConfigurationBuild(
+    'spring.ai.a2ui.enabled',
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule springBootStarterAiA2uiAutoConfiguration = BeanModule(
+  'springBootStarterAiA2uiAutoConfiguration',
+  [
+    BeanDefinition<A2uiCatalogSchema>(
+      name: 'a2uiCatalogSchema',
+      source: _source,
+      conditions: const [
+        ConditionGroup('$_source.a2uiCatalogSchema', [
+          ConditionalOnMissingBean(A2uiCatalogSchema),
+        ]),
+      ],
+      create: (r) => A2uiCatalogSchema(
+        r.optionalDependencyList<A2uiComponentSchema<Object>>() ?? const [],
+        r.dependency<ObjectMapper>(),
+        handlers:
+            r.optionalDependencyList<A2uiActionHandler<Object>>() ?? const [],
+        functions: [
+          ...?r.optionalDependencyList<A2uiFunction<Object, Object?>>(),
+          ...a2uiFunctionMethods(r),
+        ],
+        validator: r.optionalDependency<BeanValidator>(),
+        id: r.dependency<A2uiProperties>().catalogIdOf(
+          r.dependency<Environment>().getProperty('spring.application.name'),
+        ),
+        allowedMediaOrigins: r.dependency<A2uiMediaProperties>().allowedOrigins,
+      ),
+    ),
+    BeanDefinition<A2uiCatalogDocuments>(
+      name: 'a2uiCatalogDocuments',
+      types: const [A2uiCatalogDocuments, InitializingBean],
+      source: _source,
+      create: (r) {
+        final remote = r.dependency<A2uiRemoteCatalogProperties>();
+        return A2uiCatalogDocuments(
+          r.dependency<A2uiProperties>().catalogs,
+          transport: r.optionalDependency<HttpTransport>(),
+          allowedOrigins: remote.allowedOrigins,
+          maxBytes: remote.maxSize.toBytes(),
+        );
+      },
+    ),
+    BeanDefinition<AllowedAddressesContributor>(
+      name: 'a2uiCatalogAddresses',
+      source: _source,
+      create: (r) => AllowedAddressesContributor.of(
+        r.dependency<A2uiRemoteCatalogProperties>().allowedOrigins,
+      ),
+    ),
+    BeanDefinition<A2uiAgent>(
+      name: 'a2uiAgent',
+      source: _source,
+      lazy: true,
+      conditions: const [
+        ConditionGroup('$_source.a2uiAgent', [
+          ConditionalOnMissingBean(A2uiAgent),
+        ]),
+      ],
+      create: (r) {
+        final clients = r.dependency<A2uiClientCatalogProperties>();
+        return A2uiAgent(
+          r.dependency<ChatClientBuilder>().build(),
+          r.dependency<A2uiCatalogSchema>(),
+          catalogs: r.dependency<A2uiCatalogDocuments>().catalogs,
+          sessions: r.optionalDependency<SessionService>(),
+          clientCatalogs: clients.enabled,
+          clientCatalogMaxBytes: clients.maxSize.toBytes(),
+        );
+      },
+    ),
+  ],
+  imports: [a2uiBeans, a2uiProtocolBeans],
+);
+
+/// The client of an A2UI agent on a server: `A2uiAgentClient`, an HTTP
+/// service of the group `a2ui` (`spring.http.serviceclient.a2ui.*`). In
+/// the build only when `spring.ai.a2ui.remote-agent.enabled` is `true`.
+@AutoConfigurationModule(
+  after: ['springBootStarterRestclientAutoConfiguration'],
+  build: AutoConfigurationBuild(
+    'spring.ai.a2ui.remote-agent.enabled',
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule springBootStarterAiA2uiRemoteAgentAutoConfiguration =
+    BeanModule(
+      'springBootStarterAiA2uiRemoteAgentAutoConfiguration',
+      const [],
+      imports: [a2uiRemoteBeans, a2uiProtocolBeans],
+    );

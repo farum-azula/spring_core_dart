@@ -23,9 +23,9 @@ dependencies:
   a2ui_flutter: ^0.6.0
   flutter:
     sdk: flutter
-  # The schemas of the components (labs.flutter.dev, as A2UI).
-  json_schema_builder: ^0.1.7
   spring_boot_dart: ^0.12.1
+  # The catalog without widgets, the agent of a server and the A2UI
+  # properties (spring.ai.a2ui.*).
   spring_boot_starter_ai: ^0.12.1
   # Re-exported: an app lists only this package.
   spring_boot_starter_flutter: ^0.12.1

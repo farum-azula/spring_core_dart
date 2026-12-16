@@ -1,4 +1,4 @@
-// spring_boot_starter_flutter_ai's part of the module build: where
+// spring_boot_starter_ai's part of the module build (its A2UI functions): where
 // `@A2uiFunctionMapping` goes, what its method takes and returns, and the
 // names of the module's A2UI functions.
 import 'package:analyzer/dart/constant/value.dart';
@@ -10,7 +10,7 @@ import 'package:spring_core_dart_generator/src/core/builder/package_generation.d
 
 // Matched by URL (the generator does not depend on the starter).
 const _functionMapping = TypeChecker.fromUrl(
-  'package:spring_boot_starter_flutter_ai/src/a2ui_function.dart'
+  'package:spring_boot_starter_ai/src/a2ui/a2ui_function.dart'
   '#A2uiFunctionMapping',
 );
 const _introspected = TypeChecker.typeNamedLiterally(
@@ -53,7 +53,9 @@ final class A2uiModuleModel {
   final functions = <String, String>{};
 }
 
-/// The part of `spring_boot_starter_flutter_ai` in the module build.
+/// The part of `spring_boot_starter_ai` in the module build: its A2UI
+/// functions (the Flutter AI starter's apps reach it through the AI
+/// starter).
 ///
 /// `@A2uiFunctionMapping` is a `@BeanMethodAnnotation()`: the core writes
 /// each such method into its bean's `annotatedMethods` (its parameter, its
@@ -71,7 +73,7 @@ final class A2uiGeneration extends PackageGeneration {
   const A2uiGeneration();
 
   @override
-  String get package => 'spring_boot_starter_flutter_ai';
+  String get package => 'spring_boot_starter_ai';
 
   @override
   List<String> get markers => const ['@A2uiFunctionMapping'];

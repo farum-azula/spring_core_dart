@@ -22,7 +22,8 @@
 ///   call from their values, checks and actions, and the model too when
 ///   it is allowed.
 /// - [A2uiConversation]: the turns with a `ChatClient`, which also sends
-///   the model the actions and the errors it should know of.
+///   the model the actions and the errors it should know of; or, with
+///   [A2uiConversation.remote], with an agent on a server.
 /// - [A2uiConversationView]: the widget that shows a conversation.
 ///
 /// ```dart
@@ -65,6 +66,10 @@
 /// The whole app, with its configuration and a local model: the README's
 /// "Quick start".
 ///
+/// The catalog without widgets, the actions, bindings and functions, and
+/// the agent of a server (`A2uiCatalogSchema`, `A2uiAgent`) are the AI
+/// starter's, so a server and an app share one catalog.
+///
 /// This library also exports the AI starter (`spring_boot_starter_ai`),
 /// the Flutter starter (`spring_boot_starter_flutter`) and the A2UI types
 /// its API takes and returns, so an app lists and imports this package
@@ -74,24 +79,9 @@
 /// AOP `Advisor` (`Advisor` here is Spring AI's).
 library;
 
-// Of the A2UI packages, the types this package's API takes and returns:
-// an app lists this package alone.
-export 'package:a2ui_agent/a2ui_agent.dart'
-    show DirectJsonFormatFactory, ExpressFormatFactory, InferenceFormatFactory;
-export 'package:a2ui_core/a2ui_core.dart'
-    show
-        A2uiError,
-        A2uiErrorDetail,
-        A2uiRendererAction,
-        A2uiRendererError,
-        A2uiReturnType,
-        A2uiValidationError,
-        AllowedCallers,
-        MessageProcessor,
-        OpenUrlCallback,
-        RendererToAgentMessage,
-        SurfaceModel,
-        ValidationResult;
+// Of the A2UI packages, the Flutter types this package's API takes and
+// returns (the others come with the AI starter): an app lists this package
+// alone.
 export 'package:a2ui_flutter/a2ui_flutter.dart'
     show A2uiSurface, CatalogImplementation, ComponentImplementation;
 // The AI starter's `Image` (a generated image) and `TextInput` (a decision
@@ -108,9 +98,7 @@ export 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
 export 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
     hide Advisor;
 
-export 'src/a2ui_actions.dart';
 export 'src/a2ui_catalog.dart';
 export 'src/a2ui_component.dart';
 export 'src/a2ui_conversation.dart';
 export 'src/a2ui_conversation_view.dart';
-export 'src/a2ui_function.dart';

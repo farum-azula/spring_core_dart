@@ -10,7 +10,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_actions.dart' as _i3;
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_actions.dart' as _i3;
 
 import '../../app/library_app.dart' as _i1;
 

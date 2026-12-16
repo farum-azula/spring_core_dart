@@ -9,22 +9,24 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i10;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i11;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_dart/src/runners.dart' as _i5;
-import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i11;
+import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i12;
 import 'package:spring_boot_starter_ai/src/chat/client/chat_client.dart' as _i6;
 import 'package:spring_boot_starter_ai/src/tool/tool_annotations.dart' as _i4;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i2;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i7;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i12;
-import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
     as _i13;
-import 'package:sqlite3/sqlite3.dart' as _i9;
+import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
+    as _i14;
+import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i15;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i8;
+import 'package:sqlite3/sqlite3.dart' as _i10;
 
 import '../example.dart' as _i3;
-import 'example.spring.introspection.dart' as _i8;
+import 'example.spring.introspection.dart' as _i9;
 
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
@@ -37,6 +39,7 @@ const _$knownAdvisors1 = {
   r'package:spring_boot_starter_data',
   r'package:spring_boot_starter_logging',
   r'package:spring_boot_starter_restclient',
+  r'package:spring_boot_starter_web',
 };
 
 /// Beans found by `@ComponentScan` in `example/`.
@@ -97,13 +100,31 @@ _i1.BeanModule get $application => _i1.BeanModule(
       conditions: [_i7.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
       create: (r) => _$sqlite3JdbcDriver(),
     ),
+    _i1.BeanDefinition<_i8.HandlerExceptionResolver>(
+      name: r'dataAccessExceptionResolver',
+      source: r'package:spring_boot_starter_data#spring_boot_starter_web',
+      types: const [_i8.HandlerExceptionResolver],
+      conditions: [
+        _i7.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
+      ],
+      create: (r) => _$dataAccessExceptionResolver(),
+    ),
+    _i1.BeanDefinition<_i8.WebMvcConfigurer>(
+      name: r'pagingArgumentResolvers',
+      source: r'package:spring_boot_starter_data#spring_boot_starter_web',
+      types: const [_i8.WebMvcConfigurer],
+      conditions: [
+        _i7.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
+      ],
+      create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
+    ),
   ],
   resources: const {
     r'application.yml': _i1.EmbeddedResource.text(
       "# A local Ollama (`ollama serve`) with its model (`ollama pull qwen3:1.7b`).\nspring:\n  main:\n    banner-mode: off\n  ai:\n    model:\n      chat: ollama             # the provider in the build: no other one's code\n    ollama:\n      base-url: http://localhost:11434\n      chat:\n        model: qwen3:1.7b\n        think: false           # a small model answers faster without thinking first\n        temperature: 0\n\nlogging:\n  level:\n    root: warn             # the framework's own lines off\n    example: info          # example.dart's classes (`@Log()`): the answers\n    example.Shelf: debug   # and the model's calls of the tool\n",
     ),
   },
-  introspections: [..._i8.$applicationIntrospections],
+  introspections: [..._i9.$applicationIntrospections],
 );
 
 final class _$Sqlite3Binding implements _i7.SqliteBinding {
@@ -116,9 +137,9 @@ final class _$Sqlite3Binding implements _i7.SqliteBinding {
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
-      _i9.sqlite3.open(
+      _i10.sqlite3.open(
         filename,
-        mode: _i9.OpenMode.values.byName(mode.name),
+        mode: _i10.OpenMode.values.byName(mode.name),
         uri: uri,
       ),
     ),
@@ -128,7 +149,7 @@ final class _$Sqlite3Binding implements _i7.SqliteBinding {
 final class _$Sqlite3Database implements _i7.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
-  final _i9.Database _database;
+  final _i10.Database _database;
 
   @override
   void execute(String sql, [List<Object?> parameters = const []]) =>
@@ -164,7 +185,7 @@ final class _$Sqlite3Database implements _i7.SqliteDatabase {
     () => _database.createFunction(
       functionName: name,
       function: function,
-      argumentCount: _i9.AllowedArgumentCount(argumentCount),
+      argumentCount: _i10.AllowedArgumentCount(argumentCount),
       deterministic: true,
     ),
   );
@@ -185,8 +206,8 @@ final class _$Sqlite3Database implements _i7.SqliteDatabase {
 final class _$Sqlite3Cursor implements _i7.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
-  final _i9.PreparedStatement _statement;
-  final _i9.IteratingCursor _cursor;
+  final _i10.PreparedStatement _statement;
+  final _i10.IteratingCursor _cursor;
 
   @override
   List<String> get columns => _cursor.columnNames;
@@ -210,7 +231,7 @@ final class _$Sqlite3Cursor implements _i7.SqliteCursor {
 T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
-  } on _i9.SqliteException catch (e) {
+  } on _i10.SqliteException catch (e) {
     throw _i7.SqlError(
       e.message,
       vendorCode: e.resultCode,
@@ -222,34 +243,175 @@ T _$sqlite3Guard<T>(T Function() action) {
 _i7.JdbcDriver _$sqlite3JdbcDriver() =>
     _i7.SqliteJdbcDriver(const _$Sqlite3Binding());
 
+final class _$DataAccessExceptionResolver
+    implements _i8.HandlerExceptionResolver {
+  const _$DataAccessExceptionResolver();
+
+  @override
+  _i8.ErrorResponse? resolveException(
+    _i8.ServerHttpRequest request,
+    Object error, {
+    _i8.HandlerMethod? handler,
+  }) => switch (error) {
+    _i7.OptimisticLockingFailureException() => _i8.ResponseStatusException(
+      _i8.HttpStatus.conflict,
+      'The resource was changed by someone else',
+      error,
+    ),
+    _i7.DuplicateKeyException() => _i8.ResponseStatusException(
+      _i8.HttpStatus.conflict,
+      'The resource already exists',
+      error,
+    ),
+    _i7.PermissionDeniedDataAccessException() => _i8.ResponseStatusException(
+      _i8.HttpStatus.forbidden,
+      'Access denied',
+      error,
+    ),
+    _i7.EmptyResultDataAccessException() => _i8.ResponseStatusException(
+      _i8.HttpStatus.notFound,
+      'Not found',
+      error,
+    ),
+    _i7.PropertyReferenceException() => _i8.ResponseStatusException(
+      _i8.HttpStatus.badRequest,
+      'Invalid sort property',
+      error,
+    ),
+    _i7.InvalidPagingRequestException() => _i8.ResponseStatusException(
+      _i8.HttpStatus.badRequest,
+      'Invalid page or sort request',
+      error,
+    ),
+    _i7.InvalidDataArgumentException() => _i8.ResponseStatusException(
+      _i8.HttpStatus.badRequest,
+      'Invalid request value',
+      error,
+    ),
+    _ => null,
+  };
+}
+
+_i8.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+    const _$DataAccessExceptionResolver();
+
+final class _$PagingArgumentResolver
+    implements _i8.HandlerMethodArgumentResolver {
+  const _$PagingArgumentResolver(this._paging);
+
+  final _i7.WebPaging _paging;
+
+  @override
+  bool supportsParameter(_i8.MethodParameter parameter) {
+    final type = parameter.type.type;
+    if (type == _i7.Pageable) {
+      // Spring: two Pageable parameters need a @Qualifier each, or they
+      // would read the same query parameters.
+      final unqualified = parameter.handler.parameters.where(
+        (other) =>
+            other.type.type == _i7.Pageable && !other.has<_i7.Qualifier>(),
+      );
+      if (unqualified.length > 1) {
+        throw StateError(
+          'Ambiguous Pageable arguments in handler method '
+          '${parameter.handler.description}: use @Qualifier to tell them '
+          'apart',
+        );
+      }
+      return true;
+    }
+    return type == _i7.Sort;
+  }
+
+  @override
+  Object? resolveArgument(
+    _i8.MethodParameter parameter,
+    _i8.ServerHttpRequest request,
+    _i8.ServerHttpResponse response,
+  ) {
+    final qualifier = parameter.annotation<_i7.Qualifier>()?.value;
+    final defaults = parameter.annotations
+        .whereType<_i7.SortDefault>()
+        .toList();
+    final allowed = parameter.annotation<_i7.AllowedSortProperties>();
+    return parameter.type.type == _i7.Pageable
+        ? _paging.pageable(
+            request.queryParameters,
+            pageableDefault: parameter.annotation<_i7.PageableDefault>(),
+            sortDefaults: defaults,
+            allowed: allowed,
+            qualifier: qualifier,
+          )
+        : _paging.sort(
+            request.queryParameters,
+            sortDefaults: defaults,
+            allowed: allowed,
+            qualifier: qualifier,
+          );
+  }
+}
+
+final class _$PagingWebMvcConfigurer with _i8.WebMvcConfigurer {
+  const _$PagingWebMvcConfigurer(this._resolver);
+
+  final _$PagingArgumentResolver _resolver;
+
+  @override
+  void addArgumentResolvers(
+    List<_i8.HandlerMethodArgumentResolver> resolvers,
+  ) => resolvers.add(_resolver);
+}
+
+_i8.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
+    _$PagingWebMvcConfigurer(
+      _$PagingArgumentResolver(
+        _i7.WebPaging(_i7.WebPagingProperties.of(environment)),
+      ),
+    );
+
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i10.springBootAutoConfiguration,
-    _i11.springBootStarterAiAutoConfiguration,
-    _i11.springBootStarterAiOllamaAutoConfiguration,
+    _i11.springBootAutoConfiguration,
+    _i12.springBootStarterAiAutoConfiguration,
+    _i12.springBootStarterAiOllamaAutoConfiguration,
     _i2.springBootStarterDataAutoConfiguration,
-    _i12.springBootStarterLoggingAutoConfiguration,
-    _i13.springBootStarterRestclientAutoConfiguration,
+    _i13.springBootStarterLoggingAutoConfiguration,
+    _i14.springBootStarterRestclientAutoConfiguration,
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i15.springBootStarterWebAutoConfiguration,
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i15.springBootStarterWebRateLimitAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i11.springBootStarterAiAutoConfiguration:
+    _i12.springBootStarterAiAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterRestclientAutoConfiguration'],
         ),
-    _i11.springBootStarterAiOllamaAutoConfiguration:
+    _i12.springBootStarterAiOllamaAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterRestclientAutoConfiguration'],
         ),
-    _i13.springBootStarterRestclientAutoConfiguration:
+    _i14.springBootStarterRestclientAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
+    if ((const bool.fromEnvironment('dart.library.io') ||
+        const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
+      _i15.springBootStarterWebRateLimitAutoConfiguration:
+          const _i1.AutoConfigurationModule(
+            after: [
+              r'springBootStarterDataAutoConfiguration',
+              r'springBootStarterSupabaseAutoConfiguration',
+            ],
+          ),
     ...!const bool.fromEnvironment('dart.vm.product') &&
             !const bool.fromEnvironment('dart.vm.profile')
         ? _$debugAutoConfigurationMetadata

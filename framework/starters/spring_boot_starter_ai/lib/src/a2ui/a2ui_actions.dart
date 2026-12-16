@@ -80,8 +80,9 @@ class A2uiAction {
 /// action that no handler handles goes to the model.
 ///
 /// [handler] may return a `Future`. A failure of it, thrown or of its
-/// future, is reported to `FlutterError.reportError` and to the
-/// processor's `handlerFailed`: a conversation shows the user a failure
+/// future, is reported to the catalog's `reportFailure` (the log, or
+/// `FlutterError.reportError` in a Flutter app) and to the processor's
+/// `handlerFailed`: a conversation shows the user a failure
 /// entry ("The action ReserveEdition failed.") and the details in an
 /// error entry (a diagnostic), and sends the model nothing.
 ///

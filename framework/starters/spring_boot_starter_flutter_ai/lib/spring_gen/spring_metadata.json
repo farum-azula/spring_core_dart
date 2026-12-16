@@ -1,28 +1,7 @@
 {
   "version": 1,
   "package": "spring_boot_starter_flutter_ai",
-  "properties": [
-    {
-      "name": "spring.ai.a2ui.catalog-id",
-      "type": "String?",
-      "description": "The id of the application's catalog, named by each surface the model writes (its `catalogId`). Default: `<spring.application.name>:a2ui/v1` (`app:a2ui/v1` without a name).",
-      "default": null,
-      "deprecated": null,
-      "source": "package:spring_boot_starter_flutter_ai/src/properties/a2ui_properties.dart",
-      "line": 16,
-      "class": "A2uiProperties"
-    },
-    {
-      "name": "spring.ai.a2ui.media.allowed-origins",
-      "type": "List<String>",
-      "description": "The origins (`https://host`, or `https://host:port`) whose URLs the media components load. Empty by default: no media.",
-      "default": [],
-      "deprecated": null,
-      "source": "package:spring_boot_starter_flutter_ai/src/properties/a2ui_properties.dart",
-      "line": 43,
-      "class": "A2uiMediaProperties"
-    }
-  ],
+  "properties": [],
   "hints": [],
   "beans": [
     {
@@ -42,12 +21,12 @@
         "springBootStarterFlutterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart",
-      "line": 35,
+      "line": 56,
       "injects": [],
       "members": [
         {
           "name": "allowedMediaOrigins",
-          "kind": "field",
+          "kind": "getter",
           "type": "Set<String>"
         },
         {
@@ -81,12 +60,12 @@
         },
         {
           "name": "functions",
-          "kind": "field",
+          "kind": "getter",
           "type": "List<A2uiFunction<Object, Object?>>"
         },
         {
           "name": "id",
-          "kind": "field",
+          "kind": "getter",
           "type": "String"
         },
         {
@@ -112,7 +91,7 @@
         },
         {
           "name": "mapper",
-          "kind": "field",
+          "kind": "getter",
           "type": "ObjectMapper"
         },
         {
@@ -120,7 +99,7 @@
           "kind": "method",
           "type": "String",
           "parameters": [
-            "A2uiComponent<Object> component"
+            "A2uiComponentSchema<Object> component"
           ]
         },
         {
@@ -134,11 +113,16 @@
           ]
         },
         {
+          "name": "schema",
+          "kind": "field",
+          "type": "A2uiCatalogSchema"
+        },
+        {
           "name": "schemaOf",
           "kind": "method",
           "type": "Map<String, Object?>",
           "parameters": [
-            "A2uiComponent<Object> component"
+            "A2uiComponentSchema<Object> component"
           ]
         },
         {
@@ -151,58 +135,205 @@
         },
         {
           "name": "validator",
-          "kind": "field",
+          "kind": "getter",
           "type": "BeanValidator"
         }
       ]
     },
     {
-      "name": "a2uiMediaProperties",
-      "type": "A2uiMediaProperties",
+      "name": "a2uiCatalogSchema",
+      "type": "A2uiCatalogSchema",
       "types": [
-        "A2uiMediaProperties"
+        "A2uiCatalogSchema"
       ],
       "scope": "singleton",
       "primary": false,
       "qualifiers": [],
       "profiles": [],
-      "conditions": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(A2uiCatalogSchema)"
+      ],
       "modules": [
         "springBootStarterFlutterAiAutoConfiguration"
       ],
-      "source": "package:spring_boot_starter_flutter_ai/src/properties/a2ui_properties.dart",
-      "line": 40,
+      "source": "package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart",
+      "line": 87,
       "injects": [],
       "members": [
         {
-          "name": "allowedOrigins",
-          "kind": "field",
-          "type": "List<String>"
-        }
-      ]
-    },
-    {
-      "name": "a2uiProperties",
-      "type": "A2uiProperties",
-      "types": [
-        "A2uiProperties"
-      ],
-      "scope": "singleton",
-      "primary": false,
-      "qualifiers": [],
-      "profiles": [],
-      "conditions": [],
-      "modules": [
-        "springBootStarterFlutterAiAutoConfiguration"
-      ],
-      "source": "package:spring_boot_starter_flutter_ai/src/properties/a2ui_properties.dart",
-      "line": 12,
-      "injects": [],
-      "members": [
+          "name": "actionOf",
+          "kind": "method",
+          "type": "void Function()?",
+          "parameters": [
+            "Object context"
+          ]
+        },
         {
-          "name": "catalogId",
+          "name": "allowedMediaOrigins",
           "kind": "field",
-          "type": "String?"
+          "type": "Set<String>"
+        },
+        {
+          "name": "argumentsSchemaOf",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": [
+            "A2uiFunction<Object, Object?> function"
+          ]
+        },
+        {
+          "name": "basic",
+          "kind": "field",
+          "type": "Catalog<ComponentApi, FunctionImplementation>"
+        },
+        {
+          "name": "catalogs",
+          "kind": "getter",
+          "type": "List<Catalog<ComponentApi, FunctionImplementation>>"
+        },
+        {
+          "name": "components",
+          "kind": "field",
+          "type": "List<A2uiComponentSchema<Object>>"
+        },
+        {
+          "name": "dataOf",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "ComponentNode<ComponentApi> node"
+          ]
+        },
+        {
+          "name": "document",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": []
+        },
+        {
+          "name": "functions",
+          "kind": "field",
+          "type": "List<A2uiFunction<Object, Object?>>"
+        },
+        {
+          "name": "hasComponent",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "String name"
+          ]
+        },
+        {
+          "name": "id",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "implementation",
+          "kind": "field",
+          "type": "Catalog<ComponentApi, FunctionImplementation>"
+        },
+        {
+          "name": "isUsersDoing",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "A2uiRendererError error"
+          ]
+        },
+        {
+          "name": "isViolation",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "A2uiRendererError error"
+          ]
+        },
+        {
+          "name": "mapper",
+          "kind": "field",
+          "type": "ObjectMapper"
+        },
+        {
+          "name": "mayDraw",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "String component",
+            "Map<String, Object?> props"
+          ]
+        },
+        {
+          "name": "mayLoad",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "String? url"
+          ]
+        },
+        {
+          "name": "nameOf",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "A2uiComponentSchema<Object> component"
+          ]
+        },
+        {
+          "name": "nodeOf",
+          "kind": "method",
+          "type": "ComponentNode<ComponentApi>?",
+          "parameters": [
+            "Object data"
+          ]
+        },
+        {
+          "name": "parentOf",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "ComponentNode<ComponentApi> node"
+          ]
+        },
+        {
+          "name": "processorOf",
+          "kind": "method",
+          "type": "MessageProcessor<C>",
+          "parameters": [
+            "List<Catalog<C, FunctionImplementation>> catalogs",
+            "{void Function(RendererToAgentMessage)? outbound}",
+            "{void Function(A2uiRendererAction)? unhandled}",
+            "{void Function(A2uiRendererAction, Object)? handlerFailed}"
+          ]
+        },
+        {
+          "name": "schemaOf",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": [
+            "A2uiComponentSchema<Object> component"
+          ]
+        },
+        {
+          "name": "validate",
+          "kind": "method",
+          "type": "List<A2uiRendererError>",
+          "parameters": [
+            "SurfaceModel<ComponentApi> surface"
+          ]
+        },
+        {
+          "name": "validator",
+          "kind": "field",
+          "type": "BeanValidator"
+        },
+        {
+          "name": "write",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object data"
+          ]
         }
       ]
     }

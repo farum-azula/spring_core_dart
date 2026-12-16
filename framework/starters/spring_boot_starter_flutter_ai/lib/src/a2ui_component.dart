@@ -3,6 +3,8 @@ import 'package:a2ui_flutter/a2ui_flutter.dart'
     show ChildWidgetBuilder, ComponentImplementation, NodeKey;
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
+    show A2uiCatalogSchema, A2uiComponentSchema;
 
 /// A component of the application's A2UI catalog: one kind of widget the
 /// model may put on a surface. The model writes its data, an
@@ -87,6 +89,12 @@ import 'package:flutter/widgets.dart';
 /// );
 /// ```
 ///
+/// A component is its schema, an `A2uiComponentSchema<T>` of the AI
+/// starter (what the model is told, what its replies are checked against,
+/// the same on a server), and [builder]. A schema shared with a server
+/// gets its widget with [A2uiComponent.of]: `A2uiComponent.of(bookCard,
+/// (card, ui) => Text(card.title))`.
+///
 /// The mapper of a catalog built in code is the `ObjectMapper` bean, or
 /// one of the generated introspection:
 /// `ObjectMapper(introspector: Introspector(introspections: $applicationIntrospections))`,
@@ -94,13 +102,27 @@ import 'package:flutter/widgets.dart';
 /// `lib/spring_gen/main.spring.introspection.dart` (named after the file
 /// of `main`). More, with what the model writes for these classes: the
 /// README's "Components and children".
-final class A2uiComponent<T extends Object> {
+final class A2uiComponent<T extends Object> extends A2uiComponentSchema<T> {
   /// The component of [T] that [builder] draws. [name] replaces [T]'s
   /// class name as the name the model writes, and must be an A2UI
   /// identifier (a letter or `_` first, then letters, digits or `_`);
   /// [description] replaces [T]'s `@JsonClassDescription` as what the
   /// model is told the component is.
-  const A2uiComponent(this.builder, {this.name, this.description});
+  const A2uiComponent(this.builder, {super.name, super.description});
+
+  /// The component of [schema] (its name and description) that [builder]
+  /// draws: the widget of a schema the app shares with a server.
+  ///
+  /// ```dart
+  /// const bookCardSchema = A2uiComponentSchema<BookCard>();
+  ///
+  /// A2uiComponent<BookCard> bookCard() => A2uiComponent.of(
+  ///   bookCardSchema,
+  ///   (card, ui) => Text(card.title),
+  /// );
+  /// ```
+  A2uiComponent.of(A2uiComponentSchema<T> schema, this.builder)
+    : super(name: schema.name, description: schema.description);
 
   /// Makes the widget of the component's data: gets the data, an instance
   /// of [T] made from what the model wrote and checked against [T]'s
@@ -108,21 +130,6 @@ final class A2uiComponent<T extends Object> {
   /// children, runs its actions, writes its bindings and gives its
   /// `BuildContext`.
   final Widget Function(T data, A2uiComponentContext ui) builder;
-
-  /// The name the model writes for the component, or `null` for [T]'s
-  /// class name from the generated introspection. Two components of one
-  /// name fail the catalog at start.
-  final String? name;
-
-  /// What the component is, as the model is told, or `null` for [T]'s
-  /// `@JsonClassDescription` (no description without one).
-  final String? description;
-
-  /// [T], the class of its data.
-  Type get dataType => T;
-
-  /// Whether [data] is a [T], data this component draws.
-  bool accepts(Object? data) => data is T;
 
   /// The widget of [data], which must be a [T]: [builder] called with it
   /// and [ui]. The catalog calls it once [data] is made and checked.
@@ -189,35 +196,32 @@ final class A2uiComponent<T extends Object> {
 ///
 /// [run] in a builder: see `A2uiAction`; [write]: see `A2uiBinding`.
 final class A2uiComponentContext {
-  /// The context of a component built in [context]. The catalog makes it
-  /// for each build of a component; an application does not.
+  /// The context of a component built in [context] of [_schema]'s data
+  /// [_owner]. The catalog makes it for each build of a component; an
+  /// application does not.
   @internal
   A2uiComponentContext(
     this.context,
     this._buildChild,
-    this._nodes, {
-    void Function()? Function(Object action)? run,
-    bool Function(Object data)? write,
+    this._schema, {
+    required this._owner,
     this._parent,
-    this._owner,
-    this._parents,
-  }) : _runner = run,
-       _writer = write;
+  });
 
   /// The `BuildContext` the widget is built in, for `Theme.of(ui.context)`,
   /// `MediaQuery.of(ui.context)` and the like.
   final BuildContext context;
 
   final ChildWidgetBuilder _buildChild;
-  final Expando<ComponentNode<ComponentImplementation>> _nodes;
-  final void Function()? Function(Object action)? _runner;
-  final bool Function(Object data)? _writer;
+
+  // What made the data: its nodes, the parent data of each node, the
+  // actions of the contexts, the bindings.
+  final A2uiCatalogSchema _schema;
   final Object? _parent;
 
-  // The data of the component built, and the parent data of each node:
-  // what tells this component's children from other components' data.
-  final Object? _owner;
-  final Expando<Object>? _parents;
+  // The data of the component built: what tells this component's children
+  // from other components' data.
+  final Object _owner;
 
   /// Writes the `@A2uiBinding` fields of [data] that changed since the
   /// component was built to the paths the model bound them to in the
@@ -236,7 +240,7 @@ final class A2uiComponentContext {
   /// changed), and `false` when one was refused, or when [data] holds no
   /// binding: no `@A2uiBinding` field the model bound, or data the catalog
   /// did not build.
-  bool write(Object data) => _writer?.call(data) ?? false;
+  bool write(Object data) => _schema.write(data);
 
   /// What runs [action] from a gesture: [action] is the value of one of
   /// this component's `@A2uiAction` fields, the context the model gave:
@@ -253,7 +257,7 @@ final class A2uiComponentContext {
   /// action), so the widget is not tappable; also for an object the
   /// catalog did not build as an action's context.
   void Function()? run(Object? action) =>
-      action == null ? null : _runner?.call(action);
+      action == null ? null : _schema.actionOf(action);
 
   /// The widgets of [children], in order: [children] is the value of one
   /// of this component's fields that list another component's data
@@ -272,10 +276,9 @@ final class A2uiComponentContext {
   /// component's parent or of a component elsewhere) throws an
   /// [ArgumentError], instead of drawing that component inside this one.
   Widget child(Object child) {
-    final node = _nodes[child];
-    final parents = _parents;
-    if (node == null ||
-        (parents != null && !identical(parents[node], _owner))) {
+    final node = _schema.nodeOf(child);
+    if (node is! ComponentNode<ComponentImplementation> ||
+        !identical(_schema.parentOf(node), _owner)) {
       throw ArgumentError.value(
         child,
         'child',

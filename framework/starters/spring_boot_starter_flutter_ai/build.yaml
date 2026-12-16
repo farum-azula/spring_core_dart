@@ -1,7 +1,7 @@
-# The generator writes the example's application (example/spring_gen/),
-# the application of the tests (test/app/) and, with `spring_properties`,
-# the binding of the typed properties (lib/src/properties/); the rest of
-# the package is written by hand.
+# The generator writes the example's application (example/spring_gen/) and
+# the application of the tests (test/app/); the rest of the package is
+# written by hand (its typed properties, spring.ai.a2ui.*, are the AI
+# starter's).
 targets:
   $default:
     builders:
@@ -9,8 +9,5 @@ targets:
         generate_for:
           - example/**
           - test/app/**
-      spring_core_dart_generator:spring_properties:
-        enabled: true
-        generate_for: [lib/src/properties/**]
       spring_core_dart_generator:spring_test:
         enabled: false

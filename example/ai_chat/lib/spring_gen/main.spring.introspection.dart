@@ -16,7 +16,8 @@ import 'package:ai_chat/src/generative_ui/components/rating.dart' as _i4;
 import 'package:ai_chat/src/generative_ui/components/weather_card.dart' as _i5;
 import 'package:ai_chat/src/generative_ui/functions/book_title.dart' as _i6;
 import 'package:ai_chat/src/generative_ui/functions/celsius.dart' as _i7;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_actions.dart' as _i9;
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart'
+    as _i9;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i8;
 
 Object? _$get0(_i1.BookCard object) => object.title;

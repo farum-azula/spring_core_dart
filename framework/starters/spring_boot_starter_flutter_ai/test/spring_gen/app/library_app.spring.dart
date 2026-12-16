@@ -13,18 +13,18 @@ import 'package:a2ui_core/src/core/catalog.dart' as _i10;
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i13;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i14;
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_actions.dart' as _i9;
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_component_schema.dart'
+    as _i11;
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_function.dart' as _i8;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i2;
 import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart'
     as _i3;
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
     as _i4;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_actions.dart' as _i9;
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart' as _i7;
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_conversation_view.dart'
     as _i5;
-import 'package:spring_boot_starter_flutter_ai/src/a2ui_function.dart' as _i8;
-import 'package:spring_boot_starter_flutter_ai/src/properties/properties_beans.dart'
-    as _i11;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
     as _i15;
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
@@ -117,11 +117,8 @@ const _$knownAdvisors2 = {
   r'package:spring_boot_starter_logging',
   r'package:spring_boot_starter_restclient',
 };
-const _$target3 = _i1.AopTarget(r'A2uiComponent', types: [r'A2uiComponent']);
-const _$target4 = _i1.AopTarget(r'A2uiComponent', types: [r'A2uiComponent']);
-const _$target5 = _i1.AopTarget(r'A2uiComponent', types: [r'A2uiComponent']);
-const _$target6 = _i1.AopTarget(r'A2uiFunction', types: [r'A2uiFunction']);
-const _$target7 = _i1.AopTarget(
+const _$target3 = _i1.AopTarget(r'A2uiFunction', types: [r'A2uiFunction']);
+const _$target4 = _i1.AopTarget(
   r'A2uiActionHandler',
   types: [r'A2uiActionHandler'],
 );
@@ -198,7 +195,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
     _i1.BeanDefinition<_i7.A2uiComponent<_i6.BookCard>>(
       name: r'bookCard',
       source: r'asset:spring_boot_starter_flutter_ai/test/app/library_app.dart#LibraryComponents.bookCard',
-      types: const [_i7.A2uiComponent<_i6.BookCard>, _i7.A2uiComponent<Object>],
+      types: const [
+        _i7.A2uiComponent<_i6.BookCard>,
+        _i11.A2uiComponentSchema<_i6.BookCard>,
+        _i7.A2uiComponent<Object>,
+        _i11.A2uiComponentSchema<Object>,
+      ],
       factoryBeanName: r'libraryComponents',
       factoryMethodName: r'bookCard',
       dependencies: const [
@@ -208,54 +210,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
         qualifier: r'libraryComponents',
       ) as _$LibraryComponentsConfiguration)._$bookCard(r),
       annotations: const [_i1.Bean()],
-      aopProxy: _i1.AopProxyFactory.unavailable(
-        signatures: const [
-          _i1.MethodSignature.of(
-            r'accepts',
-            _$target3,
-            declaringTypes: [],
-            returnType: r'bool',
-            parameterTypes: [r'Object'],
-            parameterNames: [r'data'],
-          ),
-          _i1.MethodSignature.of(
-            r'build',
-            _$target3,
-            declaringTypes: [],
-            returnType: r'Widget',
-            parameterTypes: [r'Object', r'A2uiComponentContext'],
-            parameterNames: [r'data', r'ui'],
-          ),
-          _i1.MethodSignature.of(
-            r'builder',
-            _$target3,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Function',
-          ),
-          _i1.MethodSignature.of(
-            r'name',
-            _$target3,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'description',
-            _$target3,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'dataType',
-            _$target3,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Type',
-          ),
-        ],
-        reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors2,
       ),
     ),
     _i1.BeanDefinition<_i7.A2uiComponent<_i6.BookEdition>>(
@@ -263,7 +219,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'asset:spring_boot_starter_flutter_ai/test/app/library_app.dart#LibraryComponents.bookEdition',
       types: const [
         _i7.A2uiComponent<_i6.BookEdition>,
+        _i11.A2uiComponentSchema<_i6.BookEdition>,
         _i7.A2uiComponent<Object>,
+        _i11.A2uiComponentSchema<Object>,
       ],
       factoryBeanName: r'libraryComponents',
       factoryMethodName: r'bookEdition',
@@ -274,60 +232,19 @@ _i1.BeanModule get $application => _i1.BeanModule(
         qualifier: r'libraryComponents',
       ) as _$LibraryComponentsConfiguration)._$bookEdition(r),
       annotations: const [_i1.Bean()],
-      aopProxy: _i1.AopProxyFactory.unavailable(
-        signatures: const [
-          _i1.MethodSignature.of(
-            r'accepts',
-            _$target4,
-            declaringTypes: [],
-            returnType: r'bool',
-            parameterTypes: [r'Object'],
-            parameterNames: [r'data'],
-          ),
-          _i1.MethodSignature.of(
-            r'build',
-            _$target4,
-            declaringTypes: [],
-            returnType: r'Widget',
-            parameterTypes: [r'Object', r'A2uiComponentContext'],
-            parameterNames: [r'data', r'ui'],
-          ),
-          _i1.MethodSignature.of(
-            r'builder',
-            _$target4,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Function',
-          ),
-          _i1.MethodSignature.of(
-            r'name',
-            _$target4,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'description',
-            _$target4,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'dataType',
-            _$target4,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Type',
-          ),
-        ],
-        reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors2,
       ),
     ),
     _i1.BeanDefinition<_i7.A2uiComponent<_i6.Rating>>(
       name: r'rating',
       source: r'asset:spring_boot_starter_flutter_ai/test/app/library_app.dart#LibraryComponents.rating',
-      types: const [_i7.A2uiComponent<_i6.Rating>, _i7.A2uiComponent<Object>],
+      types: const [
+        _i7.A2uiComponent<_i6.Rating>,
+        _i11.A2uiComponentSchema<_i6.Rating>,
+        _i7.A2uiComponent<Object>,
+        _i11.A2uiComponentSchema<Object>,
+      ],
       factoryBeanName: r'libraryComponents',
       factoryMethodName: r'rating',
       dependencies: const [
@@ -337,54 +254,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
         qualifier: r'libraryComponents',
       ) as _$LibraryComponentsConfiguration)._$rating(r),
       annotations: const [_i1.Bean()],
-      aopProxy: _i1.AopProxyFactory.unavailable(
-        signatures: const [
-          _i1.MethodSignature.of(
-            r'accepts',
-            _$target5,
-            declaringTypes: [],
-            returnType: r'bool',
-            parameterTypes: [r'Object'],
-            parameterNames: [r'data'],
-          ),
-          _i1.MethodSignature.of(
-            r'build',
-            _$target5,
-            declaringTypes: [],
-            returnType: r'Widget',
-            parameterTypes: [r'Object', r'A2uiComponentContext'],
-            parameterNames: [r'data', r'ui'],
-          ),
-          _i1.MethodSignature.of(
-            r'builder',
-            _$target5,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Function',
-          ),
-          _i1.MethodSignature.of(
-            r'name',
-            _$target5,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'description',
-            _$target5,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'dataType',
-            _$target5,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Type',
-          ),
-        ],
-        reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors2,
       ),
     ),
     _i1.BeanDefinition<_i8.A2uiFunction<_i6.LateFee, String>>(
@@ -407,7 +278,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'call',
-            _$target6,
+            _$target3,
             declaringTypes: [],
             returnType: r'FutureOr',
             parameterTypes: [r'Object'],
@@ -415,7 +286,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'returnTypeOf',
-            _$target6,
+            _$target3,
             declaringTypes: [],
             returnType: r'A2uiReturnType',
             parameterTypes: [r'Function'],
@@ -423,42 +294,42 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'name',
-            _$target6,
+            _$target3,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'function',
-            _$target6,
+            _$target3,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Function',
           ),
           _i1.MethodSignature.of(
             r'description',
-            _$target6,
+            _$target3,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'returnType',
-            _$target6,
+            _$target3,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'A2uiReturnType',
           ),
           _i1.MethodSignature.of(
             r'allowedCallers',
-            _$target6,
+            _$target3,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'AllowedCallers',
           ),
           _i1.MethodSignature.of(
             r'argsType',
-            _$target6,
+            _$target3,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Type',
@@ -488,7 +359,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'handle',
-            _$target7,
+            _$target4,
             declaringTypes: [],
             returnType: r'FutureOr',
             parameterTypes: [r'Object', r'A2uiActionEvent'],
@@ -496,14 +367,14 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'handler',
-            _$target7,
+            _$target4,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Function',
           ),
           _i1.MethodSignature.of(
             r'contextType',
-            _$target7,
+            _$target4,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Type',
@@ -516,7 +387,6 @@ _i1.BeanModule get $application => _i1.BeanModule(
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugWidgetFields,
   ],
-  imports: [_i11.a2uiConfigBeans],
   introspections: [..._i12.$applicationIntrospections],
 );
 

@@ -10,6 +10,7 @@
 - `@RequiresCloudPlatform(platform)` and `@RequiresCloudPlatform.anyOf([...])`, and `BeanDefinition.requiredCloudPlatforms`: the cloud platforms a bean works on. Unlike `@ConditionalOnCloudPlatform`, which leaves a bean out, a registered bean of another platform fails the refresh before any bean is created with a `CloudPlatformRequirementException`, which names every such bean with its source, the platforms it needs, the platform the application runs on and the setting that says so (`spring.main.cloud-platform=...`, or detected), and the conditions that brought the bean in. A bean its conditions leave out is not checked. Spring has no counterpart.
 - Fix: an asynchronous init callback (`afterPropertiesSet`, `@PostConstruct`, an init method) that fails before `refreshAsync` awaits it failed as an uncaught error; it now fails the refresh with a `BeanCreationException` naming the bean, as a later failure does.
 - Fix: an `@Async` `@EventListener` still waiting for its executor when the context closed created its bean again in the closed context and could wait there forever; like Spring's `getTargetBean`, it now fails with the context's "has been closed already" error, which goes to the multicaster's error handler or the log.
+- Fix: an asynchronous initialization (`afterPropertiesSet`, an init method) that fails before its first `await` fails the refresh with a `BeanCreationException` naming the bean, as a later failure does; its error was also reported as unhandled, which ended a test or the isolate.
 
 ## 0.12.1
 

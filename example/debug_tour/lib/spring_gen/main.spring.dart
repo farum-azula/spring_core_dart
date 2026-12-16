@@ -18,54 +18,56 @@ import 'package:debug_tour/src/assistant/note_components.dart' as _i13;
 import 'package:debug_tour/src/notes/note.dart' as _i6;
 import 'package:debug_tour/src/notes/note_repository.dart' as _i11;
 import 'package:debug_tour/src/notes/notes.dart' as _i4;
-import 'package:debug_tour/src/pages/assistant_page.dart' as _i25;
-import 'package:debug_tour/src/pages/notes_page.dart' as _i26;
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i31;
+import 'package:debug_tour/src/pages/assistant_page.dart' as _i26;
+import 'package:debug_tour/src/pages/notes_page.dart' as _i27;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i32;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i8;
-import 'package:spring_boot_dart/src/annotations.dart' as _i28;
+import 'package:spring_boot_dart/src/annotations.dart' as _i29;
 import 'package:spring_boot_dart/src/properties/boot_properties.dart' as _i2;
-import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i32;
+import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i33;
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_component_schema.dart'
+    as _i22;
 import 'package:spring_boot_starter_ai/src/chat/client/chat_client.dart'
     as _i17;
 import 'package:spring_boot_starter_ai/src/chat/model/chat_model.dart' as _i21;
 import 'package:spring_boot_starter_ai/src/local/local_chat_model.dart' as _i20;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i9;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i10;
-import 'package:spring_boot_starter_data/src/annotations.dart' as _i27;
+import 'package:spring_boot_starter_data/src/annotations.dart' as _i28;
 import 'package:spring_boot_starter_data/src/repository/repository.dart'
-    as _i22;
-import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart'
-    as _i33;
-import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
     as _i23;
-import 'package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart'
+import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart'
     as _i34;
+import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
+    as _i24;
+import 'package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart'
+    as _i35;
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart' as _i18;
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart' as _i14;
 import 'package:spring_boot_starter_flutter_material/spring_auto_configuration.dart'
-    as _i35;
-import 'package:spring_boot_starter_flutter_material/src/material_theme_design.dart'
-    as _i40;
-import 'package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart'
     as _i36;
-import 'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart'
-    as _i24;
-import 'package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart'
+import 'package:spring_boot_starter_flutter_material/src/material_theme_design.dart'
+    as _i41;
+import 'package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart'
     as _i37;
+import 'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart'
+    as _i25;
+import 'package:spring_boot_starter_flutter_signals/spring_auto_configuration.dart'
+    as _i38;
 import 'package:spring_boot_starter_flutter_signals/spring_boot_starter_flutter_signals.dart'
     as _i5;
 import 'package:spring_boot_starter_flutter_signals/src/annotations.dart'
     as _i7;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i38;
+    as _i39;
 import 'package:spring_boot_starter_logging/src/properties/logging_properties.dart'
     as _i3;
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
-    as _i39;
+    as _i40;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
-import 'package:sqlite3/sqlite3.dart' as _i30;
+import 'package:sqlite3/sqlite3.dart' as _i31;
 
-import 'main.spring.introspection.dart' as _i29;
+import 'main.spring.introspection.dart' as _i30;
 
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
@@ -124,14 +126,13 @@ const _$knownAdvisors0 = {
   r'package:spring_boot_starter_logging',
   r'package:spring_boot_starter_restclient',
 };
-const _$target1 = _i1.AopTarget(r'A2uiComponent', types: [r'A2uiComponent']);
-const _$target2 = _i1.AopTarget(
+const _$target1 = _i1.AopTarget(
   r'MessagesProperties',
   types: [r'MessagesProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.messages')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target3 = _i1.AopTarget(
+const _$target2 = _i1.AopTarget(
   r'LoggingProperties',
   types: [r'LoggingProperties'],
   annotations: [_i1.ConfigurationProperties(r'logging')],
@@ -191,7 +192,9 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'package:debug_tour/src/assistant/note_components.dart#NoteComponents.noteCard',
       types: const [
         _i14.A2uiComponent<_i15.NoteCard>,
+        _i22.A2uiComponentSchema<_i15.NoteCard>,
         _i14.A2uiComponent<Object>,
+        _i22.A2uiComponentSchema<Object>,
       ],
       factoryBeanName: r'noteComponents',
       factoryMethodName: r'noteCard',
@@ -202,54 +205,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
         qualifier: r'noteComponents',
       ) as _$NoteComponentsConfiguration)._$noteCard(r),
       annotations: const [_i1.Bean()],
-      aopProxy: _i1.AopProxyFactory.unavailable(
-        signatures: const [
-          _i1.MethodSignature.of(
-            r'accepts',
-            _$target1,
-            declaringTypes: [],
-            returnType: r'bool',
-            parameterTypes: [r'Object'],
-            parameterNames: [r'data'],
-          ),
-          _i1.MethodSignature.of(
-            r'build',
-            _$target1,
-            declaringTypes: [],
-            returnType: r'Widget',
-            parameterTypes: [r'Object', r'A2uiComponentContext'],
-            parameterNames: [r'data', r'ui'],
-          ),
-          _i1.MethodSignature.of(
-            r'builder',
-            _$target1,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Function',
-          ),
-          _i1.MethodSignature.of(
-            r'name',
-            _$target1,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'description',
-            _$target1,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'String',
-          ),
-          _i1.MethodSignature.of(
-            r'dataType',
-            _$target1,
-            declaringTypes: [],
-            kind: _i1.MemberKind.getter,
-            returnType: r'Type',
-          ),
-        ],
-        reason: r'A2uiComponent cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
+      aopProxy: const _i1.AopProxyFactory.pruned(
+        knownAdvisors: _$knownAdvisors0,
       ),
     ),
     _i1.BeanDefinition<_i11.NoteRepository>(
@@ -258,12 +215,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
           r'package:debug_tour/src/notes/note_repository.dart#NoteRepository',
       types: const [
         _i11.NoteRepository,
-        _i22.ListCrudRepository<_i6.Note, int>,
-        _i22.CrudRepository<_i6.Note, int>,
-        _i22.DataRepository<_i6.Note, int>,
-        _i22.ListCrudRepository<dynamic, dynamic>,
-        _i22.CrudRepository<dynamic, dynamic>,
-        _i22.DataRepository<dynamic, dynamic>,
+        _i23.ListCrudRepository<_i6.Note, int>,
+        _i23.CrudRepository<_i6.Note, int>,
+        _i23.DataRepository<_i6.Note, int>,
+        _i23.ListCrudRepository<dynamic, dynamic>,
+        _i23.CrudRepository<dynamic, dynamic>,
+        _i23.DataRepository<dynamic, dynamic>,
       ],
       create: (r) => _$NoteRepositoryImpl.$create(r),
       aopProxy: const _i1.AopProxyFactory.pruned(
@@ -290,27 +247,27 @@ _i1.BeanModule get $application => _i1.BeanModule(
         knownAdvisors: _$knownAdvisors0,
       ),
     ),
-    _i1.BeanDefinition<_i23.SpringWidgetBindings>(
+    _i1.BeanDefinition<_i24.SpringWidgetBindings>(
       name: r'flutterSpringWidgetBindings#application',
       source: r'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart#SpringWidgetBindings',
       autowireCandidate: false,
-      create: (r) => _i23.SpringWidgetBindings([
-        _i23.SpringWidgetBinding(
+      create: (r) => _i24.SpringWidgetBindings([
+        _i24.SpringWidgetBinding(
           widget:
               r'package:debug_tour/src/pages/assistant_page.dart#AssistantPage',
           beans: _$typeOf<(_i16.Assistant,)>(),
           types: const [_i16.Assistant],
-          resolve: (f) => (_i23.SpringWidgetBinding.bean<_i16.Assistant>(f),),
+          resolve: (f) => (_i24.SpringWidgetBinding.bean<_i16.Assistant>(f),),
           values: (r) {
             final v = (r as (_i16.Assistant,));
             return [v.$1];
           },
         ),
-        _i23.SpringWidgetBinding(
+        _i24.SpringWidgetBinding(
           widget: r'package:debug_tour/src/pages/notes_page.dart#NotesPage',
           beans: _$typeOf<(_i4.Notes,)>(),
           types: const [_i4.Notes],
-          resolve: (f) => (_i23.SpringWidgetBinding.bean<_i4.Notes>(f),),
+          resolve: (f) => (_i24.SpringWidgetBinding.bean<_i4.Notes>(f),),
           values: (r) {
             final v = (r as (_i4.Notes,));
             return [v.$1];
@@ -318,20 +275,20 @@ _i1.BeanModule get $application => _i1.BeanModule(
         ),
       ]),
     ),
-    _i1.BeanDefinition<_i24.ScreenRoutes>(
+    _i1.BeanDefinition<_i25.ScreenRoutes>(
       name: r'screenRoutes#application',
       source: r'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart#ScreenRoutes',
-      create: (r) => _i24.ScreenRoutes.route(source: r'application')
+      create: (r) => _i25.ScreenRoutes.route(source: r'application')
           .screen(
             r'/assistant',
-            (r) => const _i25.AssistantPage(),
+            (r) => const _i26.AssistantPage(),
             name: r'assistant-page',
             title: r'Assistant',
             source: r'package:debug_tour/src/pages/assistant_page.dart#AssistantPage',
           )
           .screen(
             r'/',
-            (r) => const _i26.NotesPage(),
+            (r) => const _i27.NotesPage(),
             name: r'notes-page',
             title: r'Notes',
             source: r'package:debug_tour/src/pages/notes_page.dart#NotesPage',
@@ -349,7 +306,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             _i10.EntityProperty(
               r'id',
               _i1.ClassType<int>(nullable: true),
-              annotations: [_i27.Id()],
+              annotations: [_i28.Id()],
               parameter: true,
               writable: true,
             ),
@@ -360,7 +317,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               writable: true,
             ),
           ],
-          annotations: const [_i27.Table(r'notes')],
+          annotations: const [_i28.Table(r'notes')],
           get: (e, i) => switch (i) {
             0 => e.id,
             _ => e.text,
@@ -396,18 +353,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
           signatures: const [
             _i1.MethodSignature.of(
               r'cacheDuration',
-              _$target2,
+              _$target1,
               kind: _i1.MemberKind.getter,
               returnType: r'Duration',
-              annotations: [_i28.DurationUnit(_i1.ChronoUnit.seconds)],
+              annotations: [_i29.DurationUnit(_i1.ChronoUnit.seconds)],
               annotationTypes: [r'DurationUnit'],
             ),
             _i1.MethodSignature.of(
               r'cacheDuration',
-              _$target2,
+              _$target1,
               kind: _i1.MemberKind.setter,
               returnType: r'Duration',
-              annotations: [_i28.DurationUnit(_i1.ChronoUnit.seconds)],
+              annotations: [_i29.DurationUnit(_i1.ChronoUnit.seconds)],
               annotationTypes: [r'DurationUnit'],
             ),
           ],
@@ -422,18 +379,18 @@ _i1.BeanModule get $application => _i1.BeanModule(
           signatures: const [
             _i1.MethodSignature.of(
               r'exceptionConversionWord',
-              _$target3,
+              _$target2,
               kind: _i1.MemberKind.getter,
               returnType: r'String',
-              annotations: [_i28.RawValue()],
+              annotations: [_i29.RawValue()],
               annotationTypes: [r'RawValue'],
             ),
             _i1.MethodSignature.of(
               r'exceptionConversionWord',
-              _$target3,
+              _$target2,
               kind: _i1.MemberKind.setter,
               returnType: r'String',
-              annotations: [_i28.RawValue()],
+              annotations: [_i29.RawValue()],
               annotationTypes: [r'RawValue'],
             ),
           ],
@@ -444,7 +401,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
         ),
   },
-  introspections: [..._i29.$applicationIntrospections],
+  introspections: [..._i30.$applicationIntrospections],
 );
 
 final class _$Sqlite3Binding implements _i10.SqliteBinding {
@@ -457,9 +414,9 @@ final class _$Sqlite3Binding implements _i10.SqliteBinding {
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
-      _i30.sqlite3.open(
+      _i31.sqlite3.open(
         filename,
-        mode: _i30.OpenMode.values.byName(mode.name),
+        mode: _i31.OpenMode.values.byName(mode.name),
         uri: uri,
       ),
     ),
@@ -469,7 +426,7 @@ final class _$Sqlite3Binding implements _i10.SqliteBinding {
 final class _$Sqlite3Database implements _i10.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
-  final _i30.Database _database;
+  final _i31.Database _database;
 
   @override
   void execute(String sql, [List<Object?> parameters = const []]) =>
@@ -505,7 +462,7 @@ final class _$Sqlite3Database implements _i10.SqliteDatabase {
     () => _database.createFunction(
       functionName: name,
       function: function,
-      argumentCount: _i30.AllowedArgumentCount(argumentCount),
+      argumentCount: _i31.AllowedArgumentCount(argumentCount),
       deterministic: true,
     ),
   );
@@ -526,8 +483,8 @@ final class _$Sqlite3Database implements _i10.SqliteDatabase {
 final class _$Sqlite3Cursor implements _i10.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
-  final _i30.PreparedStatement _statement;
-  final _i30.IteratingCursor _cursor;
+  final _i31.PreparedStatement _statement;
+  final _i31.IteratingCursor _cursor;
 
   @override
   List<String> get columns => _cursor.columnNames;
@@ -551,7 +508,7 @@ final class _$Sqlite3Cursor implements _i10.SqliteCursor {
 T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
-  } on _i30.SqliteException catch (e) {
+  } on _i31.SqliteException catch (e) {
     throw _i10.SqlError(
       e.message,
       vendorCode: e.resultCode,
@@ -568,63 +525,67 @@ _i10.JdbcDriver _$sqlite3JdbcDriver() =>
 _i8.SpringApplication get springApplication => _i8.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i31.springBootAutoConfiguration,
-    _i32.springBootStarterAiAutoConfiguration,
+    _i32.springBootAutoConfiguration,
+    _i33.springBootStarterAiAutoConfiguration,
     _i9.springBootStarterDataAutoConfiguration,
-    _i33.springBootStarterFlutterAutoConfiguration,
-    _i33.springBootStarterFlutterDebugAutoConfiguration,
-    _i33.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleBeansGraphPaneAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleCommandsAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleExportCommandAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleIsolatesAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleMemoryAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleNetworkPaneAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleNetworkSegmentAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleTimelineAutoConfiguration,
-    _i33.springBootStarterFlutterDebugConsoleWidgetsGraphPaneAutoConfiguration,
-    _i33.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
-    _i33.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
-    _i33.springBootStarterFlutterDebugIsolatesAutoConfiguration,
-    _i33.springBootStarterFlutterDebugLogsExportAutoConfiguration,
-    _i33.springBootStarterFlutterDebugMotionAutoConfiguration,
-    _i33.springBootStarterFlutterDebugNetworkAutoConfiguration,
-    _i33.springBootStarterFlutterDebugTimelineAutoConfiguration,
-    _i33.springBootStarterFlutterDebugWidgetsGraphAutoConfiguration,
-    _i34.springBootStarterFlutterAiAutoConfiguration,
-    _i35.springBootStarterFlutterMaterialAutoConfiguration,
-    _i36.springBootStarterFlutterNavigationAutoConfiguration,
-    _i36.springBootStarterFlutterNavigationDebugConsoleGraphAutoConfiguration,
-    _i36.springBootStarterFlutterNavigationDebugGraphAutoConfiguration,
-    _i37.springBootStarterFlutterSignalsAutoConfiguration,
-    _i37.springBootStarterFlutterSignalsDebugAutoConfiguration,
-    _i37.springBootStarterFlutterSignalsDebugConsoleAutoConfiguration,
-    _i37.springBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration,
-    _i37.springBootStarterFlutterSignalsDebugGraphAutoConfiguration,
-    _i37.springBootStarterFlutterSignalsDebugGraphPaneAutoConfiguration,
-    _i38.springBootStarterLoggingAutoConfiguration,
-    _i39.springBootStarterRestclientAutoConfiguration,
+    _i34.springBootStarterFlutterAutoConfiguration,
+    _i34.springBootStarterFlutterDebugAutoConfiguration,
+    _i34.springBootStarterFlutterDebugBeansGraphAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleBeansGraphPaneAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleCommandsAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleExportCommandAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleFilterAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleFpsAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleIsolatesAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleLogsAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleLogsExportAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleMemoryAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleNetworkPaneAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleNetworkSegmentAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleSectionAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleTimelineAutoConfiguration,
+    _i34.springBootStarterFlutterDebugConsoleWidgetsGraphPaneAutoConfiguration,
+    _i34.springBootStarterFlutterDebugFlutterToolsAutoConfiguration,
+    _i34.springBootStarterFlutterDebugFrameMeterAutoConfiguration,
+    _i34.springBootStarterFlutterDebugIsolatesAutoConfiguration,
+    _i34.springBootStarterFlutterDebugLogsExportAutoConfiguration,
+    _i34.springBootStarterFlutterDebugMotionAutoConfiguration,
+    _i34.springBootStarterFlutterDebugNetworkAutoConfiguration,
+    _i34.springBootStarterFlutterDebugTimelineAutoConfiguration,
+    _i34.springBootStarterFlutterDebugWidgetsGraphAutoConfiguration,
+    _i35.springBootStarterFlutterAiAutoConfiguration,
+    _i36.springBootStarterFlutterMaterialAutoConfiguration,
+    _i37.springBootStarterFlutterNavigationAutoConfiguration,
+    _i37.springBootStarterFlutterNavigationDebugConsoleGraphAutoConfiguration,
+    _i37.springBootStarterFlutterNavigationDebugGraphAutoConfiguration,
+    _i38.springBootStarterFlutterSignalsAutoConfiguration,
+    _i38.springBootStarterFlutterSignalsDebugAutoConfiguration,
+    _i38.springBootStarterFlutterSignalsDebugConsoleAutoConfiguration,
+    _i38.springBootStarterFlutterSignalsDebugConsolePaneAutoConfiguration,
+    _i38.springBootStarterFlutterSignalsDebugGraphAutoConfiguration,
+    _i38.springBootStarterFlutterSignalsDebugGraphPaneAutoConfiguration,
+    _i39.springBootStarterLoggingAutoConfiguration,
+    _i40.springBootStarterRestclientAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i32.springBootStarterAiAutoConfiguration:
+    _i33.springBootStarterAiAutoConfiguration:
         const _i8.AutoConfigurationModule(
           after: [r'springBootStarterRestclientAutoConfiguration'],
         ),
-    _i35.springBootStarterFlutterMaterialAutoConfiguration:
+    _i35.springBootStarterFlutterAiAutoConfiguration:
         const _i8.AutoConfigurationModule(
-          factories: [_i40.MaterialThemeDesign()],
+          before: [r'springBootStarterAiA2uiAutoConfiguration'],
         ),
-    _i39.springBootStarterRestclientAutoConfiguration:
+    _i36.springBootStarterFlutterMaterialAutoConfiguration:
+        const _i8.AutoConfigurationModule(
+          factories: [_i41.MaterialThemeDesign()],
+        ),
+    _i40.springBootStarterRestclientAutoConfiguration:
         const _i8.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
@@ -654,7 +615,7 @@ Future<_i8.ConfigurableApplicationContext> runApplicationAsync(
 ) => springApplication.runAsync(args, hotReload: () => springApplication);
 
 /// The route of [AssistantPage]: its path, name, values and `to`.
-extension AssistantPageRoute on _i25.AssistantPage {
+extension AssistantPageRoute on _i26.AssistantPage {
   /// The path pattern.
   static const pattern = r'/assistant';
 
@@ -662,11 +623,11 @@ extension AssistantPageRoute on _i25.AssistantPage {
   static const routeName = r'assistant-page';
 
   /// The location of this screen with these values.
-  static _i24.RouteLocation to() => _i24.RouteLocation.expand(pattern);
+  static _i25.RouteLocation to() => _i25.RouteLocation.expand(pattern);
 }
 
 /// The route of [NotesPage]: its path, name, values and `to`.
-extension NotesPageRoute on _i26.NotesPage {
+extension NotesPageRoute on _i27.NotesPage {
   /// The path pattern.
   static const pattern = r'/';
 
@@ -674,5 +635,5 @@ extension NotesPageRoute on _i26.NotesPage {
   static const routeName = r'notes-page';
 
   /// The location of this screen with these values.
-  static _i24.RouteLocation to() => _i24.RouteLocation.expand(pattern);
+  static _i25.RouteLocation to() => _i25.RouteLocation.expand(pattern);
 }

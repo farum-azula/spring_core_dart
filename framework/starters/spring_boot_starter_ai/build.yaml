@@ -9,6 +9,7 @@ targets:
         generate_for:
           - example/**
           - test/app/**
+          - test/a2ui/app/**
       spring_core_dart_generator:spring_properties:
         enabled: true
         generate_for: [lib/src/**]
