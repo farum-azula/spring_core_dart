@@ -192,7 +192,6 @@ class _$SecurityConfigConfiguration extends _i14.SecurityConfig {
 
 const _$knownAdvisors0 = {
   r'package:spring_boot_dart',
-  r'package:spring_boot_starter_ai',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
   r'package:spring_boot_starter_logging',

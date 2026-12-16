@@ -1,3 +1,4 @@
+import 'package:spring_boot_dart/src/properties/scheduling_lock_properties.dart';
 import 'package:spring_core_dart/spring_core_dart.dart';
 
 /// Registers a `LockRegistry` bean when it is the one the locks of
@@ -11,11 +12,14 @@ import 'package:spring_core_dart/spring_core_dart.dart';
 /// - no [LockRegistry] is registered yet: a bean of the application is
 ///   registered before every starter's, and wins.
 ///
-/// The built-in names: `jdbc` (the data starter's `JdbcLockRegistry` on
-/// the primary `DataSource`), `memory` (the scheduling starter's
-/// `DefaultLockRegistry`, this process only) and `supabase` (the Supabase
-/// starter's). A library offers another the same way, its module in the
-/// build only when the property names it:
+/// The properties are [SchedulingLockProperties]. The built-in names:
+/// `jdbc` (the data starter's `JdbcLockRegistry` on the primary
+/// `DataSource`), `memory` (the scheduling starter's `DefaultLockRegistry`,
+/// this process only) and `supabase` (the Supabase starter's). A library
+/// offers another the same way, its module in the build only when the
+/// property names it, without a profile or in one (`anyProfile`: each
+/// profile may name its own registry, and this condition chooses when the
+/// application starts):
 ///
 /// ```dart
 /// @AutoConfigurationModule(
@@ -23,6 +27,7 @@ import 'package:spring_core_dart/spring_core_dart.dart';
 ///     'spring.task.scheduling.lock.registry',
 ///     'redis',
 ///     whenMissing: BuildInclusion.never,
+///     anyProfile: true,
 ///   ),
 /// )
 /// final BeanModule redisLocks = BeanModule('redisLocks', [

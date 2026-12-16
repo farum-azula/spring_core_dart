@@ -120,6 +120,7 @@ void main() {
     List<BeanDefinition<Object>> more = const [],
     List<String> properties = const [],
   }) => const ApplicationContextRunner()
+      .withAutoConfiguration(springBootAutoConfiguration)
       .withAutoConfiguration(springBootStarterSchedulingAutoConfiguration)
       .withAutoConfiguration(springBootStarterSchedulingLockAutoConfiguration)
       .withUserConfiguration(

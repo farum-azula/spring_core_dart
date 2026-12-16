@@ -230,6 +230,95 @@ void main() {
     });
   });
 
+  group('anyProfile: a profile of the configuration turns the module on '
+      'too', () {
+    const named =
+        ", build: AutoConfigurationBuild.named('neon.store', 'memory', "
+        'whenMissing: BuildInclusion.never, anyProfile: true)';
+    const flag =
+        ", build: AutoConfigurationBuild('neon.debug.enabled', "
+        'whenMissing: BuildInclusion.never, anyProfile: true)';
+
+    Future<(String, List<String>)> output(
+      String arguments, {
+      String? config,
+      String configFile = 'application.properties',
+    }) async {
+      final logs = <String>[];
+      final result = await _build(
+        '^$springBootVersion',
+        arguments: arguments,
+        config: config,
+        configFile: configFile,
+        logs: logs,
+      );
+      expect(result.errors, isEmpty);
+      return (_compact(result), logs);
+    }
+
+    test(
+      "a list a profile's file names it in: in every build, no warning",
+      () async {
+        final (code, logs) = await output(
+          named,
+          config: 'neon:\n  store: memory\n',
+          configFile: 'application-debug.yml',
+        );
+        expect(
+          code,
+          matches(RegExp(r'[\[,]_i\d+\.neonCacheAutoConfiguration,')),
+        );
+        expect(code, isNot(matches(_debugOnly)));
+        expect(logs.where((log) => log.contains('set only in')), isEmpty);
+      },
+    );
+
+    test('a document of a profile names it: in', () async {
+      final (code, _) = await output(
+        named,
+        config:
+            'neon.store=jdbc\n#---\n'
+            'spring.config.activate.on-profile=debug\n'
+            'neon.store=memory\n',
+      );
+      expect(code, contains('neonCacheAutoConfiguration'));
+    });
+
+    test('no profile names it: out', () async {
+      final (code, _) = await output(
+        named,
+        config: 'neon.store=jdbc\n',
+        configFile: 'application-prod.properties',
+      );
+      expect(code, isNot(contains('neonCacheAutoConfiguration')));
+    });
+
+    test("true in a profile's file, false without a profile: in", () async {
+      final (code, _) = await output(
+        flag,
+        config:
+            'neon.debug.enabled=false\n#---\n'
+            'spring.config.activate.on-profile=dev\n'
+            'neon.debug.enabled=true\n',
+      );
+      expect(code, contains('neonCacheAutoConfiguration'));
+      expect(code, isNot(matches(_debugOnly)));
+    });
+
+    test(
+      'without anyProfile a profile does not: out, with the warning',
+      () async {
+        final (code, logs) = await output(
+          named.replaceFirst(', anyProfile: true', ''),
+          config: 'neon:\n  store: memory\n',
+          configFile: 'application-debug.yml',
+        );
+        expect(code, isNot(contains('neonCacheAutoConfiguration')));
+        expect(logs, contains(contains('neon.store is set only in')));
+      },
+    );
+  });
+
   group('platform: the module only where its code works', () {
     Future<String> output(String arguments, {String? config}) async {
       final result = await _build(

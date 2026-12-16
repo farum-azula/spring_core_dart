@@ -1,5 +1,4 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
-import 'package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart';
 import 'package:spring_boot_starter_scheduling/src/lock/scheduled_task_lock_decorator.dart';
 import 'package:spring_boot_starter_scheduling/src/scheduled_task_decorator.dart';
 import 'package:spring_boot_starter_scheduling/src/scheduling_auto_configuration.dart'
@@ -41,7 +40,7 @@ final schedulingLockAutoConfiguration = <BeanDefinition<Object>>[
       ]),
     ],
     create: (r) {
-      final lock = r.dependency<SchedulingProperties>().lock;
+      final lock = r.dependency<SchedulingLockProperties>();
       if (lock.maxHold <= Duration.zero) {
         throw StateError(
           'spring.task.scheduling.lock.max-hold must be positive, it is '
@@ -105,7 +104,7 @@ LockRegistry _registry(DependencyResolver r, String? asked) {
     "dependency that registers the '$name' registry, name one the "
     'application has (jdbc, supabase, memory), or declare a bean that '
     'implements LockRegistry. A built-in registry is in the build only '
-    'when the property names it in application.yml or application.properties '
-    'without a profile (run build_runner after changing it)',
+    'when the property names it in application.yml or application.properties, '
+    'without a profile or in a profile (run build_runner after changing it)',
   );
 }

@@ -48,7 +48,9 @@ final BeanModule springBootStarterSchedulingLockAutoConfiguration = BeanModule(
 
 /// The registry of `spring.task.scheduling.lock.registry: memory`
 /// (`defaultLockRegistry`, this process only). In the build only when the
-/// property names `memory`, with the locks.
+/// property names `memory`, without a profile or in one (`memory` in a
+/// debug profile beside `jdbc` without one: both are built, and the active
+/// profile chooses at the start), with the locks.
 @AutoConfigurationModule(
   before: ['springBootStarterSchedulingLockAutoConfiguration'],
   build: AutoConfigurationBuild.named(
@@ -56,6 +58,7 @@ final BeanModule springBootStarterSchedulingLockAutoConfiguration = BeanModule(
     'memory',
     whenMissing: BuildInclusion.never,
     parents: [_locks],
+    anyProfile: true,
   ),
 )
 final BeanModule springBootStarterSchedulingLockMemoryAutoConfiguration =

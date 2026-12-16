@@ -780,7 +780,46 @@ Good to know:
   whenMissing:)` decides by a list instead: in when the list names it or
   holds `*`, out when it is set without either, `whenMissing` when it is
   not set (the debug console's segments, one module each, by
-  `spring.flutter.debug.console.segments`).
+  `spring.flutter.debug.console.segments`). With `anyProfile: true` every
+  profile's configuration counts too (a profile's file, a document with
+  `spring.config.activate.on-profile`): the module is in the build when
+  one of them turns it on (or names it), and its beans check the
+  property when the application starts, so the active profile chooses.
+  For a choice each profile makes for itself: the registries of the locks
+  of `@Scheduled` (`AutoConfigurationBuild.named(
+  'spring.task.scheduling.lock.registry', 'jdbc', whenMissing:
+  BuildInclusion.never, anyProfile: true)`, with `ConditionalOnLockRegistry`
+  on the beans) build both `jdbc` and `memory` when a debug profile names
+  `memory`.
+- **An optional dependency.** A starter whose features use another
+  package only when the application wants them (the Supabase starter's
+  sessions and vector store, which need `spring_boot_starter_ai`) marks
+  it optional in its `pubspec.yaml`, as Maven's `<optional>true</optional>`:
+
+  ```yaml
+  dependencies:
+    spring_boot_starter_ai: ^0.12.1
+
+  spring:
+    optional_dependencies:
+      - spring_boot_starter_ai
+  ```
+
+  The generator does not follow an optional dependency when it collects
+  an application's auto-configurations: its modules come in only when the
+  application, or another of its dependencies that does not mark it
+  optional, depends on it. The starter's own modules whose code uses it
+  (read from the libraries the module names and those they import, as
+  Spring Boot's `@ConditionalOnClass` asks the class path) are left out
+  of an application without it; when the configuration switches such a
+  module on by its `build` switch, the build fails, naming the module, the
+  property and the dependency to add (`dart pub add
+  spring_boot_starter_ai`). The starter's own examples and tests have it,
+  as a direct dependency. Keep what uses the optional package in modules
+  of their own, behind a build switch, and out of the starter's main
+  library (a separate library, as the Supabase starter's
+  `package:spring_boot_starter_supabase/ai.dart`). The language server
+  follows the same rule.
 - **A module only where its code works.**
   `@AutoConfigurationModule(platform: ModulePlatform.native)` lists the
   module under a constant the compiler knows, so another platform's build

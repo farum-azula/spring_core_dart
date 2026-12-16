@@ -435,6 +435,48 @@ void main() {
       expect(errors.single, isA<StateError>());
     });
 
+    test('an @Async listener still pending when the context closes fails, '
+        'and no bean is created in the closed context', () async {
+      final errors = <Object>[];
+      final pool = SimpleAsyncTaskExecutor();
+      var created = 0;
+      final ctx = context([
+        BeanModule('m', [
+          BeanDefinition<Mailer>(
+            name: 'mailer',
+            create: (_) {
+              created++;
+              return Mailer();
+            },
+            eventListeners: [
+              EventListenerMethod.of<Mailer, String>(
+                'Mailer.on',
+                (bean, event) => bean.received.add(event),
+                async: const Async(),
+              ),
+            ],
+          ),
+          executor('pool', pool),
+          multicaster(errors),
+        ]),
+      ])..refresh();
+      final mailer = ctx.getBean<Mailer>();
+      ctx
+        ..publishEvent('late')
+        ..close();
+      await pool.whenIdle;
+      expect(created, 1);
+      expect(mailer.received, isEmpty);
+      expect(
+        errors.single,
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('has been closed already'),
+        ),
+      );
+    });
+
     test('@Async picks the named executor; ignored without any', () async {
       final first = SimpleAsyncTaskExecutor();
       final second = SimpleAsyncTaskExecutor();

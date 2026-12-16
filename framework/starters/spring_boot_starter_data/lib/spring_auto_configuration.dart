@@ -121,10 +121,11 @@ final BeanModule springBootStarterDataResilienceAutoConfiguration = BeanModule(
 /// on the database shares.
 ///
 /// In the build only when `spring.task.scheduling.lock.registry` names
-/// `jdbc` and `spring.task.scheduling.lock.enabled` is `true` (in the
-/// configuration without a profile); without them the build has none of
-/// its code. Registered after the main module, whose data source it
-/// takes.
+/// `jdbc`, without a profile or in one (the active profile chooses the
+/// registry at the start), and `spring.task.scheduling.lock.enabled` is
+/// `true` (in the configuration without a profile); without them the
+/// build has none of its code. Registered after the main module, whose
+/// data source it takes.
 @AutoConfigurationModule(
   after: ['springBootStarterDataAutoConfiguration'],
   build: AutoConfigurationBuild.named(
@@ -137,6 +138,7 @@ final BeanModule springBootStarterDataResilienceAutoConfiguration = BeanModule(
         whenMissing: BuildInclusion.never,
       ),
     ],
+    anyProfile: true,
   ),
 )
 final BeanModule springBootStarterDataLockRegistryAutoConfiguration =

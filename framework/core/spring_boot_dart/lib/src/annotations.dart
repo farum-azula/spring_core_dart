@@ -308,6 +308,13 @@ enum ModulePlatform {
 /// [AutoConfigurationBuild.named] decides by a list instead: the module
 /// is in the build when the list names it or holds `*`.
 ///
+/// With [anyProfile] every profile's configuration counts too (a profile's
+/// file, a document with `spring.config.activate.on-profile`): the module
+/// is in the build when one of them turns it on, and a condition on the
+/// same property decides when the application starts. For a choice each
+/// profile makes for itself, as the registry of the locks of `@Scheduled`
+/// (`memory` in a debug profile, `jdbc` without one).
+///
 /// A feature that only works inside another one lists that one's switch
 /// in [parents]: the module is in a build only as far as its own switch
 /// and every parent's let it in (the narrowest of them wins), so a tab of
@@ -339,6 +346,7 @@ class AutoConfigurationBuild {
     this.property, {
     this.whenMissing = BuildInclusion.debugOnly,
     this.parents = const [],
+    this.anyProfile = false,
   }) : name = null;
 
   /// The module by the list [property]: in every build when the list
@@ -360,6 +368,7 @@ class AutoConfigurationBuild {
     String this.name, {
     required this.whenMissing,
     this.parents = const [],
+    this.anyProfile = false,
   });
 
   /// The property that decides (`spring.flutter.debug.enabled`).
@@ -375,6 +384,14 @@ class AutoConfigurationBuild {
   /// The switches of the features the module works inside: each must let
   /// it in too.
   final List<AutoConfigurationBuild> parents;
+
+  /// Whether every profile's configuration decides too, not only the one
+  /// without a profile: `true` puts the module in the build when a
+  /// profile's file or document turns it on (names it, for a list), so the
+  /// module's beans must check [property] themselves when the application
+  /// starts. `false` (the default): a profile alone does not, and the build
+  /// warns about it.
+  final bool anyProfile;
 }
 
 /// Where an [AutoConfigurationBuild] module goes when its property is not

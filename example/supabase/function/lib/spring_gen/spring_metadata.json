@@ -359,7 +359,6 @@
   "profiles": [],
   "autoConfigurations": [
     "springBootAutoConfiguration",
-    "springBootStarterAiAutoConfiguration",
     "springBootStarterCacheAutoConfiguration",
     "springBootStarterCacheStartupChecksAutoConfiguration",
     "springBootStarterCacheTransactionAwareAutoConfiguration",

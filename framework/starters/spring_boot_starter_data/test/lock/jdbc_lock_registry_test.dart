@@ -190,7 +190,8 @@ void main() {
   group('the build switch', () {
     test(
       'the module is in the build only when '
-      'spring.task.scheduling.lock.registry names jdbc, with the locks on',
+      'spring.task.scheduling.lock.registry names jdbc, without a profile '
+      'or in one, with the locks on',
       () {
         final source = _shipped(
           'lib/spring_auto_configuration.dart',
@@ -215,6 +216,7 @@ void main() {
               "AutoConfigurationBuild( 'spring.task.scheduling.lock.enabled', "
               'whenMissing: BuildInclusion.never',
             ),
+            contains('anyProfile: true'),
           ),
         );
       },

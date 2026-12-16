@@ -31,23 +31,40 @@ final class OwnExecutor implements TaskExecutor {
   void execute(FutureOr<void> Function() task) => task();
 }
 
+// The properties are bound, and without a runtime no server listens: a
+// server on the default port fails to start while another process holds
+// 8080, and closes the context under the test.
 AnnotationConfigApplicationContext application({
   String? runtime,
   bool async = false,
   List<BeanDefinition<Object>> extra = const [],
-}) => AnnotationConfigApplicationContext(
-  [
-    if (async) async_app.asyncListenerBeans else plain_app.plainListenerBeans,
-    BeanModule('extra', extra),
-    springBootAutoConfiguration,
-    springBootStarterEdgeAutoConfiguration,
-    springBootStarterSchedulingAutoConfiguration,
-    springBootStarterWebAutoConfiguration,
-  ],
-  environment: StandardEnvironment(
+}) {
+  final environment = StandardEnvironment(
     systemEnvironment: {'SPRING_EDGE_RUNTIME': ?runtime},
-  ),
-)..refresh();
+  );
+  environment.propertySources.addLast(
+    const MapPropertySource('test', {'spring.test.web-environment': 'mock'}),
+  );
+  final context = AnnotationConfigApplicationContext(
+    [
+      if (async) async_app.asyncListenerBeans else plain_app.plainListenerBeans,
+      BeanModule('extra', extra),
+      springBootAutoConfiguration,
+      springBootStarterEdgeAutoConfiguration,
+      springBootStarterSchedulingAutoConfiguration,
+      springBootStarterWebAutoConfiguration,
+    ],
+    environment: environment,
+  );
+  context.beanFactory.addBeanPostProcessor(
+    ConfigurationPropertiesBinder(
+      environment,
+      context.introspector,
+      beanFactory: context.beanFactory,
+    ),
+  );
+  return context..refresh();
+}
 
 R inRequest<R>(List<Future<void>> platform, String name, R Function() body) {
   final request = MockServerHttpRequest(HttpMethod.get, '/issue');

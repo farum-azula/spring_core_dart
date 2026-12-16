@@ -23,43 +23,13 @@
       "class": "SchedulingProperties"
     },
     {
-      "name": "spring.task.scheduling.lock.enabled",
-      "type": "bool",
-      "description": "Whether each `@Scheduled` run takes the lock of its task (`<bean>.<method>`) and is skipped while another holder has it, so a task runs on one server per slot and never overlaps itself. Also read by the generator: `true` in `application.yml` or `application.properties` without a profile puts the locks' code in the build; without it the build has none of it.",
-      "default": false,
-      "deprecated": null,
-      "source": "package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart",
-      "line": 71,
-      "class": "SchedulingLock"
-    },
-    {
-      "name": "spring.task.scheduling.lock.max-hold",
-      "type": "Duration",
-      "description": "The longest lease of a lock: a run holds its lock until the task's next run is due, at most this long (and at least a second), renewed while the run goes on. A server that dies frees its tasks after it.",
-      "default": "10m",
-      "deprecated": null,
-      "source": "package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart",
-      "line": 86,
-      "class": "SchedulingLock"
-    },
-    {
-      "name": "spring.task.scheduling.lock.registry",
-      "type": "String?",
-      "description": "The built-in `LockRegistry` the locks take: `jdbc` (a table of the primary `DataSource`, data starter), `supabase` (Supabase starter), `memory` (this process only: every other server runs the tasks too), or the name another library gives its registry. Also read by the generator, which puts only the registry it names in the build. A `LockRegistry` bean of the application is used instead. Not set and no such bean: the start fails.",
-      "default": null,
-      "deprecated": null,
-      "source": "package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart",
-      "line": 81,
-      "class": "SchedulingLock"
-    },
-    {
       "name": "spring.task.scheduling.shutdown.await-termination",
       "type": "bool",
       "description": "Closing the context with `closeAsync()` waits for the runs going on.",
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart",
-      "line": 40,
+      "line": 36,
       "class": "SchedulingShutdown"
     },
     {
@@ -69,7 +39,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart",
-      "line": 43,
+      "line": 39,
       "class": "SchedulingShutdown"
     }
   ],
@@ -84,23 +54,6 @@
         {
           "value": "all",
           "description": "Every isolate."
-        }
-      ]
-    },
-    {
-      "name": "spring.task.scheduling.lock.registry",
-      "values": [
-        {
-          "value": "jdbc",
-          "description": null
-        },
-        {
-          "value": "supabase",
-          "description": null
-        },
-        {
-          "value": "memory",
-          "description": null
         }
       ]
     }
@@ -154,7 +107,7 @@
         "springBootStarterSchedulingLockMemoryAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_scheduling/src/lock/scheduling_lock_auto_configuration.dart",
-      "line": 66,
+      "line": 65,
       "injects": [],
       "members": [
         {
@@ -330,11 +283,6 @@
           "name": "isolates",
           "kind": "field",
           "type": "SchedulingIsolates"
-        },
-        {
-          "name": "lock",
-          "kind": "field",
-          "type": "SchedulingLock"
         },
         {
           "name": "shutdown",

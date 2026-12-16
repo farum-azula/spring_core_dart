@@ -366,7 +366,7 @@ so.
 | Property | Default | Meaning |
 |---|---|---|
 | `spring.task.scheduling.lock.enabled` | `false` | `true`: each `@Scheduled` run takes the lock of its task first. A build switch: read without a profile |
-| `spring.task.scheduling.lock.registry` | — | where the locks are: `jdbc`, `supabase` or `memory`; a build switch too. Not needed when the application declares a `LockRegistry` bean |
+| `spring.task.scheduling.lock.registry` | — | where the locks are: `jdbc`, `supabase` or `memory`; a build switch too, read without a profile and in every profile (`jdbc` without one, `memory` in a debug profile: both are built, and the active profile chooses at the start). Not needed when the application declares a `LockRegistry` bean |
 | `spring.task.scheduling.lock.max-hold` | `10m` | the longest lease: how long a server that died can keep a task from running elsewhere |
 
 | `registry` | The locks | Provided by |

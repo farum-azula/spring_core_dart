@@ -119,7 +119,6 @@ const _$target3 = _i1.AopTarget(
 );
 const _$knownAdvisors4 = {
   r'package:spring_boot_dart',
-  r'package:spring_boot_starter_ai',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
   r'package:spring_boot_starter_edge',

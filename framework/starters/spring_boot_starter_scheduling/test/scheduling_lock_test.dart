@@ -133,8 +133,10 @@ final class _RecordingLock implements DistributedLock {
 }
 
 // The modules of the starter as a test names them: the lock modules are
-// in the build only with their switches.
+// in the build only with their switches. spring_boot_dart's module, which
+// every application has, binds the lock properties.
 ApplicationContextRunner _starter() => const ApplicationContextRunner()
+    .withAutoConfiguration(springBootAutoConfiguration)
     .withAutoConfiguration(springBootStarterSchedulingAutoConfiguration)
     .withAutoConfiguration(springBootStarterSchedulingLockAutoConfiguration)
     .withAutoConfiguration(
@@ -548,7 +550,8 @@ void main() {
 
     test(
       'the memory registry only when '
-      'spring.task.scheduling.lock.registry names it, and with the locks',
+      'spring.task.scheduling.lock.registry names it, without a profile or '
+      'in one, and with the locks',
       () {
         expect(
           annotation('springBootStarterSchedulingLockMemoryAutoConfiguration'),
@@ -559,6 +562,7 @@ void main() {
             ),
             contains('whenMissing: BuildInclusion.never'),
             contains('parents: [_locks]'),
+            contains('anyProfile: true'),
           ),
         );
       },

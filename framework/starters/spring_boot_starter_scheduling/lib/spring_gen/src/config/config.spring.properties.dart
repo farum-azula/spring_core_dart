@@ -22,10 +22,7 @@ void _$set3(_i1.SchedulingProperties object, Object? value) =>
 Object? _$get4(_i1.SchedulingProperties object) => object.isolates;
 void _$set5(_i1.SchedulingProperties object, Object? value) =>
     object.isolates = (value as _i1.SchedulingIsolates);
-Object? _$get6(_i1.SchedulingProperties object) => object.lock;
-void _$set7(_i1.SchedulingProperties object, Object? value) =>
-    object.lock = (value as _i1.SchedulingLock);
-_i1.SchedulingProperties _$create8(
+_i1.SchedulingProperties _$create6(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SchedulingProperties();
@@ -62,12 +59,6 @@ get $schedulingPropertiesPropertiesIntrospections => [
         get: _$get4,
         set: _$set5,
       ),
-      _i2.IntrospectedProperty<_i1.SchedulingProperties>(
-        r'lock',
-        typeInfo: _i2.ClassType<_i1.SchedulingLock>(),
-        get: _$get6,
-        set: _$set7,
-      ),
     ],
     annotations: [_i2.ConfigurationProperties(r'spring.task.scheduling')],
     library: r'package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart',
@@ -75,7 +66,7 @@ get $schedulingPropertiesPropertiesIntrospections => [
     instantiate: _i1.SchedulingProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.SchedulingProperties>(
       parameters: [],
-      create: _$create8,
+      create: _$create6,
     ),
   ),
 ];

@@ -2394,8 +2394,11 @@ final class _BeanMethodListener implements GenericApplicationListener, Ordered {
   }
 
   // The bean declaring the method: for a FactoryBean, the factory itself
-  // (`&name`), not its product.
+  // (`&name`), not its product. Like Spring's getTargetBean through the
+  // context: an `@Async` invocation still pending when the context closed
+  // fails instead of creating the bean again in the closed context.
   Object _target() {
+    _context._checkActive();
     final factory = _context._factory;
     final isFactoryBean =
         factory.containsBeanDefinition(_beanName) &&

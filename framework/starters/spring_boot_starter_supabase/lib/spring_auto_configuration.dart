@@ -21,8 +21,6 @@ import 'package:spring_boot_starter_supabase/src/realtime/realtime_auto_configur
 import 'package:spring_boot_starter_supabase/src/scheduling/supabase_scheduling_auto_configuration.dart';
 import 'package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart';
 
-export 'package:spring_boot_starter_ai/spring_auto_configuration.dart';
-
 export 'package:spring_boot_starter_cache/spring_auto_configuration.dart';
 export 'package:spring_boot_starter_data/spring_auto_configuration.dart';
 export 'package:spring_boot_starter_logging/spring_auto_configuration.dart';
@@ -224,9 +222,10 @@ final BeanModule springBootStarterSupabaseAdminAutoConfiguration = BeanModule(
 /// The locks of `@Scheduled` in the project's table
 /// (`supabaseLockRegistry`, [supabaseLockRegistryAutoConfiguration]), when
 /// `spring.task.scheduling.lock.registry` is `supabase`. In the build only
-/// then, with the locks on (`spring.task.scheduling.lock.enabled`), and
-/// only on a server or an Edge Function: the registry works as the service
-/// role.
+/// when the property names it, without a profile or in one (the active
+/// profile chooses the registry at the start), with the locks on
+/// (`spring.task.scheduling.lock.enabled`), and only on a server or an
+/// Edge Function: the registry works as the service role.
 @AutoConfigurationModule(
   after: ['springBootStarterSupabaseAutoConfiguration'],
   platform: ModulePlatform.server,
@@ -240,6 +239,7 @@ final BeanModule springBootStarterSupabaseAdminAutoConfiguration = BeanModule(
         whenMissing: BuildInclusion.never,
       ),
     ],
+    anyProfile: true,
   ),
 )
 final BeanModule springBootStarterSupabaseLockRegistryAutoConfiguration =

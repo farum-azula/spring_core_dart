@@ -625,6 +625,36 @@
       "class": "TaskExecutionIsolatesProperties"
     },
     {
+      "name": "spring.task.scheduling.lock.enabled",
+      "type": "bool",
+      "description": "Whether each `@Scheduled` run takes the lock of its task (`<bean>.<method>`) and is skipped while another holder has it, so a task runs on one server per slot and never overlaps itself. Also read by the generator: `true` in `application.yml` or `application.properties` (without a profile, or in a profile's file) puts the locks' code in the build; without it the build has none of it.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/scheduling_lock_properties.dart",
+      "line": 34,
+      "class": "SchedulingLockProperties"
+    },
+    {
+      "name": "spring.task.scheduling.lock.max-hold",
+      "type": "Duration",
+      "description": "The longest lease of a lock: a run holds its lock until the task's next run is due, at most this long (and at least a second), renewed while the run goes on. A server that dies frees its tasks after it.",
+      "default": "10m",
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/scheduling_lock_properties.dart",
+      "line": 50,
+      "class": "SchedulingLockProperties"
+    },
+    {
+      "name": "spring.task.scheduling.lock.registry",
+      "type": "String?",
+      "description": "The built-in `LockRegistry` the locks take: `jdbc` (a table of the primary `DataSource`, data starter), `supabase` (Supabase starter), `memory` (this process only: every other server runs the tasks too), or the name another library gives its registry. Also read by the generator, which puts in the build the registries it names, without a profile and in every profile, so the active profile chooses one when the application starts. A `LockRegistry` bean of the application is used instead. Not set and no such bean: the start fails.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_dart/src/properties/scheduling_lock_properties.dart",
+      "line": 45,
+      "class": "SchedulingLockProperties"
+    },
+    {
       "name": "spring.web.rate-limit.client-address-header",
       "type": "String",
       "description": "The header a trusted proxy puts the client's address in: `X-Forwarded-For` (a list, read from the right), or a header with one address such as `CF-Connecting-IP`.",
@@ -911,6 +941,23 @@
         {
           "value": "tasks",
           "description": "While the splash shows, as a splash task: the splash waits for it, and every page is there from the first tap."
+        }
+      ]
+    },
+    {
+      "name": "spring.task.scheduling.lock.registry",
+      "values": [
+        {
+          "value": "jdbc",
+          "description": null
+        },
+        {
+          "value": "supabase",
+          "description": null
+        },
+        {
+          "value": "memory",
+          "description": null
         }
       ]
     },
@@ -2920,6 +2967,41 @@
           "kind": "method",
           "type": "String",
           "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "schedulingLockProperties",
+      "type": "SchedulingLockProperties",
+      "types": [
+        "SchedulingLockProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootAutoConfiguration"
+      ],
+      "source": "package:spring_boot_dart/src/properties/scheduling_lock_properties.dart",
+      "line": 26,
+      "injects": [],
+      "members": [
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "maxHold",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "registry",
+          "kind": "field",
+          "type": "String?"
         }
       ]
     },

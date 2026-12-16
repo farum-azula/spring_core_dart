@@ -9,11 +9,13 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/src/annotations.dart' as _i5;
+import 'package:spring_boot_dart/src/annotations.dart' as _i6;
 import 'package:spring_boot_dart/src/banner.dart' as _i2;
 import 'package:spring_boot_dart/src/properties/boot_properties.dart' as _i1;
 import 'package:spring_boot_dart/src/properties/rate_limit_properties.dart'
     as _i4;
+import 'package:spring_boot_dart/src/properties/scheduling_lock_properties.dart'
+    as _i5;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
 
 Object? _$get0(_i1.MainProperties object) =>
@@ -423,6 +425,19 @@ _i4.RateLimitProperties _$create206(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i4.RateLimitProperties();
+Object? _$get207(_i5.SchedulingLockProperties object) => object.enabled;
+void _$set208(_i5.SchedulingLockProperties object, Object? value) =>
+    object.enabled = (value as bool);
+Object? _$get209(_i5.SchedulingLockProperties object) => object.registry;
+void _$set210(_i5.SchedulingLockProperties object, Object? value) =>
+    object.registry = (value as String?);
+Object? _$get211(_i5.SchedulingLockProperties object) => object.maxHold;
+void _$set212(_i5.SchedulingLockProperties object, Object? value) =>
+    object.maxHold = (value as Duration);
+_i5.SchedulingLockProperties _$create213(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i5.SchedulingLockProperties();
 
 /// The binding of the `@ConfigurationProperties` classes of the module
 /// `bootPropertiesBeans`: the descriptions only its binder uses. The module
@@ -837,7 +852,7 @@ get $bootPropertiesBeansPropertiesIntrospections => [
         typeInfo: _i3.ClassType<Duration>(nullable: true),
         get: _$get74,
         set: _$set75,
-        annotations: [_i5.DurationUnit(_i3.ChronoUnit.seconds)],
+        annotations: [_i6.DurationUnit(_i3.ChronoUnit.seconds)],
       ),
       _i3.IntrospectedProperty<_i1.MessagesProperties>(
         r'commonMessages',
@@ -1456,6 +1471,43 @@ get $bootPropertiesBeansPropertiesIntrospections => [
     constructor: _i3.IntrospectedConstructor<_i4.RateLimitProperties>(
       parameters: [],
       create: _$create206,
+    ),
+  ),
+  const _i3.Introspection<_i5.SchedulingLockProperties>(
+    className: r'SchedulingLockProperties',
+    properties: [
+      _i3.IntrospectedProperty<_i5.SchedulingLockProperties>(
+        r'enabled',
+        typeInfo: _i3.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: false,
+        get: _$get207,
+        set: _$set208,
+      ),
+      _i3.IntrospectedProperty<_i5.SchedulingLockProperties>(
+        r'registry',
+        nullable: true,
+        typeInfo: _i3.ClassType<String>(nullable: true),
+        get: _$get209,
+        set: _$set210,
+        annotations: [
+          _i3.PropertyValues([r'jdbc', r'supabase', r'memory']),
+        ],
+      ),
+      _i3.IntrospectedProperty<_i5.SchedulingLockProperties>(
+        r'maxHold',
+        typeInfo: _i3.ClassType<Duration>(),
+        get: _$get211,
+        set: _$set212,
+      ),
+    ],
+    annotations: [_i3.ConfigurationProperties(r'spring.task.scheduling.lock')],
+    library: r'package:spring_boot_dart/src/properties/scheduling_lock_properties.dart',
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
+    instantiate: _i5.SchedulingLockProperties.new,
+    constructor: _i3.IntrospectedConstructor<_i5.SchedulingLockProperties>(
+      parameters: [],
+      create: _$create213,
     ),
   ),
 ];

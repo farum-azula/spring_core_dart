@@ -57,6 +57,7 @@ class BuildSwitch {
     this.property, {
     this.whenMissing = BuildInclusion.debugOnly,
     this.parents = const [],
+    this.anyProfile = false,
   }) : name = null;
 
   /// The switch by the list [property]: in when it names [name] or holds
@@ -67,6 +68,7 @@ class BuildSwitch {
     String this.name, {
     required this.whenMissing,
     this.parents = const [],
+    this.anyProfile = false,
   });
 
   /// The switch an `AutoConfigurationBuild` ([build], the value of an
@@ -87,14 +89,21 @@ class BuildSwitch {
           in build.peek('parents')?.listValue ?? const <DartObject>[])
         BuildSwitch.fromAnnotation(ConstantReader(parent)),
     ];
+    final anyProfile = build.peek('anyProfile')?.boolValue ?? false;
     return switch (build.peek('name')) {
       final name? when !name.isNull => BuildSwitch.named(
         property,
         name.stringValue,
         whenMissing: whenMissing,
         parents: parents,
+        anyProfile: anyProfile,
       ),
-      _ => BuildSwitch(property, whenMissing: whenMissing, parents: parents),
+      _ => BuildSwitch(
+        property,
+        whenMissing: whenMissing,
+        parents: parents,
+        anyProfile: anyProfile,
+      ),
     };
   }
 
@@ -110,6 +119,33 @@ class BuildSwitch {
 
   /// The switches the code is inside: each must let it in too.
   final List<BuildSwitch> parents;
+
+  /// Whether every profile's configuration decides too ([BuildKeys]): a
+  /// profile's file or document that turns the code on puts it in the
+  /// build, and the running application's conditions choose.
+  final bool anyProfile;
+
+  /// This switch as the configuration alone decides it: a property that is
+  /// not set lets nothing in, here and in every parent. Whether the
+  /// application asks for the code, rather than gets it by default.
+  BuildSwitch get configured {
+    final parents = [for (final parent in this.parents) parent.configured];
+    return switch (name) {
+      final name? => BuildSwitch.named(
+        property,
+        name,
+        whenMissing: BuildInclusion.never,
+        parents: parents,
+        anyProfile: anyProfile,
+      ),
+      null => BuildSwitch(
+        property,
+        whenMissing: BuildInclusion.never,
+        parents: parents,
+        anyProfile: anyProfile,
+      ),
+    };
+  }
 }
 
 /// The narrowest of [inclusions]: in no build when one says so, else in
@@ -133,7 +169,8 @@ BuildInclusion widestInclusion(Iterable<BuildInclusion> inclusions) =>
 /// The build keys of one build against the application's configuration:
 /// `application.yml` and `application.properties` without a profile, read
 /// once, when a key is first asked for (a build without keys does not
-/// read it at all).
+/// read it at all); for a switch of [BuildSwitch.anyProfile], with each
+/// profile of the configuration active too ([profileNames]).
 ///
 /// ```dart
 /// final keys = BuildKeys(() => configuration);
@@ -176,6 +213,39 @@ final class BuildKeys {
     profiles: const [],
   ).getProperty;
 
+  // The configuration with each of its profiles active ([profileNames]),
+  // as the running application reads it then; read when a switch of
+  // every profile is first decided. Its warnings are those of [_lookup].
+  late final List<String? Function(String key)> _profileLookups = [
+    for (final profile in profileNames(configuration))
+      BuildConfigReading(
+        configuration,
+        const {},
+        StaticBuildConfig(configuration, const {}),
+        [profile],
+      ).read().getProperty,
+  ];
+
+  /// The profiles the configuration [files] have a file or a document for:
+  /// `dev` of `application-dev.yml`, and each name in the
+  /// `spring.config.activate.on-profile` of a document (`dev & !cloud`:
+  /// `dev`, `cloud`), sorted.
+  static List<String> profileNames(Map<String, String> files) {
+    final names = <String>{};
+    for (final MapEntry(key: path, value: text) in files.entries) {
+      if (_profileFile.firstMatch(p.basename(path)) case final match?) {
+        names.add(match[1]!);
+      }
+      for (final match in _onProfile.allMatches(text)) {
+        names.addAll([
+          for (final name in match[1]!.split(RegExp(r'[\s&|!(),]+')))
+            if (name.isNotEmpty) name,
+        ]);
+      }
+    }
+    return names.toList()..sort();
+  }
+
   /// The [files] the build decides by: the configuration without any
   /// profile. The profile files (`application-dev.yml`) and the documents
   /// of a file that `spring.config.activate.on-profile` limits to a profile
@@ -211,7 +281,7 @@ final class BuildKeys {
   }
 
   static final _profileFile = RegExp(
-    r'^application-[^.]+\.(ya?ml|properties)$',
+    r'^application-([^.]+)\.(ya?ml|properties)$',
   );
 
   // `spring.config.activate.on-profile` in a document, as a property line
@@ -253,18 +323,28 @@ final class BuildKeys {
   /// what is decided in the messages (`package.variable` for a module) and
   /// [noun] says what it is (`module`).
   ///
+  /// With [anyProfile] the configuration with each of its profiles active
+  /// decides too: the widest of what each says (`true` in one profile puts
+  /// the code in every build).
+  ///
   /// A key the build cannot read fails the build; one set only in a
-  /// profile's file, which the build does not read, and a value other than
-  /// `true` or `false` are warned about.
+  /// profile's file, which the build does not read (without [anyProfile]),
+  /// and a value other than `true` or `false` are warned about.
   BuildInclusion decide(
     String key, {
     required BuildInclusion whenMissing,
     required String subject,
     String noun = 'module',
+    bool anyProfile = false,
   }) {
-    final String? value;
+    final Set<String?> values;
     try {
-      value = property(key);
+      values = {
+        property(key),
+        if (anyProfile)
+          for (final lookup in _profileLookups)
+            lookup(key)?.trim().toLowerCase(),
+      };
     } on Object catch (error) {
       throw InvalidGenerationSourceError(
         '$subject: the build reads $key to decide whether the $noun is '
@@ -277,6 +357,28 @@ final class BuildKeys {
             'at build time.',
       );
     }
+    return widestInclusion([
+      for (final value in values)
+        _decided(
+          key,
+          value,
+          whenMissing: whenMissing,
+          subject: subject,
+          noun: noun,
+          anyProfile: anyProfile,
+        ),
+    ]);
+  }
+
+  // What one reading's [value] of [key] says ([decide]).
+  BuildInclusion _decided(
+    String key,
+    String? value, {
+    required BuildInclusion whenMissing,
+    required String subject,
+    required String noun,
+    required bool anyProfile,
+  }) {
     // Spring's StringToBooleanConverter reads these as true and false.
     switch (value) {
       case 'true' || 'yes' || 'on' || '1':
@@ -284,7 +386,7 @@ final class BuildKeys {
       case 'false' || 'no' || 'off' || '0':
         return BuildInclusion.never;
       case null || '':
-        if (_profileOnly(key) case final file?) {
+        if (_profileOnly(key, anyProfile: anyProfile) case final file?) {
           // Not set, a debug build only: what the profile's file sets has
           // nothing to act on in a profile-mode or a release build.
           final release = whenMissing == BuildInclusion.debugOnly
@@ -325,6 +427,7 @@ final class BuildKeys {
         whenMissing: buildSwitch.whenMissing,
         subject: subject,
         noun: noun,
+        anyProfile: buildSwitch.anyProfile,
       ),
       final name => decideNamed(
         buildSwitch.property,
@@ -332,6 +435,7 @@ final class BuildKeys {
         whenMissing: buildSwitch.whenMissing,
         subject: subject,
         noun: noun,
+        anyProfile: buildSwitch.anyProfile,
       ),
     };
     if (own == BuildInclusion.never) {
@@ -347,17 +451,24 @@ final class BuildKeys {
   /// Where the code goes that the list [key] lets in by [name]: in every
   /// build when the list names it or holds `*`, in none when it is set
   /// without either, [whenMissing] when it is not set. [subject] and
-  /// [noun] as for [decide].
+  /// [noun] as for [decide]; with [anyProfile], the widest of what the
+  /// list says with each profile of the configuration active too (in when
+  /// one names it).
   BuildInclusion decideNamed(
     String key,
     String name, {
     required BuildInclusion whenMissing,
     required String subject,
     String noun = 'module',
+    bool anyProfile = false,
   }) {
-    final List<String>? items;
+    final List<List<String>?> lists;
     try {
-      items = list(key);
+      lists = [
+        list(key),
+        if (anyProfile)
+          for (final lookup in _profileLookups) _listOf(lookup, key),
+      ];
     } on Object catch (error) {
       throw InvalidGenerationSourceError(
         '$subject: the build reads $key to decide whether the $noun is '
@@ -367,32 +478,44 @@ final class BuildKeys {
             'application.properties.',
       );
     }
-    if (items == null) {
-      if (_profileOnly(key) case final file?) {
+    if (lists.every((items) => items == null)) {
+      if (_profileOnly(key, anyProfile: anyProfile) case final file?) {
         log.warning(
           '$subject: $key is set only in $file, which the build does not '
           'read: it decides by application.yml or application.properties '
           'without a profile. The $noun is built as when it is not set.',
         );
       }
-      return whenMissing;
     }
-    return items.contains(name) || items.contains('*')
-        ? BuildInclusion.always
-        : BuildInclusion.never;
+    return widestInclusion([
+      for (final items in lists)
+        if (items == null)
+          whenMissing
+        else if (items.contains(name) || items.contains('*'))
+          BuildInclusion.always
+        else
+          BuildInclusion.never,
+    ]);
   }
 
   // The profile's file that alone sets [key], to warn about; `null` when
-  // none does or the keys do not [warn].
-  String? _profileOnly(String key) =>
-      warn ? profileSetting(configuration, key) : null;
+  // none does, the keys do not [warn], or the switch reads every profile
+  // ([anyProfile]).
+  String? _profileOnly(String key, {bool anyProfile = false}) =>
+      warn && !anyProfile ? profileSetting(configuration, key) : null;
 
   /// The list [key] in the configuration without a profile, its items
   /// trimmed: a YAML list (`key[0]`, `key[1]`...) or one value split at
   /// its commas (`fps, filter`); empty for an empty list; `null` when it
   /// is not set.
-  List<String>? list(String key) {
-    final whole = _lookup(key);
+  List<String>? list(String key) => _listOf(_lookup, key);
+
+  // The list [key] as [lookup] reads it ([list]).
+  static List<String>? _listOf(
+    String? Function(String key) lookup,
+    String key,
+  ) {
+    final whole = lookup(key);
     if (whole != null) {
       return [
         for (final item in whole.split(','))
@@ -400,7 +523,7 @@ final class BuildKeys {
       ];
     }
     final items = <String>[];
-    for (String? item; (item = _lookup('$key[${items.length}]')) != null;) {
+    for (String? item; (item = lookup('$key[${items.length}]')) != null;) {
       items.add(item!.trim());
     }
     return items.isEmpty ? null : items;

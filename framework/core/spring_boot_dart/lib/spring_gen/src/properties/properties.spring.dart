@@ -13,10 +13,12 @@ import 'package:spring_boot_dart/src/annotations.dart' as _i3;
 import 'package:spring_boot_dart/src/properties/boot_properties.dart' as _i2;
 import 'package:spring_boot_dart/src/properties/rate_limit_properties.dart'
     as _i4;
+import 'package:spring_boot_dart/src/properties/scheduling_lock_properties.dart'
+    as _i5;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 
-import 'properties.spring.introspection.dart' as _i5;
-import 'properties.spring.properties.dart' as _i6;
+import 'properties.spring.introspection.dart' as _i6;
+import 'properties.spring.properties.dart' as _i7;
 
 const _$target0 = _i1.AopTarget(
   r'MainProperties',
@@ -100,6 +102,12 @@ const _$target13 = _i1.AopTarget(
   r'RateLimitProperties',
   types: [r'RateLimitProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.web.rate-limit')],
+  annotationTypes: [r'ConfigurationProperties'],
+);
+const _$target14 = _i1.AopTarget(
+  r'SchedulingLockProperties',
+  types: [r'SchedulingLockProperties'],
+  annotations: [_i1.ConfigurationProperties(r'spring.task.scheduling.lock')],
   annotationTypes: [r'ConfigurationProperties'],
 );
 
@@ -953,9 +961,65 @@ _i1.BeanModule get $bootPropertiesBeans => _i1.BeanModule(
         ],
       ),
     ),
+    _i1.BeanDefinition<_i5.SchedulingLockProperties>(
+      name: r'schedulingLockProperties',
+      source: r'package:spring_boot_dart/src/properties/scheduling_lock_properties.dart#SchedulingLockProperties',
+      create: (r) => _i5.SchedulingLockProperties(),
+      annotations: const [
+        _i1.ConfigurationProperties(r'spring.task.scheduling.lock'),
+      ],
+      aopProxy: const _i1.AopProxyFactory.deferred(
+        signatures: [
+          _i1.MethodSignature.of(
+            r'enabled',
+            _$target14,
+            kind: _i1.MemberKind.getter,
+            returnType: r'bool',
+          ),
+          _i1.MethodSignature.of(
+            r'registry',
+            _$target14,
+            kind: _i1.MemberKind.getter,
+            returnType: r'String',
+            annotations: [
+              _i1.PropertyValues([r'jdbc', r'supabase', r'memory']),
+            ],
+            annotationTypes: [r'PropertyValues'],
+          ),
+          _i1.MethodSignature.of(
+            r'maxHold',
+            _$target14,
+            kind: _i1.MemberKind.getter,
+            returnType: r'Duration',
+          ),
+          _i1.MethodSignature.of(
+            r'enabled',
+            _$target14,
+            kind: _i1.MemberKind.setter,
+            returnType: r'bool',
+          ),
+          _i1.MethodSignature.of(
+            r'registry',
+            _$target14,
+            kind: _i1.MemberKind.setter,
+            returnType: r'String',
+            annotations: [
+              _i1.PropertyValues([r'jdbc', r'supabase', r'memory']),
+            ],
+            annotationTypes: [r'PropertyValues'],
+          ),
+          _i1.MethodSignature.of(
+            r'maxHold',
+            _$target14,
+            kind: _i1.MemberKind.setter,
+            returnType: r'Duration',
+          ),
+        ],
+      ),
+    ),
   ],
   introspections: [
-    ..._i5.$bootPropertiesBeansIntrospections,
-    ..._i6.$bootPropertiesBeansPropertiesIntrospections,
+    ..._i6.$bootPropertiesBeansIntrospections,
+    ..._i7.$bootPropertiesBeansPropertiesIntrospections,
   ],
 );

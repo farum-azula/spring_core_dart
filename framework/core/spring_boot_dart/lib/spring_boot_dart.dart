@@ -51,6 +51,7 @@ export 'package:spring_boot_dart/src/properties/boot_properties.dart'
 export 'package:spring_boot_dart/src/properties/properties.dart'
     show bootPropertiesBeans;
 export 'package:spring_boot_dart/src/properties/rate_limit_properties.dart';
+export 'package:spring_boot_dart/src/properties/scheduling_lock_properties.dart';
 export 'package:spring_boot_dart/src/ratelimit/in_memory_rate_limit_store.dart';
 export 'package:spring_boot_dart/src/ratelimit/primary_isolate_rate_limit_store.dart';
 export 'package:spring_boot_dart/src/ratelimit/rate_limit.dart';

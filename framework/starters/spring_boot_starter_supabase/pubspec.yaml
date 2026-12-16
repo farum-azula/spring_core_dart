@@ -19,8 +19,10 @@ resolution: workspace
 dependencies:
   spring_boot_dart: ^0.12.1
   # The sessions (SupabaseSessionRepository) and the vector store
-  # (SupabaseVectorStore) of Spring AI on the project's database. Their
-  # modules are in the build only when switched on.
+  # (SupabaseVectorStore) of Spring AI on the project's database. Optional
+  # (see `spring:` below): an application has them, and the AI starter's
+  # own modules, only when it depends on spring_boot_starter_ai itself;
+  # their modules are in the build only when switched on.
   spring_boot_starter_ai: ^0.12.1
   spring_boot_starter_cache: ^0.12.1
   spring_boot_starter_data: ^0.12.1
@@ -49,3 +51,12 @@ dev_dependencies:
   spring_boot_starter_test: ^0.12.1
   spring_core_dart_generator: ^0.12.1
   test: ^1.33.0
+
+# What the generator reads of this package. An optional dependency is not
+# followed when an application's auto-configurations are collected (Maven's
+# <optional>): the modules of spring_boot_starter_ai, and this starter's
+# modules whose code uses it, come into an application only when it
+# depends on spring_boot_starter_ai itself.
+spring:
+  optional_dependencies:
+    - spring_boot_starter_ai

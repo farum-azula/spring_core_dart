@@ -349,7 +349,7 @@ in its `pubspec.yaml`.
 | `spring_boot_starter_flutter_scene` | 3D scenes of Flutter apps on `flutter_scene`: `SpringSceneView` and `SceneBackdrop` (plain widgets where scenes do not draw), the engine's one start with the splash, the models of `spring.flutter.scene.models.*`, the application's scene, the scenes' tab of the debug panel | yes (from its first release, the one after 0.8.0) | `flutter` (SDK), `flutter_scene` (⚠️ third-party, [an exception](#2-exceptions)), `hooks` and `path` (for `build_hooks.dart`), `vector_math`, `clock` (a scene's time without its pauses), `spring_boot_dart`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
 | `spring_boot_starter_flutter_signals` | Reactive state in the beans of Flutter apps: `@Signal` fields, `@Computed` values (also from a `Future` or a `Stream`), `@Effect` methods, widgets built again for the fields they read, the Signals tab of the debug panel | yes (from its first release, the one after 0.8.0) | `flutter` (SDK), `signals_core` (⚠️ third-party, [an exception](#2-exceptions)), `spring_boot_dart`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
 | `spring_boot_starter_flutter_ai` | Generative UI on A2UI: components as beans over introspected data, their catalog | yes (from its first release, the one after 0.10.1) | `a2ui_agent`, `a2ui_core`, `a2ui_flutter`, `json_schema_builder` (⚠️ [exceptions](#2-exceptions), with third-party packages through them), `flutter` (SDK), `spring_boot_dart`, `spring_boot_starter_ai`, `spring_boot_starter_flutter` | `build_runner`, `spring_core_dart_generator`, `flutter_test` (SDK), `spring_boot_starter_test`, `lints` |
-| `spring_boot_starter_supabase` | Supabase: its database through Spring Data (the REST API, or SQL), its Auth through Spring Security, Realtime as streams, Storage as a template and as declared buckets, Edge Functions as declared interfaces; its own client, no third-party package | not yet (after its tests against the whole of Supabase; a git dependency until then) | `spring_boot_dart`, `spring_boot_starter_cache`, `spring_boot_starter_data`, `spring_boot_starter_logging`, `spring_boot_starter_restclient`, `spring_boot_starter_websocket`, `spring_security_core`, `spring_web_dart` | same as logging |
+| `spring_boot_starter_supabase` | Supabase: its database through Spring Data (the REST API, or SQL), its Auth through Spring Security, Realtime as streams, Storage as a template and as declared buckets, Edge Functions as declared interfaces; its own client, no third-party package | not yet (after its tests against the whole of Supabase; a git dependency until then) | `spring_boot_dart`, `spring_boot_starter_ai` (optional: an application gets the AI starter's modules only when it depends on it itself), `spring_boot_starter_cache`, `spring_boot_starter_data`, `spring_boot_starter_logging`, `spring_boot_starter_restclient`, `spring_boot_starter_scheduling`, `spring_boot_starter_websocket`, `spring_security_core`, `spring_web_dart` | same as logging |
 | `spring_boot_starter_edge` | The application as a function behind the fetch API: Supabase Edge Functions, Cloudflare Workers, AWS Lambda, Deno Deploy, Netlify, Vercel; the build to JavaScript or WebAssembly and the platforms' entry files | not yet (its first release is to be decided) | `spring_boot_dart`, `spring_boot_starter_logging`, `spring_boot_starter_web`, `spring_web_dart` | `build_runner`, `spring_boot_starter_security`, `spring_boot_starter_test`, `spring_core_dart_generator`, `test` |
 | `spring_boot_starter_test` | Tests (`springBootTest`, `@SpringBootTest`) | yes | `spring_boot_dart`, `spring_web_dart`, `matcher`, `test_api` | `test` |
 | `dart_spring_language_server` (`extensions/language_server`) | Language server for the editor extensions | no | `spring_boot_dart`, `spring_core_dart`, `analyzer`, `yaml` | `test` |
@@ -421,6 +421,7 @@ graph TD
   flutterSignals[spring_boot_starter_flutter_signals]
   flutterSecurity[spring_boot_starter_flutter_security]
   supabase[spring_boot_starter_supabase]
+  aiStarter[spring_boot_starter_ai]
   testStarter[spring_boot_starter_test]
   generator[spring_core_dart_generator]
   lsp[dart_spring_language_server]
@@ -515,6 +516,8 @@ graph TD
   supabase --> dataStarter
   supabase --> logging
   supabase --> restclient
+  supabase --> scheduling
+  supabase -.->|optional| aiStarter
   supabase --> websocket
   supabase --> securityCore
   supabase --> web
@@ -544,7 +547,7 @@ spring_core_dart ─────────────── yaml
 │   │   │   └── spring_boot_starter_security (+ spring_boot_actuator, the OAuth2 client, spring_security_core, ⚠️ pointycastle)
 │   │   ├── spring_security_core             (+ spring_boot_dart, ⚠️ pointycastle)
 │   │   │   ├── spring_boot_starter_oauth2_client (+ the RestClient starter, spring_web_dart, ⚠️ pointycastle)
-│   │   │   └── spring_boot_starter_supabase (+ the cache, data, RestClient and WebSocket starters, spring_boot_dart, spring_web_dart)
+│   │   │   └── spring_boot_starter_supabase (+ the cache, data, RestClient, scheduling and WebSocket starters, spring_boot_dart, spring_web_dart; the AI starter as an optional dependency)
 │   │   └── spring_boot_starter_flutter      (+ spring_boot_dart, Flutter SDK, path_provider)
 │   │       ├── spring_boot_starter_flutter_material (+ spring_boot_dart, material_ui)
 │   │       ├── spring_boot_starter_flutter_cupertino (+ spring_boot_dart, cupertino_ui, material_color_utilities)

@@ -30,6 +30,7 @@ import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart
 import 'package:spring_core_dart_generator/src/core/builder/cloud_platform_build.dart';
 import 'package:spring_core_dart_generator/src/core/builder/dart_format.dart';
 import 'package:spring_core_dart_generator/src/core/builder/generated_path.dart';
+import 'package:spring_core_dart_generator/src/core/builder/optional_dependencies.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/json_schemas/json_schema_module_parts.dart';
@@ -70,10 +71,16 @@ const autoConfigurationLibrary = 'lib/spring_auto_configuration.dart';
 /// An auto-configuration module: the top-level `variable` marked
 /// `@AutoConfigurationModule` (its `annotation`) in the
 /// [autoConfigurationLibrary] of `package`. Its name is the variable's.
+///
+/// `missing` holds the optional dependencies of `package` (`spring:
+/// optional_dependencies:` in its pubspec.yaml) that the module's code
+/// uses and the application does not depend on: such a module is in no
+/// build ([SpringBuilder.moduleInclusion]).
 typedef AutoConfigurationModuleVariable = ({
   String package,
   TopLevelVariableElement variable,
   ConstantReader annotation,
+  Set<String> missing,
 });
 
 /// The build switch of each auto-configuration module of [package] that
@@ -1826,6 +1833,10 @@ class SpringBuilder implements Builder {
   /// in the order of the package config, then of the library. With
   /// [includeOwn] (an example), the package's own too.
   ///
+  /// Each one's `missing` names the optional dependencies of its package
+  /// that its code uses ([ModuleDependencies]) and the application does
+  /// not reach.
+  ///
   /// The application's build decides each by [moduleInclusion]; the
   /// metadata of an application lists those it keeps.
   static Future<List<AutoConfigurationModuleVariable>> autoConfigurationModules(
@@ -1834,7 +1845,9 @@ class SpringBuilder implements Builder {
   }) async {
     final root = buildStep.inputId.package;
     final config = await buildStep.packageConfig;
-    final reachable = await reachablePackages(buildStep);
+    final graph = await _dependencyGraph(buildStep);
+    final reachable = graph?.reachable;
+    final used = ModuleDependencies(buildStep.resolver);
     final modules = <AutoConfigurationModuleVariable>[];
     for (final package in config.packages) {
       if (package.name == root && !includeOwn) {
@@ -1848,6 +1861,12 @@ class SpringBuilder implements Builder {
           !await buildStep.resolver.isLibrary(id)) {
         continue;
       }
+      // The optional dependencies of the package the application does not
+      // reach.
+      final absent = {
+        for (final name in graph?.optional[package.name] ?? const <String>{})
+          if (!reachable!.contains(name)) name,
+      };
       final library = await buildStep.resolver.libraryFor(id);
       for (final variable in library.topLevelVariables) {
         if (autoConfigurationModuleChecker.firstAnnotationOf(variable)
@@ -1856,6 +1875,9 @@ class SpringBuilder implements Builder {
             package: package.name,
             variable: variable,
             annotation: ConstantReader(annotation),
+            missing: absent.isEmpty
+                ? const <String>{}
+                : (await used.of(variable)).intersection(absent),
           ));
         }
       }
@@ -1866,14 +1888,57 @@ class SpringBuilder implements Builder {
   /// Where the build puts [module]: by its `AutoConfigurationBuild`
   /// against the application's configuration ([keys]), its parents'
   /// switches included; a module without one is in every build.
+  ///
+  /// A module whose code uses an optional dependency of its starter that
+  /// the application does not depend on (`missing`) is in none, as Spring
+  /// Boot skips an auto-configuration whose `@ConditionalOnClass` is not
+  /// on the class path; [missingDependencyProblem] says what is wrong when
+  /// the configuration switches it on.
   static BuildInclusion moduleInclusion(
     AutoConfigurationModuleVariable module,
     BuildKeys keys,
-  ) => _buildChoice(
-    module.annotation.peek('build'),
-    keys,
-    '${module.package}.${module.variable.name}',
-  );
+  ) => module.missing.isNotEmpty
+      ? BuildInclusion.never
+      : _buildChoice(
+          module.annotation.peek('build'),
+          keys,
+          '${module.package}.${module.variable.name}',
+        );
+
+  /// What fails the build of an application whose configuration switches
+  /// [module] on ([keys]: its build switch set, not by its default) while
+  /// the module's code uses optional dependencies of its starter that the
+  /// application does not depend on (`missing`): a message naming the
+  /// module, the property and the dependencies to add. `null` when the
+  /// module has all it uses, or the configuration does not ask for it (it
+  /// is then left out without a word).
+  static String? missingDependencyProblem(
+    AutoConfigurationModuleVariable module,
+    BuildKeys keys,
+  ) {
+    final build = module.annotation.peek('build');
+    if (module.missing.isEmpty || build == null || build.isNull) {
+      return null;
+    }
+    final subject = '${module.package}.${module.variable.name}';
+    final buildSwitch = BuildSwitch.fromAnnotation(build);
+    if (keys.decideSwitch(buildSwitch.configured, subject: subject) ==
+        BuildInclusion.never) {
+      return null;
+    }
+    final names = module.missing.toList()..sort();
+    final listed = names.length == 1
+        ? names.single
+        : '${names.take(names.length - 1).join(', ')} and ${names.last}';
+    final (them, it) = names.length == 1
+        ? ('it', 'an optional dependency')
+        : ('them', 'optional dependencies');
+    return '$subject: ${buildSwitch.property} switches the module on, and '
+        'its code uses $listed, $it of ${module.package} that the '
+        'application does not depend on. Add $them to the dependencies of '
+        "the application's pubspec.yaml (dart pub add ${names.join(' ')}), "
+        'or switch ${buildSwitch.property} off.';
+  }
 
   // Auto-configuration modules of every dependency (direct or transitive,
   // [autoConfigurationModules]), with an expression for their `order` /
@@ -1907,11 +1972,20 @@ class SpringBuilder implements Builder {
     // Each module with the conditions it is in the build under: `null`
     // when it is left out, none when it is always in.
     final decided = <(TopLevelVariableElement, List<String>?)>[];
-    for (final module in await autoConfigurationModules(
+    final all = await autoConfigurationModules(
       buildStep,
       includeOwn: includeOwn,
-    )) {
-      final (:package, :variable, :annotation) = module;
+    );
+    // The modules switched on without the optional dependencies they use,
+    // all in one report.
+    final missing = [
+      for (final module in all) ?missingDependencyProblem(module, keys),
+    ];
+    if (missing.isNotEmpty) {
+      throw InvalidGenerationSourceError(missing.join('\n'));
+    }
+    for (final module in all) {
+      final (:package, :variable, :annotation, missing: _) = module;
       await _checkCompatibility(
         buildStep,
         package,
@@ -2352,14 +2426,26 @@ class SpringBuilder implements Builder {
 
   /// The packages the application of [buildStep]'s input depends on,
   /// directly or not: its own [directDependencies], then the `dependencies` of
-  /// each, read from their `pubspec.yaml`.
+  /// each, read from their `pubspec.yaml`, but those a package marks
+  /// optional (`spring: optional_dependencies:`, [optionalDependencies]).
   ///
   /// Auto-configurations are only taken from these packages. In a pub
   /// workspace the package config lists every member, so being in it does
   /// not make a package a dependency, and an app must not get the
-  /// auto-configurations of its siblings. Returns `null` (no filtering)
-  /// when a pubspec cannot be read.
-  static Future<Set<String>?> reachablePackages(BuildStep buildStep) async {
+  /// auto-configurations of its siblings. An optional dependency of a
+  /// starter is reached only when the application, or another package it
+  /// reaches that does not mark it optional, depends on it, as Maven's
+  /// `<optional>true</optional>`; the application's own optional
+  /// dependencies are its dependencies (a starter's examples and tests get
+  /// them). Returns `null` (no filtering) when a pubspec cannot be read.
+  static Future<Set<String>?> reachablePackages(BuildStep buildStep) async =>
+      (await _dependencyGraph(buildStep))?.reachable;
+
+  // What [reachablePackages] reads: the packages reached, and the optional
+  // dependencies of each one reached that marks some; `null` when a
+  // pubspec cannot be read.
+  static Future<({Set<String> reachable, Map<String, Set<String>> optional})?>
+  _dependencyGraph(BuildStep buildStep) async {
     final direct = await directDependencies(buildStep);
     if (direct == null) {
       return null;
@@ -2369,6 +2455,7 @@ class SpringBuilder implements Builder {
       for (final package in config.packages) package.name: package,
     };
     final reachable = <String>{};
+    final optional = <String, Set<String>>{};
     final pending = [...direct];
     while (pending.isNotEmpty) {
       final name = pending.removeLast();
@@ -2377,30 +2464,34 @@ class SpringBuilder implements Builder {
       }
       final package = byName[name];
       if (package != null) {
-        final dependencies = await _pubspecDependencies(
+        final pubspec = await _pubspecDependencies(
           buildStep,
           package.name,
           package.root,
         );
-        if (dependencies == null) {
+        if (pubspec == null) {
           // Unknown: better every package of the config than a missing
           // auto-configuration.
           return null;
         }
-        pending.addAll(dependencies);
+        if (pubspec.optional.isNotEmpty) {
+          optional[name] = pubspec.optional;
+        }
+        pending.addAll([
+          for (final dependency in pubspec.dependencies)
+            if (!pubspec.optional.contains(dependency)) dependency,
+        ]);
       }
     }
-    return reachable;
+    return (reachable: reachable, optional: optional);
   }
 
-  // The `dependencies` of package [name] (at [root]): its pubspec.yaml read
-  // through the build, else from disk where the package config says it is;
-  // `null` when neither works (the caller then filters nothing).
-  static Future<List<String>?> _pubspecDependencies(
-    BuildStep buildStep,
-    String name,
-    Uri root,
-  ) async {
+  // The `dependencies` of package [name] (at [root]) and those of them it
+  // marks optional: its pubspec.yaml read through the build, else from disk
+  // where the package config says it is; `null` when neither works (the
+  // caller then filters nothing).
+  static Future<({List<String> dependencies, Set<String> optional})?>
+  _pubspecDependencies(BuildStep buildStep, String name, Uri root) async {
     String? text;
     final id = AssetId(name, 'pubspec.yaml');
     try {
@@ -2428,10 +2519,13 @@ class SpringBuilder implements Builder {
     try {
       final yaml = loadYaml(text);
       final dependencies = yaml is Map ? yaml['dependencies'] : null;
-      if (dependencies is Map) {
-        return [for (final name in dependencies.keys) '$name'];
-      }
-      return const [];
+      return (
+        dependencies: [
+          if (dependencies is Map)
+            for (final name in dependencies.keys) '$name',
+        ],
+        optional: optionalDependencies(yaml),
+      );
     } on YamlException {
       return null;
     }

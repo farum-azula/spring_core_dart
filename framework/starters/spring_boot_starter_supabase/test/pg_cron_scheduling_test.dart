@@ -43,6 +43,7 @@ BeanDefinition<Jobs> _jobs(Jobs jobs, List<Scheduled> scheduled) =>
 // the generator orders them (pg_cron's before the scheduler's, whose
 // taskScheduler then backs off).
 ApplicationContextRunner _runner() => const ApplicationContextRunner()
+    .withAutoConfiguration(springBootAutoConfiguration)
     .withAutoConfiguration(
       springBootStarterSupabaseSchedulingAutoConfiguration,
       const AutoConfigurationModule(

@@ -310,8 +310,8 @@ void main() {
 
   group('the build switch', () {
     test('the module is in the build only when '
-        'spring.task.scheduling.lock.registry names supabase, with the locks '
-        'on', () {
+        'spring.task.scheduling.lock.registry names supabase, without a '
+        'profile or in one, with the locks on', () {
       final annotation = moduleAnnotation(
         'springBootStarterSupabaseLockRegistryAutoConfiguration',
       );
@@ -327,6 +327,7 @@ void main() {
             "AutoConfigurationBuild( 'spring.task.scheduling.lock.enabled', "
             'whenMissing: BuildInclusion.never',
           ),
+          contains('anyProfile: true'),
         ),
       );
     });

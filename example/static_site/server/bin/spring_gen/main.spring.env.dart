@@ -642,6 +642,18 @@ const Map<String, String> _$dartDefines = {
     'SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY': String.fromEnvironment(
       'SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY',
     ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_ENABLED'))
+    'SPRING_TASK_SCHEDULING_LOCK_ENABLED': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_MAXHOLD'))
+    'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_REGISTRY'))
+    'SPRING_TASK_SCHEDULING_LOCK_REGISTRY': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_REGISTRY',
+    ),
   if (bool.hasEnvironment('SPRING_TEST_WEBENVIRONMENT'))
     'SPRING_TEST_WEBENVIRONMENT': String.fromEnvironment(
       'SPRING_TEST_WEBENVIRONMENT',
@@ -1460,6 +1472,18 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.task.execution.isolates.queue-capacity'))
     'spring.task.execution.isolates.queue-capacity': String.fromEnvironment(
       'spring.task.execution.isolates.queue-capacity',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.enabled'))
+    'spring.task.scheduling.lock.enabled': String.fromEnvironment(
+      'spring.task.scheduling.lock.enabled',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.max-hold'))
+    'spring.task.scheduling.lock.max-hold': String.fromEnvironment(
+      'spring.task.scheduling.lock.max-hold',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.registry'))
+    'spring.task.scheduling.lock.registry': String.fromEnvironment(
+      'spring.task.scheduling.lock.registry',
     ),
   if (bool.hasEnvironment('spring.test.web-environment'))
     'spring.test.web-environment': String.fromEnvironment(

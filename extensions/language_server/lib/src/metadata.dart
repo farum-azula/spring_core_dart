@@ -714,7 +714,10 @@ final class MetadataView {
 /// For a file, the package is the nearest directory with a `pubspec.yaml`;
 /// `.dart_tool/package_config.json` (searched upwards, as the pub workspace
 /// keeps it at the top) says where each package lives; the pubspecs give
-/// the dependencies, followed to the end. Every package's
+/// the dependencies, followed to the end, but those a dependency marks
+/// optional (`spring: optional_dependencies:`), which the generator does
+/// not follow either: such a package is the application's only when it,
+/// or another dependency, depends on it without the mark. Every package's
 /// `lib/spring_gen/spring_metadata.json` is read when its modification time
 /// changes, so a new build shows without restarting the server.
 final class MetadataStore {
@@ -837,10 +840,19 @@ final class MetadataStore {
       if (yaml is YamlMap) {
         Set<String> names(Object? map) =>
             map is YamlMap ? {for (final key in map.keys) '$key'} : <String>{};
+        final spring = yaml['spring'];
+        final optional = spring is YamlMap
+            ? spring['optional_dependencies']
+            : null;
         pubspec = _Pubspec(
           yaml['name'] as String?,
           names(yaml['dependencies']),
           names(yaml['dev_dependencies']),
+          optional: {
+            if (optional is YamlList)
+              for (final name in optional)
+                if (name is String) name,
+          },
         );
       }
     } on Object {
@@ -880,7 +892,8 @@ final class MetadataStore {
         continue;
       }
       roots[name] = root;
-      pending.addAll(_pubspec(root).dependencies);
+      final pubspec = _pubspec(root);
+      pending.addAll(pubspec.dependencies.difference(pubspec.optional));
     }
     if (own.name != null) {
       roots[own.name!] = packageRoot;
@@ -918,10 +931,19 @@ final class MetadataStore {
 }
 
 final class _Pubspec {
-  const _Pubspec(this.name, this.dependencies, this.devDependencies);
+  const _Pubspec(
+    this.name,
+    this.dependencies,
+    this.devDependencies, {
+    this.optional = const {},
+  });
   final String? name;
   final Set<String> dependencies;
   final Set<String> devDependencies;
+
+  /// The dependencies it marks optional (`spring: optional_dependencies:`):
+  /// not followed into an application that depends on this package.
+  final Set<String> optional;
 }
 
 final class _Config {
