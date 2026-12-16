@@ -10,6 +10,7 @@ import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/builder/closest_name.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_beans.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapped_types.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapper_scope.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapping_annotations.dart';
@@ -40,6 +41,14 @@ final class MapperScanner {
       return true;
     }
     final model = MapperModel(element, '_\$${element.name}Impl');
+    // Its methods are `ValueConverter` beans, unless it says otherwise:
+    // the context then has a `conversionService` expressions may name.
+    final converters = ConstantReader(
+      mapperChecker.firstAnnotationOf(element),
+    ).peek('converters');
+    if (converters == null || converters.isNull || converters.boolValue) {
+      scan.module.valueConverters = true;
+    }
     scan.collectErrors(() => _superConstructor(model));
     _model.mappers.add(model);
     scan.addGeneratedBean(element, MapperCreation(model));
@@ -102,16 +111,21 @@ final class MapperScanner {
   }
 
   /// Plans the methods of the module's mappers, once every library is
-  /// scanned.
-  void planModule() {
+  /// scanned; their expressions may name the module's beans and
+  /// [otherBeans] (the context's own, those of the starters).
+  void planModule([Map<String, SpelBean> otherBeans = const {}]) {
     final beans = {for (final bean in scan.module.beans) bean.name: bean};
     for (final model in _model.mappers) {
-      scan.collectErrors(() => _planMapper(model, beans));
+      scan.collectErrors(() => _planMapper(model, beans, otherBeans));
     }
     scan.collectErrors(_checkCycles);
   }
 
-  void _planMapper(MapperModel model, Map<String, BeanModel> beans) {
+  void _planMapper(
+    MapperModel model,
+    Map<String, BeanModel> beans,
+    Map<String, SpelBean> otherBeans,
+  ) {
     final element = model.element;
     final annotation = mapperChecker.firstAnnotationOf(element)!;
     var options = MapperOptions.defaults;
@@ -137,6 +151,7 @@ final class MapperScanner {
       model: model,
       options: options,
       beans: beans,
+      otherBeans: otherBeans,
     );
     _readMethods(scope);
     final abstract = _abstractMethods(element);

@@ -32,6 +32,7 @@ import 'package:spring_core_dart_generator/src/core/builder/generated_path.dart'
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/json_schemas/json_schema_module_parts.dart';
+import 'package:spring_core_dart_generator/src/core/introspection/valid_when_conditions.dart';
 import 'package:spring_core_dart_generator/src/core/properties/dart_define_keys.dart';
 import 'package:spring_core_dart_generator/src/core/spel/annotated_method_expressions.dart';
 import 'package:spring_core_dart_generator/src/core/spel/member_expressions.dart';
@@ -629,6 +630,8 @@ class SpringBuilder implements Builder {
     // then of the annotated methods the starters call.
     await compileMemberExpressions(build);
     await compileAnnotatedMethodExpressions(build, started);
+    // The conditions of the described classes' @ValidWhen.
+    await compileValidWhenConditions(build);
     for (final generation in started) {
       await generation.checkModule(build);
     }

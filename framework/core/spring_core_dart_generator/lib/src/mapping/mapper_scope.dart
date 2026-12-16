@@ -13,6 +13,7 @@ import 'package:spring_core_dart/context.dart' show DecimalPattern;
 import 'package:spring_core_dart/mapping.dart' show MappingDateFormat;
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_beans.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapped_types.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapping_annotations.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapping_model.dart';
@@ -21,12 +22,14 @@ import 'package:spring_core_dart_generator/src/mapping/value_conversions.dart';
 /// The scan of one `@Mapper` class.
 final class MapperScope {
   /// The scan of [model]'s class with [options], in [scan]; [beans] are the
-  /// module's beans by name, which expressions may name.
+  /// module's beans by name, which expressions may name, and [otherBeans]
+  /// those of the context and of the starters they may name too.
   MapperScope({
     required this.scan,
     required this.model,
     required this.options,
     required this.beans,
+    this.otherBeans = const {},
   });
 
   /// The module's scan.
@@ -40,6 +43,10 @@ final class MapperScope {
 
   /// The module's beans by name.
   final Map<String, BeanModel> beans;
+
+  /// The beans of the context and of the starters by name (`environment`,
+  /// `jacksonJsonMapper`), which the module's beans hide.
+  final Map<String, SpelBean> otherBeans;
 
   /// The mapper class.
   ClassElement get element => model.element;
@@ -71,6 +78,7 @@ final class MapperScope {
   final _patterns = <(String, String), String>{};
   final _uses = <InterfaceType, String>{};
   final _beans = <String, String>{};
+  final _providers = <String, String>{};
   final _placeholders = <String, String>{};
 
   /// The mapper's name, for messages.
@@ -153,6 +161,28 @@ final class MapperScope {
               qualifier: beanName,
             ),
             type,
+          ),
+        );
+        return name;
+      });
+
+  /// The field of an `ObjectProvider` of the bean [beanName] of [type],
+  /// which an expression names and an auto-configuration registers only
+  /// under a condition: looked up at the call.
+  String providerField(String beanName, InterfaceType type) =>
+      _providers.putIfAbsent(beanName, () {
+        final name = _fieldNames.take('_${_identifier(beanName)}');
+        model.dependencies.add(
+          MapperDependency(
+            name,
+            InjectionPoint(
+              kind: PointKind.provider,
+              type: type,
+              optional: false,
+              qualifier: beanName,
+            ),
+            type,
+            provider: true,
           ),
         );
         return name;

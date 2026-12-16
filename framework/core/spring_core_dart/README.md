@@ -1632,6 +1632,19 @@ applies. `spring.expression.compiler.mode: off` in the application's
 configuration (Spring's key; `mixed` is the default) makes the build write
 no compiled form at all, and keeps its checks.
 
+An expression names a bean by its name (`@jacksonJsonMapper`), as in
+Spring: the beans of the application's modules, `environment`,
+`conversionService` when the application has converters (`@Mapper`), and
+the beans the starters it depends on register, read from their metadata
+with their own types, so `@jacksonJsonMapper.writeValueAsString(#id)` is
+compiled to a call on an `ObjectMapper`. A starter's bean registered under
+a condition (`@ConditionalOnMissingBean`, `@ConditionalOnProperty`) is
+looked up at the call: when the condition did not hold, a mapper's or a
+`@ValidWhen`'s call fails with `NoSuchBeanDefinitionException` naming the
+bean and the condition, and an advice interprets the text, whose error
+names the bean. An unknown name in a mapper's expression or a
+`@ValidWhen` is a build error that suggests the closest name.
+
 A package declares the fields of its annotations that hold SpEL with
 `@SpelAttribute`, saying what the expressions see (the root object, the
 variables such as `#result`); the build then lists the compiled functions
@@ -2021,6 +2034,62 @@ At runtime the same mistake throws `UnexpectedTypeException` or
 **Immutable classes** (final fields, no setters) cannot be bound onto.
 Create them through their constructor with `DataBinder.construct`
 (Spring 6.1's constructor binding).
+
+**A validator as a function:** `Validator.forInstanceOf<T>((target,
+errors) {...})` checks an instance of `T` or of a subtype,
+`Validator.forType<T>(...)` only an object of exactly `T`, as Spring 6.1's
+factories of the same names.
+
+#### Rules across fields: `@ValidWhen`
+
+A rule over several fields of one object (a meeting ends after it starts)
+is a function of the object, in code, or one line of SpEL on the class:
+
+```dart
+// In code: a validator of Meeting, written as a function.
+final meetings = Validator.forInstanceOf<Meeting>((meeting, errors) {
+  final startsAt = meeting.startsAt;
+  final endsAt = meeting.endsAt;
+  if (startsAt != null && endsAt != null && !endsAt.isAfter(startsAt)) {
+    errors.rejectValue('endsAt', 'beforeStart');
+  }
+});
+
+// As an annotation: the build compiles the expression to Dart.
+@Introspected()
+@ValidWhen(
+  '#this.endsAt > #this.startsAt',
+  field: 'endsAt',
+  code: 'beforeStart',
+  message: 'must end after it starts',
+)
+@ValidWhen('@rooms.isOpen(#this.room)', field: 'room', groups: [OnBooking])
+class Meeting {
+  DateTime? startsAt;
+  DateTime? endsAt;
+  String room = '';
+}
+
+@Component()
+class Rooms {
+  bool isOpen(String room) => room != 'closed';
+}
+
+abstract final class OnBooking {}
+```
+
+`#this` is the object; `@name` is a bean, of the application or of a
+starter. The build checks the expression with the class's types (an
+unknown field or bean, with the closest name, or an expression that gives
+no `bool`, is a build error) and writes a Dart function into the class's
+description: nothing is interpreted while validating. A comparison with a
+`null` operand passes, as `@Min` passes `null`: add `@NotNull()` where a
+value is required. The rule never throws by itself: with `field:` the
+violation is that field's (`propertyPath` `endsAt`, a field error of a
+binding result, the field of a web 400), without it the object's. It
+works wherever the validator does: `DataBinder`, `@Valid` request bodies,
+method validation. Spring has no such constraint; Hibernate Validator's
+`@ScriptAssert` is the closest.
 
 #### Method validation
 
@@ -2416,6 +2485,11 @@ class Notes {
   NoteView converted(Note note) => conversions.convert<NoteView>(note);
 }
 ```
+
+An expression calls the mapper's own methods by their bare names and the
+beans of the context by `@name`, a starter's too
+(`@environment.getProperty('notes.region')`): the build injects the bean
+into the implementation with its type.
 
 The build fails, all problems in one report, for a property that does not
 exist (naming the closest one), a value with no conversion, two methods

@@ -139,7 +139,9 @@ final class MapperEmitter {
               (f) => f
                 ..modifier = FieldModifier.final$
                 ..name = dependency.name
-                ..type = emission.anyType(dependency.type, element),
+                ..type = dependency.provider
+                    ? _provider(emission.anyType(dependency.type, element))
+                    : emission.anyType(dependency.type, element),
             ),
           for (final field in mapper.fields)
             Field(
@@ -154,6 +156,17 @@ final class MapperEmitter {
         ..methods.addAll([
           for (final plan in mapper.methods) _method(mapper, plan),
         ]),
+    );
+  }
+
+  // `ObjectProvider<type>`.
+  Reference _provider(Reference type) {
+    final provider = emission.spring('ObjectProvider');
+    return TypeReference(
+      (t) => t
+        ..symbol = provider.symbol
+        ..url = provider.url
+        ..types.add(type),
     );
   }
 

@@ -1200,9 +1200,14 @@
         "springBootAutoConfiguration"
       ],
       "source": "package:spring_boot_dart/src/autoconfigure/validation_auto_configuration.dart",
-      "line": 31,
+      "line": 33,
       "injects": [],
       "members": [
+        {
+          "name": "beanFactory",
+          "kind": "field",
+          "type": "BeanFactory?"
+        },
         {
           "name": "clockProvider",
           "kind": "field",
@@ -2453,7 +2458,7 @@
         "springBootAutoConfiguration"
       ],
       "source": "package:spring_boot_dart/src/autoconfigure/validation_auto_configuration.dart",
-      "line": 42,
+      "line": 47,
       "injects": [],
       "members": [
         {

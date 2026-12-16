@@ -4,9 +4,11 @@
 //
 // An expression sees the method's parameters as `#name`, the mapper as
 // `#root` (so a bare `name` or `method()` is the mapper's), the beans of
-// the module as `@name` (each injected into a field of the generated
-// class) and property placeholders `${key:default}`, resolved once when
-// the mapper is made (each a field too):
+// the module, of the context (`environment`) and of the starters as
+// `@name` (each injected into a field of the generated class; one a
+// starter registers only under a condition as an `ObjectProvider`, asked
+// at the call) and property placeholders `${key:default}`, resolved once
+// when the mapper is made (each a field too):
 //
 // ```dart
 // @PropertyMapping(target: 'placedAt', expression: '@clock.now()')
@@ -15,6 +17,7 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:code_builder/code_builder.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_beans.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_declarations.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapped_types.dart';
@@ -84,6 +87,7 @@ MappingExpression compileMappingExpression(
   final beanNames = [
     for (final MapEntry(:key, :value) in scope.beans.entries)
       if (!value.type.element.isPrivate) key,
+    ...scope.otherBeans.keys,
   ];
   final result = compileSpel(
     source,
@@ -92,11 +96,25 @@ MappingExpression compileMappingExpression(
       variables: variables,
       root: SpelBinding(scope.type, refer('this')),
       beans: (name) {
-        final bean = scope.beans[name];
-        if (bean == null || bean.type.element.isPrivate) {
-          return null;
+        if (scope.beans[name] case final bean?) {
+          return bean.type.element.isPrivate
+              ? null
+              : SpelBinding(
+                  bean.type,
+                  refer(scope.beanField(name, bean.type)),
+                );
         }
-        return SpelBinding(bean.type, refer(scope.beanField(name, bean.type)));
+        return switch (scope.otherBeans[name]) {
+          null => null,
+          SpelBean(:final type, condition: null) => SpelBinding(
+            type,
+            refer(scope.beanField(name, type)),
+          ),
+          SpelBean(:final type, :final String condition) => SpelBinding(
+            type,
+            _provided(scope, name, type, condition),
+          ),
+        };
       },
       beanNames: beanNames,
       memberPolicy: spelMemberPolicies(library),
@@ -117,11 +135,38 @@ MappingExpression compileMappingExpression(
       );
       throw MappingProblem(
         '$where: ${problems.join('; ')}.'
-        '${unknownBean ? ' An expression names the beans of this module; '
-                  "inject another into the mapper's constructor and call it "
-                  'by its field name.' : ''}',
+        '${unknownBean ? ' An expression names the beans of this module, '
+                  "the context's and those of the starters; inject another "
+                  "into the mapper's constructor and call it by its field "
+                  'name.' : ''}',
       );
   }
+}
+
+// The bean [name] of [type] through the provider field of the mapper, at
+// the call: an auto-configuration registers it only under [condition], so
+// when it is absent the call fails naming both.
+// `(_x.getIfAvailable() ??
+//     (throw NoSuchBeanDefinitionException.conditional(...)))`
+Expression _provided(
+  MapperScope scope,
+  String name,
+  InterfaceType type,
+  String condition,
+) {
+  final absent =
+      refer(
+        'NoSuchBeanDefinitionException',
+        'package:spring_core_dart/spring_core_dart.dart',
+      ).newInstanceNamed('conditional', [
+        literalString(name, raw: true),
+        literalString(condition, raw: true),
+      ]);
+  return refer(scope.providerField(name, type))
+      .property('getIfAvailable')
+      .call([])
+      .ifNullThen(absent.thrown.parenthesized)
+      .parenthesized;
 }
 
 // Whether [offset] of [text] is inside a SpEL text literal ('...' or

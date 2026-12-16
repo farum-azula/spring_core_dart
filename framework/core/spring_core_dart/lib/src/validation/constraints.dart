@@ -1,3 +1,4 @@
+import 'package:spring_core_dart/src/beans/bean_factory.dart';
 import 'package:spring_core_dart/src/core/retry/retry_policy.dart';
 import 'package:spring_core_dart/src/validation/message_escapes.dart';
 
@@ -286,10 +287,18 @@ final class ConstraintValidatorContext {
   ConstraintValidatorContext({
     required this.defaultConstraintMessageTemplate,
     this.clockProvider = const DefaultClockProvider(),
+    this.beanFactory,
   });
 
   /// The validator's clock; date constraints read "now" from it.
   final ClockProvider clockProvider;
+
+  /// Where a constraint finds the application's beans: the validator's
+  /// (`BeanValidator.beanFactory`, the context's for Boot's
+  /// `defaultValidator`); `null` without one. `@ValidWhen` reads the beans
+  /// its expression names here, as Spring's `SpringConstraintValidatorFactory`
+  /// lets a constraint's validator have beans injected.
+  final BeanFactory? beanFactory;
 
   /// The constraint's message before interpolation: its `message`, else
   /// its default. Pass it to [buildConstraintViolationWithTemplate] to move

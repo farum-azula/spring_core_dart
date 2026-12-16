@@ -458,7 +458,10 @@ final class IntrospectionEmitter {
       if (model.annotations.isNotEmpty)
         'annotations': literalConstList([
           for (final annotation in model.annotations)
-            _writer.constant(annotation, element),
+            switch (model.annotationWriters[annotation]) {
+              final write? => write(_writer),
+              null => _writer.constant(annotation, element),
+            },
         ]),
       'library': literalString('${element.library!.uri}', raw: true),
       if (!(reads && writes && calls))

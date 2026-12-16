@@ -11,7 +11,9 @@ const _source = 'package:spring_boot_dart#ValidationAutoConfiguration';
 ///
 /// - `defaultValidator`, a [BeanValidator] that checks constraint
 ///   annotations such as `@NotBlank()`, using the context's
-///   [Introspector]. Inject `Validator` to validate objects by hand.
+///   [Introspector] and bean factory (where a `@ValidWhen` expression
+///   finds the beans it names). Inject `Validator` to validate objects by
+///   hand.
 ///   It is left out when the application declares its own [BeanValidator];
 ///   a bean that only implements the plain `Validator` interface does not
 ///   replace it (as in Spring Boot, where only a
@@ -37,7 +39,10 @@ final validationAutoConfiguration = <BeanDefinition<Object>>[
     // Method-level conditions (Boot's @Bean @ConditionalOnMissingBean),
     // so not a ConditionGroup shared by both beans.
     conditions: const [ConditionalOnMissingBean(BeanValidator)],
-    create: (r) => BeanValidator(introspector: r.dependency<Introspector>()),
+    create: (r) => BeanValidator(
+      introspector: r.dependency<Introspector>(),
+      beanFactory: r.dependency<BeanFactory>(),
+    ),
   ),
   BeanDefinition<MethodValidationPostProcessor>(
     name: 'methodValidationPostProcessor',
@@ -53,7 +58,10 @@ final validationAutoConfiguration = <BeanDefinition<Object>>[
     conditions: const [ConditionalOnMissingBean(MethodValidationPostProcessor)],
     create: (r) => MethodValidationPostProcessor(
       r.provider<BeanValidator>(name: 'validator').getIfUnique() ??
-          BeanValidator(introspector: r.dependency<Introspector>()),
+          BeanValidator(
+            introspector: r.dependency<Introspector>(),
+            beanFactory: r.dependency<BeanFactory>(),
+          ),
       [_isConfigurationProperties],
     ),
   ),

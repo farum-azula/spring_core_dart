@@ -201,6 +201,7 @@ final class SpelScope {
     this.addedMember,
     this.untypedProperty,
     this.keptRootNames = const {},
+    this.comparedOperand,
   });
 
   /// The library the generated code lives in: it decides which members are
@@ -287,6 +288,14 @@ final class SpelScope {
   /// an extension, as the run time applies the extensions with them as
   /// `rootNames`.
   final Set<String> keptRootNames;
+
+  /// The code of an operand of `<`, `<=`, `>` or `>=` whose type may be
+  /// null: [Expression] reads it, the code gives it without null (the
+  /// operand is then compared as a value of its non-null type). Without
+  /// it, a null operand is compared as the interpreter compares it (null
+  /// is the smallest value). `@ValidWhen` passes the rule for a null
+  /// operand: `ValidWhen.operand(code)`.
+  final Expression Function(Expression operand)? comparedOperand;
 }
 
 /// The members a class lets expressions use: [compiled] through the class,
@@ -1674,7 +1683,13 @@ final class _Compiler {
         : _Value(call, provider.boolType);
   }
 
-  _Value _relational(ast.BinaryKind kind, _Value left, _Value right) {
+  _Value _relational(
+    ast.BinaryKind kind,
+    _Value leftOperand,
+    _Value rightOperand,
+  ) {
+    final left = _compared(leftOperand);
+    final right = _compared(rightOperand);
     final bothNumbers =
         _numeric(left.type) != null && _numeric(right.type) != null;
     final bothStrings = _isText(left.type) && _isText(right.type);
@@ -1696,6 +1711,19 @@ final class _Compiler {
       _ => order.greaterOrEqualTo(zero),
     };
     return _Value(code, provider.boolType, _pRelational);
+  }
+
+  // [operand] of a comparison as [SpelScope.comparedOperand] gives it when
+  // it may be null.
+  _Value _compared(_Value operand) {
+    final compared = scope.comparedOperand;
+    if (compared == null || !types.isNullable(operand.type)) {
+      return operand;
+    }
+    return _Value(
+      compared(operand.code),
+      types.promoteToNonNull(operand.type),
+    );
   }
 
   // `+`: numbers add, a text and anything else concatenate.

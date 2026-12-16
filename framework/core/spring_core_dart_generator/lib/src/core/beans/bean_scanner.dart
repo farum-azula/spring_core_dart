@@ -764,14 +764,21 @@ class BeanScanner {
   ///
   /// The builder also wraps its own checks in it (unique bean names, the
   /// packages' parts' checks of the module), so they are reported together
-  /// with the scan's errors.
+  /// with the scan's errors. A problem already reported at the same place
+  /// (two checks that read one declaration: a mapper's method as a
+  /// method of the bean's class and as a mapping) is reported once.
   void collectErrors(void Function() action) {
     try {
       action();
     } on InvalidGenerationSource catch (error) {
-      errors.add(error);
+      if (_reportedErrors.add(describeBuildError(error))) {
+        errors.add(error);
+      }
     }
   }
+
+  // The text and place of each problem in [errors].
+  final _reportedErrors = <String>{};
 
   /// Throws the collected [errors], once everything is scanned: the error
   /// itself when there is one, a [BuildErrors] listing them when there are

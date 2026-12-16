@@ -120,6 +120,34 @@ class NoSuchBeanDefinitionException extends BeansException {
         '${requiredBy == null ? '' : ", required by bean '$requiredBy'"}.',
       );
 
+  /// No bean named [beanName], which an auto-configuration registers only
+  /// under [condition] (as written, `@ConditionalOnProperty('logging
+  /// .enabled', matchIfMissing: true)`), and an expression the build
+  /// compiled names (`@logBuffer.capacity`): the condition does not hold
+  /// in this context.
+  ///
+  /// The code the build writes for such an expression throws it when the
+  /// bean is absent at the call; applications do not.
+  ///
+  /// ```dart
+  /// // logging.enabled=false, and a mapper's expression reads @logBuffer:
+  /// // No bean named 'logBuffer': an auto-configuration registers it only
+  /// // @ConditionalOnProperty('logging.enabled', matchIfMissing: true), and
+  /// // that does not hold in this context. ...
+  /// ```
+  NoSuchBeanDefinitionException.conditional(
+    String this.beanName,
+    String condition,
+  ) : type = null,
+      qualifier = null,
+      requiredBy = null,
+      super(
+        "No bean named '$beanName': an auto-configuration registers it only "
+        '$condition, and that does not hold in this context. An expression '
+        'the build compiled names it: meet the condition, declare a bean of '
+        'that name, or leave it out of the expression.',
+      );
+
   /// The requested type, or `null` for a lookup by name.
   final Type? type;
 

@@ -1697,6 +1697,7 @@ class ModuleEmitter {
         use,
         expression.place,
         beans: expression.beans,
+        otherBeans: expression.otherBeans,
         cast: (value, type) => value.asA(_anyType(type, element)),
         contributions: expression.contributions,
       ),

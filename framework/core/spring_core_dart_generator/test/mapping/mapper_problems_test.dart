@@ -629,6 +629,41 @@ class OrderView {
         ),
       );
     });
+
+    test('each method is reported once, however many checks find the '
+        'type', () async {
+      final build = await buildMappers(
+        '''
+import 'orders.dart';
+
+@Mapper()
+abstract class OrderMapper {
+  OrderView toView(Order order);
+  Order fromView(OrderView view);
+  OrderView merge(Order order, int extra);
+}
+''',
+        extra: {
+          'lib/src/orders.dart': '''
+class Order {
+  Order(this.id);
+  final int id;
+}
+
+class OrderView {
+  OrderView(this.id);
+  final int id;
+}
+''',
+        },
+      );
+      expect(build.succeeded, isFalse);
+      int count(String text) => text.allMatches(build.errors).length;
+      expect(count('Parameter order of method OrderMapper.toView has'), 1);
+      expect(count('Method OrderMapper.fromView returns the type Order'), 1);
+      expect(count('Parameter order of method OrderMapper.merge has'), 1);
+      expect(build.errors, startsWith('3 problems in this build:'));
+    });
   });
 
   problems(

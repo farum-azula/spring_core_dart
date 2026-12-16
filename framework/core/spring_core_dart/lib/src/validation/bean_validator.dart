@@ -1,4 +1,5 @@
 import 'package:spring_core_dart/src/aop/join_point.dart';
+import 'package:spring_core_dart/src/beans/bean_factory.dart';
 import 'package:spring_core_dart/src/beans/introspection.dart';
 import 'package:spring_core_dart/src/context/message/message_source.dart';
 import 'package:spring_core_dart/src/core/retry/retry_policy.dart';
@@ -254,6 +255,10 @@ class BeanValidator implements SmartValidator {
   /// to the date constraints, the system clock by default (Spring's
   /// `setClockProvider`).
   ///
+  /// [beanFactory] is where a constraint finds the application's beans
+  /// (the `@name` of a `@ValidWhen` expression); Boot's `defaultValidator`
+  /// gets the context's.
+  ///
   /// [groupSequences] defines group sequences (Jakarta's `@GroupSequence`
   /// on a group interface): validating with a key group checks the listed
   /// groups in order and stops at the first group with a violation, so the
@@ -270,6 +275,7 @@ class BeanValidator implements SmartValidator {
     Introspector? introspector,
     this.validationMessageSource,
     this.clockProvider = const DefaultClockProvider(),
+    this.beanFactory,
     Map<Type, List<Type>> groupSequences = const {},
   }) : introspector = introspector ?? Introspector.shared,
        groupSequences = Map.unmodifiable(groupSequences);
@@ -292,6 +298,10 @@ class BeanValidator implements SmartValidator {
   /// Gives "now" to `@Past`, `@FutureDate` and the other date constraints;
   /// replace it in tests to fix the date.
   final ClockProvider clockProvider;
+
+  /// Where the constraints find the application's beans
+  /// ([ConstraintValidatorContext.beanFactory]); `null` without them.
+  final BeanFactory? beanFactory;
 
   /// The group sequences: each key group stands for the listed groups,
   /// checked in order until one has a violation. Empty by default.
@@ -955,6 +965,7 @@ class BeanValidator implements SmartValidator {
     final context = ConstraintValidatorContext(
       defaultConstraintMessageTemplate: template,
       clockProvider: clockProvider,
+      beanFactory: beanFactory,
     );
     if (constraint.isValidWithContext(value, context)) {
       return;

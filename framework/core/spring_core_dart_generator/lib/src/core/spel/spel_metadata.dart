@@ -58,7 +58,7 @@ Future<List<InterfaceElement?>> packageBeanClasses(
       for (final bean in beans) {
         if (bean case {'types': final List<Object?> types}
             when types.contains(type)) {
-          found.add(await _beanClass(buildStep, package, bean));
+          found.add(await metadataBeanClass(buildStep, package, bean));
         }
       }
     }
@@ -66,11 +66,12 @@ Future<List<InterfaceElement?>> packageBeanClasses(
   return found;
 }
 
-// The class of a bean of the metadata of [package]: the one its `type`
-// names, declared in or imported by its `source` library (a `package:`
-// URI, or a path below [package] for a library outside `lib/`, as
-// `bin/main.dart` of an application).
-Future<InterfaceElement?> _beanClass(
+/// The class of a bean of the metadata of [package]: the one its `type`
+/// names, declared in or imported by its `source` library (a `package:`
+/// URI, or a path below [package] for a library outside `lib/`, as
+/// `bin/main.dart` of an application); `null` when the build cannot find
+/// it.
+Future<InterfaceElement?> metadataBeanClass(
   BuildStep buildStep,
   String package,
   Map<Object?, Object?> bean,

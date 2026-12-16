@@ -74,9 +74,14 @@ typedef BodyCode = List<Code> Function(MappingCode code);
 /// uses, a bean its expressions name, a property placeholder resolved when
 /// it is made.
 final class MapperDependency {
-  /// The private field [name] of [type], set from [point] by a positional
-  /// constructor parameter.
-  const MapperDependency(this.name, this.point, this.type);
+  /// The private field [name] of [type] (an `ObjectProvider` of it when
+  /// [provider]), set from [point] by a positional constructor parameter.
+  const MapperDependency(
+    this.name,
+    this.point,
+    this.type, {
+    this.provider = false,
+  });
 
   /// The field's name (`_customerMapper`).
   final String name;
@@ -84,8 +89,11 @@ final class MapperDependency {
   /// What the container injects.
   final InjectionPoint point;
 
-  /// The field's type.
+  /// The field's type, or the type its `ObjectProvider` provides.
   final DartType type;
+
+  /// Whether the field is an `ObjectProvider` of [type], asked at the call.
+  final bool provider;
 }
 
 /// A static field of the generated mapper set once: a compiled pattern, a

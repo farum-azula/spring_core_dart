@@ -94,6 +94,7 @@ final List<AnnotationPlacement> corePlacements = [
     ownerNoun: '@Aspect class',
     ownerFix: '@Aspect()',
   ),
+  const _ValidWhenPlacement(),
   const _ConstraintPlacement(),
   const _JsonMemberPlacement(),
   const _JsonClassPlacement(),
@@ -723,6 +724,40 @@ const TypeChecker _configurationPropertiesConst =
       inPackage: 'spring_core_dart',
     );
 const TypeChecker _configurationProperties = _configurationPropertiesConst;
+
+// `@ValidWhen`: a constraint of a class, whose expression sees the object
+// as `#this`, on a class the validator reads (`@Introspected`, or an
+// annotation that extends it such as `@ConfigurationProperties`).
+final class _ValidWhenPlacement extends AnnotationPlacement {
+  const _ValidWhenPlacement();
+
+  static final TypeChecker _validWhen = _spring('ValidWhen');
+
+  @override
+  bool covers(InterfaceType type) => _validWhen.isExactlyType(type);
+
+  @override
+  String? problem(AnnotationSite site) {
+    final what = '${site.name} on ${site.subject}';
+    if (site.kind != PlaceKind.classDeclaration) {
+      final owner = site.owner;
+      final onAField = site.kind == PlaceKind.field && owner is ClassElement
+          ? ' Put it on the class ${owner.displayName}, with field: '
+                "'${site.element.displayName}' to report the violation on "
+                'that field.'
+          : ' Put it on a class.';
+      return '$what: it is a constraint of a class, whose expression sees '
+          'the object as #this.$onAField';
+    }
+    final element = site.element;
+    if (element is ClassElement && !_introspected.hasAnnotationOf(element)) {
+      return '$what: the validator reads the constraints of a class from '
+          'its description, and ${element.displayName} has none. Add '
+          '@Introspected() to ${element.displayName}.';
+    }
+    return null;
+  }
+}
 
 // A constraint (`@NotBlank`) or `@Valid`: on a stored field of a class the
 // validator reads, on a parameter or the result of a method of a validated

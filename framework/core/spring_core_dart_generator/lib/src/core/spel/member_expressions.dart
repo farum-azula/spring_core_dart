@@ -25,6 +25,7 @@ import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart/expression.dart' as spel;
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_beans.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_compiler_mode.dart';
 import 'package:spring_core_dart_generator/src/core/spel/spel_declarations.dart';
@@ -80,6 +81,7 @@ final class MemberExpression {
     required this.compiled,
     required this.contributions,
     required this.beans,
+    this.otherBeans = const {},
   });
 
   /// Where the expression is and what its package declares of it.
@@ -96,19 +98,26 @@ final class MemberExpression {
 
   /// The application's beans by name, with their classes.
   final Map<String, InterfaceType> beans;
+
+  /// The beans of the context and of the starters by name.
+  final Map<String, SpelBean> otherBeans;
 }
 
 /// The scope of [use], an expression evaluated at [place], for the
 /// compiler: the arguments (`#name`, `#p0`, `#a0`), the variables and root
-/// values the package declares, the root object, the [beans], the member
-/// policies of the classes and what beans add at run time
-/// ([contributions]). [cast] writes a value read from the `SpelInput` as
-/// its type: the scan passes the value itself, the emitter a cast.
+/// values the package declares, the root object, the [beans] and
+/// [otherBeans] (the context's and the starters': one registered under a
+/// condition is asked for with it, `input.bean(name, condition: ...)`), the
+/// member policies of the classes and what beans add at run time
+/// ([contributions]). Another bean name is read without a type, at run
+/// time. [cast] writes a value read from the `SpelInput` as its type: the
+/// scan passes the value itself, the emitter a cast.
 SpelScope memberSpelScope(
   SpelExpressionUse use,
   SpelPlace place, {
   required Map<String, InterfaceType> beans,
   required Expression Function(Expression value, DartType type) cast,
+  Map<String, SpelBean> otherBeans = const {},
   SpelContributions? contributions,
 }) {
   final added = contributions ?? SpelContributions.none;
@@ -183,14 +192,29 @@ SpelScope memberSpelScope(
             name: SpelBinding(type, cast(valueRead(kind), type)),
     },
     beans: (name) {
-      final value = input
+      final byName = input
           .property('beans')
           .nullChecked
           .property('getBeanByName')
           .call([literalString(name, raw: true)]);
-      return read(value, beans[name]);
+      if (beans.containsKey(name)) {
+        return read(byName, beans[name]);
+      }
+      return switch (otherBeans[name]) {
+        SpelBean(:final type, :final String condition) => read(
+          input
+              .property('bean')
+              .call(
+                [literalString(name, raw: true)],
+                {'condition': literalString(condition, raw: true)},
+              ),
+          type,
+        ),
+        SpelBean(:final type) => read(byName, type),
+        null => read(byName, null),
+      };
     },
-    beanNames: beans.keys,
+    beanNames: [...beans.keys, ...otherBeans.keys],
     memberPolicy: spelMemberPolicies(core),
     open: added.undeclared,
     otherExtensions: added.undeclaredNames,
@@ -397,12 +421,16 @@ final class SpelExpressionCheck {
       roots: [?use.declaration.root],
     );
     _checkShadowing(build, use, contributions, _reported);
+    final others = _otherBeans ??= (await SpelBeans.of(
+      build,
+    )).forModule(build.module);
     final result = compileSpel(
       use.expression,
       memberSpelScope(
         use,
         place,
         beans: beans,
+        otherBeans: others,
         cast: (value, type) => value,
         contributions: contributions,
       ),
@@ -429,8 +457,12 @@ final class SpelExpressionCheck {
               spel.SpelParserConfiguration.defaultMaxOperations,
       contributions: contributions,
       beans: beans,
+      otherBeans: others,
     );
   }
+
+  // The beans of the context and of the starters, read at the first check.
+  Map<String, SpelBean>? _otherBeans;
 }
 
 // Each `@SpelContributes` of an extension class of the module that

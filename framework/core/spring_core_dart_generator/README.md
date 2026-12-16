@@ -1143,10 +1143,22 @@ Among the checks:
       compiler:
         mode: off
   ```
+- **Beans of the starters in SpEL.** An expression names a bean by name,
+  as in Spring (`@jacksonJsonMapper`): the module's, `environment`,
+  `conversionService` when the application has converters, and those the
+  dependencies' auto-configurations register, read from their
+  `spring_metadata.json` with their types. A bean registered under a
+  condition is looked up at the call, and an absent one fails naming the
+  bean and its condition; an unknown name in a mapper's expression or a
+  `@ValidWhen` fails the build with the closest name.
 - **Validation constraints** on a type they cannot check (`@Length` on an
   `int`, `@NotBlank` on a `List`), and invalid attributes
   (`@Length(min: -1)`, `min > max`, malformed `@DecimalMin` values and
-  regular expressions).
+  regular expressions). The expression of each `@ValidWhen` is compiled
+  into the class's description; one that gives no `bool`, names a field
+  or bean the class or the context does not have, or whose `field:` the
+  class lacks, a `@ValidWhen` on a class without `@Introspected()` and one
+  anywhere but on a class fail the build.
 - **JSON:** more than one `@JsonValue` in a class, or one on a member it
   cannot work on.
 - **Flutter assets:** a literal `@Value('asset:<key>')` whose asset does

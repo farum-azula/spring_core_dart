@@ -233,7 +233,7 @@ class ConfigurationPropertiesBinder extends BeanPostProcessor {
     final validators = [
       ?_configurationPropertiesValidator(),
       if (annotations.any((a) => a is Validated))
-        BeanValidator(introspector: introspector),
+        BeanValidator(introspector: introspector, beanFactory: beanFactory),
       if (bean case final Validator self) self,
     ].where((validator) => validator.supports(bean));
     if (validators.isEmpty) {

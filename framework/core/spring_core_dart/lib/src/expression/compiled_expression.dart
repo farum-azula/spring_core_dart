@@ -1,4 +1,5 @@
 import 'package:spring_core_dart/src/beans/bean_factory.dart';
+import 'package:spring_core_dart/src/beans/exceptions.dart';
 import 'package:spring_core_dart/src/core/env/property_resolver.dart';
 import 'package:spring_core_dart/src/expression/evaluation_context.dart';
 import 'package:spring_core_dart/src/expression/evaluation_context_extension.dart';
@@ -323,6 +324,34 @@ final class SpelInput {
           'accessors: left to the interpreter.',
         ));
     return read(target, name);
+  }
+
+  /// The bean named [name] of [beans], which a compiled expression names
+  /// (`@rooms`); [condition], when the bean is one an auto-configuration
+  /// registers only under a condition (as written,
+  /// `@ConditionalOnMissingBean(ObjectMapper)`).
+  ///
+  /// Throws a [StateError] naming the bean when there are no [beans] (what
+  /// evaluates the expression was given no bean factory), and a
+  /// `NoSuchBeanDefinitionException` naming the bean and its [condition]
+  /// when the bean is absent.
+  ///
+  /// ```dart
+  /// // '@rooms.isOpen(#this.room)', compiled:
+  /// (input.bean('rooms') as Rooms).isOpen((input.root! as Meeting).room);
+  /// ```
+  Object bean(String name, {String? condition}) {
+    final factory =
+        beans ??
+        (throw StateError(
+          "A compiled expression names the bean '$name', and what evaluates "
+          'it has no bean factory to find it in: give it one (a '
+          'BeanValidator its beanFactory, an advice the context).',
+        ));
+    if (condition != null && !factory.containsBean(name)) {
+      throw NoSuchBeanDefinitionException.conditional(name, condition);
+    }
+    return factory.getBeanByName(name);
   }
 
   /// The extension of [extensions] whose id is [id].

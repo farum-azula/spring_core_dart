@@ -6,6 +6,8 @@
 import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:code_builder/code_builder.dart' show Expression;
+import 'package:spring_core_dart_generator/src/core/builder/code_writer.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/object_methods/object_methods_model.dart';
 
 /// What a use of an introspected class asks of its description: which of
@@ -320,6 +322,13 @@ class IntrospectionModel {
 
   /// The user annotations of the class.
   final List<DartObject> annotations;
+
+  /// How the description writes some of [annotations] instead of as their
+  /// constant: with what the build compiled of them (a `@ValidWhen` with
+  /// its condition's function, `compiled: _$validWhen0`), through the
+  /// writer of the library the description goes into.
+  final annotationWriters =
+      Map<DartObject, Expression Function(CodeWriter writer)>.identity();
 
   /// Whether the class has a public unnamed constructor callable without
   /// arguments, so the introspection gets an `instantiate` closure.

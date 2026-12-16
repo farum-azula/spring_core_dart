@@ -2597,6 +2597,12 @@ class ModuleModel {
   /// `@args(...)` pointcuts: which classes carry an annotation.
   final classes = <ClassElement>[];
 
+  /// Whether the module makes `ValueConverter` beans besides those of
+  /// [beans] (the methods of its mappers): the context then registers a
+  /// `conversionService`, which the compiled expressions know by name. The
+  /// part that makes them sets it while it scans.
+  bool valueConverters = false;
+
   // The models of the packages' parts, by their type.
   final _packageModels = <Type, Object>{};
 

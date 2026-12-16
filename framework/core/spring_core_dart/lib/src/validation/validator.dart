@@ -52,6 +52,53 @@ import 'package:spring_core_dart/src/validation/errors.dart';
 /// }
 /// ```
 abstract interface class Validator {
+  /// A validator of the objects that are a [T] (a subtype too), which
+  /// checks each with [validate]: the validator of a few lines, without a
+  /// class of its own.
+  ///
+  /// ```dart
+  /// final signups = Validator.forInstanceOf<SignupForm>((form, errors) {
+  ///   if (form.password != form.confirmPassword) {
+  ///     errors.rejectValue('confirmPassword', 'mismatch');
+  ///   }
+  /// });
+  /// binder.validators.add(signups);
+  /// ```
+  ///
+  /// Spring (Java):
+  /// ```java
+  /// Validator signups = Validator.forInstanceOf(SignupForm.class,
+  ///     (form, errors) -> {
+  ///       if (!form.getPassword().equals(form.getConfirmPassword())) {
+  ///         errors.rejectValue("confirmPassword", "mismatch");
+  ///       }
+  ///     });
+  /// ```
+  static Validator forInstanceOf<T extends Object>(
+    void Function(T target, Errors errors) validate,
+  ) => _TypedValidator<T>(validate, exact: false);
+
+  /// A validator of the objects whose class is exactly [T] (not a
+  /// subtype), which checks each with [validate]: for a rule that a
+  /// subclass replaces with its own.
+  ///
+  /// ```dart
+  /// final shapes = Validator.forType<Shape>((shape, errors) {
+  ///   ValidationUtils.rejectIfEmpty(errors, 'name', 'required');
+  /// });
+  /// shapes.supports(Circle()); // false: a subclass
+  /// ```
+  ///
+  /// Spring (Java):
+  /// ```java
+  /// Validator shapes = Validator.forType(Shape.class,
+  ///     (shape, errors) -> ValidationUtils.rejectIfEmpty(errors, "name",
+  ///         "required"));
+  /// ```
+  static Validator forType<T extends Object>(
+    void Function(T target, Errors errors) validate,
+  ) => _TypedValidator<T>(validate, exact: true);
+
   /// Whether this validator knows how to check [target]; usually a type
   /// test such as `target is SignupForm`.
   ///
@@ -65,6 +112,23 @@ abstract interface class Validator {
   /// object. Records nothing when [target] is valid; does not throw for
   /// invalid data.
   void validate(Object target, Errors errors);
+}
+
+// The validator of Validator.forInstanceOf and Validator.forType (Spring's
+// TypedValidator): an instance of T, or one whose class is exactly T.
+final class _TypedValidator<T extends Object> implements Validator {
+  _TypedValidator(this._validate, {required this.exact});
+
+  final void Function(T target, Errors errors) _validate;
+
+  // Whether only an object of exactly T is supported.
+  final bool exact;
+
+  @override
+  bool supports(Object target) => exact ? target.runtimeType == T : target is T;
+
+  @override
+  void validate(Object target, Errors errors) => _validate(target as T, errors);
 }
 
 /// A [Validator] that can check only the constraints of some validation

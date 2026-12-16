@@ -6,6 +6,7 @@ import 'package:code_builder/code_builder.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
+import 'package:spring_core_dart_generator/src/core/spel/spel_beans.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapper_emitter.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapper_scanner.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapping_model.dart';
@@ -73,8 +74,14 @@ final class MappingGeneration extends PackageGeneration {
       MapperScanner(scan).claim(element);
 
   @override
-  Future<void> scanModule(ModuleBuild build) async =>
-      MapperScanner(build).planModule();
+  Future<void> scanModule(ModuleBuild build) async {
+    final model = MappingModuleModel.of(build.module);
+    if (model.mappers.isEmpty) {
+      return;
+    }
+    final beans = await SpelBeans.of(build);
+    MapperScanner(build).planModule(beans.forModule(build.module));
+  }
 
   @override
   Iterable<Spec> classes(ModuleEmission emission) =>
