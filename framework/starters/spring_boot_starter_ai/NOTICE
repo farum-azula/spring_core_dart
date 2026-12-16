@@ -8,6 +8,20 @@ encodings (lib/src/tokenizer/data/), from tiktoken
 (https://github.com/openai/tiktoken), under the MIT License:
 Copyright (c) 2022 OpenAI, Shantanu Jain.
 
+This product includes the vocabulary of BERT's uncased WordPiece
+encoding (lib/src/tokenizer/data/bert_base_uncased.dart), from
+google-research/bert (https://github.com/google-research/bert, the
+vocab.txt of bert-base-uncased), under the Apache License, Version 2.0:
+Copyright 2018 The Google AI Language Team Authors. The same file is the
+vocabulary of gte-small (https://huggingface.co/thenlper/gte-small and
+https://huggingface.co/Supabase/gte-small, MIT License).
+
+This product includes tables of character properties
+(lib/src/tokenizer/data/bert_characters.dart) derived from the Unicode
+Character Database 13.0.0 (https://www.unicode.org/Public/13.0.0/ucd/),
+under the Unicode License v3 (https://www.unicode.org/license.txt):
+Copyright (c) 1991-2020 Unicode, Inc.
+
 Its tests use the reference files of jtokkit
 (https://github.com/knuddelsgmbh/jtokkit, test/tokenizer/*.csv), under
 the MIT License: Copyright (c) 2023 Knuddels, Philip Mueller.

@@ -23,7 +23,8 @@ class ModelSelectionProperties {
   /// `mistral`, `deepseek`. Required for a chat model: none by default.
   List<String> chat = [];
 
-  /// The embedding model: `openai`, `ollama`, `mistral` (Google's is
+  /// The embedding model: `openai`, `ollama`, `mistral`, `supabase` (the
+  /// Supabase Edge Runtime's gte-small; Google's is
   /// `spring.ai.model.embedding.text`). Default: none.
   String? embedding;
 
@@ -63,7 +64,7 @@ class AudioModelSelectionProperties {
 @ConfigurationProperties('spring.ai.tokenizer')
 class TokenizerProperties {
   /// The encoding whose `Tokenizer` and `TokenCountEstimator` beans are
-  /// made: `cl100k_base` or `o200k_base` (a build switch: the other one's
-  /// data is not in the application). Default: none.
+  /// made: `cl100k_base`, `o200k_base` or `bert_base_uncased` (a build
+  /// switch: the others' data is not in the application). Default: none.
   String? encoding;
 }

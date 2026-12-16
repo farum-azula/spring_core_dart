@@ -2551,7 +2551,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 59,
+      "line": 60,
       "class": "AudioModelSelectionProperties"
     },
     {
@@ -2561,7 +2561,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 56,
+      "line": 57,
       "class": "AudioModelSelectionProperties"
     },
     {
@@ -2581,17 +2581,17 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 47,
+      "line": 48,
       "class": "ModelSelectionProperties"
     },
     {
       "name": "spring.ai.model.embedding",
       "type": "String?",
-      "description": "The embedding model: `openai`, `ollama`, `mistral` (Google's is `spring.ai.model.embedding.text`). Default: none.",
+      "description": "The embedding model: `openai`, `ollama`, `mistral`, `supabase` (the Supabase Edge Runtime's gte-small; Google's is `spring.ai.model.embedding.text`). Default: none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 28,
+      "line": 29,
       "class": "ModelSelectionProperties"
     },
     {
@@ -2611,7 +2611,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 31,
+      "line": 32,
       "class": "ModelSelectionProperties"
     },
     {
@@ -2621,7 +2621,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 37,
+      "line": 38,
       "class": "ModelSelectionProperties"
     },
     {
@@ -2631,7 +2631,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 42,
+      "line": 43,
       "class": "ModelSelectionProperties"
     },
     {
@@ -5215,6 +5215,36 @@
       "class": "SessionProperties"
     },
     {
+      "name": "spring.ai.supabase.embedding.mean-pool",
+      "type": "bool",
+      "description": "Whether a text's vector is the mean of its tokens' vectors (`mean_pool`); otherwise it is every token's vector, one after another. Default: `true`.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding_properties.dart",
+      "line": 28,
+      "class": "SupabaseEmbeddingProperties"
+    },
+    {
+      "name": "spring.ai.supabase.embedding.model",
+      "type": "String",
+      "description": "The model of `Supabase.ai.Session`: the Edge Runtime has `gte-small` (384 numbers a vector, 512 tokens a text). Default: `gte-small`.",
+      "default": "gte-small",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding_properties.dart",
+      "line": 23,
+      "class": "SupabaseEmbeddingProperties"
+    },
+    {
+      "name": "spring.ai.supabase.embedding.normalize",
+      "type": "bool",
+      "description": "Whether the vector is scaled to a length of 1 (`normalize`), so its dot product with another is their cosine similarity. Default: `true`.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding_properties.dart",
+      "line": 32,
+      "class": "SupabaseEmbeddingProperties"
+    },
+    {
       "name": "spring.ai.systemone.api-key",
       "type": "String?",
       "description": "The API key, sent as `Authorization: Bearer`. Default: none: on TypeSafe's server the application then fails at startup (`No System One API key configured. Set spring.ai.systemone.api-key.`), unless a `systemOneApiKey` bean gives the key; Laya and llmman may need none.",
@@ -5307,11 +5337,11 @@
     {
       "name": "spring.ai.tokenizer.encoding",
       "type": "String?",
-      "description": "The encoding whose `Tokenizer` and `TokenCountEstimator` beans are made: `cl100k_base` or `o200k_base` (a build switch: the other one's data is not in the application). Default: none.",
+      "description": "The encoding whose `Tokenizer` and `TokenCountEstimator` beans are made: `cl100k_base`, `o200k_base` or `bert_base_uncased` (a build switch: the others' data is not in the application). Default: none.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 68,
+      "line": 69,
       "class": "TokenizerProperties"
     },
     {
@@ -6331,6 +6361,42 @@
           "parameters": [
             "AiMeterRegistry meterRegistry"
           ]
+        }
+      ]
+    },
+    {
+      "name": "bertBaseUncasedTokenizerConfiguration",
+      "type": "BertBaseUncasedTokenizerConfiguration",
+      "types": [
+        "BertBaseUncasedTokenizerConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.ai.tokenizer.encoding', havingValue: 'bert_base_uncased')"
+      ],
+      "modules": [
+        "springBootStarterAiBertBaseUncasedTokenizerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/tokenizer/bert_base_uncased/bert_base_uncased_tokenizer_configuration.dart",
+      "line": 14,
+      "injects": [],
+      "members": [
+        {
+          "name": "tokenCountEstimator",
+          "kind": "method",
+          "type": "TokenCountEstimator",
+          "parameters": [
+            "Tokenizer tokenizer"
+          ]
+        },
+        {
+          "name": "tokenizer",
+          "kind": "method",
+          "type": "Tokenizer",
+          "parameters": []
         }
       ]
     },
@@ -10195,7 +10261,7 @@
         "springBootStarterAiMcpServerAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 784,
+      "line": 825,
       "injects": [],
       "members": [
         {
@@ -11173,7 +11239,7 @@
         "springBootStarterAiMcpServerBrowserAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 857,
+      "line": 898,
       "injects": [],
       "members": []
     },
@@ -17576,6 +17642,211 @@
       ]
     },
     {
+      "name": "supabaseEmbeddingConfiguration",
+      "type": "SupabaseEmbeddingConfiguration",
+      "types": [
+        "SupabaseEmbeddingConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.ai.model.embedding', havingValue: 'supabase')"
+      ],
+      "modules": [
+        "springBootStarterAiSupabaseEmbeddingAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding_configuration.dart",
+      "line": 21,
+      "injects": [],
+      "members": [
+        {
+          "name": "supabaseEmbeddingModel",
+          "kind": "method",
+          "type": "SupabaseEmbeddingModel",
+          "parameters": [
+            "SupabaseEmbeddingProperties properties",
+            "SupabaseAiSession? session",
+            "ObservationRegistry? observationRegistry",
+            "EmbeddingModelObservationConvention? observationConvention"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "supabaseEmbeddingModel",
+      "type": "SupabaseEmbeddingModel",
+      "types": [
+        "SupabaseEmbeddingModel",
+        "BatchingEmbeddingModel",
+        "EmbeddingModel"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.ai.model.embedding', havingValue: 'supabase')",
+        "@ConditionalOnMissingBean()"
+      ],
+      "requiredCloudPlatforms": [
+        "supabase"
+      ],
+      "modules": [
+        "springBootStarterAiSupabaseEmbeddingAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding_configuration.dart",
+      "line": 29,
+      "injects": [
+        {
+          "parameter": "properties",
+          "type": "SupabaseEmbeddingProperties",
+          "qualifier": null
+        },
+        {
+          "parameter": "session",
+          "type": "SupabaseAiSession",
+          "qualifier": null
+        },
+        {
+          "parameter": "observationRegistry",
+          "type": "ObservationRegistry",
+          "qualifier": null
+        },
+        {
+          "parameter": "observationConvention",
+          "type": "EmbeddingModelObservationConvention",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "call",
+          "kind": "method",
+          "type": "Future<EmbeddingResponse>",
+          "parameters": [
+            "EmbeddingRequest request"
+          ]
+        },
+        {
+          "name": "defaultOptions",
+          "kind": "field",
+          "type": "SupabaseEmbeddingOptions"
+        },
+        {
+          "name": "dimensions",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": []
+        },
+        {
+          "name": "embed",
+          "kind": "method",
+          "type": "Future<Float32List>",
+          "parameters": [
+            "String text"
+          ]
+        },
+        {
+          "name": "embedAll",
+          "kind": "method",
+          "type": "Future<List<Float32List>>",
+          "parameters": [
+            "List<String> texts"
+          ]
+        },
+        {
+          "name": "embedBatch",
+          "kind": "method",
+          "type": "Future<List<Float32List>>",
+          "parameters": [
+            "List<String> texts"
+          ]
+        },
+        {
+          "name": "embedDocument",
+          "kind": "method",
+          "type": "Future<Float32List>",
+          "parameters": [
+            "Document document"
+          ]
+        },
+        {
+          "name": "embedDocuments",
+          "kind": "method",
+          "type": "Future<List<Float32List>>",
+          "parameters": [
+            "List<Document> documents",
+            "{BatchingStrategy batchingStrategy}",
+            "{EmbeddingOptions? options}"
+          ]
+        },
+        {
+          "name": "embedForResponse",
+          "kind": "method",
+          "type": "Future<EmbeddingResponse>",
+          "parameters": [
+            "List<String> texts"
+          ]
+        },
+        {
+          "name": "embeddingContent",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "Document document"
+          ]
+        },
+        {
+          "name": "session",
+          "kind": "field",
+          "type": "SupabaseAiSession"
+        }
+      ]
+    },
+    {
+      "name": "supabaseEmbeddingProperties",
+      "type": "SupabaseEmbeddingProperties",
+      "types": [
+        "SupabaseEmbeddingProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiSupabaseEmbeddingAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding_properties.dart",
+      "line": 20,
+      "injects": [],
+      "members": [
+        {
+          "name": "meanPool",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "model",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "normalize",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "toOptions",
+          "kind": "method",
+          "type": "SupabaseEmbeddingOptions",
+          "parameters": []
+        }
+      ]
+    },
+    {
       "name": "systemOneAddresses",
       "type": "AllowedAddressesContributor",
       "types": [
@@ -18004,6 +18275,65 @@
       "qualifiers": [],
       "profiles": [],
       "conditions": [
+        "@ConditionalOnProperty('spring.ai.tokenizer.encoding', havingValue: 'bert_base_uncased')",
+        "@ConditionalOnMissingBean()"
+      ],
+      "modules": [
+        "springBootStarterAiBertBaseUncasedTokenizerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/tokenizer/bert_base_uncased/bert_base_uncased_tokenizer_configuration.dart",
+      "line": 23,
+      "injects": [
+        {
+          "parameter": "tokenizer",
+          "type": "Tokenizer",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "estimate",
+          "kind": "method",
+          "type": "int",
+          "parameters": [
+            "String? text"
+          ]
+        },
+        {
+          "name": "estimateMessage",
+          "kind": "method",
+          "type": "int",
+          "parameters": [
+            "Message message"
+          ]
+        },
+        {
+          "name": "estimateMessages",
+          "kind": "method",
+          "type": "int",
+          "parameters": [
+            "Iterable<Message> messages"
+          ]
+        },
+        {
+          "name": "tokenizer",
+          "kind": "field",
+          "type": "Tokenizer"
+        }
+      ]
+    },
+    {
+      "name": "tokenCountEstimator",
+      "type": "TokenizerTokenCountEstimator",
+      "types": [
+        "TokenizerTokenCountEstimator",
+        "TokenCountEstimator"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
         "@ConditionalOnProperty('spring.ai.tokenizer.encoding', havingValue: 'cl100k_base')",
         "@ConditionalOnMissingBean()"
       ],
@@ -18107,6 +18437,62 @@
           "name": "tokenizer",
           "kind": "field",
           "type": "Tokenizer"
+        }
+      ]
+    },
+    {
+      "name": "tokenizer",
+      "type": "TokenEncoding",
+      "types": [
+        "TokenEncoding",
+        "Tokenizer"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.ai.tokenizer.encoding', havingValue: 'bert_base_uncased')",
+        "@ConditionalOnMissingBean()"
+      ],
+      "modules": [
+        "springBootStarterAiBertBaseUncasedTokenizerAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/tokenizer/bert_base_uncased/bert_base_uncased_tokenizer_configuration.dart",
+      "line": 18,
+      "injects": [],
+      "members": [
+        {
+          "name": "decode",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "List<int> tokens"
+          ]
+        },
+        {
+          "name": "encode",
+          "kind": "method",
+          "type": "List<int>",
+          "parameters": [
+            "String text"
+          ]
+        },
+        {
+          "name": "name",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "special",
+          "kind": "field",
+          "type": "Map<String, int>"
+        },
+        {
+          "name": "toString",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
         }
       ]
     },
@@ -18237,7 +18623,7 @@
         "springBootStarterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/autoconfigure/model_selection_properties.dart",
-      "line": 64,
+      "line": 65,
       "injects": [],
       "members": [
         {
@@ -18818,7 +19204,7 @@
         "springBootStarterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 81,
+      "line": 83,
       "injects": [],
       "members": [
         {

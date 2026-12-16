@@ -1377,6 +1377,18 @@ the project, over the REST API as the service role, each behind its own
 switch and build switch (off, none of its code is in the application).
 Their classes are in `package:spring_boot_starter_supabase/ai.dart`.
 
+The AI starter is an optional dependency of this one: an application
+that does not list it itself has none of its code (no `ChatClient`, no
+tool post-processor, no `spring.ai.*` properties bound). To use the
+stores, add it:
+
+```sh
+dart pub add spring_boot_starter_ai
+```
+
+A store switched on without it fails the build, naming the dependency to
+add.
+
 ### Sessions: `SupabaseSessionRepository`
 
 ```yaml
@@ -1459,6 +1471,28 @@ final found = await store.similaritySearch(
   compares by the database's collation.
 - With a selective filter an HNSW scan may return fewer than `topK`
   documents (pgvector's `hnsw.ef_search`, 40 by default).
+
+In an Edge Function the vectors can come from the Edge Runtime itself:
+the AI starter's `SupabaseEmbeddingModel` runs gte-small through
+`Supabase.ai`, with no key and no request outside the function, and its
+vectors have 384 numbers
+([Supabase: gte-small in the Edge Runtime](https://pub.dev/packages/spring_boot_starter_ai#supabase-gte-small-in-the-edge-runtime)):
+
+```yaml
+spring:
+  ai:
+    model:
+      embedding: supabase
+    vectorstore:
+      supabase:
+        enabled: true
+        dimensions: 384
+```
+
+gte-small reads 510 tokens of a text and cuts the rest off (the model
+logs a warning naming the documents): split them before `add` with
+`TokenTextSplitter(tokenizer: TokenEncoding.bertBaseUncased, chunkSize:
+510)`.
 
 | Property | Default | Meaning |
 |---|---|---|

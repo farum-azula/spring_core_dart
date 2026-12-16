@@ -65,7 +65,10 @@ abstract class TextSplitter implements DocumentTransformer {
 ///
 /// The tokens are [tokenizer]'s, such as `TokenEncoding.cl100kBase`
 /// (Spring AI's encoding) or the `Tokenizer` bean of
-/// `spring.ai.tokenizer.encoding`.
+/// `spring.ai.tokenizer.encoding`. A piece is its tokens decoded; with an
+/// [OffsetTokenizer] (`TokenEncoding.bertBaseUncased`, whose decoded text
+/// is lower-case and without accents) it is cut from the text itself,
+/// between two words, so it keeps the text as it was written.
 ///
 /// ```dart
 /// Future<List<Document>> split(List<Document> documents) => TokenTextSplitter(
@@ -123,7 +126,7 @@ final class TokenTextSplitter extends TextSplitter {
     if (text.trim().isEmpty) {
       return const [];
     }
-    final tokens = tokenizer.encode(text);
+    final tokens = _TextTokens.of(tokenizer, text);
     if (tokens.length <= chunkSize) {
       final piece = _formatted(text);
       return piece.length > minChunkLengthToEmbed ? [piece] : const [];
@@ -132,23 +135,28 @@ final class TokenTextSplitter extends TextSplitter {
     var position = 0;
     var made = 0;
     while (position < tokens.length && made < maxNumChunks) {
-      final end = math.min(position + chunkSize, tokens.length);
-      final text = tokenizer.decode(tokens.sublist(position, end));
+      final end = tokens.endBefore(
+        position,
+        math.min(position + chunkSize, tokens.length),
+      );
+      final text = tokens.textOf(position, end);
       if (text.trim().isEmpty) {
         position = end;
         continue;
       }
       final piece = end < tokens.length ? _cut(text) : text;
-      final count = tokenizer.encode(piece).length;
+      final count = tokens.countOf(piece, position);
       final pieceEnd = position + count;
       final remaining = tokens.length - pieceEnd;
       final reachedEnd =
           remaining <= 0 ||
-          (remaining <= chunkSize &&
-              tokenizer.decode(tokens.sublist(pieceEnd)).trim().isEmpty);
+          (remaining <= chunkSize && tokens.textFrom(pieceEnd).trim().isEmpty);
       position = reachedEnd
           ? tokens.length
-          : position + math.max(1, count - chunkOverlap);
+          : tokens.startAfter(
+              position + math.max(1, count - chunkOverlap),
+              pieceEnd,
+            );
       final formatted = _formatted(piece);
       if (formatted.length > minChunkLengthToEmbed) {
         pieces.add(formatted);
@@ -156,10 +164,7 @@ final class TokenTextSplitter extends TextSplitter {
       made++;
     }
     if (position < tokens.length) {
-      final rest = tokenizer
-          .decode(tokens.sublist(position))
-          .replaceAll('\n', ' ')
-          .trim();
+      final rest = tokens.textFrom(position).replaceAll('\n', ' ').trim();
       if (rest.length > minChunkLengthToEmbed) {
         pieces.add(rest);
       }
@@ -208,5 +213,122 @@ final class TokenTextSplitter extends TextSplitter {
         'must not be empty',
       );
     }
+  }
+}
+
+/// A text's tokens and the text of a run of them, for [TokenTextSplitter].
+sealed class _TextTokens {
+  _TextTokens();
+
+  /// The tokens of [text] by [tokenizer]: cut from the text where the
+  /// tokenizer says where each was read from, decoded otherwise.
+  factory _TextTokens.of(Tokenizer tokenizer, String text) =>
+      switch (tokenizer) {
+        final OffsetTokenizer tokenizer => _TextOffsets(
+          text,
+          tokenizer.encodeWithOffsets(text),
+        ),
+        _ => _DecodedTokens(tokenizer, tokenizer.encode(text)),
+      };
+
+  /// How many tokens there are.
+  int get length;
+
+  /// The text of the tokens [start] to [end].
+  String textOf(int start, int end);
+
+  /// The text from the token [start] on.
+  String textFrom(int start);
+
+  /// The tokens of [piece], the text of some tokens from [start] on.
+  int countOf(String piece, int start);
+
+  /// Where a piece from [start] ends: [end], or before it where a piece
+  /// may end.
+  int endBefore(int start, int end) => end;
+
+  /// Where the next piece starts: [next], or after it where a piece may
+  /// start, [limit] at most.
+  int startAfter(int next, int limit) => next;
+}
+
+/// Tokens whose pieces are decoded.
+final class _DecodedTokens extends _TextTokens {
+  _DecodedTokens(this._tokenizer, this._tokens);
+
+  final Tokenizer _tokenizer;
+  final List<int> _tokens;
+
+  @override
+  int get length => _tokens.length;
+
+  @override
+  String textOf(int start, int end) =>
+      _tokenizer.decode(_tokens.sublist(start, end));
+
+  @override
+  String textFrom(int start) => _tokenizer.decode(_tokens.sublist(start));
+
+  @override
+  int countOf(String piece, int start) => _tokenizer.encode(piece).length;
+}
+
+/// Tokens whose pieces are cut from the text, between two words: a token
+/// owns the text from the end of the one before it to its own end.
+final class _TextOffsets extends _TextTokens {
+  _TextOffsets(this._text, this._offsets);
+
+  final String _text;
+  final List<TokenOffset> _offsets;
+
+  @override
+  int get length => _offsets.length;
+
+  int _boundary(int index) => switch (index) {
+    0 => 0,
+    _ when index == _offsets.length => _text.length,
+    _ => _offsets[index - 1].end,
+  };
+
+  bool _betweenWords(int index) =>
+      index == 0 ||
+      index == _offsets.length ||
+      _offsets[index].word != _offsets[index - 1].word;
+
+  @override
+  String textOf(int start, int end) =>
+      _text.substring(_boundary(start), _boundary(end));
+
+  @override
+  String textFrom(int start) => _text.substring(_boundary(start));
+
+  @override
+  int countOf(String piece, int start) {
+    final pieceEnd = _boundary(start) + piece.length;
+    var end = start;
+    while (end < _offsets.length && _offsets[end].end <= pieceEnd) {
+      end++;
+    }
+    return end - start;
+  }
+
+  // A word of more than a piece's tokens is cut between its own pieces.
+  @override
+  int endBefore(int start, int end) {
+    for (var index = end; index > start; index--) {
+      if (_betweenWords(index)) {
+        return index;
+      }
+    }
+    return end;
+  }
+
+  @override
+  int startAfter(int next, int limit) {
+    var index = next;
+    while (index < limit && !_betweenWords(index)) {
+      index++;
+    }
+    return index;
   }
 }

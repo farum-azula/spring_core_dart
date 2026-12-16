@@ -1335,7 +1335,7 @@ or a feature they do not name is no code (and no data) at all.
 |---|---|---|
 | `spring.ai.model.chat` | `anthropic`, `openai`, `google-genai`, `ollama`, `mistral`, `deepseek`; one or a list | Each provider's chat model |
 | `spring.ai.openai.chat.api` | `chat-completions` (default), `responses` | OpenAI's model on that API only |
-| `spring.ai.model.embedding` | `openai`, `ollama`, `mistral` | The embedding model ([Embeddings](#embeddings)) |
+| `spring.ai.model.embedding` | `openai`, `ollama`, `mistral`, `supabase` | The embedding model ([Embeddings](#embeddings)) |
 | `spring.ai.model.embedding.text` | `google-genai` | Google's text embedding model |
 | `spring.ai.model.image` | `openai`, `google-genai` | The image model ([Images, audio and moderation](#images-audio-and-moderation)) |
 | `spring.ai.model.audio.transcription` | `openai`, `google-genai` | The transcription model |
@@ -1343,7 +1343,7 @@ or a feature they do not name is no code (and no data) at all.
 | `spring.ai.model.moderation` | `openai`, `mistral` | The moderation model |
 | `spring.ai.model.decision` | `openai`, `ollama`, `systemone`; one or a list | Each provider's decision model ([Decisions](#decisions)) |
 | `spring.ai.model.ocr` | `mistral` | Mistral AI's OCR API |
-| `spring.ai.tokenizer.encoding` | `cl100k_base`, `o200k_base` | The `Tokenizer` and its data ([Tokenizer](#tokenizer)) |
+| `spring.ai.tokenizer.encoding` | `cl100k_base`, `o200k_base`, `bert_base_uncased` | The `Tokenizer` and its data ([Tokenizer](#tokenizer)) |
 | `spring.ai.session.enabled` | `true` | The `SessionService` ([Sessions](#sessions)); with `spring.ai.session.repository.jdbc.enabled: true`, the JDBC repository |
 | `spring.ai.mcp.server.enabled` | `true` | The MCP server ([MCP server](#mcp-server)); then `spring.ai.mcp.server.stdio: true` for stdin and stdout |
 | `spring.ai.mcp.client.enabled` | `true` | The MCP clients ([MCP client](#mcp-client)) |
@@ -2984,6 +2984,7 @@ so an application with both writes them in `application.properties`).
 | Ollama | `embedding: ollama` | `OllamaEmbeddingModel` | `/api/embed` |
 | Mistral AI | `embedding: mistral` | `MistralAiEmbeddingModel` | `/v1/embeddings`, `float` or `base64` |
 | Google GenAI | `embedding.text: google-genai` | `GoogleGenAiTextEmbeddingModel` | `embedContent`, `batchEmbedContents` for several; no Vertex AI yet |
+| Supabase Edge Runtime | `embedding: supabase` | `SupabaseEmbeddingModel` | `Supabase.ai.Session('gte-small')` in the function itself ([below](#supabase-gte-small-in-the-edge-runtime)) |
 
 A bean of the same class of your own replaces the starter's. Calls are
 retried (`spring.ai.retry.*`) and observed; the base URL joins the
@@ -2995,6 +2996,90 @@ keeps the properties' base URL and key: for example
 'text-embedding-3-small', dimensions: 256))` on the `OpenAiEmbeddingApi`
 bean (likewise `OllamaEmbeddingApi`, `MistralAiEmbeddingApi`,
 `GoogleGenAiEmbeddingApi`).
+
+### Supabase: gte-small in the Edge Runtime
+
+A Supabase Edge Function has an embedding model of its own: the Edge
+Runtime runs gte-small through `Supabase.ai`, in the function, with no
+key, no request outside it and no cost per token. Its vectors have 384
+numbers. `spring.ai.model.embedding: supabase` makes it the
+`supabaseEmbeddingModel` bean (`SupabaseEmbeddingModel`), for a function
+built by `spring_boot_starter_edge` with `--platform supabase` and run by
+`supabase functions serve` or deployed:
+
+```yaml
+# lib/resources/application.yml
+spring:
+  ai:
+    model:
+      embedding: supabase   # the build switch; nothing else to set
+```
+
+A bean receives it as any `EmbeddingModel` ([A first
+embedding](#a-first-embedding)). Programmatically, in a function:
+
+```dart
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+Future<void> describe() async {
+  final model = SupabaseEmbeddingModel();
+  final vector = await model.embed('A harbour town by the sea');
+  print('${vector.length} numbers'); // 384
+}
+```
+
+The model opens one session (`new Supabase.ai.Session('gte-small')`)
+when it is made and runs the texts on it one at a time, in order
+(`session.run(text, {mean_pool: true, normalize: true})`); `dimensions()`
+is 384 without a call. A request's `SupabaseEmbeddingOptions` (`meanPool`,
+`normalize`) go over the properties'; another model than the session's
+is an `ArgumentError`. A `SupabaseAiSession` bean of your own (a test's)
+replaces the Edge Runtime's session.
+
+**512 tokens.** gte-small reads the first 512 tokens of a text, 510 of
+them its own (with `[CLS]` and `[SEP]`), and drops the rest without a
+word. The model counts every text exactly, with gte-small's own
+WordPiece encoding (`TokenEncoding.bertBaseUncased`,
+[Tokenizer](#tokenizer)), and when a call has texts over the limit it
+logs one warning (logger `spring.ai.supabase.embedding`), naming each by
+its index or its document's id, never its text; their vectors are still
+returned:
+
+```text
+2 of 40 texts are over the 510 tokens gte-small reads, which cuts the rest off: document chapter-3 (812 tokens), document chapter-9 (530 tokens). Split them with TokenTextSplitter(tokenizer: TokenEncoding.bertBaseUncased, chunkSize: 510), so all of each is in its vector.
+```
+
+Split documents before they are embedded, with the same encoding, so
+every piece is read whole (pieces are cut between words and keep the
+text as written):
+
+```dart
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+
+Future<void> load(VectorStore store, List<Document> chapters) async {
+  final pieces = await TokenTextSplitter(
+    tokenizer: TokenEncoding.bertBaseUncased,
+    chunkSize: 510,
+  ).transform(chapters);
+  await store.add(pieces);
+}
+```
+
+The usage of a response is the tokens gte-small read (at most 512 a
+text). With the Supabase starter's `SupabaseVectorStore` (pgvector) the
+store's `dimensions` is 384
+([Supabase starter](https://pub.dev/packages/spring_boot_starter_supabase#vector-store-supabasevectorstore)).
+
+**Only on Supabase.** The bean is
+`@RequiresCloudPlatform(CloudPlatform.supabase)`: the build of a
+function for another platform (`--platform cloudflare`) stops before
+compiling, and an application started on another platform fails, both
+naming `spring.ai.model.embedding=supabase`. Where there is no
+`Supabase.ai` (the Dart VM, Node.js, a browser) the start fails at the
+bean, saying to run the function with `supabase functions serve` or to
+choose another provider. The Edge Runtime itself logs, once a worker,
+that Supabase considers deprecating its built-in ONNX inference, which
+runs this model.
 
 ### What of a document is embedded
 
@@ -3067,6 +3152,8 @@ checks an adapter ([Testing](#testing), [Local models](#local-models)).
 |---|---|
 | `StateError: No Ollama embedding model: set spring.ai.ollama.embedding.model (such as embeddinggemma) or the request's model option` | No model set (each provider names its property); on the first call |
 | `StateError: 3 documents, 2 vectors` | A batch's answer has another number of vectors |
+| `CloudPlatformRequirementException: ... 'supabaseEmbeddingModel' ... runs only on supabase ... it is in the context by @ConditionalOnProperty (spring.ai.model.embedding=supabase)` | At the start, `embedding: supabase` on another platform (the edge build stops the same way) |
+| `StateError: Supabase.ai is not in the Dart VM: the Supabase embedding model (spring.ai.model.embedding: supabase) runs gte-small in the Supabase Edge Runtime only. ...` | At the start, `embedding: supabase` outside the Edge Runtime (in JavaScript: `not in this JavaScript runtime`) |
 | `ArgumentError: The document <id> is <n> tokens, over the <max> of a batch` | A document over a batch alone: split it ([ETL](#etl)) |
 | `ArgumentError` | A strategy's `maxInputTokenCount` of 0 or less, or `reservePercentage` outside 0 to below 1; `cosineSimilarity` of unequal lengths or a zero vector |
 
@@ -3080,6 +3167,9 @@ checks an adapter ([Testing](#testing), [Local models](#local-models)).
 | `spring.ai.ollama.embedding.model` | none (required) | Such as `nomic-embed-text`; also `truncate`, `keep-alive` (Ollama's defaults) |
 | `spring.ai.mistralai.embedding.model` | none (required) | Such as `mistral-embed`; also `encoding-format`, and `dimensions` (sent as `output_dimension`, for models that take it, such as `codestral-embed`) |
 | `spring.ai.google.genai.embedding.text.model` | none (required) | Such as `gemini-embedding-001`; also `task-type`, `title`, `dimensions`, `auto-truncate` (unsent unless set) |
+| `spring.ai.supabase.embedding.model` | `gte-small` | The model of `Supabase.ai.Session`: the Edge Runtime has gte-small |
+| `spring.ai.supabase.embedding.mean-pool` | `true` | A text's vector is the mean of its tokens' (`mean_pool`); `false` gives every token's vector, one after another |
+| `spring.ai.supabase.embedding.normalize` | `true` | The vector is scaled to a length of 1 (`normalize`) |
 
 More: [Embeddings](https://farum-azula.org/components/spring-boot-starter-ai/embeddings).
 
@@ -3594,8 +3684,12 @@ Future<List<Document>> readBooks(Resource catalog) =>
 
 `TokenTextSplitter` splits documents into chunks of `chunkSize` tokens,
 cut after a sentence's end where it can. These are Spring AI's defaults;
-the tokenizer is given (`TokenEncoding.cl100kBase`, `o200kBase`, the
-`Tokenizer` bean, or a model's own) instead of built in:
+the tokenizer is given (`TokenEncoding.cl100kBase`, `o200kBase`,
+`bertBaseUncased`, the `Tokenizer` bean, or a model's own) instead of
+built in. A chunk is its tokens decoded; with an `OffsetTokenizer`
+(`bertBaseUncased`, whose decoded text is lower-case and without
+accents) it is cut from the text itself, between two words, so it keeps
+the text as written:
 
 | Argument | Default | Meaning |
 |---|---|---|
@@ -3660,6 +3754,19 @@ for every text of jtokkit's reference files, on the VM, in AOT, in
 Flutter and on the web, at about 25 MB of text a second compiled (the
 starter's `benchmark/tokenizer_benchmark.dart`).
 
+It also has BERT's uncased WordPiece encoding, `bert_base_uncased`
+(30,522 tokens), which gte-small reads, the
+[Supabase Edge Runtime's](#supabase-gte-small-in-the-edge-runtime)
+embedding model: the text cleaned, CJK characters apart, accents
+stripped, lower-cased, cut at spaces and punctuation, each word the
+longest pieces of the vocabulary (`una`, `##ffa`, `##ble`) or `[UNK]`.
+Its tokens are those of Hugging Face's tokenizers (without the `[CLS]`
+and `[SEP]` a model adds), with the characters of Unicode 13.0. Its
+`decode` gives the text lower-case, so it is an `OffsetTokenizer` too:
+`encodeWithOffsets(text)` gives each token with the characters it was
+read from and the word it is a piece of, and `TokenTextSplitter` cuts
+the text itself.
+
 ### Counting tokens
 
 Declaratively, `spring.ai.tokenizer.encoding` makes a `Tokenizer` bean
@@ -3719,8 +3826,10 @@ the response's `Usage` is what a call really used.
 
 `spring.ai.tokenizer.encoding` (not in Spring AI) is read when
 `build_runner` runs: the encoding it names is in the build (about 1 MB of
-data for `cl100k_base`, 2 MB for `o200k_base`, decoded on first use) and
-the other one is not; without it, neither is. Naming an encoding in code
+data for `cl100k_base`, 2 MB for `o200k_base`, 340 KB for
+`bert_base_uncased`, decoded on first use) and the others are not;
+without it, none is (the Supabase embedding model counts with
+`bert_base_uncased`, so its data is in that build). Naming an encoding in code
 (`TokenEncoding.cl100kBase`) also puts its data in the build. Both beans
 are `@ConditionalOnMissingBean()`: a `Tokenizer` bean of your own (a
 local model's vocabulary) replaces the encoding, and the estimator
@@ -3752,7 +3861,7 @@ square: 320,000 letters take 86 ms instead of 23 s, same tokens.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `spring.ai.tokenizer.encoding` | none | `cl100k_base` or `o200k_base`: the encoding whose `tokenizer` and `tokenCountEstimator` beans are made; a build switch |
+| `spring.ai.tokenizer.encoding` | none | `cl100k_base`, `o200k_base` or `bert_base_uncased`: the encoding whose `tokenizer` and `tokenCountEstimator` beans are made; a build switch |
 
 More: [Tokenizer](https://farum-azula.org/components/spring-boot-starter-ai/tokenizer).
 

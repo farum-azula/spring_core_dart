@@ -1,22 +1,22 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:spring_boot_starter_ai/src/tokenizer/data/bert_base_uncased.dart';
 import 'package:spring_boot_starter_ai/src/tokenizer/data/cl100k_base.dart';
 import 'package:spring_boot_starter_ai/src/tokenizer/data/o200k_base.dart';
 import 'package:spring_boot_starter_ai/src/tokenizer/pieces.dart';
 import 'package:spring_boot_starter_ai/src/tokenizer/tokenizer.dart';
+import 'package:spring_boot_starter_ai/src/tokenizer/word_piece.dart';
 
-/// One of OpenAI's byte-pair encodings, as tiktoken reads it: the text cut
-/// into pieces by the encoding's pattern, each piece's UTF-8 bytes merged
-/// by the ranks of its tokens. The same tokens as tiktoken's for every
-/// text of jtokkit's reference files.
+/// A model's encoding: OpenAI's byte-pair encodings and BERT's WordPiece,
+/// each a [Tokenizer] with its [name] and its [special] tokens.
 ///
 /// Only the encodings an application names are in its build: each is
-/// about 1 MB (`cl100k_base`) or 2 MB (`o200k_base`) of data, read on the
-/// first [encode] or [decode].
+/// about 1 MB (`cl100k_base`), 2 MB (`o200k_base`) or 340 KB
+/// (`bert_base_uncased`) of data, read on the first [encode] or [decode].
 ///
-/// A special token's text (`<|endoftext|>`) is read as text; [decode]
-/// writes a special token's id as its text.
+/// A special token's text (`<|endoftext|>`, `[SEP]`) is read as text;
+/// [decode] writes a special token's id as its text.
 ///
 /// ```dart
 /// // 'Hello world!' again.
@@ -27,13 +27,15 @@ import 'package:spring_boot_starter_ai/src/tokenizer/tokenizer.dart';
 /// ```
 ///
 /// Spring AI (Java): jtokkit's `Encoding` of `EncodingType.CL100K_BASE`
-/// and `O200K_BASE`, which throws on a special token's text.
-final class TokenEncoding implements Tokenizer {
-  TokenEncoding._(this.name, this._pieces, this._data, this.special);
+/// and `O200K_BASE`, which throws on a special token's text; jtokkit has
+/// no WordPiece.
+sealed class TokenEncoding implements Tokenizer {
+  TokenEncoding._(this.name, this.special);
 
   /// `cl100k_base`: GPT-4's and GPT-3.5's encoding, and Spring AI's
-  /// default.
-  static final cl100kBase = TokenEncoding._(
+  /// default. The same tokens as tiktoken's for every text of jtokkit's
+  /// reference files.
+  static final TokenEncoding cl100kBase = _BytePairEncoding(
     'cl100k_base',
     const Cl100kPieces(),
     cl100kBaseTokens,
@@ -46,12 +48,37 @@ final class TokenEncoding implements Tokenizer {
     },
   );
 
-  /// `o200k_base`: the encoding of GPT-4o and the models after it.
-  static final o200kBase = TokenEncoding._(
+  /// `o200k_base`: the encoding of GPT-4o and the models after it. The
+  /// same tokens as tiktoken's for every text of jtokkit's reference
+  /// files.
+  static final TokenEncoding o200kBase = _BytePairEncoding(
     'o200k_base',
     const O200kPieces(),
     o200kBaseTokens,
     const {'<|endoftext|>': 199999, '<|endofprompt|>': 200018},
+  );
+
+  /// `bert_base_uncased`: the WordPiece encoding of BERT's uncased
+  /// vocabulary (30,522 tokens), which gte-small reads, the Supabase Edge
+  /// Runtime's embedding model, and other BERT models of that vocabulary.
+  /// The text is cleaned, its CJK characters made words of their own,
+  /// its accents stripped and its letters lower-cased, then cut into
+  /// words at spaces and punctuation; a word is the longest pieces of the
+  /// vocabulary it starts with (`una`, `##ffa`, `##ble`), or `[UNK]`.
+  /// Its tokens are those of Hugging Face's tokenizers without the
+  /// `[CLS]` and `[SEP]` a model adds, with the characters of Unicode
+  /// 13.0. [decode] cannot give the text back (it is lower-case, without
+  /// accents, its spaces made one); the encoding is an [OffsetTokenizer],
+  /// so `TokenTextSplitter` cuts the text itself.
+  static final TokenEncoding bertBaseUncased = _WordPieceEncoding(
+    WordPiece('bert_base_uncased', bertBaseUncasedTokens),
+    const {
+      '[PAD]': 0,
+      '[UNK]': 100,
+      '[CLS]': 101,
+      '[SEP]': 102,
+      '[MASK]': 103,
+    },
   );
 
   /// The encoding's name, such as `cl100k_base`.
@@ -59,6 +86,17 @@ final class TokenEncoding implements Tokenizer {
 
   /// The special tokens' texts and ids.
   final Map<String, int> special;
+
+  @override
+  String toString() => 'TokenEncoding($name)';
+}
+
+/// One of OpenAI's byte-pair encodings, as tiktoken reads it: the text cut
+/// into pieces by the encoding's pattern, each piece's UTF-8 bytes merged
+/// by the ranks of its tokens.
+final class _BytePairEncoding extends TokenEncoding {
+  _BytePairEncoding(super.name, this._pieces, this._data, super.special)
+    : super._();
 
   final PieceCutter _pieces;
   final String _data;
@@ -107,9 +145,6 @@ final class TokenEncoding implements Tokenizer {
     return utf8.decode(bytes.takeBytes(), allowMalformed: true);
   }
 
-  @override
-  String toString() => 'TokenEncoding($name)';
-
   /// [text]'s UTF-8 bytes as a string of one character a byte.
   static String _bytesOf(String text) {
     for (var i = 0; i < text.length; i++) {
@@ -128,7 +163,26 @@ List<int> encodeWithMergePath(
   TokenEncoding encoding,
   String text, {
   required bool large,
-}) => encoding._encode(text, large);
+}) => (encoding as _BytePairEncoding)._encode(text, large);
+
+/// BERT's WordPiece encoding of a vocabulary.
+final class _WordPieceEncoding extends TokenEncoding
+    implements OffsetTokenizer {
+  _WordPieceEncoding(this._wordPiece, Map<String, int> special)
+    : super._(_wordPiece.name, special);
+
+  final WordPiece _wordPiece;
+
+  @override
+  List<int> encode(String text) => _wordPiece.encode(text);
+
+  @override
+  List<TokenOffset> encodeWithOffsets(String text) =>
+      _wordPiece.encodeWithOffsets(text);
+
+  @override
+  String decode(List<int> tokens) => _wordPiece.decode(tokens);
+}
 
 /// The tokens of an encoding, each a string of one character a byte, and
 /// their ranks.

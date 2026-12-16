@@ -9,7 +9,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i55;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i57;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_ai/src/anthropic/anthropic.dart' as _i12;
 import 'package:spring_boot_starter_ai/src/autoconfigure/autoconfigure.dart'
@@ -81,32 +81,36 @@ import 'package:spring_boot_starter_ai/src/session_autoconfigure/session_autocon
     as _i44;
 import 'package:spring_boot_starter_ai/src/session_jdbc/session_jdbc.dart'
     as _i45;
-import 'package:spring_boot_starter_ai/src/systemone_decision/systemone_decision.dart'
+import 'package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding.dart'
     as _i46;
-import 'package:spring_boot_starter_ai/src/tokenizer/cl100k/cl100k.dart'
+import 'package:spring_boot_starter_ai/src/systemone_decision/systemone_decision.dart'
     as _i47;
-import 'package:spring_boot_starter_ai/src/tokenizer/o200k/o200k.dart' as _i48;
+import 'package:spring_boot_starter_ai/src/tokenizer/bert_base_uncased/bert_base_uncased.dart'
+    as _i48;
+import 'package:spring_boot_starter_ai/src/tokenizer/cl100k/cl100k.dart'
+    as _i49;
+import 'package:spring_boot_starter_ai/src/tokenizer/o200k/o200k.dart' as _i50;
 import 'package:spring_boot_starter_ai/src/tool/tool_annotations.dart' as _i10;
 import 'package:spring_boot_starter_ai/src/tool/tool_callback.dart' as _i8;
 import 'package:spring_boot_starter_ai/src/toolsearch_autoconfigure/toolsearch_autoconfigure.dart'
-    as _i49;
-import 'package:spring_boot_starter_ai/src/toolsearch_decision/toolsearch_decision.dart'
-    as _i50;
-import 'package:spring_boot_starter_ai/src/toolsearch_lucene/toolsearch_lucene.dart'
     as _i51;
-import 'package:spring_boot_starter_ai/src/vectorstore_response_logging/vectorstore_response_logging.dart'
+import 'package:spring_boot_starter_ai/src/toolsearch_decision/toolsearch_decision.dart'
     as _i52;
+import 'package:spring_boot_starter_ai/src/toolsearch_lucene/toolsearch_lucene.dart'
+    as _i53;
+import 'package:spring_boot_starter_ai/src/vectorstore_response_logging/vectorstore_response_logging.dart'
+    as _i54;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i2;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i11;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i56;
+    as _i58;
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
-    as _i57;
-import 'package:sqlite3/sqlite3.dart' as _i54;
+    as _i59;
+import 'package:sqlite3/sqlite3.dart' as _i56;
 
 import '../../app/mcp_app.dart' as _i3;
 import '../../app/tools_app.dart' as _i7;
-import 'tools_app.spring.introspection.dart' as _i53;
+import 'tools_app.spring.introspection.dart' as _i55;
 
 part 'tools_app.spring.debug.dart';
 part 'tools_app.spring.env.dart';
@@ -630,15 +634,17 @@ _i1.BeanModule get $application => _i1.BeanModule(
     _i43.openAiResponsesBeans,
     _i44.sessionBeans,
     _i45.sessionJdbcBeans,
-    _i46.systemOneDecisionBeans,
-    _i47.cl100kTokenizerBeans,
-    _i48.o200kTokenizerBeans,
-    _i49.toolSearchBeans,
-    _i50.toolSearchDecisionBeans,
-    _i51.toolSearchLuceneBeans,
-    _i52.vectorStoreResponseLoggingBeans,
+    _i46.supabaseEmbeddingBeans,
+    _i47.systemOneDecisionBeans,
+    _i48.bertBaseUncasedTokenizerBeans,
+    _i49.cl100kTokenizerBeans,
+    _i50.o200kTokenizerBeans,
+    _i51.toolSearchBeans,
+    _i52.toolSearchDecisionBeans,
+    _i53.toolSearchLuceneBeans,
+    _i54.vectorStoreResponseLoggingBeans,
   ],
-  introspections: [..._i53.$applicationIntrospections],
+  introspections: [..._i55.$applicationIntrospections],
 );
 
 final class _$Sqlite3Binding implements _i11.SqliteBinding {
@@ -651,9 +657,9 @@ final class _$Sqlite3Binding implements _i11.SqliteBinding {
     bool uri = false,
   }) => _$sqlite3Guard(
     () => _$Sqlite3Database(
-      _i54.sqlite3.open(
+      _i56.sqlite3.open(
         filename,
-        mode: _i54.OpenMode.values.byName(mode.name),
+        mode: _i56.OpenMode.values.byName(mode.name),
         uri: uri,
       ),
     ),
@@ -663,7 +669,7 @@ final class _$Sqlite3Binding implements _i11.SqliteBinding {
 final class _$Sqlite3Database implements _i11.SqliteDatabase {
   _$Sqlite3Database(this._database);
 
-  final _i54.Database _database;
+  final _i56.Database _database;
 
   @override
   void execute(String sql, [List<Object?> parameters = const []]) =>
@@ -699,7 +705,7 @@ final class _$Sqlite3Database implements _i11.SqliteDatabase {
     () => _database.createFunction(
       functionName: name,
       function: function,
-      argumentCount: _i54.AllowedArgumentCount(argumentCount),
+      argumentCount: _i56.AllowedArgumentCount(argumentCount),
       deterministic: true,
     ),
   );
@@ -720,8 +726,8 @@ final class _$Sqlite3Database implements _i11.SqliteDatabase {
 final class _$Sqlite3Cursor implements _i11.SqliteCursor {
   _$Sqlite3Cursor(this._statement, this._cursor);
 
-  final _i54.PreparedStatement _statement;
-  final _i54.IteratingCursor _cursor;
+  final _i56.PreparedStatement _statement;
+  final _i56.IteratingCursor _cursor;
 
   @override
   List<String> get columns => _cursor.columnNames;
@@ -745,7 +751,7 @@ final class _$Sqlite3Cursor implements _i11.SqliteCursor {
 T _$sqlite3Guard<T>(T Function() action) {
   try {
     return action();
-  } on _i54.SqliteException catch (e) {
+  } on _i56.SqliteException catch (e) {
     throw _i11.SqlError(
       e.message,
       vendorCode: e.resultCode,
@@ -762,16 +768,16 @@ _i11.JdbcDriver _$sqlite3JdbcDriver() =>
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i55.springBootAutoConfiguration,
+    _i57.springBootAutoConfiguration,
     _i2.springBootStarterDataAutoConfiguration,
-    _i56.springBootStarterLoggingAutoConfiguration,
-    _i57.springBootStarterRestclientAutoConfiguration,
+    _i58.springBootStarterLoggingAutoConfiguration,
+    _i59.springBootStarterRestclientAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i57.springBootStarterRestclientAutoConfiguration:
+    _i59.springBootStarterRestclientAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),

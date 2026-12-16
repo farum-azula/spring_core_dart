@@ -2536,6 +2536,18 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_SESSION_TIMETOLIVE': String.fromEnvironment(
       'SPRING_AI_SESSION_TIMETOLIVE',
     ),
+  if (bool.hasEnvironment('SPRING_AI_SUPABASE_EMBEDDING_MEANPOOL'))
+    'SPRING_AI_SUPABASE_EMBEDDING_MEANPOOL': String.fromEnvironment(
+      'SPRING_AI_SUPABASE_EMBEDDING_MEANPOOL',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_SUPABASE_EMBEDDING_MODEL'))
+    'SPRING_AI_SUPABASE_EMBEDDING_MODEL': String.fromEnvironment(
+      'SPRING_AI_SUPABASE_EMBEDDING_MODEL',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_SUPABASE_EMBEDDING_NORMALIZE'))
+    'SPRING_AI_SUPABASE_EMBEDDING_NORMALIZE': String.fromEnvironment(
+      'SPRING_AI_SUPABASE_EMBEDDING_NORMALIZE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_SYSTEMONE_APIKEY'))
     'SPRING_AI_SYSTEMONE_APIKEY': String.fromEnvironment(
       'SPRING_AI_SYSTEMONE_APIKEY',
@@ -6334,6 +6346,18 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.ai.session.time-to-live'))
     'spring.ai.session.time-to-live': String.fromEnvironment(
       'spring.ai.session.time-to-live',
+    ),
+  if (bool.hasEnvironment('spring.ai.supabase.embedding.mean-pool'))
+    'spring.ai.supabase.embedding.mean-pool': String.fromEnvironment(
+      'spring.ai.supabase.embedding.mean-pool',
+    ),
+  if (bool.hasEnvironment('spring.ai.supabase.embedding.model'))
+    'spring.ai.supabase.embedding.model': String.fromEnvironment(
+      'spring.ai.supabase.embedding.model',
+    ),
+  if (bool.hasEnvironment('spring.ai.supabase.embedding.normalize'))
+    'spring.ai.supabase.embedding.normalize': String.fromEnvironment(
+      'spring.ai.supabase.embedding.normalize',
     ),
   if (bool.hasEnvironment('spring.ai.systemone.api-key'))
     'spring.ai.systemone.api-key': String.fromEnvironment(

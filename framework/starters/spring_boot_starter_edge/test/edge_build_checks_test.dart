@@ -2,9 +2,11 @@
 // it compiles the platform in (spring.main.cloud-platform), and it refuses,
 // in one report, a configuration that names another platform and the beans
 // of the application and its dependencies that require another platform
-// and that its configuration brings in (spring_metadata.json).
+// and that its configuration brings in (spring_metadata.json), the AI
+// starter's Supabase embedding model of this workspace among them.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_edge/build.dart';
@@ -118,6 +120,56 @@ Directory _application({
       'hints': <Object?>[],
       'beans': starterBeans,
       'profiles': <String>[],
+    }),
+  );
+  return Directory('${root.path}/app');
+}
+
+/// An application whose build keeps the Supabase embedding module of the
+/// AI starter of this workspace, read from that starter's own
+/// `spring_metadata.json`, with [applicationYml] as its configuration;
+/// `null` outside the workspace, where the starter is not resolved.
+Directory? _applicationOnAiStarter(String applicationYml) {
+  final library = Isolate.resolvePackageUriSync(
+    Uri.parse('package:spring_boot_starter_ai/'),
+  );
+  if (library == null) {
+    return null;
+  }
+  final starter = library.resolve('..');
+  final root = Directory.systemTemp.createTempSync('spring_edge_ai_app_');
+  addTearDown(() => root.deleteSync(recursive: true));
+  void write(String path, String text) => File('${root.path}/$path')
+    ..createSync(recursive: true)
+    ..writeAsStringSync(text);
+  write(
+    '.dart_tool/package_config.json',
+    jsonEncode({
+      'configVersion': 2,
+      'packages': [
+        {'name': 'app', 'rootUri': '../app', 'packageUri': 'lib/'},
+        {
+          'name': 'spring_boot_starter_ai',
+          'rootUri': '$starter',
+          'packageUri': 'lib/',
+        },
+      ],
+    }),
+  );
+  write('app/pubspec.yaml', 'name: app\n');
+  write('app/lib/resources/application.yml', applicationYml);
+  write(
+    'app/lib/spring_gen/spring_metadata.json',
+    jsonEncode({
+      'version': 1,
+      'package': 'app',
+      'properties': <Object?>[],
+      'hints': <Object?>[],
+      'beans': <Object?>[],
+      'profiles': <String>[],
+      'autoConfigurations': [
+        'springBootStarterAiSupabaseEmbeddingAutoConfiguration',
+      ],
     }),
   );
   return Directory('${root.path}/app');
@@ -382,6 +434,34 @@ void main() {
       },
       testOn: 'posix',
     );
+
+    test("the AI starter's Supabase embedding model, which "
+        'spring.ai.model.embedding: supabase brings in, stops a build for '
+        'another platform, naming the property', () async {
+      final application = _applicationOnAiStarter(
+        'spring:\n  ai:\n    model:\n      embedding: supabase\n',
+      );
+      if (application == null) {
+        markTestSkipped('spring_boot_starter_ai is not in this workspace');
+        return;
+      }
+      final problems = await _problems(
+        _build(application, EdgePlatform.cloudflare),
+      );
+      expect(problems, [
+        allOf(
+          contains("'supabaseEmbeddingModel'"),
+          contains('works only on supabase'),
+          contains('--platform cloudflare'),
+          contains('spring.ai.model.embedding=supabase'),
+          contains('--platform supabase'),
+        ),
+      ]);
+      expect(
+        await _problems(_build(application, EdgePlatform.supabase)),
+        isNull,
+      );
+    }, testOn: 'posix');
   });
 
   test('every problem is in one report', () async {

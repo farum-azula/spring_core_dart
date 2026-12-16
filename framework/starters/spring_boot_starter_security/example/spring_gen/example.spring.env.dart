@@ -2528,6 +2528,18 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_SESSION_TIMETOLIVE': String.fromEnvironment(
       'SPRING_AI_SESSION_TIMETOLIVE',
     ),
+  if (bool.hasEnvironment('SPRING_AI_SUPABASE_EMBEDDING_MEANPOOL'))
+    'SPRING_AI_SUPABASE_EMBEDDING_MEANPOOL': String.fromEnvironment(
+      'SPRING_AI_SUPABASE_EMBEDDING_MEANPOOL',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_SUPABASE_EMBEDDING_MODEL'))
+    'SPRING_AI_SUPABASE_EMBEDDING_MODEL': String.fromEnvironment(
+      'SPRING_AI_SUPABASE_EMBEDDING_MODEL',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_SUPABASE_EMBEDDING_NORMALIZE'))
+    'SPRING_AI_SUPABASE_EMBEDDING_NORMALIZE': String.fromEnvironment(
+      'SPRING_AI_SUPABASE_EMBEDDING_NORMALIZE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_SYSTEMONE_APIKEY'))
     'SPRING_AI_SYSTEMONE_APIKEY': String.fromEnvironment(
       'SPRING_AI_SYSTEMONE_APIKEY',
@@ -3382,6 +3394,18 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY'))
     'SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY': String.fromEnvironment(
       'SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_ENABLED'))
+    'SPRING_TASK_SCHEDULING_LOCK_ENABLED': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_MAXHOLD'))
+    'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_REGISTRY'))
+    'SPRING_TASK_SCHEDULING_LOCK_REGISTRY': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_REGISTRY',
     ),
   if (bool.hasEnvironment('SPRING_TEST_WEBENVIRONMENT'))
     'SPRING_TEST_WEBENVIRONMENT': String.fromEnvironment(
@@ -6119,6 +6143,18 @@ const Map<String, String> _$dartDefines = {
     'spring.ai.session.time-to-live': String.fromEnvironment(
       'spring.ai.session.time-to-live',
     ),
+  if (bool.hasEnvironment('spring.ai.supabase.embedding.mean-pool'))
+    'spring.ai.supabase.embedding.mean-pool': String.fromEnvironment(
+      'spring.ai.supabase.embedding.mean-pool',
+    ),
+  if (bool.hasEnvironment('spring.ai.supabase.embedding.model'))
+    'spring.ai.supabase.embedding.model': String.fromEnvironment(
+      'spring.ai.supabase.embedding.model',
+    ),
+  if (bool.hasEnvironment('spring.ai.supabase.embedding.normalize'))
+    'spring.ai.supabase.embedding.normalize': String.fromEnvironment(
+      'spring.ai.supabase.embedding.normalize',
+    ),
   if (bool.hasEnvironment('spring.ai.systemone.api-key'))
     'spring.ai.systemone.api-key': String.fromEnvironment(
       'spring.ai.systemone.api-key',
@@ -6985,6 +7021,18 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.task.execution.isolates.queue-capacity'))
     'spring.task.execution.isolates.queue-capacity': String.fromEnvironment(
       'spring.task.execution.isolates.queue-capacity',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.enabled'))
+    'spring.task.scheduling.lock.enabled': String.fromEnvironment(
+      'spring.task.scheduling.lock.enabled',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.max-hold'))
+    'spring.task.scheduling.lock.max-hold': String.fromEnvironment(
+      'spring.task.scheduling.lock.max-hold',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.registry'))
+    'spring.task.scheduling.lock.registry': String.fromEnvironment(
+      'spring.task.scheduling.lock.registry',
     ),
   if (bool.hasEnvironment('spring.test.web-environment'))
     'spring.test.web-environment': String.fromEnvironment(

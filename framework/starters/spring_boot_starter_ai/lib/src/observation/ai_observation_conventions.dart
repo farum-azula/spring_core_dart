@@ -213,6 +213,9 @@ enum AiProvider {
   /// Stability AI.
   stabilityAi('stability_ai'),
 
+  /// Supabase's Edge Runtime (`Supabase.ai`).
+  supabase('supabase'),
+
   /// SystemOne.
   systemone('systemone'),
 

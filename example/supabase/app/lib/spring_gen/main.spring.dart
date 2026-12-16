@@ -16,7 +16,6 @@ import 'dart:typed_data' as _i10;
 import 'package:flutter/widgets.dart';
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i25;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i3;
-import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i26;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
     as _i4;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i5;
@@ -27,7 +26,7 @@ import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
     as _i18;
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
 import 'package:spring_boot_starter_flutter_material/spring_auto_configuration.dart'
-    as _i27;
+    as _i26;
 import 'package:spring_boot_starter_flutter_material/src/material_theme_design.dart'
     as _i35;
 import 'package:spring_boot_starter_flutter_navigation/spring_auto_configuration.dart'
@@ -35,15 +34,17 @@ import 'package:spring_boot_starter_flutter_navigation/spring_auto_configuration
 import 'package:spring_boot_starter_flutter_navigation/spring_boot_starter_flutter_navigation.dart'
     as _i21;
 import 'package:spring_boot_starter_flutter_security/spring_auto_configuration.dart'
-    as _i28;
+    as _i27;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i29;
+    as _i28;
 import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
-    as _i30;
+    as _i29;
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
-    as _i31;
+    as _i30;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i13;
+import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart'
+    as _i31;
 import 'package:spring_boot_starter_supabase/spring_auto_configuration.dart'
     as _i32;
 import 'package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart'
@@ -200,7 +201,6 @@ class _$TodosImpl extends _i14.SimpleRepository<_i15.Todo, int>
 
 const _$knownAdvisors0 = {
   r'package:spring_boot_dart',
-  r'package:spring_boot_starter_ai',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
   r'package:spring_boot_starter_flutter',
@@ -210,6 +210,7 @@ const _$knownAdvisors0 = {
   r'package:spring_boot_starter_logging',
   r'package:spring_boot_starter_oauth2_client',
   r'package:spring_boot_starter_restclient',
+  r'package:spring_boot_starter_scheduling',
   r'package:spring_boot_starter_supabase',
   r'package:spring_boot_starter_websocket',
   r'package:spring_security_core',
@@ -448,17 +449,17 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
   [$application],
   autoConfigurations: [
     _i25.springBootAutoConfiguration,
-    _i26.springBootStarterAiAutoConfiguration,
     _i4.springBootStarterCacheAutoConfiguration,
     _i4.springBootStarterCacheTransactionAwareAutoConfiguration,
     _i5.springBootStarterDataAutoConfiguration,
     _i6.springBootStarterFlutterAutoConfiguration,
-    _i27.springBootStarterFlutterMaterialAutoConfiguration,
+    _i26.springBootStarterFlutterMaterialAutoConfiguration,
     _i7.springBootStarterFlutterNavigationAutoConfiguration,
-    _i28.springBootStarterFlutterSecurityAutoConfiguration,
-    _i29.springBootStarterLoggingAutoConfiguration,
-    _i30.springBootStarterOauth2ClientAutoConfiguration,
-    _i31.springBootStarterRestclientAutoConfiguration,
+    _i27.springBootStarterFlutterSecurityAutoConfiguration,
+    _i28.springBootStarterLoggingAutoConfiguration,
+    _i29.springBootStarterOauth2ClientAutoConfiguration,
+    _i30.springBootStarterRestclientAutoConfiguration,
+    _i31.springBootStarterSchedulingAutoConfiguration,
     if (((const bool.fromEnvironment('dart.library.io') &&
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
@@ -479,19 +480,15 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
-    _i26.springBootStarterAiAutoConfiguration:
-        const _i3.AutoConfigurationModule(
-          after: [r'springBootStarterRestclientAutoConfiguration'],
-        ),
     _i4.springBootStarterCacheTransactionAwareAutoConfiguration:
         const _i3.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),
-    _i27.springBootStarterFlutterMaterialAutoConfiguration:
+    _i26.springBootStarterFlutterMaterialAutoConfiguration:
         const _i3.AutoConfigurationModule(
           factories: [_i35.MaterialThemeDesign()],
         ),
-    _i28.springBootStarterFlutterSecurityAutoConfiguration:
+    _i27.springBootStarterFlutterSecurityAutoConfiguration:
         const _i3.AutoConfigurationModule(
           before: [
             r'springBootStarterOauth2ClientAutoConfiguration',
@@ -499,7 +496,7 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
           ],
           after: [r'springBootStarterFlutterNavigationAutoConfiguration'],
         ),
-    _i31.springBootStarterRestclientAutoConfiguration:
+    _i30.springBootStarterRestclientAutoConfiguration:
         const _i3.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),

@@ -177,7 +177,8 @@ final class EmbeddedDocument {
 /// documents and of queries come from [embeddingModel], in the batches of
 /// [batchingStrategy] (64 documents at a time when none is given; Spring
 /// AI's default, `TokenCountBatchingStrategy`, counts with a tokenizer,
-/// which is only in the builds that name one).
+/// which is only in the builds that name one), each batch given to the
+/// model's `embedDocuments`, so the model knows the documents' ids.
 ///
 /// Each operation is an observation of [observationRegistry]
 /// (`db.vector.client.operation`, named by [observationConvention]), set
@@ -285,10 +286,10 @@ abstract class AbstractVectorStore implements VectorStore {
   Future<void> add(List<Document> documents) =>
       _observed(VectorStoreObservationOperation.add, null, () async {
         for (final batch in batchingStrategy.batch(documents)) {
-          final vectors = await embeddingModel.embedAll([
-            for (final document in batch)
-              embeddingModel.embeddingContent(document),
-          ]);
+          final vectors = await embeddingModel.embedDocuments(
+            batch,
+            batchingStrategy: const _OneBatch(),
+          );
           await doUpsert([
             for (final (i, document) in batch.indexed)
               EmbeddedDocument(document, vectors[i]),
@@ -546,6 +547,15 @@ double cosineSimilarity(Float32List a, Float32List b) {
     throw ArgumentError('A vector of zeros has no direction');
   }
   return dot / (math.sqrt(normA) * math.sqrt(normB));
+}
+
+/// The documents as one batch: a batch of the store's strategy, given to
+/// the model as documents, so it knows their ids.
+final class _OneBatch implements BatchingStrategy {
+  const _OneBatch();
+
+  @override
+  List<List<Document>> batch(List<Document> documents) => [documents];
 }
 
 /// Batches of [size] documents.

@@ -652,11 +652,13 @@ jobs:
 
   # SpEL and the JSON mapper run on the web too, where an integral double is
   # an `int` at run time: their tests also run compiled to JavaScript, on
-  # node. And the server guide runs, also minified.
+  # node. So does the AI starter's session of Supabase.ai (JS interop),
+  # compiled to JavaScript and to WebAssembly. And the server guide runs,
+  # also minified.
   web:
     name: Node and the server guide
     needs: changes
-    if: needs.changes.outputs.core == 'true' || needs.changes.outputs.server_guide == 'true'
+    if: needs.changes.outputs.core == 'true' || needs.changes.outputs.server_guide == 'true' || contains(needs.changes.outputs.packages, 'spring_boot_starter_ai')
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -678,6 +680,11 @@ jobs:
         if: needs.changes.outputs.core == 'true'
         working-directory: framework/core/spring_core_dart
         run: dart test -p node test/expression test/json
+
+      - name: The Supabase embedding model's session on node
+        if: contains(needs.changes.outputs.packages, 'spring_boot_starter_ai')
+        working-directory: framework/starters/spring_boot_starter_ai
+        run: dart test -p node -c dart2js,dart2wasm test/supabase_embedding_node_test.dart
 
       # The server itself is tested by its tests (the integration job starts
       # it on a free port); here the chapter 13 program runs to its end.

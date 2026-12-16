@@ -11,50 +11,8 @@ import 'package:spring_boot_starter_ai/src/tokenizer/token_encoding.dart'
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
+import '../support/csv.dart';
 import '../support/package_files.dart';
-
-/// The rows of a CSV text (RFC 4180: quoted fields may hold commas,
-/// quotes doubled and new lines).
-List<List<String>> _csv(String text) {
-  final rows = <List<String>>[];
-  var row = <String>[];
-  final field = StringBuffer();
-  var quoted = false;
-  for (var i = 0; i < text.length; i++) {
-    final c = text[i];
-    if (quoted) {
-      if (c == '"' && i + 1 < text.length && text[i + 1] == '"') {
-        field.write('"');
-        i++;
-      } else if (c == '"') {
-        quoted = false;
-      } else {
-        field.write(c);
-      }
-    } else if (c == '"') {
-      quoted = true;
-    } else if (c == ',') {
-      row.add('$field');
-      field.clear();
-    } else if (c == '\n') {
-      row.add('$field');
-      field.clear();
-      rows.add(row);
-      row = <String>[];
-    } else if (c != '\r') {
-      field.write(c);
-    }
-  }
-  if (field.isNotEmpty || row.isNotEmpty) {
-    rows.add([...row, '$field']);
-  }
-  return rows;
-}
-
-List<int> _tokens(String list) => [
-  for (final token in list.replaceAll(RegExp(r'[\[\]\s]'), '').split(','))
-    if (token.isNotEmpty) int.parse(token),
-];
 
 void main() {
   for (final (encoding, file) in [
@@ -62,12 +20,12 @@ void main() {
     (TokenEncoding.o200kBase, 'o200k_base_encodings.csv'),
   ]) {
     test('${encoding.name}: the reference tokens of every text', () {
-      final rows = _csv(
+      final rows = csvRows(
         File(inPackage('test/tokenizer/$file')).readAsStringSync(),
       ).skip(1).toList();
       expect(rows, hasLength(greaterThan(400)));
       for (final [input, output, ...] in rows) {
-        final expected = _tokens(output);
+        final expected = csvTokens(output);
         expect(encoding.encode(input), expected, reason: input);
         expect(encoding.decode(expected), input, reason: input);
       }
@@ -97,14 +55,14 @@ void main() {
       TokenEncoding.cl100kBase,
       TokenEncoding.o200kBase,
     ]) {
-      final rows = _csv(
+      final rows = csvRows(
         File(inPackage('test/tokenizer/${encoding.name}_encodings.csv'))
             .readAsStringSync(),
       ).skip(1);
       for (final [input, output, ...] in rows) {
         expect(
           encodeWithMergePath(encoding, input, large: true),
-          _tokens(output),
+          csvTokens(output),
           reason: input,
         );
       }

@@ -52,7 +52,9 @@ import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation.d
 import 'package:spring_boot_starter_ai/src/openai_responses/openai_responses.dart';
 import 'package:spring_boot_starter_ai/src/session_autoconfigure/session_autoconfigure.dart';
 import 'package:spring_boot_starter_ai/src/session_jdbc/session_jdbc.dart';
+import 'package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding.dart';
 import 'package:spring_boot_starter_ai/src/systemone_decision/systemone_decision.dart';
+import 'package:spring_boot_starter_ai/src/tokenizer/bert_base_uncased/bert_base_uncased.dart';
 import 'package:spring_boot_starter_ai/src/tokenizer/cl100k/cl100k.dart';
 import 'package:spring_boot_starter_ai/src/tokenizer/o200k/o200k.dart';
 import 'package:spring_boot_starter_ai/src/tool/tool_methods.dart';
@@ -195,6 +197,26 @@ final BeanModule springBootStarterAiO200kTokenizerAutoConfiguration =
       'springBootStarterAiO200kTokenizerAutoConfiguration',
       const [],
       imports: [o200kTokenizerBeans],
+    );
+
+/// The `Tokenizer` and `TokenCountEstimator` beans of BERT's uncased
+/// WordPiece encoding, which gte-small (the Supabase Edge Runtime's
+/// embedding model) reads. In the build only when
+/// `spring.ai.tokenizer.encoding` is `bert_base_uncased`: the encoding's
+/// data (about 340 KB) is in no other build, unless the Supabase
+/// embedding model counts with it.
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild.named(
+    'spring.ai.tokenizer.encoding',
+    'bert_base_uncased',
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule springBootStarterAiBertBaseUncasedTokenizerAutoConfiguration =
+    BeanModule(
+      'springBootStarterAiBertBaseUncasedTokenizerAutoConfiguration',
+      const [],
+      imports: [bertBaseUncasedTokenizerBeans],
     );
 
 /// The `SessionService` bean on the application's `SessionRepository`. In
@@ -559,6 +581,25 @@ final BeanModule springBootStarterAiOllamaEmbeddingAutoConfiguration =
       'springBootStarterAiOllamaEmbeddingAutoConfiguration',
       const [],
       imports: [ollamaEmbeddingBeans],
+    );
+
+/// The Supabase Edge Runtime's embedding module: the
+/// `supabaseEmbeddingModel` bean, gte-small run by `Supabase.ai`. In the
+/// build only when `spring.ai.model.embedding` names `supabase`; the bean
+/// runs only on Supabase (`@RequiresCloudPlatform`), so the build of a
+/// function for another platform stops, naming the property.
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild.named(
+    'spring.ai.model.embedding',
+    'supabase',
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule springBootStarterAiSupabaseEmbeddingAutoConfiguration =
+    BeanModule(
+      'springBootStarterAiSupabaseEmbeddingAutoConfiguration',
+      const [],
+      imports: [supabaseEmbeddingBeans],
     );
 
 /// Mistral AI's chat module: the `MistralAiApi` client of the group
