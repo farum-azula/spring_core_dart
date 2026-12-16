@@ -12,14 +12,22 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_supabase/src/config/supabase_properties.dart'
     as _i2;
+import 'package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart'
+    as _i3;
 
-import 'config.spring.introspection.dart' as _i3;
-import 'config.spring.properties.dart' as _i4;
+import 'config.spring.introspection.dart' as _i4;
+import 'config.spring.properties.dart' as _i5;
 
 const _$target0 = _i1.AopTarget(
   r'SupabaseProperties',
   types: [r'SupabaseProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.supabase')],
+  annotationTypes: [r'ConfigurationProperties'],
+);
+const _$target1 = _i1.AopTarget(
+  r'SupabaseSchedulingProperties',
+  types: [r'SupabaseSchedulingProperties'],
+  annotations: [_i1.ConfigurationProperties(r'spring.supabase.scheduling')],
   annotationTypes: [r'ConfigurationProperties'],
 );
 
@@ -107,6 +115,12 @@ _i1.BeanModule get $supabaseConfigBeans => _i1.BeanModule(
             returnType: r'SupabaseRateLimitProperties',
           ),
           _i1.MethodSignature.of(
+            r'lockRegistry',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'SupabaseLockRegistryProperties',
+          ),
+          _i1.MethodSignature.of(
             r'url',
             _$target0,
             kind: _i1.MemberKind.setter,
@@ -178,12 +192,90 @@ _i1.BeanModule get $supabaseConfigBeans => _i1.BeanModule(
             kind: _i1.MemberKind.setter,
             returnType: r'SupabaseRateLimitProperties',
           ),
+          _i1.MethodSignature.of(
+            r'lockRegistry',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'SupabaseLockRegistryProperties',
+          ),
+        ],
+      ),
+    ),
+    _i1.BeanDefinition<_i3.SupabaseSchedulingProperties>(
+      name: r'supabaseSchedulingProperties',
+      source: r'package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart#SupabaseSchedulingProperties',
+      create: (r) => _i3.SupabaseSchedulingProperties(),
+      annotations: const [
+        _i1.ConfigurationProperties(r'spring.supabase.scheduling'),
+      ],
+      aopProxy: const _i1.AopProxyFactory.deferred(
+        signatures: [
+          _i1.MethodSignature.of(
+            r'mode',
+            _$target1,
+            kind: _i1.MemberKind.getter,
+            returnType: r'SupabaseSchedulingMode',
+          ),
+          _i1.MethodSignature.of(
+            r'secret',
+            _$target1,
+            kind: _i1.MemberKind.getter,
+            returnType: r'String',
+          ),
+          _i1.MethodSignature.of(
+            r'path',
+            _$target1,
+            kind: _i1.MemberKind.getter,
+            returnType: r'String',
+          ),
+          _i1.MethodSignature.of(
+            r'window',
+            _$target1,
+            kind: _i1.MemberKind.getter,
+            returnType: r'Duration',
+          ),
+          _i1.MethodSignature.of(
+            r'clockSkew',
+            _$target1,
+            kind: _i1.MemberKind.getter,
+            returnType: r'Duration',
+          ),
+          _i1.MethodSignature.of(
+            r'mode',
+            _$target1,
+            kind: _i1.MemberKind.setter,
+            returnType: r'SupabaseSchedulingMode',
+          ),
+          _i1.MethodSignature.of(
+            r'secret',
+            _$target1,
+            kind: _i1.MemberKind.setter,
+            returnType: r'String',
+          ),
+          _i1.MethodSignature.of(
+            r'path',
+            _$target1,
+            kind: _i1.MemberKind.setter,
+            returnType: r'String',
+          ),
+          _i1.MethodSignature.of(
+            r'window',
+            _$target1,
+            kind: _i1.MemberKind.setter,
+            returnType: r'Duration',
+          ),
+          _i1.MethodSignature.of(
+            r'clockSkew',
+            _$target1,
+            kind: _i1.MemberKind.setter,
+            returnType: r'Duration',
+          ),
         ],
       ),
     ),
   ],
   introspections: [
-    ..._i3.$supabaseConfigBeansIntrospections,
-    ..._i4.$supabaseConfigBeansPropertiesIntrospections,
+    ..._i4.$supabaseConfigBeansIntrospections,
+    ..._i5.$supabaseConfigBeansPropertiesIntrospections,
   ],
 );

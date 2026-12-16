@@ -3,6 +3,7 @@ import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
 import 'package:spring_boot_starter_supabase/src/cache/supabase_cache.dart';
 import 'package:spring_boot_starter_supabase/src/config/supabase_properties.dart';
+import 'package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_data_store.dart';
 import 'package:spring_boot_starter_supabase/src/data/postgrest_template.dart';
 import 'package:spring_boot_starter_supabase/src/data/supabase_rls.dart';
@@ -56,12 +57,15 @@ final supabaseAutoConfiguration = <BeanDefinition<Object>>[
   BeanDefinition<SupabaseStartup>(
     name: 'supabaseStartup',
     source: _source,
-    create: (r) => SupabaseStartup(
-      r.dependency<SupabaseProperties>(),
-      dataSourceUrl: r.dependency<Environment>().getProperty(
-        'spring.datasource.url',
-      ),
-    ),
+    create: (r) {
+      _checkSchedulingInBuild(r);
+      return SupabaseStartup(
+        r.dependency<SupabaseProperties>(),
+        dataSourceUrl: r.dependency<Environment>().getProperty(
+          'spring.datasource.url',
+        ),
+      );
+    },
   ),
   BeanDefinition<SupabaseCredentials>(
     name: 'supabaseCredentials',
@@ -294,4 +298,28 @@ final class _OnRestPath implements Condition {
 
   @override
   String toString() => 'the database is reached through the REST API';
+}
+
+// `spring.supabase.scheduling.mode: pg-cron` at run time without its
+// module, which only a build with the mode set has: the @Scheduled methods
+// would wait for timers, which do not outlive a request in a function.
+void _checkSchedulingInBuild(DependencyResolver r) {
+  final environment = r.dependency<Environment>();
+  if (r.dependency<SupabaseSchedulingProperties>().mode !=
+          SupabaseSchedulingMode.pgCron ||
+      environment
+              .getProperty('spring.task.scheduling.enabled')
+              ?.trim()
+              .toLowerCase() ==
+          'false' ||
+      r.containsBean('pgCronScheduledTaskEndpoint')) {
+    return;
+  }
+  throw StateError(
+    'spring.supabase.scheduling.mode is pg-cron, but its beans are not in '
+    'this build, so the @Scheduled methods would wait for timers: the '
+    'generator puts them in only when spring.supabase.scheduling.mode is '
+    'pg-cron in application.yml or application.properties without a '
+    'profile. Set it there and run build_runner again',
+  );
 }

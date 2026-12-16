@@ -43,7 +43,10 @@ final class RateLimitStoreEdgeWarning implements EdgeWarningContributor {
 
 /// The work beans run on timers ([TimerDrivenWork]: the scheduling
 /// starter's `@Scheduled` methods), a line for each: a timer does not
-/// outlive the request that started the instance.
+/// outlive the request that started the instance. On Supabase
+/// (`spring.edge.runtime: supabase`) the line names the Supabase starter's
+/// `spring.supabase.scheduling.mode: pg-cron`, which has pg_cron call the
+/// methods; elsewhere, the platform's own cron.
 final class TimerWorkEdgeWarning implements EdgeWarningContributor {
   /// The contributor over the beans of [beans].
   const TimerWorkEdgeWarning(this.beans);
@@ -53,11 +56,18 @@ final class TimerWorkEdgeWarning implements EdgeWarningContributor {
 
   @override
   Iterable<String> warnings(ApplicationContext context) sync* {
+    final fix = switch (context.environment.getProperty(
+      'spring.edge.runtime',
+    )) {
+      'supabase' =>
+        'set spring.supabase.scheduling.mode: pg-cron '
+            '(spring_boot_starter_supabase) to have pg_cron call the method',
+      _ => "use the platform's cron to call an endpoint",
+    };
     for (final name in beans.singletonNames) {
       if (beans.getSingleton(name) case final TimerDrivenWork bean) {
         for (final work in bean.timerDrivenWork) {
-          yield '$work: timers do not outlive a request; use the '
-              "platform's cron to call an endpoint";
+          yield '$work: timers do not outlive a request; $fix';
         }
       }
     }

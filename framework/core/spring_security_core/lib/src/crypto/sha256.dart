@@ -18,6 +18,24 @@ import 'package:spring_security_core/src/crypto/kdf_primitives.dart';
 /// Spring (Java): `MessageDigest.getInstance("SHA-256").digest(bytes)`.
 Uint8List sha256Digest(List<int> bytes) => sha256(bytes);
 
+/// The HMAC-SHA256 of [message] under [key] (RFC 2104, RFC 4231): 32
+/// bytes.
+///
+/// For a value two sides compute with a secret they share, to show a
+/// message comes from one of them without sending the secret: a webhook's
+/// signature, a signed call of a database's cron. Compare a signature with
+/// `constantTimeEquals`, never with `==`.
+///
+/// ```dart
+/// final signature = hmacSha256(utf8.encode(secret), utf8.encode(message));
+/// final ok = constantTimeEquals(signature, sent);
+/// ```
+///
+/// Spring (Java): `Mac.getInstance("HmacSHA256")`, initialized with a
+/// `SecretKeySpec` of the key, then `doFinal(message)`.
+Uint8List hmacSha256(List<int> key, List<int> message) =>
+    hmacSha256Bytes(key, message);
+
 /// The `S256` code challenge of the PKCE code verifier [verifier]
 /// (RFC 7636 §4.2): the SHA-256 digest of its ASCII bytes in base64url
 /// without padding.

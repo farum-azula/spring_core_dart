@@ -16,7 +16,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 132,
+      "line": 133,
       "injects": [
         {
           "parameter": "reports",
@@ -58,7 +58,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 254,
+      "line": 255,
       "injects": [],
       "members": [
         {
@@ -81,7 +81,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 262,
+      "line": 263,
       "injects": [
         {
           "parameter": "http",
@@ -117,7 +117,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 192,
+      "line": 193,
       "injects": [
         {
           "parameter": "schedule",
@@ -365,7 +365,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 153,
+      "line": 154,
       "injects": [],
       "members": [
         {
@@ -396,7 +396,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 164,
+      "line": 165,
       "injects": [
         {
           "parameter": "rates",
@@ -433,7 +433,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 177,
+      "line": 178,
       "injects": [],
       "members": [
         {
@@ -463,7 +463,7 @@
       "profiles": [],
       "conditions": [],
       "source": "bin/controllers.dart",
-      "line": 260,
+      "line": 261,
       "injects": [],
       "members": [
         {
@@ -494,5 +494,24 @@
     "springBootStarterWebAutoConfiguration",
     "springBootStarterWebRateLimitAutoConfiguration",
     "springSecurityCoreAutoConfiguration"
+  ],
+  "scheduled": [
+    {
+      "id": "rates.refresh",
+      "name": "Rates.refresh",
+      "bean": "rates",
+      "method": "refresh",
+      "cron": null,
+      "zone": null,
+      "fixedRate": null,
+      "fixedRateString": "1h",
+      "fixedDelay": null,
+      "fixedDelayString": null,
+      "initialDelay": null,
+      "initialDelayString": "1h",
+      "scheduler": null,
+      "source": "asset:edge_checks/bin/controllers.dart",
+      "line": 157
+    }
   ]
 }

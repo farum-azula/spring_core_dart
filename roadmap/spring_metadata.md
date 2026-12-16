@@ -142,6 +142,12 @@ compares the class with the reader.
   definitions or modules, and the beans of a `@ComponentScan` it imports
   (the files below the scan's folder, a nested scan's too). A module's
   name is its variable's. Left out for a bean no module brings.
+- `beans[].requiredCloudPlatforms` (optional): the cloud platforms the
+  bean works on (`@RequiresCloudPlatform`, a `@Bean` method's with its
+  class's), as values of `spring.main.cloud-platform` (`supabase`,
+  `deno-deploy`). Left out for a bean of every platform. The build of a
+  function (`spring_boot_starter_edge:build`) reads it to refuse a bean of
+  another platform that the function's configuration selects.
 - `autoConfigurations` (optional): only in an application (a
   `@SpringBootApplication` `main` in `lib/` or `bin/`), the modules of
   its dependencies that its build keeps, sorted. The generator decides
@@ -164,7 +170,7 @@ compares the class with the reader.
                          "weatherSunAutoConfiguration"]
   ```
 
-  Both keys are optional and the format stays version 1: a reader that
+  These keys are optional and the format stays version 1: a reader that
   does not know them reads the file as before.
 - `entities` and `repositories`: only for a package with a data layer
   (`spring_boot_starter_data`), from the same models the data generator
@@ -192,6 +198,16 @@ compares the class with the reader.
   (`kind: doors` needs no class of its own). The `splash` and `loaders.*`
   keys of a theme are `theme` properties like the others (`loaders.*.*` is
   `open`: a kind of the app's own takes keys the metadata cannot list).
+- `scheduled`: only for a package with `@Scheduled` methods in `lib/` or
+  `bin/` (the scheduling starter's part), sorted by `id`: `{id, name, bean,
+  method, cron, zone, fixedRate, fixedRateString, fixedDelay,
+  fixedDelayString, initialDelay, initialDelayString, scheduler, source,
+  line}`. `id` is the task id the runtime gives (`<bean>.<method>`, then
+  `#1`, `#2`... for a method with several `@Scheduled`), `name` is
+  `Class.method`; the texts are as written (`${...}` unresolved), the
+  durations in their largest exact unit (`30s`, `1500ms`), `null` when
+  not given. The Supabase starter's `schedules` command reads it to write
+  the pg_cron migration.
 - `theme`: only in `spring_boot_starter_flutter`'s file (from
   `tool/theme_metadata.json`: `types`, the type schema incl. the color
   object, and `properties`). `properties` lists every key below

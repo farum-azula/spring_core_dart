@@ -1733,5 +1733,24 @@
         "/more"
       ]
     }
+  ],
+  "scheduled": [
+    {
+      "id": "catalogRefresh.refresh",
+      "name": "CatalogRefresh.refresh",
+      "bean": "catalogRefresh",
+      "method": "refresh",
+      "cron": null,
+      "zone": null,
+      "fixedRate": null,
+      "fixedRateString": null,
+      "fixedDelay": null,
+      "fixedDelayString": "${catalog.refresh-interval:5m}",
+      "initialDelay": null,
+      "initialDelayString": "${catalog.refresh-interval:5m}",
+      "scheduler": null,
+      "source": "package:neon_books_app/src/catalog/catalog_refresh.dart",
+      "line": 25
+    }
   ]
 }

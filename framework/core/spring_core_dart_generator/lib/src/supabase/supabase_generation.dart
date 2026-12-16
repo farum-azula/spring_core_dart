@@ -1,14 +1,17 @@
 // spring_boot_starter_supabase's part of the module build: where the
 // methods of its generated interfaces go, the group its Edge Functions
 // interfaces are imported into, and the texts of `@PostgrestQuery`.
+import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
+import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/data/data_model.dart';
 import 'package:spring_core_dart_generator/src/data/data_scanner.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree_parser.dart';
 import 'package:spring_core_dart_generator/src/restclient/http_service_model.dart';
+import 'package:spring_core_dart_generator/src/supabase/pg_cron_schedules.dart';
 import 'package:spring_core_dart_generator/src/supabase/postgrest_query_syntax.dart';
 import 'package:spring_core_dart_generator/src/supabase/postgrest_store_query_syntax.dart';
 import 'package:spring_core_dart_generator/src/supabase/postgrest_update_syntax.dart';
@@ -34,6 +37,21 @@ const _postgrestInsert = TypeChecker.fromUrl(
   '#PostgrestInsert',
 );
 
+// The scheduling starter's annotation, read when the methods run on
+// pg_cron (spring.supabase.scheduling.mode: pg-cron).
+const _scheduled = TypeChecker.fromUrl(
+  'package:spring_boot_starter_scheduling/src/scheduled.dart#Scheduled',
+);
+
+/// What the build of a module knows of the Supabase starter's
+/// configuration.
+final class SupabaseModuleModel {
+  /// Whether `spring.supabase.scheduling.mode` is `pg-cron` in the
+  /// configuration without a profile: the `@Scheduled` methods run on
+  /// pg_cron's calls, and their literal schedules are checked.
+  bool pgCron = false;
+}
+
 bool _isRepository(ClassElement element, ModuleModel module) =>
     DataScanner.isRepository(element);
 
@@ -50,7 +68,11 @@ bool _isRepository(ClassElement element, ModuleModel module) =>
 /// the mistake fails the build; once the application is scanned, the data
 /// part compiles its `:#{...}` expressions and checks the columns it names
 /// against the migrations of the package's Supabase project
-/// ([SupabaseMigrations]). It writes nothing of its own.
+/// ([SupabaseMigrations]). With `spring.supabase.scheduling.mode: pg-cron`
+/// (without a profile), a `@Scheduled` whose literal schedule pg_cron
+/// cannot run fails the build, naming the method and the fix, every such
+/// method in one report (one with `${...}` is checked at the start and by
+/// the starter's `schedules` command). It writes nothing of its own.
 final class SupabaseGeneration extends PackageGeneration {
   /// The part; it keeps no state of a build.
   const SupabaseGeneration();
@@ -120,6 +142,15 @@ final class SupabaseGeneration extends PackageGeneration {
   // texts, and the schemas of the package's Supabase project.
   @override
   Future<void> prepareModule(ModuleBuild build) async {
+    final keys = BuildKeys(() => build.resources);
+    String? mode;
+    try {
+      mode = keys.property('spring.supabase.scheduling.mode');
+    } on Object {
+      mode = null; // the main build reports a configuration that fails
+    }
+    build.module.packageModel(SupabaseModuleModel.new).pgCron =
+        mode == 'pg-cron';
     final data = DataModuleModel.of(build.module);
     data.storeQuerySyntaxes['supabase'] = const PostgrestStoreQuerySyntax();
     data.schemaVariants.addAll(
@@ -133,6 +164,9 @@ final class SupabaseGeneration extends PackageGeneration {
   // their texts, against their parameters.
   @override
   void scanClass(ClassElement element, ModuleScan scan) {
+    if (scan.module.packageModel(SupabaseModuleModel.new).pgCron) {
+      _checkSchedules(element, scan);
+    }
     for (final method in element.methods) {
       final annotation = _postgrestQuery.firstAnnotationOfExact(
         method,
@@ -188,6 +222,80 @@ final class SupabaseGeneration extends PackageGeneration {
       }
     }
   }
+
+  // The literal schedules of the `@Scheduled` methods of [element],
+  // against the table of pg_cron: what has `${...}` is left to the start.
+  static void _checkSchedules(ClassElement element, ModuleScan scan) {
+    for (final method in element.methods) {
+      for (final annotation in _scheduled.annotationsOfExact(
+        method,
+        throwOnUnresolved: false,
+      )) {
+        String? text(String name) {
+          final value = annotation.getField(name);
+          return value == null || value.isNull ? null : value.toStringValue();
+        }
+
+        Duration? duration(String name) {
+          final value = annotation.getField(name);
+          if (value == null || value.isNull) {
+            return null;
+          }
+          final micros =
+              (value.getField('_duration') ?? value.getField('inMicroseconds'))
+                  ?.toIntValue();
+          return micros == null ? null : Duration(microseconds: micros);
+        }
+
+        final texts = [
+          for (final name in const [
+            'cron',
+            'zone',
+            'fixedRateString',
+            'fixedDelayString',
+            'initialDelayString',
+            'scheduler',
+          ])
+            text(name),
+        ];
+        final cron = text('cron')?.trim();
+        if (texts.any((value) => value != null && value.contains(r'${')) ||
+            cron == '-' ||
+            (text('scheduler')?.trim().isNotEmpty ?? false) ||
+            _hasDurationText(annotation)) {
+          continue;
+        }
+        final name = '${element.displayName}.${method.displayName}';
+        final result = pgCronScheduleOf(
+          name,
+          cron: cron,
+          zone: text('zone'),
+          fixedRate: duration('fixedRate'),
+          fixedDelay: duration('fixedDelay'),
+          initialDelay: duration('initialDelay'),
+        );
+        if (result.problem case final problem?) {
+          scan.collectErrors(
+            () => throw InvalidGenerationSource(
+              problem,
+              element: method,
+              todo:
+                  'Write a schedule pg_cron runs, or set '
+                  'spring.supabase.scheduling.mode: timers.',
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  // A duration given as text (`fixedRateString: '30s'`): the start reads
+  // it with the application's conversion, so the build leaves it alone.
+  static bool _hasDurationText(DartObject annotation) => const [
+    'fixedRateString',
+    'fixedDelayString',
+    'initialDelayString',
+  ].any((name) => annotation.getField(name)?.toStringValue() != null);
 
   // The interfaces of `@ImportHttpServices` (the HTTP service part) whose
   // annotation pins their group: imported into another one, they would

@@ -4065,5 +4065,41 @@
     "springBootStarterWebsocketAutoConfiguration",
     "springBootStarterWebsocketServerAutoConfiguration",
     "springSecurityCoreAutoConfiguration"
+  ],
+  "scheduled": [
+    {
+      "id": "restockJob.restockLowStock",
+      "name": "RestockJob.restockLowStock",
+      "bean": "restockJob",
+      "method": "restockLowStock",
+      "cron": null,
+      "zone": null,
+      "fixedRate": null,
+      "fixedRateString": null,
+      "fixedDelay": null,
+      "fixedDelayString": "${neon.stock.restock-interval:30s}",
+      "initialDelay": null,
+      "initialDelayString": "${neon.stock.restock-initial-delay:10s}",
+      "scheduler": null,
+      "source": "package:neon_books_server/src/stock/restock_job.dart",
+      "line": 30
+    },
+    {
+      "id": "stockReport.dailyReport",
+      "name": "StockReport.dailyReport",
+      "bean": "stockReport",
+      "method": "dailyReport",
+      "cron": "${neon.stock.report-cron:0 0 6 * * *}",
+      "zone": null,
+      "fixedRate": null,
+      "fixedRateString": null,
+      "fixedDelay": null,
+      "fixedDelayString": null,
+      "initialDelay": null,
+      "initialDelayString": null,
+      "scheduler": null,
+      "source": "package:neon_books_server/src/stock/restock_job.dart",
+      "line": 73
+    }
   ]
 }

@@ -1,11 +1,11 @@
-// The key derivation functions of the password encoders and SHA-256 (the
-// public `sha256Digest` of sha256.dart), and the only file of this package
-// that imports `pointycastle`: Bouncy Castle's Dart port, a third-party
-// package allowed as an exception until a Dart team package covers Argon2
-// and scrypt (docs/dependencies.md). Replacing it means rewriting this
-// file alone; the hashes written by Spring Security (test/vectors/), the
-// encoder tests and the FIPS 180-4 vectors of test/sha256_test.dart check
-// the result.
+// The key derivation functions of the password encoders, SHA-256 and its
+// HMAC (the public `sha256Digest` and `hmacSha256` of sha256.dart), and
+// the only file of this package that imports `pointycastle`: Bouncy
+// Castle's Dart port, a third-party package allowed as an exception until
+// a Dart team package covers Argon2 and scrypt (docs/dependencies.md).
+// Replacing it means rewriting this file alone; the hashes written by
+// Spring Security (test/vectors/), the encoder tests and the FIPS 180-4
+// and RFC 4231 vectors of test/sha256_test.dart check the result.
 import 'dart:typed_data';
 
 import 'package:pointycastle/export.dart'
@@ -14,6 +14,7 @@ import 'package:pointycastle/export.dart'
         Argon2Parameters,
         Digest,
         HMac,
+        KeyParameter,
         PBKDF2KeyDerivator,
         Pbkdf2Parameters,
         SHA1Digest,
@@ -124,3 +125,9 @@ Uint8List scrypt(
 /// The SHA-256 digest of [bytes], computed by `pointycastle`.
 Uint8List sha256(List<int> bytes) =>
     SHA256Digest().process(Uint8List.fromList(bytes));
+
+/// The HMAC-SHA256 of [message] under [key] (RFC 2104), computed by
+/// `pointycastle`.
+Uint8List hmacSha256Bytes(List<int> key, List<int> message) =>
+    (HMac(SHA256Digest(), 64)..init(KeyParameter(Uint8List.fromList(key))))
+        .process(Uint8List.fromList(message));

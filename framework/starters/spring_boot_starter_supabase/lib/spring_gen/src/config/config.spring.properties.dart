@@ -9,9 +9,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i3;
 import 'package:spring_boot_starter_supabase/src/config/supabase_properties.dart'
     as _i1;
+import 'package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart'
+    as _i2;
 
 Object? _$get0(_i1.SupabaseProperties object) => object.url;
 void _$set1(_i1.SupabaseProperties object, Object? value) =>
@@ -49,102 +51,180 @@ void _$set21(_i1.SupabaseProperties object, Object? value) =>
 Object? _$get22(_i1.SupabaseProperties object) => object.rateLimit;
 void _$set23(_i1.SupabaseProperties object, Object? value) =>
     object.rateLimit = (value as _i1.SupabaseRateLimitProperties);
-_i1.SupabaseProperties _$create24(
+Object? _$get24(_i1.SupabaseProperties object) => object.lockRegistry;
+void _$set25(_i1.SupabaseProperties object, Object? value) =>
+    object.lockRegistry = (value as _i1.SupabaseLockRegistryProperties);
+_i1.SupabaseProperties _$create26(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SupabaseProperties();
+Object? _$get27(_i2.SupabaseSchedulingProperties object) => object.mode;
+void _$set28(_i2.SupabaseSchedulingProperties object, Object? value) =>
+    object.mode = (value as _i2.SupabaseSchedulingMode);
+Object? _$get29(_i2.SupabaseSchedulingProperties object) => object.secret;
+void _$set30(_i2.SupabaseSchedulingProperties object, Object? value) =>
+    object.secret = (value as String?);
+Object? _$get31(_i2.SupabaseSchedulingProperties object) => object.path;
+void _$set32(_i2.SupabaseSchedulingProperties object, Object? value) =>
+    object.path = (value as String);
+Object? _$get33(_i2.SupabaseSchedulingProperties object) => object.window;
+void _$set34(_i2.SupabaseSchedulingProperties object, Object? value) =>
+    object.window = (value as Duration);
+Object? _$get35(_i2.SupabaseSchedulingProperties object) => object.clockSkew;
+void _$set36(_i2.SupabaseSchedulingProperties object, Object? value) =>
+    object.clockSkew = (value as Duration);
+_i2.SupabaseSchedulingProperties _$create37(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i2.SupabaseSchedulingProperties();
 
 /// The binding of the `@ConfigurationProperties` classes of the module
 /// `supabaseConfigBeans`: the descriptions only its binder uses. The module
 /// hands them to the context.
-List<_i2.Introspection<Object>>
+List<_i3.Introspection<Object>>
 get $supabaseConfigBeansPropertiesIntrospections => [
-  const _i2.Introspection<_i1.SupabaseProperties>(
+  const _i3.Introspection<_i1.SupabaseProperties>(
     className: r'SupabaseProperties',
     properties: [
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'url',
         nullable: true,
-        typeInfo: _i2.ClassType<String>(nullable: true),
+        typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get0,
         set: _$set1,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'anonKey',
         nullable: true,
-        typeInfo: _i2.ClassType<String>(nullable: true),
+        typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get2,
         set: _$set3,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'serviceRoleKey',
         nullable: true,
-        typeInfo: _i2.ClassType<String>(nullable: true),
+        typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get4,
         set: _$set5,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'connectTimeout',
-        typeInfo: _i2.ClassType<Duration>(),
+        typeInfo: _i3.ClassType<Duration>(),
         get: _$get6,
         set: _$set7,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'timeout',
-        typeInfo: _i2.ClassType<Duration>(),
+        typeInfo: _i3.ClassType<Duration>(),
         get: _$get8,
         set: _$set9,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'db',
-        typeInfo: _i2.ClassType<_i1.SupabaseDbProperties>(),
+        typeInfo: _i3.ClassType<_i1.SupabaseDbProperties>(),
         get: _$get10,
         set: _$set11,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'auth',
-        typeInfo: _i2.ClassType<_i1.SupabaseAuthProperties>(),
+        typeInfo: _i3.ClassType<_i1.SupabaseAuthProperties>(),
         get: _$get12,
         set: _$set13,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'realtime',
-        typeInfo: _i2.ClassType<_i1.SupabaseRealtimeProperties>(),
+        typeInfo: _i3.ClassType<_i1.SupabaseRealtimeProperties>(),
         get: _$get14,
         set: _$set15,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'storage',
-        typeInfo: _i2.ClassType<_i1.SupabaseStorageProperties>(),
+        typeInfo: _i3.ClassType<_i1.SupabaseStorageProperties>(),
         get: _$get16,
         set: _$set17,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'functions',
-        typeInfo: _i2.ClassType<_i1.SupabaseFunctionsProperties>(),
+        typeInfo: _i3.ClassType<_i1.SupabaseFunctionsProperties>(),
         get: _$get18,
         set: _$set19,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'cache',
-        typeInfo: _i2.ClassType<_i1.SupabaseCacheProperties>(),
+        typeInfo: _i3.ClassType<_i1.SupabaseCacheProperties>(),
         get: _$get20,
         set: _$set21,
       ),
-      _i2.IntrospectedProperty<_i1.SupabaseProperties>(
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
         r'rateLimit',
-        typeInfo: _i2.ClassType<_i1.SupabaseRateLimitProperties>(),
+        typeInfo: _i3.ClassType<_i1.SupabaseRateLimitProperties>(),
         get: _$get22,
         set: _$set23,
       ),
+      _i3.IntrospectedProperty<_i1.SupabaseProperties>(
+        r'lockRegistry',
+        typeInfo: _i3.ClassType<_i1.SupabaseLockRegistryProperties>(),
+        get: _$get24,
+        set: _$set25,
+      ),
     ],
-    annotations: [_i2.ConfigurationProperties(r'spring.supabase')],
+    annotations: [_i3.ConfigurationProperties(r'spring.supabase')],
     library: r'package:spring_boot_starter_supabase/src/config/supabase_properties.dart',
-    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
     instantiate: _i1.SupabaseProperties.new,
-    constructor: _i2.IntrospectedConstructor<_i1.SupabaseProperties>(
+    constructor: _i3.IntrospectedConstructor<_i1.SupabaseProperties>(
       parameters: [],
-      create: _$create24,
+      create: _$create26,
+    ),
+  ),
+  const _i3.Introspection<_i2.SupabaseSchedulingProperties>(
+    className: r'SupabaseSchedulingProperties',
+    properties: [
+      _i3.IntrospectedProperty<_i2.SupabaseSchedulingProperties>(
+        r'mode',
+        typeInfo: _i3.EnumType<_i2.SupabaseSchedulingMode>(
+          _i2.SupabaseSchedulingMode.values,
+        ),
+        hasInitialValue: true,
+        initialValue: _i2.SupabaseSchedulingMode.timers,
+        get: _$get27,
+        set: _$set28,
+      ),
+      _i3.IntrospectedProperty<_i2.SupabaseSchedulingProperties>(
+        r'secret',
+        nullable: true,
+        typeInfo: _i3.ClassType<String>(nullable: true),
+        get: _$get29,
+        set: _$set30,
+      ),
+      _i3.IntrospectedProperty<_i2.SupabaseSchedulingProperties>(
+        r'path',
+        typeInfo: _i3.ClassType<String>(),
+        hasInitialValue: true,
+        initialValue: r'/_spring/scheduled',
+        get: _$get31,
+        set: _$set32,
+      ),
+      _i3.IntrospectedProperty<_i2.SupabaseSchedulingProperties>(
+        r'window',
+        typeInfo: _i3.ClassType<Duration>(),
+        get: _$get33,
+        set: _$set34,
+      ),
+      _i3.IntrospectedProperty<_i2.SupabaseSchedulingProperties>(
+        r'clockSkew',
+        typeInfo: _i3.ClassType<Duration>(),
+        get: _$get35,
+        set: _$set36,
+      ),
+    ],
+    annotations: [_i3.ConfigurationProperties(r'spring.supabase.scheduling')],
+    library: r'package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart',
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
+    instantiate: _i2.SupabaseSchedulingProperties.new,
+    constructor: _i3.IntrospectedConstructor<_i2.SupabaseSchedulingProperties>(
+      parameters: [],
+      create: _$create37,
     ),
   ),
 ];

@@ -44,8 +44,9 @@ server on `server.port`: that is how a function is developed and debugged.
 ## Building
 
 `dart run spring_boot_starter_edge:build` compiles the application
-(`dart compile js -O2 -DSPRING_ALL_PLATFORMS=true -Ddart.vm.product=true`)
-and writes the entry file of the platform next to it. The last definition
+(`dart compile js -O2 -DSPRING_ALL_PLATFORMS=true -Ddart.vm.product=true
+-Dspring.main.cloud-platform=<platform>`) and writes the entry file of the
+platform next to it. `dart.vm.product`
 makes it a release build for the build switches, as `dart compile exe`
 and `flutter build --release` are: the debug part of the application (the
 startup checks, the statement logging a profile could turn on, the
@@ -53,6 +54,42 @@ hot-reload entry points) is left out. `--debug` keeps it. A plain
 `dart compile js` or `wasm` defines no `dart.vm.product`: for the build
 switches it is a debug build. Nothing of it is written by hand, and
 nothing of it is committed.
+
+The platform is compiled in as `spring.main.cloud-platform`: `supabase`,
+`cloudflare`, `aws-lambda` (for `--platform aws`), `deno-deploy` (for
+`deno`), `netlify`, `vercel`. So `CloudPlatform.getActive`,
+`@ConditionalOnCloudPlatform` and `EdgeRuntime.platform` know it on every
+platform, where most set no variable to detect it by.
+
+Before it compiles, the build checks the function against its platform
+and stops with one report of every problem (exit code 1; an
+`EdgeBuildCheckException` from `EdgeBuild.run`), nothing compiled:
+
+- `spring.main.cloud-platform` set to another platform in the function's
+  configuration (the files below `lib/resources/`, with the profiles a
+  `-DSPRING_PROFILES_ACTIVE=...` activates) or in a `-D` definition;
+- a bean that requires another platform (`@RequiresCloudPlatform`), of
+  the application or of a starter module its build keeps
+  (`spring_metadata.json`), when the configuration brings it in: its
+  profiles and its `@ConditionalOnProperty`, `@ConditionalOnBooleanProperty`
+  and `@ConditionalOnCloudPlatform` decide, the other conditions count as
+  met. A bean with nothing that leaves it out is a problem too: put
+  `@ConditionalOnCloudPlatform` on it.
+
+```text
+The function cannot be built for cloudflare:
+- 'edgeEmbeddings' (package:app/src/edge_embeddings.dart:9) works only on
+  supabase (@RequiresCloudPlatform), and the function is built for
+  cloudflare (--platform cloudflare), where app.embeddings=edge brings it
+  in: change that for this build (in a profile of its own, say), or build
+  for supabase (--platform supabase).
+```
+
+The platform's variables are not known at build time, so a placeholder
+counts with its default; what a variable decides is checked when the
+function starts (`CloudPlatformRequirementException`). What the build
+cannot decide (a condition whose arguments are no literals, a
+configuration it cannot read) is printed as a warning.
 
 | `--platform` | Written to | Files | Deploy |
 |---|---|---|---|
@@ -74,7 +111,7 @@ nothing of it is committed.
 | `--streaming` | AWS: a response-streaming handler (see below) |
 | `--path` | Netlify: the paths the function answers, `/*` by default |
 | `--debug` | Keeps the debug part of the application (no `-Ddart.vm.product=true`): the startup checks and the other modules a release build leaves out |
-| `-D<name>=<value>` | A definition for the compiler |
+| `-D<name>=<value>` | A definition for the compiler; `-DSPRING_PROFILES_ACTIVE=...` activates profiles for the checks too |
 
 A function with the web and security starters is about 1.8 MB of
 JavaScript (0.6 MB gzipped); its context starts in 50 to 250 ms,
@@ -287,9 +324,12 @@ Order place(@RequestBody() Order order) {
 
 `EdgeRuntime.waitUntil` on Supabase, `ctx.waitUntil` on Cloudflare,
 Netlify and Vercel; on AWS the invocation ends when the work did. On a
-server, and on Deno Deploy, the work just runs. `EdgeRuntime.platform` is
-`supabase`, `cloudflare`, `aws`, `deno`, `netlify`, `vercel`, or `null`
-on a server.
+server, and on Deno Deploy, the work just runs. `EdgeRuntime.runtime` is
+the name the entry gave the function (`supabase`, `cloudflare`, `aws`,
+`deno`, `netlify`, `vercel`), or `null` on a server; `EdgeRuntime.platform`
+is the `CloudPlatform` the function runs on (`CloudPlatform.awsLambda` for
+`aws`), the same as `CloudPlatform.getActive` everywhere in the
+application.
 
 ### Listeners and `@Async` in a function
 
@@ -376,7 +416,10 @@ class NightlyReport implements EdgeScheduledHandler {
 - AWS: an EventBridge rule or schedule with the function as its target;
   `event.schedule` is the rule's ARN.
 - Supabase: `pg_cron` calls an endpoint of the function over HTTP, which
-  is an ordinary request.
+  is an ordinary request. The Supabase starter does this for the
+  `@Scheduled` methods themselves with `spring.supabase.scheduling.mode:
+  pg-cron` (its README, "Scheduling on Supabase"): a migration its
+  `schedules` command writes has pg_cron call each method at its times.
 
 A handler that fails fails the run, after the other handlers ran.
 
@@ -399,7 +442,9 @@ that are a `TimerDrivenWork`); every bean that keeps its state in the
 memory of its instance (the beans that are an `IsolateLocalState`: the
 in-memory caches and sessions; a cache kept elsewhere is not listed);
 every bean with a `@ConcurrencyLimit` method (the limit counts the calls
-of one instance).
+of one instance). On Supabase, the line of a `@Scheduled` method names
+`spring.supabase.scheduling.mode: pg-cron`; with that mode on, the
+methods run on pg_cron's calls and are not listed.
 Those two interfaces are `spring_core_dart`'s, and say nothing about a
 platform: a pool of isolates warns about the same beans. A bean of the
 contributor's type adds its own lines. `spring.edge.warnings: false`
@@ -438,7 +483,8 @@ tries again. It costs one call to the store per cold start;
 
 | Property | Default | |
 |---|---|---|
-| `spring.edge.runtime` | — | The platform, set by the entry file; read it, do not write it |
+| `spring.edge.runtime` | — | The name of the platform's entry (`EdgeRuntime.runtime`), set by the entry file; read it, do not write it |
+| `spring.main.cloud-platform` | the `--platform` of the build | The cloud platform (`EdgeRuntime.platform`), compiled in by the build; a configuration of another platform stops the build |
 | `spring.edge.warnings` | `true` | The warning list at start, where the build has it (`spring.main.startup-checks.enabled`) |
 | `spring.main.startup-checks.enabled` | debug builds | Read by the generator: `true` keeps the warning list in every build, `false` in none |
 | `spring.edge.supabase.anon-key-as-anonymous` | `true` | The anon key as a bearer token is a request without a token |

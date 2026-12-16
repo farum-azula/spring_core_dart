@@ -23,6 +23,8 @@ dependency_overrides:
     path: ../../../framework/starters/spring_boot_starter_oauth2_client
   spring_boot_starter_restclient:
     path: ../../../framework/starters/spring_boot_starter_restclient
+  spring_boot_starter_scheduling:
+    path: ../../../framework/starters/spring_boot_starter_scheduling
   spring_boot_starter_supabase:
     path: ../../../framework/starters/spring_boot_starter_supabase
   spring_boot_starter_test:

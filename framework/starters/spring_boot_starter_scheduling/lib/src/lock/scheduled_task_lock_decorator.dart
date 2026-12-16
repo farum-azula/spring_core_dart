@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_scheduling/src/externally_triggered_scheduler.dart';
 import 'package:spring_boot_starter_scheduling/src/scheduled_task_decorator.dart';
 import 'package:spring_boot_starter_scheduling/src/task_scheduler.dart';
 import 'package:spring_boot_starter_scheduling/src/trigger.dart';
@@ -31,6 +32,11 @@ const _log = SpringLog('spring.scheduling.lock');
 /// When the registry's store fails, the run fails with its error (the
 /// scheduler's `ErrorHandler`, or a log line) and the task keeps its
 /// schedule: a run never goes on without its lock.
+///
+/// A task of an [ExternallyTriggeredScheduler] is left as it is: the
+/// outside asks for each run, and the scheduler takes the locks of the run
+/// itself (the lease until the next run would hold a call that comes on
+/// time).
 ///
 /// ```dart
 /// // Without the starter's configuration: the locks of a scheduler of
@@ -71,6 +77,9 @@ final class ScheduledTaskLockDecorator implements ScheduledTaskDecorator {
     ScheduledFunction run,
     ScheduledTaskDefinition task,
   ) {
+    if (task.scheduler is ExternallyTriggeredScheduler) {
+      return run;
+    }
     final lock = registry.obtain(task.id);
     return () => _run(run, task, lock);
   }

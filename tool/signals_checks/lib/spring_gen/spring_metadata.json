@@ -2958,5 +2958,41 @@
     "springBootStarterLoggingAutoConfiguration",
     "springBootStarterSchedulingAutoConfiguration",
     "springSecurityCoreAutoConfiguration"
+  ],
+  "scheduled": [
+    {
+      "id": "busy.tick",
+      "name": "Busy.tick",
+      "bean": "busy",
+      "method": "tick",
+      "cron": null,
+      "zone": null,
+      "fixedRate": "5ms",
+      "fixedRateString": null,
+      "fixedDelay": null,
+      "fixedDelayString": null,
+      "initialDelay": null,
+      "initialDelayString": null,
+      "scheduler": null,
+      "source": "package:signals_checks/matrix.dart",
+      "line": 377
+    },
+    {
+      "id": "cart.tickTwice",
+      "name": "Cart.tickTwice",
+      "bean": "cart",
+      "method": "tickTwice",
+      "cron": null,
+      "zone": null,
+      "fixedRate": "5ms",
+      "fixedRateString": null,
+      "fixedDelay": null,
+      "fixedDelayString": null,
+      "initialDelay": null,
+      "initialDelayString": null,
+      "scheduler": null,
+      "source": "package:signals_checks/matrix.dart",
+      "line": 931
+    }
   ]
 }

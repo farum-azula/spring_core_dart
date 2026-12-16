@@ -104,6 +104,18 @@ automatically to every package that depends on it.
   definitions, module statements, introspection lists and resources sit
   under the same `dart.vm.product` constant (its classes and top-level
   declarations cannot, and a release build drops them unused).
+- **A cloud platform set for every profile.** When `application.yml` or
+  `application.properties` sets `spring.main.cloud-platform` outside any
+  profile (no profile's file sets it, no `on-profile` document, no
+  placeholder), a bean whose `@ConditionalOnCloudPlatform` names another
+  platform (on its class, its `@Bean` method or the method's class) is
+  left out of the module: its definition is not written.
+  Otherwise the condition decides at the start.
+- **`@RequiresCloudPlatform`** on a bean, a `@Bean` method or its
+  configuration class is written into the definition
+  (`requiredCloudPlatforms:`) and into `spring_metadata.json`. A method
+  and a class with no platform in common, or the annotation on a class
+  that is no bean, fail the build.
 
 **The files of a module.** A module's generated code is in a file per
 kind, beside its `.spring.dart`, each written only when the module has
@@ -1005,7 +1017,9 @@ For every package with Spring code the generator writes
 `lib/spring_gen/spring_metadata.json`: the configuration properties
 (`@ConfigurationProperties`, with `///` descriptions and literal defaults),
 the beans (types, scope, conditions, injection points, members for SpEL),
-the profiles and value hints. Everything is derived from the code, nothing
+the profiles and value hints, and the `@Scheduled` methods (`scheduled`:
+the task id, the attributes as written, where they are), which the
+Supabase starter's `schedules` command reads. Everything is derived from the code, nothing
 is written by hand: the `///` of a field is its description, a literal
 initializer or constructor default its `default`, an enum type lists its
 constants (each with its own `///`) as values, `@Range(min, max)` gives

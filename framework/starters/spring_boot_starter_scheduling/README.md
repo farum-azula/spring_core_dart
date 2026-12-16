@@ -372,7 +372,7 @@ so.
 | `registry` | The locks | Provided by |
 |---|---|---|
 | `jdbc` | rows of the table `spring_lock` of the primary `DataSource`, on the database's clock | `spring_boot_starter_data` (`JdbcLockRegistry`; its README has the table) |
-| `supabase` | reserved for a registry of the Supabase starter; none is shipped yet, so the start fails naming the property | a starter that registers it |
+| `supabase` | rows of the project's table `spring_lock`, taken and renewed by two database functions on the database's clock, over the REST API as the service role (for Edge Functions too) | `spring_boot_starter_supabase` (`SupabaseLockRegistry`; its README has the migration command) |
 | `memory` | this process only (`DefaultLockRegistry`): a task never overlaps itself, but every other server runs it too; the start logs a line saying so | this starter |
 
 A `LockRegistry` bean of the application is used as it is, whatever
@@ -437,6 +437,33 @@ The locks of `@Scheduled` are a `ScheduledTaskDecorator`, the extension
 point that wraps every `@Scheduled` run (`decorate(run, task)`); a bean of
 your own implementing it times the runs, sets up a context for them, or
 locks them some other way.
+
+## Runs from outside the process
+
+Where a process lives only as long as a request (an Edge Function), no
+timer fires between requests. With the Supabase starter,
+`spring.supabase.scheduling.mode: pg-cron` hands every `@Scheduled` method
+to the database's pg_cron, which calls the application at its times: see
+"Scheduling on Supabase" in the README of `spring_boot_starter_supabase`.
+
+The extension point under it is `ExternallyTriggeredScheduler`: a
+`TaskScheduler` bean of this type is handed each `@Scheduled` task through
+`register(run, task)`, with its definition and the decorators applied,
+and starts no timer; the locks of `spring.task.scheduling.lock.*` leave
+its tasks to it, and they are registered in every isolate.
+
+```dart
+final class QueueScheduler implements ExternallyTriggeredScheduler {
+  final tasks = <String, ScheduledFunction>{};
+
+  @override
+  ScheduledTask register(ScheduledFunction run, ScheduledTaskDefinition task) {
+    tasks[task.id] = run; // a queue message names the task to run
+    return QueueTask(task);
+  }
+  // schedule(...) and the others throw: there are no timers.
+}
+```
 
 ## `TaskExecutor` and `@Async` listeners
 

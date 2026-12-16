@@ -10,15 +10,24 @@ import 'package:spring_boot_starter_data/spring_boot_starter_data.dart'
         DataStoreDeclaration,
         DataStoreDefault,
         DataStoreDescriptor;
+import 'package:spring_boot_starter_supabase/src/ai/session/session.dart';
+import 'package:spring_boot_starter_supabase/src/ai/session/session_auto_configuration.dart';
+import 'package:spring_boot_starter_supabase/src/ai/vectorstore/vector_store_auto_configuration.dart';
+import 'package:spring_boot_starter_supabase/src/ai/vectorstore/vectorstore.dart';
 import 'package:spring_boot_starter_supabase/src/auth/auth_auto_configuration.dart';
 import 'package:spring_boot_starter_supabase/src/config/config.dart';
+import 'package:spring_boot_starter_supabase/src/locks/lock_registry_auto_configuration.dart';
 import 'package:spring_boot_starter_supabase/src/realtime/realtime_auto_configuration.dart';
+import 'package:spring_boot_starter_supabase/src/scheduling/supabase_scheduling_auto_configuration.dart';
 import 'package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart';
+
+export 'package:spring_boot_starter_ai/spring_auto_configuration.dart';
 
 export 'package:spring_boot_starter_cache/spring_auto_configuration.dart';
 export 'package:spring_boot_starter_data/spring_auto_configuration.dart';
 export 'package:spring_boot_starter_logging/spring_auto_configuration.dart';
 export 'package:spring_boot_starter_restclient/spring_auto_configuration.dart';
+export 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart';
 export 'package:spring_boot_starter_websocket/spring_auto_configuration.dart';
 export 'package:spring_security_core/spring_auto_configuration.dart';
 
@@ -114,6 +123,30 @@ final BeanModule springBootStarterSupabaseAutoConfiguration = BeanModule(
   imports: [supabaseConfigBeans],
 );
 
+/// `@Scheduled` on pg_cron (`spring.supabase.scheduling.mode: pg-cron`):
+/// `taskScheduler`, a `PgCronTaskScheduler` that starts no timer, and
+/// `pgCronScheduledTaskEndpoint`, the endpoint pg_cron calls. In the build
+/// only when the mode is `pg-cron` in the configuration without a profile;
+/// without it the build has none of their code, and the scheduling
+/// starter's timers run the methods.
+///
+/// Before the scheduling starter's module, whose `taskScheduler` then
+/// backs off.
+@AutoConfigurationModule(
+  before: ['springBootStarterSchedulingAutoConfiguration'],
+  build: AutoConfigurationBuild.named(
+    'spring.supabase.scheduling.mode',
+    'pg-cron',
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule springBootStarterSupabaseSchedulingAutoConfiguration =
+    BeanModule(
+      'springBootStarterSupabaseSchedulingAutoConfiguration',
+      supabaseSchedulingAutoConfiguration,
+      imports: [supabaseConfigBeans],
+    );
+
 /// The server half: the defaults of Spring Security's resource server, so
 /// that a server accepts the tokens of the project's Auth as bearer
 /// tokens. They are properties of the lowest precedence (below the
@@ -187,6 +220,88 @@ final BeanModule springBootStarterSupabaseAdminAutoConfiguration = BeanModule(
   'springBootStarterSupabaseAdminAutoConfiguration',
   supabaseAuthAdminAutoConfiguration,
 );
+
+/// The locks of `@Scheduled` in the project's table
+/// (`supabaseLockRegistry`, [supabaseLockRegistryAutoConfiguration]), when
+/// `spring.task.scheduling.lock.registry` is `supabase`. In the build only
+/// then, with the locks on (`spring.task.scheduling.lock.enabled`), and
+/// only on a server or an Edge Function: the registry works as the service
+/// role.
+@AutoConfigurationModule(
+  after: ['springBootStarterSupabaseAutoConfiguration'],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild.named(
+    'spring.task.scheduling.lock.registry',
+    'supabase',
+    whenMissing: BuildInclusion.never,
+    parents: [
+      AutoConfigurationBuild(
+        'spring.task.scheduling.lock.enabled',
+        whenMissing: BuildInclusion.never,
+      ),
+    ],
+  ),
+)
+final BeanModule springBootStarterSupabaseLockRegistryAutoConfiguration =
+    BeanModule(
+      'springBootStarterSupabaseLockRegistryAutoConfiguration',
+      supabaseLockRegistryAutoConfiguration,
+    );
+
+/// Spring AI's sessions in the project's tables
+/// (`supabaseSessionRepository`,
+/// [supabaseSessionRepositoryAutoConfiguration]), registered before the AI
+/// starter's sessions module, whose `SessionService` it serves. In the
+/// build only when `spring.ai.session.repository.supabase.enabled` and
+/// `spring.ai.session.enabled` are `true`, and only on a server or an Edge
+/// Function: the repository works as the service role.
+@AutoConfigurationModule(
+  after: [
+    'springBootStarterSupabaseAutoConfiguration',
+    'springBootStarterAiAutoConfiguration',
+  ],
+  before: ['springBootStarterAiSessionAutoConfiguration'],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'spring.ai.session.repository.supabase.enabled',
+    whenMissing: BuildInclusion.never,
+    parents: [
+      AutoConfigurationBuild(
+        'spring.ai.session.enabled',
+        whenMissing: BuildInclusion.never,
+      ),
+    ],
+  ),
+)
+final BeanModule springBootStarterSupabaseSessionRepositoryAutoConfiguration =
+    BeanModule(
+      'springBootStarterSupabaseSessionRepositoryAutoConfiguration',
+      supabaseSessionRepositoryAutoConfiguration,
+      imports: [supabaseSessionRepositoryBeans],
+    );
+
+/// Spring AI's vector store in a table of the project with pgvector
+/// (`supabaseVectorStore`, [supabaseVectorStoreAutoConfiguration]). In the
+/// build only when `spring.ai.vectorstore.supabase.enabled` is `true`, and
+/// only on a server or an Edge Function: the store works as the service
+/// role.
+@AutoConfigurationModule(
+  after: [
+    'springBootStarterSupabaseAutoConfiguration',
+    'springBootStarterAiAutoConfiguration',
+  ],
+  platform: ModulePlatform.server,
+  build: AutoConfigurationBuild(
+    'spring.ai.vectorstore.supabase.enabled',
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule springBootStarterSupabaseVectorStoreAutoConfiguration =
+    BeanModule(
+      'springBootStarterSupabaseVectorStoreAutoConfiguration',
+      supabaseVectorStoreAutoConfiguration,
+      imports: [supabaseVectorStoreBeans],
+    );
 
 // The security starter's properties, which this package sets defaults of
 // without depending on it.

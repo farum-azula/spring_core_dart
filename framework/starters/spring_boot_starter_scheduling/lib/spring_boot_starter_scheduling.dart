@@ -16,7 +16,9 @@
 /// - the locks of `spring.task.scheduling.lock.*`: each run takes the lock
 ///   of its task from a `LockRegistry` the servers share, so a task runs
 ///   on one server per slot (`ScheduledTaskLockDecorator`, on the
-///   `ScheduledTaskDecorator` extension point).
+///   `ScheduledTaskDecorator` extension point);
+/// - `ExternallyTriggeredScheduler`, for a scheduler whose runs come from
+///   outside the process (the Supabase starter's pg_cron mode).
 ///
 /// Tasks stop when the context closes, and so after a hot-reload restart.
 ///
@@ -31,6 +33,7 @@ export 'package:spring_boot_starter_logging/spring_boot_starter_logging.dart';
 export 'package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart'
     show SchedulingIsolates;
 export 'package:spring_boot_starter_scheduling/src/cron_expression.dart';
+export 'package:spring_boot_starter_scheduling/src/externally_triggered_scheduler.dart';
 export 'package:spring_boot_starter_scheduling/src/lock/scheduled_task_lock_decorator.dart';
 export 'package:spring_boot_starter_scheduling/src/scheduled.dart';
 export 'package:spring_boot_starter_scheduling/src/scheduled_annotation_bean_post_processor.dart';

@@ -3,6 +3,66 @@
   "package": "spring_boot_starter_supabase",
   "properties": [
     {
+      "name": "spring.ai.session.repository.supabase.cleanup-cron",
+      "type": "String",
+      "description": "When pg_cron deletes the expired sessions, as a cron schedule of five fields or pg_cron's `<n> seconds`; `-` for never. Read by `dart run spring_boot_starter_supabase:migrations`, which writes the job into the migration: the running application schedules nothing.",
+      "default": "17 * * * *",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/ai/session/supabase_session_repository_properties.dart",
+      "line": 19,
+      "class": "SupabaseSessionRepositoryProperties"
+    },
+    {
+      "name": "spring.ai.session.repository.supabase.enabled",
+      "type": "bool",
+      "description": "Whether the sessions are kept in the project's tables. Also the build switch: off, none of the repository's code is in the application.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/ai/session/supabase_session_repository_properties.dart",
+      "line": 13,
+      "class": "SupabaseSessionRepositoryProperties"
+    },
+    {
+      "name": "spring.ai.vectorstore.supabase.dimensions",
+      "type": "int?",
+      "description": "The length of the vectors, 1 to 2000 (the most an HNSW index of pgvector takes). Unset, the embedding model's, asked at the start; set, checked against the model's at the start. The migration needs it.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/ai/vectorstore/supabase_vector_store_properties.dart",
+      "line": 22,
+      "class": "SupabaseVectorStoreProperties"
+    },
+    {
+      "name": "spring.ai.vectorstore.supabase.enabled",
+      "type": "bool",
+      "description": "Whether the store is a bean. Also the build switch: off, none of its code is in the application.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/ai/vectorstore/supabase_vector_store_properties.dart",
+      "line": 12,
+      "class": "SupabaseVectorStoreProperties"
+    },
+    {
+      "name": "spring.ai.vectorstore.supabase.extension-schema",
+      "type": "String",
+      "description": "The schema of the extension `vector` (Supabase's `extensions`).",
+      "default": "extensions",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/ai/vectorstore/supabase_vector_store_properties.dart",
+      "line": 25,
+      "class": "SupabaseVectorStoreProperties"
+    },
+    {
+      "name": "spring.ai.vectorstore.supabase.table",
+      "type": "String",
+      "description": "The table of the documents; its search function is `match_<table>`.",
+      "default": "vector_store",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/ai/vectorstore/supabase_vector_store_properties.dart",
+      "line": 16,
+      "class": "SupabaseVectorStoreProperties"
+    },
+    {
       "name": "spring.supabase.anon-key",
       "type": "String?",
       "description": "The project's anon (publishable) key: sent as `apikey` with every call, and as the bearer token while nobody is signed in. It is meant to be public; what it may read and write is decided by the database's row-level security.",
@@ -19,7 +79,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 139,
+      "line": 143,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -29,7 +89,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 115,
+      "line": 119,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -39,7 +99,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 125,
+      "line": 129,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -49,7 +109,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 131,
+      "line": 135,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -59,7 +119,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 135,
+      "line": 139,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -69,7 +129,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 121,
+      "line": 125,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -79,7 +139,7 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 142,
+      "line": 146,
       "class": "SupabaseAuthProperties"
     },
     {
@@ -89,7 +149,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 185,
+      "line": 189,
       "class": "SupabaseCacheProperties"
     },
     {
@@ -109,7 +169,7 @@
       "default": 1000,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 106,
+      "line": 110,
       "class": "SupabaseDbProperties"
     },
     {
@@ -119,7 +179,7 @@
       "default": "off",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 93,
+      "line": 97,
       "class": "SupabaseDbProperties"
     },
     {
@@ -129,7 +189,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 98,
+      "line": 102,
       "class": "SupabaseDbProperties"
     },
     {
@@ -139,7 +199,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 90,
+      "line": 94,
       "class": "SupabaseDbProperties"
     },
     {
@@ -149,7 +209,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 171,
+      "line": 175,
       "class": "SupabaseFunctionsProperties"
     },
     {
@@ -159,8 +219,18 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 175,
+      "line": 179,
       "class": "SupabaseFunctionsProperties"
+    },
+    {
+      "name": "spring.supabase.lock-registry.table",
+      "type": "String",
+      "description": "The table of the locks; its functions are `<table>_acquire` and `<table>_renew`. `dart run spring_boot_starter_supabase:migrations` writes all three.",
+      "default": "spring_lock",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
+      "line": 209,
+      "class": "SupabaseLockRegistryProperties"
     },
     {
       "name": "spring.supabase.rate-limit.function",
@@ -169,7 +239,7 @@
       "default": "rate_limit_acquire",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 195,
+      "line": 199,
       "class": "SupabaseRateLimitProperties"
     },
     {
@@ -179,7 +249,7 @@
       "default": "25s",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 149,
+      "line": 153,
       "class": "SupabaseRealtimeProperties"
     },
     {
@@ -189,7 +259,7 @@
       "default": "4MB",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 156,
+      "line": 160,
       "class": "SupabaseRealtimeProperties"
     },
     {
@@ -199,8 +269,58 @@
       "default": "10s",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 152,
+      "line": 156,
       "class": "SupabaseRealtimeProperties"
+    },
+    {
+      "name": "spring.supabase.scheduling.clock-skew",
+      "type": "Duration",
+      "description": "How far ahead of the application's clock the slot of a call may be, for a database clock that runs a little ahead.",
+      "default": "30s",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart",
+      "line": 44,
+      "class": "SupabaseSchedulingProperties"
+    },
+    {
+      "name": "spring.supabase.scheduling.mode",
+      "type": "SupabaseSchedulingMode",
+      "description": "Who runs the `@Scheduled` methods: the timers of the scheduling starter (`timers`, the default), or pg_cron calling the application (`pg-cron`), for an Edge Function, whose timers do not outlive a request. A build switch: `pg-cron` is in the build only when it is set in `application.yml` or `application.properties` without a profile.",
+      "default": "timers",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart",
+      "line": 25,
+      "class": "SupabaseSchedulingProperties"
+    },
+    {
+      "name": "spring.supabase.scheduling.path",
+      "type": "String",
+      "description": "Where pg_cron's calls come: `POST <path>/<task>`.",
+      "default": "/_spring/scheduled",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart",
+      "line": 35,
+      "class": "SupabaseSchedulingProperties"
+    },
+    {
+      "name": "spring.supabase.scheduling.secret",
+      "type": "String?",
+      "description": "The secret pg_cron signs its calls with (HMAC-SHA256 of the task and the slot), at least 32 characters; the deploy puts the same value into Vault as `spring_schedule_<function>_secret`. Required with `pg-cron`; set it from the environment (`${SPRING_SCHEDULE_SECRET}`), never in a file.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart",
+      "line": 32,
+      "class": "SupabaseSchedulingProperties"
+    },
+    {
+      "name": "spring.supabase.scheduling.window",
+      "type": "Duration",
+      "description": "How old the slot of a call may be: a call that arrives later, or is sent again later, is refused (404). Also how long the lock of a slot is kept.",
+      "default": "5m",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart",
+      "line": 40,
+      "class": "SupabaseSchedulingProperties"
     },
     {
       "name": "spring.supabase.service-role-key",
@@ -219,7 +339,7 @@
       "default": "1h",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 163,
+      "line": 167,
       "class": "SupabaseStorageProperties"
     },
     {
@@ -256,6 +376,19 @@
           "description": "As the current user: every transaction sets the role `authenticated` (or `anon` when nobody is signed in) and the user's token claims, so the policies of row-level security apply with transactions and locks too."
         }
       ]
+    },
+    {
+      "name": "spring.supabase.scheduling.mode",
+      "values": [
+        {
+          "value": "timers",
+          "description": "The timers of the scheduling starter, in the application's process: for a server that keeps running."
+        },
+        {
+          "value": "pg-cron",
+          "description": "pg_cron, which calls the application's endpoint at each time of a method (`pg-cron`); the migration of `dart run spring_boot_starter_supabase:schedules` sets the jobs up."
+        }
+      ]
     }
   ],
   "beans": [
@@ -276,7 +409,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 187,
+      "line": 191,
       "injects": [],
       "members": [
         {
@@ -329,7 +462,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 228,
+      "line": 232,
       "injects": [],
       "members": [
         {
@@ -375,7 +508,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 125,
+      "line": 129,
       "injects": [],
       "members": [
         {
@@ -478,7 +611,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 215,
+      "line": 219,
       "injects": [],
       "members": [
         {
@@ -536,7 +669,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 203,
+      "line": 207,
       "injects": [],
       "members": [
         {
@@ -778,7 +911,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 98,
+      "line": 102,
       "injects": [],
       "members": [
         {
@@ -1172,7 +1305,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 252,
+      "line": 256,
       "injects": [],
       "members": [
         {
@@ -1218,7 +1351,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 262,
+      "line": 266,
       "injects": [],
       "members": [
         {
@@ -1274,7 +1407,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 66,
+      "line": 70,
       "injects": [],
       "members": [
         {
@@ -1328,7 +1461,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 104,
+      "line": 108,
       "injects": [],
       "members": [
         {
@@ -1602,7 +1735,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 81,
+      "line": 85,
       "injects": [],
       "members": [
         {
@@ -1695,7 +1828,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 246,
+      "line": 250,
       "injects": [],
       "members": [
         {
@@ -1716,6 +1849,78 @@
       ]
     },
     {
+      "name": "supabaseLockRegistry",
+      "type": "SupabaseLockRegistry",
+      "types": [
+        "SupabaseLockRegistry",
+        "LockRegistry"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnLockRegistry('supabase')"
+      ],
+      "modules": [
+        "springBootStarterSupabaseLockRegistryAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_supabase/src/locks/lock_registry_auto_configuration.dart",
+      "line": 20,
+      "injects": [],
+      "members": [
+        {
+          "name": "acquireFunction",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "credentials",
+          "kind": "field",
+          "type": "SupabaseCredentials"
+        },
+        {
+          "name": "http",
+          "kind": "field",
+          "type": "SupabaseHttp"
+        },
+        {
+          "name": "idleBetweenTries",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "obtain",
+          "kind": "method",
+          "type": "DistributedLock",
+          "parameters": [
+            "String key"
+          ]
+        },
+        {
+          "name": "renewFunction",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "schema",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "table",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "toString",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
+        }
+      ]
+    },
+    {
       "name": "supabaseProperties",
       "type": "SupabaseProperties",
       "types": [
@@ -1727,7 +1932,8 @@
       "profiles": [],
       "conditions": [],
       "modules": [
-        "springBootStarterSupabaseAutoConfiguration"
+        "springBootStarterSupabaseAutoConfiguration",
+        "springBootStarterSupabaseSchedulingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
       "line": 15,
@@ -1762,6 +1968,11 @@
           "name": "functions",
           "kind": "field",
           "type": "SupabaseFunctionsProperties"
+        },
+        {
+          "name": "lockRegistry",
+          "kind": "field",
+          "type": "SupabaseLockRegistryProperties"
         },
         {
           "name": "rateLimit",
@@ -1814,7 +2025,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 137,
+      "line": 141,
       "injects": [],
       "members": [
         {
@@ -1967,7 +2178,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 172,
+      "line": 176,
       "injects": [],
       "members": [
         {
@@ -2009,6 +2220,235 @@
       ]
     },
     {
+      "name": "supabaseSchedulingProperties",
+      "type": "SupabaseSchedulingProperties",
+      "types": [
+        "SupabaseSchedulingProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseAutoConfiguration",
+        "springBootStarterSupabaseSchedulingAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_supabase/src/config/supabase_scheduling_properties.dart",
+      "line": 18,
+      "injects": [],
+      "members": [
+        {
+          "name": "clockSkew",
+          "kind": "field",
+          "type": "Duration"
+        },
+        {
+          "name": "mode",
+          "kind": "field",
+          "type": "SupabaseSchedulingMode"
+        },
+        {
+          "name": "path",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "secret",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "window",
+          "kind": "field",
+          "type": "Duration"
+        }
+      ]
+    },
+    {
+      "name": "supabaseSessionRepository",
+      "type": "SupabaseSessionRepository",
+      "types": [
+        "SupabaseSessionRepository",
+        "SessionRepository"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.ai.session.repository.supabase.enabled', havingValue: 'true')",
+        "@ConditionalOnMissingBean(SessionRepository)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseSessionRepositoryAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_supabase/src/ai/session/session_auto_configuration.dart",
+      "line": 24,
+      "injects": [],
+      "members": [
+        {
+          "name": "appendEvent",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "SessionEvent event"
+          ]
+        },
+        {
+          "name": "appendEvents",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "String sessionId",
+            "List<SessionEvent> events",
+            "int expectedVersion"
+          ]
+        },
+        {
+          "name": "appendRetries",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "codec",
+          "kind": "field",
+          "type": "SessionEventCodec"
+        },
+        {
+          "name": "credentials",
+          "kind": "field",
+          "type": "SupabaseCredentials"
+        },
+        {
+          "name": "delete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "String sessionId"
+          ]
+        },
+        {
+          "name": "deleteExpiredSessions",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "DateTime before"
+          ]
+        },
+        {
+          "name": "findById",
+          "kind": "method",
+          "type": "Future<Session?>",
+          "parameters": [
+            "String sessionId"
+          ]
+        },
+        {
+          "name": "findByMetadata",
+          "kind": "method",
+          "type": "Future<List<Session>>",
+          "parameters": [
+            "String name",
+            "String value"
+          ]
+        },
+        {
+          "name": "findEvents",
+          "kind": "method",
+          "type": "Future<List<SessionEvent>>",
+          "parameters": [
+            "String sessionId",
+            "EventFilter filter"
+          ]
+        },
+        {
+          "name": "getEventVersion",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "String sessionId"
+          ]
+        },
+        {
+          "name": "http",
+          "kind": "field",
+          "type": "SupabaseHttp"
+        },
+        {
+          "name": "maxRows",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "save",
+          "kind": "method",
+          "type": "Future<Session>",
+          "parameters": [
+            "Session session"
+          ]
+        },
+        {
+          "name": "saveIfAbsent",
+          "kind": "method",
+          "type": "Future<bool>",
+          "parameters": [
+            "Session session"
+          ]
+        },
+        {
+          "name": "schema",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "searchEvents",
+          "kind": "method",
+          "type": "Future<List<SessionEvent>>",
+          "parameters": [
+            "String sessionId",
+            "EventQuery query"
+          ]
+        },
+        {
+          "name": "toString",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "supabaseSessionRepositoryProperties",
+      "type": "SupabaseSessionRepositoryProperties",
+      "types": [
+        "SupabaseSessionRepositoryProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseSessionRepositoryAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_supabase/src/ai/session/supabase_session_repository_properties.dart",
+      "line": 10,
+      "injects": [],
+      "members": [
+        {
+          "name": "cleanupCron",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        }
+      ]
+    },
+    {
       "name": "supabaseStartup",
       "type": "SupabaseStartup",
       "types": [
@@ -2023,7 +2463,7 @@
         "springBootStarterSupabaseAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart",
-      "line": 56,
+      "line": 57,
       "injects": [],
       "members": [
         {
@@ -2045,6 +2485,346 @@
           "name": "warnings",
           "kind": "field",
           "type": "List<String>"
+        }
+      ]
+    },
+    {
+      "name": "supabaseVectorStore",
+      "type": "SupabaseVectorStore",
+      "types": [
+        "SupabaseVectorStore",
+        "AbstractVectorStore",
+        "VectorStore",
+        "VectorStoreRetriever",
+        "DocumentWriter",
+        "InitializingBean"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty(_enabled, havingValue: 'true')",
+        "@ConditionalOnMissingBean(SupabaseVectorStore)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseVectorStoreAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_supabase/src/ai/vectorstore/vector_store_auto_configuration.dart",
+      "line": 28,
+      "injects": [],
+      "members": [
+        {
+          "name": "add",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<Document> documents"
+          ]
+        },
+        {
+          "name": "afterPropertiesSet",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "batchingStrategy",
+          "kind": "field",
+          "type": "BatchingStrategy"
+        },
+        {
+          "name": "credentials",
+          "kind": "field",
+          "type": "SupabaseCredentials"
+        },
+        {
+          "name": "delete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<String> ids"
+          ]
+        },
+        {
+          "name": "deleteWhere",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "FilterExpression filter"
+          ]
+        },
+        {
+          "name": "dimensions",
+          "kind": "getter",
+          "type": "int?"
+        },
+        {
+          "name": "doDelete",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<String> ids"
+          ]
+        },
+        {
+          "name": "doDeleteWhere",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "FilterExpression filter"
+          ]
+        },
+        {
+          "name": "doSearch",
+          "kind": "method",
+          "type": "Future<List<Document>>",
+          "parameters": [
+            "Float32List vector",
+            "SearchRequest request"
+          ]
+        },
+        {
+          "name": "doUpsert",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<EmbeddedDocument> documents"
+          ]
+        },
+        {
+          "name": "embeddingModel",
+          "kind": "field",
+          "type": "EmbeddingModel"
+        },
+        {
+          "name": "http",
+          "kind": "field",
+          "type": "SupabaseHttp"
+        },
+        {
+          "name": "name",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "observationContext",
+          "kind": "method",
+          "type": "VectorStoreObservationContext",
+          "parameters": [
+            "VectorStoreObservationOperation operation"
+          ]
+        },
+        {
+          "name": "observationConvention",
+          "kind": "field",
+          "type": "VectorStoreObservationConvention"
+        },
+        {
+          "name": "observationRegistry",
+          "kind": "field",
+          "type": "ObservationRegistry"
+        },
+        {
+          "name": "schema",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "searchFunction",
+          "kind": "getter",
+          "type": "String"
+        },
+        {
+          "name": "similaritySearch",
+          "kind": "method",
+          "type": "Future<List<Document>>",
+          "parameters": [
+            "SearchRequest request"
+          ]
+        },
+        {
+          "name": "similaritySearchByVector",
+          "kind": "method",
+          "type": "Future<List<Document>>",
+          "parameters": [
+            "Float32List vector",
+            "SearchRequest request"
+          ]
+        },
+        {
+          "name": "table",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "toString",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
+        },
+        {
+          "name": "upsert",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<EmbeddedDocument> documents"
+          ]
+        },
+        {
+          "name": "write",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": [
+            "List<Document> documents"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "supabaseVectorStoreProperties",
+      "type": "SupabaseVectorStoreProperties",
+      "types": [
+        "SupabaseVectorStoreProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterSupabaseVectorStoreAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_supabase/src/ai/vectorstore/supabase_vector_store_properties.dart",
+      "line": 9,
+      "injects": [],
+      "members": [
+        {
+          "name": "dimensions",
+          "kind": "field",
+          "type": "int?"
+        },
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "extensionSchema",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "table",
+          "kind": "field",
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "taskScheduler",
+      "type": "PgCronTaskScheduler",
+      "types": [
+        "PgCronTaskScheduler",
+        "ExternallyTriggeredScheduler",
+        "TaskScheduler"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.task.scheduling.enabled', matchIfMissing: true)",
+        "@ConditionalOnProperty(_modeProperty, havingValue: 'pg-cron')",
+        "@ConditionalOnMissingBean(TaskScheduler)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseSchedulingAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_supabase/src/scheduling/supabase_scheduling_auto_configuration.dart",
+      "line": 41,
+      "injects": [],
+      "members": [
+        {
+          "name": "errorHandler",
+          "kind": "field",
+          "type": "ErrorHandler?"
+        },
+        {
+          "name": "now",
+          "kind": "method",
+          "type": "DateTime",
+          "parameters": []
+        },
+        {
+          "name": "register",
+          "kind": "method",
+          "type": "PgCronTask",
+          "parameters": [
+            "FutureOr<void> Function() run",
+            "ScheduledTaskDefinition task"
+          ]
+        },
+        {
+          "name": "schedule",
+          "kind": "method",
+          "type": "ScheduledTask",
+          "parameters": [
+            "FutureOr<void> Function() task",
+            "Trigger trigger",
+            "{String? name}"
+          ]
+        },
+        {
+          "name": "scheduleAt",
+          "kind": "method",
+          "type": "ScheduledTask",
+          "parameters": [
+            "FutureOr<void> Function() task",
+            "DateTime startTime",
+            "{String? name}"
+          ]
+        },
+        {
+          "name": "scheduleAtFixedRate",
+          "kind": "method",
+          "type": "ScheduledTask",
+          "parameters": [
+            "FutureOr<void> Function() task",
+            "Duration period",
+            "{Duration initialDelay}",
+            "{String? name}"
+          ]
+        },
+        {
+          "name": "scheduleWithFixedDelay",
+          "kind": "method",
+          "type": "ScheduledTask",
+          "parameters": [
+            "FutureOr<void> Function() task",
+            "Duration delay",
+            "{Duration initialDelay}",
+            "{String? name}"
+          ]
+        },
+        {
+          "name": "task",
+          "kind": "method",
+          "type": "PgCronTask?",
+          "parameters": [
+            "String id"
+          ]
+        },
+        {
+          "name": "tasks",
+          "kind": "getter",
+          "type": "List<PgCronTask>"
+        },
+        {
+          "name": "toString",
+          "kind": "method",
+          "type": "String",
+          "parameters": []
         }
       ]
     }

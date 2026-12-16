@@ -10,12 +10,13 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'dart:async' as _i3;
-import 'dart:io' as _i31;
+import 'dart:io' as _i33;
 import 'dart:typed_data' as _i8;
 
-import 'package:postgres/postgres.dart' as _i30;
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i32;
+import 'package:postgres/postgres.dart' as _i32;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i34;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
+import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i35;
 import 'package:spring_boot_starter_cache/spring_auto_configuration.dart'
     as _i5;
 import 'package:spring_boot_starter_cache/src/annotations.dart' as _i26;
@@ -32,16 +33,22 @@ import 'package:spring_boot_starter_data/src/repository/repository.dart'
 import 'package:spring_boot_starter_data/src/repository/scroll.dart' as _i20;
 import 'package:spring_boot_starter_data/src/store/row_change.dart' as _i18;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
-    as _i33;
+    as _i36;
 import 'package:spring_boot_starter_oauth2_client/spring_auto_configuration.dart'
-    as _i34;
+    as _i37;
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
-    as _i35;
+    as _i38;
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     as _i12;
+import 'package:spring_boot_starter_scheduling/spring_auto_configuration.dart'
+    as _i39;
 import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
-    as _i36;
-import 'package:spring_boot_starter_supabase/src/config/config.dart' as _i28;
+    as _i40;
+import 'package:spring_boot_starter_supabase/src/ai/session/session.dart'
+    as _i28;
+import 'package:spring_boot_starter_supabase/src/ai/vectorstore/vectorstore.dart'
+    as _i29;
+import 'package:spring_boot_starter_supabase/src/config/config.dart' as _i30;
 import 'package:spring_boot_starter_supabase/src/data/postgrest_insert.dart'
     as _i19;
 import 'package:spring_boot_starter_supabase/src/data/postgrest_query.dart'
@@ -54,17 +61,17 @@ import 'package:spring_boot_starter_supabase/src/realtime/realtime_model.dart'
     as _i11;
 import 'package:spring_boot_starter_supabase/src/storage/storage_bucket.dart'
     as _i7;
-import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i37;
+import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i41;
 import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i27;
 import 'package:spring_boot_starter_websocket/spring_auto_configuration.dart'
-    as _i38;
-import 'package:spring_security_core/spring_auto_configuration.dart' as _i39;
+    as _i42;
+import 'package:spring_security_core/spring_auto_configuration.dart' as _i43;
 import 'package:spring_security_core/src/method/expression_handler.dart' as _i4;
 import 'package:spring_web_dart/src/annotations.dart' as _i9;
 import 'package:spring_web_dart/src/sse/event_stream.dart' as _i13;
 
 import '../../app/supabase_app.dart' as _i2;
-import 'supabase_app.spring.introspection.dart' as _i29;
+import 'supabase_app.spring.introspection.dart' as _i31;
 
 part 'supabase_app.spring.debug.dart';
 part 'supabase_app.spring.env.dart';
@@ -1871,11 +1878,13 @@ class _$SectionsImpl extends _i14.SimpleRepository<_i2.Section, int>
 
 const _$knownAdvisors0 = {
   r'package:spring_boot_dart',
+  r'package:spring_boot_starter_ai',
   r'package:spring_boot_starter_cache',
   r'package:spring_boot_starter_data',
   r'package:spring_boot_starter_logging',
   r'package:spring_boot_starter_oauth2_client',
   r'package:spring_boot_starter_restclient',
+  r'package:spring_boot_starter_scheduling',
   r'package:spring_boot_starter_security',
   r'package:spring_boot_starter_supabase',
   r'package:spring_boot_starter_web',
@@ -2762,8 +2771,12 @@ _i1.BeanModule get $application => _i1.BeanModule(
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i1.Environment>()),
     ),
   ],
-  imports: [_i28.supabaseConfigBeans],
-  introspections: [..._i29.$applicationIntrospections],
+  imports: [
+    _i28.supabaseSessionRepositoryBeans,
+    _i29.supabaseVectorStoreBeans,
+    _i30.supabaseConfigBeans,
+  ],
+  introspections: [..._i31.$applicationIntrospections],
 );
 
 final class _$PostgresBinding implements _i14.PostgresBinding {
@@ -2774,23 +2787,23 @@ final class _$PostgresBinding implements _i14.PostgresBinding {
       _$postgresGuard(() async {
         final roots = endpoint.rootCertificate;
         return _$PostgresSession(
-          await _i30.Connection.open(
-            _i30.Endpoint(
+          await _i32.Connection.open(
+            _i32.Endpoint(
               host: endpoint.host,
               port: endpoint.port,
               database: endpoint.database,
               username: endpoint.username,
               password: endpoint.password,
             ),
-            settings: _i30.ConnectionSettings(
+            settings: _i32.ConnectionSettings(
               sslMode: switch (endpoint.sslMode) {
-                _i14.PostgresSslMode.disable => _i30.SslMode.disable,
-                _i14.PostgresSslMode.require => _i30.SslMode.require,
-                _i14.PostgresSslMode.verifyFull => _i30.SslMode.verifyFull,
+                _i14.PostgresSslMode.disable => _i32.SslMode.disable,
+                _i14.PostgresSslMode.require => _i32.SslMode.require,
+                _i14.PostgresSslMode.verifyFull => _i32.SslMode.verifyFull,
               },
               securityContext: roots == null
                   ? null
-                  : (_i31.SecurityContext(withTrustedRoots: false)
+                  : (_i33.SecurityContext(withTrustedRoots: false)
                       ..setTrustedCertificates(roots)),
               connectTimeout: endpoint.connectTimeout,
               applicationName: endpoint.applicationName,
@@ -2803,7 +2816,7 @@ final class _$PostgresBinding implements _i14.PostgresBinding {
 final class _$PostgresSession implements _i14.PostgresSession {
   _$PostgresSession(this._connection);
 
-  final _i30.Connection _connection;
+  final _i32.Connection _connection;
 
   @override
   bool get isOpen => _connection.isOpen;
@@ -2820,7 +2833,7 @@ final class _$PostgresSession implements _i14.PostgresSession {
       parameters: parameters.isEmpty
           ? null
           : [for (final value in parameters) _$postgresParameter(value)],
-      queryMode: simple ? _i30.QueryMode.simple : null,
+      queryMode: simple ? _i32.QueryMode.simple : null,
       timeout: timeout,
     );
     final columns = _$postgresColumns(result.schema);
@@ -2862,18 +2875,18 @@ final class _$PostgresSession implements _i14.PostgresSession {
 // The package writes a double that is not finite (`Infinity`, `NaN`) as a
 // quoted text the server refuses, unless it knows the type.
 Object? _$postgresParameter(Object? value) => value is double && !value.isFinite
-    ? _i30.TypedValue(_i30.Type.double, value)
+    ? _i32.TypedValue(_i32.Type.double, value)
     : value;
 
-List<String> _$postgresColumns(_i30.ResultSchema schema) => [
+List<String> _$postgresColumns(_i32.ResultSchema schema) => [
   for (final column in schema.columns) column.columnName ?? '',
 ];
 
 // A value of a type the package does not decode (an enum, `citext`...) as
 // its text or bytes.
-List<Object?> _$postgresValues(_i30.ResultRow row) => [
+List<Object?> _$postgresValues(_i32.ResultRow row) => [
   for (final value in row)
-    value is _i30.UndecodedBytes
+    value is _i32.UndecodedBytes
         ? (value.isBinary ? value.bytes : value.asString)
         : value,
 ];
@@ -2882,17 +2895,17 @@ List<Object?> _$postgresValues(_i30.ResultRow row) => [
 // driver understands: the message, the SQL state, the constraint's name;
 // never the DETAIL line (it holds values) and never the exception itself.
 Object _$postgresError(Object error) {
-  if (error is _i30.ServerException) {
+  if (error is _i32.ServerException) {
     return _i14.SqlError(
       error.message,
       sqlState: error.code,
       constraint: error.constraintName,
       connectionLost:
-          error.severity == _i30.Severity.fatal ||
-          error.severity == _i30.Severity.panic,
+          error.severity == _i32.Severity.fatal ||
+          error.severity == _i32.Severity.panic,
     );
   }
-  if (error is _i30.PgException) {
+  if (error is _i32.PgException) {
     // The package names the value it cannot send.
     final inference = error.message.startsWith('Could not infer');
     return _i14.SqlError(
@@ -2902,7 +2915,7 @@ Object _$postgresError(Object error) {
       connectionLost: !inference,
     );
   }
-  if (error is _i31.SocketException || error is _i31.TlsException) {
+  if (error is _i33.SocketException || error is _i33.TlsException) {
     return _i14.SqlError('$error', connectionLost: true);
   }
   if (error is _i3.TimeoutException) {
@@ -3056,58 +3069,64 @@ _i27.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
   autoConfigurations: [
-    _i32.springBootAutoConfiguration,
+    _i34.springBootAutoConfiguration,
+    _i35.springBootStarterAiAutoConfiguration,
     _i5.springBootStarterCacheAutoConfiguration,
     _i5.springBootStarterCacheTransactionAwareAutoConfiguration,
     _i6.springBootStarterDataAutoConfiguration,
-    _i33.springBootStarterLoggingAutoConfiguration,
-    _i34.springBootStarterOauth2ClientAutoConfiguration,
-    _i35.springBootStarterRestclientAutoConfiguration,
+    _i36.springBootStarterLoggingAutoConfiguration,
+    _i37.springBootStarterOauth2ClientAutoConfiguration,
+    _i38.springBootStarterRestclientAutoConfiguration,
+    _i39.springBootStarterSchedulingAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i36.springBootStarterSecurityAutoConfiguration,
+      _i40.springBootStarterSecurityAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i36.springBootStarterSecurityOAuth2ClientAutoConfiguration,
+      _i40.springBootStarterSecurityOAuth2ClientAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i37.springBootStarterWebAutoConfiguration,
+      _i41.springBootStarterWebAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i37.springBootStarterWebRateLimitAutoConfiguration,
-    _i38.springBootStarterWebsocketAutoConfiguration,
+      _i41.springBootStarterWebRateLimitAutoConfiguration,
+    _i42.springBootStarterWebsocketAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i38.springBootStarterWebsocketServerAutoConfiguration,
-    _i39.springSecurityCoreAutoConfiguration,
+      _i42.springBootStarterWebsocketServerAutoConfiguration,
+    _i43.springSecurityCoreAutoConfiguration,
     if (!const bool.fromEnvironment('dart.vm.product') &&
         !const bool.fromEnvironment('dart.vm.profile'))
       ..._$debugAutoConfigurations,
   ],
   autoConfigurationMetadata: {
+    _i35.springBootStarterAiAutoConfiguration:
+        const _i1.AutoConfigurationModule(
+          after: [r'springBootStarterRestclientAutoConfiguration'],
+        ),
     _i5.springBootStarterCacheTransactionAwareAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterCacheAutoConfiguration'],
         ),
-    _i35.springBootStarterRestclientAutoConfiguration:
+    _i38.springBootStarterRestclientAutoConfiguration:
         const _i1.AutoConfigurationModule(
           after: [r'springBootStarterFlutterSecurityAutoConfiguration'],
         ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i36.springBootStarterSecurityAutoConfiguration:
+      _i40.springBootStarterSecurityAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i36.springBootStarterSecurityOAuth2ClientAutoConfiguration:
+      _i40.springBootStarterSecurityOAuth2ClientAutoConfiguration:
           const _i1.AutoConfigurationModule(
             before: [r'springBootStarterOauth2ClientAutoConfiguration'],
           ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
-      _i37.springBootStarterWebRateLimitAutoConfiguration:
+      _i41.springBootStarterWebRateLimitAutoConfiguration:
           const _i1.AutoConfigurationModule(
             after: [
               r'springBootStarterDataAutoConfiguration',

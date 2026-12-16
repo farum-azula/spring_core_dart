@@ -541,6 +541,7 @@
   "profiles": [],
   "autoConfigurations": [
     "springBootAutoConfiguration",
+    "springBootStarterAiAutoConfiguration",
     "springBootStarterCacheAutoConfiguration",
     "springBootStarterCacheStartupChecksAutoConfiguration",
     "springBootStarterCacheTransactionAwareAutoConfiguration",
@@ -550,6 +551,7 @@
     "springBootStarterLoggingAutoConfiguration",
     "springBootStarterOauth2ClientAutoConfiguration",
     "springBootStarterRestclientAutoConfiguration",
+    "springBootStarterSchedulingAutoConfiguration",
     "springBootStarterSecurityAutoConfiguration",
     "springBootStarterSecurityOAuth2ClientAutoConfiguration",
     "springBootStarterSupabaseAdminAutoConfiguration",

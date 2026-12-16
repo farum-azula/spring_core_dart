@@ -1,5 +1,6 @@
-// SHA-256 against the vectors of FIPS 180-4 (the NIST examples), and the
-// PKCE code challenge against RFC 7636, appendix B.
+// SHA-256 against the vectors of FIPS 180-4 (the NIST examples), its HMAC
+// against RFC 4231, and the PKCE code challenge against RFC 7636,
+// appendix B.
 import 'dart:convert';
 
 import 'package:spring_security_core/spring_security_core.dart';
@@ -48,6 +49,50 @@ void main() {
       final bytes = [1, 2, 3];
       expect(sha256Digest(bytes), hasLength(32));
       expect(bytes, [1, 2, 3]);
+    });
+  });
+
+  group('hmacSha256', () {
+    // RFC 4231, section 4.
+    test('test case 1: a 20-byte key', () {
+      expect(
+        _hex(hmacSha256(List.filled(20, 0x0b), utf8.encode('Hi There'))),
+        'b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7',
+      );
+    });
+
+    test('test case 2: a key shorter than the output', () {
+      expect(
+        _hex(
+          hmacSha256(
+            utf8.encode('Jefe'),
+            utf8.encode('what do ya want for nothing?'),
+          ),
+        ),
+        '5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843',
+      );
+    });
+
+    test('test case 6: a key longer than a block is hashed first', () {
+      expect(
+        _hex(
+          hmacSha256(
+            List.filled(131, 0xaa),
+            utf8.encode(
+              'Test Using Larger Than Block-Size Key - Hash Key First',
+            ),
+          ),
+        ),
+        '60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54',
+      );
+    });
+
+    test('32 bytes, and the arguments are not changed', () {
+      final key = [1, 2, 3];
+      final message = [4, 5];
+      expect(hmacSha256(key, message), hasLength(32));
+      expect(key, [1, 2, 3]);
+      expect(message, [4, 5]);
     });
   });
 

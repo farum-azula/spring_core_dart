@@ -36,6 +36,16 @@
 /// gives each of them its key and token, and what a user may read and
 /// write is decided by the database (row-level security).
 ///
+/// Spring AI's sessions and vector store on the project's database are
+/// in `package:spring_boot_starter_supabase/ai.dart`; the migration of the
+/// starter's tables is written by
+/// `dart run spring_boot_starter_supabase:migrations`.
+///
+/// `@Scheduled` methods (the scheduling starter, which comes with it) run
+/// on timers, or, with `spring.supabase.scheduling.mode: pg-cron`, on the
+/// calls of pg_cron, for an Edge Function: the migration of
+/// `dart run spring_boot_starter_supabase:schedules` sets up the jobs.
+///
 /// Its own client, on `RestClient` (the RestClient starter, whose
 /// transport calls the host of `spring.supabase.url` by itself) and the
 /// WebSocket starter: no third-party package, and it compiles to
@@ -46,6 +56,7 @@ export 'package:spring_boot_starter_cache/spring_boot_starter_cache.dart';
 export 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 export 'package:spring_boot_starter_logging/spring_boot_starter_logging.dart';
 export 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
+export 'package:spring_boot_starter_scheduling/spring_boot_starter_scheduling.dart';
 export 'package:spring_boot_starter_websocket/spring_boot_starter_websocket.dart';
 export 'package:spring_security_core/spring_security_core.dart';
 export 'package:spring_web_dart/spring_web_dart.dart';
@@ -59,6 +70,7 @@ export 'src/auth/supabase_session.dart';
 export 'src/auth/supabase_user.dart';
 export 'src/cache/supabase_cache.dart';
 export 'src/config/supabase_properties.dart';
+export 'src/config/supabase_scheduling_properties.dart';
 export 'src/data/postgrest_criteria.dart';
 export 'src/data/postgrest_data_store.dart';
 export 'src/data/postgrest_insert.dart';
@@ -70,11 +82,16 @@ export 'src/functions/edge_functions.dart';
 export 'src/http/supabase_allowed_addresses.dart';
 export 'src/http/supabase_credentials_interceptor.dart';
 export 'src/http/supabase_http.dart';
+export 'src/locks/supabase_lock_registry.dart';
 export 'src/ratelimit/supabase_rate_limit_store.dart';
 export 'src/realtime/realtime_channel.dart';
 export 'src/realtime/realtime_model.dart';
 export 'src/realtime/realtime_presence_state.dart';
 export 'src/realtime/supabase_realtime.dart';
+export 'src/scheduling/pg_cron_schedule.dart';
+export 'src/scheduling/pg_cron_scheduled_task_endpoint.dart';
+export 'src/scheduling/pg_cron_task_scheduler.dart';
+export 'src/scheduling/scheduled_task_signature.dart';
 export 'src/storage/storage_bucket.dart';
 export 'src/storage/storage_exception.dart';
 export 'src/storage/storage_model.dart';

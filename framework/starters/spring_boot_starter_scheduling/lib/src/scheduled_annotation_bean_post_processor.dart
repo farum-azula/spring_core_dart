@@ -1,6 +1,7 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_scheduling/src/config/scheduling_properties.dart';
 import 'package:spring_boot_starter_scheduling/src/cron_expression.dart';
+import 'package:spring_boot_starter_scheduling/src/externally_triggered_scheduler.dart';
 import 'package:spring_boot_starter_scheduling/src/scheduled.dart';
 import 'package:spring_boot_starter_scheduling/src/scheduled_task_decorator.dart';
 import 'package:spring_boot_starter_scheduling/src/task_scheduler.dart';
@@ -23,7 +24,10 @@ const _log = SpringLog('spring.scheduling');
 /// The method is called on the bean as other beans see it, so AOP advice
 /// (`@Around`, `@Cacheable`, ...) applies. What every run of every method
 /// needs around it (the locks of `spring.task.scheduling.lock.*`) comes
-/// from the [ScheduledTaskDecorator] beans.
+/// from the [ScheduledTaskDecorator] beans. A scheduler whose runs come
+/// from outside the process (an [ExternallyTriggeredScheduler], such as
+/// the Supabase starter's pg_cron one) is handed each task through
+/// `register` instead of `schedule`, in every isolate.
 ///
 /// ```dart
 /// // An admin command lists the scheduled tasks and their next runs.
@@ -102,11 +106,13 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
   /// empty before the context is refreshed and after it closes.
   List<ScheduledTask> get scheduledTasks => List.unmodifiable(_tasks);
 
-  /// The `@Scheduled` methods found, with their triggers.
+  /// The `@Scheduled` methods found, with their triggers; not those whose
+  /// runs come from outside the process ([ExternallyTriggeredScheduler]).
   @override
   Iterable<String> get timerDrivenWork => [
     for (final method in _definitions)
-      '@Scheduled ${method.name} (${method.trigger})',
+      if (_schedulerOf(method) is! ExternallyTriggeredScheduler)
+        '@Scheduled ${method.name} (${method.trigger})',
   ];
 
   @override
@@ -138,8 +144,11 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
       [_, final name] when name.isNotEmpty && !name.contains('.') => name,
       _ => _typeName(definition.beanType),
     };
+    // Tasks run from outside go to every isolate: any of them may be
+    // asked for a run.
     if (isolates == SchedulingIsolates.primary &&
-        !IsolateInfo.current.primary) {
+        !IsolateInfo.current.primary &&
+        scheduler is! ExternallyTriggeredScheduler) {
       _log.debug(
         () =>
             '@Scheduled methods of $owner run in the primary isolate only '
@@ -329,12 +338,15 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
     );
   }
 
+  TaskScheduler _schedulerOf(_ScheduledMethod scheduled) =>
+      switch (scheduled.schedulerName) {
+        final name? => _beanFactory!.getBean<TaskScheduler>(qualifier: name),
+        null => scheduler,
+      };
+
   void _start(_ScheduledMethod scheduled) {
     Object? target;
-    final scheduler = switch (scheduled.schedulerName) {
-      final name? => _beanFactory!.getBean<TaskScheduler>(qualifier: name),
-      null => this.scheduler,
-    };
+    final scheduler = _schedulerOf(scheduled);
     ScheduledFunction run = () {
       // Looked up at the first run: the bean as other beans see it (its
       // AOP proxy), which exists only once creation is finished.
@@ -348,23 +360,25 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
       // A returned Future is awaited; other results are ignored.
       return result is Future ? result : null;
     };
-    if (decorators.isNotEmpty) {
-      final definition = ScheduledTaskDefinition(
-        id: scheduled.id,
-        name: scheduled.name,
-        beanName: scheduled.beanName,
-        methodName: scheduled.method.name,
-        trigger: scheduled.trigger,
-        scheduler: scheduler,
-      );
-      // The last decorator innermost, so the first wraps them all.
-      for (final decorator in decorators.reversed) {
-        run = decorator.decorate(run, definition);
-      }
-    }
-    _tasks.add(
-      scheduler.schedule(run, scheduled.trigger, name: scheduled.name),
+    final definition = ScheduledTaskDefinition(
+      id: scheduled.id,
+      name: scheduled.name,
+      beanName: scheduled.beanName,
+      methodName: scheduled.method.name,
+      trigger: scheduled.trigger,
+      scheduler: scheduler,
     );
+    // The last decorator innermost, so the first wraps them all.
+    for (final decorator in decorators.reversed) {
+      run = decorator.decorate(run, definition);
+    }
+    _tasks.add(switch (scheduler) {
+      final ExternallyTriggeredScheduler outside => outside.register(
+        run,
+        definition,
+      ),
+      _ => scheduler.schedule(run, scheduled.trigger, name: scheduled.name),
+    });
   }
 
   /// Starts a task for every `@Scheduled` found so far. The context calls

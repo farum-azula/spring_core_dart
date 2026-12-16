@@ -18,6 +18,10 @@ resolution: workspace
 
 dependencies:
   spring_boot_dart: ^0.12.1
+  # The sessions (SupabaseSessionRepository) and the vector store
+  # (SupabaseVectorStore) of Spring AI on the project's database. Their
+  # modules are in the build only when switched on.
+  spring_boot_starter_ai: ^0.12.1
   spring_boot_starter_cache: ^0.12.1
   spring_boot_starter_data: ^0.12.1
   # Like every starter: logging comes with it.
@@ -25,6 +29,9 @@ dependencies:
   # The HTTP calls (RestClient, the transport and its allowed addresses)
   # and Edge Functions as HTTP service interfaces.
   spring_boot_starter_restclient: ^0.12.1
+  # @Scheduled: on timers, or on the calls of pg_cron
+  # (spring.supabase.scheduling.mode: pg-cron).
+  spring_boot_starter_scheduling: ^0.12.1
   spring_boot_starter_websocket: ^0.12.1
   spring_security_core: ^0.12.1
   spring_web_dart: ^0.12.1

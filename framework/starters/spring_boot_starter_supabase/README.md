@@ -149,6 +149,12 @@ spring:
 | `spring.supabase.functions.region` | string | none | The region the functions run in (the `x-region` header); the nearest one when not set |
 | `spring.supabase.functions.timeout` | duration | `spring.supabase.timeout` | How long a call of a function may take, its retries included |
 | `spring.supabase.cache.shared` | list | empty | The caches whose entries are the same for every user; every other cache keeps the entries of each caller apart |
+| `spring.supabase.lock-registry.table` | string | `spring_lock` | The table of `SupabaseLockRegistry` ([Locks across servers](#locks-across-servers-supabaselockregistry)) |
+| `spring.supabase.scheduling.mode` | `timers`, `pg-cron` | `timers` | Who runs the `@Scheduled` methods: the scheduling starter's timers, or pg_cron calling the application ([Scheduling on Supabase](#scheduling-on-supabase)). A build switch: `pg-cron` is in the build only when set without a profile |
+| `spring.supabase.scheduling.secret` | string | none | What pg_cron signs its calls with, at least 32 characters; required with `pg-cron`. From the environment, never in a file |
+| `spring.supabase.scheduling.path` | string | `/_spring/scheduled` | Where pg_cron's calls come: `POST <path>/<task>` |
+| `spring.supabase.scheduling.window` | duration | `5m` | How old the slot of a call may be; an older call (or one sent again later) is answered 404 |
+| `spring.supabase.scheduling.clock-skew` | duration | `30s` | How far ahead of the application's clock the slot of a call may be |
 
 Two more places take settings of the starter's parts:
 
@@ -1315,6 +1321,178 @@ with the anon key or a user's token can neither call it, nor read a
 counter, nor reset one. To use other names, rename them in the migration
 and set `spring.supabase.rate-limit.function`.
 
+## Locks across servers: `SupabaseLockRegistry`
+
+`spring.task.scheduling.lock.registry: supabase` (the scheduling
+starter's locks of `@Scheduled`) puts the locks in a table of the
+project: every server and every Edge Function instance shares them, over
+the REST API, so it works where SQL does not.
+
+```yaml
+spring:
+  task:
+    scheduling:
+      lock:
+        enabled: true
+        registry: supabase
+  supabase:
+    service-role-key: ${SUPABASE_SERVICE_ROLE_KEY}
+```
+
+Or in code, the same `LockRegistry` for any work one server at a time
+should do:
+
+```dart
+@Configuration()
+class Locks {
+  @Bean()
+  LockRegistry lockRegistry(
+    SupabaseHttp http,
+    SupabaseCredentials credentials,
+  ) => SupabaseLockRegistry(http: http, credentials: credentials);
+}
+```
+
+- A lock is a row of `spring_lock` (its key, its holder, the end of its
+  lease). Taking and renewing it is one call of a database function
+  (`spring_lock_acquire`, `spring_lock_renew`): one statement, atomic,
+  on the database's clock, however many servers call at once. Giving it
+  up deletes the holder's row only; a holder whose lease ran out and
+  another took the lock gets a `LockLostException`.
+- Every call is made as the service role, whoever is signed in: the
+  start fails naming `spring.supabase.service-role-key` without it.
+- The table and the functions come from a migration
+  ([the migrations command](#the-migrations-command)); without them the
+  first call fails naming the table, the functions and the command.
+- In the build only when `registry` is `supabase` and the locks are on.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `spring.supabase.lock-registry.table` | `spring_lock` | The table of the locks; its functions are `<table>_acquire` and `<table>_renew` |
+
+## Spring AI on the project: sessions and a vector store
+
+The starter keeps two of Spring AI's stores (`spring_boot_starter_ai`) in
+the project, over the REST API as the service role, each behind its own
+switch and build switch (off, none of its code is in the application).
+Their classes are in `package:spring_boot_starter_supabase/ai.dart`.
+
+### Sessions: `SupabaseSessionRepository`
+
+```yaml
+spring:
+  ai:
+    session:
+      enabled: true
+      repository:
+        supabase:
+          enabled: true
+```
+
+```dart
+final sessions = SupabaseSessionRepository(
+  http: http,
+  credentials: credentials,
+);
+```
+
+- The `SessionRepository` of Spring AI's sessions, in the tables
+  `ai_sessions` and `ai_session_events`; the events are written as the
+  JDBC repository writes them (the same codec).
+- `appendEvents` is one insert: the version every event of the batch
+  shares grows by one. A version conflict returns `false` and leaves the
+  log as it was; an event id already in a log throws an `ArgumentError`.
+  `appendEvent` tries a version conflict again up to three times.
+- `findEvents` and `findByMetadata` read page after page
+  (`spring.supabase.db.max-rows`), never a cut list; `findByMetadata`
+  goes through a GIN index of the metadata's values.
+- The expired sessions are deleted by `deleteExpiredSessions`, and by a
+  pg_cron job the migration schedules (`cleanup-cron`).
+
+| Property | Default | Meaning |
+|---|---|---|
+| `spring.ai.session.repository.supabase.enabled` | `false` | The repository, with `spring.ai.session.enabled`; a build switch too |
+| `spring.ai.session.repository.supabase.cleanup-cron` | `17 * * * *` | When pg_cron deletes the expired sessions (five cron fields, or `<n> seconds`); `-` for never. Read by the migrations command only: the application schedules nothing |
+
+### Vector store: `SupabaseVectorStore`
+
+```yaml
+spring:
+  ai:
+    model:
+      embedding: openai
+    vectorstore:
+      supabase:
+        enabled: true
+        dimensions: 1536
+```
+
+```dart
+final store = SupabaseVectorStore(
+  embeddingModel,
+  http: http,
+  credentials: credentials,
+  dimensions: 1536,
+);
+await store.afterPropertiesSet();
+await store.add([
+  Document('A harbour town by the sea', metadata: {'year': 2024}),
+]);
+final found = await store.similaritySearch(
+  SearchRequest(
+    query: 'coast',
+    topK: 4,
+    filterExpression: const FilterExpressionTextParser().parse('year >= 2020'),
+  ),
+);
+```
+
+- pgvector: a table with an HNSW index on the cosine distance, and the
+  search function `match_<table>`, plain SQL that PostgreSQL inlines into
+  the REST API's query, so the limit and the filters reach the index.
+  The score is 1 minus the cosine distance.
+- `dimensions` is checked at start against the embedding model's; more
+  than 2000 (the most an HNSW index of `vector` takes) is a start error.
+- Every filter expression (`==`, `!=`, `<`, `<=`, `>`, `>=`, `in`,
+  `nin`, `and`, `or`, `not`, nested keys) becomes PostgREST filters, as
+  `SimpleVectorStore` reads it; `deleteWhere` takes one too. Text
+  compares by the database's collation.
+- With a selective filter an HNSW scan may return fewer than `topK`
+  documents (pgvector's `hnsw.ef_search`, 40 by default).
+
+| Property | Default | Meaning |
+|---|---|---|
+| `spring.ai.vectorstore.supabase.enabled` | `false` | The `supabaseVectorStore` bean (a `VectorStore`); a build switch too |
+| `spring.ai.vectorstore.supabase.table` | `vector_store` | The table; its search function is `match_<table>` |
+| `spring.ai.vectorstore.supabase.dimensions` | the model's | The length of the embeddings, required by the migrations command |
+| `spring.ai.vectorstore.supabase.extension-schema` | `extensions` | The schema pgvector is in (Supabase's) |
+
+## The migrations command
+
+The tables and functions of these stores are the project's: the running
+application creates nothing, grants nothing and schedules nothing. A
+command reads the application's configuration, as the running
+application reads it (its `application.yml`, the profiles, the
+placeholders of the environment), and writes one migration for what is
+switched on:
+
+```bash
+dart run spring_boot_starter_supabase:migrations --output supabase/migrations --profiles prod
+```
+
+- One idempotent file, `<timestamp>_spring_<features>.sql`, with a
+  comment before each part: row-level security on every table and no
+  policy, everything revoked from `anon`, `authenticated` and `public`
+  and granted to `service_role` only; functions `security invoker`.
+- A new file only when the SQL differs from the newest file it wrote,
+  always after the newest migration of the directory; run it again
+  after a change of the configuration and commit what it writes.
+- Then the deploy applies it as any migration (`supabase db push`); the
+  command needs no project and no key.
+
+Options: `--output` (the directory, required), `--profiles a,b`,
+`--resources` (the configuration, `lib/resources` by default).
+
 ## Sign-in in a client application: `SupabaseAuth`
 
 `SupabaseAuth` (the bean `supabaseAuth`, also the application's
@@ -1747,6 +1925,98 @@ A request body is read whole before it is sent.
   ```
 - Each call is an `Observation` named `supabase.functions`, with the
   function's name.
+
+## Scheduling on Supabase
+
+An Edge Function lives as long as a request: a `@Scheduled` method's
+timer never fires between requests. With `pg-cron`, the database's
+pg_cron calls the function at each time of each method instead:
+
+```yaml
+# lib/resources/application.yml (no profile: the build reads it)
+spring:
+  supabase:
+    scheduling:
+      mode: pg-cron
+      secret: ${SPRING_SCHEDULE_SECRET}   # 32 characters or more
+  task:
+    scheduling:
+      lock:
+        enabled: true
+        registry: supabase                # shared by every instance
+```
+
+```dart
+@Component()
+class ReportJobs {
+  @Scheduled(cron: '0 0 3 * * *')         // pg_cron: 0 3 * * *, in UTC
+  Future<void> nightly() => sendDigest();
+}
+```
+
+```sh
+dart run build_runner build
+dart run spring_boot_starter_supabase:schedules \
+  --function reports --profiles prod --output ../supabase/migrations
+```
+
+- The command reads the methods from `lib/spring_gen/spring_metadata.json`
+  and resolves their `${...}` with `lib/resources` and the profiles given,
+  as the function would. It writes
+  `<time>_spring_schedules_reports.sql` only when the schedules changed
+  since the last file it wrote; the file enables pg_cron, pg_net and
+  pgcrypto, schedules a job `reports.<task>` per method, and unschedules
+  the jobs of `reports` whose methods are gone. Running it again changes
+  nothing. `--server <name>` is for a server instead of a function (no
+  anon key).
+- The deploy applies it with the other migrations and puts three secrets
+  into Vault, which the jobs read by name (the file has no value, and
+  says how): `spring_schedule_reports_url`
+  (`https://<ref>.supabase.co/functions/v1/reports`),
+  `spring_schedule_reports_secret` (the function's
+  `spring.supabase.scheduling.secret`) and
+  `spring_schedule_reports_anon_key`.
+- Each call is `POST /_spring/scheduled/<task>` with the slot (the minute,
+  or the second, it stands for) and the HMAC-SHA256 of the task and the
+  slot under the secret, computed in the database: the secret never
+  travels. The function answers 202 at once and runs the method in the
+  background (`EdgeRuntime.waitUntil`); a call without a valid signature,
+  for an unknown task, or for a slot older than `window`, is answered 404.
+- Each slot runs once, on whichever instance gets the call: the run takes
+  the slot's lock in the `LockRegistry` and never gives it back, so a call
+  sent again runs nothing; then the task's lock, so a run never overlaps
+  the one before (that slot is skipped, logged). The start fails without a
+  shared registry (`memory` holds in one instance only), without the
+  secret, or with a `TaskScheduler` of the application's own.
+- The gateway: the legacy anon key (a JWT) passes `verify_jwt = true`. A
+  publishable key (`sb_publishable_...`) does not: give the function
+  `verify_jwt = false` (`[functions.reports]` in `supabase/config.toml`);
+  the start warns about it. The function checks each call's signature
+  itself.
+- After the deploy, `SUPABASE_ACCESS_TOKEN=... dart run
+  spring_boot_starter_supabase:schedules --function reports --check
+  --project-ref <ref>` lists the jobs, their last runs and pg_net's last
+  answers through the Management API (read-only queries; the token is
+  never printed), and explains a 401 of the gateway or a 404 of the
+  function.
+
+What pg_cron runs: a cron with second 0 (`0 */5 * * * *` is
+`*/5 * * * *`; names as numbers; `L` alone in the day of month is `$`), a
+`fixedRate` of 1 to 59 seconds, or of minutes that divide an hour or hours
+that divide a day, all in UTC. pg_cron has no `L-n`, `W`, `nL`, `#`, no
+`fixedDelay` or `initialDelay`, and takes a day matching either day field
+where Spring wants both; such a `@Scheduled` fails the build (a literal
+one) or the start and the command (one with `${...}`), naming the method
+and what to write instead. A `fixedRate` runs at the clock's multiples
+(`*/10 * * * *`), not counted from the start. A run still has the
+function's wall-clock limit.
+
+The running application never changes the database's setup: no
+`cron.schedule`, no Vault write, no grant. Everything is in the migration
+and the deploy. With Spring Security on the server, permit
+`/_spring/scheduled/**` and leave it out of CSRF
+(`csrf((c) => c.ignoringRequestMatchers('/_spring/scheduled/**'))`): the
+signature is the check.
 
 ## Caches
 

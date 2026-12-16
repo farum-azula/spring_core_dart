@@ -29,6 +29,12 @@ const _notProperties = <String, String>{
   'spring_boot_starter_edge:spring.supabase.anon-key':
       "the Supabase starter's property, which the starter reads in a "
       'Supabase Edge Function without depending on that starter',
+  'spring_boot_starter_supabase:spring.edge.runtime':
+      "the edge starter's property: in pg-cron mode the starter warns about "
+      'the gateway in a Supabase function without depending on that starter',
+  'spring_boot_starter_supabase:server.context-path':
+      "the web starter's property, from which the pg-cron warning names the "
+      'function (/functions/v1/<name>) without depending on that starter',
   'spring_boot_starter_supabase:spring.security.oauth2.resourceserver.jwt':
       "the prefix of the security starter's properties, whose defaults the "
       'starter sets without depending on it',
